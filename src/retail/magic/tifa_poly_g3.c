@@ -5,14 +5,16 @@
 #include "effect_prims.h"
 #include <psxsdk/inline_c.h>
 
+// ModelFaceG3 of model_prims.h, but the offsets of the vertices are unsigned here: with the type from there the code
+// differs.
 typedef struct {
     u16 v0;
     u16 v1;
     u16 v2;
-    u16 pad06;
-    u32 c0;
-    u32 c1;
-    u32 c2;
+    u16 pad;
+    u32 rgb0; // with the GPU code
+    u32 rgb1;
+    u32 rgb2;
 } TifaG3Face;
 
 typedef struct {
@@ -20,6 +22,7 @@ typedef struct {
     TifaG3Face faces[1];
 } TifaG3List;
 
+// Adds the faces of a list, translucent when they fade, and returns the end of the list.
 void* MagicAddG3ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaG3List* list, s32 depthCue) {
     POLY_G3* prim = ctx->prim;
     TifaG3Face* face = list->faces;
@@ -36,7 +39,7 @@ void* MagicAddG3ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaG3List* list, s32
             gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
             gte_avsz3();
             gte_stotz(&ctx->otz);
-            gte_ldrgb3(&face->c0, &face->c1, &face->c2);
+            gte_ldrgb3(&face->rgb0, &face->rgb1, &face->rgb2);
             gte_lddp(depthCue);
             gte_dpct();
             gte_strgb3(&prim->r0, &prim->r1, &prim->r2);
@@ -54,6 +57,8 @@ void* MagicAddG3ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaG3List* list, s32
     return face;
 }
 
+// Draws the triangles without a texture of ctx->model with the matrix that is set. The vertices are those of
+// ctx->vertices, a pose, and not the ones in the model.
 void* MagicDrawG3Model(TifaDrawCtx* ctx, s32 depthCue) {
     s32* section = (s32*)(MODEL_POOL(ctx->model) + ctx->model[0]);
     u8* verts;
@@ -61,6 +66,7 @@ void* MagicDrawG3Model(TifaDrawCtx* ctx, s32 depthCue) {
     ctx->tpageFlags = section[0] & 0xFFFF0000;
     verts = (u8*)ctx->vertices; // the offsets in the faces count bytes
     SetSpadStack(SPAD_STACK);
+    // Behind the two lists of textured faces, which are empty
     MagicAddG3ModelPrims(ctx, verts, (TifaG3List*)(section + 2), depthCue);
     ResetSpadStack();
     return ctx->prim;

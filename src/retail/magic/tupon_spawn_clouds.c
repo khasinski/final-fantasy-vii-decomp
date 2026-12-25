@@ -5,7 +5,8 @@ extern TuponEffect g_BattleEffectSlots[];
 
 #define CLOUD_FRAMES 16
 
-// A green cloud that flies to its target, bent by a sine. Its velocity is the whole way.
+// A cloud that turns from pale yellow to dark green as it flies to its place on the ground, on a way bent by a sine.
+// Its velocity is the whole way.
 void MagicDrawCloud(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -32,7 +33,7 @@ void MagicDrawCloud(void) {
     }
 }
 
-// Throws two clouds per frame into a circle of radius 2000 for 40 frames.
+// Throws two clouds per frame for 40 frames onto the ground around the targets, in a circle of radius 2000.
 void MagicSpawnClouds(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     TuponEffect* child;

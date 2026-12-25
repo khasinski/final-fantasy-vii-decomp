@@ -80,7 +80,7 @@ void MagicUpdateSequence(void) {
                 event->pos.vx = g_MagicLocal.t[0];
                 event->pos.vy = -1000;
                 event->pos.vz = g_MagicLocal.t[2];
-                event->u.rotY = g_MagicAngles.vy ^ 0x800;
+                event->u.rotY = g_MagicPlaceAngle.vy ^ 0x800;
             }
         } else if ((frame -= PILLAR_FRAMES) < RISE_FRAMES) {
             if (frame == 0) {

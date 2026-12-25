@@ -2,6 +2,7 @@
 #include "tifa.h"
 #include <psxsdk/inline_c.h>
 
+// Three points to the screen, with the matrix that is set. The depth is that of the last one.
 void MagicProjectTri(TifaDrawCtx* ctx, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2) {
     gte_ldv3(v0, v1, v2);
     gte_rtpt();

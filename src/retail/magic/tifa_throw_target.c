@@ -1,25 +1,25 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa_target.h"
 
-extern VECTOR g_MagicUpDir;
+extern VECTOR g_MagicDownDir;
 extern VECTOR g_MagicTargetToCaster;
-extern VECTOR g_MagicTargetToCasterDir;
-extern VECTOR g_MagicTargetBody;
+extern VECTOR g_MagicTargetToCasterDir; // never read
+extern VECTOR g_MagicTargetBody; // from its place on the ground to its head, seen from the side
 extern VECTOR g_MagicTargetBodyDir;
 extern VECTOR g_MagicThrowAxis;
 
-// Where Tifa holds the target: a quarter of the way from her hand to part 28.
+// Where Tifa holds the target: a quarter of the way from one hand to the other.
 #define UPDATE_HOLD_POS(point)                                                                                         \
     (point).vx = 0;                                                                                                    \
     (point).vy = 0;                                                                                                    \
     (point).vz = -100;                                                                                                 \
-    MagicGetBonePoint(&g_BattleModels[g_MagicCaster].bones[TIFA_HAND].m, &(point), &g_MagicTifaChargePos);    \
-    BattleGetPartPosition(g_MagicCaster, 28, &(point));                                                                \
+    MagicGetBonePoint(&g_BattleModels[g_MagicCaster].bones[TIFA_HAND].m, &(point), &g_MagicTifaChargePos);             \
+    BattleGetPartPosition(g_MagicCaster, TIFA_OTHER_HAND, &(point));                                                   \
     g_MagicTifaChargePos.vx += ((point).vx - g_MagicTifaChargePos.vx) / 4;                                             \
     g_MagicTifaChargePos.vy += ((point).vy - g_MagicTifaChargePos.vy) / 4;                                             \
     g_MagicTifaChargePos.vz += ((point).vz - g_MagicTifaChargePos.vz) / 4
 
-// Meteodrive: turns the target about its head while its head follows Tifa's arms.
+// Meteodrive: turns the target head down about its head, which stays between Tifa's hands.
 void MagicTifaThrowTarget(void) {
     SVECTOR point;
     SVECTOR rotated;
@@ -28,7 +28,7 @@ void MagicTifaThrowTarget(void) {
     MATRIX unused; // the original reserves this space
     TifaTargetEffect* effect;
     s32 i;  // also the angle: the original has both in one variable
-    s32 id; // also the side Tifa stands on
+    s32 id; // also whether the target leans towards Tifa: then it is positive
 
     if (g_BattlePaused) {
         return;
@@ -43,9 +43,9 @@ void MagicTifaThrowTarget(void) {
             UPDATE_HOLD_POS(point);
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[PART_HEAD],
                                   &g_MagicTargetHead);
-            g_MagicUpDir.vx = 0;
-            g_MagicUpDir.vy = 0x1000;
-            g_MagicUpDir.vz = 0;
+            g_MagicDownDir.vx = 0;
+            g_MagicDownDir.vy = 0x1000;
+            g_MagicDownDir.vz = 0;
             g_MagicTargetBody.vx = 0;
             g_MagicTargetBody.vy = g_MagicTargetHead.vy - g_MagicTargetHome.vy;
             g_MagicTargetBody.vz = g_MagicTargetHead.vz - g_MagicTargetHome.vz;
@@ -53,7 +53,7 @@ void MagicTifaThrowTarget(void) {
                 g_MagicTargetBody.vz = -1;
             }
             VectorNormal(&g_MagicTargetBody, &g_MagicTargetBodyDir);
-            i = MagicGetRotationAxis(&g_MagicTargetBodyDir, &g_MagicUpDir, &g_MagicThrowAxis);
+            i = MagicGetRotationAxis(&g_MagicTargetBodyDir, &g_MagicDownDir, &g_MagicThrowAxis);
             g_MagicTargetToCaster.vx = g_BattleModels[g_MagicCaster].rootTrans.vx - g_MagicTargetHome.vx;
             g_MagicTargetToCaster.vy = g_BattleModels[g_MagicCaster].rootTrans.vy;
             g_MagicTargetToCaster.vz = g_BattleModels[g_MagicCaster].rootTrans.vz - g_MagicTargetHome.vz;

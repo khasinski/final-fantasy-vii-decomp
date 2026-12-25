@@ -239,7 +239,7 @@ ModelRenderDesc g_MagicFlashModel = {
     g_KujataFlashModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 MATRIX g_MagicFlashMat = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, 0, 0x200}};
-KujataNormalWork* g_MagicNormalWork = (KujataNormalWork*)getScratchAddr(0);
+FaceWork* g_MagicNormalWork = (FaceWork*)getScratchAddr(0);
 KujataCrystalWork* g_MagicCrystalWork = (KujataCrystalWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicIceRayModel = {
     g_KujataIceRayModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,

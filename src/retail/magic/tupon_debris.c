@@ -12,7 +12,7 @@ void MagicDrawDebrisModel(MATRIX* mat, s32 index, u16 uvOffset) {
     g_BattlePrim = BattleModelAddPrims(&g_MagicDebrisModel, g_cDb->ot, 12, g_BattlePrim);
 }
 
-// A piece of the ground that is torn up and turns as it rises.
+// A piece of the ground that is torn up and turns as it rises, for 15 frames.
 void MagicUpdateDebrisRock(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     s32 scale;
@@ -75,20 +75,20 @@ void MagicSpawnDebrisRocks(void) {
     }
 }
 
-// The turning globe behind the scene while the world is upside down
+// The flat turning disc of the sky behind the scene while the world is upside down
 void MagicDrawSkyDisc(void) {
     TuponEffect* effect = CURRENT_EFFECT;
 
-    CompMatrix(&g_MagicView, &g_MagicGlobeMat, g_MagicGlobeWork);
-    SetRotMatrix(g_MagicGlobeWork);
-    SetTransMatrix(g_MagicGlobeWork);
+    CompMatrix(&g_MagicView, &g_MagicSkyDiscMat, g_MagicSkyDiscWork);
+    SetRotMatrix(g_MagicSkyDiscWork);
+    SetTransMatrix(g_MagicSkyDiscWork);
     g_BattlePrim = BattleModelAddPrims(&g_MagicSkyDiscModel, OT_BACK, 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= 120) {
             effect->startFrame = EFFECT_DONE;
         } else {
-            RotMatrixY(0x10, &g_MagicGlobeMat);
+            RotMatrixY(0x10, &g_MagicSkyDiscMat);
         }
     }
 }

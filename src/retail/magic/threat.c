@@ -2,7 +2,7 @@
 
 #include "effect.h"
 
-// Threat: a row of sprites runs from the caster to the target.
+// Threat: a row of puffs, each of which bursts where it appears, runs from the mouth of the caster to the target.
 
 #define FLIGHT_FRAMES 16
 

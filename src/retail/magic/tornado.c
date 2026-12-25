@@ -36,7 +36,7 @@ MagicOrbitLight* MagicAddSpark(void) {
     return NULL;
 }
 
-#define TRAIL_FRAMES 50
+#define TRAIL_LAST_FRAME 50
 
 // Three steps along the spiral, inwards and up; high above the ground it gets wider again.
 #define MOVE_ALONG_SPIRAL(trail, point, angles, rotation, height, radius, old, i)                                      \
@@ -64,7 +64,8 @@ MagicOrbitLight* MagicAddSpark(void) {
         }                                                                                                              \
     }
 
-// Moves the spark on, then draws a sprite on each of the last positions.
+// Moves the spark on, then draws a sprite on up to four of its last positions, but not on the newest. The older, the
+// darker.
 void MagicDrawSpark(MagicOrbitLight* trail) {
     SVECTOR* point = &SPARK_WORK->point;
     SVECTOR* angles = &SPARK_WORK->angles;
@@ -98,13 +99,13 @@ void MagicDrawSpark(MagicOrbitLight* trail) {
         index = (index + 1) & (TRAIL_POINTS - 1);
     }
     if (!g_BattlePaused) {
-        if (++trail->frame > TRAIL_FRAMES) {
+        if (++trail->frame > TRAIL_LAST_FRAME) {
             trail->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// The same spiral, drawn as a ribbon that gets brighter towards its head.
+// The same spiral, drawn as a ribbon that gets brighter from its end on and dark again in the piece at its head.
 void MagicDrawRibbon(MagicOrbitLight* trail) {
 #ifdef TORNADO_NO_CLIP
     s32 color = G4_CODE_TRANS;
@@ -169,7 +170,7 @@ void MagicDrawRibbon(MagicOrbitLight* trail) {
         index = next;
     }
     if (!g_BattlePaused) {
-        if (++trail->frame > TRAIL_FRAMES) {
+        if (++trail->frame > TRAIL_LAST_FRAME) {
             trail->startFrame = EFFECT_DONE;
         }
     }
@@ -224,7 +225,8 @@ void MagicDrawRibbons(void) {
     }
 }
 
-// The funnel, a lower and an upper half: it widens for 15 frames, then keeps growing while it fades.
+// The funnel, an upper and a lower half: it widens and gets brighter for 15 frames, then it grows in all directions
+// while it fades.
 void MagicDrawFunnel(void) {
     MATRIX* matrix = SCRATCH_MATRIX;
     VECTOR* scale = SCRATCH_SCALE;
@@ -266,7 +268,7 @@ void MagicDrawFunnel(void) {
     }
 }
 
-// Darken the stage, feed the spiral for thirty frames, then let it fade.
+// Darkens the stage, adds sparks and ribbons for thirty frames, then lets them fade for fifteen.
 void MagicUpdateTornado(void) {
     MagicTornadoEffect* effect = CURRENT_EFFECT;
     MagicOrbitLight* trail;

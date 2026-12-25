@@ -27,7 +27,7 @@ static SPRITE_ANIM(1) s_RingAnim = {
 };
 
 s32 g_MagicCopySize = 120;
-s32 g_MagicMargin = 60;
+s32 g_MagicRippleRadius = 60;
 MATRIX g_MagicGridMat = {{{0x4000, 0, 0}, {0, 0x4000, 0}, {0, 0, 0x4000}}, {0, 0, 0}};
 SpriteRenderDesc g_MagicRingDesc = {(SpriteAnim*)&s_RingAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 // not used

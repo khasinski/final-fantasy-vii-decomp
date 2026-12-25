@@ -4,7 +4,7 @@
 #include "effect.h"
 #include "hit_draw.h"
 
-// A ring of sound, a star, or the controller (onpa, toboe).
+// A ring of sound, a star (onpa), a circle (toboe), or the attack that starts them.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -20,7 +20,7 @@ typedef struct {
 
 extern MagicWaveEffect g_BattleEffectSlots[];
 
-void MagicDrawCircle(void);
+void MagicDrawCircle(void); // toboe
 void MagicDrawStar(void); // onpa
 void MagicDrawRing(void);
 void MagicUpdateWaves(void);

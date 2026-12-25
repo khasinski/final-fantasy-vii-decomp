@@ -4,10 +4,13 @@
 #include "effect.h"
 #include "move_prim.h"
 
-// The slot of every part of the effect. The hands and the ripple only count frames.
+// Time Damage, an attack of the Tonberry.
+
+// The slot of every part of the effect. The rings also use the turn, MagicUpdateTimeDmg and MagicFlipPage the place;
+// the hands and the ripple only count frames.
 typedef struct {
-    s16 startFrame;
-    s16 frame;
+    s16 startFrame; // of MagicUpdateTimeDmg: the target
+    s16 frame; // of MagicFlipPage: which page is next
     SVECTOR pos;
     SVECTOR rot;
     s16 pad14[6];
@@ -30,15 +33,15 @@ typedef struct {
 } TimeDmgCell;
 
 extern TimeDmgEffect g_BattleEffectSlots[];
-extern s32 g_MagicCopySize;
-extern s32 g_MagicMargin; // from the target to the edge of the screen: the radius of the disc
+extern s32 g_MagicCopySize; // the diameter of the disc
+extern s32 g_MagicRippleRadius; // of the disc, which also stays so far away from the edges of the screen
 extern TimeDmgCell g_MagicCells[RINGS][SEGMENTS];
-extern POLY_F3 g_MagicMask[2][SEGMENTS];
+extern POLY_F3 g_MagicMask[2][SEGMENTS]; // black, under the disc
 extern MagicMovePrim g_MagicScreenCopy[2];
 extern MATRIX g_MagicGridMat;
 extern SpriteRenderDesc g_MagicHandDesc;
-extern VECTOR g_MagicHandScale0;
-extern VECTOR g_MagicHandScale1;
+extern VECTOR g_MagicHandScale0; // the long hand
+extern VECTOR g_MagicHandScale1; // the short hand
 extern DVECTOR g_MagicGridPts[RINGS + 1][SEGMENTS];
 extern s32 g_MagicGridDepths[RINGS + 1][SEGMENTS];
 extern DVECTOR g_MagicScreenPos;

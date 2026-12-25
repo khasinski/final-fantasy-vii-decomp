@@ -12,7 +12,8 @@ extern s16 g_MagicTargets;
 #define STONE_EFFECT MagicBreathEffect
 #include "stone.c"
 
-// The blast, a dome over a ring on the ground, spreads. Rocks, pebbles and explosions rise from its edge.
+// The blast spreads: a flat ring in the air over a smaller one on the ground.
+// Under the inner edge of the upper ring stones and shards rise from the ground and explosions flash.
 void MagicDrawBlast(void) {
     MATRIX view;
     MATRIX world;
@@ -84,14 +85,14 @@ void MagicDrawBlast(void) {
     }
 }
 
-// Pillars rise at random places, then the ball and the blast follow.
+// Bursts with lightning at random places, then the ball and the blast together.
 void MagicUpdate(void) {
     MATRIX rotation; // unused, like the two below: for children that fly off in all directions
     SVECTOR angles; // the original reserves this space
     SVECTOR velocity; // the original reserves this space
     MagicBreathEffect* effect = CURRENT_EFFECT;
     MagicBreathEffect* child;
-    MagicBreathEffect* pillar;
+    MagicBreathEffect* burst;
     s16 i;
 
     if (g_BattlePaused) {
@@ -103,10 +104,10 @@ void MagicUpdate(void) {
         child->pos.vy = 0;
         child->pos.vz = rand() % 6000 - 3000;
         child->kind = rand() % 2;
-        pillar = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
-        pillar->pos.vx = child->pos.vx;
-        pillar->pos.vy = 0;
-        pillar->pos.vz = child->pos.vz;
+        burst = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
+        burst->pos.vx = child->pos.vx;
+        burst->pos.vy = 0;
+        burst->pos.vz = child->pos.vz;
     }
     if (effect->frame == 20) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBall)];

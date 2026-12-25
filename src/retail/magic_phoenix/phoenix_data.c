@@ -20,7 +20,7 @@ extern SpriteAnim g_PhoenixLightAnim;
 extern s32 g_PhoenixHaloModel[];
 
 MATRIX g_MagicLocal = {0};
-SVECTOR g_MagicAngles = {0, 0, 0};
+SVECTOR g_MagicPlaceAngle = {0, 0, 0};
 SVECTOR g_MagicModelPos = {0, -1000, 0};
 MagicBurstSpark* g_MagicBurst = (MagicBurstSpark*)g_MagicTextures;
 s16 g_MagicCameraScriptA[] = {

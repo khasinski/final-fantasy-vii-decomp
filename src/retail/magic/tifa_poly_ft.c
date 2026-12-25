@@ -4,13 +4,15 @@
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
+// The faces of model_prims.h, but the offsets of the vertices are unsigned here: with the types from there the code
+// differs.
 typedef struct {
     u16 v0;
     u16 v1;
     u16 v2;
     u8 grey;
-    u8 pad07;
-    u32 uvClut;
+    u8 attr;
+    u32 uv0; // with the clut
     u16 uv1;
     u16 uv2;
 } TifaFT3Face;
@@ -26,12 +28,12 @@ typedef struct {
     u16 v1;
     u16 v2;
     u16 v3;
-    u32 uvClut;
+    u32 uv0; // with the clut
     u16 uv1;
     u16 uv2;
     u16 uv3;
     u8 grey;
-    u8 pad13;
+    u8 attr;
 } TifaFT4Face;
 
 typedef struct {
@@ -39,6 +41,7 @@ typedef struct {
     TifaFT4Face faces[1];
 } TifaFT4List;
 
+// Both add the faces of a list and return its end, where the next list begins.
 void* MagicAddFT3ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT3List* list, s32 depthCue) {
     POLY_FT3* prim = ctx->prim;
     TifaFT3Face* face = list->faces;
@@ -53,7 +56,7 @@ void* MagicAddFT3ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT3List* list, s
         gte_rtpt();
         setlen(prim, 7);
         PRIM_WORD(prim->u1) = face->uv1 | ctx->tpageFlags;
-        PRIM_WORD(prim->u0) = face->uvClut;
+        PRIM_WORD(prim->u0) = face->uv0;
         gte_stflg(&ctx->flag);
         if (!(ctx->flag & GTE_CLIP_FLAGS)) {
             gte_nclip();
@@ -98,7 +101,7 @@ void* MagicAddFT4ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT4List* list, s
         ctx->origin = *MODEL_VERTEX(vertices, face->v3);
         setlen(prim, 9);
         PRIM_WORD(prim->u1) = face->uv1 | ctx->tpageFlags;
-        PRIM_WORD(prim->u0) = face->uvClut;
+        PRIM_WORD(prim->u0) = face->uv0;
         gte_stflg(&ctx->flag);
         if (!(ctx->flag & GTE_CLIP_FLAGS)) {
             gte_nclip();
@@ -132,6 +135,7 @@ void* MagicAddFT4ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT4List* list, s
     return face;
 }
 
+// Draws the textured faces of ctx->model with the matrix that is set.
 void* MagicDrawTexturedModel(TifaDrawCtx* ctx, s32 depthCue) {
     u8* verts = MODEL_POOL(ctx->model);
     s32* list = (s32*)(verts + ctx->model[0]);

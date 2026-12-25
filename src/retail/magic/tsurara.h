@@ -4,13 +4,13 @@
 #include "effect.h"
 #include "hit_draw.h"
 
-// Icicles fall around the target and burst into snowflakes.
+// Icicle Drop: icicles fall around the target, and snowflakes fly up from the ground under it.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of the whole effect: where the target is
-    s16 picture;
+    s16 picture; // of a snowflake; of an icicle: its model
     s16 yaw;
     s16 pitch;
     s16 target;

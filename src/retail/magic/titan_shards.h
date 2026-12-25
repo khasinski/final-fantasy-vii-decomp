@@ -25,13 +25,17 @@ extern s32 g_MagicGroundModel[];        // the size of the vertex pool, then the
 extern SVECTOR g_MagicStoneVertices[]; // the ground when it is raised
 extern MagicShard g_MagicStones[STONES];
 extern s32 g_MagicPlateModel[];
-extern SVECTOR g_MagicPlateVertices[]; // the first ones are its rim
+extern SVECTOR g_MagicPlateVertices[]; // the pool of g_MagicPlateModel, behind its size
 extern MagicShard g_MagicPieces[PLATE_PIECES];
 
 // In the scratchpad.
-#define SHARD_VERTICES ((SVECTOR*)0x1F800200)
-#define SHARD_MATRIX ((MATRIX*)0x1F800228)
-#define SHARD_CORNERS ((SVECTOR**)0x1F800248)
+typedef struct {
+    SVECTOR vertices[5]; // the corners of the face relative to its middle; the last one is the middle
+    MATRIX matrix;
+    SVECTOR* corners[4]; // in the vertex pool
+} ShardWork;
+
+#define SHARD_WORK ((ShardWork*)0x1F800200)
 
 void* MagicAddLandingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MATRIX* view,
                             MagicShard* shard);

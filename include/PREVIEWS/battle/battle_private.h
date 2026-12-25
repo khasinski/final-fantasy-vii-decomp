@@ -1575,9 +1575,6 @@ enum BattleStageHideFlags {
 #define BATTLE_CAMERA_BUFFER ((u_long*)0x801A0000)
 #define PLAYER_MODEL_SIZE 0xF000
 
-// Added to the CLUT field of every primitive of a model: one line of the video memory
-#define CLUT_ROW 64
-
 #define NEXT_BATTLE_OPENING_CAMERA 84
 #define NO_PLAYER_MODEL_FILE 200
 #define BACK_ROW_DISTANCE 516

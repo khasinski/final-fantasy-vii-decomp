@@ -18,7 +18,7 @@ extern s32 g_MagicFlashHeights[FLASH_COUNT];
 
 void* MagicDrawG3Model(TifaDrawCtx* ctx, s32 depthCue);
 
-// A drop of water that shoots up from the ground, slows down and fades out.
+// A drop of water that shoots up, slows down and fades out.
 void MagicDrawRiseDrop(void) {
     TifaBlowDrop* effect = &CURRENT_EFFECT->drop;
     CVECTOR* color;
@@ -31,7 +31,7 @@ void MagicDrawRiseDrop(void) {
         return;
     }
     if (effect->frame >= 2) {
-        shade = -0x80 - ((effect->frame - 2) << 4);
+        shade = -0x80 - ((effect->frame - 2) << 4); // from 0x80 down, in a byte the same as -0x80
     } else {
         shade = 0x80;
     }
@@ -117,7 +117,7 @@ void MagicDrawSplashCrown(void) {
     }
 }
 
-// The dolphin of Dolphin Blow: it leaps up, bends and dives from the eighth frame on.
+// The dolphin of Dolphin Blow: it leaps up and bends. From frame 8 on its nose tips down while it sinks slowly.
 void MagicDrawDolphin(void) {
     SVECTOR rot;
     MATRIX mat;
@@ -176,8 +176,9 @@ void MagicDrawDolphin(void) {
     }
 }
 
-// Dolphin Blow: the dolphin leaps out of the ground behind Tifa, drops rise around it and flashes mark the hit.
-// Every spawn works out its distance behind Tifa again; with one shared value the registers differ.
+// Dolphin Blow: the dolphin leaps out of the ground in front of Tifa and towards Tifa, drops rise around it and flashes
+// mark the hit. A model faces against (rsin, rcos) of its turn, so a negative distance lies in front of it. Every spawn
+// works out the distance again; with one shared value the registers differ.
 void MagicTifaDolphinBlow(void) {
     TifaEffect* effect;
     TifaEffect* spawned;
@@ -187,7 +188,7 @@ void MagicTifaDolphinBlow(void) {
     s32 height;
     s32 speed;
     s32 accel;
-    s32 i;
+    s32 i; // also the turn of Tifa: the original has both in one variable
 
     if (g_BattlePaused) {
         return;
@@ -208,6 +209,7 @@ void MagicTifaDolphinBlow(void) {
         dist = -(size * 300 / 256);
         spawned->dolphin.pos.vx = g_MagicCasterPos.vx + ((dist * rsin(i)) >> 12);
         spawned->dolphin.pos.vz = g_MagicCasterPos.vz + ((dist * rcos(i)) >> 12);
+        // Original bug: nothing has set the height, it is what the last effect left in the slot.
         spawned->dolphin.pos.vy -= size * 400 / 256;
         spawned->dolphin.velX = (g_MagicCasterPos.vx - spawned->dolphin.pos.vx) / 20;
         spawned->dolphin.velY = -(size * 480) / 256;

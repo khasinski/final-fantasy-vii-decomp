@@ -1,7 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa_attack.h"
 
-// The foot describes a circle about the body.
+// The foot describes a circle about the body. Both edges are the same line here, so the trail, from half the radius
+// outwards, is drawn twice in the same place.
 void MagicDrawSomersaultTrail(void) {
     TifaDrawCtx* ctx = TIFA_CTX;
     TifaTrailEffect* effect = &CURRENT_EFFECT->trail;
@@ -105,7 +106,7 @@ void MagicUpdateSomersault(void) {
         added->sparks.duration = 8;
         added->sparks.sparkDuration = 5;
         for (i = 0; i < SPARK_COUNT; i++) {
-            SPARKS[i].active = 0;
+            g_MagicSparks[i].active = 0;
         }
     }
     if (effect->frame == 12 || effect->frame == 13) {

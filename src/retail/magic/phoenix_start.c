@@ -18,10 +18,10 @@ void MagicInit(s32 targets, s32 caster) {
     if (center.vz > g_BattleModels[caster].rootTrans.vz) {
         g_MagicLocal.t[2] = center.vz - SUMMON_DISTANCE;
     } else {
-        g_MagicAngles.vy = 0x800;
+        g_MagicPlaceAngle.vy = 0x800;
         g_MagicLocal.t[2] = center.vz + SUMMON_DISTANCE;
     }
-    RotMatrixYXZ(&g_MagicAngles, &g_MagicLocal);
+    RotMatrixYXZ(&g_MagicPlaceAngle, &g_MagicLocal);
     if (rand() & 0x100) {
         MagicSpawnCamera(g_MagicCameraScriptA, &g_MagicLocal, caster);
     } else {

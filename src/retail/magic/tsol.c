@@ -2,7 +2,7 @@
 #include "effect.h"
 #include "attack_target.h"
 
-#define SPARK_COUNT 6
+#define SPARK_COUNT 6 // one for each soldier
 #define MARCH_START 26
 #define MARCH_FRAMES 13
 #define SHOT_FRAME 58
@@ -10,14 +10,14 @@
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos; // pad: the way the soldier faces
+    SVECTOR pos; // pad: the way the soldiers face
     s16 speedX;
     s16 pad0E;
     s16 speedZ;
     s16 pad12[7];
-} MagicSoldierEffect;
+} MagicSoldiersEffect;
 
-extern MagicSoldierEffect g_BattleEffectSlots[];
+extern MagicSoldiersEffect g_BattleEffectSlots[];
 extern BattleSpriteDesc g_MagicSpark;
 extern s32 g_MagicSparkStates[SPARK_COUNT]; // 0: over, 1: not begun, else the column of the texture and the frame
 extern s32 g_MagicSparkOffsets[SPARK_COUNT];
@@ -28,9 +28,10 @@ extern SVECTOR g_MagicCasterPos;
 extern MATRIX g_MagicMatrix;
 extern MATRIX g_MagicView;
 
-// The sparks at the gun: each begins by chance and shows one picture for two frames.
+// A spark at the gun of each soldier: it begins by chance, in frame 3 at the latest, and shows one picture for two
+// frames. One that begins in frame 3 is cut off after the first.
 void MagicDrawSparks(void) {
-    MagicSoldierEffect* effect = CURRENT_EFFECT;
+    MagicSoldiersEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;
     s32 chance;
     s32 i;
@@ -70,9 +71,9 @@ void MagicDrawSparks(void) {
     }
 }
 
-// The toy soldier marches three steps from the caster and shoots.
-void MagicUpdateSoldier(void) {
-    MagicSoldierEffect* effect;
+// The six toy soldiers, one model, march three steps towards the targets and shoot.
+void MagicUpdateSoldiers(void) {
+    MagicSoldiersEffect* effect;
     BattleEvent* event;
     s32 i;
 
@@ -118,9 +119,9 @@ void MagicUpdateSoldier(void) {
     effect->frame++;
 }
 
-// Puts the soldier in front of the caster, with the way to the targets.
+// Puts the soldiers in front of the caster, facing the targets.
 void MagicBeginAnimation(void) {
-    MagicSoldierEffect* effect = CURRENT_EFFECT;
+    MagicSoldiersEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     VECTOR scale;
     s32 angle;
@@ -131,7 +132,7 @@ void MagicBeginAnimation(void) {
     BattleEntityGetCenter(g_MagicTargets, &g_MagicTargetPos);
     angle = ratan2(g_MagicCasterPos.vx - g_MagicTargetPos.vx, g_MagicCasterPos.vz - g_MagicTargetPos.vz);
     angle = 0x800 - angle;
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSoldier)];
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSoldiers)];
     effect->pos = g_MagicCasterPos;
     effect->pos.vx -= (rsin(angle) * 330) >> 12;
     effect->pos.vy = 0;

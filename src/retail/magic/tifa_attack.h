@@ -5,16 +5,6 @@
 
 #define SPARK_COUNT 100
 #define ROCK_MODELS 3
-#define SPARKS ((TifaSpark*)g_MagicTexEnd)
-
-typedef struct {
-    s16 active;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 red; // added to the colour
-    s16 size;
-} TifaSpark;
 
 extern s32 g_MagicRockSizes[ROCK_MODELS];
 extern s32 g_MagicRockScales[ROCK_MODELS];
@@ -44,9 +34,9 @@ static inline void MagicDrawTrail(TifaDrawCtx* ctx, MagicTrail* middle, MagicTra
     s32 count;
 
     ctx->u.trail[0].far.word = 0x201010;
-    ctx->u.trail[0].color = ctx->u.trail[0].cur = 0x60000;
+    ctx->u.trail[0].color.word = ctx->u.trail[0].cur.word = 0x60000;
     ctx->u.trail[1].far.word = 0x785858;
-    ctx->u.trail[1].color = ctx->u.trail[1].cur = 0x280202;
+    ctx->u.trail[1].color.word = ctx->u.trail[1].cur.word = 0x280202;
     i = middle->read;
     count = middle->count - 1;
     MagicProjectTri(ctx, left->points[i], right->points[i], middle->points[i]);
@@ -70,7 +60,7 @@ static inline void MagicDrawTrail(TifaDrawCtx* ctx, MagicTrail* middle, MagicTra
     }
 }
 
-// Takes the oldest points away.
+// Takes the oldest point of each line away.
 static inline void MagicShortenTrail(MagicTrail* middle, MagicTrail* left, MagicTrail* right) {
     middle->read++;
     left->read++;

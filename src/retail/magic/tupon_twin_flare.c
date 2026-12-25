@@ -26,7 +26,7 @@ void MagicDrawTwinFlare(void) {
         }
     }
     SetFarColor(0, 0, 0);
-    MagicSetSpriteMatrix(&effect->pos, (s16)scale, 0);
+    MagicSetSpriteMatrix(&effect->pos, (s16)scale, 0); // the compiler needs both casts
     g_BattlePrim = BattleModelAddPrims(&g_MagicFlareModel, &g_cDb->otFront[1], 0, g_BattlePrim);
     MagicSetSpriteMatrix(&effect->velocity, (s16)scale, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicFlareModel, &g_cDb->otFront[1], 0, g_BattlePrim);

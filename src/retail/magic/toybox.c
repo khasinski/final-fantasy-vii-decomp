@@ -3,33 +3,49 @@
 #include "attack_target.h"
 #include "geometry.h"
 
-// A toy falls on the targets: a hammer that swings from the caster's side, or one of three that
-// drop from above: a weight, a figure and a house. Stars or dust fly off where it lands.
+// A hammer swings down on the targets from the caster's side, or one of three toys drops on them from above: a weight,
+// a fat chocobo or a house. Flashes fly off where the hammer lands, dust where a toy does.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    s16 angle; // of the dust: the outer radius of the ring it starts in, of the stars: the middle one
-    s16 spin;  // of the dust: the inner radius, of the stars: half the width of the ring
+    s16 angle; // of the hammer in its swing; of a toy: the way it faces
+    s16 spin;
     s16 yaw;
     s16 size;
-    s16 growth; // of a burst: its speed
-    s16 offset;
-    s16 fall;
+    s16 growth;
+    s16 offset; // of the hammer: from the targets towards the caster; of a toy: its height, negative above the ground
+    s16 fall;   // of the hammer: its height; of a toy: its speed
     s16 pad1A[3];
 } MagicToyEffect;
+
+// The ring that flashes or dust start in, or one of them.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 radius; // of the ring: for the dust the outer one, for the flashes the middle one
+    s16 inner;  // for the dust the inner radius, for the flashes half the width of the ring
+    s16 pad10;
+    s16 scale;
+    s16 speed;     // of what starts in the ring
+    s16 velocityX; // of a flash or a puff of dust
+    s16 velocityZ;
+    s16 pad1A[3];
+} MagicRingEffect;
 
 extern MagicToyEffect g_BattleEffectSlots[];
 extern s32 g_MagicHammerModel[];
 extern s32 g_MagicToyModel1[];
 extern s32 g_MagicToyModel2[];
 extern s32 g_MagicToyModel3[];
-extern BattleSpriteDesc g_MagicStar;
+extern BattleSpriteDesc g_MagicBurst;
 extern SpriteRenderDesc g_MagicDust;
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicCasterPos;
 extern s32* g_MagicToyModel;
 
+#define LAND_FRAME 6 // of a toy
 #define HIT_FRAME 16
 #define TOY_FRAMES 26
 
@@ -75,53 +91,54 @@ void MagicDrawToy(void) {
         if (effect->frame == HIT_FRAME) {
             HIT_TARGETS();
         }
-        if (effect->frame < 6) {
+        if (effect->frame < LAND_FRAME) {
             effect->offset += effect->fall;
         }
-        if (effect->frame == 6) {
+        if (effect->frame == LAND_FRAME) {
             BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xA6);
         }
         effect->frame++;
     }
 }
 
-// Both fly level, by offset and fall for each frame.
-void MagicDrawStar(void) {
-    MagicToyEffect* effect = CURRENT_EFFECT;
+// A flash that dies down to brown while it flies off along the ground, as in hanmmer.c.
+void MagicDrawBurst(void) {
+    MagicRingEffect* effect = (MagicRingEffect*)CURRENT_EFFECT;
 
-    g_MagicStar.u = effect->frame * 32;
-    BattleSetBillboardMatrix(&effect->pos, effect->size, 0);
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicStar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicBurst.u = effect->frame * 32;
+    BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 7) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        effect->pos.vx += effect->offset;
-        effect->pos.vz += effect->fall;
+        effect->pos.vx += effect->velocityX;
+        effect->pos.vz += effect->velocityZ;
         effect->frame++;
     }
 }
 
 void MagicDrawDust(void) {
-    MagicToyEffect* effect = CURRENT_EFFECT;
+    MagicRingEffect* effect = (MagicRingEffect*)CURRENT_EFFECT;
 
     g_MagicDust.frameIndex = effect->frame;
-    BattleSetBillboardMatrix(&effect->pos, effect->size, 0);
+    BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 11) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        effect->pos.vx += effect->offset;
-        effect->pos.vz += effect->fall;
+        effect->pos.vx += effect->velocityX;
+        effect->pos.vz += effect->velocityZ;
         effect->frame++;
     }
 }
 
-#define BURST(function, draw, firstFrame, radius)                                                                      \
+// In four frames a dozen each start at a random place of the ring and fly outwards.
+#define UPDATE_RING(function, draw, firstFrame, radius)                                                                \
     void function(void) {                                                                                              \
-        MagicToyEffect* effect = CURRENT_EFFECT;                                                                       \
-        MagicToyEffect* child;                                                                                         \
+        MagicRingEffect* effect = (MagicRingEffect*)CURRENT_EFFECT;                                                    \
+        MagicRingEffect* child;                                                                                        \
         VECTOR direction;                                                                                              \
         s32 distance;                                                                                                  \
         s32 speed;                                                                                                     \
@@ -132,19 +149,19 @@ void MagicDrawDust(void) {
         }                                                                                                              \
         if (effect->frame >= firstFrame && effect->frame < firstFrame + 4) {                                           \
             for (i = 0; i < 12; i++) {                                                                                 \
-                child = &g_BattleEffectSlots[BattleEffectRegister(draw)];                                              \
+                child = (MagicRingEffect*)&g_BattleEffectSlots[BattleEffectRegister(draw)];                            \
                 direction.vx = rand() % 0x1000 - 0x800;                                                                \
                 direction.vy = 0;                                                                                      \
                 direction.vz = rand() % 0x1000 - 0x800;                                                                \
                 VectorNormal(&direction, &direction);                                                                  \
                 distance = radius;                                                                                     \
-                child->pos.vx = effect->pos.vx + ((distance * direction.vx) >> 12);                                    \
+                child->pos.vx = effect->pos.vx + FIXED_MUL(distance, direction.vx);                                    \
                 child->pos.vy = effect->pos.vy;                                                                        \
-                child->pos.vz = effect->pos.vz + ((distance * direction.vz) >> 12);                                    \
-                child->size = effect->size;                                                                            \
-                speed = effect->growth + rand() % 32;                                                                  \
-                child->offset = (speed * direction.vx) >> 12;                                                          \
-                child->fall = (speed * direction.vz) >> 12;                                                            \
+                child->pos.vz = effect->pos.vz + FIXED_MUL(distance, direction.vz);                                    \
+                child->scale = effect->scale;                                                                          \
+                speed = effect->speed + rand() % 32;                                                                   \
+                child->velocityX = FIXED_MUL(speed, direction.vx);                                                     \
+                child->velocityZ = FIXED_MUL(speed, direction.vz);                                                     \
             }                                                                                                          \
         }                                                                                                              \
         if (effect->frame >= TOY_FRAMES) {                                                                             \
@@ -153,9 +170,13 @@ void MagicDrawDust(void) {
         effect->frame++;                                                                                               \
     }
 
-BURST(MagicUpdateStars, MagicDrawStar, 14, effect->angle - effect->spin + rand() % (effect->spin * 2))
+UPDATE_RING(MagicUpdateBursts, MagicDrawBurst, SWING_END,
+            effect->radius - effect->inner + rand() % (effect->inner * 2))
 
-BURST(MagicUpdateDust, MagicDrawDust, 6, effect->spin + rand() % (effect->angle - effect->spin + 100))
+UPDATE_RING(MagicUpdateDust, MagicDrawDust, LAND_FRAME, effect->inner + rand() % (effect->radius - effect->inner + 100))
+
+// The ring that starts with the hammer or the toy: one variable for both tasks, with two the code differs.
+#define RING ((MagicRingEffect*)effect)
 
 void MagicBeginHammer(void) {
     MagicToyEffect* slots;
@@ -187,16 +208,16 @@ void MagicBeginHammer(void) {
     effect->growth = 0x49B;
     effect->offset = 0x7C9;
     effect->fall = 0x5A0;
-    effect = &slots[BattleEffectRegister(MagicUpdateStars)];
-    effect->pos = center;
-    effect->angle = 0x279;
-    effect->spin = 0x13C;
-    effect->size = 0x39DF;
-    effect->growth = 0x74;
+    effect = &slots[BattleEffectRegister(MagicUpdateBursts)];
+    RING->pos = center;
+    RING->radius = 0x279;
+    RING->inner = 0x13C;
+    RING->scale = 0x39DF;
+    RING->speed = 0x74;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), SFX_HAMMERBLOW);
 }
 
-#define BEGIN_TOY(function, toy, toySize, outer, inner, dustSize, speed)                                               \
+#define BEGIN_TOY(function, toy, toySize, outerRadius, innerRadius, dustSize, dustSpeed)                               \
     void function(void) {                                                                                              \
         MagicToyEffect* slots;                                                                                         \
         MagicToyEffect* effect;                                                                                        \
@@ -214,11 +235,11 @@ void MagicBeginHammer(void) {
         effect->fall = 583;                                                                                            \
         g_MagicToyModel = toy;                                                                                         \
         effect = &slots[BattleEffectRegister(MagicUpdateDust)];                                                        \
-        effect->pos = center;                                                                                          \
-        effect->angle = outer;                                                                                         \
-        effect->spin = inner;                                                                                          \
-        effect->size = dustSize;                                                                                       \
-        effect->growth = speed;                                                                                        \
+        RING->pos = center;                                                                                            \
+        RING->radius = outerRadius;                                                                                    \
+        RING->inner = innerRadius;                                                                                     \
+        RING->scale = dustSize;                                                                                        \
+        RING->speed = dustSpeed;                                                                                       \
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x85);                            \
     }
 

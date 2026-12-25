@@ -9,12 +9,12 @@
 // One node of the line through the middle of the whirlwind.
 typedef struct {
     SVECTOR pos;
-    SVECTOR sway; // phases of the sideways movement
+    SVECTOR sway; // phases of the three angles that turn its way from the axis
     s32 radius;
 } TuponTubeNode;
 
 typedef struct {
-    SVECTOR vec;
+    SVECTOR vec; // first the angles, then the way from the axis
     VECTOR pad08;
     MATRIX mat;
 } TuponTubeSwayWork;
@@ -22,10 +22,8 @@ typedef struct {
 typedef struct {
     SVECTOR center;
     SVECTOR pad08;
-    SVECTOR rings[2][TUBE_SIDES]; // the node before and the current one
-    s32 otz;
-    s32 p;
-    s32 flag;
+    SVECTOR rings[2][TUBE_SIDES]; // the current node and the one before, in turn
+    ProjectWork project;
 } TuponTubeDrawWork;
 
 extern EffectSlot g_BattleEffectSlots[];
@@ -69,7 +67,7 @@ void MagicInitTuponTube(void) {
             u8 u1;
 
             n = j % 8;
-            // Every other half of the four columns is mirrored.
+            // Four sides take the four columns of the texture, the next four take them back in reverse, mirrored.
             if (n < 4) {
                 u0 = uBase + n * 16;
                 u1 = u0 | 15;
@@ -88,7 +86,7 @@ void MagicInitTuponTube(void) {
                 prim->v0 = prim->v1 = vTop;
                 prim->v2 = prim->v3 = vBottom;
                 prim->clut = clut;
-                prim->tpage = TPAGE(1, 1, 960, 0);
+                prim->tpage = PAGE_256(1, 960, 0);
             }
         }
     }
@@ -135,15 +133,15 @@ void MagicDrawTuponTube(s32 angle, s32 level) {
         TUBE_RING(i, cur, j, a, angle);
         for (j = 0; j < TUBE_SIDES; j++) {
             prim = &g_MagicTubePrims[i - 1][j][g_MagicTubeFlip];
-            g_MagicTubeDrawWork->otz =
+            g_MagicTubeDrawWork->project.otz =
                 RotAverage4(&g_MagicTubeDrawWork->rings[cur][j], &g_MagicTubeDrawWork->rings[cur][(j + 1) % TUBE_SIDES],
                             &g_MagicTubeDrawWork->rings[cur ^ 1][j],
                             &g_MagicTubeDrawWork->rings[cur ^ 1][(j + 1) % TUBE_SIDES],
                             (s32*)&prim->x0, (s32*)&prim->x1, (s32*)&prim->x2, (s32*)&prim->x3,
-                            &g_MagicTubeDrawWork->p, &g_MagicTubeDrawWork->flag);
-            if (!(g_MagicTubeDrawWork->flag & GTE_CLIP_FLAGS)) {
+                            &g_MagicTubeDrawWork->project.p, &g_MagicTubeDrawWork->project.flag);
+            if (!(g_MagicTubeDrawWork->project.flag & GTE_CLIP_FLAGS)) {
                 PRIM_WORD(prim->r0) = color;
-                AddPrim(&g_cDb->ot[g_MagicTubeDrawWork->otz >> 2], prim);
+                AddPrim(&g_cDb->ot[g_MagicTubeDrawWork->project.otz >> 2], prim);
             }
         }
     }
@@ -192,7 +190,7 @@ void MagicMoveTuponTube(s32 height, s32 radius, s32 sway, s32 phase) {
         g_MagicTubeNodes[i].pos.vy = -((height * t) >> 12) + (g_MagicTubeSwayWork->vec.vy >> 4);
         g_MagicTubeNodes[i].pos.vz = g_MagicTubeSwayWork->vec.vz + SUMMON_DISTANCE;
         g_MagicTubeNodes[i].radius =
-            (radius * (0x1000 - ((TuponEase(rsin(((t * 0x800) >> 12) + phase), 1) * 0x800) >> 12))) >> 12;
+            (radius * (0x1000 - ((TuponEaseOut(rsin(((t * 0x800) >> 12) + phase), 1) * 0x800) >> 12))) >> 12;
     }
 }
 
@@ -203,7 +201,8 @@ void MagicMoveTuponTube(s32 height, s32 radius, s32 sway, s32 phase) {
 #define TUBE_RADIUS 4000
 #define TUBE_SWAY 1000
 
-// The whirlwind around the targets grows, stays and fades out.
+// The whirlwind around the targets grows, stays and fades out. A bug of the original: the level of the fade is only
+// worked out while the battle runs, so in a pause during the fade the whirlwind is drawn at full brightness.
 void MagicUpdateTuponTube(void) {
     EffectSlot* effect = CURRENT_EFFECT;
     s32 height;
@@ -229,7 +228,7 @@ void MagicUpdateTuponTube(void) {
             height = ((t * 19000) >> 12) + 1000;
             radius = ((t * 3000) >> 12) + 1000;
             sway = ((t * 900) >> 12) + 100;
-            phase = (-((TuponEaseOut(t, 1) << 12) >> 1) >> 12) + 0x800;
+            phase = (-((TuponEaseIn(t, 1) << 12) >> 1) >> 12) + 0x800;
         } else {
             frame -= TUBE_GROW_FRAMES;
             if (frame < TUBE_STAY_FRAMES) {

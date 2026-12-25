@@ -17,7 +17,7 @@ void MagicRenderGround(SVECTOR* pos, RECT* rect) {
     s32 oy;
     MATRIX* mat;
 
-    if (g_MagicAngles.vy == 0) {
+    if (g_MagicPlaceAngle.vy == 0) {
         g_MagicStageMat[0].t[0] = -pos->vx - g_MagicLocal.t[0];
         g_MagicStageMat[0].t[1] = -pos->vz - g_MagicLocal.t[2];
         g_MagicStageMat[0].t[2] = pos->vy;

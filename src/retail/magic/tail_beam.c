@@ -2,10 +2,11 @@
 #include "tail.h"
 #include "play_sound.h"
 
+// How far from the target the three funnels stand
 #ifdef RETAIL_JP
-#define RING_RADIUS 600
+#define FUNNEL_DISTANCE 600
 #else
-#define RING_RADIUS radius
+#define FUNNEL_DISTANCE radius
 #endif
 
 extern ModelRenderDesc g_MagicBeam;
@@ -22,7 +23,8 @@ extern ModelRenderDesc g_MagicMuzzleGlow;
 extern SVECTOR g_MagicOrigin;
 extern s16 g_MagicTargets;
 
-#define SWEEP_START 0x1000 // from the middle of the targets; the beam ends as far on the other side
+// From the middle of the targets. The sweep covers twice as much, but the last beam is a step short of its end.
+#define SWEEP_START 0x1000
 
 #include "thunder2_spike.c"
 
@@ -61,7 +63,7 @@ void MagicDrawBeam(void) {
     }
 }
 
-// A ring that spreads on the ground and fades.
+// An upright funnel on the ground that widens and fades.
 void MagicDrawFunnel(void) {
 #ifdef RETAIL_JP
     SVECTOR angles;
@@ -96,13 +98,13 @@ void MagicDrawFunnel(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFunnel, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame == RING_FRAMES) {
+        if (effect->frame == FUNNEL_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// Spikes, rings, dust and explosions where the beam has met a target.
+// Spikes, funnels, dust and explosions where the beam has met a target.
 void MagicUpdateHit(void) {
     MATRIX rotation;
     SVECTOR angles;
@@ -150,9 +152,9 @@ void MagicUpdateHit(void) {
         radius = g_BattleModels[effect->target].collisionRadius;
 #endif
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFunnel)];
-        child->pos.vx = effect->velocity.vx + ((rsin(i * (0x1000 / 3)) * RING_RADIUS) >> 12);
+        child->pos.vx = effect->velocity.vx + ((rsin(i * (0x1000 / 3)) * FUNNEL_DISTANCE) >> 12);
         child->pos.vy = 0;
-        child->pos.vz = effect->velocity.vz + ((rcos(i * (0x1000 / 3)) * RING_RADIUS) >> 12);
+        child->pos.vz = effect->velocity.vz + ((rcos(i * (0x1000 / 3)) * FUNNEL_DISTANCE) >> 12);
     }
     if (effect->frame < 6) {
         for (i = 0; i < 2; i++) {
@@ -178,7 +180,7 @@ void MagicUpdateHit(void) {
         BattleQueueTargetImpact(effect->target);
     }
     effect->frame++;
-    if (effect->frame == RING_FRAMES) {
+    if (effect->frame == HIT_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -190,7 +192,7 @@ void MagicUpdateSweep(void) {
     s16 angle;
     s16 i;
     s32 distance;
-    AkaoCmd* command;
+    AkaoCmd* command; // needed by the compiler
     MagicTailEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&g_MagicOrigin, 0x3000, 0);
@@ -284,7 +286,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicTargets = targets;
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)];
-    effect->caster = caster;
+    effect->caster = caster; // never read
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[15], &g_MagicOrigin);
     BattleEntityGetCenter(targets, &effect->pos);
 }

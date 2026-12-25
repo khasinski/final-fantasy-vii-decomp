@@ -3,11 +3,12 @@
 
 #include "effect.h"
 
+// Triangle Attack: a pyramid flies above the target and sinks onto it, then lightning strikes there.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // or the angles, or the target's place
+    SVECTOR velocity; // of a bolt: its angles; of the whole effect: where the target is
     s16 type;
     s16 angle;
     s16 scale;
@@ -17,8 +18,10 @@ typedef struct {
 } MagicTriangleEffect;
 
 #define BURST_SPARKS 4
+#define FLIGHT_START 15 // until then the triangle appears
 #define FLIGHT_FRAMES 5
 #define TRIANGLE_FRAMES 40
+#define RING_FRAMES 20
 #define FLASH_FRAMES 20
 #define UPDATE_FRAMES 80
 

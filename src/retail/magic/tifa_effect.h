@@ -14,7 +14,7 @@ typedef struct {
     s16 pad1A[3];
 } TifaStartEffect;
 
-// What the updates of the attacks and the pictures that they start keep in a slot.
+// The updates of Beat Rush, Somersault, Waterkick and Dolphin Blow, and the short pictures of a hit
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -28,15 +28,15 @@ typedef struct {
     s16 pad1C[2];
 } TifaHitEffect;
 
-// A model or a picture that grows and fades.
+// A model or a picture that grows and fades. Also the updates of the other three attacks
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos; // pad: the height of a ring of Final Heaven
-    s16 scale; // for the shell of Meteor Strike and its update a length
+    SVECTOR pos; // pad: the vertical scale of a ring of Final Heaven
+    s16 scale; // a length for the fall shell and the updates of Meteor Strike and Final Heaven
     s16 scaleVel;
     s16 rotY;
-    s16 rotYVel; // of a shockwave: how slowly it stops
+    s16 rotYVel; // of a damped shockwave: how slowly it stops
     s16 target;
     s16 clut;
     s16 duration;
@@ -61,7 +61,8 @@ typedef struct {
     s16 fadeStart; // never read: only the shadow shrinks at the end
 } TifaDebrisEffect;
 
-// Draws a trail of three lines of points: two edges and the middle. The effect ends when no points are left.
+// Draws a trail of three lines of points: the middle and two edges. The effect ends when no points are left,
+// that of the Waterkick in frame 12 at the latest.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -103,10 +104,10 @@ typedef struct {
 typedef struct {
     s16 startFrame;
     s16 frame;
-    s16 pad4[4];
+    s16 pad04[4];
     s16 scale;
     s16 step;
-    s16 angle;
+    s16 angle; // of the pulse
     s16 pad12[7];
 } TifaChargeOrbEffect;
 
@@ -195,7 +196,7 @@ typedef struct {
     s16 scale;
     s16 pad16[3];
     s16 duration;
-    s16 delay;
+    s16 delay; // counts as a part of the duration
 } TifaBlowDrop;
 
 // The slot of g_BattleEffectSlots, by task

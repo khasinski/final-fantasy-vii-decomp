@@ -22,7 +22,8 @@ extern s16 g_MagicBoltDirections[12];
 void MagicDrawBolt(void);
 void MagicDrawTriangle(void);
 
-// Two rings turning against each other on the ground.
+// Two columns of lightning, one inside the other, that stand on the ground and turn against each other. The level rises
+// in eight frames and falls in seven, so it ends at 1 instead of 0.
 void MagicDrawRings(void) {
     MATRIX matrix;
     SVECTOR angles;
@@ -65,7 +66,7 @@ void MagicDrawRings(void) {
             g_MagicRingLevel--;
         }
         effect->frame++;
-        if (effect->frame == FLASH_FRAMES) {
+        if (effect->frame == RING_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -96,7 +97,7 @@ void MagicDrawFlash(void) {
     }
 }
 
-// The triangle, then rings and flash at the target, and at last a pulse with webs of light and sparks.
+// The triangle, then rings and flash at the target, and at last webs of light and sparks with a pulse.
 void MagicUpdatePath(void) {
     MATRIX rotation; // unused, like the two below: for children that fly off in all directions
     SVECTOR angles; // the original reserves this space

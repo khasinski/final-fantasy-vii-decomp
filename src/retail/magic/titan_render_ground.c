@@ -13,14 +13,17 @@ extern DR_AREA g_MagicDrawArea;
 extern DR_OFFSET g_MagicDrawOffset;
 extern u16 g_MagicDrawOffsetPos[2];
 
-// Draws the ground of the stage around "pos" from above into another part of the video memory. The plate of ground
-// takes it from there as its texture. The primitives go into the list in reverse.
+// Draws the ground of the stage, seen from above, into another part of the video memory. The ground that breaks and the
+// plate take it from there as their texture. "pos" is relative to the summon, its y the height of the camera. The
+// primitives go into the list in reverse.
+// Original bug: a sign is wrong, that of z in the first case and that of x in the other. Unless it is 0, another spot
+// is drawn.
 void MagicRenderGround(SVECTOR* pos, RECT* area) {
     MATRIX* view;
     s32 ox;
     s32 oy;
 
-    if (g_MagicAngles.vy == 0) {
+    if (g_MagicPlaceAngle.vy == 0) {
         g_MagicTopView.t[0] = -pos->vx - g_MagicPos.vx;
         g_MagicTopView.t[1] = -pos->vz - g_MagicPos.vz;
         g_MagicTopView.t[2] = pos->vy;
@@ -62,7 +65,7 @@ void MagicDrawPage(void) {
     setXY4(prim, 0, 0, 0x60, 0, 0, 0x80, 0x60, 0x80);
     setUV4(prim, 0, 0, 0xC0, 0, 0, 0xFF, 0xC0, 0xFF);
     prim->tpage = TPAGE(2, 0, 768, 0);
-    AddPrim(&g_cDb->ot[4101], prim);
+    AddPrim(&g_cDb->otFront[1], prim);
     g_BattlePrim = prim + 1;
     effect->frame++;
 }

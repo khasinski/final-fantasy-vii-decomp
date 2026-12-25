@@ -93,11 +93,6 @@ typedef struct {
     MATRIX parent;
 } IceWork;
 
-typedef struct {
-    VECTOR edges[2];
-    VECTOR normal;
-} FaceWork;
-
 extern MagicSivaEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView; // of the scene, not the battlefield
 extern MagicForce* g_MagicForces;

@@ -4,8 +4,8 @@
 extern ModelRenderDesc g_MagicBurst;
 extern s32 g_MagicBurstDomeModel[];
 extern s32 g_MagicBurstRingModel[];
-extern SpriteRenderDesc g_MagicPillarGlow;
-extern s32 g_MagicPillarLevel;
+extern SpriteRenderDesc g_MagicBurstGlow;
+extern s32 g_MagicBurstLevel;
 extern VECTOR g_MagicBurstScale;
 extern SpriteRenderDesc g_MagicSpark;
 extern SpriteAnim* g_MagicSparkAnims[2];
@@ -19,13 +19,14 @@ extern VECTOR g_MagicBallScale;
 
 void MagicDrawBolt(void);
 
+// A dome and the ring around its foot grow on the ground, with a flickering glow in the middle, and fade.
 void MagicDrawBurst(void) {
     MATRIX world;
     MATRIX view;
     SVECTOR angles;
     MagicBreathEffect* effect = CURRENT_EFFECT;
 
-    g_MagicPillarLevel = effect->frame >= 20 ? PILLAR_FRAMES - effect->frame : 8;
+    g_MagicBurstLevel = effect->frame >= 20 ? BURST_FRAMES - effect->frame : 8;
     angles.vx = angles.vz = 0;
     angles.vy = effect->frame << 6;
     RotMatrixYXZ(&angles, &world);
@@ -37,21 +38,22 @@ void MagicDrawBurst(void) {
     CompMatrix(&g_BattleWorldView.m, &world, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicBurst.color = g_MagicPillarLevel * 0x80 / 8;
+    g_MagicBurst.color = g_MagicBurstLevel * 0x80 / 8;
     g_MagicBurst.model = g_MagicBurstDomeModel;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     g_MagicBurst.model = g_MagicBurstRingModel;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, (s16)(effect->frame % 2 * 0x400 + 0x1000), 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPillarGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurstGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame == PILLAR_FRAMES) {
+        if (effect->frame == BURST_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
+// Lightning that stands upright on the ground where a burst grows.
 void MagicDrawSpark(void) {
     MagicBreathEffect* effect = CURRENT_DETACHED;
 
@@ -61,7 +63,7 @@ void MagicDrawSpark(void) {
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame == PILLAR_FRAMES) {
+        if (effect->frame == BURST_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

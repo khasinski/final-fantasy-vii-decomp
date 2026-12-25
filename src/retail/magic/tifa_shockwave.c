@@ -3,32 +3,32 @@
 
 extern s32 g_MagicShockwaveModel[];
 
-// A ring of light that faces the camera, grows and fades.
+// A ring of light that faces the camera, grows more and more slowly and fades.
 void MagicTifaFlashRing(void) {
     TifaBlastEffect* effect = &CURRENT_EFFECT->blast;
     MATRIX* m;
-    s32 p;
-    u32 base0;
-    u32 out0;
-    u32 base1;
-    u32 out1;
+    s32 fade;
+    TifaColor outer;
+    TifaColor fadedOuter;
+    TifaColor inner;
+    TifaColor fadedInner;
 
     m = BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 3));
 
     if (effect->frame >= effect->fadeStart) {
-        p = FADE_PROGRESS(effect, 0x1000);
+        fade = FADE_PROGRESS(effect, 0x1000);
     } else {
-        p = 0;
+        fade = 0;
     }
 
-    base0 = 0x00785858;
-    base1 = 0x00280202;
+    outer.word = 0x785858;
+    inner.word = 0x280202;
     SetFarColor(0, 0, 0);
-    DpqColor((CVECTOR*)&base0, p, (CVECTOR*)&out0);
-    DpqColor((CVECTOR*)&base1, p, (CVECTOR*)&out1);
+    DpqColor(&outer.rgb, fade, &fadedOuter.rgb);
+    DpqColor(&inner.rgb, fade, &fadedInner.rgb);
 
     if (m->t[2] > 0) {
-        MagicDrawRingQuad(TIFA_CTX, CIRCLE_POINTS, out0, out1);
+        MagicDrawRingQuad(TIFA_CTX, CIRCLE_POINTS, fadedOuter.word, fadedInner.word);
     }
 
     if (effect->frame >= effect->duration) {
@@ -42,7 +42,7 @@ void MagicTifaFlashRing(void) {
     }
 }
 
-// A ring of air on the ground, growing at a constant speed.
+// A flat, level ring of yellow light that grows at a constant speed and fades.
 void MagicDrawShockwave(void) {
     SVECTOR rot;
     MATRIX mat;

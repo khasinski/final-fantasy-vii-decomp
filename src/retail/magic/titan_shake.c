@@ -12,6 +12,7 @@ typedef struct {
 extern TitanShakeEffect g_BattleEffectSlots[];
 extern TitanShakeEffect* g_MagicShakeEffect;
 
+// Moves the camera up and down in turn, by "decay" less each time.
 void MagicShakeView(void) {
     TitanShakeEffect* effect = CURRENT_EFFECT;
 
@@ -33,6 +34,7 @@ void MagicShakeView(void) {
     }
 }
 
+// Starts or changes the shaking; a height of 0 ends it.
 void MagicSetShake(s32 height, s32 decay) {
     if (height != 0) {
         if (g_MagicShakeEffect == NULL) {

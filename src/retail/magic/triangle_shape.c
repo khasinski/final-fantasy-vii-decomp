@@ -7,7 +7,8 @@ extern ModelRenderDesc g_MagicTriangleShade;
 extern s32* g_MagicTriangleModels[6];
 extern ModelRenderDesc g_MagicCorner;
 
-// The triangle flickers up, flies to the target, spins and shrinks onto it.
+// The triangle, a pyramid with three-sided faces, flickers up, flies above the target, turns there and shrinks as it
+// sinks onto it. In its last two frames the scale is below 0: it grows again, turned inside out.
 void MagicDrawTriangle(void) {
     MATRIX rotation;
     MATRIX view;
@@ -19,7 +20,7 @@ void MagicDrawTriangle(void) {
     s16 i;
     MagicTriangleEffect* effect = CURRENT_EFFECT;
 
-    if (effect->frame >= 15 || !(effect->frame % 2)) {
+    if (effect->frame >= FLIGHT_START || !(effect->frame % 2)) {
         angles.vx = effect->angle;
         angles.vy = effect->angle + 0x800;
         angles.vz = 0;
@@ -62,16 +63,16 @@ void MagicDrawTriangle(void) {
         }
     }
     if (!g_BattlePaused) {
-        if (effect->frame < 15) {
+        if (effect->frame < FLIGHT_START) {
             g_MagicTriangleLevel += 8;
         }
-        if (effect->frame >= 15 && effect->frame < 20) {
+        if (effect->frame >= FLIGHT_START && effect->frame < FLIGHT_START + FLIGHT_FRAMES) {
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vy += effect->velocity.vy;
             effect->pos.vz += effect->velocity.vz;
             effect->angle += 0x80;
         }
-        if (effect->frame >= 20 && effect->frame < 25) {
+        if (effect->frame >= FLIGHT_START + FLIGHT_FRAMES && effect->frame < 25) {
             effect->angle += 0x80;
         }
         if (effect->frame >= 25) {

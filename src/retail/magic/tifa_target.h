@@ -10,10 +10,10 @@
 
 extern SVECTOR g_MagicTargetHomeRot;
 extern u8 g_MagicTargetFlags;
-extern SVECTOR g_MagicTargetMove; // pad: falls the other way, never read; for Final Heaven vy is its height
-extern s32 g_MagicLinkedModels[10];
+extern SVECTOR g_MagicTargetMove; // for Final Heaven only vy, its height; pad, never read: it turns the other way
+extern s32 g_MagicLinkedModels[NUM_BATTLE_ACTOR];
 extern s32 g_MagicLinkedCount;
-extern u8 g_MagicLinkedFlags[10];
+extern u8 g_MagicLinkedFlags[NUM_BATTLE_ACTOR]; // by model, not by place in the list
 
 // Macros and not functions, because the original keeps the counter in one variable of the caller.
 #define SAVE_TARGET(target)                                                                                            \

@@ -584,6 +584,9 @@ enum BattleModelDeathTypeBits {
     DEATH_TYPE_HAS_WEAPON = 0x80,
 };
 
+// Added to the CLUT field of every primitive of a model: one line of the video memory
+#define CLUT_ROW 64
+
 typedef struct {
     s16 modelId;
     s16 animId;

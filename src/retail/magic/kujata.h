@@ -19,12 +19,6 @@ typedef struct {
     MATRIX rotMat;
 } KujataCrystalWork;
 
-typedef struct {
-    VECTOR edgeA;
-    VECTOR edgeB;
-    VECTOR normal;
-} KujataNormalWork;
-
 #define KUJATA_SUMMON_Z -5000 // where the summon appears: on the side of the caster, the targets are at 0
 #define KUJATA_WAVE_RINGS 32
 #define KUJATA_WAVE_SECTORS 16
@@ -160,7 +154,7 @@ extern ModelRenderDesc g_MagicCrystalModel;
 extern s32 g_MagicCrystalData[]; // the model of the crystal
 extern KujataCrystalWork* g_MagicGatherWork;
 extern KujataCrystalWork* g_MagicCrystalWork;
-extern KujataNormalWork* g_MagicNormalWork;
+extern FaceWork* g_MagicNormalWork;
 extern SpriteRenderDesc g_MagicGatheringGlint;
 extern SpriteRenderDesc g_MagicShardGlint;
 extern ModelRenderDesc g_MagicFireFlashModel;

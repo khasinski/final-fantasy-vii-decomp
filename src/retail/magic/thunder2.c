@@ -3,7 +3,7 @@
 
 #define STRIKE_FRAMES 10 // until the bolt reaches the target
 
-// Where the bolt strikes moves from the caster to the target and throws up debris.
+// The place where the bolt strikes moves from the caster to the target and a little past it, and throws up debris.
 void MagicUpdateStrike(void) {
     MagicTailEffect* effect = CURRENT_EFFECT;
     MagicTailEffect* child;
@@ -35,7 +35,8 @@ void MagicUpdateStrike(void) {
     }
 }
 
-// Sends the strike to the target and bursts there: spikes, shockwaves, dust and flashes.
+// Sends the strike to the target, whose place is in velocity. There it bursts: spikes, three funnels of light and dust,
+// then flashes and arcs of lightning.
 void MagicUpdatePath(void) {
     SVECTOR velocity;
     SVECTOR angles;
@@ -69,7 +70,7 @@ void MagicUpdatePath(void) {
             velocity.vy = (rsin(angle) * 160) >> 12;
             velocity.vz = 0;
             angles.vx = angles.vz = 0;
-            child->type = angles.vy = i * 0x1000 / 16;
+            child->type = angles.vy = i * 0x1000 / 16; // a quarter of the circle stays empty
             RotMatrixYXZ(&angles, &rotation);
             rotation.t[0] = rotation.t[1] = rotation.t[2] = 0;
             SetRotMatrix(&rotation);
@@ -91,7 +92,7 @@ void MagicUpdatePath(void) {
             child->pos.vy = -rand() % 500;
             child->pos.vz = effect->velocity.vz + rand() % 1600 - 800;
         }
-        BattlePlaySoundAtActor(0x7C, effect->target, 0);
+        BattlePlaySoundAtActor(SFX_EXPLOSION, effect->target, 0);
     }
     if (effect->frame >= 27 && effect->frame < 34) {
         child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSequence)];

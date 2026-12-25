@@ -93,6 +93,7 @@ void MagicFlySummonPast(void) {
     frame = effect->frame;
     if (frame < 10) {
         progress = (frame << 12) / 10;
+        // TuponEaseOut, and below TuponEaseIn, but the inline functions give other code
         for (i = 0; i < 1; i++) {
             progress /= 4;
             progress = rsin(progress);

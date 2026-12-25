@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "timedmg.h"
 
+#define CLOCK_FRAME 4 // the stage is dark
+
 // Darkens the stage, starts the clock and the ripples and hits the target when the clock begins to disappear.
 void MagicUpdateTimeDmg(void) {
     TimeDmgEffect* effect = CURRENT_EFFECT;
@@ -9,10 +11,10 @@ void MagicUpdateTimeDmg(void) {
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
-            BattleStartStageFade(0x400, 4);
+            BattleStartStageFade(0x400, CLOCK_FRAME);
             g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         }
-        if (effect->frame == 4) {
+        if (effect->frame == CLOCK_FRAME) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRipple)];
             child->pos = effect->pos;
             for (i = 0; i < 4; i++) {
@@ -25,7 +27,7 @@ void MagicUpdateTimeDmg(void) {
             BattleEffectRegister(MagicDrawClockHands);
             BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x181);
         }
-        if (effect->frame == 39) {
+        if (effect->frame == CLOCK_FRAME + CLOCK_OPEN_FRAMES + CLOCK_RUN_FRAMES) {
             BattleQueueTargetImpact(effect->startFrame);
             effect->startFrame = EFFECT_DONE;
         }
@@ -33,7 +35,8 @@ void MagicUpdateTimeDmg(void) {
     }
 }
 
-// Follows the target on the screen and gives the other buffer for the primitives; ends as the last effect.
+// Follows the target on the screen and gives the other buffer for the primitives; ends as the last effect
+// and brings the light back.
 void MagicFlipPage(void) {
     TimeDmgEffect* effect = CURRENT_EFFECT;
 

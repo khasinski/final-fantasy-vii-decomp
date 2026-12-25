@@ -12,10 +12,18 @@ extern ModelRenderDesc g_MagicGround;
 extern ModelRenderDesc g_MagicPit;
 
 #define RISE_FRAMES 10
-#define WHOLE_FRAMES 15
+#define WHOLE_FRAMES 15 // with RISE_FRAMES
 #define FADE_STEP 99
 
-// One flash of dirt
+typedef struct {
+    VECTOR world;
+    long flag;
+    SVECTOR pos;
+} PuffWork;
+
+#define PUFF_WORK ((PuffWork*)0x1F800300)
+
+// One puff of dust
 void MagicDrawPuff(void) {
     MagicTitanEffect* effect = CURRENT_EFFECT;
 
@@ -30,11 +38,11 @@ void MagicDrawPuff(void) {
     }
 }
 
-// Five sparks in a ring around the middle of the pit.
+// Five puffs around the middle of the pit, 500 to 1999 away from it.
 void MagicAddPuffs(void) {
-    VECTOR* world = (VECTOR*)0x1F800300;
-    long* flag = (long*)0x1F800310;
-    SVECTOR* pos = (SVECTOR*)0x1F800314;
+    VECTOR* world = &PUFF_WORK->world;
+    long* flag = &PUFF_WORK->flag;
+    SVECTOR* pos = &PUFF_WORK->pos;
     MagicTitanEffect* puff;
     s32 radius;
     s32 angle;
@@ -57,9 +65,9 @@ void MagicAddPuffs(void) {
     }
 }
 
-// The slot's velocity.vx is the part that the flat shape still has in the ground, velocity.vy its next step.
-// The ground swells, then a quarter of its stones comes loose in each of four frames; they fall back to the ground,
-// stay there and fade.
+// The slot's velocity.vx is the part that the flat shape still has in the ground, velocity.vy its next step. It ends
+// below 0: the ground swells to half more than g_MagicStoneVertices. Then a quarter of its stones comes loose in each
+// of four frames. They fly up, fall back to the ground, where they go on turning and sliding along z, and fade.
 void MagicBreakGround(void) {
     MATRIX* matrix = SCRATCH_MATRIX;
     MagicTitanEffect* effect = CURRENT_EFFECT;
@@ -87,8 +95,8 @@ void MagicBreakGround(void) {
         g_BattlePrim = MagicAddLandingShards(&g_MagicGround, g_cDb->ot, 12, g_BattlePrim, matrix, g_MagicStones);
         SetRotMatrix(matrix);
         SetTransMatrix(matrix);
-        g_BattlePrim = BattleModelAddPrims(&g_MagicPit, &g_cDb->ot[4095], 0, g_BattlePrim);
-        BattleAddDrawModePrim(&g_cDb->ot[4095], BLEND_SUBTRACT);
+        g_BattlePrim = BattleModelAddPrims(&g_MagicPit, OT_BACK, 0, g_BattlePrim);
+        BattleAddDrawModePrim(OT_BACK, BLEND_SUBTRACT);
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -103,10 +111,10 @@ void MagicBreakGround(void) {
                 LoadAverageShort12(&g_MagicFlatVertices[i], &g_MagicStoneVertices[i], effect->velocity.vx,
                                    0x1000 - effect->velocity.vx, &vertices[i]);
             }
-        } else if ((frame -= RISE_FRAMES) < 5) {
+        } else if ((frame -= RISE_FRAMES) < WHOLE_FRAMES - RISE_FRAMES) {
             // It stays raised.
         } else {
-            frame -= 5;
+            frame -= WHOLE_FRAMES - RISE_FRAMES;
             if (frame < 41) {
                 MagicAddPuffs();
             }

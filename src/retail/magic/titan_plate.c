@@ -53,12 +53,12 @@ typedef struct {
 #define BURST_WORK ((BurstWork*)0x1F800000)
 #define TURN_WORK ((PlateTurnWork*)0x1F800000)
 
-// A cloud of dust; it leans the way it goes.
+// A jet of dust; it stays in its place and leans towards "velocity", by 45 to 90 degrees.
 void MagicDrawDust(void) {
     MagicTitanEffect* effect = CURRENT_EFFECT;
 
     BattleMatrixFromDirection(&effect->velocity, &DUST_WORK->matrix);
-    g_MagicDustRotation.vx = effect->roll;
+    g_MagicDustRotation.vx = effect->tilt;
     RotMatrixYXZ(&g_MagicDustRotation, &DUST_WORK->rotation);
     MulMatrix(&DUST_WORK->matrix, &DUST_WORK->rotation);
     DUST_WORK->matrix.t[0] = effect->pos.vx;
@@ -74,13 +74,13 @@ void MagicDrawDust(void) {
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame >= (u8)g_MagicDustFrames.frameCount) {
+        if (effect->frame >= (u8)g_MagicDustFrames.frameCount) { // the code reads a byte
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// Ten clouds a frame along the crack in the ground.
+// Ten jets a frame around the plate where it has come down: the shape of the hole, turned over. They lean outwards.
 void MagicRaiseDust(void) {
     MagicTitanEffect* effect = CURRENT_EFFECT;
     VECTOR* world;
@@ -90,7 +90,7 @@ void MagicRaiseDust(void) {
     SVECTOR* point;
     s32 dx;
     s32 dz;
-    s32 flag;
+    long flag;
     s32 count;
     s32 i;
 
@@ -115,7 +115,7 @@ void MagicRaiseDust(void) {
             pos->vy = 0;
             dz = rand() % 600 - 300;
             pos->vz = point->vz + dz;
-            if (g_MagicAngles.vy == 0) {
+            if (g_MagicPlaceAngle.vy == 0) {
                 dust->velocity.vx = pos->vx;
                 dust->velocity.vy = 0;
                 dust->velocity.vz = -pos->vz;
@@ -124,12 +124,12 @@ void MagicRaiseDust(void) {
                 dust->velocity.vy = 0;
                 dust->velocity.vz = pos->vz;
             }
-            RotTrans(pos, world, (long*)&flag);
+            RotTrans(pos, world, &flag);
             dust->pos.vx = world->vx;
             dust->pos.vy = world->vy;
             dust->pos.vz = world->vz;
             dust->scale = rand() % 10240 + 10240;
-            dust->roll = -(rand() % 512 + 512);
+            dust->tilt = -(rand() % 512 + 512);
         }
         effect->frame++;
         if (effect->frame >= 6) {
@@ -218,15 +218,15 @@ void MagicLiftTargets(SVECTOR* rotation, s32 frame) {
     }
 }
 
-// Thirty sparks around the rim of the hole.
+// Thirty puffs around the rim of the hole.
 void MagicBurst(void) {
     VECTOR* world = &BURST_WORK->world;
     long* flag = &BURST_WORK->flag;
     MagicTitanEffect* effect = CURRENT_EFFECT;
     MagicTitanEffect* puff;
-    s32* rim = g_MagicHoleModel;
-    s32 count = MODEL_VERTEX_COUNT(rim);
-    SVECTOR* points = MODEL_VERTICES(rim);
+    s32* hole = g_MagicHoleModel;
+    s32 count = MODEL_VERTEX_COUNT(hole);
+    SVECTOR* points = MODEL_VERTICES(hole);
     s32 i;
 
     g_MagicBurstMatrix.t[0] = effect->pos.vx;
@@ -252,7 +252,7 @@ void MagicBurst(void) {
 #define BREAK_START (LIFT_FRAMES + HOLD_FRAMES + TURN_FRAMES)
 #define BREAK_FRAMES 15
 #define LIFT_ANGLE 176
-#define RIM_VERTICES 108
+#define PLATE_VERTICES 108
 
 // Lifts the ground under the targets, turns it over and breaks it.
 void MagicTurnGround(void) {
@@ -309,8 +309,8 @@ void MagicTurnGround(void) {
     CompMatrix(&g_BattleWorldView.m, matrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicHole, &g_cDb->ot[4095], 0, g_BattlePrim);
-    BattleAddDrawModePrim(&g_cDb->ot[4095], BLEND_SUBTRACT);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicHole, OT_BACK, 0, g_BattlePrim);
+    BattleAddDrawModePrim(OT_BACK, BLEND_SUBTRACT);
     if (!g_BattlePaused) {
         frame = effect->frame;
         if (frame < BREAK_START - 1) {
@@ -319,7 +319,7 @@ void MagicTurnGround(void) {
             points = g_MagicPlateVertices;
             for (i = 0; i < 2; i++) {
                 added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRock)];
-                RotTrans(&points[rand() % RIM_VERTICES], world, flag);
+                RotTrans(&points[rand() % PLATE_VERTICES], world, flag);
                 added->pos.vx = world->vx;
                 added->pos.vy = world->vy;
                 added->pos.vz = world->vz;

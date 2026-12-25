@@ -1,6 +1,6 @@
 // The body of a function that the overlay holds twice; tifa_arc_trail.c defines PUSH_ARC, its name.
 
-// Moves the end of a trail to a new point. A large turn about the center is filled with points on the arc between.
+// Adds a point to a trail. After a large turn about the center, points on the arc from the last one come before it.
 void PUSH_ARC(MagicTrail* trail, SVECTOR* points, SVECTOR* to, SVECTOR* center, s32 angleStep) {
     SVECTOR unused[3]; // the original reserves this space
     VECTOR from;
@@ -11,7 +11,7 @@ void PUSH_ARC(MagicTrail* trail, SVECTOR* points, SVECTOR* to, SVECTOR* center, 
     s32 i;
     s32 count;
     s32 radius;
-    s32 value;
+    s32 endRadius;
     s32 radiusStep;
     SVECTOR* last;
 
@@ -25,14 +25,14 @@ void PUSH_ARC(MagicTrail* trail, SVECTOR* points, SVECTOR* to, SVECTOR* center, 
         end.vx = to->vx - center->vx;
         end.vy = to->vy - center->vy;
         end.vz = to->vz - center->vz;
-        value = VectorNormal(&end, &end);
-        value = SquareRoot0(value);
+        endRadius = VectorNormal(&end, &end);
+        endRadius = SquareRoot0(endRadius);
         count = MagicGetRotationAxis(&from, &end, &axis) / angleStep;
         if (count >= 2) {
             if (count >= 4) {
                 count--;
             }
-            radiusStep = (value - radius) / count;
+            radiusStep = (endRadius - radius) / count;
             for (i = 1; i < count; i++) {
                 MagicRotateAboutAxis(i * angleStep, &matrix, &axis);
                 ApplyMatrixLV(&matrix, &from, &arm);

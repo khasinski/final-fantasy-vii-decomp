@@ -13,7 +13,7 @@ extern s32 g_TitanPitModel[];
 extern SpriteAnim g_MagicDustFrames;
 extern s32 g_TitanRockModel[];
 
-SVECTOR g_MagicAngles = {0, 0, 0};
+SVECTOR g_MagicPlaceAngle = {0, 0, 0};
 VECTOR g_MagicShardScale = {0x1000, 0x1000, 0x1000};
 s16 g_MagicCameraScriptA[] = {
     CAM_SET_POS(CAM_EYE, 0, -1000, -10000),

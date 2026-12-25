@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-
-// Meteodrive: the target is lifted and thrown over Tifa's shoulder. Impact, dust and a shaking camera.
+// Meteodrive: Tifa turns the target head down and drives it into the ground. First dust at a foot, then a wave,
+// bursts and a shaking picture at the impact.
 void MagicTifaMeteodrive(void) {
     TifaBlastEffect* effect;
     TifaEffect* spawned;

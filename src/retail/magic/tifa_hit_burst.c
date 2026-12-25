@@ -15,21 +15,23 @@ void MagicDrawHitSparks(void) {
     ctx->u.disc.center = 0x523020;
     ctx->u.disc.edge = 0x100402;
     for (i = 0; i < SPARK_COUNT; i++) {
-        if (SPARKS[i].active) {
-            depth = BattleSetBillboardMatrix(&SPARKS[i].pos, SPARKS[i].size, -(SPARKS[i].size >> 3))->t[2];
-            value = SPARKS[i].red + ctx->u.disc.center;
+        if (g_MagicSparks[i].active) {
+            depth = BattleSetBillboardMatrix(
+                        &g_MagicSparks[i].pos, g_MagicSparks[i].size, -(g_MagicSparks[i].size >> 3)
+            )->t[2];
+            value = g_MagicSparks[i].red + ctx->u.disc.center;
             if (depth > 0) {
                 MagicDrawDiscFan(ctx, SPARK_POINTS, value, ctx->u.disc.edge);
             }
             if (!g_BattlePaused) {
-                SPARKS[i].pos.vx += SPARKS[i].velocity.vx;
-                SPARKS[i].pos.vy += SPARKS[i].velocity.vy;
-                SPARKS[i].pos.vz += SPARKS[i].velocity.vz;
-                SPARKS[i].size -= (SPARKS[i].frame << 1);
-                if (SPARKS[i].frame >= effect->sparkDuration) {
-                    SPARKS[i].active = 0;
+                g_MagicSparks[i].pos.vx += g_MagicSparks[i].velocity.vx;
+                g_MagicSparks[i].pos.vy += g_MagicSparks[i].velocity.vy;
+                g_MagicSparks[i].pos.vz += g_MagicSparks[i].velocity.vz;
+                g_MagicSparks[i].size -= (g_MagicSparks[i].frame << 1);
+                if (g_MagicSparks[i].frame >= effect->sparkDuration) {
+                    g_MagicSparks[i].active = 0;
                 }
-                SPARKS[i].frame++;
+                g_MagicSparks[i].frame++;
             }
         }
     }
@@ -41,34 +43,35 @@ void MagicDrawHitSparks(void) {
             size = effect->size * 16;
             for (i = 0; i < effect->spawnCount; i++) {
                 for (j = 0; j < SPARK_COUNT; j++) {
-                    if (!SPARKS[j].active) {
+                    if (!g_MagicSparks[j].active) {
                         break;
                     }
                 }
                 if (j >= SPARK_COUNT) {
                     break;
                 }
-                SPARKS[j].active = 1;
-                SPARKS[j].frame = 0;
-                SPARKS[j].pos = effect->pos;
+                g_MagicSparks[j].active = 1;
+                g_MagicSparks[j].frame = 0;
+                g_MagicSparks[j].pos = effect->pos;
                 ctx->direction.vx = rand() % 4096 - 2048;
                 ctx->direction.vy = rand() % 4096 - 2048;
                 ctx->direction.vz = rand() % 4096 - 2048;
                 VectorNormal(&ctx->direction, &ctx->direction);
                 value = effect->speed + rand() % (effect->speed >> 1);
-                SPARKS[j].velocity.vx = (value * ctx->direction.vx) >> 12;
-                SPARKS[j].velocity.vy = (value * ctx->direction.vy) >> 12;
-                SPARKS[j].velocity.vz = (value * ctx->direction.vz) >> 12;
-                SPARKS[j].red = rand() % 48;
+                g_MagicSparks[j].velocity.vx = (value * ctx->direction.vx) >> 12;
+                g_MagicSparks[j].velocity.vy = (value * ctx->direction.vy) >> 12;
+                g_MagicSparks[j].velocity.vz = (value * ctx->direction.vz) >> 12;
+                g_MagicSparks[j].red = rand() % 48;
                 value = rand() % 2048 + 2560;
-                SPARKS[j].size = (size * value) >> 12;
+                g_MagicSparks[j].size = (size * value) >> 12;
             }
         }
         effect->frame++;
     }
 }
 
-// A ray of light, a triangle that turns about its own direction.
+// A ray of light from g_MagicBurstPos, a triangle that widens outwards. It turns about the long side from there to the
+// tip; with `follow` that side sways as well.
 void MagicDrawHitRay(void) {
     SVECTOR tip;
     SVECTOR corner;
@@ -79,7 +82,7 @@ void MagicDrawHitRay(void) {
     TifaRayEffect* effect = &CURRENT_EFFECT->ray;
     POLY_G3* prim;
     s32 otz;
-    s32 length;
+    s32 length; // also the width and the sway: the original has all three in one variable
 
     length = effect->length;
     tip.vx = g_MagicBurstPos.vx + ((length * effect->direction.vx) >> 12);

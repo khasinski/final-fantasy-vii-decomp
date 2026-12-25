@@ -6,7 +6,6 @@
 #include "../magic/tupon.h"
 
 typedef struct TuponFlipWork TuponFlipWork;
-typedef struct TuponGrainWork TuponGrainWork;
 typedef struct TuponHoleWork TuponHoleWork;
 typedef struct TuponTubeDrawWork TuponTubeDrawWork;
 typedef struct TuponTubeSwayWork TuponTubeSwayWork;
@@ -36,7 +35,7 @@ extern s32 g_TuponDebrisModel3[];
 extern s32 g_TuponSkyDiscModel[];
 
 MATRIX g_MagicPlace = {0};
-SVECTOR g_MagicAngles = {0, 0, 0};
+SVECTOR g_MagicPlaceAngle = {0, 0, 0};
 ModelRenderDesc g_MagicStageModel = {0, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE};
 POLY_FT4 g_MagicMaskPoly = {
@@ -112,7 +111,7 @@ CVECTOR g_MagicFarColors[6] = {
 ModelRenderDesc g_MagicSpiralModel = {
     g_TuponSpiralModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-ModelWork* g_MagicDustWork = (ModelWork*)getScratchAddr(0);
+ModelWork* g_MagicSpiralWork = (ModelWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicWhirlModel = {
     g_TuponWhirlModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
@@ -160,15 +159,15 @@ s32* g_MagicDebrisModels[3] = {g_TuponDebrisModel, g_TuponDebrisModel2, g_TuponD
 ModelWork* g_MagicDebrisWork = (ModelWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicSkyDiscModel = {
     g_TuponSkyDiscModel, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-MATRIX g_MagicGlobeMat = {{{0x4000, 0, 0}, {0, 0x4000, 0}, {0, 0, 0x4000}}, {0, -20000, 7000}};
-MATRIX* g_MagicGlobeWork = (MATRIX*)getScratchAddr(0);
+MATRIX g_MagicSkyDiscMat = {{{0x4000, 0, 0}, {0, 0x4000, 0}, {0, 0, 0x4000}}, {0, SKY_HEIGHT, SUMMON_DISTANCE}};
+MATRIX* g_MagicSkyDiscWork = (MATRIX*)getScratchAddr(0);
 TuponFlipWork* g_MagicFlipWork = (TuponFlipWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicSmokeDescA = {&g_MagicSmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicSmokeDescB = {&g_MagicSmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelWork* g_MagicFallWork = (ModelWork*)getScratchAddr(0);
 s32 g_MagicHoleCount = 0;
 TuponHoleWork* g_MagicHoleWork = (TuponHoleWork*)getScratchAddr(0);
-TuponGrainWork* g_MagicGrainWork = (TuponGrainWork*)getScratchAddr(0);
+ProjectWork* g_MagicGrainWork = (ProjectWork*)getScratchAddr(0);
 // not used
 SVECTOR g_MagicUnusedPos = {0, -3000, 0};
 ModelRenderDesc g_MagicBoneDesc = {0, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};

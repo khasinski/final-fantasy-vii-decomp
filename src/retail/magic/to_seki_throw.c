@@ -2,7 +2,7 @@
 #include "to_seki.h"
 
 extern SpriteRenderDesc g_MagicDust;
-extern s32 g_MagicDustFrames;
+extern s32 g_MagicDustFrames; // frameCount in the animation of g_MagicDust
 extern ModelRenderDesc g_MagicStone;
 extern VECTOR g_MagicStoneScale;
 extern SVECTOR g_MagicStoneAngles;
@@ -41,7 +41,7 @@ void MagicDrawStone(void) {
         RotMatrixYXZ(&g_MagicStoneAngles, &world);
         ScaleMatrix(&world, &g_MagicStoneScale);
         world.t[0] = effect->pos.vx;
-        world.t[1] = effect->pos.vy - (rsin(effect->frame * 102) * 2000 >> 12);
+        world.t[1] = effect->pos.vy - (rsin(effect->frame * (0x800 / FLIGHT_FRAMES)) * 2000 >> 12);
         world.t[2] = effect->pos.vz;
         CompMatrix(&g_BattleWorldView.m, &world, &view);
         SetRotMatrix(&view);

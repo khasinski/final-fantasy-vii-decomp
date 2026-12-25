@@ -36,7 +36,7 @@ extern s32 g_IfleetRingModel[];
 extern SpriteAnim g_IfleetBreathAnim;
 
 SVECTOR* g_MagicGroundBurstSteps = (SVECTOR*)g_IfleetTexture; // reuses TIM buffer after VRAM upload
-SVECTOR g_MagicPlaceAngles = {0, 0, 0};
+SVECTOR g_MagicPlaceAngle = {0, 0, 0};
 s16 g_MagicCameraScript1[] = {
     CAM_SET_POS(CAM_EYE, 0, -5000, 5000),
     CAM_SET_POS(CAM_TARGET, 0, 0, 0),

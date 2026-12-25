@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-
 void MagicTifaCarryTarget(void);
 void MagicDrawFallShell(void);
 void MagicDrawImpactDome(void);
@@ -12,16 +11,16 @@ void MagicDrawShockwaveDamped(void);
 // a crown, two domes and waves rise where it hits the ground.
 void MagicTifaMeteorStrike(void) {
     TifaBlastEffect* effect;
-    TifaBlastEffect* spawned;
-    s32 size;
+    TifaEffect* spawned;
+    s32 size; // of a wave the height above the ground, then the divisor of the scale
 
     if (g_BattlePaused) {
         return;
     }
     effect = &CURRENT_EFFECT->blast;
     if (effect->frame == 0) {
-        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaCarryTarget)].blast;
-        spawned->target = effect->target;
+        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaCarryTarget)];
+        spawned->target.target = effect->target;
     }
     if (effect->frame == 9) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0x15);
@@ -29,53 +28,53 @@ void MagicTifaMeteorStrike(void) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0x21);
     }
     if (effect->frame == 45) {
-        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFallShell)].blast;
+        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFallShell)];
         size = g_BattleModels[effect->target].collisionRadius + 680;
         if (size > MAX_UNIT_RADIUS) {
             size = MAX_UNIT_RADIUS;
         }
-        spawned->scale = effect->scale = size;
-        spawned->target = effect->target;
-        spawned->duration = 5;
+        spawned->blast.scale = effect->scale = size;
+        spawned->blast.target = effect->target;
+        spawned->blast.duration = 5;
     }
     if (effect->frame == 50) {
-        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactDome)].blast;
-        spawned->pos = g_MagicTargetHome;
-        spawned->pos.vy = 0;
-        spawned->scale = spawned->scaleVel = (effect->scale << 12) / 2700;
-        spawned->rotY = rand() % 4096;
-        spawned->rotYVel = rand() % 180 + 262;
-        spawned->clut = 0;
-        spawned->duration = 18;
-        spawned->fadeStart = 12;
-        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactDome)].blast;
-        spawned->pos = g_MagicTargetHome;
-        spawned->pos.vy = 0;
-        spawned->scale = spawned->scaleVel = (effect->scale << 12) / 3300;
-        spawned->rotY = rand() % 4096;
-        spawned->rotYVel = -(rand() % 180 + 262);
-        spawned->clut = 64;
-        spawned->duration = 18;
-        spawned->fadeStart = 12;
-        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactCrown)].blast;
-        spawned->pos = g_MagicTargetHome;
-        spawned->pos.vy = 0;
-        spawned->scale = spawned->scaleVel = (effect->scale << 12) / 3390;
-        spawned->duration = 18;
-        spawned->fadeStart = 12;
+        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactDome)];
+        spawned->blast.pos = g_MagicTargetHome;
+        spawned->blast.pos.vy = 0;
+        spawned->blast.scale = spawned->blast.scaleVel = (effect->scale << 12) / 2700;
+        spawned->blast.rotY = rand() % 4096;
+        spawned->blast.rotYVel = rand() % 180 + 262;
+        spawned->blast.clut = 0;
+        spawned->blast.duration = 18;
+        spawned->blast.fadeStart = 12;
+        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactDome)];
+        spawned->blast.pos = g_MagicTargetHome;
+        spawned->blast.pos.vy = 0;
+        spawned->blast.scale = spawned->blast.scaleVel = (effect->scale << 12) / 3300;
+        spawned->blast.rotY = rand() % 4096;
+        spawned->blast.rotYVel = -(rand() % 180 + 262);
+        spawned->blast.clut = CLUT_ROW; // the next palette
+        spawned->blast.duration = 18;
+        spawned->blast.fadeStart = 12;
+        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactCrown)];
+        spawned->blast.pos = g_MagicTargetHome;
+        spawned->blast.pos.vy = 0;
+        spawned->blast.scale = spawned->blast.scaleVel = (effect->scale << 12) / 3390;
+        spawned->blast.duration = 18;
+        spawned->blast.fadeStart = 12;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTargetHome), SFX_BLAST);
     }
     if (effect->frame >= 50 && effect->frame < 61 && (effect->frame & 1)) {
-        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShockwaveDamped)].blast;
-        spawned->pos.vx = g_MagicTargetHome.vx;
-        spawned->pos.vz = g_MagicTargetHome.vz;
+        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShockwaveDamped)];
+        spawned->blast.pos.vx = g_MagicTargetHome.vx;
+        spawned->blast.pos.vz = g_MagicTargetHome.vz;
         size = (effect->frame - 50) * (rand() % 55 + 190) + 290;
-        spawned->pos.vy = -((effect->scale * size) / 800);
+        spawned->blast.pos.vy = -((effect->scale * size) / 800);
         size = rand() % 300 + 220 + (effect->frame - 50) * (rand() % 25);
-        spawned->scale = spawned->scaleVel = ((effect->scale << 12) / size) / 4;
-        spawned->rotYVel = 5;
-        spawned->duration = 10;
-        spawned->fadeStart = 4;
+        spawned->blast.scale = spawned->blast.scaleVel = ((effect->scale << 12) / size) / 4;
+        spawned->blast.rotYVel = 5;
+        spawned->blast.duration = 10;
+        spawned->blast.fadeStart = 4;
     }
     if (effect->frame == 28 || effect->frame == 58) {
         BattleSpawnFootDust(g_MagicCaster);

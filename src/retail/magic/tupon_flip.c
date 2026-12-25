@@ -12,7 +12,7 @@ extern TuponFlipWork* g_MagicFlipWork;
 extern SVECTOR g_MagicSummonStart; // where the summon stood before the turn
 
 // Turns the whole battlefield over in 10 frames, lets it shake for 10 and turns it back after 100 more. The summon
-// is turned the other way, so that it stays upright.
+// is turned the other way, so that it stays upright, and the camera moves with the battlefield.
 void MagicFlipWorld(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     s32 frame;
@@ -28,7 +28,7 @@ void MagicFlipWorld(void) {
         if (frame < 10) {
             progress = ((frame + 1) << 12) / 10;
             // blended with the linear progress like the moves of the camera scripts
-            eased = TuponEaseOut(progress, 2);
+            eased = TuponEaseIn(progress, 2);
             progress = (eased * 160 + progress * 96) >> 8;
             g_BattleWorldView.rot.vx = (progress * 0x800) >> 12;
         } else {

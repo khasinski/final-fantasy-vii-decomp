@@ -2,6 +2,8 @@
 #include "tupon.h"
 #include "summon_camera.h"
 
+#define TUPON_FILE 3 // TUPON1.LZS, the textures from the turn of the world on
+
 extern TuponEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicFlarePosA;
 extern SVECTOR g_MagicFlarePosB;
@@ -10,7 +12,7 @@ extern s16 g_MagicSavedHeights[NUM_BATTLE_ACTOR];
 extern s16 g_MagicCameraVars[];
 extern s16 g_MagicCameraScript[];
 
-// One white flash while the world turns over
+// One white flash as the world begins to turn over: 4 frames in, 4 frames out
 void MagicFlashWhite(void) {
     TuponEffect* effect = CURRENT_EFFECT;
 
@@ -43,10 +45,10 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 5) < 50) {
             if (frame == 0) {
-                BattleEffectRegister(MagicSpawnTuponDust);
+                BattleEffectRegister(MagicSpawnTuponSpirals);
                 BattleEffectRegister(MagicSpawnTuponWhirl);
                 event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->u.file = 3;
+                event->u.file = TUPON_FILE;
                 event->buffer = g_MagicTextures;
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x21A, 0x21B, 0x21C);
             }
@@ -56,9 +58,9 @@ void MagicUpdateSequence(void) {
             if (frame == 9) {
                 event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
                 event->pos.vx = 0;
-                event->pos.vy = SKY_HEIGHT;
+                event->pos.vy = -20000; // out of sight until MagicShowSummon brings it down
                 event->pos.vz = g_MagicPlace.t[2];
-                event->u.rotY = g_MagicAngles.vy + 0x800;
+                event->u.rotY = g_MagicPlaceAngle.vy + 0x800;
                 BattleEffectRegister(MagicShowSummon);
             }
         } else if ((frame -= 10) < 15) {
@@ -83,6 +85,7 @@ void MagicUpdateSequence(void) {
         } else if ((frame -= 15) < 30) {
             if (frame == 0) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateTuponTube)];
+                // The whirlwind reads neither of the two.
                 child->pos.vx = rand() & 0xFFF;
                 child->pos.vy = rand() & 0xFFF;
                 child->pos.vz = rand() & 0xFFF;
@@ -118,7 +121,7 @@ void MagicUpdateSequence(void) {
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x223, 0x224, 0x225);
             }
             if (frame == 10 && g_BattleHitTargetMask != 0) {
-                MagicAnimationRegister(g_BattleHitTargetMask, 0, 2, (void (*)(s32, s32))MagicDropTarget);
+                MagicAnimationRegister(g_BattleHitTargetMask, 0, 2, MagicDropTarget);
             }
         } else if ((frame -= 45) < 50) {
             if (frame == 25) {
@@ -158,12 +161,12 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicTargets = targets;
     BattleEntityGetCenter(targets, &center);
     if (center.vz < g_BattleModels[caster].rootTrans.vz) {
-        g_MagicAngles.vy = 0x800;
+        g_MagicPlaceAngle.vy = 0x800;
         g_MagicPlace.t[2] = center.vz + SUMMON_DISTANCE;
     } else {
         g_MagicPlace.t[2] = center.vz - SUMMON_DISTANCE;
     }
-    RotMatrixYXZ(&g_MagicAngles, &g_MagicPlace);
+    RotMatrixYXZ(&g_MagicPlaceAngle, &g_MagicPlace);
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         g_MagicSavedHeights[i] = g_BattleModels[i].rootTrans.vy;
     }

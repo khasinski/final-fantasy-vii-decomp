@@ -68,7 +68,7 @@ void MagicDrawBurst(void) {
     }
 }
 
-// A ring of icicles falls; where they hit, a burst, mist and snowflakes fly up.
+// A ring of icicles falls around the target; in its middle a burst spreads, and mist and snowflakes fly up.
 void MagicUpdateTsurara(void) {
     MagicTsuraraEffect* effect = CURRENT_EFFECT;
     MagicTsuraraEffect* child;

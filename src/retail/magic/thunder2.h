@@ -3,7 +3,7 @@
 
 #include "tail.h"
 
-extern SVECTOR g_MagicPathStart;
+extern SVECTOR g_MagicPathStart; // where the attack leaves the caster, PART_ATTACK
 
 void MagicDrawBolt(void);
 void MagicDrawSpike(void);

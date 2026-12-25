@@ -3,7 +3,7 @@
 
 extern TuponEffect g_BattleEffectSlots[];
 
-// One piece of the column of dust: it turns, sinks and shrinks for 15 frames, and spreads out when the column ends.
+// One spiral band of the column: it turns, sinks and shrinks for 15 frames, and spreads out when the column ends.
 void MagicDrawTuponSpiral(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -15,9 +15,9 @@ void MagicDrawTuponSpiral(void) {
         if (t < COLUMN_FADE_FRAMES) {
             t = (t << 12) / COLUMN_FADE_FRAMES;
             g_MagicSpiralModel.color = t;
-            scale = (effect->scale * (((TuponEase(t, 3) * 0x1000) >> 12) + 0x1000)) >> 12;
-            g_MagicDustWork->scale.vx = g_MagicDustWork->scale.vz = scale;
-            g_MagicDustWork->scale.vy = effect->scale;
+            scale = (effect->scale * (((TuponEaseOut(t, 3) * 0x1000) >> 12) + 0x1000)) >> 12;
+            g_MagicSpiralWork->scale.vx = g_MagicSpiralWork->scale.vz = scale;
+            g_MagicSpiralWork->scale.vy = effect->scale;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
@@ -44,19 +44,19 @@ void MagicDrawTuponSpiral(void) {
         }
         t = (effect->frame << 12) / 15;
         scale = (effect->scale * (((t * -0x800) >> 12) + 0x1000)) >> 12;
-        g_MagicDustWork->scale.vx = g_MagicDustWork->scale.vy = g_MagicDustWork->scale.vz = scale;
+        g_MagicSpiralWork->scale.vx = g_MagicSpiralWork->scale.vy = g_MagicSpiralWork->scale.vz = scale;
     }
-    g_MagicDustWork->rotation.vx = effect->rotX << 4;
-    g_MagicDustWork->rotation.vy = effect->rotY << 4;
-    g_MagicDustWork->rotation.vz = effect->rotZ << 4;
-    RotMatrixYXZ(&g_MagicDustWork->rotation, &g_MagicDustWork->matrix);
-    ScaleMatrix(&g_MagicDustWork->matrix, &g_MagicDustWork->scale);
-    g_MagicDustWork->matrix.t[0] = effect->pos.vx;
-    g_MagicDustWork->matrix.t[1] = effect->pos.vy;
-    g_MagicDustWork->matrix.t[2] = effect->pos.vz;
-    CompMatrix(&g_MagicView, &g_MagicDustWork->matrix, &g_MagicDustWork->matrix);
-    SetRotMatrix(&g_MagicDustWork->matrix);
-    SetTransMatrix(&g_MagicDustWork->matrix);
+    g_MagicSpiralWork->rotation.vx = effect->rotX << 4;
+    g_MagicSpiralWork->rotation.vy = effect->rotY << 4;
+    g_MagicSpiralWork->rotation.vz = effect->rotZ << 4;
+    RotMatrixYXZ(&g_MagicSpiralWork->rotation, &g_MagicSpiralWork->matrix);
+    ScaleMatrix(&g_MagicSpiralWork->matrix, &g_MagicSpiralWork->scale);
+    g_MagicSpiralWork->matrix.t[0] = effect->pos.vx;
+    g_MagicSpiralWork->matrix.t[1] = effect->pos.vy;
+    g_MagicSpiralWork->matrix.t[2] = effect->pos.vz;
+    CompMatrix(&g_MagicView, &g_MagicSpiralWork->matrix, &g_MagicSpiralWork->matrix);
+    SetRotMatrix(&g_MagicSpiralWork->matrix);
+    SetTransMatrix(&g_MagicSpiralWork->matrix);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicSpiralModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
@@ -66,8 +66,9 @@ void MagicDrawTuponSpiral(void) {
     }
 }
 
-// Spawns dust at a rate that grows for 60 frames, from one piece in two frames to one in every frame (0x100).
-void MagicSpawnTuponDust(void) {
+// Spawns spirals at a rate that grows for 60 frames, from one in two frames to one in every frame, and keeps it for 25
+// more.
+void MagicSpawnTuponSpirals(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     TuponEffect* child;
     s32 frame;
@@ -88,7 +89,7 @@ void MagicSpawnTuponDust(void) {
         } else {
             frame -= COLUMN_GROW_FRAMES;
             if (frame < 25) {
-                rate = 0x100;
+                rate = ONE_PIECE;
                 height = 0x1000;
                 size = 0x1000;
             } else {

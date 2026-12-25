@@ -24,13 +24,13 @@ void MagicCalcShardBurst(void) {
         SVECTOR* v1 = MODEL_VERTEX(vertices, faces.face->v1);
         SVECTOR* v2 = MODEL_VERTEX(vertices, faces.face->v2);
 
-        g_MagicNormalWork->edgeA.vx = v2->vx - v1->vx;
-        g_MagicNormalWork->edgeA.vy = v2->vy - v1->vy;
-        g_MagicNormalWork->edgeA.vz = v2->vz - v1->vz;
-        g_MagicNormalWork->edgeB.vx = v1->vx - v0->vx;
-        g_MagicNormalWork->edgeB.vy = v1->vy - v0->vy;
-        g_MagicNormalWork->edgeB.vz = v1->vz - v0->vz;
-        OuterProduct0(&g_MagicNormalWork->edgeA, &g_MagicNormalWork->edgeB, &g_MagicNormalWork->normal);
+        g_MagicNormalWork->edges[0].vx = v2->vx - v1->vx;
+        g_MagicNormalWork->edges[0].vy = v2->vy - v1->vy;
+        g_MagicNormalWork->edges[0].vz = v2->vz - v1->vz;
+        g_MagicNormalWork->edges[1].vx = v1->vx - v0->vx;
+        g_MagicNormalWork->edges[1].vy = v1->vy - v0->vy;
+        g_MagicNormalWork->edges[1].vz = v1->vz - v0->vz;
+        OuterProduct0(&g_MagicNormalWork->edges[0], &g_MagicNormalWork->edges[1], &g_MagicNormalWork->normal);
         while (TOO_LONG_TO_NORMALIZE(g_MagicNormalWork->normal.vx) ||
                TOO_LONG_TO_NORMALIZE(g_MagicNormalWork->normal.vy) ||
                TOO_LONG_TO_NORMALIZE(g_MagicNormalWork->normal.vz)) {

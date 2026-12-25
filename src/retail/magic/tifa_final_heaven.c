@@ -31,7 +31,7 @@ void MagicTifaFinalHeaven(void) {
     s32 model;
     s32 level;
     s32 scale;
-    s32 time;
+    s32 time; // the frame, later the duration of a rock
 
     offset.vx = 0;
     offset.vy = 0;
@@ -51,7 +51,7 @@ void MagicTifaFinalHeaven(void) {
     if (effect->frame == 12) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0x241);
     }
-    time = (u16)effect->frame;
+    time = (u16)effect->frame; // the cast is needed by the compiler
     if (time >= 12 && time < 62) {
         for (i = 0; i < 6; i++) {
             if (g_BattleEffectCount >= 90) {
@@ -155,7 +155,7 @@ void MagicTifaFinalHeaven(void) {
             added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHeavenRing)];
             added->blast.pos = effect->pos;
             added->blast.pos.vy = -(i * (spread * 4 + 700) + 500 + rand() % 650);
-            added->blast.pos.pad = 2293; // the height
+            added->blast.pos.pad = 2293; // the vertical scale
             added->blast.scale = added->blast.scaleVel = (value << 12) / 3750;
             added->blast.rotY = rand() % 4096;
             added->blast.rotYVel = rand() % 64 + 46;

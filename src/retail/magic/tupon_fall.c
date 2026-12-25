@@ -7,24 +7,6 @@
 #define HOLE_CORNERS 6
 
 typedef struct {
-    s32 xy;
-    u16 uv;
-    u16 attribute; // CLUT, then texture page
-} GrainCorner;
-
-typedef struct {
-    u32 tag;
-    u32 color;
-    GrainCorner corners[4];
-} GrainPrim; // POLY_FT4 in words
-
-typedef struct {
-    s32 depth;
-    s32 interp;
-    s32 flags;
-} TuponGrainWork;
-
-typedef struct {
     s32 interp;
     s32 flags;
 } TuponHoleWork;
@@ -32,12 +14,13 @@ typedef struct {
 extern TuponEffect g_BattleEffectSlots[];
 extern ModelWork* g_MagicFallWork;
 extern TuponHoleWork* g_MagicHoleWork;
-extern TuponGrainWork* g_MagicGrainWork;
+extern ProjectWork* g_MagicGrainWork;
 extern s32 g_MagicHoleCount;
 extern SVECTOR g_MagicHoles[MAX_HOLES][HOLE_CORNERS];
 
-// Smoke where something hits the sky. Both variants are declared with a result that they never set: with void the
-// compiler would fill the delay slot of the last branch.
+// Smoke where something hits the sky: A in the view of the scene, for a piece of the ground, B in that of the battle,
+// for a target. Both are declared with a result that they never set: with void the compiler would fill the delay slot
+// of the last branch. The cast of frameCount is needed by the compiler too.
 s32 MagicDrawSubSmokeA(MagicParticle* effect) {
     MagicSetSpriteMatrix(&effect->pos, effect->scale, -1000);
     g_MagicSmokeDescA.frameIndex = effect->frame;
@@ -114,18 +97,18 @@ void MagicDrawHoles(void) {
     for (i = 0; i < g_MagicHoleCount; i++) {
         RotTransPers4(&g_MagicHoles[i][1], &g_MagicHoles[i][2], &g_MagicHoles[i][0], &g_MagicHoles[i][3],
                       (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3,
-                      (long*)&g_MagicHoleWork->interp, (long*)&g_MagicHoleWork->flags);
+                      &g_MagicHoleWork->interp, &g_MagicHoleWork->flags);
         if (!(g_MagicHoleWork->flags & GTE_CLIP_FLAGS)) {
-            *(u32*)poly = PRIM_LENGTH(5);
+            poly->tag = PRIM_LENGTH(5);
             PRIM_WORD(poly->r0) = PRIM_POLY_F4 << 24;
             AddPrim(OT_BACK, poly);
             poly++;
         }
         RotTransPers4(&g_MagicHoles[i][0], &g_MagicHoles[i][3], &g_MagicHoles[i][5], &g_MagicHoles[i][4],
                       (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3,
-                      (long*)&g_MagicHoleWork->interp, (long*)&g_MagicHoleWork->flags);
+                      &g_MagicHoleWork->interp, &g_MagicHoleWork->flags);
         if (!(g_MagicHoleWork->flags & GTE_CLIP_FLAGS)) {
-            *(u32*)poly = PRIM_LENGTH(5);
+            poly->tag = PRIM_LENGTH(5);
             PRIM_WORD(poly->r0) = PRIM_POLY_F4 << 24;
             AddPrim(OT_BACK, poly);
             poly++;
@@ -142,23 +125,22 @@ void MagicDrawHoles(void) {
 
 // A falling grain of earth, a sprite of one pixel. Nothing in the effect starts it.
 void MagicUpdateGrain(MagicParticle* effect) {
-    GrainPrim* poly = g_BattlePrim;
+    POLY_FT4* poly = g_BattlePrim;
     u32 color = FT4_GREY;
 
-    g_MagicGrainWork->depth = RotTransPers(&effect->pos, (int*)&poly->corners[0].xy, (int*)&g_MagicGrainWork->interp,
-                                           (int*)&g_MagicGrainWork->flags);
-    if (!(g_MagicGrainWork->flags & GTE_CLIP_FLAGS)) {
+    g_MagicGrainWork->otz = RotTransPers(&effect->pos, (s32*)&poly->x0, &g_MagicGrainWork->p, &g_MagicGrainWork->flag);
+    if (!(g_MagicGrainWork->flag & GTE_CLIP_FLAGS)) {
         poly->tag = PRIM_LENGTH(9);
-        poly->color = color;
-        poly->corners[1].xy = poly->corners[0].xy + 1;
-        poly->corners[2].xy = poly->corners[0].xy + 0x10000;
-        poly->corners[3].xy = poly->corners[0].xy + 0x10001;
-        poly->corners[0].uv = effect->uvOffset;
-        poly->corners[1].uv = effect->uvOffset + 1;
-        poly->corners[2].uv = effect->uvOffset + 0x100;
-        poly->corners[3].uv = effect->uvOffset + 1;
-        poly->corners[1].attribute = TPAGE(2, 1, 896, 0);
-        AddPrim(&g_cDb->ot[g_MagicGrainWork->depth >> 2], poly);
+        PRIM_WORD(poly->r0) = color;
+        PRIM_WORD(poly->x1) = PRIM_WORD(poly->x0) + 1;
+        PRIM_WORD(poly->x2) = PRIM_WORD(poly->x0) + 0x10000;
+        PRIM_WORD(poly->x3) = PRIM_WORD(poly->x0) + 0x10001;
+        PRIM_HALF(poly->u0) = effect->uvOffset;
+        PRIM_HALF(poly->u1) = effect->uvOffset + 1;
+        PRIM_HALF(poly->u2) = effect->uvOffset + 0x100;
+        PRIM_HALF(poly->u3) = effect->uvOffset + 1; // Original bug: should be + 0x101
+        poly->tpage = TPAGE(2, 1, 896, 0);
+        AddPrim(&g_cDb->ot[g_MagicGrainWork->otz >> 2], poly);
         g_BattlePrim = poly + 1;
     }
     if (!g_BattlePaused) {
@@ -247,7 +229,7 @@ void MagicUpdateFallingTarget(void) {
     }
 }
 
-void MagicDropTarget(s16 target) {
+void MagicDropTarget(s32 target, s32 caster) {
     TuponEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFallingTarget)];
 
     effect->startFrame = target;

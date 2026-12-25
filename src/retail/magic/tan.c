@@ -6,7 +6,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;
-    s16 index;
+    s16 index; // of the picture in the shot, for its size
     s16 pad16;
     s16 target;
     s16 pad1A[3];
@@ -62,6 +62,7 @@ void MagicUpdateShots(void) {
     }
     if (effect->frame >= 11 && effect->frame < 20) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
+        // Original bug: g_BattleHitActor instead of the target, wrong if several units are hit
         BattleGetPartPosition(effect->target, FIRST_BONE(g_BattleHitActor), &child->pos);
         child->pos.vx += -400 + rand() % 800;
         child->pos.vy += -400 + rand() % 800;
@@ -72,7 +73,7 @@ void MagicUpdateShots(void) {
     }
 }
 
-// One shot for each target, from the gun of the caster
+// The shot at one target, from the PART_MOUTH of the caster
 void MagicSpawnShots(s32 target, s32 caster) {
     MagicShotEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateShots)];
     SVECTOR to;

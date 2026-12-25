@@ -55,7 +55,7 @@ void MagicTifaWaterkick(void) {
         spawned->sparks.duration = 10;
         spawned->sparks.sparkDuration = 6;
         for (i = SPARK_COUNT - 1; i >= 0; i--) {
-            SPARKS[i].active = 0;
+            g_MagicSparks[i].active = 0;
         }
     }
     if (effect->frame == 6) {

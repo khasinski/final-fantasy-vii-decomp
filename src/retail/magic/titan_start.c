@@ -16,8 +16,9 @@ void MagicBreakGround(void);
 void MagicTurnGround(void);
 void MagicSetShake(s32 height, s32 decay);
 
-#define EDGE_A ((VECTOR*)0x1F800000)
 #define SUMMON_DISTANCE 3000
+
+#define FACE_WORK ((FaceWork*)0x1F800000)
 
 // Titan breaks through the ground, comes out of the pit, lifts the ground under the enemies and turns it over.
 // The acts without code only let the time pass.
@@ -49,7 +50,7 @@ void MagicUpdateSequence(void) {
                 event->pos.vx = g_MagicPos.vx;
                 event->pos.vy = 0;
                 event->pos.vz = g_MagicPos.vz;
-                event->u.rotY = g_MagicAngles.vy ^ 0x800;
+                event->u.rotY = g_MagicPlaceAngle.vy ^ 0x800;
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x14C, 0x14D, 0x14E);
             }
         } else if ((frame -= 25) < 20) {
@@ -115,7 +116,7 @@ void MagicUpdateSequence(void) {
 
 // The stones fly off along the normals of their faces.
 void MagicAimStones(void) {
-    VECTOR* edges = EDGE_A;
+    FaceWork* work = FACE_WORK;
     s32* model = g_MagicGroundModel;
     u8* pool = (u8*)g_MagicStoneVertices;
     ModelFacePtr face;
@@ -130,7 +131,7 @@ void MagicAimStones(void) {
 
     size = *model / 4 * 4;
     faces = MODEL_POOL(model);
-    face.list = (s16*)(size + faces);
+    face.list = (s16*)(size + faces); // in one step, or by words from the model, it compiles to other code
     stone = g_MagicStones;
     count = *face.list;
     face.list += 2;
@@ -139,24 +140,24 @@ void MagicAimStones(void) {
         a = MODEL_VERTEX(pool, face.ft3->v0);
         b = MODEL_VERTEX(pool, face.ft3->v1);
         c = MODEL_VERTEX(pool, face.ft3->v2);
-        edges[0].vx = b->vx - a->vx;
-        edges[0].vy = b->vy - a->vy;
-        edges[0].vz = b->vz - a->vz;
-        edges[1].vx = c->vx - b->vx;
-        edges[1].vy = c->vy - b->vy;
-        edges[1].vz = c->vz - b->vz;
-        OuterProduct0(&edges[0], &edges[1], &edges[2]);
-        while (TOO_LONG_TO_NORMALIZE(edges[2].vx) ||
-               TOO_LONG_TO_NORMALIZE(edges[2].vy) ||
-               TOO_LONG_TO_NORMALIZE(edges[2].vz)) {
-            edges[2].vx >>= 1;
-            edges[2].vy >>= 1;
-            edges[2].vz >>= 1;
+        work->edges[0].vx = b->vx - a->vx;
+        work->edges[0].vy = b->vy - a->vy;
+        work->edges[0].vz = b->vz - a->vz;
+        work->edges[1].vx = c->vx - b->vx;
+        work->edges[1].vy = c->vy - b->vy;
+        work->edges[1].vz = c->vz - b->vz;
+        OuterProduct0(&work->edges[0], &work->edges[1], &work->normal);
+        while (TOO_LONG_TO_NORMALIZE(work->normal.vx) ||
+               TOO_LONG_TO_NORMALIZE(work->normal.vy) ||
+               TOO_LONG_TO_NORMALIZE(work->normal.vz)) {
+            work->normal.vx >>= 1;
+            work->normal.vy >>= 1;
+            work->normal.vz >>= 1;
         }
-        VectorNormal(&edges[2], &edges[2]);
-        stone->velocity.vx = (-edges[2].vx * 200) >> 12;
-        stone->velocity.vy = (-edges[2].vy * 200) >> 12;
-        stone->velocity.vz = (-edges[2].vz * 200) >> 12;
+        VectorNormal(&work->normal, &work->normal);
+        stone->velocity.vx = (-work->normal.vx * 200) >> 12;
+        stone->velocity.vy = (-work->normal.vy * 200) >> 12;
+        stone->velocity.vz = (-work->normal.vz * 200) >> 12;
         stone->fade = 0;
         stone->rotation.vx = stone->rotation.vy = stone->rotation.vz = 0;
         stone->spin.vx = rand() & 0xFF;
@@ -167,7 +168,8 @@ void MagicAimStones(void) {
     }
 }
 
-// The pieces of the plate fly away from its middle.
+// The pieces of the plate fly up and away from the edge on which it has turned, those with four corners faster. Their
+// y is positive: the plate lies upside down when it breaks.
 void MagicAimPieces(void) {
     s32 size = g_MagicPlateModel[0];
     MagicShard* piece = g_MagicPieces;
@@ -226,11 +228,11 @@ void MagicInit(s32 targets, s32 caster) {
     BattleEntityGetCenter(targets, &center);
     if (center.vz < g_BattleModels[caster].rootTrans.vz) {
         g_MagicPos.vz = center.vz + SUMMON_DISTANCE;
-        g_MagicAngles.vy = 0x800;
+        g_MagicPlaceAngle.vy = 0x800;
     } else {
         g_MagicPos.vz = center.vz - SUMMON_DISTANCE;
     }
-    RotMatrixYXZ(&g_MagicAngles, &g_MagicView);
+    RotMatrixYXZ(&g_MagicPlaceAngle, &g_MagicView);
     MagicAimStones();
     MagicAimPieces();
     BattleEffectRegister(MagicUpdateSequence);

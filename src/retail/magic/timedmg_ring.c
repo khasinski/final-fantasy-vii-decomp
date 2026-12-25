@@ -7,13 +7,23 @@ extern MATRIX g_MagicRingMat;
 #define RING_SPRITES 16
 #define RING_RADIUS 1000
 
-// Sixteen sprites on a wavy ring that opens, turns about the target and flies apart.
+typedef struct {
+    s32 pad00[2];
+    SVECTOR point;
+    MATRIX rotation;
+    DVECTOR screen;
+    MATRIX view;
+} RingWork;
+
+#define RING_WORK ((RingWork*)0x1F800000)
+
+// Sixteen balls of light on a wavy ring that opens, turns about the target and flies apart.
 void MagicDrawClockRing(void) {
     TimeDmgEffect* effect = CURRENT_EFFECT;
-    SVECTOR* point = (SVECTOR*)0x1F800008;
-    MATRIX* rotation = (MATRIX*)0x1F800010;
-    DVECTOR* screen = (DVECTOR*)0x1F800030;
-    MATRIX* view = (MATRIX*)0x1F800034;
+    SVECTOR* point = &RING_WORK->point;
+    MATRIX* rotation = &RING_WORK->rotation;
+    DVECTOR* screen = &RING_WORK->screen;
+    MATRIX* view = &RING_WORK->view;
     s32 frame = effect->frame;
     s32 radius;
     s32 ox;

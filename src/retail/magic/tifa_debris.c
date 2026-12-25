@@ -5,10 +5,11 @@ extern s32* g_MagicDebrisModels[];
 
 #define SHADOW_SHRINK_FRAMES 4 // at the end
 
-// Where the primitives of the battle for both pictures begin. The shadows are left out when they are nearly full.
-#define BATTLE_PRIMS_0 0x168000
-#define BATTLE_PRIMS_1 0x184000
-#define BATTLE_PRIMS_SHADOW 0x1B000
+// BATTLE_PRIMS_0 and _1 of battle_private.h, where the primitives of the battle for both pictures begin, as physical
+// addresses. Each has 0x1C000 bytes; the shadows are left out when they are nearly full.
+#define PHYSICAL_PRIMS_0 0x168000
+#define PHYSICAL_PRIMS_1 0x184000
+#define SHADOW_PRIMS_LIMIT 0x1B000
 
 // A rock of Final Heaven, with its shadow: the same model again, flat and black.
 void MagicDrawDebrisRock(void) {
@@ -17,7 +18,7 @@ void MagicDrawDebrisRock(void) {
     MATRIX shadowMat;
     VECTOR scale;
     TifaDebrisEffect* effect = &CURRENT_EFFECT->rock;
-    u32 limit;
+    s32 limit;
     s32 s;
 
     rot.vx = effect->rotX;
@@ -29,12 +30,12 @@ void MagicDrawDebrisRock(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
 
     if (g_dbIndex == 0) {
-        limit = BATTLE_PRIMS_0;
+        limit = PHYSICAL_PRIMS_0;
     } else {
-        limit = BATTLE_PRIMS_1;
+        limit = PHYSICAL_PRIMS_1;
     }
-    limit += BATTLE_PRIMS_SHADOW;
-    if (((s32)g_BattlePrim & 0x7FFFFFFF) < (s32)limit) {
+    limit += SHADOW_PRIMS_LIMIT;
+    if (((s32)g_BattlePrim & 0x7FFFFFFF) < limit) {
         rot.vx = 0;
         rot.vy = effect->pos.pad;
         rot.vz = 0;

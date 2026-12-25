@@ -5,7 +5,7 @@
 extern SpriteAnim g_ToyboxDustAnim;
 
 VECTOR g_MagicForward = {0, 0, -0x1000};
-BattleSpriteDesc g_MagicStar = {
+BattleSpriteDesc g_MagicBurst = {
     -16, -16, 0, 32, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 768, 256), getClut(112, 503),
 };
 SpriteRenderDesc g_MagicDust = {&g_ToyboxDustAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

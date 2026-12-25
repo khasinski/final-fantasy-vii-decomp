@@ -120,7 +120,7 @@ typedef struct {
 
 extern s16 g_MagicCameraScript1[];
 extern s16 g_MagicCameraScript2[];
-extern SVECTOR g_MagicPlaceAngles;
+extern SVECTOR g_MagicPlaceAngle;
 extern s32 g_MagicTargets;
 extern SpriteRenderDesc g_MagicBreath;
 extern SVECTOR* g_MagicBreathWork;
@@ -771,7 +771,7 @@ void MagicUpdateAttack(void) {
             event->pos.vx = g_MagicPlace.t[0];
             event->pos.vy = g_MagicPlace.t[1];
             event->pos.vz = g_MagicPlace.t[2];
-            event->u.rotY = g_MagicPlaceAngles.vy ^ 0x800;
+            event->u.rotY = g_MagicPlaceAngle.vy ^ 0x800;
             BattleEffectRegister(MagicDrawPillar);
             BattleEffectRegister(MagicDrawShells);
             BattleEffectRegister(MagicMoveIfrit);
@@ -853,11 +853,11 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEntityGetCenter(targets, center);
     if (center->vz < g_BattleModels[caster].rootTrans.vz) {
         g_MagicPlace.t[2] = center->vz + 5000;
-        g_MagicPlaceAngles.vy = 0x800;
+        g_MagicPlaceAngle.vy = 0x800;
     } else {
         g_MagicPlace.t[2] = center->vz - 5000;
     }
-    RotMatrixYXZ(&g_MagicPlaceAngles, &g_MagicPlace);
+    RotMatrixYXZ(&g_MagicPlaceAngle, &g_MagicPlace);
     BattleEffectRegister(MagicUpdateAttack);
     if (rand() & 0x100) {
         MagicSpawnCamera(g_MagicCameraScript1, &g_MagicPlace, caster);

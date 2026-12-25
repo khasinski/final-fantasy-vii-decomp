@@ -26,7 +26,7 @@ typedef struct {
     MATRIX view;
     VECTOR direction;
     s32 padD0[3];
-    s32 length; // of the last piece, squared
+    s32 length; // from `from` to `to`, squared
     VECTOR axis;
 } MagicTubeWork;
 

@@ -10,7 +10,7 @@ typedef struct {
     SVECTOR velocity; // of the path: the target's place
     s16 pad14[4];
     s16 target;
-    s16 caster;
+    s16 caster; // never read
 } MagicStoneEffect;
 
 #define SHARD_COUNT 20

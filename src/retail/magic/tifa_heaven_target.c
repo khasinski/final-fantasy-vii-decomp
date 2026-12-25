@@ -4,8 +4,8 @@
 
 extern SVECTOR g_MagicTargetCenter;
 
-// Throws the target up. It turns about its middle and falls down again; models at the same place, the other parts of
-// a large enemy, move with it.
+// Final Heaven: throws the target up. It turns about its middle, falls down again and lands upside down, and the
+// picture shakes. Models at the same place, the other parts of a large enemy, move with it.
 void MagicTifaHeavenTarget(void) {
     SVECTOR offset;
     SVECTOR turned;
@@ -50,7 +50,8 @@ void MagicTifaHeavenTarget(void) {
             }
         } else if (effect->rotXVel != 0 && effect->rotZVel != 0) {
             g_BattleModels[effect->target].rootTrans = g_MagicTargetHome;
-            // The highest point of the model is in vx, which this attack does not use; it does not set vy.
+            // Original bug: frame 0 has put the highest point of the model into vx. Meteor Strike has it in vy, but
+            // here vy is what an earlier attack left.
             g_BattleModels[effect->target].rootTrans.vy = g_MagicTargetHead.vy;
             g_BattleModels[effect->target].rootRot.vx = 0x800;
             g_BattleModels[effect->target].rootRot.vy = (effect->rotXVel + effect->rotZVel) << 2;

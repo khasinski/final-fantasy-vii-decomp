@@ -3,14 +3,16 @@
 
 #include "effect.h"
 #include "view.h"
-#include "render_target.h"
+#include "ground_wave.h"
 #include "work_types.h"
 
-// The attack turns the battlefield upside down: whatever comes loose drops away from the ground, towards this height.
+// The summon Typoon with its attack Disintegrate. It turns the battlefield upside down: whatever comes loose drops away
+// from the ground, towards this height.
 #define SKY_HEIGHT -20000
 #define SUMMON_DISTANCE 7000 // from the summon to the centre of its targets
 
-// The column of dust and wind where the summon appears: it starts, then all its pieces spread out and fade together.
+// The column of spirals and rings of wind where the summon appears: it grows, then all its pieces spread out and fade
+// together.
 #define COLUMN_FRAMES 90
 #define COLUMN_FADE_FRAMES 10
 #define COLUMN_GROW_FRAMES 60
@@ -19,8 +21,8 @@
 
 // Entry of the effect's own list of particles: TuponEffect without the last four bytes.
 typedef struct {
-    s16 startFrame; // index of a model or a unit, EFFECT_DONE = free
-    s16 frame;
+    s16 startFrame; // of a piece of the ground: index of its model; EFFECT_DONE = free
+    s16 frame; // of a piece of the ground: how often it has hit the sky
     SVECTOR pos;
     SVECTOR velocity;
     u8 rotX; // in 1/256 of a turn
@@ -31,11 +33,11 @@ typedef struct {
     u16 uvOffset; // place in the ground texture
 } MagicParticle;
 
-// The slot of all tasks but the white fade.
+// The slot of the tasks that need more than the two common fields, but for the white fade.
 typedef struct {
-    s16 startFrame; // index of a model or a unit; for the dust and the rings the frame of the spawner, so that they
+    s16 startFrame; // index of a model or a unit; for the spirals and the rings the frame of the spawner, so that they
                     // all end together
-    s16 frame;
+    s16 frame; // for a falling target: how often it has hit the sky
     SVECTOR pos;
     SVECTOR velocity; // for a cloud its whole way, for a ring its rotation, for the flares the place of the second one
     u8 rotX;
@@ -56,8 +58,8 @@ typedef struct {
     s32 pad10[4];
 } TuponFadeEffect;
 
-// Applies the sine ease-in `count` times to a 0..0x1000 progress value.
-static inline s32 TuponEase(s32 t, s32 count) {
+// Bends a progress of 0..0x1000 with `count` quarter sines: it starts fast and ends slowly.
+static inline s32 TuponEaseOut(s32 t, s32 count) {
     s32 i;
 
     for (i = 0; i < count; i++) {
@@ -66,8 +68,8 @@ static inline s32 TuponEase(s32 t, s32 count) {
     return t;
 }
 
-// The same curve mirrored: an ease-out.
-static inline s32 TuponEaseOut(s32 t, s32 count) {
+// The same curve mirrored: it starts slowly and ends fast.
+static inline s32 TuponEaseIn(s32 t, s32 count) {
     s32 i;
 
     t = 0x1000 - t;
@@ -91,12 +93,12 @@ extern ModelRenderDesc g_MagicDebrisModel;
 extern s32* g_MagicDebrisModels[];
 extern ModelWork* g_MagicDebrisWork;
 extern MATRIX g_MagicView;
-extern MATRIX g_MagicGlobeMat;
-extern MATRIX* g_MagicGlobeWork;
+extern MATRIX g_MagicSkyDiscMat;
+extern MATRIX* g_MagicSkyDiscWork;
 extern ModelRenderDesc g_MagicSkyDiscModel;
 extern CVECTOR g_MagicFarColors[];
 extern ModelRenderDesc g_MagicSpiralModel;
-extern ModelWork* g_MagicDustWork;
+extern ModelWork* g_MagicSpiralWork;
 extern ModelRenderDesc g_MagicWhirlModel;
 extern ScaleWork* g_MagicWhirlWork;
 extern SpriteAnim* g_MagicCloudFrames[16];
@@ -106,8 +108,6 @@ extern SpriteRenderDesc g_MagicSmokeDescA;
 extern SpriteRenderDesc g_MagicSmokeDescB;
 extern SpriteAnim g_MagicSmokeAnim;
 
-extern MATRIX g_MagicPlace;   // of the summon
-extern SVECTOR g_MagicAngles; // way the summon faces
 extern u_long g_MagicTextures[]; // later the buffer for the second file and for ordering tables
 
 MagicParticle* MagicAddParticle(MagicParticleTask task);
@@ -116,7 +116,7 @@ void MagicUpdateParticles(void);
 void MagicStartWhiteFade(s32 frames);
 void MagicFadeOutWhite(s32 frames);
 void MagicCycleFarColor(void);
-void MagicSpawnTuponDust(void);
+void MagicSpawnTuponSpirals(void);
 void MagicSpawnTuponWhirl(void);
 void MagicDrawTwinFlare(void);
 void MagicSpawnClouds(void);
@@ -126,7 +126,7 @@ void MagicDrawSkyDisc(void);
 void MagicFlipWorld(void);
 void MagicDrawHoles(void);
 void MagicSpawnFallingGround(void);
-void MagicDropTarget(s16 target);
+void MagicDropTarget(s32 target, s32 caster);
 void MagicShowSummon(void);
 void MagicBlackenSky(void);
 void MagicDrawDebrisModel(MATRIX* mat, s32 index, u16 uvOffset);

@@ -15,7 +15,7 @@ void MagicDrawTuponWhirl(void) {
         if (t < COLUMN_FADE_FRAMES) {
             t = (t << 12) / COLUMN_FADE_FRAMES;
             g_MagicWhirlModel.color = t;
-            scale = (effect->scale * (((TuponEase(t, 3) * 0x1000) >> 12) + 0x1000)) >> 12;
+            scale = (effect->scale * (((TuponEaseOut(t, 3) * 0x1000) >> 12) + 0x1000)) >> 12;
             g_MagicWhirlWork->scale.vx = g_MagicWhirlWork->scale.vz = scale;
             g_MagicWhirlWork->scale.vy = 0x400;
         } else {
@@ -60,7 +60,7 @@ void MagicDrawTuponWhirl(void) {
     }
 }
 
-// Spawns rings at a rate that grows for 60 frames, from one in 16 frames to one in 4 (0x100 is one in every frame).
+// Spawns rings at a rate that grows for 60 frames, from one in 16 frames to one in 4, and then for 25 more.
 void MagicSpawnTuponWhirl(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     TuponEffect* child;

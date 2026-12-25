@@ -4,7 +4,7 @@
 #include <libgte.h>
 #include "trail.h"
 
-// Adds a point and forgets the oldest one when the trail is full.
+// Adds a point. When that takes the last free place, the oldest point is forgotten.
 void MagicTrailPush(MagicTrail* trail, SVECTOR* point) {
     s32 read = trail->read;
     s32 last = trail->write;

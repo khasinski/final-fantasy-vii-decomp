@@ -4,7 +4,7 @@
 
 extern s16 g_MagicCameraScript[];
 
-#define CLUT_ROW(row) ((u16*)g_MagicTexture + 10 + (row) * 16) // behind the header of the TIM
+#define TEXTURE_CLUT(row) ((u16*)g_MagicTexture + 10 + (row) * 16) // behind the header of the TIM
 #define BREW_CLUT 4 // of the surface in the cauldron that the model of Hades has
 
 void MagicFadeStageOut(void);
@@ -128,7 +128,7 @@ void MagicInitScene(void) {
     rot.vy = 100;
     rot.vz = 0;
     RotMatrixYXZ(&rot, &g_MagicDiscMat);
-    clut = &CLUT_ROW(BREW_CLUT)[1];
+    clut = &TEXTURE_CLUT(BREW_CLUT)[1];
     for (i = 0; i < HADES_BREW_PALETTES; i++) {
         color = *clut++;
         g_MagicPalettes[i][0] = 0;

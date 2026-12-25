@@ -1,13 +1,19 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "timedmg.h"
-#include "effect_prims.h"
+
+typedef struct {
+    MATRIX matrix;
+    SVECTOR rotation;
+} HandWork;
+
+#define HAND_WORK ((HandWork*)0x1F800000)
 
 // The two hands in front of the target: the long one turns a sixteenth of a circle a frame, the short one twelve
 // times slower.
 void MagicDrawClockHands(void) {
     TimeDmgEffect* effect = CURRENT_EFFECT;
-    MATRIX* mat = SCRATCH_MATRIX;
-    SVECTOR* rot = (SVECTOR*)0x1F800020;
+    MATRIX* mat = &HAND_WORK->matrix;
+    SVECTOR* rot = &HAND_WORK->rotation;
     s32 frame = effect->frame;
     s32 ox;
     s32 oy;
@@ -18,7 +24,7 @@ void MagicDrawClockHands(void) {
     } else {
         frame -= CLOCK_OPEN_FRAMES;
         if (frame < CLOCK_RUN_FRAMES) {
-            *(u32*)&g_MagicHandDesc.color = FT4_GREY;
+            PRIM_WORD(g_MagicHandDesc.color) = FT4_GREY;
         } else {
             frame -= CLOCK_RUN_FRAMES;
             if (frame < CLOCK_CLOSE_FRAMES) {

@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "titan_shards.h"
-#include "effect_prims.h"
 
 extern VECTOR g_MagicShardScale;
 
@@ -30,7 +29,7 @@ extern VECTOR g_MagicShardScale;
     matrix->t[1] = vertices[4].vy + shard->pos.vy;                                                                     \
     matrix->t[2] = vertices[4].vz + shard->pos.vz
 
-// Projects and adds the triangle unless it has faded out, and loads the corners of the next one.
+// Projects and adds the triangle unless it is clipped or has faded out, and loads the corners of the next one.
 #define ADD_TRIANGLE()                                                                                                 \
     gte_CompMatrix(view, matrix, matrix);                                                                              \
     gte_SetRotMatrix(matrix);                                                                                          \
@@ -65,15 +64,16 @@ extern VECTOR g_MagicShardScale;
         prim++;                                                                                                        \
     }
 
-// Draws the triangles of a model, each at its shard. The shards come to rest on the ground.
+// Draws the triangles of a model, each at its shard. A shard that comes down stays on the ground. Original bug: its
+// velocity.vz is not cleared, so it slides on along z.
 void* MagicAddLandingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MATRIX* view,
                             MagicShard* shard) {
     s32 flag;
     s32 otz;
     s32 rgb;
-    SVECTOR* vertices = SHARD_VERTICES;
-    MATRIX* matrix = SHARD_MATRIX;
-    SVECTOR** corners = SHARD_CORNERS;
+    SVECTOR* vertices = SHARD_WORK->vertices;
+    MATRIX* matrix = &SHARD_WORK->matrix;
+    SVECTOR** corners = SHARD_WORK->corners;
     u8* pool;
     ModelFacePtr face;
     POLY_FT3* prim;
@@ -103,9 +103,9 @@ void* MagicAddShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer,
     s32 flag;
     s32 otz;
     s32 rgb;
-    SVECTOR* vertices = SHARD_VERTICES;
-    MATRIX* matrix = SHARD_MATRIX;
-    SVECTOR** corners = SHARD_CORNERS;
+    SVECTOR* vertices = SHARD_WORK->vertices;
+    MATRIX* matrix = &SHARD_WORK->matrix;
+    SVECTOR** corners = SHARD_WORK->corners;
     u8* pool;
     ModelFacePtr face;
     POLY_FT3* prim;

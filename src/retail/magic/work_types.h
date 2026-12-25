@@ -48,6 +48,12 @@ typedef struct {
     VECTOR pos;
 } CometWork;
 
+// Two edges of a face and what is at right angles to them
+typedef struct {
+    VECTOR edges[2];
+    VECTOR normal;
+} FaceWork;
+
 typedef struct {
     s32 otz;
     s32 p;

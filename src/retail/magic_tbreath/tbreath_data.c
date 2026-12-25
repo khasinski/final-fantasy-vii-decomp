@@ -35,7 +35,7 @@ static SPRITE_ANIM(1) s_BallGlowAnim = {
     },
 };
 
-static SPRITE_ANIM_OF(1, 2) s_PillarGlowAnim = {
+static SPRITE_ANIM_OF(1, 2) s_BurstGlowAnim = {
     SPRITE_ANIM_MARK, 1, {
         {0, 2, {
             SPRITE_QUAD(SPRITE_TRANS, -16, -16, 240, 0, PAGE(1, 896, 0), PALETTE(9), 16, 15, 32, 32),
@@ -147,10 +147,10 @@ SpriteRenderDesc g_MagicBolt = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteAnim* g_MagicBoltAnims[2] = {(SpriteAnim*)&s_BoltAnim0, (SpriteAnim*)&s_BoltAnim1};
 s16 g_MagicFlareLevel = 0;
 ModelRenderDesc g_MagicBurst = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 0, TPAGE(0, 1, 0, 0), 0};
-SpriteRenderDesc g_MagicPillarGlow = {(SpriteAnim*)&s_PillarGlowAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicBurstGlow = {(SpriteAnim*)&s_BurstGlowAnim, {128, 128, 128, SPRITE_POLY}};
 SpriteRenderDesc g_MagicSpark = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicSparkAnims[2] = {(SpriteAnim*)&s_SparkAnim0, (SpriteAnim*)&s_SparkAnim1};
-s16 g_MagicSparkPictures[PILLAR_FRAMES] = {
+s16 g_MagicSparkPictures[BURST_FRAMES] = {
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
 };
 ModelRenderDesc g_MagicBall = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};

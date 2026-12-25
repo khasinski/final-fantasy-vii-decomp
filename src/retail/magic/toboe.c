@@ -4,7 +4,7 @@
 #define CIRCLE_FRAMES 8
 #define END_FRAME 40
 
-// Rings travel to the target; when they arrive, a pulse and stars burst from it.
+// Rings travel to the target; when they arrive, a pulse and circles burst from it.
 void MagicUpdateWaves(void) {
     MagicWaveEffect* effect = CURRENT_EFFECT;
     MagicWaveEffect* child;
@@ -61,7 +61,7 @@ void MagicUpdateWaves(void) {
 }
 
 void MagicSpawnWaves(s32 target, s32 caster) {
-    SVECTOR direction; // unused: left over, MagicAttachTarget in mgbeam.c turns its beam to the target by it
+    SVECTOR direction; // unused: left over, MagicAttachTarget in mgbeam_attach.c turns its beam to the target by it
     MagicWaveEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateWaves)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_MOUTH], &effect->pos);

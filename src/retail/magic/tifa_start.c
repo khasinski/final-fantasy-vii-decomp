@@ -12,8 +12,9 @@ void MagicTifaDolphinBlow(void);
 void MagicTifaMeteorStrike(void);
 void MagicTifaFinalHeaven(void);
 
-// Reads the textures of the effect again, some frames after the start. Nothing starts it.
-void MagicQueueVramReload(void) {
+// Has the texture for the pillar of Final Heaven read from the disc, in the sixth frame. Nothing starts it: Final
+// Heaven asks for the file itself.
+void MagicQueuePillarFile(void) {
     TifaStartEffect* effect = &CURRENT_EFFECT->start;
     BattleEvent* event;
 
@@ -43,12 +44,12 @@ s32 MagicTifaFirstTarget(s32 mask) {
     return result;
 }
 
-// Loads the textures and builds the circles of the discs and rings.
+// Loads the pictures and builds the circles of the discs and rings.
 void MagicStart(void) {
     u_long* tex = g_MagicTexture;
 
     g_MagicPrimBase = (u8*)tex;
-    g_MagicTexEnd = tex + TEXTURE_SIZE / 4;
+    g_MagicSparks = (TifaSpark*)(tex + TIFA_FILE_ROOM / 4);
     BattleSetLoadTimToVram(tex, 0, 0, 0);
     BattleEnqueueLoadImage(&g_MagicMaskRect, g_MagicMaskTexel);
     MagicBuildCircle(SPARK_POINTS, 0x100);
@@ -56,7 +57,7 @@ void MagicStart(void) {
     MagicBuildCircleTo(CIRCLE_POINTS, 0x180, g_MagicInnerRing);
 }
 
-// Starts one of the seven limit breaks.
+// Starts one of the seven limit breaks. Nothing asks for 0.
 void MagicStartVariant(s32 targetMask, s32 caster, s32 variant) {
     TifaStartEffect* effect;
 

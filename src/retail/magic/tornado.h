@@ -6,7 +6,7 @@
 #define TRAIL_POINTS 8
 #define TRAIL_COUNT 100
 
-// A light that circles the center of the tornado, with its last positions.
+// A spark or a ribbon that circles the center of the tornado, with its last positions.
 typedef struct {
     s16 startFrame; // EFFECT_DONE while the entry is free
     s16 frame;
@@ -18,10 +18,10 @@ typedef struct {
 } MagicOrbitLight;
 
 typedef struct {
-    s16 startFrame;
+    s16 startFrame; // of the tasks that draw: 1 would end them after the last spark or ribbon, but nothing sets it
     s16 frame;
     s16 target;
-    s16 caster;
+    s16 caster; // not read
     SVECTOR pos;
     u8 pad10[16];
 } MagicTornadoEffect;
@@ -32,7 +32,7 @@ extern MagicOrbitLight g_MagicRibbons[TRAIL_COUNT];
 extern SVECTOR g_MagicCenter;
 extern s32 g_MagicLevel; // 4096 is full brightness
 extern BattleSpriteDesc g_MagicSparkSprite;
-extern s32 g_MagicRibbonFrame;
+extern s32 g_MagicRibbonFrame; // counted, but not read
 extern ModelRenderDesc g_MagicFunnel;
 extern s32 g_MagicFunnelTopModel[];
 extern s32 g_MagicFunnelBottomModel[];

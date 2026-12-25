@@ -8,23 +8,21 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR angles;
-    s16 roll;
-    s16 kind;
+    SVECTOR angles; // of a bolt
+    s16 roll; // of a shard
+    s16 kind; // which picture, model or animation
     s32 pad18[2];
 } MagicBreathEffect;
 
-#define PILLAR_FRAMES 28
+#define BURST_FRAMES 28
 #define BALL_FRAMES 30
-#define DEBRIS_FRAMES 15
 #define BLAST_FRAMES 20
 #define UPDATE_FRAMES 70
 
 extern MagicBreathEffect g_BattleEffectSlots[];
 extern MagicBreathEffect g_BattleDetachedSlots[];
-extern s16 g_MagicSparkPictures[PILLAR_FRAMES];
+extern s16 g_MagicSparkPictures[BURST_FRAMES];
 
-void MagicDrawBurst(void);
 void MagicDrawSpark(void);
 void MagicDrawBall(void);
 

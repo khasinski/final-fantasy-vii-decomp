@@ -1,10 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-extern VECTOR g_MagicFallShellAxis; // of the model
+extern VECTOR g_MagicFallShellAxis; // the way the closed end of the model points
 extern s32 g_MagicFallShellModel[];
 
-// Meteor Strike: the bowl of air in front of the target while it falls.
+// Meteor Strike: the bowl of air in front of the target while it falls. It flickers between two palettes.
 void MagicDrawFallShell(void) {
     SVECTOR rot;
     MATRIX mat;
@@ -23,7 +23,7 @@ void MagicDrawFallShell(void) {
     VectorNormal(&dir, &dir);
     MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicFallShellAxis, &dir, &axis), &alignMat, &axis);
 
-    half = (s16)(effect->scale / 3) * 2;
+    half = effect->scale / 3 * 2;
     rot.vx = 0;
     rot.vy = 0;
     rot.vz = 0;
@@ -37,7 +37,7 @@ void MagicDrawFallShell(void) {
     CompMatrix(&g_BattleWorldView.m, &mat, &mat);
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
-    SET_MODEL_DESC(g_MagicFallShellModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, (effect->frame & 1) << 6);
+    SET_MODEL_DESC(g_MagicFallShellModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, (effect->frame & 1) * CLUT_ROW);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;

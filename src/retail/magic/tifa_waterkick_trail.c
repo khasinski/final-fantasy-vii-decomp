@@ -54,9 +54,9 @@ void MagicDrawWaterkickTrail(void) {
     SetTransMatrix(&g_BattleWorldView.m);
     // MagicDrawTrail once more, but here the loop at the end uses the same counter.
     ctx->u.trail[0].far.word = 0x201010;
-    ctx->u.trail[0].color = ctx->u.trail[0].cur = 0x60000;
+    ctx->u.trail[0].color.word = ctx->u.trail[0].cur.word = 0x60000;
     ctx->u.trail[1].far.word = 0x785858;
-    ctx->u.trail[1].color = ctx->u.trail[1].cur = 0x280202;
+    ctx->u.trail[1].color.word = ctx->u.trail[1].cur.word = 0x280202;
     i = middle->read;
     count = middle->count - 1;
     MagicProjectTri(ctx, left->points[i], right->points[i], middle->points[i]);

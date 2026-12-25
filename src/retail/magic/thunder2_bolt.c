@@ -1,12 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "thunder2.h"
 
+#define BOLT_LENGTH 2000 // of the picture when it is not scaled
+
 extern SpriteRenderDesc g_MagicBolt;
 extern SVECTOR g_MagicBoltAngles;
 extern ModelRenderDesc g_MagicFoot;
 extern SVECTOR g_MagicFootAngles;
 
-// The bolt from the hand of the caster to the ground and the light where it strikes.
+// The bolt from the caster to the ground, where it strikes at the place in velocity, and the light there.
 void MagicDrawBolt(void) {
     MATRIX direction;
     MATRIX world;
@@ -23,7 +25,7 @@ void MagicDrawBolt(void) {
     BattleMatrixFromDirection(&offset, &direction);
     RotMatrix(&g_MagicBoltAngles, &world);
     MulMatrix0(&direction, &world, &world);
-    scale.vx = (distance << 12) / 2000;
+    scale.vx = (distance << 12) / BOLT_LENGTH;
     scale.vy = scale.vz = 0x2000;
     ScaleMatrix(&world, &scale);
     world.t[0] = g_MagicPathStart.vx;
