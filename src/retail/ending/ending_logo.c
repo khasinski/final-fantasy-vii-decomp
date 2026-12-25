@@ -2,6 +2,7 @@
 #include <game.h>
 #include <libgpu.h>
 #include <libcd.h>
+#include "ending.h"
 
 #if !defined(RETAIL_JP) && !defined(RETAIL_JP_INT)
 
@@ -12,21 +13,17 @@
 #define FILE_BUFFER 0x80180000
 #define PICTURE_BUFFER 0x80100000
 #define PICTURE_LINE (640 * 2)
-#define LOGO_FRAMES 300
+#define PICTURE_FRAMES 300
 #define FADE_STEP 2
 #define FADE_MAX 254
 
 #ifdef LOGO_PAL
 #define LOGO_FILE "\\STARTUP\\SCEEP2.LZS;1"
 #define LOGO_Y 8
-#define SCREEN_Y 24
 #else
 #define LOGO_FILE "\\STARTUP\\SCEAP.LZS;1"
 #define LOGO_Y 0
 #endif
-
-void SetGameResolution(s32 w, s32 h, s32 dist, u8 r, u8 g, u8 b);
-s32 StartFrame(s32 sync);
 
 static OT_TYPE g_LogoOT[2] = {NULL, NULL};
 static DR_MODE g_LogoDrMode[2] = {{0}, {0}};
@@ -69,7 +66,7 @@ static TILE g_LogoTile[2] = {{0}, {0}};
 #ifdef LOGO_PAL
 #define NEXT_FRAME()                                                                                                   \
     buf = buf == 0;                                                                                                    \
-    g_CurrentDispEnv->screen.y = SCREEN_Y;                                                                             \
+    g_CurrentDispEnv->screen.y = ENDING_SCREEN_Y;                                                                      \
     StartFrame(0)
 #else
 #define NEXT_FRAME()                                                                                                   \
@@ -77,6 +74,8 @@ static TILE g_LogoTile[2] = {{0}, {0}};
     StartFrame(0)
 #endif
 
+// CdSearchFile returns NULL when there is no such file. As a signed number a valid pointer (0x80...) is below -1, so
+// the test finds NULL, and -1, which it never returns.
 #define READ_FILE(name)                                                                                                \
     do {                                                                                                               \
         res = (s32)CdSearchFile(&file, name);                                                                          \
@@ -129,7 +128,7 @@ void ENDING_SceaLoop(void) {
         g -= FADE_STEP;
         b -= FADE_STEP;
     }
-    for (i = 0; i < LOGO_FRAMES; i++) {
+    for (i = 0; i < PICTURE_FRAMES; i++) {
         NEXT_FRAME();
         LoadImage(&g_CurrentDrawEnv->clip, (u_long*)FILE_BUFFER);
         DrawSync(0);
@@ -170,7 +169,7 @@ void ENDING_SceaLoop(void) {
         g -= FADE_STEP;
         b -= FADE_STEP;
     }
-    for (i = 0; i < LOGO_FRAMES; i++) {
+    for (i = 0; i < PICTURE_FRAMES; i++) {
         NEXT_FRAME();
         DRAW_LOGO();
     }

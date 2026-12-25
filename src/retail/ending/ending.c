@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 #include <game.h>
 #include "retail_files.h"
+#include "ending.h"
 
 #define RETAIL_ENDING_FILES
 #define ENDING_FILE(name) DISC_FILE(name##_BIN)
@@ -19,9 +20,6 @@
 #define ROLL_X 24
 #define ROLL_TOP -16
 #define ROLL_REMOVES_FIRST
-#endif
-#if !defined(RETAIL_USA) && !defined(RETAIL_JP_INT)
-#define ENDING_SCREEN_Y 24
 #endif
 #endif
 
