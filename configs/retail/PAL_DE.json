@@ -5342,7 +5342,7 @@
         "HandleSaveMenu": "0x80024ed8",
         "HandleScalePartyHp": "0x800250f8",
         "HandleShopMenu": "0x80024e5c",
-        "HandleStealAllMateria": "0x80024f10",
+        "HandleStealBestMateria": "0x80024f10",
         "HandleTitle": "0x80024ea0",
         "HandleUnequipCharacterMateria": "0x80024f80",
         "InitGeom": "0x80039dc4",

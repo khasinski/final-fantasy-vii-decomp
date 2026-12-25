@@ -35,7 +35,7 @@ s16 s_TutorialMessageX = 0;
 s16 s_TutorialMessageY = 0;
 
 static u32 s_TutorialDelay;
-static s32 s_TutorialTimer;
+static s32 s_TutorialTimer; // unused in the original
 static u8* s_Tutorial;
 static u8 s_PadBuffers[2][34];
 
@@ -75,7 +75,7 @@ void TutorialInit(u8* tutorial) {
     s_TutorialDelay = TUTORIAL_KEY_DELAY;
 }
 
-// Returns key states as read directly from pad 1.
+// Returns key states as read directly from pad 0.
 // Tutorial override and player-configured remapping are ignored.
 u16 InputReadPad0Raw(void) {
     u16 input;
@@ -217,7 +217,7 @@ static u16 TutorialFrameUpdate(void) {
 }
 
 // Returns key states directly from both pads.
-// If tutorial is active, its synthetic key state replaces pad 1.
+// If tutorial is active, its synthetic key state replaces pad 0.
 u32 InputReadPadsRaw(void) {
     u16 inputA, inputB;
 
@@ -240,7 +240,7 @@ u32 InputReadPadsRaw(void) {
     return inputA | (inputB << 16);
 }
 
-// Same as InputReadPadsRaw, but player configured remapping is applied to pad 1.
+// Same as InputReadPadsRaw, but player configured remapping is applied to pad 0.
 u32 InputReadPads(void) {
     u32 inputs, inputA, inputB;
     s32 i;

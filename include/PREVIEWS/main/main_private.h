@@ -126,7 +126,7 @@ void HandleShopMenu(s32 shopId);
 void HandleSaveMenu(void);
 void HandleBackupCharacterMateria(s32 charId);
 void HandleRestoreCharacterMateria(s32 charId);
-void HandleStealAllMateria(void);
+void HandleStealBestMateria(void);
 void HandleReturnStolenMateria(void);
 void HandleUnequipCharacterMateria(s32 charId);
 void HandleScalePartyHp(void);

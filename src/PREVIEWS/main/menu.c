@@ -242,7 +242,7 @@ s16 g_NoticeX = 180;
 s16 g_NoticeY = 104;
 s32 g_MenuOvlDst = 0x801D0000;
 s32 g_MenuListHeight = 132;
-s32 g_MenuGridSelected = -1;
+s32 g_MenuGridSelected = -1; // unused in the original
 MenuListState g_PartyMenuListState = MENU_LIST_OPEN;
 
 static s32 g_RewardMenuHasItems;
@@ -388,7 +388,7 @@ static void SysMenuPlaySoundSlot1(u16 soundId) {
     AkaoExec();
 }
 
-static void SysMenuNop2(void) {}
+static void SysMenuNop2(void) {} // unused in the original
 
 u16 SysMenuGetInventoryRestrictionMask(s32 itemId) {
     if (itemId < INV_TYPE_ITEM_END) {
@@ -403,7 +403,8 @@ u16 SysMenuGetInventoryRestrictionMask(s32 itemId) {
     return g_AccessoryTable[itemId - INV_TYPE_ACCESSORY_START].restrictionMask;
 }
 
-// Unused. The id goes through the table twice, which does no harm: 0 to 8 stay as they are
+// The callers leave out `fallback`: it is only returned for a kind that is not in the switch.
+// The id goes through the table twice, which does no harm: 0 to 8 stay as they are
 s32 SysGetPlayerBaseAttackDefense(s32 partyId, s32 kind, s32 fallback) {
     s32 charId;
 
@@ -788,7 +789,7 @@ void SysMenuCreateDrawenvDispenv(DRAWENV* drawEnv, DISPENV* dispEnv) {
     SetDispMask(1);
 }
 
-static void SysMenuSetOvlDst(s32 dst) { g_MenuOvlDst = dst; }
+static void SysMenuSetOvlDst(s32 dst) { g_MenuOvlDst = dst; } // unused in the original
 
 static void LoadMenuOvl(s32 yamaOvlId) {
     SystemLoadFileBySector(g_MenuFiles[yamaOvlId * 2 + FILE_SECTOR], g_MenuFiles[yamaOvlId * 2 + FILE_SIZE],
@@ -1040,7 +1041,7 @@ static void SysMenuDrawNewLimit(s32 x, s32 y, s32 partyId, s32 limitIndex) {
     SysMenuDrawString(x + 8, y + RESULT_NAME_Y,
                       SysKernGetString(STRING_LIMIT,
                                        SysGetLimitCmdId(g_BattleCharIdToCharId[Savemap.partyID[partyId]], limitIndex),
-                                       8),
+                                       KERNEL_NAME),
                       TEXT_YELLOW);
     SysMenuSetWindowRect(&window, x, y, 130, 35);
     SysMenuDrawWindow(&window);
@@ -1632,18 +1633,21 @@ static void SysMenuDrawMainMenu(s32 frame) {
                         g_ActiveCharacters[g_PartyMenuTables[PICK_ORDER].row] = g_ActiveCharacters[g_OrderFirstSlot];
                         g_ActiveCharacters[g_OrderFirstSlot] = swap;
                         // the portraits: CLUTs through RAM, images through a free part of VRAM
-                        setRECT(&rect, 256, g_PartyMenuTables[PICK_ORDER].row + 493, 256, 1);
+                        setRECT(&rect, MENU_CLUT_X,
+                                MENU_CLUT_Y + PARTY_PORTRAIT_CLUT(g_PartyMenuTables[PICK_ORDER].row), 256, 1);
                         StoreImage(&rect, &g_PartyPortraitClut[g_OrderFirstSlot * 128]);
-                        setRECT(&rect, 256, g_OrderFirstSlot + 493, 256, 1);
+                        setRECT(&rect, MENU_CLUT_X, MENU_CLUT_Y + PARTY_PORTRAIT_CLUT(g_OrderFirstSlot), 256, 1);
                         StoreImage(&rect, &g_PartyPortraitClut[g_PartyMenuTables[PICK_ORDER].row * 128]);
-                        setRECT(&rect, 960, g_OrderFirstSlot * 48 + 312, 24, 48);
+                        setRECT(&rect, MENU_TPAGE_X, MENU_TPAGE_Y + PARTY_PORTRAIT_V(g_OrderFirstSlot), 24, 48);
                         MoveImage(&rect, 832, 256);
                         DrawSync(0);
-                        setRECT(&rect, 960, g_PartyMenuTables[PICK_ORDER].row * 48 + 312, 24, 48);
-                        MoveImage(&rect, 960, g_OrderFirstSlot * 48 + 312);
+                        setRECT(&rect, MENU_TPAGE_X,
+                                MENU_TPAGE_Y + PARTY_PORTRAIT_V(g_PartyMenuTables[PICK_ORDER].row), 24, 48);
+                        MoveImage(&rect, MENU_TPAGE_X, MENU_TPAGE_Y + PARTY_PORTRAIT_V(g_OrderFirstSlot));
                         DrawSync(0);
                         setRECT(&rect, 832, 256, 24, 48);
-                        MoveImage(&rect, 960, g_PartyMenuTables[PICK_ORDER].row * 48 + 312);
+                        MoveImage(&rect, MENU_TPAGE_X,
+                                  MENU_TPAGE_Y + PARTY_PORTRAIT_V(g_PartyMenuTables[PICK_ORDER].row));
                         DrawSync(0);
                         SysMenuLoadCharacterClutFromRam(g_PartyPortraitClut);
                         DrawSync(0);
@@ -1911,7 +1915,7 @@ void HandleSaveMenu(void) {
     SAVEMENU_Main();
 }
 
-void HandleStealAllMateria(void) {
+void HandleStealBestMateria(void) {
     LoadMenuOvl(YAMA_ITEMMENU);
     do {
     } while (SystemCdromReadChain());
@@ -2206,7 +2210,7 @@ ActiveCharacterData* SysGetPartyPlayerStructureAddressByPartyId(s32 partyId) {
     return (ActiveCharacterData*)0xFF;
 }
 
-static void SysMenuNop3(void) {}
+static void SysMenuNop3(void) {} // unused in the original
 
 u8* GetCharacterName(s32 battleCharId) { return Savemap.party[g_BattleCharIdToCharId[battleCharId]].name; }
 
@@ -2331,14 +2335,14 @@ void SysMenuRestoreAvatarClutVram(u_long* image) {
 void SysMenuLoadCharacterClutFromRam(u_long* image) {
     RECT rect;
 
-    setRECT(&rect, 256, 493, 256, 3);
+    setRECT(&rect, MENU_CLUT_X, MENU_CLUT_Y + PARTY_PORTRAIT_CLUT(0), 256, NUM_PARTY);
     LoadImage(&rect, image);
 }
 
 void SysMenuStoreCharacterClutToRam(u_long* image) {
     RECT rect;
 
-    setRECT(&rect, 256, 493, 256, 3);
+    setRECT(&rect, MENU_CLUT_X, MENU_CLUT_Y + PARTY_PORTRAIT_CLUT(0), 256, NUM_PARTY);
     StoreImage(&rect, image);
 }
 
@@ -2407,13 +2411,13 @@ void SysMenuLoadPartyPortraits(void) {
             rect.x = 832;
         }
         rect.y = rect.y + (portraitId % 5) * 48;
-        MoveImage(&rect, 960, 312 + i * 48);
+        MoveImage(&rect, MENU_TPAGE_X, MENU_TPAGE_Y + PARTY_PORTRAIT_V(i));
         DrawSync(0);
         rect.x = 384;
         rect.y = portraitId;
         rect.w = 256;
         rect.h = 1;
-        MoveImage(&rect, 256, 493 + i);
+        MoveImage(&rect, MENU_CLUT_X, MENU_CLUT_Y + PARTY_PORTRAIT_CLUT(i));
         DrawSync(0);
     }
     SysMenuStoreCharacterClutToRam(g_PartyPortraitClut);
@@ -2463,7 +2467,7 @@ void SysMenuLoadParty(void) {
         SysInitPlayerStatFromMateria((u8)i);
         SysCalcTotalLureGilPreempVal();
         SysCdromLoadFile(sectorOff[battleCharId * 2], length[battleCharId * 2], buf, 0);
-        MENU_LoadTim(buf, 960, 312 + i * 48, 384, i);
+        MENU_LoadTim(buf, MENU_TPAGE_X, MENU_TPAGE_Y + PARTY_PORTRAIT_V(i), 384, i);
         DrawSync(0);
     }
     setRECT(&rect, 384, 0, 256, 3);

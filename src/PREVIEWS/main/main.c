@@ -557,7 +557,7 @@ void main(void) {
                     SavePositionToSavemap();
                     switch (g_FieldState.eventCmd) {
                     case EVTCMD_YUFFIE_STEALS_MATERIA:
-                        HandleStealAllMateria();
+                        HandleStealBestMateria();
                         break;
                     case EVTCMD_YUFFIE_RETURNS_MATERIA:
                         HandleReturnStolenMateria();
