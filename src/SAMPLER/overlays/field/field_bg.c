@@ -30,8 +30,9 @@ typedef struct {
 #define HALF_W (SCREEN_W / 2)
 #define HALF_H (SCREEN_H / 2)
 #define VISIBLE_W (SCREEN_W + 16) // with a tile that is only partly on the screen
-#define VIEW_H 232        // the picture of the map ends above this line of the screen
-#define BUFFER_1_Y VIEW_H // where the second frame buffer starts, right below the first
+// The map is drawn on the lines 8 to 231 of a frame buffer.
+#define VIEW_BOTTOM 232
+#define BUFFER_1_Y 232 // where the second frame buffer starts
 
 // The colour of a sprite without shading has no use: on layer 2 it holds the place in the ordering table.
 #define SPRITE_DEPTH(sprite) ((sprite).r0 + ((sprite).g0 << 8))
@@ -43,7 +44,7 @@ typedef struct {
 // field_entity.c returns s16; the result is used as s32 here.
 s32 FieldEntityGetDirVectorY(u8 angle);
 
-s32 g_PlayerScreenDepth;
+s32 g_PlayerScreenDepth; // only written
 s32 g_FieldBgWork; // not used
 FieldRenderData g_FieldRenderData[2];
 
@@ -182,7 +183,7 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
             g_CameraScrollX = -screenPos.vx;
             g_CameraScrollY = -screenPos.vy;
             g_FieldBgSourceOffsetX = screenPos.vx - (g_CameraCenterX - SCREEN_W);
-            g_FieldBgSourceOffsetY = screenPos.vy - (g_CameraCenterY - VIEW_H);
+            g_FieldBgSourceOffsetY = screenPos.vy - (g_CameraCenterY - VIEW_BOTTOM);
         } else {
             if (renderData == g_FieldRenderData) {
                 g_DrawEnvs[0].ofs[0] = g_CameraCenterX - g_FieldCamera->offset.vx + g_CameraScrollX;
@@ -192,7 +193,7 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
                 g_DrawEnvs[1].ofs[1] = g_CameraCenterY + g_FieldCamera->offset.vy + g_CameraScrollY + BUFFER_1_Y;
             }
             g_FieldBgSourceOffsetX = SCREEN_W - g_CameraCenterX - g_CameraScrollX;
-            g_FieldBgSourceOffsetY = VIEW_H - g_CameraCenterY - g_CameraScrollY;
+            g_FieldBgSourceOffsetY = VIEW_BOTTOM - g_CameraCenterY - g_CameraScrollY;
         }
     } else if (renderData == g_FieldRenderData) {
         g_DrawEnvs[0].ofs[0] = g_CameraCenterX + g_CameraScrollX;

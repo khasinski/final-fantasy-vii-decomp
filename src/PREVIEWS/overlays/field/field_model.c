@@ -109,7 +109,7 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
     u32* copyDst;
     u32 byteSize;
     u32* bones;
-    // Used for optimized struct copying.
+    // The structs as words, assigning them does not match. Word 6 of a part and 3 of an animation is "data".
     u32 (*parts)[8];
     u32 (*anims)[4];
     u8* nextFree;
@@ -433,7 +433,7 @@ static u8* FieldModelLoadBcx(FieldModelLoaderHeader* header, FieldModelData* mod
     FieldModel* model;
     u32* sourceBones;
     u32* bones;
-    // Used for optimized struct copying.
+    // The structs as words, assigning them does not match. Word 6 of a part and 3 of an animation is "data".
     u32 (*partSrc)[8];
     u32 (*partDst)[8];
     u32 (*animationSrc)[4];

@@ -24,7 +24,7 @@ static void FieldDebugRenderString(s16 pageId, char* str, s32 x, s32 y);
 #define CUR_LINE (&g_FieldDebugLines[g_FieldDebugRb][g_FieldDebugRLines])
 
 void FieldDebugInitBuffers(void) {
-    s32 unused[8];
+    s32 unused[8]; // room in the stack frame
     s32 i;
     u16 tpage;
 
