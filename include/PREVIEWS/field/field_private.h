@@ -21,7 +21,8 @@ typedef char FieldEntityName[ENTITY_NAME_SIZE];
                sizeof(FieldScriptHeader) + 1)                                                                          \
              << 8
 
-// "Nothing here" in the tables g_EntityToModel, g_EntityToLine, g_CharIdToEntity and g_WindowToEntity.
+// "Nothing here" in the tables g_EntityToModel, g_EntityToLine, g_CharIdToEntity, g_WindowToEntity and
+// g_FieldScriptSyncWaitEntity.
 #define NO_MODEL 0xFF
 #define NO_LINE 0xFF
 #define NO_ENTITY 0xFF
@@ -451,12 +452,14 @@ void FieldUpdateMovieStream(void);
 
 // field_rain.c
 void FieldRainInit(FieldRenderData* renderData);
+void FieldRainUpdate(void);
+void FieldRainAddToRender(u_long* ot, LINE_F2* rain, MATRIX* matrix, DR_MODE* rainDm);
+
 #ifdef RETAIL
+// field_arrow.c
 void FieldArrowsInit(SPRT_16* arrows, DR_MODE* drawMode);
 void FieldArrowsAddToRender(FieldRenderData* renderData, MATRIX* matrix, FieldGateway* gateways);
 #endif
-void FieldRainUpdate(void);
-void FieldRainAddToRender(u_long* ot, LINE_F2* rain, MATRIX* matrix, DR_MODE* rainDm);
 
 // field_battle.c
 void FieldBattleCheck(void);
@@ -469,7 +472,7 @@ s32 KawaiAddColorToModel(FieldModel* model, u8* params);
 s32 KawaiLightingApplyToModel(FieldModel* model, u8* params);
 
 // field_event.c
-void FieldEventInit(FieldState* fieldState, FieldEntity* fieldModels, FieldScriptHeader* fieldScripts);
+void FieldEventInit(FieldState* fieldState, FieldEntity* fieldEntities, FieldScriptHeader* fieldScripts);
 void FieldEventUpdate(OT_TYPE* ot);
 void FieldEnablePartyModels(void);
 u8 FieldEventRequestRun(s16 entityId, s16 priority, s16 scriptId);

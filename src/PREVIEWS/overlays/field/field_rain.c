@@ -107,8 +107,7 @@ void FieldRainUpdate(void) {
 
         g_FieldRain[i].p2.vz = g_FieldRain[i].z + (g_FieldRain[i].framesLeft & 7) * 128;
 
-        vz = (g_FieldRain[i].framesLeft & 7) * 128;
-        vz += 256;
+        vz = (g_FieldRain[i].framesLeft & 7) * 128 + 256;
 
         g_FieldRain[i].p1.vz = g_FieldRain[i].z + vz;
 

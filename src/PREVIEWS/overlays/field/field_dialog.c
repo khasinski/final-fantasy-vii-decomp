@@ -388,7 +388,7 @@ static void PlayWindowPointerClickSound(void) {
 #endif
     g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
     g_AkaoCmd.params[0] = SFX_MENU_CURSOR_MOVE;
-    g_AkaoCmd.params[1] = AKAO_PAN_CENTER;
+    g_AkaoCmd.params[1] = AKAO_PAN_CENTER; // this command does not read it
     AkaoExec();
 }
 

@@ -121,7 +121,7 @@ void FieldUpdateMovieStream(void) {
 }
 
 void FieldLoadMimToVram(s32 unused1, u_long* data) {
-    u8 unused[8];
+    u8 unused[8]; // room in the stack frame, like unused2
     FieldMim mim;
     RECT rect;
     u8 unused2[40];

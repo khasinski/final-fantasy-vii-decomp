@@ -156,7 +156,7 @@ void FieldMain(void) {
         while (SystemCdromReadChain()) {
         }
         if (g_PrevGameState == GAMESTATE_BATTLE) {
-            do {
+            do { // a while loop does not match
             } while (g_VSyncRenderMode);
         } else {
             g_VSyncRenderMode = VSYNC_RENDER_NONE;

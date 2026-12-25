@@ -65,6 +65,7 @@ typedef enum {
 } FieldDebugRunMode;
 
 #define NUM_WINDOWS 4
+#define WINDOW_MIN_SIZE 8 // while it opens and closes
 
 typedef struct {
     u8 parameter;
@@ -366,7 +367,7 @@ extern s16 g_FieldFileSet;
 extern FieldCamera* g_FieldCamera;
 extern u8 g_FieldDebugErrorShown;
 extern u8 g_DebugCtrlPageOn;
-extern s8 g_DebugLastActor;
+extern s8 g_DebugLastActor; // only written
 extern u8 g_DebugStepRequest;
 extern s32 g_DebugStepCount;
 extern u8 g_FieldDebugRunMode;
