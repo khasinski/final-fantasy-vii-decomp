@@ -100,9 +100,9 @@ s16 g_PosCursorX;
 s16 g_PosCursorY;
 u8 g_PosCursorPrimId;
 
-void FieldEventInit(FieldState* fieldState, FieldEntity* fieldModels, FieldScriptHeader* fieldScripts) {
+void FieldEventInit(FieldState* fieldState, FieldEntity* fieldEntities, FieldScriptHeader* fieldScripts) {
     g_pFieldState = fieldState;
-    g_pFieldEntity = fieldModels;
+    g_pFieldEntity = fieldEntities;
     g_FieldScripts = fieldScripts;
     g_FieldDebugErrorShown = 0;
     g_FieldEventReinit = 1;

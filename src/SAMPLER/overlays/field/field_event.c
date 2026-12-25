@@ -9,6 +9,8 @@
 #define EVENT_DATA_VERSION 1
 #define EVENT_VERSION 3
 
+#define OPCODES_PER_UPDATE 8 // that an entity runs at most before it is the turn of the next one
+
 static void FieldEventOpcodeCycle(void);
 static void FieldInitDefaultValues(void);
 static void FieldEventRunInit(void);
@@ -139,7 +141,7 @@ static void FieldInitDefaultValues(void) {
     for (i = 0; i < g_FieldScripts->numEntities; i++) {
         g_FieldScriptPriority[i] = LOWEST_PRIORITY;
         g_EntityToModel[i] = NO_MODEL;
-        g_FieldModelAnimId[i] = 0;
+        g_FieldModelAnimId[i] = ANIM_STAND;
         g_FieldModelAnimStatus[i] = ANIMSTATUS_DEFAULT_LOOP;
         g_DebugActorTraced[i] = 0;
     }
@@ -152,7 +154,7 @@ static void FieldInitDefaultValues(void) {
         g_pFieldEntity[i].MoveEndI = 0;
         g_pFieldEntity[i].MoveDir = 0;
         g_pFieldEntity[i].Dir = 0;
-        g_pFieldEntity[i].activeAnimId = 0;
+        g_pFieldEntity[i].activeAnimId = ANIM_STAND;
         g_pFieldEntity[i].animSpeed = 1;
         g_pFieldEntity[i].MoveEndX = 0;
         g_pFieldEntity[i].MoveEndY = 0;
@@ -209,8 +211,8 @@ static void FieldEventRunInit(void) {
 static void FieldEventOpcodeCycle(void) {
     s32 i, j, count;
 
-    // Loop through all entities in field map and execute up to 8 opcodes of
-    // each entity's active script.
+    // Loop through all entities in field map and execute up to OPCODES_PER_UPDATE
+    // opcodes of each entity's active script.
     count = g_FieldScripts->numEntities;
     do {
         if (g_CurrentEntity >= g_FieldScripts->numEntities) {
@@ -219,7 +221,7 @@ static void FieldEventOpcodeCycle(void) {
         if (g_DebugActorFlags & DEBUG_ANY) {
             DebugUpdateActor(DEBUG_PAGE_ACTOR, g_CurrentEntity);
         }
-        for (j = 8; j != 0; j--) {
+        for (j = OPCODES_PER_UPDATE; j != 0; j--) {
             if (IS_STEPPING(g_DebugLevel)) {
                 for (i = 1; i < 9; i++) {
                     SetStrToDebugRow(DEBUG_PAGE_WORD, i, "");
@@ -236,7 +238,7 @@ static void FieldEventOpcodeCycle(void) {
                 break;
             }
             if (IS_STEPPING(g_DebugLevel)) {
-                if (++g_DebugStepCount >= 8) {
+                if (++g_DebugStepCount >= OPCODES_PER_UPDATE) {
                     g_DebugStepCount = 0;
                     g_CurrentEntity++;
                 }
