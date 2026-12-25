@@ -921,6 +921,10 @@ src/retail/main/psxsdk/libspu/s_sca.c
 src/retail/main/psxsdk/libspu/s_svva.c
 src/retail/main/psxsdk/libspu/s_m.c
 src/retail/main/psxsdk/libspu/s_rmp.c
+src/retail/main/psxsdk/libgte/cstbl.c
+src/retail/main/psxsdk/libgte/sqrt.c
+src/retail/main/psxsdk/libgte/isqrt.c
+src/retail/main/psxsdk/libgte/matrix_stack.c USA=0x8004B988 JP=0x8004B750 JP_INT=0x8004B7D8 PAL=0x8004B854 PAL_DE=0x8004B8FC PAL_ES=0x8004B8F0 PAL_FR=0x8004B93C
 src/retail/main/psxsdk/libgte/geo_00.c
 src/retail/main/psxsdk/libgte/ratan.c
 src/retail/main/psxsdk/libcd/event.c
@@ -941,6 +945,7 @@ src/retail/main/psxsdk/libcd/c_011.c
 src/retail/main/psxsdk/libcd/c_015.c 0x80051A0C JP=0x800517D4 JP_INT=0x8005185C PAL=0x800518DC PAL_DE=0x80051984 PAL_FR=0x800519C4 PAL_ES=0x80051978
 src/retail/main/psxsdk/libcd/cdread.c
 src/retail/main/psxsdk/libpress/libpress.c
+src/retail/main/psxsdk/libpress/table.c
 src/retail/main/psxsdk/libetc/vsync.c
 src/retail/main/psxsdk/libetc/intr.c
 src/retail/main/psxsdk/libetc/intr_vb.c

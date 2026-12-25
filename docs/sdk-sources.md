@@ -67,9 +67,33 @@ Paths are below `src/retail/main/psxsdk/`. Assembly of Sony, not in C: the calls
 Every streaming object of `libcd` (`CDROM.OBJ`, `C_002.OBJ` to `C_015.OBJ`) has its own copy of the four pointers to the
 registers of the drive, used or not; `cd_registers.h` defines them.
 
-Two tables are not in C and are not listed as matched: the one that the variable length decoder of `libpress` reads
-(`TABLE.OBJ`, 69,632 bytes) and the ones that the assembly of `libgte` reads (`CSTBL.OBJ`, 16,384 bytes, and smaller
-ones, 1,602 bytes).
+## Tables used by assembly
+
+The following data were reconstructed here from the demo executables and the instructions that read them.
+Both demos and all eight retail profiles have the same five blocks. Only the data are counted here.
+
+| Source under `src/retail/main/psxsdk/` | Bytes | Contents |
+|---|---:|---|
+| `libpress/table.c` | 69,632 | Two DC tables and two AC tables used by `DecDCTvlc` |
+| `libgte/cstbl.c` | 16,384 | 4,096 pairs of signed sine and cosine samples |
+| `libgte/sqrt.c` | 384 | Square roots for mantissas 64 through 255 |
+| `libgte/isqrt.c` | 384 | Inverse square roots for the same mantissas |
+| `libgte/matrix_stack.c` | 784 | Save area, stack offset, 20 matrices and diagnostics |
+| **Total per executable** | **87,568** | |
+
+The video decoder looks up an eight-bit prefix for DC and a thirteen-bit prefix for AC. An AC entry holds the
+total number of bits consumed and up to three run/level pairs. The first 32 entries have no result. For those
+prefixes the decoder drops eight zero bits and indexes a second table with nine bits. The escape marker
+(`0x7C1F`) and end of block (`0xFE00`) end a group even when more bits are available.
+
+In `CSTBL.OBJ` the cosine column is a reversed copy of the 1,024 sine samples in the first quadrant.
+The next three quadrants exchange the columns and change signs. The boundary pair occurs twice. Evaluating
+sine and cosine separately at all 4,096 angles would change 3,888 of the 8,192 halfwords.
+
+The first 656 bytes of the matrix block are zero on disk. The addresses in `configs/retail/data.txt` follow
+`PushMatrix` and `PopMatrix`. Both routines save the return address at byte 0, read the stack offset at byte 12,
+and index matrices from byte 16. The limit is `0x280` bytes. Their error paths point to bytes 656 and 705.
+In the USA executable the block begins at `0x8004B988` and the routines at `0x8003AE38` and `0x8003AED8`.
 
 ## The demos
 
