@@ -16,7 +16,7 @@ extern s32* g_MagicRockModels[6];
 // Repeats its last four pictures until it has faded out.
 void MagicDrawBolt(void) {
     MagicQuasarEffect* effect = CURRENT_EFFECT;
-    VECTOR unused0; // the original reserves this space
+    VECTOR unusedScale; // here the scale is a global, MagicDrawBolt of atomic.c has it in this place
     MATRIX matrix;
     MATRIX unused; // the original reserves this space
     MATRIX view;

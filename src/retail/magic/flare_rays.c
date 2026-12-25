@@ -47,9 +47,10 @@ DRAW_FLARE_LIGHT(MagicDrawFlareOuterRing, g_MagicRingModel, effect->angle, FLARE
 // A cloud of the explosion that dissolves.
 void MagicDrawFlareBurst(void) {
     MagicFlareEffect* effect = CURRENT_EFFECT;
-    SVECTOR unused; // the original reserves this space
-    MATRIX unusedMatrix; // the original reserves this space
-    VECTOR unusedScale; // the original reserves this space
+    // Not used: BattleSetBillboardMatrix does the work for which other effects keep these three.
+    SVECTOR unusedRotation;
+    MATRIX unusedMatrix;
+    VECTOR unusedScale; // see above
     u8 level;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -effect->spin);

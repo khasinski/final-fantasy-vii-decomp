@@ -74,9 +74,10 @@ static void KyogiriRenderBurst(void) {
 // an afterimage every frame.
 static void KyogiriRenderStroke(void) {
     SpriteRenderDesc desc;
-    VECTOR unusedScale;
+    // Not used: BattleSetBillboardMatrix does the work for which other effects keep these three.
+    VECTOR unusedScale; // see above
     MATRIX unusedMatrix;
-    SVECTOR unusedRot;
+    SVECTOR unusedRotation;
     KyogiriData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     KyogiriData* child;
     s32 frame;

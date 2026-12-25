@@ -54,9 +54,10 @@ void MagicDrawSparks(void) {
     MagicFangEffect* effect = CURRENT_EFFECT;
     s32 index;
     s32 i;
-    SVECTOR unused1; // the original reserves this space
-    MATRIX unused2; // the original reserves this space
-    VECTOR unused3; // the original reserves this space
+    // Not used: BattleSetBillboardMatrix does the work for which other effects keep these three.
+    SVECTOR unusedRotation;
+    MATRIX unusedMatrix;
+    VECTOR unusedScale; // see above
 
     g_MagicSparkSprite.frameIndex = effect->frame / 4;
     index = effect->size;

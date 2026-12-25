@@ -65,7 +65,10 @@ static void Lv5DeathDoubleBufferFlip(void) {
 void MAGIC_Lv5Death(s32 targetMask, s32 callbackArg) { Lv5DeathMainSetup(targetMask, callbackArg); }
 
 static void Lv5DeathRenderRing(void) {
-    char unused[0x34];
+    // Not used: BattleSetBillboardMatrix does the work for which other effects keep these three.
+    SVECTOR unusedRotation;
+    MATRIX unusedMatrix;
+    VECTOR unusedScale; // see above
     Lv5DeathData* effect;
     s32 scale;
     s32 frame;

@@ -87,7 +87,7 @@ void MagicDrawGlow(void) {
 
 void MagicDrawRay(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
-    VECTOR unused; // the original reserves this space
+    VECTOR unusedScale; // here the scale is a global, MagicDrawBolt of atomic.c has it in this place
     MATRIX matrix;
     MATRIX unused2; // the original reserves this space
     MATRIX view;

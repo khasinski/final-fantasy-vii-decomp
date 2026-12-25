@@ -136,7 +136,10 @@ void MagicDrawShock(void) {
 // Light drawn into the caster.
 void MagicDrawGather(void) {
     MagicMeteorEffect* effect = CURRENT_EFFECT;
-    SVECTOR unused[7]; // the original reserves this space
+    // Not used: BattleSetBillboardMatrix does the work for which other effects keep these three.
+    SVECTOR unusedRotation;
+    MATRIX unusedMatrix;
+    VECTOR unusedScale; // see above
     ModelRenderDesc* model = SCRATCH_MODEL;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -576);

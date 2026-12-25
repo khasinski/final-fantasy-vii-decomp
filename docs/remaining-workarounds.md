@@ -21,9 +21,18 @@ across targets), never merely to shrink a counter.
 | Register pins (`register ... __asm__("$n")`) | 17 | 17 | 17 | 6 in `field_kawai_char_model.c` (4 hold the registers that `gte_LoadTwoVertices` names; for the 2 of `output` about 400 spellings of the two loops were tried, the nearest differs in 136 lines) and 11 in `submar/{aim.h,player.c,sea_split.c}` (each variable passes over registers that its function never uses, so none can go, see `docs/submar-exceptions.md`); required for `cc1` register allocation. |
 | `(volatile T*)&` casts | 24 | 21 | 5 | 19 in Sony `libgpu/sys.c` (`info` struct loads; clean-room rewrite dropped 2), 1 in `libcd/c_007.c` (`StFreeRing`; `c_011.c` eliminated by typing `reg` as `volatile u_long*`), and 1 in `kernel.c` (interrupt-updated pad wait loop). |
 | Unused struct fields (`unused_field`) | 66 | 62 | — | Fixed binary-layout struct/union fields (`55` in `.h` headers, `7` in `.c` files: `materia.c`, `battle_turn.c`, `field_kawai_char_model.c`, `beata_sparks.c`, `firaga2.c`, `world_messages.c`, `world_tables.c`); not stack-frame locals. The 2 of `garyu_tornado.c` are now padding (`pad08`) of the types that it shares with `tupon_tube.c` (`whirlwind.h`). |
-| Unused local variables (`unused_local`) | 219 | 214 | 219 | Tested all `.c`/`.inc` locals across `USA`/`JP`/`PAL`/`PREVIEWS`/`SAMPLER`: removed 5 unneeded locals in `SAMPLER` (`debug.c` ×2, `field_bg.c`, `field_debug.c`, `field_model.c`). Remaining 214 are verified-needed stack-frame reservations (see grouped breakdown below). |
+| Unused local variables (`unused_local`) | 219 | 218 | 219 | Tested all `.c`/`.inc` locals across `USA`/`JP`/`PAL`/`PREVIEWS`/`SAMPLER`: removed 5 unneeded locals in `SAMPLER` (`debug.c` ×2, `field_bg.c`, `field_debug.c`, `field_model.c`). The others are verified-needed stack-frame reservations (see grouped breakdown below). |
 
-## Remaining Unused Local Variables (214)
+## Remaining Unused Local Variables (218)
+
+Taking out any one of them changes the code in at least one version, or no longer compiles (`unusedArg` in `jet_object.c`).
+What the empty space was is known in seven functions. 75 effects keep a rotation, a matrix and a scale on the stack, in
+this order; the five drawing functions of effects with 56 empty bytes all call `BattleSetBillboardMatrix`, which has
+taken over that work. `quasar.c` and `kakusan.c` have an empty place where `atomic.c` keeps the scale that is a global
+in them. `matra_missile.c` and `reazer_bolt.c` have one behind each of their three vectors; arrays of two give the same
+code there, but nothing else speaks for them. The 48 empty bytes of eight updating functions fit what
+most of the 41 others with 48 bytes in use keep there: a vector, a rotation and a matrix. Nothing else shows it, so they
+stay as they are. For the others only the size is certain, the types are a guess.
 
 Grouped by size, stack neighborhood, and module (hypotheses about original source origin are marked as such):
 

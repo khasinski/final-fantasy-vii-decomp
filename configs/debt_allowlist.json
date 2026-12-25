@@ -167,7 +167,7 @@
       "reason": "Unused local variable in MAGIC effect preserving original stack frame size."
     },
     "src/PREVIEWS/overlays/magic_lv5deth/lv5deth.c": {
-      "count": 1,
+      "count": 3,
       "reason": "Unused local variable in MAGIC effect preserving original stack frame size."
     },
     "src/SAMPLER/main/kernel.c": {
