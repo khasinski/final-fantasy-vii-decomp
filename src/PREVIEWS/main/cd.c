@@ -116,7 +116,7 @@ void SysCdromShutdown(void) {
 
 void SysCdromSetVolume(s32 left, s32 leftToRight, s32 right, s32 rightToLeft) {
 #ifndef RETAIL_JP
-    if (g_AkaoBgmLanes[0].stereoMono & 1) {
+    if (g_AkaoBgmLanes[0].stereoMono & AKAO_STEREO) {
 #endif
         s_CdVolume.val0 = left;
         s_CdVolume.val1 = leftToRight;
