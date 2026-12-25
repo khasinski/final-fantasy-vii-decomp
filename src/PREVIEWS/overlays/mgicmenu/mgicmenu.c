@@ -59,7 +59,7 @@ u8 g_MagicTypeLabels[3][20] = {
     _S("しょうかん"),
     _S("てきのわざ"),
 };
-// The heading, All, Quadra Magic, the five low bits of MagicRecord.costModifier, MP Turbo, "none"
+// The heading, All, Quadra Magic, the five low bits of MagicRecord.materiaEffectFlags, MP Turbo, "none"
 u8 g_MagicSupportLabels[10][20] = {
     _S("ついかアビリティ"), _S("ぜんたい"), _S("みだれ"),         _S("ＭＰきゅうしゅう"),
     _S("ＨＰきゅうしゅう"), _S(""),         _S("ついでにぬすむ"), _S("ついかぎり"),
@@ -218,9 +218,9 @@ s32 MGICMENU_Main(s32 frame) {
                     break;
                 default:
                     if (i == 7) {
-                        color = magic[idx].costModifier >> 5 != 0 ? TEXT_WHITE : TEXT_GREY;
+                        color = magic[idx].materiaEffectFlags >> 5 != 0 ? TEXT_WHITE : TEXT_GREY;
                     } else {
-                        color = (magic[idx].costModifier >> (i - 2)) & 1 ? TEXT_WHITE : TEXT_GREY;
+                        color = (magic[idx].materiaEffectFlags >> (i - 2)) & 1 ? TEXT_WHITE : TEXT_GREY;
                     }
                     break;
                 }
@@ -246,7 +246,7 @@ s32 MGICMENU_Main(s32 frame) {
                         SysMenuDrawDigitsWithoutLeadingZeroes(g_MagicWindows[WND_SUPPORT].x +
                                                                   add(n / 4 * 72, SUPPORT_TURBO_X),
                                                               g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12,
-                                                              magic[idx].costModifier >> 5, 3, TEXT_WHITE);
+                                                              magic[idx].materiaEffectFlags >> 5, 3, TEXT_WHITE);
                     }
                     n++;
                 }
@@ -339,9 +339,9 @@ s32 MGICMENU_Main(s32 frame) {
                     break;
                 default:
                     if (i == 7) {
-                        color = magic[idx].costModifier >> 5 != 0 ? TEXT_WHITE : TEXT_GREY;
+                        color = magic[idx].materiaEffectFlags >> 5 != 0 ? TEXT_WHITE : TEXT_GREY;
                     } else {
-                        color = (magic[idx].costModifier >> (i - 2)) & 1 ? TEXT_WHITE : TEXT_GREY;
+                        color = (magic[idx].materiaEffectFlags >> (i - 2)) & 1 ? TEXT_WHITE : TEXT_GREY;
                     }
                     break;
                 }
@@ -360,7 +360,7 @@ s32 MGICMENU_Main(s32 frame) {
                         SysMenuDrawDigitsWithoutLeadingZeroes(g_MagicWindows[WND_SUPPORT].x +
                                                                   add(n / 4 * 72, SUPPORT_TURBO_X),
                                                               g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12,
-                                                              magic[idx].costModifier >> 5, 3, TEXT_WHITE);
+                                                              magic[idx].materiaEffectFlags >> 5, 3, TEXT_WHITE);
                     }
                     n++;
                 }

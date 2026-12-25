@@ -401,8 +401,8 @@ void BattleDrawEnemyMarker(s32 slot) {
     u8 actor = slot;
 
     if (g_BattlePhase == BATTLE_PHASE_RUNNING && g_BattleMenuLocked == 0 && g_BattleEnemyMarkerHidden == 0) {
-        g_BattlePrim = BattleAddPopupSprite(&g_cDb->otFront[1], g_modelScreenPos[actor].x + 3,
-                                            (s16)(g_modelScreenPos[actor].y - 14), 0, 208, 48, 16, 0);
+        g_BattlePrim = BattleAddPopupSprite(&g_cDb->otFront[1], g_BattleModelScreenPos[actor].x + 3,
+                                            (s16)(g_BattleModelScreenPos[actor].y - 14), 0, 208, 48, 16, 0);
     }
 }
 #endif
@@ -513,7 +513,7 @@ static u8 BattleGetDamageDigits(s32 number, s16* digits) {
 static void BattlePlayDeathSound(u8 actor, s16 sound, u8 enabled) {
     if (enabled) {
         g_AkaoCmd.opcode = AKAO_PLAY_SLOT0;
-        g_AkaoCmd.params[0] = (g_modelScreenPos[actor].prevX / 5 * 2) & 0x7E;
+        g_AkaoCmd.params[0] = (g_BattleModelScreenPos[actor].prevX / 5 * 2) & 0x7E;
         g_AkaoCmd.params[1] = sound;
         AkaoExec();
     }

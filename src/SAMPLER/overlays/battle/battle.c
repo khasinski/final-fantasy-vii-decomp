@@ -201,7 +201,7 @@ void BattleUpdateAtbGauges(void) {
     }
     for (i = 0; i < NUM_PARTY; i++) {
         character = &g_ActiveCharacters[i];
-        character->atbTimer = g_BattleState.units[i].atbGauge;
+        character->atbGauge = g_BattleState.units[i].atbGauge;
     }
     BattleProcessIncomingItems();
 }
@@ -753,7 +753,7 @@ static void BattleInitMain(void) {
                         unit->status |= UNIT_DEAD;
                     }
                     character->reserved = 0;
-                    character->atbTimer = 0;
+                    character->atbGauge = 0;
                     character->limitGauge = unit->limitBar;
                     character->barrierGauge = 0;
                     character->mBarrierGauge = 0;
@@ -855,7 +855,7 @@ static void BattleInitMain(void) {
         }
     }
     for (i = 0; i < NUM_PARTY; i++) {
-        g_ActiveCharacters[i].atbTimer = g_BattleState.units[i].atbGauge;
+        g_ActiveCharacters[i].atbGauge = g_BattleState.units[i].atbGauge;
     }
     BattleUpdateUnitMasks();
     BattleSyncActiveCharHpMp();

@@ -598,7 +598,7 @@ void BattleVSyncUpdate(void) {
     }
 
     for (i = 0; i < NUM_PARTY; i++) {
-        g_ActiveCharacters[i].atbTimer = g_BattleWork.turn[i].atbGauge;
+        g_ActiveCharacters[i].atbGauge = g_BattleWork.turn[i].atbGauge;
     }
 
     BattleProcessIncomingItems();
@@ -1542,14 +1542,14 @@ void BattleAddAutoBattleActionByChance(s32 unitSlot, s32 mode) {
                     continue;
                 }
 
-                chance = counters[i].materiaAttribute;
+                chance = counters[i].chanceOrUses;
                 if (!chance) {
                     continue;
                 }
 
                 if (mode == 0) {
                     chance = 100;
-                    counters[i].materiaAttribute--;
+                    counters[i].chanceOrUses--;
                 }
 
                 if (SysGetRandomByteRange(100) >= chance) {
@@ -1808,7 +1808,7 @@ static void BattleSetPartyScriptOverride(s32 charId, s32 scriptIndex) {
     g_BattlePartyScriptOverride[charId] = scriptIndex;
 }
 
-static u16 BattleGetItemFromSlot(s32 itemIndex) {
+static u16 BattleTakeItemFromSlot(s32 itemIndex) {
     u16 itemId = ITEM_NONE;
 
     if (g_BattleItemList[itemIndex].count != 0) {
@@ -1918,7 +1918,7 @@ void BattleUnitStealRndPartyItem(s32 unitSlot, s32 param) {
     for (i = 0; i < MAX_INVENTORY_COUNT; i++) {
         if (g_BattleItemList[i].id != ITEM_NONE && !(g_BattleItemList[i].restrictionMask & ITEM_RESTRICT_SELL) &&
             --n < 0) {
-            itemId = BattleGetItemFromSlot(i);
+            itemId = BattleTakeItemFromSlot(i);
             break;
         }
     }
@@ -1968,7 +1968,7 @@ void BattleSearchAndRemoveItemFromSlot(s32 unitSlot, s32 itemId) {
     for (i = 0; i < MAX_INVENTORY_COUNT; i++) {
         if (g_BattleItemList[i].id == itemId) {
             if (!(g_BattleItemList[i].restrictionMask & (ITEM_RESTRICT_SELL | ITEM_RESTRICT_THROW))) {
-                BattleGetItemFromSlot(i);
+                BattleTakeItemFromSlot(i);
             }
             return;
         }
@@ -2399,7 +2399,7 @@ void BattleActionLoadAttack(void) {
         }
 
         if (g_BattleWork.currentAction.priority >= PRIORITY_LIMIT && !(g_CurrentAction->actionFlags & ACTION_MIMED)) {
-            g_CurrentAction->materiaEffects = magicRecord->costModifier;
+            g_CurrentAction->materiaEffects = magicRecord->materiaEffectFlags;
         }
     }
 
@@ -2458,7 +2458,7 @@ void BattleActionLoadAttack(void) {
     }
 
     g_CurrentAction->attackEffectId = attackData->attackEffectID;
-    g_CurrentAction->attackFlags = attackData->flags;
+    g_CurrentAction->attackFlags = attackData->attackFlags;
     g_CurrentAction->impactSfxIds[0] = attackData->impactSfxID;
     g_CurrentAction->impactSfxIds[1] = attackData->impactSfxID;
     g_CurrentAction->impactSfxIds[2] = attackData->impactSfxID;
@@ -2492,7 +2492,7 @@ void BattleActionLoadItem(void) {
     g_CurrentAction->cameraIdSingle = atk->cameraID;
     g_CurrentAction->cameraIdMulti = atk->cameraID;
     g_CurrentAction->attackEffectId = atk->attackEffectID;
-    g_CurrentAction->attackFlags = atk->flags;
+    g_CurrentAction->attackFlags = atk->attackFlags;
     BattleSetDefaultTargetFlags(atk->targetFlags);
     BattleSetActionStatusChange(atk->statusChange, atk->statuses);
     BattleSetActionEffect(atk->additionalEffects, atk->effectsModifier);
@@ -2524,7 +2524,7 @@ void BattleActionLoadWeapon(void) {
             g_CurrentAction->cameraIdMulti = attackSetup->cameraMovementId;
         }
 
-        g_CurrentAction->attackFlags = attackSetup->specialAttackFlags;
+        g_CurrentAction->attackFlags = attackSetup->attackFlags;
         BattleSetDefaultTargetFlags(attackSetup->targetFlags);
 
         for (i = 0; i < LEN(attackSetup->attackSound); i++) {
@@ -2890,6 +2890,7 @@ void BattleSetQuadraMagic(s32 level) {
 }
 
 // Runs the current action's additional effect (effectId) for the given phase
+// (returns 0 or leaves $v0 unset; callers ignore the result)
 s32 BattleApplyActionEffect(s32 effectPhase) {
     // Phases in which each effect has work to do, indexed by effectId
     static const u16 effectPhaseMasks[] = {

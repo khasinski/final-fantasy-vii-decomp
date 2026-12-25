@@ -15,7 +15,7 @@
 #include <libetc.h>
 
 // The target that the current action of the queue has come to
-#define CURRENT_QUEUE_TARGET (g_BattleQueueTargets[g_BattleActionQueue[g_BattleQueue1Index].targetIndex])
+#define CURRENT_QUEUE_TARGET (g_BattleQueueTargets[g_BattleActionQueue[g_BattleActionQueuePos].targetIndex])
 
 // g_BattleEnemyFiles and g_BattlePlayerFiles are one table: the last three stages, 17 files of the party's models,
 // then the enemies. Its indexes are also the modelId of the enemies.
@@ -36,7 +36,7 @@ static void BattlePlayersInitBonesAndAnims(void);
 static void BattleResetState(void);
 static void BattleSetupEnemyModelFiles(void);
 static void BattleInitStageTransforms(void);
-static void BattlePlayerModelsUpdateBonesPos(void);
+static void BattleInitPlayerModels(void);
 static void BattleParseEnemyModels(void);
 static void BattleEnemyModelsUpdateBonesPosClut(void);
 static s32 BattleLoadEnemyModel(s32 slot);
@@ -308,7 +308,7 @@ u8 g_BattleEnemyModelData[135168];
 u16 g_BattlePresentMaskCopy;
 u16 g_BattleLimitReadyMaskCopy;
 u8 g_BattleRenderCounter;
-ModelScreenPos g_modelScreenPos[NUM_BATTLE_ACTOR];
+ModelScreenPos g_BattleModelScreenPos[NUM_BATTLE_ACTOR];
 ShortVectorXYZ g_BattleEffectModelStartPos;
 s16 g_BattleHitTargetMask;
 u8 g_BattleEffectOnlyAction;
@@ -317,7 +317,7 @@ u8 g_BattleTargetSlots[78];
 u8 g_BattleCdromBusy;
 s32 g_BattleVsyncCount;
 u8 g_BattleGameOverMusicStarted;
-u8 g_BattleQueue1Index;
+u8 g_BattleActionQueuePos;
 BattleStageFile g_BattleStage;
 s16 g_BattleKilledTargetMask;
 s16 g_BattleProjection;
@@ -428,7 +428,7 @@ void BattleNextStartSeq(void) {
     BattleEndPause();
     BattleSetupEnemyModelFiles();
     g_BattleOpeningCamera = NEXT_BATTLE_OPENING_CAMERA;
-    g_BattleActionQueue[g_BattleQueue1Index].cameraId = CAM_SCRIPT_OPENING;
+    g_BattleActionQueue[g_BattleActionQueuePos].cameraId = CAM_SCRIPT_OPENING;
     BattleQueue1CameraInit();
     waiting = 1;
     g_BattleVictoryHandled = 0;
@@ -634,7 +634,7 @@ static void BattleEnemyInitBonesAndAnims(void) {
 static void BattlePlayersInitBonesAndAnims(void) {
     s32 i;
 
-    BattlePlayerModelsUpdateBonesPos();
+    BattleInitPlayerModels();
     BattleInitModelsAnimAndColor(0, NUM_PARTY);
     BattleInitModelsAnimAndColor(EFFECT_MODEL_SLOT, EFFECT_MODEL_SLOT); // BUG: an empty range
     if (g_BattleData.activeEncounter.setup.stageID == STAGE_ID_NO_SHADOWS) {
@@ -653,7 +653,7 @@ static void BattleResetState(void) {
     g_BattleActorsReady = 1;
     g_BattleCameraVariant = 0;
     g_BattleCameraReturning = 1;
-    g_BattleQueue1Index = 0;
+    g_BattleActionQueuePos = 0;
     g_BattleSkipScreenClear = 0;
     g_BattleIndexedImpactCount = 0;
     g_BattleActingSlot = 0;
@@ -678,7 +678,7 @@ static void BattleResetState(void) {
     }
     g_BattleModels[g_BattleActingSlot].attackEffectId = 0;
     g_BattleModelFadeFrames = 14;
-    g_BattleActionQueue[g_BattleQueue1Index].cameraId = CAM_SCRIPT_OPENING;
+    g_BattleActionQueue[g_BattleActionQueuePos].cameraId = CAM_SCRIPT_OPENING;
     BattleCallbacksReset();
     BattleResetMessages();
 }
@@ -865,7 +865,7 @@ static void BattlePlayerSetDefaultRot(void) {
     }
 }
 
-static void BattlePlayerModelsUpdateBonesPos(void) {
+static void BattleInitPlayerModels(void) {
     s32 i;
     s32 j;
     BattleModelSettings* settings;
@@ -1387,56 +1387,56 @@ void BattleQueue1Execute(void) {
     s32 actor;
     s32 effect;
 
-    while (g_BattleActionQueue[g_BattleQueue1Index].actorSlot != -1) {
-        switch (g_BattleActionQueue[g_BattleQueue1Index].type) {
+    while (g_BattleActionQueue[g_BattleActionQueuePos].actorSlot != -1) {
+        switch (g_BattleActionQueue[g_BattleActionQueuePos].type) {
         case QUEUE_ENTRY_SHOW_STATUS:
-            g_BattleModels[g_BattleActionQueue[g_BattleQueue1Index].actorSlot].animControlFlags |=
+            g_BattleModels[g_BattleActionQueue[g_BattleActionQueuePos].actorSlot].animControlFlags |=
                 ANIM_CTRL_STATUS_CHANGED;
-            g_BattleActorStates[g_BattleActionQueue[g_BattleQueue1Index].actorSlot].status =
-                g_BattleData.actors[g_BattleActionQueue[g_BattleQueue1Index].actorSlot].status;
-            actor = g_BattleActionQueue[g_BattleQueue1Index].actorSlot;
+            g_BattleActorStates[g_BattleActionQueue[g_BattleActionQueuePos].actorSlot].status =
+                g_BattleData.actors[g_BattleActionQueue[g_BattleActionQueuePos].actorSlot].status;
+            actor = g_BattleActionQueue[g_BattleActionQueuePos].actorSlot;
             if (g_BattleActorStates[actor].status != STATUS_SADNESS &&
                 g_BattleActorStates[actor].status != STATUS_FURY) {
                 g_BattleModels[actor].rootRot.vy = g_BattleModels[actor].defaultRotY;
             }
             BattleUpdateRender();
-            g_BattleQueue1Index++;
+            g_BattleActionQueuePos++;
             break;
         case QUEUE_ENTRY_FADE_OUT:
             BattleDetachedRegister(BattleFadeToBlackTick);
             BattleUpdateRender();
-            g_BattleQueue1Index++;
+            g_BattleActionQueuePos++;
             break;
         case QUEUE_ENTRY_MESSAGE:
-            BattleShowMessage(g_BattleActionQueue[g_BattleQueue1Index].param,
-                              (u8)g_BattleActionQueue[g_BattleQueue1Index].animId,
-                              (u8)g_BattleActionQueue[g_BattleQueue1Index].cmdIndex,
-                              (u8)g_BattleActionQueue[g_BattleQueue1Index].attackEffectId);
+            BattleShowMessage(g_BattleActionQueue[g_BattleActionQueuePos].param,
+                              (u8)g_BattleActionQueue[g_BattleActionQueuePos].animId,
+                              (u8)g_BattleActionQueue[g_BattleActionQueuePos].cmdIndex,
+                              (u8)g_BattleActionQueue[g_BattleActionQueuePos].attackEffectId);
             BattleUpdateRender();
-            g_BattleQueue1Index++;
+            g_BattleActionQueuePos++;
             break;
         case QUEUE_ENTRY_SCALE:
             if (g_BattleActorsReady != 0) {
                 g_BattleActorsReady = 0;
-                SCRATCH_S32(1) = g_BattleActionQueue[g_BattleQueue1Index].animId << 8;
-                SCRATCH_S32(2) = g_BattleModels[g_BattleActionQueue[g_BattleQueue1Index].actorSlot].scale;
+                SCRATCH_S32(1) = g_BattleActionQueue[g_BattleActionQueuePos].animId << 8;
+                SCRATCH_S32(2) = g_BattleModels[g_BattleActionQueue[g_BattleActionQueuePos].actorSlot].scale;
                 effect = BattleEffectRegister(BattleQueuedModelScaleTick);
                 // BUG: the step is never negative and always added, so a unit that should shrink grows
                 if (SCRATCH_S32(1) < SCRATCH_S32(2)) {
                     g_BattleEffectSlots[effect].modelScale.scaleStep =
-                        (SCRATCH_S32(2) - SCRATCH_S32(1)) / g_BattleActionQueue[g_BattleQueue1Index].param;
+                        (SCRATCH_S32(2) - SCRATCH_S32(1)) / g_BattleActionQueue[g_BattleActionQueuePos].param;
                 } else {
                     g_BattleEffectSlots[effect].modelScale.scaleStep =
-                        (SCRATCH_S32(1) - SCRATCH_S32(2)) / g_BattleActionQueue[g_BattleQueue1Index].param;
+                        (SCRATCH_S32(1) - SCRATCH_S32(2)) / g_BattleActionQueue[g_BattleActionQueuePos].param;
                 }
-                g_BattleModels[g_BattleActionQueue[g_BattleQueue1Index].actorSlot].ready = 0;
-                g_BattleEffectSlots[effect].modelScale.actor = g_BattleActionQueue[g_BattleQueue1Index].actorSlot;
-                g_BattleEffectSlots[effect].modelScale.framesLeft = g_BattleActionQueue[g_BattleQueue1Index].param;
-                g_BattleActionQueue[g_BattleQueue1Index].cameraId = CAM_SCRIPT_IDLE;
+                g_BattleModels[g_BattleActionQueue[g_BattleActionQueuePos].actorSlot].ready = 0;
+                g_BattleEffectSlots[effect].modelScale.actor = g_BattleActionQueue[g_BattleActionQueuePos].actorSlot;
+                g_BattleEffectSlots[effect].modelScale.framesLeft = g_BattleActionQueue[g_BattleActionQueuePos].param;
+                g_BattleActionQueue[g_BattleActionQueuePos].cameraId = CAM_SCRIPT_IDLE;
             }
             BattleUpdateRender();
             if (g_BattleActorsReady != 0) {
-                g_BattleQueue1Index++;
+                g_BattleActionQueuePos++;
             }
             break;
         case QUEUE_ENTRY_EFFECT_ONLY:
@@ -1449,21 +1449,21 @@ void BattleQueue1Execute(void) {
                 g_BattleActionTargetCount = 0;
                 while (CURRENT_QUEUE_TARGET.targetSlot != -1) {
                     BattleQueue1AddNewTarg();
-                    g_BattleActionQueue[g_BattleQueue1Index].targetIndex++;
+                    g_BattleActionQueue[g_BattleActionQueuePos].targetIndex++;
                 }
                 g_BattleEffectOnlyAction = 1;
                 BattleQueue1UpdateTargMasks();
             }
             BattleUpdateRender();
             if (g_BattleActorsReady != 0) {
-                g_BattleQueue1Index++;
+                g_BattleActionQueuePos++;
             }
             break;
         case QUEUE_ENTRY_ACTION:
             if (g_BattleActorsReady != 0) {
                 g_BattleActorsReady = 0;
                 BattleQueue1CameraInit();
-                g_BattleActingSlot = (u8)g_BattleActionQueue[g_BattleQueue1Index].actorSlot;
+                g_BattleActingSlot = (u8)g_BattleActionQueue[g_BattleActionQueuePos].actorSlot;
                 g_BattleModels[g_BattleActingSlot].animControlFlags |= ANIM_CTRL_RESTART;
                 g_BattleModels[g_BattleActingSlot].ready = 0;
                 BattleQueue1InitPlayAnim();
@@ -1484,19 +1484,19 @@ void BattleQueue1Execute(void) {
                         g_BattleTargetActor = CAM_FOCUS_ALL_TARGETS;
                         g_BattleMultiTarget = 1;
                     }
-                    g_BattleActionQueue[g_BattleQueue1Index].targetIndex++;
+                    g_BattleActionQueue[g_BattleActionQueuePos].targetIndex++;
                 }
                 BattleQueue1UpdateTargMasks();
             }
             g_BattleEffectOnlyAction = 0;
             BattleUpdateRender();
             if (g_BattleActorsReady != 0) {
-                g_BattleQueue1Index++;
+                g_BattleActionQueuePos++;
             }
             break;
         }
     }
-    g_BattleQueue1Index = 0;
+    g_BattleActionQueuePos = 0;
     BattleUpdateRender();
 }
 
@@ -1509,12 +1509,12 @@ static void BattleQueue1InitPlayAnim(void) {
         g_BattleModels[g_BattleActingSlot].defaultRotY = 0x800;
         g_BattleModels[g_BattleActingSlot].rootRot.vy = 0x800;
     }
-    g_BattleModels[g_BattleActingSlot].animId = g_BattleActionQueue[g_BattleQueue1Index].animId;
-    g_BattleModels[g_BattleActingSlot].attackEffectId = g_BattleActionQueue[g_BattleQueue1Index].attackEffectId;
-    g_BattleModels[g_BattleActingSlot].currentActionId = g_BattleActionQueue[g_BattleQueue1Index].cmdIndex;
+    g_BattleModels[g_BattleActingSlot].animId = g_BattleActionQueue[g_BattleActionQueuePos].animId;
+    g_BattleModels[g_BattleActingSlot].attackEffectId = g_BattleActionQueue[g_BattleActionQueuePos].attackEffectId;
+    g_BattleModels[g_BattleActingSlot].currentActionId = g_BattleActionQueue[g_BattleActionQueuePos].cmdIndex;
     g_BattleIndexedImpactCount = 0;
     g_BattleKeepTargetFacing = 0;
-    g_BattleActorStates[g_BattleActingSlot].actionIndex = g_BattleActionQueue[g_BattleQueue1Index].param;
+    g_BattleActorStates[g_BattleActingSlot].actionIndex = g_BattleActionQueue[g_BattleActionQueuePos].param;
     BattleClearActionTargets();
 }
 
@@ -1541,7 +1541,7 @@ static void BattleQueue1AddNewTarg(void) {
     g_BattleTargetEffects[g_BattleActionTargetCount].damageFlags =
         g_BattleImpacts[CURRENT_QUEUE_TARGET.impactIndex].damageFlags;
     g_BattleTargetEffects[g_BattleActionTargetCount].impactIndex = CURRENT_QUEUE_TARGET.impactIndex;
-    g_BattleTargetEffects[g_BattleActionTargetCount].targetIndex = g_BattleActionQueue[g_BattleQueue1Index].targetIndex;
+    g_BattleTargetEffects[g_BattleActionTargetCount].targetIndex = g_BattleActionQueue[g_BattleActionQueuePos].targetIndex;
     if (CURRENT_QUEUE_TARGET.impactIndex == -1) {
         g_BattleTargetEffects[g_BattleActionTargetCount].impactSfxId = -1;
         g_BattleTargetEffects[g_BattleActionTargetCount].impactEffectId = -1;
@@ -1740,7 +1740,7 @@ static void BattleCheckEnd() {
         g_BattlePhase = BATTLE_PHASE_ENDED;
         BattleEndPause();
         g_BattleVictoryHandled = BATTLE_END_HANDLED;
-        g_BattleActionQueue[g_BattleQueue1Index].cameraId = CAM_SCRIPT_VICTORY;
+        g_BattleActionQueue[g_BattleActionQueuePos].cameraId = CAM_SCRIPT_VICTORY;
         BattleQueue1CameraInit();
         for (i = 0; i < NUM_PARTY; i++) {
             g_BattleModels[i].animControlFlags |= ANIM_CTRL_STATUS_CHANGED;
@@ -1751,7 +1751,7 @@ static void BattleCheckEnd() {
         g_BattlePhase = BATTLE_PHASE_ENDED;
         BattleEndPause();
         g_BattleDefeatHandled = BATTLE_END_HANDLED;
-        g_BattleActionQueue[g_BattleQueue1Index].cameraId = CAM_SCRIPT_IDLE;
+        g_BattleActionQueue[g_BattleActionQueuePos].cameraId = CAM_SCRIPT_IDLE;
         BattleQueue1CameraInit();
     }
     if (!g_BattleGameOverMusicStarted && g_BattleGameOverMusicPending) {
@@ -1768,7 +1768,7 @@ static void BattleCheckEnd() {
         g_BattleEscapeHandled = BATTLE_END_HANDLED;
         g_BattlePhase = BATTLE_PHASE_ENDED;
         BattleEndPause();
-        g_BattleActionQueue[g_BattleQueue1Index].cameraId = CAM_SCRIPT_IDLE;
+        g_BattleActionQueue[g_BattleActionQueuePos].cameraId = CAM_SCRIPT_IDLE;
         BattleQueue1CameraInit();
     }
 }
@@ -1954,23 +1954,23 @@ static void BattleUpdateScreenPositions(void) {
             RotMatrixYXZ(&g_BattlePartyAnchors[i].rot, &g_BattlePartyAnchors[i].m);
             BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattlePartyAnchors[i]);
             RotTransPers(&g_BattleOrigin, &screen, &p, &flag);
-            g_modelScreenPos[i].x = screen;
-            g_modelScreenPos[i].y = screen >> 16;
+            g_BattleModelScreenPos[i].x = screen;
+            g_BattleModelScreenPos[i].y = screen >> 16;
         }
         for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
             SetRotMatrix(&g_BattleModels[i].bones[g_BattleModels[i].boneIndices[0]].m);
             SetTransMatrix(&g_BattleModels[i].bones[g_BattleModels[i].boneIndices[0]].m);
             RotTransPers(&g_BattleOrigin, &screen, &p, &flag);
-            g_modelScreenPos[i].x = screen;
-            g_modelScreenPos[i].y = screen >> 16;
+            g_BattleModelScreenPos[i].x = screen;
+            g_BattleModelScreenPos[i].y = screen >> 16;
         }
     } else {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             SetRotMatrix(&g_BattleModels[i].bones[g_BattleModels[i].boneIndices[0]].m);
             SetTransMatrix(&g_BattleModels[i].bones[g_BattleModels[i].boneIndices[0]].m);
             RotTransPers(&g_BattleOrigin, &screen, &p, &flag);
-            g_modelScreenPos[i].x = screen;
-            g_modelScreenPos[i].y = screen >> 16;
+            g_BattleModelScreenPos[i].x = screen;
+            g_BattleModelScreenPos[i].y = screen >> 16;
         }
     }
 }
@@ -1978,9 +1978,9 @@ static void BattleUpdateScreenPositions(void) {
 static void BattleCommitScreenPositions(void) {
     s32 i;
 
-    for (i = 0; i < LEN(g_modelScreenPos); i++) {
-        g_modelScreenPos[i].prevX = g_modelScreenPos[i].x;
-        g_modelScreenPos[i].prevY = g_modelScreenPos[i].y;
+    for (i = 0; i < LEN(g_BattleModelScreenPos); i++) {
+        g_BattleModelScreenPos[i].prevX = g_BattleModelScreenPos[i].x;
+        g_BattleModelScreenPos[i].prevY = g_BattleModelScreenPos[i].y;
     }
 }
 
@@ -2486,7 +2486,7 @@ void BattleUnitInitBonesAndMatrixes(s32 actorArg, void* skeleton, s32 isEnemy) {
 void BattleBoneSetParentMatrix(MATRIX* parent, BattleModelSub* bone) { bone->parentMatrix = parent; }
 
 void BattleQueue1CameraInit(void) {
-    s16 command = g_BattleActionQueue[g_BattleQueue1Index].cameraId;
+    s16 command = g_BattleActionQueue[g_BattleActionQueuePos].cameraId;
     u8 variant;
 
     if (command == CAM_SCRIPT_KEEP) {
@@ -2593,7 +2593,7 @@ void BattlePlaySoundAtActor(s32 sound, s16 actor, s32 pan) {
     if (actor == -1) {
         g_AkaoCmd.params[0] = (u8)pan;
     } else {
-        g_AkaoCmd.params[0] = (g_modelScreenPos[actor].prevX / 5 * 2) & 0x7E;
+        g_AkaoCmd.params[0] = (g_BattleModelScreenPos[actor].prevX / 5 * 2) & 0x7E;
     }
     g_AkaoCmd.opcode = AKAO_PLAY_SOUND;
     g_AkaoCmd.params[1] = (u16)sound;

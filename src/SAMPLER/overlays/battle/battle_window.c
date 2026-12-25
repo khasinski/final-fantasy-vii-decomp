@@ -7,7 +7,7 @@ void BattleMenuSetListClip(OT_TYPE* ot, s16 id);
 s32 g_BattleAllUsesLeft = 0;
 s32 g_BattleQuadUsesLeft = 0;
 s16 g_AtbBarPulseColor = 0;
-s16 g_AtbBarPulseValue = 4;
+s16 g_AtbBarPulseStep = 4;
 s16 g_ActiveCharsHPMPInited = 0;
 u8 g_BattleLimitBarColors[8][3] = {
     {0, 0, 128},
@@ -79,13 +79,13 @@ void BattleMenuUpdateHpMpBars(void) {
     }
 
     // colour of the full time gauge
-    g_AtbBarPulseColor += g_AtbBarPulseValue;
+    g_AtbBarPulseColor += g_AtbBarPulseStep;
     if (g_AtbBarPulseColor > 176) {
-        g_AtbBarPulseValue = -g_AtbBarPulseValue;
+        g_AtbBarPulseStep = -g_AtbBarPulseStep;
     }
     if (g_AtbBarPulseColor < 0) {
         g_AtbBarPulseColor = 0;
-        g_AtbBarPulseValue = -g_AtbBarPulseValue;
+        g_AtbBarPulseStep = -g_AtbBarPulseStep;
     }
 
     for (i = 0; i < NUM_PARTY; i++) {
@@ -181,15 +181,15 @@ void BattleMenuDrawStatus(OT_TYPE* ot) {
         } else {
             BattleDrawString(ot, 14, i * 16 + 8, Savemap.party[Savemap.partyID[i]].name, targetable ? 7 : 2);
         }
-        if (units[i].atbTimer == 0xFFFF) {
+        if (units[i].atbGauge == 0xFFFF) {
             if (BattleMenuWidgetGetState(WIDGET_COMMAND) == WIDGET_STATE_OPEN && g_BattleMenuPartySlot == i) {
-                BattleDrawProgressBar(ot, 282, i * 16 + 10, units[i].atbTimer >> 11, 6, g_AtbBarPulseColor,
+                BattleDrawProgressBar(ot, 282, i * 16 + 10, units[i].atbGauge >> 11, 6, g_AtbBarPulseColor,
                                       g_AtbBarPulseColor / 2, 0);
             } else {
-                BattleDrawProgressBar(ot, 282, i * 16 + 10, units[i].atbTimer >> 11, 6, 128, 128, 32);
+                BattleDrawProgressBar(ot, 282, i * 16 + 10, units[i].atbGauge >> 11, 6, 128, 128, 32);
             }
         } else {
-            BattleDrawProgressBar(ot, 282, i * 16 + 10, units[i].atbTimer >> 11, 6, 16, 128, 64);
+            BattleDrawProgressBar(ot, 282, i * 16 + 10, units[i].atbGauge >> 11, 6, 16, 128, 64);
         }
         BattleDrawTexturedRect(ot, 279, i * 16 + 9, 16, 0, 40, 8, 1);
         r = g_BattleLimitBarColors[(g_BattleMenuFrameCount >> 1) & 7][0];

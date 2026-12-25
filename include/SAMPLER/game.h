@@ -341,7 +341,7 @@ typedef struct {
     s16 maxHp;
     s16 mp;
     s16 maxMp;
-    u16 atbTimer;
+    u16 atbGauge;
     u16 limitGauge;
     s16 barrierGauge;
     s16 mBarrierGauge;
