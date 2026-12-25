@@ -76,7 +76,7 @@ void MagicUpdatePath(void) {
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = 0;
         child->pos.vz = effect->velocity.vz;
-        BattlePlaySoundAtActor(10, effect->target, 0);
+        BattlePlaySoundAtActor(SFX_FIRA, effect->target, 0);
     }
     if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);

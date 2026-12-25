@@ -27,7 +27,7 @@ void MagicUpdateAttack(void) {
         child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / FLIGHT_FRAMES;
         child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
         child->drop = MISSILE_DROP;
-        BattlePlaySoundAtActor(0x82, effect->caster, AKAO_PAN_CENTER);
+        BattlePlaySoundAtActor(SFX_MATRA_MAGIC, effect->caster, AKAO_PAN_CENTER);
     }
     if (effect->frame == 50) {
         BattleQueueTargetImpact(effect->target);

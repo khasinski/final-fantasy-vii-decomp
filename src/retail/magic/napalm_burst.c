@@ -90,5 +90,5 @@ void MagicAttachTarget(s32 target, s32 caster) {
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &effect->pos);
     BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
-    BattlePlaySoundAtActor(0x82, caster, AKAO_PAN_CENTER);
+    BattlePlaySoundAtActor(SFX_MATRA_MAGIC, caster, AKAO_PAN_CENTER);
 }
