@@ -3056,6 +3056,13 @@ static void BattleStartUnitDeath(s16 actor, u8 playSound) {
     }
 }
 
+// Opcodes of the scripts that move the texture of a unit
+enum TextureScriptOp {
+    TEX_OP_SET_OFFSET = 0xFD, // u16 offset, u8 frames to keep it
+    TEX_OP_RESTART = 0xFE,
+    TEX_OP_END = 0xFF,
+};
+
 static void BattleTextureScriptTick(void) {
     u8* script;
     u8 running;
@@ -3075,7 +3082,7 @@ static void BattleTextureScriptTick(void) {
     while (running) {
         script = g_BattleDetachedSlots[g_BattleDetachedCursor].textureScript.script;
         switch (script[g_BattleDetachedSlots[g_BattleDetachedCursor].textureScript.scriptPos++]) {
-        case 0xFD:
+        case TEX_OP_SET_OFFSET:
             offset = script[g_BattleDetachedSlots[g_BattleDetachedCursor].textureScript.scriptPos++];
             high = script[g_BattleDetachedSlots[g_BattleDetachedCursor].textureScript.scriptPos++];
             high <<= 8;
@@ -3086,10 +3093,10 @@ static void BattleTextureScriptTick(void) {
                 offset;
             running = 0;
             break;
-        case 0xFE:
+        case TEX_OP_RESTART:
             g_BattleDetachedSlots[g_BattleDetachedCursor].textureScript.scriptPos = 0;
             break;
-        case 0xFF:
+        case TEX_OP_END:
             g_BattleDetachedSlots[g_BattleDetachedCursor].base.id = -1;
             running = 0;
             break;
@@ -3558,6 +3565,7 @@ void BattleRestorePlayerEffectAnims(actor) u8 actor;
     }
 }
 
+// unused
 void BattleEffectNop(void) {}
 
 void BattleStartSummonByEnemy(void) {
