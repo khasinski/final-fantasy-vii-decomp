@@ -88,7 +88,7 @@ void FieldModelAnimCalcMtrxs(FieldModel* modelArg, MATRIX* camera, s32 animation
 
     HIDE(model);
     HIDE(frame);
-    if (model->flags) {
+    if (model->visible) {
         {
             register MATRIX* m __asm__("$12");
             __asm__ volatile("move %0,%1" : "=r"(m) : "r"(camera));

@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 // NONMATCHING: SubDrawColumns, 3808 bytes, open in all 8 versions: 0x1f9c in USA and JP_INT, 0x1fb0 in the five PAL
 // versions, 0x1f74 in JP. In each of them 2 instructions differ and 4 bytes are too many (3812), and that only with
-// gte_lh of loads.h, a plain load in inline assembly that is not accepted in src. At the start of the second loop (USA
+// gte_lh of loads.h (accepted in src only as a temporary exception; see docs/submar-exceptions.md). At the start of the second loop (USA
 // 0x26b0) the target has "sll a0,t8,6" (z * 64) in the slot, and we have the "move v0,t7" of the return.
 // - Reason (reorg.c of GCC 2.7.2): the slot is first filled from the place the branch goes to, and only the first
 //   instruction there counts. The target needs one that reorg does not take, an asm or a store, but none is in the
@@ -36,12 +36,7 @@
 
 #define gte_ldir_m(x, y, z)                                                                        \
     __asm__ volatile("mtc2 %0,$9; mtc2 %1,$10; mtc2 %2,$11" : : "r"(x), "r"(y), "r"(z))
-#define gte_gpf0() __asm__ volatile("nop; nop; .word 0x4B90003D")
-// Commands for registers that are ready long ago, and moves that the compiler gives the addresses.
-#define gte_rtps_b() __asm__ volatile(".word 0x4A180001")
-#define gte_avsz4_b() __asm__ volatile(".word 0x4B68002E")
-#define gte_sqr0_b() __asm__ volatile(".word 0x4AA00428")
-#define gte_llv1() __asm__ volatile("nop; nop; .word 0x4A4AE012")
+// Moves that the compiler gives the addresses (GTE op/read macros come from gte_ext.h via gte.h).
 #define gte_stsxy01_m(xy) __asm__ volatile("swc2 $12,%0; swc2 $13,%1" : "=m"((xy)[0]), "=m"((xy)[1]))
 #define gte_stsz12_m(z) __asm__ volatile("swc2 $17,%0; swc2 $18,%1" : "=m"((z)[0]), "=m"((z)[1]))
 #define gte_stotz_m(z) __asm__ volatile("swc2 $7,%0" : "=m"(*(z)))
@@ -49,8 +44,6 @@
 #define gte_stsxy3_f4(poly)                                                                        \
     __asm__ volatile("swc2 $12,8(%0); swc2 $13,12(%0); swc2 $14,16(%0)" : : "r"(poly) : "memory")
 #define gte_stsxy_f4_3(poly) __asm__ volatile("swc2 $14,20(%0)" : : "r"(poly) : "memory")
-#define gte_readopz(value) __asm__ volatile("mfc2 %0,$24; nop" : "=r"(value))
-#define gte_readotz(value) __asm__ volatile("mfc2 %0,$7; nop" : "=r"(value))
 // The colour of the first light: red, green in the upper half, and blue.
 #define gte_ldlight1(r, g, b)                                                                      \
     gte_ctc2(r, 16);                                                                               \

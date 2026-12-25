@@ -1,3 +1,5 @@
+#include "common.h"
+
 // Draws an animated model: like BattleModelAddPrims without the shaded faces and the mirroring,
 // but every face is moved by its own offset (desc->offsets).
 // PsyQ inline_c style wrappers, one GTE access each (gcc and maspsx do not know the

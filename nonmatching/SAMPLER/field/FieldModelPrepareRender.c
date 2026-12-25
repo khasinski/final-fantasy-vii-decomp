@@ -1,3 +1,5 @@
+#include "common.h"
+
 // NON-MATCHING: 2 of 174 words differ (frame size 0x38 here, 0x3C in the demo).
 // Same behaviour in emulation.
 // Sampler field FieldModelPrepareRender: the demo's FieldModelPrepareRender - loads the

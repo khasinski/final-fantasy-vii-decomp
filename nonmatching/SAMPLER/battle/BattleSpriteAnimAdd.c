@@ -1,3 +1,5 @@
+#include "common.h"
+
 // Draws one frame of an animated sprite: a list of POLY_FT4 sprites. PREVIEWS
 // func_800D5BDC is the later form (clut offset, separate texture size).
 // PsyQ inline_c style wrappers, one GTE access each (gcc and maspsx do not know the

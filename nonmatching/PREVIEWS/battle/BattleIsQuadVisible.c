@@ -1,3 +1,5 @@
+#include "common.h"
+
 // Draws a model: textured then shaded triangles and quads, with mirroring (flags 1/2/4),
 // screen clipping and depth cueing.
 // PsyQ inline_c style wrappers, one GTE access each (gcc and maspsx do not know the
@@ -88,7 +90,7 @@ typedef struct {
     /* 0x0C */ u16 tpage;
     /* 0x0E */ u16 clutAdd;
 } func_800D2E4C_Desc;
-extern u16 func_800D2E4C_stats[2] __asm__("g_BattleModelPrimCounts"); // faces seen, faces drawn
+extern u16 func_800D2E4C_stats[2] __asm__("g_BattleTrianglesTested"); // faces seen, faces drawn
 void func_800D2E4C_FlipX(void) __asm__("BattleModelFlipR11R21R31");
 void func_800D2E4C_FlipY(void) __asm__("BattleModelFlipR12R22R32");
 void func_800D2E4C_FlipZ(void) __asm__("BattleModelFlipR13R23R33");

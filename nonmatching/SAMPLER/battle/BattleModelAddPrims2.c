@@ -1,3 +1,5 @@
+#include "common.h"
+
 // Draws a model: textured triangles and quads (PREVIEWS func_800D2E4C is the later form).
 // PsyQ inline_c style wrappers, one GTE access each (gcc and maspsx do not know the
 // coprocessor delay slots, so the nops are part of the wrapper).

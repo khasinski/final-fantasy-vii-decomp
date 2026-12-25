@@ -1,3 +1,5 @@
+#include "common.h"
+
 // Negates column 3 of the GTE rotation matrix (R13, R23, R33); the halves are
 // packed two to a control register.
 // PsyQ inline_c style wrappers, one GTE access each (gcc and maspsx do not know the

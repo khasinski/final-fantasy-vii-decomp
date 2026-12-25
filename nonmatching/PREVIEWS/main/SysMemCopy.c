@@ -1,3 +1,5 @@
+#include "common.h"
+
 // memcpy: 16 bytes at a time, then the rest byte by byte (s and d word aligned when
 // n >= 16).
 void func_8001C1C0_c(u8* d, u8* s, u32 n) __asm__("SysMemCopy");

@@ -1,3 +1,5 @@
+#include "common.h"
+
 // GTE control register access. The coprocessor delay slot is part of the read.
 #define gte_cfc2(v, r) __asm__ volatile("cfc2 %0,$" #r ";nop" : "=r"(v))
 #define gte_ctc2(v, r) __asm__ volatile("ctc2 %0,$" #r : : "r"(v))

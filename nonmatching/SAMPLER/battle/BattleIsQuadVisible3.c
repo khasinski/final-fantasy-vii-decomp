@@ -1,3 +1,5 @@
+#include "common.h"
+
 // Draws an animated model without back-face culling or shading: every face is moved by its
 // own offset (PREVIEWS func_800D81B4 is the later form).
 // PsyQ inline_c style wrappers, one GTE access each (gcc and maspsx do not know the

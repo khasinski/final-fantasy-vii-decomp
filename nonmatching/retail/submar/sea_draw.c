@@ -202,7 +202,7 @@ static inline void DrawSquare(SeaWork* work, SeaPoint* corners) {
     WORD(line->x1) = xy0;
     WORD(line->x2) = xy1;
     work->xy[0] = xy0;
-    gte_readside(side);
+    gte_readopz(side);
     if (side > 0) {
         MAX_DEPTH(far, z1, z2);
         far >>= 2;

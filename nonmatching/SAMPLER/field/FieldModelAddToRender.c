@@ -1,3 +1,5 @@
+#include "common.h"
+
 // NON-MATCHING: 34 differences. The demo has blez/nop/j/nop in place of each of
 // the 8 bgtz here, and saves s6 before s7. Same behaviour in emulation.
 // Sampler field FieldModelAddToRender: the demo's FieldModelAddToRender - projects the

@@ -1779,5 +1779,44 @@ class DebtCheckTest(unittest.TestCase):
         self.assertEqual(errors, [], "\n".join(errors[:20]))
 
 
+class NonmatchingCompileTest(unittest.TestCase):
+    def test_nonmatching_files_compile(self):
+        from concurrent.futures import ThreadPoolExecutor
+
+        root = Path(__file__).resolve().parents[2]
+        if not (root / "tools/old-gcc/cc1").exists() or not (root / "tools/old-gcc-2.6.3/cc1").exists():
+            self.skipTest("no compiler")
+
+        # Pending BattleModelBone/BattleModelBones fix from claude/shared-types.
+        pending = {"BattleModelAddTexturePage.c"}
+        sources = sorted(p for p in (root / "nonmatching").rglob("*.c") if p.name not in pending)
+        self.assertGreater(len(sources), 0)
+
+        with TemporaryDirectory() as tmp:
+            def compile_one(src):
+                rel = src.relative_to(root)
+                ver = rel.parts[1]
+                env_ver = "PREVIEWS" if ver == "retail" else ver
+                extra = []
+                if ver == "retail" and len(rel.parts) > 2 and rel.parts[2] == "submar":
+                    extra = ["-Isrc/retail/submar", "-Inonmatching/retail/submar"]
+                out = Path(tmp) / ("_".join(rel.parts) + ".o")
+                env = dict(os.environ, FF7D_VERSION=env_ver, FF7D_OBJ_CACHE="")
+                p = subprocess.run(
+                    [str(root / "tools/scripts/cc.sh"), str(src), str(out)] + extra,
+                    cwd=root,
+                    env=env,
+                    capture_output=True,
+                )
+                if p.returncode != 0:
+                    err = (p.stderr or p.stdout).decode("utf-8", "replace").strip().splitlines()
+                    return f"{rel}: {' | '.join(err[:3])}"
+                return None
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                failures = [err for err in pool.map(compile_one, sources) if err]
+        self.assertEqual(failures, [], "\n".join(failures))
+
+
 if __name__ == "__main__":
     unittest.main()

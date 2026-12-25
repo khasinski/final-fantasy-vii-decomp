@@ -1,3 +1,5 @@
+#include <game.h>
+
 typedef struct {
     s16 numFrames;
     s16 numPartLists;

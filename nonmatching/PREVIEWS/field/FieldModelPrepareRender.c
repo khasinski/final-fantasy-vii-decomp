@@ -1,9 +1,11 @@
+#include "common.h"
+
 // NON-MATCHING: 2 of 168 words differ (frame size 0x40 here, 0x3C in the demo).
 // Same behaviour in emulation.
 // Previews field FieldModelPrepareRender - loads the GTE matrix of every model
 // part (composed with the parent model's matrix when there is one) and queues
 // the part's packets with FieldModelAddToRender. Newer version of the Sampler's
-// func_800A6880. The macros are PsyQ inline_c.h style, one GTE step each.
+// FieldModelPrepareRender. The macros are PsyQ inline_c.h style, one GTE step each.
 #define FMPrep_CLOB "$13", "$14", "$15", "memory"
 #define FMPrep_SetMatrix(m) { \
         __asm__ volatile("lw $13,0(%0)" : : "r"(m) : FMPrep_CLOB); \

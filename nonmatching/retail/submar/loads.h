@@ -1,8 +1,9 @@
 #ifndef NONMATCHING_SUBMAR_LOADS_H
 #define NONMATCHING_SUBMAR_LOADS_H
 
-// Loads of halfwords in inline assembly, for SubDrawSeaFloor (sea_draw.c) and SubDrawColumns (floor.c). They are
-// not accepted in src, so both functions stay drafts.
+// Loads of halfwords in inline assembly, for SubDrawSeaFloor (sea_draw.c) and SubDrawColumns (floor.c). Accepted in src/retail/submar/ only as temporary
+// exceptions (see docs/submar-exceptions.md); kept here only as reference (the drafts in nonmatching/ do not
+// include this header).
 //
 // Why these bytes do not come out of C, as far as it is known:
 // - cc1 2.7.2 turns the load of a signed halfword at an offset into lh only when it does not know the bits of the
@@ -56,7 +57,7 @@
 //   first pointer lives over no call and gets a0, so a move is left that the original does not have.
 // - SubDrawColumns reads v[0] just after it has written it. In a small test cc1 with a known base takes the values from
 //   the registers and does not load at all, with volatile it loads with lhu, and with an unknown base it moves each lh
-//   up to its store. The original has seven stores and then three lh. Something keeps them in this order, as asm does.
+//   up to its store. The original has eight stores and then three lh. Something keeps them in this order, as asm does.
 //
 // Base and offset are apart, because a memory operand makes the draft of floor.c worse.
 #define gte_lh(value, base, offset) __asm__ volatile("lh %0,%2(%1)" : "=r"(value) : "r"(base), "i"(offset))

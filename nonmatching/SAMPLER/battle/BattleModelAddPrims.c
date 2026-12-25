@@ -1,3 +1,5 @@
+#include "common.h"
+
 // Draws a model: textured then shaded triangles and quads, with mirroring (flags 1/2/4),
 // screen clipping and optional depth cueing. The original has two copies of the four loops
 // (fog == 0 and fog != 0); here it is one with tests inside.

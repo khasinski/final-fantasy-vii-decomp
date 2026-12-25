@@ -1,3 +1,5 @@
+#include "common.h"
+
 // Draws one frame of an animated sprite: a list of POLY_FT4 sprites. Bit 15 of the frame
 // number turns on a clut offset.
 // PsyQ inline_c style wrappers, one GTE access each (gcc and maspsx do not know the

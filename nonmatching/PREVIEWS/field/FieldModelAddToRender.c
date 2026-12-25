@@ -1,9 +1,12 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "common.h"
+
 // NON-MATCHING: 28 of 594 words differ. The demo has a load in 8 branch delay
 // slots, which this gcc never emits. Same behaviour in emulation.
 // Previews field FieldModelAddToRender - projects the vertices of one model
 // part to the scratchpad (0x1F800008: {sxy, sz} each) and links the packets of
 // its visible polygons into the ordering table.
-// Newer version of the Sampler's func_800A6B38.
+// Newer version of the Sampler's FieldModelAddToRender.
 // Every GTE macro is one instruction, as in PsyQ's inline_c.h.
 #define FMAdd_mtc2(v, n) __asm__ volatile("mtc2 %0,$" #n : : "r"(v))
 #define FMAdd_mfc2(v, n) __asm__ volatile("mfc2 %0,$" #n : "=r"(v))

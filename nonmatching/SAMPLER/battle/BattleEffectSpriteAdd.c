@@ -1,3 +1,5 @@
+#include "common.h"
+
 // Projects one flat sprite (POLY_FT4) described by a BattleSpriteDesc and links it.
 // PsyQ inline_c style wrappers, one GTE access each (gcc and maspsx do not know the
 // coprocessor delay slots, so the nops are part of the wrapper).
