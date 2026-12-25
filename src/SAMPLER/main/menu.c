@@ -15,14 +15,6 @@
 #define ROW_H 56        // party member window
 #define OT_SIZE 20
 
-// Colours of text and digits: rows from FONT_CLUT_Y and MENU_CLUT_Y
-enum {
-    COLOR_GREY = 0,
-    COLOR_RED = 2,
-    COLOR_YELLOW = 6,
-    COLOR_WHITE = 7,
-};
-
 // g_BattleResultState
 enum {
     RESULT_EXP,
@@ -103,6 +95,7 @@ static void SysMenuPlaySoundSlot2(u16 soundId) {
     AkaoExec();
 }
 
+// Unused in the original, and so is its loop: the VSync callback draws the results
 void SysMenuRunBattleResult(void) {
     g_MenuSlidePos = 150;
     g_MenuFadeLevel = 255;
@@ -180,9 +173,9 @@ static void SysMenuUpdateRewards(void) {
         }
     }
     SysMenuDrawTexturedRect(336, 40, 248, 16, 8, 8, 1, 0);
-    SysMenuDrawDigitsWithoutLeadingZeroes(287, 40, Savemap.gil, 7, COLOR_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(287, 40, Savemap.gil, 7, TEXT_WHITE);
     SysMenuDrawTexturedRect(160, 40, 248, 16, 8, 8, 1, 0);
-    SysMenuDrawDigitsWithoutLeadingZeroes(111, 40, g_BattleRewards.gil, 7, COLOR_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(111, 40, g_BattleRewards.gil, 7, TEXT_WHITE);
     if (g_RewardMenuHasItems) {
         if (g_RewardMenuTable.row == REWARD_ROW_TAKE_ALL) {
             y = g_RewardCursorY[0];
@@ -198,36 +191,36 @@ static void SysMenuUpdateRewards(void) {
         for (i = 0; i < LEN(g_BattleRewards.items); i++) {
             if (g_BattleRewards.items[i].id != -1) {
                 SysMenuDrawDigitsWithoutLeadingZeroes(156, i * 32 + 85, g_BattleRewards.items[i].quantity, 2,
-                                                      g_BattleRewards.items[i].taken ? COLOR_GREY : COLOR_WHITE);
+                                                      g_BattleRewards.items[i].taken ? TEXT_GREY : TEXT_WHITE);
                 if (g_BattleRewards.items[i].taken) {
                     SysMenuDrawDigitsWithoutLeadingZeroes(332, i * 32 + 85, g_BattleRewards.items[i].quantity, 2,
-                                                          COLOR_WHITE);
+                                                          TEXT_WHITE);
                 }
             }
         }
     }
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(2), &rect);
-    SysMenuDrawString(32, 38, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_GIL_WON), COLOR_WHITE);
-    SysMenuDrawString(200, 38, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_GIL), COLOR_WHITE);
+    SysMenuDrawString(32, 38, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_GIL_WON), TEXT_WHITE);
+    SysMenuDrawString(200, 38, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_GIL), TEXT_WHITE);
     if (g_RewardMenuHasItems) {
-        SysMenuDrawString(16, 12, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_ITEMS), COLOR_WHITE);
-        SysMenuDrawString(24, 62, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TAKE_ALL), COLOR_WHITE);
-        SysMenuDrawString(192, 62, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TAKEN), COLOR_WHITE);
-        SysMenuDrawString(24, 202, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXIT), COLOR_WHITE);
+        SysMenuDrawString(16, 12, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_ITEMS), TEXT_WHITE);
+        SysMenuDrawString(24, 62, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TAKE_ALL), TEXT_WHITE);
+        SysMenuDrawString(192, 62, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TAKEN), TEXT_WHITE);
+        SysMenuDrawString(24, 202, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXIT), TEXT_WHITE);
         for (i = 0; i < LEN(g_BattleRewards.items); i++) {
             if (g_BattleRewards.items[i].id != -1) {
                 SysMenuDrawString(48, i * 32 + 83, SysKernGetString(STRING_ITEM, g_BattleRewards.items[i].id),
-                                  g_BattleRewards.items[i].taken ? COLOR_GREY : COLOR_WHITE);
+                                  g_BattleRewards.items[i].taken ? TEXT_GREY : TEXT_WHITE);
                 if (g_BattleRewards.items[i].taken) {
                     SysMenuDrawString(224, i * 32 + 83, SysKernGetString(STRING_ITEM, g_BattleRewards.items[i].id),
-                                      COLOR_WHITE);
+                                      TEXT_WHITE);
                 }
             }
         }
     } else {
-        SysMenuDrawString(16, 12, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_GIL), COLOR_WHITE);
-        SysMenuDrawString(24, 62, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_NO_ITEMS), COLOR_WHITE);
+        SysMenuDrawString(16, 12, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_GIL), TEXT_WHITE);
+        SysMenuDrawString(24, 62, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_NO_ITEMS), TEXT_WHITE);
     }
     SysMenuSetWindowRect(&win, 0, 0, WINDOW_W, 32);
     SysMenuDrawWindow(&win);
@@ -280,18 +273,18 @@ static void SysMenuUpdateExpResult(void) {
 
     SysMenuDrawTexturedRect((s16)(344 - g_MenuSlidePos * 184 / SLIDE_REST), 40, 248, 8, 8, 8, 1, 0);
     SysMenuDrawDigitsWithoutLeadingZeroes(295 - g_MenuSlidePos * 184 / SLIDE_REST, 40, g_BattleRewards.exp, 7,
-                                          COLOR_WHITE);
+                                          TEXT_WHITE);
     SysMenuDrawTexturedRect((s16)(g_MenuSlidePos * 176 / SLIDE_REST + 160), 40, 248, 8, 8, 8, 1, 0);
     SysMenuDrawDigitsWithoutLeadingZeroes(g_MenuSlidePos * 176 / SLIDE_REST + 111, 40, g_BattleRewards.ap, 7,
-                                          COLOR_WHITE);
+                                          TEXT_WHITE);
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, GetTPage(0, 1, MENU_TPAGE_X, MENU_TPAGE_Y), &rect);
     SysMenuDrawString(16, 44 - g_MenuSlidePos * 32 / SLIDE_REST,
-                      SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_EXP), COLOR_WHITE);
+                      SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_EXP), TEXT_WHITE);
     SysMenuDrawString(222 - g_MenuSlidePos * 184 / SLIDE_REST, 37,
-                      SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXP), COLOR_WHITE);
+                      SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXP), TEXT_WHITE);
     SysMenuDrawString(g_MenuSlidePos * 176 / SLIDE_REST + 48, 38,
-                      SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_AP), COLOR_WHITE);
+                      SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_AP), TEXT_WHITE);
     SysMenuSetWindowRect(&win, 0, (s16)(32 - g_MenuSlidePos * 32 / SLIDE_REST), WINDOW_W, 32);
     SysMenuDrawWindow(&win);
     SysMenuSetWindowRect(&win, (s16)(184 - g_MenuSlidePos * 184 / SLIDE_REST), 32, 184, 24);
@@ -301,12 +294,12 @@ static void SysMenuUpdateExpResult(void) {
     for (i = 0; i < NUM_PARTY; i++) {
         if (Savemap.party[Savemap.partyID[i]].hp != 0) {
             if (Savemap.party[Savemap.partyID[i]].hp < Savemap.party[Savemap.partyID[i]].hp_max / 4) {
-                color = COLOR_YELLOW;
+                color = TEXT_YELLOW;
             } else {
-                color = COLOR_WHITE;
+                color = TEXT_WHITE;
             }
         } else {
-            color = COLOR_RED;
+            color = TEXT_RED;
         }
         y = (i * ROW_H + ROW_H) * g_MenuSlidePos / SLIDE_REST;
         SysMenuDrawString(226, y + 11, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXP_TOTAL), color);
@@ -384,7 +377,7 @@ static void SysMenuBattleResultLoop(void) {
     SysMenuFinishBattleResult();
 }
 
-// One frame of the results; the VSync callback calls it as well
+// One frame of the results, called from the VSync callback
 void SysMenuDrawBattleResult(void) {
     RECT rect;
 

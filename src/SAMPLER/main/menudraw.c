@@ -42,6 +42,7 @@ void (*s_MenuCloseFuncs[28])() = {
     SysMenuCloseNoop, SysMenuCloseNoop, SysMenuCloseNoop, SysMenuCloseNoop, SysMenuCloseNoop, SysMenuCloseNoop,
     SysMenuCloseNoop, SysMenuCloseNoop, SysMenuCloseNoop, SysMenuCloseNoop,
 };
+// Unused in the original
 u8 s_CharacterNames[11][20] = {
     _S(""),
     _S("クラウド"),
@@ -76,6 +77,7 @@ u8 s_MainMenuTexts[19][20] = {
     _S(""),
     _S(""),
 };
+// This and the next are unused in the original
 u8 s_EnemySkillNames[72][20] = {
     _S("しのせんこく"),
     _S("しのルーレット"),
@@ -227,7 +229,7 @@ DVECTOR g_MenuGridStep = {1, 1};
 s32 g_MenuGridSelected = 0;
 
 MenuRect s_MainMenuWindow = {200, 16, 80, 90};
-s16 s_DialogColor = 7;
+s16 s_DialogColor = TEXT_WHITE;
 s16 s_DialogBlink = 0;
 s16 s_DialogRainbow = 0;
 s16 s_DialogFrame = 0;     // animates blinking and rainbow text
@@ -236,6 +238,7 @@ s16 s_DialogCharsLeft = 0; // characters still to draw while the text is typed o
 static void* s_MenuBuffer; // never read
 static u8 g_MenuStates[NUM_MENU];
 
+// Unused in the original
 void SysMenuLoadTim(u_long* addr) {
     TIM_IMAGE tim;
 
@@ -314,7 +317,7 @@ s16 semiTrans;
     g_PolyPtr.sprt++;
 }
 
-// SysMenuDrawTexturedRect with the size on the screen apart from the size in the texture
+// SysMenuDrawTexturedRect with the size on the screen apart from the size in the texture. Unused in the original
 void SysMenuDrawScaledRect(x, y, w, h, u, v, tw, th, clut, semiTrans)
 s16 x;
 s16 y;
@@ -400,6 +403,7 @@ void SysMenuSetDrawArea(RECT* rect) {
     g_PolyPtr.dr_area++;
 }
 
+// Unused in the original
 void SysMenuDrawYellowDot(s16 x, s16 y) {
     SetTile1(g_PolyPtr.tile1);
     g_PolyPtr.tile1->x0 = x;
@@ -411,6 +415,7 @@ void SysMenuDrawYellowDot(s16 x, s16 y) {
     g_PolyPtr.tile1++;
 }
 
+// Unused in the original
 void SysMenuDrawLine(s16 x0, s16 y0, s16 x1, s16 y1, s16 isYellow) {
     if (isYellow) {
         SetLineF2(g_PolyPtr.linef2);
@@ -810,7 +815,7 @@ void SysMenuDrawWindow(MenuRect* window) {
     }
 }
 
-// Draws text in 8x8 letters. Kana with a voiced mark are the plain kana plus the mark in the row above.
+// Draws text in 8x8 letters. Kana with a mark are the plain kana plus the mark in the row above.
 void SysMenuDraw8widthFont(x, y, str, color)
 s16 x;
 s16 y;
@@ -932,7 +937,7 @@ void SysMenuDrawMainMenu(s32 windowId) {
     rect.h = 255;
     SysMenuSetTextureWindow(0, 1, GetTPage(0, 2, MENU_TPAGE_X, MENU_TPAGE_Y), &rect);
     for (i = 0; i < NUM_MAIN_MENU_ROW; i++) {
-        SysMenuDrawString(296, i * 14 + 14, s_MainMenuTexts[i], 0);
+        SysMenuDrawString(296, i * 14 + 14, s_MainMenuTexts[i], TEXT_GREY);
     }
     SysMenuSetWindowRect(&s_MainMenuWindow, 288, 8, 72, 151);
     SysMenuDrawWindow(&s_MainMenuWindow);
@@ -945,6 +950,7 @@ void SysMenuDrawMainMenu(s32 windowId) {
     SysMenuSetDrawArea(&rect);
 }
 
+// Nothing calls this and the next three functions: no menu is ever opened, only the results and the dialogs are drawn
 void SysMenuDrawMenus(s32 windowId) {
     s16 i;
 
@@ -1012,7 +1018,7 @@ s16 buffer;
     SysMenuSetPoly(g_MenuPolyBuffers[buffer]);
     for (i = 0; i < count; i++) {
         if (windows[i].state) {
-            s_DialogColor = 7;
+            s_DialogColor = TEXT_WHITE;
             s_DialogRainbow = 0;
             s_DialogBlink = 0;
             s_DialogCharsLeft = windows[i].stringLength;
