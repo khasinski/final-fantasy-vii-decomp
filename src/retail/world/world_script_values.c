@@ -166,7 +166,7 @@ void WorldActorStartFunction(s32 function) {
     s32 id;
 
     if (g_WorldActiveActor != NULL) {
-        priority = function - 2;
+        priority = function - FUNCTION_MAIN;
         if (!(g_WorldActiveActor->flags & ACTOR_IGNORED)) {
             id = function & 0xFF;
             if (priority < 0) {
@@ -189,7 +189,7 @@ void WorldActorStartScript(s32 model, s32 function) {
 
     WmSetActiveEntityWithModelId(model);
     if (g_WorldActiveActor != NULL) {
-        priority = function - 2;
+        priority = function - FUNCTION_MAIN;
         if (!(g_WorldActiveActor->flags & ACTOR_IGNORED)) {
             modelBits = (model << 8) & 0x3F00;
             functionBits = (function & 0xFF) | SCRIPTS_OF_MODELS;
@@ -213,7 +213,7 @@ void WorldStartEvent(s32 event) {
     if (event == FUNCTION_END) {
         g_WorldScriptSkipsWaits = event;
     }
-    priority = event - 2;
+    priority = event - FUNCTION_MAIN;
     id = event & 0xFF;
     if (priority < 0) {
         priority = 0;

@@ -60,7 +60,7 @@ enum {
     SCRIPT_SET_RISE_SPEED = 0x33A,
     SCRIPT_FADE_OUT = 0x33B,
     SCRIPT_LEAVE_UNDERWATER = 0x33C,
-    SCRIPT_REQUEST_FIELD = 0x33D,
+    SCRIPT_RESTART_FROM_FIELD = 0x33D,
     SCRIPT_PLAY_MUSIC = 0x33E,
     SCRIPT_FIND_TRACK = 0x33F,
     SCRIPT_START_TRACK = 0x340,
@@ -371,7 +371,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         second = WmScriptPopStack();
         WorldEnterField((WmScriptPopStack() << 8) | second);
         break;
-    case SCRIPT_REQUEST_FIELD:
+    case SCRIPT_RESTART_FROM_FIELD:
         WorldRestartFromField(WmScriptPopStack());
         break;
     case SCRIPT_SET_MAP_VIEW:

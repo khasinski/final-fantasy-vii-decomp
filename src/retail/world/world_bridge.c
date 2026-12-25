@@ -6,7 +6,7 @@
 #define BRIDGE_HEIGHT 20000 // of the point the bridge hangs from
 #define BRIDGE_REACH 3500 // from the middle, along both axes; the player does not swing farther away
 #define NUM_BRIDGES 3
-#define SOUND_BRIDGE 203
+#define SOUND_BRIDGE SFX_0CB
 #define CHUNK_VERTICES ((SVECTOR*)0x1F800000) // of the chunk that is being drawn
 
 extern s32 g_WorldBridgeTime;
