@@ -91,7 +91,6 @@ BattleShellCasingTick = 0x800B591C;
 BattleGunFireTick = 0x800B5E68;
 BattleDelayedImpactTick = 0x800B6040;
 BattleSpawnDelayedImpact = 0x800B60D0;
-BattleGrenadeEffect = 0x800B642C;
 BattleSpawnGunFireAtWeapon = 0x800B642C;
 BattleScreenFlashIn = 0x800B6600;
 BattleSparkleTick = 0x800B86DC;

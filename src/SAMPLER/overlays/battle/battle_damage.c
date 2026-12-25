@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 #include "battle/battle_menu.h"
 
+s32 SysRandomTwoBytes(void);
+u8 SysGetRandomByteFromTable(void);
 static s32 BattleGetNextEventQueueIndex(s32 idx);
 
 static BattleCallbackEvent g_BattleCallbackEvent[NUM_EVENT_QUEUES][BATTLE_EVENT_QUEUE_SIZE];
@@ -11,7 +13,7 @@ static s32 g_BattleEventQueueWriteIdx[6];
 static s32 BattleGetRndPercent(void) { return (((SysRandomTwoBytes() & 0xFFFF) * 99) / 0xFFFF) + 1; }
 
 // Takes away 1/256 to 16/256 of a value
-static s32 BattleApplyRndModifier(s32 value) { return value * (((u8)SysGetRandomByteFromTable() >> 4) + 0xF0) / 256; }
+static s32 BattleApplyRndModifier(s32 value) { return value * ((SysGetRandomByteFromTable() >> 4) + 0xF0) / 256; }
 
 static s32 BattleRollCriticalHit(s32 attacker, s32 target) {
     BattleUnit* attackerUnit = &g_BattleState.units[attacker];

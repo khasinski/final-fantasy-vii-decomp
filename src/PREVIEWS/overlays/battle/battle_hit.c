@@ -292,6 +292,7 @@ void BattleGroundGlowTick(void) {
     slot->dark = -1;
 }
 
+// unused
 void BattleSpawnGroundGlow(SVECTOR* pos) {
     BattleGroundGlowSlot* slot;
 
@@ -396,6 +397,7 @@ void BattleSpawnGunFireAtMuzzle2(s32 target, s32 actor, s32 delay, s32 flags) {
                             g_BattleModels[actor].muzzleDepths[1], delay, flags);
 }
 
+// unused
 void BattleSpawnGunFireAtBothMuzzles(s32 target, s32 actor, s32 delay, s32 flags) {
     BattleSpawnGunFire(target, actor,
                             &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[6]],

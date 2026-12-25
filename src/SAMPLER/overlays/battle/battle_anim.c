@@ -2,10 +2,32 @@
 #include "battle/battle_menu.h"
 #include <libetc.h>
 #include "disc_files.h"
-#undef BOX
+
+// attackEffectId of the actions that have an effect in this demo, by currentActionId
+enum {
+    MAGIC_EFFECT_CURE = 0, // CMD_MAGIC
+    MAGIC_EFFECT_CURE2 = 1,
+    MAGIC_EFFECT_CURE3 = 2,
+    MAGIC_EFFECT_FIRE = 37,
+    MAGIC_EFFECT_FAIRA = 38,
+    MAGIC_EFFECT_BRIZAD = 40,
+    MAGIC_EFFECT_BRIZARA = 41,
+    MAGIC_EFFECT_THUNDER = 43,
+    MAGIC_EFFECT_THUNDERA = 44,
+    MAGIC_EFFECT_GRAVIDE = 52,
+    LIMIT_EFFECT_BLAVER = 0, // CMD_LIMIT
+    LIMIT_EFFECT_KYOGIRI = 2,
+    LIMIT_EFFECT_HVSHOT = 13,
+    LIMIT_EFFECT_IYASHI = 26,
+    ENEMY_EFFECT_THREAT = 7, // CMD_ENEMY_ATTACK
+    ENEMY_EFFECT_LASER = 8,
+    ENEMY_EFFECT_THUNDER = 14,
+    ENEMY_EFFECT_BRIZAD = 15,
+    ENEMY_EFFECT_FIRE = 16,
+    SUMMON_RIVA = 10, // CMD_SUMMON
+};
 
 s32 BattleMovementRegister(void (*callback)(void));
-void BattleGrenadeEffect(s32 target, s32 actor);
 static s16 BattleUnitAnimScriptReadS16(s16 actor, u8* script);
 static void BattleResetUnitAnimScript(s16 actor);
 static void BattleKnockbackTick(void);
@@ -19,6 +41,7 @@ void BattleSpawnPillarTrail(s32 actor);
 void BattleSpawnGunFire(s32 target, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 count);
 void BattleSpawnGunFireAtMuzzle1(s32 target, s32 actor, s32 delay, s32 count);
 void BattleSpawnGunFireAtMuzzle2(s32 target, s32 actor, s32 delay, s32 count);
+void BattleSpawnGunFireAtWeapon(s32 target, s32 actor);
 s32 BattleModelReadAnimStream(BattleModelSub* bones, s32 streamPos, s16 numBones, u8* stream);
 s32 BattleModelReadPackedAnimStream(BattleModelSub* bones, s32 streamPos, s16 numBones, u8* stream);
 void BattleMagicCure(s32 targetMask, s32 callbackArg);
@@ -385,7 +408,7 @@ u8* data;
                 g_BattleModels[actor].currentActionId = CMD_MAGIC;
                 break;
             case ANIM_OP_IMPACT_EFFECT:
-                BattleGrenadeEffect(g_BattleCameraFocusSlot, g_BattleActingSlot);
+                BattleSpawnGunFireAtWeapon(g_BattleCameraFocusSlot, g_BattleActingSlot);
                 break;
             case ANIM_OP_MUZZLE_DEPTH:
                 work->a1.muzzleIndex = READ_U8();
@@ -433,67 +456,67 @@ u8* data;
                 switch (g_BattleModels[actor].currentActionId) {
                 case CMD_MAGIC:
                     switch (g_BattleModels[actor].attackEffectId) {
-                    case 38:
+                    case MAGIC_EFFECT_FAIRA:
                         LOAD_MAGIC(MAGIC_FILE_FAIRA);
                         break;
-                    case 43:
+                    case MAGIC_EFFECT_THUNDER:
                         LOAD_MAGIC(MAGIC_FILE_THUNDER);
                         break;
-                    case 44:
+                    case MAGIC_EFFECT_THUNDERA:
                         LOAD_MAGIC(MAGIC_FILE_THUNDERA);
                         break;
-                    case 40:
+                    case MAGIC_EFFECT_BRIZAD:
                         LOAD_MAGIC(MAGIC_FILE_BRIZAD);
                         break;
-                    case 41:
+                    case MAGIC_EFFECT_BRIZARA:
                         LOAD_MAGIC(MAGIC_FILE_BRIZARA);
                         break;
-                    case 52:
+                    case MAGIC_EFFECT_GRAVIDE:
                         LOAD_MAGIC(MAGIC_FILE_GRAVIDE);
                         break;
-                    case 37:
+                    case MAGIC_EFFECT_FIRE:
                         LOAD_MAGIC(MAGIC_FILE_FIRE);
                         break;
                     }
                     break;
                 case CMD_SUMMON:
                     switch (g_BattleModels[actor].attackEffectId) {
-                    case 10:
+                    case SUMMON_RIVA:
                         LOAD_MAGIC(MAGIC_FILE_RIVA);
                         break;
                     }
                     break;
                 case CMD_LIMIT:
                     switch (g_BattleModels[actor].attackEffectId) {
-                    case 0:
+                    case LIMIT_EFFECT_BLAVER:
                         LOAD_MAGIC(MAGIC_FILE_BLAVER);
                         break;
-                    case 2:
+                    case LIMIT_EFFECT_KYOGIRI:
                         LOAD_MAGIC(MAGIC_FILE_KYOGIRI);
                         break;
-                    case 13:
+                    case LIMIT_EFFECT_HVSHOT:
                         LOAD_MAGIC(MAGIC_FILE_HVSHOT);
                         break;
-                    case 26:
+                    case LIMIT_EFFECT_IYASHI:
                         LOAD_MAGIC(MAGIC_FILE_IYASHI);
                         break;
                     }
                     break;
                 case CMD_ENEMY_ATTACK:
                     switch (g_BattleModels[actor].attackEffectId) {
-                    case 7:
+                    case ENEMY_EFFECT_THREAT:
                         LOAD_MAGIC(MAGIC_FILE_THREAT);
                         break;
-                    case 8:
+                    case ENEMY_EFFECT_LASER:
                         LOAD_MAGIC(MAGIC_FILE_LASER);
                         break;
-                    case 14:
+                    case ENEMY_EFFECT_THUNDER:
                         LOAD_MAGIC(MAGIC_FILE_THUNDER);
                         break;
-                    case 15:
+                    case ENEMY_EFFECT_BRIZAD:
                         LOAD_MAGIC(MAGIC_FILE_BRIZAD);
                         break;
-                    case 16:
+                    case ENEMY_EFFECT_FIRE:
                         LOAD_MAGIC(MAGIC_FILE_FIRE);
                         break;
                     }
@@ -761,34 +784,34 @@ void BattleDispatchModelRunMagic(u8 actor) {
     switch (g_BattleModels[actor].currentActionId) {
     case CMD_MAGIC:
         switch (g_BattleModels[actor].attackEffectId) {
-        case 38:
+        case MAGIC_EFFECT_FAIRA:
             MAGIC_Faira(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
-        case 44:
+        case MAGIC_EFFECT_THUNDERA:
             MAGIC_Thundera(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
-        case 41:
+        case MAGIC_EFFECT_BRIZARA:
             MAGIC_Brizara(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
-        case 0:
+        case MAGIC_EFFECT_CURE:
             BattleMagicCure(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
-        case 1:
+        case MAGIC_EFFECT_CURE2:
             BattleMagicCure2(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
-        case 2:
+        case MAGIC_EFFECT_CURE3:
             BattleMagicCure3(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
-        case 52:
+        case MAGIC_EFFECT_GRAVIDE:
             MAGIC_Gravide(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
-        case 43:
+        case MAGIC_EFFECT_THUNDER:
             MAGIC_Thunder(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
-        case 40:
+        case MAGIC_EFFECT_BRIZAD:
             MAGIC_Brizad(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
-        case 37:
+        case MAGIC_EFFECT_FIRE:
             MAGIC_Fire(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
         default:
@@ -797,41 +820,41 @@ void BattleDispatchModelRunMagic(u8 actor) {
         }
         break;
     case CMD_SUMMON:
-        if (g_BattleModels[actor].attackEffectId == 10) {
+        if (g_BattleModels[actor].attackEffectId == SUMMON_RIVA) {
             BattleStartSummon();
         }
         break;
     case CMD_LIMIT:
         switch (g_BattleModels[actor].attackEffectId) {
-        case 0:
+        case LIMIT_EFFECT_BLAVER:
             MAGIC_Blaver(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
-        case 2:
+        case LIMIT_EFFECT_KYOGIRI:
             MAGIC_Kyogiri(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
-        case 13:
+        case LIMIT_EFFECT_HVSHOT:
             MAGIC_Hvshot(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
-        case 26:
+        case LIMIT_EFFECT_IYASHI:
             MAGIC_Iyashi(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
         }
         break;
     case CMD_ENEMY_ATTACK:
         switch (g_BattleModels[actor].attackEffectId) {
-        case 7:
+        case ENEMY_EFFECT_THREAT:
             MAGIC_Threat(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
-        case 8:
+        case ENEMY_EFFECT_LASER:
             MAGIC_Laser(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
-        case 14:
+        case ENEMY_EFFECT_THUNDER:
             MAGIC_Thunder(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
-        case 15:
+        case ENEMY_EFFECT_BRIZAD:
             MAGIC_Brizad(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
-        case 16:
+        case ENEMY_EFFECT_FIRE:
             MAGIC_Fire(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
         }

@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 #include "battle/battle_menu.h"
-#undef BOX
 
 void BattleInitDisplayNoop(void);
 
@@ -8,14 +7,14 @@ DB g_db[2];
 volatile u8 g_BattlePaused = 0;
 volatile u8 g_SavemapBusy = 0;
 u16 g_BattleMenuLimitReadyMask = 0;
-u8 g_BattleMenuFlags[4] = {0, 0, 0, 0};
+u8 g_BattleMenuFlags[4] = {0, 0, 0, 0}; // unused
 s32 g_BattleMenuLastDbIndex = -1;
 s32 g_BattleMenuDbIndex = 0;
 volatile s32 g_BattleMenuFrameCount = 0;
 s32 g_BattleEventLogCount = 0;
 s32 g_BattleEventVectorCount = 0;
 u8 g_BattleVsyncMode = 2;
-s32 g_BattleVsyncCount = 0;
+s32 g_BattleVsyncCount = 0; // unused
 OT_TYPE g_BattleWidgetOt[2][64];
 OT_TYPE g_TargetCursorOt[2][2];
 s32 g_BattleDebugDumpFrames;
@@ -24,12 +23,16 @@ s32 g_BattleEventLog[128];
 DR_ENV g_BattleWidgetDrEnv;
 DR_ENV g_BattleSceneDrEnvs[2][4];
 
+// unused
 static s32 BattleAbs32(s32 value) { return value < 0 ? -value : value; }
 
+// unused
 static void BattleEventLogClear(void) { g_BattleEventLogCount = 0; }
 
+// The log starts again with every frame, but nothing reads it.
 void BattleEventLogPush(s32 value) { g_BattleEventLog[g_BattleEventLogCount++] = value; }
 
+// unused
 static void BattleEventLogPushVector(SVECTOR* vector, s32 value) {
     s32 n = g_BattleEventVectorCount;
 
@@ -43,15 +46,13 @@ static void BattleEventLogPushVector(SVECTOR* vector, s32 value) {
 
 void BattleSetVsyncMode(u8 mode) { g_BattleVsyncMode = mode; }
 
+// Returns no value, and the caller does not use one.
 int BattleFlipDoubleBuffer(void) {
-    int ret;
-
     DrawSync(0);
     VSync(g_BattleVsyncMode);
     // flip to the other of the two DB buffers
     g_cDb = (g_cDb == &g_db[0]) ? &g_db[1] : &g_db[0];
     g_dbIndex ^= 1;
-    return;
 }
 
 static void BattleTriggerSoundCommand(u16 command) {
@@ -80,7 +81,7 @@ s32 BattleMenuVsyncUpdate(void) {
         PutDispEnv(&g_cDb->disp);
         PutDrawEnv(&g_cDb->draw);
         ClearImage(&g_cDb->draw.clip, g_cDb->draw.r0, g_cDb->draw.g0, g_cDb->draw.b0);
-        DrawOTag((OT_TYPE*)&FINISHED_DB->otStage[0]);
+        DrawOTag((OT_TYPE*)&FINISHED_DB->otStage[0]); // drawn twice
         DrawOTag((OT_TYPE*)&FINISHED_DB->otStage[0]);
         DrawOTag((OT_TYPE*)&FINISHED_DB->otStage[1]);
         DrawOTag((OT_TYPE*)&FINISHED_DB->ot[LEN(g_db[0].ot) - 1]);
@@ -168,7 +169,7 @@ void BattleInitDisplay(s32 w, s32 h, s32 screenZ, u8 r, u8 g, u8 b) {
 
 void BattleInitDisplayNoop(void) {}
 
-// Shows the start of the item list once a second, or at once if `force` is set.
+// Unused. Shows the start of the item list on every 60th call, or at once if `force` is set.
 void BattleDebugDumpItems(s32 force) {
     if (g_BattleDebugDumpFrames++ % 60 == 0 || force) {
         DebugHexDump(g_BattleItemList, 16);

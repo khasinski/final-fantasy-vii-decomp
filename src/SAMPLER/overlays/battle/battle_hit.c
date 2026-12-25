@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 #include "battle/battle_menu.h"
-#undef BOX
 
 s32 g_BattleShellCasingModel[33] = {
     32, 655360, 65512, -327671, 65512, -262153, 65512, 0, 24, 2097152, 0, 4, 1048576, 8, 806467566, 5419, 2837,
@@ -24,9 +23,9 @@ MATRIX g_BattleGroundGlowMatrix = {
 SVECTOR g_BattleGroundGlowRot = {0, 0, 0, 0};
 MATRIX g_BattleMuzzleFlashMatrix = {
     {
-        {4096},
-        {0, 0, 4096},
-        {0, -4096},
+        {FP12_ONE},
+        {0, 0, FP12_ONE},
+        {0, -FP12_ONE},
     },
     {0},
 };
@@ -233,6 +232,7 @@ void BattleSpawnGunFireAtMuzzle2(s32 target, s32 actor, s32 delay, s32 count) {
     BattleSpawnDelayedImpact(target, delay);
 }
 
+// unused
 void BattleSpawnGunFireAtBothMuzzles(s32 target, s32 actor, s32 delay, s32 count) {
     BattleSpawnGunFire(target, actor, &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[6]],
                             g_BattleModels[actor].muzzleDepths[0], delay, count);
