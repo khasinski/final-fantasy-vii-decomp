@@ -959,6 +959,7 @@ void SysMenuDrawMenus(s32 windowId) {
     }
 }
 
+// Original function omits return; non-void return type is required for matching.
 s32 SysMenuUpdateMenus(void) {
     s16 i;
 
