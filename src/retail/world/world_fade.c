@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The fade of the screen, and two layers of snow which are drawn before it.
 #include "world_private.h"
+#include <libetc.h>
 
 typedef union {
     TILE tile;

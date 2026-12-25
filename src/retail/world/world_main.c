@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
+#include <libetc.h>
 
 #define FIRST_FRAME (-15) // the scripts and the camera settle before the picture is shown
 
