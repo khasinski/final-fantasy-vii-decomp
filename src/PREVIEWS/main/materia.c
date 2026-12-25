@@ -182,7 +182,7 @@ u16 g_ElementIdToBitmask[16] = {
 s32 g_BattleCharIdToCharId[14] = {
     0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 7, 0, 0, 0,
 };
-u8 g_MateriaDummyText[] = _S("うんこ");
+u8 g_MateriaDummyText[] = _S("うんこ"); // unused in the original
 
 static u8 support_attributes[8]; // of the support materia, by star: a chance in percent or a number of uses
 static u8 g_PreemptiveMastered;
@@ -198,15 +198,15 @@ static s32 counter_type_base;
 static u16 counter_type_offset;
 static u8 g_MagicCommandType;
 static u8 g_SummonCommandType;
-static u8 g_TempSummonAllLeft[16];
-static u8 g_TempSummonQuadraLevel[16];
-static u8 g_TempSummonQuadraLeft[16];
+static u8 g_TempSummonAllLeft[NUM_SUMMONS];
+static u8 g_TempSummonQuadraLevel[NUM_SUMMONS];
+static u8 g_TempSummonQuadraLeft[NUM_SUMMONS];
 static s16 g_StatPercents[NUM_STATS];
 static s16 g_StatBonuses[6];
 static CurrentCharBattleMenuCommand g_TempCommands[NUM_BATTLE_COMMANDS];
 static CurrentCharStats g_TempStats;
 static CurrentCharMagicCommand g_TempMagics[NUM_MAGICS];
-static u32 g_EquippedMateria[16];
+static u32 g_EquippedMateria[NUM_MATERIA_ROW * 2];
 
 // Splits a materia into its id and AP and returns its stars
 static s32 SysUnpackMateria(u32 materia, u32* ap, u8* id) {
@@ -251,7 +251,7 @@ void SysGiveApToEquippedMateria(s16 partyId, u16 ap) {
             materiaAp += ap * 3;
             break;
         }
-        materia_weapon[i] = ((materiaAp & 0xFFFFFF) << 8) | materiaId;
+        materia_weapon[i] = ((materiaAp & MATERIA_AP_MASTER) << 8) | materiaId;
         grownStars = SysUnpackMateria(materia_weapon[i], &materiaAp, &materiaId);
         if (stars < grownStars) {
             g_MateriaLevelUpMasks[partyId] |= 1 << i;
@@ -282,7 +282,7 @@ void SysGiveApToEquippedMateria(s16 partyId, u16 ap) {
             materiaAp += ap * 3;
             break;
         }
-        materia_armor[i] = ((materiaAp & 0xFFFFFF) << 8) | materiaId;
+        materia_armor[i] = ((materiaAp & MATERIA_AP_MASTER) << 8) | materiaId;
         grownStars = SysUnpackMateria(materia_armor[i], &materiaAp, &materiaId);
         if (stars < grownStars) {
             g_MateriaLevelUpMasks[partyId] |= 1 << (i + NUM_MATERIA_ROW);
@@ -379,14 +379,14 @@ void SysInitPlayerStatFromMateria(s32 slot) {
     }
     armorSlots = slots;
     materia = g_EquippedMateria;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < NUM_MATERIA_ROW / 2; i++) {
         materia1 = *materia++;
         materia2 = *materia++;
         SysAddPairMateriaWithSlotCheck(party_char->weapon.materiaSlot[i * 2], party_char->weapon.materiaSlot[i * 2 + 1],
                                        materia1, materia2, 0, 0, 0);
     }
     materia = &g_EquippedMateria[NUM_MATERIA_ROW];
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < NUM_MATERIA_ROW / 2; i++) {
         slot1 = *armorSlots++;
         slot2 = *armorSlots++;
         materia1 = *materia++;
@@ -1379,7 +1379,7 @@ static void SysAddMateriaSupportPercent(u8 materiaId, s32 ap) {
     info->attributes[0].abilityId = g_MateriaData[materiaId].materiaAttributes[0];
     info->attributes[0].unlockedOrValue = stars * 10;
     switch (g_MateriaData[materiaId].materiaAttributes[0]) {
-    case 0x64:
+    case 0x64: // SysAddPairMateriaOrdered has no such ability
         g_MateriaInfoType = MATERIA_INFO_SUPPORT;
         break;
     case MATERIA_SUPPORT_MP_TURBO:
@@ -1673,7 +1673,7 @@ static s32 SysGetMateriaActivatedStars(u8 materiaId, s32 ap) {
     MateriaInfo* info;
 
     stars = 1;
-    for (i = 3; i >= 0; i--) {
+    for (i = LEN(g_MateriaData[0].levelUpApLimits) - 1; i >= 0; i--) {
         limit = g_MateriaData[materiaId].levelUpApLimits[i];
         if (limit == 0xFFFF || ap < limit * 100) {
             continue;

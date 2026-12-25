@@ -4,8 +4,9 @@
 #include <game.h>
 #include "main/sysmenu.h"
 
-#define PACK_ADDR ((u8*)0x801B0000)  // packed files of the BATTLE directory
-#define IMAGE_ADDR ((u8*)0x801C0000) // unpacked images of WINDOW.BIN and TITLE.BIN
+#define MODULE_ADDR ((void*)0x800A0000) // one of the modules at a time
+#define PACK_ADDR ((u8*)0x801B0000)     // packed files of the BATTLE directory
+#define IMAGE_ADDR ((u8*)0x801C0000)    // unpacked images of WINDOW.BIN and TITLE.BIN
 
 // Types of the sections of KERNEL.BIN
 typedef enum {
@@ -126,7 +127,7 @@ void HandleShopMenu(s32 shopId);
 void HandleSaveMenu(void);
 void HandleBackupCharacterMateria(s32 charId);
 void HandleRestoreCharacterMateria(s32 charId);
-void HandleStealAllMateria(void);
+void HandleStealBestMateria(void);
 void HandleReturnStolenMateria(void);
 void HandleUnequipCharacterMateria(s32 charId);
 void HandleScalePartyHp(void);
@@ -147,7 +148,7 @@ u8* SysKernTextAlloc(s32 size);
 void TutorialInit(u8* script);
 void SysAddBattleEarnedItems(void);
 s32 SysResultsExpUpdate(s32 finishAll);
-#ifndef BATTLE_MENU_H
+#ifndef BATTLE_MENU_H // which declares it with other types
 void SysMenuDrawTexturedRect(s16 x, s16 y, u8 u, u8 v, s16 w, s16 h, s16 clutY, s16 semiTrans);
 #endif
 extern s32 g_FFTextLetterOffset;

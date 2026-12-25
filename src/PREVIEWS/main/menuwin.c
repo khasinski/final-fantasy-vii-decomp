@@ -9,7 +9,7 @@
 s32 s_DialogRow;
 s32 s_DialogBytesRead;
 
-// Unused
+// These four are unused in the original.
 RECT g_MenuGridRect = {0, 20, 160, 120};
 DVECTOR g_MenuGridSize = {2, 1};
 DVECTOR g_MenuGridMargin = {6, 6};
@@ -94,6 +94,7 @@ s16 semiTrans;
     g_PolyPtr.ft4++;
 }
 
+// Like SysMenuDrawAvatar, but from the texture page at (832, 256) and the CLUTs at x 384.
 void SysMenuDrawAvatar2(x, y, w, h, u, v, tw, th, clut, semiTrans)
 s16 x;
 s16 y;

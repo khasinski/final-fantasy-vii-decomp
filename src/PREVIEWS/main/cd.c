@@ -174,6 +174,7 @@ int SysCdromStartSeek(int sectorNo, void (*cb)()) {
     return 0;
 }
 
+// Unused in the original.
 int SysCdromSetLocation(int sectorNo) {
     SysCdromSetChainParam(CDOP_IDLE, sectorNo, 0, NULL, NULL);
     while (CdControl(CdlSetloc, (u_char*)&g_CdRequest.loc, NULL) == 0) {
@@ -193,6 +194,7 @@ int SysCdromStartLoadLzs(int sectorNo, size_t size, u_long* dst, void (*cb)()) {
     return 0;
 }
 
+// Unused in the original.
 int SysCdromSeek(int sectorNo, void (*cb)()) {
     while (SysCdromStartSeek(sectorNo, cb)) {
     }
@@ -342,15 +344,17 @@ s32 SysCdromRecover(void) {
 
 static s32 ReadDiskNo(void) {
     CdlFILE file;
-    s32 fd;
+    s32 found;
     s32 res;
 
     while (SystemCdromReadChain()) {
     }
     do {
-        fd = (s32)CdSearchFile(&file, DISK_NUMBER_FILE);
-        if (fd <= 0) {
-            if (fd >= -1) {
+        // NULL when there is no such file. As a signed number a valid pointer (0x80...) is below -1, so the test finds
+        // NULL, and -1, which CdSearchFile never returns.
+        found = (s32)CdSearchFile(&file, DISK_NUMBER_FILE);
+        if (found <= 0) {
+            if (found >= -1) {
                 return -1;
             }
         }

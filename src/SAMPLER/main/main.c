@@ -53,7 +53,7 @@ static void VSyncCallbackFunc(void) {
     g_VSyncFlag = 1;
 }
 
-static void SysInitBase() {
+static void SysInitBase() { // the caller passes four numbers that are not read
     StopCallback();
     ResetCallback();
     ResetGraph(0);
