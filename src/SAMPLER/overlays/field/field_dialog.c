@@ -86,11 +86,11 @@ s32 FieldDialogMessageUpdateStates(s16 window, s16 message) {
         }
         g_WindowData[window].currentWidth = g_WindowData[window].width / 4;
         g_WindowData[window].currentHeight = g_WindowData[window].height / 4;
-        if (g_WindowData[window].currentHeight < 8) {
-            g_WindowData[window].currentHeight = 8;
+        if (g_WindowData[window].currentHeight < WINDOW_MIN_SIZE) {
+            g_WindowData[window].currentHeight = WINDOW_MIN_SIZE;
         }
-        if (g_WindowData[window].currentWidth < 8) {
-            g_WindowData[window].currentWidth = 8;
+        if (g_WindowData[window].currentWidth < WINDOW_MIN_SIZE) {
+            g_WindowData[window].currentWidth = WINDOW_MIN_SIZE;
         }
         g_WindowData[window].textScrollY = 0;
         g_WindowData[window].stringLength = 0;
@@ -100,15 +100,15 @@ s32 FieldDialogMessageUpdateStates(s16 window, s16 message) {
         break;
     case WSTATE_SHOW:
         g_WindowData[window].currentWidth += g_WindowData[window].width / 4;
-        if (g_WindowData[window].currentWidth < 8) {
-            g_WindowData[window].currentWidth = 8;
+        if (g_WindowData[window].currentWidth < WINDOW_MIN_SIZE) {
+            g_WindowData[window].currentWidth = WINDOW_MIN_SIZE;
         }
         if (g_WindowData[window].width < g_WindowData[window].currentWidth) {
             g_WindowData[window].currentWidth = g_WindowData[window].width;
         }
         g_WindowData[window].currentHeight += g_WindowData[window].height / 4;
-        if (g_WindowData[window].currentHeight < 8) {
-            g_WindowData[window].currentHeight = 8;
+        if (g_WindowData[window].currentHeight < WINDOW_MIN_SIZE) {
+            g_WindowData[window].currentHeight = WINDOW_MIN_SIZE;
         }
         if (g_WindowData[window].height < g_WindowData[window].currentHeight) {
             g_WindowData[window].currentHeight = g_WindowData[window].height;
@@ -174,17 +174,18 @@ s32 FieldDialogMessageUpdateStates(s16 window, s16 message) {
     case WSTATE_CLOSE:
     case WSTATE_TXT_DONE:
     case WSTATE_CLOSING:
-        if (g_WindowData[window].currentWidth >= 8) {
+        if (g_WindowData[window].currentWidth >= WINDOW_MIN_SIZE) {
             g_WindowData[window].currentWidth -= g_WindowData[window].width / 4;
         } else {
-            g_WindowData[window].currentWidth = 8;
+            g_WindowData[window].currentWidth = WINDOW_MIN_SIZE;
         }
-        if (g_WindowData[window].currentHeight >= 8) {
+        if (g_WindowData[window].currentHeight >= WINDOW_MIN_SIZE) {
             g_WindowData[window].currentHeight -= g_WindowData[window].height / 4;
         } else {
-            g_WindowData[window].currentHeight = 8;
+            g_WindowData[window].currentHeight = WINDOW_MIN_SIZE;
         }
-        if (g_WindowData[window].currentWidth < 9 && g_WindowData[window].currentHeight < 9) {
+        if (g_WindowData[window].currentWidth <= WINDOW_MIN_SIZE &&
+            g_WindowData[window].currentHeight <= WINDOW_MIN_SIZE) {
             g_WindowData[window].stringLength = 0;
             g_WindowData[window].state = WSTATE_INIT;
             g_WindowCount--;

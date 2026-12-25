@@ -54,7 +54,7 @@ long csqrt_1(long a) {
     return x[7];
 }
 
-long SquareRoot12(long a) {
+long csqrt(long a) {
     long d;
     long s;
     long b;

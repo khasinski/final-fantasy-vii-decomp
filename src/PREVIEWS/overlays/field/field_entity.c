@@ -4,7 +4,7 @@
 #include <libetc.h>
 #include "field/field_private.h"
 
-#define JUMP_GRAVITY 16000
+#define JUMP_GRAVITY (-16000) // what jumping adds to the vertical speed every frame
 #define MAX_TALK_ANGLE 64 // to either side of the direction of the player, 256 to the full turn
 #define NO_TALK 256
 
@@ -330,7 +330,7 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
                                                    &g_WalkmeshTriangles[g_FieldEntity[i].MoveEndI * 3]));
                 g_FieldEntity[i].jumpSpeed =
                     (g_FieldEntity[i].MoveEndZ - g_FieldEntity[i].MoveStartZ) / g_FieldEntity[i].MoveSteps -
-                    -JUMP_GRAVITY * g_FieldEntity[i].MoveSteps / 2;
+                    JUMP_GRAVITY * g_FieldEntity[i].MoveSteps / 2;
                 g_FieldEntity[i].MoveStep = 0;
                 g_FieldEntity[i].ActionState = ACTION_RUNNING;
             } else {
@@ -344,7 +344,7 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
                     g_FieldEntity[i].PosY = FieldCalcLinearStep(g_FieldEntity[i].MoveStartY, g_FieldEntity[i].MoveEndY,
                                                                 g_FieldEntity[i].MoveSteps, g_FieldEntity[i].MoveStep);
                     g_FieldEntity[i].PosZ = g_FieldEntity[i].MoveStep * g_FieldEntity[i].jumpSpeed +
-                                            g_FieldEntity[i].MoveStep * -JUMP_GRAVITY * g_FieldEntity[i].MoveStep / 2 +
+                                            g_FieldEntity[i].MoveStep * JUMP_GRAVITY * g_FieldEntity[i].MoveStep / 2 +
                                             g_FieldEntity[i].MoveStartZ;
                 }
             }
@@ -554,19 +554,19 @@ u8 FieldEntityDirByVec(VECTOR* start, VECTOR* target, s32* distance) {
     } else {
         if (dy > 0) {
             if (dx > 0) {
-                angle = 64 - g_DirAngleTable[dx];
+                angle = FULL_TURN / 4 - g_DirAngleTable[dx];
             } else {
-                angle = FULL_TURN / 2 - (64 - g_DirAngleTable[-dx]);
+                angle = FULL_TURN / 2 - (FULL_TURN / 4 - g_DirAngleTable[-dx]);
             }
         } else {
             if (dx > 0) {
-                angle = FULL_TURN - (64 - g_DirAngleTable[dx]);
+                angle = FULL_TURN - (FULL_TURN / 4 - g_DirAngleTable[dx]);
             } else {
-                angle = 64 - g_DirAngleTable[-dx] + FULL_TURN / 2;
+                angle = FULL_TURN / 4 - g_DirAngleTable[-dx] + FULL_TURN / 2;
             }
         }
     }
-    return angle - 192;
+    return angle - FULL_TURN * 3 / 4;
 }
 
 static s32 FieldEntityAutoMove(FieldEntity* data, s16 targetRadius) {
@@ -828,14 +828,14 @@ static s32 FieldEntityMove(s16 modelId) {
 
             g_FieldEntity[modelId].animSpeed = ANIM_SPEED_ONE;
             if (g_FieldKeyState & PAD_CROSS) {
-                activeAnimation = 0;
+                activeAnimation = ANIM_STAND;
                 if (g_FieldModelData->models[g_FieldModelLoaderData[modelId].modelEntryIndex].animationCount >
                     g_FieldState.runAnimId) {
                     activeAnimation = g_FieldState.runAnimId;
                 }
                 g_FieldEntity[modelId].activeAnimId = activeAnimation;
             } else {
-                activeAnimation = 0;
+                activeAnimation = ANIM_STAND;
                 if (g_FieldModelData->models[g_FieldModelLoaderData[modelId].modelEntryIndex].animationCount >
                     g_FieldState.walkAnimId) {
                     activeAnimation = g_FieldState.walkAnimId;

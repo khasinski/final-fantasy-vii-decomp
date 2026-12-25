@@ -4,6 +4,7 @@
 #include <libetc.h>
 #include "field/field_private.h"
 
+// Only written: when the drawing of a frame was waited for and when it was done, in scanlines
 s32 g_ScanlineBeforeDrawSync;
 s32 g_ScanlineAfterDrawSync;
 volatile s16 g_FieldMoviePlaying;
