@@ -377,7 +377,7 @@ extern u8 g_FieldMemoryBank1[256];
 extern u8 g_FieldMemoryBank2[256];
 extern u8 g_FieldTempVars[256]; // second bank of variables that only last while the map is loaded
 extern u8 g_FieldModelAnimEndFrame[MAX_ENTITIES];
-extern u8 g_FieldSavedScriptIds[MAX_ENTITIES][NUM_PRIORITIES];
+extern u8 g_FieldSavedScriptIds[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES];
 
 // field
 extern s32 g_FieldFileInfo[]; // sector and size of every file of every file set
