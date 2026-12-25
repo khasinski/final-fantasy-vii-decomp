@@ -2,7 +2,7 @@
 """Extract overlays and write their splat configs from the manifest.
 
 For every line of configs/<VERSION>/overlays.txt:
-  - original/<VERSION>/overlays/<name>.bin  the decompressed retail image;
+  - original/<VERSION>/overlays/<name>.bin  the decompressed overlay image;
   - configs/<VERSION>/overlays/<name>.yaml   splat config (kept if present,
     unless --force), with a first-guess layout: rodata before the first
     function, one C file of text, data after the last return;
@@ -89,7 +89,7 @@ options:
   ld_wildcard_sections: True
 
   migrate_rodata_to_functions: False
-  # Write asm for every function, also the ones in C (port_c.py, diffs).
+  # Write asm for every function, also the ones in C (diffs).
   disassemble_all: True
   find_file_boundaries: True
 

@@ -16,7 +16,7 @@ def inspect_table(info, plan, report, module):
     origin = info["origin"]
     symbols = {}
     addresses = {}
-    for unit in ("script", "pose", "record", "interpolate", "motion", "course"):
+    for unit in ("script", "pose", "interpolate", "motion", "course"):
         source = f"src/retail/{module}/{unit}.c"
         (match,) = (m for m in report["matches"] if m["source"] == source)
         base = origin + int(match["offset"], 16)
@@ -27,7 +27,7 @@ def inspect_table(info, plan, report, module):
                 value, 16
             ):
                 raise ValueError(f"{module}: inconsistent {name}")
-    for name in ("SnowBeginPose", "SnowCopyPose", "SnowUpdatePose"):
+    for name in ("SnowBeginPose", "SnowUpdatePose"):
         if addresses[name] != symbols[name][0]:
             raise ValueError(f"{module}: wrong target for {name}")
 

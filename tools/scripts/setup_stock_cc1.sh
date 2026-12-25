@@ -16,8 +16,8 @@ curl -fsSL -o "$tmp/cc1.tar.gz" "$REL/$ASSET"
 tar xzf "$tmp/cc1.tar.gz" -C "$tmp"
 cc1_bin="$(find "$tmp" -name cc1 -type f | head -1)"
 chmod +x "$cc1_bin"
-# The same release ships the matching preprocessor; cc.sh reads it from
-# FF7D_CPP, and a cpp from any other gcc would predefine different macros.
+# The same release also ships gcc 2.7.2's cpp; install it if present
+# (cc.sh preprocesses with FF7D_MODERN_CPP instead).
 cpp_bin="$(find "$tmp" -name cpp -type f | head -1)"
 if [[ -n "$cpp_bin" ]]; then
     chmod +x "$cpp_bin"

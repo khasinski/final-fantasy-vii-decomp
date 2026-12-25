@@ -48,8 +48,8 @@ The names of the files are ours.
 - `include/<VERSION>/`: headers of the game. `game.h` is the savemap, the kernel data and what every module
   uses; `field/`, `battle/`, `menu/`, `magic/` and `main/` have the rest. A `*_private.h` header is for the
   files of one module.
-- `include/<VERSION>/disc_files.h`: where every file of the disc is. `DISC_FILE(name)` gives sector and size.
-  `tools/scripts/gen_lba.py` writes it.
+- `include/<VERSION>/disc_files.h`: sector and size macros (`LBA_*`, `SIZE_*`, `DISC_FILE_SECTORS`) for files on the
+  disc, used with `DISC_FILE(name)` from `include/common.h`. `tools/scripts/gen_lba.py` writes it.
 - `include/psxsdk/`: headers of the PsyQ library.
 - `configs/<VERSION>/`: how the original files are cut into pieces, and the addresses of everything.
 - `tools/`: compiler wrapper, `str.c` and the scripts.
@@ -68,7 +68,8 @@ u_long fire_texture[] = {
 ## Setup
 
 Needs Python 3, a C compiler, a GNU `cpp` and `mipsel-linux-gnu` binutils (Homebrew, or Debian
-`binutils-mipsel-linux-gnu`). `tools/scripts/setup_linker.sh` builds bare-metal binutils instead.
+`binutils-mipsel-linux-gnu`). `tools/scripts/setup_linker.sh` builds bare-metal GNU `ld` instead (while `as`,
+`objcopy`, `objdump` and `nm` still come from cross binutils).
 
 ```sh
 make setup   # .venv with splat, gcc 2.7.2 and 2.6.3, maspsx, objdiff-cli, tools/str
@@ -85,7 +86,7 @@ make VERSION=PREVIEWS check                        # build the executable and co
 make VERSION=PREVIEWS OVERLAY=battle overlay-check # one overlay
 make VERSION=PREVIEWS verify                       # the executable and every overlay
 make verify-all                                    # both versions
-make diff FUNC=BattleDrawModel                     # compare one function, instruction by instruction
+make diff FUNC=SysMemCopy                          # compare one main function, instruction by instruction
 ```
 
 ## Retail Disc 1 comparisons
