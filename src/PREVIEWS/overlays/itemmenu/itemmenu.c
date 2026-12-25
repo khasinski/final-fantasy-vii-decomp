@@ -251,7 +251,7 @@ s32 color; // not used
     }
 }
 
-// Lists the key items the party has, the rest of g_KeyItemList is KEY_ITEM_NONE.
+// Lists the key items the party has, the rest of the first MAX_KEY_ITEMS entries is KEY_ITEM_NONE.
 static void BuildKeyItemList(void) {
     s32 i;
     s32 count;
@@ -505,7 +505,7 @@ s32 ITEMMENU_Update(s32 frame) {
         if (g_ItemMenuPanelSlide == 0) {
             s32 it = INV_ID(Savemap.inventory[ITEM_CELL(g_ItemMenuWidgets[ITEMMENU_SCREEN_USE])]);
             if (it == ITEM_MEGALIXIR || it == ITEM_TENT) {
-                SysMenuDrawCursor(x, (frame % 3) * 56 + 75);
+                SysMenuDrawCursor(x, (frame % NUM_PARTY) * 56 + 75);
             } else {
                 SysMenuDrawCursor(x, g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row * 56 + 75);
             }
@@ -682,8 +682,8 @@ s32 ITEMMENU_Update(s32 frame) {
         }
 #else
         for (k = 0; k < n; k++) {
-            x = (g_ItemMenuWidgets[w].rowOffset + k) * 2;
-            for (j = 0; j < 2; j++) {
+            x = (g_ItemMenuWidgets[w].rowOffset + k) * ITEM_COLUMNS;
+            for (j = 0; j < ITEM_COLUMNS; j++) {
                 u16 item = Savemap.inventory[x + j];
                 if (item != INV_EMPTY) {
                     s32 y;
@@ -696,8 +696,8 @@ s32 ITEMMENU_Update(s32 frame) {
             }
         }
         for (k = 0; k < n; k++) {
-            x = (g_ItemMenuWidgets[w].rowOffset + k) * 2;
-            for (j = 0; j < 2; j++) {
+            x = (g_ItemMenuWidgets[w].rowOffset + k) * ITEM_COLUMNS;
+            for (j = 0; j < ITEM_COLUMNS; j++) {
                 u16 item = Savemap.inventory[x + j];
                 if (item != INV_EMPTY) {
                     s32 count = INV_COUNT(item);
@@ -824,7 +824,8 @@ s32 ITEMMENU_Update(s32 frame) {
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
             id = INV_ID(Savemap.inventory[ITEM_CELL(g_ItemMenuWidgets[ITEMMENU_SCREEN_USE])]);
             // The party ID is also the index of the saved character below, which it is not for young Cloud and
-            // Sephiroth: with them the sources, manuals, Hyper and Tranquilizer write past Savemap.party.
+            // Sephiroth: with them the sources, Hyper and Tranquilizer write past Savemap.party, and a manual shows
+            // what follows g_LimitManualText.
             ch = Savemap.partyID[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row];
             if (ch == CHAR_EMPTY && id != ITEM_MEGALIXIR && id != ITEM_TENT) {
                 PlaySfx(SFX_MENU_BAD);
@@ -897,7 +898,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     }
                 } else {
                     if (ch == CHAR_CAITSITH) {
-                        SetNotificationText(g_LimitManualText[8 * NUM_LIMIT_MANUAL_TEXTS]);
+                        SetNotificationText(g_LimitManualText[LEN(g_LimitManualOwner) * NUM_LIMIT_MANUAL_TEXTS]);
                     } else {
                         SetNotificationText(g_LimitManualText[(ch >= CHAR_CAITSITH ? (ch - 1) * NUM_LIMIT_MANUAL_TEXTS
                                                                                    : ch * NUM_LIMIT_MANUAL_TEXTS) +
@@ -1182,14 +1183,16 @@ s32 ITEMMENU_Update(s32 frame) {
                 s8* column;
                 s32 cell;
                 PlaySfx(SFX_MENU_CURSOR_MOVE);
-                first = &Savemap.inventory[g_ItemMenuSwapRow * 2 + g_ItemMenuSwapColumn];
+                first = &Savemap.inventory[g_ItemMenuSwapRow * ITEM_COLUMNS + g_ItemMenuSwapColumn];
                 column = &g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].column;
                 item = *first;
-                cell = g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].row * 2 + *column;
+                cell = g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].row * ITEM_COLUMNS + *column;
                 g_ItemMenuSwapStep = 0;
-                *first = Savemap.inventory[g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].rowOffset * 2 + cell];
-                Savemap.inventory[g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].rowOffset * 2 +
-                                  (g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].row * 2 + *column)] = item;
+                *first = Savemap.inventory[g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].rowOffset * ITEM_COLUMNS +
+                                           cell];
+                Savemap.inventory[g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].rowOffset * ITEM_COLUMNS +
+                                  (g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].row * ITEM_COLUMNS + *column)] =
+                    item;
 #endif
                 break;
             }

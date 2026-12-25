@@ -53,7 +53,7 @@ MenuRect g_CommandWindow[8] = {
     {0, 0, 69, 56},
 };
 LimitGaugeColor g_LimitGaugeColors[8] = {LIMIT_GAUGE_COLORS};
-MenuTable g_StatMenuTables[3];
+MenuTable g_StatMenuTables[3]; // set up but never used
 s32 g_StatPartySlot; // party slot on display
 
 #include "../menu_sound.inc"
@@ -103,7 +103,7 @@ static void DrawStatusRow(s32 x, s32 y, s32 row) {
         }
         if (i != NUM_STATUSES - 1) {
             letterX = x + ((i % 13) * 14 + 106);
-            if (i >= 20) {
+            if (i > STATUS_UNUSED) {
                 letterX -= 14;
             }
             letterY = y + row * 32;
@@ -208,7 +208,7 @@ static void DrawStats(s32 x, s32 y) {
 
     chr = Savemap.partyID[g_StatPartySlot];
     for (i = 0; i < NUM_BASE_STATS; i++) {
-        DrawStatLabel(x, y + i * 12 + STAT_LABEL_Y, g_StatLabels[i], 5);
+        DrawStatLabel(x, y + i * 12 + STAT_LABEL_Y, g_StatLabels[i], TEXT_CYAN);
     }
     SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y, g_ActiveCharacters[g_StatPartySlot].strength,
                                           STAT_DIGITS, TEXT_WHITE);
@@ -228,7 +228,7 @@ static void DrawStats(s32 x, s32 y) {
 #endif
     y += 77;
     for (i = 0; i < 7; i++) {
-        DrawStatLabel(x, y + i * 12 + STAT_LABEL_Y, g_StatDerivedLabels[i], 5);
+        DrawStatLabel(x, y + i * 12 + STAT_LABEL_Y, g_StatDerivedLabels[i], TEXT_CYAN);
     }
     attack = g_ActiveCharacters[g_StatPartySlot].physAttack;
     attackPercent = g_WeaponTable[Savemap.party[g_BattleCharIdToCharId[chr]].weapon].attackPercent;

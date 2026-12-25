@@ -157,13 +157,13 @@ s32 MGICMENU_Main(s32 frame) {
     case MENU_TARGET:
     case MENU_MAGIC:
         magic = g_ActiveCharacters[g_MagicPartySlot].enabledMagic;
-        idx = g_MagicMenuTables[MENU_MAGIC].column + g_MagicMenuTables[MENU_MAGIC].row * 3 +
-              g_MagicMenuTables[MENU_MAGIC].rowOffset * 3;
+        idx = g_MagicMenuTables[MENU_MAGIC].column + g_MagicMenuTables[MENU_MAGIC].row * MAGIC_COLUMNS +
+              g_MagicMenuTables[MENU_MAGIC].rowOffset * MAGIC_COLUMNS;
         if (g_MagicMenuState == MENU_TARGET) {
             y = 50;
             value = 100;
             if (g_MagicTargetAll != 0) {
-                SysMenuDrawCursor(value, frame % 3 * 56 + y + 28);
+                SysMenuDrawCursor(value, frame % NUM_PARTY * 56 + y + 28);
             } else {
                 SysMenuDrawCursor(value, g_MagicMenuTables[MENU_TARGET].row * 56 + y + 28);
             }
@@ -281,7 +281,7 @@ s32 MGICMENU_Main(s32 frame) {
         }
         for (j = 0; j < rows; j++) {
             for (i = 0; i < MAGIC_COLUMNS; i++) {
-                switch (magic[j * 3 + (g_MagicMenuTables[MENU_MAGIC].rowOffset * 3 + i)].id) {
+                switch (magic[j * MAGIC_COLUMNS + (g_MagicMenuTables[MENU_MAGIC].rowOffset * MAGIC_COLUMNS + i)].id) {
                 case SPELL_CURE:
                 case SPELL_CURE2:
                 case SPELL_CURE3:
@@ -294,9 +294,12 @@ s32 MGICMENU_Main(s32 frame) {
                     color = TEXT_GREY;
                     break;
                 }
-                if (magic[j * 3 + (g_MagicMenuTables[MENU_MAGIC].rowOffset * 3 + i)].id != MAGIC_NONE) {
+                if (magic[j * MAGIC_COLUMNS + (g_MagicMenuTables[MENU_MAGIC].rowOffset * MAGIC_COLUMNS + i)].id !=
+                    MAGIC_NONE) {
                     u8* s = SysKernGetString(STRING_MAGIC,
-                                             magic[g_MagicMenuTables[MENU_MAGIC].rowOffset * 3 + (j * 3 + i)].id,
+                                             magic[g_MagicMenuTables[MENU_MAGIC].rowOffset * MAGIC_COLUMNS +
+                                                   (j * MAGIC_COLUMNS + i)]
+                                                 .id,
                                              KERNEL_NAME);
                     SysMenuDrawString(i * 104 + 48,
                                       g_MagicWindows[WND_LIST].y + 8 + j * 16 +
@@ -316,8 +319,8 @@ s32 MGICMENU_Main(s32 frame) {
         SysMenuDrawCursor(g_MagicWindows[WND_LIST].x + g_MagicMenuTables[MENU_SUMMON].column * 176,
                           g_MagicWindows[WND_LIST].y + g_MagicMenuTables[MENU_SUMMON].row * 16 + 11);
         magic = &g_ActiveCharacters[g_MagicPartySlot].enabledMagic[SUMMON_START];
-        idx = g_MagicMenuTables[MENU_SUMMON].column + g_MagicMenuTables[MENU_SUMMON].row * 2 +
-              g_MagicMenuTables[MENU_SUMMON].rowOffset * 2;
+        idx = g_MagicMenuTables[MENU_SUMMON].column + g_MagicMenuTables[MENU_SUMMON].row * LIST_COLUMNS +
+              g_MagicMenuTables[MENU_SUMMON].rowOffset * LIST_COLUMNS;
         if (magic[idx].id != MAGIC_NONE) {
             SysMenuDrawString(16, g_MagicWindows[WND_HELP].y + 6,
                               SysKernGetString(STRING_SUMMON, idx, KERNEL_DESCRIPTION),
@@ -395,9 +398,12 @@ s32 MGICMENU_Main(s32 frame) {
         }
         for (j = 0; j < rows; j++) {
             for (i = 0; i < LIST_COLUMNS; i++) {
-                if (magic[g_MagicMenuTables[MENU_SUMMON].rowOffset * 2 + (j * 2 + i)].id != MAGIC_NONE) {
+                if (magic[g_MagicMenuTables[MENU_SUMMON].rowOffset * LIST_COLUMNS + (j * LIST_COLUMNS + i)].id !=
+                    MAGIC_NONE) {
                     u8* s = SysKernGetString(STRING_SUMMON,
-                                             magic[g_MagicMenuTables[MENU_SUMMON].rowOffset * 2 + (j * 2 + i)].id,
+                                             magic[g_MagicMenuTables[MENU_SUMMON].rowOffset * LIST_COLUMNS +
+                                                   (j * LIST_COLUMNS + i)]
+                                                 .id,
                                              KERNEL_NAME);
                     SysMenuDrawString(i * 176 + 28,
                                       g_MagicWindows[WND_LIST].y + 8 + j * 16 +
@@ -414,8 +420,8 @@ s32 MGICMENU_Main(s32 frame) {
         SysMenuDrawCursor(g_MagicWindows[WND_LIST].x + g_MagicMenuTables[MENU_ENEMY_SKILL].column * 176,
                           g_MagicWindows[WND_LIST].y + g_MagicMenuTables[MENU_ENEMY_SKILL].row * 16 + 11);
         magic = &g_ActiveCharacters[g_MagicPartySlot].enabledMagic[ENEMY_SKILL_START];
-        idx = g_MagicMenuTables[MENU_ENEMY_SKILL].column + g_MagicMenuTables[MENU_ENEMY_SKILL].row * 2 +
-              g_MagicMenuTables[MENU_ENEMY_SKILL].rowOffset * 2;
+        idx = g_MagicMenuTables[MENU_ENEMY_SKILL].column + g_MagicMenuTables[MENU_ENEMY_SKILL].row * LIST_COLUMNS +
+              g_MagicMenuTables[MENU_ENEMY_SKILL].rowOffset * LIST_COLUMNS;
         if (magic[idx].id != MAGIC_NONE) {
             SysMenuDrawString(16, g_MagicWindows[WND_HELP].y + 6,
                               SysKernGetString(STRING_ENEMY_SKILL, idx, KERNEL_DESCRIPTION),
@@ -450,9 +456,12 @@ s32 MGICMENU_Main(s32 frame) {
         }
         for (j = 0; j < rows; j++) {
             for (i = 0; i < LIST_COLUMNS; i++) {
-                if (magic[g_MagicMenuTables[MENU_ENEMY_SKILL].rowOffset * 2 + (j * 2 + i)].id != MAGIC_NONE) {
+                if (magic[g_MagicMenuTables[MENU_ENEMY_SKILL].rowOffset * LIST_COLUMNS + (j * LIST_COLUMNS + i)].id !=
+                    MAGIC_NONE) {
                     u8* s = SysKernGetString(STRING_ENEMY_SKILL,
-                                             magic[g_MagicMenuTables[MENU_ENEMY_SKILL].rowOffset * 2 + (j * 2 + i)].id,
+                                             magic[g_MagicMenuTables[MENU_ENEMY_SKILL].rowOffset * LIST_COLUMNS +
+                                                   (j * LIST_COLUMNS + i)]
+                                                 .id,
                                              KERNEL_NAME);
                     SysMenuDrawString(i * 176 + 28,
                                       g_MagicWindows[WND_LIST].y + 8 + j * 16 +
@@ -522,8 +531,8 @@ s32 MGICMENU_Main(s32 frame) {
         }
         break;
     case MENU_TARGET:
-        idx = g_MagicMenuTables[MENU_MAGIC].column + g_MagicMenuTables[MENU_MAGIC].row * 3 +
-              g_MagicMenuTables[MENU_MAGIC].rowOffset * 3;
+        idx = g_MagicMenuTables[MENU_MAGIC].column + g_MagicMenuTables[MENU_MAGIC].row * MAGIC_COLUMNS +
+              g_MagicMenuTables[MENU_MAGIC].rowOffset * MAGIC_COLUMNS;
         magic = g_ActiveCharacters[g_MagicPartySlot].enabledMagic;
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
             if (g_ActiveCharacters[g_MagicPartySlot].mp >= magic[idx].mpCost) {
@@ -744,8 +753,8 @@ s32 MGICMENU_Main(s32 frame) {
         break;
     case MENU_MAGIC:
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
-            idx = g_MagicMenuTables[MENU_MAGIC].column + g_MagicMenuTables[MENU_MAGIC].row * 3 +
-                  g_MagicMenuTables[MENU_MAGIC].rowOffset * 3;
+            idx = g_MagicMenuTables[MENU_MAGIC].column + g_MagicMenuTables[MENU_MAGIC].row * MAGIC_COLUMNS +
+                  g_MagicMenuTables[MENU_MAGIC].rowOffset * MAGIC_COLUMNS;
             magic = g_ActiveCharacters[g_MagicPartySlot].enabledMagic;
             if (magic[idx].id != MAGIC_NONE && g_ActiveCharacters[g_MagicPartySlot].hp != 0) {
                 switch (magic[idx].id) {
