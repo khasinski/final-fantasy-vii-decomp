@@ -10,15 +10,14 @@
 #include <libetc.h>
 #include <libspu.h>
 
-// Where the modules and sound banks are loaded
-#define MODULE_ADDR ((u_long*)0x800A0000)
-#define INSTR2_DAT_ADDR ((u_long*)0x800E0000)
-#define INSTR_ALL_ADDR ((u_long*)0x800F0000)
-#define MODULE_PACKED_ADDR ((u_long*)0x80180000)
-#define SOUND_EFFECT_ADDR ((u_long*)0x801B0000)
+// Where the packed modules and the sound banks are loaded
+#define INSTR2_DAT_ADDR ((void*)0x800E0000)
+#define INSTR_ALL_ADDR ((void*)0x800F0000)
+#define MODULE_PACKED_ADDR ((void*)0x80180000)
+#define SOUND_EFFECT_ADDR ((void*)0x801B0000)
 #define WORLD_PRELOAD_ADDR 0x801B0000
-#define INSTR_DAT_ADDR ((u_long*)0x801BC800)
-#define NEXT_MODULE_PACKED_ADDR ((u_long*)0x801C0000)
+#define INSTR_DAT_ADDR ((void*)0x801BC800)
+#define NEXT_MODULE_PACKED_ADDR ((void*)0x801C0000)
 
 extern s32 g_WorldMapExitAction; // WorldMapExitAction
 
@@ -70,7 +69,7 @@ void AkaoPlaySoundEffect(u16 soundId) {
 static void RunBattle(void) {
     g_AkaoCmd.opcode = AKAO_SAVE_STATE;
     AkaoExec();
-    if (!(Savemap.memory_bank_4[97] & 0x30)) {
+    if (!(Savemap.memory_bank_4[97] & 0x30)) { // nothing in C sets these bits
         AkaoPlaySoundEffect(SFX_BATTLE_SWIRL);
     }
     g_BattleParams.sceneId = g_FieldState.eventCmdParam;
@@ -97,7 +96,7 @@ static void LoadInstr2(void) {
         }
     }
 
-    AkaoLoadInstr2((u32*)MODULE_ADDR, (u32*)INSTR2_DAT_ADDR);
+    AkaoLoadInstr2(MODULE_ADDR, INSTR2_DAT_ADDR);
 }
 
 #ifdef RETAIL_GAME
@@ -108,14 +107,14 @@ void HandleWorld(void) {
     if (g_PrevGameState == GAMESTATE_BATTLE) {
         while (SystemCdromReadChain()) {
         }
-        SysGzipBinDecompress((GzHeader*)NEXT_MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
+        SysGzipBinDecompress(NEXT_MODULE_PACKED_ADDR, MODULE_ADDR);
     } else {
         while (SystemCdromReadChain()) {
         }
         SystemLoadFileBySector(yama_world_world.loc, yama_world_world.len, MODULE_PACKED_ADDR, NULL);
         while (SystemCdromReadChain()) {
         }
-        SysGzipBinDecompress((GzHeader*)MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
+        SysGzipBinDecompress(MODULE_PACKED_ADDR, MODULE_ADDR);
     }
     if (g_WorldMapExitAction != WORLD_EXIT_TITLE) {
         if (g_PrevGameState == GAMESTATE_BATTLE) {
@@ -234,14 +233,14 @@ static void HandleField(void) {
                     break;
                 }
             }
-            SysGzipBinDecompress((GzHeader*)MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
+            SysGzipBinDecompress(MODULE_PACKED_ADDR, MODULE_ADDR);
         } else {
             while (1) {
                 if (SystemCdromReadChain() == CDOP_IDLE) {
                     break;
                 }
             }
-            SysGzipBinDecompress((GzHeader*)NEXT_MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
+            SysGzipBinDecompress(NEXT_MODULE_PACKED_ADDR, MODULE_ADDR);
         }
     }
     PartyFromSaveToBank2();
@@ -263,8 +262,8 @@ static void AkaoInit(void) {
     SystemLoadFileBySector(yama_sound_instr_dat.loc, yama_sound_instr_dat.len, INSTR_DAT_ADDR, NULL);
     do {
     } while (SystemCdromReadChain());
-    AkaoStart((u32*)INSTR_ALL_ADDR, (u32*)INSTR_DAT_ADDR);
-    AkaoLoadEffect((u32*)SOUND_EFFECT_ADDR);
+    AkaoStart(INSTR_ALL_ADDR, INSTR_DAT_ADDR);
+    AkaoLoadEffect(SOUND_EFFECT_ADDR);
 }
 
 static void SavePositionToSavemap(void) {
@@ -326,7 +325,7 @@ void SysInitNewGame(void) {
 }
 
 void main(void) {
-    char name[9] = "battle.x";
+    char name[9] = "battle.x"; // unused in the original
     RECT rect = {0, 0, 480, 472};
     u16 minigameResult;
 
@@ -557,7 +556,7 @@ void main(void) {
                     SavePositionToSavemap();
                     switch (g_FieldState.eventCmd) {
                     case EVTCMD_YUFFIE_STEALS_MATERIA:
-                        HandleStealAllMateria();
+                        HandleStealBestMateria();
                         break;
                     case EVTCMD_YUFFIE_RETURNS_MATERIA:
                         HandleReturnStolenMateria();
@@ -602,7 +601,7 @@ void main(void) {
                     SystemLoadFileBySector(yama_mini_highway.loc, yama_mini_highway.len, MODULE_PACKED_ADDR, NULL);
                     while (SystemCdromReadChain()) {
                     }
-                    SysGzipBinDecompress((GzHeader*)MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
+                    SysGzipBinDecompress(MODULE_PACKED_ADDR, MODULE_ADDR);
                     MINI_Highway();
                     g_PrevGameState = GAMESTATE_HIGHWAY;
                     g_GameState = GAMESTATE_FIELD;
@@ -612,7 +611,7 @@ void main(void) {
                     SystemLoadFileBySector(yama_mini_chocobo.loc, yama_mini_chocobo.len, MODULE_PACKED_ADDR, NULL);
                     while (SystemCdromReadChain()) {
                     }
-                    SysGzipBinDecompress((GzHeader*)MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
+                    SysGzipBinDecompress(MODULE_PACKED_ADDR, MODULE_ADDR);
                     MINI_Chocobo();
                     g_PrevGameState = GAMESTATE_CHOCOBO;
                     g_GameState = GAMESTATE_FIELD;
@@ -622,7 +621,7 @@ void main(void) {
                     SystemLoadFileBySector(yama_mini_snobo.loc, yama_mini_snobo.len, MODULE_PACKED_ADDR, NULL);
                     while (SystemCdromReadChain()) {
                     }
-                    SysGzipBinDecompress((GzHeader*)MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
+                    SysGzipBinDecompress(MODULE_PACKED_ADDR, MODULE_ADDR);
                     MINI_Snobo();
                     g_PrevGameState = GAMESTATE_SNOWBOARD1;
                     g_GameState = GAMESTATE_FIELD;
@@ -632,7 +631,7 @@ void main(void) {
                     SystemLoadFileBySector(yama_mini_snobo2.loc, yama_mini_snobo2.len, MODULE_PACKED_ADDR, NULL);
                     while (SystemCdromReadChain()) {
                     }
-                    SysGzipBinDecompress((GzHeader*)MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
+                    SysGzipBinDecompress(MODULE_PACKED_ADDR, MODULE_ADDR);
                     MINI_Snobo2();
                     g_PrevGameState = GAMESTATE_SNOWBOARD2;
                     g_GameState = GAMESTATE_FIELD;
@@ -642,7 +641,7 @@ void main(void) {
                     SystemLoadFileBySector(yama_mini_condor.loc, yama_mini_condor.len, MODULE_PACKED_ADDR, NULL);
                     while (SystemCdromReadChain()) {
                     }
-                    SysGzipBinDecompress((GzHeader*)MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
+                    SysGzipBinDecompress(MODULE_PACKED_ADDR, MODULE_ADDR);
                     MINI_Condor();
                     g_PrevGameState = GAMESTATE_FORTCONDOR;
                     g_GameState = GAMESTATE_FIELD;
@@ -652,7 +651,7 @@ void main(void) {
                     SystemLoadFileBySector(yama_mini_jet.loc, yama_mini_jet.len, MODULE_PACKED_ADDR, NULL);
                     while (SystemCdromReadChain()) {
                     }
-                    SysGzipBinDecompress((GzHeader*)MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
+                    SysGzipBinDecompress(MODULE_PACKED_ADDR, MODULE_ADDR);
                     minigameResult = MINI_Jet();
                     Savemap.memory_bank_2[98] = minigameResult;
                     Savemap.memory_bank_2[99] = minigameResult >> 8;
@@ -664,7 +663,7 @@ void main(void) {
                     SystemLoadFileBySector(yama_mini_submar.loc, yama_mini_submar.len, MODULE_PACKED_ADDR, NULL);
                     while (SystemCdromReadChain()) {
                     }
-                    SysGzipBinDecompress((GzHeader*)MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
+                    SysGzipBinDecompress(MODULE_PACKED_ADDR, MODULE_ADDR);
                     minigameResult = MINI_Submar(Savemap.memory_bank_4[93]);
                     Savemap.memory_bank_4[94] = minigameResult;
                     Savemap.memory_bank_4[95] = minigameResult >> 8;
@@ -714,7 +713,7 @@ void main(void) {
                 break;
             }
             if (g_FieldState.eventCmd == EVTCMD_GAME_OVER) {
-                if (!Savemap.memory_bank_1[238]) {
+                if (!Savemap.memory_bank_1[238]) { // nothing in C sets it
                     AkaoExec();
                     SysCdromLoadFile(yama_field_dschange.loc, yama_field_dschange.len, MODULE_ADDR, NULL);
                     DSCHANGE_GameOver();

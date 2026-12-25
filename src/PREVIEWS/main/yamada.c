@@ -4,10 +4,18 @@
 #include "main/main_private.h"
 #include "unzip.h"
 
-#define MODULE_ADDR ((u8*)0x800A0000)
 #define TIM_HAS_CLUT 8
 
-u8 g_YamadaId[] = {'Y', 'A', 'M', 'A', '@', 'F', 'F', '7'};
+// Head of a TIM file and its first block: the CLUT if there is one, else the picture
+typedef struct {
+    u32 id;
+    u32 mode;
+    u32 blockSize; // in bytes, from this field on
+    RECT rect;
+    u_long data[1];
+} TimFile;
+
+u8 g_YamadaId[] = {'Y', 'A', 'M', 'A', '@', 'F', 'F', '7'}; // unused in the original
 // Sectors and sizes of the INIT and BATTLE files, by YamadaFile. These are not the ones of this disc:
 // SysLoadYamadaTable reads those
 Yamada g_YamadaTable[YAMADA_FILE_NUM] = {
@@ -35,7 +43,7 @@ s32 SystemGetFileLBA(s32 fileNo) { return g_YamadaTable[fileNo].loc; }
 
 static void SeekSector(s32 sectorNo) { SysCdromStartSeek(sectorNo, NULL); }
 
-static void SeekYamadaFile(s32 fileNo) { SeekSector(g_YamadaTable[fileNo].loc); }
+static void SeekYamadaFile(s32 fileNo) { SeekSector(g_YamadaTable[fileNo].loc); } // unused in the original
 
 // Starts loading the module that runs after the battle, WORLD/WORLD.BIN or FIELD/FIELD.BIN
 void SysLoadNextModule(void) { SystemLoadFileBySector(g_NextModuleLoc, g_NextModuleLen, g_NextModuleDst, NULL); }
@@ -184,17 +192,19 @@ static void SysStopDrawing(void) {
 
 // Sends a TIM to VRAM
 void SysLoadUncompressImg(u8* tim) {
-    if (((u32*)tim)[1] & TIM_HAS_CLUT) {
+    TimFile* file = (TimFile*)tim;
+
+    if (file->mode & TIM_HAS_CLUT) {
 #ifndef RETAIL_MAIN
         SysStopDrawing();
 #endif
-        LoadImage((RECT*)(tim + 12), (u_long*)(tim + 20));
-        tim += (((u32*)tim)[2] >> 2) << 2;
+        LoadImage(&file->rect, file->data);
+        file = (TimFile*)((u32*)file + (file->blockSize >> 2)); // the fields are now those of the picture
     }
 #ifndef RETAIL_MAIN
     SysStopDrawing();
 #endif
-    LoadImage((RECT*)(tim + 12), (u_long*)(tim + 20));
+    LoadImage(&file->rect, file->data);
 }
 
 void SysLoadDrawSync(void) { DrawSync(0); }

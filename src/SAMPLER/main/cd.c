@@ -62,7 +62,8 @@ s32 SysCdromStartLoadLzs(s32 sector, s32 size, void* dst, void (*cb)(void)) {
     return 0;
 }
 
-// @bug here and in the next two: CdControlB returns 1 for success, so the command repeats until it fails
+// This and the next two are unused in the original.
+// @bug in all three: CdControlB returns 1 for success, so the command repeats until it fails
 void SysCdromPause(void) {
     if (g_CdRequest.op) {
         while (CdControlB(CdlPause, NULL, NULL)) {
@@ -92,7 +93,7 @@ void SysCdromRecover(void) {
 // @bug nothing reads that file here: the buffer has the last chunk of an LZS file
 static s32 ReadDiskNo(void) { return s_CdBuffer[7] - '0'; }
 
-s32 SYS_GetDiskNo(void) { return g_CdRequest.disc; }
+s32 SYS_GetDiskNo(void) { return g_CdRequest.disc; } // unused in the original
 
 // Not called: SystemCdromReadChain ends with its own copy, which does not compile the same as an inline call
 static s32 CdRunCallback(void) {

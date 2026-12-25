@@ -1911,7 +1911,7 @@ void HandleSaveMenu(void) {
     SAVEMENU_Main();
 }
 
-void HandleStealAllMateria(void) {
+void HandleStealBestMateria(void) {
     LoadMenuOvl(YAMA_ITEMMENU);
     do {
     } while (SystemCdromReadChain());
