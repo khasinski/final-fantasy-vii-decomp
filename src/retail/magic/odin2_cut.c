@@ -1,8 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin2.h"
 
-#define CUT_FRAMES 15
-#define GHOST_COUNT 9
+#define GHOST_COUNT SWING_LENGTH // one in each frame, and each fades in as many
 
 extern VectorWork* g_MagicCutWork;
 extern SVECTOR g_MagicCutTarget;
@@ -71,6 +70,7 @@ void MagicDrawGlint(void) {
     g_MagicGlint.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicGlint, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
+        // The cast is needed by the compiler.
         if (++effect->frame >= (u8)g_MagicGlintFrames.frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
@@ -92,12 +92,12 @@ void MagicSpawnGlints(s32 count) {
     }
 }
 
-// The sword as it was some frames ago.
+// The sword as it was some frames ago. None outlasts the stroke.
 void MagicDrawGhost(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
-    if (frame + effect->startFrame < CUT_FRAMES) {
+    if (frame + effect->startFrame < STROKE_LENGTH) {
         if (frame < GHOST_COUNT) {
             g_MagicGhost.color = (frame << 12) / GHOST_COUNT;
         } else {

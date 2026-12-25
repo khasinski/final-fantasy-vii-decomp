@@ -12,7 +12,7 @@ extern DR_OFFSET g_MagicPictureDrawOffset;
 extern DR_AREA g_MagicPictureArea;
 extern DR_ENV g_MagicPictureEnv; // back to the screen
 
-// Every bone of a unit, into a table of our own.
+// The models of all bones of a unit, into the given list.
 void* MagicAddUnitPrims(s32 actor, u_long* ot, s32 shift, void* prim) {
     ModelRenderDesc desc;
     BattleModel* model = &g_BattleModels[actor];

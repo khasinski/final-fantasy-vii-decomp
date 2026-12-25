@@ -1,23 +1,24 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin1.h"
 
-extern ModelRenderDesc g_MagicShell;
-extern ModelRenderDesc g_MagicCore;
-extern MATRIX g_MagicShellMatrix;
-extern MATRIX g_MagicCoreMatrix;
-extern TILE g_MagicMorphFlash[2]; // by frame
-extern CVECTOR g_MagicMorphFlashColor;
-extern s32 g_MagicMorphFlashIndex;
+extern ModelRenderDesc g_MagicUpperClouds;
+extern ModelRenderDesc g_MagicLowerClouds;
+extern MATRIX g_MagicUpperCloudsMatrix;
+extern MATRIX g_MagicLowerCloudsMatrix;
+extern TILE g_MagicSky[2]; // by frame: the blue behind the clouds
+extern CVECTOR g_MagicSkyColor;
+extern s32 g_MagicSkyIndex;
 extern POLY_G4 g_MagicMorphStripes[4][16]; // made ready, never drawn
-extern SVECTOR g_MagicShellShape[];
-extern SVECTOR g_MagicShellDeltas[];
-extern SVECTOR g_MagicCoreShape[];
-extern SVECTOR g_MagicCoreDeltas[];
+extern SVECTOR g_MagicUpperCloudsShape[];
+extern SVECTOR g_MagicUpperCloudsDeltas[];
+extern SVECTOR g_MagicLowerCloudsShape[];
+extern SVECTOR g_MagicLowerCloudsDeltas[];
 extern s32 g_MagicMorphLevel;
 
-// The shell and the core come out of the dark and turn while they take their other shape.
+// Two flat layers of clouds, seen from below: first dark, then they light up and turn while a hole opens in their
+// middle and shows the blue sky. The lower layer also drifts while the game is paused.
 void MagicUpdateMorph(void) {
-    EffectSlot* effect = CURRENT_EFFECT;
+    MagicOdinEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix = SCRATCH_MATRIX;
     s32 frame;
     s32 progress;
@@ -39,41 +40,43 @@ void MagicUpdateMorph(void) {
     }
     frame = effect->frame;
     if (frame < 20) {
-        g_MagicShell.color = g_MagicCore.color = 0xC00;
-        g_MagicCoreMatrix.t[0] += 5;
+        g_MagicUpperClouds.color = g_MagicLowerClouds.color = 0xC00;
+        g_MagicLowerCloudsMatrix.t[0] += 5;
     } else if ((frame -= 20) < 15) {
         // Never read, like the level that MagicUpdateAttack computes with the same division; the original still runs
         // a part of it, the sign of the dividend, before the test of the frame.
         progress = (frame << 12) / 15;
         if (frame < 5) {
-            g_MagicShell.color = g_MagicCore.color = 0xC00 + ((((frame << 12) / 5) * -0xC00) >> 12);
+            g_MagicUpperClouds.color = g_MagicLowerClouds.color = 0xC00 + ((((frame << 12) / 5) * -0xC00) >> 12);
         } else {
-            g_MagicCore.color = g_MagicShell.color = 0;
+            g_MagicLowerClouds.color = g_MagicUpperClouds.color = 0;
         }
         if (!g_BattlePaused) {
-            RotMatrixY(8, &g_MagicShellMatrix);
-            RotMatrixY(-8, &g_MagicCoreMatrix);
-            *(s32*)&g_MagicMorphFlashColor = 0xFF8000;
-            MagicMorphVertices(g_MagicShellModel, g_MagicShellShape, g_MagicShellDeltas, g_MagicMorphLevel);
-            MagicMorphVertices(g_MagicCoreModel, g_MagicCoreShape, g_MagicCoreDeltas, g_MagicMorphLevel);
+            RotMatrixY(8, &g_MagicUpperCloudsMatrix);
+            RotMatrixY(-8, &g_MagicLowerCloudsMatrix);
+            PRIM_WORD(g_MagicSkyColor) = 0xFF8000;
+            MagicMorphVertices(g_MagicUpperCloudsModel, g_MagicUpperCloudsShape, g_MagicUpperCloudsDeltas,
+                               g_MagicMorphLevel);
+            MagicMorphVertices(g_MagicLowerCloudsModel, g_MagicLowerCloudsShape, g_MagicLowerCloudsDeltas,
+                               g_MagicMorphLevel);
         }
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
     }
     SetFarColor(0, 0, 0);
-    CompMatrix(&g_MagicView, &g_MagicShellMatrix, matrix);
+    CompMatrix(&g_MagicView, &g_MagicUpperCloudsMatrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicShell, g_cDb->ot, 12, g_BattlePrim);
-    CompMatrix(&g_MagicView, &g_MagicCoreMatrix, matrix);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicUpperClouds, g_cDb->ot, 12, g_BattlePrim);
+    CompMatrix(&g_MagicView, &g_MagicLowerCloudsMatrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicCore, g_cDb->ot, 12, g_BattlePrim);
-    g_MagicMorphFlashColor.cd = PRIM_TILE;
-    PRIM_WORD(g_MagicMorphFlash[g_MagicMorphFlashIndex].r0) = *(s32*)&g_MagicMorphFlashColor;
-    AddPrim(OT_BACK, &g_MagicMorphFlash[g_MagicMorphFlashIndex]);
-    g_MagicMorphFlashIndex ^= 1;
+    g_BattlePrim = BattleModelAddPrims(&g_MagicLowerClouds, g_cDb->ot, 12, g_BattlePrim);
+    g_MagicSkyColor.cd = PRIM_TILE;
+    PRIM_WORD(g_MagicSky[g_MagicSkyIndex].r0) = PRIM_WORD(g_MagicSkyColor);
+    AddPrim(OT_BACK, &g_MagicSky[g_MagicSkyIndex]);
+    g_MagicSkyIndex ^= 1;
     if (!g_BattlePaused) {
         effect->frame++;
     }

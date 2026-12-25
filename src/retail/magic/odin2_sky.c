@@ -13,21 +13,26 @@ extern SpriteRenderDesc g_MagicFog;
 extern MATRIX g_MagicFogMatrix;
 extern s32 g_MagicFogShift;
 
+// The clouds and the moon are there for 135 frames, then they stand behind Odin while he waits in the sky.
+#define FADE_IN_FRAMES 10
+#define SKY_FRAMES 135
+
 // Three sheets side by side that drift to the left.
 void MagicDrawClouds(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     MATRIX* matrix;
 
-    if (frame < 10) {
-        g_MagicClouds.color.r = g_MagicClouds.color.g = g_MagicClouds.color.b = (((frame << 12) / 10) << 7) >> 12;
+    if (frame < FADE_IN_FRAMES) {
+        g_MagicClouds.color.r = g_MagicClouds.color.g = g_MagicClouds.color.b =
+            (((frame << 12) / FADE_IN_FRAMES) << 7) >> 12;
     } else {
-        frame -= 10;
-        if (frame < 125) {
-            *(u32*)&g_MagicClouds.color = FT4_GREY_TRANS;
+        frame -= FADE_IN_FRAMES;
+        if (frame < SKY_FRAMES - FADE_IN_FRAMES) {
+            PRIM_WORD(g_MagicClouds.color) = FT4_GREY_TRANS;
         } else {
-            frame -= 125;
-            if (frame < 25) {
+            frame -= SKY_FRAMES - FADE_IN_FRAMES;
+            if (frame < WAIT_LENGTH) {
                 if (frame == 0) {
                     effect->pos.vx = 0;
                     effect->pos.vy = -4900;
@@ -59,9 +64,9 @@ void MagicDrawMoon(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
-    if (frame >= 135) {
-        frame -= 135;
-        if (frame < 25) {
+    if (frame >= SKY_FRAMES) {
+        frame -= SKY_FRAMES;
+        if (frame < WAIT_LENGTH) {
             if (frame == 0) {
                 effect->pos.vx = 0;
                 effect->pos.vy = -4900;
@@ -87,20 +92,20 @@ void MagicDrawHorizon(void) {
     SetTransMatrix(g_MagicHorizonView);
     g_BattlePrim = BattleModelAddPrims(&g_MagicHorizon, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        if (++effect->frame >= 60) {
+        if (++effect->frame >= LOAD_LENGTH) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// Three sheets again, in front of everything.
+// Three sheets again, in front of the scene. They drift to the right and fade in after 35 frames.
 void MagicDrawFog(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 level;
 
     if (frame < 35) {
-        *(u32*)&g_MagicFog.color = FT4_CODE_TRANS;
+        PRIM_WORD(g_MagicFog.color) = FT4_CODE_TRANS;
     } else {
         frame -= 35;
         if (frame < 10) {

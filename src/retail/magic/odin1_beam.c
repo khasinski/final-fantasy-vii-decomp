@@ -10,14 +10,15 @@ typedef struct {
     long flag;
 } MagicBeamWork;
 
-extern SVECTOR g_MagicBladeCorners[4];
-extern MagicBeamWork* g_MagicBladeWork; // in the scratchpad
-extern s32 g_MagicBladeTilt;
+extern SVECTOR g_MagicBeamCorners[4];
+extern MagicBeamWork* g_MagicBeamWork; // in the scratchpad
+extern s32 g_MagicBeamTilt;
 extern SVECTOR g_MagicRayCorners[3];
 extern MagicBeamWork* g_MagicRayWork; // in the scratchpad
 
-// The start frame is the frame of the act in which the blade starts: none outlives the act.
-void MagicDrawBlade(void) {
+// A beam of light that shines down from the hole in the clouds, brightest at its lower end. The start frame is the
+// frame of the act in which the beam starts: none outlives the act.
+void MagicDrawBeam(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     POLY_G4* poly = g_BattlePrim;
@@ -40,21 +41,21 @@ void MagicDrawBlade(void) {
     poly->r2 = poly->r3 = level;
     poly->g2 = poly->g3 = level;
     poly->b2 = poly->b3 = level;
-    effect->rotation.vz = g_MagicBladeTilt;
-    RotMatrixYXZ(&effect->rotation, &g_MagicBladeWork->matrix);
-    g_MagicBladeWork->matrix.t[0] = effect->pos.vx;
-    g_MagicBladeWork->matrix.t[1] = effect->pos.vy;
-    g_MagicBladeWork->matrix.t[2] = effect->pos.vz;
-    g_MagicBladeWork->scale.vx = g_MagicBladeWork->scale.vy = g_MagicBladeWork->scale.vz = effect->scale;
-    ScaleMatrix(&g_MagicBladeWork->matrix, &g_MagicBladeWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicBladeWork->matrix, &g_MagicBladeWork->matrix);
-    SetRotMatrix(&g_MagicBladeWork->matrix);
-    SetTransMatrix(&g_MagicBladeWork->matrix);
-    g_MagicBladeWork->depth = RotAverage4(
-        &g_MagicBladeCorners[0], &g_MagicBladeCorners[1], &g_MagicBladeCorners[2], &g_MagicBladeCorners[3],
-        (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &g_MagicBladeWork->p,
-        &g_MagicBladeWork->flag);
-    if (!(g_MagicBladeWork->flag & GTE_CLIP_FLAGS)) {
+    effect->rotation.vz = g_MagicBeamTilt;
+    RotMatrixYXZ(&effect->rotation, &g_MagicBeamWork->matrix);
+    g_MagicBeamWork->matrix.t[0] = effect->pos.vx;
+    g_MagicBeamWork->matrix.t[1] = effect->pos.vy;
+    g_MagicBeamWork->matrix.t[2] = effect->pos.vz;
+    g_MagicBeamWork->scale.vx = g_MagicBeamWork->scale.vy = g_MagicBeamWork->scale.vz = effect->scale;
+    ScaleMatrix(&g_MagicBeamWork->matrix, &g_MagicBeamWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicBeamWork->matrix, &g_MagicBeamWork->matrix);
+    SetRotMatrix(&g_MagicBeamWork->matrix);
+    SetTransMatrix(&g_MagicBeamWork->matrix);
+    g_MagicBeamWork->depth = RotAverage4(
+        &g_MagicBeamCorners[0], &g_MagicBeamCorners[1], &g_MagicBeamCorners[2], &g_MagicBeamCorners[3],
+        (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &g_MagicBeamWork->p,
+        &g_MagicBeamWork->flag);
+    if (!(g_MagicBeamWork->flag & GTE_CLIP_FLAGS)) {
         poly->tag = PRIM_LENGTH(8);
         PRIM_WORD(poly->r0) = PRIM_WORD(poly->r1) = G4_CODE_TRANS;
         AddPrim(&g_cDb->otFront[1], poly);
@@ -67,7 +68,8 @@ void MagicDrawBlade(void) {
     }
 }
 
-// A ray out of the spear. The start frame is that of the act, too.
+// A ray that comes down from a point high above the target, before the spear falls there. The start frame is that of
+// the act, too.
 void MagicDrawRay(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;

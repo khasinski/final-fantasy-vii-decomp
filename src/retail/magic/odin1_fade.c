@@ -29,7 +29,7 @@ void MagicDrawSplash(void) {
     }
 }
 
-// The start frame counts the flashes.
+// The start frame counts the flashes. A flash also fades while the game is paused.
 void MagicDrawLightning(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 next = g_MagicFlashFrames[effect->startFrame];

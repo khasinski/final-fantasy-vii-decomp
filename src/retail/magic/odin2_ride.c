@@ -19,9 +19,12 @@ typedef struct {
 } MagicRideWork;
 
 #define EDGES_PER_FRAME 4
-#define EDGE_FRAMES 36
+// The trail is counted in edges, also its time
+#define TRAIL_EDGES (SWING_LENGTH * EDGES_PER_FRAME)
+#define STROKE_EDGES (STROKE_LENGTH * EDGES_PER_FRAME)
 #define SWORD_PULSE_FRAMES 5
 
+#define RUN_SWING_FRAME (RUN_LENGTH - STROKE_LENGTH) // he strikes in the last part of the run
 #define LEAVE_JUMP_FRAME 8 // he takes off and fades
 
 extern CVECTOR g_MagicEdgeColor;
@@ -41,8 +44,8 @@ void* MagicAddGlowPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buff
 void MagicSpawnGlints(s32 count);
 void MagicSpawnGhosts(void);
 
-// A strip of the sword's trail, between one edge and the one before. The trail fades towards its end, which catches up
-// after the sword has stopped.
+// A strip of the sword's trail, between one edge and the one before. The trail fades towards its end. When the
+// sword has stopped, it keeps its shades until the stroke is over, and is gone at once.
 void MagicDrawEdge(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     POLY_G4* prim;
@@ -53,14 +56,14 @@ void MagicDrawEdge(void) {
     s32 otz;
     long p;
     long flag;
-    u32 color;
+    u32 color; // not a CVECTOR: needed by the compiler
 
-    if (total < EDGE_FRAMES && frame < EDGE_FRAMES) {
-        fadeFrom = ((frame + 1) << 12) / EDGE_FRAMES;
-        fadeTo = (frame << 12) / EDGE_FRAMES;
-    } else if (total >= EDGE_FRAMES && (total -= EDGE_FRAMES) < 24) {
-        fadeFrom = ((frame - total + 1) << 12) / EDGE_FRAMES;
-        fadeTo = ((frame - total) << 12) / EDGE_FRAMES;
+    if (total < TRAIL_EDGES && frame < TRAIL_EDGES) {
+        fadeFrom = ((frame + 1) << 12) / TRAIL_EDGES;
+        fadeTo = (frame << 12) / TRAIL_EDGES;
+    } else if (total >= TRAIL_EDGES && (total -= TRAIL_EDGES) < STROKE_EDGES - TRAIL_EDGES) {
+        fadeFrom = ((frame - total + 1) << 12) / TRAIL_EDGES;
+        fadeTo = ((frame - total) << 12) / TRAIL_EDGES;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -84,7 +87,8 @@ void MagicDrawEdge(void) {
     }
 }
 
-// Where the sword is, and three steps between that and where it was.
+// Adds four edges to the trail: where the sword is, and three steps between that and the last edge. The steps would be
+// shorter than the blade, so each is stretched to its length (g_MagicSwordEnds).
 void MagicUpdateSword(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     MagicOdinEffect* child;
@@ -140,11 +144,12 @@ void MagicUpdateSword(void) {
         g_MagicEdges[effect->startFrame][1].vz = g_MagicSwordWork->now[1].vz;
         effect->startFrame++;
     }
-    if (++effect->frame >= 9) {
+    if (++effect->frame >= SWING_LENGTH) {
         effect->startFrame = EFFECT_DONE;
     }
 }
 
+// Stops the animations of the targets, or lets them go on.
 void MagicToggleTargets(void) {
     s32 i;
 
@@ -170,7 +175,7 @@ void MagicUpdateRide(void) {
         SetRotMatrix(&g_BattleModels[EFFECT_MODEL_SLOT].bones[ODIN_SWORD_BONE].m);
         SetTransMatrix(&g_BattleModels[EFFECT_MODEL_SLOT].bones[ODIN_SWORD_BONE].m);
         SetFarColor(0, 0, 0);
-        g_BattlePrim = MagicAddGlowPrims(&g_MagicSword, (u_long*)g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = MagicAddGlowPrims(&g_MagicSword, g_cDb->ot, 12, g_BattlePrim);
     }
     if (g_BattlePaused) {
         return;
@@ -216,14 +221,14 @@ void MagicUpdateRide(void) {
             g_MagicRiderPos.vy = -300;
             g_MagicRiderPos.vz = -3000;
         }
-        if (frame < 19) {
+        if (frame < RUN_SWING_FRAME + SWING_LENGTH) {
             if (g_MagicRiderPos.vy < 0) {
                 g_MagicRiderPos.vy += 15;
                 g_MagicRiderPos.vz += 300;
             }
             g_MagicSwordPulse++;
         }
-        if (frame == 10) {
+        if (frame == RUN_SWING_FRAME) {
             BattleEffectRegister(MagicSpawnGhosts);
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSword)];
             child->startFrame = 0;
@@ -234,7 +239,7 @@ void MagicUpdateRide(void) {
             g_MagicRiderPos.vy = -150;
             g_MagicRiderPos.vz = 0;
         }
-        if (frame < 9) {
+        if (frame < SWING_LENGTH) {
             if (g_MagicRiderPos.vy < 0) {
                 g_MagicRiderPos.vy += 15;
                 g_MagicRiderPos.vz += 300;

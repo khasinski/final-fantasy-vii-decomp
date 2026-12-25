@@ -31,10 +31,11 @@ extern MagicBandWork* g_MagicBandWork;     // in the scratchpad
     gte_stflg(&(work)->flag);                                                                                          \
     gte_stszotz(&(work)->otz)
 
-// World units of the sprite in pixels of the screen; scale is the parameter.
+// Pixels of the picture, 8 units of the space each, in pixels of the screen; scale is the parameter.
 #define SCALED(value, work) ((((value) * (work)->scale) >> 9) * scale >> 12)
 
-// A sprite that faces the camera, without setting a matrix for it.
+// A sprite that faces the camera, without setting a matrix for it: the point is in the space of the current one. Not
+// used.
 void* MagicAddSprite(SVECTOR* pos, s32 scale, SpriteRenderDesc* desc, u_long** ot, s32 otLen, void* buffer) {
     POLY_FT4* poly;
     ScaledQuad* quad;
@@ -59,7 +60,7 @@ void* MagicAddSprite(SVECTOR* pos, s32 scale, SpriteRenderDesc* desc, u_long** o
     quad = FRAME(quad)->quads;
     for (i = 0; i < count; i++, quad++) {
         poly->tag = PRIM_LENGTH(9);
-        PRIM_WORD(poly->r0) = *(s32*)&desc->color;
+        PRIM_WORD(poly->r0) = PRIM_WORD(desc->color);
         poly->clut = quad->clut;
         poly->tpage = quad->tpage;
         w = quad->w;
@@ -86,7 +87,8 @@ void* MagicAddSprite(SVECTOR* pos, s32 scale, SpriteRenderDesc* desc, u_long** o
     return poly;
 }
 
-// The same between two points: they are at its left and its right edge.
+// The same between two points: the left edge is placed from the first, the right one from the second, which also gives
+// the depth and the size. Not used.
 void* MagicAddBand(SVECTOR* from, SVECTOR* to, s32 scale, SpriteRenderDesc* desc, u_long** ot, s32 otLen,
                    void* buffer) {
     POLY_FT4* poly;
@@ -116,7 +118,7 @@ void* MagicAddBand(SVECTOR* from, SVECTOR* to, s32 scale, SpriteRenderDesc* desc
     quad = FRAME(quad)->quads;
     for (i = 0; i < count; i++, quad++) {
         poly->tag = PRIM_LENGTH(9);
-        PRIM_WORD(poly->r0) = *(s32*)&desc->color;
+        PRIM_WORD(poly->r0) = PRIM_WORD(desc->color);
         poly->clut = quad->clut;
         poly->tpage = quad->tpage;
         w = quad->w;

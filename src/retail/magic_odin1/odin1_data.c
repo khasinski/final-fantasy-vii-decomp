@@ -26,10 +26,10 @@ extern s32 g_Odin1SpearShineModel[];
 
 MagicSpriteWork* g_MagicSpriteWork = (MagicSpriteWork*)getScratchAddr(0);
 MagicBandWork* g_MagicBandWork = (MagicBandWork*)getScratchAddr(0);
-s16 g_MagicCameraNear[] = {
+s16 g_MagicCameraScriptA[] = {
 #include "../magic/odin1_camera.h"
 };
-s16 g_MagicCameraFar[] = {
+s16 g_MagicCameraScriptB[] = {
 #include "../magic/odin1_camera.h"
 };
 MagicParticle* g_MagicParticles = (MagicParticle*)g_Odin1Texture;
@@ -49,23 +49,27 @@ MagicSmokeWork* g_MagicMistWork = (MagicSmokeWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicDust = {&g_MagicSmokeFrames, {32, 32, 32, SPRITE_POLY_TRANS}};
 MATRIX g_MagicDustMatrix = {{{0x2000, 0, 0}, {0, 0x2000, 0}, {0, 0, 0x2000}}, {0, 0, 0}};
 MagicSmokeWork* g_MagicDustWork = (MagicSmokeWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicShell = {g_MagicShellModel, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-ModelRenderDesc g_MagicCore = {
-    g_MagicCoreModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+ModelRenderDesc g_MagicUpperClouds = {
+    g_MagicUpperCloudsModel, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-MATRIX g_MagicShellMatrix = {IDENTITY_ROTATION, {0, -20000, 0}};
-MATRIX g_MagicCoreMatrix = {IDENTITY_ROTATION, {-100, -19850, 0}};
-TILE g_MagicMorphFlash[2] = {
-    {PRIM_LENGTH(3), 64, 192, 255, PRIM_TILE, 0, 0, 320, 166},
-    {PRIM_LENGTH(3), 64, 192, 255, PRIM_TILE, 0, 0, 320, 166},
+ModelRenderDesc g_MagicLowerClouds = {
+    g_MagicLowerCloudsModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-CVECTOR g_MagicMorphFlashColor = {0, 0, 0, 0};
+MATRIX g_MagicUpperCloudsMatrix = {IDENTITY_ROTATION, {0, -20000, 0}};
+MATRIX g_MagicLowerCloudsMatrix = {IDENTITY_ROTATION, {-100, -19850, 0}};
+TILE g_MagicSky[2] = {
+    {PRIM_LENGTH(3), 64, 192, 255, PRIM_TILE, 0, 0, VIEW_WIDTH, VIEW_HEIGHT},
+    {PRIM_LENGTH(3), 64, 192, 255, PRIM_TILE, 0, 0, VIEW_WIDTH, VIEW_HEIGHT},
+};
+CVECTOR g_MagicSkyColor = {0, 0, 0, 0};
 // not used
 s32 g_MagicUnusedMorph = 0;
-s32 g_MagicMorphFlashIndex = 0;
+s32 g_MagicSkyIndex = 0;
 ModelRenderDesc g_MagicRing = {g_Odin1RingModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-ModelRenderDesc g_MagicShockwave = {g_Odin1ShockwaveModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-MATRIX g_MagicShockwaveMatrix = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, 0, 3400}};
+ModelRenderDesc g_MagicShockwave = {
+    g_Odin1ShockwaveModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+};
+MATRIX g_MagicShockwaveMatrix = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, 0, ODIN_DISTANCE}};
 ModelRenderDesc g_MagicGlare = {
     g_Odin1GlareModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
@@ -74,15 +78,15 @@ ModelRenderDesc g_MagicPortal = {
 };
 MATRIX g_MagicPortalMatrix = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, -2000, -3000}};
 MATRIX* g_MagicPortalView = (MATRIX*)getScratchAddr(0);
-SVECTOR g_MagicBladeCorners[4] = {{2000, 0, -100}, {2000, 0, 100}, {4000, 0, -300}, {4000, 0, 300}};
-MagicBeamWork* g_MagicBladeWork = (MagicBeamWork*)getScratchAddr(0);
+SVECTOR g_MagicBeamCorners[4] = {{2000, 0, -100}, {2000, 0, 100}, {4000, 0, -300}, {4000, 0, 300}};
+MagicBeamWork* g_MagicBeamWork = (MagicBeamWork*)getScratchAddr(0);
 SVECTOR g_MagicRayCorners[3] = {{0, 0, 0}, {3000, 0, -300}, {3000, 0, 300}};
 MagicBeamWork* g_MagicRayWork = (MagicBeamWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicSplash = {&g_MagicSplashFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 s16 g_MagicFlashFrames[8] = {20, 43, 80, 83, 105, 150, 196, -1};
 TILE g_MagicFlashTiles[2] = {
-    {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
-    {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
+    {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, VIEW_WIDTH, VIEW_HEIGHT},
+    {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, VIEW_WIDTH, VIEW_HEIGHT},
 };
 s32 g_MagicFlashBuffer = 0;
 s32 g_MagicFlashLevel = 0;

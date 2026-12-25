@@ -1,4 +1,4 @@
-// The camera script of the effect odin2: g_MagicCameraRight and g_MagicCameraLeft are equal.
+// The camera script of the effect odin2: g_MagicCameraScriptA and g_MagicCameraScriptB are equal.
     CAM_RELEASE(CAM_TARGET, 9),
     CAM_RELEASE(CAM_EYE, 9),
     CAM_SET_POS(CAM_TARGET, 2400, -1752, -5000),

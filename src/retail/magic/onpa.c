@@ -4,7 +4,7 @@
 #ifdef RETAIL_JP
 #define STAR_END 24
 #else
-#define STAR_END 25
+#define STAR_END 25 // makes no difference: the attack ends after frame 23
 #endif
 
 void MagicUpdateWaves(void) {
@@ -39,7 +39,7 @@ void MagicUpdateWaves(void) {
 }
 
 void MagicSpawnWaves(s32 target, s32 caster) {
-    SVECTOR direction; // unused: left over, MagicAttachTarget in mgbeam.c turns its beam to the target by it
+    SVECTOR direction; // unused: left over, MagicAttachTarget in mgbeam_attach.c turns its beam to the target by it
     MagicWaveEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateWaves)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_MOUTH], &effect->pos);

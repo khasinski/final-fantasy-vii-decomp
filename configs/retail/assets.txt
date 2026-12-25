@@ -897,13 +897,13 @@ magic_northern * @ s32 model g_MagicBurstGlowModel
 magic_northern * @ s32 model g_MagicBurstModel
 magic_northern * + s32 model g_NorthernUnusedGlowDiscModel
 magic_odin1 * @ u_long tim g_MagicTim
-magic_odin1 * @ s32 model g_MagicShellModel
-magic_odin1 * @ s32 model g_MagicCoreModel
+magic_odin1 * @ s32 model g_MagicUpperCloudsModel
+magic_odin1 * @ s32 model g_MagicLowerCloudsModel
 magic_odin1 * *g_MagicRing+0x0 s32 model g_Odin1RingModel
 magic_odin1 * *g_MagicGlare+0x0 s32 model g_Odin1GlareModel
 magic_odin1 * *g_MagicShockwave+0x0 s32 model g_Odin1ShockwaveModel
-magic_odin1 * @ s16*4 216 g_MagicShellShape
-magic_odin1 * @ s16*4 216 g_MagicCoreShape
+magic_odin1 * @ s16*4 216 g_MagicUpperCloudsShape
+magic_odin1 * @ s16*4 216 g_MagicLowerCloudsShape
 magic_odin1 * *g_MagicPortal+0x0 s32 model g_Odin1PortalModel
 magic_odin1 * *g_MagicSpear+0x0 s32 model g_Odin1SpearModel
 magic_odin1 * *g_MagicSpearShine+0x0 s32 model g_Odin1SpearShineModel

@@ -50,7 +50,7 @@ void MagicDrawFlame(void) {
 void MagicUpdatePath(void) {
     MagicJetEffect* effect = CURRENT_EFFECT;
     MagicJetEffect* child;
-    SVECTOR rotation; // unused, like `matrix`: left over, MagicUpdatePath in mizu.c turns its stream by them
+    SVECTOR rotation; // unused, like `matrix`: left over, MagicUpdatePath in mizu.c turns its drops by them
     SVECTOR path;
     MATRIX matrix;
     s16 length;
