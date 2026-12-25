@@ -449,7 +449,11 @@ def effect_assets(listing, module, version):
     return rows
 
 
-def compile_unit(src, version, folder, info, target, plan=None):
+def cache_enabled():
+    return bool(os.environ.get("FF7D_OBJ_CACHE", "build/objcache"))
+
+
+def compile_unit(src, version, folder, info, target, plan=None, refresh=False):
     """Compile a source. The plan tells where its assets are, without one the reviewed map does."""
     cpp = f"-Iassets/{version}"
     if src.is_relative_to(REFERENCE):
@@ -486,10 +490,12 @@ def compile_unit(src, version, folder, info, target, plan=None):
     direct = None
     if env["FF7D_OBJ_CACHE"]:
         direct = DirectCache(env["FF7D_OBJ_CACHE"], src, version, env)
-        if (data := direct.find()) is not None:
+        if not refresh and (data := direct.find()) is not None:
             obj.write_bytes(data)
             Path(f"{obj}.d").write_text(f"{obj}: {' '.join(direct.inputs)}\n")
             return obj
+        if refresh:
+            env["FF7D_OBJ_CACHE_REFRESH"] = "1"
     started = time.time_ns()
     # Another run in this worktree may compile the same file, so each works in a folder of its own.
     with TemporaryDirectory(dir=obj.parent, prefix=".cc-") as private:
@@ -507,6 +513,18 @@ def compile_unit(src, version, folder, info, target, plan=None):
         fresh.replace(obj)
         Path(f"{fresh}.d").replace(f"{obj}.d")
     return obj
+
+
+def recompile_if_cached(src, obj, version, folder, info, target, plan=None):
+    """Recompile once without reading either cache layer; return True if the object changed."""
+    if not cache_enabled():
+        return False
+    old = obj.read_bytes()
+    compile_unit(src, version, folder / "units", info, target, plan, refresh=True)
+    if obj.read_bytes() == old:
+        return False
+    print(f"WARNING: {src}: cached object differed from fresh compile; replaced cache entry and retrying")
+    return True
 
 
 def compile_ahead(plan, discover, sources, version, folder, modules):
@@ -910,13 +928,23 @@ def match_effects(version, manifest, plan, discover, folder, occupied, totals, r
             else:
                 entry = units[name]
             output = folder / "effects" / module / obj.name
-            try:
-                if discover:
-                    add_constant_pointers(constant_pointers(obj), entry["addresses"], target, info["origin"])
-                start = link_effect(module, objects[name], entry, common, info, target, ranges, output)
-                check_effect_symbols(definitions, entry["addresses"], functions)
-            except ValueError as exc:
-                raise ValueError(f"{module}/{name}: {exc}") from exc
+            for attempt in range(2):
+                try:
+                    if discover:
+                        add_constant_pointers(constant_pointers(obj), entry["addresses"], target, info["origin"])
+                    start = link_effect(module, objects[name], entry, common, info, target, ranges, output)
+                    check_effect_symbols(definitions, entry["addresses"], functions)
+                    break
+                except ValueError as exc:
+                    if (
+                        not discover
+                        and attempt == 0
+                        and recompile_if_cached(src, obj, version, folder, info, target)
+                    ):
+                        objects[name] = obj, object_code(obj)
+                        obj, (text, relocs, functions) = objects[name]
+                        continue
+                    raise ValueError(f"{module}/{name}: {exc}") from exc
             size = entry["size"]
             ranges.append((start, start + size))
             if discover:
@@ -1072,35 +1100,43 @@ def run(version, manifest, action):
             raise ValueError(f"{module}: module SHA-1 mismatch")
         obj = compile_unit(src, version, folder / "units", info, target, plan)
         ranges = occupied.setdefault(module, [])
-        try:
-            if discover_mode:
-                code = object_code(obj)
-                entry = infer_whole(
-                    *code[:2], target, info["origin"], manifest["gp"]
+        matched = False
+        for attempt in range(2):
+            try:
+                if discover_mode:
+                    code = object_code(obj)
+                    entry = infer_whole(
+                        *code[:2], target, info["origin"], manifest["gp"]
+                    )
+                else:
+                    entry = plan["units"][source]
+                if "groups" in entry:
+                    pending.append((source, obj, entry))
+                    break
+                start = int(entry["addresses"][".text"], 16) - info["origin"]
+                size = entry["size"]
+                check_range(module, start, size, len(target), ranges)
+                actual = link(obj, entry)
+                if actual != target[start : start + size]:
+                    raise ValueError(f"{source}: linked .text differs at offset {start:#x}")
+                check_jump_tables(
+                    jump_tables(obj),
+                    [(0, size)],
+                    entry["addresses"],
+                    target,
+                    info["origin"],
                 )
-            else:
-                entry = plan["units"][source]
-            if "groups" in entry:
-                pending.append((source, obj, entry))
-                continue
-            start = int(entry["addresses"][".text"], 16) - info["origin"]
-            size = entry["size"]
-            check_range(module, start, size, len(target), ranges)
-            actual = link(obj, entry)
-            if actual != target[start : start + size]:
-                raise ValueError(f"{source}: linked .text differs at offset {start:#x}")
-            check_jump_tables(
-                jump_tables(obj),
-                [(0, size)],
-                entry["addresses"],
-                target,
-                info["origin"],
-            )
-        except ValueError as exc:
-            if not discover_mode:
-                raise
-            if str(exc) != "no text":
-                pending.append((source, obj, None))
+                matched = True
+                break
+            except ValueError as exc:
+                if not discover_mode:
+                    if attempt == 0 and recompile_if_cached(src, obj, version, folder, info, target, plan):
+                        continue
+                    raise
+                if str(exc) != "no text":
+                    pending.append((source, obj, None))
+                break
+        if not matched:
             continue
         ranges.append((start, start + size))
         if discover_mode:
@@ -1120,45 +1156,61 @@ def run(version, manifest, action):
         info = manifest["modules"][module]
         target = load_module(info)
         ranges = occupied[module]
-        code = object_code(obj, named_calls=True)
-        if discover_mode:
-            tables = jump_tables(obj)
-            groups = find_groups(
-                code, target, info, manifest["gp"], module, ranges, tables
-            )
-        else:
-            groups = entry["groups"]
-            if not groups:
-                raise ValueError(f"{source}: no functions in address map")
-        accepted = []
-        known_functions = {}
-        for group in groups:
-            try:
-                addresses = function_addresses(group, code[2], info, module)
-                for name, addr in addresses.items():
-                    if known_functions.get(name, addr) != addr:
-                        raise ValueError(f"{name}: inconsistent address across groups")
-                rows = check_group(obj, code, group, module, target, info, ranges)
-            except ValueError as exc:
-                if not discover_mode:
-                    raise ValueError(f"{source}: {exc}. If the source has changed, run discover.") from exc
-                print(f"Skipped group in {source}: {exc}")
-                continue
-            accepted.append(group)
-            known_functions.update(addresses)
-            for name, pos, length in rows:
-                ranges.append((pos, pos + length))
-                length = disc_size(info, pos, length)
-                totals[module] += length
-                results.append(
-                    {
-                        "source": source,
-                        "module": module,
-                        "offset": hex(pos),
-                        "bytes": length,
-                        "function": name,
-                    }
+        for attempt in range(2):
+            code = object_code(obj, named_calls=True)
+            if discover_mode:
+                tables = jump_tables(obj)
+                groups = find_groups(
+                    code, target, info, manifest["gp"], module, ranges, tables
                 )
+            else:
+                groups = entry["groups"]
+                if not groups:
+                    raise ValueError(f"{source}: no functions in address map")
+            accepted = []
+            known_functions = {}
+            unit_ranges = list(ranges)
+            unit_rows = []
+            try:
+                for group in groups:
+                    try:
+                        addresses = function_addresses(group, code[2], info, module)
+                        for name, addr in addresses.items():
+                            if known_functions.get(name, addr) != addr:
+                                raise ValueError(f"{name}: inconsistent address across groups")
+                        rows = check_group(obj, code, group, module, target, info, unit_ranges)
+                    except ValueError as exc:
+                        if not discover_mode:
+                            raise
+                        print(f"Skipped group in {source}: {exc}")
+                        continue
+                    accepted.append(group)
+                    known_functions.update(addresses)
+                    for name, pos, length in rows:
+                        unit_ranges.append((pos, pos + length))
+                        unit_rows.append((name, pos, length))
+                break
+            except ValueError as exc:
+                if (
+                    not discover_mode
+                    and attempt == 0
+                    and recompile_if_cached(Path(source), obj, version, folder, info, target, plan)
+                ):
+                    continue
+                raise ValueError(f"{source}: {exc}. If the source has changed, run discover.") from exc
+        for name, pos, length in unit_rows:
+            ranges.append((pos, pos + length))
+            length = disc_size(info, pos, length)
+            totals[module] += length
+            results.append(
+                {
+                    "source": source,
+                    "module": module,
+                    "offset": hex(pos),
+                    "bytes": length,
+                    "function": name,
+                }
+            )
         if discover_mode and accepted:
             plan["modules"][module] = info["sha1"]
             plan["units"][source] = {"groups": accepted}
