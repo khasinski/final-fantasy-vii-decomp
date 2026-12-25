@@ -263,7 +263,8 @@ extern VECTOR g_SnowSavedPosition; // before the last step
 extern s16 g_SnowRunActive;        // the clock and the props move
 extern s16 g_SnowPaused;
 extern s16 g_SnowCrashCount;
-extern s16 g_SnowHitSection; // where a prop was hit whose balloons then fly off, 0 for none
+// Where a prop was hit, 0 for none. Balloons near there fly off, and a walker who hops there turns to look.
+extern s16 g_SnowHitSection;
 extern s16 g_SnowTrackYaw;
 extern SnowPoint g_SnowSectionOrigins[]; // of the segments of all courses
 // What is drawn is relative to this point: the origin of the current segment, or the camera at the goal of the first

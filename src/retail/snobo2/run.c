@@ -33,7 +33,7 @@ void SnowRunFrameActive(void) {
     }
 }
 
-// A frame after the rider has stopped behind the goal, with the camera going around. Nothing is played again.
+// A frame after the rider has stopped behind the goal, with the camera going around. The ghost is no longer recorded.
 void SnowRunFrameFinish(void) {
     if (g_SnowRunActive) {
         SnowMoveRider();

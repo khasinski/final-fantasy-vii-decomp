@@ -37,7 +37,7 @@ void SnowCircler(SnowProp* prop) {
         angle = (prop->phase << 5) + prop->bounces;
         prop->init.pos.vx = rsin(angle) * 0x1C0 + prop->init.param[FLYER_X];
         prop->init.pos.vz = rcos(angle) * 0x1C0 + prop->init.param[FLYER_Z];
-        prop->init.pos.vy = 0;
+        prop->init.pos.vy = 0; // the original clears it before it sets it below
         prop->init.rot.vy += 0x20;
         prop->init.rot.pad = 0;
         prop->init.pos.vy = (rsin((prop->phase << 6) + prop->bounces) << 6) + prop->init.param[FLYER_Y];
@@ -56,7 +56,7 @@ inline s32 SnowFlyerHit(SnowProp* prop) {
         }
     } else if (prop->hitFlags) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
-            prop->timer = 0;
+            prop->timer = 0; // it is 0 already, but the original writes it
             prop->init.hitRadius = 0;
             prop->velocity.vx = prop->hitVx;
             prop->velocity.vz = prop->hitVz;
