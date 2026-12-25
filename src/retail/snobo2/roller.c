@@ -51,8 +51,8 @@ inline s16 SnowRunFrame(s32 step) {
     return g_SnowRunFrames[step % LEN(g_SnowRunFrames)];
 }
 
-// Turns the vector of the work area around Y. The result goes to the
-// translation of the matrix.
+// Turns the vector of the work area around Y. The result goes to the translation of the matrix. SnowYawMatrix stores
+// the elements in another order.
 static inline void SnowTurnVector(s16 angle, SnowDrawWork* work) {
     u16* entry;
     MATRIX* mat;
@@ -82,7 +82,7 @@ void SnowRoller(SnowProp* prop, SnowDrawWork* work) {
     runner = SNOW_PART(prop, ROLLER_RUNNER);
     if (prop->timer) {
         // The original counts the delay in the phase of the swing, so the ball now swings twice as fast. It blinks at
-        // once if it has been there for a second.
+        // once if the phase is already past the delay.
         if (prop->phase++ > SNOW_FADE_DELAY) {
             prop->fade++;
             runner->fade++;

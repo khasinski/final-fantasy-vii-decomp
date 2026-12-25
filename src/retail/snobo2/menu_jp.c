@@ -77,6 +77,7 @@ void SnowDrawSprite(SnowSprite* sprite, u32 uv, u32 wh, u32 xy) {
     addPrim(&g_SnowOt[1], sprite);
 }
 
+// SnowDrawSprite for the speed. One of them for both gives other code.
 static inline void SnowPutSprite(SnowSprite* prim, u32 xy, u32 wh, u16 uv) {
     SNOW_SET_TAG(prim, 4);
     prim->colorCode = SNOW_SPRITE_RAW;
@@ -188,7 +189,7 @@ void SnowDrawGhostMenu(s16 choice) {
         level = SNOW_GREY(level);                                                                                      \
         sprite = (SnowSprite*)g_SnowPrim;                                                                              \
         SNOW_SET_TAG(sprite, 4);                                                                                       \
-        sprite->colorCode = level | 0x66000000;                                                                        \
+        sprite->colorCode = level | SNOW_CODE_SPRITE | SNOW_SEMI_TRANS;                                                \
         sprite->xy = position;                                                                                         \
         sprite->uvClut = texture;                                                                                      \
         sprite->wh = size;                                                                                             \
@@ -297,7 +298,7 @@ void SnowDrawScoreLine(u_long* ot, u32* pictures, u32 points, u32 color) {
     u8 leading;
 
     sprite = (SnowSprite*)g_SnowPrim;
-    color |= 0x64000000;
+    color |= SNOW_CODE_SPRITE;
     for (i = 0; i < 4; i += 3) {
         SNOW_SET_TAG(sprite, 4);
         sprite->colorCode = color;
@@ -335,15 +336,19 @@ void SnowDrawScoreLine(u_long* ot, u32* pictures, u32 points, u32 color) {
     g_SnowPrim = (u8*)(sprite + 1);
 }
 
-void SnowDrawPicture(u32 color, u32 xy, u32 uvClut, u32 wh) {
-    SnowSprite* sprite = (SnowSprite*)g_SnowPrim;
-
+static inline void SnowPutPicture(SnowSprite* sprite, u32 color, u32 xy, u32 uvClut, u32 wh) {
     SNOW_SET_TAG(sprite, 4);
-    sprite->colorCode = color | 0x64000000;
+    sprite->colorCode = color | SNOW_CODE_SPRITE;
     sprite->xy = xy;
     sprite->uvClut = uvClut;
     sprite->wh = wh;
     addPrim(&g_SnowOt[1], sprite);
+}
+
+void SnowDrawPicture(u32 color, u32 xy, u32 uvClut, u32 wh) {
+    SnowSprite* sprite = (SnowSprite*)g_SnowPrim;
+
+    SnowPutPicture(sprite, color, xy, uvClut, wh);
     sprite++;
     *(DR_MODE*)sprite = g_SnowHudMode;
     addPrim(&g_SnowOt[1], sprite);
@@ -421,11 +426,6 @@ void SnowDrawRecords(s32 course, s32 newRank, s32 frame) {
 void SnowDrawPictureAlone(u32 color, u32 xy, u32 uvClut, u32 wh) {
     SnowSprite* sprite = (SnowSprite*)g_SnowPrim;
 
-    SNOW_SET_TAG(sprite, 4);
-    sprite->colorCode = color | 0x64000000;
-    sprite->xy = xy;
-    sprite->uvClut = uvClut;
-    sprite->wh = wh;
-    addPrim(&g_SnowOt[1], sprite);
+    SnowPutPicture(sprite, color, xy, uvClut, wh);
     g_SnowPrim = (u8*)(sprite + 1);
 }
