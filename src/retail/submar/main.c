@@ -245,10 +245,10 @@ u16 SubMain(u8 mission) {
         if (!(g_SubPause & SUB_PAUSED)) {
             SubUpdateShake();
         }
-        g_SubScreen.shakenX = g_SubShake.x;
-        g_SubScreen.shakenY = g_SubShake.y;
-        g_SubDrawEnvs[g_SubBuffer].ofs[0] = g_SubScreen.x[g_SubBuffer] + g_SubScreen.shakenX;
-        g_SubDrawEnvs[g_SubBuffer].ofs[1] = g_SubScreen.y[g_SubBuffer] + g_SubScreen.shakenY;
+        g_SubScreen.shakeX = g_SubShake.x;
+        g_SubScreen.shakeY = g_SubShake.y;
+        g_SubDrawEnvs[g_SubBuffer].ofs[0] = g_SubScreen.x[g_SubBuffer] + g_SubScreen.shakeX;
+        g_SubDrawEnvs[g_SubBuffer].ofs[1] = g_SubScreen.y[g_SubBuffer] + g_SubScreen.shakeY;
         if (!(g_SubPause & SUB_PAUSED)) {
             if (!(g_SubPause & SUB_FINISHED)) {
                 SubUpdateTorpedoSound();
@@ -423,8 +423,8 @@ u16 SubMain(u8 mission) {
 #ifndef RETAIL_JP
             g_SubRedTint.tile.r0 = shade;
 #endif
-            g_SubRedTint.tile.x0 = -SUB_CENTER_X - g_SubScreen.shakenX;
-            g_SubRedTint.tile.y0 = -SUB_CENTER_Y - g_SubScreen.shakenY;
+            g_SubRedTint.tile.x0 = -SUB_CENTER_X - g_SubScreen.shakeX;
+            g_SubRedTint.tile.y0 = -SUB_CENTER_Y - g_SubScreen.shakeY;
 #ifndef RETAIL_JP
             if (g_SubTimer.endLeft <= 0) {
                 break;

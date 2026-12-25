@@ -186,7 +186,7 @@ void FIELD_Main(void) {
         if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_MENU_COMMAND) {
             g_FieldScriptsP = &FIELD_DAT_HEADER->scripts;
             g_FieldWalkmeshP = &FIELD_DAT_HEADER->walkmesh;
-            g_FieldTilemap = &FIELD_DAT_HEADER->tilemap;
+            g_FieldTilemapP = &FIELD_DAT_HEADER->tilemap;
             g_FieldCameraP = &FIELD_DAT_HEADER->camera;
             g_FieldTriggersP = &FIELD_DAT_HEADER->triggers;
             g_FieldEncountersP = &FIELD_DAT_HEADER->encounters;

@@ -5813,7 +5813,7 @@ s32 OpcodeFuncSpcal(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("spcnm", 8);
         }
-        SystemMessageSetCharName(GET_PARAM_U8(2), GET_PARAM_U8(3));
+        CopyDialogToCharName(GET_PARAM_U8(2), GET_PARAM_U8(3));
         PC_INC(4);
         return 0;
     case SPECIAL_MOVIE_LOCK:

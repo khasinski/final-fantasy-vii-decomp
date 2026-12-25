@@ -341,7 +341,7 @@ enum { FILE_DAT, FILE_MIM, FILE_BSX };
 #define FIELD_LOAD_BUFFER_SIZE 0x4E000
 
 extern u8* g_FieldModelDataEnd;
-extern FieldTilemap** g_FieldTilemap;
+extern FieldTilemap** g_FieldTilemapP;
 extern FieldCamera* g_FieldCamera;
 extern FieldCamera** g_FieldCameraP;
 extern u32 g_FieldFileInfo[]; // sector and size of the three files of each map
@@ -492,7 +492,7 @@ void FieldDialogSetWindowHeight(s16 window, s16 height);
 s32 FieldDialogMessageUpdateStates(u8 window, u8 message);
 s32 FieldDialogAskUpdateStates(u8 window, u8 message, u8 first, u8 last, s16* selectedLine);
 s32 CopyDialogToMapName(s16 stringId);
-void SystemMessageSetCharName(s16 battleCharId, s16 stringId);
+void CopyDialogToCharName(s16 battleCharId, s16 stringId);
 
 // field_debug.c
 void FieldDebugInitBuffers(void);
@@ -547,7 +547,7 @@ extern FieldTriggers** g_FieldTriggersP;
 extern FieldScriptHeader** g_FieldScriptsP;
 extern u8 g_RandomTableStep;
 extern u8 g_RandomTableIndex;
-extern s8 g_DebugLastActor;
+extern s8 g_DebugLastActor; // only written
 extern u8 g_EncounterRandomIndex;
 extern s16 g_PrevEncounterId;
 

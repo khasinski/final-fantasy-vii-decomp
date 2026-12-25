@@ -806,7 +806,7 @@ extern s32 g_CondorCursorStepY;
 extern CondorPoint g_CondorSnapFrom; // where the cursor was before it went to a unit
 extern s16 g_CondorCurUnit; // under the cursor or with an open menu, -1 for none
 extern s16 g_CondorNextCurUnit;
-extern u16 g_CondorCanPlace;     // a soldier where the cursor is
+extern u16 g_CondorCanPlace;     // a soldier at the cursor, or an order goal on valid ground
 
 // The menu of a unit and its orders.
 extern CondorPoint g_CondorMenuPlace;

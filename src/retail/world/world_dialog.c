@@ -31,7 +31,7 @@
 #define ConvertHexToString WmDialogAddHexDigitWithoutLeadingSpace
 #define FieldDialogCopyTextFromField WmDialogStringOutput
 #define CopyDialogToMapName WorldDialogStoreMapName
-#define SystemMessageSetCharName WmDialogCopyStringIntoCharName
+#define CopyDialogToCharName WmDialogCopyStringIntoCharName
 #define FieldDebugPrintValue WmDialogPrintParam
 #define FieldEventDebugError WmDialogPrintNoParam
 #define g_FieldText g_WorldDialogText

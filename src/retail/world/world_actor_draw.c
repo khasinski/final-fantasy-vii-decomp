@@ -130,10 +130,10 @@ void WorldActorDraw(WorldActor* actor) {
         return;
     }
     rider = NULL;
-    if (actor->riding != NULL) {
-        rider = WmGetModelDataByModelId(actor->riding->model);
+    if (actor->rider != NULL) {
+        rider = WmGetModelDataByModelId(actor->rider->model);
         if (rider == NULL) {
-            actor->riding->flags &= ~ACTOR_VISIBLE;
+            actor->rider->flags &= ~ACTOR_VISIBLE;
             return;
         }
     }
@@ -225,8 +225,8 @@ void WorldActorDraw(WorldActor* actor) {
     }
     if (rider != NULL) {
         if (actor->model == MODEL_HIGHWIND) {
-            if (actor->riding != NULL) {
-                WmUpdateModelByAnimationFrame(rider, NULL, 0, actor->riding->frame, &rotation);
+            if (actor->rider != NULL) {
+                WmUpdateModelByAnimationFrame(rider, NULL, 0, actor->rider->frame, &rotation);
             }
         } else {
             WmUpdateModelByAnimationFrame(rider, NULL, animation ? 3 : 2, actor->frame, &rotation);
@@ -243,9 +243,9 @@ void WorldActorDraw(WorldActor* actor) {
         } else if (actor->frameDuration) {
             actor->frameDuration++;
         }
-        if (squaredDistance >= 200 && actor->riding != NULL) {
-            if (++actor->riding->frame >= GET_ANIMATIONS(rider)->frameCount) {
-                actor->riding->frame = 0;
+        if (squaredDistance >= 200 && actor->rider != NULL) {
+            if (++actor->rider->frame >= GET_ANIMATIONS(rider)->frameCount) {
+                actor->rider->frame = 0;
             }
         }
     } else if (actor->model == MODEL_TINY_BRONCO) {
