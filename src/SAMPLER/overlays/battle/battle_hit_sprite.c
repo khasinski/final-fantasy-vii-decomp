@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 #include "battle/battle_menu.h"
 #include <libetc.h>
-#undef BOX
 
 u_long s_HitSpriteAnim0[50] = {
     8227, 8, 0x10000, 256, 0xFFF0FFF0, 0, 0x7E07003C, 0x200020, 0x10000, 256, 0xFFF0FFF0, 32, 0x7E07003C, 0x200020,
@@ -46,7 +45,7 @@ void BattleHitSpriteTick(void) {
     sprite->frameIndex = slot->frame;
     *(u32*)&sprite->color = 0x2C808080;
     BattleSetBillboardMatrix(&slot->pos, slot->scale, slot->depthBias);
-    g_BattlePrim = BattleSpriteAnimAdd((SpriteRenderDesc*)getScratchAddr(0), g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(sprite, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++slot->frame >= slot->anim->frameCount) {
             slot->id = -1;

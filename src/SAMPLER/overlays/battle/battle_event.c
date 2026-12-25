@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 #include "battle/battle_menu.h"
-#undef BOX
 
 s32 g_BattleEventWriteIndex = 0;
 s32 g_BattleEventReadIndex = 0;
