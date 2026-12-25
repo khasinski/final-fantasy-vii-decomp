@@ -36,7 +36,18 @@ of `retail/submar/`. **Nothing here is built, and nothing here counts as matched
   `SubAimEnemies`, `SubAimTorpedoes` and `SubRotPlayer`, which have register pins in `src/` and no separate drafts
   here). None of the drafts include `loads.h` anymore; `loads.h` is kept only as reference for the `gte_lh`/`gte_lhu`
   notes.
-- **Assembly files without C drafts here:** `lzss.s` (`PREVIEWS` and `SAMPLER`, 5 functions),
-  `src/retail/highway/project.s` (8 functions), `src/retail/jet/project.s` (6 functions), and
-  `src/retail/world/world_terrain_draw.s` (4 functions) are handwritten MIPS/GTE assembly without C equivalents in
-  `nonmatching/` yet.
+- `PREVIEWS/main/lzss.c` (covers `src/PREVIEWS/main/lzss.s`, and `src/SAMPLER/main/lzss.s` with `-DVERSION_SAMPLER`):
+  handwritten assembly (9 state `.word`s interleaved at the start of `.text`, coroutine suspension/resumption via
+  `jr $v0` and 8 live state registers across `SysCdromContinueLzsExtract`/`SysCdromSuspendLzsExtract`, manual `$at`
+  addressing, empty delay slots, `lbu` in the delay slot of `j .LshiftFlags`). Tested equivalent on 3000 random
+  streams per demo (including multi-chunk suspend/resume) with `tools/scripts/verify_nonmatching_equiv.py`.
+- `retail/highway/project.c` (8 functions) and `retail/jet/project.c` (6 functions): handwritten assembly (placed in
+  the `.data` section on disc, trapping `add`/`addi`/`sub` without `u`, manual `$at` masks in `LinkGpuPacket`, GTE
+  commands without SDK leading `nop`s, GTE/load instructions in branch delay slots; `HighwayProject3Points` and
+  `JetProject3Points` have no per-instruction sign of their own but sit inside the same `.data`-section assembly
+  blocks). Tested equivalent on 3000 random inputs per function with `tools/scripts/verify_nonmatching_equiv.py`
+  (R3000 + GTE per psx-spx; drawn packets, OT links, screen positions, and return values match bit for bit).
+- `retail/world/world_terrain_draw.c` (4 functions): handwritten assembly (no stack frame or `$s*` registers, manual
+  `$at` stores, non-relocatable `lui`/`ori` for `PALETTES`, bare `bgez $zero` unconditional jumps, explicit `nop`s
+  between ALU ops, empty `jr $ra; nop` delay slots, interleaved `lwc2`/`mfc2` across `rtps`/`rtpt`/`nclip`/`nct`/`op`).
+  Tested equivalent on 3000 random inputs per function with `tools/scripts/verify_nonmatching_equiv.py`.
