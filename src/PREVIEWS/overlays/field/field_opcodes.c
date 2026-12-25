@@ -12,7 +12,7 @@
     value |= (GET_PARAM_U8((offset) + 1) << 8)
 #define PARAM_16(offset) (GET_PARAM_U8(offset) | (GET_PARAM_U8((offset) + 1) << 8))
 
-// The model of an entity.
+// The model of the entity whose script runs
 #define THIS_MODEL_ID g_EntityToModel[g_CurrentEntity]
 #define THIS_MODEL ENTITY_MODEL(g_CurrentEntity)
 
@@ -57,7 +57,7 @@ typedef enum {
 
 // How FieldEventRequest waits for the script of the other entity. REQUEST_WAIT_START waits only while the priority is
 // in use; if a higher one runs there, the request is queued and the caller goes on before the script has started.
-// All three wait while nobody has fetched the end of an earlier REQUEST_WAIT_END.
+// If the script could start at once, all three wait while nobody has fetched the end of an earlier REQUEST_WAIT_END.
 enum { REQUEST_NO_WAIT = 1, REQUEST_WAIT_START, REQUEST_WAIT_END };
 
 // Direction parameter of the turn opcodes, named as the debugger prints it. TURN_RIGHT makes the angle larger.
@@ -964,7 +964,7 @@ static void FieldEventWriteMemoryS16(s16 bankNibble, s16 param, s16 value) {
     switch (bankId) {
     case BANK1_8: {
         s32 indx = GET_PARAM_U8(param);
-        Savemap.memory_bank_1[indx] = (u8)value;
+        Savemap.memory_bank_1[indx] = value;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("S indx=", indx, 4);
             FieldDebugPrintValue("S glov=", value, 2);
@@ -973,7 +973,7 @@ static void FieldEventWriteMemoryS16(s16 bankNibble, s16 param, s16 value) {
     }
     case BANK1_16: {
         s32 indx = GET_PARAM_U8(param);
-        Savemap.memory_bank_1[indx] = (u8)value;
+        Savemap.memory_bank_1[indx] = value;
         Savemap.memory_bank_1[indx + 1] = value >> 8;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("S indx=", indx, 4);
@@ -983,7 +983,7 @@ static void FieldEventWriteMemoryS16(s16 bankNibble, s16 param, s16 value) {
     }
     case BANK2_8: {
         s32 indx = GET_PARAM_U8(param) | 0x100;
-        Savemap.memory_bank_1[indx] = (u8)value;
+        Savemap.memory_bank_1[indx] = value;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("S indx=", indx, 4);
             FieldDebugPrintValue("S glov=", value, 2);
@@ -992,7 +992,7 @@ static void FieldEventWriteMemoryS16(s16 bankNibble, s16 param, s16 value) {
     }
     case BANK2_16: {
         s32 indx = GET_PARAM_U8(param) | 0x100;
-        Savemap.memory_bank_1[indx] = (u8)value;
+        Savemap.memory_bank_1[indx] = value;
         Savemap.memory_bank_1[indx + 1] = value >> 8;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("S indx=", indx, 4);
@@ -1002,7 +1002,7 @@ static void FieldEventWriteMemoryS16(s16 bankNibble, s16 param, s16 value) {
     }
     case BANK3_8: {
         s32 indx = GET_PARAM_U8(param) | 0x200;
-        Savemap.memory_bank_1[indx] = (u8)value;
+        Savemap.memory_bank_1[indx] = value;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("S indx=", indx, 4);
             FieldDebugPrintValue("S glov=", value, 2);
@@ -1011,7 +1011,7 @@ static void FieldEventWriteMemoryS16(s16 bankNibble, s16 param, s16 value) {
     }
     case BANK3_16: {
         s32 indx = GET_PARAM_U8(param) | 0x200;
-        Savemap.memory_bank_1[indx] = (u8)value;
+        Savemap.memory_bank_1[indx] = value;
         Savemap.memory_bank_1[indx + 1] = value >> 8;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("S indx=", indx, 4);
@@ -1021,7 +1021,7 @@ static void FieldEventWriteMemoryS16(s16 bankNibble, s16 param, s16 value) {
     }
     case BANK4_8: {
         s32 indx = GET_PARAM_U8(param) | 0x300;
-        Savemap.memory_bank_1[indx] = (u8)value;
+        Savemap.memory_bank_1[indx] = value;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("S indx=", indx, 4);
             FieldDebugPrintValue("S glov=", value, 2);
@@ -1030,7 +1030,7 @@ static void FieldEventWriteMemoryS16(s16 bankNibble, s16 param, s16 value) {
     }
     case BANK4_16: {
         s32 indx = GET_PARAM_U8(param) | 0x300;
-        Savemap.memory_bank_1[indx] = (u8)value;
+        Savemap.memory_bank_1[indx] = value;
         Savemap.memory_bank_1[indx + 1] = value >> 8;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("S indx=", indx, 4);
@@ -1040,7 +1040,7 @@ static void FieldEventWriteMemoryS16(s16 bankNibble, s16 param, s16 value) {
     }
     case BANK5_8: {
         s32 indx = GET_PARAM_U8(param) | 0x400;
-        Savemap.memory_bank_1[indx] = (u8)value;
+        Savemap.memory_bank_1[indx] = value;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("S indx=", indx, 4);
             FieldDebugPrintValue("S glov=", value, 2);
@@ -1049,7 +1049,7 @@ static void FieldEventWriteMemoryS16(s16 bankNibble, s16 param, s16 value) {
     }
     case BANK5_16: {
         s32 indx = GET_PARAM_U8(param) | 0x400;
-        Savemap.memory_bank_1[indx] = (u8)value;
+        Savemap.memory_bank_1[indx] = value;
         Savemap.memory_bank_1[indx + 1] = value >> 8;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("S indx=", indx, 4);
@@ -1059,7 +1059,7 @@ static void FieldEventWriteMemoryS16(s16 bankNibble, s16 param, s16 value) {
     }
     case BANK_MAP_8: {
         s32 indx = GET_PARAM_U8(param);
-        g_FieldMapVars[indx] = (u8)value;
+        g_FieldMapVars[indx] = value;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("S indx=", indx, 4);
             FieldDebugPrintValue("S mapv=", value, 2);
@@ -1068,7 +1068,7 @@ static void FieldEventWriteMemoryS16(s16 bankNibble, s16 param, s16 value) {
     }
     case BANK_MAP_16: {
         s32 indx = GET_PARAM_U8(param);
-        g_FieldMapVars[indx] = (u8)value;
+        g_FieldMapVars[indx] = value;
         g_FieldMapVars[indx + 1] = value >> 8;
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("S indx=", indx, 4);
@@ -1177,7 +1177,7 @@ s32 OpcodeFuncHbyte(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("hbyte", 4);
     }
-    FieldEventWriteMemoryU8(1, 2, (u8)(FieldEventReadMemoryS16(2, 3) >> 8));
+    FieldEventWriteMemoryU8(1, 2, FieldEventReadMemoryS16(2, 3) >> 8);
     PC_INC(5);
     return 0;
 }
@@ -1682,9 +1682,9 @@ s32 OpcodeFuncKeyEx(void) {
         DebugPrintOpcode("key!", 3);
     }
     if (GET_PARAM_U8(2) & KEY_MAPPED) {
-        return KeyCheck((u16)g_pFieldState->activeKeys);
+        return KeyCheck(g_pFieldState->activeKeys);
     }
-    return KeyCheck((u16)g_pFieldState->activeKeysRaw);
+    return KeyCheck(g_pFieldState->activeKeysRaw);
 }
 
 /*
@@ -1697,9 +1697,9 @@ s32 OpcodeFuncKeyon(void) {
         DebugPrintOpcode("keyon", 3);
     }
     if (GET_PARAM_U8(2) & KEY_MAPPED) {
-        return KeyCheck((u16)g_pFieldState->pressedKeys);
+        return KeyCheck(g_pFieldState->pressedKeys);
     }
-    return KeyCheck((u16)g_pFieldState->pressedKeysRaw);
+    return KeyCheck(g_pFieldState->pressedKeysRaw);
 }
 
 /*
@@ -1712,9 +1712,9 @@ s32 OpcodeFuncKeyof(void) {
         DebugPrintOpcode("keyof", 3);
     }
     if (GET_PARAM_U8(2) & KEY_MAPPED) {
-        return KeyCheck((u16)g_pFieldState->releasedKeys);
+        return KeyCheck(g_pFieldState->releasedKeys);
     }
-    return KeyCheck((u16)g_pFieldState->releasedKeysRaw);
+    return KeyCheck(g_pFieldState->releasedKeysRaw);
 }
 
 static s32 KeyCheck(u16 keys) {
@@ -5494,7 +5494,7 @@ static void FieldEventSplitJoinSetMove(s16 entityId, s16 x, s16 y, s16 numSteps,
     FieldEntityDirByVec(&start, &target, &distance);
 
     ENTITY_MODEL(entityId).MoveSpeed = (distance << 8) / numSteps;
-    if (ENTITY_MODEL(entityId).MoveSpeed > 1536) {
+    if (ENTITY_MODEL(entityId).MoveSpeed > FIELD_SCALE_ONE * 3) {
         if (ENTITY_MODEL(entityId).activeAnimId != ANIM_RUN) {
             START_ANIM(ENTITY_MODEL(entityId), g_EntityToModel[entityId], ANIM_RUN);
         }
