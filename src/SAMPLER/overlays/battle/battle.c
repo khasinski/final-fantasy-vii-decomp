@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 #include "battle/battle_menu.h"
-#undef BOX
 
 extern u16 g_BattleFlags; // bit 0 stops the ATB gauges
 extern s32 g_BattleMessageTimer;

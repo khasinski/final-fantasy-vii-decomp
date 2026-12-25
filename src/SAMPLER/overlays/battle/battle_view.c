@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 #include "battle/battle_menu.h"
 #include <psxsdk/inline_o.h>
-#undef BOX
 
 // The second word of g_BattleStage. The compiler must not know that, see undefined_syms_manual.txt.
 extern s32 g_BattleStageLayoutOffset;
