@@ -78,8 +78,12 @@ ones, 1,602 bytes).
 - `PREVIEWS` has the library of the releases: every C file above that it contains matches without a change.
 - `SAMPLER` has an older one. The version string in its `intr.c` is `1.71 1995/08/29`; the other demo and the releases
   have `1.73 1995/11/10`. Real differences are under `VERSION_SAMPLER` in `intr.c`, `pad.c`, `cdread.c`, `s_sav.c`,
-  `s_sca.c`, `s_srmp.c` and `libspu_private.h`. `SPU.OBJ`, `S_INI.OBJ`, `SPRINTF.OBJ`, `COUNTER.OBJ` and some other
-  parts of `libspu` differ more and are still split from the executable.
+  `s_sca.c`, `s_srmp.c`, `s_ini.c`, `s_m_util.c`, `s_sk.c`, `s_stsa.c`, `spu.c`, `libspu_private.h` and
+  `libapi/counter.c`. Only `GetRCnt` from the shared counter file is linked here. The shared part of `spu.c`
+  starts at `_spu_write` and ends with `_spu_FgetRXXa`. The earlier transfer and initialization code and
+  `SPRINTF.OBJ` are still split from the executable.
+- `src/SAMPLER/main/psxsdk/libspu/s_it.c` was recovered from the demo. This version of `SpuIsTransferCompleted`
+  polls the DMA event in wait mode and records completion in `_spu_inTransfer`.
 - `src/SAMPLER/main/psxsdk/libgte/matrix.c` (`EigenMatrix`, `MatrixNormal_2` and others) is compiled C, not assembly
   written as C: it has no inline assembly and cc1 2.6.3 gives its bytes from plain loops and structures. Only this demo
   links it, so it has no counterpart in `src/retail`.

@@ -1,4 +1,5 @@
 //! PSYQ=3.5
+//! SAMPLER: PSYQ=3.3
 #include "libspu_private.h"
 #include <libapi.h>
 #include <stdarg.h>
@@ -14,6 +15,10 @@
 #define TRANSFER_ADDRESS 2
 #define TRANSFER_START 3
 
+#ifdef VERSION_SAMPLER
+extern int _spu_mem_mode;
+extern int _spu_mem_mode_unit;
+#else
 union SpuUnion* _spu_RXX = (union SpuUnion*)0x1F801C00;
 static volatile unsigned* dma_spu_madr = (unsigned*)0x1F8010C0;
 static volatile unsigned* dma_spu_bcr = (unsigned*)0x1F8010C4;
@@ -280,6 +285,7 @@ int _spu_t(int cmd, ...) {
     }
     return 0;
 }
+#endif
 
 unsigned _spu_write(unsigned char* addr, unsigned size) {
     if (_spu_transMode) {
@@ -338,6 +344,7 @@ unsigned _spu_FgetRXXa(unsigned offset, unsigned unit) {
     }
 }
 
+#ifndef VERSION_SAMPLER
 void _spu_FsetPCR(int low) {
     *dma_dpcr &= 0xFFF8FFFF;
     if (low) {
@@ -364,3 +371,4 @@ void _spu_FwaitFs(void) {
         product *= 3;
     }
 }
+#endif
