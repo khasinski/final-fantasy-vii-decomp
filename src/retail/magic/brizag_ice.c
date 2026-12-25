@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag.h"
+#include "draw_model.h"
 
 extern MagicIceEffect g_BattleEffectSlots[];
 
@@ -30,12 +31,7 @@ extern MagicIceEffect g_BattleEffectSlots[];
     SetTransMatrix(&matrix)
 
 #define DRAW_WHOLE_ICE(level)                                                                                          \
-    SCRATCH_MODEL->color = (level);                                                                                    \
-    SCRATCH_MODEL->model = g_MagicIce;                                                                                 \
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;                                                         \
-    SCRATCH_MODEL->uvOffset = 0;                                                                                       \
-    SCRATCH_MODEL->tpage = BLEND_ADD;                                                                                  \
-    SCRATCH_MODEL->clut = 0;                                                                                           \
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicIce, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, level, BLEND_ADD, 0);                \
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer)
 
 // Comes apart from the top down: the pieces rise and fade.

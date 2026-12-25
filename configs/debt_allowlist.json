@@ -280,10 +280,6 @@
       "count": 1,
       "reason": "Unused local variable in MAGIC effect preserving original stack frame size."
     },
-    "src/retail/magic/garyu_tornado.c": {
-      "count": 2,
-      "reason": "Unused local variable in MAGIC effect preserving original stack frame size."
-    },
     "src/retail/magic/model_cue.h": {
       "count": 1,
       "reason": "Unused local variable in MAGIC effect preserving original stack frame size."

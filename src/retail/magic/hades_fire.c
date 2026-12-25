@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
+#include "draw_model.h"
 
 // One of four fires. It is two sprites, half a cycle apart and mirrored at random, and a glow that flickers.
 // The unit that includes this one for the fires of the chandelier sets its own numbers.
@@ -95,12 +96,8 @@ void FIRE_UPDATE(void) {
     SetRotMatrix(&mat);
     g_BattlePrim = BattleSpriteAnimAdd(&FIRE_SPRITE, g_cDb->ot, 12, g_BattlePrim);
 
-    SCRATCH_MODEL->model = g_MagicGlowModel;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0x1000 - (level << FIRE_GLOW_SHIFT);
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicGlowModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS,
+                   0x1000 - (level << FIRE_GLOW_SHIFT), 0, 0);
 #ifndef FIRE_ON_DISC
     if (SCRATCH_MODEL->color < 0) {
         SCRATCH_MODEL->color = 0;

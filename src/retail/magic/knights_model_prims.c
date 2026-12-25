@@ -117,18 +117,12 @@ void* MagicAddScrolledModel(ModelRenderDesc* desc, u_long* unused, s32 shift, Mo
     return AddScrolledModel(desc, prim, offset, flip);
 }
 
-// Work of the shattered model, in the scratchpad.
-typedef struct {
-    SVECTOR corners[4];
-    SVECTOR center;
-} KnightShardWork;
-
 typedef union {
     void* next;
     POLY_F3* f3;
 } ShardPtr;
 
-extern KnightShardWork* g_MagicShardWork;
+extern LooseFaceWork* g_MagicShardWork; // in the scratchpad
 
 // Adds the textured triangles of a model as plain ones that turn around their own centres: each has a matrix and
 // a color of its own.
@@ -153,18 +147,7 @@ static inline void* AddShards(
     v1 = MODEL_VERTEX(pool, face.ft3->v1);
     v2 = MODEL_VERTEX(pool, face.ft3->v2);
     for (i = 0; i < count; i++) {
-        g_MagicShardWork->center.vx = (v0->vx + v1->vx + v2->vx) / 3;
-        g_MagicShardWork->center.vy = (v0->vy + v1->vy + v2->vy) / 3;
-        g_MagicShardWork->center.vz = (v0->vz + v1->vz + v2->vz) / 3;
-        g_MagicShardWork->corners[0].vx = v0->vx - g_MagicShardWork->center.vx;
-        g_MagicShardWork->corners[0].vy = v0->vy - g_MagicShardWork->center.vy;
-        g_MagicShardWork->corners[0].vz = v0->vz - g_MagicShardWork->center.vz;
-        g_MagicShardWork->corners[1].vx = v1->vx - g_MagicShardWork->center.vx;
-        g_MagicShardWork->corners[1].vy = v1->vy - g_MagicShardWork->center.vy;
-        g_MagicShardWork->corners[1].vz = v1->vz - g_MagicShardWork->center.vz;
-        g_MagicShardWork->corners[2].vx = v2->vx - g_MagicShardWork->center.vx;
-        g_MagicShardWork->corners[2].vy = v2->vy - g_MagicShardWork->center.vy;
-        g_MagicShardWork->corners[2].vz = v2->vz - g_MagicShardWork->center.vz;
+        CENTER_FACE(g_MagicShardWork, v0, v1, v2);
         gte_SetRotMatrix(matrix);
         gte_SetTransMatrix(matrix);
         matrix++;

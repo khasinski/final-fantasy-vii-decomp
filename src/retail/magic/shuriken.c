@@ -4,18 +4,11 @@
 // Yuffie's weapons: thrown straight through the target, thrown and caught again, thrown to hit the target
 // as a shower of copies. The last variant are the coins of the command Coin, spread over all the targets.
 
-typedef struct {
-    s32 actor;
-    SVECTOR pos; // pad holds the radius
-    s32 hits; // coins thrown at it
-    s32 pad10;
-} MagicShurikenTarget;
-
 enum { COINS_THROW, COINS_SHUFFLE, COINS_DONE };
 
 extern s32 g_MagicTargetCount;
 extern s32 g_MagicTargetMask;
-extern MagicShurikenTarget g_MagicCoinTargets[NUM_ENEMY];
+extern MagicShotTarget g_MagicCoinTargets[NUM_ENEMY];
 extern s32 g_MagicCoinOrder[NUM_ENEMY];
 extern s32 g_MagicCoinIndex;
 extern s32 g_MagicCoinState;
@@ -280,14 +273,14 @@ void MagicUpdateCoins(void) {
     if (effect->frame == 0) {
         for (count = 0, i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargetMask) {
-                g_MagicCoinTargets[count].actor = i;
+                g_MagicCoinTargets[count].target = i;
                 BattleGetPartPosition(i, FIRST_BONE(i), &g_MagicCoinTargets[count].pos);
                 value = g_BattleModels[i].collisionRadius;
                 if (value > 1200) {
                     value = 1200;
                 }
                 g_MagicCoinTargets[count].pos.pad = value;
-                g_MagicCoinTargets[count].hits = 0;
+                g_MagicCoinTargets[count].shots = 0;
                 count++;
             }
         }
@@ -332,8 +325,8 @@ void MagicUpdateCoins(void) {
         count = g_MagicCoinOrder[g_MagicCoinIndex];
         radius = g_MagicCoinTargets[count].pos.pad;
         for (; i < 2; i++) {
-            g_MagicCoinTargets[count].hits++;
-            if (g_MagicCoinTargets[count].hits > g_MagicCoinHits) {
+            g_MagicCoinTargets[count].shots++;
+            if (g_MagicCoinTargets[count].shots > g_MagicCoinHits) {
                 break;
             }
             pos = g_MagicCoinTargets[count].pos;
@@ -346,7 +339,7 @@ void MagicUpdateCoins(void) {
         }
         if (++g_MagicCoinIndex >= g_MagicTargetCount) {
             for (speed = 0, i = 0; i < g_MagicTargetCount; i++) {
-                if (g_MagicCoinTargets[i].hits >= g_MagicCoinHits) {
+                if (g_MagicCoinTargets[i].shots >= g_MagicCoinHits) {
                     speed++;
                 }
             }

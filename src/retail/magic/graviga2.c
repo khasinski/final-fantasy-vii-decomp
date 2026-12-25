@@ -15,7 +15,7 @@ typedef struct {
 #define RING_SPARKS 12
 #define RING_RADIUS 1000
 
-// Work areas in the scratchpad
+// Work area in the scratchpad
 typedef struct {
     SVECTOR point;
     MATRIX matrix;
@@ -23,15 +23,9 @@ typedef struct {
     VECTOR step;
 } MagicTunnelWork;
 
-typedef struct {
-    SVECTOR point;
-    SVECTOR rotation;
-    MATRIX matrix;
-} MagicSparkWork;
-
 #define TUNNEL_WORK ((MagicTunnelWork*)0x1F800000)
 #define RING_WORK ((VectorWork*)0x1F800000)
-#define SPARK_WORK ((MagicSparkWork*)0x1F800000)
+#define SPARK_WORK ((VectorTurnWork*)0x1F800000)
 
 // Frames of the attack
 #define SPHERE_FRAME 4
@@ -239,7 +233,7 @@ void MagicDrawSparkRing(void) {
 void MagicUpdateSparks(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
     MagicGravityEffect* spark;
-    SVECTOR* point = &SPARK_WORK->point;
+    SVECTOR* point = &SPARK_WORK->vector;
     SVECTOR* rotation = &SPARK_WORK->rotation;
     MATRIX* matrix = &SPARK_WORK->matrix;
     s32 frame;

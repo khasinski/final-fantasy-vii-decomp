@@ -5,9 +5,9 @@
 #include "../magic/camera_script.h"
 #include "../magic/effect_prims.h"
 #include "../magic/odin1.h"
+#include "../magic/work_types.h"
 
 typedef struct MagicBandWork MagicBandWork;
-typedef struct MagicBeamWork MagicBeamWork;
 typedef struct MagicRainWork MagicRainWork;
 typedef struct MagicSmokeWork MagicSmokeWork;
 typedef struct MagicSpearWork MagicSpearWork;
@@ -79,9 +79,9 @@ ModelRenderDesc g_MagicPortal = {
 MATRIX g_MagicPortalMatrix = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, -2000, -3000}};
 MATRIX* g_MagicPortalView = (MATRIX*)getScratchAddr(0);
 SVECTOR g_MagicBeamCorners[4] = {{2000, 0, -100}, {2000, 0, 100}, {4000, 0, -300}, {4000, 0, 300}};
-MagicBeamWork* g_MagicBeamWork = (MagicBeamWork*)getScratchAddr(0);
+ScaledProjectWork* g_MagicBeamWork = (ScaledProjectWork*)getScratchAddr(0);
 SVECTOR g_MagicRayCorners[3] = {{0, 0, 0}, {3000, 0, -300}, {3000, 0, 300}};
-MagicBeamWork* g_MagicRayWork = (MagicBeamWork*)getScratchAddr(0);
+ScaledProjectWork* g_MagicRayWork = (ScaledProjectWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicSplash = {&g_MagicSplashFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 s16 g_MagicFlashFrames[8] = {20, 43, 80, 83, 105, 150, 196, -1};
 TILE g_MagicFlashTiles[2] = {

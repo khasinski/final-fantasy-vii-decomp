@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "confu.h"
+#include "draw_model.h"
 
 #define MAX_EFFECTS 96 // from then on the doll throws up no more dust or stars
 #define DUSTS 22
@@ -400,15 +401,7 @@ void MagicDrawFallingStar(void) {
     rotation.vx = 0;
     rotation.vy = effect->angle;
     rotation.vz = 0;
-    RotMatrix(&rotation, &view);
-    view.t[0] = effect->pos.vx;
-    view.t[1] = effect->pos.vy;
-    view.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&view, &scale);
-    CompMatrix(&g_BattleWorldView.m, &view, &view);
-    SetRotMatrix(&view);
-    SetTransMatrix(&view);
+    PLACE_MODEL(rotation, view, scale, effect->pos, effect->size);
     if (effect->frame < 6) {
         level = effect->frame * 17;
     } else if (effect->frame >= 21) {

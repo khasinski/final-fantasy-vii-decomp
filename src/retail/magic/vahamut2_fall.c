@@ -6,7 +6,7 @@ extern SVECTOR g_MagicImpactPos;
 extern ModelRenderDesc g_MagicFallingRockDesc;
 extern ModelWork* g_MagicFallingRockWork;
 extern SVECTOR* g_MagicFallWork;
-extern Vahamut2RayWork* g_MagicFallRayWork;
+extern ScreenRayWork* g_MagicFallRayWork;
 
 // The flash where the targets come from
 void MagicDrawImpact(void) {
@@ -47,7 +47,7 @@ void MagicDrawFallingRock(void) {
     g_MagicFallingRockWork->rotation.vy = effect->spin.y << 4;
     g_MagicFallingRockWork->rotation.vz = effect->spin.z << 4;
     RotMatrixYXZ(&g_MagicFallingRockWork->rotation, &g_MagicFallingRockWork->matrix);
-    PLACE_MODEL(g_MagicFallingRockWork, effect->pos.vx + MagicFallOffsetX(effect->pos.vy), effect->pos.vy,
+    PLACE_SCENE_MODEL(g_MagicFallingRockWork, effect->pos.vx + MagicFallOffsetX(effect->pos.vy), effect->pos.vy,
                 effect->pos.vz, effect->scale);
     g_MagicFallingRockDesc.model = g_MagicRockModels[effect->startFrame];
     g_BattlePrim = BattleModelAddPrims(&g_MagicFallingRockDesc, g_cDb->ot, 12, g_BattlePrim);

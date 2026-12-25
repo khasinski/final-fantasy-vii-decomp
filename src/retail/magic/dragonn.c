@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "dragonn.h"
+#include "draw_model.h"
 
 // A disc spins at the target while four rings close in on it. Then four others open up from there, and it is hit.
 #define RING_FRAMES 12
@@ -77,12 +78,7 @@ void MagicDrawDisc(void) {
     BattleSetMatrixPosition(&effect->pos, -(effect->scale >> 2), &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicDisc;
-    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->color = 0x80;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicDisc, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= DISC_FRAMES) {
         effect->startFrame = EFFECT_DONE;
@@ -110,21 +106,8 @@ void MagicDrawClosingRing(void) {
     rotation.vx = 0;
     rotation.vy = effect->angle;
     rotation.vz = 0;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicClosingRings[effect->ring];
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicClosingRings[effect->ring], MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     frame = effect->frame;
     if (frame < 8) {
         SCRATCH_MODEL->color = 0x1000 - (frame << 9);
@@ -155,22 +138,9 @@ void MagicDrawOpeningRing(void) {
     rotation.vx = 0;
     rotation.vy = effect->angle;
     rotation.vz = 0;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);
     model = SCRATCH_MODEL;
-    model->model = g_MagicOpeningRings[effect->ring];
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(model, g_MagicOpeningRings[effect->ring], MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     frame = effect->frame;
     if (frame >= 4) {
         SCRATCH_MODEL->color = (frame - 4) << 9;
@@ -260,14 +230,7 @@ void MagicStart(s32 targets, s32 caster) {
 
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
-        if ((targets >> i) & 1) {
-            count++;
-            if (count == 1) {
-                g_MagicTarget = i;
-            }
-        }
-    }
+    COUNT_TARGETS((targets >> i) & 1, g_MagicTarget);
     BattleEffectRegister(MagicBeginAnimation);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x130);
 }

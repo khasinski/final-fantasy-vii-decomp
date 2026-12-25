@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
+#include "draw_model.h"
 #include "glow_quads.h"
 
 #define COLOR_FRAMES 5 // from one colour to the next
@@ -36,15 +37,7 @@ void MagicDrawHitGlow(void) {
     rot.vx = 0;
     rot.vy = slot->angle;
     rot.vz = 0;
-    RotMatrix(&rot, &mat);
-    mat.t[0] = slot->pos.vx;
-    mat.t[1] = slot->pos.vy;
-    mat.t[2] = slot->pos.vz;
-    scale.vx = scale.vy = scale.vz = slot->scale;
-    ScaleMatrix(&mat, &scale);
-    CompMatrix(&g_BattleWorldView.m, &mat, &mat);
-    SetRotMatrix(&mat);
-    SetTransMatrix(&mat);
+    PLACE_MODEL(rot, mat, scale, slot->pos, slot->scale);
 
     work = (HadesGlowWork*)HADES_SCRATCHPAD;
     work->glow.model = g_MagicHitModel;

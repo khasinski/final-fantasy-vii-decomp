@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "flare_spell.h"
+#include "draw_model.h"
 
 extern s16 g_MagicGlintFrames[];
 extern SpriteRenderDesc g_MagicFlareGlow;
@@ -17,15 +18,7 @@ void MagicDrawFlareGlow(void) {
     rotation.vx = 0x400;
     rotation.vy = 0;
     rotation.vz = 0;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);
     level = 128;
     if (effect->frame >= FLARE_FADE_FRAME) {
         level -= (effect->frame - FLARE_FADE_FRAME) * (128 / FLARE_FADE_FRAMES);

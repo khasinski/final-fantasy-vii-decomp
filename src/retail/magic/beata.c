@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "beata.h"
+#include "draw_model.h"
 
 // A funnel of fire turns around the targets with a cap over it, while sparks fly around them.
 #define WHIRL_FRAMES 50
@@ -13,12 +14,7 @@ static inline void DrawWhirl(MagicBetaEffect* effect, s32* model) {
     s16 level;
 
     level = 0x80;
-    SCRATCH_MODEL->model = model;
-    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = level;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, model, MODEL_SEMI_TRANS, level, BLEND_ADD, 0);
     if (effect->frame >= WHIRL_FADE_FRAME) {
         SCRATCH_MODEL->color = level - (effect->frame - WHIRL_FADE_FRAME) * 16;
     }

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "flare_spell.h"
+#include "draw_model.h"
 
 #ifndef FLARE_TPAGE
 #define FLARE_TPAGE BLEND_ADD
@@ -29,12 +30,7 @@ extern SpriteRenderDesc g_MagicBurst;
         CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);                                                            \
         SetRotMatrix(&matrix);                                                                                         \
         SetTransMatrix(&matrix);                                                                                       \
-        SCRATCH_MODEL->model = flareModel;                                                                             \
-        SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;                                                                       \
-        SCRATCH_MODEL->uvOffset = 0;                                                                                   \
-        SCRATCH_MODEL->color = 128;                                                                                    \
-        SCRATCH_MODEL->tpage = FLARE_TPAGE;                                                                            \
-        SCRATCH_MODEL->clut = 0;                                                                                       \
+        SET_MODEL_DESC(SCRATCH_MODEL, flareModel, MODEL_SEMI_TRANS, 128, FLARE_TPAGE, 0);                              \
         if (effect->frame >= (fadeFrame)) {                                                                            \
             SCRATCH_MODEL->color -= (effect->frame - (fadeFrame)) * (128 / FLARE_FADE_FRAMES);                         \
         }                                                                                                              \

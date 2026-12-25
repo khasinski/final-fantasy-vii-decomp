@@ -5,4 +5,4 @@
 extern SpriteAnim g_SekikaBeamImpactAnim0;
 extern SpriteAnim g_SekikaBeamImpactAnim1;
 
-const BeamImpactAnims g_MagicBeamImpactAnims = {{&g_SekikaBeamImpactAnim0, &g_SekikaBeamImpactAnim1}};
+const SpriteAnimPair g_MagicBeamImpactAnims = {{&g_SekikaBeamImpactAnim0, &g_SekikaBeamImpactAnim1}};

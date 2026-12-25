@@ -1,40 +1,18 @@
 //! PSYQ=3.3 CC1=2.7.2
 //! JP: PSYQ=3.3 CC1=2.6.3
 #include "garyu.h"
+#include "draw_model.h"
 #include "effect_data.h"
-
-#define LAYERS 16
-#define SEGMENTS 16
-
-typedef struct {
-    SVECTOR center;
-    SVECTOR angle;
-    s32 radius;
-} MagicTornadoLayer;
-
-typedef struct {
-    SVECTOR center;
-    SVECTOR unused;
-    SVECTOR rings[2][SEGMENTS];
-    s32 otz;
-    long p;
-    long flag;
-} MagicTornadoWork;
-
-typedef struct {
-    SVECTOR point;
-    SVECTOR unused[2];
-    MATRIX matrix;
-} MagicSwayWork;
+#include "whirlwind.h"
 
 extern s32 g_MagicTornadoPage;
-extern MagicTornadoWork* g_MagicTornadoWork; // both in the scratchpad
-extern MagicSwayWork* g_MagicSwayWork;
+extern WhirlwindWork* g_MagicTornadoWork; // both in the scratchpad
+extern WhirlwindSwayWork* g_MagicSwayWork;
 extern SVECTOR g_MagicSway;
 extern SVECTOR g_MagicSwaySpeed;
 extern MATRIX g_MagicTornadoMatrix;
-extern MagicTornadoLayer g_MagicTornadoLayers[LAYERS];
-extern POLY_FT4 g_MagicTornadoPrims[LAYERS - 1][SEGMENTS][2];
+extern WhirlwindLayer g_MagicTornadoLayers[WHIRLWIND_LAYERS];
+extern POLY_FT4 g_MagicTornadoPrims[WHIRLWIND_LAYERS - 1][WHIRLWIND_SIDES][2];
 
 void MagicDrawRock(void) {
     MagicRockEffect* effect = (MagicRockEffect*)CURRENT_DETACHED;
@@ -45,21 +23,8 @@ void MagicDrawRock(void) {
     rotation.vx = effect->angleX;
     rotation.vy = 0;
     rotation.vz = effect->angleZ;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicRockModels[effect->kind];
-    SCRATCH_MODEL->color = 0x80;
-    SCRATCH_MODEL->flags = 0;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicRockModels[effect->kind], 0, 0x80, BLEND_ADD, 0);
     if (effect->frame >= 14) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
         SCRATCH_MODEL->color = 0x80 - (effect->frame - 14) * 21;
@@ -91,12 +56,12 @@ void MagicInitTornado(void) {
     u16 clut = PALETTE_256(0);
     POLY_FT4* prim;
 
-    for (layer = 0; layer < LAYERS - 1; layer++) {
-        height = (layer << 12) / LAYERS;
+    for (layer = 0; layer < WHIRLWIND_LAYERS - 1; layer++) {
+        height = (layer << 12) / WHIRLWIND_LAYERS;
         bottom = -2 - ((height * 254) >> 12);
-        height = ((layer + 1) << 12) / LAYERS;
+        height = ((layer + 1) << 12) / WHIRLWIND_LAYERS;
         top = -2 - ((height * 254) >> 12);
-        for (segment = 0; segment < SEGMENTS; segment++) {
+        for (segment = 0; segment < WHIRLWIND_SIDES; segment++) {
             column = segment % 8;
             if (column < 4) {
                 left = column * 16;
@@ -119,9 +84,9 @@ void MagicInitTornado(void) {
             }
         }
     }
-    for (layer = 0; layer < LAYERS; layer++) {
+    for (layer = 0; layer < WHIRLWIND_LAYERS; layer++) {
         g_MagicTornadoLayers[layer].center.vx = 0;
-        g_MagicTornadoLayers[layer].center.vy = layer * 10 / (LAYERS - 1);
+        g_MagicTornadoLayers[layer].center.vy = layer * 10 / (WHIRLWIND_LAYERS - 1);
         g_MagicTornadoLayers[layer].center.vz = 0;
         g_MagicTornadoLayers[layer].radius = 600;
     }
@@ -138,30 +103,31 @@ void MagicDrawTornado(s32 angle, s32 level) {
 
     g_MagicTornadoWork->center = g_MagicTornadoLayers[0].center;
     radius = g_MagicTornadoLayers[0].radius;
-    for (j = 0; j < SEGMENTS; j++) {
+    for (j = 0; j < WHIRLWIND_SIDES; j++) {
         g_MagicTornadoWork->rings[ring][j].vx =
-            g_MagicTornadoWork->center.vx + ((radius * rsin(angle + j * 0x1000 / SEGMENTS)) >> 12);
+            g_MagicTornadoWork->center.vx + ((radius * rsin(angle + j * 0x1000 / WHIRLWIND_SIDES)) >> 12);
         g_MagicTornadoWork->rings[ring][j].vy = g_MagicTornadoWork->center.vy;
         g_MagicTornadoWork->rings[ring][j].vz =
-            g_MagicTornadoWork->center.vz + ((radius * rcos(angle + j * 0x1000 / SEGMENTS)) >> 12);
+            g_MagicTornadoWork->center.vz + ((radius * rcos(angle + j * 0x1000 / WHIRLWIND_SIDES)) >> 12);
     }
-    for (layer = 1; layer < LAYERS; layer++) {
+    for (layer = 1; layer < WHIRLWIND_LAYERS; layer++) {
         ring ^= 1;
         angle -= 0x40;
         g_MagicTornadoWork->center = g_MagicTornadoLayers[layer].center;
         radius = g_MagicTornadoLayers[layer].radius;
-        for (i = 0; i < SEGMENTS; i++) {
+        for (i = 0; i < WHIRLWIND_SIDES; i++) {
             g_MagicTornadoWork->rings[ring][i].vx =
-                g_MagicTornadoWork->center.vx + ((radius * rsin(angle + i * 0x1000 / SEGMENTS)) >> 12);
+                g_MagicTornadoWork->center.vx + ((radius * rsin(angle + i * 0x1000 / WHIRLWIND_SIDES)) >> 12);
             g_MagicTornadoWork->rings[ring][i].vy = g_MagicTornadoWork->center.vy;
             g_MagicTornadoWork->rings[ring][i].vz =
-                g_MagicTornadoWork->center.vz + ((radius * rcos(angle + i * 0x1000 / SEGMENTS)) >> 12);
+                g_MagicTornadoWork->center.vz + ((radius * rcos(angle + i * 0x1000 / WHIRLWIND_SIDES)) >> 12);
         }
-        for (i = 0; i < SEGMENTS; i++) {
+        for (i = 0; i < WHIRLWIND_SIDES; i++) {
             prim = &g_MagicTornadoPrims[layer - 1][i][g_MagicTornadoPage];
             g_MagicTornadoWork->otz = RotAverage4(
-                &g_MagicTornadoWork->rings[ring][i], &g_MagicTornadoWork->rings[ring][(i + 1) % SEGMENTS],
-                &g_MagicTornadoWork->rings[ring ^ 1][i], &g_MagicTornadoWork->rings[ring ^ 1][(i + 1) % SEGMENTS],
+                &g_MagicTornadoWork->rings[ring][i], &g_MagicTornadoWork->rings[ring][(i + 1) % WHIRLWIND_SIDES],
+                &g_MagicTornadoWork->rings[ring ^ 1][i],
+                &g_MagicTornadoWork->rings[ring ^ 1][(i + 1) % WHIRLWIND_SIDES],
                 (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &g_MagicTornadoWork->p,
                 &g_MagicTornadoWork->flag);
             if (!(g_MagicTornadoWork->flag & GTE_CLIP_FLAGS)) {
@@ -181,16 +147,16 @@ void MagicShapeTornado(s32 height, s32 width, s32 sway, s32 waist) {
     s32 curve;
     s32 i;
 
-    for (layer = LAYERS - 1; layer >= 0; layer--) {
-        up = (layer << 12) / (LAYERS - 1);
+    for (layer = WHIRLWIND_LAYERS - 1; layer >= 0; layer--) {
+        up = (layer << 12) / (WHIRLWIND_LAYERS - 1);
         if (layer > 0) {
-            g_MagicTornadoLayers[layer].angle.vx = g_MagicTornadoLayers[layer - 1].angle.vx + (-16 + rand() % 32);
-            g_MagicTornadoLayers[layer].angle.vy = g_MagicTornadoLayers[layer - 1].angle.vy + (-16 + rand() % 32);
-            g_MagicTornadoLayers[layer].angle.vz = g_MagicTornadoLayers[layer - 1].angle.vz + (-16 + rand() % 32);
+            g_MagicTornadoLayers[layer].sway.vx = g_MagicTornadoLayers[layer - 1].sway.vx + (-16 + rand() % 32);
+            g_MagicTornadoLayers[layer].sway.vy = g_MagicTornadoLayers[layer - 1].sway.vy + (-16 + rand() % 32);
+            g_MagicTornadoLayers[layer].sway.vz = g_MagicTornadoLayers[layer - 1].sway.vz + (-16 + rand() % 32);
         } else {
-            g_MagicTornadoLayers[layer].angle.vx = g_MagicSway.vx;
-            g_MagicTornadoLayers[layer].angle.vy = g_MagicSway.vy;
-            g_MagicTornadoLayers[layer].angle.vz = g_MagicSway.vz;
+            g_MagicTornadoLayers[layer].sway.vx = g_MagicSway.vx;
+            g_MagicTornadoLayers[layer].sway.vy = g_MagicSway.vy;
+            g_MagicTornadoLayers[layer].sway.vz = g_MagicSway.vz;
             g_MagicSwaySpeed.vx += -128 + rand() % 256;
             g_MagicSwaySpeed.vy += -128 + rand() % 256;
             g_MagicSwaySpeed.vz += -128 + rand() % 256;
@@ -198,17 +164,17 @@ void MagicShapeTornado(s32 height, s32 width, s32 sway, s32 waist) {
             g_MagicSway.vy += (rsin(g_MagicSwaySpeed.vy) * 512) >> 12;
             g_MagicSway.vz += (rsin(g_MagicSwaySpeed.vz) * 512) >> 12;
         }
-        g_MagicSwayWork->point.vx = (rsin(g_MagicTornadoLayers[layer].angle.vx) * 512) >> 12;
-        g_MagicSwayWork->point.vy = (rsin(g_MagicTornadoLayers[layer].angle.vy) * 512) >> 12;
-        g_MagicSwayWork->point.vz = (rsin(g_MagicTornadoLayers[layer].angle.vz) * 512) >> 12;
-        RotMatrixYXZ(&g_MagicSwayWork->point, &g_MagicSwayWork->matrix);
-        g_MagicSwayWork->point.vx = (sway * (((up * 0xE00) >> 12) + 0x200)) >> 12;
-        g_MagicSwayWork->point.vy = 0;
-        g_MagicSwayWork->point.vz = 0;
-        ApplyMatrixSV(&g_MagicSwayWork->matrix, &g_MagicSwayWork->point, &g_MagicSwayWork->point);
-        g_MagicTornadoLayers[layer].center.vx = g_MagicSwayWork->point.vx;
-        g_MagicTornadoLayers[layer].center.vy = -((height * up) >> 12) + (g_MagicSwayWork->point.vy >> 4);
-        g_MagicTornadoLayers[layer].center.vz = g_MagicSwayWork->point.vz;
+        g_MagicSwayWork->vector.vx = (rsin(g_MagicTornadoLayers[layer].sway.vx) * 512) >> 12;
+        g_MagicSwayWork->vector.vy = (rsin(g_MagicTornadoLayers[layer].sway.vy) * 512) >> 12;
+        g_MagicSwayWork->vector.vz = (rsin(g_MagicTornadoLayers[layer].sway.vz) * 512) >> 12;
+        RotMatrixYXZ(&g_MagicSwayWork->vector, &g_MagicSwayWork->matrix);
+        g_MagicSwayWork->vector.vx = (sway * (((up * 0xE00) >> 12) + 0x200)) >> 12;
+        g_MagicSwayWork->vector.vy = 0;
+        g_MagicSwayWork->vector.vz = 0;
+        ApplyMatrixSV(&g_MagicSwayWork->matrix, &g_MagicSwayWork->vector, &g_MagicSwayWork->vector);
+        g_MagicTornadoLayers[layer].center.vx = g_MagicSwayWork->vector.vx;
+        g_MagicTornadoLayers[layer].center.vy = -((height * up) >> 12) + (g_MagicSwayWork->vector.vy >> 4);
+        g_MagicTornadoLayers[layer].center.vz = g_MagicSwayWork->vector.vz;
         curve = rsin((up * 0x800) >> 12);
         for (i = 0; i < 1; i++) {
             curve = rsin(curve / 4);

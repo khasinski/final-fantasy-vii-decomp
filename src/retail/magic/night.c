@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "night.h"
+#include "draw_model.h"
 
 // Of the attack
 #define FLASH_FRAME 13
@@ -96,12 +97,7 @@ void MagicDrawSoul(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     desc = SCRATCH_MODEL;
-    desc->model = g_MagicSoulModel;
-    desc->flags = MODEL_SEMI_TRANS | MODEL_DEPTH_CUE;
-    desc->uvOffset = 0;
-    desc->color = 0;
-    desc->tpage = 0;
-    desc->clut = 0;
+    SET_MODEL_DESC(desc, g_MagicSoulModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, 0);
     if (effect->frame < 4) {
         desc->color = 0x1000 - (effect->frame * 0x200);
         level = effect->frame * 14;
@@ -236,12 +232,7 @@ void MagicDrawPillar(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicPillarModel;
-    SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 128;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicPillarModel, MODEL_NO_CULL | MODEL_SEMI_TRANS, 128, BLEND_ADD, 0);
     if (effect->frame >= PILLAR_FADE_FRAME) {
         SCRATCH_MODEL->color -= (effect->frame - PILLAR_FADE_FRAME) * 10;
     }

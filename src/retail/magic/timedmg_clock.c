@@ -1,12 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "timedmg.h"
 
-typedef struct {
-    MATRIX matrix;
-    SVECTOR rotation;
-} HandWork;
-
-#define HAND_WORK ((HandWork*)0x1F800000)
+#define HAND_WORK ((MatrixTurnWork*)0x1F800000)
 
 // The two hands in front of the target: the long one turns a sixteenth of a circle a frame, the short one twelve
 // times slower.

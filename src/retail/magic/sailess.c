@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "draw_model.h"
 
 typedef struct {
     s16 startFrame;
@@ -48,12 +49,7 @@ void MagicDrawDisc(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicDiscModel;
-    SCRATCH_MODEL->flags = 0;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0x80;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicDiscModel, 0, 0x80, BLEND_ADD, 0);
     if (effect->frame >= 12) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
         SCRATCH_MODEL->color -= (effect->frame - 12) * 8;

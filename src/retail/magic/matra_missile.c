@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "matra.h"
+#include "draw_model.h"
 
 void MagicDrawMissile(MagicTubeWork* work);
 
@@ -277,11 +278,6 @@ void MagicDrawMissile(MagicTubeWork* work) {
     CompMatrix(&g_BattleWorldView.m, &work->matrix, &work->view);
     gte_SetRotMatrix(&work->view);
     gte_SetTransMatrix(&work->view);
-    SCRATCH_MODEL->model = g_MagicMissileModel;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicMissileModel, MODEL_DEPTH_CUE, 0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
 }

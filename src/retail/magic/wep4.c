@@ -2,6 +2,7 @@
 // Aire Tam Storm of Emerald WEAPON: dust and discharges beside it, pillars of light in front of it, then geysers and
 // rocks come out of the ground around it and the targets are thrown up.
 #include "wep4.h"
+#include "draw_model.h"
 #include "model_extent.h"
 #include "effect_prims.h"
 #include <psxsdk/inline_c.h>
@@ -92,21 +93,8 @@ void MagicDrawRock(void) {
     rotation.vx = effect->velocity.vx;
     rotation.vy = 0;
     rotation.vz = effect->velocity.vz;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicRockModels[effect->kind];
-    SCRATCH_MODEL->color = 0x80;
-    SCRATCH_MODEL->flags = 0;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicRockModels[effect->kind], 0, 0x80, BLEND_ADD, 0);
     if (effect->frame >= effect->fadeFrame) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
         SCRATCH_MODEL->color = 0x80 - (effect->frame - effect->fadeFrame) * 21;
@@ -155,12 +143,7 @@ void MagicDrawGeyser(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicGeyserModel;
-    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->color = 0x80;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicGeyserModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
     if (effect->frame >= 12) {
         SCRATCH_MODEL->color = 0x80 - (effect->frame - 12) * 16;
     }
@@ -242,6 +225,19 @@ void MagicDrawGreenPillar(void) {
     }
 }
 
+static inline void ShrinkPillar(MagicEruptionEffect* effect, s32 shift) {
+    if (!g_BattlePaused) {
+        if (effect->frame >= effect->kind) {
+            effect->size -= effect->change;
+            effect->change += effect->change >> shift;
+            if (effect->size < 2) {
+                effect->size = 2;
+            }
+        }
+        effect->frame++;
+    }
+}
+
 void MagicDrawBluePillar(void) {
     MagicEruptionEffect* effect = CURRENT_EFFECT;
     SVECTOR pos[6];
@@ -254,16 +250,7 @@ void MagicDrawBluePillar(void) {
     if (effect->frame >= PILLAR_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
-    if (!g_BattlePaused) {
-        if (effect->frame >= effect->kind) {
-            effect->size -= effect->change;
-            effect->change += effect->change >> 5;
-            if (effect->size < 2) {
-                effect->size = 2;
-            }
-        }
-        effect->frame++;
-    }
+    ShrinkPillar(effect, 5);
 }
 
 void MagicDrawWhitePillar(void) {
@@ -278,14 +265,5 @@ void MagicDrawWhitePillar(void) {
     if (effect->frame >= WHITE_PILLAR_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
-    if (!g_BattlePaused) {
-        if (effect->frame >= effect->kind) {
-            effect->size -= effect->change;
-            effect->change += effect->change >> 4;
-            if (effect->size < 2) {
-                effect->size = 2;
-            }
-        }
-        effect->frame++;
-    }
+    ShrinkPillar(effect, 4);
 }

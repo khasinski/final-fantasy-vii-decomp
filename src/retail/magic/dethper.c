@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "draw_model.h"
 #include "dethper.h"
 
 // A long crystal that turns, with a light and four flat pieces around it, always on the camera's side of the target.
@@ -72,12 +73,7 @@ void MagicDrawCrystal(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     if (effect->frame <= BREAK_FRAME - 1) {
-        SCRATCH_MODEL->model = g_MagicCrystalModel;
-        SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
-        SCRATCH_MODEL->uvOffset = 0;
-        SCRATCH_MODEL->color = level = 0x80;
-        SCRATCH_MODEL->tpage = BLEND_ADD;
-        SCRATCH_MODEL->clut = 0;
+        SET_MODEL_DESC(SCRATCH_MODEL, g_MagicCrystalModel, MODEL_SEMI_TRANS, level = 0x80, BLEND_ADD, 0);
         if (effect->frame < FADE_FRAMES) {
             SCRATCH_MODEL->color = level - (FADE_FRAMES - effect->frame) * 16;
         }
@@ -133,12 +129,7 @@ void MagicDrawLight(void) {
     pos.vz += effect->pos.vz;
     BattleSetBillboardMatrix(&pos, effect->size, 0);
     desc = SCRATCH_MODEL;
-    desc->model = g_MagicLightModel;
-    desc->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    desc->uvOffset = 0;
-    desc->color = 0;
-    desc->tpage = 0;
-    desc->clut = 0;
+    SET_MODEL_DESC(desc, g_MagicLightModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     if (effect->frame < FADE_FRAMES) {
         desc->color = (FADE_FRAMES - effect->frame) * 512;
     } else if (effect->frame >= LIGHT_FRAMES - FADE_FRAMES) {
@@ -194,12 +185,7 @@ void MagicDrawCorner(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     desc = SCRATCH_MODEL;
-    desc->model = g_MagicCornerModel;
-    desc->flags = MODEL_SEMI_TRANS;
-    desc->uvOffset = 0;
-    desc->color = level = 0x80;
-    desc->tpage = BLEND_ADD;
-    desc->clut = 0;
+    SET_MODEL_DESC(desc, g_MagicCornerModel, MODEL_SEMI_TRANS, level = 0x80, BLEND_ADD, 0);
     if (effect->frame < FADE_FRAMES) {
         desc->color = level - (FADE_FRAMES - effect->frame) * 16;
     } else if (effect->frame >= effect->frames - FADE_FRAMES) {

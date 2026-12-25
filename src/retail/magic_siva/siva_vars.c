@@ -3,8 +3,7 @@
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
 #include "../magic/siva.h"
-
-typedef struct ShardWork ShardWork;
+#include "../magic/work_types.h"
 
 extern s32 g_SivaIceModel[];
 extern s32 g_SivaIceModel2[];
@@ -86,7 +85,7 @@ s16 g_MagicCameraScript2[] = {
     CAM_HOLD(CAM_TARGET, 20),
     CAM_END,
 };
-ShardWork* g_MagicShardWork = (ShardWork*)getScratchAddr(192);
+LooseFaceWork* g_MagicShardWork = (LooseFaceWork*)getScratchAddr(192);
 MagicForce g_MagicSnowForces[2] = {{FORCE_WIND, 0, {0, 0, 0}, {0, 30, 0}}, {FORCE_END}};
 MagicForce g_MagicHandForces[3] = {
     {FORCE_PULL, 0, {0, -2000, 0}, {100, 100, 100}},

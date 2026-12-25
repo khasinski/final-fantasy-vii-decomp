@@ -192,19 +192,19 @@ void MagicGrowLightning(void) {
             slot->pos.vx = g_MagicLightningNodes[slot->state].x;
             slot->pos.vy = g_MagicLightningNodes[slot->state].y;
             slot->pos.vz = g_MagicLightningNodes[slot->state].z;
-            g_MagicLightningTurn->dir.vx =
+            g_MagicLightningTurn->vector.vx =
                 slot->pos.vx - g_MagicLightningNodes[g_MagicLightningNodes[slot->state].parent].x;
-            g_MagicLightningTurn->dir.vy =
+            g_MagicLightningTurn->vector.vy =
                 slot->pos.vy - g_MagicLightningNodes[g_MagicLightningNodes[slot->state].parent].y;
-            g_MagicLightningTurn->dir.vz =
+            g_MagicLightningTurn->vector.vz =
                 slot->pos.vz - g_MagicLightningNodes[g_MagicLightningNodes[slot->state].parent].z;
-            g_MagicLightningTurn->rot.vy = g_MagicLightningTurn->rot.vx = 0;
-            g_MagicLightningTurn->rot.vz = rand() % 384 + 128;
-            if (g_MagicLightningTurn->dir.vx < 0) {
-                g_MagicLightningTurn->rot.vz = -g_MagicLightningTurn->rot.vz;
+            g_MagicLightningTurn->rotation.vy = g_MagicLightningTurn->rotation.vx = 0;
+            g_MagicLightningTurn->rotation.vz = rand() % 384 + 128;
+            if (g_MagicLightningTurn->vector.vx < 0) {
+                g_MagicLightningTurn->rotation.vz = -g_MagicLightningTurn->rotation.vz;
             }
-            RotMatrixYXZ(&g_MagicLightningTurn->rot, &g_MagicLightningTurn->mat);
-            ApplyMatrixSV(&g_MagicLightningTurn->mat, &g_MagicLightningTurn->dir, &slot->vel);
+            RotMatrixYXZ(&g_MagicLightningTurn->rotation, &g_MagicLightningTurn->matrix);
+            ApplyMatrixSV(&g_MagicLightningTurn->matrix, &g_MagicLightningTurn->vector, &slot->vel);
             slot->life = back;
         }
     }

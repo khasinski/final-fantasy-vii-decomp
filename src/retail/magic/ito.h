@@ -17,13 +17,6 @@ typedef struct {
     s16 pad1E;
 } MagicThreadEffect;
 
-typedef struct {
-    s16 used;
-    s16 frame;
-    SVECTOR from;
-    SVECTOR to;
-} MagicThreadLine;
-
 #define LINE_COUNT 200
 #define LINE_FRAMES 10
 #define THREAD_COUNT 20
@@ -32,14 +25,14 @@ typedef struct {
 
 extern MagicThreadEffect g_BattleEffectSlots[];
 extern SpriteAnim* g_MagicWebFrames[3]; // the first two are used
-extern MagicThreadLine g_MagicLines[LINE_COUNT];
+extern MagicTrailPiece g_MagicLines[LINE_COUNT];
 extern s16 g_MagicTurn;
 extern SpriteRenderDesc g_MagicSpit;
 extern SpriteRenderDesc g_MagicWeb;
 
 void MagicDrawSpit(void);
 void MagicDrawWeb(void);
-MagicThreadLine* MagicAddLine(void);
+MagicTrailPiece* MagicAddLine(void);
 void MagicUpdateLines(void);
 
 #endif

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "erave.h"
+#include "draw_model.h"
 
 // What flies off a hit. All of them throw a spray, from the third one on there are rays too, from the fourth one on a
 // ring closes in over the ground, rocks rise and the picture shakes. A miss throws only a spray. The spray is
@@ -143,21 +144,8 @@ void MagicDrawVortex(void) {
     rotation.vx = 0;
     rotation.vy = effect->u.ring.angle;
     rotation.vz = 0;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->u.ring.size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicVortexModel;
-    SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->color = 0x80;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->u.ring.size);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicVortexModel, MODEL_NO_CULL | MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= RING_FRAMES) {
         effect->startFrame = EFFECT_DONE;
@@ -183,21 +171,8 @@ void MagicDrawRock(void) {
     rotation.vx = effect->u.rock.angleX;
     rotation.vy = 0;
     rotation.vz = effect->u.rock.angleZ;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->u.rock.size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicRockModels[effect->u.rock.model];
-    SCRATCH_MODEL->flags = 0;
-    SCRATCH_MODEL->color = 0x80;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->u.rock.size);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicRockModels[effect->u.rock.model], 0, 0x80, BLEND_ADD, 0);
     if (effect->frame >= ROCK_FADE_FRAME) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
         SCRATCH_MODEL->color = 0x80 - (effect->frame - ROCK_FADE_FRAME) * 21;

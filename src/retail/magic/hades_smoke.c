@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
+#include "draw_model.h"
 
 extern SpriteRenderDesc g_MagicSmokeDesc;
 extern MATRIX g_MagicSmokeMat;
@@ -154,12 +155,7 @@ void MagicDrawBurst(void) {
     SetTransMatrix(&mat);
 
     desc = SCRATCH_MODEL;
-    desc->model = g_MagicBurstModel;
-    desc->flags = MODEL_SEMI_TRANS;
-    desc->uvOffset = 0;
-    desc->color = 0x80;
-    desc->tpage = BLEND_ADD;
-    desc->clut = 0;
+    SET_MODEL_DESC(desc, g_MagicBurstModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
     if (slot->frame >= BURST_FADE) {
         desc->color -= (slot->frame - BURST_FADE) * 21;
     }

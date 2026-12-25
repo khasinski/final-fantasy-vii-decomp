@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "club2.h"
+#include "draw_model.h"
 
 // The ring a club bursts into: it widens and flattens.
 void MagicDrawRing(void) {
@@ -21,12 +22,8 @@ void MagicDrawRing(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicRingModel;
-    SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 128 - effect->frame * 12;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicRingModel, MODEL_NO_CULL | MODEL_SEMI_TRANS,
+                   128 - effect->frame * 12, BLEND_ADD, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 10) {
         effect->startFrame = EFFECT_DONE;

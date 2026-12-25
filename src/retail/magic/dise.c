@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "draw_model.h"
 #include "attack_target.h"
 #include "geometry.h"
 
@@ -228,12 +229,7 @@ void MagicDrawDie(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicDieModel;
-    SCRATCH_MODEL->flags = 0;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = level = 0x80;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicDieModel, 0, level = 0x80, BLEND_ADD, 0);
     if (effect->frame >= DIE_FADE_FRAME) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
         SCRATCH_MODEL->color = level - (effect->frame - DIE_FADE_FRAME) * 16;

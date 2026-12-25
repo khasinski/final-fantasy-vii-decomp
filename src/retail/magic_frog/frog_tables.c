@@ -6,4 +6,4 @@
 extern SpriteAnim g_FrogSmokeAnim0;
 extern SpriteAnim g_FrogSmokeAnim1;
 
-const MagicSmokeFrames g_MagicSmokeFrames = {{&g_FrogSmokeAnim0, &g_FrogSmokeAnim1}};
+const SpriteAnimPair g_MagicSmokeFrames = {{&g_FrogSmokeAnim0, &g_FrogSmokeAnim1}};

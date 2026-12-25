@@ -13,19 +13,10 @@ typedef struct {
     s16 pad14[6];
 } VahamutLine;
 
-typedef struct {
-    SVECTOR from;
-    SVECTOR to;
-    MATRIX matrix;
-    s32 otz;
-    s32 depth;
-    s32 flag;
-} VahamutLineWork;
-
 #define LINE_LENGTH 500
 
 extern ModelRenderDesc g_MagicCharge;
-extern VahamutLineWork* g_MagicLineWork;
+extern LineWork* g_MagicLineWork;
 
 // Gathers for 30 frames and bursts in the last five.
 void MagicDrawCharge(void) {
@@ -80,7 +71,7 @@ void MagicDrawChargeLine(void) {
     g_MagicLineWork->to.vy = 0;
     g_MagicLineWork->otz =
         RotTransPers3(&g_MagicLineWork->from, &g_MagicLineWork->to, &g_MagicLineWork->to, (long*)&line->x0,
-                      (long*)&line->x1, (long*)&line->x1, &g_MagicLineWork->depth, &g_MagicLineWork->flag);
+                      (long*)&line->x1, (long*)&line->x1, &g_MagicLineWork->p, &g_MagicLineWork->flag);
     if (!(g_MagicLineWork->flag & GTE_CLIP_FLAGS)) {
         line->tag = PRIM_LENGTH(4);
         PRIM_WORD(line->r0) = G2_CODE_TRANS | 0xFFFF;

@@ -2,8 +2,8 @@
 // The descriptors and settings of the effect catastro, after its pictures and models.
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
+#include "../magic/work_types.h"
 
-typedef struct CatastroLineWork CatastroLineWork; // of catastro_line.c
 typedef struct MagicWaveWork MagicWaveWork; // of catastro_wave.c
 
 extern s32 g_CatastroFlareModel[];
@@ -42,7 +42,7 @@ ModelRenderDesc g_MagicGlow = {
 };
 MATRIX g_MagicGlowPlace = {IDENTITY_ROTATION, {0, 0, -150}};
 MatrixScaleWork* g_MagicGlowWork = (MatrixScaleWork*)getScratchAddr(0);
-CatastroLineWork* g_MagicLineWork = (CatastroLineWork*)getScratchAddr(0);
+LineWork* g_MagicLineWork = (LineWork*)getScratchAddr(0);
 s32 g_MagicBeamStarted = 0;
 s32 g_MagicMoveTarget = -1;
 s32 g_MagicNextTarget = 0;

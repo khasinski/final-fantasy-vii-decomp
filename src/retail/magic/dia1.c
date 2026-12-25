@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "draw_model.h"
 #include "attack_target.h"
 
 // The card's trick: diamonds spray out above the target and bounce over the ground among sparkles.
@@ -80,21 +81,8 @@ void MagicDrawCoin(void) {
     rotation.vx = effect->angleX;
     rotation.vy = 0;
     rotation.vz = effect->angleZ;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicCoinModel;
-    SCRATCH_MODEL->flags = 0;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0x80;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicCoinModel, 0, 0x80, BLEND_ADD, 0);
     if (effect->frame >= GEM_FADE_FRAME) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
         SCRATCH_MODEL->color = 0x80 - (effect->frame - GEM_FADE_FRAME) * 21;

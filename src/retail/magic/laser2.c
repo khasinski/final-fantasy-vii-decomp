@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "laser2.h"
 
-Laser2Trail* MagicAddLaserTrail(void) {
+MagicTrailPiece* MagicAddLaserTrail(void) {
     s16 i;
 
     for (i = 0; i < TRAIL_COUNT; i++) {
@@ -25,7 +25,7 @@ void MagicDrawLaserTrails(void) {
     s32 flag;
     s32 otz;
     POLY_G4* poly;
-    Laser2Trail* trail;
+    MagicTrailPiece* trail;
     s16 level;
 
     SetRotMatrix(&g_BattleWorldView.m);
@@ -33,18 +33,18 @@ void MagicDrawLaserTrails(void) {
     for (i = 0; i < TRAIL_COUNT; i++) {
         if (g_MagicTrails[i].active != 0) {
             trail = &g_MagicTrails[i];
-            v0.vx = trail->p0.vx;
-            v0.vy = trail->p0.vy + TRAIL_HALF_HEIGHT;
-            v0.vz = trail->p0.vz;
-            v2.vx = trail->p0.vx;
-            v2.vy = trail->p0.vy - TRAIL_HALF_HEIGHT;
-            v2.vz = trail->p0.vz;
-            v1.vx = trail->p1.vx;
-            v1.vy = trail->p1.vy + TRAIL_HALF_HEIGHT;
-            v1.vz = trail->p1.vz;
-            v3.vx = trail->p1.vx;
-            v3.vy = trail->p1.vy - TRAIL_HALF_HEIGHT;
-            v3.vz = trail->p1.vz;
+            v0.vx = trail->from.vx;
+            v0.vy = trail->from.vy + TRAIL_HALF_HEIGHT;
+            v0.vz = trail->from.vz;
+            v2.vx = trail->from.vx;
+            v2.vy = trail->from.vy - TRAIL_HALF_HEIGHT;
+            v2.vz = trail->from.vz;
+            v1.vx = trail->to.vx;
+            v1.vy = trail->to.vy + TRAIL_HALF_HEIGHT;
+            v1.vz = trail->to.vz;
+            v3.vx = trail->to.vx;
+            v3.vy = trail->to.vy - TRAIL_HALF_HEIGHT;
+            v3.vz = trail->to.vz;
 
             poly = g_MagicPrimBuffer;
             otz = RotAverage4(&v0, &v1, &v2, &v3, (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
@@ -91,14 +91,14 @@ void MagicGetLaserEnd(Laser2BeamEffect* effect, SVECTOR* out) {
 
 void MagicUpdateLaserBeam(void) {
     Laser2BeamEffect* effect = CURRENT_EFFECT;
-    Laser2Trail* trail;
+    MagicTrailPiece* trail;
     SVECTOR unused0; // the original reserves this space
     SVECTOR unused1; // the original reserves this space
 
     if (!g_BattlePaused) {
         trail = MagicAddLaserTrail();
         if (trail != NULL) {
-            MagicGetLaserEnd(effect, &trail->p0);
+            MagicGetLaserEnd(effect, &trail->from);
         }
         if (effect->frame < FLIGHT_FRAMES) {
             effect->pos.vx += effect->velocity.vx;
@@ -110,7 +110,7 @@ void MagicUpdateLaserBeam(void) {
             effect->radius -= effect->radius / 16;
         }
         if (trail != NULL) {
-            MagicGetLaserEnd(effect, &trail->p1);
+            MagicGetLaserEnd(effect, &trail->to);
         }
         if (++effect->frame == BEAM_FRAMES) {
             effect->startFrame = EFFECT_DONE;

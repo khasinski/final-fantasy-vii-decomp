@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "draw_model.h"
 
 typedef struct {
     s16 startFrame;
@@ -52,12 +53,7 @@ void MagicDrawDisc(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicDisc;
-    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0x80;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicDisc, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
     frame = effect->frame;
     if (frame >= 8) {
         SCRATCH_MODEL->color -= (frame - 8) * 16;
@@ -84,21 +80,8 @@ void MagicDrawStarburst(void) {
     rotation.vx = effect->angleX;
     rotation.vy = effect->angleY;
     rotation.vz = effect->angleZ;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicStarburst;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicStarburst, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     frame = effect->frame;
     if (frame >= 2) {
         SCRATCH_MODEL->color = (frame - 2) << 9;

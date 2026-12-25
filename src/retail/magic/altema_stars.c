@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "altema.h"
+#include "draw_model.h"
 
 #define STAR_FRAMES 15
 #define TUBE_FRAMES 40
@@ -57,12 +58,7 @@ void MagicDrawTube(void) {
     ScaleMatrix(&matrix, &scale);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicTubeModel;
-    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = level = 0x80;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicTubeModel, MODEL_SEMI_TRANS, level = 0x80, BLEND_ADD, 0);
     if (effect->frame >= TUBE_FADE_FRAME) {
         SCRATCH_MODEL->color = level - (effect->frame - TUBE_FADE_FRAME) * 10;
     }
@@ -108,12 +104,7 @@ void MagicDrawGlow(void) {
     ScaleMatrix(&matrix, &scale);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicGlowModel;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicGlowModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= FLASH_FRAMES) {
         effect->startFrame = EFFECT_DONE;

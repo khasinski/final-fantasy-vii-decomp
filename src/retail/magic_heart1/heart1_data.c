@@ -4,4 +4,4 @@
 
 VECTOR g_MagicCardForward = {0, 0, -0x1000};
 VECTOR g_MagicCardAxis = {0x1000, 0, 0};
-u8 g_MagicSparkleColumns[9] = {0, 32, 64, 96, 128, 160, 192, 224, 0};
+u8 g_MagicSparkleColumns[9] = {0, 0x20, 0x40, 0x60, 0x80, 0xA0, 0xC0, 0xE0, 0};

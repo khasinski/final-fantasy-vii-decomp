@@ -30,22 +30,22 @@ void MagicUpdateSpark(void) {
 
     SetRotMatrix(&VAHAMUT0_MOUTH_MATRIX);
     SetTransMatrix(&VAHAMUT0_MOUTH_MATRIX);
-    g_MagicSparkWork->depth = RotTransPers(&effect->pos, (long*)&g_MagicSparkWork->screen, &g_MagicSparkWork->depthCue,
+    g_MagicSparkWork->otz = RotTransPers(&effect->pos, (long*)&g_MagicSparkWork->screen, &g_MagicSparkWork->p,
                                            &g_MagicSparkWork->flag);
-    RotMatrixYXZ(&effect->rot, &g_MagicSparkWork->mat);
-    ReadGeomOffset(&g_MagicSparkWork->centerX, &g_MagicSparkWork->centerY);
-    g_MagicSparkWork->mat.t[0] = g_MagicSparkWork->screen.vx - g_MagicSparkWork->centerX;
-    g_MagicSparkWork->mat.t[1] = g_MagicSparkWork->screen.vy - g_MagicSparkWork->centerY;
-    g_MagicSparkWork->mat.t[2] = ReadGeomScreen();
+    RotMatrixYXZ(&effect->rot, &g_MagicSparkWork->matrix);
+    ReadGeomOffset(&g_MagicSparkWork->offsetX, &g_MagicSparkWork->offsetY);
+    g_MagicSparkWork->matrix.t[0] = g_MagicSparkWork->screen.vx - g_MagicSparkWork->offsetX;
+    g_MagicSparkWork->matrix.t[1] = g_MagicSparkWork->screen.vy - g_MagicSparkWork->offsetY;
+    g_MagicSparkWork->matrix.t[2] = ReadGeomScreen();
     g_MagicSparkWork->scale.vy = g_MagicSparkWork->scale.vz = 0x1000;
-    ScaleMatrix(&g_MagicSparkWork->mat, &g_MagicSparkWork->scale);
-    SetRotMatrix(&g_MagicSparkWork->mat);
-    SetTransMatrix(&g_MagicSparkWork->mat);
+    ScaleMatrix(&g_MagicSparkWork->matrix, &g_MagicSparkWork->scale);
+    SetRotMatrix(&g_MagicSparkWork->matrix);
+    SetTransMatrix(&g_MagicSparkWork->matrix);
     prim = MagicProjectTriG3();
     PRIM_WORD(prim->r0) = G3_CODE_TRANS | 0x808080;
     PRIM_WORD(prim->r1) = 0x802020;
     PRIM_WORD(prim->r2) = 0x802020;
-    depth = g_MagicSparkWork->depth >> 2;
+    depth = g_MagicSparkWork->otz >> 2;
     if (depth > 0) {
         AddPrim(&g_cDb->ot[depth], prim);
     }

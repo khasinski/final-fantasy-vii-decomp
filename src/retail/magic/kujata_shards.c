@@ -6,41 +6,17 @@
 #include <psxsdk/inline_o.h>
 #include <psxsdk/gtemac.h>
 
-// Work area in the scratchpad.
-typedef struct {
-    SVECTOR v[4]; // corners of the face relative to its centre; the last one is not used
-    SVECTOR centre;
-} KujataShardFaceWork;
-
 typedef union {
     s16* list;
     MagicShardFace* shard;
 } ShardFacePtr;
 
-#define SHARD_WORK ((KujataShardFaceWork*)0x1F800300)
-#define SHARD_TRANSFORM ((MATRIX*)(SHARD_WORK + 1))
+#define SHARD_WORK ((TurnedFaceWork*)0x1F800300)
 
 #define SHARD_CODE (PRIM_POLY_FT3 | PRIM_TRANS)
 #define SHARD_LIGHTNING_CLUT PALETTE(0)
 #define SHARD_LIGHTNING_TPAGE PAGE(1, 768, 0)
 #define SHARD_LIGHTNING_COLOR 0x808080
-
-// Moves the corners of a face so that its centre is the origin.
-#define CENTRE_FACE(work, v0, v1, v2)                                                                                  \
-    {                                                                                                                  \
-        (work)->centre.vx = ((v0)->vx + (v1)->vx + (v2)->vx) / 3;                                                      \
-        (work)->centre.vy = ((v0)->vy + (v1)->vy + (v2)->vy) / 3;                                                      \
-        (work)->centre.vz = ((v0)->vz + (v1)->vz + (v2)->vz) / 3;                                                      \
-        (work)->v[0].vx = (v0)->vx - (work)->centre.vx;                                                                \
-        (work)->v[0].vy = (v0)->vy - (work)->centre.vy;                                                                \
-        (work)->v[0].vz = (v0)->vz - (work)->centre.vz;                                                                \
-        (work)->v[1].vx = (v1)->vx - (work)->centre.vx;                                                                \
-        (work)->v[1].vy = (v1)->vy - (work)->centre.vy;                                                                \
-        (work)->v[1].vz = (v1)->vz - (work)->centre.vz;                                                                \
-        (work)->v[2].vx = (v2)->vx - (work)->centre.vx;                                                                \
-        (work)->v[2].vy = (v2)->vy - (work)->centre.vy;                                                                \
-        (work)->v[2].vz = (v2)->vz - (work)->centre.vz;                                                                \
-    }
 
 // Colours the triangle: rgb fades to the far colour.
 #define SET_SHARD_COLOR(poly, rgb, value, fade)                                                                        \
@@ -86,12 +62,12 @@ void* MagicAddGatheringShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void
     SVECTOR* v2;
     u16 tpage;
     POLY_FT3* poly;
-    KujataShardFaceWork* work;
+    TurnedFaceWork* work;
     MATRIX* transform;
 
     SetFarColor(0, 0, 0);
     work = SHARD_WORK;
-    transform = SHARD_TRANSFORM;
+    transform = &work->matrix;
     poly = buffer;
     pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
@@ -101,16 +77,16 @@ void* MagicAddGatheringShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void
     v1 = MODEL_VERTEX(pool, face.shard->v1);
     v2 = MODEL_VERTEX(pool, face.shard->v2);
     for (i = 0; i < count; i++) {
-        CENTRE_FACE(work, v0, v1, v2);
-        local->t[0] = ((work->centre.vx + to->vx) * t + from->vx * (0x1000 - t)) >> 12;
-        local->t[1] = ((work->centre.vy + to->vy) * t + from->vy * (0x1000 - t)) >> 12;
-        local->t[2] = ((work->centre.vz + to->vz) * t + from->vz * (0x1000 - t)) >> 12;
+        CENTER_FACE(work, v0, v1, v2);
+        local->t[0] = ((work->center.vx + to->vx) * t + from->vx * (0x1000 - t)) >> 12;
+        local->t[1] = ((work->center.vy + to->vy) * t + from->vy * (0x1000 - t)) >> 12;
+        local->t[2] = ((work->center.vz + to->vz) * t + from->vz * (0x1000 - t)) >> 12;
         from++;
         to++;
         gte_CompMatrix(view, local, transform);
         gte_SetRotMatrix(transform);
         gte_SetTransMatrix(transform);
-        gte_ldv3(&work->v[0], &work->v[1], &work->v[2]);
+        gte_ldv3(&work->corners[0], &work->corners[1], &work->corners[2]);
         gte_rtpt();
         v0 = MODEL_VERTEX(pool, face.shard[1].v0);
         v1 = MODEL_VERTEX(pool, face.shard[1].v1);
@@ -159,12 +135,12 @@ void* MagicAddBurstingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
     SVECTOR* v2;
     u16 tpage;
     POLY_FT3* poly;
-    KujataShardFaceWork* work;
+    TurnedFaceWork* work;
     MATRIX* transform;
 
     SetFarColor(0, 0, 0);
     work = SHARD_WORK;
-    transform = SHARD_TRANSFORM;
+    transform = &work->matrix;
     poly = buffer;
     pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
@@ -174,15 +150,15 @@ void* MagicAddBurstingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
     v1 = MODEL_VERTEX(pool, face.shard->v1);
     v2 = MODEL_VERTEX(pool, face.shard->v2);
     for (i = 0; i < count; i++) {
-        CENTRE_FACE(work, v0, v1, v2);
-        local->t[0] = work->centre.vx + ((velocity->vx * t) >> 12);
-        local->t[1] = work->centre.vy + ((velocity->vy * t) >> 12);
-        local->t[2] = work->centre.vz + ((velocity->vz * t) >> 12);
+        CENTER_FACE(work, v0, v1, v2);
+        local->t[0] = work->center.vx + ((velocity->vx * t) >> 12);
+        local->t[1] = work->center.vy + ((velocity->vy * t) >> 12);
+        local->t[2] = work->center.vz + ((velocity->vz * t) >> 12);
         velocity++;
         gte_CompMatrix(view, local, transform);
         gte_SetRotMatrix(transform);
         gte_SetTransMatrix(transform);
-        gte_ldv3(&work->v[0], &work->v[1], &work->v[2]);
+        gte_ldv3(&work->corners[0], &work->corners[1], &work->corners[2]);
         gte_rtpt();
         v0 = MODEL_VERTEX(pool, face.shard[1].v0);
         v1 = MODEL_VERTEX(pool, face.shard[1].v1);
@@ -229,12 +205,12 @@ void* MagicAddGlintingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
     SVECTOR* v2;
     u16 tpage;
     POLY_FT3* poly;
-    KujataShardFaceWork* work;
+    TurnedFaceWork* work;
     MATRIX* transform;
 
     SetFarColor(0, 0, 0);
     work = SHARD_WORK;
-    transform = SHARD_TRANSFORM;
+    transform = &work->matrix;
     poly = buffer;
     pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
@@ -244,15 +220,15 @@ void* MagicAddGlintingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
     v1 = MODEL_VERTEX(pool, face.shard->v1);
     v2 = MODEL_VERTEX(pool, face.shard->v2);
     for (i = 0; i < count; i++) {
-        CENTRE_FACE(work, v0, v1, v2);
-        local->t[0] = work->centre.vx + ((velocity->vx * t) >> 12);
-        local->t[1] = work->centre.vy + ((velocity->vy * t) >> 12);
-        local->t[2] = work->centre.vz + ((velocity->vz * t) >> 12);
+        CENTER_FACE(work, v0, v1, v2);
+        local->t[0] = work->center.vx + ((velocity->vx * t) >> 12);
+        local->t[1] = work->center.vy + ((velocity->vy * t) >> 12);
+        local->t[2] = work->center.vz + ((velocity->vz * t) >> 12);
         velocity++;
         gte_CompMatrix(view, local, transform);
         gte_SetRotMatrix(transform);
         gte_SetTransMatrix(transform);
-        gte_ldv3(&work->v[0], &work->v[1], &work->v[2]);
+        gte_ldv3(&work->corners[0], &work->corners[1], &work->corners[2]);
         gte_rtpt();
         v0 = MODEL_VERTEX(pool, face.shard[1].v0);
         v1 = MODEL_VERTEX(pool, face.shard[1].v1);
@@ -293,8 +269,8 @@ void* MagicAddGatheringGlints(ModelRenderDesc* desc, u_long* ot, s32 shift, void
     SVECTOR* v0;
     SVECTOR* v1;
     SVECTOR* v2;
-    KujataShardFaceWork* work = SHARD_WORK;
-    MATRIX* transform = SHARD_TRANSFORM;
+    TurnedFaceWork* work = SHARD_WORK;
+    MATRIX* transform = &work->matrix;
 
     pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
@@ -304,10 +280,10 @@ void* MagicAddGatheringGlints(ModelRenderDesc* desc, u_long* ot, s32 shift, void
         v0 = MODEL_VERTEX(pool, face.shard->v0);
         v1 = MODEL_VERTEX(pool, face.shard->v1);
         v2 = MODEL_VERTEX(pool, face.shard->v2);
-        CENTRE_FACE(work, v0, v1, v2);
-        local->t[0] = ((work->centre.vx + to->vx) * t) >> 12;
-        local->t[1] = ((work->centre.vy + to->vy) * t) >> 12;
-        local->t[2] = ((work->centre.vz + to->vz) * t) >> 12;
+        CENTER_FACE(work, v0, v1, v2);
+        local->t[0] = ((work->center.vx + to->vx) * t) >> 12;
+        local->t[1] = ((work->center.vy + to->vy) * t) >> 12;
+        local->t[2] = ((work->center.vz + to->vz) * t) >> 12;
         to += 2;
         gte_CompMatrix(view, local, transform);
         transform->m[0][0] = transform->m[1][1] = transform->m[2][2] = 0x2000;

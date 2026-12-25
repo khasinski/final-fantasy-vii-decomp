@@ -14,12 +14,6 @@
 #define FIRE_END_DEPTH 1000
 
 typedef struct {
-    SVECTOR verts[4];
-    long p;
-    long flag;
-} AlexFireWork;
-
-typedef struct {
     SVECTOR to; // also the angles of the sweep
     SVECTOR from;
     MATRIX rot;
@@ -27,7 +21,7 @@ typedef struct {
 
 extern SVECTOR g_MagicEyePos[2];
 extern ProjectWork* g_MagicBeamWork;
-extern AlexFireWork* g_MagicFireWork;
+extern QuadWork* g_MagicFireWork;
 extern AlexSweepWork* g_MagicSweepWork;
 extern POLY_G3* g_MagicBeamPoly;
 extern POLY_G4* g_MagicFirePoly;
@@ -127,16 +121,16 @@ void MagicDrawGroundFire(void) {
         depth = FIRE_END_DEPTH;
         color = 0x80;
     }
-    g_MagicFireWork->verts[0].vx = g_MagicFireWork->verts[2].vx = effect->pos.vx;
-    g_MagicFireWork->verts[0].vz = effect->pos.vz - depth;
-    g_MagicFireWork->verts[2].vz = effect->pos.vz;
-    g_MagicFireWork->verts[0].vy = g_MagicFireWork->verts[2].vy = 0;
-    g_MagicFireWork->verts[1].vx = g_MagicFireWork->verts[3].vx = effect->vel.vx;
-    g_MagicFireWork->verts[1].vz = effect->vel.vz - depth;
-    g_MagicFireWork->verts[3].vz = effect->vel.vz;
-    g_MagicFireWork->verts[1].vy = g_MagicFireWork->verts[3].vy = 0;
-    RotTransPers4(&g_MagicFireWork->verts[0], &g_MagicFireWork->verts[1], &g_MagicFireWork->verts[2],
-                  &g_MagicFireWork->verts[3], (long*)&g_MagicFirePoly->x0, (long*)&g_MagicFirePoly->x1,
+    g_MagicFireWork->corners[0].vx = g_MagicFireWork->corners[2].vx = effect->pos.vx;
+    g_MagicFireWork->corners[0].vz = effect->pos.vz - depth;
+    g_MagicFireWork->corners[2].vz = effect->pos.vz;
+    g_MagicFireWork->corners[0].vy = g_MagicFireWork->corners[2].vy = 0;
+    g_MagicFireWork->corners[1].vx = g_MagicFireWork->corners[3].vx = effect->vel.vx;
+    g_MagicFireWork->corners[1].vz = effect->vel.vz - depth;
+    g_MagicFireWork->corners[3].vz = effect->vel.vz;
+    g_MagicFireWork->corners[1].vy = g_MagicFireWork->corners[3].vy = 0;
+    RotTransPers4(&g_MagicFireWork->corners[0], &g_MagicFireWork->corners[1], &g_MagicFireWork->corners[2],
+                  &g_MagicFireWork->corners[3], (long*)&g_MagicFirePoly->x0, (long*)&g_MagicFirePoly->x1,
                   (long*)&g_MagicFirePoly->x2, (long*)&g_MagicFirePoly->x3, &g_MagicFireWork->p,
                   &g_MagicFireWork->flag);
     if (!(g_MagicFireWork->flag & GTE_CLIP_FLAGS)) {
@@ -147,12 +141,12 @@ void MagicDrawGroundFire(void) {
         AddPrim(OT_BACK, poly);
         g_MagicFirePoly++;
     }
-    g_MagicFireWork->verts[0].vz += depth;
-    g_MagicFireWork->verts[2].vz += depth;
-    g_MagicFireWork->verts[1].vz += depth;
-    g_MagicFireWork->verts[3].vz += depth;
-    RotTransPers4(&g_MagicFireWork->verts[0], &g_MagicFireWork->verts[1], &g_MagicFireWork->verts[2],
-                  &g_MagicFireWork->verts[3], (long*)&g_MagicFirePoly->x0, (long*)&g_MagicFirePoly->x1,
+    g_MagicFireWork->corners[0].vz += depth;
+    g_MagicFireWork->corners[2].vz += depth;
+    g_MagicFireWork->corners[1].vz += depth;
+    g_MagicFireWork->corners[3].vz += depth;
+    RotTransPers4(&g_MagicFireWork->corners[0], &g_MagicFireWork->corners[1], &g_MagicFireWork->corners[2],
+                  &g_MagicFireWork->corners[3], (long*)&g_MagicFirePoly->x0, (long*)&g_MagicFirePoly->x1,
                   (long*)&g_MagicFirePoly->x2, (long*)&g_MagicFirePoly->x3, &g_MagicFireWork->p,
                   &g_MagicFireWork->flag);
     if (!(g_MagicFireWork->flag & GTE_CLIP_FLAGS)) {

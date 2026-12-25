@@ -34,17 +34,6 @@ typedef struct {
 #define SPACE_FRAMES 550
 
 typedef struct {
-    VECTOR scale;
-    MATRIX mat;
-    DVECTOR screen;
-    s32 depth;
-    s32 depthCue;
-    s32 flag;
-    s32 centerX;
-    s32 centerY;
-} Vahamut0SparkWork;
-
-typedef struct {
     SVECTOR point; // first angles, then the end of the shaft
     VECTOR scale;
     MATRIX local;
@@ -55,12 +44,6 @@ typedef struct {
 // The bone of Bahamut whose matrix places what comes out of the mouth: glow, rings, sparks and beam
 #define VAHAMUT0_MOUTH_BONE 6
 #define VAHAMUT0_MOUTH_MATRIX (g_BattleModels[EFFECT_MODEL_SLOT].bones[VAHAMUT0_MOUTH_BONE].m)
-
-typedef struct {
-    SVECTOR corners[4];
-    s32 depthCue;
-    s32 flag;
-} Vahamut0SpriteWork;
 
 typedef struct {
     s32 unused00[2];
@@ -94,7 +77,7 @@ extern Vahamut0Effect g_BattleEffectSlots[];
 extern MagicParticle* g_MagicParticles;
 extern MagicParticleTask g_MagicParticleTasks[PARTICLE_COUNT];
 extern SVECTOR* g_MagicMorphWork; // the four blended vertices of a face
-extern Vahamut0SpriteWork* g_MagicSpriteWork;
+extern QuadWork* g_MagicSpriteWork;
 extern MATRIX g_MagicView;
 extern ModelRenderDesc g_MagicPlanetModel;
 extern ModelRenderDesc g_MagicCloudModel;
@@ -132,7 +115,7 @@ extern s32 g_MagicRingRest;
 extern ModelRenderDesc g_MagicGlowModel;
 extern MATRIX g_MagicGlowMat;
 extern SVECTOR g_MagicGlowPos;
-extern Vahamut0SparkWork* g_MagicSparkWork;
+extern ScreenRayWork* g_MagicSparkWork;
 extern s32 g_MagicSparkAngle;
 extern ModelRenderDesc g_MagicBallModel;
 extern ModelRenderDesc g_MagicShaftModel;

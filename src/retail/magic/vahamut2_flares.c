@@ -85,20 +85,20 @@ void MagicDrawFlares(void) {
     g_MagicFlareWork->rotation.vx = g_MagicFlareWork->rotation.vy = 0;
     g_MagicFlareWork->rotation.vz = effect->frame * 24;
     RotMatrixYXZ(&g_MagicFlareWork->rotation, &g_MagicFlareWork->matrix);
-    PLACE_MODEL(g_MagicFlareWork, effect->pos.vx, effect->pos.vy, effect->pos.vz, effect->scale);
+    PLACE_SCENE_MODEL(g_MagicFlareWork, effect->pos.vx, effect->pos.vy, effect->pos.vz, effect->scale);
     DRAW_FLARE(g_MagicFlareInnerDesc, 0x40);
     g_MagicFlareWork->rotation.vz = -g_MagicFlareWork->rotation.vz;
     RotMatrixYXZ(&g_MagicFlareWork->rotation, &g_MagicFlareWork->matrix);
-    PLACE_MODEL(g_MagicFlareWork, -effect->pos.vx, effect->pos.vy, effect->pos.vz, effect->scale);
+    PLACE_SCENE_MODEL(g_MagicFlareWork, -effect->pos.vx, effect->pos.vy, effect->pos.vz, effect->scale);
     DRAW_FLARE(g_MagicFlareInnerDesc, 0x40);
 
     g_MagicFlareWork->rotation.vz = effect->frame * 64;
     RotMatrixYXZ(&g_MagicFlareWork->rotation, &g_MagicFlareWork->matrix);
-    PLACE_MODEL(g_MagicFlareWork, effect->pos.vx, effect->pos.vy, effect->pos.vz, 0x2000);
+    PLACE_SCENE_MODEL(g_MagicFlareWork, effect->pos.vx, effect->pos.vy, effect->pos.vz, 0x2000);
     DRAW_FLARE(g_MagicFlareOuterDesc, 0);
     g_MagicFlareWork->rotation.vz = -g_MagicFlareWork->rotation.vz;
     RotMatrixYXZ(&g_MagicFlareWork->rotation, &g_MagicFlareWork->matrix);
-    PLACE_MODEL(g_MagicFlareWork, -effect->pos.vx, effect->pos.vy, effect->pos.vz, 0x2000);
+    PLACE_SCENE_MODEL(g_MagicFlareWork, -effect->pos.vx, effect->pos.vy, effect->pos.vz, 0x2000);
     DRAW_FLARE(g_MagicFlareOuterDesc, 0);
 
     AddPrims(&g_cDb->ot[0xFFE], &g_MagicFlareOt[g_MagicFlarePage][FLARE_OT_LEN - 1], g_MagicFlareOt[g_MagicFlarePage]);

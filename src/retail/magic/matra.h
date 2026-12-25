@@ -66,13 +66,6 @@ typedef struct {
     SVECTOR unused[MISSILE_UNUSED];
 } MagicMissile;
 
-typedef struct {
-    s32 target;
-    SVECTOR pos; // pad holds the radius
-    s32 launched;
-    s32 pad10;
-} MagicMatraTarget;
-
 extern MagicMatraEffect g_BattleEffectSlots[];
 extern s32 g_MagicMissileModel[];
 extern VECTOR g_MagicCasterForward; // turned like the caster, but not read
@@ -85,7 +78,7 @@ extern s16 g_MagicMissileSize;
 extern s16 g_MagicHitCount; // these two are only cleared here, Reazer counts with them
 extern s16 g_MagicMissCount;
 extern MagicMissile g_MagicMissiles[MISSILE_COUNT];
-extern MagicMatraTarget g_MagicMatraTargets[NUM_ENEMY];
+extern MagicShotTarget g_MagicMatraTargets[NUM_ENEMY];
 extern s32 g_MagicOrder[NUM_ENEMY];
 extern s32 g_MagicOrderIndex;
 extern s32 g_MagicPhase;

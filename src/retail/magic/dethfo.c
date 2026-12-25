@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "draw_model.h"
 #include "effect_data.h"
 #include "effect_prims.h"
 
@@ -56,22 +57,9 @@ void MagicDrawStarburst(void) {
     rotation.vx = effect->angleX;
     rotation.vy = effect->angleY;
     rotation.vz = effect->angleZ;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);
     model = SCRATCH_MODEL;
-    model->model = g_MagicStarburstModel;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(model, g_MagicStarburstModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     frame = effect->frame;
     if (frame < 8) {
         SCRATCH_MODEL->color = 0x1000 - (frame << 9);
@@ -239,14 +227,7 @@ void MagicStart(s32 targets, s32 caster) {
 
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
-        if ((targets >> i) & 1) {
-            count++;
-            if (count == 1) {
-                g_MagicTarget = i;
-            }
-        }
-    }
+    COUNT_TARGETS((targets >> i) & 1, g_MagicTarget);
     BattleEffectRegister(MagicBeginAnimation);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x169);
 }

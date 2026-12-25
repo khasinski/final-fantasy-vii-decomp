@@ -5,13 +5,7 @@
 // WHIRL is the same effect, but draws the sparks at any depth (TORNADO_NO_CLIP) and starts with the colour in
 // MagicDrawRibbon.
 
-// Work areas in the scratchpad
-typedef struct {
-    SVECTOR point;
-    SVECTOR angles;
-    MATRIX rotation;
-} SparkWork;
-
+// Work area in the scratchpad
 typedef struct {
     SVECTOR point;
     SVECTOR angles;
@@ -19,7 +13,7 @@ typedef struct {
     MATRIX rotation;
 } RibbonWork;
 
-#define SPARK_WORK ((SparkWork*)0x1F800000)
+#define SPARK_WORK ((VectorTurnWork*)0x1F800000)
 #define RIBBON_WORK ((RibbonWork*)0x1F800000)
 
 MagicOrbitLight* MagicAddSpark(void) {
@@ -67,9 +61,9 @@ MagicOrbitLight* MagicAddSpark(void) {
 // Moves the spark on, then draws a sprite on up to four of its last positions, but not on the newest. The older, the
 // darker.
 void MagicDrawSpark(MagicOrbitLight* trail) {
-    SVECTOR* point = &SPARK_WORK->point;
-    SVECTOR* angles = &SPARK_WORK->angles;
-    MATRIX* rotation = &SPARK_WORK->rotation;
+    SVECTOR* point = &SPARK_WORK->vector;
+    SVECTOR* angles = &SPARK_WORK->rotation;
+    MATRIX* rotation = &SPARK_WORK->matrix;
     s32 height;
     s16 radius;
     s32 old;

@@ -227,7 +227,7 @@ KujataQuadUv g_MagicLightningUv[32] = {
     {UV(192, 64), UV(255, 64), UV(192, 127), UV(255, 127)},
 };
 KujataQuadWork* g_MagicLightningQuad = (KujataQuadWork*)getScratchAddr(0);
-KujataTurnWork* g_MagicLightningTurn = (KujataTurnWork*)getScratchAddr(0);
+VectorTurnWork* g_MagicLightningTurn = (VectorTurnWork*)getScratchAddr(0);
 u16 g_MagicShardUvBase[4][3] = {
     {UV(0, 0), UV(63, 0), UV(32, 32)},
     {UV(0, 63), UV(0, 0), UV(32, 32)},
@@ -296,6 +296,6 @@ MATRIX g_MagicSummonShadowMat = {{{0x4000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x6000}
 MATRIX* g_MagicSummonShadowWork = (MATRIX*)getScratchAddr(0);
 CVECTOR g_MagicStageColors[3] = {{0, 48, 128, 0}, {128, 0, 0, 0}, {0, 0, 0, 0}};
 SVECTOR g_MagicBodyStart = {0, 0, KUJATA_SUMMON_Z};
-KujataBodyStartWork* g_MagicBodyStartWork = (KujataBodyStartWork*)getScratchAddr(0);
+RotTransWork* g_MagicBodyStartWork = (RotTransWork*)getScratchAddr(0);
 // not used
 char g_MagicUnusedTimPath[] = "j:/data/kujata/kujata2.tim";

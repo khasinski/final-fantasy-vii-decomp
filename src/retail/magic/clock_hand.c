@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "clock.h"
+#include "draw_model.h"
 
 #define HAND_DELAY 15
 
@@ -47,12 +48,7 @@ void MagicDrawClockHand(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     desc = SCRATCH_MODEL;
-    desc->model = g_MagicClockHandModel;
-    desc->flags = MODEL_DEPTH_CUE | MODEL_NO_CULL;
-    desc->uvOffset = 0;
-    desc->color = 0;
-    desc->tpage = 0;
-    desc->clut = 0;
+    SET_MODEL_DESC(desc, g_MagicClockHandModel, MODEL_DEPTH_CUE | MODEL_NO_CULL, 0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
     desc->flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
     for (i = 0; i < HAND_IMAGES; i++) {

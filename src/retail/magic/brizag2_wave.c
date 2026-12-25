@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag2.h"
+#include "draw_model.h"
 
 extern MagicIceEffect g_BattleEffectSlots[];
 
@@ -25,12 +26,7 @@ void MagicDrawWave(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicWaveModel;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicWaveModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     frame = effect->frame;
     if (frame >= 4) {
         SCRATCH_MODEL->color = (frame - 4) << 9;

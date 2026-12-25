@@ -2,6 +2,7 @@
 // Emerald Beam of Emerald WEAPON: balls of light, spheres and rays around the place that shoots, then orbs that fly to
 // the targets with a trail and explode. A ring goes out with every other orb.
 #include "wep3.h"
+#include "draw_model.h"
 #include "geometry.h"
 
 #define WAVE_FADE_FRAME 4
@@ -23,12 +24,7 @@ void MagicDrawGlow(void) {
     MATRIX view;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 4));
-    SCRATCH_MODEL->model = g_MagicGlowModel;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicGlowModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     if (effect->frame > 0) {
         SCRATCH_MODEL->color = (effect->frame - 1) * (0x1000 / 5);
     }
@@ -120,12 +116,7 @@ void MagicDrawWave(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicWaveModel;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicWaveModel, MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS, 0, 0, 0);
     if (effect->frame >= WAVE_FADE_FRAME) {
         SCRATCH_MODEL->color = (effect->frame - WAVE_FADE_FRAME) * (0x1000 / 6);
     }
@@ -199,21 +190,8 @@ void MagicDrawSphere(void) {
     rotation.vx = effect->velocity.vx;
     rotation.vy = 0;
     rotation.vz = effect->velocity.vz;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicSphereModel;
-    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->color = 0x80;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicSphereModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
     if (effect->frame >= SPHERE_FADE_FRAME) {
         SCRATCH_MODEL->color = 0x80 - (effect->frame - SPHERE_FADE_FRAME) * 16;
     }

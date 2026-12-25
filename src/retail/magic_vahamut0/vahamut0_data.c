@@ -4,9 +4,7 @@
 #include "../magic/camera_script.h"
 #include "../magic/effect_prims.h"
 #include "../magic/vahamut0.h"
-
-
-typedef struct Vahamut0WaveWork Vahamut0WaveWork; // of vahamut0_wave_sim.c
+#include "../magic/work_types.h"
 
 extern s32 g_Vahamut0PlanetModel[];
 extern s32 g_Vahamut0CloudModel[];
@@ -154,7 +152,7 @@ s16 g_MagicUnusedCameraPath[] = {
     CAM_HOLD(CAM_EYE, 100),
     CAM_END,
 };
-Vahamut0SpriteWork* g_MagicSpriteWork = (Vahamut0SpriteWork*)getScratchAddr(192);
+QuadWork* g_MagicSpriteWork = (QuadWork*)getScratchAddr(192);
 ModelRenderDesc g_MagicPlanetModel = {g_Vahamut0PlanetModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicCloudModel = {
     g_Vahamut0CloudModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
@@ -220,7 +218,7 @@ ModelRenderDesc g_MagicGlowModel = {
 MATRIX g_MagicGlowMat = {0};
 SVECTOR g_MagicGlowPos = {0, 150, -750};
 SVECTOR g_MagicTriVerts[3] = {{0, 0, 0}, {-50, 400, 0}, {50, 400, 0}};
-Vahamut0SparkWork* g_MagicSparkWork = (Vahamut0SparkWork*)getScratchAddr(0);
+ScreenRayWork* g_MagicSparkWork = (ScreenRayWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicShaftModel = {
     g_Vahamut0ShaftModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
@@ -269,7 +267,7 @@ CVECTOR g_MagicWaveBaseColor = {128, 128, 128, PRIM_POLY_GT4 | PRIM_TRANS};
 s32 g_MagicWaveBuffer = 0;
 // not used
 CVECTOR g_MagicUnusedColor = {128, 128, 128, 0};
-Vahamut0WaveWork* g_MagicWaveWork = (Vahamut0WaveWork*)getScratchAddr(0);
+ScaledProjectWork* g_MagicWaveWork = (ScaledProjectWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicHitFlashModel = {
     g_Vahamut0BallModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };

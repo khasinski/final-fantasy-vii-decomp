@@ -3,14 +3,7 @@
 
 extern SVECTOR g_MagicHitPos;
 
-// Scratchpad work area
-typedef struct {
-    SVECTOR point;
-    SVECTOR rotation;
-    MATRIX matrix;
-} MagicHitWork;
-
-#define HIT_WORK ((MagicHitWork*)0x1F800000)
+#define HIT_WORK ((VectorTurnWork*)0x1F800000)
 
 // A piece flies up or to a side, at random.
 #define SET_PIECE_VELOCITY(piece)                                                                                      \
@@ -30,7 +23,7 @@ void MagicUpdateHit(void) {
     SVECTOR direction;
     MagicWaveEffect* effect = CURRENT_DETACHED;
     MagicWaveEffect* child;
-    SVECTOR* point = &HIT_WORK->point;
+    SVECTOR* point = &HIT_WORK->vector;
     SVECTOR* rotation = &HIT_WORK->rotation;
     MATRIX* matrix = &HIT_WORK->matrix;
     MagicPiece* piece;

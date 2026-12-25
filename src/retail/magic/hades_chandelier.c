@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
+#include "draw_model.h"
 
 #define CHANDELIER_FADE_IN 12 // frames
 
@@ -38,12 +39,7 @@ void MagicDrawChandelier(void) {
     SetTransMatrix(&g_MagicChandelierMat);
 
     desc = SCRATCH_MODEL;
-    desc->model = g_MagicChandelierModel;
-    desc->flags = MODEL_DEPTH_CUE;
-    desc->uvOffset = 0;
-    desc->color = 0;
-    desc->tpage = BLEND_ADD;
-    desc->clut = 0;
+    SET_MODEL_DESC(desc, g_MagicChandelierModel, MODEL_DEPTH_CUE, 0, BLEND_ADD, 0);
     if (slot->frame < CHANDELIER_FADE_IN) {
         desc->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
         desc->color = 0x1000 - slot->frame * (0x1000 / CHANDELIER_FADE_IN);

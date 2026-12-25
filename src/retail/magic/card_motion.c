@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "card.h"
+#include "draw_model.h"
 
 // A task is still drawn in the frame DRAW_FRAMES, TURN_FRAMES or STRIKE_FRAMES, and ends with it.
 #define DRAW_FRAMES 18
@@ -11,12 +12,7 @@
 #define STRIKE_FADE_FRAME 12
 
 #define DESCRIBE_CARD(desc)                                                                                            \
-    (desc)->model = g_MagicCardModel;                                                                                  \
-    (desc)->flags = 0;                                                                                                 \
-    (desc)->uvOffset = 0;                                                                                              \
-    (desc)->color = 128;                                                                                               \
-    (desc)->tpage = BLEND_ADD;                                                                                         \
-    (desc)->clut = 0
+    SET_MODEL_DESC(desc, g_MagicCardModel, 0, 128, BLEND_ADD, 0)
 
 // Swing the card from the feet of the caster forwards and up, then accelerate it upwards.
 void MagicCardDraw(void) {
@@ -136,15 +132,7 @@ void MagicCardStrike(void) {
     angles.vx = 0;
     angles.vy = effect->yaw;
     angles.vz = 2048;
-    RotMatrix(&angles, &transform);
-    transform.t[0] = effect->pos.vx;
-    transform.t[1] = effect->pos.vy;
-    transform.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->scale;
-    ScaleMatrix(&transform, &scale);
-    CompMatrix(&g_BattleWorldView.m, &transform, &transform);
-    SetRotMatrix(&transform);
-    SetTransMatrix(&transform);
+    PLACE_MODEL(angles, transform, scale, effect->pos, effect->scale);
     desc = SCRATCH_MODEL;
     DESCRIBE_CARD(desc);
     if (effect->frame >= STRIKE_FADE_FRAME) {

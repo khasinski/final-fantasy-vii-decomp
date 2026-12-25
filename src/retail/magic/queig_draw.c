@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "queig.h"
+#include "draw_model.h"
 
 // BREAK_ALL is the larger rock of queig_draw_all.c.
 #ifdef BREAK_ALL
@@ -49,12 +50,7 @@ void DRAW_ROCK(void) {
         CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
-        SCRATCH_MODEL->model = g_MagicRockModel;
-        SCRATCH_MODEL->flags = 0;
-        SCRATCH_MODEL->uvOffset = 0;
-        SCRATCH_MODEL->color = 0x80;
-        SCRATCH_MODEL->tpage = 0;
-        SCRATCH_MODEL->clut = 0;
+        SET_MODEL_DESC(SCRATCH_MODEL, g_MagicRockModel, 0, 0x80, 0, 0);
         g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {
         ROCK_WORK->model = g_MagicRockModel;

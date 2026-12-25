@@ -20,11 +20,6 @@ typedef struct {
 } MagicThrowEffect;
 
 typedef struct {
-    SVECTOR pos;
-    MATRIX matrix;
-} MagicScratch;
-
-typedef struct {
     SVECTOR from;
     SVECTOR to;
 } MagicThrowPath;
@@ -33,7 +28,7 @@ extern MagicThrowEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicItem;
 extern ModelRenderDesc g_MagicShadow;
 extern MATRIX g_MagicShadowMatrix;
-extern MagicScratch* g_MagicScratch;
+extern VectorWork* g_MagicScratch;
 extern MagicThrowPath* g_MagicThrowPath;
 extern s32* g_MagicItemModel;
 extern s32 g_MagicItem0[];
@@ -66,10 +61,10 @@ START_ITEM(7)
 #define SPAWN_FLOOR_SPARKLES(effect, angle, i)                                                                         \
     for (i = 0; i < FLOOR_SPARKLES; i++) {                                                                             \
         angle = (i << 12) / FLOOR_SPARKLES + rand() % (0x1000 / FLOOR_SPARKLES);                                       \
-        g_MagicScratch->pos.vx = effect->pos.vx + ((rsin(angle) * 100) >> 12);                                         \
-        g_MagicScratch->pos.vy = 0;                                                                                    \
-        g_MagicScratch->pos.vz = effect->pos.vz + ((rcos(angle) * 100) >> 12);                                         \
-        BattleSpawnSparkleEffect(&g_MagicScratch->pos, 0x1000, 0x1000);                                                \
+        g_MagicScratch->vector.vx = effect->pos.vx + ((rsin(angle) * 100) >> 12);                                      \
+        g_MagicScratch->vector.vy = 0;                                                                                 \
+        g_MagicScratch->vector.vz = effect->pos.vz + ((rcos(angle) * 100) >> 12);                                      \
+        BattleSpawnSparkleEffect(&g_MagicScratch->vector, 0x1000, 0x1000);                                             \
     }
 
 // Flies to its place, bounces once, lies there and fades.

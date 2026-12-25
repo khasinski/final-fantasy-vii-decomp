@@ -113,7 +113,7 @@ void MagicDrawStreak(MagicParticle* streak) {
 // up to 168 would be needed, more than PARTICLE_COUNT. MagicAddParticle then returns NULL, and the particle is written
 // to address 0.
 void MagicSpawnParticles(void) {
-    MagicJakiEffect* effect = CURRENT_EFFECT;
+    EffectPosSlot* effect = CURRENT_EFFECT;
     MagicParticle* particle;
     SVECTOR* vector = &((VectorWork*)0x1F800000)->vector; // rotation, then the way of a frame, outwards
     MATRIX* matrix = &((VectorWork*)0x1F800000)->matrix;
@@ -137,8 +137,8 @@ void MagicSpawnParticles(void) {
 }
 
 void MagicUpdateTarget(void) {
-    MagicJakiEffect* effect = CURRENT_EFFECT;
-    MagicJakiEffect* spawner;
+    EffectPosSlot* effect = CURRENT_EFFECT;
+    EffectPosSlot* spawner;
 
     if (effect->frame == 0) {
         spawner = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnParticles)];

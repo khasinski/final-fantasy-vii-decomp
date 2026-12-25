@@ -4,11 +4,10 @@
 #include "../magic/camera_script.h"
 #include "../magic/effect_prims.h"
 #include "../magic/tupon.h"
+#include "../magic/whirlwind.h"
 
 typedef struct TuponFlipWork TuponFlipWork;
 typedef struct TuponHoleWork TuponHoleWork;
-typedef struct TuponTubeDrawWork TuponTubeDrawWork;
-typedef struct TuponTubeSwayWork TuponTubeSwayWork;
 
 extern s32 g_TuponSpiralModel[];
 extern s32 g_TuponWhirlModel[];
@@ -143,12 +142,12 @@ SVECTOR g_MagicOriginPos = {0, -3300, 2000};
 // not used
 void* g_MagicUnusedCloudWork = (void*)getScratchAddr(0);
 s32 g_MagicTubeFlip = 0;
-TuponTubeDrawWork* g_MagicTubeDrawWork = (TuponTubeDrawWork*)getScratchAddr(0);
+WhirlwindWork* g_MagicTubeDrawWork = (WhirlwindWork*)getScratchAddr(0);
 SVECTOR g_MagicTubeSway = {0, 0, 0};
 SVECTOR g_MagicTubeSwayDrift = {0, 0, 0};
 // not used
 SVECTOR g_MagicUnusedDrift = {500, 0, 0};
-TuponTubeSwayWork* g_MagicTubeSwayWork = (TuponTubeSwayWork*)getScratchAddr(0);
+WhirlwindSwayWork* g_MagicTubeSwayWork = (WhirlwindSwayWork*)getScratchAddr(0);
 // not used
 void* g_MagicUnusedTubeWork = (void*)getScratchAddr(0);
 MATRIX g_MagicWaveBaseMat = {{{-0x200, 0, 0}, {0, 0, 0x200}, {0, 0x200, 0}}, {0, -875, 0x2000}};

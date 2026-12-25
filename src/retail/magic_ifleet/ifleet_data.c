@@ -3,9 +3,7 @@
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
 #include "../magic/ifleet.h"
-
-typedef struct IfleetFlightWork IfleetFlightWork; // of ifleet.c
-typedef struct IfleetMouthWork IfleetMouthWork; // of ifleet.c
+#include "../magic/work_types.h"
 
 extern u_long g_IfleetTexture[];
 extern s32 g_IfleetGroundBurstModel[];
@@ -150,7 +148,7 @@ RECT g_MagicHeatTextureRect = {1022, 255, 2, 1};
 // Two black texels with the transparency bit
 u_long g_MagicHeatTexture[1] = {0x80008000};
 SVECTOR g_MagicIfritPos = {0, 0, 0};
-IfleetFlightWork* g_MagicFlightWork = (IfleetFlightWork*)getScratchAddr(0);
+RotTransWork* g_MagicFlightWork = (RotTransWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicFireball = {g_IfleetChargeModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 SVECTOR g_MagicFireballAngles = {0x100, 0x800, 0};
 VECTOR g_MagicFireballScale = {0x400, 0x400, 0x100};
@@ -164,4 +162,4 @@ SpriteRenderDesc g_MagicBreath = {&g_IfleetBreathAnim, {128, 128, 128, SPRITE_PO
 SVECTOR* g_MagicBreathWork = (SVECTOR*)getScratchAddr(0);
 SVECTOR g_MagicBreathVelocities[2] = {{-10, 0, -10}, {20, 0, -30}};
 SVECTOR g_MagicMouthOffset = {0, 150, 0};
-IfleetMouthWork* g_MagicMouthWork = (IfleetMouthWork*)getScratchAddr(0);
+PlaceWork* g_MagicMouthWork = (PlaceWork*)getScratchAddr(0);

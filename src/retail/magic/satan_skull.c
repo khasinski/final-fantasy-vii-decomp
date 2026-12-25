@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "satan.h"
+#include "draw_model.h"
 #include "satan_ground.h"
+#include "vertex_morph.h"
 
 void MagicCopySkullVerts(SVECTOR* src) {
     s32 i;
@@ -10,26 +12,13 @@ void MagicCopySkullVerts(SVECTOR* src) {
     }
 }
 
-void MagicDiffSkullVerts(SVECTOR* a, SVECTOR* b, SVECTOR* out) {
-    s32 i;
-
-    for (i = 0; i < SKULL_VERTICES; i++) {
-        out[i].vx = b[i].vx - a[i].vx;
-        out[i].vy = b[i].vy - a[i].vy;
-        out[i].vz = b[i].vz - a[i].vz;
-    }
-}
+void MagicDiffSkullVerts(SVECTOR* a, SVECTOR* b, SVECTOR* out) { GetShapeChange(a, b, out, SKULL_VERTICES); }
 
 // Not used: the scene calls MagicAddGround itself.
 void MagicDrawSkull(void) {
     ModelRenderDesc* desc = SCRATCH_MODEL;
 
-    desc->model = g_MagicSkullModel;
-    desc->flags = MODEL_DEPTH_CUE;
-    desc->uvOffset = 0;
-    desc->color = 0;
-    desc->tpage = BLEND_ADD;
-    desc->clut = 0;
+    SET_MODEL_DESC(desc, g_MagicSkullModel, MODEL_DEPTH_CUE, 0, BLEND_ADD, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
 }
 

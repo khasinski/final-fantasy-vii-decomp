@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut2.h"
 
-extern Vahamut2RayWork* g_MagicRayWork;
+extern ScreenRayWork* g_MagicRayWork;
 extern s32 g_MagicRayAngle;
 extern ModelRenderDesc g_MagicRingDesc;
 extern ScaleWork* g_MagicRingWork;

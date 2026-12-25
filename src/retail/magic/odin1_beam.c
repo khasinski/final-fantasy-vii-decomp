@@ -2,19 +2,11 @@
 #include "odin1.h"
 #include "effect_prims.h"
 
-typedef struct {
-    MATRIX matrix;
-    VECTOR scale;
-    s32 depth;
-    long p;
-    long flag;
-} MagicBeamWork;
-
 extern SVECTOR g_MagicBeamCorners[4];
-extern MagicBeamWork* g_MagicBeamWork; // in the scratchpad
+extern ScaledProjectWork* g_MagicBeamWork; // in the scratchpad
 extern s32 g_MagicBeamTilt;
 extern SVECTOR g_MagicRayCorners[3];
-extern MagicBeamWork* g_MagicRayWork; // in the scratchpad
+extern ScaledProjectWork* g_MagicRayWork; // in the scratchpad
 
 // A beam of light that shines down from the hole in the clouds, brightest at its lower end. The start frame is the
 // frame of the act in which the beam starts: none outlives the act.
@@ -51,7 +43,7 @@ void MagicDrawBeam(void) {
     CompMatrix(&g_MagicView, &g_MagicBeamWork->matrix, &g_MagicBeamWork->matrix);
     SetRotMatrix(&g_MagicBeamWork->matrix);
     SetTransMatrix(&g_MagicBeamWork->matrix);
-    g_MagicBeamWork->depth = RotAverage4(
+    g_MagicBeamWork->otz = RotAverage4(
         &g_MagicBeamCorners[0], &g_MagicBeamCorners[1], &g_MagicBeamCorners[2], &g_MagicBeamCorners[3],
         (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &g_MagicBeamWork->p,
         &g_MagicBeamWork->flag);
@@ -104,7 +96,7 @@ void MagicDrawRay(void) {
     SetTransMatrix(&g_MagicRayWork->matrix);
     g_MagicRayCorners[1].vz = -effect->width;
     g_MagicRayCorners[2].vz = effect->width;
-    g_MagicRayWork->depth = RotTransPers3(
+    g_MagicRayWork->otz = RotTransPers3(
         &g_MagicRayCorners[0], &g_MagicRayCorners[1], &g_MagicRayCorners[2], (long*)&poly->x0, (long*)&poly->x1,
         (long*)&poly->x2, &g_MagicRayWork->p, &g_MagicRayWork->flag);
     if (!(g_MagicRayWork->flag & GTE_CLIP_FLAGS)) {

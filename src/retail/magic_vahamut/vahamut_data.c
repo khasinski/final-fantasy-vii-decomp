@@ -2,10 +2,10 @@
 // The descriptors and settings of the effect vahamut, after its pictures and models.
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
+#include "../magic/work_types.h"
 
 typedef struct MagicBeamWork MagicBeamWork; // of vahamut_beam.c
 typedef struct MagicHaloWork MagicHaloWork; // of vahamut_beam.c
-typedef struct VahamutLineWork VahamutLineWork; // of vahamut_charge.c
 
 extern s32 g_VahamutSkyModel[];
 extern s32 g_VahamutGlowModel[];
@@ -155,7 +155,7 @@ SpriteRenderDesc g_MagicBlast = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicCharge = {
     g_VahamutChargeModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-VahamutLineWork* g_MagicLineWork = (VahamutLineWork*)getScratchAddr(0);
+LineWork* g_MagicLineWork = (LineWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicPillar = {g_VahamutPillarModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicStorm = {g_VahamutStormModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 SVECTOR g_MagicPillarAngle = {0, 0, 0};

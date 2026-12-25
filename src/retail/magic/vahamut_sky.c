@@ -194,8 +194,8 @@ void MagicSetRotation(SVECTOR* rot, MATRIX* matrix) {
 
 // The ring around a burst: spreads more and more slowly and fades in the last 5 frames.
 void MagicDrawRing(void) {
-    MATRIX* matrix = SCRATCH(MATRIX, 0);
-    VECTOR* scale = SCRATCH(VECTOR, 0x20);
+    MATRIX* matrix = SCRATCH_MATRIX;
+    VECTOR* scale = SCRATCH_SCALE;
     VahamutEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 

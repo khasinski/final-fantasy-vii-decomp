@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "beam.h"
+#include "draw_model.h"
 #include "attack_target.h"
 #include "geometry.h"
 
@@ -146,12 +147,7 @@ void MagicDrawBeam(void) {
     if (g_MagicYellow) {
         model = g_MagicBeamYellow;
     }
-    SCRATCH_MODEL->model = model;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, model, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     if (effect->frame >= BEAM_FADE_FRAME) {
         SCRATCH_MODEL->color = (effect->frame - BEAM_FADE_FRAME) * LEVEL_STEP;
     }
@@ -179,12 +175,7 @@ void MagicDrawGlow(void) {
     if (g_MagicYellow) {
         model = g_MagicGlowYellow;
     }
-    desc->model = model;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(desc, model, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     if (effect->frame < GLOW_FADE_IN) {
         SCRATCH_MODEL->color = 0x1000 - effect->frame * LEVEL_STEP;
     } else if (effect->frame >= GLOW_FADE_FRAME) {
@@ -295,12 +286,6 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
-    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
-        if ((targets >> i) & 1) {
-            if (++count == 1) {
-                g_MagicFirstTarget = i;
-            }
-        }
-    }
+    COUNT_TARGETS((targets >> i) & 1, g_MagicFirstTarget);
     g_MagicCaster = caster;
 }

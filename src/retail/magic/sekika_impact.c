@@ -5,11 +5,11 @@
 extern SpriteRenderDesc g_MagicBeamImpact;
 
 // Defined in sekika_impact_table.c.
-extern const BeamImpactAnims g_MagicBeamImpactAnims;
+extern const SpriteAnimPair g_MagicBeamImpactAnims; // a flash, then a cloud that fades
 
 // The spark at the end of a beam plays two animations, one after the other.
 void MagicDrawImpact(void) {
-    BeamImpactAnims table = g_MagicBeamImpactAnims;
+    SpriteAnimPair table = g_MagicBeamImpactAnims;
     MagicStoneEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2400, 0);

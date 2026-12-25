@@ -54,7 +54,7 @@ extern ModelRenderDesc g_MagicGlow;
 
 void MagicDrawSmoke(void) {
 #ifdef RETAIL_JP
-    MagicSmokeAnims smoke = g_MagicSmokeAnims; // each frame copies the table to the stack
+    SpriteAnimPair smoke = g_MagicSmokeAnims; // each frame copies the table to the stack
 #endif
     MagicMeteorEffect* effect = CURRENT_EFFECT;
 

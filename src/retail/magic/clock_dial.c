@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "clock.h"
+#include "draw_model.h"
 
 #define DIAL_DELAY 3
 
@@ -42,12 +43,7 @@ void MagicDrawClockDial(void) {
     CompMatrix(&g_BattleWorldView.m, &m, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    SCRATCH_MODEL->model = g_MagicClockDialModel;
-    SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 128;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicClockDialModel, MODEL_NO_CULL | MODEL_SEMI_TRANS, 128, BLEND_ADD, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= CLOCK_FRAMES) {
         effect->startFrame = EFFECT_DONE;

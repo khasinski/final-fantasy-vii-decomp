@@ -12,13 +12,6 @@
 #define ATTACK_FRAMES 30
 
 typedef struct {
-    s16 active;
-    s16 frame;
-    SVECTOR p0;
-    SVECTOR p1;
-} Laser2Trail;
-
-typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
@@ -33,7 +26,7 @@ typedef struct {
 
 extern Laser2BeamEffect g_BattleEffectSlots[];
 extern s16 g_MagicLaserDir; // -1 when the target is on the side of the smaller z
-extern Laser2Trail g_MagicTrails[TRAIL_COUNT];
+extern MagicTrailPiece g_MagicTrails[TRAIL_COUNT];
 extern u_long g_MagicTimData[];
 
 void MagicDrawMuzzle(void);

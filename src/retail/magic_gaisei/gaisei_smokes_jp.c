@@ -7,5 +7,5 @@
 extern SpriteAnim g_GaiseiFlameAnim;
 extern SpriteAnim g_GaiseiSmokeAnim;
 
-MagicSmokeAnims g_MagicSmokeAnims = {{&g_GaiseiFlameAnim, &g_GaiseiSmokeAnim}};
+SpriteAnimPair g_MagicSmokeAnims = {{&g_GaiseiFlameAnim, &g_GaiseiSmokeAnim}};
 #endif

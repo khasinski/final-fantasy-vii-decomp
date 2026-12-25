@@ -333,14 +333,15 @@ void MagicStartRingSparks(void) {
     }
 }
 
-void MagicStartBlast(void) {
+// Starts a task after a delay and clears the particles of the blast.
+static inline void StartBlastParticles(void (*task)(void)) {
     EffectSlot* slot;
     s32 i;
 
     if (!g_BattlePaused) {
         slot = &CURRENT_EFFECT->base;
         if (slot->frame == START_DELAY) {
-            BattleEffectRegister(MagicUpdateBlast);
+            BattleEffectRegister(task);
             for (i = BLAST_PARTICLE_COUNT - 1; i >= 0; i--) {
                 g_MagicParticles->blast[i].active = 0;
             }
@@ -349,22 +350,9 @@ void MagicStartBlast(void) {
         slot->frame++;
     }
 }
+
+void MagicStartBlast(void) { StartBlastParticles(MagicUpdateBlast); }
 
 // Original bug: clears the particles of the blast instead of the sparks. Those share the memory of the dust, which has
 // gone by then: `active` of a cloud lies where a spark has `frame`.
-void MagicStartStageSparks(void) {
-    EffectSlot* slot;
-    s32 i;
-
-    if (!g_BattlePaused) {
-        slot = &CURRENT_EFFECT->base;
-        if (slot->frame == START_DELAY) {
-            BattleEffectRegister(MagicUpdateStageSparks);
-            for (i = BLAST_PARTICLE_COUNT - 1; i >= 0; i--) {
-                g_MagicParticles->blast[i].active = 0;
-            }
-            slot->startFrame = EFFECT_DONE;
-        }
-        slot->frame++;
-    }
-}
+void MagicStartStageSparks(void) { StartBlastParticles(MagicUpdateStageSparks); }

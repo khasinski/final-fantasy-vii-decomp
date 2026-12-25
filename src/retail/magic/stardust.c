@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
+#include "draw_model.h"
 #include "effect_prims.h"
 #include <psxsdk/inline_c.h>
 
@@ -134,12 +135,7 @@ void MagicDrawShootingStar(void) {
     ScaleMatrix(&view, &scale);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    SCRATCH_MODEL->model = g_MagicShootingStarModel;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicShootingStarModel, MODEL_DEPTH_CUE, 0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, &g_cDb->ot[0xFFE], 0, g_MagicPrimBuffer);
     if (effect->frame >= 20) {
         effect->startFrame = EFFECT_DONE;
@@ -233,21 +229,8 @@ void MagicDrawRing(void) {
     rotation.vx = 0;
     rotation.vy = 0;
     rotation.vz = 0;
-    RotMatrix(&rotation, &view);
-    view.t[0] = effect->pos.vx;
-    view.t[1] = effect->pos.vy;
-    view.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&view, &scale);
-    CompMatrix(&g_BattleWorldView.m, &view, &view);
-    SetRotMatrix(&view);
-    SetTransMatrix(&view);
-    SCRATCH_MODEL->model = g_MagicRingModel;
-    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS | MODEL_DEPTH_CUE;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    PLACE_MODEL(rotation, view, scale, effect->pos, effect->size);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicRingModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, 0);
     if (effect->frame >= 4) {
         SCRATCH_MODEL->color = (effect->frame - 4) * 0x200;
     }

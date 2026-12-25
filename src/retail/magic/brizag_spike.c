@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag_spike.h"
+#include "draw_model.h"
 
 // The spikes of ice of brizag and brizag2.
 #define SPIKE_FADE_FRAMES 6
@@ -43,12 +44,7 @@ void MagicDrawSpike(void) {
     MagicIceEffect* effect = CURRENT_EFFECT;
 
     PLACE_SPIKE();
-    SCRATCH_MODEL->model = g_MagicSpikeModel;
-    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->color = 0x80;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicSpikeModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;
@@ -72,12 +68,7 @@ void MagicDrawFadingSpike(void) {
 
     PLACE_SPIKE();
     level = 0x80;
-    SCRATCH_MODEL->model = g_MagicSpikeModel;
-    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = level;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicSpikeModel, MODEL_SEMI_TRANS, level, BLEND_ADD, 0);
     if (effect->frame >= effect->duration) {
         SCRATCH_MODEL->color = level - (effect->frame - effect->duration) * 21;
     }

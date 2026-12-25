@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "draw_model.h"
 #include "effect_prims.h"
 #include "model_prims.h"
 #include "spad_stack.h"
@@ -147,12 +148,7 @@ void MagicDrawSpark(void) {
     }
     size = effect->size * g_MagicSparkSizes[effect->frame];
     BattleSetBillboardMatrix(&effect->pos, (s16)(size >> 12), -(size >> 14));
-    SCRATCH_MODEL->model = g_MagicSparkModel;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicSparkModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 4) {
         effect->startFrame = EFFECT_DONE;

@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_TIFA_H
 
 #include "tifa_effect.h"
+#include "draw_model.h"
 #include "geometry.h"
 #include "attack_target.h"
 
@@ -28,18 +29,13 @@ typedef struct {
     s32 edge;
 } TifaDiscColor;
 
-typedef union {
-    CVECTOR rgb;
-    s32 word;
-} TifaColor;
-
 // Colour of a trail: from `color` at the oldest point to `far` at the newest. The other two are those at both ends of
 // the current segment.
 typedef struct {
-    TifaColor far;
-    TifaColor color;
-    TifaColor cur;
-    TifaColor prev;
+    ColorWord far;
+    ColorWord color;
+    ColorWord cur;
+    ColorWord prev;
 } TifaTrailColor;
 
 typedef struct {
@@ -112,30 +108,9 @@ typedef struct {
 #define TIFA_OTHER_HAND 28
 #define TIFA_HAND 32 // the one that strikes
 
-// Sets the turn, the place and the size of a model.
-#define PLACE_MODEL(rot, mat, scale, place, size)                                                                      \
-    RotMatrix(&rot, &mat);                                                                                             \
-    mat.t[0] = place.vx;                                                                                               \
-    mat.t[1] = place.vy;                                                                                               \
-    mat.t[2] = place.vz;                                                                                               \
-    scale.vx = scale.vy = scale.vz = size;                                                                             \
-    ScaleMatrix(&mat, &scale);                                                                                         \
-    CompMatrix(&g_BattleWorldView.m, &mat, &mat);                                                                      \
-    SetRotMatrix(&mat);                                                                                                \
-    SetTransMatrix(&mat)
-
 // How far an effect with a fadeStart has faded, up to full.
 #define FADE_PROGRESS(effect, full)                                                                                    \
     ((full) / ((effect)->duration - (effect)->fadeStart) * ((effect)->frame - (effect)->fadeStart))
-
-// The level is the brightness, with MODEL_DEPTH_CUE how much of the far colour the model takes on.
-#define SET_MODEL_DESC(data, renderFlags, level, page, palette)                                                        \
-    SCRATCH_MODEL->model = data;                                                                                       \
-    SCRATCH_MODEL->flags = renderFlags;                                                                                \
-    SCRATCH_MODEL->uvOffset = 0;                                                                                       \
-    SCRATCH_MODEL->color = level;                                                                                      \
-    SCRATCH_MODEL->tpage = page;                                                                                       \
-    SCRATCH_MODEL->clut = palette
 
 extern s32 g_MagicTargetMask;
 extern SVECTOR g_MagicCasterPos;

@@ -2,13 +2,7 @@
 #include "s_beam.h"
 #include "effect_prims.h"
 
-// In the scratchpad
-typedef struct {
-    MATRIX matrix;
-    SVECTOR rotation;
-} MagicDebrisWork;
-
-#define DEBRIS_WORK ((MagicDebrisWork*)0x1F800000)
+#define DEBRIS_WORK ((MatrixTurnWork*)0x1F800000)
 
 // A piece that flies away from the impact. Its slot holds the speed in rot and the turn in one frame in scale (X) and
 // depthBias (Y).

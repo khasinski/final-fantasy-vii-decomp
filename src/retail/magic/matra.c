@@ -63,8 +63,8 @@ void MagicUpdateMatra(void) {
             j = n >> 1;
             j *= j;
             k = n * 2;
-            g_MagicMatraTargets[target].launched++;
-            if (g_MagicMatraTargets[target].launched == 1 || g_MagicMatraTargets[target].launched == 4) {
+            g_MagicMatraTargets[target].shots++;
+            if (g_MagicMatraTargets[target].shots == 1 || g_MagicMatraTargets[target].shots == 4) {
                 child->pos.vy = 1;
             } else {
                 child->pos.vy = 0;
@@ -101,7 +101,7 @@ void MagicUpdateMatra(void) {
             if (g_MagicOrderIndex >= g_MagicTargetCount) {
                 n = 0;
                 for (i = 0; i < g_MagicTargetCount; i++) {
-                    if (g_MagicMatraTargets[i].launched >= MISSILES_PER_TARGET) {
+                    if (g_MagicMatraTargets[i].shots >= MISSILES_PER_TARGET) {
                         n++;
                     }
                 }
@@ -141,7 +141,7 @@ void MagicBeginAnimation(void) {
             radius = MAX_UNIT_RADIUS_SMALL;
         }
         g_MagicMatraTargets[i].pos.pad = radius;
-        g_MagicMatraTargets[i].launched = 0;
+        g_MagicMatraTargets[i].shots = 0;
     }
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMatra)].next = 0;
     BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicOrigin);

@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.7.2
 //! JP: PSYQ=3.3 CC1=2.6.3
 #include "garyu.h"
+#include "draw_model.h"
 
 #define BURST_COUNT 48
 #define LIFT_FRAMES 35
@@ -298,12 +299,7 @@ void MagicDrawFlash(void) {
     BattleSetMatrixPosition(&effect->pos, -(effect->size >> 3), &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicFlashModel;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicFlashModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= FLASH_FRAMES - 1) {
         effect->startFrame = EFFECT_DONE;
@@ -334,12 +330,7 @@ void MagicDrawCharge(void) {
     BattleSetMatrixPosition(&effect->pos, -(effect->size >> 3), &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicChargeModel;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicChargeModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 12) {
         effect->startFrame = EFFECT_DONE;

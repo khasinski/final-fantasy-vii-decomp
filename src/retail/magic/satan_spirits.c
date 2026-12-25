@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "satan.h"
+#include "draw_model.h"
 #include "satan_ground.h"
 #include "geometry.h"
 
@@ -212,12 +213,7 @@ void MagicDrawGlows(void) {
     PULL_CLOSER(right);
     SetRotMatrix(&m);
     desc = SCRATCH_MODEL;
-    desc->model = g_MagicGlowModel;
-    desc->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    desc->uvOffset = 0;
-    desc->color = 0;
-    desc->tpage = 0;
-    desc->clut = 0;
+    SET_MODEL_DESC(desc, g_MagicGlowModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     SetFarColor(0, 0, 0);
     // The original copies the whole vector, pad included, and so runs into the scale.
     *(VECTOR*)m.t = left;

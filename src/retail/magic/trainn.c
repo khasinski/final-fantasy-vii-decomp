@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "draw_model.h"
 
 typedef struct {
     s16 startFrame;
@@ -43,12 +44,7 @@ extern s32 g_MagicTargets;
     SetRotMatrix(&matrix);                                                                                             \
     SetTransMatrix(&matrix);                                                                                           \
     model = SCRATCH_MODEL;                                                                                             \
-    model->model = g_MagicPyramid;                                                                                     \
-    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;                                                                           \
-    SCRATCH_MODEL->uvOffset = 0;                                                                                       \
-    SCRATCH_MODEL->color = 0x80;                                                                                       \
-    SCRATCH_MODEL->tpage = BLEND_ADD;                                                                                  \
-    SCRATCH_MODEL->clut = 0;                                                                                           \
+    SET_MODEL_DESC(model, g_MagicPyramid, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);                                       \
     if (effect->frame >= FADE_START) {                                                                                 \
         SCRATCH_MODEL->color -= (effect->frame - FADE_START) * 10;                                                     \
         if (SCRATCH_MODEL->color < 0) {                                                                                \

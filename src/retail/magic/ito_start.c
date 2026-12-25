@@ -18,7 +18,7 @@ void MagicGetThreadEnd(MagicThreadEffect* thread, SVECTOR* pos) {
 // Leaves a line behind in every frame.
 void MagicUpdateThread(void) {
     MagicThreadEffect* effect = CURRENT_EFFECT;
-    MagicThreadLine* line;
+    MagicTrailPiece* line;
     SVECTOR unused[2]; // the original reserves this space
 
     if (g_BattlePaused) {
@@ -132,6 +132,6 @@ void MagicStart(s32 targets, s32 caster) {
     MagicAnimationRegister(targets, caster, 4, MagicSpawnSpit);
     BattlePlaySoundAtActor(0x6A, caster, AKAO_PAN_CENTER);
     for (i = 0; i < LINE_COUNT; i++) {
-        g_MagicLines[i].used = 0;
+        g_MagicLines[i].active = 0;
     }
 }

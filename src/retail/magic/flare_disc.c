@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "flare_super.h"
+#include "draw_model.h"
 #include "effect_data.h"
 
 #define FLARE_DISC_RADIUS 0x120
@@ -20,15 +21,7 @@ void MagicDrawFlareDisc(void) {
     rotation.vx = 0x400;
     rotation.vy = 0;
     rotation.vz = 0;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);
     points[0].vx = -FLARE_DISC_RADIUS;
     points[0].vy = -FLARE_DISC_RADIUS;
     points[0].vz = 0;

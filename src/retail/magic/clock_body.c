@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "clock.h"
+#include "draw_model.h"
 
 extern s32 g_MagicClockBodyModel[];
 
@@ -34,12 +35,7 @@ void MagicDrawClockBody(void) {
     CompMatrix(&g_BattleWorldView.m, &m, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    SCRATCH_MODEL->model = g_MagicClockBodyModel;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicClockBodyModel, MODEL_DEPTH_CUE, 0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= CLOCK_FRAMES) {
         effect->startFrame = EFFECT_DONE;

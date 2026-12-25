@@ -4,13 +4,7 @@
 
 #define RISE_FRAMES 45
 
-// In the scratchpad
-typedef struct {
-    VECTOR world;
-    long flag;
-} MagicModelWork;
-
-extern MagicModelWork* g_MagicModelWork;
+extern RotTransWork* g_MagicModelWork; // in the scratchpad
 
 // The bird's model rises from 1000 to almost 2500 above the ground (up is negative).
 void MagicRaiseModel(void) {
@@ -27,9 +21,9 @@ void MagicRaiseModel(void) {
         effect->frame++;
         SetRotMatrix(&g_MagicLocal);
         SetTransMatrix(&g_MagicLocal);
-        RotTrans(&g_MagicModelPos, &g_MagicModelWork->world, &g_MagicModelWork->flag);
-        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vx = g_MagicModelWork->world.vx;
-        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy = g_MagicModelWork->world.vy;
-        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz = g_MagicModelWork->world.vz;
+        RotTrans(&g_MagicModelPos, &g_MagicModelWork->pos, &g_MagicModelWork->flag);
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vx = g_MagicModelWork->pos.vx;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy = g_MagicModelWork->pos.vy;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz = g_MagicModelWork->pos.vz;
     }
 }

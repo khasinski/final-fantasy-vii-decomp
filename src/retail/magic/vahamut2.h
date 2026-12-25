@@ -41,17 +41,6 @@ typedef struct {
     s16 pad1C[2];
 } Vahamut2Ray;
 
-typedef struct {
-    VECTOR scale;
-    MATRIX matrix;
-    DVECTOR xy;
-    s32 otz;
-    s32 p;
-    s32 flag;
-    s32 offsetX;
-    s32 offsetY;
-} Vahamut2RayWork;
-
 // Where the faces of the broken ground are projected
 typedef struct {
     SVECTOR corners[4];
@@ -101,7 +90,7 @@ typedef struct {
 #define FALL_WAY 5000
 
 // Loads the matrix of a turned model at a point of the world into the GTE.
-#define PLACE_MODEL(work, x, y, z, size)                                                                               \
+#define PLACE_SCENE_MODEL(work, x, y, z, size)                                                                         \
     (work)->matrix.t[0] = x;                                                                                           \
     (work)->matrix.t[1] = y;                                                                                           \
     (work)->matrix.t[2] = z;                                                                                           \
@@ -115,11 +104,11 @@ typedef struct {
 #define PROJECT_RAY(work, ray, prim, innerColor, outerColor)                                                           \
     SetRotMatrix(&g_MagicView);                                                                                        \
     SetTransMatrix(&g_MagicView);                                                                                      \
-    (work)->otz = RotTransPers(&(ray)->pos, (int*)&(work)->xy, (int*)&(work)->p, (int*)&(work)->flag);                 \
+    (work)->otz = RotTransPers(&(ray)->pos, (int*)&(work)->screen, (int*)&(work)->p, (int*)&(work)->flag);             \
     RotMatrixYXZ(&(ray)->rotation, &(work)->matrix);                                                                   \
     ReadGeomOffset(&(work)->offsetX, &(work)->offsetY);                                                                \
-    (work)->matrix.t[0] = (work)->xy.vx - (work)->offsetX;                                                             \
-    (work)->matrix.t[1] = (work)->xy.vy - (work)->offsetY;                                                             \
+    (work)->matrix.t[0] = (work)->screen.vx - (work)->offsetX;                                                         \
+    (work)->matrix.t[1] = (work)->screen.vy - (work)->offsetY;                                                         \
     (work)->matrix.t[2] = ReadGeomScreen();                                                                            \
     (work)->scale.vy = (work)->scale.vz = 0x1000;                                                                      \
     ScaleMatrix(&(work)->matrix, &(work)->scale);                                                                      \

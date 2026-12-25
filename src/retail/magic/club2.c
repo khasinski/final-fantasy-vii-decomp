@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "club2.h"
+#include "draw_model.h"
 
 #define LIGHT_FRAMES 54 // of what shines over the caster
 #define LIGHT_FADE_FRAMES 8
@@ -103,15 +104,7 @@ void MagicDrawGlow(void) {
     rotation.vx = effect->pitch;
     rotation.vy = effect->roll;
     rotation.vz = 0;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);
     model = SCRATCH_MODEL;
     model->model = g_MagicGlowModel;
     SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
@@ -147,15 +140,7 @@ void MagicDrawSwirl(void) {
     rotation.vx = effect->pitch;
     rotation.vy = 0;
     rotation.vz = effect->roll;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);
     model = SCRATCH_MODEL;
     model->model = g_MagicSwirlModels[effect->frame % 10];
     SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
@@ -191,22 +176,9 @@ void MagicDrawHalo(void) {
     rotation.vx = effect->pitch;
     rotation.vy = 0;
     rotation.vz = effect->roll;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);
     model = SCRATCH_MODEL;
-    model->model = g_MagicHaloModel;
-    SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->color = 128;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(model, g_MagicHaloModel, MODEL_NO_CULL | MODEL_SEMI_TRANS, 128, BLEND_ADD, 0);
     frame = effect->frame % 6;
     if (frame < 3) {
         SCRATCH_MODEL->color = frame * 42;

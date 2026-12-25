@@ -64,14 +64,7 @@ void MagicBeginAnimation(void) {
     s32 target;
     s32 i;
 
-    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
-        if ((1 << i) & g_MagicTargets) {
-            count++;
-            if (count == 1) {
-                target = i;
-            }
-        }
-    }
+    COUNT_TARGETS((1 << i) & g_MagicTargets, target);
     effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     ICE_WORK->model = g_MagicIce;

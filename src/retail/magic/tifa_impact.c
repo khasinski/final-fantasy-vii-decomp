@@ -15,7 +15,7 @@ void MagicDrawImpactCrown(void) {
     rot.vy = 0;
     rot.vz = 0;
     PLACE_MODEL(rot, mat, scale, effect->pos, effect->scale);
-    SET_MODEL_DESC(g_MagicImpactCrownModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicImpactCrownModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
     if (effect->frame >= effect->fadeStart) {
         SCRATCH_MODEL->color = 0x80 - FADE_PROGRESS(effect, 0x80);
     }
@@ -50,7 +50,7 @@ void MagicDrawImpactDome(void) {
     CompMatrix(&g_BattleWorldView.m, &mat, &mat);
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
-    SET_MODEL_DESC(g_MagicImpactDomeModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, effect->clut);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicImpactDomeModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, effect->clut);
     if (effect->frame >= effect->fadeStart) {
         SCRATCH_MODEL->color = 0x80 - FADE_PROGRESS(effect, 0x80);
     }

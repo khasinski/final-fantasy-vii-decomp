@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "draw_model.h"
 
 // Moonlight around every target: a steep and a wide funnel stand on the ground, open at the top, and swirls spread
 // outwards and rise from a circle at its feet.
@@ -129,15 +130,7 @@ void MagicDrawInnerFunnel(void) {
     rotation.vx = 0;
     rotation.vy = 0;
     rotation.vz = 0;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->velocity.vx;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->velocity.vx);
     model = SCRATCH_MODEL;
     picture = effect->frame;
     model->model = g_MagicInnerFunnel;
@@ -172,15 +165,7 @@ void MagicDrawOuterFunnel(void) {
     rotation.vx = 0;
     rotation.vy = 0;
     rotation.vz = 0;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->velocity.vx;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->velocity.vx);
     model = SCRATCH_MODEL;
     picture = effect->frame;
     model->model = g_MagicOuterFunnel;

@@ -14,18 +14,10 @@ typedef struct {
     CVECTOR colors[WAVE_RINGS + 1];
 } Vahamut0WaveGrid;
 
-typedef struct {
-    MATRIX mat;
-    VECTOR scale;
-    s32 depth;
-    s32 depthCue;
-    s32 flag;
-} Vahamut0WaveWork;
-
 extern Vahamut0WaveGrid* g_MagicWaveGrid;
 extern CVECTOR g_MagicWaveBaseColor;
 extern s32 g_MagicWaveBuffer;
-extern Vahamut0WaveWork* g_MagicWaveWork;
+extern ScaledProjectWork* g_MagicWaveWork;
 
 // Lays out the flat rings and both primitives of every cell, behind the particles.
 void MagicBuildWave(void) {
@@ -156,26 +148,26 @@ void MagicDrawWave(void) {
         MagicStepWave();
     }
 
-    g_MagicWaveWork->mat = g_MagicView;
+    g_MagicWaveWork->matrix = g_MagicView;
     g_MagicWaveWork->scale.vx = g_MagicWaveWork->scale.vy = g_MagicWaveWork->scale.vz =
         ((((effect->frame << 12) / 89) * 0x2000) >> 12) + 0x1000;
-    ScaleMatrix(&g_MagicWaveWork->mat, &g_MagicWaveWork->scale);
-    SetRotMatrix(&g_MagicWaveWork->mat);
+    ScaleMatrix(&g_MagicWaveWork->matrix, &g_MagicWaveWork->scale);
+    SetRotMatrix(&g_MagicWaveWork->matrix);
     SetTransMatrix(&g_MagicView);
     for (i = 0; i < WAVE_RINGS; i++) {
         for (j = 0; j < WAVE_SIDES; j++) {
             cell = &g_MagicWaveGrid->cells[i][j];
             prim = &cell->prims[g_MagicWaveBuffer];
-            g_MagicWaveWork->depth =
+            g_MagicWaveWork->otz =
                 RotAverage4(cell->corners[0], cell->corners[1], cell->corners[2], cell->corners[3], (long*)&prim->x0,
-                            (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &g_MagicWaveWork->depthCue,
+                            (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &g_MagicWaveWork->p,
                             &g_MagicWaveWork->flag);
             if (!(g_MagicWaveWork->flag & GTE_CLIP_FLAGS)) {
                 PRIM_WORD(cell->prims[g_MagicWaveBuffer].r0) = PRIM_WORD(cell->prims[g_MagicWaveBuffer].r1) =
                     PRIM_WORD(g_MagicWaveGrid->colors[i]);
                 PRIM_WORD(cell->prims[g_MagicWaveBuffer].r2) = PRIM_WORD(cell->prims[g_MagicWaveBuffer].r3) =
                     PRIM_WORD(g_MagicWaveGrid->colors[i + 1]);
-                AddPrim(&g_cDb->ot[g_MagicWaveWork->depth >> 2], &cell->prims[g_MagicWaveBuffer]);
+                AddPrim(&g_cDb->ot[g_MagicWaveWork->otz >> 2], &cell->prims[g_MagicWaveBuffer]);
             }
         }
     }

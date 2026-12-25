@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "draw_model.h"
 #include "seald.h"
 
 // The spell Shield. The pieces of a pointed crystal fly together around the target, then the whole crystal gives way
@@ -35,22 +36,9 @@ void MagicDrawGlow(void) {
     rotation.vx = effect->angleX;
     rotation.vy = effect->angleY;
     rotation.vz = effect->angleZ;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);
     model = SCRATCH_MODEL;
-    model->model = g_MagicGlowModel;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(model, g_MagicGlowModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     if (effect->frame >= 12) {
         SCRATCH_MODEL->color = (effect->frame - 12) * 0x155;
     }
@@ -77,22 +65,9 @@ void MagicDrawShield(void) {
     rotation.vx = 0;
     rotation.vy = 0;
     rotation.vz = 0;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);
     if (effect->frame >= FLIGHT_FRAMES) {
-        SCRATCH_MODEL->model = g_MagicShieldModel;
-        SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
-        SCRATCH_MODEL->color = 0x80;
-        SCRATCH_MODEL->uvOffset = 0;
-        SCRATCH_MODEL->tpage = BLEND_ADD;
-        SCRATCH_MODEL->clut = 0;
+        SET_MODEL_DESC(SCRATCH_MODEL, g_MagicShieldModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
         g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {
         SHATTER_WORK->model = g_MagicShieldModel;
@@ -172,13 +147,7 @@ void MagicStart(s32 targets, s32 caster) {
 
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
-        if ((targets >> i) & 1) {
-            if (++count == 1) {
-                g_MagicTarget = i;
-            }
-        }
-    }
+    COUNT_TARGETS((targets >> i) & 1, g_MagicTarget);
     BattleEffectRegister(MagicBeginAnimation);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x16D);
 }

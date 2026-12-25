@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "club2.h"
+#include "draw_model.h"
 
 // A spinning club flies to its place around the target, and bursts into a ring at the end or near the ground.
 void MagicDrawRock(void) {
@@ -12,21 +13,8 @@ void MagicDrawRock(void) {
     rotation.vx = effect->pitch;
     rotation.vy = 0;
     rotation.vz = effect->roll;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicRockModels[effect->velocity.pad];
-    SCRATCH_MODEL->flags = 0;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 128;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicRockModels[effect->velocity.pad], 0, 128, BLEND_ADD, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->pos.pad + 4 || effect->pos.vy >= -120) {
         ring = &CLUB_EFFECTS[BattleEffectRegister(MagicDrawRing)];

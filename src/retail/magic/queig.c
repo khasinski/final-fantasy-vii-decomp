@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "queig.h"
+#include "draw_model.h"
 #include "effect_data.h"
 
 #define RAY_RADIUS 2500 // of the models, about: `radius` of a ray is their scale
@@ -96,12 +97,7 @@ void MagicDrawRay(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicRayModels[effect->growth];
-    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0x80;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicRayModels[effect->growth], MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 16) {
         effect->startFrame = EFFECT_DONE;
@@ -233,14 +229,7 @@ void MagicBeginAnimation(void) {
     s32 target;
     s32 i;
 
-    for (count = i = 0; i < NUM_BATTLE_ACTOR; i++) {
-        if ((1 << i) & g_MagicTargets) {
-            count++;
-            if (count == 1) {
-                target = i;
-            }
-        }
-    }
+    COUNT_TARGETS((1 << i) & g_MagicTargets, target);
     effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     work = ROCK_WORK;

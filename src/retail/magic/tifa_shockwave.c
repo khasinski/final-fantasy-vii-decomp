@@ -8,10 +8,10 @@ void MagicTifaFlashRing(void) {
     TifaBlastEffect* effect = &CURRENT_EFFECT->blast;
     MATRIX* m;
     s32 fade;
-    TifaColor outer;
-    TifaColor fadedOuter;
-    TifaColor inner;
-    TifaColor fadedInner;
+    ColorWord outer;
+    ColorWord fadedOuter;
+    ColorWord inner;
+    ColorWord fadedInner;
 
     m = BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 3));
 
@@ -53,7 +53,7 @@ void MagicDrawShockwave(void) {
     rot.vy = 0;
     rot.vz = 0;
     PLACE_MODEL(rot, mat, scale, effect->pos, effect->scale);
-    SET_MODEL_DESC(g_MagicShockwaveModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicShockwaveModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     if (effect->frame >= effect->fadeStart) {
         SCRATCH_MODEL->color = FADE_PROGRESS(effect, 0x1000);
     }
@@ -79,7 +79,7 @@ void MagicDrawShockwaveDamped(void) {
     rot.vy = 0;
     rot.vz = 0;
     PLACE_MODEL(rot, mat, scale, effect->pos, effect->scale);
-    SET_MODEL_DESC(g_MagicShockwaveModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicShockwaveModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     if (effect->frame >= effect->fadeStart) {
         SCRATCH_MODEL->color = FADE_PROGRESS(effect, 0x1000);
     }

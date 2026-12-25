@@ -5,14 +5,7 @@
 #include <psxsdk/inline_c.h>
 #include <psxsdk/gtemac.h>
 
-// Work area in the scratchpad.
-typedef struct {
-    SVECTOR v[4]; // corners of the face relative to its centre; the last one is not used
-    SVECTOR centre;
-    MATRIX transform; // of the face: local, then the view
-} ScatterWork;
-
-#define SCATTER_WORK ((ScatterWork*)0x1F800300)
+#define SCATTER_WORK ((TurnedFaceWork*)0x1F800300)
 
 #ifdef RETAIL_JP
 #define SCATTER_BUCKET(ot, z) ((ot)[z])
@@ -35,8 +28,8 @@ static inline void* AddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, 
     SVECTOR* v1;
     SVECTOR* v2;
     u16 tpage;
-    ScatterWork* work = SCATTER_WORK;
-    MATRIX* transform = &work->transform;
+    TurnedFaceWork* work = SCATTER_WORK;
+    MATRIX* transform = &work->matrix;
 
     pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
@@ -48,26 +41,15 @@ static inline void* AddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, 
     v2 = MODEL_VERTEX(pool, face.ft3->v2);
     for (i = 0; i < count; i++) {
         // Move the face to its own offset, turned by local around its centre.
-        work->centre.vx = (v0->vx + v1->vx + v2->vx) / 3;
-        work->centre.vy = (v0->vy + v1->vy + v2->vy) / 3;
-        work->centre.vz = (v0->vz + v1->vz + v2->vz) / 3;
-        work->v[0].vx = v0->vx - work->centre.vx;
-        work->v[0].vy = v0->vy - work->centre.vy;
-        work->v[0].vz = v0->vz - work->centre.vz;
-        work->v[1].vx = v1->vx - work->centre.vx;
-        work->v[1].vy = v1->vy - work->centre.vy;
-        work->v[1].vz = v1->vz - work->centre.vz;
-        work->v[2].vx = v2->vx - work->centre.vx;
-        work->v[2].vy = v2->vy - work->centre.vy;
-        work->v[2].vz = v2->vz - work->centre.vz;
-        local->t[0] = work->centre.vx + offset->vx;
-        local->t[1] = work->centre.vy + offset->vy;
-        local->t[2] = work->centre.vz + offset->vz;
+        CENTER_FACE(work, v0, v1, v2);
+        local->t[0] = work->center.vx + offset->vx;
+        local->t[1] = work->center.vy + offset->vy;
+        local->t[2] = work->center.vz + offset->vz;
         offset++;
         gte_CompMatrix(view, local, transform);
         gte_SetRotMatrix(transform);
         gte_SetTransMatrix(transform);
-        gte_ldv3(&work->v[0], &work->v[1], &work->v[2]);
+        gte_ldv3(&work->corners[0], &work->corners[1], &work->corners[2]);
         gte_rtpt();
         v0 = MODEL_VERTEX(pool, face.ft3[1].v0);
         v1 = MODEL_VERTEX(pool, face.ft3[1].v1);
@@ -107,26 +89,15 @@ static inline void* AddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, 
     v2 = MODEL_VERTEX(pool, face.g3->v2);
     for (i = 0; i < count; i++) {
         // Move the face to its own offset, turned by local around its centre.
-        work->centre.vx = (v0->vx + v1->vx + v2->vx) / 3;
-        work->centre.vy = (v0->vy + v1->vy + v2->vy) / 3;
-        work->centre.vz = (v0->vz + v1->vz + v2->vz) / 3;
-        work->v[0].vx = v0->vx - work->centre.vx;
-        work->v[0].vy = v0->vy - work->centre.vy;
-        work->v[0].vz = v0->vz - work->centre.vz;
-        work->v[1].vx = v1->vx - work->centre.vx;
-        work->v[1].vy = v1->vy - work->centre.vy;
-        work->v[1].vz = v1->vz - work->centre.vz;
-        work->v[2].vx = v2->vx - work->centre.vx;
-        work->v[2].vy = v2->vy - work->centre.vy;
-        work->v[2].vz = v2->vz - work->centre.vz;
-        local->t[0] = work->centre.vx + offset->vx;
-        local->t[1] = work->centre.vy + offset->vy;
-        local->t[2] = work->centre.vz + offset->vz;
+        CENTER_FACE(work, v0, v1, v2);
+        local->t[0] = work->center.vx + offset->vx;
+        local->t[1] = work->center.vy + offset->vy;
+        local->t[2] = work->center.vz + offset->vz;
         offset++;
         gte_CompMatrix(view, local, transform);
         gte_SetRotMatrix(transform);
         gte_SetTransMatrix(transform);
-        gte_ldv3(&work->v[0], &work->v[1], &work->v[2]);
+        gte_ldv3(&work->corners[0], &work->corners[1], &work->corners[2]);
         gte_rtpt();
         v0 = MODEL_VERTEX(pool, face.g3[1].v0);
         v1 = MODEL_VERTEX(pool, face.g3[1].v1);

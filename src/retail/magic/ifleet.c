@@ -64,11 +64,6 @@ extern MagicMovePrim g_MagicScreenMoves[2][3];
 extern POLY_FT4* g_MagicStrip;
 extern POLY_FT4 g_MagicHeatVeil[2]; // adds black: only sets the transparency bit in the picture, for the copy
 
-typedef struct {
-    VECTOR pos;
-    long flag;
-} IfleetFlightWork;
-
 #define MOVE_BY(px, py, pz, x, y, z)                                                                                   \
     px += x;                                                                                                           \
     py += y;                                                                                                           \
@@ -82,7 +77,7 @@ typedef struct {
 #define STRIKE_LENGTH 3
 
 extern SVECTOR g_MagicIfritPos;
-extern IfleetFlightWork* g_MagicFlightWork;
+extern RotTransWork* g_MagicFlightWork;
 extern ModelRenderDesc g_MagicFireball;
 extern SVECTOR g_MagicFireballAngles;
 extern VECTOR g_MagicFireballScale;
@@ -112,12 +107,6 @@ extern MATRIX* g_MagicFireballView;
 #define RING_LENGTH 10 // twice: fading in, then out
 #define SPARK_LENGTH 15
 
-typedef struct {
-    MATRIX matrix;
-    VECTOR pos;
-    long flag;
-} IfleetMouthWork;
-
 extern s16 g_MagicCameraScript1[];
 extern s16 g_MagicCameraScript2[];
 extern SVECTOR g_MagicPlaceAngle;
@@ -126,7 +115,7 @@ extern SpriteRenderDesc g_MagicBreath;
 extern SVECTOR* g_MagicBreathWork;
 extern SVECTOR g_MagicBreathVelocities[BREATH_COUNT];
 extern SVECTOR g_MagicMouthOffset;
-extern IfleetMouthWork* g_MagicMouthWork;
+extern PlaceWork* g_MagicMouthWork;
 
 // A spark between red and yellow that slows down.
 void MagicDrawSpark(void) {

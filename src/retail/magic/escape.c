@@ -41,13 +41,6 @@ typedef struct EscapeTile {
     SVECTOR rotVel;
 } EscapeTile;
 
-// The renderer's variables, in the scratchpad.
-typedef struct {
-    SVECTOR corners[4];
-    SVECTOR middle;
-    MATRIX matrix;
-} EscapeWork;
-
 extern EscapeGridPt g_MagicEscapeGrid[TILES_Y + 1][TILES_X + 1];
 extern EscapeTile g_MagicEscapeTiles[TILE_COUNT];
 extern POLY_F4 g_MagicEscapeFadePoly[2];
@@ -152,7 +145,7 @@ void MagicInitEscape(void) {
 
 // The picture swells in rings, then its tiles fly apart.
 void MagicUpdateEscape(void) {
-    EscapeWork* work = (EscapeWork*)0x1F800000;
+    TurnedFaceWork* work = (TurnedFaceWork*)0x1F800000;
     MATRIX* matrix = &work->matrix;
     EffectSlot* effect = CURRENT_EFFECT;
     long p;
@@ -200,18 +193,18 @@ void MagicUpdateEscape(void) {
             work->corners[3].vx = g_MagicEscapeTiles[i].v[3]->pos.vx - MIDDLE_X;
             work->corners[3].vy = g_MagicEscapeTiles[i].v[3]->pos.vy - MIDDLE_Y;
             work->corners[3].vz = 0;
-            work->middle.vx =
+            work->center.vx =
                 (work->corners[0].vx + work->corners[1].vx + work->corners[2].vx + work->corners[3].vx) >> 2;
-            work->middle.vy =
+            work->center.vy =
                 (work->corners[0].vy + work->corners[1].vy + work->corners[2].vy + work->corners[3].vy) >> 2;
-            work->corners[0].vx -= work->middle.vx;
-            work->corners[0].vy -= work->middle.vy;
-            work->corners[1].vx -= work->middle.vx;
-            work->corners[1].vy -= work->middle.vy;
-            work->corners[2].vx -= work->middle.vx;
-            work->corners[2].vy -= work->middle.vy;
-            work->corners[3].vx -= work->middle.vx;
-            work->corners[3].vy -= work->middle.vy;
+            work->corners[0].vx -= work->center.vx;
+            work->corners[0].vy -= work->center.vy;
+            work->corners[1].vx -= work->center.vx;
+            work->corners[1].vy -= work->center.vy;
+            work->corners[2].vx -= work->center.vx;
+            work->corners[2].vy -= work->center.vy;
+            work->corners[3].vx -= work->center.vx;
+            work->corners[3].vy -= work->center.vy;
             g_MagicEscapeTiles[i].pos.vx += g_MagicEscapeTiles[i].vel.vx;
             g_MagicEscapeTiles[i].pos.vy += g_MagicEscapeTiles[i].vel.vy;
             g_MagicEscapeTiles[i].pos.vz += g_MagicEscapeTiles[i].vel.vz;
@@ -219,8 +212,8 @@ void MagicUpdateEscape(void) {
             g_MagicEscapeTiles[i].vel.vy += 4;
             RotMatrixYXZ(&g_MagicEscapeTiles[i].rot, matrix);
             ScaleMatrix(matrix, &g_MagicEscapeScale);
-            matrix->t[0] = work->middle.vx * 4 + g_MagicEscapeTiles[i].pos.vx;
-            matrix->t[1] = work->middle.vy * 4 + g_MagicEscapeTiles[i].pos.vy;
+            matrix->t[0] = work->center.vx * 4 + g_MagicEscapeTiles[i].pos.vx;
+            matrix->t[1] = work->center.vy * 4 + g_MagicEscapeTiles[i].pos.vy;
             matrix->t[2] = depth + g_MagicEscapeTiles[i].pos.vz;
             SetRotMatrix(matrix);
             SetTransMatrix(matrix);

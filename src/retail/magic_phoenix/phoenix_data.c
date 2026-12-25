@@ -3,10 +3,10 @@
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
 #include "../magic/effect_prims.h"
+#include "../magic/work_types.h"
 
 typedef struct MagicBurstSpark MagicBurstSpark;
 typedef struct MagicHaloWork MagicHaloWork;
-typedef struct MagicModelWork MagicModelWork;
 typedef struct MagicWork MagicWork;
 
 extern u_long g_MagicTextures[];
@@ -110,7 +110,7 @@ MATRIX g_MagicStageMat[2] = {
 };
 TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE};
 s32 g_MagicGroundBuffer = 0;
-MagicModelWork* g_MagicModelWork = (MagicModelWork*)getScratchAddr(0);
+RotTransWork* g_MagicModelWork = (RotTransWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicHalo = {
     g_PhoenixHaloModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, PAGE(1, 0, 0), 0,
 };

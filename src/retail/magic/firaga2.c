@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "draw_model.h"
 #include "model_cue.h"
 
 // A ball of fire shrinks twice above the targets among flickering sparks. Then a dome and a ring spread out.
@@ -161,12 +162,7 @@ void MagicDrawBall(void) {
     VECTOR scale;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
-    SCRATCH_MODEL->model = g_MagicBallModel;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicBallModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= BALL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
@@ -210,12 +206,7 @@ void MagicDrawSpark(void) {
     VECTOR scale;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
-    SCRATCH_MODEL->model = g_MagicBallModel;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicBallModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     SCRATCH_MODEL->color = effect->frame * 682;
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);

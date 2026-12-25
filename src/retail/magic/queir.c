@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "queir.h"
+#include "draw_model.h"
 #include "effect_data.h"
 #include "effect_prims.h"
 
@@ -57,12 +58,7 @@ void MagicDrawBreakingGround(void) {
         CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
-        SCRATCH_MODEL->model = g_MagicGroundModel;
-        SCRATCH_MODEL->flags = 0;
-        SCRATCH_MODEL->uvOffset = 0;
-        SCRATCH_MODEL->color = 0x80;
-        SCRATCH_MODEL->tpage = 0;
-        SCRATCH_MODEL->clut = 0;
+        SET_MODEL_DESC(SCRATCH_MODEL, g_MagicGroundModel, 0, 0x80, 0, 0);
         g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {
         GROUND_WORK->model = g_MagicGroundModel;
@@ -125,12 +121,7 @@ void MagicDrawGround(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicGroundModel;
-    SCRATCH_MODEL->flags = 0;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0x80;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicGroundModel, 0, 0x80, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 24) {
         effect->startFrame = EFFECT_DONE;
@@ -235,12 +226,7 @@ void MagicDrawRays(void) {
     if (effect->growth != 0) {
         model = g_MagicRayModel2;
     }
-    desc->model = model;
-    desc->flags = MODEL_SEMI_TRANS;
-    desc->uvOffset = 0;
-    desc->color = bright = 0x80;
-    desc->tpage = BLEND_ADD;
-    desc->clut = 0;
+    SET_MODEL_DESC(desc, model, MODEL_SEMI_TRANS, bright = 0x80, BLEND_ADD, 0);
     if (effect->frame > effect->step) {
         level = (effect->frame - effect->step) * 16;
         if (level > 0x80) {
@@ -383,14 +369,7 @@ void MagicBeginAnimation(void) {
     s32 target;
     s32 i;
 
-    for (count = i = 0; i < NUM_BATTLE_ACTOR; i++) {
-        if ((1 << i) & g_MagicTargets) {
-            count++;
-            if (count == 1) {
-                target = i;
-            }
-        }
-    }
+    COUNT_TARGETS((1 << i) & g_MagicTargets, target);
     effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     if (count == 1) {

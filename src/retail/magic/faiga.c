@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "draw_model.h"
 
 // A ball of fire flickers over the targets, then three rings of fire spread out one inside the other. Flames burn all
 // around meanwhile.
@@ -61,12 +62,7 @@ extern s32 g_MagicTargets;
         SetTransMatrix(&matrix);                                                                                       \
         level = 0x80;                                                                                                  \
         model = SCRATCH_MODEL;                                                                                         \
-        model->model = ringModel;                                                                                      \
-        SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;                                                                       \
-        SCRATCH_MODEL->uvOffset = 0;                                                                                   \
-        SCRATCH_MODEL->color = level;                                                                                  \
-        SCRATCH_MODEL->tpage = BLEND_ADD;                                                                              \
-        SCRATCH_MODEL->clut = 0;                                                                                       \
+        SET_MODEL_DESC(model, ringModel, MODEL_SEMI_TRANS, level, BLEND_ADD, 0);                                       \
         if (effect->frame < RING_APPEAR_FRAMES) {                                                                      \
             SCRATCH_MODEL->color = level - (RING_APPEAR_FRAMES - effect->frame) * 9;                                   \
         } else if (effect->frame >= fadeFrame) {                                                                       \
@@ -244,13 +240,7 @@ void MagicBeginAnimation(void) {
     s32 count;
     s32 i;
 
-    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
-        if ((1 << i) & g_MagicTargets) {
-            if (++count == 1) {
-                target = i;
-            }
-        }
-    }
+    COUNT_TARGETS((1 << i) & g_MagicTargets, target);
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     slots = g_BattleEffectSlots;
     effect = &slots[BattleEffectRegister(MagicDrawBall)];

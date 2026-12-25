@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "heist.h"
+#include "draw_model.h"
+#include "vertex_morph.h"
 
 typedef struct {
     s16 startFrame;
@@ -152,12 +154,7 @@ void MagicDrawClock(void) {
     ScaleMatrix(&view, &scale);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    SCRATCH_MODEL->model = g_MagicClockModel;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicClockModel, MODEL_DEPTH_CUE, 0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     CompMatrix(&g_BattleWorldView.m, &hand, &view);
     view.t[2] -= effect->frame * 2;
@@ -196,15 +193,7 @@ void MagicSetShape(SVECTOR* shape) {
     }
 }
 
-void MagicSubShape(SVECTOR* from, SVECTOR* to, SVECTOR* change) {
-    s32 i;
-
-    for (i = 0; i < SHAPE_VERTICES; i++) {
-        change[i].vx = to[i].vx - from[i].vx;
-        change[i].vy = to[i].vy - from[i].vy;
-        change[i].vz = to[i].vz - from[i].vz;
-    }
-}
+void MagicSubShape(SVECTOR* from, SVECTOR* to, SVECTOR* change) { GetShapeChange(from, to, change, SHAPE_VERTICES); }
 
 // Bends the clocks from a triangle to a diamond and on to an octagon, then hits the targets.
 void MagicUpdateShape(void) {
@@ -262,13 +251,7 @@ void MagicBeginAnimation(void) {
     s32 count;
     s32 i;
 
-    for (count = i = 0; i < NUM_BATTLE_ACTOR; i++) {
-        if ((1 << i) & g_MagicTargets) {
-            if (++count == 1) {
-                target = i;
-            }
-        }
-    }
+    COUNT_TARGETS((1 << i) & g_MagicTargets, target);
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     BattleEffectRegister(MagicUpdateShape);
     slots = g_BattleEffectSlots;

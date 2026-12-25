@@ -24,7 +24,7 @@ void MagicDrawHeavenRing(void) {
     CompMatrix(&g_BattleWorldView.m, &mat, &mat);
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
-    SET_MODEL_DESC(g_MagicHeavenRingModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicHeavenRingModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     if (effect->frame >= effect->fadeStart) {
         SCRATCH_MODEL->color = FADE_PROGRESS(effect, 0x1000);
     }
@@ -52,7 +52,7 @@ void MagicDrawHeavenPillar(void) {
     rot.vy = effect->rotY;
     rot.vz = 0;
     PLACE_MODEL(rot, mat, scale, effect->pos, effect->scale);
-    SET_MODEL_DESC(g_MagicHeavenPillarModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicHeavenPillarModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
     if (effect->frame >= effect->fadeStart) {
         SCRATCH_MODEL->color = 0x80 - FADE_PROGRESS(effect, 0x80);
     }

@@ -3,7 +3,7 @@
 
 // The sounds, and the screen turns white twice: at once, then back to normal in 5 and in 10 frames.
 void MagicUpdateFlashes(void) {
-    MagicJakiEffect* effect = CURRENT_EFFECT;
+    EffectPosSlot* effect = CURRENT_EFFECT;
 
     if (g_BattlePaused) {
         return;

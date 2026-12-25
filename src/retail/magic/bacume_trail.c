@@ -4,7 +4,7 @@
 #define TRAIL_FRAMES 8
 
 // A vertical quad that gets taller and darker, its older side more so.
-void MagicDrawTrail(MagicStreak* trail) {
+void MagicDrawTrail(MagicTrailPiece* trail) {
     SVECTOR quad[4];
     s32 p;
     s32 flag;
@@ -61,7 +61,7 @@ s32 MagicDrawTrails(void) {
 }
 
 // Takes a free trail, or returns NULL when all are in use.
-MagicStreak* MagicAddTrail(void) {
+MagicTrailPiece* MagicAddTrail(void) {
     s32 i;
 
     for (i = 0; i < TRAIL_COUNT; i++) {

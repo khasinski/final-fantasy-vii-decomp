@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3
 #include "sting.h"
+#include "draw_model.h"
 #include "summon_camera.h"
 
 // Ruby WEAPON is the first enemy, its two tentacles are the next ones.
@@ -24,12 +25,7 @@ void* MagicAddGroundedActor(s32 actor, u_long* ot, s32 shift, void* prim) {
     for (i = 0; i < model->numBones; i++) {
         if (model->boneModels[i] != NULL) {
             BattleComputeRelativeMatrix(&g_BattleWorldView.m, &model->bones[i].m, &matrix);
-            desc.model = model->boneModels[i];
-            desc.flags = MODEL_DEPTH_CUE;
-            desc.uvOffset = 0;
-            desc.color = 0;
-            desc.tpage = BLEND_ADD;
-            desc.clut = model->clutOffset;
+            SET_MODEL_DESC(&desc, model->boneModels[i], MODEL_DEPTH_CUE, 0, BLEND_ADD, model->clutOffset);
             prim = MagicAddGroundedPrims(&desc, ot, shift, prim, &matrix, &g_BattleWorldView.m);
         }
     }

@@ -5,6 +5,7 @@
 #include "../magic/effect_prims.h"
 #include "../magic/knights.h"
 #include "../magic/knights_attack.h"
+#include "../magic/work_types.h"
 
 #define KNIGHT_CAM_ARC_TO(path, frames, ease, bend, x, y, z) (path) | 6, frames, ease, bend, x, y, z
 #define KNIGHT_CAM_ATTACH(path, actor, part) (path) | 8, actor, part
@@ -17,7 +18,6 @@ typedef struct KnightModelSparkWork KnightModelSparkWork; // of knights_spark.c
 typedef struct KnightModelWork KnightModelWork; // of knights_model.c
 typedef struct KnightPillarWork KnightPillarWork; // of knights_pillar.c
 typedef struct KnightPortalWork KnightPortalWork; // of knights_portal.c
-typedef struct KnightShardWork KnightShardWork; // of knights_model_prims.c
 typedef struct KnightShiftWork KnightShiftWork; // of knights_model_prims.c
 typedef struct KnightSparkWork KnightSparkWork; // of knights_03.c
 typedef struct KnightTrailWork KnightTrailWork; // of knights_trail.c
@@ -63,7 +63,7 @@ KnightView g_MagicKnightViews[KNIGHTS] = {
 };
 MATRIX g_MagicSpriteMatrix = {0};
 SVECTOR* g_MagicScrollCorners = (SVECTOR*)getScratchAddr(192);
-KnightShardWork* g_MagicShardWork = (KnightShardWork*)getScratchAddr(192);
+LooseFaceWork* g_MagicShardWork = (LooseFaceWork*)getScratchAddr(192);
 KnightShiftWork* g_MagicShiftWork = (KnightShiftWork*)getScratchAddr(192);
 ModelRenderDesc g_MagicStageModel = {NULL, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE, 0, 0, 0, 0};

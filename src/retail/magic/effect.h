@@ -68,6 +68,33 @@ typedef struct {
     u8 pad;
 } MagicSavedLook;
 
+// A colour that is also read and set as a whole
+typedef union {
+    CVECTOR rgb;
+    s32 word;
+} ColorWord;
+
+// Two animations. A struct, because the tasks copy the table to the stack as a whole.
+typedef struct {
+    SpriteAnim* anims[2];
+} SpriteAnimPair;
+
+// A piece of the trail of something that flies: where it was in one frame and in the next
+typedef struct {
+    s16 active;
+    s16 frame;
+    SVECTOR from;
+    SVECTOR to;
+} MagicTrailPiece;
+
+// A target of an attack that throws many things at all of them
+typedef struct {
+    s32 target;
+    SVECTOR pos; // pad holds the radius
+    s32 shots;   // that were thrown at it
+    s32 pad10;
+} MagicShotTarget;
+
 // The two ends of a blade at one moment
 typedef struct {
     SVECTOR hilt;
@@ -107,6 +134,17 @@ typedef struct {
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {                                                                           \
         if ((1 << i) & g_MagicTargets) {                                                                               \
             BattleQueueTargetImpact(i);                                                                                \
+        }                                                                                                              \
+    }
+
+// Counts the targets in "count"; "first" becomes the lowest of them. "isTarget" is the test for actor i: one of the
+// two forms (targets >> i) & 1 and (1 << i) & targets, which the compiler does not take for the same.
+#define COUNT_TARGETS(isTarget, first)                                                                                 \
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {                                                                \
+        if (isTarget) {                                                                                                \
+            if (++count == 1) {                                                                                        \
+                first = i;                                                                                             \
+            }                                                                                                          \
         }                                                                                                              \
     }
 

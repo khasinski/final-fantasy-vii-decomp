@@ -34,7 +34,7 @@ void MagicDrawRock(void) {
     g_MagicRockWork->rotation.vy = effect->spin.y;
     g_MagicRockWork->rotation.vz = effect->spin.z;
     RotMatrixYXZ(&g_MagicRockWork->rotation, &g_MagicRockWork->matrix);
-    PLACE_MODEL(g_MagicRockWork, effect->pos.vx, effect->pos.vy, effect->pos.vz, effect->scale);
+    PLACE_SCENE_MODEL(g_MagicRockWork, effect->pos.vx, effect->pos.vy, effect->pos.vz, effect->scale);
     SetFarColor(0, 0, 0);
     g_MagicRockDesc.model = g_MagicRockModels[effect->startFrame];
     g_BattlePrim = BattleModelAddPrims(&g_MagicRockDesc, g_cDb->ot, 12, g_BattlePrim);

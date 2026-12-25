@@ -9,14 +9,6 @@
 #define FLIGHT_FRAMES 10
 #define FLIGHT_SPEED 300
 
-// Two points of a path one frame apart.
-typedef struct {
-    s16 active;
-    s16 frame;
-    SVECTOR from;
-    SVECTOR to;
-} MagicStreak;
-
 // The path from the caster to the target, its mouth, or something that the mouth draws in.
 typedef struct {
     s16 startFrame;
@@ -29,10 +21,10 @@ typedef struct {
 } MagicSuctionEffect;
 
 extern MagicSuctionEffect g_BattleEffectSlots[];
-extern MagicStreak g_MagicTrails[TRAIL_COUNT];
+extern MagicTrailPiece g_MagicTrails[TRAIL_COUNT];
 
 s32 MagicDrawTrails(void);
-MagicStreak* MagicAddTrail(void);
+MagicTrailPiece* MagicAddTrail(void);
 void MagicDrawSpark(void);
 void MagicUpdateStreak(void);
 void MagicDrawMouth(void);

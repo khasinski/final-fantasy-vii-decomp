@@ -36,11 +36,6 @@ typedef struct {
 } KujataFloatWork;
 
 typedef struct {
-    VECTOR pos;
-    long flag;
-} KujataBodyStartWork;
-
-typedef struct {
     s16 state;
     s16 frame;
     SVECTOR pos;
@@ -128,14 +123,8 @@ typedef struct {
 
 // In the scratchpad.
 typedef struct {
-    SVECTOR dir;
-    SVECTOR rot;
-    MATRIX mat;
-} KujataTurnWork;
-
-typedef struct {
     SVECTOR v[4];
-    KujataTurnWork turn;
+    VectorTurnWork turn;
     s32 otz;
     s32 p;
     s32 flag;
@@ -165,7 +154,7 @@ extern ProjectWork* g_MagicWaveWork;
 extern KujataFloatWork* g_MagicFloatWork;
 extern CVECTOR g_MagicStageColors[3];
 extern SVECTOR g_MagicBodyStart;
-extern KujataBodyStartWork* g_MagicBodyStartWork;
+extern RotTransWork* g_MagicBodyStartWork;
 extern ModelRenderDesc g_MagicSummonShadowModel;
 extern MATRIX g_MagicSummonShadowMat;
 extern MATRIX* g_MagicSummonShadowWork;
@@ -176,7 +165,7 @@ extern KujataLightningSway g_MagicLightningSways[];
 extern s32 g_MagicLightningSwayCount;
 extern KujataQuadUv g_MagicLightningUv[];
 extern KujataQuadWork* g_MagicLightningQuad;
-extern KujataTurnWork* g_MagicLightningTurn;
+extern VectorTurnWork* g_MagicLightningTurn;
 extern SVECTOR* g_MagicShardBurst;   // where the pieces fly when the crystal bursts, and glints come back from
 extern SVECTOR* g_MagicShardPlaces;  // from where they come to the crystal
 extern SVECTOR* g_MagicShardOrigins; // where they are in the lightning

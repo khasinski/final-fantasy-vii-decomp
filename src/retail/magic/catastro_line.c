@@ -5,16 +5,7 @@
 #define GROW_FRAMES 3
 #define BACK_FRAMES 3
 
-typedef struct {
-    SVECTOR p0;
-    SVECTOR p1;
-    MATRIX pad10;
-    s32 otz;
-    long p;
-    long flag;
-} CatastroLineWork;
-
-extern CatastroLineWork* g_MagicLineWork;
+extern LineWork* g_MagicLineWork; // the matrix is not used: g_MagicBeamView
 extern MATRIX g_MagicBeamView;
 
 // A white line grows from its start (pos) to its end (velocity), then once more from the end back to the start: the
@@ -27,22 +18,22 @@ void MagicDrawLine(void) {
 
     if (frame < GROW_FRAMES) {
         t = (frame << 12) / GROW_FRAMES;
-        g_MagicLineWork->p0.vx = effect->pos.vx;
-        g_MagicLineWork->p0.vy = effect->pos.vy;
-        g_MagicLineWork->p0.vz = effect->pos.vz;
-        g_MagicLineWork->p1.vx = effect->pos.vx + (((effect->velocity.vx - effect->pos.vx) * t) >> 12);
-        g_MagicLineWork->p1.vy = effect->pos.vy + (((effect->velocity.vy - effect->pos.vy) * t) >> 12);
-        g_MagicLineWork->p1.vz = effect->pos.vz + (((effect->velocity.vz - effect->pos.vz) * t) >> 12);
+        g_MagicLineWork->from.vx = effect->pos.vx;
+        g_MagicLineWork->from.vy = effect->pos.vy;
+        g_MagicLineWork->from.vz = effect->pos.vz;
+        g_MagicLineWork->to.vx = effect->pos.vx + (((effect->velocity.vx - effect->pos.vx) * t) >> 12);
+        g_MagicLineWork->to.vy = effect->pos.vy + (((effect->velocity.vy - effect->pos.vy) * t) >> 12);
+        g_MagicLineWork->to.vz = effect->pos.vz + (((effect->velocity.vz - effect->pos.vz) * t) >> 12);
     } else {
         frame -= GROW_FRAMES;
         if (frame < BACK_FRAMES) {
             t = 0x1000 - ((frame << 12) / BACK_FRAMES);
-            g_MagicLineWork->p0.vx = effect->pos.vx + (((effect->velocity.vx - effect->pos.vx) * t) >> 12);
-            g_MagicLineWork->p0.vy = effect->pos.vy + (((effect->velocity.vy - effect->pos.vy) * t) >> 12);
-            g_MagicLineWork->p0.vz = effect->pos.vz + (((effect->velocity.vz - effect->pos.vz) * t) >> 12);
-            g_MagicLineWork->p1.vx = effect->velocity.vx;
-            g_MagicLineWork->p1.vy = effect->velocity.vy;
-            g_MagicLineWork->p1.vz = effect->velocity.vz;
+            g_MagicLineWork->from.vx = effect->pos.vx + (((effect->velocity.vx - effect->pos.vx) * t) >> 12);
+            g_MagicLineWork->from.vy = effect->pos.vy + (((effect->velocity.vy - effect->pos.vy) * t) >> 12);
+            g_MagicLineWork->from.vz = effect->pos.vz + (((effect->velocity.vz - effect->pos.vz) * t) >> 12);
+            g_MagicLineWork->to.vx = effect->velocity.vx;
+            g_MagicLineWork->to.vy = effect->velocity.vy;
+            g_MagicLineWork->to.vz = effect->velocity.vz;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
@@ -54,7 +45,7 @@ void MagicDrawLine(void) {
     SetTransMatrix(&g_MagicBeamView);
 
     g_MagicLineWork->otz = RotTransPers3(
-        &g_MagicLineWork->p0, &g_MagicLineWork->p1, &g_MagicLineWork->p1,
+        &g_MagicLineWork->from, &g_MagicLineWork->to, &g_MagicLineWork->to,
         (long*)&line->x0, (long*)&line->x1, (long*)&line->x1,
         &g_MagicLineWork->p, &g_MagicLineWork->flag
     );

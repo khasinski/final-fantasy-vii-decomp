@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "meteor_rain.h"
+#include "draw_model.h"
 #include "wrap_cylinder.h"
 #include "attack_target.h"
 
@@ -95,12 +96,7 @@ void MagicUpdateBlasts(void) {
         CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);                                                            \
         SetRotMatrix(&matrix);                                                                                         \
         SetTransMatrix(&matrix);                                                                                       \
-        SCRATCH_MODEL->model = blastModel;                                                                             \
-        SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;                                                                       \
-        SCRATCH_MODEL->color = 128;                                                                                    \
-        SCRATCH_MODEL->uvOffset = 0;                                                                                   \
-        SCRATCH_MODEL->tpage = BLEND_ADD;                                                                              \
-        SCRATCH_MODEL->clut = 0;                                                                                       \
+        SET_MODEL_DESC(SCRATCH_MODEL, blastModel, MODEL_SEMI_TRANS, 128, BLEND_ADD, 0);                                \
         if (effect->frame >= 8) {                                                                                      \
             SCRATCH_MODEL->color = 128 - (effect->frame - 8) * 16;                                                     \
         }                                                                                                              \
@@ -129,21 +125,8 @@ void MagicDrawShock(void) {
     rotation.vx = 0;
     rotation.vy = 0;
     rotation.vz = 0;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicShockModel;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicShockModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     if (effect->frame >= 4) {
         SCRATCH_MODEL->color = (effect->frame - 4) * 512;
     }
@@ -165,12 +148,7 @@ void MagicDrawGather(void) {
     ModelRenderDesc* model = SCRATCH_MODEL;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -576);
-    model->model = g_MagicGatherModel;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(model, g_MagicGatherModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     if (effect->frame < 6) {
         SCRATCH_MODEL->color = 0x1000 - effect->frame * 682;
     } else if (effect->frame >= 17) {

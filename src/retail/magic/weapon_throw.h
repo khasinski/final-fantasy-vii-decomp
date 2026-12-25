@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_WEAPON_THROW_H
 
 #include "effect.h"
+#include "draw_model.h"
 #include "attack_target.h"
 #include "geometry.h"
 #include "weapon.h"
@@ -56,12 +57,7 @@ extern VECTOR g_MagicThrowDirection;
 
 // Starts the description of the weapon.
 #define INIT_THROW_MODEL(desc)                                                                                         \
-    (desc)->model = g_MagicWeaponResource;                                                                             \
-    (desc)->flags = MODEL_DEPTH_CUE;                                                                                   \
-    (desc)->uvOffset = 0;                                                                                              \
-    (desc)->color = 0;                                                                                                 \
-    (desc)->tpage = 0;                                                                                                 \
-    (desc)->clut = 0
+    SET_MODEL_DESC(desc, g_MagicWeaponResource, MODEL_DEPTH_CUE, 0, 0, 0)
 
 #define SET_THROW_MODEL(matrix, offset, back)                                                                          \
     SET_THROW_VIEW(matrix, offset, back);                                                                              \

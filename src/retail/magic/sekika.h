@@ -16,10 +16,6 @@ typedef struct {
     s16 pad1E;
 } MagicStoneEffect;
 
-typedef struct {
-    SpriteAnim* anims[2]; // a flash, then a cloud that fades
-} BeamImpactAnims;
-
 #define SHARD_COUNT 128 // more than needed: the rock has 80 faces
 #define BREAK_FRAME 30 // of the rock
 

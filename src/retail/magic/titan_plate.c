@@ -34,12 +34,6 @@ typedef struct {
 } LiftWork;
 
 typedef struct {
-    MATRIX matrix;
-    VECTOR world;
-    long flag;
-} BurstWork;
-
-typedef struct {
     MATRIX local;
     MATRIX matrix;
     VECTOR world;
@@ -50,7 +44,7 @@ typedef struct {
 #define RAISE_WORK ((RaiseWork*)0x1F800000)
 #define ROCK_WORK ((PieceWork*)0x1F800000)
 #define LIFT_WORK ((LiftWork*)0x1F800300) // behind the work of MagicTurnGround, which calls it
-#define BURST_WORK ((BurstWork*)0x1F800000)
+#define BURST_WORK ((PlaceWork*)0x1F800000)
 #define TURN_WORK ((PlateTurnWork*)0x1F800000)
 
 // A jet of dust; it stays in its place and leans towards "velocity", by 45 to 90 degrees.
@@ -220,7 +214,7 @@ void MagicLiftTargets(SVECTOR* rotation, s32 frame) {
 
 // Thirty puffs around the rim of the hole.
 void MagicBurst(void) {
-    VECTOR* world = &BURST_WORK->world;
+    VECTOR* world = &BURST_WORK->pos;
     long* flag = &BURST_WORK->flag;
     MagicTitanEffect* effect = CURRENT_EFFECT;
     MagicTitanEffect* puff;

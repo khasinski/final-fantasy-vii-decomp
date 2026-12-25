@@ -6,13 +6,7 @@
 
 #define VERTEX(offset) MODEL_VERTEX(pool, offset)
 
-// The corners of a shard around its middle. The fourth is not used.
-typedef struct {
-    SVECTOR corners[4];
-    SVECTOR middle;
-} ShardWork;
-
-extern ShardWork* g_MagicShardWork; // in the scratchpad
+extern LooseFaceWork* g_MagicShardWork; // in the scratchpad
 
 // Draws a block of ice, without the faces that look away. Like MagicAddShards, it links the primitives behind the
 // entry that the wanted one points to.
@@ -119,18 +113,7 @@ void* MagicAddShards(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim, 
     v1 = VERTEX(face.triangle->v1);
     v2 = VERTEX(face.triangle->v2);
     for (i = 0; i < count; i++) {
-        g_MagicShardWork->middle.vx = (v0->vx + v1->vx + v2->vx) / 3;
-        g_MagicShardWork->middle.vy = (v0->vy + v1->vy + v2->vy) / 3;
-        g_MagicShardWork->middle.vz = (v0->vz + v1->vz + v2->vz) / 3;
-        g_MagicShardWork->corners[0].vx = v0->vx - g_MagicShardWork->middle.vx;
-        g_MagicShardWork->corners[0].vy = v0->vy - g_MagicShardWork->middle.vy;
-        g_MagicShardWork->corners[0].vz = v0->vz - g_MagicShardWork->middle.vz;
-        g_MagicShardWork->corners[1].vx = v1->vx - g_MagicShardWork->middle.vx;
-        g_MagicShardWork->corners[1].vy = v1->vy - g_MagicShardWork->middle.vy;
-        g_MagicShardWork->corners[1].vz = v1->vz - g_MagicShardWork->middle.vz;
-        g_MagicShardWork->corners[2].vx = v2->vx - g_MagicShardWork->middle.vx;
-        g_MagicShardWork->corners[2].vy = v2->vy - g_MagicShardWork->middle.vy;
-        g_MagicShardWork->corners[2].vz = v2->vz - g_MagicShardWork->middle.vz;
+        CENTER_FACE(g_MagicShardWork, v0, v1, v2);
         gte_SetRotMatrix(matrix);
         gte_SetTransMatrix(matrix);
         matrix++;

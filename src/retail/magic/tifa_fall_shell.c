@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
+#include "draw_model.h"
 
 extern VECTOR g_MagicFallShellAxis; // the way the closed end of the model points
 extern s32 g_MagicFallShellModel[];
@@ -37,7 +38,8 @@ void MagicDrawFallShell(void) {
     CompMatrix(&g_BattleWorldView.m, &mat, &mat);
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
-    SET_MODEL_DESC(g_MagicFallShellModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, (effect->frame & 1) * CLUT_ROW);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicFallShellModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD,
+                   (effect->frame & 1) * CLUT_ROW);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;

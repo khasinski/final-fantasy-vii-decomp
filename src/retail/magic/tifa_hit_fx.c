@@ -76,7 +76,7 @@ void MagicDrawFlash(void) {
     s32 size = (effect->scale * g_MagicFlashScales[effect->frame]) >> 12;
 
     BattleSetBillboardMatrix(&effect->pos, (s16)size, -(size >> 4));
-    SET_MODEL_DESC(g_MagicFlashModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicFlashModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 4) {
         effect->startFrame = EFFECT_DONE;
@@ -92,7 +92,7 @@ void MagicDrawGlint(void) {
     s32 size = (effect->scale * g_MagicGlintScales[effect->frame]) >> 12;
 
     BattleSetBillboardMatrix(&effect->pos, (s16)size, -(size >> 4));
-    SET_MODEL_DESC(g_MagicFlashModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicFlashModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 2) {
         effect->startFrame = EFFECT_DONE;

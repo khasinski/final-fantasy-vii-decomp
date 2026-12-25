@@ -36,7 +36,7 @@ void MagicDrawSpark(void) {
 // Moves like the light, but leaves a trail.
 void MagicUpdateStreak(void) {
     MagicSuctionEffect* effect = CURRENT_EFFECT;
-    MagicStreak* trail;
+    MagicTrailPiece* trail;
     SVECTOR unused; // the original reserves this space
     SVECTOR from;
     SVECTOR to;

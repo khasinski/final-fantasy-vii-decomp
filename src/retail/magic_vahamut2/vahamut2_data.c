@@ -131,7 +131,7 @@ ModelRenderDesc g_MagicBallDesc = {
     g_Vahamut2BallModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 SVECTOR g_MagicTriVerts[3] = {{0, 0, 0}, {-50, 400, 0}, {50, 400, 0}};
-Vahamut2RayWork* g_MagicRayWork = (Vahamut2RayWork*)getScratchAddr(0);
+ScreenRayWork* g_MagicRayWork = (ScreenRayWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicRingDesc = {g_Vahamut2RingModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ScaleWork* g_MagicRingWork = (ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicBeamDesc = {
@@ -150,7 +150,7 @@ SVECTOR g_MagicImpactPos = {-5000, -20000, 0};
 ModelRenderDesc g_MagicFallingRockDesc = {0, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelWork* g_MagicFallingRockWork = (ModelWork*)getScratchAddr(0);
 SVECTOR* g_MagicFallWork = (SVECTOR*)getScratchAddr(0);
-Vahamut2RayWork* g_MagicFallRayWork = (Vahamut2RayWork*)getScratchAddr(0);
+ScreenRayWork* g_MagicFallRayWork = (ScreenRayWork*)getScratchAddr(0);
 s32 g_MagicShadowsHidden = 0;
 SVECTOR g_MagicSummonPos = {0, -10000, -10000};
 BattleModel* g_MagicSummonModel = &g_BattleModels[EFFECT_MODEL_SLOT];

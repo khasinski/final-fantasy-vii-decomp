@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "slipl.h"
+#include "draw_model.h"
 
 extern s32 g_MagicStar[];
 extern BattleSpriteDesc g_MagicSpark;
@@ -37,12 +38,7 @@ void MagicDrawStar(void) {
     ScaleMatrix(&view, &scale);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    model->model = g_MagicStar;
-    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0x80;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
+    SET_MODEL_DESC(model, g_MagicStar, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
     frame = effect->frame;
     if (frame < 6) {
         SCRATCH_MODEL->color -= (6 - frame) * 21;

@@ -33,12 +33,12 @@ void MagicDrawWeb(void) {
     }
 }
 
-MagicThreadLine* MagicAddLine(void) {
+MagicTrailPiece* MagicAddLine(void) {
     s16 i;
 
     for (i = 0; i < LINE_COUNT; i++) {
-        if (g_MagicLines[i].used == 0) {
-            g_MagicLines[i].used = 1;
+        if (g_MagicLines[i].active == 0) {
+            g_MagicLines[i].active = 1;
             g_MagicLines[i].frame = 0;
             return &g_MagicLines[i];
         }
@@ -56,7 +56,7 @@ void MagicDrawLines(u32 level) {
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     for (i = 0; i < LINE_COUNT; i++) {
-        if (g_MagicLines[i].used != 0) {
+        if (g_MagicLines[i].active != 0) {
             line = g_MagicPrimBuffer;
             SetLineF2(line);
             line->code = PRIM_LINE_F2 | PRIM_TRANS;
@@ -86,9 +86,9 @@ void MagicUpdateLines(void) {
     MagicDrawLines(level);
     if (!g_BattlePaused) {
         for (i = 0; i < LINE_COUNT; i++) {
-            if (g_MagicLines[i].used != 0) {
+            if (g_MagicLines[i].active != 0) {
                 if (++g_MagicLines[i].frame == LINE_FRAMES) {
-                    g_MagicLines[i].used = 0;
+                    g_MagicLines[i].active = 0;
                 }
             }
         }

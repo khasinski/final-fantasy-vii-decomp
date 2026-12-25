@@ -33,7 +33,7 @@ void MagicDrawDebris(void) {
         }
     }
     RotMatrixYXZ(&debris->tumble->rotation, &g_MagicDebrisWork->matrix);
-    PLACE_MODEL(g_MagicDebrisWork, debris->pos.vx, debris->pos.vy, debris->pos.vz, debris->tumble->scale);
+    PLACE_SCENE_MODEL(g_MagicDebrisWork, debris->pos.vx, debris->pos.vy, debris->pos.vz, debris->tumble->scale);
     SetFarColor(0, 0, 0);
     g_MagicDebrisDesc.model = g_MagicRockModels[debris->shape];
     g_BattlePrim = BattleModelAddPrims(&g_MagicDebrisDesc, g_cDb->ot, 12, g_BattlePrim);
