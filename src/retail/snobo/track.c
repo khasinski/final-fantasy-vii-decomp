@@ -362,7 +362,8 @@ s32 SnowTurnFromSide(SnowTrackWork* work) {
 #ifdef SNOW_SECOND_COURSE
     switch (work->result) {
     case SNOW_TRACK_OUTSIDE:
-        turn = work->tile->verts[(s16)(g_SnowPolyIdx / (SNOW_ROW_POLYS / 2)) + 8].pad + work->course->headings[work->segment] + 0x800;
+        turn = work->tile->verts[g_SnowPolyIdx / (SNOW_ROW_POLYS / 2) + 8].pad +
+               work->course->headings[work->segment] + 0x800;
         break;
     case SNOW_TRACK_END:
     case SNOW_TRACK_RIGHT_CLOSED:
@@ -372,7 +373,8 @@ s32 SnowTurnFromSide(SnowTrackWork* work) {
     }
     turn = (0x800 - (angle - (turn & 0x7FF))) * 2 & 0xFFF;
 #else
-    turn = (work->tile->verts[(s16)(g_SnowPolyIdx / (SNOW_ROW_POLYS / 2)) + 8].pad + work->course->headings[work->segment] + 0x800) &
+    turn = (work->tile->verts[g_SnowPolyIdx / (SNOW_ROW_POLYS / 2) + 8].pad +
+            work->course->headings[work->segment] + 0x800) &
            0x7FF;
     turn = (0x800 - (angle - turn)) * 2 & 0xFFF;
 #endif
