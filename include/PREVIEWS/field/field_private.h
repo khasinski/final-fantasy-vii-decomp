@@ -121,6 +121,9 @@ enum { ACTION_START, ACTION_RUNNING, ACTION_DONE };
 // Animations that every walking model has.
 enum { ANIM_STAND, ANIM_WALK, ANIM_RUN };
 
+// Target slot selector (operand 3) of the ccanm opcode.
+enum { CCANM_IDLE, CCANM_WALK, CCANM_RUN };
+
 // g_EntitySplitJoinState
 enum { SPLIT_JOIN_NONE, SPLIT_JOIN_MOVE, SPLIT_JOIN_TURN, SPLIT_JOIN_DONE };
 

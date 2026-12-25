@@ -2569,13 +2569,13 @@ s32 OpcodeFuncCcanm(void) {
         DebugPrintOpcode("ccanm", 3);
     }
     switch (GET_PARAM_U8(3)) {
-    case ANIM_STAND:
+    case CCANM_IDLE:
         g_pFieldState->idleAnimId = GET_PARAM_U8(1);
         break;
-    case ANIM_WALK:
+    case CCANM_WALK:
         g_pFieldState->walkAnimId = GET_PARAM_U8(1);
         break;
-    case ANIM_RUN:
+    case CCANM_RUN:
         g_pFieldState->runAnimId = GET_PARAM_U8(1);
         break;
     }
