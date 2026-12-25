@@ -2,16 +2,17 @@
 #include "rollfire.h"
 
 #define PARTICLE_COUNT 200
+#define NOZZLE_BONE 2 // in bones
 
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity;
-    s16 rise;
-    s16 riseSpeed;
-    s16 riseGrowth;
-    s16 swing;
+    SVECTOR reach; // how far it flies
+    s16 height;    // added to y, so positive is down
+    s16 speed;     // of the height, at first downwards
+    s16 lift;      // added to the speed; negative, upwards
+    s16 turn;      // of the flight, in twenty frames: at a quarter of a circle it is at its farthest
     s16 pad1C;
     s16 lifetime;
 } MagicFlameParticle;
@@ -32,14 +33,14 @@ extern MagicRollScratch* g_MagicScratch;
 extern MagicFlameParticle g_MagicParticles[PARTICLE_COUNT];
 
 void MagicDrawParticle(MagicFlameParticle* particle) {
-    s32 distance = rsin(particle->swing * particle->frame / 20);
+    s32 way = rsin(particle->turn * particle->frame / 20);
 
-    g_MagicFlamePos->vy = particle->pos.vy + ((particle->velocity.vy * distance) >> 12) + particle->rise;
+    g_MagicFlamePos->vy = particle->pos.vy + ((particle->reach.vy * way) >> 12) + particle->height;
     if (g_MagicFlamePos->vy > 0) {
         g_MagicFlamePos->vy = -rand() % 100;
     }
-    g_MagicFlamePos->vx = particle->pos.vx + ((particle->velocity.vx * distance) >> 12);
-    g_MagicFlamePos->vz = particle->pos.vz + ((particle->velocity.vz * distance) >> 12);
+    g_MagicFlamePos->vx = particle->pos.vx + ((particle->reach.vx * way) >> 12);
+    g_MagicFlamePos->vz = particle->pos.vz + ((particle->reach.vz * way) >> 12);
     g_MagicFlame.frameIndex = particle->frame * 10 / particle->lifetime;
     BattleSetBillboardMatrix(g_MagicFlamePos, 0x1800, -0x180);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlame, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -47,8 +48,8 @@ void MagicDrawParticle(MagicFlameParticle* particle) {
         if (++particle->frame >= particle->lifetime) {
             particle->startFrame = EFFECT_DONE;
         } else {
-            particle->rise += particle->riseSpeed;
-            particle->riseSpeed += particle->riseGrowth;
+            particle->height += particle->speed;
+            particle->speed += particle->lift;
         }
     }
 }
@@ -64,7 +65,7 @@ void MagicDrawParticles(void) {
             count++;
         }
     }
-    if (count == 0 && g_BattleEffectCount < 3) {
+    if (count == 0 && g_BattleEffectCount < 3) { // only this task and MagicFlipPage are left
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -77,6 +78,7 @@ void MagicClearParticles(void) {
     }
 }
 
+// Gives NULL when all are in use. MagicSpawnFlames does not check that: there are never more than 192.
 MagicFlameParticle* MagicAddParticle(void) {
     s32 i;
 
@@ -87,33 +89,29 @@ MagicFlameParticle* MagicAddParticle(void) {
             return &g_MagicParticles[i];
         }
     }
-    return 0;
+    return NULL;
 }
 
 // The reach of the flames goes up and down over six frames.
 void MagicSpawnFlames(SVECTOR* pos, SVECTOR* direction, s32 frame, s32 count) {
     MagicFlameParticle* particle;
-    s32 speed;
-    s32 reach;
-    s32 spread;
+    s32 scale; // of the direction, 0x1000 is 1
     s32 i;
 
     for (i = 0; i < count; i++) {
         particle = MagicAddParticle();
         particle->lifetime = rand() % 15 + 10;
-        spread = 50;
-        particle->pos.vx = pos->vx - spread + rand() % 100;
-        particle->pos.vy = pos->vy - spread + rand() % 100;
-        particle->pos.vz = pos->vz - spread + rand() % 100;
-        reach = 0xE00;
-        speed = ((rsin((frame << 12) / 6) << 10) >> 12) + (rand() % 1024 + reach);
-        particle->velocity.vx = (direction->vx * speed) >> 12;
-        particle->velocity.vy = (direction->vy * speed) >> 12;
-        particle->velocity.vz = (direction->vz * speed) >> 12;
-        particle->rise = 0;
-        particle->riseSpeed = 75;
-        particle->riseGrowth = -(rand() % 5 + 5);
-        particle->swing = rand() % 128 + 0x400;
+        particle->pos.vx = pos->vx + (rand() % 100 - 50);
+        particle->pos.vy = pos->vy + (rand() % 100 - 50);
+        particle->pos.vz = pos->vz + (rand() % 100 - 50);
+        scale = ((rsin((frame << 12) / 6) << 10) >> 12) + 0xE00 + rand() % 0x400;
+        particle->reach.vx = (direction->vx * scale) >> 12;
+        particle->reach.vy = (direction->vy * scale) >> 12;
+        particle->reach.vz = (direction->vz * scale) >> 12;
+        particle->height = 0;
+        particle->speed = 75;
+        particle->lift = -(rand() % 5 + 5);
+        particle->turn = rand() % 128 + 0x400;
     }
 }
 
@@ -132,7 +130,7 @@ void MagicUpdateRoll(void) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x88);
     }
     if (effect->frame >= 0 && effect->frame < 58) {
-        BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].bones[2].m,
+        BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].bones[NOZZLE_BONE].m,
                                     &g_MagicScratch->matrix);
         SetRotMatrix(&g_MagicScratch->matrix);
         SetTransMatrix(&g_MagicScratch->matrix);

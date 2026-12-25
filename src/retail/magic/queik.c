@@ -11,10 +11,12 @@ typedef struct {
     s16 pad12[7];
 } MagicQuakeEffect;
 
+#define CRATER_RADIUS 600 // of the model, about
+
 extern MagicQuakeEffect g_BattleEffectSlots[];
 extern s32 g_MagicCraterModel[];
 
-// Rocks that come out of the ground around the target, hit it and go back.
+// A crater that opens in the ground under the target and closes again; the target is hit when it starts to close.
 void MagicDrawCrater(void) {
     MagicQuakeEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
@@ -28,7 +30,7 @@ void MagicDrawCrater(void) {
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
     matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = (effect->radius << 12) / 600;
+    scale.vx = scale.vy = scale.vz = (effect->radius << 12) / CRATER_RADIUS;
     ScaleMatrix(&matrix, &scale);
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
@@ -56,8 +58,8 @@ void MagicDrawCrater(void) {
     }
 }
 
-// Rocks around one target, as wide as the target.
-void MagicSpawnRocks(s32 target, s32 caster) {
+// The crater of one target, a little wider than the target.
+void MagicSpawnCrater(s32 target, s32 caster) {
     MagicQuakeEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCrater)];
 
     BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);

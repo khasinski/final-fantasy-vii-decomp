@@ -38,4 +38,4 @@ SpriteRenderDesc g_MagicImpact = {(SpriteAnim*)&s_ImpactAnim, {64, 64, 64, SPRIT
 VECTOR g_MagicMissileScale = {0x800, 0x800, 0x800};
 ModelRenderDesc g_MagicMissile = {g_MissileMissileModel, MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicFlame = {(SpriteAnim*)&g_MagicFlameFrames, {128, 128, 128, SPRITE_POLY}};
-SpriteRenderDesc g_MagicSmoke = {(SpriteAnim*)&s_TailAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicTail = {(SpriteAnim*)&s_TailAnim, {128, 128, 128, SPRITE_POLY}};

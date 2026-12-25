@@ -2,7 +2,7 @@
 #include "effect.h"
 #include "sine_table.h"
 
-// Rotation around the three axes, then a scale for each column.
+// Like RotMatrix and then ScaleMatrix of the SDK: each column of the rotation is multiplied by its scale.
 void MagicRotateScale(SVECTOR* rotation, MATRIX* matrix, VECTOR* scale) {
     s32 cosX = Cosine(rotation->vx);
     s32 cosY = Cosine(rotation->vy);

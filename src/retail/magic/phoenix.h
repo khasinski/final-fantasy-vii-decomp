@@ -4,17 +4,17 @@
 #include "effect.h"
 #include "view.h"
 
-// Phoenix: a golden ball falls and waves run over the ground, pillars of fire bring the bird up, it bursts into sparks,
-// and a second bird passes through the sky over the targets.
+// Phoenix: a golden ball falls and waves run over the ground, pillars of fire bring the bird up, sparks burst from it,
+// a rainbow ring opens, and a tunnel of fire with lights in it streams through the sky over the targets.
 
 // The slot of all tasks: models, sprites and the sequence.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // of a feather and a ray: the rotation; of the bird: where its head is
-    s16 scale;
-    s16 spin;
+    SVECTOR velocity; // of a beam and a ray: the rotation; of the tunnel: the place of the outer cylinder
+    s16 scale;        // of a beam and a ray: half the width
+    s16 spin;         // of these two: how far they turn in a frame
     s16 pad18[4];
 } MagicPhoenixEffect;
 

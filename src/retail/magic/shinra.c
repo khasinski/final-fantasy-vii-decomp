@@ -146,7 +146,7 @@ void MagicDrawFlash(void) {
 void MagicUpdateCannon(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicBeamEffect* child;
-    SVECTOR rotation; // unused, like the three below: left over, MagicUpdatePath in mizu.c has them for its stream
+    SVECTOR rotation; // unused, like the three below: left over, MagicUpdatePath in mizu.c has them for its water
     SVECTOR speed;
     SVECTOR path;
     MATRIX matrix;

@@ -3,7 +3,7 @@
 
 extern ModelRenderDesc g_MagicRainbowRing;
 
-// The rainbow ring grows a little while it comes up and fades away again.
+// The rainbow ring comes up, stays and fades away, five frames each, and grows by a third all the while.
 void MagicDrawRainbowRing(void) {
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     s32 frame;

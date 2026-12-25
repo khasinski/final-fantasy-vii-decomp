@@ -11,7 +11,7 @@ extern SVECTOR g_MagicTunnelStep;
 typedef struct {
     MATRIX local;
     MATRIX matrix;
-    MATRIX body;
+    MATRIX tunnel; // tilted, as the camera sees it
     VECTOR step;
     SVECTOR rotation;
 } MagicTunnelWork;
@@ -19,17 +19,16 @@ typedef struct {
 #define TUNNEL_WORK ((MagicTunnelWork*)0x1F800000)
 
 // Coaxial fire tunnel: the outer cylinder stays in place while four inner cylinder segments scroll forward by 1000 each
-// frame and wrap after their own length. Both roll slowly.
+// frame, even in a pause, and wrap after their own length. Both roll slowly.
 void MagicDrawTunnel(void) {
     MATRIX* local = &TUNNEL_WORK->local;
     MATRIX* matrix = &TUNNEL_WORK->matrix;
-    MATRIX* body = &TUNNEL_WORK->body;
+    MATRIX* tunnel = &TUNNEL_WORK->tunnel;
     VECTOR* step = &TUNNEL_WORK->step;
     SVECTOR* rotation = &TUNNEL_WORK->rotation;
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 angle;
-    s32 outerAngle;
     s32 i;
 
     frame = effect->frame;
@@ -44,11 +43,11 @@ void MagicDrawTunnel(void) {
         }
         g_MagicTunnelInner.color = g_MagicTunnelOuter.color = frame * 0x1000 / 15;
     }
-    RotMatrixYXZ(&g_MagicTunnelAngles, body);
-    body->t[0] = 0;
-    body->t[1] = 0;
-    body->t[2] = 0;
-    CompMatrix(&g_MagicView, body, body);
+    RotMatrixYXZ(&g_MagicTunnelAngles, tunnel);
+    tunnel->t[0] = 0;
+    tunnel->t[1] = 0;
+    tunnel->t[2] = 0;
+    CompMatrix(&g_MagicView, tunnel, tunnel);
     rotation->vx = 0;
     rotation->vy = 0x800;
     angle = effect->frame;
@@ -58,7 +57,7 @@ void MagicDrawTunnel(void) {
     local->t[1] = effect->pos.vy;
     local->t[2] = effect->pos.vz;
     ScaleMatrix(local, &g_MagicTunnelScale);
-    CompMatrix(body, local, matrix);
+    CompMatrix(tunnel, local, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     ApplyRotMatrix(&g_MagicTunnelStep, step);
@@ -71,14 +70,14 @@ void MagicDrawTunnel(void) {
         SetTransMatrix(matrix);
         g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTunnelInner, &g_cDb->ot[682], 0, g_MagicPrimBuffer);
     }
-    outerAngle = effect->frame;
-    rotation->vz = outerAngle << 5;
+    angle = effect->frame;
+    rotation->vz = angle << 5;
     RotMatrix(rotation, local);
     local->t[0] = effect->velocity.vx;
     local->t[1] = effect->velocity.vy;
     local->t[2] = effect->velocity.vz;
     ScaleMatrix(local, &g_MagicTunnelScale);
-    CompMatrix(body, local, local);
+    CompMatrix(tunnel, local, local);
     SetRotMatrix(local);
     SetTransMatrix(local);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTunnelOuter, &g_cDb->ot[682], 0, g_MagicPrimBuffer);

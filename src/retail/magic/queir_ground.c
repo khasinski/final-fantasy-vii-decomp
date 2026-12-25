@@ -3,7 +3,8 @@
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
-// The square of the distance from the middle in these steps: 28, where the shards have no speed, is 2052 away.
+// A shard goes when the frame is past (distance from the middle)^2 / BOWL_STEP: inner ones first and mostly faster.
+// At 28, which is 2052 from the middle, the speed would be 0, but the outermost shards of the model only have 22.
 #define BOWL_STEP 150416
 
 #define SHARD g_MagicShards[faces]
@@ -19,7 +20,7 @@
     SET_SPIN(SHARD, rnd, 16);                                                                                          \
     SHARD.speed = (28 - y) * ((rnd & 1) + 3);
 
-static ModelFaceFT4* BreakFacesFT3(GroundWork* work, u8* pool, u16* list) {
+static void* BreakFacesFT3(GroundWork* work, u8* pool, u16* list) {
     ModelFaceFT3* face = (ModelFaceFT3*)(list + 2);
     s32 step = BOWL_STEP;
     s32 count = *list;
@@ -36,10 +37,10 @@ static ModelFaceFT4* BreakFacesFT3(GroundWork* work, u8* pool, u16* list) {
         SET_SHARD();
     }
     work->faces = faces;
-    return (ModelFaceFT4*)face;
+    return face;
 }
 
-static ModelFaceG3* BreakFacesFT4(GroundWork* work, u8* pool, u16* list) {
+static void* BreakFacesFT4(GroundWork* work, u8* pool, u16* list) {
     ModelFaceFT4* face = (ModelFaceFT4*)(list + 2);
     s32 step = BOWL_STEP;
     s32 count = *list;
@@ -56,7 +57,7 @@ static ModelFaceG3* BreakFacesFT4(GroundWork* work, u8* pool, u16* list) {
         SET_SHARD();
     }
     work->faces = faces;
-    return (ModelFaceG3*)face;
+    return face;
 }
 
 void MagicBreakGround(GroundWork* work) {
@@ -101,9 +102,9 @@ static MATRIX* RotateShard(SVECTOR* rotation, MATRIX* matrix);
     gte_SetRotMatrix(&work->matrix);                                                                                   \
     gte_SetTransMatrix(&work->matrix)
 
-static ModelFaceFT4* AddShardsFT3(GroundWork* work, u8* pool, u16* list, s32 frame) {
+static void* AddShardsFT3(GroundWork* work, u8* pool, u16* list, s32 frame) {
     s32 fade = 0;
-    u32 rgb = MODEL_GREY(PRIM_POLY_FT3, 0x80);
+    u32 rgb = FT3_GREY;
     ModelFaceFT3* face = (ModelFaceFT3*)(list + 2);
     s32 i;
     s32 faces = work->faces;
@@ -147,7 +148,7 @@ static ModelFaceFT4* AddShardsFT3(GroundWork* work, u8* pool, u16* list, s32 fra
     }
     work->faces = faces;
     work->prim = prim;
-    return (ModelFaceFT4*)face;
+    return face;
 }
 
 #include "sine_table.h" // here, because its functions stand at this place in the overlay
@@ -174,9 +175,9 @@ static MATRIX* RotateShard(SVECTOR* rotation, MATRIX* matrix) {
     return matrix;
 }
 
-static ModelFaceG3* AddShardsFT4(GroundWork* work, u8* pool, u16* list, s32 frame) {
+static void* AddShardsFT4(GroundWork* work, u8* pool, u16* list, s32 frame) {
     s32 fade = 0;
-    u32 rgb = MODEL_GREY(PRIM_POLY_FT4, 0x80);
+    u32 rgb = FT4_GREY;
     ModelFaceFT4* face = (ModelFaceFT4*)(list + 2);
     s32 i;
     s32 faces = work->faces;
@@ -204,7 +205,7 @@ static ModelFaceG3* AddShardsFT4(GroundWork* work, u8* pool, u16* list, s32 fram
         if (SHARD.rotation.pad < SHARD_FADE_START) {
             PRIM_WORD(prim->r0) = rgb;
         } else {
-            PRIM_WORD(prim->r0) = (rgb - fade) | ((PRIM_POLY_FT4 | PRIM_TRANS) << 24);
+            PRIM_WORD(prim->r0) = (rgb - fade) | FT4_CODE_TRANS;
         }
         PRIM_WORD(prim->u1) = face->uv1 | work->tpage;
         PRIM_WORD(prim->u0) = face->uv0;
@@ -225,7 +226,7 @@ static ModelFaceG3* AddShardsFT4(GroundWork* work, u8* pool, u16* list, s32 fram
     }
     work->faces = faces;
     work->prim = prim;
-    return (ModelFaceG3*)face;
+    return face;
 }
 
 #define SHARDS_WORK GroundWork

@@ -1,66 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations of the effect ranto.
-#include "../magic/effect_data.h"
+#include "../magic/puff_anim.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
+#define TEXTURE_PAGE PAGE(1, 768, 0)
 
-struct {
-    s32 mark;
-    s32 frameCount;
-    SPRITE_FRAME_OF(4) frame0to9[10];
-    SPRITE_FRAME_OF(3) frame10;
-    SPRITE_FRAME_OF(2) frame11;
-} g_MagicDustFrames = {
+// Not PUFF_ANIM: the quads of the last row of the texture are 32 texels high here, not 31.
+PuffAnim g_MagicDustFrames = {
     SPRITE_ANIM_MARK, 12,
     {
-        {0, 4, {
-            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 0, 0, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 0, -32, 32, 0, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -32, 0, 0, 32, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 0, 0, 32, 32, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-        }},
-        {0, 4, {
-            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 64, 0, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 0, -32, 96, 0, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -32, 0, 64, 32, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 0, 0, 96, 32, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-        }},
-        {0, 4, {
-            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 128, 0, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 0, -32, 160, 0, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -32, 0, 128, 32, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 0, 0, 160, 32, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-        }},
-        {0, 4, {
-            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 192, 0, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 0, -32, 224, 0, TEXTURE_PAGE, PALETTE(0), 32, 31, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -32, 0, 192, 32, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 0, 0, 224, 32, TEXTURE_PAGE, PALETTE(0), 32, 31, 32, 32),
-        }},
-        {0, 4, {
-            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 0, 64, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 0, -32, 32, 64, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -32, 0, 0, 96, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 0, 0, 32, 96, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-        }},
-        {0, 4, {
-            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 64, 64, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 0, -32, 96, 64, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -32, 0, 64, 96, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 0, 0, 96, 96, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-        }},
-        {0, 4, {
-            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 128, 64, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 0, -32, 160, 64, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -32, 0, 128, 96, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 0, 0, 160, 96, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-        }},
-        {0, 4, {
-            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 192, 64, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 0, -32, 224, 64, TEXTURE_PAGE, PALETTE(0), 32, 31, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -32, 0, 192, 96, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 0, 0, 224, 96, TEXTURE_PAGE, PALETTE(0), 32, 31, 32, 32),
-        }},
+        PUFF_ROW(SPRITE_TRANS, 0, TEXTURE_PAGE, PALETTE(0)), PUFF_ROW(SPRITE_TRANS, 1, TEXTURE_PAGE, PALETTE(0)),
         {0, 4, {
             SPRITE_QUAD(SPRITE_TRANS, -32, -32, 0, 128, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
             SPRITE_QUAD(SPRITE_TRANS, 0, -32, 32, 128, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),

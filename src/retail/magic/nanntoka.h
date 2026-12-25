@@ -5,11 +5,13 @@
 #include <psxsdk/inline_c.h>
 
 // Stars rush past in space, then the picture of space breaks into pieces that fly away, and the battle comes back.
+#define RETURN_FRAME 225 // of the scene and of the stars: the battle comes back
 #define PIECE_COLUMNS 40
 #define PIECE_ROWS 21
 #define PIECE_TURNS 15
 #define STAR_COUNT 300 // in use
 #define STAR_ROOM 400
+#define STAR_HIDDEN_FRAMES 10
 #define STAR_X 0
 #define STAR_Y -1100
 #define STAR_Z 20000
@@ -31,7 +33,7 @@ typedef struct {
     s16 x;
     s16 y;
     s16 z;
-    s16 frame; // 0 while the entry is free
+    s16 frame; // 0 while the entry is free; stops at STAR_HIDDEN_FRAMES
     s16 speedX;
     s16 speedY;
     s16 speedZ;
@@ -49,11 +51,11 @@ typedef enum {
     SCENE_END
 } MagicSceneStep;
 
+// Also of the tasks that keep only the frame: the stars, the break and the band
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos;
-    s16 padC[8];
+    s16 pad4[12];
     s16 step; // MagicSceneStep
     s16 pad1E;
 } MagicSceneEffect;

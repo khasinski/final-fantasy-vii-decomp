@@ -1,11 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "phoenix.h"
 #include "model_prims.h"
 
-extern s16 g_MagicStageDir;
-extern VECTOR g_MagicStageOrigin;
 extern ModelRenderDesc g_MagicStageModel;
-extern MATRIX g_MagicStageMat[2];
+extern MATRIX g_MagicStageMat[2]; // straight down on the ground, and the same when the summon looks the other way
 extern TILE g_MagicClearTile;
 extern DR_ENV g_MagicDrawEnv;
 extern DR_AREA g_MagicDrawArea;
@@ -13,19 +11,20 @@ extern DR_OFFSET g_MagicDrawOffset;
 extern u16 g_MagicDrawOffsetPos[2];
 
 // Draws the ground of the stage around "pos" from above into the video memory, where MagicDrawGround has its texture.
+// The primitives go into the list in reverse.
 void MagicRenderGround(SVECTOR* pos, RECT* rect) {
     s32 ox;
     s32 oy;
     MATRIX* mat;
 
-    if (g_MagicStageDir == 0) {
-        g_MagicStageMat[0].t[0] = -pos->vx - g_MagicStageOrigin.vx;
-        g_MagicStageMat[0].t[1] = -pos->vz - g_MagicStageOrigin.vz;
+    if (g_MagicAngles.vy == 0) {
+        g_MagicStageMat[0].t[0] = -pos->vx - g_MagicLocal.t[0];
+        g_MagicStageMat[0].t[1] = -pos->vz - g_MagicLocal.t[2];
         g_MagicStageMat[0].t[2] = pos->vy;
         mat = &g_MagicStageMat[0];
     } else {
-        g_MagicStageMat[1].t[0] = pos->vx - g_MagicStageOrigin.vx;
-        g_MagicStageMat[1].t[1] = pos->vz - g_MagicStageOrigin.vz;
+        g_MagicStageMat[1].t[0] = pos->vx - g_MagicLocal.t[0];
+        g_MagicStageMat[1].t[1] = pos->vz - g_MagicLocal.t[2];
         g_MagicStageMat[1].t[2] = pos->vy;
         mat = &g_MagicStageMat[1];
     }

@@ -3,7 +3,7 @@
 
 typedef struct {
     SVECTOR point;
-    VECTOR world;
+    VECTOR view; // the point as the camera sees it
     VECTOR direction;
     s32 flag;
 } MagicHaloWork;
@@ -12,7 +12,7 @@ extern ModelRenderDesc g_MagicHalo;
 extern MATRIX g_MagicHaloMatrix;
 extern MagicHaloWork* g_MagicHaloWork;
 
-// Always a little behind the bird, as seen from the camera.
+// Always a little behind the bird, as seen from the camera. Grows all the while and fades in the last ten frames.
 void MagicDrawHalo(void) {
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     s32 frame;
@@ -33,11 +33,11 @@ void MagicDrawHalo(void) {
     g_MagicHaloWork->point.vx = g_MagicModelPos.vx;
     g_MagicHaloWork->point.vy = g_MagicModelPos.vy - 300;
     g_MagicHaloWork->point.vz = g_MagicModelPos.vz;
-    RotTrans(&g_MagicHaloWork->point, &g_MagicHaloWork->world, (long*)&g_MagicHaloWork->flag);
-    VectorNormal(&g_MagicHaloWork->world, &g_MagicHaloWork->direction);
-    g_MagicHaloMatrix.t[0] = (g_MagicHaloWork->direction.vx * 1000 >> 12) + g_MagicHaloWork->world.vx;
-    g_MagicHaloMatrix.t[1] = (g_MagicHaloWork->direction.vy * 1000 >> 12) + g_MagicHaloWork->world.vy;
-    g_MagicHaloMatrix.t[2] = (g_MagicHaloWork->direction.vz * 1000 >> 12) + g_MagicHaloWork->world.vz;
+    RotTrans(&g_MagicHaloWork->point, &g_MagicHaloWork->view, &g_MagicHaloWork->flag);
+    VectorNormal(&g_MagicHaloWork->view, &g_MagicHaloWork->direction);
+    g_MagicHaloMatrix.t[0] = (g_MagicHaloWork->direction.vx * 1000 >> 12) + g_MagicHaloWork->view.vx;
+    g_MagicHaloMatrix.t[1] = (g_MagicHaloWork->direction.vy * 1000 >> 12) + g_MagicHaloWork->view.vy;
+    g_MagicHaloMatrix.t[2] = (g_MagicHaloWork->direction.vz * 1000 >> 12) + g_MagicHaloWork->view.vz;
     SetRotMatrix(&g_MagicHaloMatrix);
     SetTransMatrix(&g_MagicHaloMatrix);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHalo, g_cDb->ot, 12, g_MagicPrimBuffer);

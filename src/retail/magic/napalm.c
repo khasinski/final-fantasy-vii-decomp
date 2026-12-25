@@ -32,7 +32,7 @@ void MagicUpdateSpark(void) {
     }
 }
 
-// The missile with its flame and a trail of smoke that flickers.
+// The missile with its flame and a glowing tail, which is twice as long in every other frame.
 void MagicDrawMissile(void) {
     MATRIX world;
     MATRIX view;

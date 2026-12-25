@@ -6,7 +6,7 @@
 #define MODEL(name) g_ReDo##name
 #endif
 
-#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
+#define TEXTURE_PAGE PAGE(1, 768, 0)
 
 extern s32 MODEL(ShardModel)[];
 extern s32 MODEL(ShardModel2)[];
@@ -56,7 +56,7 @@ ModelRenderDesc g_MagicPlumeModel = {
     0, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };
 SVECTOR g_MagicPlumeRotation = {-0x400, 0, 0};
-s16 g_MagicVolleyFade = 8;
+s16 g_MagicVolleyFade = 8; // what is left of the brightness
 VECTOR g_MagicVolleyScale = {0x3000, 0x3000, 0x3000};
 ModelRenderDesc g_MagicVolleyModel = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicVolleyGlow = {(SpriteAnim*)&s_GlowAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

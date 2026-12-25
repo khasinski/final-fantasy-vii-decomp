@@ -4,14 +4,7 @@
 
 extern s32 g_OnpaRingModel[];
 
-struct {
-    s32 mark;
-    s32 frameCount;
-    SPRITE_FRAME_OF(1) frame0;
-    SPRITE_FRAME_OF(4) frame1to3[3];
-    SPRITE_FRAME_OF(6) frame4;
-    SPRITE_FRAME_OF(10) frame5;
-} g_MagicStarFrames = {
+SparkAnim6 g_MagicStarFrames = {
 #include "../magic/anim_star_6.h"
 };
 

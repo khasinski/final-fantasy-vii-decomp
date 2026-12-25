@@ -14,10 +14,10 @@ void MagicDrawBurst(void) {
 
     frame = effect->frame;
     if (frame < 5) {
-        *(u32*)&g_MagicBurstSprite.color = FT4_GREY_TRANS;
+        PRIM_WORD(g_MagicBurstSprite.color) = FT4_GREY_TRANS;
         scale = frame * 0x1000 / 5;
     } else if ((frame -= 5) < 20) {
-        *(u32*)&g_MagicBurstSprite.color = FT4_GREY_TRANS;
+        PRIM_WORD(g_MagicBurstSprite.color) = FT4_GREY_TRANS;
         scale = 0x1000;
     } else {
         frame -= 20;

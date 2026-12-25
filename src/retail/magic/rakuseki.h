@@ -9,10 +9,10 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;
-    s16 kind;
+    s16 kind; // of a pebble: its picture; of a half or a quarter: its model
     s16 angle;
     s16 spin;
-    s16 target;
+    s16 target; // of MagicUpdateFall
     s16 pad1C[2];
 } MagicRockEffect;
 

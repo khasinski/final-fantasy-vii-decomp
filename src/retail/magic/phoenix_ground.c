@@ -5,7 +5,9 @@
 
 #define GROUND_RINGS 32
 #define GROUND_SIDES 16
-#define GROUND_CENTER 96
+#define GROUND_CENTER 96 // in the picture of 192 x 192 texels
+#define RING_TEXELS 3
+#define TEXEL_SIZE 24 // MagicUpdateSequence takes the picture from as many screen distances above
 
 extern s32 g_MagicGroundBuffer;
 extern SVECTOR g_MagicGroundGrid[GROUND_RINGS + 1][GROUND_SIDES];
@@ -24,8 +26,8 @@ void MagicBuildGround(void) {
     s32 nextAngle;
 
     for (i = 0; i < GROUND_RINGS; i++) {
-        radius = i * 3;
-        outer = radius + 3;
+        radius = i * RING_TEXELS;
+        outer = radius + RING_TEXELS;
         if (outer >= GROUND_CENTER) {
             outer = GROUND_CENTER - 1;
         }
@@ -57,7 +59,7 @@ void MagicBuildGround(void) {
         }
     }
     for (i = 0; i < GROUND_RINGS + 1; i++) {
-        radius = i < GROUND_RINGS ? i * 72 : 2280;
+        radius = i < GROUND_RINGS ? i * (RING_TEXELS * TEXEL_SIZE) : (GROUND_CENTER - 1) * TEXEL_SIZE;
         for (j = 0; j < GROUND_SIDES; j++) {
             angle = j << 8;
             g_MagicGroundGrid[i][j].vx = radius * rsin(angle) >> 12;
@@ -84,6 +86,8 @@ void MagicPhoenixSetWaveHeight(s32 head, s32 len, s32 amp) {
     }
 }
 
+// Flat while the ball falls, then waves run outwards and get lower. The picture lies over a part of the textures, so
+// they are loaded again at the end, after a frame without the ground.
 void MagicDrawGround(void) {
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     MagicTileFT4* tile;

@@ -3,7 +3,10 @@
 #include "riva.h"
 #include "summon_camera.h"
 
-extern MATRIX g_MagicScene; // where the scene plays: five steps behind the targets
+#define DROPLET_FRAMES (GATHER_LENGTH - DROPLET_LIFETIME) // the last ones reach the sphere when it bursts
+#define RISE_PART 30 // RISE_LENGTH comes in two parts
+
+extern MATRIX g_MagicScene; // where the scene plays: 5000 from the targets, on the side of the caster
 extern SVECTOR g_MagicSceneRotation;
 extern MagicSplash* g_MagicSplashes; // in the memory of the texture, like the steps
 extern SVECTOR* g_MagicTidalSteps;
@@ -64,7 +67,7 @@ void MagicDrawDroplet(void) {
     x = side.vx;
     y = side.vy;
     z = side.vz;
-    while ((abs(x) > 0x4000) | (abs(y) > 0x4000) | (abs(z) > 0x4000)) {
+    while ((abs(x) > 0x4000) | (abs(y) > 0x4000) | (abs(z) > 0x4000)) { // TOO_LONG_TO_NORMALIZE does not match
         side.vx = x / 2;
         side.vy = y / 2;
         side.vz = z / 2;
@@ -86,7 +89,8 @@ void MagicDrawDroplet(void) {
     g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDroplet, g_cDb->ot, 12, g_MagicPrimBuffer);
 }
 
-// A drop of the burst sphere; it falls until it reaches the ground.
+// A drop of the burst sphere; it falls until it reaches the ground. A bug of the original: the speed also changes while
+// the battle is paused. The frame is never set: what the texture left there gives each drop its own shape.
 void MagicUpdateSplash(MagicSplash* splash) {
     if (!g_BattlePaused) {
         splash->pos.vx += splash->velocity.vx;
@@ -124,8 +128,8 @@ void MagicUpdateSplashes(void) {
     }
 }
 
-// The water plane under Leviathan whose scale gently pulses. From
-// PULSE_FRONT_FRAMES on it is drawn behind everything else.
+// The water plane under Leviathan whose scale gently pulses. From SEA_FRONT_FRAMES on it is drawn behind everything
+// else.
 void MagicDrawSea(void) {
     MATRIX matrix;
     MagicRivaEffect* effect = CURRENT_EFFECT;
@@ -135,12 +139,12 @@ void MagicDrawSea(void) {
     CompMatrix(&g_MagicView, &g_MagicSeaMatrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    if (effect->frame - PULSE_FRONT_FRAMES < 0) {
+    if (effect->frame - SEA_FRONT_FRAMES < 0) {
         g_MagicSea.flags = 0;
         g_MagicSea.color = 128;
         g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSea, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {
-        if (effect->frame - PULSE_LIFETIME < 0) {
+        if (effect->frame - SEA_LIFETIME < 0) {
             g_MagicSea.flags = 0;
             g_MagicSea.color = 128;
         } else {
@@ -162,7 +166,8 @@ typedef struct {
 
 #define WAVE_WORK ((MagicWaveWork*)0x1F800000)
 
-// The wave that rises under the summon and moves towards the camera.
+// The wave that rises behind the summon and moves over it towards the camera: an ellipsoid that rolls. g_MagicWaveBack,
+// the upper back quarter of the same shape, does not roll and lies over it.
 void MagicDrawWave(void) {
     MagicRivaEffect* effect = CURRENT_EFFECT;
     MATRIX* local = &WAVE_WORK->local;
@@ -221,6 +226,7 @@ void MagicStepMorph(SVECTOR* verts, SVECTOR* step, s32 count) {
     }
 }
 
+// Takes one shape after the other while it comes, then keeps the last and fades out at the end.
 void MagicDrawTidalWave(void) {
     MATRIX local;
     MATRIX matrix;
@@ -291,18 +297,18 @@ void MagicUpdateRiva(void) {
             if (frame == 0) {
                 BattleAkaoCommand(AKAO_PLAY_SLOT0, AKAO_PAN_CENTER, SFX_LEVIATHAN_APPEAR);
             }
-            if (effect->frame == 15) {
+            if (effect->frame == GATHER_LENGTH - SPHERE_GROW_FRAMES) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSphere)];
                 child->pos = effect->pos;
             }
-            if (effect->frame < 45) {
+            if (effect->frame < DROPLET_FRAMES) {
                 for (i = 0; i < 2; i++) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDroplet)];
                     g_MagicDropletRotation.vx += 0x456;
                     g_MagicDropletRotation.vy += 0x567;
                     g_MagicDropletRotation.vz += 0x678;
                     RotMatrixYXZ(&g_MagicDropletRotation, &matrix);
-                    g_MagicDropletOffset.vx = ((frame * 0x1800 / 45 + 0x600) * 1000 >> 12) + 3000;
+                    g_MagicDropletOffset.vx = ((frame * 0x1800 / DROPLET_FRAMES + 0x600) * 1000 >> 12) + 3000;
                     ApplyMatrixSV(&matrix, &g_MagicDropletOffset, &offset);
                     child->pos.vx = effect->pos.vx + offset.vx;
                     child->pos.vy = effect->pos.vy + offset.vy;
@@ -338,9 +344,9 @@ void MagicUpdateRiva(void) {
                 event->u.rotY = g_MagicSceneRotation.vy + 0x800;
             }
         } else if ((frame -= BURST_LENGTH) < APPEAR_LENGTH) {
-            // summon appears
+            // the summon, seen from close by in front
         } else if ((frame -= APPEAR_LENGTH) < TURN_LENGTH) {
-            // summon appears
+            // the camera shows it from another side
         } else if ((frame -= TURN_LENGTH) < ROAR_LENGTH) {
             if (frame == 0) {
                 BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, SFX_LEVIATHAN_WAVE);
@@ -348,7 +354,7 @@ void MagicUpdateRiva(void) {
             }
         } else if ((frame -= ROAR_LENGTH) < PAUSE_LENGTH) {
             // wait
-        } else if ((frame -= PAUSE_LENGTH) < 30) { // RISE_LENGTH, in two parts
+        } else if ((frame -= PAUSE_LENGTH) < RISE_PART) {
             if (frame == 0) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWave)];
                 child->pos.vx = 0;
@@ -360,11 +366,11 @@ void MagicUpdateRiva(void) {
                 child->actor = effect->actor;
                 child->caster = effect->caster;
             }
-        } else if ((frame -= 30) < RISE_LENGTH - 30) {
+        } else if ((frame -= RISE_PART) < RISE_LENGTH - RISE_PART) {
             if (frame == 13) {
                 BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
             }
-        } else if ((frame -= RISE_LENGTH - 30) < TIDAL_LENGTH) {
+        } else if ((frame -= RISE_LENGTH - RISE_PART) < TIDAL_LENGTH) {
             if (frame == 0) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTidalWave)];
                 child->pos.vx = 0;

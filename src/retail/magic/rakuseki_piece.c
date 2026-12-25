@@ -17,7 +17,7 @@ void MagicDrawPiece(void) {
     SVECTOR rotation;
     SVECTOR ground;
     s16 level = 8;
-    s32 height;
+    s32 strength; // of the shadow: more the nearer the ground is
     s32 depth;
 
     if (effect->frame >= FADE_START) {
@@ -30,8 +30,8 @@ void MagicDrawPiece(void) {
     g_MagicPiece.color = level << 4;
     g_MagicPiece.model = g_MagicPieceModels[effect->kind];
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPiece, g_cDb->ot, 12, g_MagicPrimBuffer);
-    height = 0x80 - (-effect->pos.vy >> 4);
-    if (height > 0) {
+    strength = 0x80 - (-effect->pos.vy >> 4);
+    if (strength > 0) {
         rotation.vx = 0x400;
         rotation.vy = rotation.vz = 0;
         ground.vx = effect->pos.vx;
@@ -39,8 +39,9 @@ void MagicDrawPiece(void) {
         ground.vy = 0;
         depth = MagicSetView(&ground, &rotation, 0x2000)->t[2];
         if (depth > 0) {
+            // Takes the content of the bucket for its address, a mistake of the original.
             BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], BLEND_ADD);
-            g_MagicShadow.color.r = g_MagicShadow.color.g = g_MagicShadow.color.b = (u32)(height * level) >> 3;
+            g_MagicShadow.color.r = g_MagicShadow.color.g = g_MagicShadow.color.b = (u32)(strength * level) >> 3;
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShadow, g_cDb->ot, 12, g_MagicPrimBuffer);
         }
     }

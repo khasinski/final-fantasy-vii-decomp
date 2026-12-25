@@ -5,6 +5,8 @@
 
 #define SHARD g_MagicShards[faces]
 
+// A piece goes when the frame is past (its height)^2 / step: from the bottom to the top. Only the triangles, which
+// close the top, have a larger step, so that they go before the highest of the others.
 #define SET_SHARD()                                                                                                    \
     SHARD.pos.vy = y;                                                                                                  \
     y = (y * y) / step;                                                                                                \
@@ -16,7 +18,7 @@
     SET_SPIN(SHARD, rnd, 16);                                                                                          \
     SHARD.speed = (y + speed) * ((rnd & 1) + 3);
 
-static ModelFaceFT4* BreakFacesFT3(RockWork* work, u8* pool, u16* list) {
+static void* BreakFacesFT3(RockWork* work, u8* pool, u16* list) {
     ModelFaceFT3* face = (ModelFaceFT3*)(list + 2);
     s32 count = *list;
     s32 speed = work->speed;
@@ -34,10 +36,10 @@ static ModelFaceFT4* BreakFacesFT3(RockWork* work, u8* pool, u16* list) {
         SET_SHARD();
     }
     work->faces = faces;
-    return (ModelFaceFT4*)face;
+    return face;
 }
 
-static ModelFaceG3* BreakFacesFT4(RockWork* work, u8* pool, u16* list) {
+static void* BreakFacesFT4(RockWork* work, u8* pool, u16* list) {
     ModelFaceFT4* face = (ModelFaceFT4*)(list + 2);
     s32 count = *list;
     s32 speed = work->speed;
@@ -55,10 +57,10 @@ static ModelFaceG3* BreakFacesFT4(RockWork* work, u8* pool, u16* list) {
         SET_SHARD();
     }
     work->faces = faces;
-    return (ModelFaceG3*)face;
+    return face;
 }
 
-// The pieces start where the vertices of `ot`, the shape the rock ends up in, are.
+// `ot` has the vertices of the shape that the rock ends up in: the pieces start from there.
 void MagicBreakRock(RockWork* work) {
     u8* pool = (u8*)work->ot;
     void* list = MODEL_POOL(work->model) + *work->model;
@@ -93,7 +95,7 @@ void MagicRotateScale(SVECTOR* rotation, MATRIX* matrix, VECTOR* scale);
     gte_SetRotMatrix(&work->matrix);                                                                                   \
     gte_SetTransMatrix(&work->matrix)
 
-static ModelFaceFT4* AddShardsFT3(RockWork* work, u8* pool, u16* list, s32 frame) {
+static void* AddShardsFT3(RockWork* work, u8* pool, u16* list, s32 frame) {
     s32 fade;
     ModelFaceFT3* face;
     s32 i;
@@ -151,12 +153,12 @@ static ModelFaceFT4* AddShardsFT3(RockWork* work, u8* pool, u16* list, s32 frame
     }
     work->faces = faces;
     work->prim = prim;
-    return (ModelFaceFT4*)face;
+    return face;
 }
 
 #include "rotate_scale.c" // here, because its functions stand at this place in the overlay
 
-static ModelFaceG3* AddShardsFT4(RockWork* work, u8* pool, u16* list, s32 frame) {
+static void* AddShardsFT4(RockWork* work, u8* pool, u16* list, s32 frame) {
     s32 fade;
     ModelFaceFT4* face;
     s32 i;
@@ -198,7 +200,7 @@ static ModelFaceG3* AddShardsFT4(RockWork* work, u8* pool, u16* list, s32 frame)
         if (SHARD.rotation.pad < life) {
             PRIM_WORD(prim->r0) = rgb;
         } else {
-            PRIM_WORD(prim->r0) = (rgb - fade) | ((PRIM_POLY_FT4 | PRIM_TRANS) << 24);
+            PRIM_WORD(prim->r0) = (rgb - fade) | FT4_CODE_TRANS;
         }
         PRIM_WORD(prim->u1) = face->uv1 | work->tpage;
         PRIM_WORD(prim->u0) = face->uv0;
@@ -219,7 +221,7 @@ static ModelFaceG3* AddShardsFT4(RockWork* work, u8* pool, u16* list, s32 frame)
     }
     work->faces = faces;
     work->prim = prim;
-    return (ModelFaceG3*)face;
+    return face;
 }
 
 #define SHARDS_WORK RockWork

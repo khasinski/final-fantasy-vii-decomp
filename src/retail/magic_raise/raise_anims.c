@@ -3,7 +3,7 @@
 #define PALETTE_ROW 481
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 896, 0)
+#define TEXTURE_PAGE PAGE(1, 896, 0)
 
 SPRITE_ANIM_OF(1, 4) g_RaiseLightAnim = {
     SPRITE_ANIM_MARK, 1, {

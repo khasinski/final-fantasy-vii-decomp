@@ -4,12 +4,12 @@
 #include "model_prims.h"
 #include <psxsdk/inline_o.h>
 
-// The variant of Odin's sky. Every gouraud face stands between two draw modes: it is
+// The variant of Odin's dark portal. Every gouraud face stands between two draw modes: it is
 // subtracted from what is behind it, and what comes after it is added again.
 
-// Without a depth cue the triangles never load desc->color into tint: they use the value
-// left by the last depth-cued face, or whatever was on the stack. The other way round a
-// face with a depth cue but without a far color loses the code of its prim.
+// Original bugs, which the portal does not show: without MODEL_DEPTH_CUE the triangles use tint although it is not set
+// yet. With it tint has only two bytes for the three channels and the code: at level 0 a flat face gets a wrong blue
+// and a wrong code, at the others a wrong blue.
 static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, ModelPrimPtr prim) {
     s32 flag;
     s32 opz;

@@ -2,7 +2,7 @@
 // Animations, descriptors and settings of the effect pink.
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
+#define TEXTURE_PAGE PAGE(1, 768, 0)
 
 extern s32 g_PinkBeamModel[];
 extern s32 g_PinkDiscModel[];
@@ -37,10 +37,10 @@ SpriteRenderDesc g_MagicImpact = {(SpriteAnim*)&s_ImpactAnim, {128, 128, 128, SP
 SpriteRenderDesc g_MagicSpark = {(SpriteAnim*)&s_BallAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 s16 g_MagicBeamLevel = 0;
 VECTOR g_MagicBeamScale = {0x1A00, 0x1000, 0x1A00};
-ModelRenderDesc g_MagicBeam = {g_PinkBeamModel, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicBeam = {g_PinkBeamModel, MODEL_SEMI_TRANS, 0, 128, PAGE(1, 0, 0), 0};
 SpriteRenderDesc g_MagicDropSprite = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicDropFrames[2] = {(SpriteAnim*)&s_DiscAnim, (SpriteAnim*)&s_HeartAnim};
 ModelRenderDesc g_MagicDisc = {
-    g_PinkDiscModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
+    g_PinkDiscModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, PAGE(1, 0, 0), 0,
 };
 SVECTOR g_MagicDiscRotation = {-0x400, 0, 0};

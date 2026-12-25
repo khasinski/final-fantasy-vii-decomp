@@ -15,7 +15,7 @@ typedef struct {
 
 #define PILLAR_WORK ((MagicPillarWork*)0x1F800000)
 
-// Two pillars of fire that turn against each other.
+// Two pillars of fire, one inside the other, that turn against each other. They grow, also while they fade.
 void MagicDrawPillar(void) {
     MATRIX* matrix = &PILLAR_WORK->matrix;
     SVECTOR* rotation = &PILLAR_WORK->rotation;
@@ -23,8 +23,8 @@ void MagicDrawPillar(void) {
     MATRIX* view = &PILLAR_WORK->view;
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     s32 frame;
-    s32 angle;
-    s32 back;
+    s32 angle; // in steps of 128
+    s32 back;  // the same for the inner pillar, which turns the other way
 
     frame = effect->frame;
     if (frame < 20) {

@@ -4,7 +4,7 @@
 #include "effect.h"
 
 #define SPARK_COUNT 200
-#define SPARK_SPAWN_FRAMES 25 // four new sparks in each
+#define SPARK_SPAWN_FRAMES 25 // four new sparks in every frame before it, from the second on
 #define SPARK_FRAMES 25
 #define SPARK_FADE_FRAMES 8
 #define FLIGHT_FRAMES 20 // to the target

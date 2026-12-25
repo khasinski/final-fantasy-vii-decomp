@@ -3,7 +3,7 @@
 
 extern u8 g_MagicPages[2][0xC000];
 
-// Sends the bolts off one by one, each to a random point about the target.
+// Sends the bolts off within twelve frames, up to three in one, each to a random point about the target.
 void MagicUpdateReazer(void) {
     MagicMatraEffect* effect = CURRENT_EFFECT;
     VECTOR direction;
@@ -95,8 +95,8 @@ void MagicBeginAnimation(void) {
     }
 }
 
-// MagicSelectPage with what looks like leftover debugging: two unrelated words of the
-// battle module receive the number of effects and the slots in use.
+// MagicSelectPage with what looks like leftover debugging: the triangle counters of
+// the battle module receive the number of effects and the last two slots in use.
 void MagicSelectReazerPage(void) {
     s32 i;
 
@@ -105,7 +105,7 @@ void MagicSelectReazerPage(void) {
         *g_MagicPageTask = EFFECT_DONE;
     }
     g_BattleTrianglesTested = g_BattleEffectCount;
-    for (i = 0; i < 100; i++) {
+    for (i = 0; i < LEN(g_BattleEffectCallbacks); i++) {
         if (g_BattleEffectCallbacks[i] != NULL) {
             g_BattleTrianglesDrawn = (g_BattleTrianglesDrawn << 8) | i;
         }
@@ -129,7 +129,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicCaster = caster;
     g_MagicEndFrame = 0;
     g_MagicHitCount = 0;
-    g_MagicHeldCount = 0;
+    g_MagicMissCount = 0;
     BattleEffectRegister(MagicBeginAnimation);
     BattleAkaoCommand(AKAO_PLAY_SLOT2, BattleEntityGetStereoPan(targets), SFX_LASER);
 }

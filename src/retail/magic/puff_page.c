@@ -1,6 +1,6 @@
 // Included by minimam.c and todo.c.
 
-// The puffs that were born in the same frame.
+// The puffs that were born in the same frame, each moved towards the camera by a quarter of its scale.
 void MagicDrawPuffs(void) {
     MagicSmokeEffect* effect = CURRENT_EFFECT;
     s32 puff;

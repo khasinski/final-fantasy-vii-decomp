@@ -1,4 +1,4 @@
-// The camera script of the effect odin1: g_MagicCameraNear and g_MagicCameraFar are equal.
+// The camera script of the effect odin1: g_MagicCameraScriptA and g_MagicCameraScriptB are equal.
     CAM_SET_POS(CAM_TARGET, 0, -1000, 0),
     CAM_SET_POS(CAM_EYE, -3000, -1000, 8000),
     CAM_HOLD(CAM_TARGET, 69),
@@ -35,7 +35,7 @@
     CAM_SET_POS(CAM_EYE, 0, -5000, -10000),
     CAM_HOLD(CAM_TARGET, 25),
     CAM_HOLD(CAM_EYE, 25),
-    CAM_SET_POS(CAM_TARGET, 0, 0, 3400),
+    CAM_SET_POS(CAM_TARGET, 0, 0, ODIN_DISTANCE),
     CAM_SET_POS(CAM_EYE, 0, -30000, 6400),
     CAM_HOLD(CAM_TARGET, 15),
     CAM_EASE_TO(CAM_EYE, 15, -640, 0, -10000, 4400),

@@ -22,7 +22,7 @@ extern s32 g_MagicVolleyShell[];
 extern s32 g_MagicVolleyFlame[];
 extern s32 g_MagicVolleyCore[];
 extern SpriteRenderDesc g_MagicVolleyGlow;
-extern s16 g_MagicVolleyFade;
+extern s16 g_MagicVolleyFade; // what is left of the brightness
 extern s16 g_MagicVolleyAngle;
 
 void MagicDrawRing(void);

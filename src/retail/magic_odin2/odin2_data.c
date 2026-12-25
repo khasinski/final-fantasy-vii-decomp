@@ -15,10 +15,10 @@ extern SpriteAnim g_Odin2FogAnim;
 extern SpriteAnim g_MagicGlintFrames;
 extern s32 g_Odin2BladeModel[];
 
-s16 g_MagicCameraRight[] = {
+s16 g_MagicCameraScriptA[] = {
 #include "../magic/odin2_camera.h"
 };
-s16 g_MagicCameraLeft[] = {
+s16 g_MagicCameraScriptB[] = {
 #include "../magic/odin2_camera.h"
 };
 MATRIX g_MagicSpriteMatrix = {0};

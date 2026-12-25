@@ -7,12 +7,12 @@ u_long g_MagicTim[0x8100] = {
 #include "magic_odin1/g_MagicTim.inc"
 };
 
-s32 g_MagicShellModel[] = {
-#include "magic_odin1/g_MagicShellModel.inc"
+s32 g_MagicUpperCloudsModel[] = {
+#include "magic_odin1/g_MagicUpperCloudsModel.inc"
 };
 
-s32 g_MagicCoreModel[] = {
-#include "magic_odin1/g_MagicCoreModel.inc"
+s32 g_MagicLowerCloudsModel[] = {
+#include "magic_odin1/g_MagicLowerCloudsModel.inc"
 };
 
 s32 g_Odin1RingModel[] = {
@@ -27,12 +27,12 @@ s32 g_Odin1ShockwaveModel[] = {
 #include "magic_odin1/g_Odin1ShockwaveModel.inc"
 };
 
-SVECTOR g_MagicShellShape[] = {
-#include "magic_odin1/g_MagicShellShape.inc"
+SVECTOR g_MagicUpperCloudsShape[] = {
+#include "magic_odin1/g_MagicUpperCloudsShape.inc"
 };
 
-SVECTOR g_MagicCoreShape[] = {
-#include "magic_odin1/g_MagicCoreShape.inc"
+SVECTOR g_MagicLowerCloudsShape[] = {
+#include "magic_odin1/g_MagicLowerCloudsShape.inc"
 };
 
 s32 g_Odin1PortalModel[] = {

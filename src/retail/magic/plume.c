@@ -10,10 +10,10 @@ extern ModelRenderDesc g_MagicPlumeModel;
 
 extern s32 g_MagicPlumeOuter[];
 extern s32 g_MagicPlumeInner[];
-extern s16 g_MagicPlumeFade;
+extern s16 g_MagicPlumeFade; // what is left of the brightness: 8 at first, which is half of it
 
 // The flash as an energy shot is fired: two models shoot out of the caster along the line of fire. They get longer and
-// thinner for 20 frames and fade in the last seven. Used by hadoho, re_do and shaku (hado_update.c) and by cho_kyu.
+// thinner for 20 frames and get darker in the last six. Used by hadoho, re_do and shaku (hado_update.c) and by cho_kyu.
 void MagicDrawPlume(void) {
     MATRIX transform;
     MATRIX view;

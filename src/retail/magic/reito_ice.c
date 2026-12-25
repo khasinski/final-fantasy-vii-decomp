@@ -5,13 +5,13 @@ extern s16 g_MagicNextShard;
 extern SVECTOR g_MagicIceAngles;
 extern VECTOR g_MagicIceScale;
 extern ModelRenderDesc g_MagicIce;
-extern s32* g_MagicIceModels[9];
+extern s32* g_MagicIceModels[9]; // the last one is empty
 extern ModelRenderDesc g_MagicWind;
 
 // The ice grows around the target, then falls apart from below.
 void MagicDrawIce(void) {
     MATRIX view;
-    MATRIX spin;
+    MATRIX local;
     MagicFreezeEffect* effect = CURRENT_EFFECT;
     MagicShardPtr faces;
     s32 shard;
@@ -30,12 +30,13 @@ void MagicDrawIce(void) {
         g_MagicIce.model = g_MagicIceModels[effect->frame < 16 ? effect->frame >> 1 : 7];
         g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicIce, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {
-        RotMatrixYXZ(&g_MagicIceAngles, &spin);
+        RotMatrixYXZ(&g_MagicIceAngles, &local);
         g_MagicPrimBuffer = MagicAddScatteredPrims(&g_MagicIce, (ScatterBucket*)g_cDb->ot, 12, g_MagicPrimBuffer,
-                                                   g_MagicShardOffsets, &view, &spin);
+                                                   g_MagicShardOffsets, &view, &local);
     }
     if (!g_BattlePaused) {
         if (effect->frame >= FALL_FRAME) {
+            // Original bug: the shards are shared, so with several targets they fall faster
             if (g_MagicNextShard != SHARD_COUNT) {
                 for (i = 0; i < 4; i++) {
                     shard = g_MagicShardOrder[g_MagicNextShard];
@@ -76,6 +77,7 @@ void MagicDrawWind(void) {
     angles.vy = effect->frame << 8;
     RotMatrixYXZ(&angles, &matrix);
     scale.vy = 0x3000;
+    // Original bug: the 0x2000, added before the shift, makes next to no difference; the same twice below
     scale.vx = scale.vz = (rsin(effect->frame << 7) * 0x4000 + 0x2000) >> 12;
     ScaleMatrix(&matrix, &scale);
     matrix.t[0] = effect->pos.vx;

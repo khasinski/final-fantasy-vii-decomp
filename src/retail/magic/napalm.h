@@ -8,7 +8,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of the path: the target's place
-    s16 angle;
+    s16 angle; // the heading of the missile
     s16 pad16[2];
     s16 type; // of a puff; of the debris: its picture
     s16 target;
@@ -23,14 +23,13 @@ typedef struct {
 enum {
     PUFF_LAUNCH, // flies apart where the missile starts
     PUFF_SPARK,  // stays behind a spark
-    PUFF_DUST,   // the dust of the wave; MagicDrawDust draws it, but does not read the type
+    PUFF_DUST,   // the dust around the explosion; MagicDrawDust draws it, but does not read the type
     PUFF_TRAIL   // stays behind the missile
 };
 
-
 extern MagicNapalmEffect g_BattleEffectSlots[];
 extern MagicNapalmEffect g_BattleDetachedSlots[];
-extern s32 g_MagicExplosionModel[]; // of the fire explosion dome/mushroom
+extern s32 g_MagicExplosionModel[]; // a dome that becomes a mushroom cloud
 
 void MagicDrawPuff(void);
 void MagicDrawDust(void);

@@ -13,7 +13,7 @@ void* MagicAddPortalPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* bu
 
 #define RING_WORK ((MatrixScaleWork*)0x1F800000)
 
-// Ring band that grows, rises and turns; dark at both ends.
+// A ring that grows, rises and turns while it fades in and out.
 void MagicDrawRing(void) {
     VECTOR* scale = &RING_WORK->scale;
     MATRIX* matrix = &RING_WORK->matrix;
@@ -24,7 +24,7 @@ void MagicDrawRing(void) {
         g_MagicRing.color = -(frame << 12) / 5 + 0x1000;
     } else {
         frame -= 5;
-        if (frame < 0) {
+        if (frame < 0) { // never
             g_MagicRing.color = 0;
         } else if (frame < 5) {
             g_MagicRing.color = (frame << 12) / 5;

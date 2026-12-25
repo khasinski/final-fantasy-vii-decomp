@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define FLIGHT_FRAMES 15
-#define MISSILE_DROP 50
 #define IMPACT_FRAMES 3 // after that of the hit
 #define PATH_FRAMES 40
 
@@ -13,7 +11,7 @@ typedef struct {
     SVECTOR velocity; // of the attack: where the target is
     s16 yaw;
     s16 pad16[2];
-    s16 lift; // of a missile that leaves the tube: added to vy, so it sinks
+    s16 drop; // of a missile that leaves the tube: added to vy, so it sinks
     s16 target;
     s16 pad1E;
 } MagicMissileEffect;
@@ -44,7 +42,7 @@ void MagicUpdatePath(void) {
         child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_FRAMES;
         child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / FLIGHT_FRAMES;
         child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
-        child->lift = MISSILE_DROP;
+        child->drop = MISSILE_DROP;
     }
     if (effect->frame == MISSILE_FRAMES) {
         BattleQueueTargetImpact(effect->target);

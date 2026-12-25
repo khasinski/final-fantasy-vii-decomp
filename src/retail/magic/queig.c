@@ -1,7 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "queig.h"
 #include "effect_data.h"
-#include "effect_prims.h"
+
+#define RAY_RADIUS 2500 // of the models, about: `radius` of a ray is their scale
+#define RAY_GROW_FRAMES 7
 
 extern s32* g_MagicRayModels[4];
 extern s16 g_MagicRayFramesAll[12];
@@ -14,7 +16,7 @@ extern s16 g_MagicRayFrames[8];
 extern s16 g_MagicRayAngles[8];
 extern s16 g_MagicRaySizes[8];
 
-// A flash on the ground.
+// A flash on the ground, for a single frame.
 void MagicDrawFlash(void) {
     SVECTOR rotation;
     MATRIX matrix;
@@ -53,18 +55,18 @@ void MagicDrawFlash(void) {
                       (s32*)&poly->x2, (s32*)&poly->x3, &p, &flag);
     setPolyFT4(poly);
     PRIM_WORD(poly->r0) = FT4_GREY_TRANS;
-    poly->tpage = TPAGE(0, 1, 832, 0);
-    poly->clut = getClut(128, 490);
-    PRIM_HALF(poly->u0) = 0x8000;
-    PRIM_HALF(poly->u1) = 0x8080;
-    PRIM_HALF(poly->u2) = 0xFF00;
-    PRIM_HALF(poly->u3) = 0xFF80;
+    poly->tpage = PAGE(1, 832, 0);
+    poly->clut = PALETTE(10);
+    PRIM_HALF(poly->u0) = UV(0, 128);
+    PRIM_HALF(poly->u1) = UV(128, 128);
+    PRIM_HALF(poly->u2) = UV(0, 255);
+    PRIM_HALF(poly->u3) = UV(128, 255);
     addPrim(&g_cDb->ot[otz >> 2], poly);
     g_MagicPrimBuffer = ++poly;
     effect->startFrame = EFFECT_DONE;
 }
 
-// A vertical ray around the target; it widens, turns and narrows again.
+// A vertical ray that circles the target. It widens and narrows again.
 void MagicDrawRay(void) {
     SVECTOR rotation;
     SVECTOR front; // unused: left over, MagicDrawDisc in mytyg.c moves its model forward by it
@@ -80,8 +82,8 @@ void MagicDrawRay(void) {
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
     matrix.t[2] = effect->pos.vz;
-    if (effect->frame < 7) {
-        width = effect->radius - effect->rise * (7 - effect->frame);
+    if (effect->frame < RAY_GROW_FRAMES) {
+        width = effect->radius - effect->rise * (RAY_GROW_FRAMES - effect->frame);
     } else if (effect->frame < 9) {
         width = effect->radius;
     } else {
@@ -136,9 +138,9 @@ void MagicUpdateBreakAll(void) {
                 child->pos = effect->pos;
                 child->angle = 0;
                 child->turn = g_MagicRayAnglesAll[effect->step];
-                child->radius = (((effect->radius * g_MagicRaySizesAll[effect->step]) >> 12) << 12) / 2500;
+                child->radius = (((effect->radius * g_MagicRaySizesAll[effect->step]) >> 12) << 12) / RAY_RADIUS;
                 child->growth = effect->step & 3;
-                child->rise = child->radius / 7;
+                child->rise = child->radius / RAY_GROW_FRAMES;
                 effect->step++;
             }
             break;
@@ -167,7 +169,7 @@ void MagicUpdateBreakAll(void) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRockAll)];
             child->pos = effect->pos;
             child->radius = 0;
-            child->growth = effect->radius / 12;
+            child->growth = effect->radius / GROW_FRAMES;
             child->height = 0;
             child->rise = 0x400;
             MagicSetRockChange(g_MagicRockStart, g_MagicRockEnd, g_MagicRockChange);
@@ -201,9 +203,9 @@ void MagicUpdateBreak(void) {
                 child->pos = effect->pos;
                 child->angle = 0;
                 child->turn = g_MagicRayAngles[effect->step];
-                child->radius = (((effect->radius * g_MagicRaySizes[effect->step]) >> 12) << 12) / 2500;
+                child->radius = (((effect->radius * g_MagicRaySizes[effect->step]) >> 12) << 12) / RAY_RADIUS;
                 child->growth = effect->step & 3;
-                child->rise = child->radius / 7;
+                child->rise = child->radius / RAY_GROW_FRAMES;
                 effect->step++;
             }
             break;
@@ -215,7 +217,7 @@ void MagicUpdateBreak(void) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRock)];
             child->pos = effect->pos;
             child->radius = 0;
-            child->growth = effect->radius / 12;
+            child->growth = effect->radius / GROW_FRAMES;
             child->height = 0;
             child->rise = 0x400;
             MagicSetRockChange(g_MagicRockStart, g_MagicRockEnd, g_MagicRockChange);
@@ -243,7 +245,7 @@ void MagicBeginAnimation(void) {
     effect->startFrame = EFFECT_DONE;
     work = ROCK_WORK;
     work->model = g_MagicRockModel;
-    ROCK_WORK->ot = (u_long*)g_MagicRockEnd;
+    ROCK_WORK->ot = (u_long*)g_MagicRockEnd; // MagicBreakRock takes the vertices from there
     if (count == 1) {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBreak)];
         effect->step = 0;

@@ -362,7 +362,7 @@ void MagicUpdateDia(void) {
         child->pos.vx = g_MagicSource.vx;
         child->pos.vy = g_MagicSource.vy;
         child->pos.vz = g_MagicSource.vz;
-        PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(MODEL_POS(g_MagicCaster)), 0x2A8);
+        PLAY_SOUND_AT(MODEL_POS(g_MagicCaster), AKAO_PLAY_SLOT2, 0x2A8);
     }
     if (effect->frame >= 0 && effect->frame < 20) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDisc)];
@@ -400,7 +400,7 @@ void MagicUpdateDia(void) {
         child->pos.vz = g_MagicSource.vz;
     }
     if (effect->frame == 30) {
-        PLAY_SOUND(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(MODEL_POS(g_MagicCaster)), 0x12E);
+        PLAY_SOUND_AT(MODEL_POS(g_MagicCaster), AKAO_PLAY_SLOT1, 0x12E);
     }
     if (effect->frame >= 30 && effect->frame < 60) {
         for (i = 0; i < 4; i++) {
@@ -488,7 +488,7 @@ void MagicUpdateDia(void) {
     }
     if (effect->frame == 70) {
         BattleEffectRegister(MagicFlashScreen);
-        PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(MODEL_POS(g_MagicCaster)), 0x176);
+        PLAY_SOUND_AT(MODEL_POS(g_MagicCaster), AKAO_PLAY_SLOT2, 0x176);
     }
     if (effect->frame == 80) {
         PLAY_SOUND(AKAO_PLAY_SLOT1, 0, 0); // stops the slot

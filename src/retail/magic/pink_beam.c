@@ -6,6 +6,7 @@
 #define BEAM_RANDOM_ANGLE() (rand() & 0xFFF)
 #endif
 
+// Four new sparks in each of the frames 1 to 24; ends when the last one is gone.
 void MagicUpdateSparks(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicSpark* spark;

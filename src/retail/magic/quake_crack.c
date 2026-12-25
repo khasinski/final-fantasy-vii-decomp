@@ -5,7 +5,8 @@
 extern SVECTOR g_MagicSpikeRotation;
 extern ModelRenderDesc g_MagicSpike;
 
-// A spike of rock that points along the path. The later ones are larger.
+// A spike of earth that points along the path and fades at once. The later ones are larger. The first one is never
+// seen: it stands at the start of the path, so its direction is zero, and with it the matrix.
 void MagicDrawSpike(void) {
     MagicQuakeEffect* effect = CURRENT_EFFECT;
     MATRIX direction;
@@ -20,7 +21,7 @@ void MagicDrawSpike(void) {
     BattleMatrixFromDirection(&forward, &direction);
     RotMatrixYXZ(&g_MagicSpikeRotation, &world);
     MulMatrix0(&direction, &world, &world);
-    scale.vx = scale.vy = scale.vz = effect->shape * 0x180 + 0xE00;
+    scale.vx = scale.vy = scale.vz = effect->picture * 0x180 + 0xE00;
     ScaleMatrix(&world, &scale);
     world.t[0] = effect->velocity.vx;
     world.t[1] = 0;
@@ -37,7 +38,8 @@ void MagicDrawSpike(void) {
     }
 }
 
-// Leave a spike, a stone and some dust, and step towards the target.
+// Leave a spike, step towards the target and throw up a stone and a puff there. The tenth step reaches the target, and
+// two more go beyond it.
 void MagicUpdateCrack(void) {
     MagicQuakeEffect* effect = CURRENT_EFFECT;
     MagicQuakeEffect* child;
@@ -48,7 +50,7 @@ void MagicUpdateCrack(void) {
         child->velocity.vx = effect->pos.vx;
         child->velocity.vz = effect->pos.vz;
         child->velocity.vy = 0;
-        child->shape = effect->frame;
+        child->picture = effect->frame;
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vz += effect->velocity.vz;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDebris)];
@@ -59,7 +61,7 @@ void MagicUpdateCrack(void) {
         child->velocity.vx = (rcos(angle) * 100) >> 12;
         child->velocity.vz = (rsin(angle) * 100) >> 12;
         child->velocity.vy = -rand() % 200 - 100;
-        child->shape = rand() % 16 + 4;
+        child->picture = rand() % (DEBRIS_KINDS - LARGE_DEBRIS_KINDS) + LARGE_DEBRIS_KINDS;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
         child->pos.vx = effect->pos.vx + rand() % 600 - 300;
         child->pos.vz = effect->pos.vz + rand() % 600 - 300;

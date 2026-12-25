@@ -4,8 +4,8 @@
 #include "summon_camera.h"
 
 typedef struct {
-    SVECTOR vector;
-    VECTOR scale;
+    SVECTOR rotation;
+    VECTOR scale; // or an end of the spear, for the trail
     MATRIX matrix;
     s32 depth;
     long p;
@@ -13,6 +13,18 @@ typedef struct {
 } MagicSpearWork;
 
 #define ODIN_SPEAR_BONE 8
+#define SPEAR_TIP 2681 // the y of g_MagicSpearEnds[1]
+
+// The parts of its way, in frames
+#define HOLD_FRAMES 162
+#define THROW_FRAMES 18
+#define FLIGHT_FRAMES 35
+#define AWAY_FRAMES 45
+#define HIT_FRAMES 35
+
+// Its slope in them
+#define THROW_ANGLE 1995
+#define FLIGHT_ANGLE 0x540
 
 extern ModelRenderDesc g_MagicSpear;
 extern ModelRenderDesc g_MagicSpearShine;
@@ -24,7 +36,7 @@ extern s32 g_MagicSpearTrailStep;
 extern s32 g_MagicSpearHasTrail;
 extern MagicSpearWork* g_MagicSpearWork; // in the scratchpad
 
-// In the hand, thrown up out of sight, coming down large and small again, and in the target.
+// In the hand, thrown up out of sight, flying up through the clouds from large to small, and down into the target.
 void MagicDrawSpear(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -33,79 +45,80 @@ void MagicDrawSpear(void) {
     POLY_G4* poly;
     s32 progress;
 
-    if (frame < 162) {
+    if (frame < HOLD_FRAMES) {
         matrix = hand;
-    } else if ((frame -= 162) < 18) {
+    } else if ((frame -= HOLD_FRAMES) < THROW_FRAMES) {
         if (frame == 0) {
             BattleComputeRelativeMatrix(&g_MagicView, hand, &g_MagicSpearMatrix);
             effect->pos.vx = g_MagicSpearMatrix.t[0];
             effect->pos.vy = g_MagicSpearMatrix.t[1];
             effect->pos.vz = g_MagicSpearMatrix.t[2];
-            g_MagicSpearWork->vector.vx = 1995;
-            g_MagicSpearWork->vector.vy = 0;
-            g_MagicSpearWork->vector.vz = 0;
-            RotMatrixYXZ(&g_MagicSpearWork->vector, &g_MagicSpearMatrix);
+            g_MagicSpearWork->rotation.vx = THROW_ANGLE;
+            g_MagicSpearWork->rotation.vy = 0;
+            g_MagicSpearWork->rotation.vz = 0;
+            RotMatrixYXZ(&g_MagicSpearWork->rotation, &g_MagicSpearMatrix);
             effect->rotation.vx = 0;
-            effect->rotation.vy = (rcos(1995) * 30000) >> 12;
-            effect->rotation.vz = (rsin(1995) * 30000) >> 12;
+            effect->rotation.vy = (rcos(THROW_ANGLE) * 30000) >> 12;
+            effect->rotation.vz = (rsin(THROW_ANGLE) * 30000) >> 12;
         }
         if (!g_BattlePaused) {
-            progress = MagicEaseCamera((frame << 12) / 18, -0x380);
+            progress = MagicEaseCamera((frame << 12) / THROW_FRAMES, -0x380);
             g_MagicSpearMatrix.t[0] = effect->pos.vx + ((effect->rotation.vx * progress) >> 12);
             g_MagicSpearMatrix.t[1] = effect->pos.vy + ((effect->rotation.vy * progress) >> 12);
             g_MagicSpearMatrix.t[2] = effect->pos.vz + ((effect->rotation.vz * progress) >> 12);
         }
         CompMatrix(&g_MagicView, &g_MagicSpearMatrix, &g_MagicSpearWork->matrix);
         g_MagicSpearWork->scale.vx = g_MagicSpearWork->scale.vy = g_MagicSpearWork->scale.vz =
-            ((MagicEaseCamera((frame << 12) / 18, -0x280) * 0x2000) >> 12) + 0x1000;
+            ((MagicEaseCamera((frame << 12) / THROW_FRAMES, -0x280) * 0x2000) >> 12) + 0x1000;
         ScaleMatrix(&g_MagicSpearWork->matrix, &g_MagicSpearWork->scale);
         g_MagicSpearHasTrail = 0;
         matrix = &g_MagicSpearWork->matrix;
-    } else if ((frame -= 18) < 35) {
+    } else if ((frame -= THROW_FRAMES) < FLIGHT_FRAMES) {
         if (frame == 0) {
-            g_MagicSpearWork->vector.vx = 0x540;
-            g_MagicSpearWork->vector.vy = 0;
-            g_MagicSpearWork->vector.vz = 0;
-            RotMatrixYXZ(&g_MagicSpearWork->vector, &g_MagicSpearMatrix);
+            g_MagicSpearWork->rotation.vx = FLIGHT_ANGLE;
+            g_MagicSpearWork->rotation.vy = 0;
+            g_MagicSpearWork->rotation.vz = 0;
+            RotMatrixYXZ(&g_MagicSpearWork->rotation, &g_MagicSpearMatrix);
             effect->rotation.vx = 0;
-            effect->rotation.vy = (rcos(0x540) * 7000) >> 12;
-            effect->rotation.vz = (rsin(0x540) * 7000) >> 12;
+            effect->rotation.vy = (rcos(FLIGHT_ANGLE) * 7000) >> 12;
+            effect->rotation.vz = (rsin(FLIGHT_ANGLE) * 7000) >> 12;
             effect->pos.vx = 0;
             effect->pos.vy = -20000 - effect->rotation.vy;
             effect->pos.vz = -effect->rotation.vz;
+            // The clouds, at (0, -20000, 0), are at 20/35 of the way.
             effect->rotation.vx = 0;
-            effect->rotation.vy = effect->rotation.vy * 35 / 20;
-            effect->rotation.vz = effect->rotation.vz * 35 / 20;
+            effect->rotation.vy = effect->rotation.vy * FLIGHT_FRAMES / 20;
+            effect->rotation.vz = effect->rotation.vz * FLIGHT_FRAMES / 20;
             g_MagicSpearHasTrail = 0;
         }
         if (!g_BattlePaused) {
-            progress = MagicEaseCamera((frame << 12) / 35, 0x1FF);
+            progress = MagicEaseCamera((frame << 12) / FLIGHT_FRAMES, 0x1FF);
             g_MagicSpearMatrix.t[0] = effect->pos.vx + ((effect->rotation.vx * progress) >> 12);
             g_MagicSpearMatrix.t[1] = effect->pos.vy + ((effect->rotation.vy * progress) >> 12);
             g_MagicSpearMatrix.t[2] = effect->pos.vz + ((effect->rotation.vz * progress) >> 12);
         }
         CompMatrix(&g_MagicView, &g_MagicSpearMatrix, &g_MagicSpearWork->matrix);
-        progress = MagicEaseCamera((frame << 12) / 35, 0x4FF);
+        progress = MagicEaseCamera((frame << 12) / FLIGHT_FRAMES, 0x4FF);
         g_MagicSpearWork->scale.vx = g_MagicSpearWork->scale.vy = g_MagicSpearWork->scale.vz =
             ((progress * -0xEE00) >> 12) + 0xF000;
         ScaleMatrix(&g_MagicSpearWork->matrix, &g_MagicSpearWork->scale);
-        g_MagicSpearOffset.t[1] = 0xA79 - ((g_MagicSpearWork->scale.vy * 0xA79) >> 12);
+        g_MagicSpearOffset.t[1] = SPEAR_TIP - ((g_MagicSpearWork->scale.vy * SPEAR_TIP) >> 12);
         CompMatrix(&g_MagicSpearWork->matrix, &g_MagicSpearOffset, &g_MagicSpearWork->matrix);
         matrix = &g_MagicSpearWork->matrix;
-    } else if ((frame -= 35) < 45) {
+    } else if ((frame -= FLIGHT_FRAMES) < AWAY_FRAMES) {
         if (!g_BattlePaused) {
             effect->frame++;
         }
         return;
-    } else if ((frame -= 45) < 35) {
+    } else if ((frame -= AWAY_FRAMES) < HIT_FRAMES) {
         if (frame == 0) {
             g_MagicSpearMatrix.t[0] = 0;
             g_MagicSpearMatrix.t[1] = -17700;
-            g_MagicSpearMatrix.t[2] = 3400;
-            g_MagicSpearWork->vector.vx = 0;
-            g_MagicSpearWork->vector.vy = 0;
-            g_MagicSpearWork->vector.vz = 0;
-            RotMatrixYXZ(&g_MagicSpearWork->vector, &g_MagicSpearMatrix);
+            g_MagicSpearMatrix.t[2] = ODIN_DISTANCE;
+            g_MagicSpearWork->rotation.vx = 0;
+            g_MagicSpearWork->rotation.vy = 0;
+            g_MagicSpearWork->rotation.vz = 0;
+            RotMatrixYXZ(&g_MagicSpearWork->rotation, &g_MagicSpearMatrix);
             g_MagicSpearHasTrail = 0;
         }
         if (frame < 5 && !g_BattlePaused) {

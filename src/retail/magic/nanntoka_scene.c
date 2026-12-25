@@ -4,7 +4,6 @@
 // Of the scene
 #define HIDE_BATTLE_FRAME 23
 #define QUESTION_FRAME 90
-#define RETURN_FRAME 225
 #define HIT_FRAME 250
 #define SCENE_FRAMES 255
 
@@ -180,7 +179,8 @@ void MagicDrawWipeFan(void) {
     }
 }
 
-// The course of the attack: the wipe fan, then space with its starfields, rocks and the question mark, and back to the battle.
+// The course of the attack: the wipe fan, then space with its starfields, rocks and the question mark, and back to the
+// battle.
 void MagicUpdateScene(void) {
     MagicSceneEffect* effect = &CURRENT_EFFECT->scene;
     MagicPart* part;
@@ -285,7 +285,7 @@ void MagicUpdateScene(void) {
             break;
         case SCENE_RETURN:
             if (effect->frame == RETURN_FRAME) {
-                g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
+                g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
                 for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                     g_BattleModels[i].specialFlags &= ~BATTLE_MODEL_INACTIVE;
                 }

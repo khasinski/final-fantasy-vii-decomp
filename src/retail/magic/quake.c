@@ -12,7 +12,7 @@ extern s16 g_MagicFlashLevel;
 #define QUAKE_SOUND 0x14
 #endif
 
-// Start the crack at the caster and shake the camera while it arrives at the target.
+// Start the crack at the caster. As it arrives, debris and puffs fly up around the target and the camera shakes.
 void MagicUpdatePath(void) {
     MagicQuakeEffect* effect = CURRENT_EFFECT;
     MagicQuakeEffect* child;
@@ -56,7 +56,7 @@ void MagicUpdatePath(void) {
                 child->velocity.vx = (rcos(angle) * 100) >> 12;
                 child->velocity.vz = (rsin(angle) * 100) >> 12;
                 child->velocity.vy = -rand() % 200 - 100;
-                child->shape = rand() % 20;
+                child->picture = rand() % DEBRIS_KINDS;
             }
 #ifdef QUAKE_SHOCKWAVE
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShockwave)];
@@ -71,12 +71,12 @@ void MagicUpdatePath(void) {
             child->pos.vx = effect->velocity.vx + rand() % 1200 - 600;
             child->pos.vy = effect->velocity.vy + rand() % 1200 - 600;
             child->pos.vz = effect->velocity.vz + rand() % 1200 - 600;
-            child->shape = 0;
+            child->picture = 0;
             child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSequence)];
             child->pos.vx = effect->velocity.vx + rand() % 1600 - 800;
             child->pos.vy = effect->velocity.vy + rand() % 1600 - 800;
             child->pos.vz = effect->velocity.vz + rand() % 1600 - 800;
-            child->shape = 1;
+            child->picture = 1;
             g_BattleCameraTarget.vy += 32 - effect->frame % 2 * 64;
         }
         if (effect->frame == 12) {

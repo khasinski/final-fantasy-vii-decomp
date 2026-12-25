@@ -2,22 +2,22 @@
 #include "phoenix.h"
 #include "phoenix_work.h"
 
-#define SEAT_BONE 10 // of the bird that carries the camera
+#define CAMERA_BONE 10 // of the bird: the camera follows it
 
-// The parts of the summon, in frames. MagicUpdateSequence walks through them.
+// The parts of the summon, in frames. MagicUpdateSequence walks through them; what a part starts may outlast it.
 #define PICTURE_FRAMES 10 // the ground is drawn into its texture
-#define BALL_FRAMES 45
+#define BALL_FRAMES 45   // the ball falls, then waves run over the ground
 #define PILLAR_FRAMES 20
-#define RISE_FRAMES 20
-#define RIDE_FRAMES 25
+#define RISE_FRAMES 20   // the bird begins to rise
+#define FOLLOW_FRAMES 25 // the camera follows the bird in the first 15
 #define BURST_FRAMES 10
-#define GLOW_FRAMES 20
-#define PASS_FRAMES 20
-#define LEAVE_FRAMES 45
+#define RING_FRAMES 20
+#define TUNNEL_FRAMES 20
+#define LEAVE_FRAMES 45 // the tunnel fades at their end
 
 extern SVECTOR g_MagicGroundCenter; // vy: how far above it the picture is taken
 extern RECT g_MagicGroundRect;
-extern SVECTOR g_MagicSeat[2];
+extern SVECTOR g_MagicCameraOffsets[2]; // from CAMERA_BONE: of the target and of the eye
 extern MagicWork* g_MagicWork;
 
 void MagicRenderGround(SVECTOR* pos, RECT* rect);
@@ -26,7 +26,7 @@ void MagicDrawGround(void);
 void MagicDrawBall(void);
 void MagicDrawPillar(void);
 void MagicAddEmbers(void);
-void MagicAddFeathers(void);
+void MagicAddBeams(void);
 void MagicRaiseModel(void);
 void MagicDrawHalo(void);
 void MagicDrawBurst(void);
@@ -35,7 +35,7 @@ void MagicAddRays(void);
 void MagicDrawTunnel(void);
 void MagicAddLights(void);
 
-// Runs the summon: each part starts what belongs to it in its first frame.
+// Runs the summon. Most parts only start their tasks, in their first frame.
 void MagicUpdateSequence(void) {
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     MagicPhoenixEffect* added;
@@ -61,7 +61,7 @@ void MagicUpdateSequence(void) {
                 added->velocity.vx = 0;
                 added->velocity.vy = 156;
                 added->velocity.vz = 0;
-                added->scale = 0x1000;
+                added->scale = 0x1000; // not read, MagicDrawBall has a size of its own
                 BattleEffectRegister(MagicDrawGround);
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x1F1, 0x1F2, 0x1F3);
             }
@@ -85,28 +85,28 @@ void MagicUpdateSequence(void) {
         } else if ((frame -= PILLAR_FRAMES) < RISE_FRAMES) {
             if (frame == 0) {
                 BattleEffectRegister(MagicAddEmbers);
-                BattleEffectRegister(MagicAddFeathers);
+                BattleEffectRegister(MagicAddBeams);
                 BattleEffectRegister(MagicRaiseModel);
                 BattleEffectRegister(MagicDrawHalo);
             }
-        } else if ((frame -= RISE_FRAMES) < RIDE_FRAMES) {
+        } else if ((frame -= RISE_FRAMES) < FOLLOW_FRAMES) {
             if (frame < 15) {
-                // The camera rides on the bird.
+                // The camera moves along with the bird, on the side of the targets, and looks back at it.
                 BattleComputeRelativeMatrix(&g_BattleWorldView.m,
-                                            &g_BattleModels[EFFECT_MODEL_SLOT].bones[SEAT_BONE].m,
+                                            &g_BattleModels[EFFECT_MODEL_SLOT].bones[CAMERA_BONE].m,
                                             &g_MagicWork->matrix);
                 SetRotMatrix(&g_MagicLocal);
                 SetTransMatrix(&g_MagicWork->matrix);
-                RotTrans(&g_MagicSeat[0], &g_MagicWork->world, (long*)&g_MagicWork->flag);
+                RotTrans(&g_MagicCameraOffsets[0], &g_MagicWork->world, &g_MagicWork->flag);
                 g_BattleCameraTarget.vx = g_MagicWork->world.vx;
                 g_BattleCameraTarget.vy = g_MagicWork->world.vy;
                 g_BattleCameraTarget.vz = g_MagicWork->world.vz;
-                RotTrans(&g_MagicSeat[1], &g_MagicWork->world, (long*)&g_MagicWork->flag);
+                RotTrans(&g_MagicCameraOffsets[1], &g_MagicWork->world, &g_MagicWork->flag);
                 g_BattleCameraPos.vx = g_MagicWork->world.vx;
                 g_BattleCameraPos.vy = g_MagicWork->world.vy;
                 g_BattleCameraPos.vz = g_MagicWork->world.vz;
             }
-        } else if ((frame -= RIDE_FRAMES) < BURST_FRAMES) {
+        } else if ((frame -= FOLLOW_FRAMES) < BURST_FRAMES) {
             if (frame == 0) {
                 BattleEffectRegister(MagicDrawBurst);
                 for (i = 0; i < BURST_SPARKS; i++) {
@@ -124,14 +124,14 @@ void MagicUpdateSequence(void) {
                     ApplyMatrixSV(&g_MagicWork->matrix, &g_MagicWork->point, &g_MagicBurst[i].velocity);
                 }
             }
-        } else if ((frame -= BURST_FRAMES) < GLOW_FRAMES) {
+        } else if ((frame -= BURST_FRAMES) < RING_FRAMES) {
             if (frame == 0) {
                 added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRainbowRing)];
                 added->pos.vx = 0;
                 added->pos.vy = -3000;
                 added->pos.vz = 0;
             }
-        } else if ((frame -= GLOW_FRAMES) < PASS_FRAMES) {
+        } else if ((frame -= RING_FRAMES) < TUNNEL_FRAMES) {
             if (frame == 0) {
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x1F7, 0x1F8, 0x1F9);
                 added = &g_BattleEffectSlots[BattleEffectRegister(MagicAddRays)];
@@ -142,12 +142,13 @@ void MagicUpdateSequence(void) {
                 added->pos.vx = 0;
                 added->pos.vy = -3000;
                 added->pos.vz = 14000;
+                // The place of the outer cylinder
                 added->velocity.vx = 0;
                 added->velocity.vy = -3000;
                 added->velocity.vz = -7000;
                 BattleEffectRegister(MagicAddLights);
             }
-        } else if ((frame -= PASS_FRAMES) < LEAVE_FRAMES) {
+        } else if ((frame -= TUNNEL_FRAMES) < LEAVE_FRAMES) {
             if (frame == 43) {
                 BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
             }

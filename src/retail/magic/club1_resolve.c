@@ -3,9 +3,9 @@
 
 extern s32 g_MagicTargetMask;
 
-void MagicSpawnRocks(s32 target, s32 caster);
+void MagicSpawnCrater(s32 target, s32 caster);
 
 void MagicCardResolve(s32 target, s32 caster) {
-    MagicSpawnRocks(target, caster);
+    MagicSpawnCrater(target, caster);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), SFX_QUAKE);
 }

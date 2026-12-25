@@ -15,7 +15,7 @@ typedef struct {
 } MagicQuasarEffect;
 
 extern MagicQuasarEffect g_BattleEffectSlots[];
-extern MATRIX g_MagicDirection;
+extern MATRIX g_MagicDirection; // from the orb to the middle of the targets
 extern s16 g_MagicDistance;
 
 void MagicDrawBolt(void);

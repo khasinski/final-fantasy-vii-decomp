@@ -3,15 +3,10 @@
 #include "effect_data.h"
 #include "effect_prims.h"
 
-typedef struct {
-    s16 vx;
-    s16 vy;
-} MagicCorner;
-
-extern MagicCorner g_MagicHalfCorners[2][4];
+extern DVECTOR g_MagicHalfCorners[2][4];
 extern RECT g_MagicPictureRect;
 extern s32 g_MagicHalvesFrame;
-extern s32 g_MagicCutSlope;
+extern s32 g_MagicCutSlope; // always 0: the cut is level
 extern s32 g_MagicUpperOffset;
 extern s32 g_MagicLowerOffset;
 extern s32 g_MagicHalfSpeed;
@@ -66,7 +61,8 @@ void MagicMoveHalf(s32 offset, s32 slope, s32 frame, s32 half) {
     g_MagicHalves[frame][half].y3 = g_MagicHalfCorners[half][3].vy + ((slope * offset) >> 12);
 }
 
-// Puts a picture of the unit in its place, whose halves slide apart.
+// Puts a picture of the unit in its place, whose halves slide apart. They go on sliding while the battle is
+// paused: only the frame waits.
 void MagicUpdateHalves(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;

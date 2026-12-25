@@ -1,5 +1,7 @@
 // Included by missile.c and rmissile_missile.c.
 #define MISSILE_FRAMES 20
+#define FLIGHT_FRAMES 15 // to the target at full speed
+#define MISSILE_DROP 50
 #define LAUNCH_FRAMES 6 // it sinks slowly at first, then flies off
 #define TAIL_COUNT 12
 #define SPARK_COUNT 10
@@ -8,7 +10,7 @@ extern VECTOR g_MagicMissileScale;
 extern ModelRenderDesc g_MagicMissile;
 extern SpriteAnim g_MagicFlameFrames;
 extern SpriteRenderDesc g_MagicFlame;
-extern SpriteRenderDesc g_MagicSmoke; // the glow of the tail
+extern SpriteRenderDesc g_MagicTail;
 
 // Leaves the tube slowly and sinks a little, then flies on four times as fast with a glowing tail.
 void MagicDrawMissile(void) {
@@ -65,8 +67,8 @@ void MagicDrawMissile(void) {
         step.vz = (-rcos(effect->yaw) * (effect->frame % 2 * 80 + 80)) >> 12;
         for (i = 0; i < TAIL_COUNT; i++) {
             BattleSetBillboardMatrix(&puff, 0x2000, 0);
-            g_MagicSmoke.frameIndex = i >> 1;
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicTail.frameIndex = i >> 1;
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicTail, g_cDb->ot, 12, g_MagicPrimBuffer);
             puff.vx += step.vx;
             puff.vz += step.vz;
         }
@@ -92,9 +94,9 @@ void MagicDrawMissile(void) {
         }
         if (effect->frame < LAUNCH_FRAMES) {
             effect->pos.vx += effect->velocity.vx >> 2;
-            effect->pos.vy += (effect->velocity.vy >> 2) + effect->lift;
+            effect->pos.vy += (effect->velocity.vy >> 2) + effect->drop;
             effect->pos.vz += effect->velocity.vz >> 2;
-            effect->lift -= 5;
+            effect->drop -= 5;
         }
         if (effect->frame >= LAUNCH_FRAMES) {
             effect->pos.vx += effect->velocity.vx;

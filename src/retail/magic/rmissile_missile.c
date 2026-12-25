@@ -8,7 +8,7 @@
 void MagicUpdateAttack(void) {
     MagicMissileEffect* effect = CURRENT_EFFECT;
     MagicMissileEffect* child;
-    SVECTOR rotation; // unused, like the three below: left over, MagicUpdatePath in mizu.c has them for its stream
+    SVECTOR rotation; // unused, like the three below: left over, MagicUpdatePath in mizu.c has them for its water
     SVECTOR speed;
     SVECTOR path;
     MATRIX matrix;
@@ -23,16 +23,16 @@ void MagicUpdateAttack(void) {
         child->pos.vy = effect->pos.vy - effect->frame * 30;
         child->pos.vz = effect->pos.vz;
         child->yaw = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
-        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 15;
-        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / 15;
-        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 15;
-        child->lift = 50;
+        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_FRAMES;
+        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / FLIGHT_FRAMES;
+        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
+        child->drop = MISSILE_DROP;
         BattlePlaySoundAtActor(0x82, effect->caster, AKAO_PAN_CENTER);
     }
     if (effect->frame == 50) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (effect->frame == 20) {
+    if (effect->frame == MISSILE_FRAMES) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWhirl)];
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = 0;

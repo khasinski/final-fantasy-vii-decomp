@@ -39,7 +39,7 @@ MATRIX g_MagicPlace = {0};
 SVECTOR g_MagicAngles = {0, 0, 0};
 ModelRenderDesc g_MagicStageModel = {0, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE};
-POLY_FT4 g_MagicBgPoly = {
+POLY_FT4 g_MagicMaskPoly = {
     PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS,
     0, 0, 127, 224, 0,
     0, 0, 127, 224, TPAGE(2, 1, 0, 256),
@@ -158,7 +158,8 @@ RECT g_MagicWaveRect = {896, 0, 128, 127};
 ModelRenderDesc g_MagicDebrisModel = {0, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s32* g_MagicDebrisModels[3] = {g_TuponDebrisModel, g_TuponDebrisModel2, g_TuponDebrisModel3};
 ModelWork* g_MagicDebrisWork = (ModelWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicSkyDiscModel = {g_TuponSkyDiscModel, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicSkyDiscModel = {
+    g_TuponSkyDiscModel, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicGlobeMat = {{{0x4000, 0, 0}, {0, 0x4000, 0}, {0, 0, 0x4000}}, {0, -20000, 7000}};
 MATRIX* g_MagicGlobeWork = (MATRIX*)getScratchAddr(0);
 TuponFlipWork* g_MagicFlipWork = (TuponFlipWork*)getScratchAddr(0);

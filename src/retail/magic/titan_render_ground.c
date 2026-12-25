@@ -6,7 +6,7 @@
 extern MATRIX g_MagicTopView;       // straight down on the ground
 extern MATRIX g_MagicTurnedTopView; // the same when the summon looks the other way
 extern ModelRenderDesc g_MagicStageModel;
-extern POLY_FT4 g_MagicBgPoly;
+extern POLY_FT4 g_MagicMaskPoly;
 extern TILE g_MagicClearTile;
 extern DR_ENV g_MagicDrawEnv;
 extern DR_AREA g_MagicDrawArea;
@@ -33,7 +33,7 @@ void MagicRenderGround(SVECTOR* pos, RECT* area) {
     }
     SetDrawEnv(&g_MagicDrawEnv, &g_db[g_dbIndex ^ 1].draw);
     AddPrim(&g_cDb->otFront[1], &g_MagicDrawEnv);
-    AddPrim(&g_cDb->otFront[1], &g_MagicBgPoly);
+    AddPrim(&g_cDb->otFront[1], &g_MagicMaskPoly);
     ReadGeomOffset(&ox, &oy);
     SetGeomOffset(area->w / 2, area->h / 2);
     SetRotMatrix(view);

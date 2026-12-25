@@ -6,7 +6,7 @@ extern SVECTOR g_MagicLightAngles;
 extern MagicWork* g_MagicLightWork;
 extern SpriteRenderDesc g_MagicLight;
 
-// A soft round light that flies past in the sky, the way the second bird goes.
+// A soft round light that flies along the tunnel of fire.
 void MagicDrawLight(void) {
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
 
@@ -16,7 +16,7 @@ void MagicDrawLight(void) {
     g_MagicLightWork->matrix.t[2] = 0;
     SetRotMatrix(&g_MagicLightWork->matrix);
     SetTransMatrix(&g_MagicLightWork->matrix);
-    RotTrans(&effect->pos, &g_MagicLightWork->world, (long*)&g_MagicLightWork->flag);
+    RotTrans(&effect->pos, &g_MagicLightWork->world, &g_MagicLightWork->flag);
     g_MagicLightWork->point.vx = g_MagicLightWork->world.vx;
     g_MagicLightWork->point.vy = g_MagicLightWork->world.vy;
     g_MagicLightWork->point.vz = g_MagicLightWork->world.vz;
@@ -31,7 +31,7 @@ void MagicDrawLight(void) {
     }
 }
 
-// Two a frame, out of a ring.
+// Two a frame, from a ring as wide as the tunnel.
 void MagicAddLights(void) {
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     MagicPhoenixEffect* light;

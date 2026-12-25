@@ -24,7 +24,7 @@ void MagicUpdateSpark(void) {
         puff->pos.vx = effect->pos.vx;
         puff->pos.vy = effect->pos.vy;
         puff->pos.vz = effect->pos.vz;
-        puff->velocity.vx = effect->velocity.vx >> 1;
+        puff->velocity.vx = effect->velocity.vx >> 1; // not read: only the puffs of the launch drift
         puff->velocity.vy = effect->velocity.vy >> 1;
         puff->velocity.vz = effect->velocity.vz >> 1;
         puff->type = PUFF_SPARK;
@@ -35,7 +35,7 @@ void MagicUpdateSpark(void) {
     }
 }
 
-// The missile with its flame. It rises, falls on the target and leaves a trail of smoke.
+// The missile with its flame. It rises, falls on the target and leaves a glowing trail.
 void MagicDrawMissile(void) {
     MATRIX heading;
     MATRIX world;

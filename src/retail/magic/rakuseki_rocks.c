@@ -133,6 +133,7 @@ void MagicUpdateFall(void) {
     }
 }
 
+// Notes a place of the caster and that of the target too, but MagicUpdateFall reads neither.
 void MagicSpawnFall(s32 target, s32 caster) {
     MagicRockEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFall)];
 

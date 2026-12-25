@@ -12,7 +12,7 @@ typedef struct {
 
 extern MagicZoomEffect g_BattleEffectSlots[];
 
-// Moves the projection distance of the camera from one value to another.
+// Moves the projection distance of the camera from one value to another; the last frame is a step short of it.
 void MagicUpdateZoom(void) {
     MagicZoomEffect* effect = CURRENT_EFFECT;
     s32 progress = (effect->frame << 12) / effect->frames;

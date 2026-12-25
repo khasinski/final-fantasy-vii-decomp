@@ -15,7 +15,7 @@ typedef struct {
 } MagicHadoEffect;
 
 #ifndef HADO_BONE
-#define HADO_BONE 8 // where the caster gathers the energy
+#define HADO_BONE PART_MOUTH // where the caster gathers the energy
 #endif
 
 #define VOLLEY_SPEED 600

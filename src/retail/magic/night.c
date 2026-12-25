@@ -19,7 +19,7 @@
 #define PILLAR_FADE_FRAME 24
 #define PILLAR_FRAMES 36
 
-// The color of a glowing ring runs from one pair to the next during its life.
+// The color of a ring runs from the first of these to the second in a part of its life.
 #define SET_RING_COLORS(r0, g0, b0, r1, g1, b1)                                                                        \
     work->color.r = r0;                                                                                                \
     work->color.g = g0;                                                                                                \
@@ -28,7 +28,7 @@
     work->farColor.g = g1;                                                                                             \
     work->farColor.b = b1
 
-// A soul that circles up around the pillar and leaves pictures behind.
+// A soul that circles up around the place of the target and leaves pictures behind.
 void MagicDrawSoul(void) {
     MagicNightEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
@@ -41,7 +41,7 @@ void MagicDrawSoul(void) {
     MagicTrail* trail = &g_MagicTrails[effect->duration];
     SVECTOR* points = g_MagicTrailPoints[effect->duration];
     ModelRenderDesc* desc;
-    s32 size; // or an index
+    s32 size; // or the index of the point before the newest
     u8 level;
     s32 n;
     s32 i;
@@ -123,7 +123,7 @@ void MagicDrawSoul(void) {
             n = 0;
         }
         g_MagicSoul.frameIndex = i * 2;
-        BattleSetBillboardMatrix(trail->points[n], (s16)size, -(size >> 4));
+        BattleSetBillboardMatrix(trail->points[n], (s16)size, -(size >> 4)); // the compiler needs the cast
         n++;
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSoul, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
@@ -182,7 +182,7 @@ void MagicDrawRing(void) {
     } else if (effect->frame < third * 2) {
         SET_RING_COLORS(96, 8, 128, 16, 8, 128);
         fade = (0x1000 / third) * (effect->frame - third);
-    } else if (effect->frame < 9) {
+    } else if (effect->frame < 9) { // never: two thirds are at least 10 frames
         SET_RING_COLORS(16, 8, 128, 16, 8, 128);
         fade = 0;
     } else {
@@ -309,7 +309,7 @@ void MagicUpdateAttack(void) {
             child->pos.vx += rand() % (spread * 2) - spread;
             child->pos.vy += rand() % (spread * 2) - spread;
             child->pos.vz += rand() % (spread * 2) - spread;
-            child->size = (size * (rand() % 0x900 + 0x600)) >> 12;
+            child->size = FIXED_MUL(size, rand() % 0x900 + 0x600);
             child->growth = (rand() % 3) << 6;
         }
     }
@@ -324,7 +324,7 @@ void MagicUpdateAttack(void) {
         child->width = rand() % 0x400 - 0x200;
         child->height = ((effect->frame * 700) & 0xFFF) + rand() % 500;
         size = (effect->size << 12) / 1350;
-        child->size = (size * (rand() % 0x600 + 0xB00)) >> 12;
+        child->size = FIXED_MUL(size, rand() % 0x600 + 0xB00);
         child->growth = size >> 4;
         child->duration = rand() % 9 + 17;
     }

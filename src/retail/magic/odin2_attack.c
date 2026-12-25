@@ -8,8 +8,8 @@ extern RECT g_MagicPalettesFrom; // the palettes of the stage
 extern RECT g_MagicPalettesTo;   // their copies, the inverted ones below the others
 extern s16 g_MagicCameraVars[];
 extern u_long g_MagicTim[];
-extern s16 g_MagicCameraLeft[];
-extern s16 g_MagicCameraRight[];
+extern s16 g_MagicCameraScriptB[];
+extern s16 g_MagicCameraScriptA[];
 
 void MagicToggleTargets(void);
 void MagicDrawClouds(void);
@@ -44,7 +44,8 @@ void MagicInvertPalettes(void) {
     }
 }
 
-// For six frames the stage is bright and has its inverted palettes, then it is half dark and has its own again.
+// For six frames the stage is bright and has its inverted palettes, then it is half dark and has its own again. The
+// places are those of g_MagicPalettesFrom and g_MagicPalettesTo.
 void MagicDrawFlash(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
 
@@ -134,7 +135,7 @@ void MagicUpdateAttack(void) {
         }
     } else if ((frame -= WAIT_LENGTH) < RISE_LENGTH) {
         if (frame == 0) {
-            g_BattleStageHideFlags &= (u8)~(STAGE_HIDE_SCENE | STAGE_HIDE_RAIN);
+            g_BattleStageHideFlags &= ~(STAGE_HIDE_SCENE | STAGE_HIDE_RAIN);
             BattleStartStageFade(0, RISE_LENGTH);
             BattleEnqueueLoadImage(&g_MagicPalettesTo, g_MagicPalettes);
         }
@@ -202,7 +203,7 @@ void MagicStart(s32 targets, s32 caster) {
     SVECTOR center;
 
     BattleSetLoadTimToVram(g_MagicTim, 0, 0, 0);
-    g_MagicCutLength = BattleCountSetBits(targets) * 15;
+    g_MagicCutLength = BattleCountSetBits(targets) * CUT_FRAMES;
     g_MagicCameraVars[0] = g_MagicCutLength;
     g_MagicTargets = targets;
     BattleEntityGetCenter(targets, &center);
@@ -216,8 +217,8 @@ void MagicStart(s32 targets, s32 caster) {
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)].startFrame = 0;
     BattleEffectRegister(MagicUpdateRide);
     if (rand() & 0x100) {
-        MagicSpawnCamera(g_MagicCameraRight, &g_MagicStageMatrix, caster);
+        MagicSpawnCamera(g_MagicCameraScriptA, &g_MagicStageMatrix, caster);
     } else {
-        MagicSpawnCamera(g_MagicCameraLeft, &g_MagicStageMatrix, caster);
+        MagicSpawnCamera(g_MagicCameraScriptB, &g_MagicStageMatrix, caster);
     }
 }

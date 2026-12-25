@@ -4,10 +4,12 @@
 #define JET_COUNT 15
 #define JETS_PER_FRAME 5
 #define SWIRL_FRAMES 80
+#define SWIRL_FADE_FRAMES 15
+#define SWIRL_PARTICLE_FRAMES 45
 
 typedef struct {
-    SVECTOR vector;
-    VECTOR out;
+    SVECTOR vector; // the angles, then the direction; of the mist: a bone in the view
+    VECTOR out;     // the bone in the scene
     MATRIX matrix;
 } MagicSmokeWork;
 
@@ -51,14 +53,16 @@ void MagicDrawSwirl(MagicParticle* particle) {
     age = particle->frame + particle->startFrame;
     if (age >= SWIRL_FRAMES) {
         age -= SWIRL_FRAMES;
-        g_MagicSwirl.color.r = g_MagicSwirl.color.g = g_MagicSwirl.color.b = (((age << 12) / 15 * -32) >> 12) + 32;
+        g_MagicSwirl.color.r = g_MagicSwirl.color.g = g_MagicSwirl.color.b =
+            (((age << 12) / SWIRL_FADE_FRAMES * -32) >> 12) + 32;
     } else {
-        *(u32*)&g_MagicSwirl.color = FT4_CODE_TRANS | 0x202020;
+        PRIM_WORD(g_MagicSwirl.color) = FT4_CODE_TRANS | 0x202020;
     }
-    g_MagicSwirl.frameIndex = particle->frame * (u8)g_MagicSmokeFrames.frameCount / 45;
+    g_MagicSwirl.frameIndex = particle->frame * (u8)g_MagicSmokeFrames.frameCount / SWIRL_PARTICLE_FRAMES;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSwirl, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        if (++particle->frame >= 45 || particle->frame + particle->startFrame >= SWIRL_FRAMES + 15) {
+        if (++particle->frame >= SWIRL_PARTICLE_FRAMES ||
+            particle->frame + particle->startFrame >= SWIRL_FRAMES + SWIRL_FADE_FRAMES) {
             particle->startFrame = EFFECT_DONE;
             return;
         }
@@ -198,6 +202,7 @@ void MagicDrawDust(MagicParticle* particle) {
     }
 }
 
+// In a ring around Odin's feet, up and outwards.
 void MagicSpawnDust(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     MagicParticle* particle;

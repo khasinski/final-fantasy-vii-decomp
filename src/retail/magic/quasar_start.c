@@ -31,6 +31,7 @@ void MagicDrawOrb(void) {
     SVECTOR direction;
     s16 i;
 
+    // The compiler needs the cast.
     BattleSetBillboardMatrix(&effect->pos, (s16)(((rsin(effect->frame * 0x300) * 0x800) >> 12) + 0x3000), 0);
     g_MagicOrb.frameIndex = g_MagicOrbFrame;
     g_MagicOrb.color.r = g_MagicOrb.color.g = g_MagicOrb.color.b = g_MagicOrbLevel * 8;

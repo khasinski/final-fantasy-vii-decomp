@@ -5,19 +5,20 @@
 #include "shards.h"
 
 #define ROCK_RADIUS 1450
+#define GROW_FRAMES 12 // of the rock
 
-// Quake3: rings run over the ground, and a rock rises out of it and bursts.
+// Quake3: rays circle the targets, and a rock rises out of the ground and falls to pieces.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    s16 step; // of an effect: rings started so far
-    s16 angle;
-    s16 turn;
-    s16 radius; // of a puff of dust: where its picture is
-    s16 growth; // of a ring: which model it uses; of a puff: its size
-    s16 height; // of a puff: how fast it rises; of the rock: how far its shape has changed
-    s16 rise;   // of a ring: how much thinner it gets
+    s16 step;   // of the task that starts the others: rays started so far
+    s16 angle;  // of a ray: how far it has circled
+    s16 turn;   // of a ray: where it starts
+    s16 radius; // of a ray: its scale; of a puff of dust: where its picture is
+    s16 growth; // of the rock and the wave: of the radius; of a ray: which model it uses; of a puff: its size
+    s16 height; // of a puff: its speed, negative is upwards; of the rock: how far its shape has changed
+    s16 rise;   // of a ray: change of its width; of a puff: of its speed; of the rock: of `height`
     s16 pad1A;
     s16 flash; // flashes started so far
     s16 pad1E;
@@ -28,12 +29,12 @@ typedef struct {
 // The renderer's variables, in the scratchpad.
 typedef struct {
     s32* model;
-    u_long* ot;
+    u_long* ot; // for MagicBreakRock the vertices of the shape that breaks up
     s32 otLen;
     void* prim;
     u32 tpage; // in the upper half
-    s32 opz;   // when it is broken up: how many frames that takes
-    s32 speed; // of the lowest pieces
+    s32 opz;   // for MagicBreakRock: sets how long the rock takes to come apart
+    s32 speed; // of the lowest pieces, before a random factor; the higher ones are faster
     s32 otz;
     s32 pad20;
     s32 faces; // looked at so far
@@ -41,7 +42,7 @@ typedef struct {
     MATRIX view;
     MATRIX matrix; // of the piece
     u8 pad6C[0x10];
-    VECTOR offset;
+    VECTOR offset; // not used, the one of queir.h is
     VECTOR scale;
     u8 pad9C[0x10];
     SVECTOR pos; // of the rock

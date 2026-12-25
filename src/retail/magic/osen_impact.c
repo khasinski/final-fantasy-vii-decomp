@@ -9,8 +9,8 @@ void MagicDrawImpact(void) {
     MATRIX* view = BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
 
     if (view->t[2] > 0) {
-        // The author passes what the entry holds, not its address: the mode follows the last prim of the entry.
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[view->t[2] >> 4], BLEND_ADD);
+        // The author passes what the entry holds, not its address: the mode comes behind the prim added last.
+        BattleAddDrawModePrim(g_cDb->ot[view->t[2] >> 4], BLEND_ADD);
         g_MagicImpact.frameIndex = effect->frame;
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicImpact, g_cDb->ot, 12, g_MagicPrimBuffer);
     }

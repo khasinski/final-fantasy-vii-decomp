@@ -1,12 +1,12 @@
 #ifndef MAGIC_PHOENIX_WORK_H
 #define MAGIC_PHOENIX_WORK_H
 
-// In the scratchpad.
+// In the scratchpad
 typedef struct {
-    SVECTOR point;
+    SVECTOR point; // of a light: its place; of a spark of the burst: first the angles, then the direction
     VECTOR world;
     MATRIX matrix;
-    s32 flag;
+    long flag;
 } MagicWork;
 
 #define BURST_SPARKS 100
@@ -17,6 +17,6 @@ typedef struct {
     s32 scale;
 } MagicBurstSpark;
 
-extern MagicBurstSpark* g_MagicBurst;
+extern MagicBurstSpark* g_MagicBurst; // BURST_SPARKS of them, over g_MagicTextures, which are no longer needed
 
 #endif
