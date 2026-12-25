@@ -42,7 +42,7 @@ void CondorChooseUnitAction(CondorUnit* unit, s32 index) {
     SVECTOR view;
 
     CondorSavePlace(unit);
-    if (unit->owner == CONDOR_NO_UNIT) {
+    if (unit->opponent == CONDOR_NO_UNIT) {
         switch (unit->aiType) {
         case CONDOR_AI_NONE:
             break;
@@ -67,7 +67,7 @@ void CondorChooseUnitAction(CondorUnit* unit, s32 index) {
             break;
         }
     } else {
-        unit->animFlags &= 0xFF & ~CONDOR_FIGHTS;
+        unit->actionFlags &= 0xFF & ~CONDOR_FIGHTS;
     }
 }
 
@@ -186,7 +186,7 @@ void CondorStepUnitMove(CondorUnit* unit) {
         } else {
             unit->state = CONDOR_STANDS;
             setVector(&unit->vel, 0, 0, 0);
-            unit->animFlags &= 0xFF & ~CONDOR_MOVES;
+            unit->actionFlags &= 0xFF & ~CONDOR_MOVES;
             CondorShowNameOf(unit);
             CondorShowNotice(CONDOR_NOTICE_ARRIVED, CONDOR_TEXT_ARRIVED, unit - g_CondorUnits);
         }

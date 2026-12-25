@@ -359,7 +359,7 @@ u16 SubMain(u8 mission) {
             }
             switch (end) {
                 case SUB_END_DEAD:
-                    g_SubShake.growth = -16;
+                    g_SubShake.sizeStep = -16;
                     g_SubShake.size += g_SubShake.startSize * 2;
                     // fallthrough
                 case SUB_END_TIME:

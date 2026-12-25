@@ -162,11 +162,11 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
         switch (g_MateriaInfoType) {
         case MATERIA_INFO_MAGIC:
             for (i = 0, line = 0; i < 5; i++) {
-                if (g_MateriaMenuInfo->attributes[i].value != MAGIC_NONE) {
+                if (g_MateriaMenuInfo->attributes[i].abilityId != MAGIC_NONE) {
                     color = g_MateriaMenuInfo->attributes[i].selected ? TEXT_WHITE : TEXT_GREY;
                     SysMenuDrawString(
                         24, line * 12 + 152,
-                        SysKernGetString(STRING_MAGIC, g_MateriaMenuInfo->attributes[i].value, KERNEL_NAME),
+                        SysKernGetString(STRING_MAGIC, g_MateriaMenuInfo->attributes[i].abilityId, KERNEL_NAME),
                         color);
                     line++;
                 }
@@ -174,17 +174,17 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
             break;
         case MATERIA_INFO_SUMMON:
             SysMenuDrawString(20, 152,
-                              SysKernGetString(STRING_SUMMON, g_MateriaMenuInfo->attributes[0].value, KERNEL_NAME),
+                              SysKernGetString(STRING_SUMMON, g_MateriaMenuInfo->attributes[0].abilityId, KERNEL_NAME),
                               TEXT_WHITE);
             break;
         case MATERIA_INFO_COMMAND:
         case MATERIA_INFO_ATTACK_COMMAND:
             for (i = 0, line = 0; i < 5; i++) {
-                if (g_MateriaMenuInfo->attributes[i].value != CMD_NONE) {
+                if (g_MateriaMenuInfo->attributes[i].abilityId != CMD_NONE) {
                     color = g_MateriaMenuInfo->attributes[i].selected ? TEXT_WHITE : TEXT_GREY;
                     SysMenuDrawString(
                         24, line * 12 + 152,
-                        SysKernGetString(STRING_COMMAND, g_MateriaMenuInfo->attributes[i].value, KERNEL_NAME),
+                        SysKernGetString(STRING_COMMAND, g_MateriaMenuInfo->attributes[i].abilityId, KERNEL_NAME),
                         color);
                     line++;
                 }

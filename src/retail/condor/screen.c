@@ -1,11 +1,11 @@
 //! PSYQ=3.3
 #include "panel.h"
 
-// The panel of the chosen unit, whose three lights are the lowest bits of its animFlags.
+// The panel of the chosen unit, whose three lights are the lowest bits of its actionFlags.
 void CondorDrawUnitPanel(s16 x, s16 y) {
     u16 lights;
 
-    lights = 0xFFFF - g_CondorUnits[g_CondorCurUnit].animFlags;
+    lights = 0xFFFF - g_CondorUnits[g_CondorCurUnit].actionFlags;
     CondorDrawPanel(CONDOR_PANEL_UNIT_NAME, x, y + 2);
     CondorDrawPanel(CONDOR_PANEL_UNIT_HP, x + 10, y + 21);
     CondorSetPanelClut(CONDOR_PANEL_LIGHT_MOVES, lights & 1);

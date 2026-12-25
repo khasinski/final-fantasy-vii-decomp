@@ -231,7 +231,7 @@ s32 FieldDialogMessageUpdateStates(u8 window, u8 message) {
             if (g_WindowData[window].currentRow ==
                 (g_WindowData[window].height - WINDOW_BORDER) / DIALOG_LINE_HEIGHT - 1 + g_WindowExtraRows[window]) {
                 g_WindowData[window].state = WSTATE_SCROLL_ROW;
-                g_WindowData[window].textScrolling -= 2;
+                g_WindowData[window].textScrollY -= 2;
                 g_WindowExtraRows[window]++;
             }
         }
@@ -251,7 +251,7 @@ s32 FieldDialogMessageUpdateStates(u8 window, u8 message) {
         if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
             g_WindowData[window].state = WSTATE_SCROLL_TXT_WHILE_OK;
             g_WindowTotalRowsHeight[window] = g_WindowData[window].currentRow * DIALOG_LINE_HEIGHT + 17;
-            g_WindowData[window].textScrolling -= 2;
+            g_WindowData[window].textScrollY -= 2;
         }
         break;
     case WSTATE_INIT_NEXT:
@@ -312,7 +312,7 @@ s32 FieldDialogAskUpdateStates(u8 window, u8 message, u8 first, u8 last, s16* se
             if (g_WindowData[window].currentRow ==
                 (g_WindowData[window].height - WINDOW_BORDER) / DIALOG_LINE_HEIGHT - 1 + g_WindowExtraRows[window]) {
                 g_WindowData[window].state = WSTATE_SCROLL_ROW;
-                g_WindowData[window].textScrolling -= 2;
+                g_WindowData[window].textScrollY -= 2;
                 g_WindowExtraRows[window]++;
             }
         }
@@ -362,7 +362,7 @@ s32 FieldDialogAskUpdateStates(u8 window, u8 message, u8 first, u8 last, s16* se
         if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
             g_WindowData[window].state = WSTATE_SCROLL_TXT_WHILE_OK;
             g_WindowTotalRowsHeight[window] = g_WindowData[window].currentRow * DIALOG_LINE_HEIGHT + 17;
-            g_WindowData[window].textScrolling -= 2;
+            g_WindowData[window].textScrollY -= 2;
         }
         break;
     case WSTATE_INIT_NEXT:
@@ -414,7 +414,7 @@ static s32 FieldDialogWindowInit(s16 window, s16 stringId) {
     }
 
     g_WindowData[window].text = g_WindowString[window];
-    g_WindowData[window].textScrolling = 0;
+    g_WindowData[window].textScrollY = 0;
     g_WindowData[window].stringLength = 0;
     g_WindowData[window].stringByteLength = 0;
     g_WindowData[window].currentRow = 0;
@@ -839,8 +839,8 @@ static void DialogScrollText(s16 window) {
         return;
     }
 
-    if (g_WindowData[window].textScrolling & (DIALOG_LINE_HEIGHT - 1)) {
-        g_WindowData[window].textScrolling -= 2;
+    if (g_WindowData[window].textScrollY & (DIALOG_LINE_HEIGHT - 1)) {
+        g_WindowData[window].textScrollY -= 2;
     } else {
         g_WindowData[window].state = WSTATE_TXT;
     }
@@ -852,8 +852,8 @@ static void DialogScrollTextDuringOk(s16 window) {
         return;
     }
 
-    if (g_WindowData[window].textScrolling + g_WindowTotalRowsHeight[window] > 0) {
-        g_WindowData[window].textScrolling -= g_WindowFastForwardLevel[window] >> 2;
+    if (g_WindowData[window].textScrollY + g_WindowTotalRowsHeight[window] > 0) {
+        g_WindowData[window].textScrollY -= g_WindowFastForwardLevel[window] >> 2;
         if (g_pFieldState->activeKeys & PAD_CIRCLE) {
             g_WindowFastForwardLevel[window]++;
             if (g_WindowFastForwardLevel[window] > 128) {
@@ -879,7 +879,7 @@ static void FieldDialogWindowInitNext(s16 window) {
     g_WindowData[window].state = WSTATE_TXT;
     g_WindowData[window].stringByteLength = 0;
     g_WindowData[window].stringLength = 0;
-    g_WindowData[window].textScrolling = 0;
+    g_WindowData[window].textScrollY = 0;
     g_WindowData[window].currentRow = 0;
     g_WindowString[window][0] = TEXT_END;
     g_WindowExtraRows[window] = 0;

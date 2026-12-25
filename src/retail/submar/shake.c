@@ -21,7 +21,7 @@ void SubUpdateShake(void) {
     g_SubShake.x = g_SubShake.size * sine / SUB_ONE >> 8;
     sine = ((SubSinCos*)g_SubSinCos)[g_SubShake.angleY].sine;
     g_SubShake.y = g_SubShake.size * sine / SUB_ONE >> 8;
-    g_SubShake.size += g_SubShake.growth;
+    g_SubShake.size += g_SubShake.sizeStep;
     if (g_SubShake.size < 0) {
         g_SubShake.size = 0;
     }

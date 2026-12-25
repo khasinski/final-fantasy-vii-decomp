@@ -92,7 +92,7 @@ s32 FieldDialogMessageUpdateStates(s16 window, s16 message) {
         if (g_WindowData[window].currentWidth < 8) {
             g_WindowData[window].currentWidth = 8;
         }
-        g_WindowData[window].textScrolling = 0;
+        g_WindowData[window].textScrollY = 0;
         g_WindowData[window].stringLength = 0;
         FIND_STRING(g_WindowData[window].text, message);
         g_WindowCount++;
@@ -119,8 +119,8 @@ s32 FieldDialogMessageUpdateStates(s16 window, s16 message) {
         }
         break;
     case WSTATE_SCROLL_ROW:
-        if (g_WindowData[window].textScrolling & 0xF) {
-            g_WindowData[window].textScrolling -= 2;
+        if (g_WindowData[window].textScrollY & 0xF) {
+            g_WindowData[window].textScrollY -= 2;
             if (FieldDialogIsMidRow(window)) {
                 if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
                     while (FieldDialogIsMidRow(window)) {
@@ -165,7 +165,7 @@ s32 FieldDialogMessageUpdateStates(s16 window, s16 message) {
         } else if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
             if (g_WindowData[window].isFull) {
                 g_WindowData[window].state = WSTATE_SCROLL_ROW;
-                g_WindowData[window].textScrolling -= 2;
+                g_WindowData[window].textScrollY -= 2;
             } else {
                 g_WindowData[window].state = WSTATE_CLOSING;
             }

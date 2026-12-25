@@ -74,7 +74,7 @@ static void SysFadeSetPolyRgbDirect(s16 r, s16 g, s16 b) {
 }
 
 static void SysFadeStepsDec(void) {
-    g_FieldState.mpdspSet = 0;
+    g_FieldState.mapDisplayDisabled = 0;
     g_FieldState.fadeAdjust -= g_FieldState.fadeSpeed;
     if (g_FieldState.fadeAdjust <= 0 || g_FieldMoviePlaying == 1) {
         g_FieldState.fadeType = FFT_INSTANT;
@@ -83,7 +83,7 @@ static void SysFadeStepsDec(void) {
 }
 
 static void SysFadeStepsInc(void) {
-    g_FieldState.mpdspSet = 0;
+    g_FieldState.mapDisplayDisabled = 0;
     g_FieldState.fadeAdjust += g_FieldState.fadeSpeed;
     if (g_FieldState.fadeAdjust > 255) {
         g_FieldState.fadeAdjust = 255;
@@ -96,7 +96,7 @@ static s16 SysFadeColorInterpolate(s16 from, s16 to, s16 step, s16 numSteps) {
 
 // For the NFADE opcode: fadeAdjust counts the steps, fadeSpeed is their number.
 static void SysFadeSetPolyRgbInterpolate(void) {
-    g_FieldState.mpdspSet = 0;
+    g_FieldState.mapDisplayDisabled = 0;
     g_FieldState.fadeAdjust++;
     if (g_FieldState.fadeAdjust >= g_FieldState.fadeSpeed) {
         g_FieldState.nFadeRedStart = g_FieldState.nFadeRedTarget;
@@ -140,7 +140,7 @@ void SysFadeBgUpdate(void) {
 void SysFadeUpdate(void) {
     switch (g_FieldState.fadeType) {
     case FFT_INSTANT:
-        g_FieldState.mpdspSet = 0;
+        g_FieldState.mapDisplayDisabled = 0;
         g_FieldState.nFadeRedStart = 0;
         g_FieldState.nFadeGreenStart = 0;
         g_FieldState.nFadeBlueStart = 0;
@@ -187,7 +187,7 @@ void SysFadeUpdate(void) {
         SysFadeSetPolyMonochrome(32);
         break;
     case FFT_INSTANT_BLACK:
-        g_FieldState.mpdspSet = 1;
+        g_FieldState.mapDisplayDisabled = 1;
         break;
     case FFT_STANDARD_TO_FIELD_ADD:
         SysFadeSetDrawMode(FADE_ADD);
@@ -195,7 +195,7 @@ void SysFadeUpdate(void) {
         SysFadeSetPolyRgbGradual(g_FieldState.fadeRed, g_FieldState.fadeGreen, g_FieldState.fadeBlue);
         break;
     case FFT_FIELD_TO_STANDARD_ADD:
-        g_FieldState.mpdspSet = 0;
+        g_FieldState.mapDisplayDisabled = 0;
         SysFadeSetDrawMode(FADE_ADD);
         SysFadeStepsInc();
         SysFadeSetPolyRgbGradual(g_FieldState.fadeRed, g_FieldState.fadeGreen, g_FieldState.fadeBlue);
@@ -206,7 +206,7 @@ void SysFadeUpdate(void) {
         SysFadeSetPolyRgbDirect(g_FieldState.fadeRed, g_FieldState.fadeGreen, g_FieldState.fadeBlue);
         break;
     case FFT_INSTANT_STANDARD_ADD_HOLD_COLOR:
-        g_FieldState.mpdspSet = 0;
+        g_FieldState.mapDisplayDisabled = 0;
         SysFadeSetDrawMode(FADE_ADD);
         SysFadeStepsInc();
         SysFadeSetPolyRgbDirect(g_FieldState.fadeRed, g_FieldState.fadeGreen, g_FieldState.fadeBlue);

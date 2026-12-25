@@ -68,7 +68,7 @@
 #define CONDOR_PANEL_TILES 300 // of all the panels together
 
 #define CONDOR_NO_TEXT -1 // for g_CondorUploadTextId
-#define CONDOR_NO_UNIT 0xFF // in the target, the owner and the weapon of a unit
+#define CONDOR_NO_UNIT 0xFF // in the target, the opponent and the weapon of a unit
 #define CONDOR_NEEDS_ROOM 0x80 // with the slot for CondorInitUnit, behind the fighters
 #define CONDOR_SLOT_MASK 0x7F
 #define CONDOR_NO_SLOT 0xFFFF // no place in g_CondorUnits is free
@@ -429,7 +429,7 @@ typedef struct {
     /* 0x00 */ u16 flags; // 0 for a free place
     /* 0x02 */ u8 state;
     /* 0x03 */ u8 order; // never read
-    /* 0x04 */ u8 animFlags;
+    /* 0x04 */ u8 actionFlags;
     /* 0x05 */ u8 deadTimer; // 0 while it lives
     /* 0x06 */ u16 type; // a CondorKind, from CONDOR_ENEMY on an enemy
     /* 0x08 */ u16 slot; // its place in g_CondorUnits
@@ -472,7 +472,7 @@ typedef struct {
     /* 0x3D */ u8 reloadTime; // steps before the next throw
     /* 0x3E */ u16 waitTimer; // counts the steps of these two, and those until the next look around
     /* 0x40 */ u8 target;
-    /* 0x41 */ u8 owner;
+    /* 0x41 */ u8 opponent; // duel opponent; for a bomb, the worker that placed it
     /* 0x42 */ u8 asideWay; // the way that CondorResolveUnitCollision moved it
     /* 0x43 */ u8 unitClass; // the kind for the damage; for the mark of a blow the place of the unit that strikes
     /* 0x44 */ s32 weapon; // the place of the mark of its blow in a duel, CONDOR_NO_UNIT for none
@@ -595,7 +595,7 @@ typedef struct {
     /* 0x4070 */ SPRT_16 sprites[CONDOR_PANEL_TILES];
     /* 0x5330 */ SPRT_16 tiles[CONDOR_TILES]; // the map
     /* 0x6590 */ DR_MODE drModes[8];
-    /* 0x65F0 */ DR_MODE panelMode;
+    /* 0x65F0 */ DR_MODE deployLineMode;
     /* 0x65FC */ u8 pad65FC[0x0C];
     /* 0x6608 */ CondorOffset offsets[6];
     /* 0x6668 */ u8 pad6668[0x120];

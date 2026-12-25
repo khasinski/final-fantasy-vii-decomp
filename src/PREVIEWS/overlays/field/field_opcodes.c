@@ -2471,7 +2471,7 @@ s32 OpcodeFuncMpdsp(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("mpdsp", 1);
     }
-    g_pFieldState->mpdspSet = GET_PARAM_U8(1);
+    g_pFieldState->mapDisplayDisabled = GET_PARAM_U8(1);
     PC_INC(2);
     return 0;
 }

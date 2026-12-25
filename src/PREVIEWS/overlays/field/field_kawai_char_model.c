@@ -3236,7 +3236,7 @@ static s32 KawaiAnimatedPointLight(FieldModel* model, u8* params) {
     case KAWAI_RUN: {
         u8* lightParams = kawai_work.params;
 
-        if (model->flags) {
+        if (model->visible) {
             FieldModelPart* parts = (FieldModelPart*)(model->modelData + model->partsOffset);
             MATRIX* partMatrices = model->partMatrices;
             SVECTOR* position;

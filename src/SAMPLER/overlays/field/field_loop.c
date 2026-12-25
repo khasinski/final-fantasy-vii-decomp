@@ -116,7 +116,7 @@ void FieldMainLoop(void) {
         g_CurrentDispEnv = &g_DispEnvs[g_RenderBufferIndex];
         g_CurrentDrawEnv = &g_DrawEnvs[g_RenderBufferIndex];
         FieldUpdateMovieStream();
-        if (!g_FieldState.mpdspSet) {
+        if (!g_FieldState.mapDisplayDisabled) {
             DrawOTag(&renderData->ot[LEN(renderData->ot) - 1]);
             DrawOTag(&renderData->otSceneDrenv);
             if (g_FadeType != FFT_INSTANT) {

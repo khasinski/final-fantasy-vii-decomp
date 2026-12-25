@@ -736,7 +736,7 @@ typedef enum {
 } BattleCommand;
 
 typedef struct {
-    u8 value;
+    u8 abilityId;
     u8 selected; // for magic and commands; for the others the stars or the bonus in percent
 } MateriaInfoAttribute;
 
@@ -877,7 +877,7 @@ typedef struct {
 typedef struct {
     u8 targetFlags;         // 0x23 = melee, 0x03 = long-range (hits back row)
     u8 attackEffectId;      // always 0xFF (unused by weapons)
-    u8 damageFormula;       // 0x11 = physical; 0xA0-0xA8 select a special formula
+    u8 damageCalcID;        // 0x11 = physical; 0xA0-0xA8 select a special formula
                             // (HP/MP/AP/Limit/kills/status/dead-allies), shared by
                             // formula across weapons
     u8 unused0;             // always 0xFF (unused)
@@ -917,11 +917,11 @@ typedef struct {
     u8 statBonusId[2];    // stat each slot boosts: 0=Str,1=Vit,2=Mag,3=Spr,
                           // 4=Dex,5=Lck; 0xFF = unused
     u8 statBonusValue[2]; // bonus amount, paired with statBonusId
-    u8 elementalStrength; // 0=absorb, 1=nullify, 2=halve; 0xFF = none
+    u8 elementalEffect;   // 0=absorb, 1=nullify, 2=halve; 0xFF = none
     u8 specialEffect;     // 0xFF none; 0=Haste, 1=Berserk, 2=Curse, 3=Reflect,
                           // 4=raise steal rate, 5=raise manipulate rate,
                           // 6=Barrier/MBarrier
-    u16 elementMask;      // elements the elementalStrength applies to (same
+    u16 elementalMask;    // elements the elementalEffect applies to (same
                           // element bits as ArmorRecord.elementalMask)
     u32 statusProtect;    // status-immunity bitmask; e.g. Ribbon sets most
     u16 equipMask;        // equippable-by-character bitmask (see ArmorRecord);
@@ -1258,7 +1258,7 @@ typedef struct {
 } FieldEntity;
 
 typedef struct {
-    u8 faceId;          // texture face/palette id
+    u8 textureFaceId;          // texture face/palette id
     u8 boneCount;       // number of bones
     u8 partCount;       // number of model parts
     u8 animationCount;  // number of animations
@@ -1317,7 +1317,7 @@ typedef struct {
 } FieldModelPart;
 
 typedef struct {
-    u8 flags; // 1 = visible
+    u8 visible;
     s8 kawaiType; // KAWAI second byte
     u8 boneCount;
     u8 partCount;
@@ -1492,7 +1492,7 @@ typedef struct {
     u8 scrloSet;        // Set by SCRLO, never read.
     // Set by MPDSP in field map junbin5. Also set to 1 if
     // fadeType == FFT_INSTANT_BLACK. Only the dialogs are drawn.
-    u8 mpdspSet;
+    u8 mapDisplayDisabled;
     // Set by MVCAM. Static field map camera is used instead of dynamic movie
     // camera.
     u8 movieCamDisabled;
@@ -1611,7 +1611,7 @@ typedef struct WindowData {
     s16 height;
     s16 currentWidth;
     s16 currentHeight;
-    s16 textScrolling;
+    s16 textScrollY;
     s16 stringLength;
     s16 stringByteLength;
     s16 currentRow;

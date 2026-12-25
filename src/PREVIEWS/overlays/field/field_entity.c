@@ -167,9 +167,9 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
         if (modelEntryId != NO_MODEL) {
             FieldModel* model = &g_FieldModelData->models[modelEntryId];
             if (g_FieldEntity[i].visible == 1) {
-                model->flags = 1;
+                model->visible = 1;
             } else {
-                model->flags = 0;
+                model->visible = 0;
             }
         }
     }

@@ -343,7 +343,7 @@ static void BattleInitPlayer(void) {
             turn->statusProtectionMask = character->immuneStatuses;
             setup->targetFlags = character->weapon.targetFlags;
             setup->attackEffectId = character->weapon.attackEffectId;
-            setup->damageFormulaId = character->weapon.damageFormula;
+            setup->damageFormulaId = character->weapon.damageCalcID;
             setup->hitChance = character->weapon.attackPercent;
             setup->impactEffectId = character->weapon.impactEffect;
             setup->criticalHitChance = character->weapon.criticalPercent;

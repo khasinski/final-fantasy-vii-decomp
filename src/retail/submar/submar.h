@@ -425,7 +425,7 @@ typedef struct {
     /* 0x04 */ s16 startX; // the angles at the start
     /* 0x06 */ s16 startY;
     /* 0x08 */ s32 startSize;
-    /* 0x0C */ s32 growth;
+    /* 0x0C */ s32 sizeStep;
     /* 0x10 */ s16 speedX;
     /* 0x12 */ s16 angleX;
     /* 0x14 */ s16 speedY;

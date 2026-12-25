@@ -345,8 +345,8 @@ inline void HighwayRiderDeactivate(s32 index) {
     s32 i;
 
     state = &g_HighwayRiders[index].state;
-    g_HighwayKawaiModels[state->common.vehicleModel].flags = 0;
-    g_HighwayKawaiModels[state->common.riderModel].flags = 0;
+    g_HighwayKawaiModels[state->common.vehicleModel].visible = 0;
+    g_HighwayKawaiModels[state->common.riderModel].visible = 0;
     state->common.status = HIGHWAY_RIDER_INACTIVE;
     for (i = 0; i < state->common.allocatedNodes; i++) {
         RideNodeFree(g_HighwayRiders[index].nodes[i]);
@@ -938,9 +938,9 @@ void HighwayRiderDraw(s32 index) {
         if (RideSphereInsidePlanes(
                 (VECTOR*)g_HighwayKawaiStates[vehicleModel].m.t,
                 g_RideModelTable[HIGHWAY_MODEL_RIDER_SIZE]->radius)) {
-            g_HighwayKawaiModels[vehicleModel].flags = 1;
+            g_HighwayKawaiModels[vehicleModel].visible = 1;
         } else {
-            g_HighwayKawaiModels[vehicleModel].flags = 0;
+            g_HighwayKawaiModels[vehicleModel].visible = 0;
         }
     }
     if (riderModel != HIGHWAY_KAWAI_NONE) {
@@ -957,9 +957,9 @@ void HighwayRiderDraw(s32 index) {
         if (RideSphereInsidePlanes(
                 (VECTOR*)g_HighwayKawaiStates[vehicleModel].m.t,
                 g_RideModelTable[HIGHWAY_MODEL_RIDER_SIZE]->radius)) {
-            g_HighwayKawaiModels[riderModel].flags = 1;
+            g_HighwayKawaiModels[riderModel].visible = 1;
         } else {
-            g_HighwayKawaiModels[riderModel].flags = 0;
+            g_HighwayKawaiModels[riderModel].visible = 0;
         }
     }
 }

@@ -462,7 +462,7 @@ static void SysAddStats(s32 partyId, s32 statId, u8 amount) {
     }
 }
 
-// Values of ArmorRecord.elementalEffect and AccessoryRecord.elementalStrength
+// Values of ArmorRecord.elementalEffect and AccessoryRecord.elementalEffect
 enum { ELEMENT_ABSORB, ELEMENT_NULLIFY, ELEMENT_HALVE };
 
 static void SysAddElementalDefense(s32 partyId, s32 effect, u16 mask) {
@@ -556,7 +556,7 @@ void SysInitPlayerStatFromEquip(s32 partyId) {
         for (i = 0; i < 2; i++) {
             SysAddStats(partyId, accessory->statBonusId[i], accessory->statBonusValue[i]);
         }
-        SysAddElementalDefense(partyId, accessory->elementalStrength, accessory->elementMask);
+        SysAddElementalDefense(partyId, accessory->elementalEffect, accessory->elementalMask);
         SysAddStatusProtect(partyId, accessory->statusProtect);
     }
 

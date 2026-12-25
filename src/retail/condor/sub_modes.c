@@ -247,14 +247,14 @@ void CondorUpdateSubMode(void) {
 
         g_CondorNotice = 0;
         focus = g_CondorFocusUnit;
-        other = g_CondorUnits[focus].owner;
+        other = g_CondorUnits[focus].opponent;
         result = CondorTryDuel(focus, other);
         if (result == CONDOR_DUEL_WON) {
             CondorEndMeleeDuel(focus, other);
         }
         if (result == CONDOR_DUEL_SURVIVED) {
             g_CondorSubMode = CONDOR_MODE_DUEL_BACK;
-            g_CondorUnits[g_CondorUnits[g_CondorFocusUnit].owner].duelStep = CONDOR_DUEL_START;
+            g_CondorUnits[g_CondorUnits[g_CondorFocusUnit].opponent].duelStep = CONDOR_DUEL_START;
         }
         break;
     }
@@ -264,7 +264,7 @@ void CondorUpdateSubMode(void) {
         s32 result;
 
         focus = g_CondorFocusUnit;
-        other = g_CondorUnits[focus].owner;
+        other = g_CondorUnits[focus].opponent;
         if (CondorCanFight(&g_CondorUnits[focus])) {
             result = CondorDuel(other, focus);
             if (result == CONDOR_DUEL_WON) {

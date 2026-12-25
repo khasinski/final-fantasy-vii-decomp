@@ -244,7 +244,7 @@ void HighwayTrackReset(void) {
         g_HighwayTrackCommand = g_HighwayCourses[HIGHWAY_COURSE_ARCADE].trackCommands;
     }
     g_HighwayTrackGenYaw = 0;
-    g_HighwaySegmentYaw = 0;
+    g_HighwayTrackTurnAcc = 0;
     g_HighwayTrackGenPos.vx = 0;
     g_HighwayTrackGenPos.vy = 0;
     g_HighwayTrackGenPos.vz = 0;
@@ -313,7 +313,7 @@ void HighwayTrackGenerateSegment(void) {
         g_HighwayTrackRollStep = ((g_HighwayTrackRollTo - g_HighwayTrackRollFrom) << 16) / g_HighwayTrackCmdLeft;
         g_HighwayTrackTurnStep = ratan2(0x800, dist) * 2;
         g_HighwayTrackNextCommand = 0;
-        g_HighwaySegmentYaw = 0;
+        g_HighwayTrackTurnAcc = 0;
         g_HighwayTrackRadius = radius;
         g_HighwayRoadPatternPos = 0;
         g_HighwayRoadPatternPosCopy = 0;
@@ -340,11 +340,11 @@ void HighwayTrackGenerateSegment(void) {
     }
     if (g_HighwayTrackTurn == HIGHWAY_TURN_YAW_UP) {
         g_HighwayTrackGenYaw += g_HighwayTrackTurnStep;
-        g_HighwaySegmentYaw += g_HighwayTrackTurnStep;
+        g_HighwayTrackTurnAcc += g_HighwayTrackTurnStep;
     }
     if (g_HighwayTrackTurn == HIGHWAY_TURN_YAW_DOWN) {
         g_HighwayTrackGenYaw -= g_HighwayTrackTurnStep;
-        g_HighwaySegmentYaw += g_HighwayTrackTurnStep;
+        g_HighwayTrackTurnAcc += g_HighwayTrackTurnStep;
     }
     if (!--g_HighwayTrackCmdLeft) {
         g_HighwayTrackNextCommand = 1;

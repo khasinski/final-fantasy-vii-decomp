@@ -362,7 +362,7 @@ static MATRIX identityMatrix = {
 void KawaiAddColorToModel(FieldModel* model) {
     u32 i;
 
-    if (model->flags) {
+    if (model->visible) {
         for (i = 0; i < model->partCount; i++) {
             if (model->parts[i].visible) {
                 KawaiAddColorToPart(&model->parts[i], g_KawaiState.r, g_KawaiState.g, g_KawaiState.b);
@@ -553,7 +553,7 @@ static u32 KawaiAddColorClamped(u32 color, s32 r, s32 g, s32 b) {
 void KawaiColorBelowLevelToModel(FieldModel* model) {
     u32 i;
 
-    if (model->flags) {
+    if (model->visible) {
         for (i = 0; i < model->partCount; i++) {
             if (model->parts[i].visible) {
                 gte_SetRotMatrix(&model->partMatrices[model->parts[i].boneIndex]);
@@ -977,7 +977,7 @@ static void KawaiLoadFaceTexToVram(s32 textureId, s32 slot) {
 void KawaiAddColorWrapToModel(FieldModel* model) {
     u32 i;
 
-    if (model->flags) {
+    if (model->visible) {
         for (i = 0; i < model->partCount; i++) {
             if (model->parts[i].visible) {
                 KawaiAddColorWrapToPart(&model->parts[i], g_KawaiState.r, g_KawaiState.g, g_KawaiState.b);
@@ -1117,7 +1117,7 @@ void KawaiLightingApplyToModel(FieldModel* model) {
     MATRIX* lightMatrix = (MATRIX*)getScratchAddr(8);
     u32 i;
 
-    if (model->flags) {
+    if (model->visible) {
         gte_SetBackColor(g_KawaiState.backColor[0], g_KawaiState.backColor[1], g_KawaiState.backColor[2]);
         gte_SetColorMatrix(&g_KawaiState.lightColor);
         for (i = 0; i < model->partCount; i++) {
@@ -1338,7 +1338,7 @@ static void KawaiLightingApplyToPart(FieldModelPart* part) {
 void KawaiScaleColorToModel(FieldModel* model) {
     u32 i;
 
-    if (model->flags) {
+    if (model->visible) {
         for (i = 0; i < model->partCount; i++) {
             if (model->parts[i].visible) {
                 KawaiScaleColorToPart(&model->parts[i], g_KawaiState.r, g_KawaiState.g, g_KawaiState.b);

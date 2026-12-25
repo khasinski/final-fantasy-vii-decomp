@@ -269,7 +269,7 @@ typedef struct {
 } FieldModelPart;
 
 typedef struct {
-    u16 flags;
+    u16 visible;
     s16 parentId; // -1 when the model stands on its own
     u16 partCount;
     u16 boneCount;

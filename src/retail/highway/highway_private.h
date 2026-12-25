@@ -616,7 +616,7 @@ extern MATRIX g_HighwayCameraSpaceMatrix; // the identity, to project points tha
 extern u8 g_HighwayCameraRolled;
 extern HighwayCameraMatrices* g_HighwayCameraMatrices;
 extern HighwayCameraMatrices g_HighwayCameraStorage;
-extern VECTOR g_HighwayCameraEye;    // listener for engine volume/pan
+extern VECTOR g_HighwayCameraEye;    // 3D camera eye position; also listener for engine volume/pan
 extern VECTOR g_HighwayCameraTarget; // on the player; the view rotates around it
 extern VECTOR g_HighwayCameraTargetOffset;
 extern VECTOR g_HighwayCameraEyeOffset;
@@ -752,7 +752,7 @@ extern u16 g_HighwayTexturePage240;
 extern u8* g_HighwayRoadPatternCopy;
 extern u8 g_HighwayRoadPatternPosCopy;
 extern u8 g_HighwayRoadPatternLenCopy;
-extern s32 g_HighwaySegmentYaw;
+extern s32 g_HighwayTrackTurnAcc;
 extern u16 g_HighwayClut1E2;
 extern HighwayBuffer* g_HighwayRidersBuffer;
 extern s32* g_HighwayPathOffsetsCopy;
