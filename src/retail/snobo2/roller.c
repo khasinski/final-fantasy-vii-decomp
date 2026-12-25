@@ -82,7 +82,7 @@ void SnowRoller(SnowProp* prop, SnowDrawWork* work) {
     runner = SNOW_PART(prop, ROLLER_RUNNER);
     if (prop->timer) {
         // The original counts the delay in the phase of the swing, so the ball now swings twice as fast. It blinks at
-        // once if it has been there for a second.
+        // once if the phase is already past the delay.
         if (prop->phase++ > SNOW_FADE_DELAY) {
             prop->fade++;
             runner->fade++;

@@ -17,7 +17,7 @@ enum {
     SNOW_MODEL_RUNNER_THROWN = 0xCA,
     SNOW_MODEL_LEGS = 0xCB, // five phases of a run
     SNOW_MODEL_LEGS_THROWN = 0xD0,
-    // The menu of the ghosts calls these two "board" and "sleigh".
+    // The menu of the ghosts calls the snowboarder "board" and the sleigher "sleigh".
     SNOW_MODEL_SNOWBOARDER = 0xD1,
     SNOW_MODEL_SNOWBOARDER_2 = 0xD2,
     SNOW_MODEL_SNOWBOARDER_THROWN = 0xD3,

@@ -103,7 +103,7 @@ void SnowUpdateProps(SnowDrawWork* work) {
         if (!prop->init.hitRadius || (!SNOW_KEEPS(prop) && prop->section != work->segment)) {
             continue;
         }
-        // A rider who is already falling is spared for the first frames.
+        // A rider who has just crashed is spared for the first frames.
         switch (g_SnowRider.state.bytes[0]) {
         case SNOW_STATE_CRASH:
         case SNOW_STATE_CRASH_BACK:
