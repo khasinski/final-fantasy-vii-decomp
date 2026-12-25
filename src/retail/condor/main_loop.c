@@ -99,7 +99,8 @@ void CondorRunFrame(s16 input) {
             VSync(0);
         }
         CondorInitBattle();
-        // The original has the two pieces the wrong way round here. Only a change of the stage in a pause leads here.
+        // The original has the two pieces the wrong way round here. Nothing leads here: that would take a
+        // change of the stage in a pause.
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
             u8* sounds = (u8*)CONDOR_SOUNDS;
 
@@ -229,12 +230,12 @@ void CondorInitBattle(void) {
     }
 
     // Both halves of the screen are cleared once, the map covers them later.
-    SetDefDrawEnv(&g_CondorBuffers[0].draw, 0, 0, 0x140, 0x1E0);
+    SetDefDrawEnv(&g_CondorBuffers[0].draw, 0, 0, CONDOR_SCREEN_WIDTH, CONDOR_SCREEN_HEIGHT * 2);
     g_CondorBuffers[0].draw.isbg = 1;
     setRGB0(&g_CondorBuffers[0].draw, 0, 0, 0);
     PutDrawEnv(&g_CondorBuffers[0].draw);
     DrawSync(0);
-    SetDefDrawEnv(&g_CondorBuffers[1].draw, 0, 0, 0x140, 0x1E0);
+    SetDefDrawEnv(&g_CondorBuffers[1].draw, 0, 0, CONDOR_SCREEN_WIDTH, CONDOR_SCREEN_HEIGHT * 2);
     g_CondorBuffers[1].draw.isbg = 1;
     setRGB0(&g_CondorBuffers[1].draw, 0, 0, 0);
     PutDrawEnv(&g_CondorBuffers[1].draw);
@@ -242,15 +243,15 @@ void CondorInitBattle(void) {
     g_CondorBuffers[0].draw.isbg = 0;
     g_CondorBuffers[1].draw.isbg = 0;
 #if defined(RETAIL_JP) || defined(RETAIL_USA)
-    SetDefDrawEnv(&g_CondorBuffers[0].draw, 0, 8, 0x140, 0xDC);
-    SetDefDispEnv(&g_CondorBuffers[0].disp, 0, 0xF0, 0x140, 0xF0);
-    SetDefDrawEnv(&g_CondorBuffers[1].draw, 0, 0xF8, 0x140, 0xDC);
-    SetDefDispEnv(&g_CondorBuffers[1].disp, 0, 0, 0x140, 0xF0);
+    SetDefDrawEnv(&g_CondorBuffers[0].draw, 0, 8, CONDOR_SCREEN_WIDTH, 0xDC);
+    SetDefDispEnv(&g_CondorBuffers[0].disp, 0, CONDOR_SCREEN_HEIGHT, CONDOR_SCREEN_WIDTH, CONDOR_SCREEN_HEIGHT);
+    SetDefDrawEnv(&g_CondorBuffers[1].draw, 0, CONDOR_SCREEN_HEIGHT + 8, CONDOR_SCREEN_WIDTH, 0xDC);
+    SetDefDispEnv(&g_CondorBuffers[1].disp, 0, 0, CONDOR_SCREEN_WIDTH, CONDOR_SCREEN_HEIGHT);
 #else
-    SetDefDispEnv(&g_CondorBuffers[0].disp, 0, 0xF0, 0x140, 0xF0);
-    SetDefDispEnv(&g_CondorBuffers[1].disp, 0, 0, 0x140, 0xF0);
-    SetDefDrawEnv(&g_CondorBuffers[0].draw, 0, 8, 0x140, 0xDC);
-    SetDefDrawEnv(&g_CondorBuffers[1].draw, 0, 0xF8, 0x140, 0xDC);
+    SetDefDispEnv(&g_CondorBuffers[0].disp, 0, CONDOR_SCREEN_HEIGHT, CONDOR_SCREEN_WIDTH, CONDOR_SCREEN_HEIGHT);
+    SetDefDispEnv(&g_CondorBuffers[1].disp, 0, 0, CONDOR_SCREEN_WIDTH, CONDOR_SCREEN_HEIGHT);
+    SetDefDrawEnv(&g_CondorBuffers[0].draw, 0, 8, CONDOR_SCREEN_WIDTH, 0xDC);
+    SetDefDrawEnv(&g_CondorBuffers[1].draw, 0, CONDOR_SCREEN_HEIGHT + 8, CONDOR_SCREEN_WIDTH, 0xDC);
 #endif
     setRECT(&g_CondorBuffers[0].disp.screen, 0, CONDOR_SCREEN_TOP, 0x100, 0xD8);
     setRECT(&g_CondorBuffers[1].disp.screen, 0, CONDOR_SCREEN_TOP, 0x100, 0xD8);

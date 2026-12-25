@@ -103,7 +103,7 @@ s16 CondorDirToAngle(SVECTOR* vel) {
             angle = 0x800 - (x << 1);
         }
         break;
-    default:
+    default: // never, but the code differs without it
         angle = 0;
         break;
     }

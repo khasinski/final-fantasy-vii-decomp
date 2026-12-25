@@ -58,7 +58,7 @@ static inline void CondorUploadChanges(void) {
     textId = g_CondorUploadTextId;
     if (textId != CONDOR_NO_TEXT) {
         setRECT(&g_CondorUploadRect, CONDOR_PANELS_VRAM_X, 0xE0, 0x40, 0x10);
-        if (textId < 16) {
+        if (textId < 16) { // always: nothing asks for a text from 16 on
             LoadImage(&g_CondorUploadRect, CONDOR_TEXTS[textId][0]);
         } else {
             LoadImage(&g_CondorUploadRect, CONDOR_MORE_TEXTS[textId & 0xF][0]);

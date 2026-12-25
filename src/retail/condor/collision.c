@@ -1,7 +1,7 @@
 //! PSYQ=3.3
 #include "condor.h"
 
-// The ways that a unit goes, one of the first two together with one of the others.
+// The ways that a unit goes: one of them, or one of the first two together with one of the others.
 #define CONDOR_UP 1
 #define CONDOR_DOWN 2
 #define CONDOR_LEFT 4
@@ -122,9 +122,10 @@ s16 CondorCheckCollision(CondorUnit* unit, CondorUnit* other, s16 dir) {
     return way | side;
 }
 
-// Nothing calls this. Moves a unit that goes at a slant along the only way that the ones it touches leave open. The
-// result is 1 when it has moved a pixel, 0 when all the ways that it goes are open, and 0x80 when it touches none or
-// they leave no way open.
+// Nothing calls this. Moves a unit that goes at a slant when only one of its two ways is open. A way is open if one of
+// the units that it touches leaves it open. The result is 1 when it has moved a pixel, 0 when all the ways that it goes
+// are open, and 0x80 when it touches none or no way is open. Once it has gone aside, it tries that way again instead of
+// the 0x80.
 s16 CondorResolveUnitCollision(CondorUnit* unit) {
     s16 openCount;
     s16 open;

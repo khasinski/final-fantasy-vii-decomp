@@ -71,7 +71,7 @@ void CondorChooseUnitAction(CondorUnit* unit, s32 index) {
     }
 }
 
-// Tries a step to the side. The result is the triangle there, -1 for none.
+// Tries two steps to the side. The result is the triangle there, -1 for none.
 static inline s16 CondorTrySide(CondorUnit* unit, s32 turn) {
     CondorRestorePlace(unit);
     CondorAngleToVector((unit->dir + turn) & 0xFFF);

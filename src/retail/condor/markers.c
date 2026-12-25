@@ -8,7 +8,7 @@
 // Puts the arrow over the current unit and, while the player turns a machine, the mark for the way of its stones or for
 // the place where its shell comes down.
 void CondorPlaceArrows(void) {
-    CondorUnit* arrow;
+    CondorUnit* arrow; // and then one of the two marks
     CondorUnit* unit;
     s32 dir;
 

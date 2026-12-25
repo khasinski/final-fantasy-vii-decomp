@@ -31,7 +31,7 @@ static inline void CondorTurnStep(s32 angle, s16 length) {
         g_CondorLineStepX = cosine;
         g_CondorLineStepY = sine;
         break;
-    default:
+    default: // never, but the code differs without it
         g_CondorLineStepX = sine;
         g_CondorLineStepY = cosine;
         break;

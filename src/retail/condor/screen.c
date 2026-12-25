@@ -446,6 +446,7 @@ void CondorDrawHud(void) {
             g_CondorBannerY = g_CondorBannerEnd;
         } else {
             CondorDrawButtonPrompt(192);
+            // Always: the ring has returned above.
             if (g_CondorSpawnPending == 0 || g_CondorSubMode != CONDOR_MODE_RING) {
                 CondorDrawBanner(176);
                 g_CondorBannerY = g_CondorBannerEnd;

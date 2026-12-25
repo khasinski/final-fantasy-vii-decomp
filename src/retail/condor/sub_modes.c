@@ -53,7 +53,7 @@ s16 CondorUpdatePause(void) {
         g_AkaoCmd.params[0] = CONDOR_PAN_MIDDLE;
         g_AkaoCmd.params[1] = CONDOR_SOUND_OK;
         AkaoExec();
-        if (g_CondorStageId != g_CondorPauseStage) {
+        if (g_CondorStageId != g_CondorPauseStage) { // never: nothing changes the stage in a pause
             g_CondorResult = CONDOR_RESTART;
             return;
         }
@@ -123,7 +123,7 @@ static inline void CondorSpeedUpCursor(void) {
     }
 }
 
-// Goes on with the notice, or with the search for a unit, when the cursor has arrived.
+// When the cursor has arrived, goes on with the notice, or after a cancelled order opens the menu of the unit again.
 s16 CondorMoveCursorToUnit(void) {
     s32 i;
 
@@ -184,8 +184,8 @@ s16 CondorMoveCursorFromGoal(void) {
     return 0;
 }
 
-// The map gets light, the banner goes up and the view goes to where the units stand.
-// It has a result in its type but never sets one.
+// The map gets light, the banner of a battle goes up and the view goes down the map. It has a result in its type but
+// never sets one.
 s16 CondorUpdateStageIntro(void) {
     s32 i;
 

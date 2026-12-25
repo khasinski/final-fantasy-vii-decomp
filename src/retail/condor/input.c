@@ -321,7 +321,8 @@ static inline void CondorMoveFinger(void) {
     }
 }
 
-// The circle button: gives an order, picks a command, or chooses what is at the cursor.
+// The circle button: gives an order, picks a command, chooses the unit at the cursor, or opens the ring where a soldier
+// can be placed.
 static inline void CondorPressOk(void) {
     switch (g_CondorUiState) {
     case CONDOR_UI_GOAL:
@@ -395,7 +396,8 @@ static inline void CondorAskToStart(void) {
 #endif
 }
 
-// Reads the pad and does what it says in the battle. The result is g_CondorResult, 0 for nothing.
+// Reads the pad and does what it says in the battle. The result is g_CondorResult, 0 for nothing. The second
+// matrix is not used.
 s32 CondorPollInput(MATRIX* view, MATRIX* map) {
     CondorPoint point;
     CondorUnit* unit;
