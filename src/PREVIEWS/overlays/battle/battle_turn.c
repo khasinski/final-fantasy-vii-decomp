@@ -9,6 +9,8 @@ s32 BattleCheckActionBlocked(void);
 #define BACKLOG_RUNNING 1 // a turn is being carried out
 #define BACKLOG_WAITING 2 // and another one is waiting
 
+#define SCENE_ATTACK_START 256 // the ids of the scene's own attacks start here
+
 typedef void (*BattleEventHandler)();
 extern u16 g_PartyAIScripts[];
 extern const u8 g_StatusBitTable[16];
@@ -23,7 +25,7 @@ void BattleUnitResetAtbGauge(s32 unitSlot, s32 param);
 void BattleUnitCloseCommandMenu(s32 unitSlot, s32 param);
 void BattleUnitResetLimit(s32 unitSlot, s32 param);
 void BattleUnitChkClearActiveTurn(s32 unitSlot, s32 param);
-void BattleUnitResetAtbLimitTurn(s32 unitSlot, s32 limitParam);
+void BattleUnitResetAtbLimitTurn(s32 unitSlot, s32 param);
 void BattleReceiveItem(s32 unitSlot, s32 itemId);
 void BattleUnitResetTurn(s32 unitSlot, s32 param);
 void BattleUnitSetBacklogState(s32 unitSlot, s32 param);
@@ -155,7 +157,7 @@ void (*g_BattleActionHandlers[31])() = {
     BattleActionFlash, BattleSetupThrowAction, BattleActionManipulate, BattleActionDeathblow, BattleActionMorph,
     BattleSetupCoinThrowAction, BattleActionSetWeaponTargets,
 };
-// See BattleResolveCaitSithSlotsResult. 1 is the Bar
+// See BattleResolveCaitSithSlotsResult, which never reads the last row. 1 is the Bar
 u8 g_BattleCaitSithSlotCombos[8][3] = {
     {1, 1, 1},
     {0},
@@ -1066,9 +1068,9 @@ s16 BattleTurnOrderGetFirst(void) {
     s32 unitSlot;
 
     unitSlot = -1;
-    first = g_BattleTurnOrder[0] & 0xFF;
+    first = g_BattleTurnOrder[0];
     if (first != 0xFF) {
-        first = -1;
+        first = -1; // never read, but the code differs without it
         unitSlot = BattleUnitGetManipulatedSlot(g_BattleTurnOrder[0]);
     }
     return unitSlot;
@@ -1299,7 +1301,6 @@ static void BattleRefreshCmdMenu(s32 unitSlot, u32 status) {
 
 static void BattleEnableEnemySkill(s32 unitSlot, s32 magicId) {
     MagicRecord* magic;
-    u16 mpCost;
 
     magic = &g_ActiveCharacters[unitSlot].enabledMagic[magicId];
 
@@ -1346,17 +1347,12 @@ static void BattleAddUnitReservedItem(s16 unitSlot, s16 itemId) {
 void BattleReleaseUnitReservedItems(s16 unitSlot) {
     s32 i;
     s16 entry;
-    s32 nextIdx;
-    s16* dst;
 
     for (i = 0; i < LEN(g_BattleReservedItems); i++) {
         entry = g_BattleReservedItems[i].itemId;
         if ((entry != -1) && (g_BattleReservedItems[i].unitSlot == unitSlot)) {
-            nextIdx = g_BattleIncomingItemWriteIdx + 1;
-            dst = &g_BattleIncomingItemQueue[g_BattleIncomingItemWriteIdx];
-            g_BattleIncomingItemWriteIdx = nextIdx;
-            *dst = entry;
-            g_BattleIncomingItemWriteIdx = nextIdx & (LEN(g_BattleIncomingItemQueue) - 1);
+            g_BattleIncomingItemQueue[g_BattleIncomingItemWriteIdx++] = entry;
+            g_BattleIncomingItemWriteIdx &= LEN(g_BattleIncomingItemQueue) - 1;
             g_BattleReservedItems[i].unitSlot = -1;
             g_BattleReservedItems[i].itemId = -1;
         }
@@ -1852,9 +1848,9 @@ void BattleUnitChkClearActiveTurn(s32 unitSlot, s32 param) {
     }
 }
 
-void BattleUnitResetAtbLimitTurn(s32 unitSlot, s32 limitParam) {
-    BattleUnitResetAtbGauge(unitSlot, limitParam);
-    BattleUnitResetLimit(unitSlot, limitParam);
+void BattleUnitResetAtbLimitTurn(s32 unitSlot, s32 param) {
+    BattleUnitResetAtbGauge(unitSlot, param);
+    BattleUnitResetLimit(unitSlot, param);
     BattleTurnOrderRemove(unitSlot);
     g_BattleWork.activeUnitCmdMask &= ~(1 << unitSlot);
     g_BattleWork.disabledUnitMask &= ~(1 << unitSlot);
@@ -1946,16 +1942,11 @@ void BattleUnitFlushEnemyTurnMasks(s32 unitSlot, s32 param) {
 
 void BattleTurnSchedUpdateParty(s32 unitSlot, s32 param) {
     s32 i;
-    u32 readyMask;
-    u16 pending;
 
     for (i = 0; i < NUM_PARTY; i++) {
         if (!((g_BattleWork.disabledUnitMask >> i) & 1)) {
-            readyMask = g_BattleWork.turnReadyUnitMask;
-            pending = readyMask;
-
-            if ((pending >> i) & 1) {
-                g_BattleWork.turnReadyUnitMask = pending & ~(1 << i);
+            if ((g_BattleWork.turnReadyUnitMask >> i) & 1) {
+                g_BattleWork.turnReadyUnitMask &= ~(1 << i);
                 g_BattleWork.activeUnitCmdMask |= 1 << i;
             }
         }
@@ -2240,8 +2231,8 @@ void BattleActionChangeRow(void) {
 
 void BattleActionDefend(void) {}
 
-// Limit Breaks from 0x60 are attacks of the kernel's table (Cait Sith's, Tifa's); the others come
-// 7 per character in the order Cloud, Barret, Aerith, Tifa, Cid, Red XIII, Cait Sith and Vincent, Yuffie
+// Limit Breaks from 0x60 are attacks of the kernel's table (Tifa's, Cait Sith's, those of Vincent's forms); the
+// others come 7 per character in the order Cloud, Barret, Aerith, Tifa, Cid, Red XIII, Cait Sith and Vincent, Yuffie
 void BattleResolveLimitActionIndex(void) {
     s32 unitSlot;
     s32 relativeActionIndex;
@@ -2268,8 +2259,7 @@ void BattleResolveLimitActionIndex(void) {
 void BattleActionResolveEnemyAttack(void) {
     g_CurrentAction->absoluteActionIndex = g_BattleWork.attackIDs[g_CurrentAction->relativeActionIndex];
     if (g_CurrentAction->queuedCmdIndex == CMD_ENEMY_ATTACK) {
-        // 256 is end of kernel attack list
-        u16 bases[] = {MAGIC_START, SUMMON_START, ENEMY_SKILL_START, ENEMY_SKILL_END, 256};
+        u16 bases[] = {MAGIC_START, SUMMON_START, ENEMY_SKILL_START, ENEMY_SKILL_END, SCENE_ATTACK_START};
         u8 cmds[] = {CMD_MAGIC, CMD_SUMMON, CMD_ENEMY_SKILL, CMD_LIMIT};
         u32 i;
 
@@ -5203,19 +5193,17 @@ void BattleSetTmpDmgAsMateriaCount(void) {
     s32 targetSlot;
     s32 count;
     s32 i;
-    s32 none;
 
     targetSlot = g_CurrentAction->targetSlot;
     count = 0;
     if (targetSlot < NUM_PARTY) {
         i = 0;
-        none = MATERIA_EMPTY;
         partyMember = g_BattleWork.party[targetSlot].partyMember;
         for (; i < NUM_MATERIA_ROW; i++) {
-            if (partyMember->materia_weapon[i] != none) {
+            if (partyMember->materia_weapon[i] != MATERIA_EMPTY) {
                 count++;
             }
-            if (partyMember->materia_armor[i] != none) {
+            if (partyMember->materia_armor[i] != MATERIA_EMPTY) {
                 count++;
             }
         }
@@ -5279,7 +5267,7 @@ void BattleGetAffinityMasks(s32 elementMask, s32 statusMask, s32 unitSlot, s32* 
     }
 }
 
-// Bug: only scripts get here, and their BattleScriptVm lies over g_CurrentAction. The attackFlags that
+// Bug: when a script gets here, its BattleScriptVm lies over g_CurrentAction. The attackFlags that
 // BattleGetStatusProtectionMask reads are then the element mask, so a protection against poison counts only if the
 // mask has the bit of ATTACK_USE_AFFINITY (Wind)
 static s32 BattleUnitGetFirstAffinityIndex(s32 unitSlot, s32 elementMask, s32 statusMask) {
@@ -5322,7 +5310,7 @@ static void BattleScriptCheckAffinity(s32 unitMask, s32 elementMask, s32 statusM
     g_BattleState.scriptTargetMask = affectedMask;
 }
 
-// An item disregards Shield, Resist and Death Force here
+// An item disregards Shield, Resist and Death Force here, but not if it is used with W-Item
 void BattleCalcAffinityFlags(void) {
     s32 masks[2 * NUM_AFFINITY_TYPES];
     s32 elements = g_CurrentAction->elements;
@@ -5995,7 +5983,7 @@ void BattleProcessTimers(void) {
     }
 }
 
-// Called on every VSync from the interrupt callback
+// Called from the VSync callback, but not while BattleIsTimeStopped
 void BattleAdvanceTimers(void) {
     s32* varTimerAccum = g_BattleVarTimerAccum[g_BattleTimerBufferIndex];
     s32* constTimerAccum = g_BattleConstTimerAccum[g_BattleTimerBufferIndex];
@@ -6228,7 +6216,7 @@ void BattleRollManipulateHit(void) {
             chance = 0;
         }
 
-        // Mega-all adjustment: reduce accuracy if 2 or more enemies targetted
+        // Mega-all adjustment: reduce accuracy if 2 or more enemies targeted
         if (g_CurrentAction->targetCount >= 2) {
             chance = (chance * 4) / 5;
         }
@@ -6629,7 +6617,7 @@ static void BattleOpcodePushToStack(s32 widthType, u32 value) {
     }
 }
 
-// Pushes var[0] onto the operand stack, followed by the header byte. The
+// Pushes operandValues[0] onto the operand stack, followed by the header byte. The
 // header encodes the type and width of the payload to be stored.
 void BattleOpcodeStoreVal(s32 header) {
     // header >> 4 represents the type of payload layout,
@@ -6682,7 +6670,7 @@ static s32 BattleOpcodePopFromStack(s32 widthType) {
     return value;
 }
 
-// Loads a value from the battle-script VM's operand stack into the specified variable slot.
+// Loads a value from the battle-script VM's operand stack into operandValues[index].
 // Returns the header byte that was popped from the stack.
 s32 BattleOpcodeLoadVal(s32 index) {
     s32 header = g_BattleScriptVm->stack[g_BattleScriptVm->sp++];
@@ -6822,7 +6810,8 @@ static s32 BattleOpcodeValueConvertToBool(s32 index) {
     return result != 0;
 }
 
-static s32 BattleScriptCollapseVarBank(s32 index) {
+// Turns a set of values into the value of its first unit, for all units. Returns whether it was a set
+static s32 BattleScriptCollapseSet(s32 index) {
     s32 i;
     s32 v;
     s32 mask;
@@ -7007,7 +6996,7 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
             case 0: { // 70 aaaa: pop a value, jump if it is 0
                 s32 target = BattleScriptReadU16();
                 BattleOpcodeLoadVal(0);
-                BattleScriptCollapseVarBank(0);
+                BattleScriptCollapseSet(0);
                 if (g_BattleScriptVm->operandValues[0][0] == 0) {
                     g_BattleScriptVm->pc = target;
                 }
@@ -7016,9 +7005,9 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
             case 1: { // 71 aaaa: pop a value, jump if it differs from the next one, which stays
                 s32 target = BattleScriptReadU16();
                 BattleOpcodeLoadVal(1);
-                BattleScriptCollapseVarBank(1);
+                BattleScriptCollapseSet(1);
                 BattleOpcodeLoadValWithoutPop(0);
-                BattleScriptCollapseVarBank(0);
+                BattleScriptCollapseSet(0);
                 if (g_BattleScriptVm->operandValues[0][0] != g_BattleScriptVm->operandValues[1][0]) {
                     g_BattleScriptVm->pc = target;
                 }
@@ -7065,7 +7054,7 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
             case 3: { // 83: Count the units in a mask; if the operand is a set, take the first unit's value instead
                 s32 header = WIDTH_BYTE;
                 BattleOpcodeLoadVal(0);
-                if (BattleScriptCollapseVarBank(0)) {
+                if (BattleScriptCollapseSet(0)) {
                     header = g_BattleScriptVm->operandWidth[0];
                 } else {
                     s32 count = BattleOpcodeCountActiveBits(g_BattleScriptVm->operandValues[0][0] & ALL_UNITS_MASK);
@@ -7135,7 +7124,7 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
             switch (g_BattleScriptVm->opcodeParam) {
             case 0: // 90: Pop a value and an address, then write; for a BattleUnit field also pop a mask address
                 BattleOpcodeLoadVal(0);
-                BattleScriptCollapseVarBank(0);
+                BattleScriptCollapseSet(0);
                 BattleOpcodeLoadVal(1);
 
                 width = g_BattleScriptVm->operandWidth[1];
@@ -7222,7 +7211,7 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
 
                 for (i = 0; i < argCount; i++) {
                     BattleOpcodeLoadVal(0);
-                    BattleScriptCollapseVarBank(0);
+                    BattleScriptCollapseSet(0);
                     debug.args[i] = g_BattleScriptVm->operandValues[0][0];
                 }
                 break;
@@ -7363,13 +7352,13 @@ void BattleTransferUnitState(s32 successorSlot, s32 sourceSlot) {
     BattleQueueShowStatus(successorSlot);
 }
 
-// IDs below 256 are in the kernel's table, the others are the scene's own
+// The kernel's table holds the ids below LIMIT_START
 static AttackData* BattleGetAttackData(s32 id) {
     AttackData* attack;
     s32 i;
 
     attack = NULL;
-    if (id < 256) {
+    if (id < SCENE_ATTACK_START) {
         attack = &g_AttackTable[id];
     } else {
         for (i = 0; i < LEN(g_BattleWork.attackIDs); i++) {
