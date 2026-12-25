@@ -1677,7 +1677,7 @@ extern BattleParams g_BattleParams;
 extern u16 g_FieldWaitCounter[MAX_ENTITIES]; // Used by WAIT opcode to pause script
 extern u16 g_SavedFieldScriptPC[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES]; // Program counters of paused scripts
 extern u8 g_FieldScriptSyncWaitEntity[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES];
-extern s8 g_FieldDebugCurPage;
+extern u8 g_FieldDebugCurPage;
 extern u8 g_DebugActorFlags;
 extern u8 g_WindowCount;
 extern u8 g_BattleLock;
