@@ -2,13 +2,14 @@
 #include "props.h"
 #include "yaw.h"
 
-// In the scratchpad while crystals break.
+// In the scratchpad while a crystal breaks. Bug: it overwrites camera.t of SnowDrawWork, with which SnowUpdateProps
+// still places this crystal and the props after it in that frame.
 typedef struct {
     SnowProp part;
     SnowWork work;
 } SnowCrystalWork;
 
-#define SNOW_CRYSTAL_WORK ((SnowCrystalWork*)0x1F800098)
+#define SNOW_CRYSTAL_WORK ((SnowCrystalWork*)((u8*)SNOW_SCRATCH + 0x98))
 
 void SnowPropCrystalFly(SnowProp* prop);
 void SnowPropCrystalFade(SnowProp* prop);
@@ -76,7 +77,7 @@ void SnowPropCrystalFade(SnowProp* prop) {
     SnowPulseCrystal(prop);
 }
 
-// Places a copy of a part, turned around, that flies off at an angle to it.
+// Places a copy of a part, which is turned and flies off at an angle to it.
 void SnowSplitCrystal(SnowProp* part, u16 turn, s32 angle, SnowWork* work) {
     SnowProp* piece = SnowAllocProp();
 

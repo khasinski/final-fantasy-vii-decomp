@@ -48,9 +48,9 @@ void SnowPropIcicleDrop(SnowProp* prop) {
     prop->init.pos.vy += prop->velocity.vy;
     if (prop->init.pos.vy > SNOW_PROP_GROUND(prop)) {
         prop->init.update = SnowPropFadeOut;
-        prop->timer = 60;
+        prop->timer = SNOW_FADE_DELAY;
     }
-    if (!prop->phase && prop->init.pos.vy > SNOW_PROP_GROUND(prop) - 0x20000) {
+    if (!prop->phase && prop->init.pos.vy > SNOW_PROP_GROUND(prop) - SNOW_UNITS(32)) {
         SnowPlaySfx(3, SNOW_SFX_THUD, 0);
         prop->phase = 1;
     }
