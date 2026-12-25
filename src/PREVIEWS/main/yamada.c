@@ -10,7 +10,7 @@
 typedef struct {
     u32 id;
     u32 mode;
-    u32 size; // of the block, with this field
+    u32 blockSize; // in bytes, from this field on
     RECT rect;
     u_long data[1];
 } TimFile;
@@ -199,7 +199,7 @@ void SysLoadUncompressImg(u8* tim) {
         SysStopDrawing();
 #endif
         LoadImage(&file->rect, file->data);
-        file = (TimFile*)((u32*)file + (file->size >> 2)); // now its block is the picture's
+        file = (TimFile*)((u32*)file + (file->blockSize >> 2)); // the fields are now those of the picture
     }
 #ifndef RETAIL_MAIN
     SysStopDrawing();
