@@ -1,7 +1,7 @@
 #ifndef BATTLE_PRIVATE_H
 #define BATTLE_PRIVATE_H
 
-// should be imported only by the BATTLE overlay, not BATINI or similar
+// for the BATTLE overlay and the globals of the main program
 #include "battle/battle.h"
 #include "magic/magic.h"
 
@@ -126,7 +126,7 @@ typedef struct {
     u8 pad[0x1A];
 } BattleDelayedImpactSlot;
 
-// Brightness of the full-screen fade, 16.16 fixed point
+// Brightness of the full-screen fade, 8.8 fixed point
 typedef struct {
     s16 id;
     s16 state;
@@ -530,7 +530,7 @@ typedef struct {
     s16 z;
     s16 unit;
     s16 bone;
-    s32 listedVariant;
+    s32 listedVariant; // never read
     s32 variant;
     u8 pad[8];
 } BattleCameraFollowArgsSlot;
@@ -608,9 +608,11 @@ typedef struct {
     s16 flags;
 } BattleQueueTargetEntry;
 
-// Animations of the party, enemies have their own
+// Animations of the party. Enemies use the first two as well and have their own for the rest
 typedef enum {
     ANIM_IDLE = 0x00,
+    ANIM_HURT = 0x01,
+    ANIM_ATTACK = 0x02,
     ANIM_NEAR_DEATH = 0x17,
     ANIM_DEAD = 0x19,
     ANIM_USE_ITEM = 0x1A,
@@ -632,6 +634,15 @@ typedef enum {
     FORMULA_HALF_HP = 5,
 } DamageFormula;
 
+#define ATB_FULL 0xFFFF         // atbGauge
+#define SPELL_NONE 0xFF         // empty entry of enabledMagic
+#define NUM_CHARACTER_LIMITS 13 // of the NUM_LIMITS limits, one character after the other
+
+// Attacks of the kernel's table with a special role
+typedef enum {
+    ATTACK_ID_THUNDER = 43, // the only spell with a use on all targets
+} BattleAttackId;
+
 #define ACCURACY_ALWAYS 0xFF
 #define ATTACK_ALWAYS_CRITICAL 152
 #define STOP_DURATION 675 // in frames
@@ -652,7 +663,7 @@ extern s16 g_BattleCurrentUnit; // whose action runs, -1 if none
 extern u16 g_BattleVictoryPending;
 extern s32 g_BattleMessageId; // message to show next, -1 if none
 extern u8 g_BattlePhase;      // BattlePhase
-extern u8 g_BattleLoadStep;   // model files loaded so far
+extern u8 g_BattleLoadStep;   // which file is read: enemy 1 to 3, later the three models and three weapons of the party
 
 extern s32 g_TargetCursorSavedX;
 extern s32 g_TargetCursorSavedY;
@@ -815,7 +826,7 @@ enum UnitAnimOp {
     ANIM_OP_MUZZLE_DEPTH = 0xDC,
     ANIM_OP_GUN_FIRE_LEFT = 0xDD,
     ANIM_OP_GUN_FIRE_RIGHT = 0xDE,
-    ANIM_OP_IMPACT_EFFECT = 0xDF,
+    ANIM_OP_GUN_FIRE_WEAPON = 0xDF,
     ANIM_OP_PILLAR_BURST = 0xE0,
     ANIM_OP_FADE_IN = 0xE1,
     ANIM_OP_FADE_OUT = 0xE2,
@@ -1010,13 +1021,19 @@ extern BattleAttackInfo g_BattleAttackInfo;
 
 // battle.c
 extern s32 g_BattleHitFlags;
-extern ActiveCharacterData g_ActiveCharacters[3];
 extern BattleItemEntry g_BattleItemList[MAX_INVENTORY_COUNT];
+
+// battle_menu.c
+extern ActiveCharacterData g_ActiveCharacters[3];
 extern volatile s32 g_dbIndex;
+
+// battle_anim.c
 extern s16 g_BattleCurrentTargetMask;
+
+// battle_callback.c
 extern short g_BattleEffectCount;
 
-// battle3.c
+// battle_sys.c
 extern volatile u8 g_SavemapBusy;
 
 #define FP12_ONE 0x1000
@@ -1039,7 +1056,7 @@ typedef struct {
     } a1;
     union {
         s16 targetX; // approach/hop destination X
-        s16 flags;   // gunfire flags
+        s16 count;   // number of frames of gunfire
         s16 slot;    // delayed magic detached slot
     } a2;
     union {
@@ -1079,7 +1096,6 @@ void BattleResetState(void);
 void BattleParseEnemyModels(void);
 void BattleQueue1CameraInit(void);
 void BattleUpdateRender(void);
-// battle1.c
 void BattlePlaySoundCentered(u16 soundId);
 void BattleDrawModel(s16 actor);
 void BattleUnitInitBonesAndMatrixes(s16 actor, void* skeleton);
@@ -1098,6 +1114,7 @@ void BattleFadeToBlackTick(void);
 u_long* BattleAddScreenFlash(u8 r, u8 g, u8 b);
 
 // battle_callback.c
+s32 BattleMovementRegister(void (*callback)(void));
 s32 BattleDetachedRegister(void (*callback)(void));
 s32 BattleCameraRegister(void (*callback)(void));
 void BattleCallbacksReset(void);
@@ -1172,7 +1189,7 @@ void BattleMenuDrawManipulate(OT_TYPE* ot);
 
 // battle_sys.c
 void BattleSetVsyncMode(u8 mode);
-int BattleFlipDoubleBuffer(void);
+void BattleFlipDoubleBuffer(void);
 void BattleEventLogPush(s32 event);
 void BattleEndPause(void);
 

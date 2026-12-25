@@ -86,6 +86,7 @@ void BattleLimitGlowTick(void) {
     g_BattleModels[SCRATCH_S32(2)].pulsePhase &= 0x1F;
 }
 
+// unused
 static void BattleModelFlashTick(void) {
     s32 actor;
     s32 framesLeft;
@@ -97,7 +98,6 @@ static void BattleModelFlashTick(void) {
     framesLeft = g_BattleMovementSlots[g_BattleMovementCursor].modelFade.framesLeft;
     SCRATCH_S32(2) = actor;
     if (framesLeft == 0) {
-
         g_BattleModels[actor].blendAlpha = 0;
         g_BattleMovementSlots[g_BattleMovementCursor].modelFade.id = -1;
         return;
@@ -176,7 +176,7 @@ static void BattleDamagePopupStep(s32 slotIndex) {
     }
 }
 
-// Damage of -1 is a miss.
+// Damage of -1 is a miss. x, y and height are not used: the slot has the place on the screen.
 static void BattleDrawDamagePopup(s16 x, s16 y, s16 damage, s16 height, s16 flags) {
     BattleDamagePopupSlot* slot = &g_BattleEffectSlots[g_BattleEffectCursor].damagePopup;
     s32 i;

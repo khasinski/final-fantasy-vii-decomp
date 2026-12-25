@@ -134,7 +134,7 @@ static void ScenePickerMain(void) {
                 done = 1;
                 break;
             }
-            if (!(pressed & PAD_CIRCLE)) {
+            if (!(pressed & PAD_CIRCLE)) { // always true here, the original tests it again
                 if (pressed & PAD_TRIANGLE) {
                     SysInitPlayerStatFromEquip(0);
                     SysInitPlayerStatFromMateria(0);

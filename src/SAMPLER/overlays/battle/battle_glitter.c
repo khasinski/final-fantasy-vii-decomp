@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 #include "battle/battle_menu.h"
 #include <libetc.h>
-#undef BOX
 
 u8 g_BattleGlitterFrameU[9] = {0, 32, 64, 96, 128, 160, 192, 224, 0};
 u16 g_BattleGlitterCluts[5] = {EFFECT_CLUT(0), EFFECT_CLUT(1), EFFECT_CLUT(5), EFFECT_CLUT(2), EFFECT_CLUT(3)};
@@ -162,6 +161,7 @@ void BattleMagicCure3(s32 targetMask, s32 callbackArg) {
     BattlePlaySoundCentered(SFX_CURA);
 }
 
+// Nothing calls this one, BattleMagicShortGlitter and BattleMagicGlitter2 to 4.
 void BattleMagicMixedGlitter(s32 targetMask, s32 callbackArg) {
     MagicAnimationRegister(targetMask, callbackArg, BattleCountSetBits(targetMask) >= 5 ? 10 : 0,
                            BattleSpawnMixedGlitter);
