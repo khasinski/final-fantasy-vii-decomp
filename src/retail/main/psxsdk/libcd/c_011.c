@@ -14,7 +14,7 @@ typedef struct {
     u_long* madr;
     u_long bcr;
     u_long chcr;
-    u_long unused;
+    u_long pad; // no register, the next channel starts behind it
 } DmaChannel;
 
 #define DMA_CHANNELS ((volatile DmaChannel*)0x1F801080)

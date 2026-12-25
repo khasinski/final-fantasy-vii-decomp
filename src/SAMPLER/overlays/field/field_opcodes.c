@@ -5,7 +5,7 @@
 #include "field/field_private.h"
 #include "field/field_opcodes.h"
 
-#define GET_PARAM_U8(offset) (*((u8*)g_FieldScripts + g_FieldScriptPC[g_CurrentEntity] + (offset)))
+#define GET_PARAM_U8(offset) (*(FIELD_SCRIPT_BYTES + g_FieldScriptPC[g_CurrentEntity] + (offset)))
 // Two statements, so only between braces. The value may be signed or not.
 #define GET_PARAM_16(value, offset)                                                                                    \
     value = GET_PARAM_U8(offset);                                                                                      \
@@ -1144,7 +1144,7 @@ static inline u32 GetExtraBlockOffset(s16 extraId) {
     u8* entry;
     u32 offset;
 
-    entry = extraId * 4 + g_FieldScripts->numEntities * ENTITY_NAME_SIZE + (u8*)g_FieldScripts;
+    entry = extraId * 4 + g_FieldScripts->numEntities * ENTITY_NAME_SIZE + FIELD_SCRIPT_BYTES;
     offset = entry[sizeof(FieldScriptHeader)];
     offset |= entry[sizeof(FieldScriptHeader) + 1] << 8;
     offset |= entry[sizeof(FieldScriptHeader) + 2] << 16;

@@ -1647,21 +1647,21 @@ s8 g_BattleMoveDelay;
 u8 g_BattleEffectToggles[8];
 s32 g_BattleSavedWeaponAnims[NUM_PARTY][NUM_EFFECT_ANIMS];
 
-void BattleGetModelBoneNumAndInitBones(s16* count, u16* data, s16 actor) {
+void BattleGetModelBoneNumAndInitBones(s16* count, u8* data, s16 actor) {
     g_BattleModels[actor].bones[0].trans.vx = g_BattleModels[actor].bones[0].trans.vy =
         g_BattleModels[actor].bones[0].trans.vz = 0;
-    *count = *data + 1;
-    data += 2;
+    *count = *(u16*)data + 1;
+    data += 4;
     for (SCRATCH_S32(0) = 0; SCRATCH_S32(0) < *count; SCRATCH_S32(0)++) {
         g_BattleModels[actor].boneFlags[SCRATCH_S32(0)] = 0;
         if (BONE_ENTRIES(data)[SCRATCH_S32(0)].modelOffset != 0) {
             if (BONE_ENTRIES(data)[SCRATCH_S32(0)].modelOffset < 0) {
                 g_BattleModels[actor].boneFlags[SCRATCH_S32(0)] = MODEL_MIRROR_X;
                 g_BattleModels[actor].boneModels[SCRATCH_S32(0)] =
-                    (s32*)((u8*)data + ((BONE_ENTRIES(data)[SCRATCH_S32(0)].modelOffset & MODEL_OFFSET_MASK) - 4));
+                    (s32*)(data + ((BONE_ENTRIES(data)[SCRATCH_S32(0)].modelOffset & MODEL_OFFSET_MASK) - 4));
             } else {
                 g_BattleModels[actor].boneModels[SCRATCH_S32(0)] =
-                    (s32*)((u8*)data + (BONE_ENTRIES(data)[SCRATCH_S32(0)].modelOffset - 4));
+                    (s32*)(data + (BONE_ENTRIES(data)[SCRATCH_S32(0)].modelOffset - 4));
             }
         } else {
             g_BattleModels[actor].boneModels[SCRATCH_S32(0)] = NULL;
@@ -1678,21 +1678,21 @@ void BattleGetModelBoneNumAndInitBones(s16* count, u16* data, s16 actor) {
     }
 }
 
-void BattleGetWeaponBoneNumAndInitBones(s16* count, u16* data, s16 actor) {
+void BattleGetWeaponBoneNumAndInitBones(s16* count, u8* data, s16 actor) {
     g_BattleWeaponModels[actor].bones[0].trans.vx = g_BattleWeaponModels[actor].bones[0].trans.vy =
         g_BattleWeaponModels[actor].bones[0].trans.vz = 0;
-    *count = *data + 1;
-    data += 2;
+    *count = *(u16*)data + 1;
+    data += 4;
     for (SCRATCH_S32(0) = 0; SCRATCH_S32(0) < *count; SCRATCH_S32(0)++) {
         g_BattleWeaponModels[actor].boneFlags[SCRATCH_S32(0)] = 0;
         if (BONE_ENTRIES(data)[SCRATCH_S32(0)].modelOffset != 0) {
             if (BONE_ENTRIES(data)[SCRATCH_S32(0)].modelOffset < 0) {
                 g_BattleWeaponModels[actor].boneFlags[SCRATCH_S32(0)] = MODEL_MIRROR_X;
                 g_BattleWeaponModels[actor].boneModels[SCRATCH_S32(0)] =
-                    (s32*)((u8*)data + ((BONE_ENTRIES(data)[SCRATCH_S32(0)].modelOffset & MODEL_OFFSET_MASK) - 4));
+                    (s32*)(data + ((BONE_ENTRIES(data)[SCRATCH_S32(0)].modelOffset & MODEL_OFFSET_MASK) - 4));
             } else {
                 g_BattleWeaponModels[actor].boneModels[SCRATCH_S32(0)] =
-                    (s32*)((u8*)data + (BONE_ENTRIES(data)[SCRATCH_S32(0)].modelOffset - 4));
+                    (s32*)(data + (BONE_ENTRIES(data)[SCRATCH_S32(0)].modelOffset - 4));
             }
         } else {
             g_BattleWeaponModels[actor].boneModels[SCRATCH_S32(0)] = NULL;

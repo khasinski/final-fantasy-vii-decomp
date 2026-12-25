@@ -1131,8 +1131,8 @@ void BattleEnemyInitModelWithSettings(actorArg) u8 actorArg;
         BattleBoneSetParentMatrix(&g_BattleModels[actor].rootMatrix, g_BattleWeaponModels[actor].bones);
         BattleGetWeaponBoneNumAndInitBones(
             &g_BattleWeaponModels[actor].numBones,
-            (u16*)(g_BattleModelFiles[model]->animations[g_BattleModelFiles[model]->numOffsets - 4] +
-                   (u_long)g_BattleModelFiles[model]),
+            (u8*)(g_BattleModelFiles[model]->animations[g_BattleModelFiles[model]->numOffsets - 4] +
+                  (u_long)g_BattleModelFiles[model]),
             actor);
     }
     for (model = 0; model < LEN(settings->boneIndices); model++) {
@@ -1192,46 +1192,46 @@ void BattleModelResetPose(u8 actor) {
 }
 
 void BattleLoadPlayerModel(s32 actor) {
-    u32* data = BATTLE_UNPACK_BUFFER;
+    BattleUnpackedFile* data = (BattleUnpackedFile*)BATTLE_UNPACK_BUFFER;
     ActiveCharacterData* player;
     u32 count;
 
-    SysMemCopy(g_BattlePlayerModelData + actor * PLAYER_MODEL_SIZE, data, PLAYER_FILE_TEXTURE(data));
+    SysMemCopy(g_BattlePlayerModelData + actor * PLAYER_MODEL_SIZE, data, PLAYER_FILE_TEXTURE(data->offsets));
     player = SysGetPartyPlayerStructureAddressByPartyId(actor);
-    count = data[0];
+    count = data->offsets[0];
     SysMemCopy(g_BattlePlayerWeaponData[actor],
-               (u8*)data + PLAYER_FILE_WEAPON(data, count, player->weapon.weaponModel & 0xF), 0x1000);
+               data->bytes + PLAYER_FILE_WEAPON(data->offsets, count, player->weapon.weaponModel & 0xF), 0x1000);
 }
 
 static s32 BattleLoadEnemyModel(s32 slot) {
-    u32* data = (u32*)BATTLE_UNPACK_BUFFER;
+    BattleUnpackedFile* data = (BattleUnpackedFile*)BATTLE_UNPACK_BUFFER;
 
-    SysMemCopy(g_BattleModelFiles[slot + ENEMY_MODEL_FILE], data, MODEL_FILE_TEXTURE(data));
-    return MODEL_FILE_TEXTURE(data);
+    SysMemCopy(g_BattleModelFiles[slot + ENEMY_MODEL_FILE], data, MODEL_FILE_TEXTURE(data->offsets));
+    return MODEL_FILE_TEXTURE(data->offsets);
 }
 
 static void BattleLoadEnemyTexture(s32 slot) {
-    u32* data = (u32*)BATTLE_UNPACK_BUFFER;
+    BattleUnpackedFile* data = (BattleUnpackedFile*)BATTLE_UNPACK_BUFFER;
     u32 offset;
     s32 i;
 
     if (g_BattleData.activeEncounter.setup.stageID == STAGE_ID_FINAL) {
-        BattleSetLoadTimToVram((u_long*)((u8*)data + MODEL_FILE_TEXTURE(data)), slot + 19, 0, 0);
+        BattleSetLoadTimToVram((u_long*)(data->bytes + MODEL_FILE_TEXTURE(data->offsets)), slot + 19, 0, 0);
     } else {
-        BattleSetLoadTimToVram((u_long*)((u8*)data + MODEL_FILE_TEXTURE(data)), slot + 18, 0,
+        BattleSetLoadTimToVram((u_long*)(data->bytes + MODEL_FILE_TEXTURE(data->offsets)), slot + 18, 0,
                                (slot + ENEMY_MODEL_FILE) * 3);
     }
     for (i = START_ENEMY; i < g_BattleEnemyModelFiles.enemyCount + START_ENEMY; i++) {
         if (g_BattleEnemyModelFiles.enemies[i - START_ENEMY].modelIndex == slot + ENEMY_MODEL_FILE) {
-            // MODEL_FILE_TEXTURE(data) in two steps, the macro gives other code
-            offset = data[0] * sizeof(u32);
-            BattleStoreUnitClut((u_long*)((u8*)data + *(u32*)((u8*)data + offset)), i);
+            // MODEL_FILE_TEXTURE in two steps, the macro gives other code
+            offset = data->offsets[0] * sizeof(u32);
+            BattleStoreUnitClut((u_long*)(data->bytes + *(u32*)(data->bytes + offset)), i);
         }
     }
 }
 
 void BattleLoadPlayerTexture(s32 actor) {
-    u32* data;
+    BattleUnpackedFile* data;
     s16 texture;
     s32 clutSlot;
     s16 clutOffset;
@@ -1254,9 +1254,9 @@ void BattleLoadPlayerTexture(s32 actor) {
         break;
     }
     if (g_BattleData.actors[actor].charId != -1) {
-        data = BATTLE_UNPACK_BUFFER;
-        BattleSetLoadTimToVram((u_long*)((u8*)data + PLAYER_FILE_TEXTURE(data)), texture, 0, actor * 3);
-        BattleStoreUnitClut((u_long*)((u8*)data + PLAYER_FILE_TEXTURE(data)), clutSlot);
+        data = (BattleUnpackedFile*)BATTLE_UNPACK_BUFFER;
+        BattleSetLoadTimToVram((u_long*)(data->bytes + PLAYER_FILE_TEXTURE(data->offsets)), texture, 0, actor * 3);
+        BattleStoreUnitClut((u_long*)(data->bytes + PLAYER_FILE_TEXTURE(data->offsets)), clutSlot);
         g_BattleModels[actor].clutOffset = clutOffset;
         BattleBoneSetParentMatrix(&g_BattleModels[actor].rootMatrix,
                                   &g_BattleModels[actor].bones[CURSOR_BONE]);
@@ -2459,9 +2459,9 @@ static void BattleModelSetTexturePages(s16 actor, s16 page) {
 }
 
 static void BattleLoadStageTexture(void) {
-    u32* data = BATTLE_UNPACK_BUFFER;
+    BattleUnpackedFile* data = (BattleUnpackedFile*)BATTLE_UNPACK_BUFFER;
 
-    BattleSetLoadTimToVram((u_long*)((u8*)data + MODEL_FILE_TEXTURE(data)), 0, 0, 0);
+    BattleSetLoadTimToVram((u_long*)(data->bytes + MODEL_FILE_TEXTURE(data->offsets)), 0, 0, 0);
 }
 
 void BattleUnitInitBonesAndMatrixes(s32 actorArg, void* skeleton, s32 isEnemy) {

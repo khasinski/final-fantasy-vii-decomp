@@ -347,7 +347,7 @@ static void FieldEventRunInit(void) {
                                 extrasHeaderSize);
 
         // Keep executing the init script until we reach 0x00 = RET opcode.
-        while ((g_FieldCurrentOpcode = ((u8*)g_FieldScripts)[g_FieldScriptPC[g_CurrentEntity]]) != 0) {
+        while ((g_FieldCurrentOpcode = FIELD_SCRIPT_BYTES[g_FieldScriptPC[g_CurrentEntity]]) != 0) {
             g_FieldOpcodes[g_FieldCurrentOpcode]();
         }
         // The main script goes on behind the RET.
@@ -494,7 +494,7 @@ static void FieldEventOpcodeCycle(void) {
                         SetStrToDebugRow(DEBUG_PAGE_WORD, i, "");
                     }
                 }
-                g_FieldCurrentOpcode = ((u8*)g_FieldScripts)[g_FieldScriptPC[g_CurrentEntity]];
+                g_FieldCurrentOpcode = FIELD_SCRIPT_BYTES[g_FieldScriptPC[g_CurrentEntity]];
 
                 // Script can yield early if opcode returns 1.
                 if (g_FieldOpcodes[g_FieldCurrentOpcode]()) {
@@ -638,7 +638,7 @@ u8 FieldEventRequestRun(s16 entityId, s16 priority, s16 scriptId) {
         GET_FIELD_SCRIPT_OFFSET(offset, scriptOffset, entityDataSize, extrasHeaderSize);
 
         // Empty event scripts consist of just a RET (0x00) opcode.
-        if (((u8*)g_FieldScripts)[offset] != 0) {
+        if (FIELD_SCRIPT_BYTES[offset] != 0) {
             // Save position of current active script of lower priority and
             // replace with new script.
             g_FieldSavedScriptIds[entityId][priority] = scriptId;

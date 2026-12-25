@@ -431,7 +431,7 @@ static void BattleInitPlayerModels(void) {
         BattleBoneSetParentMatrix(&g_BattleModels[i].rootMatrix, g_BattleWeaponModels[i].bones);
         BattleGetWeaponBoneNumAndInitBones(
             &g_BattleWeaponModels[i].numBones,
-            (u16*)(g_BattlePlayerWeaponData[i].table.offsets[0] + (u32)&g_BattlePlayerWeaponData[i]), i);
+            (u8*)(g_BattlePlayerWeaponData[i].table.offsets[0] + (u32)&g_BattlePlayerWeaponData[i]), i);
         settings = g_BattleModelFiles[i].header.settings.player;
         g_BattleModels[i].deathType = settings->deathType;
         g_BattleModels[i].collisionRadius = settings->collisionRadius;

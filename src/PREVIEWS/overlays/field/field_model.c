@@ -235,8 +235,7 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
             nextFree = FieldModelCreatePktsAndScale(&models->models[modelId], nextFree, modelId);
             if (models->models[modelId].textureFaceId < NUM_FACES) {
                 setRECT(&rect, 320, 480 + modelId, 16, 1);
-                LoadImage(&rect, (u_long*)((u8*)g_FieldFaceTextureData + g_FieldFaceTextureData->palettesOffset +
-                                           models->models[modelId].textureFaceId * FACE_PALETTE_SIZE));
+                LoadImage(&rect, (u_long*)FACE_PALETTE(models->models[modelId].textureFaceId));
                 params[0] = 0;
                 params[1] = 0;
                 params[2] = 0;
@@ -320,16 +319,14 @@ static void FieldModelBsxTdbModify(u8* data) {
                 break;
             case TDB_FACE_TEXTURE:
                 if (entries[i].target.index < g_FieldFaceTextureData->textureCount) {
-                    memcpy((u8*)g_FieldFaceTextureData + g_FieldFaceTextureData->texturesOffset +
-                               entries[i].target.index * FACE_TEXTURE_SIZE,
-                           data + entries[i].sourceOffset, FACE_TEXTURE_SIZE);
+                    memcpy(FACE_TEXTURE(entries[i].target.index), data + entries[i].sourceOffset,
+                           FACE_TEXTURE_SIZE);
                 }
                 break;
             case TDB_FACE_PALETTE:
                 if (entries[i].target.index < g_FieldFaceTextureData->paletteCount) {
-                    memcpy((u8*)g_FieldFaceTextureData + g_FieldFaceTextureData->palettesOffset +
-                               entries[i].target.index * FACE_PALETTE_SIZE,
-                           data + entries[i].sourceOffset, FACE_PALETTE_SIZE);
+                    memcpy(FACE_PALETTE(entries[i].target.index), data + entries[i].sourceOffset,
+                           FACE_PALETTE_SIZE);
                 }
                 break;
             case TDB_VRAM:

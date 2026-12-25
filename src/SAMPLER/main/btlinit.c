@@ -20,7 +20,7 @@ void SysLoadUncompressImg(u8* tim) {
     if (file->mode & TIM_HAS_CLUT) {
         LoadImage(&file->rect, file->data);
         // from blockSize on, the fields are now those of the picture
-        file = (TimFile*)((u8*)file + ((file->blockSize >> 2) << 2));
+        file = (TimFile*)((u32*)file + (file->blockSize >> 2));
     }
     LoadImage(&file->rect, file->data);
 }

@@ -5,7 +5,7 @@
 #include "field/field_private.h"
 #include <field/field_opcodes.h>
 
-#define GET_PARAM_U8(offset) (*((u8*)g_FieldScripts + g_FieldScriptPC[g_CurrentEntity] + (offset)))
+#define GET_PARAM_U8(offset) (*(FIELD_SCRIPT_BYTES + g_FieldScriptPC[g_CurrentEntity] + (offset)))
 // Two statements, so only between braces. The value may be signed or not.
 #define GET_PARAM_16(value, offset)                                                                                    \
     value = GET_PARAM_U8(offset);                                                                                      \
@@ -2285,7 +2285,7 @@ static s32 SetAndApplyAkao(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("music=", akaoId, 2);
         }
-        g_AkaoCmd.params[0] = (u_long)((u8*)g_FieldScripts + GetExtraBlockOffset(akaoId));
+        g_AkaoCmd.params[0] = (u_long)(FIELD_SCRIPT_BYTES + GetExtraBlockOffset(akaoId));
         g_pFieldState->nextFieldMusic = (u8*)g_AkaoCmd.params[0];
         AkaoExec();
     }
@@ -2297,7 +2297,7 @@ static u32 GetExtraBlockOffset(s16 extraId) {
     u8* entry;
     u32 offset;
 
-    entry = extraId * 4 + g_FieldScripts->numEntities * ENTITY_NAME_SIZE + (u8*)g_FieldScripts;
+    entry = extraId * 4 + g_FieldScripts->numEntities * ENTITY_NAME_SIZE + FIELD_SCRIPT_BYTES;
     offset = entry[sizeof(FieldScriptHeader)];
     offset |= entry[sizeof(FieldScriptHeader) + 1] << 8;
     offset |= entry[sizeof(FieldScriptHeader) + 2] << 16;
@@ -2316,7 +2316,7 @@ s32 OpcodeFuncBmusc(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("bmusic=", akaoId, 2);
         }
-        g_pFieldState->nextBattleMusic = (u8*)g_FieldScripts + GetExtraBlockOffset(akaoId);
+        g_pFieldState->nextBattleMusic = FIELD_SCRIPT_BYTES + GetExtraBlockOffset(akaoId);
     } else {
         g_pFieldState->nextBattleMusic = NULL;
     }
@@ -2335,7 +2335,7 @@ s32 OpcodeFuncFmusc(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("bmusic=", akaoId, 2); // bug: the text is that of BMUSC
         }
-        g_pFieldState->nextFieldMusic = (u8*)g_FieldScripts + GetExtraBlockOffset(akaoId);
+        g_pFieldState->nextFieldMusic = FIELD_SCRIPT_BYTES + GetExtraBlockOffset(akaoId);
     } else {
         g_pFieldState->nextFieldMusic = NULL;
     }
@@ -2359,7 +2359,7 @@ s32 OpcodeFuncTutor(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("data=", tutorialId, 2);
         }
-        g_MenuTutorial = (GetExtraBlockOffset(tutorialId) + (u8*)g_FieldScripts);
+        g_MenuTutorial = (GetExtraBlockOffset(tutorialId) + FIELD_SCRIPT_BYTES);
         return 1;
     }
 

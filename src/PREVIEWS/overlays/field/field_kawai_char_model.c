@@ -611,22 +611,19 @@ s32 KawaiLoadEyesMouthTexToVram(FieldModel* model, u8* params) {
     slot = params[3]; // number of the model, though compared with the number of faces
     if (slot < NUM_FACES) {
         textureIndex = params[0];
-        image = (u_long*)((u8*)g_FieldFaceTextureData + g_FieldFaceTextureData->texturesOffset +
-                          eye_tex_ids[model->textureFaceId][textureIndex] * FACE_TEXTURE_SIZE);
+        image = (u_long*)FACE_TEXTURE(eye_tex_ids[model->textureFaceId][textureIndex]);
         x = (slot % 4) * 16;
         y = (slot / 4) * 32 + 256;
         setRECT(&rect, x + 768, y, 8, 32);
         LoadImage(&rect, image);
 
         textureIndex = params[1];
-        image = (u_long*)((u8*)g_FieldFaceTextureData + g_FieldFaceTextureData->texturesOffset +
-                          eye_tex_ids[model->textureFaceId][textureIndex] * FACE_TEXTURE_SIZE);
+        image = (u_long*)FACE_TEXTURE(eye_tex_ids[model->textureFaceId][textureIndex]);
         setRECT(&rect, x + 776, y, 8, 32);
         LoadImage(&rect, image);
 
         textureIndex = params[2];
-        image = (u_long*)((u8*)g_FieldFaceTextureData + g_FieldFaceTextureData->texturesOffset +
-                          mouth_tex_ids[model->textureFaceId][textureIndex] * FACE_TEXTURE_SIZE);
+        image = (u_long*)FACE_TEXTURE(mouth_tex_ids[model->textureFaceId][textureIndex]);
         setRECT(&rect, (slot % 8) * 8 + 768, (slot / 8) * 32 + 416, 8, 32);
         LoadImage(&rect, image);
     }

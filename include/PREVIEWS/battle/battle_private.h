@@ -558,12 +558,17 @@ typedef struct {
     short vx, vy, vz;
 } ShortVectorXYZ;
 
-// Offsets in an unpacked file (u32*) from its start, the number of them stands in front. A file of an enemy or a stage
+// Offsets in an unpacked file from its start, the number of them stands in front. A file of an enemy or a stage
 // ends with its texture; that of a player with the texture and the models of 16 weapons.
+typedef union {
+    u32 offsets[1];
+    u8 bytes[1];
+} BattleUnpackedFile;
+
 #define MODEL_FILE_WEAPONS 16
-#define MODEL_FILE_TEXTURE(file) ((file)[(file)[0]])
-#define PLAYER_FILE_TEXTURE(file) ((file)[(file)[0] - MODEL_FILE_WEAPONS])
-#define PLAYER_FILE_WEAPON(file, count, weapon) ((file)[(count) + (weapon) - (MODEL_FILE_WEAPONS - 1)])
+#define MODEL_FILE_TEXTURE(offsets) ((offsets)[(offsets)[0]])
+#define PLAYER_FILE_TEXTURE(offsets) ((offsets)[(offsets)[0] - MODEL_FILE_WEAPONS])
+#define PLAYER_FILE_WEAPON(offsets, count, weapon) ((offsets)[(count) + (weapon) - (MODEL_FILE_WEAPONS - 1)])
 
 #define PLAYER_WEAPON_ANIMS 52 // animations of the weapon follow those of the unit
 #define ENEMY_WEAPON_ANIMS 16
@@ -2089,8 +2094,8 @@ void BattleLoadOverlaySector(s32 loc, s32 len);
 void BattleDispatchModelRunMagic(u8 actor);
 void BattleApplyToggleFlag(void);
 void BattleSavePlayerEffectAnims(u8 actor);
-void BattleGetModelBoneNumAndInitBones(s16* count, u16* data, s16 actor);
-void BattleGetWeaponBoneNumAndInitBones(s16* count, u16* data, s16 actor);
+void BattleGetModelBoneNumAndInitBones(s16* count, u8* data, s16 actor);
+void BattleGetWeaponBoneNumAndInitBones(s16* count, u8* data, s16 actor);
 
 // battle_icache.s
 void BattleFlushInstructionCache(void);

@@ -13,7 +13,7 @@ typedef struct {
     u_long madr;
     u_long bcr;
     u_long chcr;
-    u_long unused;
+    u_long pad; // no register, the next channel starts behind it
 } DmaChannel;
 
 static volatile u_long* d_icr = (u_long*)0x1F8010F4;

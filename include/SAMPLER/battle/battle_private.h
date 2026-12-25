@@ -1129,7 +1129,7 @@ void BattleDispatchModelRunMagic(u8 actor);
 void BattleExecuteUnitAnimScript(/* s16 actor, u8** scripts, s32* anims, u8* data */);
 void BattleImpactTick(void);
 void BattleShowMessageTick(void);
-void BattleGetModelBoneNumAndInitBones(s16* count, u16* data, s16 actor);
+void BattleGetModelBoneNumAndInitBones(s16* count, u8* data, s16 actor);
 void BattleGetWeaponBoneNumAndInitBones();
 
 // battle_model.c

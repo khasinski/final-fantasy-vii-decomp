@@ -20,7 +20,7 @@ void FieldWindowResetAll(void) {
         FieldWindowReset(i);
     }
     if (g_FieldScripts->stringOffset != 0) {
-        g_FieldText = (u8*)g_FieldScripts + g_FieldScripts->stringOffset;
+        g_FieldText = FIELD_SCRIPT_BYTES + g_FieldScripts->stringOffset;
     } else {
         g_FieldText = NULL;
     }

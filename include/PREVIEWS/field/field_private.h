@@ -394,6 +394,11 @@ extern char g_DebugText[];
 extern char g_DebugMessageBuffer[];
 
 extern FieldFaceTextureHeader* g_FieldFaceTextureData;
+// The two offsets of the header count bytes from its start
+#define FACE_TEXTURE(index)                                                                                            \
+    ((u8*)g_FieldFaceTextureData + g_FieldFaceTextureData->texturesOffset + (index) * FACE_TEXTURE_SIZE)
+#define FACE_PALETTE(index)                                                                                            \
+    ((u8*)g_FieldFaceTextureData + g_FieldFaceTextureData->palettesOffset + (index) * FACE_PALETTE_SIZE)
 extern FieldSplashEntry* g_FieldKawaiSplashEntries;
 extern u8* g_FieldModelLoadCursor;
 extern u8 g_FieldSavedScriptIds[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES];
