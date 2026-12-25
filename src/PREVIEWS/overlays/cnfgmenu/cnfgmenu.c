@@ -649,7 +649,7 @@ void CNFGMENU_Main(s32 frame) {
                 } else if (g_Pad0KeysRepeat & (PAD_LEFT | PAD_RIGHT)) {
                     mask = 0;
                     for (v = 0; v < 3; v++) {
-                        for (i = 0; i < 16; i++) {
+                        for (i = 0; i < LEN(Savemap.button_config); i++) {
                             if (g_RequiredButtonFunctions[v] == Savemap.button_config[i]) {
                                 mask |= 1 << v;
                             }

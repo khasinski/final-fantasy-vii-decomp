@@ -77,6 +77,7 @@ static s32 CountEquippedMateria(s32 charId) {
 
 static s32 BankRead16(BankU16* p) { return p->lo | (p->hi << 8); }
 
+// Nothing calls this.
 static void BankWrite16(BankU16* p, u16 value) {
     p->lo = value;
     p->hi = value >> 8;
