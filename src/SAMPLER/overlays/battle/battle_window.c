@@ -63,7 +63,7 @@ static void BattleMenuDrawPartyHpMpBars(OT_TYPE* ot, s16 slot) {
     BattleDrawHpMpBar(ot, &bar);
 }
 
-// A full bar takes 240 frames to run empty.
+// Runs on every VSync: a full bar takes 240 of them to run empty.
 void BattleMenuUpdateHpMpBars(void) {
     ActiveCharacterData* units = g_ActiveCharacters;
     s16 i;
@@ -89,6 +89,7 @@ void BattleMenuUpdateHpMpBars(void) {
     }
 
     for (i = 0; i < NUM_PARTY; i++) {
+        // BUG: looks at the first three characters of the savemap, not at the party
         if (Savemap.party[i].char_id != CHAR_EMPTY) {
             hp = units[i].hp << 8;
             if (g_BattleShownHp[i] > hp) {
@@ -216,7 +217,7 @@ void BattleMenuDrawStatus(OT_TYPE* ot) {
             BattleDrawDigitsWithoutLeadingZeroes(ot, 210, i * 16 + 8, g_BattleShownMp[i] >> 8, 3, 2);
         }
         BattleDrawTexturedRect(ot, 231, i * 16 + 8, 216, 0, 4, 8, 1);
-        BattleSetDrawMode(ot, 0, 1, 0x3F, NULL);
+        BattleSetDrawMode(ot, 0, 1, MENU_TPAGE_ABR(1), NULL);
     }
 }
 
@@ -250,7 +251,7 @@ void BattleMenuDrawCommands(OT_TYPE* ot, BattleMenuTables* tables) {
 }
 
 void BattleMenuDrawItems(OT_TYPE* ot) {
-    MenuScrollbar bar; // unused
+    MenuScrollbar bar; // filled, but not drawn
     s16 first;
     s16 i;
     s32 rows;
@@ -281,7 +282,7 @@ void BattleMenuDrawItems(OT_TYPE* ot) {
                                                  2, 7);
         }
     }
-    BattleSetDrawMode(ot, 0, 1, 0x3F, NULL);
+    BattleSetDrawMode(ot, 0, 1, MENU_TPAGE_ABR(1), NULL);
     BattleSetTextLength(10);
     for (i = 0; i < rows; i++) {
         if (items[i * 2 + first + 1].id != ITEM_NONE) {
@@ -314,7 +315,7 @@ void BattleMenuDrawLimits(OT_TYPE* ot) {
     setRGB0(&g_BattleLimitTintTiles[g_dbIndex], 144, 0, 0);
     AddPrim(ot, &g_BattleLimitTintTiles[g_dbIndex]);
     setRECT(&texWindow, 0, 0, 256, 256);
-    BattleSetDrawMode(ot, 0, 1, 0x3F, &texWindow);
+    BattleSetDrawMode(ot, 0, 1, MENU_TPAGE_ABR(1), &texWindow);
 }
 
 void BattleMenuDrawMagic(OT_TYPE* ot) {
@@ -493,6 +494,7 @@ void BattleMenuDrawTargetStatus(OT_TYPE* ot) {
 
     BattleSetTextLength(6);
     for (i = 0; i < NUM_PARTY; i++) {
+        // BUG: looks at the first three characters of the savemap, not at the party
         if (Savemap.party[i].char_id != CHAR_EMPTY) {
             nameTargetable = g_BattleTargetMask & (1 << i);
             BattleDrawString(ot, 8, i * 16 + 8, Savemap.party[Savemap.partyID[i]].name, nameTargetable ? 7 : 2);
@@ -508,6 +510,7 @@ void BattleMenuDrawTargetStatus(OT_TYPE* ot) {
         break;
     }
     for (i = 0; i < NUM_PARTY; i++) {
+        // BUG: looks at the first three characters of the savemap, not at the party
         if (Savemap.party[i].char_id != CHAR_EMPTY) {
             targetable = g_BattleTargetMask & (1 << i);
             switch (g_BattleTargetStatusKind) {

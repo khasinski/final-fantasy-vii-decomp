@@ -38,7 +38,7 @@
 #endif
 
 extern u8 g_BattleLongStatusNames[][STATUS_NAME_SIZE];
-// The points, "Slot start!" and two titles
+// The points, "Slot start!", "GREAT!!" and "Earned Battle Points", which is never shown
 extern u8 g_HandicapTexts[][HANDICAP_TEXT_SIZE];
 extern u8 g_HandicapLongNames[][HANDICAP_NAME_SIZE];
 

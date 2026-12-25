@@ -80,7 +80,7 @@ u8 g_BattleCoinRemainingText[8] = _S("Nach");
 u8 g_BattleCoinHeldText[20] = _S("Gil auf der Hand");
 u8 g_HandicapTitleText[8] = _S("Weiter?");
 u8 g_HandicapOptionsText[12] = _S("Ja     Nein");
-// the points, the start and two titles
+// the points, the start, the intro and a title that is never shown
 u8 g_HandicapTexts[4][HANDICAP_TEXT_SIZE] = {
     _S("Vorhandene Schlachtpunkte"),
     _S("Schlitzstart!"),
@@ -160,7 +160,7 @@ u8 g_BattleCoinRemainingText[8] = _S("Après");
 u8 g_BattleCoinHeldText[16] = _S("Gils en main");
 u8 g_HandicapTitleText[12] = _S("Continuer ?");
 u8 g_HandicapOptionsText[32] = _S("Bien sûr !    Sûrement pas !");
-// the points, the start and two titles
+// the points, the start, the intro and a title that is never shown
 u8 g_HandicapTexts[4][HANDICAP_TEXT_SIZE] = {
     _S("Nombre actuel de points de combat"),
     _S("Démarrage de la roulette !"),
@@ -235,7 +235,7 @@ u8 g_BattleCoinRemainingText[8] = _S("Después");
 u8 g_BattleCoinHeldText[16] = _S("Gil al contado");
 u8 g_HandicapTitleText[8] = _S("¿Sigo?");
 u8 g_HandicapOptionsText[32] = _S("¡Por supuesto!  ¡Claro que no!");
-// the points, the start and two titles
+// the points, the start, the intro and a title that is never shown
 u8 g_HandicapTexts[4][HANDICAP_TEXT_SIZE] = {
     _S("Puntos de batalla actuales"),
     _S("¡Inicio de ranura!"),
@@ -315,7 +315,7 @@ u8 g_BattleCoinRemainingText[8] = _S("After");
 u8 g_BattleCoinHeldText[12] = _S("Gil on hand");
 u8 g_HandicapTitleText[12] = _S("Keep goin'?");
 u8 g_HandicapOptionsText[24] = _S("Off course!    No, way!");
-// the points, the start and two titles
+// the points, the start, the intro and a title that is never shown
 u8 g_HandicapTexts[4][HANDICAP_TEXT_SIZE] = {
     _S("Current Battle Points"),
     _S("Slot start!"),

@@ -9,6 +9,11 @@ s32 BattleCheckActionBlocked(void);
 #define BACKLOG_RUNNING 1 // a turn is being carried out
 #define BACKLOG_WAITING 2 // and another one is waiting
 
+// BattleUnit.idleActionId of the party; batres.c has the two for the end of the battle
+#define IDLE_WEAK 1 // little HP or a bad status
+#define IDLE_DEAD 2
+#define IDLE_ESCAPING 13
+
 typedef void (*BattleEventHandler)();
 extern u16 g_PartyAIScripts[];
 extern const u8 g_StatusBitTable[16];
@@ -172,10 +177,44 @@ u8 g_BattleMultiTargetAnims[8][2] = {
     {ANIM_SENSE, ANIM_SENSE + 1},         {ANIM_MORPH, ANIM_MORPH + 1}, {ANIM_DEATHBLOW, ANIM_DEATHBLOW + 1},
     {ANIM_MANIPULATE, ANIM_MANIPULATE + 1}, {67, 0}, // the last one is never read
 };
+// The scripts of the 16 hit formulas, indexes into g_BattleHitFormulaJmpTbl
 u8 g_BattleHitFormulaOpcodeStream[30] = {
-    8, 0, 2, 8, 1, 8, 3, 8, 4, 8, 5, 8, 0, 2, 8, 1, 8, 7, 8, 6, 8, 0, 2, 8, 0, 8, 8, 8, 8, 8,
+    HIT_OPCODE_DELIM,
+    0, 2, HIT_OPCODE_DELIM,
+    1, HIT_OPCODE_DELIM,
+    3, HIT_OPCODE_DELIM,
+    4, HIT_OPCODE_DELIM,
+    5, HIT_OPCODE_DELIM,
+    0, 2, HIT_OPCODE_DELIM,
+    1, HIT_OPCODE_DELIM,
+    7, HIT_OPCODE_DELIM,
+    6, HIT_OPCODE_DELIM,
+    0, 2, HIT_OPCODE_DELIM,
+    0, HIT_OPCODE_DELIM,
+    HIT_OPCODE_DELIM,
+    HIT_OPCODE_DELIM,
+    HIT_OPCODE_DELIM,
+    HIT_OPCODE_DELIM,
 };
-u8 g_BattleFormulaModifierFlagsTable[16] = {1, 1, 0, 1, 0, 0, 3, 2, 0, 0, 5, 1, 0, 0, 0, 0};
+// by hit formula
+u8 g_BattleFormulaModifierFlagsTable[16] = {
+    FORMULA_MODIFIER_FORCE_PHYSICAL,
+    FORMULA_MODIFIER_FORCE_PHYSICAL,
+    FORMULA_MODIFIER_NONE,
+    FORMULA_MODIFIER_FORCE_PHYSICAL,
+    FORMULA_MODIFIER_NONE,
+    FORMULA_MODIFIER_NONE,
+    FORMULA_MODIFIER_FORCE_PHYSICAL | FORMULA_MODIFIER_CUSTOM_DMG,
+    FORMULA_MODIFIER_CUSTOM_DMG,
+    FORMULA_MODIFIER_NONE,
+    FORMULA_MODIFIER_NONE,
+    FORMULA_MODIFIER_FORCE_PHYSICAL | FORMULA_MODIFIER_SPECIAL_EFFECT,
+    FORMULA_MODIFIER_FORCE_PHYSICAL,
+    FORMULA_MODIFIER_NONE,
+    FORMULA_MODIFIER_NONE,
+    FORMULA_MODIFIER_NONE,
+    FORMULA_MODIFIER_NONE,
+};
 BattleFormula g_BattleDmgFormulaJmpTbl[32] = {
     BattleSetTmpDmgNone, BattleSetTmpDmgAsPhysical, BattleSetTmpDmgAsMagical, BattleSetTmpDmgFromCurrent,
     BattleSetTmpDmgFromMax, BattleSetTmpDmgAsCure, BattleSetTmpDmgAsFixed, BattleSetTmpDmgAsItem,
@@ -206,7 +245,7 @@ u8 g_BattleStatusLossHandlerIds[32] = {
     255, 255, 11,
 };
 // stack header for a pushed constant, by its length in bytes minus one
-s32 g_BattleOpcodeConstHeaders[3] = {1, 2, 3};
+s32 g_BattleOpcodeConstHeaders[3] = {WIDTH_BYTE, WIDTH_HALF, WIDTH_WORD};
 BattleActionEntry g_BattlePendingActions[16];
 s32 g_BattlePendingActionReadIdx;
 s32 g_BattlePendingActionWriteIdx;
@@ -268,7 +307,7 @@ void BattleUpdateBacklogState(s32 isBusy) {
     }
 }
 
-// Plays the queued actions of g_BattleActionQueue
+// Plays the queued actions of g_BattleActionQueue and one more frame, the only one if the queue is empty
 void BattleRunFrame(void) {
     s32 i;
     s32 unitSlot;
@@ -347,8 +386,8 @@ void BattleCommitImpactHpMp(s32 targetIndex, s16 index) {
     }
 }
 
-// Picks a random scene for the next Battle Square round after asking the player to go on.
-// Returns 0xFFFF when there is none
+// Ends a round of the Battle Square: picks a random scene for the next one, saves the party's HP and MP, and then
+// asks the player whether to go on. Returns 0xFFFF if there is no scene, after the eighth round or if the player stops
 s32 BattleSquareSelectNextScene(void) {
     u16 result = 0xFFFF;
     s32 mask = 0;
@@ -420,7 +459,7 @@ static s32 BattleIsTimeStopped(void) {
     if (g_BattleBacklogState == (BACKLOG_RUNNING | BACKLOG_WAITING)) {
         g_BattleBacklogTime += g_BattleWork.battleSpeed;
     }
-    if (g_BattleWork.atbWaitMode == 2) {
+    if (g_BattleWork.atbWaitMode == 2) { // Wait
         switch (g_BattleMenuModalWidgetId) {
         case WIDGET_STATUS:
         case WIDGET_ENEMY_SKILL:
@@ -541,9 +580,9 @@ void BattleVSyncUpdate(void) {
 
         // In the final duel the Limit gauge fills by itself
         if (g_BattleState.setupFlags & BATTLE_MODE_LIMIT_ONLY) {
-            targetGauge = (g_BattleFrameCount * 255) / g_BattleState.setupParam;
-            if (targetGauge > 255) {
-                targetGauge = 255;
+            targetGauge = (g_BattleFrameCount * LIMIT_GAUGE_FULL) / g_BattleState.setupParam;
+            if (targetGauge > LIMIT_GAUGE_FULL) {
+                targetGauge = LIMIT_GAUGE_FULL;
             }
         }
 
@@ -556,7 +595,7 @@ void BattleVSyncUpdate(void) {
             curGauge = targetGauge;
         }
 
-        if (curGauge == 255) {
+        if (curGauge == LIMIT_GAUGE_FULL) {
             BattleEnableLimitToPlayerWithSpeed(i);
             BattleQueueEvent(EVENT_QUEUE_FRAME, i, FRAME_EVENT_LIMIT_BREAK_TEXT, 0);
         }
@@ -646,7 +685,7 @@ void BattleFrameUpdate(void) {
             if ((g_BattleWork.escapeCounter2 != g_BattleWork.escapeCounter1) && !g_BattleWork.escapeCounter1) {
                 g_BattleState.cycleFlags |= BATTLE_END_ESCAPED;
                 for (i = 0; i < NUM_PARTY; i++) {
-                    g_BattleState.combatant[i].idleActionOverride = 13;
+                    g_BattleState.combatant[i].idleActionOverride = IDLE_ESCAPING;
                 }
             }
             g_BattleWork.escapeCounter2 = g_BattleWork.escapeCounter1;
@@ -660,14 +699,14 @@ void BattleFrameUpdate(void) {
         g_BattleWork.bannerFramesLeft--;
     }
 
-    // Drain the action queue
+    // Drain the pending actions into the action queue
     while (g_BattlePendingActionReadIdx != g_BattlePendingActionWriteIdx) {
         BattleScheduleAction(&g_BattlePendingActions[g_BattlePendingActionReadIdx]);
         g_BattlePendingActionReadIdx++;
         g_BattlePendingActionReadIdx &= LEN(g_BattlePendingActions) - 1;
     }
 
-    // Set the idle action if the player unit is dead, suffering a status effect, or attempting to flee
+    // Set the idle action if the player unit is dead, low on HP, suffering a status effect, or attempting to flee
     for (i = 0; i < NUM_PARTY; i++) {
         ActiveCharacterData* charData = &g_ActiveCharacters[i];
         BattleUnit* unit = &g_BattleState.combatant[i];
@@ -678,17 +717,17 @@ void BattleFrameUpdate(void) {
         isLowHp = isLowHp < charData->maxHp;
 
         if (g_BattleData.actors[i].displayStatus & STATUS_DEATH) {
-            idleActionId = 2;
+            idleActionId = IDLE_DEAD;
         } else if (!g_BattleState.cycleFlags && !idleActionId) {
             const s32 statusMask = STATUS_SLEEP | STATUS_POISON | STATUS_SILENCE | STATUS_D_SENTENCE |
                                    STATUS_PARALYSIS | STATUS_DARKNESS | STATUS_DUAL_DRAIN;
 
             if (isLowHp || g_BattleData.actors[i].displayStatus & statusMask) {
-                idleActionId = 1;
+                idleActionId = IDLE_WEAK;
             }
 
             if (isEscaping && !((stopMask >> i) & 1)) {
-                idleActionId = 13;
+                idleActionId = IDLE_ESCAPING;
             }
         }
 
@@ -745,7 +784,7 @@ void BattleQueuePendingAction(s16 unitSlot, s16 cmdIndex, s16 attackIndex, u16 t
     entry->attackIndex = attackIndex;
     entry->targetMask = targetMask;
 
-    // The item is taken out of the list until the command runs
+    // The menu has taken the item out of the list. It goes back there if the command doesn't run
     switch (cmdIndex) {
     case CMD_THROW:
     case CMD_ITEM:
@@ -1088,21 +1127,21 @@ void BattleRefreshMenu(s32 unitSlot, s32 menuType) {
 
     case MENU_LIST_MAGIC:
         g_BattleWork.turn[unitSlot].menuListFlags = menuListFlags & ~MENU_LIST_DISABLED_MAGIC;
-        if (BattleRefreshMagicMenu(unitSlot, status, 0, NUM_MAGICS)) {
+        if (BattleRefreshMagicMenu(unitSlot, status, MAGIC_START, NUM_MAGICS)) {
             g_BattleWork.turn[unitSlot].menuListFlags |= MENU_LIST_DISABLED_MAGIC;
         }
         break;
 
     case MENU_LIST_SUMMON:
         g_BattleWork.turn[unitSlot].menuListFlags = menuListFlags & ~MENU_LIST_DISABLED_SUMMON;
-        if (BattleRefreshMagicMenu(unitSlot, status, NUM_MAGICS, NUM_SUMMONS)) {
+        if (BattleRefreshMagicMenu(unitSlot, status, SUMMON_START, NUM_SUMMONS)) {
             g_BattleWork.turn[unitSlot].menuListFlags |= MENU_LIST_DISABLED_SUMMON;
         }
         break;
 
     case MENU_LIST_ENEMY_SKILL:
         g_BattleWork.turn[unitSlot].menuListFlags = menuListFlags & ~MENU_LIST_DISABLED_ENEMY_SKILL;
-        if (BattleRefreshMagicMenu(unitSlot, status, NUM_MAGICS + NUM_SUMMONS, NUM_ENEMY_SKILLS)) {
+        if (BattleRefreshMagicMenu(unitSlot, status, ENEMY_SKILL_START, NUM_ENEMY_SKILLS)) {
             g_BattleWork.turn[unitSlot].menuListFlags |= MENU_LIST_DISABLED_ENEMY_SKILL;
         }
         break;
@@ -1127,7 +1166,7 @@ static s32 BattleRefreshMagicMenu(s32 unitSlot, u32 status, s32 start, s32 count
             s32 targetFlags = g_AttackTable[id].targetFlags;
             s32 blocked = 0;
 
-            if (id < NUM_MAGICS) {
+            if (id < MAGIC_END) {
                 if (targetFlags & TARGET_TOGGLE_MULTIPLE) {
                     if (magic[i].allAttacksLeft == 0 && magic[i].quadraAttacksLeft == 0) {
                         targetFlags &= ~(TARGET_MULTIPLE_DEFAULT | TARGET_TOGGLE_MULTIPLE);
@@ -1141,7 +1180,7 @@ static s32 BattleRefreshMagicMenu(s32 unitSlot, u32 status, s32 start, s32 count
                     targetFlags &= ~TARGET_TOGGLE_MULTIPLE;
                     targetFlags |= TARGET_MULTIPLE_DEFAULT;
                 }
-            } else if (id < NUM_MAGICS + NUM_SUMMONS && magic[i].allAttacksLeft == 0) {
+            } else if (id < SUMMON_END && magic[i].allAttacksLeft == 0) {
                 blocked = 1;
             }
 
@@ -1237,7 +1276,7 @@ static void BattleRefreshCmdMenu(s32 unitSlot, u32 status) {
             break;
         }
 
-        // Everything except Magic, Item, W-Magic and W-Item is disabled as a frog
+        // As a frog only Attack (the first command), Magic, Item, W-Magic and W-Item are left
         if (isFrog) {
             switch (id) {
             case CMD_MAGIC:
@@ -1273,7 +1312,7 @@ static void BattleEnableEnemySkill(s32 unitSlot, s32 magicId) {
     magic->menuOptionFlags = MENU_OPTION_DISABLED;
     magic->targetFlags = g_AttackTable[magicId].targetFlags;
     magic->mpCost = g_AttackTable[magicId].mpCost;
-    magic->id = magicId - (NUM_MAGICS + NUM_SUMMONS);
+    magic->id = magicId - ENEMY_SKILL_START;
 }
 
 void BattleResetReservedItems(void) {
@@ -1331,7 +1370,7 @@ void BattleReleaseUnitReservedItems(s16 unitSlot) {
 }
 
 // Adds the items in g_BattleIncomingItemQueue to the battle item list: one more of an
-// item already listed (up to 99), otherwise a new entry in the first empty slot
+// item already listed (up to 99), otherwise a new entry in the first empty slot. Materia are left out
 void BattleProcessIncomingItems(void) {
     BattleItemEntry* list;
     BattleItemEntry* item;
@@ -1345,7 +1384,7 @@ void BattleProcessIncomingItems(void) {
         firstEmptySlot = -1;
         itemId = g_BattleIncomingItemQueue[g_BattleIncomingItemReadIdx++];
 
-        if (itemId < 0x180) {
+        if (itemId < MATERIA_ID_START) {
             rows = 0;
 
             for (i = 0; i < MAX_INVENTORY_COUNT; i++) {
@@ -1380,6 +1419,7 @@ void BattleProcessIncomingItems(void) {
                 }
 
                 item->restrictionMask &= BATTLE_ITEM_RESTRICT_MASK;
+                // Bug: one row too few for an even slot (a row has two items), the list can't be scrolled to it
                 rows = (firstEmptySlot + 1) / 2;
             }
 
@@ -1433,8 +1473,9 @@ static s32 BattleGetRndMasterMagic(s32 _) {
     return SysGetRandomByteRange(NUM_MAGICS - 2); // Ignore last two magic entries, they are empty
 }
 
-static s32 BattleGetRndMasterSummon(s32 _) { return SysGetRandomByteRange(NUM_SUMMONS) + NUM_MAGICS; }
+static s32 BattleGetRndMasterSummon(s32 _) { return SysGetRandomByteRange(NUM_SUMMONS) + SUMMON_START; }
 
+// COUNTER_ANY_COMMAND, COUNTER_ANY_MAGIC and COUNTER_ANY_SUMMON
 s32 (*const g_BattleRndMasterJmpTbl[3])(s32) = {
     BattleGetRndMasterCommand,
     BattleGetRndMasterMagic,
@@ -1442,9 +1483,6 @@ s32 (*const g_BattleRndMasterJmpTbl[3])(s32) = {
 };
 
 const u8 g_BattleAutoActionKindTable[3] = {CMD_MAGIC, CMD_NONE, CMD_ATTACK};
-
-// Values of a counter's command that mean a random action of the Master materia
-#define RANDOM_MASTER_COMMAND COUNTER_ANY_COMMAND // then magic and summon
 
 // Fills in the action of an auto battle materia and returns its targetFlags
 u8 BattleGetRndAutoBattleAction(s32 unitSlot, s32 kind, s32 actionId, BattleAutoAction* autoAction) {
@@ -1458,16 +1496,16 @@ u8 BattleGetRndAutoBattleAction(s32 unitSlot, s32 kind, s32 actionId, BattleAuto
         autoAction->attackIndex = actionId;
 
         // Master materia: a random command, spell or summon
-        if (actionId >= RANDOM_MASTER_COMMAND) {
-            autoAction->attackIndex = g_BattleRndMasterJmpTbl[actionId - RANDOM_MASTER_COMMAND](unitSlot);
+        if (actionId >= COUNTER_ANY_COMMAND) {
+            autoAction->attackIndex = g_BattleRndMasterJmpTbl[actionId - COUNTER_ANY_COMMAND](unitSlot);
         }
 
         if (autoAction->cmdIndex == CMD_MAGIC) {
             // If the action index is out of the magic range, switch to a summon instead
             targetFlags = g_AttackTable[autoAction->attackIndex].targetFlags;
-            if (autoAction->attackIndex >= NUM_MAGICS) {
+            if (autoAction->attackIndex >= SUMMON_START) {
                 autoAction->cmdIndex = CMD_SUMMON;
-                autoAction->attackIndex -= NUM_MAGICS;
+                autoAction->attackIndex -= SUMMON_START;
             }
         } else {
             autoAction->cmdIndex = autoAction->attackIndex;
@@ -1720,7 +1758,7 @@ void BattleExecFormationAIScripts(void) {
 }
 
 // Counts the kill and runs the victim's KO script and Final Attack
-// byTimer: the unit lost its last HP to Dual Drain, not to an action
+// byTimer: the unit lost its last HP to Dual Drain or IMPRISONED_DRAIN, not to an action
 void BattleProcessUnitKilled(s32 attackerSlot, s32 victimSlot, s32 byTimer) {
     s32 clearKillMark;
     u8 nextAssignedOrder;
@@ -1752,7 +1790,8 @@ void BattleProcessUnitKilled(s32 attackerSlot, s32 victimSlot, s32 byTimer) {
 
         BattleRunUnitScript(victimSlot, AI_SCRIPT_KO, PRIORITY_REACTION);
 
-        // The default KO action follows only if the KO script queued something, or no action killed the unit
+        // The default KO action follows only if Final Attack or the KO script queued something, or no action killed
+        // the unit
         if ((g_BattleWork.nextOrderToAssign[PRIORITY_REACTION] != nextAssignedOrder) || (byTimer != 0)) {
             if (!(g_BattleState.combatant[victimSlot].stateFlags & UNIT_DEATH_IMMUNE)) {
                 g_BattleState.scriptTargetMask = 1 << victimSlot;
@@ -1945,7 +1984,7 @@ void BattleSearchAndRemoveItemFromSlot(s32 unitSlot, s32 itemId) {
 void BattleFrameEventNop(void) {}
 
 void BattleSetLimitBreakStringToDisplay(s32 unitSlot, s32 param) {
-    s16 msgArgs = g_BattleData.actors[unitSlot].charId;
+    u16 msgArgs = g_BattleData.actors[unitSlot].charId;
     u8* text = SysGetKernBattleTextPtr(BATTLE_TEXT_LIMIT_BREAK);
 
     g_BattleWork.bannerStringId = BATTLE_STRING(BattleAddMessageToStringBuffer(text, &msgArgs));
@@ -2035,7 +2074,7 @@ void BattleRemovePlayersFromBattle(s32 unitSlot, s32 mask) {
 }
 
 void BattleSetItemWasStolenStringToDisplay(s32 unitSlot, s32 itemId) {
-    s16 msgArgs = itemId;
+    u16 msgArgs = itemId;
     BattleAddStringToDisplay(unitSlot, BATTLE_TEXT_ITEM_STOLEN, 1, &msgArgs);
 }
 
@@ -2149,8 +2188,9 @@ void BattleSetupCoinThrowAction(void) {
     s32 cost = g_CurrentAction->relativeActionIndex * 10;
     s32 i;
 
-    // no fixed amount: enough to kill the strongest enemy when split between all of them
-    if (g_CurrentAction->relativeActionIndex == ITEM_NONE) {
+    // -1 from an auto battle materia, no fixed amount: enough to kill the strongest enemy when split between all of
+    // them
+    if (g_CurrentAction->relativeActionIndex == 0xFFFF) {
         s32 highestHp = 0;
         s32 numEnemies = 0;
 
@@ -2249,6 +2289,7 @@ void BattleActionResolveEnemyAttack(void) {
     }
 }
 
+// Animations of the attacks from ENEMY_SKILL_END on, 0xFF = the one of the command
 const u8 g_BattleKernelAttackAnims[32] = {
     0xFF, 0xFF, 0x3C, 0x3D, 0x3E, 0x3F, 0x40, 0x41,
     0x42, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
@@ -2295,7 +2336,7 @@ void BattleActionLoadAttack(void) {
     } else if (g_CurrentAction->actorSlot < NUM_PARTY) {
         s32 charId = g_BattleData.actors[g_CurrentAction->actorSlot].charId;
         BattleLimitData* limits = &g_ActiveCharacters[g_CurrentAction->actorSlot].limits;
-        for (i = 0; i < NUM_PARTY; i++) {
+        for (i = 0; i < LEN(limits->limitId); i++) {
             s32 limitId = limits->limitId[i];
             if (LIMIT_START + limitId == g_CurrentAction->absoluteActionIndex) {
                 s32 count = 0;
@@ -2463,7 +2504,7 @@ void BattleActionLoadItem(void) {
     BattleSetActionEffect(atk->additionalEffects, atk->effectsModifier);
 }
 
-#define WEAPON_STATUS_CHANGE 5 // inflicts with a chance of 20%
+#define WEAPON_STATUS_CHANGE 5 // see BattleSetActionStatusChange: inflicts, chance 5 * 4 = 20
 
 void BattleActionLoadWeapon(void) {
     BattleUnitAttackSetup* attackSetup;
@@ -2547,7 +2588,7 @@ void BattleActionRunScript(void) {
 
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((g_CurrentAction->allowedTargetsMask >> i) & 1) {
-            BattleRunUnitScript(i, g_CurrentAction->relativeActionIndex, 0);
+            BattleRunUnitScript(i, g_CurrentAction->relativeActionIndex, PRIORITY_REACTION);
         }
     }
 }
@@ -2845,7 +2886,7 @@ static void BattleSetActionStatusChange(u32 change, s32 statusMask) {
 
 static void BattleReloadAttackData(void) { BattleActionLoadAttack(); }
 
-// Quadra Magic repeats the action level + 3 times, at most 8
+// Quadra Magic carries out the action level + 3 times in all, at most 8
 void BattleSetQuadraMagic(s32 level) {
     g_CurrentAction->quadraLevel = level;
     g_CurrentAction->quadraHitsLeft = level + 3;
@@ -3121,7 +3162,7 @@ s32 BattleApplyActionEffect(s32 effectPhase) {
             }
 
             limitId -= firstLimitId;
-            if (reel != TIFA_REEL_MISS && limitId < 7) {
+            if (reel != TIFA_REEL_MISS && limitId < NUM_TIFA_REELS) {
                 limitId += ATTACK_ID_TIFA_LIMITS;
                 if (reel >= TIFA_REEL_YEAH) {
                     limitId |= SEQUENCE_ACTION_CRITICAL;
@@ -3138,7 +3179,7 @@ s32 BattleApplyActionEffect(s32 effectPhase) {
     case ACTION_EFFECT_FILL_LIMITS:
         for (i = 0; i < NUM_PARTY; i++) {
             if (actor != i) {
-                g_BattleWork.party[i].limitBar = 255;
+                g_BattleWork.party[i].limitBar = LIMIT_GAUGE_FULL;
             }
         }
         break;
@@ -3466,10 +3507,9 @@ static void BattleApplyNearDeathDmgBonus(void) {
     g_CurrentAction->tmpDamage *= dmgMulti;
 }
 
-// Used in Barret's Missing Score (ultimate weapon) damage calculation
-// Sets power from the AP of the actor's weapon materia:
-// power = totalAp / 10000 * basePower / 16 + 1. Each materia's AP is capped at
-// its highest level-up threshold, so AP past that point doesn't count.
+// Barret's Missing Score (ultimate weapon): sets power from the AP of the actor's weapon materia,
+// totalAp / 10000 + 1; later releases multiply the quotient by basePower / 16. Each materia's AP is
+// capped at its highest level-up threshold, so AP past that point doesn't count.
 void BattleSetPowerFromWeaponMateriaAp(void) {
     SavePartyMember* partyMember = g_BattleWork.party[g_CurrentAction->actorSlot].partyMember;
     s32 totalAp = 0;
@@ -3477,11 +3517,11 @@ void BattleSetPowerFromWeaponMateriaAp(void) {
     s32 j;
 
     for (i = 0; i < NUM_MATERIA_ROW; i++) {
-        u32 materia = partyMember->materia_weapon[i]; // id stored in lower byte
-        s32 ap = materia >> 8;                        // ap stored in upper bits
+        u32 materia = partyMember->materia_weapon[i];
+        s32 ap = MATERIA_AP(materia);
 
-        if (materia != -1) {
-            MateriaData* materiaData = &g_MateriaData[materia & 0xFF];
+        if (materia != MATERIA_EMPTY) {
+            MateriaData* materiaData = &g_MateriaData[MATERIA_ID(materia)];
             s32 maxAp = 0;
 
             for (j = 0; j < LEN(materiaData->levelUpApLimits); j++) {
@@ -3544,7 +3584,7 @@ void BattleQueueCurrentAction(s32 targetMask) {
     entry->type = g_CurrentAction->queueEntryType;
     entry->animId = g_CurrentAction->animId;
 
-    // Enemies with Frog use substitute ids for their attack
+    // An enemy under Frog attacks with the animations of the party's commands
 #ifdef RETAIL
     if (g_CurrentAction->actorSlot >= START_ENEMY && (g_CurrentAction->attackerStatus & STATUS_FROG) &&
         entry->animId != ANIM_SELF_EFFECT) {
@@ -4053,7 +4093,7 @@ static void BattleApplyPendingAbsorb(s32 unitSlot, s32 isMp) {
         entry->actorSlot = unitSlot;
         entry->actionId = 0;
         entry->attackEffectId = 0;
-        entry->cameraId = -1;
+        entry->cameraId = CAM_SCRIPT_IDLE;
         entry->param = 0;
         entry->reserved4 = 0;
         BattleResolvePendingAbsorb(unitSlot, isMp);
@@ -4200,8 +4240,8 @@ static void BattleMainDmgCalculation(s32 sourceSlot, s32 targetSlot) {
         cap = g_BattleWork.party[targetSlot].capHP;
         capMP = g_BattleWork.party[targetSlot].capMP;
     } else {
-        cap = 9999;
-        capMP = 999;
+        cap = MAX_HP;
+        capMP = MAX_MP;
     }
     if (g_CurrentAction->damageFlags & DAMAGE_MP) {
         cap = capMP;
@@ -4435,12 +4475,12 @@ void BattleQueueFailedAction(s32 textId) {
 #ifdef RETAIL
     u16 msgArgs[2];
     s32 animId = ANIM_STEP_FORWARD;
-    u8 formationIndex;
+    u8 letterIndex; // of the letter behind an enemy's name
 #else
     s32 animId = ANIM_STEP_FORWARD;
 #endif
 
-    // The magic commands have their own animation; the others step forward and back
+    // The magic commands and Limits have their own animation; the others step forward and back
     switch (g_CurrentAction->cmdIndex) {
     case CMD_MAGIC:
         animId = ANIM_CAST_MAGIC;
@@ -4469,9 +4509,9 @@ void BattleQueueFailedAction(s32 textId) {
 #ifdef RETAIL
         msgArgs[0] = g_CurrentAction->actorSlot;
         msgArgs[1] = -1;
-        formationIndex = g_BattleWork.turn[g_CurrentAction->actorSlot].formationIndex;
-        if (formationIndex != 0xFF) {
-            msgArgs[1] = formationIndex;
+        letterIndex = g_BattleWork.turn[g_CurrentAction->actorSlot].formationIndex;
+        if (letterIndex != 0xFF) {
+            msgArgs[1] = letterIndex;
         }
         BattleAddStringToDisplay(g_CurrentAction->actorSlot, textId, 1, msgArgs);
 #else
@@ -4572,8 +4612,11 @@ static s32 BattleIsDamageNullified(s32 unitSlot) {
            (g_BattleState.combatant[unitSlot].status & (STATUS_PEERLESS | STATUS_PETRIFY)) != 0;
 }
 
+#define STATUS_CHANCE_CERTAIN 252 // the highest chance attack data can give (63 * 4); no roll from here on
+
 // Decides whether the current action's status changes land on the current target.
 // Returns 1 if they do, 0 otherwise. Some cases skip the roll entirely.
+// Bug: the roll of 1 to 100 has to be below the chance, so a chance of 100 can still fail.
 s32 BattleRollStatusHit(void) {
     s32 chance;
     s32 levelDiff;
@@ -4600,18 +4643,18 @@ s32 BattleRollStatusHit(void) {
     }
 
     if ((g_CurrentAction->targetStatus & STATUS_FROG) == mask) {
-        chance = 252;
+        chance = STATUS_CHANCE_CERTAIN;
     }
 
     if ((g_CurrentAction->targetStatus & STATUS_SMALL) == mask) {
-        chance = 252;
+        chance = STATUS_CHANCE_CERTAIN;
     }
 
     if (g_CurrentAction->targetSlot < NUM_PARTY && (mask & (STATUS_HASTE | STATUS_SHIELD | STATUS_BERSERK))) {
-        chance = 252;
+        chance = STATUS_CHANCE_CERTAIN;
     }
 
-    if (chance < 252) {
+    if (chance < STATUS_CHANCE_CERTAIN) {
         const s32 multiTargetFlags = TARGET_MULTIPLE_DEFAULT | TARGET_TOGGLE_MULTIPLE;
 
         chance += chance * g_CurrentAction->powerBonusPercent / 100;
@@ -4645,7 +4688,7 @@ static void BattleQueueUnassignedResultDisplay(BattleQueueTargetEntry* entry) {
         ~g_CurrentAction->targetProtectionStatus) {
         impactIndex = entry->extraDataIndex;
         if (impactIndex == -1) {
-            BattleCreateImpactData(entry, -1, 0, -1, impactIndex); // no effect either: also -1
+            BattleCreateImpactData(entry, DAMAGE_TEXT_MISS, 0, -1, impactIndex); // no effect either: also -1
         }
     }
 }
@@ -4704,15 +4747,15 @@ void BattleApplyDamageAndChargeLimitGauge(void) {
         mult = 128;
     }
     limitBar += baseCharge * mult / g_CurrentAction->partyWork->limitBreakHPDivisor;
-    if (limitBar > 255) {
-        limitBar = 255;
+    if (limitBar > LIMIT_GAUGE_FULL) {
+        limitBar = LIMIT_GAUGE_FULL;
     }
 
     g_CurrentAction->partyWork->limitBar = limitBar;
 }
 
 // Notes what the source drains, no more than the target had; BattleActionExecute gives it the sum after
-// all the hits
+// the hits of each pass
 void BattleAddPendingAbsorb(s32 sourceSlot, s32 targetSlot, s32 amount, s32 kinds) {
     s32 isHeal = g_CurrentAction->damageFlags & DAMAGE_HEAL;
 
@@ -4761,8 +4804,8 @@ void BattleHitFormulaInit(void) {
     count = 0;
     i = 0;
     next = 0;
-    for (; i < 30; i++) {
-        if (count < 16) {
+    for (; i < LEN(g_BattleHitFormulaOpcodeStream); i++) {
+        if (count < LEN(g_BattleHitFormulaOffs)) {
             if (i == next) {
                 g_BattleHitFormulaOffs[count] = i;
                 count++;
@@ -4804,7 +4847,7 @@ void BattleSetFormulaAndBaseDmg(void) {
         ACTION_EFFECT_POWER_FROM_LIMIT,
 #if !defined(RETAIL) && !defined(RETAIL_JP)
         // left behind the table by the assembler, other bytes in every release
-        ACTION_EFFECT_REVIVE_PARTY,
+        14,
         0,
         0,
 #endif
@@ -4847,6 +4890,7 @@ void BattleSetFormulaAndBaseDmg(void) {
     }
 }
 
+// Barrier and M-Barrier halve the damage; adds the action's powerBonusPercent as well
 static s32 BattleApplyBarrierModifier(s32 damage) {
     if (g_CurrentAction->attackFlags & ATTACK_MAGICAL) {
         if (g_CurrentAction->targetStatus & STATUS_M_BARRIER) {
@@ -5053,6 +5097,7 @@ void BattleSetTmpDmgAsCurrentHp(void) {
     g_CurrentAction->tmpDamage = g_BattleWork.turn[g_CurrentAction->actorSlot].prevHP;
 }
 
+// ????: the HP that its user has lost
 void BattleSetTmpDmgAsMaxHpMinusCurrentHp(void) {
     s32 unitSlot = g_CurrentAction->actorSlot;
     g_CurrentAction->tmpDamage = g_BattleState.combatant[unitSlot].maxHP - g_BattleWork.turn[unitSlot].prevHP;
@@ -5089,7 +5134,7 @@ void BattleSetTmpDmgAsDice(void) {
         numDice = 6;
     }
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < LEN(g_BattleData.caitSithRolls); i++) {
         g_BattleData.caitSithRolls[i] = 0xFF;
     }
 
@@ -5123,7 +5168,7 @@ void BattleSetTmpDmgAsDice(void) {
     g_CurrentAction->tmpDamage = diceSum;
 }
 
-// Chocobuckle: the number of battles escaped from
+// Chocobuckle: the number of battles escaped from; before RETAIL times the level of its user
 void BattleSetTmpDmgAsNumOfEscapes(void) {
     g_CurrentAction->tmpDamage =
 #ifdef RETAIL
@@ -5145,7 +5190,8 @@ void BattleSetTmpDmgAsPlayTime(void) {
     g_CurrentAction->tmpDamage = (minutes / 60) * 100 + minutes % 60;
 }
 
-// 10 HP for each enemy the target has killed; only party members have the count
+// Master Tonberry's Everyone's Grudge: 10 HP for each enemy the target has killed before this battle; only party
+// members have the count
 void BattleSetTmpDmgAsKillCount(void) {
     s32 killCount = 0;
 
@@ -5156,7 +5202,7 @@ void BattleSetTmpDmgAsKillCount(void) {
 }
 
 #ifdef RETAIL
-// 1111 for every materia of the target
+// Emerald Weapon's Aire Tam Storm: 1111 for every materia of the target
 void BattleSetTmpDmgAsMateriaCount(void) {
     SavePartyMember* partyMember;
     s32 targetSlot;
@@ -5168,7 +5214,7 @@ void BattleSetTmpDmgAsMateriaCount(void) {
     count = 0;
     if (targetSlot < NUM_PARTY) {
         i = 0;
-        none = -1;
+        none = MATERIA_EMPTY;
         partyMember = g_BattleWork.party[targetSlot].partyMember;
         for (; i < NUM_MATERIA_ROW; i++) {
             if (partyMember->materia_weapon[i] != none) {
@@ -5185,7 +5231,8 @@ void BattleSetTmpDmgAsMateriaCount(void) {
 
 #define STATUS_AFFINITIES NUM_AFFINITY_TYPES // the masks of the statuses come after those of the elements
 
-// masks: the unit's elements and statuses of each BattleAffinityType, out of the given ones
+// masks: the unit's elements and statuses of each BattleAffinityType, out of the given ones. The nullified statuses
+// are left out unless they are all of the given ones
 void BattleGetAffinityMasks(s32 elementMask, s32 statusMask, s32 unitSlot, s32* masks, s32 inAction, s32 isRevive) {
     ActiveCharacterData* charData;
     s32 i;
@@ -5237,11 +5284,14 @@ void BattleGetAffinityMasks(s32 elementMask, s32 statusMask, s32 unitSlot, s32* 
     }
 }
 
+// Bug: only scripts get here, and their BattleScriptVm lies over g_CurrentAction. The attackFlags that
+// BattleGetStatusProtectionMask reads are then the element mask, so a protection against poison counts only if the
+// mask has the bit of ATTACK_USE_AFFINITY (Wind)
 static s32 BattleUnitGetFirstAffinityIndex(s32 unitSlot, s32 elementMask, s32 statusMask) {
     s32 masks[2][NUM_AFFINITY_TYPES];
     s32 i;
 
-    BattleGetAffinityMasks(elementMask, statusMask, unitSlot, (s32*)masks, 0, 0);
+    BattleGetAffinityMasks(elementMask, statusMask, unitSlot, masks[0], 0, 0);
 
     for (i = 0; i < NUM_AFFINITY_TYPES; i++) {
         if ((masks[0][i] & elementMask) || (masks[1][i] & statusMask)) {
@@ -5277,6 +5327,7 @@ static void BattleScriptCheckAffinity(s32 unitMask, s32 elementMask, s32 statusM
     g_BattleState.scriptTargetMask = affectedMask;
 }
 
+// An item disregards Shield, Resist and Death Force here
 void BattleCalcAffinityFlags(void) {
     s32 masks[2 * NUM_AFFINITY_TYPES];
     s32 elements = g_CurrentAction->elements;
@@ -5286,7 +5337,7 @@ void BattleCalcAffinityFlags(void) {
     s32 isNotItem;
     s32 isRevive;
 
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < LEN(g_CurrentAction->statusChanges); i++) {
         statusMask |= g_CurrentAction->statusChanges[i];
     }
 
@@ -5378,13 +5429,13 @@ const BattleFormula g_BattleHitFormulaJmpTbl[8] = {
 };
 
 void BattleUnitClearStatusTimer(s32 unitSlot, s32 statusBit, s32 gained) {
-    // The statuses with their own pose
-    const s32 poseTimers = 1 << TIMER_STOP | 1 << TIMER_PARALYSIS | 1 << TIMER_SLOW_NUMB | 1 << TIMER_SLEEP |
-                           1 << TIMER_REGEN | 1 << TIMER_SHIELD | 1 << TIMER_PEERLESS;
+    // The statuses whose end the model shows at once
+    const s32 shownTimers = 1 << TIMER_STOP | 1 << TIMER_PARALYSIS | 1 << TIMER_SLOW_NUMB | 1 << TIMER_SLEEP |
+                            1 << TIMER_REGEN | 1 << TIMER_SHIELD | 1 << TIMER_PEERLESS;
     s32 index = BattleStatusBitToTimerIndex(statusBit);
     if (index >= 0) {
         g_BattleWork.turn[unitSlot].statusTimers[index] = 0;
-        if ((poseTimers >> index) & 1) {
+        if ((shownTimers >> index) & 1) {
             BattleQueueShowStatus(unitSlot);
         }
     }
@@ -5563,7 +5614,10 @@ void BattleUnitSetHpChangeRate(s32 unitSlot, s32 statusBit, s32 gained) {
     }
 }
 
+// The fourth reflection takes the status away
 void BattlePostAddReflect(s32 unitSlot, s32 statusBit, s32 gained) { g_BattleWork.turn[unitSlot].reflectsLeft = 3; }
+
+#define IDLE_IMPRISONED 19 // BattleUnit.idleActionOverride
 
 void BattlePostChangeImprisoned(s32 unitSlot, s32 statusBit, s32 gained) {
     switch (g_BattleWork.imprisonedType) {
@@ -5581,7 +5635,7 @@ void BattlePostChangeImprisoned(s32 unitSlot, s32 statusBit, s32 gained) {
     }
 
     if (g_BattleWork.imprisonedType == IMPRISONED_STOP_POSE) {
-        g_BattleState.combatant[unitSlot].idleActionOverride = gained ? 19 : 0;
+        g_BattleState.combatant[unitSlot].idleActionOverride = gained ? IDLE_IMPRISONED : 0;
     }
 }
 
@@ -5671,7 +5725,7 @@ static s32 BattleStatusBitToTimerIndex(s32 statusBit) {
     return result;
 }
 
-// Returns the statuses that the unit is protected against now
+// Returns the statuses that the unit is protected against now, none for an action without ATTACK_USE_AFFINITY
 // inAction: Resist and Death Force count too; isRevive: the action cures Death
 s32 BattleGetStatusProtectionMask(s32 unitSlot, s32 inAction, s32 isRevive) {
     s32 statusProtectionMask;
@@ -5901,6 +5955,7 @@ void BattleProcessTimers(void) {
         if (!(g_BattleState.combatant[i].status & STATUS_DEATH)) {
             s32 maxHP = g_BattleState.combatant[i].maxHP;
             s32 newHP = g_BattleState.combatant[i].curHP + deltaHP;
+            // Bug: a unit that gets to exactly 0 HP lives on until the next loss
             if (newHP < 0) {
                 g_BattleState.combatant[i].status |= STATUS_DEATH;
                 BattleProcessUnitKilled(i, i, 1);
@@ -6063,7 +6118,7 @@ void BattleRollPhysicalHit(void) {
         hitChance = 1;
     }
 
-    // Calculate lucky hits (affects all) and evades (party only when attacked by enemy)
+    // Calculate lucky hits (affects all) and evades (party only when attacked by enemy, even if the hit was sure)
     luckyRoll = SysGetRandomByteRange(100);
     if (luckyRoll < (g_BattleState.combatant[g_CurrentAction->actorSlot].luck >> 2)) {
         hitChance = 255;
@@ -6149,6 +6204,7 @@ static void BattleRollCriticalHit(void) {
     }
 }
 
+// Hits the levels that can be divided by the attack's At%
 static void BattleRollLevelHit(void) {
     if ((g_CurrentAction->attackPercent != 0) &&
         ((g_CurrentAction->targetLevel % g_CurrentAction->attackPercent) != 0)) {
@@ -6330,7 +6386,7 @@ static s32 BattleUnitIsOnPartyTeam(s32 unitSlot) {
 }
 
 // Rolls for each of the enemy's four items whose rate has the given kind (ITEM_RATE_STEAL or ITEM_RATE_DROP)
-// until one is successful. Returns ITEM_NONE if none is
+// until one is successful, with a chance of (rate * rateScale / 256 + 1) / 64. Returns ITEM_NONE if none is
 u16 BattlePickEnemyItem(SceneEnemy* enemyArg, s32 rateKind, s32 guaranteed, s32 rateScale) {
     SceneEnemy* enemy = enemyArg; // the original has this copy too, it orders the first moves
     u16 itemId = ITEM_NONE;
@@ -6359,7 +6415,7 @@ u16 BattlePickEnemyItem(SceneEnemy* enemyArg, s32 rateKind, s32 guaranteed, s32 
 }
 
 void BattleAddStringToDisplay(s32 unitSlot, s32 textId, s32 delay, u16* args) {
-    s32 msgId = BattleAddMessageToStringBuffer((u8*)SysGetKernBattleTextById(textId), args);
+    s32 msgId = BattleAddMessageToStringBuffer(SysGetKernBattleTextById(textId), args);
     BattleActionQueueAdd(unitSlot, QUEUE_ENTRY_MESSAGE, delay, BATTLE_STRING(msgId));
 }
 
@@ -6380,7 +6436,7 @@ void BattleQueueEffect(s32 unitSlot, s32 animId, s32 actionId, s32 attackEffectI
     action = BattleActionQueueAlloc();
     target = BattleQueueTargetAlloc();
     action->type = QUEUE_ENTRY_ACTION;
-    action->cameraId = -1;
+    action->cameraId = CAM_SCRIPT_IDLE;
     action->actorSlot = unitSlot;
     action->animId = animId;
     action->actionId = actionId;
@@ -6562,8 +6618,8 @@ s32 BattleOpcodeReadVal(s32 unitSlot, s32 widthType, s32 addr) {
     return result;
 }
 
-// Push `value` onto the operand stack, most significant byte
-// first. The cases deliberately fall through so that each one
+// Push `value` onto the operand stack, least significant byte
+// first, so that it lies there big-endian. The cases deliberately fall through so that each one
 // pushes one fewer byte than the last.
 // 3 bytes for WIDTH_WORD, 2 for WIDTH_HALF, otherwise 1.
 static void BattleOpcodePushToStack(s32 widthType, u32 value) {
@@ -6955,7 +7011,7 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
 
         case 7: // 7x: logic flow subops
             switch (g_BattleScriptVm->opcodeParam) {
-            case 0: { // 70 aaaa: conditional jump (pops value)
+            case 0: { // 70 aaaa: pop a value, jump if it is 0
                 s32 target = BattleScriptReadU16();
                 BattleOpcodeLoadVal(0);
                 BattleScriptCollapseVarBank(0);
@@ -6964,7 +7020,7 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
                 }
                 break;
             }
-            case 1: { // 71 aaaa: conditional jump (peeks value)
+            case 1: { // 71 aaaa: pop a value, jump if it differs from the next one, which stays
                 s32 target = BattleScriptReadU16();
                 BattleOpcodeLoadVal(1);
                 BattleScriptCollapseVarBank(1);
@@ -7337,8 +7393,8 @@ static u8 BattleGetRndByte(void) { return SysGetRandomByteFromTable(); }
 
 u16 BattleGetRndU16(void) { return SysRandomTwoBytes(); }
 
-// 1..100
-static s32 BattleGetRndPercent(void) { return (((BattleGetRndU16() & 0xFFFF) * 99) / 0xFFFF) + 1; }
+// 1..100, but 100 only if all 16 random bits are set
+static s32 BattleGetRndPercent(void) { return ((BattleGetRndU16() * 99) / 0xFFFF) + 1; }
 
 // unused
 static s32 BattleApplyRndVariance(s32 value) { return (value * (BattleGetRndByte() + 4096 - 255)) >> 12; }

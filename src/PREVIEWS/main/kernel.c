@@ -3,8 +3,6 @@
 #include "main/main_private.h"
 #include "battle/battle.h"
 
-#define MATERIA_ID_START 0x180 // rewards from here on are materia
-
 typedef struct {
     s32 dataOffsets[3];
     u16 itemOffsets[6];

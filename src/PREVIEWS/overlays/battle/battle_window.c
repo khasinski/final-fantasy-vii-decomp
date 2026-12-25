@@ -16,7 +16,7 @@ u8 g_BattleTargetZone;
 u16 g_BattleTargetMask;
 u8 g_HandicapRound;
 s32 g_BattleTimerDivisors[4] = {600, 60, 10, 1};
-u8 g_BattleTimerDigits[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+u8 g_BattleTimerDigits[8] = {0, 0, 0, 0, 0, 0, 0, 0}; // not used
 u8 g_BattleStatusNames[32][5] = {
     _S("うんこ"),
     _S("うんこ"),
@@ -124,14 +124,14 @@ u8 g_TifaReels[10][16] = {
 u8 g_HandicapSymbolCluts[24] = {
     2, 3, 4, 5, 6, 7, 9, 8, 9, 9, 8, 0, 13, 10, 11, 9, 0, 0, 0, 0, 0, 0, 1, 12,
 };
-s8 g_HandicapInputFlag = 0;
+s8 g_HandicapInputFlag = 0; // only cleared
 u8 g_HandicapTitleText[16] = _S("つづけて、チャレンジしますね？");
 u8 g_HandicapOptionsText[16] = _S("もちろん！　　　もうやめます");
 u8 g_HandicapPointsText[16] = _S("げんざいのバトルポイント");
 u8 g_HandicapStartText[16] = _S("スロットスタート！");
 u8 g_HandicapIntroText[2][16] = {
     _S("ＧＲＥＡＴ！！"),
-    _S("かくとくバトルポイント"),
+    _S("かくとくバトルポイント"), // never shown
 };
 u8 g_HandicapNames[25][17] = {
     _S("で、チャレンジ！"),
@@ -167,7 +167,7 @@ u8 g_OtherPartyPromptText[3][20] = {
     _S("はい"),
     _S("いいえ"),
 };
-u8 g_BattleTargetMemory[4] = {255, 255, 255, 255};
+u8 g_BattleTargetMemory[4] = {255, 255, 255, 255}; // not used
 s16 g_BattleTargetReturnWidget = -1;
 s16 g_BattleMenuModalWidgetId = -1;
 DVECTOR g_BattleHandCursorPos = {0, 0};
@@ -183,8 +183,8 @@ u8 g_BattleTargetMode = 0;
 u8 g_BattleTargetUnit = 0;
 u8 g_BattleTargetBlinkUnit = 0;
 u8 g_BattleTargetCursorUnit = 0;
-u8 g_BattleTargetBlink = 0;
-u8 g_BattleTargetBlinkTime = 12;
+u8 g_BattleTargetBlink = 0;      // not used
+u8 g_BattleTargetBlinkTime = 12; // not used
 TILE g_BattleLimitTintTiles[2];
 u8 g_BattleReelInputDelay;
 u8 g_BattleReelSpeed;
@@ -337,7 +337,7 @@ static void BattleMenuDrawPartyHpMpBars(s16 slot) {
     SysMenuDrawHpMpBar(&bar);
 }
 
-// A full bar takes 240 frames to run empty.
+// Runs on every VSync: a full bar takes 240 of them to run empty.
 void BattleMenuUpdateHpMpBars(void) {
     ActiveCharacterData* units = g_ActiveCharacters;
     s16 i;
@@ -418,9 +418,9 @@ void BattleMenuUpdateHpMpBars(void) {
 #if !defined(BATTLE_WINDOW_JP) && !defined(BATTLE_HANDICAP_ONLY)
 BW_LOCAL void BattleMenuDrawStatusName(s32 y, s32 status) {
 #ifdef BATTLE_WINDOW_LOCALIZED
-    SysMenuDraw8widthFont(176, y, g_BattleLongStatusNames[status], 3);
+    SysMenuDraw8widthFont(176, y, g_BattleLongStatusNames[status], TEXT_PURPLE);
 #else
-    SysMenuDraw8widthFont(176, y, g_BattleStatusNames[status], 3);
+    SysMenuDraw8widthFont(176, y, g_BattleStatusNames[status], TEXT_PURPLE);
 #endif
 }
 
@@ -431,7 +431,7 @@ BW_LOCAL void BattleMenuDrawStatusName(s32 y, s32 status) {
 
 #define NUM_NAMED_STATUSES 27
 
-#ifndef BATTLE_WINDOW_LOCALIZED
+#ifndef TARGET_STATUS_X
 #define TARGET_STATUS_X 91
 #define TARGET_CONDITION_X 80
 #define TARGET_CONDITION_TITLE_X 80
@@ -511,10 +511,10 @@ void BattleMenuDrawStatus(void) {
         } else if (BattleMenuWidgetGetState(WIDGET_COMMAND) == WIDGET_STATE_OPEN && g_BattleMenuPartySlot == i &&
                    BattleMenuWidgetGetState(WIDGET_LIMIT) != WIDGET_STATE_OPEN) {
             SysMenuDrawString(14, i * 16 + 8, Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[i]]].name,
-                              ((g_BattleMenuFrameCount >> 3) & 1) ? 0 : 7);
+                              ((g_BattleMenuFrameCount >> 3) & 1) ? TEXT_GREY : TEXT_WHITE);
         } else {
             SysMenuDrawString(14, i * 16 + 8, Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[i]]].name,
-                              alive ? 7 : 2);
+                              alive ? TEXT_WHITE : TEXT_RED);
         }
         if (units[i].atbTimer == ATB_FULL) {
             if (BattleMenuWidgetGetState(WIDGET_COMMAND) == WIDGET_STATE_OPEN && g_BattleMenuPartySlot == i) {
@@ -556,19 +556,21 @@ void BattleMenuDrawStatus(void) {
             BattleMenuWidgetGetState(WIDGET_COMMAND) != WIDGET_STATE_OPEN || (g_Pad0Keys & PAD_SQUARE)) {
             if (alive) {
                 SysMenuDrawDigitsWithoutLeadingZeroes(144, i * 16 + 8, g_BattleShownHp[i] >> 8, 4,
-                                                      units[i].maxHp / 4 < g_BattleShownHp[i] >> 8 ? 7 : 6);
+                                                      units[i].maxHp / 4 < g_BattleShownHp[i] >> 8 ? TEXT_WHITE
+                                                                                                   : TEXT_YELLOW);
             } else {
-                SysMenuDrawDigitsWithoutLeadingZeroes(144, i * 16 + 8, g_BattleShownHp[i] >> 8, 4, 2);
+                SysMenuDrawDigitsWithoutLeadingZeroes(144, i * 16 + 8, g_BattleShownHp[i] >> 8, 4, TEXT_RED);
             }
             SysMenuDrawTexturedRect(172, i * 16 + 8, 216, 0, 4, 8, 1, 0);
         }
         if (units[g_BattleMenuPartySlot].commandColumns < 3 ||
             BattleMenuWidgetGetState(WIDGET_COMMAND) != WIDGET_STATE_OPEN || (g_Pad0Keys & PAD_SQUARE)) {
 #ifdef BATTLE_WINDOW_LOCALIZED
-            SysMenuDrawDigitsWithoutLeadingZeroes(176, i * 16 + 8, units[i].maxHp, 4, alive ? 7 : 2);
+            SysMenuDrawDigitsWithoutLeadingZeroes(176, i * 16 + 8, units[i].maxHp, 4, alive ? TEXT_WHITE : TEXT_RED);
 #else
             if (masks[i] == 0) {
-                SysMenuDrawDigitsWithoutLeadingZeroes(176, i * 16 + 8, units[i].maxHp, 4, alive ? 7 : 2);
+                SysMenuDrawDigitsWithoutLeadingZeroes(176, i * 16 + 8, units[i].maxHp, 4,
+                                                      alive ? TEXT_WHITE : TEXT_RED);
             } else {
                 BattleMenuDrawStatusName(i * 16 + 8, shown[i]);
             }
@@ -576,9 +578,10 @@ void BattleMenuDrawStatus(void) {
         }
         if (alive) {
             SysMenuDrawDigitsWithoutLeadingZeroes(208, i * 16 + 8, g_BattleShownMp[i] >> 8, 4,
-                                                  units[i].maxMp / 4 < g_BattleShownMp[i] >> 8 ? 7 : 6);
+                                                  units[i].maxMp / 4 < g_BattleShownMp[i] >> 8 ? TEXT_WHITE
+                                                                                               : TEXT_YELLOW);
         } else {
-            SysMenuDrawDigitsWithoutLeadingZeroes(208, i * 16 + 8, g_BattleShownMp[i] >> 8, 4, 2);
+            SysMenuDrawDigitsWithoutLeadingZeroes(208, i * 16 + 8, g_BattleShownMp[i] >> 8, 4, TEXT_RED);
         }
         SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
     }
@@ -612,9 +615,10 @@ void BattleMenuDrawCommands(BattleMenuTables* tables) {
         for (row = 0; row < 4; row++) {
             index = column * 4 + row;
             id = units[g_BattleMenuPartySlot].commandMenu[index].id;
-            if (id != 0xFF) {
-                color =
-                    (units[g_BattleMenuPartySlot].commandMenu[index].menuOptionFlags & MENU_OPTION_DISABLED) ? 0 : 7;
+            if (id != CMD_NONE) {
+                color = (units[g_BattleMenuPartySlot].commandMenu[index].menuOptionFlags & MENU_OPTION_DISABLED)
+                            ? TEXT_GREY
+                            : TEXT_WHITE;
                 if (id == CMD_LIMIT) {
                     // the letters of "Limit" cycle through the colours
                     name = SysKernGetString(STRING_COMMAND, CMD_LIMIT, TEXT_NAME);
@@ -695,9 +699,10 @@ void BattleMenuDrawCommands(BattleMenuTables* tables) {
             }
             index = column * 4 + row;
             id = units[g_BattleMenuPartySlot].commandMenu[index].id;
-            if (id != 0xFF) {
-                color =
-                    (units[g_BattleMenuPartySlot].commandMenu[index].menuOptionFlags & MENU_OPTION_DISABLED) ? 0 : 7;
+            if (id != CMD_NONE) {
+                color = (units[g_BattleMenuPartySlot].commandMenu[index].menuOptionFlags & MENU_OPTION_DISABLED)
+                            ? TEXT_GREY
+                            : TEXT_WHITE;
                 if (id == CMD_LIMIT) {
                     // the letters of "Limit" cycle through the colours
                     name = SysKernGetString(STRING_COMMAND, CMD_LIMIT, TEXT_NAME);
@@ -782,7 +787,7 @@ void BattleMenuDrawItems(void) {
         } else {
             disabled = items[index].restrictionMask & ITEM_RESTRICT_THROW;
         }
-        color = disabled ? 0 : 7;
+        color = disabled ? TEXT_GREY : TEXT_WHITE;
         if (items[index].id != ITEM_NONE) {
             s32 iconY = i * 16 + 4;
             s32 y;
@@ -803,7 +808,7 @@ void BattleMenuDrawItems(void) {
         } else {
             disabled = items[index].restrictionMask & ITEM_RESTRICT_THROW;
         }
-        color = disabled ? 0 : 7;
+        color = disabled ? TEXT_GREY : TEXT_WHITE;
         if (items[index].id != ITEM_NONE) {
             u8* name = SysKernGetString(STRING_ITEM, items[index].id, TEXT_NAME);
             s32 y = i * 16 + 6;
@@ -848,7 +853,7 @@ void BattleMenuDrawItems(void) {
             } else {
                 disabled = items[index].restrictionMask & ITEM_RESTRICT_THROW;
             }
-            color = disabled ? 0 : 7;
+            color = disabled ? TEXT_GREY : TEXT_WHITE;
             if (items[index].id != ITEM_NONE) {
                 s32 offsetY = anim * 4;
                 s32 iconY = i * 16 + 4;
@@ -878,7 +883,7 @@ void BattleMenuDrawItems(void) {
                 disabled = items[index].restrictionMask & ITEM_RESTRICT_THROW;
             }
             color = disabled;
-            textColor = color ? 0 : 7;
+            textColor = color ? TEXT_GREY : TEXT_WHITE;
             if (items[index].id != ITEM_NONE) {
                 SysMenuDrawString(j * 154 + 40, offsetY + y, SysKernGetString(STRING_ITEM, items[index].id, TEXT_NAME),
                                   textColor);
@@ -901,7 +906,7 @@ void BattleMenuDrawLimits(void) {
     limitIds = g_ActiveCharacters[g_BattleMenuLimitSlot].limits.limitId;
     SysMenuDebugMark(8);
     for (i = 0; i < g_BattleLimitCount; i++) {
-        SysMenuDrawString(8, i * 15 + 10, SysKernGetString(STRING_LIMIT, limitIds[i], TEXT_NAME), 7);
+        SysMenuDrawString(8, i * 15 + 10, SysKernGetString(STRING_LIMIT, limitIds[i], TEXT_NAME), TEXT_WHITE);
     }
     SysMenuDrawTexturedRect(5, 4, 56, 0, 24, 6, 1, 0);
     SysMenuDrawTexturedRect(34, 4, 200, 24, 26, 6, 1, 0);
@@ -923,6 +928,13 @@ void BattleMenuDrawLimits(void) {
 #endif // !BATTLE_WINDOW_JP && !BATTLE_HANDICAP_ONLY
 
 #ifndef BATTLE_HANDICAP_ONLY
+// Words that are kept in unused places among the names of the commands
+enum {
+    COMMAND_NAME_LEFT = 0,    // "Left": uses that are left
+    COMMAND_NAME_ALL = 14,    // "All:"
+    COMMAND_NAME_QUADRA = 15, // "4x:"
+};
+
 // What the spell under the cursor costs, and how often it can still be cast on all targets or four times.
 BW_LOCAL void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
 #ifndef BATTLE_WINDOW_JP
@@ -943,11 +955,11 @@ BW_LOCAL void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
             SysMenuDrawTexturedRect(x + 11, y + 42, 120, 16, 8, 10, 7, 0);
 #elif defined(BATTLE_WINDOW_LOCALIZED)
             SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
-            SysMenuDrawString(x - 5, y + 39, SysKernGetString(STRING_COMMAND, 14, TEXT_NAME), 7);
+            SysMenuDrawString(x - 5, y + 39, SysKernGetString(STRING_COMMAND, COMMAND_NAME_ALL, TEXT_NAME), TEXT_WHITE);
 #else
             setRECT(&texWindow, 0, 0, 256, 256);
             SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &texWindow);
-            SysMenuDrawString(x - 5, y + 41, SysKernGetString(STRING_COMMAND, 14, TEXT_NAME), 7);
+            SysMenuDrawString(x - 5, y + 41, SysKernGetString(STRING_COMMAND, COMMAND_NAME_ALL, TEXT_NAME), TEXT_WHITE);
 #endif
         }
         break;
@@ -964,7 +976,8 @@ BW_LOCAL void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
 #endif
 #ifdef BATTLE_WINDOW_JP
         if (spells[index].id != MAGIC_NONE && spells[index].allAttacksLeft) {
-            SysMenuDraw8widthFont(x + 3, y + 42, SysKernGetString(STRING_COMMAND, 0, TEXT_NAME), 7);
+            SysMenuDraw8widthFont(x + 3, y + 42, SysKernGetString(STRING_COMMAND, COMMAND_NAME_LEFT, TEXT_NAME),
+                                  TEXT_WHITE);
         }
 #endif
         break;
@@ -980,10 +993,12 @@ BW_LOCAL void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
             if (spells[index].quadraAttacksLeft) {
 #ifdef BATTLE_WINDOW_LOCALIZED
                 SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
-                SysMenuDrawString(x - 5, y + 28, SysKernGetString(STRING_COMMAND, 15, TEXT_NAME), 7);
+                SysMenuDrawString(x - 5, y + 28, SysKernGetString(STRING_COMMAND, COMMAND_NAME_QUADRA, TEXT_NAME),
+                                  TEXT_WHITE);
 #endif
                 if (spells[index].quadraAttacksLeft != SPELL_COUNT_INFINITE) {
-                    SysMenuDrawDigitsWithoutLeadingZeroes(x + 19, y + 30, spells[index].quadraAttacksLeft, 2, 7, 0);
+                    SysMenuDrawDigitsWithoutLeadingZeroes(x + 19, y + 30, spells[index].quadraAttacksLeft, 2,
+                                                          TEXT_WHITE, 0);
                 } else {
                     SysMenuDrawTexturedRect(x + 19, y + 30, 144, 96, 16, 8, 6, 0);
                 }
@@ -994,16 +1009,17 @@ BW_LOCAL void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
             }
             if (spells[index].allAttacksLeft) {
                 if (spells[index].allAttacksLeft != SPELL_COUNT_INFINITE) {
-                    SysMenuDrawDigitsWithoutLeadingZeroes(x + 19, y + 42, spells[index].allAttacksLeft, 2, 7, 0);
+                    SysMenuDrawDigitsWithoutLeadingZeroes(x + 19, y + 42, spells[index].allAttacksLeft, 2, TEXT_WHITE,
+                                                          0);
                 } else {
                     SysMenuDrawTexturedRect(x + 19, y + 42, 144, 96, 16, 8, 6, 0);
                 }
                 SysMenuDrawTexturedRect(x + 35, y + 42, 120, 8, 8, 8, 7, 0);
             }
         }
-        SysMenuDrawDigitsWithoutLeadingZeroes(x, y + 18, spells[index].mpCost, 3, 7);
+        SysMenuDrawDigitsWithoutLeadingZeroes(x, y + 18, spells[index].mpCost, 3, TEXT_WHITE);
     }
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + 25, y + 18, g_ActiveCharacters[g_BattleMenuPartySlot].mp, 3, 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 25, y + 18, g_ActiveCharacters[g_BattleMenuPartySlot].mp, 3, TEXT_WHITE);
     SysMenuDrawTexturedRect(x + 21, y + 18, 216, 0, 4, 8, 1, 0);
 }
 #endif // !BATTLE_HANDICAP_ONLY
@@ -1047,10 +1063,10 @@ void BattleMenuDrawMagic(void) {
             if (spells[index].id != MAGIC_NONE) {
 #ifdef BATTLE_WINDOW_LOCALIZED
                 SysMenuDrawString(j * 78 + 21, offsetY + y, SysKernGetString(STRING_MAGIC, spells[index].id, TEXT_NAME),
-                                  (spells[index].menuOptionFlags & MENU_OPTION_DISABLED) ? 0 : 7);
+                                  (spells[index].menuOptionFlags & MENU_OPTION_DISABLED) ? TEXT_GREY : TEXT_WHITE);
 #else
                 SysMenuDrawString(j * 78 + 24, offsetY + y, SysKernGetString(STRING_MAGIC, spells[index].id, TEXT_NAME),
-                                  (spells[index].menuOptionFlags & MENU_OPTION_DISABLED) ? 0 : 7);
+                                  (spells[index].menuOptionFlags & MENU_OPTION_DISABLED) ? TEXT_GREY : TEXT_WHITE);
 #endif
             }
         }
@@ -1102,7 +1118,8 @@ void BattleMenuDrawSummons(void) {
             u8* name = SysKernGetString(STRING_SUMMON, summons[index].id, TEXT_NAME);
             s32 y = i * 16 + 6;
 
-            SysMenuDrawString(56, offsetY + y, name, (summons[index].menuOptionFlags & MENU_OPTION_DISABLED) ? 0 : 7);
+            SysMenuDrawString(56, offsetY + y, name,
+                              (summons[index].menuOptionFlags & MENU_OPTION_DISABLED) ? TEXT_GREY : TEXT_WHITE);
         }
     }
 #else
@@ -1138,7 +1155,7 @@ void BattleMenuDrawSummons(void) {
             if (summons[index].id != MAGIC_NONE) {
                 SysMenuDrawString(j * 120 + 24, offsetY + y,
                                   SysKernGetString(STRING_SUMMON, summons[index].id, TEXT_NAME),
-                                  (summons[index].menuOptionFlags & MENU_OPTION_DISABLED) ? 0 : 7);
+                                  (summons[index].menuOptionFlags & MENU_OPTION_DISABLED) ? TEXT_GREY : TEXT_WHITE);
             }
         }
     }
@@ -1184,7 +1201,7 @@ void BattleMenuDrawEnemySkills(void) {
             if (skills[index].id != MAGIC_NONE) {
                 SysMenuDrawString(j * 120 + 24, offsetY + y,
                                   SysKernGetString(STRING_ENEMY_SKILL, skills[index].id, TEXT_NAME),
-                                  (skills[index].menuOptionFlags & MENU_OPTION_DISABLED) ? 0 : 7);
+                                  (skills[index].menuOptionFlags & MENU_OPTION_DISABLED) ? TEXT_GREY : TEXT_WHITE);
             }
         }
     }
@@ -1197,21 +1214,21 @@ void BattleMenuDrawEnemySkills(void) {
 void BattleMenuDrawCoin(void) {
     RECT texWindow;
 
-    SysMenuDrawString(10, 6, g_BattleCoinTitleText, 7);
+    SysMenuDrawString(10, 6, g_BattleCoinTitleText, TEXT_WHITE);
 #ifdef BATTLE_WINDOW_LOCALIZED
-    SysMenuDrawString(COIN_LABEL_X, 19, g_BattleCoinAmountText, 5);
-    SysMenuDrawString(COIN_LABEL_X, 31, g_BattleCoinRemainingText, 5);
-    SysMenuDrawString(COIN_LABEL_X, 43, g_BattleCoinHeldText, 5);
-    SysMenuDrawDigitsWithoutLeadingZeroes(COIN_VALUE_X, 21, g_BattleCoinAmount, 10, 7);
-    SysMenuDrawDigitsWithoutLeadingZeroes(COIN_VALUE_X, 33, Savemap.gil - g_BattleCoinAmount, 10, 7);
-    SysMenuDrawDigitsWithoutLeadingZeroes(COIN_VALUE_X, 45, Savemap.gil, 10, 7);
+    SysMenuDrawString(COIN_LABEL_X, 19, g_BattleCoinAmountText, TEXT_CYAN);
+    SysMenuDrawString(COIN_LABEL_X, 31, g_BattleCoinRemainingText, TEXT_CYAN);
+    SysMenuDrawString(COIN_LABEL_X, 43, g_BattleCoinHeldText, TEXT_CYAN);
+    SysMenuDrawDigitsWithoutLeadingZeroes(COIN_VALUE_X, 21, g_BattleCoinAmount, 10, TEXT_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(COIN_VALUE_X, 33, Savemap.gil - g_BattleCoinAmount, 10, TEXT_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(COIN_VALUE_X, 45, Savemap.gil, 10, TEXT_WHITE);
 #else
-    SysMenuDrawDigitsWithoutLeadingZeroes(82, 21, g_BattleCoinAmount, 10, 7);
-    SysMenuDrawDigitsWithoutLeadingZeroes(82, 33, Savemap.gil - g_BattleCoinAmount, 10, 7);
-    SysMenuDrawDigitsWithoutLeadingZeroes(82, 45, Savemap.gil, 10, 7);
-    SysMenuDraw8widthFont(32, 21, g_BattleCoinAmountText, 5);
-    SysMenuDraw8widthFont(32, 33, g_BattleCoinRemainingText, 5);
-    SysMenuDraw8widthFont(32, 45, g_BattleCoinHeldText, 5);
+    SysMenuDrawDigitsWithoutLeadingZeroes(82, 21, g_BattleCoinAmount, 10, TEXT_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(82, 33, Savemap.gil - g_BattleCoinAmount, 10, TEXT_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(82, 45, Savemap.gil, 10, TEXT_WHITE);
+    SysMenuDraw8widthFont(32, 21, g_BattleCoinAmountText, TEXT_CYAN);
+    SysMenuDraw8widthFont(32, 33, g_BattleCoinRemainingText, TEXT_CYAN);
+    SysMenuDraw8widthFont(32, 45, g_BattleCoinHeldText, TEXT_CYAN);
 #endif
     setRECT(&texWindow, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &texWindow);
@@ -1247,7 +1264,7 @@ void BattleMenuDrawTargetStatus(void) {
         if (Savemap.partyID[i] != CHAR_EMPTY) {
             alive = (u16)g_BattleData.actors[i].displayStatus ^ STATUS_DEATH;
             SysMenuDrawString(8, i * 16 + 8, Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[i]]].name,
-                              (alive & STATUS_DEATH) ? 7 : 2);
+                              (alive & STATUS_DEATH) ? TEXT_WHITE : TEXT_RED);
         }
     }
     for (i = 0; i < NUM_PARTY; i++) {
@@ -1257,13 +1274,15 @@ void BattleMenuDrawTargetStatus(void) {
             case TARGET_STATUS_HP:
                 if (present) {
                     SysMenuDrawDigitsWithoutLeadingZeroes(TARGET_STATUS_X, i * 16 + 10, g_BattleShownHp[i] >> 8, 4,
-                                                          units[i].maxHp / 4 < (g_BattleShownHp[i] >> 8) ? 7 : 6);
+                                                          units[i].maxHp / 4 < (g_BattleShownHp[i] >> 8) ? TEXT_WHITE
+                                                                                                         : TEXT_YELLOW);
                 } else {
-                    SysMenuDrawDigitsWithoutLeadingZeroes(TARGET_STATUS_X, i * 16 + 10, g_BattleShownHp[i] >> 8, 4, 2);
+                    SysMenuDrawDigitsWithoutLeadingZeroes(TARGET_STATUS_X, i * 16 + 10, g_BattleShownHp[i] >> 8, 4,
+                                                          TEXT_RED);
                 }
                 SysMenuDrawTexturedRect(TARGET_STATUS_X + 28, i * 16 + 10, 216, 0, 4, 8, 1, 0);
                 SysMenuDrawDigitsWithoutLeadingZeroes(TARGET_STATUS_X + 32, i * 16 + 10, units[i].maxHp, 4,
-                                                      present ? 7 : 2);
+                                                      present ? TEXT_WHITE : TEXT_RED);
                 bar.x = TARGET_STATUS_X;
                 bar.y = i * 16 + 18;
                 bar.w = 60;
@@ -1280,13 +1299,15 @@ void BattleMenuDrawTargetStatus(void) {
             case TARGET_STATUS_MP:
                 if (present) {
                     SysMenuDrawDigitsWithoutLeadingZeroes(TARGET_STATUS_X, i * 16 + 10, g_BattleShownMp[i] >> 8, 4,
-                                                          units[i].maxMp / 4 < (g_BattleShownMp[i] >> 8) ? 7 : 6);
+                                                          units[i].maxMp / 4 < (g_BattleShownMp[i] >> 8) ? TEXT_WHITE
+                                                                                                         : TEXT_YELLOW);
                 } else {
-                    SysMenuDrawDigitsWithoutLeadingZeroes(TARGET_STATUS_X, i * 16 + 10, g_BattleShownMp[i] >> 8, 4, 2);
+                    SysMenuDrawDigitsWithoutLeadingZeroes(TARGET_STATUS_X, i * 16 + 10, g_BattleShownMp[i] >> 8, 4,
+                                                          TEXT_RED);
                 }
                 SysMenuDrawTexturedRect(TARGET_STATUS_X + 28, i * 16 + 10, 216, 0, 4, 8, 1, 0);
                 SysMenuDrawDigitsWithoutLeadingZeroes(TARGET_STATUS_X + 32, i * 16 + 10, units[i].maxMp, 4,
-                                                      present ? 7 : 2);
+                                                      present ? TEXT_WHITE : TEXT_RED);
                 bar.x = TARGET_STATUS_X;
                 bar.y = i * 16 + 18;
                 bar.w = 60;
@@ -1314,9 +1335,10 @@ void BattleMenuDrawTargetStatus(void) {
                 if (g_BattlePartyShownStatusMasks[i] != 0) {
 #ifdef BATTLE_WINDOW_LOCALIZED
                     SysMenuDrawString(TARGET_CONDITION_X, i * 16 + 8, g_BattleLongStatusNames[g_BattleShownStatus[i]],
-                                      3);
+                                      TEXT_PURPLE);
 #else
-                    SysMenuDrawString(TARGET_CONDITION_X, i * 16 + 8, g_BattleStatusNames[g_BattleShownStatus[i]], 3);
+                    SysMenuDrawString(TARGET_CONDITION_X, i * 16 + 8, g_BattleStatusNames[g_BattleShownStatus[i]],
+                                      TEXT_PURPLE);
 #endif
                 }
                 break;
@@ -1358,7 +1380,7 @@ void BattleMenuDrawManipulate(void) {
 
         SysMenuDrawString(8, anim * 4 + (i * 16 + top),
                           SysKernGetString(STRING_ENEMY_ATTACK, attacks[table->rowOffset + i].attackIndex, TEXT_NAME),
-                          7);
+                          TEXT_WHITE);
     }
     SysMenuSetDrawMode(0, 1, FONT_TPAGE(FONT_TPAGE_X), NULL);
     BattleMenuSetListClip(WIDGET_MANIPULATE);
@@ -1695,17 +1717,17 @@ void BattleMenuDrawHandicap(void) {
     switch (g_HandicapState) {
     case HANDICAP_STATE_MENU:
         Savemap.memory_bank_1[BANK1_ARENA_ROUND] = g_HandicapRound + 1;
-        SysMenuDrawString(16, 8, g_HandicapTitleText, 7);
-        SysMenuDrawString(46, 28, g_HandicapOptionsText, 7);
+        SysMenuDrawString(16, 8, g_HandicapTitleText, TEXT_WHITE);
+        SysMenuDrawString(46, 28, g_HandicapOptionsText, TEXT_WHITE);
         points = Savemap.memory_bank_1[BANK1_BATTLE_POINTS] + (Savemap.memory_bank_1[BANK1_BATTLE_POINTS + 1] << 8) +
                  (Savemap.memory_bank_1[BANK1_BATTLE_POINTS + 2] << 16) +
                  (Savemap.memory_bank_1[BANK1_BATTLE_POINTS + 3] << 24);
 #ifdef BATTLE_WINDOW_LOCALIZED
-        SysMenuDrawString(176, 12, g_HandicapTexts[0], 5);
+        SysMenuDrawString(176, 12, g_HandicapTexts[0], TEXT_CYAN);
 #else
-        SysMenuDraw8widthFont(208, 12, g_HandicapPointsText, 5);
+        SysMenuDraw8widthFont(208, 12, g_HandicapPointsText, TEXT_CYAN);
 #endif
-        SysMenuDrawDigitsWithoutLeadingZeroes(240, 28, points, 10, 7);
+        SysMenuDrawDigitsWithoutLeadingZeroes(240, 28, points, 10, TEXT_WHITE);
         break;
     case HANDICAP_STATE_SPIN:
         // the reels of the earlier rounds stay in view
@@ -1736,7 +1758,8 @@ void BattleMenuDrawHandicap(void) {
             }
         }
         setRECT(&texWindow, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, 0x58, texWindow); // BUG: passed by value
+        // the texture page at (512, 256), 4bpp, subtractive. BUG: texWindow is passed by value
+        SysMenuSetDrawMode(0, 1, 0x58, texWindow);
         BattleMenuSetListClip(WIDGET_HANDICAP);
         for (i = 0; i < reelCount; i++) {
             if (!g_HandicapReelStopped[i]) {
@@ -1764,11 +1787,11 @@ void BattleMenuDrawHandicap(void) {
         break;
     case HANDICAP_STATE_RESULT:
 #ifdef BATTLE_WINDOW_LOCALIZED
-        SysMenuDrawString(137, 28, g_HandicapLongNames[0], 7);
+        SysMenuDrawString(137, 28, g_HandicapLongNames[0], TEXT_WHITE);
         SysMenuDrawString(85, 12, g_HandicapLongNames[HANDICAP_ID(HANDICAP_SYMBOL(g_HandicapRound, 1)) + 1],
                           g_BattleMenuFrameCount & 7);
 #else
-        SysMenuDrawString(137, 28, g_HandicapNames[0], 7);
+        SysMenuDrawString(137, 28, g_HandicapNames[0], TEXT_WHITE);
         SysMenuDrawString(85, 12, g_HandicapNames[HANDICAP_ID(HANDICAP_SYMBOL(g_HandicapRound, 1)) + 1],
                           g_BattleMenuFrameCount & 7);
 #endif
@@ -1940,10 +1963,11 @@ void BattleHandicapApply(void) {
         g_BattleStartFXFlags |= START_FX_FROG;
         break;
     }
+    // unsigned: a value below zero has become a large one
     if (Savemap.party[charId].level > 100 || Savemap.party[charId].level == 0) {
         Savemap.party[charId].level = 1;
     }
-    if (Savemap.party[charId].curHP > 9999 || Savemap.party[charId].curHP == 0) {
+    if (Savemap.party[charId].curHP > MAX_HP || Savemap.party[charId].curHP == 0) {
         Savemap.party[charId].curHP = 1;
     }
     SysInitPlayerStatFromEquip(slot);
@@ -1975,15 +1999,15 @@ void BattleHandicapApply(void) {
 s32 BattleOtherPartyPromptAnswerWidth(void) { return SysGetSingleStringWidth(g_OtherPartyPromptTexts[1]); }
 
 void BattleMenuDrawOtherPartyPrompt(void) {
-    SysMenuDrawString(16, 8, g_OtherPartyPromptTexts[0], 7);
-    SysMenuDrawString(44, 28, g_OtherPartyPromptTexts[1], 7);
-    SysMenuDrawString(BattleOtherPartyPromptAnswerWidth() + 76, 28, g_OtherPartyPromptTexts[2], 7);
+    SysMenuDrawString(16, 8, g_OtherPartyPromptTexts[0], TEXT_WHITE);
+    SysMenuDrawString(44, 28, g_OtherPartyPromptTexts[1], TEXT_WHITE);
+    SysMenuDrawString(BattleOtherPartyPromptAnswerWidth() + 76, 28, g_OtherPartyPromptTexts[2], TEXT_WHITE);
 }
 #else
 void BattleMenuDrawOtherPartyPrompt(void) {
-    SysMenuDrawString(16, 8, g_OtherPartyPromptText[0], 7);
-    SysMenuDrawString(111, 28, g_OtherPartyPromptText[1], 7);
-    SysMenuDrawString(163, 28, g_OtherPartyPromptText[2], 7);
+    SysMenuDrawString(16, 8, g_OtherPartyPromptText[0], TEXT_WHITE);
+    SysMenuDrawString(111, 28, g_OtherPartyPromptText[1], TEXT_WHITE);
+    SysMenuDrawString(163, 28, g_OtherPartyPromptText[2], TEXT_WHITE);
 }
 
 void BattleMenuSetTargetMask(void) {
@@ -2022,7 +2046,7 @@ static void BattleMenuNextTarget(s32 mode) {
     if (mask == 0) {
         return;
     }
-    switch (mode & 3) {
+    switch (mode & (TARGET_MODE_PARTY | TARGET_MODE_ENEMY)) {
     case TARGET_MODE_ANY:
         if (g_BattleTargetUnit < START_ENEMY && (mask & ALLY_TEAM_MASK)) {
         party:

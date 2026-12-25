@@ -6,7 +6,7 @@ extern u16 g_BattleFlags; // bit 0 stops the ATB gauges
 extern s32 g_BattleMessageTimer;
 extern s16 g_BattleSelectableMask;
 #define ATB_FULL 0xFFFF
-#define ATB_HASTE_INCREMENT 0x400
+#define ATB_LIMIT_INCREMENT 0x400 // when a Limit has become ready
 #define LIMIT_FILL_INCREMENT 0x400
 #define SPELL_NONE 0xFF
 // Messages of BattleBannerSetMessage
@@ -166,7 +166,7 @@ void BattleUpdateAtbGauges(void) {
             }
             increment = unit->atbIncrement;
             if (unit->limitSpeedFlag & 1) {
-                increment = ATB_HASTE_INCREMENT;
+                increment = ATB_LIMIT_INCREMENT;
             }
             unit->atbGauge = BattleAddSaturated(unit->atbGauge, increment);
             if (unit->atbGauge == ATB_FULL && g_BattleState.cycleFlags == 0) {
@@ -327,7 +327,7 @@ static void BattleListRemove(u8 value, u8* list, s32 count) {
     }
 }
 
-static void BattleTurnOrderAdd(s32 unitSlot) { BattleListAdd(unitSlot, g_BattleTurnOrder, 16); }
+static void BattleTurnOrderAdd(s32 unitSlot) { BattleListAdd(unitSlot, g_BattleTurnOrder, LEN(g_BattleTurnOrder)); }
 
 // Limit takes the place of Attack
 static void BattleEnableLimitToPlayerWithSpeed(unitSlot)
@@ -351,7 +351,7 @@ u8 unitSlot;
     g_BattleState.units[unitSlot].limitSpeedFlag |= 1;
 }
 
-void BattleTurnOrderRemove(s32 unitSlot) { BattleListRemove(unitSlot, g_BattleTurnOrder, 16); }
+void BattleTurnOrderRemove(s32 unitSlot) { BattleListRemove(unitSlot, g_BattleTurnOrder, LEN(g_BattleTurnOrder)); }
 
 void BattleDisableLimitForPlayer(unitSlot)
 u8 unitSlot;
@@ -1191,6 +1191,8 @@ static void BattleApplyHit(s16 unitSlot, s32 amount) {
 }
 
 // Takes the MP of an attack from its user and counts down the uses that are left
+// Bug: MENU_OPTION_DISABLED goes into targetFlags, not menuOptionFlags, and for magic it is set while uses are left
+// instead of after the last one
 static void BattlePayAttackCost(s32 unitSlot, s32 attackId, s32 cmd) {
     s16 mp = g_BattleState.units[unitSlot].curMP;
     MagicRecord* magic = g_ActiveCharacters[unitSlot].enabledMagic;
@@ -1274,6 +1276,7 @@ static void BattleExecuteAction(BattlePendingAction* action) {
         action->targetMask = 0;
         action->cmdIndex = CMD_ATTACK;
     }
+    // Bug: not set again for each target, so one that is missed after a hit takes the damage of the unit before it
     damage = -1;
     unitSlot = action->unitSlot;
     g_BattleCurrentUnit = unitSlot;
@@ -1435,6 +1438,7 @@ static void BattleExecuteAction(BattlePendingAction* action) {
             break;
         }
 
+        // Bug: g_BattleHitFlags isn't cleared for each target either, every hit after a critical one is critical
         switch (cmd) {
         case CMD_ATTACK:
             BattleActionQueueAdd((s16)unitSlot, QUEUE_ENTRY_ACTION, animId, cmd, attackEffectId, cameraId);

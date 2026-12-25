@@ -29,6 +29,7 @@
 #define INV_TYPE_ARMOR_END (INV_TYPE_ARMOR_START + NUM_ARMORS)
 #define INV_TYPE_ACCESSORY_START INV_TYPE_ARMOR_END
 #define INV_TYPE_ACCESSORY_END (INV_TYPE_ACCESSORY_START + NUM_ACCESSORIES)
+#define MATERIA_ID_START 0x180 // rewards from here on are materia
 
 // Item restriction bits (restrictionMask in the kernel item, weapon, armor and
 // accessory records). A set bit forbids the action.

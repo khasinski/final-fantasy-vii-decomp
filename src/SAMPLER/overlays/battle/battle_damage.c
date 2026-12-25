@@ -7,10 +7,10 @@ static BattleCallbackEvent g_BattleCallbackEvent[NUM_EVENT_QUEUES][BATTLE_EVENT_
 static s32 g_BattleEventQueueReadIdx[NUM_EVENT_QUEUES];
 static s32 g_BattleEventQueueWriteIdx[6];
 
-// Random number from 1 to 100
+// Random number from 1 to 100, but 100 only if all 16 random bits are set
 static s32 BattleGetRndPercent(void) { return (((SysRandomTwoBytes() & 0xFFFF) * 99) / 0xFFFF) + 1; }
 
-// Takes away up to 1/16 of a value
+// Takes away 1/256 to 16/256 of a value
 static s32 BattleApplyRndModifier(s32 value) { return value * (((u8)SysGetRandomByteFromTable() >> 4) + 0xF0) / 256; }
 
 static s32 BattleRollCriticalHit(s32 attacker, s32 target) {

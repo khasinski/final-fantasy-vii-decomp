@@ -19,12 +19,8 @@
 #define COIN_BACKGROUND_WIDTH 158
 #endif
 
-// The columns of the window with the condition of the party
-#ifdef RETAIL_JP_INT
-#define TARGET_STATUS_X 91
-#define TARGET_CONDITION_X 80
-#define TARGET_CONDITION_TITLE_X 80
-#else
+// The columns of the window with the condition of the party; JP_INT keeps the Japanese ones
+#ifndef RETAIL_JP_INT
 #define TARGET_STATUS_X 123
 #define TARGET_CONDITION_X 102
 #define TARGET_CONDITION_TITLE_X 98
