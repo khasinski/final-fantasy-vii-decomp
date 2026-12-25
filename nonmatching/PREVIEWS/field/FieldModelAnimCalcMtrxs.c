@@ -1,6 +1,7 @@
 //! PSYQ=3.3 COMM=true
 
 #include <game.h>
+#include <libetc.h>
 #include "field/field_private.h"
 
 // Builds the bone matrices of one animation frame in the scratchpad and copies those of the bones that carry a

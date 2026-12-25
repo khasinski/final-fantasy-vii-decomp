@@ -196,8 +196,8 @@ class GTE:
 
     def _div_h_sz3(self, h, sz3):
         if sz3 <= (h >> 1):
+            self.cr[31] |= 1 << 17  # divide overflow
             return 0x1FFFF
-        # psx-spx accurate enough for integer projection comparison
         q = ((h << 17) + sz3) // (2 * sz3)
         return min(q, 0x1FFFF)
 
@@ -222,6 +222,8 @@ class GTE:
         self.dr[10] = u32(ir2)
         self.dr[11] = u32(ir3)
         sz3_raw = ((trz << 12) + rm[2][0] * vx + rm[2][1] * vy + rm[2][2] * vz) >> 12
+        if sz3_raw < 0 or sz3_raw > 0xFFFF:
+            self.cr[31] |= 1 << 18  # SZ3 saturated
         self._push_sz(sz3_raw)
         h = self.cr[26] & 0xFFFF
         div = self._div_h_sz3(h, self.dr[19])
@@ -236,10 +238,9 @@ class GTE:
             self.dr[24] = u32(mac0)
             self.dr[8] = u32(clamp(mac0 >> 12, 0, 0x1000))
 
-    def _dpcs(self, sf, lm):
+    def _dpcs_from(self, rgbc, sf, lm):
         sh = 12 if sf else 0
         ir_lo = 0 if lm else -0x8000
-        rgbc = self.dr[6]
         r, g, b, code = rgbc & 0xFF, (rgbc >> 8) & 0xFF, (rgbc >> 16) & 0xFF, (rgbc >> 24) & 0xFF
         rfc, gfc, bfc = s32(self.cr[21]), s32(self.cr[22]), s32(self.cr[23])
         ir0 = s16(self.dr[8])
@@ -254,6 +255,9 @@ class GTE:
         self.dr[10] = u32(clamp(m2, ir_lo, 0x7FFF))
         self.dr[11] = u32(clamp(m3, ir_lo, 0x7FFF))
         self._push_rgb(m1 >> 4, m2 >> 4, m3 >> 4, code)
+
+    def _dpcs(self, sf, lm):
+        self._dpcs_from(self.dr[6], sf, lm)
 
     def _nccs_v(self, v_idx, sf, lm):
         sh = 12 if sf else 0
@@ -288,6 +292,7 @@ class GTE:
         self._push_rgb(m1 >> 4, m2 >> 4, m3 >> 4, code)
 
     def exec_cmd(self, cmd):
+        self.cr[31] = 0
         op = cmd & 0x3F
         sf = (cmd >> 19) & 1
         lm = (cmd >> 10) & 1
@@ -308,8 +313,76 @@ class GTE:
             mac0 = zsf3 * (self.dr[17] + self.dr[18] + self.dr[19])
             self.dr[24] = u32(mac0)
             self.dr[7] = clamp(mac0 >> 12, 0, 0xFFFF)
+        elif op == 0x2E:  # AVSZ4
+            zsf4 = s16(self.cr[30])
+            mac0 = zsf4 * (self.dr[16] + self.dr[17] + self.dr[18] + self.dr[19])
+            self.dr[24] = u32(mac0)
+            self.dr[7] = clamp(mac0 >> 12, 0, 0xFFFF)
         elif op == 0x10:  # DPCS
             self._dpcs(sf, lm)
+        elif op == 0x2A:  # DPCT (depth cue triple from RGB0 FIFO)
+            self._dpcs_from(self.dr[20], sf, lm)
+            self._dpcs_from(self.dr[20], sf, lm)
+            self._dpcs_from(self.dr[20], sf, lm)
+        elif op == 0x12:  # MVMVA
+            mx = (cmd >> 17) & 3
+            vx_sel = (cmd >> 15) & 3
+            cv = (cmd >> 13) & 3
+            sh = 12 if sf else 0
+            ir_lo = 0 if lm else -0x8000
+            if mx == 0:
+                mat = self._rot_mat()
+            elif mx == 1:
+                mat = self._light_mat()
+            elif mx == 2:
+                mat = self._color_mat()
+            else:
+                mat = ((0, 0, 0), (0, 0, 0), (0, 0, 0))
+            if vx_sel < 3:
+                vx = self._s16_lo(self.dr[vx_sel * 2])
+                vy = self._s16_hi(self.dr[vx_sel * 2])
+                vz = s16(self.dr[vx_sel * 2 + 1])
+            else:
+                vx, vy, vz = s16(self.dr[9]), s16(self.dr[10]), s16(self.dr[11])
+            if cv == 0:
+                tx, ty, tz = s32(self.cr[5]), s32(self.cr[6]), s32(self.cr[7])
+            elif cv == 1:
+                tx, ty, tz = s32(self.cr[13]), s32(self.cr[14]), s32(self.cr[15])
+            elif cv == 2:
+                tx, ty, tz = s32(self.cr[21]), s32(self.cr[22]), s32(self.cr[23])
+            else:
+                tx, ty, tz = 0, 0, 0
+            m1 = ((tx << 12) + mat[0][0] * vx + mat[0][1] * vy + mat[0][2] * vz) >> sh
+            m2 = ((ty << 12) + mat[1][0] * vx + mat[1][1] * vy + mat[1][2] * vz) >> sh
+            m3 = ((tz << 12) + mat[2][0] * vx + mat[2][1] * vy + mat[2][2] * vz) >> sh
+            self.dr[25], self.dr[26], self.dr[27] = u32(m1), u32(m2), u32(m3)
+            self.dr[9] = u32(clamp(m1, ir_lo, 0x7FFF))
+            self.dr[10] = u32(clamp(m2, ir_lo, 0x7FFF))
+            self.dr[11] = u32(clamp(m3, ir_lo, 0x7FFF))
+        elif op == 0x3D:  # GPF
+            sh = 12 if sf else 0
+            ir_lo = 0 if lm else -0x8000
+            ir0 = s16(self.dr[8])
+            m1 = (ir0 * s16(self.dr[9])) >> sh
+            m2 = (ir0 * s16(self.dr[10])) >> sh
+            m3 = (ir0 * s16(self.dr[11])) >> sh
+            self.dr[25], self.dr[26], self.dr[27] = u32(m1), u32(m2), u32(m3)
+            self.dr[9] = u32(clamp(m1, ir_lo, 0x7FFF))
+            self.dr[10] = u32(clamp(m2, ir_lo, 0x7FFF))
+            self.dr[11] = u32(clamp(m3, ir_lo, 0x7FFF))
+            self._push_rgb(m1 >> 4, m2 >> 4, m3 >> 4, (self.dr[6] >> 24) & 0xFF)
+        elif op == 0x3E:  # GPL
+            sh = 12 if sf else 0
+            ir_lo = 0 if lm else -0x8000
+            ir0 = s16(self.dr[8])
+            m1 = ((s32(self.dr[25]) << sh) + ir0 * s16(self.dr[9])) >> sh
+            m2 = ((s32(self.dr[26]) << sh) + ir0 * s16(self.dr[10])) >> sh
+            m3 = ((s32(self.dr[27]) << sh) + ir0 * s16(self.dr[11])) >> sh
+            self.dr[25], self.dr[26], self.dr[27] = u32(m1), u32(m2), u32(m3)
+            self.dr[9] = u32(clamp(m1, ir_lo, 0x7FFF))
+            self.dr[10] = u32(clamp(m2, ir_lo, 0x7FFF))
+            self.dr[11] = u32(clamp(m3, ir_lo, 0x7FFF))
+            self._push_rgb(m1 >> 4, m2 >> 4, m3 >> 4, (self.dr[6] >> 24) & 0xFF)
         elif op == 0x20:  # NCT (alias NCCT)
             self._nccs_v(0, sf, lm)
             self._nccs_v(1, sf, lm)
@@ -330,14 +403,17 @@ class GTE:
             self.dr[11] = u32(clamp(m3, ir_lo, 0x7FFF))
         else:
             raise NotImplementedError(f"GTE command 0x{op:02X} (word 0x{cmd:08X})")
+        if self.cr[31] & 0x7F87E000:
+            self.cr[31] |= 0x80000000
 
 
 class R3000:
-    """Minimal PS1 R3000A interpreter with exact branch delay slots and GTE."""
+    """Minimal PS1 R3000A interpreter with exact branch delay slots, GTE, and branch coverage."""
 
-    def __init__(self, mem, gte):
+    def __init__(self, mem, gte, branch_trace=None):
         self.mem = mem
         self.gte = gte
+        self.branch_trace = branch_trace
         self.r = [0] * 32
         self.hi = 0
         self.lo = 0
@@ -443,6 +519,8 @@ class R3000:
                 take = (val < 0) if (rt & 1) == 0 else (val >= 0)
                 if rt in (0x10, 0x11):
                     self.r[31] = u32(cur_pc + 8)
+                if self.branch_trace is not None and rs != 0:
+                    self.branch_trace.add((cur_pc, take))
                 if take:
                     next_pc = u32(self.pc + (simm << 2))
             elif op == 0x02:  # j
@@ -451,16 +529,28 @@ class R3000:
                 self.r[31] = u32(cur_pc + 8)
                 next_pc = (self.pc & 0xF0000000) | ((insn & 0x03FFFFFF) << 2)
             elif op == 0x04:  # beq
-                if self.r[rs] == self.r[rt]:
+                take = self.r[rs] == self.r[rt]
+                if self.branch_trace is not None and rs != rt:
+                    self.branch_trace.add((cur_pc, take))
+                if take:
                     next_pc = u32(self.pc + (simm << 2))
             elif op == 0x05:  # bne
-                if self.r[rs] != self.r[rt]:
+                take = self.r[rs] != self.r[rt]
+                if self.branch_trace is not None and rs != rt:
+                    self.branch_trace.add((cur_pc, take))
+                if take:
                     next_pc = u32(self.pc + (simm << 2))
             elif op == 0x06:  # blez
-                if s32(self.r[rs]) <= 0:
+                take = s32(self.r[rs]) <= 0
+                if self.branch_trace is not None and rs != 0:
+                    self.branch_trace.add((cur_pc, take))
+                if take:
                     next_pc = u32(self.pc + (simm << 2))
             elif op == 0x07:  # bgtz
-                if s32(self.r[rs]) > 0:
+                take = s32(self.r[rs]) > 0
+                if self.branch_trace is not None and rs != 0:
+                    self.branch_trace.add((cur_pc, take))
+                if take:
                     next_pc = u32(self.pc + (simm << 2))
             elif op in (0x08, 0x09):  # addi / addiu
                 self.r[rt] = u32(self.r[rs] + simm)
@@ -554,20 +644,31 @@ def assemble_and_link(asm_path, tmpdir, base_addr=0x80020000, defs=(), syms=None
 
 
 def compile_and_link(c_path, tmpdir, version="PREVIEWS", cpp_flags="", base_addr=0x80020000, syms=None):
-    obj = Path(tmpdir) / (Path(c_path).stem + "_c.o")
-    elf = Path(tmpdir) / (Path(c_path).stem + "_c.elf")
-    binp = Path(tmpdir) / (Path(c_path).stem + "_c.bin")
+    return compile_and_link_many([c_path], tmpdir, version=version, cpp_flags=cpp_flags, base_addr=base_addr, syms=syms)
+
+
+def compile_and_link_many(c_paths, tmpdir, version="PREVIEWS", cpp_flags="", base_addr=0x80020000, syms=None):
+    objs = []
     env = dict(os.environ, FF7D_VERSION=version, FF7D_OBJ_CACHE="", FF7D_CPP_FLAGS=cpp_flags)
-    subprocess.run([str(ROOT / "tools/scripts/cc.sh"), str(c_path), str(obj)], cwd=ROOT, env=env, check=True, capture_output=True)
-    return _link_obj(obj, elf, binp, base_addr, syms or {})
+    for i, c_path in enumerate(c_paths):
+        obj = Path(tmpdir) / f"{Path(c_path).stem}_{i}_c.o"
+        subprocess.run([str(ROOT / "tools/scripts/cc.sh"), str(c_path), str(obj)], cwd=ROOT, env=env, check=True, capture_output=True)
+        objs.append(obj)
+    elf = Path(tmpdir) / f"{Path(c_paths[0]).stem}_c.elf"
+    binp = Path(tmpdir) / f"{Path(c_paths[0]).stem}_c.bin"
+    return _link_objs(objs, elf, binp, base_addr, syms or {})
 
 
 def _link_obj(obj, elf, binp, base_addr, syms):
+    return _link_objs([obj], elf, binp, base_addr, syms)
+
+
+def _link_objs(objs, elf, binp, base_addr, syms):
     ld_script = Path(elf).with_suffix(".ld")
     ld_script.write_text(
         f"SECTIONS {{\n"
         f"  . = {hex(base_addr)};\n"
-        f"  .text : {{ *(.text*) }}\n"
+        f"  .text {hex(base_addr)} : {{ *(.text*) }}\n"
         f"  .rodata : {{ *(.rodata*) }}\n"
         f"  .data : {{ *(.data*) *(.sdata*) }}\n"
         f"  .bss : {{ *(.bss*) *(.sbss*) *(COMMON) }}\n"
@@ -577,7 +678,7 @@ def _link_obj(obj, elf, binp, base_addr, syms):
     ld_cmd = ["mipsel-linux-gnu-ld", "-EL", "-T", str(ld_script)]
     for k, v in syms.items():
         ld_cmd += ["--defsym", f"{k}={hex(v)}"]
-    ld_cmd += ["-o", str(elf), str(obj)]
+    ld_cmd += ["-o", str(elf)] + [str(o) for o in objs]
     subprocess.run(ld_cmd, cwd=ROOT, check=True, capture_output=True)
     subprocess.run(["mipsel-linux-gnu-objcopy", "-O", "binary", str(elf), str(binp)], check=True, capture_output=True)
     nm = subprocess.check_output(["mipsel-linux-gnu-nm", "-n", str(elf)], text=True)
@@ -589,12 +690,51 @@ def _link_obj(obj, elf, binp, base_addr, syms):
     return binp.read_bytes(), sym_map
 
 
-def call_fn(mem, gte, entry, args=(), sp=0x801F0000):
-    cpu = R3000(mem, gte)
+def scan_cond_branches(binary, base_addr, start_addr=None, end_addr=None):
+    """Return sorted PCs of all conditional branch instructions in [start_addr, end_addr)."""
+    s_off = 0 if start_addr is None else (start_addr - base_addr)
+    e_off = len(binary) if end_addr is None else min(len(binary), end_addr - base_addr)
+    pcs = []
+    for off in range(s_off, e_off - 3, 4):
+        insn = struct.unpack_from("<I", binary, off)[0]
+        op = (insn >> 26) & 0x3F
+        rs = (insn >> 21) & 0x1F
+        rt = (insn >> 16) & 0x1F
+        if op in (0x04, 0x05) and rs != rt:
+            pcs.append(base_addr + off)
+        elif op in (0x01, 0x06, 0x07) and rs != 0:
+            pcs.append(base_addr + off)
+    return pcs
+
+
+def summarize_coverage(label, binary, base_addr, trace, start_addr=None, end_addr=None):
+    pcs = scan_cond_branches(binary, base_addr, start_addr, end_addr)
+    total_edges = len(pcs) * 2
+    if total_edges == 0:
+        return f"{label}: no conditional branches (100.0%)"
+    hit = 0
+    missed = []
+    ref_base = base_addr if start_addr is None else start_addr
+    for pc in pcs:
+        for taken in (True, False):
+            if (pc, taken) in trace:
+                hit += 1
+            else:
+                missed.append(f"+0x{pc - ref_base:X}:{'T' if taken else 'F'}")
+    pct = 100.0 * hit / total_edges
+    miss_s = f" missed=[{', '.join(missed)}]" if missed else ""
+    return f"{label}: branches {hit}/{total_edges} ({pct:.1f}%){miss_s}"
+
+
+def call_fn(mem, gte, entry, args=(), sp=0x801F0000, branch_trace=None):
+    cpu = R3000(mem, gte, branch_trace=branch_trace)
     cpu.r[29] = sp
     cpu.r[31] = HALT_PC
-    for i, a in enumerate(args[:4]):
-        cpu.r[4 + i] = u32(a)
+    for i, a in enumerate(args):
+        if i < 4:
+            cpu.r[4 + i] = u32(a)
+        else:
+            mem.write32(sp + 16 + (i - 4) * 4, u32(a))
     cpu.run(entry)
     return cpu.r[2]
 
@@ -606,7 +746,7 @@ def random_gte(rng):
         g.cr[i] = u32((rng.randint(-4096, 4096) & 0xFFFF) | ((rng.randint(-4096, 4096) & 0xFFFF) << 16))
     g.cr[5] = u32(rng.randint(-2000, 2000))
     g.cr[6] = u32(rng.randint(-2000, 2000))
-    g.cr[7] = u32(rng.randint(200, 6000))
+    g.cr[7] = u32(rng.choice([rng.randint(-1500, 6000), rng.randint(200, 22000)]))
     for i in range(8, 13):
         g.cr[i] = u32((rng.randint(-4096, 4096) & 0xFFFF) | ((rng.randint(-4096, 4096) & 0xFFFF) << 16))
     for i in range(13, 16):
@@ -668,6 +808,7 @@ def verify_lzss(trials, seed, version="PREVIEWS"):
     asm_file = ROOT / f"src/{version}/main/lzss.s"
     c_file = ROOT / "nonmatching/PREVIEWS/main/lzss.c"
     cpp_flags = "-DVERSION_SAMPLER" if version == "SAMPLER" else ""
+    trace = set()
     with tempfile.TemporaryDirectory() as td:
         a_bin, a_sym = assemble_and_link(asm_file, td)
         c_bin, c_sym = compile_and_link(c_file, td, version=version, cpp_flags=cpp_flags)
@@ -683,7 +824,7 @@ def verify_lzss(trials, seed, version="PREVIEWS"):
             m1.write_bytes(pack, tbl)
             m2.write_bytes(pack, tbl)
             idx = rng.randint(0, n - 1)
-            r1 = call_fn(m1, GTE(), a_sym["SysCdromGetPackPointer"], (pack, idx))
+            r1 = call_fn(m1, GTE(), a_sym["SysCdromGetPackPointer"], (pack, idx), branch_trace=trace)
             r2 = call_fn(m2, GTE(), c_sym["SysCdromGetPackPointer"], (pack, idx))
             assert r1 == r2, f"SysCdromGetPackPointer mismatch trial {t}: 0x{r1:X} vs 0x{r2:X}"
 
@@ -692,32 +833,34 @@ def verify_lzss(trials, seed, version="PREVIEWS"):
             m1, m2 = PSXMemory(), PSXMemory()
             m1.write_bytes(0x80020000, a_bin)
             m2.write_bytes(0x80020000, c_bin)
-            # Include multi-chunk streams (> 0x4800) on 2% of trials to exercise suspend/resume!
-            size = rng.randint(0x4900, 0x9600) if (t % 50 == 0) else rng.randint(8, 256)
+            # Include multi-chunk streams (> 0x4800) on 2% of trials to hit all suspend/resume edges
+            if t % 50 == 0:
+                size = rng.randint(0x47FA, 0x4900) if (t % 100 == 0) else rng.randint(0x4900, 0x9600)
+            else:
+                size = rng.randint(8, 256)
             stream = make_random_lzss_stream(rng, size)
             src, dst = 0x80060000, 0x80090000
             m1.write_bytes(src, stream)
             m2.write_bytes(src, stream)
-            call_fn(m1, GTE(), a_sym["SysCdromSetLzsExtract"], (src, dst))
+            call_fn(m1, GTE(), a_sym["SysCdromSetLzsExtract"], (src, dst), branch_trace=trace)
             call_fn(m2, GTE(), c_sym["SysCdromSetLzsExtract"], (src, dst))
             for step in range(20):
-                r1 = call_fn(m1, GTE(), a_sym["SysCdromContinueLzsExtract"])
+                r1 = call_fn(m1, GTE(), a_sym["SysCdromContinueLzsExtract"], branch_trace=trace)
                 r2 = call_fn(m2, GTE(), c_sym["SysCdromContinueLzsExtract"])
                 assert r1 == r2, f"LZSS({version}) return mismatch trial {t} step {step}: {r1} vs {r2}"
                 if r1 == 0:
                     break
             else:
                 raise AssertionError("LZSS did not terminate")
-            # Compare entire output window
             out_n = 0x40000 if size > 0x4000 else 0x2000
-            b1 = m1.read_bytes(dst, out_n)
-            b2 = m2.read_bytes(dst, out_n)
-            assert b1 == b2, f"LZSS({version}) output mismatch trial {t} (size={size})"
-    return f"lzss ({version}): 5 functions x {trials} trials OK"
+            assert m1.read_bytes(dst, out_n) == m2.read_bytes(dst, out_n), f"LZSS({version}) output mismatch trial {t}"
+        cov = summarize_coverage(f"lzss ({version})", a_bin, 0x80020000, trace, start_addr=a_sym["SysCdromGetPackPointer"])
+    return f"lzss ({version}): 5 functions x {trials} trials OK | {cov}"
 
 
 def verify_highway(trials, seed):
     rng = random.Random(seed)
+    trace = set()
     with tempfile.TemporaryDirectory() as td:
         a_bin, a_sym = assemble_and_link(ROOT / "src/retail/highway/project.s", td)
         c_bin, c_sym = compile_and_link(ROOT / "nonmatching/retail/highway/project.c", td)
@@ -757,7 +900,7 @@ def verify_highway(trials, seed):
                     m.write_bytes(ot_addr, ot_init)
                     m.write_bytes(model_addr, model_data)
                     m.write_bytes(args_addr, args_data)
-                r1 = call_fn(m1, g1, a_sym[fn], (args_addr,))
+                r1 = call_fn(m1, g1, a_sym[fn], (args_addr,), branch_trace=trace)
                 r2 = call_fn(m2, g2, c_sym[fn], (args_addr,))
                 assert r1 == r2, f"{fn} ret mismatch trial {t}: 0x{r1:X} vs 0x{r2:X}"
                 drawn = ((r1 & 0xFFFFFF) - (prim_addr & 0xFFFFFF))
@@ -781,7 +924,7 @@ def verify_highway(trials, seed):
                     m.write_bytes(tri_addr, td_bytes)
                     m.write_bytes(prim_addr, p_init)
                     m.write_bytes(ot_addr, ot_init)
-                r1 = call_fn(m1, g1, a_sym[fn], (tri_addr, prim_addr, ot_addr))
+                r1 = call_fn(m1, g1, a_sym[fn], (tri_addr, prim_addr, ot_addr), branch_trace=trace)
                 r2 = call_fn(m2, g2, c_sym[fn], (tri_addr, prim_addr, ot_addr))
                 assert r1 == r2, f"{fn} ret mismatch trial {t}: 0x{r1:X} vs 0x{r2:X}"
                 if (r1 & 0xFFFFFF) != (prim_addr & 0xFFFFFF):
@@ -795,7 +938,7 @@ def verify_highway(trials, seed):
             pts = struct.pack("<12h", *(rng.randint(-2000, 2000) for _ in range(12)))
             for m in (m1, m2):
                 m.write_bytes(pts_addr, pts)
-            call_fn(m1, g1, a_sym["HighwayProject3Points"], (pts_addr, scr_addr))
+            call_fn(m1, g1, a_sym["HighwayProject3Points"], (pts_addr, scr_addr), branch_trace=trace)
             call_fn(m2, g2, c_sym["HighwayProject3Points"], (pts_addr, scr_addr))
             assert m1.read_bytes(scr_addr, 12) == m2.read_bytes(scr_addr, 12), f"HighwayProject3Points mismatch trial {t}"
 
@@ -810,15 +953,17 @@ def verify_highway(trials, seed):
             for m in (m1, m2):
                 m.write_bytes(tbl_addr, struct.pack("<24i", *tbl))
                 m.write_bytes(uv_addr, struct.pack("<4I", *uvs))
-            r1 = call_fn(m1, g1, a_sym["HighwayCopyQuadUVs"], (tbl_addr, uv_addr, 0, prim_addr))
+            r1 = call_fn(m1, g1, a_sym["HighwayCopyQuadUVs"], (tbl_addr, uv_addr, 0, prim_addr), branch_trace=trace)
             r2 = call_fn(m2, g2, c_sym["HighwayCopyQuadUVs"], (tbl_addr, uv_addr, 0, prim_addr))
             assert r1 == r2, f"HighwayCopyQuadUVs ret mismatch trial {t}"
             assert m1.read_bytes(prim_addr, 40) == m2.read_bytes(prim_addr, 40), f"HighwayCopyQuadUVs prim mismatch trial {t}"
-    return f"highway/project: 8 functions x {trials} trials OK"
+        cov = summarize_coverage("highway/project", a_bin, 0x80020000, trace)
+    return f"highway/project: 8 functions x {trials} trials OK | {cov}"
 
 
 def verify_jet(trials, seed):
     rng = random.Random(seed)
+    trace = set()
     with tempfile.TemporaryDirectory() as td:
         a_bin, a_sym = assemble_and_link(ROOT / "src/retail/jet/project.s", td)
         c_bin, c_sym = compile_and_link(ROOT / "nonmatching/retail/jet/project.c", td)
@@ -842,7 +987,7 @@ def verify_jet(trials, seed):
             pts = struct.pack("<36h", *(rng.randint(-2000, 2000) for _ in range(36)))
             for m in (m1, m2):
                 m.write_bytes(pts_addr, pts)
-            call_fn(m1, g1, a_sym["JetProjectBox"], (pts_addr, scr_addr))
+            call_fn(m1, g1, a_sym["JetProjectBox"], (pts_addr, scr_addr), branch_trace=trace)
             call_fn(m2, g2, c_sym["JetProjectBox"], (pts_addr, scr_addr))
             assert m1.read_bytes(scr_addr, 32) == m2.read_bytes(scr_addr, 32), f"JetProjectBox mismatch trial {t}"
 
@@ -853,7 +998,7 @@ def verify_jet(trials, seed):
             pts = struct.pack("<12h", *(rng.randint(-2000, 2000) for _ in range(12)))
             for m in (m1, m2):
                 m.write_bytes(pts_addr, pts)
-            call_fn(m1, g1, a_sym["JetProject3Points"], (pts_addr, scr_addr))
+            call_fn(m1, g1, a_sym["JetProject3Points"], (pts_addr, scr_addr), branch_trace=trace)
             call_fn(m2, g2, c_sym["JetProject3Points"], (pts_addr, scr_addr))
             assert m1.read_bytes(scr_addr, 12) == m2.read_bytes(scr_addr, 12), f"JetProject3Points mismatch trial {t}"
 
@@ -874,7 +1019,7 @@ def verify_jet(trials, seed):
                     m.write_bytes(ot_addr, ot_init)
                     m.write_bytes(model_addr, model_data)
                     m.write_bytes(args_addr, args_data)
-                r1 = call_fn(m1, g1, a_sym[fn], (args_addr,))
+                r1 = call_fn(m1, g1, a_sym[fn], (args_addr,), branch_trace=trace)
                 r2 = call_fn(m2, g2, c_sym[fn], (args_addr,))
                 assert r1 == r2, f"{fn} ret mismatch trial {t}: 0x{r1:X} vs 0x{r2:X}"
                 drawn = (r1 & 0xFFFFFF) - (prim_addr & 0xFFFFFF)
@@ -892,7 +1037,7 @@ def verify_jet(trials, seed):
                 m.write_bytes(tri_addr, td_bytes)
                 m.write_bytes(prim_addr, p_init)
                 m.write_bytes(ot_addr, ot_init)
-            r1 = call_fn(m1, g1, a_sym["JetDrawTriangle"], (tri_addr, prim_addr, ot_addr, tri_addr))
+            r1 = call_fn(m1, g1, a_sym["JetDrawTriangle"], (tri_addr, prim_addr, ot_addr, tri_addr), branch_trace=trace)
             r2 = call_fn(m2, g2, c_sym["JetDrawTriangle"], (tri_addr, prim_addr, ot_addr, tri_addr))
             assert r1 == r2, f"JetDrawTriangle ret mismatch trial {t}"
             if (r1 & 0xFFFFFF) != (prim_addr & 0xFFFFFF):
@@ -912,17 +1057,19 @@ def verify_jet(trials, seed):
                 m.write_bytes(right_addr, rpts)
                 m.write_bytes(prim_addr, p_init)
                 m.write_bytes(ot_addr, ot_init)
-            r1 = call_fn(m1, g1, a_sym["JetDrawTrackQuad"], (left_addr, prim_addr, ot_addr, right_addr))
+            r1 = call_fn(m1, g1, a_sym["JetDrawTrackQuad"], (left_addr, prim_addr, ot_addr, right_addr), branch_trace=trace)
             r2 = call_fn(m2, g2, c_sym["JetDrawTrackQuad"], (left_addr, prim_addr, ot_addr, right_addr))
             assert r1 == r2, f"JetDrawTrackQuad ret mismatch trial {t}"
             if (r1 & 0xFFFFFF) != (prim_addr & 0xFFFFFF):
                 assert m1.read_bytes(prim_addr, 40) == m2.read_bytes(prim_addr, 40), f"JetDrawTrackQuad prim mismatch trial {t}"
                 assert m1.read_bytes(ot_addr, 4098 * 4) == m2.read_bytes(ot_addr, 4098 * 4), f"JetDrawTrackQuad OT mismatch trial {t}"
-    return f"jet/project: 6 functions x {trials} trials OK"
+        cov = summarize_coverage("jet/project", a_bin, 0x80020000, trace)
+    return f"jet/project: 6 functions x {trials} trials OK | {cov}"
 
 
 def verify_world(trials, seed):
     rng = random.Random(seed)
+    trace = set()
     syms = {
         "g_WorldTrackLastTriangle": 0x80050000,
         "g_WorldCenterDistance": 0x80050004,
@@ -950,7 +1097,7 @@ def verify_world(trials, seed):
             dist = rng.randint(0, 4000)
             for m in (m1, m2):
                 m.write_bytes(v_addr, verts)
-            call_fn(m1, g1, a_sym["WorldTransformVertices"], (v_addr, dist))
+            call_fn(m1, g1, a_sym["WorldTransformVertices"], (v_addr, dist), branch_trace=trace)
             call_fn(m2, g2, c_sym["WorldTransformVertices"], (v_addr, dist))
             assert m1.scratch == m2.scratch, f"WorldTransformVertices scratchpad mismatch trial {t}"
 
@@ -960,7 +1107,7 @@ def verify_world(trials, seed):
             scr = struct.pack("<504h", *(rng.randint(-3000, 3000) for _ in range(504)))
             m1.scratch[: len(scr)] = scr
             m2.scratch[: len(scr)] = scr
-            call_fn(m1, g1, a_sym["WorldProjectVertices"])
+            call_fn(m1, g1, a_sym["WorldProjectVertices"], branch_trace=trace)
             call_fn(m2, g2, c_sym["WorldProjectVertices"])
             assert m1.scratch == m2.scratch, f"WorldProjectVertices scratchpad mismatch trial {t}"
 
@@ -1006,7 +1153,7 @@ def verify_world(trials, seed):
                 m.write32(0x8005000C, 0)
                 m.write32(0x80050010, ot_addr)
             end_addr = tri_addr + ntri * 12
-            call_fn(m1, g1, a_sym["WorldDrawTriangles"], (tri_addr, end_addr, norm_addr, prim_addr))
+            call_fn(m1, g1, a_sym["WorldDrawTriangles"], (tri_addr, end_addr, norm_addr, prim_addr), branch_trace=trace)
             call_fn(m2, g2, c_sym["WorldDrawTriangles"], (tri_addr, end_addr, norm_addr, prim_addr))
             assert m1.read_bytes(prim_addr, ntri * 40) == m2.read_bytes(prim_addr, ntri * 40), f"WorldDrawTriangles prim mismatch trial {t}"
             assert m1.read_bytes(ot_addr, 0x4000 * 4) == m2.read_bytes(ot_addr, 0x4000 * 4), f"WorldDrawTriangles OT mismatch trial {t}"
@@ -1037,11 +1184,550 @@ def verify_world(trials, seed):
                 m.write_bytes(tri_addr, tri)
                 m.write_bytes(pos_addr, pos)
                 m.write32(h_addr, 0xDEADBEEF)
-            r1 = call_fn(m1, g1, a_sym["WorldTriangleContains"], (tri_addr, pos_addr, h_addr))
+            r1 = call_fn(m1, g1, a_sym["WorldTriangleContains"], (tri_addr, pos_addr, h_addr), branch_trace=trace)
             r2 = call_fn(m2, g2, c_sym["WorldTriangleContains"], (tri_addr, pos_addr, h_addr))
             assert r1 == r2, f"WorldTriangleContains ret mismatch trial {t}: {r1} vs {r2}"
             assert m1.read32(h_addr) == m2.read32(h_addr), f"WorldTriangleContains height mismatch trial {t}: {s32(m1.read32(h_addr))} vs {s32(m2.read32(h_addr))}"
-    return f"world/world_terrain_draw: 4 functions x {trials} trials OK"
+        cov = summarize_coverage("world/world_terrain_draw", a_bin, 0x80020000, trace)
+    return f"world/world_terrain_draw: 4 functions x {trials} trials OK | {cov}"
+
+
+def verify_main_misc(trials, seed):
+    """Verify PREVIEWS/main/SysMemCopy and SysGetSpriteFrame."""
+    rng = random.Random(seed)
+    res = []
+    # 1. SysMemCopy
+    trace = set()
+    with tempfile.TemporaryDirectory() as td:
+        a_bin, a_sym = assemble_and_link(ROOT / "src/PREVIEWS/main/memcopy.s", td)
+        c_bin, c_sym = compile_and_link(ROOT / "nonmatching/PREVIEWS/main/SysMemCopy.c", td)
+        for t in range(trials):
+            m1, m2 = PSXMemory(), PSXMemory()
+            m1.write_bytes(0x80020000, a_bin)
+            m2.write_bytes(0x80020000, c_bin)
+            n = rng.choice([0, rng.randint(1, 15), 16, rng.randint(17, 96)])
+            src, dst = 0x80060000, 0x80070000
+            data = bytes(rng.randint(0, 255) for _ in range(max(n + 16, 32)))
+            for m in (m1, m2):
+                m.write_bytes(src, data)
+            call_fn(m1, GTE(), a_sym["SysMemCopy"], (dst, src, n), branch_trace=trace)
+            call_fn(m2, GTE(), c_sym["SysMemCopy"], (dst, src, n))
+            assert m1.read_bytes(dst, n + 16) == m2.read_bytes(dst, n + 16), f"SysMemCopy mismatch trial {t} n={n}"
+        res.append(f"PREVIEWS/main/SysMemCopy: {trials} trials OK | {summarize_coverage('SysMemCopy', a_bin, 0x80020000, trace)}")
+
+    # 2. SysGetSpriteFrame
+    trace = set()
+    syms = {"g_SpriteFrameHeader": 0x80050000, "g_SpriteFrameParts": 0x80050004}
+    with tempfile.TemporaryDirectory() as td:
+        a_bin, a_sym = assemble_and_link(ROOT / "src/PREVIEWS/main/spriteframe.s", td)
+        c_bin, c_sym = compile_and_link(ROOT / "nonmatching/PREVIEWS/main/SysGetSpriteFrame.c", td, syms=syms)
+        for t in range(trials):
+            m1, m2 = PSXMemory(), PSXMemory()
+            m1.write_bytes(0x80020000, a_bin)
+            m2.write_bytes(0x80020000, c_bin)
+            anim_addr = 0x80060000
+            num_frames = rng.randint(1, 8)
+            num_lists = rng.randint(1, 6)
+            # Layout: header(4) + offsets[num_lists](4*nl) + frames[num_frames](8*nf) + partLists
+            lists_off = 4 + 4 * num_lists + 8 * num_frames
+            buf = bytearray(lists_off + num_lists * 16)
+            struct.pack_into("<hh", buf, 0, num_frames, num_lists)
+            for li in range(num_lists):
+                p_off = lists_off + li * 16
+                struct.pack_into("<I", buf, 4 + li * 4, p_off)
+                struct.pack_into("<I", buf, p_off, rng.randint(0, 32))
+            for fi in range(num_frames):
+                struct.pack_into("<BBhhh", buf, 4 + 4 * num_lists + fi * 8, 0, rng.randint(1, 10), rng.randint(0, num_lists - 1), rng.randint(-50, 50), rng.randint(-50, 50))
+            idx = rng.randint(0, num_frames - 1)
+            for m in (m1, m2):
+                m.write_bytes(anim_addr, buf)
+            r1 = call_fn(m1, GTE(), a_sym["SysGetSpriteFrame"], (anim_addr, idx), branch_trace=trace)
+            r2 = call_fn(m2, GTE(), c_sym["SysGetSpriteFrame"], (anim_addr, idx))
+            assert r1 == r2, f"SysGetSpriteFrame ret mismatch trial {t}"
+            assert m1.read32(a_sym["g_SpriteFrameHeader"]) == m2.read32(0x80050000), f"SysGetSpriteFrame header mismatch trial {t}"
+            assert m1.read32(a_sym["g_SpriteFrameParts"]) == m2.read32(0x80050004), f"SysGetSpriteFrame parts mismatch trial {t}"
+        res.append(f"PREVIEWS/main/SysGetSpriteFrame: {trials} trials OK | {summarize_coverage('SysGetSpriteFrame', a_bin, 0x80020000, trace, start_addr=a_sym['SysGetSpriteFrame'])}")
+    return "\n".join(res)
+
+
+def verify_battle_flips(trials, seed, version="PREVIEWS"):
+    rng = random.Random(seed)
+    base = 0x800D2E4C if version == "PREVIEWS" else 0x800B4230
+    trace = set()
+    with tempfile.TemporaryDirectory() as td:
+        a_bin, a_sym = assemble_and_link(ROOT / f"src/{version}/overlays/battle/battle_draw.s", td, base_addr=base)
+        for fn in ("BattleModelFlipR11R21R31", "BattleModelFlipR12R22R32", "BattleModelFlipR13R23R33"):
+            c_bin, c_sym = compile_and_link(ROOT / f"nonmatching/{version}/battle/{fn}.c", td, version=version)
+            for t in range(trials):
+                m1, m2 = PSXMemory(), PSXMemory()
+                m1.write_bytes(base, a_bin)
+                m2.write_bytes(0x80020000, c_bin)
+                g1 = random_gte(rng)
+                # Force zero halves ~25% of trials to hit both sides of (packed & 0xFFFF)
+                for i in range(5):
+                    lo = 0 if rng.random() < 0.25 else rng.randint(-4096, 4096)
+                    hi = 0 if rng.random() < 0.25 else rng.randint(-4096, 4096)
+                    g1.cr[i] = u32((lo & 0xFFFF) | ((hi & 0xFFFF) << 16))
+                g2 = clone_gte(g1)
+                call_fn(m1, g1, a_sym[fn], branch_trace=trace)
+                call_fn(m2, g2, c_sym[fn])
+                assert g1.cr[:5] == g2.cr[:5], f"{version}/{fn} CR mismatch trial {t}"
+        s_addr = a_sym["BattleModelFlipR11R21R31"]
+        e_addr = a_sym["BattleModelAddTexturePage"]
+        cov = summarize_coverage(f"{version}/battle_flips", a_bin, base, trace, start_addr=s_addr, end_addr=e_addr)
+    return f"{version}/battle/FlipR11..R33: 3 functions x {trials} trials OK | {cov}"
+
+
+def verify_battle_sprites(trials, seed, version="PREVIEWS"):
+    rng = random.Random(seed)
+    res = []
+    # 1. BattleEffectSpriteAdd
+    trace = set()
+    with tempfile.TemporaryDirectory() as td:
+        a_bin, a_sym = assemble_and_link(ROOT / f"src/{version}/overlays/battle/battle_sprite.s", td)
+        c_bin, c_sym = compile_and_link(ROOT / f"nonmatching/{version}/battle/BattleEffectSpriteAdd.c", td, version=version)
+        for t in range(trials):
+            m1, m2 = PSXMemory(), PSXMemory()
+            m1.write_bytes(0x80020000, a_bin)
+            m2.write_bytes(0x80020000, c_bin)
+            g = random_gte(rng)
+            # Bias trz around 0..16000 so behind/far/near/clip all hit
+            g.cr[7] = u32(rng.choice([rng.randint(-500, 100), rng.randint(100, 4000), rng.randint(4000, 20000)]))
+            g1, g2 = clone_gte(g), clone_gte(g)
+            desc_addr, ot_addr, prim_addr = 0x80060000, 0x80080000, 0x80070000
+            desc = struct.pack("<4I", rng.randint(0, 0xFFFFFFFF), rng.randint(0, 0xFFFFFFFF), rng.randint(0, 0xFFFFFFFF), rng.randint(0, 0xFFFFFFFF))
+            depth = rng.randint(0, 12)
+            ot_init = b"".join(struct.pack("<I", 0x00FFFFFF) for _ in range(0x1002))
+            for m in (m1, m2):
+                m.write_bytes(desc_addr, desc)
+                m.write_bytes(ot_addr, ot_init)
+            r1 = call_fn(m1, g1, a_sym["BattleEffectSpriteAdd"], (desc_addr, ot_addr, depth, prim_addr), branch_trace=trace)
+            r2 = call_fn(m2, g2, c_sym["BattleEffectSpriteAdd"], (desc_addr, ot_addr, depth, prim_addr))
+            assert r1 == r2, f"{version}/BattleEffectSpriteAdd ret mismatch trial {t}: 0x{r1:X} vs 0x{r2:X}"
+            if r1 != prim_addr:
+                assert m1.read_bytes(prim_addr, 40) == m2.read_bytes(prim_addr, 40), f"{version}/BattleEffectSpriteAdd prim mismatch trial {t}"
+                assert m1.read_bytes(ot_addr, 0x1002 * 4) == m2.read_bytes(ot_addr, 0x1002 * 4), f"{version}/BattleEffectSpriteAdd OT mismatch trial {t}"
+        res.append(f"{version}/battle/BattleEffectSpriteAdd: {trials} trials OK | {summarize_coverage(f'{version}/BattleEffectSpriteAdd', a_bin, 0x80020000, trace)}")
+
+    # 2. BattleSpriteAnimAdd
+    trace = set()
+    with tempfile.TemporaryDirectory() as td:
+        a_bin, a_sym = assemble_and_link(ROOT / f"src/{version}/overlays/battle/battle_sprite_anim.s", td)
+        c_bin, c_sym = compile_and_link(ROOT / f"nonmatching/{version}/battle/BattleSpriteAnimAdd.c", td, version=version)
+        for t in range(trials):
+            m1, m2 = PSXMemory(), PSXMemory()
+            m1.write_bytes(0x80020000, a_bin)
+            m2.write_bytes(0x80020000, c_bin)
+            g = random_gte(rng)
+            g.cr[7] = u32(rng.choice([rng.randint(-500, 100), rng.randint(100, 4000), rng.randint(4000, 20000)]))
+            g1, g2 = clone_gte(g), clone_gte(g)
+            frames_addr, desc_addr, ot_addr, prim_addr = 0x80060000, 0x80064000, 0x80080000, 0x80070000
+            nframes = rng.randint(1, 4)
+            fidx = rng.randint(0, nframes - 1)
+            fbuf = bytearray(8)
+            for _ in range(nframes):
+                nspr = rng.randint(0, 3)
+                fbuf += struct.pack("<hh", 0, nspr)
+                for _ in range(nspr):
+                    flags = rng.choice([0, 1, 2, 4, 8, 0x10, 0x20, 0x40, 0x80, rng.randint(0, 0xFFFF)])
+                    fbuf += struct.pack("<5I", flags, rng.randint(0, 0xFFFFFFFF), rng.randint(0, 0xFFFFFFFF), rng.randint(0, 0xFFFFFFFF), rng.randint(0, 0xFFFFFFFF))
+            frame_field = fidx | (0x8000 if rng.random() < 0.5 else 0)
+            desc = struct.pack("<IIHH", frames_addr, rng.randint(0, 0xFFFFFFFF), frame_field, rng.randint(0, 0xFFFF))
+            depth = rng.randint(0, 12)
+            ot_init = b"".join(struct.pack("<I", 0x00FFFFFF) for _ in range(0x1002))
+            for m in (m1, m2):
+                m.write_bytes(frames_addr, fbuf)
+                m.write_bytes(desc_addr, desc)
+                m.write_bytes(ot_addr, ot_init)
+            r1 = call_fn(m1, g1, a_sym["BattleSpriteAnimAdd"], (desc_addr, ot_addr, depth, prim_addr), branch_trace=trace)
+            r2 = call_fn(m2, g2, c_sym["BattleSpriteAnimAdd"], (desc_addr, ot_addr, depth, prim_addr))
+            assert r1 == r2, f"{version}/BattleSpriteAnimAdd ret mismatch trial {t}: 0x{r1:X} vs 0x{r2:X}"
+            drawn = r1 - prim_addr
+            if drawn > 0:
+                assert m1.read_bytes(prim_addr, drawn) == m2.read_bytes(prim_addr, drawn), f"{version}/BattleSpriteAnimAdd prim mismatch trial {t}"
+                assert m1.read_bytes(ot_addr, 0x1002 * 4) == m2.read_bytes(ot_addr, 0x1002 * 4), f"{version}/BattleSpriteAnimAdd OT mismatch trial {t}"
+        res.append(f"{version}/battle/BattleSpriteAnimAdd: {trials} trials OK | {summarize_coverage(f'{version}/BattleSpriteAnimAdd', a_bin, 0x80020000, trace)}")
+    return "\n".join(res)
+
+
+def _make_battle_model(rng, with_offsets=False, sampler_legacy=False):
+    """Build a valid BattleModel binary with 12 vertices and 4 face lists (FT3, FT4, F3, F4)."""
+    nv = 12
+    vtx = bytearray()
+    for _ in range(nv):
+        vtx += struct.pack("<4h", rng.randint(-1200, 1200), rng.randint(-1200, 1200), rng.randint(-1200, 1200), 0)
+    faces = bytearray()
+    # 1. Textured tris (0x10 bytes each)
+    n_ft3 = rng.choice([0, rng.randint(1, 3)])
+    faces += struct.pack("<hh", n_ft3, rng.randint(0, 0x1FF))
+    for _ in range(n_ft3):
+        i0, i1, i2 = rng.randint(0, nv - 1), rng.randint(0, nv - 1), rng.randint(0, nv - 1)
+        faces += struct.pack("<3h5H", i0 * 8, i1 * 8, i2 * 8, rng.randint(0, 0xFFFF), rng.randint(0, 0xFFFF), rng.randint(0, 0xFFFF), rng.randint(0, 0xFFFF), rng.randint(0, 0xFFFF))
+    # 2. Textured quads (0x14 bytes each)
+    n_ft4 = rng.choice([0, rng.randint(1, 3)])
+    faces += struct.pack("<hh", n_ft4, 0)
+    for _ in range(n_ft4):
+        i0, i1, i2, i3 = rng.randint(0, nv - 1), rng.randint(0, nv - 1), rng.randint(0, nv - 1), rng.randint(0, nv - 1)
+        faces += struct.pack("<4h6H", i0 * 8, i1 * 8, i2 * 8, i3 * 8, rng.randint(0, 0xFFFF), rng.randint(0, 0xFFFF), rng.randint(0, 0xFFFF), rng.randint(0, 0xFFFF), rng.randint(0, 0xFFFF), rng.randint(0, 0xFFFF))
+    # 3. Shaded tris (POLY_G3: 0x14 bytes each: 4xh + 3xI colors)
+    n_f3 = rng.choice([0, rng.randint(1, 3)])
+    if sampler_legacy:
+        faces += struct.pack("<I", n_f3)
+    else:
+        faces += struct.pack("<hh", n_f3, 0)
+    for _ in range(n_f3):
+        i0, i1, i2 = rng.randint(0, nv - 1), rng.randint(0, nv - 1), rng.randint(0, nv - 1)
+        faces += struct.pack("<4h3I", i0 * 8, i1 * 8, i2 * 8, 0, rng.randint(0, 0xFFFFFF), rng.randint(0, 0xFFFFFF), rng.randint(0, 0xFFFFFF))
+    # 4. Shaded quads (POLY_G4: 0x18 bytes each: 4xh + 4xI colors)
+    n_f4 = rng.choice([0, rng.randint(1, 3)])
+    faces += struct.pack("<I", n_f4)
+    for _ in range(n_f4):
+        i0, i1, i2, i3 = rng.randint(0, nv - 1), rng.randint(0, nv - 1), rng.randint(0, nv - 1), rng.randint(0, nv - 1)
+        faces += struct.pack("<4h4I", i0 * 8, i1 * 8, i2 * 8, i3 * 8, rng.randint(0, 0xFFFFFF), rng.randint(0, 0xFFFFFF), rng.randint(0, 0xFFFFFF), rng.randint(0, 0xFFFFFF))
+
+    model = struct.pack("<I", len(vtx)) + bytes(vtx) + bytes(faces)
+    n_total = n_ft3 + n_ft4 + n_f3 + n_f4
+    offs = b"".join(struct.pack("<4h", rng.randint(-400, 400), rng.randint(-400, 400), rng.randint(-400, 400), 0) for _ in range(max(n_total, 1))) if with_offsets else b""
+    return model, offs
+
+
+def verify_battle_models(trials, seed, version="PREVIEWS"):
+    rng = random.Random(seed)
+    res = []
+    flips = [
+        ROOT / f"nonmatching/{version}/battle/BattleModelFlipR11R21R31.c",
+        ROOT / f"nonmatching/{version}/battle/BattleModelFlipR12R22R32.c",
+        ROOT / f"nonmatching/{version}/battle/BattleModelFlipR13R23R33.c",
+    ]
+    # 1. BattleModelAddPrims (battle_draw.s)
+    base = 0x800D2E4C if version == "PREVIEWS" else 0x800B4230
+    trace = set()
+    with tempfile.TemporaryDirectory() as td:
+        a_bin, a_sym = assemble_and_link(ROOT / f"src/{version}/overlays/battle/battle_draw.s", td, base_addr=base)
+        c_syms = {"g_BattleTrianglesTested": a_sym["g_BattleTrianglesTested"]} if version == "PREVIEWS" else {}
+        c_bin, c_sym = compile_and_link_many([ROOT / f"nonmatching/{version}/battle/BattleModelAddPrims.c"] + flips, td, version=version, base_addr=0x80020000, syms=c_syms)
+        for t in range(trials):
+            m1, m2 = PSXMemory(), PSXMemory()
+            m1.write_bytes(base, a_bin)
+            m2.write_bytes(0x80020000, c_bin)
+            g = random_gte(rng)
+            # Mix close/behind/off-screen/on-screen/far to hit all 4 clip edges, FLAG, and OTZ bounds
+            mode = t % 8
+            if mode == 0:
+                g.cr[5], g.cr[6], g.cr[7] = u32(-4500), u32(0), u32(1000)
+            elif mode == 1:
+                g.cr[5], g.cr[6], g.cr[7] = u32(4500), u32(0), u32(1000)
+            elif mode == 2:
+                g.cr[5], g.cr[6], g.cr[7] = u32(0), u32(-4500), u32(1000)
+            elif mode == 3:
+                g.cr[5], g.cr[6], g.cr[7] = u32(0), u32(4500), u32(1000)
+            else:
+                g.cr[5] = u32(rng.choice([0, rng.randint(-1500, 1500), -3000, 3000]))
+                g.cr[6] = u32(rng.choice([0, rng.randint(-1500, 1500), -3000, 3000]))
+                g.cr[7] = u32(rng.choice([rng.randint(-400, 200), rng.randint(300, 3000), rng.randint(12000, 30000)]))
+            g1, g2 = clone_gte(g), clone_gte(g)
+            model, _ = _make_battle_model(rng, with_offsets=False, sampler_legacy=(version == "SAMPLER"))
+            model_addr, desc_addr, prim_addr, ot_addr = 0x80060000, 0x80064000, 0x80070000, 0x80080000
+            flags = rng.choice([0, 1, 2, 4, 7, 8, 0x20, 0x40, 0x80, 0x100, 0x200, 0x220, 0x2E8, rng.randint(0, 0x3FF)])
+            depth = rng.choice([0, 1, 2, 4, 8, 12, 13, 14])
+            ot_init = b"".join(struct.pack("<I", 0x00FFFFFF) for _ in range(0x1002))
+            for m in (m1, m2):
+                m.write_bytes(model_addr, model)
+                m.write_bytes(ot_addr, ot_init)
+            if version == "PREVIEWS":
+                desc = struct.pack("<IiHHHH", model_addr, flags, rng.randint(0, 0xFFFF), rng.randint(0, 0xFF), rng.randint(0, 0x1FF), rng.randint(0, 0xFFFF))
+                for m in (m1, m2):
+                    m.write_bytes(desc_addr, desc)
+                    m.write32(a_sym["g_BattleTrianglesTested"], 0)
+                r1 = call_fn(m1, g1, a_sym["BattleModelAddPrims"], (desc_addr, ot_addr, depth, prim_addr), branch_trace=trace)
+                r2 = call_fn(m2, g2, c_sym["BattleModelAddPrims"], (desc_addr, ot_addr, depth, prim_addr))
+                assert m1.read32(a_sym["g_BattleTrianglesTested"]) == m2.read32(a_sym["g_BattleTrianglesTested"]), f"PREVIEWS stats mismatch trial {t}"
+            else:
+                seen_addr, drawn_addr = 0x80064100, 0x80064104
+                fog = rng.choice([0, rng.randint(1, 0x1000)])
+                clut_add = rng.randint(0, 0xFFFF)
+                args = (model_addr, ot_addr, depth, prim_addr, flags, fog, clut_add, seen_addr, drawn_addr)
+                r1 = call_fn(m1, g1, a_sym["BattleModelAddPrims"], args, branch_trace=trace)
+                r2 = call_fn(m2, g2, c_sym["BattleModelAddPrims"], args)
+                assert m1.read32(seen_addr) == m2.read32(seen_addr) and m1.read32(drawn_addr) == m2.read32(drawn_addr), f"SAMPLER seen/drawn mismatch trial {t}"
+            assert r1 == r2, f"{version}/BattleModelAddPrims ret mismatch trial {t}: 0x{r1:X} vs 0x{r2:X}"
+            drawn = r1 - prim_addr
+            if drawn > 0:
+                assert m1.read_bytes(prim_addr, drawn) == m2.read_bytes(prim_addr, drawn), f"{version}/BattleModelAddPrims prim mismatch trial {t}"
+                assert m1.read_bytes(ot_addr, 0x1002 * 4) == m2.read_bytes(ot_addr, 0x1002 * 4), f"{version}/BattleModelAddPrims OT mismatch trial {t}"
+        e_addr = a_sym["BattleModelFlipR11R21R31"]
+        res.append(f"{version}/battle/BattleModelAddPrims(+Clip): {trials} trials OK | {summarize_coverage(f'{version}/BattleModelAddPrims', a_bin, base, trace, start_addr=base, end_addr=e_addr)}")
+
+    # 2. battle_draw2.s (PREVIEWS: BattleModelAddPrimsMoved; SAMPLER: BattleModelAddPrims2 + BattleModelAddPrimsMoved)
+    base2 = 0x800D81B4 if version == "PREVIEWS" else 0x800B92D0
+    trace2 = set()
+    with tempfile.TemporaryDirectory() as td:
+        a_bin, a_sym = assemble_and_link(ROOT / f"src/{version}/overlays/battle/battle_draw2.s", td, base_addr=base2)
+        fn_list = [("BattleModelAddPrimsMoved", True)] if version == "PREVIEWS" else [("BattleModelAddPrims2", False), ("BattleModelAddPrimsMoved", True)]
+        for fn, with_offs in fn_list:
+            c_bin, c_sym = compile_and_link(ROOT / f"nonmatching/{version}/battle/{fn}.c", td, version=version, base_addr=0x80020000)
+            for t in range(trials):
+                m1, m2 = PSXMemory(), PSXMemory()
+                m1.write_bytes(base2, a_bin)
+                m2.write_bytes(0x80020000, c_bin)
+                g = random_gte(rng)
+                mode = t % 8
+                if mode == 0:
+                    g.cr[5], g.cr[6], g.cr[7] = u32(-4500), u32(0), u32(1000)
+                elif mode == 1:
+                    g.cr[5], g.cr[6], g.cr[7] = u32(4500), u32(0), u32(1000)
+                elif mode == 2:
+                    g.cr[5], g.cr[6], g.cr[7] = u32(0), u32(-4500), u32(1000)
+                elif mode == 3:
+                    g.cr[5], g.cr[6], g.cr[7] = u32(0), u32(4500), u32(1000)
+                else:
+                    g.cr[5] = u32(rng.choice([0, rng.randint(-1500, 1500), -3000, 3000]))
+                    g.cr[6] = u32(rng.choice([0, rng.randint(-1500, 1500), -3000, 3000]))
+                    g.cr[7] = u32(rng.choice([rng.randint(-400, 200), rng.randint(300, 3000), rng.randint(12000, 30000)]))
+                g1, g2 = clone_gte(g), clone_gte(g)
+                model, offs = _make_battle_model(rng, with_offsets=with_offs)
+                model_addr, offs_addr, desc_addr, prim_addr, ot_addr = 0x80060000, 0x80063000, 0x80064000, 0x80070000, 0x80080000
+                flags = rng.choice([0, 8, 0x20, 0x40, 0x80, 0x100, 0x200, 0x220, 0x2E8, rng.randint(0, 0x3FF)])
+                depth = rng.choice([0, 1, 2, 4, 8, 12, 13, 14])
+                if with_offs:
+                    desc = struct.pack("<IiHHHHI", model_addr, flags, rng.randint(0, 0xFFFF), rng.randint(0, 0xFF), rng.randint(0, 0x1FF), rng.randint(0, 0xFFFF), offs_addr)
+                else:
+                    desc = struct.pack("<IiHHHH", model_addr, flags, rng.randint(0, 0xFFFF), rng.randint(0, 0xFF), rng.randint(0, 0x1FF), rng.randint(0, 0xFFFF))
+                ot_init = b"".join(struct.pack("<I", 0x00FFFFFF) for _ in range(0x1002))
+                for m in (m1, m2):
+                    m.write_bytes(model_addr, model)
+                    if with_offs:
+                        m.write_bytes(offs_addr, offs)
+                    m.write_bytes(desc_addr, desc)
+                    m.write_bytes(ot_addr, ot_init)
+                r1 = call_fn(m1, g1, a_sym[fn], (desc_addr, ot_addr, depth, prim_addr), branch_trace=trace2)
+                r2 = call_fn(m2, g2, c_sym[fn], (desc_addr, ot_addr, depth, prim_addr))
+                assert r1 == r2, f"{version}/{fn} ret mismatch trial {t}: 0x{r1:X} vs 0x{r2:X}"
+                drawn = r1 - prim_addr
+                if drawn > 0:
+                    assert m1.read_bytes(prim_addr, drawn) == m2.read_bytes(prim_addr, drawn), f"{version}/{fn} prim mismatch trial {t}"
+                    assert m1.read_bytes(ot_addr, 0x1002 * 4) == m2.read_bytes(ot_addr, 0x1002 * 4), f"{version}/{fn} OT mismatch trial {t}"
+        res.append(f"{version}/battle/battle_draw2(+Clip): {len(fn_list)} fn(s) x {trials} trials OK | {summarize_coverage(f'{version}/battle_draw2', a_bin, base2, trace2)}")
+    return "\n".join(res)
+
+
+def verify_field(trials, seed, version="PREVIEWS"):
+    rng = random.Random(seed)
+    res = []
+    if version == "PREVIEWS":
+        base = 0x800ADC5C
+        syms = {
+            "g_FieldCurrentRenderData": 0x80050000,
+            "g_FieldPrimitiveBufferIndex": 0x80050004,
+            "g_FieldSinCosTable": 0x80054000,
+        }
+        trace = set()
+        with tempfile.TemporaryDirectory() as td:
+            a_bin, a_sym = assemble_and_link(ROOT / "src/PREVIEWS/overlays/field/field_model_draw.s", td, base_addr=base, syms=syms)
+            c_bin, c_sym = compile_and_link_many(
+                [
+                    ROOT / "nonmatching/PREVIEWS/field/FieldModelPrepareRender.c",
+                    ROOT / "nonmatching/PREVIEWS/field/FieldModelAddToRender.c",
+                    ROOT / "nonmatching/PREVIEWS/field/FieldModelAnimCalcMtrxs.c",
+                ],
+                td, version="PREVIEWS", base_addr=0x80020000, syms=syms,
+            )
+
+            # 1. FieldModelPrepareRender + FieldModelAddToRender
+            for t in range(trials):
+                m1, m2 = PSXMemory(), PSXMemory()
+                m1.write_bytes(base, a_bin)
+                m2.write_bytes(0x80020000, c_bin)
+                g = random_gte(rng)
+                g.cr[7] = u32(rng.randint(300, 8000))
+                g1, g2 = clone_gte(g), clone_gte(g)
+
+                model_addr, mdata_addr, mats_addr, pkt_addr, render_addr, ot_addr = 0x80060000, 0x80061000, 0x80065000, 0x80070000, 0x80066000, 0x80080000
+                visible = 0 if t % 20 == 0 else 1
+                parent_id = -1 if t % 3 == 0 else 0
+                nparts = rng.randint(0, 3)
+                # Build matrices (bone 0..3)
+                mats = bytearray()
+                for _ in range(4):
+                    mats += struct.pack("<9hh3i", *(rng.randint(-4096, 4096) for _ in range(9)), 0, rng.randint(-500, 500), rng.randint(-500, 500), rng.choice([rng.randint(-400, 100), rng.randint(500, 4000), rng.randint(15000, 35000)]))
+                # Build modelData: parts[nparts] at offset 0, followed by per-part vertex/poly data
+                parts_size = nparts * 0x20
+                data_cur = parts_size
+                mdata = bytearray(0x2000)
+                pkt_off = 0
+                for pi in range(nparts):
+                    pvis = 0 if rng.random() < 0.15 else 1
+                    bone = rng.randint(0, 3)
+                    vcount = rng.choice([0, 1, 2, 3, rng.randint(4, 9)])
+                    c_gt4 = rng.choice([0, 1, 2]) if vcount >= 4 else 0
+                    c_gt3 = rng.choice([0, 1, 2]) if vcount >= 3 else 0
+                    c_ft4 = rng.choice([0, 1, 2]) if vcount >= 4 else 0
+                    c_ft3 = rng.choice([0, 1, 2]) if vcount >= 3 else 0
+                    c_f3 = rng.choice([0, 1, 2]) if vcount >= 3 else 0
+                    c_f4 = rng.choice([0, 1, 2]) if vcount >= 4 else 0
+                    c_g3 = rng.choice([0, 1, 2]) if vcount >= 3 else 0
+                    c_g4 = rng.choice([0, 1, 2]) if vcount >= 4 else 0
+                    counts0 = c_gt4 | (c_gt3 << 8) | (c_ft4 << 16) | (c_ft3 << 24)
+                    counts1 = c_f3 | (c_f4 << 8) | (c_g3 << 16) | (c_g4 << 24)
+                    part_data_addr = mdata_addr + data_cur
+                    # Vertices: vcount * 8 bytes
+                    for _ in range(vcount):
+                        struct.pack_into("<4h", mdata, data_cur, rng.randint(-600, 600), rng.randint(-600, 600), rng.randint(-600, 600), 0)
+                        data_cur += 8
+                    # Poly index words (4 bytes each, 1 byte per vertex index)
+                    for cnt in (c_gt4, c_gt3, c_ft4, c_ft3, c_f3, c_f4, c_g3, c_g4):
+                        for _ in range(cnt):
+                            idxs = [rng.randint(0, max(vcount - 1, 0)) for _ in range(4)]
+                            struct.pack_into("<4B", mdata, data_cur, *idxs)
+                            data_cur += 4
+                    pkt_size = (c_gt4 * 52 + c_gt3 * 40 + c_ft4 * 40 + c_ft3 * 32 + c_f3 * 16 + c_f4 * 20 + c_g3 * 28 + c_g4 * 36)
+                    p_addr = pkt_addr + pkt_off
+                    pkt_off += pkt_size * 2 + 16
+                    struct.pack_into("<BBBBII10sHII", mdata, pi * 0x20, pvis, bone, vcount, 0, counts0, counts1, b"\x00" * 10, pkt_size, part_data_addr, p_addr)
+
+                info = visible | ((parent_id & 0xFF) << 8) | (4 << 16) | (nparts << 24)
+                model_hdr = struct.pack("<I20sHHII", info, b"\x00" * 20, 0, 0, mdata_addr, mats_addr)
+                buf_idx = rng.randint(0, 1)
+                render_data = struct.pack("<2I", ot_addr, 0)
+                pkts_init = b"".join(struct.pack("<I", 0x06000000) for _ in range((pkt_off + 4) // 4))
+                ot_init = b"".join(struct.pack("<I", 0x00FFFFFF) for _ in range(0x1002))
+                for m in (m1, m2):
+                    m.write_bytes(model_addr, model_hdr)
+                    m.write_bytes(mdata_addr, mdata[:data_cur])
+                    m.write_bytes(mats_addr, mats)
+                    m.write_bytes(pkt_addr, pkts_init)
+                    m.write_bytes(render_addr, render_data)
+                    m.write_bytes(ot_addr, ot_init)
+                    m.write32(0x80050000, render_addr)
+                    m.write8(0x80050004, buf_idx)
+                call_fn(m1, g1, a_sym["FieldModelPrepareRender"], (model_addr,), branch_trace=trace)
+                call_fn(m2, g2, c_sym["FieldModelPrepareRender"], (model_addr,))
+                assert m1.read_bytes(pkt_addr, pkt_off) == m2.read_bytes(pkt_addr, pkt_off), f"PREVIEWS FieldModelPrepare/Add pkt mismatch trial {t}"
+                assert m1.read_bytes(ot_addr, 0x1002 * 4) == m2.read_bytes(ot_addr, 0x1002 * 4), f"PREVIEWS FieldModelPrepare/Add OT mismatch trial {t}"
+
+            # 2. FieldModelAnimCalcMtrxs
+            for t in range(trials):
+                m1, m2 = PSXMemory(), PSXMemory()
+                m1.write_bytes(base, a_bin)
+                m2.write_bytes(0x80020000, c_bin)
+                g1, g2 = random_gte(rng), random_gte(rng)
+                g2 = clone_gte(g1)
+                model_addr, cam_addr, mdata_addr, anim_data_addr, mats_addr = 0x80060000, 0x80060100, 0x80061000, 0x80062000, 0x80065000
+                visible = 0 if t % 20 == 0 else 1
+                nbones = rng.choice([0, rng.randint(1, 4)])
+                nframes = rng.randint(2, 6)
+                frame = rng.randint(0, nframes - 1)
+                # Build sin/cos table (256 s32 pairs or s16 pairs — 0x400 bytes)
+                sincos = struct.pack("<256i", *(rng.randint(-4096, 4096) for _ in range(256)))
+                # Build modelData: bones[nbones] (4B each) + anim at offset 0x20
+                mdata = bytearray(0x80)
+                for bi in range(nbones):
+                    length = rng.randint(-400, 400)
+                    parent = -1 if bi == 0 else rng.randint(-1, bi - 1)
+                    has_part = rng.randint(0, 1)
+                    struct.pack_into("<hbb", mdata, bi * 4, length, parent, has_part)
+                # FieldModelAnimation at mdata+0x20: frameCount, boneCount, trCnt, stCnt, rotCnt, transOff, staticOff, rotOff, data
+                tracks_off = 4
+                trans_off = 4 + nbones * 4
+                static_off = trans_off + 32 * nframes
+                rot_off = static_off + 32
+                struct.pack_into("<HBBBBHHHI", mdata, 0x20, nframes, nbones, 3, 3, 3, trans_off, static_off, rot_off, anim_data_addr)
+                adata = bytearray(rot_off + 32 * nframes + 32)
+                for bi in range(nbones):
+                    # track word: bits for animated/static channels
+                    rx = rng.choice([0, 0x80 | rng.randint(0, 2)])
+                    ry = rng.choice([0, 0x80 | rng.randint(0, 2)])
+                    rz = rng.choice([0, 0x80 | rng.randint(0, 2)])
+                    tr = rng.choice([0, rng.randint(0, 3), 0x80 | rng.randint(0, 3)])
+                    struct.pack_into("<4B", adata, tracks_off + bi * 4, rx, ry, rz, tr)
+                for off in range(trans_off, len(adata) - 1, 2):
+                    struct.pack_into("<h", adata, off, rng.randint(-512, 512))
+                cam = struct.pack("<9hh3i", *(rng.randint(-4096, 4096) for _ in range(9)), 0, rng.randint(-500, 500), rng.randint(-500, 500), rng.randint(500, 4000))
+                model_hdr = struct.pack("<BBBBBBBB3iBBhHHII", visible, 0, nbones, nbones, 1, rng.randint(0, 255), rng.randint(0, 255), rng.randint(0, 255), rng.randint(-500, 500), rng.randint(-500, 500), rng.randint(-500, 500), 0, 0, 0x1000, 0, 0x20, mdata_addr, mats_addr)
+                scr_flags = rng.randint(0, 3)
+                for m in (m1, m2):
+                    m.write_bytes(0x80054000, sincos)
+                    m.write_bytes(model_addr, model_hdr)
+                    m.write_bytes(cam_addr, cam)
+                    m.write_bytes(mdata_addr, mdata)
+                    m.write_bytes(anim_data_addr, adata)
+                    m.write32(0x1F800000, scr_flags)
+                call_fn(m1, g1, a_sym["FieldModelAnimCalcMtrxs"], (model_addr, cam_addr, 0, frame), branch_trace=trace)
+                call_fn(m2, g2, c_sym["FieldModelAnimCalcMtrxs"], (model_addr, cam_addr, 0, frame))
+                assert m1.read_bytes(mats_addr, max(nbones, 1) * 32) == m2.read_bytes(mats_addr, max(nbones, 1) * 32), f"PREVIEWS FieldModelAnimCalcMtrxs mats mismatch trial {t}"
+            res.append(f"PREVIEWS/field/field_model_draw: 3 functions x {trials} trials OK | {summarize_coverage('PREVIEWS/field_model_draw', a_bin, base, trace)}")
+    else:
+        base = 0x800A6880
+        syms = {"g_KawaiState": 0x80050000, "D_800B98B8": 0x80050050}
+        trace = set()
+        with tempfile.TemporaryDirectory() as td:
+            a_bin, a_sym = assemble_and_link(ROOT / "src/SAMPLER/overlays/field/field_model_draw.s", td, base_addr=base, syms=syms)
+            c_bin, c_sym = compile_and_link_many(
+                [
+                    ROOT / "nonmatching/SAMPLER/field/FieldModelPrepareRender.c",
+                    ROOT / "nonmatching/SAMPLER/field/FieldModelAddToRender.c",
+                ],
+                td, version="SAMPLER", base_addr=0x80020000, syms=syms,
+            )
+            for t in range(trials):
+                m1, m2 = PSXMemory(), PSXMemory()
+                m1.write_bytes(base, a_bin)
+                m2.write_bytes(0x80020000, c_bin)
+                g = random_gte(rng)
+                g.cr[7] = u32(rng.randint(300, 8000))
+                g1, g2 = clone_gte(g), clone_gte(g)
+                model_addr, parts_addr, mats_addr, data_addr, pkt_addr, render_addr, ot_addr = 0x80060000, 0x80061000, 0x80065000, 0x80062000, 0x80070000, 0x80066000, 0x80080000
+                active = 0 if t % 20 == 0 else 1
+                parent_id = -1 if t % 3 == 0 else 0
+                nparts = rng.randint(0, 3)
+                mats = b"".join(struct.pack("<9hh3i", *(rng.randint(-4096, 4096) for _ in range(9)), 0, rng.randint(-500, 500), rng.randint(-500, 500), rng.choice([rng.randint(-400, 100), rng.randint(500, 4000), rng.randint(15000, 35000)])) for _ in range(4))
+                parts = bytearray(nparts * 0x44)
+                dcur = 0
+                dbuf = bytearray(0x2000)
+                pkt_off = 0
+                for pi in range(nparts):
+                    pvis = 0 if rng.random() < 0.15 else 1
+                    bone = rng.randint(0, 3)
+                    vcount = rng.choice([0, 1, 2, 3, rng.randint(4, 9)])
+                    v_addr = data_addr + dcur
+                    for _ in range(vcount):
+                        struct.pack_into("<4h", dbuf, dcur, rng.randint(-600, 600), rng.randint(-600, 600), rng.randint(-600, 600), 0)
+                        dcur += 8
+                    counts = [rng.choice([0, 1, 2]) if vcount >= (4 if k >= 4 else 3) else 0 for k in range(8)]
+                    p_addrs = []
+                    for cnt in counts:
+                        p_addrs.append(data_addr + dcur)
+                        for _ in range(cnt):
+                            idxs = [rng.randint(0, max(vcount - 1, 0)) for _ in range(4)]
+                            struct.pack_into("<4B", dbuf, dcur, *idxs)
+                            dcur += 4
+                    pkt_size = counts[0]*16 + counts[1]*28 + counts[2]*32 + counts[3]*40 + counts[4]*20 + counts[5]*36 + counts[6]*40 + counts[7]*52 + 16
+                    pkt0 = pkt_addr + pkt_off
+                    pkt1 = pkt0 + pkt_size
+                    pkt_off += pkt_size * 2
+                    # Part: u16 vertCount; u16 numF3,numG3,numFT3,numGT3,numF4,numG4,numFT4,numGT4; s16 bone; u16 visible; u8 pad[2]; u8* verts; 8*u32* polys; u8* packets[2]
+                    struct.pack_into("<9HhhH11I", parts, pi * 0x44, vcount, *counts, bone, pvis, 0, v_addr, *p_addrs, pkt0, pkt1)
+                model_hdr = struct.pack("<HhH26sII", active, parent_id, nparts, b"\x00" * 26, parts_addr, mats_addr)
+                buf_idx = rng.randint(0, 1)
+                render_data = struct.pack("<2I", ot_addr, 0)
+                pkts_init = b"".join(struct.pack("<I", 0x06000000) for _ in range((pkt_off + 4) // 4))
+                ot_init = b"".join(struct.pack("<I", 0x00FFFFFF) for _ in range(0x1002))
+                for m in (m1, m2):
+                    m.write_bytes(model_addr, model_hdr)
+                    m.write_bytes(parts_addr, parts)
+                    m.write_bytes(mats_addr, mats)
+                    m.write_bytes(data_addr, dbuf[:dcur])
+                    m.write_bytes(pkt_addr, pkts_init)
+                    m.write_bytes(render_addr, render_data)
+                    m.write_bytes(ot_addr, ot_init)
+                    m.write8(0x80050000, buf_idx)
+                    m.write32(0x80050050, render_addr)
+                call_fn(m1, g1, a_sym["FieldModelPrepareRender"], (model_addr,), branch_trace=trace)
+                call_fn(m2, g2, c_sym["FieldModelPrepareRender"], (model_addr,))
+                assert m1.read_bytes(pkt_addr, pkt_off) == m2.read_bytes(pkt_addr, pkt_off), f"SAMPLER FieldModelPrepare/Add pkt mismatch trial {t}"
+                assert m1.read_bytes(ot_addr, 0x1002 * 4) == m2.read_bytes(ot_addr, 0x1002 * 4), f"SAMPLER FieldModelPrepare/Add OT mismatch trial {t}"
+            res.append(f"SAMPLER/field/field_model_draw: 2 functions x {trials} trials OK | {summarize_coverage('SAMPLER/field_model_draw', a_bin, base, trace)}")
+    return "\n".join(res)
 
 
 def main():
@@ -1055,6 +1741,15 @@ def main():
         lambda: verify_highway(args.trials, args.seed + 2),
         lambda: verify_jet(args.trials, args.seed + 3),
         lambda: verify_world(args.trials, args.seed + 4),
+        lambda: verify_main_misc(args.trials, args.seed + 5),
+        lambda: verify_battle_flips(args.trials, args.seed + 6, "PREVIEWS"),
+        lambda: verify_battle_flips(args.trials, args.seed + 7, "SAMPLER"),
+        lambda: verify_battle_sprites(args.trials, args.seed + 8, "PREVIEWS"),
+        lambda: verify_battle_sprites(args.trials, args.seed + 9, "SAMPLER"),
+        lambda: verify_battle_models(args.trials, args.seed + 10, "PREVIEWS"),
+        lambda: verify_battle_models(args.trials, args.seed + 11, "SAMPLER"),
+        lambda: verify_field(args.trials, args.seed + 12, "PREVIEWS"),
+        lambda: verify_field(args.trials, args.seed + 13, "SAMPLER"),
     ):
         print(fn(), flush=True)
 

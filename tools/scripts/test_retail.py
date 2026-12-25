@@ -1848,17 +1848,26 @@ class NonmatchingEquivalenceTest(unittest.TestCase):
         g.exec_cmd(0x4B58002D)
         self.assertEqual(g.read_dr(7), (0x0555 * 900) >> 12)
 
-    def test_23_asm_functions_equiv_smoke(self):
+    def test_nonmatching_equiv_smoke(self):
         import verify_nonmatching_equiv as vne
 
         root = Path(__file__).resolve().parents[2]
         if not (root / "tools/old-gcc/cc1").exists() or not shutil.which("mipsel-linux-gnu-as"):
             self.skipTest("no compiler or cross binutils")
-        vne.verify_lzss(10, 20261225, "PREVIEWS")
-        vne.verify_lzss(10, 20261226, "SAMPLER")
-        vne.verify_highway(10, 20261227)
-        vne.verify_jet(10, 20261228)
-        vne.verify_world(10, 20261229)
+        vne.verify_lzss(5, 20261225, "PREVIEWS")
+        vne.verify_lzss(5, 20261226, "SAMPLER")
+        vne.verify_highway(5, 20261227)
+        vne.verify_jet(5, 20261228)
+        vne.verify_world(5, 20261229)
+        vne.verify_main_misc(5, 20261230)
+        vne.verify_battle_flips(5, 20261231, "PREVIEWS")
+        vne.verify_battle_flips(5, 20261232, "SAMPLER")
+        vne.verify_battle_sprites(5, 20261233, "PREVIEWS")
+        vne.verify_battle_sprites(5, 20261234, "SAMPLER")
+        vne.verify_battle_models(5, 20261235, "PREVIEWS")
+        vne.verify_battle_models(5, 20261236, "SAMPLER")
+        vne.verify_field(5, 20261237, "PREVIEWS")
+        vne.verify_field(5, 20261238, "SAMPLER")
 
 
 if __name__ == "__main__":
