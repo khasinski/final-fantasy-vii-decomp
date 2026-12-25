@@ -313,7 +313,7 @@ void SysCalcTotalLureGilPreempVal(void) {
         if (Savemap.partyID[i] != CHAR_EMPTY) {
             party_char = SysGetPartyPlayerStructureAddressByPartyId(i);
             g_GilRate += party_char->gilBonus;
-            encounterUp += party_char->encounterRate;
+            encounterUp += party_char->encounterUpRate;
             encounterDown += party_char->encounterDownRate;
             g_ChocoboRate += party_char->chocoboChance;
             g_PreemptiveRate += party_char->preemptiveChance;
@@ -435,10 +435,10 @@ void SysInitPlayerStatFromMateria(s32 slot) {
     }
     SysSortMagicInUnitStructure(partyId);
     for (i = MAGIC_START; i < SUMMON_END; i++) {
-        if (party_char->enabledMagic[i].costModifier & MATERIA_EFFECT_POWER) {
+        if (party_char->enabledMagic[i].materiaEffectFlags & MATERIA_EFFECT_POWER) {
             mpCost = party_char->enabledMagic[i].mpCost +
                      (party_char->enabledMagic[i].mpCost *
-                          ((party_char->enabledMagic[i].costModifier & MATERIA_EFFECT_POWER) >> 5) / 10 +
+                          ((party_char->enabledMagic[i].materiaEffectFlags & MATERIA_EFFECT_POWER) >> 5) / 10 +
                       1);
             if (mpCost > 255) {
                 mpCost = 255;
@@ -694,7 +694,7 @@ static void SysAddPairMasterMateriaWithCounter(u8 stars, u8 battleCommand) {
     }
     party_char->enabledCounters[enabled_counter_count].counterType = counter_type_base + counter_type_offset;
     party_char->enabledCounters[enabled_counter_count].battleCommand = battleCommand;
-    party_char->enabledCounters[enabled_counter_count++].materiaAttribute = support_attributes[stars - 1];
+    party_char->enabledCounters[enabled_counter_count++].chanceOrUses = support_attributes[stars - 1];
 }
 
 static void SysAddPairCommandWithCounter(u8 stars, u8 materiaId, s32 ap) {
@@ -715,7 +715,7 @@ static void SysAddPairCommandWithCounter(u8 stars, u8 materiaId, s32 ap) {
             party_char->enabledCounters[enabled_counter_count].counterType = counter_type_base + counter_type_offset;
             party_char->enabledCounters[enabled_counter_count].battleCommand =
                 g_MateriaData[materiaId].materiaAttributes[0];
-            party_char->enabledCounters[enabled_counter_count++].materiaAttribute = support_attributes[stars - 1];
+            party_char->enabledCounters[enabled_counter_count++].chanceOrUses = support_attributes[stars - 1];
         }
         break;
     }
@@ -725,7 +725,7 @@ static void SysAddPairCommandWithCounter(u8 stars, u8 materiaId, s32 ap) {
         party_char->enabledCounters[enabled_counter_count].counterType = counter_type_base + counter_type_offset;
         party_char->enabledCounters[enabled_counter_count].battleCommand =
             g_MateriaData[materiaId].materiaAttributes[1];
-        party_char->enabledCounters[enabled_counter_count++].materiaAttribute = support_attributes[stars - 1];
+        party_char->enabledCounters[enabled_counter_count++].chanceOrUses = support_attributes[stars - 1];
     }
 }
 
@@ -740,7 +740,7 @@ static void SysAddPairMagicWithMagicCounter(u8 stars, u8 materiaId, s32 ap) {
             party_char->enabledCounters[enabled_counter_count].counterType = counter_type_base + counter_type_offset;
             party_char->enabledCounters[enabled_counter_count].battleCommand =
                 g_MateriaData[materiaId].materiaAttributes[count - 1];
-            party_char->enabledCounters[enabled_counter_count++].materiaAttribute = support_attributes[stars - 1];
+            party_char->enabledCounters[enabled_counter_count++].chanceOrUses = support_attributes[stars - 1];
         }
         break;
     }
@@ -753,7 +753,7 @@ static void SysAddPairSummonWithMagicCounter(u8 stars, u8 materiaId, s32 ap) {
     }
     party_char->enabledCounters[enabled_counter_count].counterType = counter_type_base + counter_type_offset;
     party_char->enabledCounters[enabled_counter_count].battleCommand = g_MateriaData[materiaId].materiaAttributes[0];
-    party_char->enabledCounters[enabled_counter_count++].materiaAttribute = support_attributes[stars - 1];
+    party_char->enabledCounters[enabled_counter_count++].chanceOrUses = support_attributes[stars - 1];
 }
 
 // The attributes of a summon after the first are 1 to 5, not magic ids. With more than one star this changes
@@ -769,12 +769,12 @@ static void SysAddPairSummonWithMpTurbo(s32 stars, s32 materiaId, s32 ap) {
     turbo = stars;
     count = SysGetMateriaActivatedStars(id, ap);
     while (count > 0) {
-        costMod = party_char->enabledMagic[g_MateriaData[id].materiaAttributes[count - 1]].costModifier;
+        costMod = party_char->enabledMagic[g_MateriaData[id].materiaAttributes[count - 1]].materiaEffectFlags;
         newVal = (costMod >> 5) + turbo;
         if (newVal > MP_TURBO_MAX) {
             newVal = MP_TURBO_MAX;
         }
-        party_char->enabledMagic[g_MateriaData[id].materiaAttributes[count - 1]].costModifier = TURBO_COST(costMod, newVal);
+        party_char->enabledMagic[g_MateriaData[id].materiaAttributes[count - 1]].materiaEffectFlags = TURBO_COST(costMod, newVal);
         count--;
     }
 }
@@ -785,12 +785,12 @@ static void SysAddPairMasterSummonWithMpTurbo(u8 stars) {
     s32 newVal;
 
     for (i = 0; i < NUM_SUMMONS; i++) {
-        costMod = party_char->enabledMagic[NUM_MAGICS + i].costModifier;
+        costMod = party_char->enabledMagic[NUM_MAGICS + i].materiaEffectFlags;
         newVal = (costMod >> 5) + stars;
         if (newVal > MP_TURBO_MAX) {
             newVal = MP_TURBO_MAX;
         }
-        party_char->enabledMagic[NUM_MAGICS + i].costModifier = TURBO_COST(costMod, newVal);
+        party_char->enabledMagic[NUM_MAGICS + i].materiaEffectFlags = TURBO_COST(costMod, newVal);
     }
 }
 
@@ -802,11 +802,11 @@ static void SysAddPairMasterMagicWithMpTurbo(s32 stars) {
     for (i = 0; i < NUM_MAGICS; i++) {
         idx = SysSearchExistedMagic(i);
         if (idx != -1) {
-            newVal = (g_TempMagics[idx].costModifier >> 5) + (u8)stars;
+            newVal = (g_TempMagics[idx].materiaEffectFlags >> 5) + (u8)stars;
             if (newVal > MP_TURBO_MAX) {
                 newVal = MP_TURBO_MAX;
             }
-            (&g_TempMagics[idx])->costModifier = TURBO_COST(g_TempMagics[idx].costModifier, newVal);
+            (&g_TempMagics[idx])->materiaEffectFlags = TURBO_COST(g_TempMagics[idx].materiaEffectFlags, newVal);
         }
     }
 }
@@ -822,11 +822,11 @@ static void SysAddPairMagicWithMpTurbo(u8 stars, u8 materiaId, s32 ap) {
     while (count > 0) {
         idx = SysSearchExistedMagic(g_MateriaData[id].materiaAttributes[count - 1]);
         if (idx != -1) {
-            newVal = (g_TempMagics[idx].costModifier >> 5) + stars;
+            newVal = (g_TempMagics[idx].materiaEffectFlags >> 5) + stars;
             if (newVal > MP_TURBO_MAX) {
                 newVal = MP_TURBO_MAX;
             }
-            g_TempMagics[idx].costModifier = TURBO_COST(g_TempMagics[idx].costModifier, newVal);
+            g_TempMagics[idx].materiaEffectFlags = TURBO_COST(g_TempMagics[idx].materiaEffectFlags, newVal);
         }
         count--;
     }
@@ -895,7 +895,7 @@ static void SysAddPairFlagToSummon(u8 materiaId, s32 ap) {
     stars = SysGetMateriaActivatedStars(id, ap);
     while (stars > 0) {
         attr = g_MateriaData[id].materiaAttributes[stars - 1];
-        party_char->enabledMagic[attr].costModifier |= materia_effect_flag;
+        party_char->enabledMagic[attr].materiaEffectFlags |= materia_effect_flag;
         stars--;
     }
 }
@@ -904,7 +904,7 @@ static void SysAddPairFlagToAllSummons(void) {
     s32 i;
 
     for (i = 0; i < NUM_SUMMONS; i++) {
-        party_char->enabledMagic[NUM_MAGICS + i].costModifier |= materia_effect_flag;
+        party_char->enabledMagic[NUM_MAGICS + i].materiaEffectFlags |= materia_effect_flag;
     }
 }
 
@@ -945,7 +945,7 @@ static void SysAddPairFlagToAllMagics(void) {
     for (i = 0; i < NUM_MAGICS; i++) {
         foundIdx = SysSearchExistedMagic(i);
         if (foundIdx != -1) {
-            g_TempMagics[foundIdx].costModifier |= materia_effect_flag;
+            g_TempMagics[foundIdx].materiaEffectFlags |= materia_effect_flag;
         }
     }
 }
@@ -959,7 +959,7 @@ static void SysAddPairFlagToMagic(u8 materiaId, s32 ap) {
     for (i = stars; i > 0; i--) {
         foundIdx = SysSearchExistedMagic(g_MateriaData[materiaId].materiaAttributes[i - 1]);
         if (foundIdx != -1) {
-            g_TempMagics[foundIdx].costModifier |= materia_effect_flag;
+            g_TempMagics[foundIdx].materiaEffectFlags |= materia_effect_flag;
         }
     }
 }
@@ -1242,7 +1242,7 @@ static void SysAddMateriaCounterAttack(u8 stars, u8 materiaId) {
         if (enabled_counter_count != LEN(party_char->enabledCounters)) {
             party_char->enabledCounters[enabled_counter_count].counterType = COUNTER_ATTACK;
             party_char->enabledCounters[enabled_counter_count].battleCommand = COUNTER_ATTACK; // not read for this type
-            party_char->enabledCounters[enabled_counter_count++].materiaAttribute =
+            party_char->enabledCounters[enabled_counter_count++].chanceOrUses =
                 g_MateriaData[materiaId].materiaAttributes[stars];
         }
     } else {
@@ -1276,13 +1276,13 @@ static void SysAddMateriaAttackCommand(u8 stars, u8 materiaId) {
         info = g_MateriaInfo;
         ptr = g_MateriaData[materiaId].materiaAttributes;
         for (; i < LEN(info->attributes); i++) {
-            info->attributes[i].value = *ptr++;
-            info->attributes[i].selected = 0;
+            info->attributes[i].abilityId = *ptr++;
+            info->attributes[i].unlockedOrValue = 0;
         }
         if (info->maxStars == stars) {
-            info->attributes[stars - 2].selected = 1;
+            info->attributes[stars - 2].unlockedOrValue = 1;
         } else {
-            info->attributes[stars - 1].selected = 1;
+            info->attributes[stars - 1].unlockedOrValue = 1;
         }
         g_MateriaInfoType = MATERIA_INFO_ATTACK_COMMAND;
     }
@@ -1329,8 +1329,8 @@ static void SysAddMateriaWCommand(u8 subType, u8 id, s32 ap) {
     } else {
         g_MateriaInfoType = MATERIA_INFO_W_COMMAND;
         info = g_MateriaInfo;
-        info->attributes[0].value = g_MateriaData[id].materiaAttributes[0];
-        info->attributes[0].selected = stars;
+        info->attributes[0].abilityId = g_MateriaData[id].materiaAttributes[0];
+        info->attributes[0].unlockedOrValue = stars;
     }
 }
 
@@ -1354,8 +1354,8 @@ static void SysAddMateriaSupportCount(u8 materiaId, s32 ap) {
         return;
     }
     info = g_MateriaInfo;
-    info->attributes[0].value = g_MateriaData[materiaId].materiaAttributes[0];
-    info->attributes[0].selected = stars;
+    info->attributes[0].abilityId = g_MateriaData[materiaId].materiaAttributes[0];
+    info->attributes[0].unlockedOrValue = stars;
     switch (g_MateriaData[materiaId].materiaAttributes[0]) {
     case MATERIA_SUPPORT_FINAL_ATTACK:
         g_MateriaInfoType = MATERIA_INFO_SUPPORT;
@@ -1376,8 +1376,8 @@ static void SysAddMateriaSupportPercent(u8 materiaId, s32 ap) {
         return;
     }
     info = g_MateriaInfo;
-    info->attributes[0].value = g_MateriaData[materiaId].materiaAttributes[0];
-    info->attributes[0].selected = stars * 10;
+    info->attributes[0].abilityId = g_MateriaData[materiaId].materiaAttributes[0];
+    info->attributes[0].unlockedOrValue = stars * 10;
     switch (g_MateriaData[materiaId].materiaAttributes[0]) {
     case 0x64:
         g_MateriaInfoType = MATERIA_INFO_SUPPORT;
@@ -1560,8 +1560,8 @@ static void SysAddMateriaStatPlus(u8 id, s32 ap) {
             g_MateriaData[materiaId].materiaAttributes[stars];
     } else {
         info = g_MateriaInfo;
-        info->attributes[0].value = g_MateriaData[materiaId].materiaAttributes[0];
-        info->attributes[0].selected = g_MateriaData[materiaId].materiaAttributes[stars];
+        info->attributes[0].abilityId = g_MateriaData[materiaId].materiaAttributes[0];
+        info->attributes[0].unlockedOrValue = g_MateriaData[materiaId].materiaAttributes[stars];
         g_MateriaInfoType = MATERIA_INFO_STAT_PLUS;
     }
 }
@@ -1581,8 +1581,8 @@ static void SysAddMateriaStatValue(u8 materiaId, s32 ap) {
         g_StatPercents[g_MateriaData[materiaId].materiaAttributes[0]] += value;
     } else {
         info = g_MateriaInfo;
-        info->attributes[0].value = g_MateriaData[materiaId].materiaAttributes[0];
-        info->attributes[0].selected = value;
+        info->attributes[0].abilityId = g_MateriaData[materiaId].materiaAttributes[0];
+        info->attributes[0].unlockedOrValue = value;
         g_MateriaInfoType = MATERIA_INFO_VALUE;
     }
 }
@@ -1622,8 +1622,8 @@ static void SysAddMateriaPreEmptive(u8 materiaId, s32 ap) {
         }
     } else {
         info = g_MateriaInfo;
-        info->attributes[0].value = g_MateriaData[materiaId].materiaAttributes[0];
-        info->attributes[0].selected = stars;
+        info->attributes[0].abilityId = g_MateriaData[materiaId].materiaAttributes[0];
+        info->attributes[0].unlockedOrValue = stars;
         g_MateriaInfoType = MATERIA_INFO_PRE_EMPTIVE;
     }
 }
@@ -1659,8 +1659,8 @@ static void SysAddMateriaGilEncounter(u8 materiaId, s32 ap) {
         }
     } else {
         info = g_MateriaInfo;
-        info->attributes[0].value = g_MateriaData[materiaId].materiaAttributes[0];
-        info->attributes[0].selected = value; // bug of the original: not set for Enemy Away
+        info->attributes[0].abilityId = g_MateriaData[materiaId].materiaAttributes[0];
+        info->attributes[0].unlockedOrValue = value; // bug of the original: not set for Enemy Away
         g_MateriaInfoType = MATERIA_INFO_GIL_ENCOUNTER;
     }
 }
@@ -1717,7 +1717,7 @@ static void SysApplyFieldBonuses(void) {
         g_EncounterDownBonus = 255;
     }
     party_char->gilBonus += g_FieldBonuses[FIELD_BONUS_GIL];
-    party_char->encounterRate += g_FieldBonuses[FIELD_BONUS_ENCOUNTER];
+    party_char->encounterUpRate += g_FieldBonuses[FIELD_BONUS_ENCOUNTER];
     party_char->encounterDownRate += g_EncounterDownBonus;
     party_char->chocoboChance += g_FieldBonuses[FIELD_BONUS_CHOCOBO];
     party_char->preemptiveChance += g_FieldBonuses[FIELD_BONUS_PREEMPTIVE];
@@ -1832,8 +1832,8 @@ static void SysAddMateriaSummon(u8 materiaId, s32 ap) {
     } else {
         MateriaInfo* info = g_MateriaInfo;
 
-        info->attributes[0].value = summon - SUMMON_START;
-        info->attributes[0].selected = stars;
+        info->attributes[0].abilityId = summon - SUMMON_START;
+        info->attributes[0].unlockedOrValue = stars;
         g_MateriaInfoType = MATERIA_INFO_SUMMON;
     }
 }
@@ -1871,12 +1871,12 @@ static void SysAddMateriaMagic(u8 materiaId, s32 ap) {
         info = g_MateriaInfo;
         ptr = g_MateriaData[materiaId].materiaAttributes;
         do {
-            info->attributes[i].value = *ptr++;
-            info->attributes[i].selected = 0;
+            info->attributes[i].abilityId = *ptr++;
+            info->attributes[i].unlockedOrValue = 0;
             i++;
         } while (i < LEN(info->attributes));
         for (i = 0; i < stars; i++) {
-            info->attributes[i].selected = 1;
+            info->attributes[i].unlockedOrValue = 1;
         }
         g_MateriaInfoType = MATERIA_INFO_MAGIC;
     }
@@ -1902,14 +1902,14 @@ static void SysAddMateriaCommand(u8 materiaId, s32 ap) {
         info = g_MateriaInfo;
         ptr = g_MateriaData[materiaId].materiaAttributes;
         do {
-            info->attributes[i].value = *ptr++;
-            info->attributes[i].selected = 0;
+            info->attributes[i].abilityId = *ptr++;
+            info->attributes[i].unlockedOrValue = 0;
             i++;
         } while (i < LEN(info->attributes));
         if (info->maxStars == stars) {
-            info->attributes[stars - 2].selected = 1;
+            info->attributes[stars - 2].unlockedOrValue = 1;
         } else {
-            info->attributes[stars - 1].selected = 1;
+            info->attributes[stars - 1].unlockedOrValue = 1;
         }
         g_MateriaInfoType = MATERIA_INFO_COMMAND;
     }
@@ -2050,7 +2050,7 @@ static void SysCopyTempMagicToUnitStructure(void) {
         party_char->enabledMagic[i].allAttacksLeft = g_TempMagics[i].allCount;
         party_char->enabledMagic[i].quadraLevel = g_TempMagics[i].quadraLevel;
         party_char->enabledMagic[i].quadraAttacksLeft = g_TempMagics[i].quadCount;
-        party_char->enabledMagic[i].costModifier = g_TempMagics[i].costModifier;
+        party_char->enabledMagic[i].materiaEffectFlags = g_TempMagics[i].materiaEffectFlags;
     }
 }
 
@@ -2087,14 +2087,14 @@ static void SysInitPlayerTempStat(u8 partyId, ActiveCharacterData* chr) {
         magic->quadCount = 0;
         magic->quadraLevel = 0;
         g_TempMagics[i].allCount = 0;
-        g_TempMagics[i].costModifier = 0;
+        g_TempMagics[i].materiaEffectFlags = 0;
     }
     for (i = 0; i < NUM_MAGICS_ALL; i++) {
         chr->enabledMagic[i].id = MAGIC_NONE;
         chr->enabledMagic[i].quadraAttacksLeft = 0;
         chr->enabledMagic[i].quadraLevel = 0;
         chr->enabledMagic[i].allAttacksLeft = 0;
-        chr->enabledMagic[i].costModifier = 0;
+        chr->enabledMagic[i].materiaEffectFlags = 0;
     }
     for (i = 0; i < LEN(g_TempSummonQuadraLeft); i++) {
         g_TempSummonQuadraLeft[i] = 0;
@@ -2119,7 +2119,7 @@ static void SysInitPlayerTempStat(u8 partyId, ActiveCharacterData* chr) {
     }
     for (i = 0; i < LEN(unit->enabledCounters); i++) {
         unit = party_char;
-        unit->enabledCounters[i].materiaAttribute = 0;
+        unit->enabledCounters[i].chanceOrUses = 0;
         unit->enabledCounters[i].battleCommand = 0;
         unit->enabledCounters[i].counterType = 0;
     }
@@ -2145,7 +2145,7 @@ static void SysInitPlayerTempStat(u8 partyId, ActiveCharacterData* chr) {
     }
     g_EncounterDownBonus = 0;
     party_char->gilBonus = 0;
-    party_char->encounterRate = 0;
+    party_char->encounterUpRate = 0;
     party_char->encounterDownRate = 0;
     party_char->chocoboChance = 0;
     party_char->preemptiveChance = 0;

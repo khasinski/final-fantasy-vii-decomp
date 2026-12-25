@@ -300,7 +300,7 @@ void FieldModelAnimCalcMtrxs(FieldModel* model, MATRIX* camera, s32 animationId,
     s32 frameCount;
     s32 sinCosX;
 
-    if (model->flags) {
+    if (model->visible) {
         s32 sinX, cosX, sinY, cosY, sinZ, cosZ, sinXsinY, sinXcosY;
 
         animation = &model->animations[animationId];

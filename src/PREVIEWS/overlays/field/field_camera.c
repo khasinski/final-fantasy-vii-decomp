@@ -43,7 +43,7 @@ void FieldModelLoadAndInit(void) {
                                                         &g_FieldModelLoadOptions, FIELD_LOAD_BUFFER);
 
     for (i = 1; i < g_FieldModelData->modelCount; i++) {
-        g_FieldModelData->models[i].flags = 0;
+        g_FieldModelData->models[i].visible = 0;
     }
 
     for (i = 0; i < g_FieldModelData->modelCount; i++) {

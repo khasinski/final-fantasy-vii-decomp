@@ -727,7 +727,7 @@ s16 buffer;
                 s_DialogBlink = 0;
                 s_DialogSemiTrans = (style >> 2) & 1; // style bit 2: semi-transparent text
                 s_DialogCharsLeft = windows[i].stringLength;
-                lastLineY = SysMenuDrawDialogString(DIALOG_TEXT_X, windows[i].textScrolling + 6, windows[i].width - 3,
+                lastLineY = SysMenuDrawDialogString(DIALOG_TEXT_X, windows[i].textScrollY + 6, windows[i].width - 3,
                                                     windows[i].text);
             }
             if (windows[i].height - 3 < lastLineY + DIALOG_LINE_HEIGHT) {

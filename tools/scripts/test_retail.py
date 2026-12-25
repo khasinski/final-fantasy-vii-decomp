@@ -1642,6 +1642,109 @@ class DirectCacheTest(unittest.TestCase):
             direct.add(obj, header.stat().st_mtime_ns + 1)
             self.assertIsNone(direct.find(), "the object of another source was used")
 
+    def test_corrupt_cache_recompiled_and_replaced(self):
+        """A mismatching cached object is recompiled once; if fresh differs, both cache layers are replaced."""
+        import io
+        import shutil
+        from contextlib import redirect_stdout
+        from unittest import mock
+        import retail_match as rm
+
+        root = Path(__file__).resolve().parents[2]
+        if not (root / "tools/old-gcc/cc1").exists():
+            self.skipTest("no compiler")
+        version = "TESTCACHE"
+        try:
+          with TemporaryDirectory(dir=root / "build") as name:
+            folder = Path(os.path.relpath(name, root))
+            cache_dir = folder / "objcache"
+            src = folder / "src/retail/submar/t_cache.c"
+            src.parent.mkdir(parents=True, exist_ok=True)
+            out_dir = folder / "work"
+            origin = 0x80010000
+            good_c = "//! PSYQ=4.0\nint t_cache_fn(int a) { return a + 1; }\n"
+            bad_c = "//! PSYQ=4.0\nint t_cache_fn(int a) { return a + 99; }\n"
+
+            # Build the planted bad object first with cache off, keeping the same source filename.
+            src.write_text(bad_c)
+            with mock.patch.dict(os.environ, {"FF7D_OBJ_CACHE": ""}):
+                bad_obj = rm.compile_unit(src, version, out_dir / "bad", {"origin": origin}, b"")
+                bad_bytes = bad_obj.read_bytes()
+
+            # Build the real object with cache on so both cache layers (direct + cc.sh) are populated.
+            src.write_text(good_c)
+            with mock.patch.dict(os.environ, {"FF7D_OBJ_CACHE": str(cache_dir)}):
+                good_obj = rm.compile_unit(src, version, out_dir / "good", {"origin": origin}, b"")
+                good_bytes = good_obj.read_bytes()
+            self.assertNotEqual(good_bytes, bad_bytes)
+
+            good_text, _, _ = object_code(good_obj)
+            entry = {"size": len(good_text), "addresses": {".text": hex(origin)}}
+            linked_good = link(good_obj, entry)
+            img = folder / "main.bin"
+            img.write_bytes(linked_good)
+            sha = hashlib.sha1(linked_good).hexdigest()
+            manifest = {
+                "boot": "TEST",
+                "sha1": sha,
+                "gp": origin,
+                "modules": {"submar": {"path": str(img), "origin": origin, "size": len(linked_good), "sha1": sha}},
+            }
+            plan_path = folder / "plan.json"
+            plan_path.write_text(
+                json.dumps({"exe": sha, "modules": {"submar": sha}, "units": {str(src): entry}})
+            )
+
+            # Locate both cache layers and plant the bad object in both.
+            direct_objs = list((cache_dir / "direct").rglob("*.o"))
+            cc_objs = [p for p in cache_dir.rglob("*.o") if "direct" not in p.parts]
+            self.assertEqual(len(direct_objs), 1)
+            self.assertEqual(len(cc_objs), 1)
+            for cached in direct_objs + cc_objs:
+                cached.write_bytes(bad_bytes)
+
+            # Verify mode should detect mismatch, recompile once, replace both cache layers, warn, and pass.
+            buf = io.StringIO()
+            with (
+                mock.patch.dict(os.environ, {"FF7D_OBJ_CACHE": str(cache_dir)}),
+                mock.patch.object(rm, "address_map", return_value=plan_path),
+                mock.patch.object(rm, "listed", return_value=[]),
+                mock.patch.object(rm, "compile_ahead"),
+                mock.patch.object(rm, "match_effects"),
+                mock.patch.object(rm, "match_extra", return_value={"assembly": []}),
+                redirect_stdout(buf),
+            ):
+                rm.run(version, manifest, "verify")
+            self.assertIn("WARNING:", buf.getvalue())
+            self.assertIn(str(src), buf.getvalue())
+            self.assertEqual(direct_objs[0].read_bytes(), good_bytes)
+            self.assertEqual(cc_objs[0].read_bytes(), good_bytes)
+
+            # Genuine mismatch (disc bytes differ from fresh compile): must fail without cache warning.
+            wrong = bytes([linked_good[0] ^ 1]) + linked_good[1:]
+            img.write_bytes(wrong)
+            wrong_sha = hashlib.sha1(wrong).hexdigest()
+            manifest["sha1"] = wrong_sha
+            manifest["modules"]["submar"]["sha1"] = wrong_sha
+            plan_path.write_text(
+                json.dumps({"exe": wrong_sha, "modules": {"submar": wrong_sha}, "units": {str(src): entry}})
+            )
+            buf2 = io.StringIO()
+            with (
+                mock.patch.dict(os.environ, {"FF7D_OBJ_CACHE": str(cache_dir)}),
+                mock.patch.object(rm, "address_map", return_value=plan_path),
+                mock.patch.object(rm, "listed", return_value=[]),
+                mock.patch.object(rm, "compile_ahead"),
+                mock.patch.object(rm, "match_effects"),
+                mock.patch.object(rm, "match_extra", return_value={"assembly": []}),
+                redirect_stdout(buf2),
+            ):
+                with self.assertRaises(ValueError):
+                    rm.run(version, manifest, "verify")
+            self.assertNotIn("WARNING:", buf2.getvalue())
+        finally:
+            shutil.rmtree(root / "build" / version, ignore_errors=True)
+
 
 
 class MaspsxGpTest(unittest.TestCase):

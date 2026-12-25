@@ -40,7 +40,6 @@ RECOGNIZED = {
     "g_EraveUnusedModel1": "g_EraveUnusedRimModel",  # a ring of ground, raised between its two edges
     "g_Geki2UnusedModel1": "g_Geki2UnusedCylinderModel",  # open, as wide as the domes
     "g_HadoUnusedModel1": "g_HadoUnusedBallModel",  # the same bytes as in energy
-    "g_Hari1000UnusedModel1": "g_Hari1000NeedleModel",  # NEEDLE_MODEL of hari1000.c, in front of the picture
     "g_KnightsUnusedModel1": "g_KnightsUnusedSquareAModel",  # flat, four by four faces with a picture
     "g_KnightsUnusedModel2": "g_KnightsUnusedSquareBModel",  # the same with another picture
     "g_LamuUnusedModel1": "g_LamuUnusedStoneModel",  # the picture and palette of g_LamuStoneModel
@@ -48,7 +47,7 @@ RECOGNIZED = {
     "g_NorthernUnusedModel1": "g_NorthernUnusedGlowDiscModel",
     "g_QuasarUnusedModel1": "g_QuasarUnusedGlowDiscModel",
     "g_RivaUnusedShape1": "g_RivaUnusedTidalRestShape",  # the vertices of g_RivaTidalWaveModel itself
-    "g_SivaUnusedModel1": "g_SivaUnusedSnowflakeModel",  # the faces, picture and palette of the used one
+    "g_SivaUnusedModel1": "g_SivaUnusedIceShardModel",  # the faces, picture and palette of g_SivaIceShardModel
     "g_SlowUnusedShape1": "g_SlowUnusedClosedShape",  # the vertices of g_MagicClosedClock
     "g_SouthernUnusedModel1": "g_SouthernUnusedGlowDiscModel",  # the same bytes as in northern
     "g_TifaUnusedModel1": "g_TifaUnusedGlareModel",  # the same bytes as g_Odin1GlareModel

@@ -1095,7 +1095,7 @@
         "g_FieldPlayerScreenPos": "0x800e48fc",
         "g_FieldRenderData": "0x800e4e08",
         "g_FieldState": "0x8009ad08",
-        "g_FieldTilemap": "0x8009d95c",
+        "g_FieldTilemapP": "0x8009d95c",
         "g_FieldTriggers": "0x800717f0",
         "g_PlayerModelId": "0x800966fc",
         "g_PlayerScreenDepth": "0x800e4904",
@@ -1190,7 +1190,7 @@
         "g_FieldRenderData": "0x800e4e08",
         "g_FieldScriptsP": "0x8007ec8c",
         "g_FieldState": "0x8009ad08",
-        "g_FieldTilemap": "0x8009d95c",
+        "g_FieldTilemapP": "0x8009d95c",
         "g_FieldTriggers": "0x800717f0",
         "g_FieldTriggersP": "0x8009ae3c",
         "g_FieldWalkmeshP": "0x8009a15c",
@@ -1255,7 +1255,7 @@
         "SystemMenuRemoveHpByPartyId": "0x80025858",
         "SystemMenuRemoveMpByPartyId": "0x800259e0",
         "SystemMenuRemovePartyGold": "0x80025b68",
-        "SystemMessageSetCharName": "0x800d7c98",
+        "CopyDialogToCharName": "0x800d7c98",
         "g_AkaoBgmLanes": "0x8009a218",
         "g_AkaoCmd": "0x8009a118",
         "g_AkaoSfxLanes": "0x8009a0e4",
@@ -2346,7 +2346,7 @@
         "g_WCommandFirstTargetZone": "0x800f57d0",
         "g_WCommandStep": "0x800f3a38",
         "g_dbIndex": "0x800f84fc",
-        "g_modelScreenPos": "0x80151890"
+        "g_BattleModelScreenPos": "0x80151890"
       }
     },
     "src/retail/battle/battle_model.c": {
@@ -2508,7 +2508,7 @@
         "g_BattleWaitFlags": "0x800f9f38",
         "g_BattleWorldView": "0x800fa7d0",
         "g_cDb": "0x80151954",
-        "g_modelScreenPos": "0x80151890"
+        "g_BattleModelScreenPos": "0x80151890"
       }
     },
     "src/retail/battle/battle_queue.c": {
@@ -4857,7 +4857,7 @@
         "g_HighwayRoadUvEighths": "0x8011008c",
         "g_HighwayRoadUvHalves": "0x8010fdd8",
         "g_HighwayScratchpad": "0x80110bcc",
-        "g_HighwaySegmentYaw": "0x80116400",
+        "g_HighwayTrackTurnAcc": "0x80116400",
         "g_HighwaySpriteClut": "0x801166a4",
         "g_HighwaySpriteTPage": "0x800bd804",
         "g_HighwayTexturePage208": "0x800bd5a4",
@@ -8385,7 +8385,7 @@
         "WmCreateSkyboxOverlayRenderBuffers": "0x800ae47c",
         "WmGetCurrRenderBufferId": "0x800a0bd4",
         "WmGetSkyboxOverlayCurrRenderBuffer": "0x800ae57c",
-        "WmGetSkyboxOverlayCurrTextureSettingBuffer": "0x800ae5b4",
+        "WorldGetSkyDrawMode": "0x800ae5b4",
         "WmRandom": "0x800adf84",
         "WmSetRenderBuffers": "0x800a0b48",
         "g_WorldBuffer": "0x800d05a8",
@@ -8564,7 +8564,7 @@
         "WmSetActiveEntityDirectionAndRot": "0x800a9444",
         "WmSetActiveEntityPos": "0x800a9d20",
         "WmSetActiveEntityWithModelId": "0x800a9900",
-        "WmUnlinkActiveEntityFromAll": "0x800a8f64",
+        "WorldActiveActorFree": "0x800a8f64",
         "WorldActorRemoveRider": "0x800a8fdc",
         "WorldActorStartScript": "0x800ab94c",
         "WorldFindTriangle": "0x800a19f0",
@@ -8918,7 +8918,7 @@
         "WmSetShaking": "0x800a16c4",
         "WmSetWorldProgress": "0x800a884c",
         "WmSubmarineFloatToPlanet": "0x800a3df0",
-        "WmUnlinkActiveEntityFromAll": "0x800a8f64",
+        "WorldActiveActorFree": "0x800a8f64",
         "WmUnlinkEntityFromAll": "0x800a8af4",
         "WorldActorStartScript": "0x800ab94c",
         "WorldActorStepBack": "0x800aa17c",
@@ -9033,7 +9033,7 @@
         "PlayMusicTrack": "0x800b63b4",
         "SetDrawMode": "0x80044964",
         "SetGeomScreen": "0x8003b5d8",
-        "UpdateFogRanges": "0x800a31ec",
+        "WorldUpdateCameraAndFog": "0x800a31ec",
         "WorldUpdateGroundEvent": "0x800ad7c8",
         "WorldTrackRun": "0x800b2e54",
         "VSync": "0x8003cdd8",
@@ -9559,7 +9559,7 @@
         "WmSetActiveEntityWithModelId": "0x800a9900",
         "WmSetPcEntityAsActiveEntity": "0x800a90b0",
         "WmSetPcEntityPosAndAltPos": "0x800a9d78",
-        "WmUnlinkPcEntityFromAll": "0x800a8f38",
+        "WorldPlayerFree": "0x800a8f38",
         "WorldPlayerRemoveRider": "0x800a8f90",
         "WorldActorIsChocobo": "0x800a9260",
         "WorldActorPutDownRider": "0x800a8e14",
@@ -11253,7 +11253,7 @@
             "g_BattleManipulatedEnemy": "0x80158e90",
             "g_BattleTargetZone": "0x8015182c",
             ".rodata": "0x800a1038",
-            "g_modelScreenPos": "0x80151890",
+            "g_BattleModelScreenPos": "0x80151890",
             "BattleMenuFindTargetInDirection": "0x800e6de0",
             "BattlePlayMenuSound": "0x800bb9b8",
             "g_Pad0KeysRepeat": "0x80062d32"
@@ -11488,7 +11488,7 @@
             "BattlePlayerInitModelWithSettings": "0x800b4e30",
             "BattleQueue1CameraInit": "0x800bb684",
             "BattleReadUnitAnimFrame": "0x800cd400",
-            "BattleResetModelScale": "0x800ce058",
+            "BattlePrepareActorDeath": "0x800ce058",
             "BattleResetSlot2Volume": "0x800bb90c",
             "BattleResetUnitAnimScript": "0x800cdd44",
             "BattleRunItemEffect": "0x800d0b4c",
@@ -11548,7 +11548,7 @@
             "g_BattleMultiTarget": "0x80103384",
             "g_BattleOpeningCamera": "0x801640c4",
             "g_BattlePlayerModelData": "0x80103394",
-            "g_BattleQueue1Index": "0x80159274",
+            "g_BattleActionQueuePos": "0x80159274",
             "g_BattleRandomAnimStart": "0x800fb16c",
             "g_BattleRenderCounter": "0x80151888",
             "g_BattleSequenceImpact": "0x800f850c",
@@ -11567,7 +11567,7 @@
             "g_BattleWaitFlags": "0x800f9f38",
             "BattleSpawnPillar": "0x800d7178",
             "BattleSpawnKeyframeEffectOnUnit": "0x800d4d4c",
-            "g_modelScreenPos": "0x80151890",
+            "g_BattleModelScreenPos": "0x80151890",
             "BattleAddScreenFlash": "0x800c4fc8",
             "g_BattlePrim": "0x80163e08",
             "BattleDeathBossTick": "0x800c40f4",
@@ -11668,7 +11668,7 @@
               26876,
               148
             ],
-            "BattleResetModelScale": [
+            "BattlePrepareActorDeath": [
               27024,
               112
             ],
@@ -11873,7 +11873,7 @@
             "g_BattleDefeatHandled": "0x800f9f2c",
             "g_BattleEscapeHandled": "0x800f9f30",
             "g_BattleOpeningCamera": "0x801640c4",
-            "g_BattleQueue1Index": "0x80159274",
+            "g_BattleActionQueuePos": "0x80159274",
             "g_BattleVictoryHandled": "0x800f8068",
             "BattleExecuteUnitAnimScript": "0x800c7c4c",
             "g_BattleData": "0x801637a0",
@@ -11913,7 +11913,7 @@
             "BattleEnemyModelsUpdateBonesPosClut": "0x800b588c",
             "BattleEnemyPlayInitAnims": "0x800b36b4",
             "BattleInitModelsAnimAndColor": "0x800b6b98",
-            "BattlePlayerModelsUpdateBonesPos": "0x800b4794",
+            "BattleInitPlayerModels": "0x800b4794",
             "BattleCallbacksReset": "0x800bc1e0",
             "BattleResetMessages": "0x800c5bec",
             "g_BattleActingSlot": "0x80159260",
@@ -12065,7 +12065,7 @@
             "g_BattleSequenceImpact": "0x800f850c",
             "BattleModelUpdateFades": "0x800b5fc4",
             "BattleUpdateEnemyAnim": "0x800b8fcc",
-            "g_modelScreenPos": "0x80151890",
+            "g_BattleModelScreenPos": "0x80151890",
             "BattleDrawRain": "0x800c5864",
             "BattleDrawScrollingStagePart": "0x800ba11c",
             "BattleDrawStagePart": "0x800ba360",
@@ -12196,7 +12196,7 @@
               5584,
               224
             ],
-            "BattlePlayerModelsUpdateBonesPos": [
+            "BattleInitPlayerModels": [
               5808,
               1692
             ],
@@ -12498,7 +12498,7 @@
             "SetTransMatrix": "0x8003b418",
             "g_BattleModels": "0x80151a78",
             "g_BattlePartyAnchors": "0x80163c30",
-            "g_modelScreenPos": "0x80151890",
+            "g_BattleModelScreenPos": "0x80151890",
             "BattleLookAt": "0x800d85b0",
             "BattleUpdateMatrixWithScaleAndSetToGte": "0x800baff8",
             "MulMatrix2": "0x8003b068",
@@ -13931,7 +13931,7 @@
             "g_WorldRise": "0x800e5624",
             "g_WorldScreenDistance": "0x800c65b0",
             "g_WorldScreenShift": "0x800e55b4",
-            "UpdateFogRanges": "0x800a31ec",
+            "WorldUpdateCameraAndFog": "0x800a31ec",
             "WmGetModelIdFromPcEntity": "0x800a9138",
             "WmGetPcEntityOriginalY": "0x800a98d4",
             "WmGetPos2FromPcEntity": "0x800aa134",
@@ -13971,7 +13971,7 @@
               0,
               40
             ],
-            "UpdateFogRanges": [
+            "WorldUpdateCameraAndFog": [
               56,
               252
             ],

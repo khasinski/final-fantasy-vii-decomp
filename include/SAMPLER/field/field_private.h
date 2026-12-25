@@ -8,7 +8,8 @@
 #define ENTITY_NAME_SIZE 8
 #define ENTITY_SCRIPTS_SIZE (SCRIPTS_PER_ENTITY * 2)
 
-#define GET_ENTITY_NAME(entityId) ((char*)g_FieldScripts + sizeof(FieldScriptHeader) + (entityId) * ENTITY_NAME_SIZE)
+typedef char FieldEntityName[ENTITY_NAME_SIZE];
+#define GET_ENTITY_NAME(entityId) (((FieldEntityName*)(g_FieldScripts + 1))[entityId])
 
 // Reads two bytes. The addresses are added as numbers, additions to a pointer do not match.
 #define GET_FIELD_SCRIPT_OFFSET(dst, scriptOffset, entityDataOffset, extrasHeaderSize)                                 \
@@ -269,7 +270,7 @@ typedef struct {
 } FieldModelPart;
 
 typedef struct {
-    u16 flags;
+    u16 visible;
     s16 parentId; // -1 when the model stands on its own
     u16 partCount;
     u16 boneCount;

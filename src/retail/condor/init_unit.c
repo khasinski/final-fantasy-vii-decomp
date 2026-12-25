@@ -38,7 +38,7 @@ void CondorAdvancePath(CondorUnit* unit) {
             unit->dir = CondorDirToAngle(&unit->vel);
         } else {
             unit->dir = 0x800;
-            unit->animFlags &= 0xFF & ~CONDOR_MOVES;
+            unit->actionFlags &= 0xFF & ~CONDOR_MOVES;
         }
     }
     unit->flash = 0;
@@ -145,7 +145,7 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
     unit->view.vz = g_CondorScreenDist;
     unit->state = CONDOR_STANDS;
     unit->order = 0;
-    unit->animFlags = 0;
+    unit->actionFlags = 0;
     unit->deadTimer = 0;
     unit->slot = index;
     unit->flags = CONDOR_UNIT_USED;
@@ -175,7 +175,7 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
     unit->reloadTime = kind->reloadTime;
     unit->waitTimer = kind->reloadTime;
     unit->target = CONDOR_NO_UNIT;
-    unit->owner = CONDOR_NO_UNIT;
+    unit->opponent = CONDOR_NO_UNIT;
     unit->unitClass = unit->type;
     CondorAdvancePath(unit);
     if (unit->targetX == unit->pos.vx && unit->targetY == unit->pos.vy) {

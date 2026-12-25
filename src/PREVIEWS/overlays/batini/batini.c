@@ -265,7 +265,7 @@ static void BattleInitATBTimers(void) {
         }
     }
     for (i = 0; i < NUM_PARTY; i++) {
-        g_ActiveCharacters[i].atbTimer = g_BattleWork.turn[i].atbGauge;
+        g_ActiveCharacters[i].atbGauge = g_BattleWork.turn[i].atbGauge;
     }
 }
 
@@ -343,13 +343,13 @@ static void BattleInitPlayer(void) {
             turn->statusProtectionMask = character->immuneStatuses;
             setup->targetFlags = character->weapon.targetFlags;
             setup->attackEffectId = character->weapon.attackEffectId;
-            setup->damageFormulaId = character->weapon.damageFormula;
+            setup->damageFormulaId = character->weapon.damageCalcID;
             setup->hitChance = character->weapon.attackPercent;
             setup->impactEffectId = character->weapon.impactEffect;
             setup->criticalHitChance = character->weapon.criticalPercent;
             setup->attackElement = character->weapon.attackElement | character->physicalAttackElements;
             setup->cameraMovementId = character->weapon.cameraMovementId;
-            setup->specialAttackFlags = character->weapon.specialAttackFlags;
+            setup->attackFlags = character->weapon.attackFlags;
             setup->attackStatusMask = character->physicalAttackStatuses;
             armor = &g_ArmorTable[member->armor];
             unit->physEvade = armor->defensePercent;
@@ -375,7 +375,7 @@ static void BattleInitPlayer(void) {
             }
             turn->atbGauge = 0;
             character->reserved = 0;
-            character->atbTimer = 0;
+            character->atbGauge = 0;
             character->barrierGauge = 0;
             character->mBarrierGauge = 0;
             character->limitGauge = 0;

@@ -151,9 +151,9 @@ void FieldEntityMovementUpdate(u32 activeKeys, s32 id) {
     VECTOR point;
 
     if (g_FieldEntity[modelId].visible == 1) {
-        g_FieldModelData->models[modelId].flags = 1;
+        g_FieldModelData->models[modelId].visible = 1;
     } else {
-        g_FieldModelData->models[modelId].flags = 0;
+        g_FieldModelData->models[modelId].visible = 0;
     }
     switch (g_FieldEntity[modelId].scriptedMoveMode) {
     case SMODE_NONE:

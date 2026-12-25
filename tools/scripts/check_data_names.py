@@ -1,4 +1,4 @@
-"""Lint of the names in the data of the retail maps. Run from the root after make discover-retail or verify-retail.
+"""Lint of the names in the data of the retail maps. Run from the root after make VERSION=<VERSION> discover or make verify-retail.
 
 A table of pointers has the same bytes whatever its targets are called, so the matcher cannot find a wrong name in it.
 Prints the names of models (g_*Model, g_*Model2) that do not lie on a model, and the addresses with several names in

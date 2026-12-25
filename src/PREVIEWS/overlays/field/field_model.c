@@ -82,7 +82,7 @@ typedef struct {
 static u8* FieldModelCreatePktsAndScale(FieldModel* model, u8* nextFree, s32 modelId);
 static u8* FieldModelCreatePktsForPart(FieldModelPart* part, u8* nextFree, s32 relocate, s32 modelId);
 static void FieldModelLoadBsxTexToVram(FieldBsxTextures* textures);
-static void FieldModelBsxTdbModify(void* data);
+static void FieldModelBsxTdbModify(u8* data);
 static u8* FieldModelLoadBcx(FieldModelLoaderHeader* header, FieldModelData* models, u8* nextFree, u32 modelIndex);
 
 u8 g_FieldPrimitiveBufferIndex;
@@ -305,8 +305,8 @@ static void FieldModelLoadBsxTexToVram(FieldBsxTextures* textures) {
     }
 }
 
-static void FieldModelBsxTdbModify(void* data) {
-    FieldTdbHeader* header = data;
+static void FieldModelBsxTdbModify(u8* data) {
+    FieldTdbHeader* header = (FieldTdbHeader*)data;
     FieldTdbEntry* entries;
     s32 count;
     s32 i;
@@ -316,24 +316,24 @@ static void FieldModelBsxTdbModify(void* data) {
         for (i = 0; i < count; i++) {
             switch (entries[i].type) {
             case TDB_MEMORY:
-                memcpy(entries[i].target.destination, (u8*)data + entries[i].sourceOffset, entries[i].size);
+                memcpy(entries[i].target.destination, data + entries[i].sourceOffset, entries[i].size);
                 break;
             case TDB_FACE_TEXTURE:
                 if (entries[i].target.index < g_FieldFaceTextureData->textureCount) {
                     memcpy((u8*)g_FieldFaceTextureData + g_FieldFaceTextureData->texturesOffset +
                                entries[i].target.index * FACE_TEXTURE_SIZE,
-                           (u8*)data + entries[i].sourceOffset, FACE_TEXTURE_SIZE);
+                           data + entries[i].sourceOffset, FACE_TEXTURE_SIZE);
                 }
                 break;
             case TDB_FACE_PALETTE:
                 if (entries[i].target.index < g_FieldFaceTextureData->paletteCount) {
                     memcpy((u8*)g_FieldFaceTextureData + g_FieldFaceTextureData->palettesOffset +
                                entries[i].target.index * FACE_PALETTE_SIZE,
-                           (u8*)data + entries[i].sourceOffset, FACE_PALETTE_SIZE);
+                           data + entries[i].sourceOffset, FACE_PALETTE_SIZE);
                 }
                 break;
             case TDB_VRAM:
-                LoadImage(&entries[i].target.rect, (u_long*)((u8*)data + entries[i].sourceOffset));
+                LoadImage(&entries[i].target.rect, (u_long*)(data + entries[i].sourceOffset));
                 break;
             }
         }
@@ -371,7 +371,7 @@ u8* FieldModelStructInit(FieldModelLoaderHeader* header, FieldModelData* modelDa
                 loaders[i].animationCount = 3;
             }
             entry = &modelData->models[loaders[i].modelEntryIndex];
-            entry->flags = 1;
+            entry->visible = 1;
             entry->kawaiType = KAWAI_NONE;
             entry->boneCount = loaders[i].boneCount;
             entry->partCount = loaders[i].partCount;
@@ -383,7 +383,7 @@ u8* FieldModelStructInit(FieldModelLoaderHeader* header, FieldModelData* modelDa
             entry->translationY = 0;
             entry->translationX = 0;
             entry->globalModelId = loaders[i].globalModelId;
-            entry->textureFaceId = loaders[i].faceId;
+            entry->textureFaceId = loaders[i].textureFaceId;
             entry->scale = 4096;
             partsOffset = loaders[i].boneCount * sizeof(FieldModelBone);
             entry->partsOffset = partsOffset;

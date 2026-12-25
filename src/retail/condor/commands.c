@@ -156,7 +156,7 @@ void CondorGiveOrder(s32 index) {
         CondorPickTarget();
         if (g_CondorOrderStatus != CONDOR_ORDER_CANCELLED) {
             unit->state = CONDOR_CHASES;
-            unit->animFlags = CONDOR_MOVES | CONDOR_FIGHTS;
+            unit->actionFlags = CONDOR_MOVES | CONDOR_FIGHTS;
             unit->target = g_CondorSelectedTarget;
             CondorStartPath(unit);
         }
@@ -165,17 +165,17 @@ void CondorGiveOrder(s32 index) {
         CondorPickTarget();
         if (g_CondorOrderStatus != CONDOR_ORDER_CANCELLED) {
             unit->state = CONDOR_GOES_TO_HEAL;
-            unit->animFlags = CONDOR_MOVES | CONDOR_HEALS;
+            unit->actionFlags = CONDOR_MOVES | CONDOR_HEALS;
             unit->target = g_CondorSelectedTarget;
             CondorStartPath(unit);
         }
         break;
     case CONDOR_ORDER_GO:
         unit->state = CONDOR_WALKS;
-        unit->animFlags = CONDOR_MOVES;
+        unit->actionFlags = CONDOR_MOVES;
         unit->target = g_CondorSelectedTarget;
         CondorStartPath(unit);
-        unit->owner = CONDOR_NO_UNIT;
+        unit->opponent = CONDOR_NO_UNIT;
         unit->duelStep = CONDOR_DUEL_NONE;
         unit->damage = 0;
         unit->unused2F = 0;
@@ -184,20 +184,20 @@ void CondorGiveOrder(s32 index) {
         break;
     case CONDOR_ORDER_STAY:
         unit->state = CONDOR_STANDS;
-        unit->animFlags = 0;
+        unit->actionFlags = 0;
         unit->targetX = 0;
         unit->targetY = 0;
         unit->target = CONDOR_NO_UNIT;
         break;
     case 5:
         unit->state = 6;
-        unit->animFlags = 9;
+        unit->actionFlags = 9;
         CondorStartPath(unit);
         unit->target = CONDOR_NO_UNIT;
         break;
     case 6:
         unit->state = 7;
-        unit->animFlags = 17;
+        unit->actionFlags = 17;
         CondorStartPath(unit);
         unit->target = CONDOR_NO_UNIT;
         break;

@@ -178,8 +178,8 @@ void WmUnlinkEntityFromAll(WorldActor* actor) {
         if (other->collide == actor) {
             other->collide = NULL;
         }
-        if (other->riding == actor) {
-            other->riding = NULL;
+        if (other->rider == actor) {
+            other->rider = NULL;
         }
     }
     previous = NULL;
@@ -229,9 +229,9 @@ void WmLinkPcToActiveEntity(void) {
     WorldActor* player;
 
     player = g_WorldPlayer;
-    if ((player != NULL) && (g_WorldActiveActor != NULL) && (g_WorldActiveActor->riding == NULL)) {
+    if ((player != NULL) && (g_WorldActiveActor != NULL) && (g_WorldActiveActor->rider == NULL)) {
         WmUnlinkEntityFromAll(player);
-        g_WorldActiveActor->riding = player;
+        g_WorldActiveActor->rider = player;
         g_WorldPlayer = g_WorldActiveActor;
     }
 }
@@ -244,7 +244,7 @@ void WorldPlayerLeaveVehicle(void) {
     if (g_WorldPlayer == NULL) {
         return;
     }
-    rider = g_WorldPlayer->riding;
+    rider = g_WorldPlayer->rider;
     if (rider != NULL) {
         WmInsertStructInEntityStructList(rider);
         rider->collide = g_WorldPlayer;
@@ -258,7 +258,7 @@ void WorldPlayerLeaveVehicle(void) {
         vehicle = g_WorldPlayer;
         g_WorldPlayer = rider;
         rider->turn = turn;
-        vehicle->riding = NULL;
+        vehicle->rider = NULL;
     }
 }
 
@@ -270,7 +270,7 @@ void WorldActorPutDownRider(void) {
     if (g_WorldActiveActor == NULL) {
         return;
     }
-    rider = g_WorldActiveActor->riding;
+    rider = g_WorldActiveActor->rider;
     if (rider != NULL) {
         WmInsertStructInEntityStructList(rider);
         rider->collide = g_WorldActiveActor;
@@ -284,19 +284,19 @@ void WorldActorPutDownRider(void) {
         vehicle = g_WorldActiveActor;
         g_WorldActiveActor = rider;
         rider->turn = turn;
-        vehicle->riding = NULL;
+        vehicle->rider = NULL;
     }
 }
 
-s32 WorldActorHasRider(void) { return g_WorldActiveActor == NULL ? 0 : g_WorldActiveActor->riding != NULL; }
+s32 WorldActorHasRider(void) { return g_WorldActiveActor == NULL ? 0 : g_WorldActiveActor->rider != NULL; }
 
-void WmUnlinkPcEntityFromAll(void) {
+void WorldPlayerFree(void) {
     if (g_WorldPlayer) {
         WorldActorFree(g_WorldPlayer);
     }
 }
 
-void WmUnlinkActiveEntityFromAll(void) {
+void WorldActiveActorFree(void) {
     if (g_WorldActiveActor) {
         WorldActorFree(g_WorldActiveActor);
     }
@@ -308,10 +308,10 @@ void WorldPlayerRemoveRider(void) {
     if (g_WorldPlayer == NULL) {
         return;
     }
-    rider = g_WorldPlayer->riding;
+    rider = g_WorldPlayer->rider;
     if (rider != NULL) {
         WorldActorFree(rider);
-        g_WorldPlayer->riding = NULL;
+        g_WorldPlayer->rider = NULL;
     }
 }
 
@@ -321,10 +321,10 @@ void WorldActorRemoveRider(void) {
     if (g_WorldActiveActor == NULL) {
         return;
     }
-    rider = g_WorldActiveActor->riding;
+    rider = g_WorldActiveActor->rider;
     if (rider != NULL) {
         WorldActorFree(rider);
-        g_WorldActiveActor->riding = NULL;
+        g_WorldActiveActor->rider = NULL;
     }
 }
 
@@ -417,7 +417,7 @@ void WmInitActiveEntityStruct(s32 model) {
             break; // rect stays without values, but no shadow of these is drawn
         case MODEL_HIGHWIND:
             if (WorldIsHighwindRefitted() == 0) {
-                g_WorldActiveActor->riding = &g_WorldPropellers;
+                g_WorldActiveActor->rider = &g_WorldPropellers;
             }
 
             rect.x = 24;

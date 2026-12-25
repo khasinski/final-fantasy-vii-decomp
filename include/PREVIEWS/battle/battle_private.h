@@ -1001,7 +1001,7 @@ extern u8 g_BattleHurtTurnScript[];
 extern u8 g_BattleNoAnimScript[];
 extern u8 g_BattleIdleScript[];
 extern u8 g_BattleAppearScript[];
-extern u8 g_BattleMagicScript[];
+extern u8 g_BattleSelfEffectScript[];
 extern u8 g_BattleToBackRowScript[];
 extern u8 g_BattleToFrontRowScript[];
 extern u8 g_BattleCastPillarScript[];
@@ -1136,7 +1136,7 @@ extern BattleEvent g_BattleEventArgs[16];
 extern BattleTrailEdge g_BattleTrailHistory[2];
 extern EffectModel* g_BattleEffectModel;
 extern u8 g_BattleActorsReady;
-#define ATB_FULL 0xFFFF // atbGauge, atbTimer
+#define ATB_FULL 0xFFFF // atbGauge, atbGauge
 
 #define NUM_PLAYER_ANIM_SCRIPTS 74
 #define NUM_ENEMY_ANIM_SCRIPTS 32
@@ -1350,7 +1350,7 @@ typedef struct {
     s16 y;
 } ModelScreenPos;
 
-extern ModelScreenPos g_modelScreenPos[NUM_BATTLE_ACTOR];
+extern ModelScreenPos g_BattleModelScreenPos[NUM_BATTLE_ACTOR];
 
 extern s32 g_BattleVsyncCount;
 extern u16 g_BattleTintedCluts[][3][16];
@@ -1359,7 +1359,7 @@ extern u8 g_BattleActingSlot;
 extern s16 g_BattleMovementCursor;
 extern u8 g_BattleGameOverMusicStarted;
 extern u8 g_BattleCameraHeld;
-extern u8 g_BattleQueue1Index;
+extern u8 g_BattleActionQueuePos;
 extern u8 g_BattleEffectModelNotSummon;
 
 extern BattleMovementSlot g_BattleMovementSlots[10];

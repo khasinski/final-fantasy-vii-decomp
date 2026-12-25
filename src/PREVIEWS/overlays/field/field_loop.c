@@ -202,7 +202,7 @@ s32 FieldMainLoop(void) {
         g_CurrentDispEnv = &g_DispEnvs[g_RenderBufferIndex];
         g_CurrentDrawEnv = &g_SceneDrawEnvs[g_RenderBufferIndex];
         FieldUpdateMovieStream();
-        if (!g_FieldState.mpdspSet) {
+        if (!g_FieldState.mapDisplayDisabled) {
             DrawOTag(&renderData->otSceneDrenv);
             DrawOTag(&renderData->ot[LEN(renderData->ot) - 1]);
             DrawOTag(&renderData->otFadeDrenv);

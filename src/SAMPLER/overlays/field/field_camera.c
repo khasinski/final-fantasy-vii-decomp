@@ -53,7 +53,7 @@ void FieldModelLoadAndInit(void) {
         KawaiLoadEyesMouthTexToVram(i, 0);
     }
     for (i = 1; i < g_FieldModelData->modelCount; i++) {
-        g_FieldModelData->models[i].flags = 0;
+        g_FieldModelData->models[i].visible = 0;
     }
 }
 

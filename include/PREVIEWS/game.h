@@ -696,7 +696,7 @@ typedef struct {
     u8 quadraAttacksLeft;
     u8 targetFlags;
     u8 menuOptionFlags;
-    u8 costModifier;
+    u8 materiaEffectFlags;
 } MagicRecord;
 
 // Battle command ids. The "All" versions of Steal, Sense and so on keep the id of the
@@ -736,8 +736,8 @@ typedef enum {
 } BattleCommand;
 
 typedef struct {
-    u8 value;
-    u8 selected; // for magic and commands; for the others the stars or the bonus in percent
+    u8 abilityId;
+    u8 unlockedOrValue; // 0/1 unlocked for magic and commands; stars or percent bonus for others
 } MateriaInfoAttribute;
 
 typedef struct {
@@ -745,7 +745,7 @@ typedef struct {
     u8 allCount;
     u8 quadraLevel; // number of linked Quadra Magic
     u8 quadCount;   // uses in a battle
-    u8 costModifier;
+    u8 materiaEffectFlags;
 } CurrentCharMagicCommand;
 
 typedef struct {
@@ -820,7 +820,7 @@ typedef struct {
     u8 effectsModifier;
     u32 statuses;
     u16 elements;
-    u16 flags;
+    u16 attackFlags;
 } AttackData;
 
 // Kernel item record, one per item id below 0x80 (g_ItemTable). From 0x0C on it
@@ -839,7 +839,7 @@ typedef struct {
     u8 effectsModifier;
     u32 statuses;
     u16 elements;
-    u16 flags;
+    u16 attackFlags;
 } ItemRecord;
 
 // Kernel armor record, one per armor id (g_ArmorTable).
@@ -877,7 +877,7 @@ typedef struct {
 typedef struct {
     u8 targetFlags;         // 0x23 = melee, 0x03 = long-range (hits back row)
     u8 attackEffectId;      // always 0xFF (unused by weapons)
-    u8 damageFormula;       // 0x11 = physical; 0xA0-0xA8 select a special formula
+    u8 damageCalcID;        // 0x11 = physical; 0xA0-0xA8 select a special formula
                             // (HP/MP/AP/Limit/kills/status/dead-allies), shared by
                             // formula across weapons
     u8 unused0;             // always 0xFF (unused)
@@ -906,7 +906,7 @@ typedef struct {
                             // three of them for Barret), [1] critical hit, [2] miss (0x2F on firearms,
                             // else 0x05)
     u8 impactEffect;        // impact-effect id (varies per weapon)
-    u16 specialAttackFlags; // always 0xFFFF
+    u16 attackFlags; // always 0xFFFF
     u16 restrictionMask;    // a set bit forbids: see ItemRestrictionFlags (0xFFF6 if it
                             // can be sold and thrown, 0xFFFE on gloves and clips: no throwing,
                             // 0xFFFF on a few: neither)
@@ -917,11 +917,11 @@ typedef struct {
     u8 statBonusId[2];    // stat each slot boosts: 0=Str,1=Vit,2=Mag,3=Spr,
                           // 4=Dex,5=Lck; 0xFF = unused
     u8 statBonusValue[2]; // bonus amount, paired with statBonusId
-    u8 elementalStrength; // 0=absorb, 1=nullify, 2=halve; 0xFF = none
+    u8 elementalEffect;   // 0=absorb, 1=nullify, 2=halve; 0xFF = none
     u8 specialEffect;     // 0xFF none; 0=Haste, 1=Berserk, 2=Curse, 3=Reflect,
                           // 4=raise steal rate, 5=raise manipulate rate,
                           // 6=Barrier/MBarrier
-    u16 elementMask;      // elements the elementalStrength applies to (same
+    u16 elementalMask;    // elements the elementalEffect applies to (same
                           // element bits as ArmorRecord.elementalMask)
     u32 statusProtect;    // status-immunity bitmask; e.g. Ribbon sets most
     u16 equipMask;        // equippable-by-character bitmask (see ArmorRecord);
@@ -995,7 +995,7 @@ typedef enum {
     NUM_STATS,
 } StatIndex;
 
-// ActiveCharCommandMenu.materiaEffectFlags and MagicRecord.costModifier
+// ActiveCharCommandMenu.materiaEffectFlags and MagicRecord.materiaEffectFlags
 typedef enum {
     MATERIA_EFFECT_MP_ABSORB = 0x1,
     MATERIA_EFFECT_HP_ABSORB = 0x2,
@@ -1021,7 +1021,7 @@ typedef struct {
 typedef struct {
     u8 counterType;
     u8 battleCommand; // command or attack id, or COUNTER_ANY_*
-    u8 materiaAttribute;
+    u8 chanceOrUses;
 } ActiveCharEnabledCounter;
 
 typedef struct {
@@ -1070,7 +1070,7 @@ typedef struct {
     s16 maxHp;
     s16 mp;
     s16 maxMp;
-    u16 atbTimer;   // seeded from BattleWork.turn[].atbGauge
+    u16 atbGauge;   // seeded from BattleWork.turn[].atbGauge
     u16 limitGauge; // limitBar << 8
     u16 barrierGauge;
     u16 mBarrierGauge;
@@ -1096,7 +1096,7 @@ typedef struct {
     s16 pad3;
     // added to the rates of the party by SysCalcTotalLureGilPreempVal
     u8 gilBonus;
-    u8 encounterRate;
+    u8 encounterUpRate;
     u8 chocoboChance;
     u8 preemptiveChance;
 } ActiveCharacterData;
@@ -1258,7 +1258,7 @@ typedef struct {
 } FieldEntity;
 
 typedef struct {
-    u8 faceId;          // texture face/palette id
+    u8 textureFaceId;          // texture face/palette id
     u8 boneCount;       // number of bones
     u8 partCount;       // number of model parts
     u8 animationCount;  // number of animations
@@ -1317,7 +1317,7 @@ typedef struct {
 } FieldModelPart;
 
 typedef struct {
-    u8 flags; // 1 = visible
+    u8 visible;
     s8 kawaiType; // KAWAI second byte
     u8 boneCount;
     u8 partCount;
@@ -1492,7 +1492,7 @@ typedef struct {
     u8 scrloSet;        // Set by SCRLO, never read.
     // Set by MPDSP in field map junbin5. Also set to 1 if
     // fadeType == FFT_INSTANT_BLACK. Only the dialogs are drawn.
-    u8 mpdspSet;
+    u8 mapDisplayDisabled;
     // Set by MVCAM. Static field map camera is used instead of dynamic movie
     // camera.
     u8 movieCamDisabled;
@@ -1611,7 +1611,7 @@ typedef struct WindowData {
     s16 height;
     s16 currentWidth;
     s16 currentHeight;
-    s16 textScrolling;
+    s16 textScrollY;
     s16 stringLength;
     s16 stringByteLength;
     s16 currentRow;
@@ -1730,11 +1730,11 @@ extern WindowData g_WindowData[4];
 extern u8 g_FieldScriptSyncState[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES]; // sync states of entity scripts per
                                          // priority level
 extern FieldModelLoaderData* g_FieldModelLoaderData;
-extern s16 g_VSyncFlag;
+extern s16 g_VSyncFlag; // only written
 extern FieldModelLoaderHeader* g_FieldModelLoaderHeader;
 extern s16 g_FieldLineCount;
 extern u16 g_FieldPaletteBuffer[64][16];
-extern s8 g_FieldDebugErrorShown;
+extern s8 g_FieldDebugErrorShown; // only written
 extern volatile s16 g_VSyncRenderMode;
 extern s16 g_PlayerModelId;
 extern s16 g_FieldPreloadState;

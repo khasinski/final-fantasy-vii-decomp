@@ -2,22 +2,14 @@
   "asm": {
     "src/PREVIEWS/overlays/field/field_kawai_char_model.c": {
       "count": 37,
-      "reason": "GTE inline-asm pipeline macros matching Kawai vertex/color scheduling (see reviews/kawai-piny.md)."
+      "reason": "GTE inline-asm pipeline macros matching Kawai vertex/color scheduling (see docs/remaining-workarounds.md)."
     },
     "src/retail/submar/floor.c": {
       "count": 12,
-      "reason": "GTE inline-asm macros and return-register move for SubDrawColumns/SubDrawSeaFloor (see docs/submar-exceptions.md)."
+      "reason": "GTE inline-asm macros and return-register move for SubDrawColumns (see docs/submar-exceptions.md)."
     }
   },
   "byte_cast": {
-    "include/PREVIEWS/field/field_private.h": {
-      "count": 1,
-      "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
-    },
-    "include/SAMPLER/field/field_private.h": {
-      "count": 1,
-      "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
-    },
     "src/PREVIEWS/main/akao.c": {
       "count": 2,
       "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
@@ -43,7 +35,7 @@
       "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
     },
     "src/PREVIEWS/overlays/field/field_model.c": {
-      "count": 13,
+      "count": 9,
       "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
     },
     "src/PREVIEWS/overlays/field/field_opcodes.c": {
@@ -136,7 +128,7 @@
   "pin": {
     "src/PREVIEWS/overlays/field/field_kawai_char_model.c": {
       "count": 6,
-      "reason": "Register-pinned temporaries required by cc1 2.7.2 register allocation (see reviews/kawai-piny.md)."
+      "reason": "Register-pinned temporaries required by cc1 2.7.2 register allocation (see docs/remaining-workarounds.md)."
     },
     "src/retail/submar/aim.h": {
       "count": 3,
@@ -317,10 +309,6 @@
     "src/PREVIEWS/main/kernel.c": {
       "count": 1,
       "reason": "Forces reload of interrupt-updated g_Pad0BattleKeys in reset combo wait loop."
-    },
-    "src/retail/main/psxsdk/libcd/c_011.c": {
-      "count": 1,
-      "reason": "Hardware DMA channel MADR register pointer."
     },
     "src/retail/main/psxsdk/libgpu/sys.c": {
       "count": 19,

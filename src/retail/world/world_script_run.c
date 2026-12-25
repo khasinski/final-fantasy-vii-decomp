@@ -103,7 +103,7 @@ void SaveActorState(WorldActor* actor) {
     slot = g_WorldSavedSlots[model];
     if (slot < NUM_SAVED_ACTORS) {
         saved = &g_WorldSavedActors[slot];
-        saved->x =
+        saved->xModelDir =
             (actor->previous.vx & 0x7FFFF) | ((model << 19) & 0xF80000) | ((actor->direction << 20) & 0xFF000000);
         saved->yz = (actor->previous.vz & 0x3FFFF) | (actor->previous.vy << 18);
     }
@@ -125,12 +125,12 @@ void WmRestoreEntityPosAndDirFromSavemap(WorldActor* actor) {
     s16 direction;
 
     for (saved = g_WorldSavedActors; saved < &g_WorldSavedActors[NUM_SAVED_ACTORS]; saved++) {
-        if (((saved->x >> 19) & 0x1F) == actor->model) {
+        if (((saved->xModelDir >> 19) & 0x1F) == actor->model) {
             break;
         }
     }
     if (saved < &g_WorldSavedActors[NUM_SAVED_ACTORS] && actor != NULL) {
-        position = saved->x & 0x7FFFF;
+        position = saved->xModelDir & 0x7FFFF;
         actor->previous.vx = position;
         actor->pos.vx = position;
         position = saved->yz >> 18;
@@ -139,7 +139,7 @@ void WmRestoreEntityPosAndDirFromSavemap(WorldActor* actor) {
         position = saved->yz & 0x3FFFF;
         actor->previous.vz = position;
         actor->pos.vz = position;
-        direction = (saved->x >> 20) & 0xFF0;
+        direction = (saved->xModelDir >> 20) & 0xFF0;
         actor->turn = 0;
         actor->direction = direction;
         actor->angle = direction;

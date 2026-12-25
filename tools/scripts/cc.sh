@@ -11,8 +11,10 @@
 # PSYQ=3.3 and 3.5 select cc1 2.6.3 (tools/old-gcc-2.6.3, setup_cc1_263.sh).
 #
 # Environment: FF7D_VERSION (SAMPLER/PREVIEWS), FF7D_CROSS (binutils prefix),
-# FF7D_MODERN_CPP (a GNU cpp; default cpp-16 or mipsel-linux-gnu-cpp),
-# FF7D_OBJ_CACHE with FF7D_TOOLS_KEY (reuse objects of the same preprocessed text, see retail_match.py).
+# FF7D_MODERN_CPP (a GNU cpp; default mipsel-linux-gnu-cpp or cpp-16..cpp-13),
+# FF7D_CPP_FLAGS (extra cpp flags), FF7D_FUNCTION_SYMBOLS (emit weak .ent symbols),
+# FF7D_OBJ_CACHE with FF7D_TOOLS_KEY (reuse objects of the same preprocessed text, see retail_match.py),
+# FF7D_OBJ_CACHE_REFRESH=1 (bypass cached object and atomically replace it with a fresh compile).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 
@@ -92,7 +94,7 @@ if [ -n "${FF7D_OBJ_CACHE:-}" ]; then
     key=$({ echo "${FF7D_TOOLS_KEY:?} ${FF7D_FUNCTION_SYMBOLS:-} $cc1 $cc_opt $cc_gp $g_opt $gcoff_opt $unroll $as_flags"
             cat "$OUT.i"; } | shasum -a 256 | cut -c1-64)
     cached="$FF7D_OBJ_CACHE/${key:0:2}/$key.o"
-    if [ ! -f "$cached" ]; then
+    if [ ! -f "$cached" ] || [ -n "${FF7D_OBJ_CACHE_REFRESH:-}" ]; then
         mkdir -p "${cached%/*}"
         tmp="$cached.$$"
         trap 'rm -f "$tmp"' EXIT

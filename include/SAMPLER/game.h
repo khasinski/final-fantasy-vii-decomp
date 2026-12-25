@@ -341,7 +341,7 @@ typedef struct {
     s16 maxHp;
     s16 mp;
     s16 maxMp;
-    u16 atbTimer;
+    u16 atbGauge;
     u16 limitGauge;
     s16 barrierGauge;
     s16 mBarrierGauge;
@@ -433,7 +433,7 @@ typedef struct {
     u8 battlesDisabled;
     u8 mapJumpDisabled;
     u8 scrloSet;
-    u8 mpdspSet;
+    u8 mapDisplayDisabled;
     u8 movieCamDisabled;
     u8 pad1[3];
     u32 activeKeys;
@@ -478,7 +478,7 @@ typedef struct WindowData {
     s16 height;
     s16 currentWidth;
     s16 currentHeight;
-    s16 textScrolling;
+    s16 textScrollY;
     s16 stringLength; // characters shown so far, in bytes
     s16 pad0;
     s16 isFull; // no room for another row, set by SystemMenuDrawDialog

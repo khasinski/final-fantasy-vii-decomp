@@ -31,7 +31,7 @@ void WmUiMapCreate(void);
 void WmUiMapUpdate(s16 angle);
 void WorldMapLoadingInit(void);
 void WmReadSavemap(s32* exit, s32* field, s32 isNotSnow);
-void UpdateFogRanges(void);
+void WorldUpdateCameraAndFog(void);
 void WorldMutexInit(void);
 void WorldLightInit(void);
 void WmFadeInit(void);
@@ -225,7 +225,7 @@ void WorldSetCameraTiltSpeed(s32 speed) { g_WorldCameraTiltSpeed = speed; }
 
 void WorldSetCameraZoomSpeed(s32 speed) { g_WorldCameraZoomSpeed = speed; }
 
-void WorldCameraTurn(void) {
+void WorldCameraUpdateTransition(void) {
     switch (g_WorldControlMode) {
     case CONTROL_PLAYER:
         g_WorldCameraTransitionPitch = 0;
@@ -311,7 +311,7 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* battle, s32 preloadedTextures) {
             WmSetCamView(VIEW_BEHIND);
         }
         g_WorldCameraRotation = 0;
-        UpdateFogRanges();
+        WorldUpdateCameraAndFog();
         WorldPrimitivesInit();
         WorldMutexInit();
         WorldLightInit();
@@ -377,7 +377,7 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* battle, s32 preloadedTextures) {
                 g_WorldCameraTargetHeight = value;
             }
             WmHandleButtons();
-            WorldCameraTurn();
+            WorldCameraUpdateTransition();
             WmGetPosFromPcEntity(&position);
             WmUpdateLightingFromPoints(&position);
             WmScriptRunAll();

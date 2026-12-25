@@ -30,7 +30,7 @@ extern WorldTextureAnimations g_WorldTextureAnimations; // the frames follow in 
 extern DR_MODE g_WorldDrawModes[2];
 
 POLY_G4* WmGetSkyboxOverlayCurrRenderBuffer(void);
-DR_MODE* WmGetSkyboxOverlayCurrTextureSettingBuffer(void);
+DR_MODE* WorldGetSkyDrawMode(void);
 
 void WorldPrimitivesInit(void) {
     POLY_GT3* triangle;
@@ -76,7 +76,7 @@ void WmRenderAll(s16 frames) {
     addPrim(&g_WorldOt[far], &g_WorldDrawModes[WmGetCurrRenderBufferId()]);
     if (g_WorldSkyVisible) {
         addPrim(&g_WorldOt[far], WmGetSkyboxOverlayCurrRenderBuffer());
-        addPrim(&g_WorldOt[far], WmGetSkyboxOverlayCurrTextureSettingBuffer());
+        addPrim(&g_WorldOt[far], WorldGetSkyDrawMode());
     }
     VSync(1);
     animation = g_WorldTextureAnimations.items;

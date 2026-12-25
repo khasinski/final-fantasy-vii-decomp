@@ -118,7 +118,7 @@ typedef struct {
 typedef struct WorldActor {
     /* 0x00 */ struct WorldActor* next;
     /* 0x04 */ struct WorldActor* collide;
-    /* 0x08 */ struct WorldActor* riding; // the one on it, or the propellers of the Highwind
+    /* 0x08 */ struct WorldActor* rider; // the one on it, or the propellers of the Highwind
     /* 0x0C */ VECTOR pos;
     /* 0x1C */ VECTOR previous;          // pos of the last frame
     /* 0x2C */ WorldScriptCall calls[4]; // scripts that wait for the running one
@@ -210,7 +210,7 @@ extern WorldActor* g_WorldActors;     // the first of the list
 
 typedef struct {
     // Bit fields give other code
-    s32 x;  // in the low 19 bits, then 5 bits of the model and 8 of the direction
+    s32 xModelDir; // x in the low 19 bits, then 5 bits of the model and 8 of the direction
     s32 yz; // z in the low 18 bits, then y
 } WorldSavedActor;
 
@@ -542,7 +542,7 @@ void WmSetActiveEntityDirection(s16 angle);
 void WmSetFadeIn(s32 speed, s32 kind);
 void WmSetPcEntityY(s32 y);
 void WmSetTranslationVectorInViewSpace(SVECTOR* point);
-void WmUnlinkActiveEntityFromAll(void);
+void WorldActiveActorFree(void);
 void WmUnlinkEntityFromAll(WorldActor* actor);
 s32 WorldGetBoarding(void);
 s32 WorldIsInputOn(void);

@@ -15,7 +15,7 @@ options:
   ld_wildcard_sections: True
 
   migrate_rodata_to_functions: False
-  # Write asm for every function, also the ones in C (port_c.py, diffs).
+  # Write asm for every function, also the ones in C (diffs).
   disassemble_all: True
   find_file_boundaries: True
 

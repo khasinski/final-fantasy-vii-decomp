@@ -18,7 +18,7 @@ static void BattleLoadThirdWeapon(void);
 static void BattleLoadSeffects(void);
 static void BattleSetupEnemyModelFiles(void);
 static void BattleInitStageTransforms(void);
-static void BattlePlayerModelsUpdateBonesPos(void);
+static void BattleInitPlayerModels(void);
 static void BattleEnemyModelsUpdateBonesPosClut(void);
 static void BattleModelFadeOutTick(void);
 static void BattleModelFadeInTick(void);
@@ -123,7 +123,7 @@ DB* g_cDb;
 u8 g_BattleCdromBusy;
 BattleModel g_BattleModels[NUM_BATTLE_ACTOR];
 s32 g_BattleFrameScanlines;
-u8 g_BattleQueue1Index;
+u8 g_BattleActionQueuePos;
 BattleStageFile g_BattleStage;
 s8 g_BattleLoadVsyncMode;
 u8 g_BattleScreenFadeActive;
@@ -337,7 +337,7 @@ void BattleEnemyInitBonesAndAnims(void) {
 }
 
 void BattlePlayersInitBonesAndAnims(void) {
-    BattlePlayerModelsUpdateBonesPos();
+    BattleInitPlayerModels();
     BattleBuildPositionGrid();
 }
 
@@ -348,7 +348,7 @@ void BattleResetState(void) {
     g_BattleGraphReset = 0;
     g_BattleScreenFadeActive = 0;
     g_BattleCameraVariant = 0;
-    g_BattleQueue1Index = 0;
+    g_BattleActionQueuePos = 0;
     g_BattleActingSlot = 0;
     g_BattleCameraFocusSlot = 0;
     g_BattleMenuLocked = 0;
@@ -412,7 +412,7 @@ static void BattleInitStageTransforms(void) {
     g_BattleStageTint.color.cd = 31;
 }
 
-static void BattlePlayerModelsUpdateBonesPos(void) {
+static void BattleInitPlayerModels(void) {
     s32 i;
     s32 j;
     s32 k;
@@ -682,7 +682,7 @@ static void BattleInitModelsAnimAndColor(void) {
     g_BattlePresentMaskCopy = g_BattleData.unitPresentMask;
 }
 
-#define QUEUE1_ENTRY g_BattleActionQueue[g_BattleQueue1Index]
+#define QUEUE1_ENTRY g_BattleActionQueue[g_BattleActionQueuePos]
 
 #define QUEUE1_TARGET g_BattleQueueTargets[QUEUE1_ENTRY.targetIndex]
 
@@ -758,10 +758,10 @@ void BattleQueue1Execute(void) {
         BattleQueue1UpdateTargMasks();
         BattleUpdateRender();
         if (g_BattleActorsReady) {
-            g_BattleQueue1Index++;
+            g_BattleActionQueuePos++;
         }
     }
-    g_BattleQueue1Index = 0;
+    g_BattleActionQueuePos = 0;
     BattleUpdateRender();
 }
 
@@ -992,8 +992,8 @@ static void BattleUpdateScreenPositions(void) {
         SetRotMatrix(&g_BattleModels[i].bones[0].m);
         SetTransMatrix(&g_BattleModels[i].bones[0].m);
         RotTransPers(&g_BattleOrigin, &sxy, &p, &flag);
-        g_modelScreenPos[i].x = sxy;
-        g_modelScreenPos[i].y = sxy >> 16;
+        g_BattleModelScreenPos[i].x = sxy;
+        g_BattleModelScreenPos[i].y = sxy >> 16;
     }
 }
 

@@ -16,7 +16,7 @@ void HighwayKawaiModelsInit(void) {
     g_HighwayKawaiModels = g_HighwayKawai->models;
     for (i = 0; i < g_HighwayKawai->count; i++) {
         g_HighwayKawaiPktCursor = KawaiInitModel(&g_HighwayKawaiModels[i], g_HighwayKawaiPktCursor, i);
-        g_HighwayKawaiModels[i].flags = 0;
+        g_HighwayKawaiModels[i].visible = 0;
         g_HighwayKawaiStates[i].lastAnimation = g_HighwayKawaiModels[i].animationCount - 1;
         // 256 is a full turn.
         g_HighwayKawaiModels[i].rotationX = 256 / 4;
