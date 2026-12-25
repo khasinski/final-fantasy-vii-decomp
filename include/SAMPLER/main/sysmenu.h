@@ -35,8 +35,17 @@ enum {
 #define FONT_GLYPHS_PER_ROW 21
 #define FONT_PAGE_V 132 // lower half of a texture page: font pages 1, 3, 4 and 5 start here
 #define FONT_TPAGE_X 896
-#define FONT_TPAGE2_DX (-64) // pages 4 and 5 live in the texture page to the left
-#define FONT_CLUT_Y 496      // 8 text colours, one per row
+#define FONT_TPAGE2_DX (-64)                        // pages 4 and 5 live in the texture page to the left
+#define FONT_CLUT_Y 496                             // 8 text colours, one per row
+#define FONT_TPAGE(x) ((((x) & 0x3FF) >> 6) | 0x30) // 4bpp, additive, y 256
+
+// Rows of the font CLUT that the code uses by number
+typedef enum {
+    TEXT_GREY = 0,
+    TEXT_RED = 2,
+    TEXT_YELLOW = 6,
+    TEXT_WHITE = 7,
+} MenuTextColor;
 
 // Window frame, cursor, digit and portrait texture page and its CLUTs.
 #define MENU_TPAGE_X 960
