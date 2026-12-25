@@ -23,6 +23,9 @@ typedef enum {
 // Last parameter of KAWAI_COLOR, KAWAI_COLOR_FADE and KawaiLightModel: also the packets that are in no ordering table.
 #define KAWAI_LIGHT_ALL 1
 
+// Last parameter of the KAWAI effects that go through the parts of a model, kept in the scratchpad for them.
+#define KAWAI_PART_FLAGS (*(s32*)getScratchAddr(128))
+
 // What the bone transforms apply besides the rotation of the bones, taken from the first word of the scratchpad.
 #define KAWAI_MOVE_BONES 1  // the translations of the animation
 #define KAWAI_PLACE_MODEL 2 // the rotation and the position of the model

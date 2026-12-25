@@ -917,7 +917,7 @@ void ChocoboFollowRacer(s32 id) {
     }
 }
 
-// Puts the camera anchor at the start of a segment; from there it follows the racer with the given speed.
+// Puts the camera anchor at the start of a segment, with the given speed along the course.
 void ChocoboFollowRacerFrom(s32 id, s32 speed, s32 seg) {
     VECTOR dir;
     Chocobo* c;
