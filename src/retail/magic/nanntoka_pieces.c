@@ -1,13 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nanntoka.h"
 #include "move_prim.h"
-#include "effect_prims.h"
 
 #define GP0_CLEAR_CACHE 0x01 // in the upper byte of a command
 #define GP0_COPY 0x80000000
 
-// Keeps the picture of the screen beside the texture pages. Its right quarter does not fit there and goes below the
-// rest, in three parts.
+// Copies the picture of the screen into the texture page at (0x300, 0), over the pictures of the effect. The page is
+// 256 wide, so the right quarter of the screen goes below the rest, in three parts.
 void MagicCopyScreen(s32 otz) {
     MagicMovePrim* prim = g_MagicPrimBuffer;
     s16 dispX;
@@ -68,13 +67,14 @@ void MagicCopyScreen(s32 otz) {
         }                                                                                                              \
     }
 
-// Lays the pieces out as the picture they come from, and lets the outer ones fly faster.
+// Lays the pieces out as the picture they come from, and gives them their speeds: away from the middle
+// column, and the upper ones faster up and towards the camera.
 void MagicInitPieces(void) {
     long offsetX;
     long offsetY;
     s32 depth;
-    s32 x;
-    s32 y;
+    s32 x; // first the texture page
+    s32 y; // first a random number
     s32 i;
     s32 j;
     s32 n;
@@ -166,8 +166,8 @@ void MagicAddPieces(MagicSceneWork* work) {
                 PRIM_WORD(poly->r0) = 0x808080;
                 PRIM_WORD(poly->u0) = n;
                 PRIM_WORD(poly->u1) = g_MagicPieces[i][j].textureRight;
-                PRIM_WORD(poly->u2) = n + 0x800;
-                PRIM_WORD(poly->u3) = n + 0x808;
+                PRIM_WORD(poly->u2) = n + UV(0, 8);
+                PRIM_WORD(poly->u3) = n + UV(8, 8);
                 gte_stsxy(&poly->x3);
                 setlen(poly, 9);
                 setcode(poly, PRIM_POLY_FT4);

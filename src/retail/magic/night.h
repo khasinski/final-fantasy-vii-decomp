@@ -4,6 +4,7 @@
 #include "effect.h"
 #include "attack_target.h"
 #include "geometry.h"
+// As in glow_quads_night.c
 #define GLOW_PAD20_SIZE 68
 #define GLOW_PAD_VERTICES_SIZE 80
 #define GLOW_PAD_SHADED_SIZE 4
@@ -24,7 +25,7 @@ typedef struct {
     s16 widthGrowth;
     s16 height; // or the roll of a ring
     s16 heightGrowth;
-    s16 size;
+    s16 size;     // of the attack: the radius of the target
     s16 growth;   // or the climb of a soul, or the palette of a swirl
     s16 duration; // or the number of the soul
     s16 wait;
@@ -40,7 +41,7 @@ extern s32 g_MagicRingModel[];
 extern SpriteRenderDesc g_MagicSoul;
 extern SpriteRenderDesc g_MagicSwirl;
 extern MagicTrail g_MagicTrails[SOUL_COUNT];
-extern SVECTOR g_MagicTrailPoints[SOUL_COUNT][20];
+extern SVECTOR g_MagicTrailPoints[SOUL_COUNT][TRAIL_CAPACITY];
 
 void MagicDrawSoul(void);
 void MagicUpdateAttack(void);

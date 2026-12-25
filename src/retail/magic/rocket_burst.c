@@ -8,7 +8,7 @@
 #define UPDATE_FRAMES 60
 
 void MagicUpdatePath(void) {
-    SVECTOR rotation; // unused, like the three below: left over, MagicUpdatePath in mizu.c has them for its stream
+    SVECTOR rotation; // unused, like the three below: left over, MagicUpdatePath in mizu.c has them for its water
     SVECTOR speed;
     SVECTOR path;
     MATRIX matrix;

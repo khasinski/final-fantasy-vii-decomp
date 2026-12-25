@@ -10,16 +10,16 @@ extern s32 g_MagicExplosionCrownModel[];
 extern SVECTOR g_MagicExplosionFrom[];
 extern SVECTOR g_MagicExplosionTo[];
 
-#ifndef WAVE_BODY_FLAGS
-#define WAVE_BODY_FLAGS (MODEL_NO_CULL | MODEL_SEMI_TRANS) // rocket has a solid one
+#ifndef EXPLOSION_BODY_FLAGS
+#define EXPLOSION_BODY_FLAGS (MODEL_NO_CULL | MODEL_SEMI_TRANS) // rocket has a solid one
 #endif
 
-// The explosion dome/mushroom cloud on the ground: it morphs from a dome to a mushroom cloud and turns.
+// The explosion on the ground: a dome that turns, grows and becomes a mushroom cloud, with a crown and a disc.
 void MagicDrawExplosion(void) {
     MATRIX world;
     MATRIX view;
     SVECTOR angles;
-    SVECTOR tail; // unused, like the two below: left over, MagicDrawMissile in missile_draw.c has them for its smoke
+    SVECTOR tail; // unused, like the two below: left over, MagicDrawMissile in missile_draw.c has them for its tail
     SVECTOR puff;
     SVECTOR step;
     VECTOR scale;
@@ -48,7 +48,7 @@ void MagicDrawExplosion(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicExplosion.flags = WAVE_BODY_FLAGS;
+    g_MagicExplosion.flags = EXPLOSION_BODY_FLAGS;
     g_MagicExplosion.model = g_MagicExplosionModel;
     g_MagicExplosion.color = g_MagicExplosionLevel << 4;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicExplosion, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -64,7 +64,7 @@ void MagicDrawExplosion(void) {
         to = g_MagicExplosionTo;
         vertices = MODEL_VERTICES(g_MagicExplosionModel);
         count = g_MagicExplosionModel[0];
-        count /= 8;
+        count /= 8; // in two steps: with MODEL_VERTEX_COUNT it does not match
         for (i = 0; i < count; i++) {
             a = &from[i];
             b = &to[i];
@@ -86,6 +86,7 @@ void MagicDrawExplosion(void) {
         }
         g_BattleCameraTarget.vy += effect->frame % 2 * 16 - 8;
         if (effect->frame >= EXPLOSION_FRAMES - 7) {
+            // Original bug: one for all explosions and never set back, wrong if several units are hit
             g_MagicExplosionLevel--;
         }
         effect->frame++;

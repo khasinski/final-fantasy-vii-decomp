@@ -1,11 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nanntoka.h"
-#include "effect_prims.h"
 
 #define BAND_LINES 170
-#define BAND_WIDTH 320
 
-// Covers the screen with lines of a picture, seven for every ten.
+// Covers the screen with a picture for ten frames, seven of its lines for every ten of the screen. Not used, and most
+// of its pictures and their palette are not in g_MagicTexture.
 void MagicDrawBand(void) {
     MagicSceneEffect* effect = &CURRENT_EFFECT->scene;
     POLY_FT4* prim = g_MagicPrimBuffer;
@@ -19,7 +18,7 @@ void MagicDrawBand(void) {
     left = g_MagicBandTextures[effect->frame].left;
     right = g_MagicBandTextures[effect->frame].right;
     start = 0;
-    end = BAND_WIDTH;
+    end = VIEW_WIDTH;
     for (i = 0; i < BAND_LINES; i++) {
         row = i * 7 / 10 << 8;
         PRIM_WORD(prim->x0) = start;

@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nadare.h"
-#include "model_prims.h"
 
 extern s32 g_MagicIceSize;            // of the vertex pool
 extern SVECTOR g_MagicIceVertices[]; // the pool, the count of shards and the shards
@@ -19,6 +18,7 @@ extern s32 g_MagicSnowFrames;
 #define SHARDS_SORT_RESULT s32 // that is never set
 #include "shards_sort.c"
 
+// From FALL_FRAME on two more shards start to fall in each frame. They darken while they fall.
 void MagicDropShards(void) {
     MagicAvalancheEffect* effect = CURRENT_EFFECT;
     MagicShardPtr faces;
@@ -31,7 +31,7 @@ void MagicDropShards(void) {
         }
         if (effect->frame >= FALL_FRAME) {
             if (g_MagicNextShard != SHARD_COUNT) {
-                for (i = 0; i < 2; i++) {
+                for (i = 0; i < FALLS_PER_FRAME; i++) {
                     shard = g_MagicShardOrder[g_MagicNextShard];
                     g_MagicNextShard++;
                     g_MagicShardFalls[shard] = 1;
@@ -71,7 +71,7 @@ void MagicDrawIceMist(void) {
     }
 }
 
-// The ice around a target, which falls apart from below.
+// The ice around a target, which falls apart from below. The mist starts higher in each frame, like the shards.
 void MagicDrawIce(void) {
     MATRIX view;
     MATRIX spin;
@@ -91,7 +91,7 @@ void MagicDrawIce(void) {
     g_MagicPrimBuffer = MagicAddScatteredPrims(
         &g_MagicIce, (ScatterBucket*)g_cDb->ot, 12, g_MagicPrimBuffer, g_MagicShardOffsets, &view, &spin);
     if (!g_BattlePaused) {
-        if (effect->frame >= FALL_FRAME && effect->frame < 48) {
+        if (effect->frame >= FALL_FRAME && effect->frame < FALL_FRAME + SHARD_COUNT / FALLS_PER_FRAME) {
             frame = effect->frame - FALL_FRAME;
             mist = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawIceMist)];
             angle = rand() % 0x1000;

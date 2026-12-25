@@ -1,11 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nanntoka.h"
 
-// Draws every star as a line back towards the point it came from.
+// Moves the stars and draws each as a line back towards the point it came from, but not in its first frames.
 void MagicAddStars(MagicSceneWork* work, s32 frame) {
     LINE_G2* line;
     s32 length;
-    s32 half;
+    s32 half; // of the frame number; also the height of the trail
     u32 color;
     s32 i;
 
@@ -24,7 +24,7 @@ void MagicAddStars(MagicSceneWork* work, s32 frame) {
             continue;
         }
         g_BattleTrianglesTested++; // counts the stars in flight here
-        if (g_MagicStars[i].frame < 10) {
+        if (g_MagicStars[i].frame < STAR_HIDDEN_FRAMES) {
             if (!g_BattlePaused) {
                 g_MagicStars[i].x += g_MagicStars[i].speedX;
                 g_MagicStars[i].y += g_MagicStars[i].speedY;
@@ -52,7 +52,7 @@ void MagicAddStars(MagicSceneWork* work, s32 frame) {
         }
         gte_ldv0(&work->vertices[1]);
         gte_rtps();
-        color = *(u32*)&g_MagicStars[i].color;
+        color = PRIM_WORD(g_MagicStars[i].color);
         PRIM_WORD(line->r1) = 0x10304;
         PRIM_WORD(line->r0) = color;
         if (!g_BattlePaused) {
@@ -74,7 +74,7 @@ void MagicAddStars(MagicSceneWork* work, s32 frame) {
     g_MagicPrimBuffer = line;
 }
 
-// Lets new stars start, more and longer ones the later it is.
+// Lets new stars start, more, longer and faster ones the later it is.
 void MagicUpdateStars(void) {
     MagicSceneEffect* effect = &CURRENT_EFFECT->scene;
     MagicSceneWork* work = SCENE_WORK;
@@ -136,7 +136,7 @@ void MagicUpdateStars(void) {
             g_MagicStars[star].color.b = (work->distance.vz & 0x3F) + 68;
         }
     }
-    if (effect->frame >= 225) {
+    if (effect->frame >= RETURN_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

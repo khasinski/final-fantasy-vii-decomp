@@ -3,7 +3,7 @@
 #include "hit_draw.h"
 
 #define FLIGHT_FRAMES 20
-#define CLOSE_FRAME 40 // the letters have closed up
+#define CLOSE_FRAME 40 // of a letter: it has closed up
 #define HIT_FRAME 50
 #define PATH_FRAMES 80
 #define BLAST_FRAMES 20
@@ -103,7 +103,8 @@ void MagicDrawShards(void) {
     }
 }
 
-// A letter flies to the target; the letters circle there and close up. When the last one has done so, all break.
+// A letter flies to the target, circles there and closes up. When the last one has done so, all vanish and a copy
+// of the first one breaks there.
 void MagicDrawLetter(void) {
     MATRIX view;
     VECTOR scale;
@@ -151,6 +152,7 @@ void MagicDrawLetter(void) {
             shards->pos.vy += 200;
             g_MagicLettersDone = 1;
         }
+        // Original bug: one for all targets, the letters of the others vanish too soon if several units are hit
         if (g_MagicLettersDone == 1) {
             effect->startFrame = EFFECT_DONE;
         }
@@ -195,9 +197,10 @@ void MagicUpdatePath(void) {
     if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->pitch);
     }
-    if (effect->frame > CLOSE_FRAME && effect->frame < HIT_FRAME - 2) {
+    if (effect->frame > CLOSE_FRAME && effect->frame < HIT_FRAME - 2) { // the first letter has closed up
         for (i = 0; i < 2; i++) {
             child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawBattleImpact)];
+            // Original bug: g_BattleHitActor instead of the target, wrong if several units are hit
             BattleGetPartPosition(effect->pitch, FIRST_BONE(g_BattleHitActor), &child->pos);
             child->pos.vx += rand() % 1000 - 500;
             child->pos.vy += rand() % 1000 - 500;
