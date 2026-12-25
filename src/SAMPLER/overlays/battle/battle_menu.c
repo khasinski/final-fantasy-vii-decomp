@@ -1,6 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
+// The battle menu: windows, lists, target cursor and banner. See battle_menu.h.
 #include "battle/battle_menu.h"
-#undef BOX
 
 #define OT_OVERLAY 35 // in front of every widget
 
@@ -540,20 +540,24 @@ void (*g_BattleMenuWidgetInit[28])(void) = {
     BattleMenuNullInit, BattleMenuNullInit, BattleMenuLimitInit, BattleMenuNullInit, BattleMenuNullInit,
     BattleMenuNullInit,
 };
-void (*g_BattleMenuWidgetUpdate[56])(void) = {
+void (*g_BattleMenuWidgetUpdate[28])(void) = {
     BattleMenuStatusUpdate, BattleMenuCommandUpdate, BattleMenuChangeUpdate, BattleMenuDefendUpdate,
     BattleMenuEnemySkillUpdate, BattleMenuItemUpdate, BattleMenuMagicUpdate, BattleMenuSummonUpdate,
     BattleMenuNullUpdate, BattleMenuNullUpdate, BattleMenuNullUpdate, BattleMenuTargetCountUpdate,
     BattleMenuTargetStatusUpdate, BattleMenuNullUpdate, BattleMenuNullUpdate, BattleMenuLimitUpdate,
     BattleMenuNullUpdate, BattleMenuNullUpdate, BattleMenuNullUpdate, BattleMenuManipulateUpdate,
     BattleMenuTargetCountUpdate, BattleMenuTargetStatusUpdate, BattleMenuNullUpdate, BattleMenuNullUpdate,
-    BattleMenuLimitUpdate, BattleMenuNullUpdate, BattleMenuNullUpdate, BattleMenuNullUpdate, BattleMenuStatusClose,
-    BattleMenuCommandClose, BattleMenuChangeClose, BattleMenuDefendClose, BattleMenuEnemySkillClose,
-    BattleMenuItemClose, BattleMenuMagicClose, BattleMenuSummonClose, BattleMenuNullClose, BattleMenuNullClose,
-    BattleMenuNullClose, BattleMenuTargetCountClose, BattleMenuTargetStatusClose, BattleMenuNullClose,
-    BattleMenuNullClose, BattleMenuLimitClose, BattleMenuNullClose, BattleMenuNullClose, BattleMenuNullClose,
-    BattleMenuManipulateClose, BattleMenuTargetCountClose, BattleMenuTargetStatusClose, BattleMenuNullClose,
-    BattleMenuNullClose, BattleMenuLimitClose, BattleMenuNullClose, BattleMenuNullClose, BattleMenuNullClose,
+    BattleMenuLimitUpdate, BattleMenuNullUpdate, BattleMenuNullUpdate, BattleMenuNullUpdate,
+};
+// never read: BattleMenuWidgetClose only changes the state
+void (*g_BattleMenuWidgetClose[28])(void) = {
+    BattleMenuStatusClose, BattleMenuCommandClose, BattleMenuChangeClose, BattleMenuDefendClose,
+    BattleMenuEnemySkillClose, BattleMenuItemClose, BattleMenuMagicClose, BattleMenuSummonClose, BattleMenuNullClose,
+    BattleMenuNullClose, BattleMenuNullClose, BattleMenuTargetCountClose, BattleMenuTargetStatusClose,
+    BattleMenuNullClose, BattleMenuNullClose, BattleMenuLimitClose, BattleMenuNullClose, BattleMenuNullClose,
+    BattleMenuNullClose, BattleMenuManipulateClose, BattleMenuTargetCountClose, BattleMenuTargetStatusClose,
+    BattleMenuNullClose, BattleMenuNullClose, BattleMenuLimitClose, BattleMenuNullClose, BattleMenuNullClose,
+    BattleMenuNullClose,
 };
 s32 g_BattleTargetMode = 0;
 s32 g_BattleTargetUnit = 0;
@@ -562,22 +566,23 @@ s32 g_BattleTargetCursorUnit = 0;
 u8 g_BattleTargetCountKind = 0;
 s16 g_BattleTargetInvalid = 0;
 s16 g_BattleMenuResetPending = 0;
-u8 g_BattleTargetWork[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+u8 g_BattleTargetWork[8] = {0, 0, 0, 0, 0, 0, 0, 0}; // unused
 s32 g_TargetCursorDrawn = -1;
 s16 g_TargetCursorErase = 0;
 u8 g_BattleTextLength = 8;
 s16 g_BattleMenuBusy = 0;
-u8 g_BattleWidgetOrder[6] = {0, 1, 2, 3, 5, 255};
+u8 g_BattleWidgetOrder[6] = {0, 1, 2, 3, 5, 255}; // unused
 u8 g_BattlePrevLimitReadyMask = 0;
 u8* g_BattleTargetCountSprites[2] = {s_TargetCountFrameSprites1, s_TargetCountFrameSprites2};
 u8 g_BattleTargetCountHeights[2] = {34, 56};
-u8* g_BattleCommandWindowSprites[4] = {s_CommandFrameSprites1, s_CommandFrameSprites2, s_CommandFrameSprites3, s_CommandFrameSprites4};
+u8* g_BattleCommandWindowSprites[4] = {s_CommandFrameSprites1, s_CommandFrameSprites2, s_CommandFrameSprites3,
+                                       s_CommandFrameSprites4};
 u8 g_BattleCommandWindowWidths[4] = {60, 96, 145, 184};
 u8* g_BattleLimitWindowSprites[3] = {s_LimitFrameSprites1, s_LimitFrameSprites2, s_LimitFrameSprites3};
 u8 g_BattleLimitWindowHeights[4] = {24, 40, 56, 90};
 u8 g_BattleMenuPolyBuffers[2][0x3000];
-u8 g_BattleWidgetState[32];
-s16 g_MenuTexturePageX;
+u8 g_BattleWidgetState[NUM_WIDGETS];
+s16 g_MenuTexturePageX; // set but never read, like the next one
 s16 g_MenuTexturePageY;
 SPRT g_TargetCursorSprts[1];
 SPRT g_TargetCursorSaveSprts[4];
@@ -598,9 +603,9 @@ s16 g_BattleLimitCursorHidden;
 s32 g_BattleManipulatedEnemy;
 s16 g_BattleTargetStatusKind;
 s16 g_BattleLimitCount;
-u8 g_BattleMenuFlag;
+u8 g_BattleMenuFlag; // only cleared
 BattleSpriteCursor g_BattleFrameSpriteCursor;
-BattleManipulateAttack g_BattleManipulateAttacks[256];
+BattleManipulateAttack g_BattleManipulateAttacks[256]; // nothing fills it in
 BattleSpriteCursor g_BattleBannerSpriteCursor;
 
 // The tile that fades the menu with the rest of the screen, and the hand next to the selected entry.
@@ -926,6 +931,7 @@ static void BattleTargetCursorSaveBackground(OT_TYPE* ot, s16 x, s16 y) {
     }
 }
 
+// With a prototype the callers would convert x and y, and the original does not.
 static void BattleTargetCursorRestoreBackground(ot, x, y)
 OT_TYPE* ot;
 s16 x;
@@ -955,7 +961,7 @@ s16 y;
 // Primitives are queued front to back: the old background goes back first, then the new one is saved,
 // then the cursor is drawn.
 static void BattleTargetCursorDraw(OT_TYPE* ot, s16 unit) {
-    s32 pad[2];
+    s32 pad[2]; // unused, like the offset
     SVECTOR offset = {0, 0, 0};
     s16 x;
     s16 y;
@@ -1008,7 +1014,7 @@ static void BattleTargetCursorDrawOnUnit(OT_TYPE* ot, s16 unit) { BattleTargetCu
 
 void BattleMenuResetPrimBuffer(void) { g_BattlePolyPtr.poly = g_BattleMenuPolyBuffers[g_dbIndex]; }
 
-// Bar with a gradient from its colour to white. While the value changes, a second bar behind it shows the
+// Bar with a gradient from its colour to light grey. While the value changes, a second bar behind it shows the
 // other end of the change: green when it rises, red when it falls.
 void BattleDrawHpMpBar(OT_TYPE* ot, MenuHpMpBar* bar) {
     s16 w;
@@ -1277,6 +1283,7 @@ void BattleDrawProgressBar(OT_TYPE* ot, s16 x, s16 y, s16 w, s16 h, u8 r, u8 g, 
     AddPrim(ot, g_BattlePolyPtr.polyg4++);
 }
 
+// unused
 void BattleDrawNoop(void) {}
 
 void BattleDrawTexturedRect(OT_TYPE* ot, s16 x, s16 y, u8 u, u16 v, u16 w, u16 h, s32 clutRow) {
@@ -1374,7 +1381,7 @@ void BattleDrawString(OT_TYPE* ot, s16 x, s16 y, u8* text, u8 color) {
             text++;
             x += advance;
         }
-        SetDrawMode(g_BattlePolyPtr.dr_mode, 0, 1, 0x3E, NULL);
+        SetDrawMode(g_BattlePolyPtr.dr_mode, 0, 1, FONT_TPAGE(FONT_TPAGE_X), NULL);
         AddPrim(ot, g_BattlePolyPtr.dr_mode);
         g_BattlePolyPtr.dr_mode++;
     }
@@ -1406,7 +1413,7 @@ void BattleDraw8widthFont(OT_TYPE* ot, s16 x, s16 y, u8* text, u8 clutRow) {
             AddPrim(ot, g_BattlePolyPtr.sprt8++);
             u = ((*text + 0x40) & 0xF) * 8 | 0x80;
             v = ((*text + 0x40) >> 4) * 8 + 0x80;
-        } else if (*text >= 0xB4 && *text < 0xCE) {
+        } else if (*text >= 0xB4 && *text < 0xCE) { // the same as the last case
             u = (*text & 0xF) * 8 | 0x80;
             v = (c >> 4) * 8 | 0x80;
         } else if (*text >= CHAR_FIRST_HALF_VOICED && *text < CHAR_FIRST_UNVOICED) {
@@ -1437,31 +1444,31 @@ void BattleDraw8widthFont(OT_TYPE* ot, s16 x, s16 y, u8* text, u8 clutRow) {
     }
 }
 
+// unused
 static void BattleMenuClearBusy(void) { g_BattleMenuBusy = 0; }
 
 // Window with the name of an action, a message, or help for the selected entry.
 // The scene's OT is used, so this packs its primitives into the scene's buffer.
 void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) {
-    u8 buffer[256];
+    u8 buffer[256]; // unused, but the original has room for it on the stack
     s32 x;
     s32 y;
     s16 i;
     s16 color;
     u8* text;
     u8* start;
-    s16 w;
+    s16 w; // at first the number of characters at most
     s16 pos;
     s16 h;
     s16 textY;
     s16 count;
-    s16* sprites;
     u8 u;
     s32 v;
     s16 advance;
     u16 clut;
     s32 topShade, bottomShade;
 
-    color = 7;
+    color = TEXT_WHITE;
     x = g_BattleMenuFrames[id].x;
     y = g_BattleMenuFrames[id].y;
     if (id != WIDGET_ACTION_NAME) {
@@ -1471,7 +1478,7 @@ void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) 
         }
     } else {
         switch (command) {
-        case 0:
+        case CMD_NONE:
         case CMD_MAGIC:
             w = 8;
             text = SysKernGetString(STRING_MAGIC, actionId);
@@ -1574,11 +1581,10 @@ void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) 
         pos += advance;
     }
     setRECT(&g_BattleBannerTexWindows[2], 0, 0, 256, 256);
-    SetDrawMode((DR_MODE*)g_BattlePrim, 0, 1, 0x3E, &g_BattleBannerTexWindows[2]);
+    SetDrawMode((DR_MODE*)g_BattlePrim, 0, 1, FONT_TPAGE(FONT_TPAGE_X), &g_BattleBannerTexWindows[2]);
     AddPrim(ot, ((DR_MODE*)g_BattlePrim)++);
-    sprites = (s16*)g_BattleMenuFrames[id].sprites;
-    g_BattleBannerSpriteCursor.h = sprites + 1;
-    count = *sprites;
+    g_BattleBannerSpriteCursor.b = g_BattleMenuFrames[id].sprites;
+    count = *g_BattleBannerSpriteCursor.h++;
     for (i = 0; i < count; i++) {
         switch (*g_BattleBannerSpriteCursor.b++) {
         case FRAME_SPRITE_8:
@@ -1793,6 +1799,7 @@ void BattleDrawDigitsWithoutLeadingZeroes(OT_TYPE* ot, s16 x, s16 y, s32 value, 
     g_BattlePolyPtr.sprt++;
 }
 
+// unused
 static void BattleMenuDrawFrameShade(OT_TYPE* ot, s16 id) {
     SetPolyF4(g_BattlePolyPtr.polyf4);
     SetSemiTrans(g_BattlePolyPtr.polyf4, 1);
@@ -1829,7 +1836,7 @@ void BattleBannerSetMessage(s16 stringId) {
 
 // A full limit gauge goes before a message, and a message before help. Help is switched with Select.
 void BattleBannerUpdate(OT_TYPE* ot) {
-    u8 buffer[256];
+    u8 buffer[256]; // unused, but the original has room for it on the stack
     s32 id;
     ActiveCharacterData* units;
     MagicRecord* magic;
@@ -1979,11 +1986,11 @@ static void BattleMenuDrawWidgetContents(OT_TYPE* ot, s16 id) {
         break;
     case WIDGET_CHANGE: // the texts of Change and Guard have each other's command ids
         BattleSetTextLength(8);
-        BattleDrawString(ot, 8, 7, SysKernGetString(STRING_COMMAND, CMD_DEFEND), 7);
+        BattleDrawString(ot, 8, 7, SysKernGetString(STRING_COMMAND, CMD_DEFEND), TEXT_WHITE);
         break;
     case WIDGET_DEFEND:
         BattleSetTextLength(8);
-        BattleDrawString(ot, 9, 7, SysKernGetString(STRING_COMMAND, CMD_CHANGE), 7);
+        BattleDrawString(ot, 9, 7, SysKernGetString(STRING_COMMAND, CMD_CHANGE), TEXT_WHITE);
         break;
     case WIDGET_LIMIT:
         BattleMenuDrawLimits(ot);
@@ -2158,13 +2165,11 @@ static void BattleMenuDrawFrameWindows(OT_TYPE* ot, s16 id) {
 }
 
 static void BattleMenuDrawFrameSprites(OT_TYPE* ot, s16 id) {
-    s16* data;
     s16 count;
     s16 i;
 
-    data = (s16*)g_BattleMenuFrames[id].sprites;
-    g_BattleFrameSpriteCursor.h = data + 1;
-    count = *data;
+    g_BattleFrameSpriteCursor.b = g_BattleMenuFrames[id].sprites;
+    count = *g_BattleFrameSpriteCursor.h++;
     for (i = 0; i < count; i++) {
         switch (*g_BattleFrameSpriteCursor.b++) {
         case FRAME_SPRITE_8:
@@ -2230,7 +2235,8 @@ void BattleMenuDrawActiveWidgets(OT_TYPE* ot) {
     BattleMenuDrawFadeAndCursor(ot);
 }
 
-// Puts the cursor on the side the action is meant for, on the first unit there that can be picked.
+// Puts the cursor on the side the action is meant for: on the first enemy, or on the member whose turn it is. If
+// that unit can't be picked, the next one that can is taken.
 static void BattleMenuInitTarget(void) {
     if (g_BattleMenuTargetFlags & TARGET_MULTIPLE_DEFAULT) {
         if (g_BattleMenuTargetFlags & TARGET_START_ENEMY_ROW) {
@@ -2484,6 +2490,7 @@ void BattleMenuTargetCountUpdate(void) {
                     g_BattleMenuTargetFlags &= ~TARGET_MULTIPLE_DEFAULT;
                     break;
                 case TARGET_COUNT_ALL_QUAD:
+                    // BUG: row 1 is "all" too, but only row 3 is taken for it
                     if (row == g_BattleTargetCountKind) {
                         g_BattleTargetCountActive = 1;
                         g_BattleMenuTargetFlags |= TARGET_MULTIPLE_DEFAULT;
@@ -2730,7 +2737,7 @@ void BattleMenuMagicInit(void) {
     table->numColumns = 3;
     table->numRowsPerPage = 3;
     table->numTotalColumns = 3;
-    table->numTotalRows = 21;
+    table->numTotalRows = NUM_MAGICS / 3;
     table->wrapModeX = WRAP_NEXT;
     table->wrapModeY = WRAP_NONE;
     table->scrollAnimX = 0;
@@ -2750,7 +2757,7 @@ void BattleMenuMagicUpdate(void) {
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 g_BattleMenuInputLocked = 1;
                 index = table->column + table->row * 3 + table->rowOffset * 3;
-                if (units[g_BattleMenuPartySlot].mp >= spells[index].mpCost && spells[index].id != 0xFF) {
+                if (units[g_BattleMenuPartySlot].mp >= spells[index].mpCost && spells[index].id != SPELL_NONE) {
                     BattlePlayMenuSound(MENU_SOUND_CURSOR);
                     g_BattleMenuActionId = spells[index].id;
                     g_BattleMenuTargetFlags = spells[index].targetFlags;
@@ -2766,6 +2773,7 @@ void BattleMenuMagicUpdate(void) {
                         BattleMenuWidgetOpen(-1, -1, WIDGET_TARGET_COUNT);
                         g_BattleAllUsesLeft = spells[index].allAttacksLeft;
                         g_BattleQuadUsesLeft = spells[index].quadraAttacksLeft;
+                        // MENU_OPTION_ALL_TARGETS and the bit after it
                         g_BattleTargetCountKind = (spells[index].menuOptionFlags >> 2) & 3;
                     } else {
                         BattleMenuInitTarget();
@@ -2849,7 +2857,7 @@ void BattleMenuSummonInit(void) {
     table->numColumns = 2;
     table->numRowsPerPage = 3;
     table->numTotalColumns = 2;
-    table->numTotalRows = 10;
+    table->numTotalRows = NUM_SUMMONS / 2;
     table->wrapModeX = WRAP_NEXT;
     table->wrapModeY = WRAP_NONE;
     table->scrollAnimX = 0;
@@ -2869,7 +2877,7 @@ void BattleMenuSummonUpdate(void) {
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 g_BattleMenuInputLocked = 1;
                 index = table->column + table->row * 2 + table->rowOffset * 2;
-                if (units[g_BattleMenuPartySlot].mp >= summons[index].mpCost && summons[index].id != 0xFF &&
+                if (units[g_BattleMenuPartySlot].mp >= summons[index].mpCost && summons[index].id != SPELL_NONE &&
                     summons[index].usesLeft != 0) {
                     BattlePlayMenuSound(MENU_SOUND_CURSOR);
                     g_BattleMenuActionId = summons[index].id;
@@ -3050,6 +3058,7 @@ static void BattleMenuCloseAllWidgets(void) {
 
 // The nearest target on that side of the screen from `unit`, or `unit` itself.
 // direction: 0 = up, then clockwise in steps of 45 degrees
+// With a prototype the callers would convert the arguments, and the original does not.
 static s16 BattleMenuFindTargetInDirection(unit, mode, direction)
 s16 unit;
 s16 mode;
@@ -3072,7 +3081,8 @@ s16 direction;
     count = 0;
     x = g_BattleModelScreenPos[unit].x;
     y = g_BattleModelScreenPos[unit].y;
-    for (i = 0; i < 10; i++) {
+    // the last one is the slot of the effect model, for which g_BattleModelScreenPos has no place
+    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if (i == unit) {
             continue;
         }
@@ -3203,7 +3213,7 @@ static void BattleMenuUpdateTarget(void) {
                 } else {
                     do {
                         g_BattleTargetUnit--;
-                        if (*(s8*)&g_BattleTargetUnit < 0) {
+                        if ((s8)g_BattleTargetUnit < 0) {
                             g_BattleTargetUnit = NUM_PARTY - 1;
                         }
                     } while (!TARGET_IN_MASK(g_BattleTargetUnit));
@@ -3268,7 +3278,7 @@ static void BattleMenuUpdateTarget(void) {
             g_BattleTargetCursorUnit = g_BattleTargetBlinkUnit;
         }
         break;
-    case 8:
+    case 8: // no such mode, but without it the switch compiles to other code
         break;
     }
     switch (g_BattleTargetMode) {
@@ -3284,7 +3294,7 @@ static void BattleMenuUpdateTarget(void) {
 }
 
 // Closes the menu and queues the action that has been put together.
-// It returns nothing, though it is not void.
+// It returns nothing, but as a void function it compiles to other code.
 static s32 BattleMenuConfirmAction(void) {
     s32 unit;
 
@@ -3306,6 +3316,7 @@ static s32 BattleMenuConfirmAction(void) {
     }
     if (g_BattleWidgetState[WIDGET_ENEMY_SKILL] == WIDGET_STATE_OPEN) {
         BattleMenuWidgetClose(WIDGET_ENEMY_SKILL);
+        // never true: the line above has changed the state
         if (g_BattleWidgetState[WIDGET_ENEMY_SKILL] == WIDGET_STATE_OPEN) {
             BattleMenuWidgetClose(WIDGET_ENEMY_SKILL);
         }
@@ -3372,7 +3383,7 @@ void BattleMenuUpdate(void) {
             BattleMenuWidgetShrink(i);
             break;
         case WIDGET_STATE_CLOSED:
-        case 4:
+        case 4: // no such state, but without it the switch compiles to other code
             break;
         }
     }
@@ -3441,6 +3452,7 @@ void BattleMenuInit(void) {
     g_BattleMenuModalWidgetId = WIDGET_NONE;
     BattleMenuCloseAllWidgets();
     DebugTextInit();
+    // nothing has read the flag in between
     if (g_BattleMenuResetPending) {
         g_BattleMenuResetPending = 0;
     }
