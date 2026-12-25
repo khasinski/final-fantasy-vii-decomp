@@ -5,12 +5,14 @@
 
 u8 g_BattleVsyncMode = 2;
 
-// how the reels of Cait Sith's Slots have to stop
+// See BattleResolveCaitSithSlotsResult. 1 is the Bar
 u8 g_BattleCaitSithSlotCombos[][3] = {
     {1, 1, 1}, {0}, {0, 0, 1}, {2, 2, 2}, {3, 3, 3}, {4, 4, 4}, {5, 5, 5},
 };
 u8 g_BattleMultiTargetAnims[][2] = {
-    {20, 21}, {34, 35}, {36, 37}, {38, 39}, {40, 41}, {42, 43}, {44, 45},
+    {ANIM_ATTACK, ANIM_ATTACK + 1},         {ANIM_STEAL, ANIM_STEAL + 1}, {ANIM_MUG, ANIM_MUG + 1},
+    {ANIM_SENSE, ANIM_SENSE + 1},           {ANIM_MORPH, ANIM_MORPH + 1}, {ANIM_DEATHBLOW, ANIM_DEATHBLOW + 1},
+    {ANIM_MANIPULATE, ANIM_MANIPULATE + 1},
 };
-s16 g_BattleSparkPalettes[] = {128, 448, 576, 832, 896};
-u8 g_BattleIdleTargetScript[] = {255};
+s16 g_BattleSparkPalettes[] = {2 * CLUT_ROW, 7 * CLUT_ROW, 9 * CLUT_ROW, 13 * CLUT_ROW, 14 * CLUT_ROW};
+u8 g_BattleIdleTargetScript[] = {CAM_TARGET_END};

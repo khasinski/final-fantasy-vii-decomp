@@ -3,8 +3,11 @@
 #if defined(RETAIL) || defined(RETAIL_JP)
 #include "retail_files.h"
 #define LBA_ENEMY6_SEFFECT LBA_ENEMY6_SEFFECT_LZS
+#define SIZE_ENEMY6_SEFFECT SIZE_ENEMY6_SEFFECT_LZS
 #define LBA_ENEMY6_FAN2 LBA_ENEMY6_FAN2_SND
+#define SIZE_ENEMY6_FAN2 SIZE_ENEMY6_FAN2_SND
 #define LBA_ENEMY6_OVER2 LBA_ENEMY6_OVER2_SND
+#define SIZE_ENEMY6_OVER2 SIZE_ENEMY6_OVER2_SND
 #else
 #include "disc_files.h"
 #endif
@@ -13,6 +16,11 @@
 
 // The target that the current action of the queue has come to
 #define CURRENT_QUEUE_TARGET (g_BattleQueueTargets[g_BattleActionQueue[g_BattleQueue1Index].targetIndex])
+
+// g_BattleEnemyFiles and g_BattlePlayerFiles are one table: the last three stages, 17 files of the party's models,
+// then the enemies. Its indexes are also the modelId of the enemies.
+#define FIRST_ENEMY_FILE 20
+#define MODEL_ID_SOUL_FIRE (FIRST_ENEMY_FILE + 138)
 
 // Defined further down
 static void BattleResetDisplay(void);
@@ -54,7 +62,7 @@ static void BattleDrawStage(void);
 static void BattleDrawScrollingStagePart(u8 bone, s32 step, s16 initial, s16 reset);
 static void BattleUpdateStageJolt(void);
 static void BattleUpdateStageBob(s32 index);
-static void BattleDrawStagePart(s32 index, u32** ot, s32 depth, s32 flags);
+static void BattleDrawStagePart(s32 index, OT_TYPE* ot, s32 depth, s32 flags);
 static void BattleDrawParty(void);
 static void BattleDrawEnemies(void);
 static void BattleUpdateModelMatrixesWithSelfAndParent(s32 actor);
@@ -63,7 +71,7 @@ static void BattleDrawWeapon(s16 actor);
 static void BattleUpdateUltimaWeaponColor(u8 actor);
 static void BattleModelSetTexturePages(s16 actor, s16 page);
 static void BattleLoadStageTexture(void);
-static void BattleUpdateCameraMatrix(BattleWorldView* view, MATRIX* camera, s16* cameraPos, s16* cameraTarget);
+static void BattleUpdateCameraMatrix(BattleWorldView* view, MATRIX* camera, SVECTOR* cameraPos, SVECTOR* cameraTarget);
 static void BattleLoadVictoryMusic(void);
 static void BattleLoadGameOverMusic(void);
 static void BattlePlayLoadedMusic(void);
@@ -116,7 +124,11 @@ s32 g_BattleStageFiles[174] = {
     DISC_FILE_SECTORS(STAGE2_STAGE81_LZS), DISC_FILE_SECTORS(STAGE2_STAGE82_LZS), DISC_FILE_SECTORS(STAGE2_STAGE83_LZS),
     DISC_FILE_SECTORS(STAGE2_STAGE84_LZS), DISC_FILE_SECTORS(STAGE2_STAGE85_LZS), DISC_FILE_SECTORS(STAGE2_STAGE86_LZS),
 };
-s32 g_BattleEnemyFiles[6] = {22753, 208896, 22855, 188416, 22947, 192512};
+s32 g_BattleEnemyFiles[6] = {
+    DISC_FILE_SECTORS(STAGE2_STAGE87_LZS),
+    DISC_FILE_SECTORS(STAGE2_STAGE88_LZS),
+    DISC_FILE_SECTORS(STAGE2_STAGE89_LZS),
+};
 s32 g_BattlePlayerFiles[98] = {
     DISC_FILE_SECTORS(ENEMY6_CLOUD_LZS),    DISC_FILE_SECTORS(ENEMY6_BARRETT_LZS),
     DISC_FILE_SECTORS(ENEMY6_TIFA_LZS),     DISC_FILE_SECTORS(ENEMY6_EARITH_LZS),
@@ -168,7 +180,7 @@ s32 g_UltimaWeaponColorOffsets[34] = {
 };
 u16 g_UltimaWeaponBrightness = 1;
 u16 g_UltimaWeaponLastBrightness = 1;
-ShortVectorXYZ g_BattlePartyPositions[9][NUM_PARTY] = {
+ShortVectorXYZ g_BattlePartyPositions[NUM_SETUP][NUM_PARTY] = {
     {
         {-1600, 0, 1700},
         {0, 0, 1700},
@@ -215,7 +227,7 @@ ShortVectorXYZ g_BattlePartyPositions[9][NUM_PARTY] = {
         {1600, 0, 1700},
     },
 };
-ShortVectorXYZ g_BattlePairPositions[9][2] = {
+ShortVectorXYZ g_BattlePairPositions[NUM_SETUP][2] = {
     {
         {-1000, 0, 1700},
         {1000, 0, 1700},
@@ -253,10 +265,10 @@ ShortVectorXYZ g_BattlePairPositions[9][2] = {
         {1000, 0, 1700},
     },
 };
-s16 g_BattlePartyRotations[9][NUM_PARTY] = {
+s16 g_BattlePartyRotations[NUM_SETUP][NUM_PARTY] = {
     {0}, {0}, {2048, 2048, 2048}, {0, 2048}, {0, 2048}, {0, 2048}, {0, 2048}, {2048, 0, 2048}, {0},
 };
-s16 g_BattlePairRotations[9][2] = {
+s16 g_BattlePairRotations[NUM_SETUP][2] = {
     {0}, {0}, {2048, 2048}, {0, 2048}, {0, 2048}, {0, 2048}, {0, 2048}, {0, 2048}, {0},
 };
 AkaoCmd g_BattleMenuSoundCmd;
@@ -266,7 +278,7 @@ ColorFade g_BattleStageTint;
 u8 g_BattleActorsReady;
 BattleEnemyModelFiles g_BattleEnemyModelFiles;
 u8 g_BattleVictoryHandled;
-BattleModelSub g_BattleStageBones[NUM_BATTLE_ACTOR];
+BattleModelSub g_BattleStageBones[10];
 s16 g_BattleReflectTargetMask;
 s16 g_BattleCameraScriptId;
 u8 g_BattleModelFadeFrames;
@@ -291,12 +303,12 @@ s32 g_BattleFrameScanlines;
 BattleQueueTargetEntry g_BattleQueueTargets[0x80];
 s16 g_BattleEffectModelStartRotY;
 s32 g_BattleStartFlag;
-u8 g_BattlePlayerModelData[184320];
+u8 g_BattlePlayerModelData[NUM_PARTY * PLAYER_MODEL_SIZE];
 u8 g_BattleEnemyModelData[135168];
 u16 g_BattlePresentMaskCopy;
 u16 g_BattleLimitReadyMaskCopy;
 u8 g_BattleRenderCounter;
-ModelScreenPos g_modelScreenPos[10];
+ModelScreenPos g_modelScreenPos[NUM_BATTLE_ACTOR];
 ShortVectorXYZ g_BattleEffectModelStartPos;
 s16 g_BattleHitTargetMask;
 u8 g_BattleEffectOnlyAction;
@@ -323,7 +335,7 @@ u8 g_BattleIndexedImpactCount;
 s16 g_BattleStageTimers[2];
 u16 g_BattleGameOverMusicPending;
 u8 g_BattlePhase;
-ShortVectorXYZ g_BattleHomePositions[10];
+ShortVectorXYZ g_BattleHomePositions[NUM_BATTLE_ACTOR];
 BattleActionTarget g_BattleActionTargets[78];
 u8 g_BattleOpeningCamera;
 u8 g_BattlePlayerWeaponData[NUM_PARTY][0x100C];
@@ -333,7 +345,7 @@ BattleWorldView g_BattleWorldView;
 void BattleNormalStartSeq(void) {
     s32 i;
 
-    g_cDb = &g_db;
+    g_cDb = g_db;
     g_BattleStartFlag = 0;
     g_dbIndex = 0;
     g_BattleProjection = 512;
@@ -470,6 +482,7 @@ void BattleNextStartSeq(void) {
     }
 }
 
+// Runs the first frames of the enemies' animations, so that they don't all move in step
 static void BattleEnemyPlayInitAnims(void) {
     s32 actor;
     s32 steps;
@@ -509,7 +522,7 @@ static void BattleLoadStage(void) {
                     g_BattleStageFiles[g_BattleData.activeEncounter.setup.stageID * 2 + FILE_SIZE],
                     BATTLE_UNPACK_BUFFER, NULL);
     BattleLoadStageTexture();
-    SysMemCopy(&g_BattleStage, BATTLE_UNPACK_BUFFER, 0x8D04);
+    SysMemCopy(&g_BattleStage, BATTLE_UNPACK_BUFFER, sizeof(g_BattleStage));
     DrawSync(0);
 }
 
@@ -608,7 +621,7 @@ static void BattleLoadFirstPlayer(void) {
 static void BattleLoadSeffects(void) {
     BattleSelectPlayerModelFiles();
     g_BattleModelFiles[FROG_MODEL_FILE] = (BattleModelFile*)g_BattleFrogModel;
-    SysCdromStartLoadLzs(LBA_ENEMY6_SEFFECT, 0xA800, BATTLE_UNPACK_BUFFER, BattleLoadFirstPlayer);
+    SysCdromStartLoadLzs(DISC_FILE_SECTORS(ENEMY6_SEFFECT), BATTLE_UNPACK_BUFFER, BattleLoadFirstPlayer);
     BattleCdromReadChain();
 }
 
@@ -623,7 +636,7 @@ static void BattlePlayersInitBonesAndAnims(void) {
 
     BattlePlayerModelsUpdateBonesPos();
     BattleInitModelsAnimAndColor(0, NUM_PARTY);
-    BattleInitModelsAnimAndColor(3, 3);
+    BattleInitModelsAnimAndColor(EFFECT_MODEL_SLOT, EFFECT_MODEL_SLOT); // BUG: an empty range
     if (g_BattleData.activeEncounter.setup.stageID == STAGE_ID_NO_SHADOWS) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             g_BattleModels[i].specialFlags |= BATTLE_MODEL_NO_SHADOW;
@@ -697,7 +710,7 @@ static void BattleSetupEnemyModelFiles(void) {
         if (BattleCheckEnemyTypeUsed(i) == -1) {
             g_BattleEnemyModelFiles.modelIds[i] = -1;
         } else {
-            g_BattleEnemyModelFiles.modelIds[i] = g_BattleData.activeEncounter.enemyModelIDs[i] + 20;
+            g_BattleEnemyModelFiles.modelIds[i] = g_BattleData.activeEncounter.enemyModelIDs[i] + FIRST_ENEMY_FILE;
         }
     }
     g_BattleEnemyModelFiles.enemyCount = 0;
@@ -766,7 +779,7 @@ static void BattleInitStageTransforms(void) {
     g_BattleWorldView.rot.vz = 0;
     g_BattleWorldView.rot.vy = 0;
     g_BattleWorldView.rot.vx = 0;
-    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+    for (i = 0; i < LEN(g_BattleStageBones); i++) {
         g_BattleStageBones[i].rot.vx = g_BattleStageBones[i].rot.vy = g_BattleStageBones[i].rot.vz = 0;
         g_BattleStageBones[i].trans.vx = g_BattleStageBones[i].trans.vy = g_BattleStageBones[i].trans.vz = 0;
     }
@@ -781,7 +794,7 @@ static void BattleInitStageTransforms(void) {
         g_BattleStageBones[4].trans.vy = 12500;
         break;
     case STAGE_TYPE_MOVING:
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+        for (i = 0; i < LEN(g_BattleStageBones); i++) {
             BattleBoneSetParentMatrix(&g_BattleWorldView.m, &g_BattleStageBones[i]);
         }
         g_BattleStageBones[2].trans.vz = 30000;
@@ -790,6 +803,7 @@ static void BattleInitStageTransforms(void) {
         g_BattleStageBones[6].trans.vz = -10000;
         g_BattleStageBones[7].trans.vz = -20000;
         g_BattleStageBones[5].trans.vz = 0;
+        // BUG: this is the start of section 9, which begins at 0 instead; see BattleDrawStage
         g_BattleStageBones[8].trans.vz = 25536;
         break;
     case STAGE_TYPE_SPINNING:
@@ -831,7 +845,8 @@ static void BattlePlayerModifyDefaultPosByFormation(void) {
     }
 }
 
-// Turns the party members to face the way their formation does.
+// Turns the party members the way their formation faces. In a back attack they have their backs to the enemies
+// until their first action, see BattleQueue1InitPlayAnim.
 static void BattlePlayerSetDefaultRot(void) {
     s32 i;
 
@@ -1405,6 +1420,7 @@ void BattleQueue1Execute(void) {
                 SCRATCH_S32(1) = g_BattleActionQueue[g_BattleQueue1Index].animId << 8;
                 SCRATCH_S32(2) = g_BattleModels[g_BattleActionQueue[g_BattleQueue1Index].actorSlot].scale;
                 effect = BattleEffectRegister(BattleQueuedModelScaleTick);
+                // BUG: the step is never negative and always added, so a unit that should shrink grows
                 if (SCRATCH_S32(1) < SCRATCH_S32(2)) {
                     g_BattleEffectSlots[effect].modelScale.scaleStep =
                         (SCRATCH_S32(2) - SCRATCH_S32(1)) / g_BattleActionQueue[g_BattleQueue1Index].param;
@@ -1586,13 +1602,13 @@ static void BattleUpdateRender(void) {
     s32 i;
 
     BattleCdromReadChain();
-    ClearOTagR((u_long*)g_cDb->otBackground, LEN(g_cDb->otBackground));
-    ClearOTag((u_long*)g_cDb->otStage, LEN(g_cDb->otStage));
-    ClearOTag((u_long*)g_cDb->otShadow, LEN(g_cDb->otShadow));
-    ClearOTagR((u_long*)g_cDb->ot, LEN(g_cDb->ot));
-    ClearOTagR((u_long*)g_cDb->otFront, LEN(g_cDb->otFront));
-    ClearOTag((u_long*)g_cDb->otBanner, LEN(g_cDb->otBanner));
-    ClearOTag((u_long*)g_cDb->otScreen, LEN(g_cDb->otScreen));
+    ClearOTagR(g_cDb->otBackground, LEN(g_cDb->otBackground));
+    ClearOTag(g_cDb->otStage, LEN(g_cDb->otStage));
+    ClearOTag(g_cDb->otShadow, LEN(g_cDb->otShadow));
+    ClearOTagR(g_cDb->ot, LEN(g_cDb->ot));
+    ClearOTagR(g_cDb->otFront, LEN(g_cDb->otFront));
+    ClearOTag(g_cDb->otBanner, LEN(g_cDb->otBanner));
+    ClearOTag(g_cDb->otScreen, LEN(g_cDb->otScreen));
     g_BattlePrim = g_dbIndex == 0 ? (DR_MODE*)BATTLE_PRIMS_0 : (DR_MODE*)BATTLE_PRIMS_1;
     BattleAddSemiTransMode(1);
     BattleUpdateMessages();
@@ -1610,7 +1626,7 @@ static void BattleUpdateRender(void) {
     }
     BattleFrameUpdate();
     BattleAddSemiTransMode(2);
-    BattleBannerUpdate((u_long*)g_cDb->otBanner);
+    BattleBannerUpdate(g_cDb->otBanner);
     if (g_BattleGraphReset == 0) {
         ResetGraph(1);
         g_BattleGraphReset = 1;
@@ -1711,8 +1727,7 @@ static void BattleUpdateScene(void) {
     SetFarColor(0, 0, 0);
     BattleDetachedUpdate();
     BattleEffectUpdate();
-    BattleUpdateCameraMatrix(&g_BattleWorldView, &g_BattleCameraMatrix, &g_BattleCameraPos.vx,
-                             &g_BattleCameraTarget.vx);
+    BattleUpdateCameraMatrix(&g_BattleWorldView, &g_BattleCameraMatrix, &g_BattleCameraPos, &g_BattleCameraTarget);
     BattleUpdateModelCluts();
 }
 
@@ -2157,7 +2172,7 @@ static void BattleDrawScrollingStagePart(u8 bone, s32 step, s16 initial, s16 res
     BattleDrawStagePart(10, g_cDb->ot, 12, 0);
 }
 
-// The train jolts at every joint of the rails.
+// The train jolts: a little every 4 frames, three times as much every 32.
 static void BattleUpdateStageJolt(void) {
     g_BattleStageBones[0].trans.vy = 0;
     if (g_BattleStageTimers[0] == 0) {
@@ -2179,7 +2194,7 @@ static void BattleUpdateStageBob(s32 index) {
     g_BattleStageTimers[index] = (g_BattleStageTimers[index] - 1) & 31;
 }
 
-static void BattleDrawStagePart(s32 index, u32** ot, s32 depth, s32 flags) {
+static void BattleDrawStagePart(s32 index, OT_TYPE* ot, s32 depth, s32 flags) {
     ModelRenderDesc* desc = (ModelRenderDesc*)getScratchAddr(200);
     s32 offset;
     s32 renderFlags;
@@ -2191,7 +2206,7 @@ static void BattleDrawStagePart(s32 index, u32** ot, s32 depth, s32 flags) {
     desc->tpage = 0x20;
     model = (s32*)(g_BattleStage.bytes + (offset & MODEL_OFFSET_MASK));
     semiTrans = offset < 0;
-    renderFlags = (semiTrans << 3) | flags;
+    renderFlags = (semiTrans * MODEL_SEMI_TRANS) | flags;
     desc->clut = 0;
     desc->uvOffset = 0;
     desc->model = model;
@@ -2261,7 +2276,7 @@ void BattleDrawModel(s16 actor) {
         }
         gte_SetRotMatrix(&g_BattleModels[actor].boneTransforms[i].m);
         gte_SetTransMatrix(&g_BattleModels[actor].boneTransforms[i].m);
-        if (g_BattleModels[actor].modelId == 158) {
+        if (g_BattleModels[actor].modelId == MODEL_ID_SOUL_FIRE) {
             desc->flags = g_BattleModels[actor].boneFlags[i] | MODEL_PRIM_PACKET_BITS | MODEL_DEPTH_CUE |
                           MODEL_NO_CULL | MODEL_NO_DEPTH_CUE | MODEL_SEMI_TRANS;
         } else {
@@ -2401,8 +2416,8 @@ static void BattleDrawWeapon(s16 actor) {
     }
 }
 
-// The Ultima Weapon glows with its owner's HP: dims the vertex colours of the
-// weapon model to the HP ratio whenever that has changed.
+// The Ultima Weapon shows its owner's HP: whenever the HP ratio has changed, sets red and green of the
+// weapon's vertex colours to the blue value masked with the ratio. Blue stays, so it is white at full HP.
 static void BattleUpdateUltimaWeaponColor(u8 actor) {
     u32 mask;
     u32* color;
@@ -2414,7 +2429,7 @@ static void BattleUpdateUltimaWeaponColor(u8 actor) {
             if (g_UltimaWeaponBrightness != g_UltimaWeaponLastBrightness) {
                 mask = g_UltimaWeaponBrightness >> 8;
                 mask = (mask * 0x101) | 0xFFFF0000;
-                for (i = 0; i < 34; i++) {
+                for (i = 0; i < LEN(g_UltimaWeaponColorOffsets); i++) {
                     color = (u32*)(g_BattlePlayerWeaponData[actor] + g_UltimaWeaponColorOffsets[i]);
                     color[0] =
                         ((color[0] & 0xFFFF0000) | ((color[0] & 0xFF0000) >> 8) | ((color[0] & 0xFF0000) >> 16)) & mask;
@@ -2491,7 +2506,7 @@ void BattleQueue1CameraInit(void) {
     }
 }
 
-static void BattleUpdateCameraMatrix(BattleWorldView* view, MATRIX* camera, s16* cameraPos, s16* cameraTarget) {
+static void BattleUpdateCameraMatrix(BattleWorldView* view, MATRIX* camera, SVECTOR* cameraPos, SVECTOR* cameraTarget) {
     s32 flag;
 
     BattleLookAt(camera, cameraPos, cameraTarget, &g_BattleCameraUp);
@@ -2506,7 +2521,7 @@ static void BattleUpdateCameraMatrix(BattleWorldView* view, MATRIX* camera, s16*
 
 static void BattleLoadVictoryMusic(void) {
     if (!(g_BattleData.flags & EVENT_BATTLE_NO_VICTORY_MUSIC)) {
-        SystemLoadFileBySector(LBA_ENEMY6_FAN2, 0x1000, BATTLE_MUSIC_BUFFER, BattlePlayLoadedMusic);
+        SystemLoadFileBySector(DISC_FILE_SECTORS(ENEMY6_FAN2), BATTLE_MUSIC_BUFFER, BattlePlayLoadedMusic);
         BattleCdromReadChain();
         return;
     }
@@ -2515,7 +2530,7 @@ static void BattleLoadVictoryMusic(void) {
 }
 
 static void BattleLoadGameOverMusic(void) {
-    SystemLoadFileBySector(LBA_ENEMY6_OVER2, 0x800, BATTLE_MUSIC_BUFFER, BattlePlayLoadedMusic);
+    SystemLoadFileBySector(DISC_FILE_SECTORS(ENEMY6_OVER2), BATTLE_MUSIC_BUFFER, BattlePlayLoadedMusic);
     BattleCdromReadChain();
 }
 

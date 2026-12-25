@@ -443,7 +443,7 @@ static void BattlePlayerModelsUpdateBonesPos(void) {
         g_BattleModels[i].shadowScaleZ = settings->settings[1];
         g_BattleModels[i].shadowOffsetZ = 0;
         g_BattleModels[i].modelId = settings->modelId;
-        for (j = 0; j < 16; j++) {
+        for (j = 0; j < LEN(settings->boneIndices); j++) {
             g_BattleModels[i].boneIndices[j] = settings->boneIndices[j];
         }
     }
@@ -528,7 +528,7 @@ void BattleParseEnemyModels(void) {
         g_BattleModels[i].rootRot.vx = model->rootRot.vz = 0;
         model->rootRot.vy = 0x800;
         g_BattleModels[i].defaultRotY = 0x800;
-        for (file = 0; file < 16; file++) {
+        for (file = 0; file < LEN(settings->boneIndices); file++) {
             g_BattleModels[i].boneIndices[file] = settings->boneIndices[file];
         }
     }
@@ -594,7 +594,7 @@ static void BattleModelStartFades(s32 actor) {
             SCRATCH_S32(0) = BattleMovementRegister(BattleModelFadeInTick);
             g_BattleMovementSlots[SCRATCH_S32(0)].modelFade.framesLeft = 14;
             g_BattleMovementSlots[SCRATCH_S32(0)].modelFade.actor = actor;
-            g_BattleModels[FADE_ACTOR].blendAlpha = 0x1000;
+            g_BattleModels[FADE_ACTOR].blendAlpha = FP12_ONE;
             g_BattleModels[FADE_ACTOR].colorR = g_BattleModels[FADE_ACTOR].colorG = g_BattleModels[FADE_ACTOR].colorB =
                 0;
             g_BattleModels[FADE_ACTOR].specialFlags &= ~BATTLE_MODEL_INACTIVE;
@@ -676,7 +676,7 @@ static void BattleInitModelsAnimAndColor(void) {
         g_BattleModels[i].animControlFlags = 0;
         g_BattleModels[i].animControlFlags |= ANIM_CTRL_RESTART;
         g_BattleModels[i].animId = 0;
-        g_BattleModels[i].scale = 0x1000;
+        g_BattleModels[i].scale = FP12_ONE;
         g_BattleModels[i].ready = 1;
     }
     g_BattlePresentMaskCopy = g_BattleData.unitPresentMask;
@@ -795,7 +795,7 @@ void BattleUpdateRender(void) {
     ClearOTagR((u_long*)g_cDb->otStage, 1);
     ClearOTagR((u_long*)&g_cDb->otStage[1], 1);
     ClearOTagR((u_long*)g_cDb->ot, LEN(g_cDb->ot));
-    ClearOTagR((u_long*)g_cDb->otFront, 16);
+    ClearOTagR((u_long*)g_cDb->otFront, LEN(g_cDb->otFront));
     ClearOTagR((u_long*)g_cDb->otBanner, LEN(g_cDb->otBanner));
     ClearOTagR((u_long*)g_cDb->otScreen, LEN(g_cDb->otScreen));
     g_BattlePrim = g_dbIndex == 0 ? (DR_MODE*)BATTLE_PRIMS_0 : (DR_MODE*)BATTLE_PRIMS_1;
@@ -1119,7 +1119,7 @@ void BattleDrawModel(s16 actor) {
     bone = &g_BattleModels[actor].boneTransforms[0];
 
     SCRATCH_S32(0) = g_BattleModels[actor].shadowScaleX;
-    SCRATCH_S32(1) = 0x1000;
+    SCRATCH_S32(1) = FP12_ONE;
     SCRATCH_S32(2) = g_BattleModels[actor].shadowScaleZ;
     SCRATCH_S32(3) = 0;
     RotMatrixYXZ(&bone->rot, &bone->m);
