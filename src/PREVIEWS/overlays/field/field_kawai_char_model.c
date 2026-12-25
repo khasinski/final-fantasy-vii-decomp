@@ -163,9 +163,6 @@ enum { KAWAI_START, KAWAI_RUN, KAWAI_STOP };
 #define GRADIENT_AXIS_Z 8
 #define GRADIENT_VIEW 0x10
 
-// The packet is in an ordering table. Those that are not drawn keep only their length in the top byte of the tag.
-#define IS_PACKET_LINKED(packet) (*(u32*)(packet) << 8)
-
 typedef s32 (*FieldKawaiHandler)(FieldModel* model, u8* params);
 
 static s32 KawaiSetModelTransparency(FieldModel* model, u8* params);
@@ -224,7 +221,7 @@ SVECTOR normal_table[240] = {
 #include "field_kawai_normals.inc"
 };
 FieldFaceTextureHeader* g_FieldFaceTextureData = FACE_TEXTURE_DATA;
-// Pictures of the eyes and the mouth of every face, 126 = NO_FACE_TEXTURE, an empty one. The last row is for models
+// Pictures of the eyes and the mouth of every face; NO_FACE_TEXTURE is an empty one. The last row is for models
 // without a face. The mouth of face 4 is one picture too far, 38 and 39 for 37 and 38, but all three are empty.
 u8 eye_tex_ids[34][7] = {
     {NO_FACE_TEXTURE, 0, 1, 2, 3, 4, 7},
@@ -263,12 +260,40 @@ u8 eye_tex_ids[34][7] = {
     {NO_FACE_TEXTURE, NO_FACE_TEXTURE, NO_FACE_TEXTURE, NO_FACE_TEXTURE, NO_FACE_TEXTURE, NO_FACE_TEXTURE, NO_FACE_TEXTURE},
 };
 u8 mouth_tex_ids[34][3] = {
-    {126, 5, 6},     {126, 13, 14},   {126, 21, 22},   {126, 29, 30},   {126, 38, 39},   {126, 45, 46},
-    {126, 53, 54},   {126, 61, 62},   {126, 69, 70},   {126, 77, 78},   {126, 81, 126},  {126, 83, 126},
-    {126, 85, 126},  {126, 87, 126},  {126, 89, 126},  {126, 91, 126},  {126, 93, 126},  {126, 95, 126},
-    {126, 97, 126},  {126, 99, 126},  {126, 101, 126}, {126, 103, 126}, {126, 105, 126}, {126, 107, 126},
-    {126, 109, 126}, {126, 111, 126}, {126, 113, 126}, {126, 115, 126}, {126, 117, 126}, {126, 119, 126},
-    {126, 121, 126}, {126, 123, 126}, {126, 125, 126}, {126, 126, 126},
+    {NO_FACE_TEXTURE, 5, 6},
+    {NO_FACE_TEXTURE, 13, 14},
+    {NO_FACE_TEXTURE, 21, 22},
+    {NO_FACE_TEXTURE, 29, 30},
+    {NO_FACE_TEXTURE, 38, 39},
+    {NO_FACE_TEXTURE, 45, 46},
+    {NO_FACE_TEXTURE, 53, 54},
+    {NO_FACE_TEXTURE, 61, 62},
+    {NO_FACE_TEXTURE, 69, 70},
+    {NO_FACE_TEXTURE, 77, 78},
+    {NO_FACE_TEXTURE, 81, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 83, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 85, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 87, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 89, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 91, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 93, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 95, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 97, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 99, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 101, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 103, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 105, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 107, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 109, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 111, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 113, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 115, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 117, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 119, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 121, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 123, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, 125, NO_FACE_TEXTURE},
+    {NO_FACE_TEXTURE, NO_FACE_TEXTURE, NO_FACE_TEXTURE},
 };
 FieldKawaiWorkspace kawai_work = {
     {
@@ -574,335 +599,7 @@ static void KawaiSetVertexColorFromLighting(FieldModelPart* part) {
 
 #endif
 #ifndef KAWAI_PART
-// Adds a colour to the own colours of the model.
-s32 KawaiAddColorToModel(FieldModel* model, u8* params) {
-    FieldModelPart* parts;
-    u32 i, count;
-    s16 r, g, b;
-
-    count = model->partCount;
-    parts = (FieldModelPart*)(model->modelData + model->partsOffset);
-    r = KAWAI_READ_S16(params, 0);
-    g = KAWAI_READ_S16(params, 2);
-    b = KAWAI_READ_S16(params, 4);
-    KAWAI_PART_FLAGS = params[6];
-    for (i = 0; i < count; i++) {
-        KawaiAddColorToPart(&parts[i], r, g, b);
-    }
-    return 1;
-}
-
-static void KawaiAddColorToPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
-    u8* packets;
-    u8* polygons;
-    u32 i, counts, count;
-    u8 code;
-    s32 rOffset, gOffset, bOffset;
-
-    packets = part->packets;
-    polygons = part->data + part->polygonsOffset;
-    if (g_FieldPrimitiveBufferIndex) {
-        packets += part->packetBufferSize;
-    }
-    gte_lddp(16);
-    rOffset = r << 4;
-    gOffset = g << 4;
-    bOffset = b << 4;
-
-    if (KAWAI_PART_FLAGS & KAWAI_LIGHT_ALL) {
-        counts = *(u32*)&part->polyGT4Count;
-        count = counts & 0xFF;
-        for (i = 0; i < count; i++, packets += sizeof(POLY_GT4), polygons += sizeof(FieldModelPolyGT4)) {
-            POLY_GT4* polyGT4 = (POLY_GT4*)packets;
-            FieldModelPolyGT4* source = (FieldModelPolyGT4*)polygons;
-            code = getcode(polyGT4);
-            gte_LoadMAC(rOffset, gOffset, bOffset);
-            gte_ldcv(&source->colors[0]);
-            gte_gpl0();
-            gte_LoadMAC(rOffset, gOffset, bOffset);
-            gte_ldcv(&source->colors[1]);
-            gte_gpl0();
-            gte_LoadMAC(rOffset, gOffset, bOffset);
-            gte_ldcv(&source->colors[2]);
-            gte_gpl0();
-            gte_stRGB0(&polyGT4->r0);
-            gte_stRGB1(&polyGT4->r1);
-            gte_strgb(&polyGT4->r2);
-            gte_LoadMAC(rOffset, gOffset, bOffset);
-            gte_ldcv(&source->colors[3]);
-            gte_gpl0();
-            gte_strgb(&polyGT4->r3);
-            setcode(polyGT4, code);
-        }
-
-        count = (counts & 0xFF00) >> 8;
-        for (i = 0; i < count; i++, packets += sizeof(POLY_GT3), polygons += sizeof(FieldModelPolyGT3)) {
-            POLY_GT3* polyGT3 = (POLY_GT3*)packets;
-            FieldModelPolyGT3* source = (FieldModelPolyGT3*)polygons;
-            code = getcode(polyGT3);
-            gte_LoadMAC(rOffset, gOffset, bOffset);
-            gte_ldcv(&source->colors[0]);
-            gte_gpl0();
-            gte_LoadMAC(rOffset, gOffset, bOffset);
-            gte_ldcv(&source->colors[1]);
-            gte_gpl0();
-            gte_LoadMAC(rOffset, gOffset, bOffset);
-            gte_ldcv(&source->colors[2]);
-            gte_gpl0();
-            gte_stRGB0(&polyGT3->r0);
-            gte_stRGB1(&polyGT3->r1);
-            gte_strgb(&polyGT3->r2);
-            setcode(polyGT3, code);
-        }
-
-        count = (counts >> 16) & 0xFF;
-        for (i = 0; i < count; i++, packets += sizeof(POLY_FT4), polygons += sizeof(FieldModelPolyFT4)) {
-            POLY_FT4* polyFT4 = (POLY_FT4*)packets;
-            FieldModelPolyFT4* source = (FieldModelPolyFT4*)polygons;
-            code = getcode(polyFT4);
-            gte_LoadMAC(rOffset, gOffset, bOffset);
-            gte_ldcv(&source->color);
-            gte_gpl0();
-            gte_strgb(&polyFT4->r0);
-            setcode(polyFT4, code);
-        }
-
-        count = counts >> 24;
-        for (i = 0; i < count; i++, packets += sizeof(POLY_FT3), polygons += sizeof(FieldModelPolyFT3)) {
-            POLY_FT3* polyFT3 = (POLY_FT3*)packets;
-            FieldModelPolyFT3* source = (FieldModelPolyFT3*)polygons;
-            code = getcode(polyFT3);
-            gte_LoadMAC(rOffset, gOffset, bOffset);
-            gte_ldcv(&source->color);
-            gte_gpl0();
-            gte_strgb(&polyFT3->r0);
-            setcode(polyFT3, code);
-        }
-
-        counts = *(u32*)&part->polyF3Count;
-        count = counts & 0xFF;
-        for (i = 0; i < count; i++, packets += sizeof(POLY_F3), polygons += sizeof(FieldModelPolyF3)) {
-            POLY_F3* polyF3 = (POLY_F3*)packets;
-            FieldModelPolyF3* source = (FieldModelPolyF3*)polygons;
-            code = getcode(polyF3);
-            gte_LoadMAC(rOffset, gOffset, bOffset);
-            gte_ldcv(&source->color);
-            gte_gpl0();
-            gte_strgb(&polyF3->r0);
-            setcode(polyF3, code);
-        }
-
-        count = (counts & 0xFF00) >> 8;
-        for (i = 0; i < count; i++, packets += sizeof(POLY_F4), polygons += sizeof(FieldModelPolyF4)) {
-            POLY_F4* polyF4 = (POLY_F4*)packets;
-            FieldModelPolyF4* source = (FieldModelPolyF4*)polygons;
-            code = getcode(polyF4);
-            gte_LoadMAC(rOffset, gOffset, bOffset);
-            gte_ldcv(&source->color);
-            gte_gpl0();
-            gte_strgb(&polyF4->r0);
-            setcode(polyF4, code);
-        }
-
-        count = (counts >> 16) & 0xFF;
-        for (i = 0; i < count; i++, packets += sizeof(POLY_G3), polygons += sizeof(FieldModelPolyG3)) {
-            POLY_G3* polyG3 = (POLY_G3*)packets;
-            FieldModelPolyG3* source = (FieldModelPolyG3*)polygons;
-            code = getcode(polyG3);
-            gte_LoadMAC(rOffset, gOffset, bOffset);
-            gte_ldcv(&source->colors[0]);
-            gte_gpl0();
-            gte_LoadMAC(rOffset, gOffset, bOffset);
-            gte_ldcv(&source->colors[1]);
-            gte_gpl0();
-            gte_LoadMAC(rOffset, gOffset, bOffset);
-            gte_ldcv(&source->colors[2]);
-            gte_gpl0();
-            gte_stRGB0(&polyG3->r0);
-            gte_stRGB1(&polyG3->r1);
-            gte_strgb(&polyG3->r2);
-            setcode(polyG3, code);
-        }
-
-        count = counts >> 24;
-        for (i = 0; i < count; i++, packets += sizeof(POLY_G4), polygons += sizeof(FieldModelPolyG4)) {
-            POLY_G4* polyG4 = (POLY_G4*)packets;
-            FieldModelPolyG4* source = (FieldModelPolyG4*)polygons;
-            code = getcode(polyG4);
-            gte_LoadMAC(rOffset, gOffset, bOffset);
-            gte_ldcv(&source->colors[0]);
-            gte_gpl0();
-            gte_LoadMAC(rOffset, gOffset, bOffset);
-            gte_ldcv(&source->colors[1]);
-            gte_gpl0();
-            gte_LoadMAC(rOffset, gOffset, bOffset);
-            gte_ldcv(&source->colors[2]);
-            gte_gpl0();
-            gte_stRGB0(&polyG4->r0);
-            gte_stRGB1(&polyG4->r1);
-            gte_strgb(&polyG4->r2);
-            gte_LoadMAC(rOffset, gOffset, bOffset);
-            gte_ldcv(&source->colors[3]);
-            gte_gpl0();
-            gte_strgb(&polyG4->r3);
-            setcode(polyG4, code);
-        }
-    } else {
-        counts = *(u32*)&part->polyGT4Count;
-        count = counts & 0xFF;
-        for (i = 0; i < count; i++, packets += sizeof(POLY_GT4), polygons += sizeof(FieldModelPolyGT4)) {
-            POLY_GT4* polyGT4 = (POLY_GT4*)packets;
-            FieldModelPolyGT4* source = (FieldModelPolyGT4*)polygons;
-            if (IS_PACKET_LINKED(polyGT4)) {
-                code = getcode(polyGT4);
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_ldcv(&source->colors[0]);
-                gte_gpl0();
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_ldcv(&source->colors[1]);
-                gte_gpl0();
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_ldcv(&source->colors[2]);
-                gte_gpl0();
-                gte_stRGB0(&polyGT4->r0);
-                gte_stRGB1(&polyGT4->r1);
-                gte_strgb(&polyGT4->r2);
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_ldcv(&source->colors[3]);
-                gte_gpl0();
-                gte_strgb(&polyGT4->r3);
-                setcode(polyGT4, code);
-            }
-        }
-
-        count = (counts & 0xFF00) >> 8;
-        for (i = 0; i < count; i++, packets += sizeof(POLY_GT3), polygons += sizeof(FieldModelPolyGT3)) {
-            POLY_GT3* polyGT3 = (POLY_GT3*)packets;
-            FieldModelPolyGT3* source = (FieldModelPolyGT3*)polygons;
-            if (IS_PACKET_LINKED(polyGT3)) {
-                code = getcode(polyGT3);
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_ldcv(&source->colors[0]);
-                gte_gpl0();
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_ldcv(&source->colors[1]);
-                gte_gpl0();
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_ldcv(&source->colors[2]);
-                gte_gpl0();
-                gte_stRGB0(&polyGT3->r0);
-                gte_stRGB1(&polyGT3->r1);
-                gte_strgb(&polyGT3->r2);
-                setcode(polyGT3, code);
-            }
-        }
-
-        count = (counts >> 16) & 0xFF;
-        for (i = 0; i < count; i++, packets += sizeof(POLY_FT4), polygons += sizeof(FieldModelPolyFT4)) {
-            POLY_FT4* polyFT4 = (POLY_FT4*)packets;
-            FieldModelPolyFT4* source = (FieldModelPolyFT4*)polygons;
-            if (IS_PACKET_LINKED(polyFT4)) {
-                code = getcode(polyFT4);
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_ldcv(&source->color);
-                gte_gpl0();
-                gte_strgb(&polyFT4->r0);
-                setcode(polyFT4, code);
-            }
-        }
-
-        count = counts >> 24;
-        for (i = 0; i < count; i++, packets += sizeof(POLY_FT3), polygons += sizeof(FieldModelPolyFT3)) {
-            POLY_FT3* polyFT3 = (POLY_FT3*)packets;
-            FieldModelPolyFT3* source = (FieldModelPolyFT3*)polygons;
-            if (IS_PACKET_LINKED(polyFT3)) {
-                code = getcode(polyFT3);
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_ldcv(&source->color);
-                gte_gpl0();
-                gte_strgb(&polyFT3->r0);
-                setcode(polyFT3, code);
-            }
-        }
-
-        counts = *(u32*)&part->polyF3Count;
-        count = counts & 0xFF;
-        for (i = 0; i < count; i++, packets += sizeof(POLY_F3), polygons += sizeof(FieldModelPolyF3)) {
-            POLY_F3* polyF3 = (POLY_F3*)packets;
-            FieldModelPolyF3* source = (FieldModelPolyF3*)polygons;
-            if (IS_PACKET_LINKED(polyF3)) {
-                code = getcode(polyF3);
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_ldcv(&source->color);
-                gte_gpl0();
-                gte_strgb(&polyF3->r0);
-                setcode(polyF3, code);
-            }
-        }
-
-        count = (counts & 0xFF00) >> 8;
-        for (i = 0; i < count; i++, packets += sizeof(POLY_F4), polygons += sizeof(FieldModelPolyF4)) {
-            POLY_F4* polyF4 = (POLY_F4*)packets;
-            FieldModelPolyF4* source = (FieldModelPolyF4*)polygons;
-            if (IS_PACKET_LINKED(polyF4)) {
-                code = getcode(polyF4);
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_ldcv(&source->color);
-                gte_gpl0();
-                gte_strgb(&polyF4->r0);
-                setcode(polyF4, code);
-            }
-        }
-
-        count = (counts >> 16) & 0xFF;
-        for (i = 0; i < count; i++, packets += sizeof(POLY_G3), polygons += sizeof(FieldModelPolyG3)) {
-            POLY_G3* polyG3 = (POLY_G3*)packets;
-            FieldModelPolyG3* source = (FieldModelPolyG3*)polygons;
-            if (IS_PACKET_LINKED(polyG3)) {
-                code = getcode(polyG3);
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_ldcv(&source->colors[0]);
-                gte_gpl0();
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_ldcv(&source->colors[1]);
-                gte_gpl0();
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_ldcv(&source->colors[2]);
-                gte_gpl0();
-                gte_stRGB0(&polyG3->r0);
-                gte_stRGB1(&polyG3->r1);
-                gte_strgb(&polyG3->r2);
-                setcode(polyG3, code);
-            }
-        }
-
-        count = counts >> 24;
-        for (i = 0; i < count; i++, packets += sizeof(POLY_G4), polygons += sizeof(FieldModelPolyG4)) {
-            POLY_G4* polyG4 = (POLY_G4*)packets;
-            FieldModelPolyG4* source = (FieldModelPolyG4*)polygons;
-            if (IS_PACKET_LINKED(polyG4)) {
-                code = getcode(polyG4);
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_ldcv(&source->colors[0]);
-                gte_gpl0();
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_ldcv(&source->colors[1]);
-                gte_gpl0();
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_ldcv(&source->colors[2]);
-                gte_gpl0();
-                gte_stRGB0(&polyG4->r0);
-                gte_stRGB1(&polyG4->r1);
-                gte_strgb(&polyG4->r2);
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_ldcv(&source->colors[3]);
-                gte_gpl0();
-                gte_strgb(&polyG4->r3);
-                setcode(polyG4, code);
-            }
-        }
-    }
-}
+#include "field_kawai_add_color.inc"
 
 s32 KawaiLoadEyesMouthTexToVram(FieldModel* model, u8* params) {
     RECT rect;
