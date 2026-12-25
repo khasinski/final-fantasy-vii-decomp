@@ -369,8 +369,8 @@ void MAGIC_Iyashi(s32 targetMask, s32 caster) {
     iyashi_target_mask = targetMask;
     iyashi_caster = caster;
     iyashi_caster_model = &g_BattleModels[caster];
-    // stageMatrix, rootRot and rootTrans have the layout of a BattleModelSub (cc1 needs the cast for codegen)
-    iyashi_caster_pos = &((BattleModelSub*)&g_BattleModels[caster].stageMatrix)->trans;
+    // rootMatrix, rootRot and rootTrans have the layout of a BattleModelSub (cc1 needs the cast for codegen)
+    iyashi_caster_pos = &((BattleModelSub*)&g_BattleModels[caster].rootMatrix)->trans;
     for (i = 0; i < RIBBON_COUNT; i++) {
         iyashi_ribbons[i].used = 0;
     }

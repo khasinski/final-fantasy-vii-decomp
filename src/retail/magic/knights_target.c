@@ -78,7 +78,7 @@ void MagicUpdateFallingTarget(void) {
             g_MagicShadowWork->scale.vy = 0;
             g_MagicShadowWork->scale.vz = model->shadowScaleZ;
             ScaleMatrix(&g_MagicShadowWork->matrix, &g_MagicShadowWork->scale);
-            CompMatrix(&model->stageMatrix, &g_MagicShadowWork->matrix, &g_MagicShadowWork->matrix);
+            CompMatrix(&model->rootMatrix, &g_MagicShadowWork->matrix, &g_MagicShadowWork->matrix);
             SetRotMatrix(&g_MagicShadowWork->matrix);
             SetTransMatrix(&g_MagicShadowWork->matrix);
             BattleAddDrawModePrim(OT_BACK, BLEND_ADD);

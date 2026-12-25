@@ -3281,6 +3281,7 @@ static void BattleMenuUpdateTarget(void) {
 }
 
 // Closes the menu and queues the action that has been put together.
+// Original function omits return; non-void return type is required for matching.
 static s32 BattleMenuConfirmAction(void) {
     s32 unit;
 

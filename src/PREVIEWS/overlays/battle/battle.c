@@ -123,7 +123,7 @@ void BATTLE_Main(void) {
             if (g_BattleState.combatant[i].rootBoneIndex != 0xFF) {
                 BattleSetModelRootBone(i, g_BattleState.combatant[i].rootBoneIndex);
             }
-            g_BattleWork.turn[i].deathEffectState = g_BattleData.actors[i].deathType;
+            g_BattleWork.turn[i].savedDeathType = g_BattleData.actors[i].deathType;
         }
 
         for (i = 0; i < NUM_PARTY; i++) {
@@ -356,13 +356,13 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
 
     if (entry->priority >= PRIORITY_AI) {
 #ifdef RETAIL
-        g_BattleWork.attackerUnitMask = 1 << entry->unitSlot;
+        g_BattleWork.hitReactedUnitMask = 1 << entry->unitSlot;
     }
 
     g_BattleState.lastActionCmdIndex = entry->cmdIndex & CMD_INDEX_MASK;
     g_BattleState.lastActionRelIndex = entry->attackIndex;
 #else
-        g_BattleWork.attackerUnitMask = 0;
+        g_BattleWork.hitReactedUnitMask = 0;
     }
 #endif
 
@@ -611,12 +611,12 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
             continue;
         }
 
-        if (!((hitMask >> i) & 1) || ((g_BattleWork.attackerUnitMask >> i) & 1) ||
+        if (!((hitMask >> i) & 1) || ((g_BattleWork.hitReactedUnitMask >> i) & 1) ||
             (g_BattleState.combatant[i].status & noCounterHitStatusMask)) {
             continue;
         }
 
-        g_BattleWork.attackerUnitMask |= 1 << i;
+        g_BattleWork.hitReactedUnitMask |= 1 << i;
         g_BattleState.combatant[i].attackerMask = 1 << unitSlot;
         BattleRunUnitScript(i, AI_SCRIPT_HIT, PRIORITY_REACTION);
 
