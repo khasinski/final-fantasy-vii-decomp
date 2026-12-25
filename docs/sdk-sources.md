@@ -85,6 +85,9 @@ ones, 1,602 bytes).
   routine. It has a different layout and mask from the public `SpuVoiceAttr`. The names `_spu_stopTransfer`
   and `_spu_initVoices` describe the observed behavior. The names of those two entry points are unconfirmed.
   In `s_ini.c` the 24 center notes precede the key and event state. The word at `0x800385C0` has no known use.
+- `src/SAMPLER/main/psxsdk/libspu/s_sva.c` was recovered from the demo. The public entry point sets up
+  voices 0 through 23. The internal entry accepts a range and can skip the final register delay.
+  With a zero mask the driver also applies the volume and envelope modes.
 - `src/SAMPLER/main/psxsdk/libspu/s_n2p.c` was recovered from the demo. All 193 entries of the pitch table
   at `0x8003837C` match `floor(4096 * 2^(i / 192))`. The last entry is the octave endpoint.
   The reverse conversion in `s_p2n.c` uses linear interpolation within each octave.
