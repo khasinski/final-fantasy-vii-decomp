@@ -2,8 +2,7 @@
 #define BATTLE_MENU_H
 
 // The battle menu: the strip of windows at the bottom of the screen, the lists it opens,
-// the target cursor and the message banner. BATINI and BATRES use a few of the
-// names too.
+// the target cursor and the message banner. BATINI and BATRES use a few of the names too.
 #include <savevars.h>
 #include "battle/battle.h"
 #include "main/sysmenu.h"

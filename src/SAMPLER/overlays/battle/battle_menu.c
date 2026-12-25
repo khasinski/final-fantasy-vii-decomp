@@ -551,12 +551,13 @@ void (*g_BattleMenuWidgetUpdate[28])(void) = {
 };
 // never read: BattleMenuWidgetClose only changes the state
 void (*g_BattleMenuWidgetClose[28])(void) = {
-    BattleMenuStatusClose, BattleMenuCommandClose, BattleMenuChangeClose, BattleMenuDefendClose, BattleMenuEnemySkillClose,
-    BattleMenuItemClose, BattleMenuMagicClose, BattleMenuSummonClose, BattleMenuNullClose, BattleMenuNullClose,
-    BattleMenuNullClose, BattleMenuTargetCountClose, BattleMenuTargetStatusClose, BattleMenuNullClose,
-    BattleMenuNullClose, BattleMenuLimitClose, BattleMenuNullClose, BattleMenuNullClose, BattleMenuNullClose,
-    BattleMenuManipulateClose, BattleMenuTargetCountClose, BattleMenuTargetStatusClose, BattleMenuNullClose,
-    BattleMenuNullClose, BattleMenuLimitClose, BattleMenuNullClose, BattleMenuNullClose, BattleMenuNullClose,
+    BattleMenuStatusClose, BattleMenuCommandClose, BattleMenuChangeClose, BattleMenuDefendClose,
+    BattleMenuEnemySkillClose, BattleMenuItemClose, BattleMenuMagicClose, BattleMenuSummonClose, BattleMenuNullClose,
+    BattleMenuNullClose, BattleMenuNullClose, BattleMenuTargetCountClose, BattleMenuTargetStatusClose,
+    BattleMenuNullClose, BattleMenuNullClose, BattleMenuLimitClose, BattleMenuNullClose, BattleMenuNullClose,
+    BattleMenuNullClose, BattleMenuManipulateClose, BattleMenuTargetCountClose, BattleMenuTargetStatusClose,
+    BattleMenuNullClose, BattleMenuNullClose, BattleMenuLimitClose, BattleMenuNullClose, BattleMenuNullClose,
+    BattleMenuNullClose,
 };
 s32 g_BattleTargetMode = 0;
 s32 g_BattleTargetUnit = 0;
@@ -574,7 +575,8 @@ u8 g_BattleWidgetOrder[6] = {0, 1, 2, 3, 5, 255}; // unused
 u8 g_BattlePrevLimitReadyMask = 0;
 u8* g_BattleTargetCountSprites[2] = {s_TargetCountFrameSprites1, s_TargetCountFrameSprites2};
 u8 g_BattleTargetCountHeights[2] = {34, 56};
-u8* g_BattleCommandWindowSprites[4] = {s_CommandFrameSprites1, s_CommandFrameSprites2, s_CommandFrameSprites3, s_CommandFrameSprites4};
+u8* g_BattleCommandWindowSprites[4] = {s_CommandFrameSprites1, s_CommandFrameSprites2, s_CommandFrameSprites3,
+                                       s_CommandFrameSprites4};
 u8 g_BattleCommandWindowWidths[4] = {60, 96, 145, 184};
 u8* g_BattleLimitWindowSprites[3] = {s_LimitFrameSprites1, s_LimitFrameSprites2, s_LimitFrameSprites3};
 u8 g_BattleLimitWindowHeights[4] = {24, 40, 56, 90};
@@ -929,6 +931,7 @@ static void BattleTargetCursorSaveBackground(OT_TYPE* ot, s16 x, s16 y) {
     }
 }
 
+// With a prototype the callers would convert x and y, and the original does not.
 static void BattleTargetCursorRestoreBackground(ot, x, y)
 OT_TYPE* ot;
 s16 x;
@@ -1410,7 +1413,7 @@ void BattleDraw8widthFont(OT_TYPE* ot, s16 x, s16 y, u8* text, u8 clutRow) {
             AddPrim(ot, g_BattlePolyPtr.sprt8++);
             u = ((*text + 0x40) & 0xF) * 8 | 0x80;
             v = ((*text + 0x40) >> 4) * 8 + 0x80;
-        } else if (*text >= 0xB4 && *text < 0xCE) {
+        } else if (*text >= 0xB4 && *text < 0xCE) { // the same as the last case
             u = (*text & 0xF) * 8 | 0x80;
             v = (c >> 4) * 8 | 0x80;
         } else if (*text >= CHAR_FIRST_HALF_VOICED && *text < CHAR_FIRST_UNVOICED) {
@@ -1459,7 +1462,6 @@ void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) 
     s16 h;
     s16 textY;
     s16 count;
-    s16* sprites;
     u8 u;
     s32 v;
     s16 advance;
@@ -1581,9 +1583,8 @@ void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) 
     setRECT(&g_BattleBannerTexWindows[2], 0, 0, 256, 256);
     SetDrawMode((DR_MODE*)g_BattlePrim, 0, 1, FONT_TPAGE(FONT_TPAGE_X), &g_BattleBannerTexWindows[2]);
     AddPrim(ot, ((DR_MODE*)g_BattlePrim)++);
-    sprites = (s16*)g_BattleMenuFrames[id].sprites;
-    g_BattleBannerSpriteCursor.h = sprites + 1;
-    count = *sprites;
+    g_BattleBannerSpriteCursor.b = g_BattleMenuFrames[id].sprites;
+    count = *g_BattleBannerSpriteCursor.h++;
     for (i = 0; i < count; i++) {
         switch (*g_BattleBannerSpriteCursor.b++) {
         case FRAME_SPRITE_8:
@@ -2164,13 +2165,11 @@ static void BattleMenuDrawFrameWindows(OT_TYPE* ot, s16 id) {
 }
 
 static void BattleMenuDrawFrameSprites(OT_TYPE* ot, s16 id) {
-    s16* data;
     s16 count;
     s16 i;
 
-    data = (s16*)g_BattleMenuFrames[id].sprites;
-    g_BattleFrameSpriteCursor.h = data + 1;
-    count = *data;
+    g_BattleFrameSpriteCursor.b = g_BattleMenuFrames[id].sprites;
+    count = *g_BattleFrameSpriteCursor.h++;
     for (i = 0; i < count; i++) {
         switch (*g_BattleFrameSpriteCursor.b++) {
         case FRAME_SPRITE_8:
@@ -3059,6 +3058,7 @@ static void BattleMenuCloseAllWidgets(void) {
 
 // The nearest target on that side of the screen from `unit`, or `unit` itself.
 // direction: 0 = up, then clockwise in steps of 45 degrees
+// With a prototype the callers would convert the arguments, and the original does not.
 static s16 BattleMenuFindTargetInDirection(unit, mode, direction)
 s16 unit;
 s16 mode;
@@ -3213,7 +3213,7 @@ static void BattleMenuUpdateTarget(void) {
                 } else {
                     do {
                         g_BattleTargetUnit--;
-                        if (*(s8*)&g_BattleTargetUnit < 0) {
+                        if ((s8)g_BattleTargetUnit < 0) {
                             g_BattleTargetUnit = NUM_PARTY - 1;
                         }
                     } while (!TARGET_IN_MASK(g_BattleTargetUnit));
@@ -3278,7 +3278,7 @@ static void BattleMenuUpdateTarget(void) {
             g_BattleTargetCursorUnit = g_BattleTargetBlinkUnit;
         }
         break;
-    case 8:
+    case 8: // no such mode, but without it the switch compiles to other code
         break;
     }
     switch (g_BattleTargetMode) {
@@ -3294,7 +3294,7 @@ static void BattleMenuUpdateTarget(void) {
 }
 
 // Closes the menu and queues the action that has been put together.
-// It returns nothing, though it is not void.
+// It returns nothing, but as a void function it compiles to other code.
 static s32 BattleMenuConfirmAction(void) {
     s32 unit;
 
@@ -3316,6 +3316,7 @@ static s32 BattleMenuConfirmAction(void) {
     }
     if (g_BattleWidgetState[WIDGET_ENEMY_SKILL] == WIDGET_STATE_OPEN) {
         BattleMenuWidgetClose(WIDGET_ENEMY_SKILL);
+        // never true: the line above has changed the state
         if (g_BattleWidgetState[WIDGET_ENEMY_SKILL] == WIDGET_STATE_OPEN) {
             BattleMenuWidgetClose(WIDGET_ENEMY_SKILL);
         }
@@ -3382,7 +3383,7 @@ void BattleMenuUpdate(void) {
             BattleMenuWidgetShrink(i);
             break;
         case WIDGET_STATE_CLOSED:
-        case 4:
+        case 4: // no such state, but without it the switch compiles to other code
             break;
         }
     }

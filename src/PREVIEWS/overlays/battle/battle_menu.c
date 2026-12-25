@@ -643,7 +643,7 @@ static void BattleMenuDrawFadeAndCursor(OT_TYPE* ot) {
     }
     switch (g_BattleMenuModalWidgetId) {
     case WIDGET_COMMAND: {
-        u8* slot = &g_BattleMenuPartySlot;
+        u8* slot = &g_BattleMenuPartySlot; // read directly, it compiles to other code
 
         if (g_BattleWidgetState[WIDGET_COMMAND] != WIDGET_STATE_OPEN) {
             return;
@@ -1033,6 +1033,7 @@ static void BattleTargetCursorSaveBackground(OT_TYPE* ot, s16 x, s16 y) {
     }
 }
 
+// With a prototype the callers would convert x and y, and the original does not.
 static void BattleTargetCursorRestoreBackground(ot, x, y) OT_TYPE* ot;
 s16 x;
 s16 y;
@@ -1734,13 +1735,11 @@ static void BattleMenuDrawFrameWindows(OT_TYPE* ot, s16 id) {
 #ifndef TRANSLATED
 // unused
 static void BattleMenuDrawFrameSprites(OT_TYPE* ot, s16 id) {
-    s16* data;
     s16 count;
     s16 i;
 
-    data = (s16*)g_BattleMenuFrames[id].sprites;
-    g_BattleFrameSpriteCursor.h = data + 1;
-    count = *data;
+    g_BattleFrameSpriteCursor.b = g_BattleMenuFrames[id].sprites;
+    count = *g_BattleFrameSpriteCursor.h++;
     for (i = 0; i < count; i++) {
         switch (*g_BattleFrameSpriteCursor.b++) {
         case FRAME_SPRITE_8:
@@ -1846,6 +1845,7 @@ void BattleMenuDrawActiveWidgets(OT_TYPE* ot) {
 }
 
 // Closes the menu and queues the action that has been put together.
+// It returns nothing, but as a void function it compiles to other code.
 static s32 BattleMenuConfirmAction(void) {
     s32 unit = g_BattleMenuPartySlot;
 
@@ -1867,6 +1867,7 @@ static s32 BattleMenuConfirmAction(void) {
     }
     if (g_BattleWidgetState[WIDGET_ENEMY_SKILL] == WIDGET_STATE_OPEN) {
         BattleMenuWidgetClose(WIDGET_ENEMY_SKILL);
+        // never true: the line above has changed the state
         if (g_BattleWidgetState[WIDGET_ENEMY_SKILL] == WIDGET_STATE_OPEN) {
             BattleMenuWidgetClose(WIDGET_ENEMY_SKILL);
         }
@@ -2054,7 +2055,7 @@ void BattleMenuStatusUpdate(void) {
 #endif
     BattleMenuUpdateHpMpBars();
     if (g_BattleWidgetState[WIDGET_HANDICAP] == WIDGET_STATE_CLOSED) {
-        unit = (u8)BattleTurnOrderGetFirst();
+        unit = BattleTurnOrderGetFirst();
         active = unit;
         if (active != 0xFF && g_BattleWidgetState[WIDGET_COMMAND] == WIDGET_STATE_CLOSED &&
             g_BattleWidgetState[WIDGET_MANIPULATE] == WIDGET_STATE_CLOSED) {
@@ -2475,7 +2476,7 @@ void BattleMenuChangeUpdate(void) {
         allowed = setupType <= SETUP_BACK_ATTACK;
     }
     if (g_BattleMenuModalWidgetId == WIDGET_CHANGE && !g_BattleMenuInputLocked) {
-        u16* keys = &g_Pad0KeysRepeat;
+        u16* keys = &g_Pad0KeysRepeat; // read directly, it compiles to other code
 
         if (*keys & PAD_CIRCLE) {
             if (allowed) {
@@ -2504,7 +2505,7 @@ void BattleMenuDefendInit(void) {}
 
 void BattleMenuDefendUpdate(void) {
     if (g_BattleMenuModalWidgetId == WIDGET_DEFEND && !g_BattleMenuInputLocked) {
-        u16* keys = &g_Pad0KeysRepeat;
+        u16* keys = &g_Pad0KeysRepeat; // read directly, it compiles to other code
 
         if (*keys & PAD_CIRCLE) {
             BattlePlayMenuSound(MENU_SOUND_CURSOR);
@@ -2965,7 +2966,7 @@ void BattleMenuUpdate(void) {
             BattleMenuWidgetShrink(i);
             break;
         case WIDGET_STATE_CLOSED:
-        case 4:
+        case 4: // no such state, but without it the switch compiles to other code
             break;
         }
     }
