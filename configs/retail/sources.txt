@@ -281,7 +281,7 @@ src/retail/main/cd.c
 src/retail/main/movie.c
 src/retail/world/world_camera.c
 src/retail/world/world_fade.c
-src/retail/world/world_sky.c
+src/retail/world/world_palette.c
 src/retail/world/world_zolom.c
 src/retail/world/world_actor.c
 src/retail/world/world_render.c

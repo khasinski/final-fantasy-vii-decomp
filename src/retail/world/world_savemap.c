@@ -9,7 +9,8 @@
 #define FIELD_AFTER_BATTLE 0x2100 // for WmSetFieldToLoad
 
 enum { MODEL_HIGHWIND_WITH_CHOCOBO = 43 };
-enum { PROGRESS_LEFT_MIDGAR = 1000, PROGRESS_AIRSHIP = 1200, PROGRESS_LATE = 1580, PROGRESS_REFITTED = 1620 };
+// From PROGRESS_HIGHWIND on the Highwind is on the map, its own music only comes with PROGRESS_HIGHWIND_MUSIC
+enum { PROGRESS_HIGHWIND = 1000, PROGRESS_HIGHWIND_MUSIC = 1200, PROGRESS_LATE = 1580, PROGRESS_REFITTED = 1620 };
 
 #define PROGRESS (*(u16*)Savemap.memory_bank_1)
 #define MENU_LOCKED (*(u16*)&Savemap.memory_bank_1[BANK1_MENU_LOCKED_LO])
@@ -18,6 +19,7 @@ enum { PROGRESS_LEFT_MIDGAR = 1000, PROGRESS_AIRSHIP = 1200, PROGRESS_LATE = 158
 
 // Memory bank 4 ends with the state of the world map
 #define CRATER_CHANGED (Savemap.memory_bank_4[0x86] & 0x10)
+#define SAVED_ACTORS ((WorldSavedActor*)&Savemap.memory_bank_4[0xB8])
 #define SAVED_FLAGS ((s32*)&Savemap.memory_bank_4[0xE8])
 #define SAVED_BRIDGES (*(s32*)&Savemap.memory_bank_4[0xF4])
 #define SAVED_CAMERA (*(u16*)&Savemap.memory_bank_4[0xF8]) // angle, view, mode of the small map
@@ -40,6 +42,7 @@ extern s32 g_WorldExitField;
 extern s32 g_WorldExitBattle;
 extern s32 g_WorldCountdownOn;
 
+void SystemCdromAbortLoading(void);
 void WmInitAllEntityStructs(WorldSavedActor* saved);
 void WmBuildPartyChangeLists(u32 before, u32 after);
 s32 WmScriptIsDataInStoreStack(void);
@@ -71,7 +74,7 @@ s32 WorldIsHighwindRefitted(void) { return g_WorldHighwindRefitted; }
 s32 WorldGetDataFile(void) {
     s32 file;
 
-    if (PROGRESS >= PROGRESS_LEFT_MIDGAR) {
+    if (PROGRESS >= PROGRESS_HIGHWIND) {
         file = ULTIMATE_WEAPON_DEFEATED;
         if (PROGRESS >= PROGRESS_REFITTED) {
             file |= 2;
@@ -88,7 +91,7 @@ s32 WorldGetDataFile(void) {
     s32 isDefeated;
     s32 isRefitted;
 
-    if (PROGRESS >= PROGRESS_LEFT_MIDGAR) {
+    if (PROGRESS >= PROGRESS_HIGHWIND) {
         if (PROGRESS < PROGRESS_LATE) {
             isDefeated = ULTIMATE_WEAPON_DEFEATED;
             if (PROGRESS >= PROGRESS_REFITTED) {
@@ -106,9 +109,9 @@ s32 WorldGetDataFile(void) {
 }
 #endif
 
-s32 WorldIsBeforeAirship(void) {
+s32 WorldIsBeforeHighwindMusic(void) {
     u16 progress = PROGRESS;
-    return progress >= PROGRESS_LEFT_MIDGAR && progress < PROGRESS_AIRSHIP;
+    return progress >= PROGRESS_HIGHWIND && progress < PROGRESS_HIGHWIND_MUSIC;
 }
 
 s32 WorldGetSavedMap(void) { return SAVED_MAP; }
@@ -152,7 +155,7 @@ void WmReadSavemap(s32* exit, s32* field, s32 isNotSnow) {
 #endif
     WorldBridgesRestore(SAVED_BRIDGES);
     WorldBridgeSetBlocked(SAVED_BRIDGE_BLOCKED);
-    WmInitAllEntityStructs((WorldSavedActor*)&Savemap.memory_bank_4[0xB8]);
+    WmInitAllEntityStructs(SAVED_ACTORS);
     if (isNotSnow) {
         MENU_LOCKED &= ~MENU_PHS_AND_SAVE;
     } else {
@@ -283,7 +286,7 @@ void WorldSetBattleToLoad(s32 battle) {
 
 #ifndef RETAIL_JP
 void WorldStartCountdown(s32 seconds) {
-    volatile u32* timer = &Savemap.countdown_timer_seconds;
+    volatile u32* timer = &Savemap.countdown_timer_seconds; // without the pointer the code differs
 
     *timer = seconds;
     g_WorldCountdownOn = 1;
