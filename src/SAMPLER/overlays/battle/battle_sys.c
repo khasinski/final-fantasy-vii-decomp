@@ -47,7 +47,7 @@ static void BattleEventLogPushVector(SVECTOR* vector, s32 value) {
 void BattleSetVsyncMode(u8 mode) { g_BattleVsyncMode = mode; }
 
 // Returns no value, and the caller does not use one.
-int BattleFlipDoubleBuffer(void) {
+void BattleFlipDoubleBuffer(void) {
     DrawSync(0);
     VSync(g_BattleVsyncMode);
     // flip to the other of the two DB buffers

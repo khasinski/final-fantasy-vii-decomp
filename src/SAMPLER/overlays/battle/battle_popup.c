@@ -86,7 +86,7 @@ void BattleLimitGlowTick(void) {
     g_BattleModels[SCRATCH_S32(2)].pulsePhase &= 0x1F;
 }
 
-// Not used
+// unused
 static void BattleModelFlashTick(void) {
     s32 actor;
     s32 framesLeft;

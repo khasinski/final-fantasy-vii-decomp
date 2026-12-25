@@ -33,7 +33,7 @@
 // volatile: shared with the interrupt handler, so it must be re-read from memory.
 extern volatile s32 g_BattleTimerBufferIndex;
 
-// Added to on every VSync by BattleAdvanceTimers.
+// Added to by BattleAdvanceTimers, on every VSync while the time runs.
 // Var timers scale with the Battle Speed setting and Haste/Slow, const timers only
 // with Haste/Slow, and the global timer only counts down Stop.
 extern s32 g_BattleGlobalTimerAccum[2];

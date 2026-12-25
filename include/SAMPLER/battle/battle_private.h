@@ -826,7 +826,7 @@ enum UnitAnimOp {
     ANIM_OP_MUZZLE_DEPTH = 0xDC,
     ANIM_OP_GUN_FIRE_LEFT = 0xDD,
     ANIM_OP_GUN_FIRE_RIGHT = 0xDE,
-    ANIM_OP_IMPACT_EFFECT = 0xDF,
+    ANIM_OP_GUN_FIRE_WEAPON = 0xDF,
     ANIM_OP_PILLAR_BURST = 0xE0,
     ANIM_OP_FADE_IN = 0xE1,
     ANIM_OP_FADE_OUT = 0xE2,
@@ -1056,7 +1056,7 @@ typedef struct {
     } a1;
     union {
         s16 targetX; // approach/hop destination X
-        s16 flags;   // gunfire flags
+        s16 count;   // number of frames of gunfire
         s16 slot;    // delayed magic detached slot
     } a2;
     union {
@@ -1189,7 +1189,7 @@ void BattleMenuDrawManipulate(OT_TYPE* ot);
 
 // battle_sys.c
 void BattleSetVsyncMode(u8 mode);
-int BattleFlipDoubleBuffer(void);
+void BattleFlipDoubleBuffer(void);
 void BattleEventLogPush(s32 event);
 void BattleEndPause(void);
 

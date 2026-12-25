@@ -407,7 +407,7 @@ u8* data;
                 g_BattleModels[actor].attackEffectId = READ_U8();
                 g_BattleModels[actor].currentActionId = CMD_MAGIC;
                 break;
-            case ANIM_OP_IMPACT_EFFECT:
+            case ANIM_OP_GUN_FIRE_WEAPON:
                 BattleSpawnGunFireAtWeapon(g_BattleCameraFocusSlot, g_BattleActingSlot);
                 break;
             case ANIM_OP_MUZZLE_DEPTH:
@@ -416,20 +416,20 @@ u8* data;
                 break;
             case ANIM_OP_GUN_FIRE_RIGHT:
                 work->a1.delay = READ_U8();
-                work->a2.flags = READ_U8();
-                BattleSpawnGunFireAtMuzzle1(g_BattleCameraFocusSlot, actor, work->a1.delay, work->a2.flags);
+                work->a2.count = READ_U8();
+                BattleSpawnGunFireAtMuzzle1(g_BattleCameraFocusSlot, actor, work->a1.delay, work->a2.count);
                 break;
             case ANIM_OP_GUN_FIRE_LEFT:
                 work->a1.delay = READ_U8();
-                work->a2.flags = READ_U8();
-                BattleSpawnGunFireAtMuzzle2(g_BattleCameraFocusSlot, actor, work->a1.delay, work->a2.flags);
+                work->a2.count = READ_U8();
+                BattleSpawnGunFireAtMuzzle2(g_BattleCameraFocusSlot, actor, work->a1.delay, work->a2.count);
                 break;
             case ANIM_OP_GUN_FIRE_WEAPON_DEPTH:
                 work->a3.depth = READ_S16();
                 work->a1.delay = READ_U8();
-                work->a2.flags = READ_U8();
+                work->a2.count = READ_U8();
                 BattleSpawnGunFire(g_BattleCameraFocusSlot, actor, g_BattleWeaponModels[actor].bones, work->a3.depth,
-                                        work->a1.delay, work->a2.flags);
+                                        work->a1.delay, work->a2.count);
                 break;
             case ANIM_OP_FOOT_DUST:
                 BattleSpawnFootDust(actor);
