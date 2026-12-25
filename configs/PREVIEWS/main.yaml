@@ -123,7 +123,7 @@ segments:
       - [0x2681C, c, ../../retail/main/psxsdk/libspu/s_ini]
       - [0x26990, c, ../../retail/main/psxsdk/libspu/spu]
       - [0x2753C, c, ../../retail/main/psxsdk/libspu/s_dcb]
-      - [0x27560, asm, psxsdk/libspu/36D60]  # unknown in retail
+      - [0x27560, c, psxsdk/libspu/s_quit]
       - [0x275DC, c, ../../retail/main/psxsdk/libspu/s_m_init]
       - [0x27630, c, ../../retail/main/psxsdk/libspu/s_m_wsa]
       - [0x27C44, c, ../../retail/main/psxsdk/libspu/s_m_int]

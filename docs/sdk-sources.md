@@ -100,10 +100,14 @@ In the USA executable the block begins at `0x8004B988` and the routines at `0x80
 `PREVIEWS` and `SAMPLER` link the same files; `configs/<VERSION>/main.yaml` lists them.
 
 - `PREVIEWS` has the library of the releases: every C file above that it contains matches without a change.
+  It also links `src/PREVIEWS/main/psxsdk/libspu/s_quit.c`, recovered from the demo. `SpuQuit` clears the
+  transfer and IRQ callbacks and unregisters the DMA callback. The executable calls `CloseEvent` before
+  `DisableEvent` on the same handle.
 - `SAMPLER` has an older one. The version string in its `intr.c` is `1.71 1995/08/29`; the other demo and the releases
   have `1.73 1995/11/10`. Real differences are under `VERSION_SAMPLER` in `intr.c`, `pad.c`, `cdread.c`, `s_sav.c`,
   `s_sca.c`, `s_srmp.c`, `s_ini.c`, `s_m_util.c`, `s_sk.c`, `s_stsa.c`, `spu.c`, `libspu_private.h` and
-  `libapi/counter.c`. Only `GetRCnt` from the shared counter file is linked here.
+  `libapi/counter.c`. The shared counter file supplies `GetRCnt`, the pointers to the interrupt controller
+  and root counters, and the four interrupt masks. The other four counter routines still come from the executable.
 - In `SAMPLER` the entire `SPU.OBJ` text at `0x80024208..0x80025577` and its data and strings build from
   `spu.c`. The delay loops are inline. Cold initialization passes a 32-byte record to a separate voice setup
   routine. It has a different layout and mask from the public `SpuVoiceAttr`. The names `_spu_stopTransfer`

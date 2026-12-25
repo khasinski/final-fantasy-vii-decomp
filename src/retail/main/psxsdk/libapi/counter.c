@@ -25,7 +25,10 @@ typedef struct {
 } RootCounter;
 
 #ifdef VERSION_SAMPLER
-extern volatile RootCounter* LIBAPI_COUNTER_timer;
+// The split SetRCnt, StartRCnt, StopRCnt and ResetRCnt objects also use these.
+volatile u_long* LIBAPI_COUNTER_intc = (u_long*)0x1F801070;
+volatile RootCounter* LIBAPI_COUNTER_timer = (RootCounter*)0x1F801100;
+u_long LIBAPI_COUNTER_rcntmask[] = {0x10, 0x20, 0x40, 0x01};
 #define timer LIBAPI_COUNTER_timer
 #else
 static volatile u_long* intc = (u_long*)0x1F801070; // status and mask of the interrupts
