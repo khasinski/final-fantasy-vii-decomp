@@ -52,6 +52,10 @@
 #define gte_ReadRotMatrix(r0)
 #define gte_stsv(r0)
 #define gte_ldsvllrow0(r0)
+#define gte_ldsvrtrow0(r0)
+#define gte_ldtr(r0, r1, r2)
+#define gte_intpl()
+#define gte_gpl0_b()
 #define gte_ldv1(r0)
 #define gte_ldv2(r0)
 #define gte_ldlvl(r0)
@@ -108,6 +112,24 @@
 	:							\
 	: "r"( r0 )						\
 	: "$12", "$13", "$14", "memory" )
+
+// A vector as the first row of the rotation matrix
+#define gte_ldsvrtrow0( r0 ) __asm__ volatile (			\
+	"lw	$12, 0( %0 );"					\
+	"lw	$13, 4( %0 );"					\
+	"ctc2	$12, $0;"					\
+	"ctc2	$13, $1"					\
+	:							\
+	: "r"( r0 )						\
+	: "$12", "$13" )
+
+// The translation, from registers
+#define gte_ldtr( r0, r1, r2 ) __asm__ volatile (		\
+	"ctc2	%0, $5;"					\
+	"ctc2	%1, $6;"					\
+	"ctc2	%2, $7"						\
+	:							\
+	: "r"( r0 ), "r"( r1 ), "r"( r2 ) )
 
 #define gte_ldsvllrow0( r0 ) __asm__ volatile (			\
 	"lw	$12, 0( %0 );"					\
@@ -361,6 +383,11 @@
 	"nop;"							\
 	".word 0x4B08041B" )
 
+#define gte_intpl() __asm__ volatile (				\
+	"nop;"							\
+	"nop;"							\
+	".word 0x4A980011" )
+
 #define gte_gpl0() __asm__ volatile (				\
 	"nop;"							\
 	"nop;"							\
@@ -399,6 +426,8 @@
 #define gte_nclip_b() __asm__ volatile (".word 0x4B400006")
 
 #define gte_avsz3_b() __asm__ volatile (".word 0x4B58002D")
+
+#define gte_gpl0_b() __asm__ volatile (".word 0x4BA0003E")
 
 #define gte_gpf0_b() __asm__ volatile (".word 0x4B90003D")
 

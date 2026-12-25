@@ -1093,28 +1093,13 @@ static s32 KawaiSetColorToPktsBelowLvl(FieldModel* model, u8* params) {
     __asm__ volatile("lw $12, " #xy "(%0);lw $14, " #z "(%0)" : : "r"(vertex) : "$12", "$14")
 #define gte_LoadFetchedVertex() __asm__ volatile("mtc2 $12, $0;mtc2 $14, $1")
 
-// gte_LoadPackedColor, with its instructions split up in three other ways.
-#define gte_LoadPackedRed(color)                                                                                       \
-    __asm__ volatile("andi $12, %0, 0xFF" : : "r"(color) : "$12");                                                     \
-    __asm__ volatile("mtc2 $12, $9" : :)
-#define gte_LoadPackedBlue(color)                                                                                      \
-    __asm__ volatile("srl $12, %0, 16;andi $12, $12, 0xFF" : : "r"(color) : "$12");                                    \
-    __asm__ volatile("mtc2 $12, $11" : :)
-#define gte_LoadPackedColor1(color)                                                                                    \
-    gte_LoadPackedRed(color);                                                                                          \
-    __asm__ volatile("srl $12, %0, 8;andi $12, $12, 0xFF;mtc2 $12, $10" : : "r"(color) : "$12");                       \
-    gte_LoadPackedBlue(color)
-#define gte_LoadPackedColor2(color)                                                                                    \
-    gte_LoadPackedRed(color);                                                                                          \
-    __asm__ volatile("srl $12, %0, 8;andi $12, $12, 0xFF" : : "r"(color) : "$12");                                     \
-    __asm__ volatile("mtc2 $12, $10" : :);                                                                             \
-    gte_LoadPackedBlue(color)
-#define gte_LoadPackedColor3(color)                                                                                    \
-    gte_LoadPackedRed(color);                                                                                          \
-    __asm__ volatile("srl $12, %0, 8" : : "r"(color) : "$12");                                                         \
-    __asm__ volatile("andi $12, $12, 0xFF" : : : "$12");                                                               \
-    __asm__ volatile("mtc2 $12, $10");                                                                                 \
-    gte_LoadPackedBlue(color)
+// Adds the offsets to a colour: IR = the colour, MAC = the offsets, the sum goes into the colour FIFO.
+#define BLEND_COLOR(color)                                                                                             \
+    gte_LoadMAC(rOffset, gOffset, bOffset);                                                                            \
+    gte_LoadPackedColor(color);                                                                                        \
+    gte_nop();                                                                                                         \
+    gte_nop();                                                                                                         \
+    gte_gpl0_b()
 
 // The colour of the next corner is read while the GTE blends the current one.
 // A macro in a loop of its own: as plain statements the pointers are set before the levels are compared.
@@ -1124,14 +1109,9 @@ static s32 KawaiSetColorToPktsBelowLvl(FieldModel* model, u8* params) {
         source = polygon;                                                                                              \
         vertex = 0;                                                                                                    \
     } while (0)
-#define FETCH_FIRST_COLOR(color, source) __asm__ volatile("lw %0, 4(%1)" : "=r"(color), "=r"(source) : "1"(source))
-#define FETCH_COLOR(color, source) __asm__ volatile("lw %0, 4(%1)" : "=r"(color) : "r"(source))
-#define gte_gpl0_split()                                                                                               \
-    __asm__ volatile("nop");                                                                                           \
-    __asm__ volatile("nop");                                                                                           \
-    __asm__ volatile(".word 0x4BA0003E")
-#define gte_gpl0_nop1() __asm__ volatile("nop;.word 0x4BA0003E")
-#define gte_gpl0_nonop() __asm__ volatile(".word 0x4BA0003E")
+// The first colour, and one of those in the loop over the G3 polygons, in asm: "source" is an output, so that the
+// compiler does not see that it is still the start of the polygon, or steps by one colour.
+#define FETCH_COLOR(color, source) __asm__ volatile("lw %0, 4(%1)" : "=r"(color), "=r"(source) : "1"(source))
 // $7 is not touched; without it in the list the compiler gives other registers to the counters.
 #define gte_stRGB2(dst, offs) __asm__ volatile("swc2 $22, %1(%0)" : : "r"(dst), "i"(offs) : "$7", "memory")
 
@@ -1221,13 +1201,13 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
             indices = *(u32*)polygons;
             code = packets[7];
             if (flags & LEVEL_PER_VERTEX) {
+                u32 j;
+
                 for (j = 0; j < 4; j++) {
                     u32 vertex = (indices >> (j * 8)) & 0xFF;
                     color = ((u32*)polygons)[j + 1];
                     if (levels[vertex] < level) {
-                        gte_LoadMAC(rOffset, gOffset, bOffset);
-                        gte_LoadPackedColor3(color);
-                        gte_gpl0_split();
+                        BLEND_COLOR(color);
                         gte_strgb(packets + (j * 12 + 4));
                     } else {
                         *(u32*)(packets + j * 12 + 4) = color;
@@ -1236,9 +1216,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
             } else if ((average = AVERAGE_LEVEL4(levels, indices)) < level) {
                 for (j = 0; j < 4; j++) {
                     color = ((u32*)polygons)[j + 1];
-                    gte_LoadMAC(rOffset, gOffset, bOffset);
-                    gte_LoadPackedColor1(color);
-                    gte_gpl0_split();
+                    BLEND_COLOR(color);
                     gte_strgb(packets + (j * 12 + 4));
                 }
             } else {
@@ -1253,13 +1231,13 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
             indices = *(u32*)polygons;
             code = packets[7];
             if (flags & LEVEL_PER_VERTEX) {
+                u32 j;
+
                 for (j = 0; j < 3; j++) {
                     u32 vertex = (indices >> (j * 8)) & 0xFF;
                     color = ((u32*)polygons)[j + 1];
                     if (levels[vertex] < level) {
-                        gte_LoadMAC(rOffset, gOffset, bOffset);
-                        gte_LoadPackedColor3(color);
-                        gte_gpl0_split();
+                        BLEND_COLOR(color);
                         gte_strgb(packets + (j * 12 + 4));
                     } else {
                         *(u32*)(packets + j * 12 + 4) = color;
@@ -1268,9 +1246,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
             } else if (AVERAGE_LEVEL3(levels, indices) < level) {
                 for (j = 0; j < 3; j++) {
                     color = ((u32*)polygons)[j + 1];
-                    gte_LoadMAC(rOffset, gOffset, bOffset);
-                    gte_LoadPackedColor1(color);
-                    gte_gpl0_split();
+                    BLEND_COLOR(color);
                     gte_strgb(packets + (j * 12 + 4));
                 }
             } else {
@@ -1286,9 +1262,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
             code = packets[7];
             if (AVERAGE_LEVEL4(levels, indices) < level) {
                 color = *(u32*)(polygons + 4);
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_LoadPackedColor2(color);
-                gte_gpl0_split();
+                BLEND_COLOR(color);
                 gte_strgb(packets + 4);
             } else {
                 *(u32*)(packets + 4) = *(u32*)(polygons + 4);
@@ -1301,9 +1275,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
             code = packets[7];
             if (AVERAGE_LEVEL3(levels, indices) < level) {
                 color = *(u32*)(polygons + 4);
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_LoadPackedColor2(color);
-                gte_gpl0_split();
+                BLEND_COLOR(color);
                 gte_strgb(packets + 4);
             } else {
                 *(u32*)(packets + 4) = *(u32*)(polygons + 4);
@@ -1317,9 +1289,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
             code = packets[7];
             if (AVERAGE_LEVEL3(levels, indices) < level) {
                 color = *(u32*)(polygons + 4);
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_LoadPackedColor2(color);
-                gte_gpl0_split();
+                BLEND_COLOR(color);
                 gte_strgb(packets + 4);
             } else {
                 *(u32*)(packets + 4) = *(u32*)(polygons + 4);
@@ -1332,9 +1302,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
             code = packets[7];
             if (AVERAGE_LEVEL4(levels, indices) < level) {
                 color = *(u32*)(polygons + 4);
-                gte_LoadMAC(rOffset, gOffset, bOffset);
-                gte_LoadPackedColor2(color);
-                gte_gpl0_split();
+                BLEND_COLOR(color);
                 gte_strgb(packets + 4);
             } else {
                 *(u32*)(packets + 4) = *(u32*)(polygons + 4);
@@ -1346,13 +1314,13 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
             indices = *(u32*)polygons;
             code = packets[7];
             if (flags & LEVEL_PER_VERTEX) {
+                u32 j;
+
                 for (j = 0; j < 3; j++) {
                     u32 vertex = (indices >> (j * 8)) & 0xFF;
                     color = ((u32*)polygons)[j + 1];
                     if (levels[vertex] < level) {
-                        gte_LoadMAC(rOffset, gOffset, bOffset);
-                        gte_LoadPackedColor3(color);
-                        gte_gpl0_split();
+                        BLEND_COLOR(color);
                         gte_strgb(packets + (j * 8 + 4));
                     } else {
                         *(u32*)(packets + j * 8 + 4) = color;
@@ -1361,9 +1329,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
             } else if (AVERAGE_LEVEL3(levels, indices) < level) {
                 for (j = 0; j < 3; j++) {
                     color = ((u32*)polygons)[j + 1];
-                    gte_LoadMAC(rOffset, gOffset, bOffset);
-                    gte_LoadPackedColor1(color);
-                    gte_gpl0_split();
+                    BLEND_COLOR(color);
                     gte_strgb(packets + (j * 8 + 4));
                 }
             } else {
@@ -1378,13 +1344,13 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
             indices = *(u32*)polygons;
             code = packets[7];
             if (flags & LEVEL_PER_VERTEX) {
+                u32 j;
+
                 for (j = 0; j < 4; j++) {
                     u32 vertex = (indices >> (j * 8)) & 0xFF;
                     color = ((u32*)polygons)[j + 1];
                     if (levels[vertex] < level) {
-                        gte_LoadMAC(rOffset, gOffset, bOffset);
-                        gte_LoadPackedColor3(color);
-                        gte_gpl0_split();
+                        BLEND_COLOR(color);
                         gte_strgb(packets + (j * 8 + 4));
                     } else {
                         *(u32*)(packets + j * 8 + 4) = color;
@@ -1393,9 +1359,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
             } else if ((average = AVERAGE_LEVEL4(levels, indices)) < level) {
                 for (j = 0; j < 4; j++) {
                     color = ((u32*)polygons)[j + 1];
-                    gte_LoadMAC(rOffset, gOffset, bOffset);
-                    gte_LoadPackedColor1(color);
-                    gte_gpl0_split();
+                    BLEND_COLOR(color);
                     gte_strgb(packets + (j * 8 + 4));
                 }
             } else {
@@ -1413,13 +1377,13 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
                 indices = *(u32*)polygons;
                 code = packets[7];
                 if (flags & LEVEL_PER_VERTEX) {
+                    u32 j;
+
                     for (j = 0; j < 4; j++) {
                         u32 vertex = (indices >> (j * 8)) & 0xFF;
                         color = ((u32*)polygons)[j + 1];
                         if (levels[vertex] < level) {
-                            gte_LoadMAC(rOffset, gOffset, bOffset);
-                            gte_LoadPackedColor3(color);
-                            gte_gpl0_split();
+                            BLEND_COLOR(color);
                             gte_strgb(packets + (j * 12 + 4));
                         } else {
                             *(u32*)(packets + j * 12 + 4) = color;
@@ -1428,9 +1392,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
                 } else if ((average = AVERAGE_LEVEL4(levels, indices)) < level) {
                     for (j = 0; j < 4; j++) {
                         color = ((u32*)polygons)[j + 1];
-                        gte_LoadMAC(rOffset, gOffset, bOffset);
-                        gte_LoadPackedColor1(color);
-                        gte_gpl0_split();
+                        BLEND_COLOR(color);
                         gte_strgb(packets + (j * 12 + 4));
                     }
                 } else {
@@ -1447,13 +1409,13 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
                 indices = *(u32*)polygons;
                 code = packets[7];
                 if (flags & LEVEL_PER_VERTEX) {
+                    u32 j;
+
                     for (j = 0; j < 3; j++) {
                         u32 vertex = (indices >> (j * 8)) & 0xFF;
                         color = ((u32*)polygons)[j + 1];
                         if (levels[vertex] < level) {
-                            gte_LoadMAC(rOffset, gOffset, bOffset);
-                            gte_LoadPackedColor3(color);
-                            gte_gpl0_split();
+                            BLEND_COLOR(color);
                             gte_strgb(packets + (j * 12 + 4));
                         } else {
                             *(u32*)(packets + j * 12 + 4) = color;
@@ -1461,10 +1423,13 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
                     }
                 } else if (AVERAGE_LEVEL3(levels, indices) < level) {
                     for (j = 0; j < 3; j++) {
+                        // BLEND_COLOR, but the colour is read after the offsets are set.
                         gte_LoadMAC(rOffset, gOffset, bOffset);
                         color = ((u32*)polygons)[j + 1];
-                        gte_LoadPackedColor1(color);
-                        gte_gpl0_split();
+                        gte_LoadPackedColor(color);
+                        gte_nop();
+                        gte_nop();
+                        gte_gpl0_b();
                         gte_strgb(packets + (j * 12 + 4));
                     }
                 } else {
@@ -1482,9 +1447,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
                 code = packets[7];
                 if (AVERAGE_LEVEL4(levels, indices) < level) {
                     color = *(u32*)(polygons + 4);
-                    gte_LoadMAC(rOffset, gOffset, bOffset);
-                    gte_LoadPackedColor2(color);
-                    gte_gpl0_split();
+                    BLEND_COLOR(color);
                     gte_strgb(packets + 4);
                 } else {
                     *(u32*)(packets + 4) = *(u32*)(polygons + 4);
@@ -1499,9 +1462,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
                 code = packets[7];
                 if (AVERAGE_LEVEL3(levels, indices) < level) {
                     color = *(u32*)(polygons + 4);
-                    gte_LoadMAC(rOffset, gOffset, bOffset);
-                    gte_LoadPackedColor2(color);
-                    gte_gpl0_split();
+                    BLEND_COLOR(color);
                     gte_strgb(packets + 4);
                 } else {
                     *(u32*)(packets + 4) = *(u32*)(polygons + 4);
@@ -1517,9 +1478,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
                 code = packets[7];
                 if (AVERAGE_LEVEL3(levels, indices) < level) {
                     color = *(u32*)(polygons + 4);
-                    gte_LoadMAC(rOffset, gOffset, bOffset);
-                    gte_LoadPackedColor2(color);
-                    gte_gpl0_split();
+                    BLEND_COLOR(color);
                     gte_strgb(packets + 4);
                 } else {
                     *(u32*)(packets + 4) = *(u32*)(polygons + 4);
@@ -1534,9 +1493,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
                 code = packets[7];
                 if (AVERAGE_LEVEL4(levels, indices) < level) {
                     color = *(u32*)(polygons + 4);
-                    gte_LoadMAC(rOffset, gOffset, bOffset);
-                    gte_LoadPackedColor2(color);
-                    gte_gpl0_split();
+                    BLEND_COLOR(color);
                     gte_strgb(packets + 4);
                 } else {
                     *(u32*)(packets + 4) = *(u32*)(polygons + 4);
@@ -1558,14 +1515,15 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
                     j = 0;
                     output = packets;
                     source = polygons;
-                    FETCH_FIRST_COLOR(color, source);
+                    FETCH_COLOR(color, source);
                     for (; (s32)j < 3; indices >>= 8) {
                         source += 4;
                         if (levels[indices & 0xFF] < level) {
                             gte_LoadMAC(rOffset, gOffset, bOffset);
-                            gte_LoadPackedColor1(color);
+                            gte_LoadPackedColor(color);
                             j++;
-                            gte_gpl0_nop1();
+                            gte_nop();
+                            gte_gpl0_b();
                             FETCH_COLOR(color, source);
                             gte_stRGB2(output, 4);
                             output += 8;
@@ -1573,7 +1531,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
                             *(u32*)(output + 4) = color;
                             output += 8;
                             j++;
-                            FETCH_COLOR(color, source);
+                            color = *(u32*)(source + 4);
                         }
                     }
                 } else {
@@ -1586,14 +1544,14 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
                     START_POLYGON(output, packets + 4, source, polygons, vertex);
                     average = sum;
                     if (average < level) {
-                        FETCH_FIRST_COLOR(color, source);
+                        FETCH_COLOR(color, source);
                         while (vertex < 3) {
                             gte_LoadMAC(rOffset, gOffset, bOffset);
-                            gte_LoadPackedColor1(color);
+                            gte_LoadPackedColor(color);
                             vertex++;
                             source += 4;
-                            gte_gpl0_nonop();
-                            FETCH_COLOR(color, source);
+                            gte_gpl0_b();
+                            color = *(u32*)(source + 4);
                             gte_strgb(output);
                             output += 8;
                         }
@@ -1618,15 +1576,15 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
                     j = 0;
                     output = packets;
                     source = polygons;
-                    FETCH_FIRST_COLOR(color, source);
+                    FETCH_COLOR(color, source);
                     for (; (s32)j < 4; indices >>= 8) {
                         if (levels[indices & 0xFF] < level) {
                             gte_LoadMAC(rOffset, gOffset, bOffset);
-                            gte_LoadPackedColor1(color);
+                            gte_LoadPackedColor(color);
                             j++;
                             source += 4;
-                            gte_gpl0_nonop();
-                            FETCH_COLOR(color, source);
+                            gte_gpl0_b();
+                            color = *(u32*)(source + 4);
                             gte_stRGB2(output, 4);
                             output += 8;
                         } else {
@@ -1634,7 +1592,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
                             output += 8;
                             source += 4;
                             j++;
-                            FETCH_COLOR(color, source);
+                            color = *(u32*)(source + 4);
                         }
                     }
                 } else {
@@ -1643,9 +1601,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
                     if ((average = AVERAGE_LEVEL4(levels, indices)) < level) {
                         for (j = 0; j < 4; j++) {
                             color = ((u32*)polygons)[j + 1];
-                            gte_LoadMAC(rOffset, gOffset, bOffset);
-                            gte_LoadPackedColor1(color);
-                            gte_gpl0_split();
+                            BLEND_COLOR(color);
                             gte_strgb(packets + (j * 8 + 4));
                         }
                     } else {
@@ -2692,7 +2648,6 @@ static void KawaiRenderClippedPart(FieldModelPart* part, SVECTOR* normal, MATRIX
 
 #endif
 #ifndef KAWAI_PART
-#define gte_LoadTranslation(x, y, z) __asm__ volatile("ctc2 %0, $5;ctc2 %1, $6;ctc2 %2, $7" : : "r"(x), "r"(y), "r"(z))
 
 static s32 KawaiDirectionalColorGradient(FieldModel* model, u8* params) {
     FieldKawaiGradient* gradient = &kawai_work.data[params[1]].gradient;
@@ -2756,7 +2711,7 @@ static s32 KawaiDirectionalColorGradient(FieldModel* model, u8* params) {
                 axis.vz = matrix->m[0][2];
                 matrix->t[0] -= KAWAI_GRADIENT_LEVEL;
                 gte_ldv0(&axis);
-                gte_LoadTranslation(matrix->t[0], matrix->t[0], matrix->t[0]);
+                gte_ldtr(matrix->t[0], matrix->t[0], matrix->t[0]);
                 break;
             case GRADIENT_AXIS_Y:
                 if (!(KAWAI_GRADIENT_FLAGS & GRADIENT_VIEW)) {
@@ -2771,7 +2726,7 @@ static s32 KawaiDirectionalColorGradient(FieldModel* model, u8* params) {
                 axis.vy = matrix->m[1][1];
                 axis.vz = matrix->m[1][2];
                 gte_ldv0(&axis);
-                gte_LoadTranslation(matrix->t[1], matrix->t[1], matrix->t[1]);
+                gte_ldtr(matrix->t[1], matrix->t[1], matrix->t[1]);
                 break;
             case GRADIENT_AXIS_Z:
                 if (!(KAWAI_GRADIENT_FLAGS & GRADIENT_VIEW)) {
@@ -2786,7 +2741,7 @@ static s32 KawaiDirectionalColorGradient(FieldModel* model, u8* params) {
                 axis.vy = matrix->m[2][1];
                 axis.vz = matrix->m[2][2];
                 gte_ldv0(&axis);
-                gte_LoadTranslation(matrix->t[2], matrix->t[2], matrix->t[2]);
+                gte_ldtr(matrix->t[2], matrix->t[2], matrix->t[2]);
                 break;
             }
             KawaiGradientColor(&parts[i]);
@@ -2802,12 +2757,8 @@ typedef struct {
     s32 ratio;  // how far, 4096 is the end of it
 } KawaiGradientVertex;
 
-// Three vertices go through the GTE at once as the rows of the rotation matrix; the axis is in V0.
-#define gte_FetchVertices(v)                                                                                           \
-    __asm__ volatile("lw %0, 0(%1)" : "=r"(w0) : "r"(v));                                                              \
-    __asm__ volatile("lw %0, 4(%1)" : "=r"(w1) : "r"(v));                                                              \
-    __asm__ volatile("lw %0, 8(%1)" : "=r"(w2) : "r"(v));                                                              \
-    __asm__ volatile("lw %0, 12(%1)" : "=r"(w3) : "r"(v))
+// Three vertices go through the GTE at once as the rows of the rotation matrix; the axis is in V0. This sets the rows
+// of the first two, which w0 to w3 hold. In asm for the mask of w3, which the compiler leaves out before the shift.
 #define gte_LoadTwoVertices()                                                                                          \
     __asm__ volatile("ctc2 $12, $0;"                                                                                   \
                      "andi $13, $13, 0xFFFF;"                                                                          \
@@ -2821,26 +2772,13 @@ typedef struct {
                      "ctc2 $14, $2"                                                                                    \
                      : "=r"(w0), "=r"(w1), "=r"(w2)                                                                    \
                      : "0"(w0), "1"(w1), "2"(w2), "r"(w3))
-#define gte_LoadThirdVertex(v)                                                                                         \
-    __asm__ volatile("lw $12, 16(%0);lw $13, 20(%0)" : : "r"(v) : "$12", "$13");                                       \
-    __asm__ volatile("ctc2 $12, $3");                                                                                  \
-    __asm__ volatile("ctc2 $13, $4");                                                                                  \
-    __asm__ volatile("lw $14, 8(%0)" : : "r"(v) : "$14")
-#define gte_LoadOneVertex(v)                                                                                           \
-    __asm__ volatile("lw $12, 0(%0);lw $13, 4(%0);ctc2 $12, $0;ctc2 $13, $1" : : "r"(v) : "$12", "$13")
 
-// gte_ldIR3x and gte_ldMACx are one asm statement each, where gte.h has one per register.
+// One asm statement: as three gte_mtc2 it gives other registers in the loop over the G3 polygons.
 #define gte_ldIR3x(r, g, b) __asm__ volatile("mtc2 %0, $9;mtc2 %1, $10;mtc2 %2, $11" : : "r"(r), "r"(g), "r"(b))
 #define gte_stIR3x(r, g, b)                                                                                            \
     gte_mfc2(r, 9);                                                                                                    \
     gte_mfc2(g, 10);                                                                                                   \
     gte_mfc2(b, 11)
-#define gte_ldMACx(r, g, b) __asm__ volatile("mtc2 %0, $25;mtc2 %1, $26;mtc2 %2, $27" : : "r"(r), "r"(g), "r"(b))
-#define gte_LoadPackedColor0(color)                                                                                    \
-    __asm__ volatile("andi $12, %0, 0xFF;mtc2 $12, $9" : : "r"(color) : "$12");                                        \
-    __asm__ volatile("srl $12, %0, 8;andi $12, $12, 0xFF;mtc2 $12, $10" : : "r"(color) : "$12");                       \
-    __asm__ volatile("srl $12, %0, 16;andi $12, $12, 0xFF;mtc2 $12, $11" : : "r"(color) : "$12")
-#define gte_intpl_op() __asm__ volatile("nop;nop;.word 0x4A980011")
 
 // For polygons with one colour. A bug of the original: the caller takes this number, -2 to 2, for a coordinate.
 // Where it is 0 the polygon keeps its colour, the others are coloured as if they were near the coordinate 0.
@@ -2865,7 +2803,7 @@ static void KawaiGradientColor(FieldModelPart* part) {
     s32 blendR, blendG, blendB;
     s32 distance;
     KawaiGradientVertex* vertices;
-    // The registers which the macros above name in their text; the first two vertices are loaded in C
+    // The registers which gte_LoadTwoVertices names in its text
     register u32 w0 __asm__("$12");
     register u32 w1 __asm__("$13");
     register u32 w2 __asm__("$14");
@@ -2887,11 +2825,22 @@ static void KawaiGradientColor(FieldModelPart* part) {
     positions = (SVECTOR*)(data + 1);
     for (; i < count / 3; i++) {
         s32 vertex = i * 3;
+        u32* words;
 
         gte_LoadTwoVertices();
-        gte_LoadThirdVertex(&positions[vertex]);
+        words = (u32*)&positions[vertex];
+        w0 = words[4];
+        w1 = words[5];
+        gte_ctc2(w0, 3);
+        gte_ctc2(w1, 4);
+        // The result is not used; in asm, as the compiler would drop the load.
+        __asm__ volatile("lw %0, 8(%1)" : "=r"(w2) : "r"(words));
         gte_rt();
-        gte_FetchVertices(&positions[vertex + 3]);
+        words = (u32*)&positions[vertex + 3];
+        w0 = words[0];
+        w1 = words[1];
+        w2 = words[2];
+        w3 = words[3];
         gte_rdMAC1(distance);
         vertices[vertex].inside = distance < 0;
         vertices[vertex].ratio = (distance << 12) / range;
@@ -2905,7 +2854,7 @@ static void KawaiGradientColor(FieldModelPart* part) {
         vertices[vertex].ratio = (distance << 12) / range;
     }
     for (i *= 3; i < count; i++) {
-        gte_LoadOneVertex(&positions[i]);
+        gte_ldsvrtrow0(&positions[i]);
         gte_rt();
         gte_rdMAC1(distance);
         vertices[i].inside = distance < 0;
@@ -2935,13 +2884,13 @@ static void KawaiGradientColor(FieldModelPart* part) {
                 if ((s16)vertices[vertex].inside) {
                     gte_lddp(vertices[vertex].ratio);
                     gte_ldIR3x(r, g, b);
-                    gte_intpl_op();
+                    gte_intpl();
                     gte_stIR3x(blendR, blendG, blendB);
                     gte_lddp(16);
                     gte_ldMAC1((s32)(s16)blendR);
                     gte_ldMAC2((s32)(s16)blendG);
                     gte_ldMAC3((s32)(s16)blendB);
-                    gte_LoadPackedColor0(color);
+                    gte_LoadPackedColor(color);
                     gte_gpl0();
                     gte_strgb(packets + (j * 12 + 4));
                 } else {
@@ -2962,13 +2911,13 @@ static void KawaiGradientColor(FieldModelPart* part) {
                 if ((s16)vertices[vertex].inside) {
                     gte_lddp(vertices[vertex].ratio);
                     gte_ldIR3x(r, g, b);
-                    gte_intpl_op();
+                    gte_intpl();
                     gte_stIR3x(blendR, blendG, blendB);
                     gte_lddp(16);
                     gte_ldMAC1((s32)(s16)blendR);
                     gte_ldMAC2((s32)(s16)blendG);
                     gte_ldMAC3((s32)(s16)blendB);
-                    gte_LoadPackedColor0(color);
+                    gte_LoadPackedColor(color);
                     gte_gpl0();
                     gte_strgb(packets + (j * 12 + 4));
                 } else {
@@ -2990,14 +2939,14 @@ static void KawaiGradientColor(FieldModelPart* part) {
             if (sum) {
                 gte_lddp(((sum - level) << 12) / range);
                 gte_ldIR3x(r, g, b);
-                gte_intpl_op();
+                gte_intpl();
                 gte_stIR3x(blendR, blendG, blendB);
                 gte_lddp(16);
                 gte_ldMAC1((s32)(s16)blendR);
                 gte_ldMAC2((s32)(s16)blendG);
                 gte_ldMAC3((s32)(s16)blendB);
                 color = *(u32*)(polygons + 4);
-                gte_LoadPackedColor0(color);
+                gte_LoadPackedColor(color);
                 gte_gpl0();
                 gte_strgb(packets + 4);
             } else {
@@ -3017,14 +2966,14 @@ static void KawaiGradientColor(FieldModelPart* part) {
             if (sum) {
                 gte_lddp(((sum - level) << 12) / range);
                 gte_ldIR3x(r, g, b);
-                gte_intpl_op();
+                gte_intpl();
                 gte_stIR3x(blendR, blendG, blendB);
                 gte_lddp(16);
                 gte_ldMAC1((s32)(s16)blendR);
                 gte_ldMAC2((s32)(s16)blendG);
                 gte_ldMAC3((s32)(s16)blendB);
                 color = *(u32*)(polygons + 4);
-                gte_LoadPackedColor0(color);
+                gte_LoadPackedColor(color);
                 gte_gpl0();
                 gte_strgb(packets + 4);
             } else {
@@ -3045,14 +2994,14 @@ static void KawaiGradientColor(FieldModelPart* part) {
             if (sum) {
                 gte_lddp(((sum - level) << 12) / range);
                 gte_ldIR3x(r, g, b);
-                gte_intpl_op();
+                gte_intpl();
                 gte_stIR3x(blendR, blendG, blendB);
                 gte_lddp(16);
                 gte_ldMAC1((s32)(s16)blendR);
                 gte_ldMAC2((s32)(s16)blendG);
                 gte_ldMAC3((s32)(s16)blendB);
                 color = *(u32*)(polygons + 4);
-                gte_LoadPackedColor0(color);
+                gte_LoadPackedColor(color);
                 gte_gpl0();
                 gte_strgb(packets + 4);
             } else {
@@ -3072,14 +3021,14 @@ static void KawaiGradientColor(FieldModelPart* part) {
             if (sum) {
                 gte_lddp(((sum - level) << 12) / range);
                 gte_ldIR3x(r, g, b);
-                gte_intpl_op();
+                gte_intpl();
                 gte_stIR3x(blendR, blendG, blendB);
                 gte_lddp(16);
                 gte_ldMAC1((s32)(s16)blendR);
                 gte_ldMAC2((s32)(s16)blendG);
                 gte_ldMAC3((s32)(s16)blendB);
                 color = *(u32*)(polygons + 4);
-                gte_LoadPackedColor0(color);
+                gte_LoadPackedColor(color);
                 gte_gpl0();
                 gte_strgb(packets + 4);
             } else {
@@ -3097,15 +3046,17 @@ static void KawaiGradientColor(FieldModelPart* part) {
                 u32 vertex = indices & 0xFF;
                 indices >>= 8;
                 if ((s16)vertices[vertex].inside) {
-                    u32 red;
+                    u32 red, green, blue;
 
                     gte_lddp(vertices[vertex].ratio);
                     gte_ldIR3x(r, g, b);
-                    gte_intpl_op();
+                    gte_intpl();
                     color = ((u32*)polygons)[j + 1];
                     red = (color << 4) & 0xFF0;
                     gte_lddp(1);
-                    gte_ldMACx(red, (color >> 4) & 0xFF0, (color >> 12) & 0xFF0);
+                    green = (color >> 4) & 0xFF0;
+                    blue = (color >> 12) & 0xFF0;
+                    gte_LoadMAC(red, green, blue);
                     gte_gpl0();
                     gte_strgb(packets + (j * 8 + 4));
                 } else {
@@ -3127,7 +3078,7 @@ static void KawaiGradientColor(FieldModelPart* part) {
                 if ((s16)vertices[vertex].inside) {
                     gte_lddp(vertices[vertex].ratio);
                     gte_ldIR3x(r, g, b);
-                    gte_intpl_op();
+                    gte_intpl();
                     color = ((u32*)polygons)[j + 1];
                     gte_lddp(1);
                     gte_LoadMAC((color << 4) & 0xFF0, (color >> 4) & 0xFF0, (color >> 12) & 0xFF0);
