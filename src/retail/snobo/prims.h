@@ -66,6 +66,7 @@ extern DR_MODE g_SnowHudMode;
 // Codes in the upper byte of the color of a rectangle.
 #define SNOW_CODE_TILE_RAW 0x61000000
 #define SNOW_CODE_TILE_SEMI_TRANS 0x62000000
+#define SNOW_CODE_SPRITE 0x64000000 // its color shades the texture
 #define SNOW_SPRITE_RAW 0x65000000
 
 #endif

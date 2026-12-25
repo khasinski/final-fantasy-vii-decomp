@@ -191,7 +191,7 @@ void SnowDrawPauseSign(void) {
     level += 0x40;
 
     SNOW_SET_TAG(prim, 4);
-    prim[1] = 0x64000000 | (level << 16) | (level << 8) | level;
+    prim[1] = SNOW_CODE_SPRITE | (level << 16) | (level << 8) | level;
     prim[2] = SNOW_PAIR(-(SNOW_PAUSE_WIDTH / 2), -(SNOW_PAUSE_HEIGHT / 2));
     prim[3] = SNOW_HUD_CLUT | SNOW_PAUSE_UV;
     prim[4] = SNOW_PAIR(SNOW_PAUSE_WIDTH, SNOW_PAUSE_HEIGHT);

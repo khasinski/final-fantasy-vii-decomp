@@ -189,7 +189,7 @@ void SnowDrawGhostMenu(s16 choice) {
         level = SNOW_GREY(level);                                                                                      \
         sprite = (SnowSprite*)g_SnowPrim;                                                                              \
         SNOW_SET_TAG(sprite, 4);                                                                                       \
-        sprite->colorCode = level | 0x66000000;                                                                        \
+        sprite->colorCode = level | SNOW_CODE_SPRITE | SNOW_SEMI_TRANS;                                                \
         sprite->xy = position;                                                                                         \
         sprite->uvClut = texture;                                                                                      \
         sprite->wh = size;                                                                                             \
@@ -298,7 +298,7 @@ void SnowDrawScoreLine(u_long* ot, u32* pictures, u32 points, u32 color) {
     u8 leading;
 
     sprite = (SnowSprite*)g_SnowPrim;
-    color |= 0x64000000;
+    color |= SNOW_CODE_SPRITE;
     for (i = 0; i < 4; i += 3) {
         SNOW_SET_TAG(sprite, 4);
         sprite->colorCode = color;
@@ -338,7 +338,7 @@ void SnowDrawScoreLine(u_long* ot, u32* pictures, u32 points, u32 color) {
 
 static inline void SnowPutPicture(SnowSprite* sprite, u32 color, u32 xy, u32 uvClut, u32 wh) {
     SNOW_SET_TAG(sprite, 4);
-    sprite->colorCode = color | 0x64000000;
+    sprite->colorCode = color | SNOW_CODE_SPRITE;
     sprite->xy = xy;
     sprite->uvClut = uvClut;
     sprite->wh = wh;
