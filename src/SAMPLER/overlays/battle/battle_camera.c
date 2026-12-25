@@ -7,7 +7,7 @@
 #define CAMERA_SCRATCH(field) (*(s32*)CAMERA_SCRATCH_PTR(field))
 #define CAMERA_SCRATCH_S16(field) (*(s16*)CAMERA_SCRATCH_PTR(field))
 #define CAMERA_SCRATCH_U16(field) (*(u16*)CAMERA_SCRATCH_PTR(field))
-// The next operand byte of a camera script
+// The next byte of the script that is running
 #define NEXT_POS_BYTE (scratch->sequence[g_BattleCameraPosStates[variant].cursor++])
 #define NEXT_TARGET_BYTE (scratch->sequence[g_BattleCameraTargetStates[variant].cursor++])
 
@@ -41,6 +41,8 @@ BattleCameraScriptState g_BattleCameraTargetStates[4];
 SVECTOR g_BattleCameraPos;
 u8 g_BattleIdleCameraScript[4] = {CAM_POS_END, 0, 0, 0};
 u8 g_BattleIdleTargetScript[4] = {CAM_TARGET_END, 97, 107, 101};
+// Scripts of BattleCameraPositionOp and BattleCameraTargetOp; operands of two bytes are little endian. The zeros behind
+// the last END (255) are padding. Some arrays hold more scripts behind the first one, which nothing uses.
 u8 s_CameraScript0[36] = {
     240, 0, 144, 1, 57, 225, 56, 234, 245, 10, 244, 228, 0, 120, 5, 145, 245, 44, 236, 28, 245, 28, 244, 229, 10, 18,
     20, 160, 241, 88, 233, 24, 245, 24, 244, 255,
@@ -876,6 +878,7 @@ u8* g_BattleTargetScripts[366][3] = {
     {s_TargetScript6, s_TargetScript7, s_TargetScript8},
     {s_TargetScript9, s_TargetScript10, s_TargetScript11},
     {s_TargetScript12, s_TargetScript13, s_TargetScript14},
+    // BUG: two scripts for the position stand here in place of scripts for the target
     {s_CameraScript15, s_CameraScript15, s_TargetScript15},
     {s_TargetScript16, s_TargetScript17, s_TargetScript18},
     {s_TargetScript19, s_TargetScript20, s_TargetScript21},
@@ -1390,7 +1393,7 @@ static void BattleUpdateReturnCamera(void) {
     BattleApplyCameraVariant(CAM_STATE_DEFAULT);
 }
 
-// The scripts of an action's camera run in three variants, one of them is shown.
+// The three variants of every script run side by side; one of them is shown.
 void BattleRunCameraScripts(s16 scriptId, s16 attackEffectId) {
     s32 i;
 
@@ -1912,6 +1915,7 @@ static void BattleCameraAddBonePosition(s16 actor, s16 bone) {
     CAMERA_SCRATCH(z) += pos.vz;
 }
 
+// This and the next two functions are unused.
 static void BattleCameraReadFollowArgs(u8* sequence, u8 variant) {
     CAMERA_SCRATCH(unit) = BattleCameraReadS16(sequence, variant);
     CAMERA_SCRATCH(bone) = BattleCameraReadS16(sequence, variant);

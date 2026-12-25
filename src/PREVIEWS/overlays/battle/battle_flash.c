@@ -227,7 +227,7 @@ void BattlePillarShrinkTick(void) {
     CompMatrix(&g_BattleWorldView.m, &g_BattlePillarShrinkMatrix, g_BattlePillarShrinkViewMatrix);
     g_BattlePillarDesc.model = g_BattlePillarModel;
     g_BattlePillarDesc.uvOffset = 0x80;
-    g_BattlePillarDesc.clut = 0x80;
+    g_BattlePillarDesc.clut = 2 * CLUT_ROW;
     BattleDrawPillar(g_BattlePillarShrinkViewMatrix);
     if (g_BattlePaused == 0) {
         if (++slot->frame == 16) {
@@ -241,19 +241,19 @@ void BattleSparkTick(void) {
     s32 flag;
     MATRIX* m;
     BattleSparkSlot* spark;
-    s32 progress;
+    s32 remaining; // part of the way to the unit that is left, FP12_ONE = all of it
     s32 arc;
 
     spark = &g_BattleDetachedSlots[g_BattleDetachedCursor].spark;
-    progress = FP12_ONE - (spark->frame << 12) / 8;
-    arc = rsin(progress / 2);
+    remaining = FP12_ONE - (spark->frame << 12) / 8;
+    arc = rsin(remaining / 2);
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     RotTrans(&spark->pos, &view, &flag);
-    m = BattleSetBillboardMatrix(&spark->pos, (s16)((-(progress * 0x500) >> 12) + 0xA00),
-                                 ((0x200 - view.vz) * progress) >> 12);
-    m->t[0] += ((spark->dirX * progress) >> 12) + ((spark->perpX * arc) >> 11);
-    m->t[1] += ((spark->dirY * progress) >> 12) + ((spark->perpY * arc) >> 11);
+    m = BattleSetBillboardMatrix(&spark->pos, (s16)((-(remaining * 0x500) >> 12) + 0xA00),
+                                 ((0x200 - view.vz) * remaining) >> 12);
+    m->t[0] += ((spark->dirX * remaining) >> 12) + ((spark->perpX * arc) >> 11);
+    m->t[1] += ((spark->dirY * remaining) >> 12) + ((spark->perpY * arc) >> 11);
     SetTransMatrix(m);
     g_BattleSparkSprite.clutBias = g_BattleSparkPalettes[spark->palette];
     g_BattlePrim = BattleSpriteAnimAdd(&g_BattleSparkSprite, g_cDb->ot, 12, g_BattlePrim);
