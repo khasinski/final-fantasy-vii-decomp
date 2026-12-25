@@ -2,6 +2,9 @@
 #include "props.h"
 #include "snow.h"
 
+// param[2] counts the frames of a turn, and is the height of the ground while a walker hops. param[3] counts the frames
+// of the steps, and those up to the next hop.
+
 u16 g_SnowWalkFrames[6] = {
     SNOW_MODEL_LEGS_STAND, SNOW_MODEL_LEGS_STAND + 1, SNOW_MODEL_LEGS_STAND + 2,
     SNOW_MODEL_LEGS_STAND, SNOW_MODEL_LEGS_STAND + 3, SNOW_MODEL_LEGS_STAND + 4,

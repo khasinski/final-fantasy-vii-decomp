@@ -10,6 +10,9 @@
 #define SNOW_COURSE_EDGE_LEFT SNOW_WHOLE_X(-66074)
 #define SNOW_COURSE_EDGE_RIGHT SNOW_WHOLE_X(-63259)
 
+// Two fields of the props have uses of their own here. The timer of a racer who crosses is the direction, 1 to the left,
+// and that of one who races or slips the angle of the swing. The bounces of one who slips are how fast he turns.
+
 void SnowSnowboarderAcross(SnowProp* prop);
 inline void SnowSnowboarderCrash(SnowProp* prop);
 void SnowSnowboarderTumble(SnowProp* prop);
@@ -117,7 +120,7 @@ static inline void SnowLeaveCourse(SnowProp* prop, s32 sleigh) {
 
 // Crosses the course and leaves it over the edge.
 static inline void SnowCross(SnowProp* prop, s32 sleigh) {
-    s32 x;
+    s32 x; // at first how far the rider is past the racer along Z
     s32 z;
 
     x = (g_SnowRider.position.vz - prop->init.pos.vz) >> 12;
@@ -156,7 +159,7 @@ static inline s32 SnowKeepUp(SnowProp* prop) {
     s32 riderZ;
     s32 last;
     s32 speed;
-    s32 z;
+    s32 z; // at first the new speed
     s32 lead;
 
     riderZ = g_SnowRider.position.vz;
@@ -188,7 +191,7 @@ static inline s32 SnowKeepUp(SnowProp* prop) {
     return z;
 }
 
-// Keeps close to the rider until the end of the race. A sleigh swings faster and wider.
+// Keeps close to the rider until the end of the race. A sleigh swings twice as fast, but as wide.
 static inline void SnowRace(SnowProp* prop, s32 sleigh) {
     s32 z = SnowKeepUp(prop);
 
