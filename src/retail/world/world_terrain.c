@@ -196,7 +196,8 @@ void WorldSetCameraRoll(s32 roll) { g_WorldCameraRoll = roll; }
 
 s32 WmGetWmId(void) { return g_WorldMapId; }
 
-// Turns the camera to the player, who stands on the ground at the given distance
+// Makes the matrices of the view, which looks from the angle at the target of the camera, g_WorldCameraDistance away.
+// The higher the target, the steeper the view
 void WmCalcViewMatrix(s16 angle) {
     SVECTOR rotation;
     VECTOR offset;

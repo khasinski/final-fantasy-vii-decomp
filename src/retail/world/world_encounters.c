@@ -98,8 +98,8 @@ void WorldEncounterDelay(void) { g_WorldBattleSteps = -30; }
 
 void WorldSetEncounters(s32 on) { g_WorldEncountersOn = on; }
 
-// Returns the scene with the flags of WORLD_BATTLE_ (main_private.h), or -1. The sums of the chances also hold the
-// numbers of the scenes, so each chance is a little higher, by less than 1 of 64
+// Returns the scene with the flags of WORLD_BATTLE_ (game.h), or -1. The sums of the chances also hold the numbers of
+// the scenes, so each chance is a little higher, by less than 1 of 64. In a full list the last one loses as much
 s32 WorldSelectBattle(void) {
     WorldBattles* set;
     s32 terrain;
@@ -247,7 +247,7 @@ s32 WorldSelectBattle(void) {
         WorldSetMusicForced(1);
         PlayMusicTrack(chocobo ? MUSIC_CHOCOBO_BATTLE : MUSIC_BATTLE);
     }
-    return scene | (preemptive << 31) | (yuffie << 30);
+    return scene | (preemptive * WORLD_BATTLE_PREEMPTIVE) | (yuffie * WORLD_BATTLE_YUFFIE);
 }
 
 void WorldUpdateEncounter(void) {

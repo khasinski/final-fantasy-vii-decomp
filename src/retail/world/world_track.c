@@ -319,7 +319,7 @@ void WorldTrackEnterChunk(WorldChunk* chunk) {
 
     if (g_WorldTrackBorder && chunk && g_WorldTrackNextX == chunk->x && g_WorldTrackNextZ == chunk->z) {
         RegisterChunk(chunk);
-        if (WorldFindTriangle(chunk, &g_WorldTrackNextPosition, NULL, &height, &triangle, NULL, 0) &&
+        if (WorldFindTriangle(chunk, &g_WorldTrackNextPosition, NULL, &height, &triangle, NULL, MODEL_CLOUD) &&
             CAN_CROSS(triangle)) {
             if (++g_WorldTrackCurrent < &g_WorldTrack[TRACK_SIZE]) {
                 edge = 0;
@@ -338,14 +338,14 @@ void WorldTrackEnterChunk(WorldChunk* chunk) {
                     break;
                 }
                 if (!edge) {
-                    WmDebugError(0x48);
+                    WmDebugError(72);
                 }
                 g_WorldTrackCurrent->chunk = chunk;
                 g_WorldTrackCurrent->triangle = triangle;
                 g_WorldTrackCurrent->tried = edge;
                 g_WorldTrackBorder = BORDER_NONE;
             } else {
-                WmDebugError(0x49);
+                WmDebugError(73);
             }
         } else {
             g_WorldTrackBorder = BORDER_BLOCKED;

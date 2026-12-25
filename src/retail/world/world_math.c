@@ -56,7 +56,7 @@ s32 WmRandom(void) {
     return g_WorldRandom[g_WorldRandomIndex];
 }
 
-// The sum of the distances along the axes. The world has no edges, so each is the shorter way around
+// The sum of the distances along the axes. The world has no edges, so x and z take the shorter way around
 s32 WmGetDistanceBetweenPoints(VECTOR* a, VECTOR* b) {
     s32 dx;
     s32 dy;
