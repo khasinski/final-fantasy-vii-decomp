@@ -285,7 +285,7 @@ void FieldDebugRenderPage(s16 pageId) {
     CUR_LINE->y1 = g_FieldDebugPages[pageId].y + g_FieldDebugPages[pageId].height;
     CUR_LINE->x2 = g_FieldDebugPages[pageId].x + g_FieldDebugPages[pageId].width;
     CUR_LINE->y2 = g_FieldDebugPages[pageId].y;
-    if (pageId == (u8)g_FieldDebugCurPage) {
+    if (pageId == g_FieldDebugCurPage) {
         CUR_LINE->r0 = g_FieldDebugPages[pageId].r >> 1;
         CUR_LINE->g0 = g_FieldDebugPages[pageId].g >> 1;
         CUR_LINE->b0 = g_FieldDebugPages[pageId].b >> 1;
@@ -303,7 +303,7 @@ void FieldDebugRenderPage(s16 pageId) {
     CUR_LINE->y1 = g_FieldDebugPages[pageId].y;
     CUR_LINE->x2 = g_FieldDebugPages[pageId].x + g_FieldDebugPages[pageId].width;
     CUR_LINE->y2 = g_FieldDebugPages[pageId].y;
-    if (pageId == (u8)g_FieldDebugCurPage) {
+    if (pageId == g_FieldDebugCurPage) {
         CUR_LINE->r0 = (g_FieldDebugPages[pageId].r * 4) | 0x7F;
         CUR_LINE->g0 = (g_FieldDebugPages[pageId].g * 4) | 0x7F;
         CUR_LINE->b0 = (g_FieldDebugPages[pageId].b * 4) | 0x7F;
@@ -319,7 +319,7 @@ void FieldDebugRenderPage(s16 pageId) {
     CUR_TILE->y0 = g_FieldDebugPages[pageId].y;
     CUR_TILE->w = g_FieldDebugPages[pageId].width;
     CUR_TILE->h = g_FieldDebugPages[pageId].height;
-    if (pageId == (u8)g_FieldDebugCurPage) {
+    if (pageId == g_FieldDebugCurPage) {
         CUR_TILE->r0 = g_FieldDebugPages[pageId].r * 2;
         CUR_TILE->g0 = g_FieldDebugPages[pageId].g * 2;
         CUR_TILE->b0 = g_FieldDebugPages[pageId].b * 2;
