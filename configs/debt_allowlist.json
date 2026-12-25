@@ -15,47 +15,19 @@
       "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
     },
     "src/PREVIEWS/overlays/battle/battle_anim.c": {
-      "count": 6,
-      "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
-    },
-    "src/PREVIEWS/overlays/battle/battle_scene.c": {
-      "count": 7,
+      "count": 2,
       "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
     },
     "src/PREVIEWS/overlays/battle/battle_turn.c": {
       "count": 1,
       "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
     },
-    "src/PREVIEWS/overlays/field/field_dialog.c": {
-      "count": 1,
-      "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
-    },
-    "src/PREVIEWS/overlays/field/field_kawai_char_model.c": {
-      "count": 3,
-      "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
-    },
     "src/PREVIEWS/overlays/field/field_model.c": {
-      "count": 9,
-      "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
-    },
-    "src/PREVIEWS/overlays/field/field_opcodes.c": {
-      "count": 4,
-      "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
-    },
-    "src/SAMPLER/overlays/battle/battle_anim.c": {
-      "count": 4,
+      "count": 6,
       "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
     },
     "src/SAMPLER/overlays/field/field_bg.c": {
       "count": 3,
-      "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
-    },
-    "src/SAMPLER/overlays/field/field_dialog.c": {
-      "count": 1,
-      "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
-    },
-    "src/SAMPLER/overlays/field/field_opcodes.c": {
-      "count": 1,
       "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
     },
     "src/retail/statmenu/element_page.inc": {
@@ -170,14 +142,6 @@
     },
     "src/retail/magic/vahamut0.h": {
       "count": 2,
-      "reason": "Binary-layout unused/padding struct field."
-    },
-    "src/retail/main/psxsdk/libcd/c_011.c": {
-      "count": 1,
-      "reason": "Binary-layout unused/padding struct field."
-    },
-    "src/retail/main/psxsdk/libetc/intr_dma.c": {
-      "count": 1,
       "reason": "Binary-layout unused/padding struct field."
     },
     "src/retail/world/world_tables.c": {
