@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "menu.h"
+#include "menu_layout.h"
 
 #define SNOW_DIGIT_SIZE 0x000B0008
 #define SNOW_SMALL_DIGIT_SIZE 0x00090008
@@ -145,99 +146,71 @@ void SnowDrawFinishMenu(s16 choice) {
     SNOW_DRAW_MENU_PANEL(-38, 42, 76, 40);
 }
 
-void SnowDrawRunMenu(s16 choice) {
-    u32 level;
-
-    level = g_SnowFrameCounter & 0xF;
-    if (level > 8) {
-        level = 16 - level;
+// The menus of a pause pulse twice as fast as the one at the goal.
+#define SNOW_DRAW_PAUSE_MENU(items, choice, left, top, w)                                                              \
+    {                                                                                                                  \
+        u32 level;                                                                                                     \
+                                                                                                                       \
+        level = g_SnowFrameCounter & 0xF;                                                                              \
+        if (level > 8) {                                                                                               \
+            level = 16 - level;                                                                                        \
+        }                                                                                                              \
+        level = level * 4 + 0x60;                                                                                      \
+        level = SNOW_GREY(level);                                                                                      \
+        SnowDrawItems(items, LEN(items), choice, level);                                                               \
+        SnowDrawPicture(level, SNOW_PAIR((left) + 6, choice * 16 + (top) + 7), SNOW_CURSOR, SNOW_DIGIT_SIZE);          \
+        SNOW_DRAW_MENU_PANEL(left, top, w, LEN(items) * 16 + 8);                                                       \
     }
-    level = level * 4 + 0x60;
-    level = SNOW_GREY(level);
-    SnowDrawItems(g_SnowRunItems, LEN(g_SnowRunItems), choice, level);
-    SnowDrawPicture(level, SNOW_PAIR(-37, choice * 16 - 23), SNOW_CURSOR, SNOW_DIGIT_SIZE);
-    SNOW_DRAW_MENU_PANEL(-43, -30, 86, 56);
+
+void SnowDrawRunMenu(s16 choice) {
+    SNOW_DRAW_PAUSE_MENU(g_SnowRunItems, choice, -43, -30, 86);
 }
 
 void SnowDrawTrialMenu(s16 choice) {
-    u32 level;
-
-    level = g_SnowFrameCounter & 0xF;
-    if (level > 8) {
-        level = 16 - level;
-    }
-    level = level * 4 + 0x60;
-    level = SNOW_GREY(level);
-    SnowDrawItems(g_SnowTrialItems, LEN(g_SnowTrialItems), choice, level);
-    SnowDrawPicture(level, SNOW_PAIR(-42, choice * 16 - 31), SNOW_CURSOR, SNOW_DIGIT_SIZE);
-    SNOW_DRAW_MENU_PANEL(-48, -38, 96, 72);
+    SNOW_DRAW_PAUSE_MENU(g_SnowTrialItems, choice, -48, -38, 96);
 }
 
 void SnowDrawGhostMenu(s16 choice) {
-    u32 level;
-
-    level = g_SnowFrameCounter & 0xF;
-    if (level > 8) {
-        level = 16 - level;
-    }
-    level = level * 4 + 0x60;
-    level = SNOW_GREY(level);
-    SnowDrawItems(g_SnowGhostItems, LEN(g_SnowGhostItems), choice, level);
-    SnowDrawPicture(level, SNOW_PAIR(-37, choice * 16 - 23), SNOW_CURSOR, SNOW_DIGIT_SIZE);
-    SNOW_DRAW_MENU_PANEL(-43, -30, 86, 56);
+    SNOW_DRAW_PAUSE_MENU(g_SnowGhostItems, choice, -43, -30, 86);
 }
 
 // A sign and the mode that takes it from its texture page. The signs get lighter and darker again every 16 frames.
-#define SNOW_DRAW_SIGN(level, position, texture, size)                                                                 \
-    level = SNOW_GREY(level);                                                                                          \
-    sprite = (SnowSprite*)g_SnowPrim;                                                                                  \
-    SNOW_SET_TAG(sprite, 4);                                                                                           \
-    sprite->colorCode = level | 0x66000000;                                                                            \
-    sprite->xy = position;                                                                                             \
-    sprite->uvClut = texture;                                                                                          \
-    sprite->wh = size;                                                                                                 \
-    addPrim(&g_SnowOt[1], sprite);                                                                                     \
-    sprite++;                                                                                                          \
-    mode = (SnowDrawMode*)sprite;                                                                                      \
-    SNOW_SET_TAG(mode, 1);                                                                                             \
-    mode->mode = 0xE1000498;                                                                                           \
-    addPrim(&g_SnowOt[1], mode);                                                                                       \
-    g_SnowPrim = (u8*)(mode + 1)
+#define SNOW_DRAW_SIGN(frame, position, texture, size)                                                                 \
+    {                                                                                                                  \
+        SnowSprite* sprite;                                                                                            \
+        SnowDrawMode* mode;                                                                                            \
+        u32 level = (frame) & 0xF;                                                                                     \
+                                                                                                                       \
+        if (level > 8) {                                                                                               \
+            level = 16 - level;                                                                                        \
+        }                                                                                                              \
+        level = level * 16 + 0x40;                                                                                     \
+        level = SNOW_GREY(level);                                                                                      \
+        sprite = (SnowSprite*)g_SnowPrim;                                                                              \
+        SNOW_SET_TAG(sprite, 4);                                                                                       \
+        sprite->colorCode = level | 0x66000000;                                                                        \
+        sprite->xy = position;                                                                                         \
+        sprite->uvClut = texture;                                                                                      \
+        sprite->wh = size;                                                                                             \
+        addPrim(&g_SnowOt[1], sprite);                                                                                 \
+        sprite++;                                                                                                      \
+        mode = (SnowDrawMode*)sprite;                                                                                  \
+        SNOW_SET_TAG(mode, 1);                                                                                         \
+        mode->mode = SNOW_SIGN_MODE;                                                                                   \
+        addPrim(&g_SnowOt[1], mode);                                                                                   \
+        g_SnowPrim = (u8*)(mode + 1);                                                                                  \
+    }
 
 void SnowDrawTimeAttackBanner(s32 frame) {
-    SnowSprite* sprite;
-    SnowDrawMode* mode;
-    u32 level = frame & 0xF;
-
-    if (level > 8) {
-        level = 16 - level;
-    }
-    level = level * 16 + 0x40;
-    SNOW_DRAW_SIGN(level, 0xFFC8FFA2, SNOW_TIME_ATTACK_UV, 0x003100BC);
+    SNOW_DRAW_SIGN(frame, SNOW_TIME_ATTACK_XY, SNOW_TIME_ATTACK_UV, SNOW_TIME_ATTACK_WH);
 }
 
 void SnowDrawCourseRecordBanner(s32 frame) {
-    SnowSprite* sprite;
-    SnowDrawMode* mode;
-    u32 level = frame & 0xF;
-
-    if (level > 8) {
-        level = 16 - level;
-    }
-    level = level * 16 + 0x40;
-    SNOW_DRAW_SIGN(level, 0xFFCBFF92, 0x79C03200, 0x004A00E6);
+    SNOW_DRAW_SIGN(frame, SNOW_COURSE_RECORD_XY, SNOW_COURSE_RECORD_UV, SNOW_COURSE_RECORD_WH);
 }
 
 void SnowDrawSpeedUpBanner(s32 frame) {
-    SnowSprite* sprite;
-    SnowDrawMode* mode;
-    u32 level = frame & 0xF;
-
-    if (level > 8) {
-        level = 16 - level;
-    }
-    level = level * 16 + 0x40;
-    SNOW_DRAW_SIGN(level, 0xFFC6FFA6, SNOW_SPEED_UP_UV, 0x002400B4);
+    SNOW_DRAW_SIGN(frame, SNOW_SPEED_UP_XY, SNOW_SPEED_UP_UV, SNOW_SPEED_UP_WH);
 }
 
 void SnowDrawRankPicture(s32 rank) {

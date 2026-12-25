@@ -598,25 +598,29 @@ void HighwayEnemyMove(s32 index) {
     }
 }
 
-void HighwayRidersAction(void) {
+static inline void HighwayForActiveRiders(void (*update)(s32 index)) {
     if (g_HighwayRiders[HIGHWAY_PLAYER].state.common.status != HIGHWAY_RIDER_INACTIVE) {
-        HighwayRiderAction(HIGHWAY_PLAYER);
+        update(HIGHWAY_PLAYER);
     }
     if (g_HighwayRiders[HIGHWAY_TRUCK].state.common.status != HIGHWAY_RIDER_INACTIVE) {
-        HighwayRiderAction(HIGHWAY_TRUCK);
+        update(HIGHWAY_TRUCK);
     }
     if (g_HighwayRiders[HIGHWAY_ENEMY0].state.common.status != HIGHWAY_RIDER_INACTIVE) {
-        HighwayRiderAction(HIGHWAY_ENEMY0);
+        update(HIGHWAY_ENEMY0);
     }
     if (g_HighwayRiders[HIGHWAY_ENEMY1].state.common.status != HIGHWAY_RIDER_INACTIVE) {
-        HighwayRiderAction(HIGHWAY_ENEMY1);
+        update(HIGHWAY_ENEMY1);
     }
     if (g_HighwayRiders[HIGHWAY_ENEMY2].state.common.status != HIGHWAY_RIDER_INACTIVE) {
-        HighwayRiderAction(HIGHWAY_ENEMY2);
+        update(HIGHWAY_ENEMY2);
     }
     if (g_HighwayRiders[HIGHWAY_BOSS].state.common.status != HIGHWAY_RIDER_INACTIVE) {
-        HighwayRiderAction(HIGHWAY_BOSS);
+        update(HIGHWAY_BOSS);
     }
+}
+
+void HighwayRidersAction(void) {
+    HighwayForActiveRiders(HighwayRiderAction);
 }
 
 void HighwayRiderAction(s32 index) {
@@ -883,24 +887,7 @@ void HighwayRiderAction(s32 index) {
 }
 
 void HighwayRidersDraw(void) {
-    if (g_HighwayRiders[HIGHWAY_PLAYER].state.common.status != HIGHWAY_RIDER_INACTIVE) {
-        HighwayRiderDraw(HIGHWAY_PLAYER);
-    }
-    if (g_HighwayRiders[HIGHWAY_TRUCK].state.common.status != HIGHWAY_RIDER_INACTIVE) {
-        HighwayRiderDraw(HIGHWAY_TRUCK);
-    }
-    if (g_HighwayRiders[HIGHWAY_ENEMY0].state.common.status != HIGHWAY_RIDER_INACTIVE) {
-        HighwayRiderDraw(HIGHWAY_ENEMY0);
-    }
-    if (g_HighwayRiders[HIGHWAY_ENEMY1].state.common.status != HIGHWAY_RIDER_INACTIVE) {
-        HighwayRiderDraw(HIGHWAY_ENEMY1);
-    }
-    if (g_HighwayRiders[HIGHWAY_ENEMY2].state.common.status != HIGHWAY_RIDER_INACTIVE) {
-        HighwayRiderDraw(HIGHWAY_ENEMY2);
-    }
-    if (g_HighwayRiders[HIGHWAY_BOSS].state.common.status != HIGHWAY_RIDER_INACTIVE) {
-        HighwayRiderDraw(HIGHWAY_BOSS);
-    }
+    HighwayForActiveRiders(HighwayRiderDraw);
 }
 
 void HighwayRiderDraw(s32 index) {
@@ -965,24 +952,7 @@ void HighwayRiderDraw(s32 index) {
 }
 
 void HighwayRidersDrawEffects(void) {
-    if (g_HighwayRiders[HIGHWAY_PLAYER].state.common.status != HIGHWAY_RIDER_INACTIVE) {
-        HighwayRiderDrawEffects(HIGHWAY_PLAYER);
-    }
-    if (g_HighwayRiders[HIGHWAY_TRUCK].state.common.status != HIGHWAY_RIDER_INACTIVE) {
-        HighwayRiderDrawEffects(HIGHWAY_TRUCK);
-    }
-    if (g_HighwayRiders[HIGHWAY_ENEMY0].state.common.status != HIGHWAY_RIDER_INACTIVE) {
-        HighwayRiderDrawEffects(HIGHWAY_ENEMY0);
-    }
-    if (g_HighwayRiders[HIGHWAY_ENEMY1].state.common.status != HIGHWAY_RIDER_INACTIVE) {
-        HighwayRiderDrawEffects(HIGHWAY_ENEMY1);
-    }
-    if (g_HighwayRiders[HIGHWAY_ENEMY2].state.common.status != HIGHWAY_RIDER_INACTIVE) {
-        HighwayRiderDrawEffects(HIGHWAY_ENEMY2);
-    }
-    if (g_HighwayRiders[HIGHWAY_BOSS].state.common.status != HIGHWAY_RIDER_INACTIVE) {
-        HighwayRiderDrawEffects(HIGHWAY_BOSS);
-    }
+    HighwayForActiveRiders(HighwayRiderDrawEffects);
 }
 
 void HighwayRiderDrawEffects(s32 index) {

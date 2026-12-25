@@ -634,52 +634,56 @@ s32 OpcodeFuncBitxr(void) {
     return 0;
 }
 
+// The comparison of all IF opcodes. An unknown operator leaves the result unset.
+#define CHECK_CONDITION(result, ope, a, b)                                                                             \
+    switch (ope) {                                                                                                     \
+    case IF_EQ:                                                                                                        \
+        result = (a) == (b);                                                                                           \
+        break;                                                                                                         \
+    case IF_NOT_EQ:                                                                                                    \
+        result = (a) != (b);                                                                                           \
+        break;                                                                                                         \
+    case IF_GT:                                                                                                        \
+        result = (a) > (b);                                                                                            \
+        break;                                                                                                         \
+    case IF_LT:                                                                                                        \
+        result = (a) < (b);                                                                                            \
+        break;                                                                                                         \
+    case IF_GTE:                                                                                                       \
+        result = (a) >= (b);                                                                                           \
+        break;                                                                                                         \
+    case IF_LTE:                                                                                                       \
+        result = (a) <= (b);                                                                                           \
+        break;                                                                                                         \
+    case IF_AND:                                                                                                       \
+        result = (a) & (b);                                                                                            \
+        break;                                                                                                         \
+    case IF_XOR:                                                                                                       \
+        result = (a) ^ (b);                                                                                            \
+        break;                                                                                                         \
+    case IF_OR:                                                                                                        \
+        result = (a) | (b);                                                                                            \
+        break;                                                                                                         \
+    case IF_BIT:                                                                                                       \
+        result = (a) & (1 << (b));                                                                                     \
+        break;                                                                                                         \
+    case IF_NOT_BIT:                                                                                                   \
+        result = (a) & (1 << (b));                                                                                     \
+        result = result < 1;                                                                                           \
+        break;                                                                                                         \
+    default:                                                                                                           \
+        if (g_FieldDebugValueFlags & DEBUG_ANY) {                                                                      \
+            FieldDebugPrintValue(s_OperatorErr, ope, 2);                                                               \
+        }                                                                                                              \
+        break;                                                                                                         \
+    }
+
 static inline u32 IfCheck(void) {
     u8 ope;
     u8 result;
 
     ope = GET_PARAM_U8(4);
-    switch (ope) {
-    case IF_EQ:
-        result = FieldEventReadMemoryU8(1, 2) == FieldEventReadMemoryU8(2, 3);
-        break;
-    case IF_NOT_EQ:
-        result = FieldEventReadMemoryU8(1, 2) != FieldEventReadMemoryU8(2, 3);
-        break;
-    case IF_GT:
-        result = FieldEventReadMemoryU8(1, 2) > FieldEventReadMemoryU8(2, 3);
-        break;
-    case IF_LT:
-        result = FieldEventReadMemoryU8(1, 2) < FieldEventReadMemoryU8(2, 3);
-        break;
-    case IF_GTE:
-        result = FieldEventReadMemoryU8(1, 2) >= FieldEventReadMemoryU8(2, 3);
-        break;
-    case IF_LTE:
-        result = FieldEventReadMemoryU8(1, 2) <= FieldEventReadMemoryU8(2, 3);
-        break;
-    case IF_AND:
-        result = FieldEventReadMemoryU8(1, 2) & FieldEventReadMemoryU8(2, 3);
-        break;
-    case IF_XOR:
-        result = FieldEventReadMemoryU8(1, 2) ^ FieldEventReadMemoryU8(2, 3);
-        break;
-    case IF_OR:
-        result = FieldEventReadMemoryU8(1, 2) | FieldEventReadMemoryU8(2, 3);
-        break;
-    case IF_BIT:
-        result = FieldEventReadMemoryU8(1, 2) & (1 << FieldEventReadMemoryU8(2, 3));
-        break;
-    case IF_NOT_BIT:
-        result = FieldEventReadMemoryU8(1, 2) & (1 << FieldEventReadMemoryU8(2, 3));
-        result = result < 1;
-        break;
-    default:
-        if (g_FieldDebugValueFlags & DEBUG_ANY) {
-            FieldDebugPrintValue(s_OperatorErr, ope, 2);
-        }
-        break;
-    }
+    CHECK_CONDITION(result, ope, FieldEventReadMemoryU8(1, 2), FieldEventReadMemoryU8(2, 3));
     return result;
 }
 
@@ -710,47 +714,7 @@ static inline u32 If2CheckSigned(void) {
     u8 result;
 
     ope = GET_PARAM_U8(6);
-    switch (ope) {
-    case IF_EQ:
-        result = FieldEventReadMemoryS16(1, 2) == FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_NOT_EQ:
-        result = FieldEventReadMemoryS16(1, 2) != FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_GT:
-        result = FieldEventReadMemoryS16(1, 2) > FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_LT:
-        result = FieldEventReadMemoryS16(1, 2) < FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_GTE:
-        result = FieldEventReadMemoryS16(1, 2) >= FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_LTE:
-        result = FieldEventReadMemoryS16(1, 2) <= FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_AND:
-        result = FieldEventReadMemoryS16(1, 2) & FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_XOR:
-        result = FieldEventReadMemoryS16(1, 2) ^ FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_OR:
-        result = FieldEventReadMemoryS16(1, 2) | FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_BIT:
-        result = FieldEventReadMemoryS16(1, 2) & (1 << FieldEventReadMemoryS16(2, 4));
-        break;
-    case IF_NOT_BIT:
-        result = FieldEventReadMemoryS16(1, 2) & (1 << FieldEventReadMemoryS16(2, 4));
-        result = result < 1;
-        break;
-    default:
-        if (g_FieldDebugValueFlags & DEBUG_ANY) {
-            FieldDebugPrintValue(s_OperatorErr, ope, 2);
-        }
-        break;
-    }
+    CHECK_CONDITION(result, ope, FieldEventReadMemoryS16(1, 2), FieldEventReadMemoryS16(2, 4));
     return result;
 }
 
@@ -2395,6 +2359,22 @@ s32 OpcodeFuncRtpal(void) {
     return 1;
 }
 
+#define SIGN_EXTEND(delta)                                                                                             \
+    if (delta & 0x80) {                                                                                                \
+        delta ^= 0xFF00;                                                                                               \
+    }
+#define CLAMP_COLOR(color)                                                                                             \
+    if (color > 31) {                                                                                                  \
+        color = 31;                                                                                                    \
+    }                                                                                                                  \
+    if (color < 0) {                                                                                                   \
+        color = 0;                                                                                                     \
+    }
+#define LIMIT_COLOR(color)                                                                                             \
+    if (color >= 32) {                                                                                                 \
+        color = 31;                                                                                                    \
+    }
+
 s32 OpcodeFuncAdpal(void) {
     s16 i, count;
     s16 red, green, blue;
@@ -2411,38 +2391,17 @@ s32 OpcodeFuncAdpal(void) {
     blueDelta = FieldEventReadMemoryU8(3, 6);
     greenDelta = FieldEventReadMemoryU8(4, 7);
     redDelta = FieldEventReadMemoryU8(5, 8);
-    if (blueDelta & 0x80) {
-        blueDelta ^= 0xFF00;
-    }
-    if (greenDelta & 0x80) {
-        greenDelta ^= 0xFF00;
-    }
-    if (redDelta & 0x80) {
-        redDelta ^= 0xFF00;
-    }
+    SIGN_EXTEND(blueDelta);
+    SIGN_EXTEND(greenDelta);
+    SIGN_EXTEND(redDelta);
     for (i = 0; i < count; i++) {
         color = g_FieldPaletteBuffer[src][i];
         red = (color & 0x1F) + redDelta;
-        if (red > 31) {
-            red = 31;
-        }
-        if (red < 0) {
-            red = 0;
-        }
+        CLAMP_COLOR(red);
         green = ((color >> 5) & 0x1F) + greenDelta;
-        if (green > 31) {
-            green = 31;
-        }
-        if (green < 0) {
-            green = 0;
-        }
+        CLAMP_COLOR(green);
         blue = ((color >> 10) & 0x1F) + blueDelta;
-        if (blue > 31) {
-            blue = 31;
-        }
-        if (blue < 0) {
-            blue = 0;
-        }
+        CLAMP_COLOR(blue);
         g_FieldPaletteBuffer[dst][i] = (blue << 10) | (green << 5) | red | (color & COLOR_STP);
     }
     PC_INC(10);
@@ -2476,15 +2435,9 @@ s32 OpcodeFuncMppal(void) {
             green = (greenScale * green) >> 7;
             blue = (color >> 9) & 0x3F;
             blue = (blueScale * blue) >> 7;
-            if (blue >= 32) {
-                blue = 31;
-            }
-            if (green >= 32) {
-                green = 31;
-            }
-            if (red >= 32) {
-                red = 31;
-            }
+            LIMIT_COLOR(blue);
+            LIMIT_COLOR(green);
+            LIMIT_COLOR(red);
             g_FieldPaletteBuffer[dst][i] = (blue << 10) | (green << 5) | red | (color & COLOR_STP);
         }
     }

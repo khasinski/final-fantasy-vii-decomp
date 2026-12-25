@@ -236,56 +236,39 @@ void WmLinkPcToActiveEntity(void) {
     }
 }
 
-void WorldPlayerLeaveVehicle(void) {
+// The rider stands where the vehicle is and takes its place as the player or the active actor.
+static inline void WorldPutDownRider(WorldActor** current) {
     WorldActor* rider;
     WorldActor* vehicle;
     u16 turn;
 
-    if (g_WorldPlayer == NULL) {
+    if (*current == NULL) {
         return;
     }
-    rider = g_WorldPlayer->rider;
+    rider = (*current)->rider;
     if (rider != NULL) {
         WmInsertStructInEntityStructList(rider);
-        rider->collide = g_WorldPlayer;
-        rider->pos = g_WorldPlayer->pos;
-        rider->previous = g_WorldPlayer->previous;
-        rider->direction = g_WorldPlayer->direction;
-        rider->walkDirection = g_WorldPlayer->walkDirection;
-        rider->angle = g_WorldPlayer->angle;
-        turn = g_WorldPlayer->turn;
+        rider->collide = *current;
+        rider->pos = (*current)->pos;
+        rider->previous = (*current)->previous;
+        rider->direction = (*current)->direction;
+        rider->walkDirection = (*current)->walkDirection;
+        rider->angle = (*current)->angle;
+        turn = (*current)->turn;
         rider->flags |= ACTOR_VISIBLE;
-        vehicle = g_WorldPlayer;
-        g_WorldPlayer = rider;
+        vehicle = *current;
+        *current = rider;
         rider->turn = turn;
         vehicle->rider = NULL;
     }
 }
 
-void WorldActorPutDownRider(void) {
-    WorldActor* rider;
-    WorldActor* vehicle;
-    u16 turn;
+void WorldPlayerLeaveVehicle(void) {
+    WorldPutDownRider(&g_WorldPlayer);
+}
 
-    if (g_WorldActiveActor == NULL) {
-        return;
-    }
-    rider = g_WorldActiveActor->rider;
-    if (rider != NULL) {
-        WmInsertStructInEntityStructList(rider);
-        rider->collide = g_WorldActiveActor;
-        rider->pos = g_WorldActiveActor->pos;
-        rider->previous = g_WorldActiveActor->previous;
-        rider->direction = g_WorldActiveActor->direction;
-        rider->walkDirection = g_WorldActiveActor->walkDirection;
-        rider->angle = g_WorldActiveActor->angle;
-        turn = g_WorldActiveActor->turn;
-        rider->flags |= ACTOR_VISIBLE;
-        vehicle = g_WorldActiveActor;
-        g_WorldActiveActor = rider;
-        rider->turn = turn;
-        vehicle->rider = NULL;
-    }
+void WorldActorPutDownRider(void) {
+    WorldPutDownRider(&g_WorldActiveActor);
 }
 
 s32 WorldActorHasRider(void) { return g_WorldActiveActor == NULL ? 0 : g_WorldActiveActor->rider != NULL; }
@@ -302,30 +285,25 @@ void WorldActiveActorFree(void) {
     }
 }
 
-void WorldPlayerRemoveRider(void) {
+static inline void WorldRemoveRider(WorldActor** current) {
     WorldActor* rider;
 
-    if (g_WorldPlayer == NULL) {
+    if (*current == NULL) {
         return;
     }
-    rider = g_WorldPlayer->rider;
+    rider = (*current)->rider;
     if (rider != NULL) {
         WorldActorFree(rider);
-        g_WorldPlayer->rider = NULL;
+        (*current)->rider = NULL;
     }
 }
 
-void WorldActorRemoveRider(void) {
-    WorldActor* rider;
+void WorldPlayerRemoveRider(void) {
+    WorldRemoveRider(&g_WorldPlayer);
+}
 
-    if (g_WorldActiveActor == NULL) {
-        return;
-    }
-    rider = g_WorldActiveActor->rider;
-    if (rider != NULL) {
-        WorldActorFree(rider);
-        g_WorldActiveActor->rider = NULL;
-    }
+void WorldActorRemoveRider(void) {
+    WorldRemoveRider(&g_WorldActiveActor);
 }
 
 void WorldActorsForgetChunk(s16 x, s16 z) {
@@ -375,12 +353,12 @@ s32 WmIsActiveEntityModelInMask(s32 mask) {
 
 s32 WmIsModelIdInMask(s32 mask, u8 model) { return model >= NUM_MAP_MODELS ? 0 : (mask >> model) & 1; }
 
-s32 WorldIsPlayerOnChocobo(void) {
+static inline s32 WorldIsChocobo(WorldActor* actor) {
     s32 isChocobo;
 
-    if (g_WorldPlayer != NULL) {
+    if (actor != NULL) {
         isChocobo = 0;
-        if (IS_CHOCOBO(g_WorldPlayer->model)) {
+        if (IS_CHOCOBO(actor->model)) {
             isChocobo = 1;
         }
     } else {
@@ -389,18 +367,12 @@ s32 WorldIsPlayerOnChocobo(void) {
     return isChocobo;
 }
 
-s32 WorldActorIsChocobo(void) {
-    s32 isChocobo;
+s32 WorldIsPlayerOnChocobo(void) {
+    return WorldIsChocobo(g_WorldPlayer);
+}
 
-    if (g_WorldActiveActor != NULL) {
-        isChocobo = 0;
-        if (IS_CHOCOBO(g_WorldActiveActor->model)) {
-            isChocobo = 1;
-        }
-    } else {
-        isChocobo = 0;
-    }
-    return isChocobo;
+s32 WorldActorIsChocobo(void) {
+    return WorldIsChocobo(g_WorldActiveActor);
 }
 
 s32 WorldModelIsChocobo(u8 model) { return IS_CHOCOBO(model); }
@@ -805,28 +777,24 @@ void WmGetPos2FromPcEntity(VECTOR* position) {
     }
 }
 
-void WorldActorStepBack(void) {
-    if (g_WorldActiveActor != NULL) {
-        if (g_WorldActiveActor->flags & ACTOR_Y_SET) {
-            g_WorldActiveActor->pos.vx = g_WorldActiveActor->previous.vx;
-            g_WorldActiveActor->pos.vz = g_WorldActiveActor->previous.vz;
+static inline void WorldStepBack(WorldActor** current) {
+    if (*current != NULL) {
+        if ((*current)->flags & ACTOR_Y_SET) {
+            (*current)->pos.vx = (*current)->previous.vx;
+            (*current)->pos.vz = (*current)->previous.vz;
         } else {
-            g_WorldActiveActor->pos = g_WorldActiveActor->previous;
+            (*current)->pos = (*current)->previous;
         }
-        g_WorldActiveActor->flags &= ~ACTOR_MOVED;
+        (*current)->flags &= ~ACTOR_MOVED;
     }
 }
 
+void WorldActorStepBack(void) {
+    WorldStepBack(&g_WorldActiveActor);
+}
+
 void WorldPlayerStepBack(void) {
-    if (g_WorldPlayer != NULL) {
-        if (g_WorldPlayer->flags & ACTOR_Y_SET) {
-            g_WorldPlayer->pos.vx = g_WorldPlayer->previous.vx;
-            g_WorldPlayer->pos.vz = g_WorldPlayer->previous.vz;
-        } else {
-            g_WorldPlayer->pos = g_WorldPlayer->previous;
-        }
-        g_WorldPlayer->flags &= ~ACTOR_MOVED;
-    }
+    WorldStepBack(&g_WorldPlayer);
 }
 
 void WorldPlayerHide(void) {

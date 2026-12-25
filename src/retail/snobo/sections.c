@@ -9,10 +9,7 @@ extern SnowPos g_SnowRowTreePos;
 
 static inline void SnowSpawnRowTree(s16 section, s32 angle, SnowPos* pos) {
     g_SnowRowTree.model = SNOW_MODEL_ROW_TREE;
-    g_SnowRowTree.rot.vy = angle;
-    g_SnowRowTree.pos.vx = pos->x;
-    g_SnowRowTree.pos.vy = pos->y;
-    g_SnowRowTree.pos.vz = pos->z;
+    SnowPlaceInit(&g_SnowRowTree, angle, pos);
     SnowSpawnProp(section, &g_SnowRowTree);
 }
 

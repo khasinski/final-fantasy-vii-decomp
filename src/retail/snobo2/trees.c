@@ -51,24 +51,33 @@ void SnowSpeedUpBanner(SnowProp* prop) {
     }
 }
 
-void SnowSpawnTreePlusZ(s16 section, SnowKindSpot* spot) {
+static inline void SnowSpawnTree(s16 section, SnowPropInit* init, SnowKindSpot* spot) {
     if (!g_SnowTimeTrial) {
-        g_SnowTreePlusZInit.model = spot->kind + SNOW_MODEL_TREE;
-        SnowPlaceInit(&g_SnowTreePlusZInit, section, &spot->spot);
-        SnowSpawnPropAs(section, &g_SnowTreePlusZInit, SNOW_PROP_ACTIVE);
+        init->model = spot->kind + SNOW_MODEL_TREE;
+        SnowPlaceInit(init, section, &spot->spot);
+        SnowSpawnPropAs(section, init, SNOW_PROP_ACTIVE);
     }
 }
 
-void SnowTreePlusZ(SnowProp* prop) {
+// A fast rider knocks the tree over.
+static inline void SnowTreeStand(SnowProp* prop, s32 plusZ) {
     if (prop->hitFlags) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            prop->init.update = SnowTreeFallPlusZ;
+            prop->init.update = plusZ ? SnowTreeFallPlusZ : SnowTreeFallMinusZ;
             SnowPlaySfx(1, SNOW_SFX_KNOCK_AWAY, AKAO_VOL_MAX);
         } else {
             prop->init.update = SnowPropFallen;
         }
     }
+}
+
+void SnowSpawnTreePlusZ(s16 section, SnowKindSpot* spot) {
+    SnowSpawnTree(section, &g_SnowTreePlusZInit, spot);
+}
+
+void SnowTreePlusZ(SnowProp* prop) {
+    SnowTreeStand(prop, 1);
 }
 
 // Falls towards +Z. The two kinds of trees differ in this, not in the side of the course.
@@ -81,23 +90,11 @@ void SnowTreeFallPlusZ(SnowProp* prop) {
 }
 
 void SnowSpawnTreeMinusZ(s16 section, SnowKindSpot* spot) {
-    if (!g_SnowTimeTrial) {
-        g_SnowTreeMinusZInit.model = spot->kind + SNOW_MODEL_TREE;
-        SnowPlaceInit(&g_SnowTreeMinusZInit, section, &spot->spot);
-        SnowSpawnPropAs(section, &g_SnowTreeMinusZInit, SNOW_PROP_ACTIVE);
-    }
+    SnowSpawnTree(section, &g_SnowTreeMinusZInit, spot);
 }
 
 void SnowTreeMinusZ(SnowProp* prop) {
-    if (prop->hitFlags) {
-        if (prop->hitFlags & SNOW_HIT_FAST) {
-            prop->init.hitRadius = 0;
-            prop->init.update = SnowTreeFallMinusZ;
-            SnowPlaySfx(1, SNOW_SFX_KNOCK_AWAY, AKAO_VOL_MAX);
-        } else {
-            prop->init.update = SnowPropFallen;
-        }
-    }
+    SnowTreeStand(prop, 0);
 }
 
 // Falls towards -Z.

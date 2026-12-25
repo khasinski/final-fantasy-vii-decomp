@@ -8,6 +8,9 @@
 // KawaiState.mode: compare every vertex with the level, not the average of the polygon.
 #define LEVEL_PER_VERTEX 1
 
+// The packet is in an ordering table. Those that are not drawn keep only their length in the top byte of the tag.
+#define IS_PACKET_LINKED(packet) (*(u32*)(packet) << 8)
+
 #define FACE_TEXTURE_SIZE 512
 
 static void KawaiAddColorToPart(FieldModelPart* part, s16 r, s16 g, s16 b);
@@ -358,7 +361,6 @@ static MATRIX identityMatrix = {
 };
 
 // Sets the packets to the source colours of the model plus the colour of g_KawaiState, clamped.
-// Here and below "tag << 8" is 0 for a packet that is in no ordering table.
 void KawaiAddColorToModel(FieldModel* model) {
     u32 i;
 
@@ -383,7 +385,7 @@ static void KawaiAddColorToPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
         FieldModelPolyGT4* polygons = part->polyGT4;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 u8 code = poly[i].code & 0x83;
 
                 *(u32*)&poly[i].r0 = KawaiAddColorClamped(polygons[i].colors[0], r, gShifted, bShifted);
@@ -402,7 +404,7 @@ static void KawaiAddColorToPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
         FieldModelPolyFT4* polygons = part->polyFT4;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 u8 code = poly[i].code & 0x83;
 
                 *(u32*)&poly[i].r0 = KawaiAddColorClamped(polygons[i].color, r, gShifted, bShifted);
@@ -418,7 +420,7 @@ static void KawaiAddColorToPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
         FieldModelPolyGT3* polygons = part->polyGT3;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 u8 code = poly[i].code & 0x83;
 
                 *(u32*)&poly[i].r0 = KawaiAddColorClamped(polygons[i].colors[0], r, gShifted, bShifted);
@@ -436,7 +438,7 @@ static void KawaiAddColorToPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
         FieldModelPolyFT3* polygons = part->polyFT3;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 u8 code = poly[i].code & 0x83;
 
                 *(u32*)&poly[i].r0 = KawaiAddColorClamped(polygons[i].color, r, gShifted, bShifted);
@@ -452,7 +454,7 @@ static void KawaiAddColorToPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
         FieldModelPolyF3* polygons = part->polyF3;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 u8 code = poly[i].code & 0x83;
 
                 *(u32*)&poly[i].r0 = KawaiAddColorClamped(polygons[i].color, r, gShifted, bShifted);
@@ -468,7 +470,7 @@ static void KawaiAddColorToPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
         FieldModelPolyG3* polygons = part->polyG3;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 u8 code = poly[i].code & 0x83;
 
                 *(u32*)&poly[i].r0 = KawaiAddColorClamped(polygons[i].colors[0], r, gShifted, bShifted);
@@ -486,7 +488,7 @@ static void KawaiAddColorToPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
         FieldModelPolyF4* polygons = part->polyF4;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 u8 code = poly[i].code & 0x83;
 
                 *(u32*)&poly[i].r0 = KawaiAddColorClamped(polygons[i].color, r, gShifted, bShifted);
@@ -502,7 +504,7 @@ static void KawaiAddColorToPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
         FieldModelPolyG4* polygons = part->polyG4;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 u8 code = poly[i].code & 0x83;
 
                 *(u32*)&poly[i].r0 = KawaiAddColorClamped(polygons[i].colors[0], r, gShifted, bShifted);
@@ -596,7 +598,7 @@ static void KawaiColorBelowLevelToPart(FieldModelPart* part, s16 level, s16 r, s
         count = part->polyGT4Count;
         polygons = part->polyGT4;
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 u32 vertices = polygons[i].vertices.packed;
                 u32 color;
 
@@ -652,7 +654,7 @@ static void KawaiColorBelowLevelToPart(FieldModelPart* part, s16 level, s16 r, s
         count = part->polyFT4Count;
         polygons = part->polyFT4;
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 u32 vertices = polygons[i].vertices.packed;
                 u32 color = polygons[i].color;
 
@@ -680,7 +682,7 @@ static void KawaiColorBelowLevelToPart(FieldModelPart* part, s16 level, s16 r, s
         count = part->polyGT3Count;
         polygons = part->polyGT3;
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 u32 vertices = polygons[i].vertices.packed;
                 u32 color;
 
@@ -729,7 +731,7 @@ static void KawaiColorBelowLevelToPart(FieldModelPart* part, s16 level, s16 r, s
         count = part->polyFT3Count;
         polygons = part->polyFT3;
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 u32 vertices = polygons[i].vertices.packed;
                 u32 color = polygons[i].color;
 
@@ -757,7 +759,7 @@ static void KawaiColorBelowLevelToPart(FieldModelPart* part, s16 level, s16 r, s
         count = part->polyF3Count;
         polygons = part->polyF3;
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 u32 vertices = polygons[i].vertices.packed;
                 u32 color = polygons[i].color;
 
@@ -785,7 +787,7 @@ static void KawaiColorBelowLevelToPart(FieldModelPart* part, s16 level, s16 r, s
         count = part->polyG3Count;
         polygons = part->polyG3;
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 u32 vertices = polygons[i].vertices.packed;
                 u32 color;
 
@@ -836,7 +838,7 @@ static void KawaiColorBelowLevelToPart(FieldModelPart* part, s16 level, s16 r, s
         count = part->polyF4Count;
         polygons = part->polyF4;
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 u32 vertices = polygons[i].vertices.packed;
                 u32 color = polygons[i].color;
 
@@ -864,7 +866,7 @@ static void KawaiColorBelowLevelToPart(FieldModelPart* part, s16 level, s16 r, s
         count = part->polyG4Count;
         polygons = part->polyG4;
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 u32 vertices = polygons[i].vertices.packed;
                 u32 color;
 
@@ -998,7 +1000,7 @@ static void KawaiAddColorWrapToPart(FieldModelPart* part, u8 r, u8 g, u8 b) {
         FieldModelPolyGT4* polygons = part->polyGT4;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 *(u32*)&poly[i].r0 = KawaiAddColorWrap(polygons[i].colors[0], r, gShifted, bShifted);
                 *(u32*)&poly[i].r1 = KawaiAddColorWrap(polygons[i].colors[1], r, gShifted, bShifted);
                 *(u32*)&poly[i].r2 = KawaiAddColorWrap(polygons[i].colors[2], r, gShifted, bShifted);
@@ -1027,7 +1029,7 @@ static void KawaiAddColorWrapToPart(FieldModelPart* part, u8 r, u8 g, u8 b) {
         FieldModelPolyGT3* polygons = part->polyGT3;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 *(u32*)&poly[i].r0 = KawaiAddColorWrap(polygons[i].colors[0], r, gShifted, bShifted);
                 *(u32*)&poly[i].r1 = KawaiAddColorWrap(polygons[i].colors[1], r, gShifted, bShifted);
                 *(u32*)&poly[i].r2 = KawaiAddColorWrap(polygons[i].colors[2], r, gShifted, bShifted);
@@ -1067,7 +1069,7 @@ static void KawaiAddColorWrapToPart(FieldModelPart* part, u8 r, u8 g, u8 b) {
         FieldModelPolyG3* polygons = part->polyG3;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 *(u32*)&poly[i].r0 = KawaiAddColorWrap(polygons[i].colors[0], r, gShifted, bShifted);
                 *(u32*)&poly[i].r1 = KawaiAddColorWrap(polygons[i].colors[1], r, gShifted, bShifted);
                 *(u32*)&poly[i].r2 = KawaiAddColorWrap(polygons[i].colors[2], r, gShifted, bShifted);
@@ -1095,7 +1097,7 @@ static void KawaiAddColorWrapToPart(FieldModelPart* part, u8 r, u8 g, u8 b) {
         FieldModelPolyG4* polygons = part->polyG4;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 *(u32*)&poly[i].r0 = KawaiAddColorWrap(polygons[i].colors[0], r, gShifted, bShifted);
                 *(u32*)&poly[i].r1 = KawaiAddColorWrap(polygons[i].colors[1], r, gShifted, bShifted);
                 *(u32*)&poly[i].r2 = KawaiAddColorWrap(polygons[i].colors[2], r, gShifted, bShifted);
@@ -1142,7 +1144,7 @@ static void KawaiLightingApplyToPart(FieldModelPart* part) {
         FieldModelPolyGT4* polygons = part->polyGT4;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 u32* color;
 
                 color = &polygons[i].colors[0];
@@ -1177,7 +1179,7 @@ static void KawaiLightingApplyToPart(FieldModelPart* part) {
         FieldModelPolyFT4* polygons = part->polyFT4;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 gte_ldv0(&normals[((u8*)&polygons[i].color)[3]]);
                 gte_ldrgb(&polygons[i].color);
                 gte_nccs();
@@ -1194,7 +1196,7 @@ static void KawaiLightingApplyToPart(FieldModelPart* part) {
         FieldModelPolyGT3* polygons = part->polyGT3;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 u32* color;
 
                 color = &polygons[i].colors[0];
@@ -1224,7 +1226,7 @@ static void KawaiLightingApplyToPart(FieldModelPart* part) {
         FieldModelPolyFT3* polygons = part->polyFT3;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 gte_ldv0(&normals[((u8*)&polygons[i].color)[3]]);
                 gte_ldrgb(&polygons[i].color);
                 gte_nccs();
@@ -1241,7 +1243,7 @@ static void KawaiLightingApplyToPart(FieldModelPart* part) {
         FieldModelPolyF3* polygons = part->polyF3;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 gte_ldv0(&normals[((u8*)&polygons[i].color)[3]]);
                 gte_ldrgb(&polygons[i].color);
                 gte_nccs();
@@ -1258,7 +1260,7 @@ static void KawaiLightingApplyToPart(FieldModelPart* part) {
         FieldModelPolyG3* polygons = part->polyG3;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 u32* color;
 
                 color = &polygons[i].colors[0];
@@ -1288,7 +1290,7 @@ static void KawaiLightingApplyToPart(FieldModelPart* part) {
         FieldModelPolyF4* polygons = part->polyF4;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 gte_ldv0(&normals[((u8*)&polygons[i].color)[3]]);
                 gte_ldrgb(&polygons[i].color);
                 gte_nccs();
@@ -1305,7 +1307,7 @@ static void KawaiLightingApplyToPart(FieldModelPart* part) {
         FieldModelPolyG4* polygons = part->polyG4;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 u32* color;
 
                 color = &polygons[i].colors[0];
@@ -1357,7 +1359,7 @@ static void KawaiScaleColorToPart(FieldModelPart* part, u8 r, u8 g, u8 b) {
         FieldModelPolyGT4* polygons = part->polyGT4;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 *(u32*)&poly[i].r0 = KawaiScaleColor(polygons[i].colors[0], r, g, b);
                 *(u32*)&poly[i].r1 = KawaiScaleColor(polygons[i].colors[1], r, g, b);
                 *(u32*)&poly[i].r2 = KawaiScaleColor(polygons[i].colors[2], r, g, b);
@@ -1374,7 +1376,7 @@ static void KawaiScaleColorToPart(FieldModelPart* part, u8 r, u8 g, u8 b) {
         FieldModelPolyFT4* polygons = part->polyFT4;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 *(u32*)&poly[i].r0 = KawaiScaleColor(polygons[i].color, r, g, b);
                 setcode(&poly[i], 0x2C);
             }
@@ -1388,7 +1390,7 @@ static void KawaiScaleColorToPart(FieldModelPart* part, u8 r, u8 g, u8 b) {
         FieldModelPolyGT3* polygons = part->polyGT3;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 *(u32*)&poly[i].r0 = KawaiScaleColor(polygons[i].colors[0], r, g, b);
                 *(u32*)&poly[i].r1 = KawaiScaleColor(polygons[i].colors[1], r, g, b);
                 *(u32*)&poly[i].r2 = KawaiScaleColor(polygons[i].colors[2], r, g, b);
@@ -1404,7 +1406,7 @@ static void KawaiScaleColorToPart(FieldModelPart* part, u8 r, u8 g, u8 b) {
         FieldModelPolyFT3* polygons = part->polyFT3;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 *(u32*)&poly[i].r0 = KawaiScaleColor(polygons[i].color, r, g, b);
                 setcode(&poly[i], 0x24);
             }
@@ -1418,7 +1420,7 @@ static void KawaiScaleColorToPart(FieldModelPart* part, u8 r, u8 g, u8 b) {
         FieldModelPolyF3* polygons = part->polyF3;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 *(u32*)&poly[i].r0 = KawaiScaleColor(polygons[i].color, r, g, b);
                 setcode(&poly[i], 0x20);
             }
@@ -1432,7 +1434,7 @@ static void KawaiScaleColorToPart(FieldModelPart* part, u8 r, u8 g, u8 b) {
         FieldModelPolyG3* polygons = part->polyG3;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 *(u32*)&poly[i].r0 = KawaiScaleColor(polygons[i].colors[0], r, g, b);
                 *(u32*)&poly[i].r1 = KawaiScaleColor(polygons[i].colors[1], r, g, b);
                 *(u32*)&poly[i].r2 = KawaiScaleColor(polygons[i].colors[2], r, g, b);
@@ -1448,7 +1450,7 @@ static void KawaiScaleColorToPart(FieldModelPart* part, u8 r, u8 g, u8 b) {
         FieldModelPolyF4* polygons = part->polyF4;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 *(u32*)&poly[i].r0 = KawaiScaleColor(polygons[i].color, r, g, b);
                 setcode(&poly[i], 0x28);
             }
@@ -1462,7 +1464,7 @@ static void KawaiScaleColorToPart(FieldModelPart* part, u8 r, u8 g, u8 b) {
         FieldModelPolyG4* polygons = part->polyG4;
 
         for (i = 0; i < count; i++) {
-            if (poly[i].tag << 8) {
+            if (IS_PACKET_LINKED(&poly[i])) {
                 *(u32*)&poly[i].r0 = KawaiScaleColor(polygons[i].colors[0], r, g, b);
                 *(u32*)&poly[i].r1 = KawaiScaleColor(polygons[i].colors[1], r, g, b);
                 *(u32*)&poly[i].r2 = KawaiScaleColor(polygons[i].colors[2], r, g, b);

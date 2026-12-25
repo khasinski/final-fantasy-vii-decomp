@@ -48,6 +48,30 @@ SnowPropInit g_SnowSleigherInit =
     SNOW_PROP_TILTED(SNOW_MODEL_SLEIGHER, SNOW_MODEL_SLEIGHER_2, 0, SNOW_DRAW_G3, 0, 0x80, 0x60,
                      SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SNOW_SLOPE_TILT, SnowSleigherWait);
 
+// A racer waits hidden until the rider comes near.
+static inline void SnowSpawnAcross(s16 section, SnowPropInit* init, SnowSpot* spot) {
+    SnowProp* prop;
+
+    if (!g_SnowTimeTrial) {
+        SnowPlaceInit(init, section, spot);
+        prop = SnowSpawnPropAs(section, init, SNOW_PROP_KEPT);
+        prop->fade = -1;
+        prop->timer = ((u16)spot->angle >> 11 ^ 1) & 1;
+    }
+}
+
+static inline void SnowSpawnRacer(s16 section, SnowPropInit* init, SnowRacerSpot* spot) {
+    SnowProp* prop;
+
+    if (!g_SnowTimeTrial) {
+        SnowPlaceInit(init, section, &spot->spot);
+        prop = SnowSpawnPropAs(section, init, SNOW_PROP_KEPT);
+        prop->timer = spot->phase;
+        prop->init.param[0] = (spot->distance << 12) + prop->init.pos.vz;
+        prop->fade = -1;
+    }
+}
+
 // Starts when the rider comes near, at half the speed of the rider down the course, but at least 8 units a frame.
 static inline void SnowStartAcross(SnowProp* prop, s32 sleigh) {
     s32 speed;
@@ -78,6 +102,51 @@ static inline void SnowStartRace(SnowProp* prop, s32 sleigh) {
         prop->init.hitRadius = 0x40;
         prop->init.update = sleigh ? SnowSleigherRace : SnowSnowboarderRace;
         prop->velocity.vz = speed;
+    }
+}
+
+static inline void SnowLeaveCourse(SnowProp* prop, s32 sleigh) {
+    prop->init.update = SnowRacerLeave;
+#ifndef SNOW_JAPAN
+    if (!sleigh) {
+        prop->init.model = SNOW_MODEL_SNOWBOARDER_THROWN;
+        prop->init.subModel = SNOW_MODEL_SNOWBOARDER_THROWN_2;
+    }
+#endif
+}
+
+// Crosses the course and leaves it over the edge.
+static inline void SnowCross(SnowProp* prop, s32 sleigh) {
+    s32 x;
+    s32 z;
+
+    x = (g_SnowRider.position.vz - prop->init.pos.vz) >> 12;
+    if (x > 0x200) {
+        prop->active = 0;
+        return;
+    }
+    prop->init.pos.vx += prop->velocity.vx;
+    z = prop->init.pos.vz += prop->velocity.vz;
+    x = (u32)prop->init.pos.vx >> 12;
+    prop->init.pos.vy = SNOW_SLOPE_Y(z);
+    if (prop->timer) {
+        if (x < SNOW_COURSE_MIDDLE) {
+            prop->init.rot.pad = 0;
+            prop->velocity.vy = -0x10000;
+            prop->init.rot.vy += 0x80;
+            if (x < SNOW_COURSE_EDGE_LEFT) {
+                SnowLeaveCourse(prop, sleigh);
+            }
+        }
+    } else {
+        if (x > SNOW_COURSE_MIDDLE) {
+            prop->init.rot.pad = 0;
+            prop->velocity.vy = -0x10000;
+            prop->init.rot.vy -= 0x80;
+            if (x > SNOW_COURSE_EDGE_RIGHT) {
+                SnowLeaveCourse(prop, sleigh);
+            }
+        }
     }
 }
 
@@ -119,6 +188,23 @@ static inline s32 SnowKeepUp(SnowProp* prop) {
     return z;
 }
 
+// Keeps close to the rider until the end of the race. A sleigh swings faster and wider.
+static inline void SnowRace(SnowProp* prop, s32 sleigh) {
+    s32 z = SnowKeepUp(prop);
+
+    if (sleigh) {
+        prop->timer += 32;
+        prop->init.pos.vx += rcos(prop->timer) * 32;
+    } else {
+        prop->timer += 16;
+        prop->init.pos.vx += rcos(prop->timer) * 16;
+    }
+    if (prop->init.param[0] < z) {
+        prop->phase = 0;
+        prop->init.update = sleigh ? SnowSleigherSlip : SnowSnowboarderSlip;
+    }
+}
+
 // Loses the balance: turns faster and faster and falls.
 static inline void SnowSlip(SnowProp* prop, s32 sleigh) {
     s16 spin;
@@ -139,65 +225,19 @@ static inline void SnowSlip(SnowProp* prop, s32 sleigh) {
 }
 
 void SnowSpawnSnowboarderAcross(s16 section, SnowSpot* spot) {
-    SnowProp* prop;
-
-    if (!g_SnowTimeTrial) {
-        SnowPlaceInit(&g_SnowSnowboarderAcrossInit, section, spot);
-        prop = SnowSpawnPropAs(section, &g_SnowSnowboarderAcrossInit, SNOW_PROP_KEPT);
-        prop->fade = -1;
-        prop->timer = ((u16)spot->angle >> 11 ^ 1) & 1;
-    }
+    SnowSpawnAcross(section, &g_SnowSnowboarderAcrossInit, spot);
 }
 
 void SnowSnowboarderAcrossWait(SnowProp* prop) {
     SnowStartAcross(prop, 0);
 }
 
-// Crosses the course and leaves it over the edge.
 void SnowSnowboarderAcross(SnowProp* prop) {
-    s32 x;
-    s32 z;
-
     if (prop->hitFlags) {
         SnowSnowboarderCrash(prop);
         return;
     }
-    x = (g_SnowRider.position.vz - prop->init.pos.vz) >> 12;
-    if (x > 0x200) {
-        prop->active = 0;
-        return;
-    }
-    prop->init.pos.vx += prop->velocity.vx;
-    z = prop->init.pos.vz += prop->velocity.vz;
-    x = (u32)prop->init.pos.vx >> 12;
-    prop->init.pos.vy = SNOW_SLOPE_Y(z);
-    if (prop->timer) {
-        if (x < SNOW_COURSE_MIDDLE) {
-            prop->init.rot.pad = 0;
-            prop->velocity.vy = -0x10000;
-            prop->init.rot.vy += 0x80;
-            if (x < SNOW_COURSE_EDGE_LEFT) {
-                prop->init.update = SnowRacerLeave;
-#ifndef SNOW_JAPAN
-                prop->init.model = SNOW_MODEL_SNOWBOARDER_THROWN;
-                prop->init.subModel = SNOW_MODEL_SNOWBOARDER_THROWN_2;
-#endif
-            }
-        }
-    } else {
-        if (x > SNOW_COURSE_MIDDLE) {
-            prop->init.rot.pad = 0;
-            prop->velocity.vy = -0x10000;
-            prop->init.rot.vy -= 0x80;
-            if (x > SNOW_COURSE_EDGE_RIGHT) {
-                prop->init.update = SnowRacerLeave;
-#ifndef SNOW_JAPAN
-                prop->init.model = SNOW_MODEL_SNOWBOARDER_THROWN;
-                prop->init.subModel = SNOW_MODEL_SNOWBOARDER_THROWN_2;
-#endif
-            }
-        }
-    }
+    SnowCross(prop, 0);
 }
 
 // Knocks the racer down. A sleigh that slips is hit like a snowboarder too.
@@ -292,7 +332,7 @@ void SnowRacerLeave(SnowProp* prop) {
     }
 #ifdef SNOW_JAPAN
     // The original forgets the sleighers here, who turn into snowboarders. The other releases have this in
-    // SnowSnowboarderAcross.
+    // SnowLeaveCourse.
     prop->init.model = SNOW_MODEL_SNOWBOARDER_THROWN;
     prop->init.subModel = SNOW_MODEL_SNOWBOARDER_THROWN_2;
 #endif
@@ -312,36 +352,19 @@ void SnowRacerLeave(SnowProp* prop) {
 }
 
 void SnowSpawnSnowboarder(s16 section, SnowRacerSpot* spot) {
-    SnowProp* prop;
-
-    if (!g_SnowTimeTrial) {
-        SnowPlaceInit(&g_SnowSnowboarderInit, section, &spot->spot);
-        prop = SnowSpawnPropAs(section, &g_SnowSnowboarderInit, SNOW_PROP_KEPT);
-        prop->timer = spot->phase;
-        prop->init.param[0] = (spot->distance << 12) + prop->init.pos.vz;
-        prop->fade = -1;
-    }
+    SnowSpawnRacer(section, &g_SnowSnowboarderInit, spot);
 }
 
 void SnowSnowboarderWait(SnowProp* prop) {
     SnowStartRace(prop, 0);
 }
 
-// Keeps close to the rider until the end of the race.
 void SnowSnowboarderRace(SnowProp* prop) {
-    s32 z;
-
     if (prop->hitFlags) {
         SnowSnowboarderCrash(prop);
         return;
     }
-    z = SnowKeepUp(prop);
-    prop->timer += 16;
-    prop->init.pos.vx += rcos(prop->timer) * 16;
-    if (prop->init.param[0] < z) {
-        prop->phase = 0;
-        prop->init.update = SnowSnowboarderSlip;
-    }
+    SnowRace(prop, 0);
 }
 
 void SnowSnowboarderSlip(SnowProp* prop) {
@@ -353,57 +376,19 @@ void SnowSnowboarderSlip(SnowProp* prop) {
 }
 
 void SnowSpawnSleigherAcross(s16 section, SnowSpot* spot) {
-    SnowProp* prop;
-
-    if (!g_SnowTimeTrial) {
-        SnowPlaceInit(&g_SnowSleigherAcrossInit, section, spot);
-        prop = SnowSpawnPropAs(section, &g_SnowSleigherAcrossInit, SNOW_PROP_KEPT);
-        prop->fade = -1;
-        prop->timer = ((u16)spot->angle >> 11 ^ 1) & 1;
-    }
+    SnowSpawnAcross(section, &g_SnowSleigherAcrossInit, spot);
 }
 
 void SnowSleigherAcrossWait(SnowProp* prop) {
     SnowStartAcross(prop, 1);
 }
 
-// Crosses the course and leaves it over the edge.
 void SnowSleigherAcross(SnowProp* prop) {
-    s32 x;
-    s32 z;
-
     if (prop->hitFlags) {
         SnowSleigherCrash(prop);
         return;
     }
-    x = (g_SnowRider.position.vz - prop->init.pos.vz) >> 12;
-    if (x > 0x200) {
-        prop->active = 0;
-        return;
-    }
-    prop->init.pos.vx += prop->velocity.vx;
-    z = prop->init.pos.vz += prop->velocity.vz;
-    x = (u32)prop->init.pos.vx >> 12;
-    prop->init.pos.vy = SNOW_SLOPE_Y(z);
-    if (prop->timer) {
-        if (x < SNOW_COURSE_MIDDLE) {
-            prop->init.rot.pad = 0;
-            prop->velocity.vy = -0x10000;
-            prop->init.rot.vy += 0x80;
-            if (x < SNOW_COURSE_EDGE_LEFT) {
-                prop->init.update = SnowRacerLeave;
-            }
-        }
-    } else {
-        if (x > SNOW_COURSE_MIDDLE) {
-            prop->init.rot.pad = 0;
-            prop->velocity.vy = -0x10000;
-            prop->init.rot.vy -= 0x80;
-            if (x > SNOW_COURSE_EDGE_RIGHT) {
-                prop->init.update = SnowRacerLeave;
-            }
-        }
-    }
+    SnowCross(prop, 1);
 }
 
 // The sleigh flies on alone.
@@ -484,36 +469,19 @@ void SnowLostSleighFall(SnowProp* prop) {
 }
 
 void SnowSpawnSleigher(s16 section, SnowRacerSpot* spot) {
-    SnowProp* prop;
-
-    if (!g_SnowTimeTrial) {
-        SnowPlaceInit(&g_SnowSleigherInit, section, &spot->spot);
-        prop = SnowSpawnPropAs(section, &g_SnowSleigherInit, SNOW_PROP_KEPT);
-        prop->timer = spot->phase;
-        prop->init.param[0] = (spot->distance << 12) + prop->init.pos.vz;
-        prop->fade = -1;
-    }
+    SnowSpawnRacer(section, &g_SnowSleigherInit, spot);
 }
 
 void SnowSleigherWait(SnowProp* prop) {
     SnowStartRace(prop, 1);
 }
 
-// Keeps close to the rider until the end of the race.
 void SnowSleigherRace(SnowProp* prop) {
-    s32 z;
-
     if (prop->hitFlags) {
         SnowSleigherCrash(prop);
         return;
     }
-    z = SnowKeepUp(prop);
-    prop->timer += 32;
-    prop->init.pos.vx += rcos(prop->timer) * 32;
-    if (prop->init.param[0] < z) {
-        prop->phase = 0;
-        prop->init.update = SnowSleigherSlip;
-    }
+    SnowRace(prop, 1);
 }
 
 void SnowSleigherSlip(SnowProp* prop) {

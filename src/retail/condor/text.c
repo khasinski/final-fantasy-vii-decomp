@@ -63,12 +63,12 @@ void CondorInitPopupDigits(s32 slot, s32 value) {
     g_CondorUploadPopups++;
 }
 
-static inline void CondorCopyDigit(u8 digit, u8 column) {
+static inline void CondorCopyDigit(u8 digit, u8 column, u8 width) {
     s32 row;
 
     if (digit != CONDOR_GLYPH_EMPTY) {
         for (row = 0; row < 8; row++) {
-            g_CondorImage[column + row * 2] = CONDOR_DIGITS[row][digit];
+            g_CondorImage[column + row * width] = CONDOR_DIGITS[row][digit];
         }
     }
 }
@@ -85,8 +85,8 @@ void CondorUpdateUnitCounts(void) {
     g_CondorNumber = g_CondorAllyCount;
     digits[0] = CondorNextDigit(10);
     digits[1] = CondorNextDigit(1);
-    CondorCopyDigit(digits[0], 0);
-    CondorCopyDigit(digits[1], 1);
+    CondorCopyDigit(digits[0], 0, 2);
+    CondorCopyDigit(digits[1], 1, 2);
     setRECT(&g_CondorUploadRect, CONDOR_PANELS_VRAM_X + 8, 16, 4, 8);
     LoadImage(&g_CondorUploadRect, g_CondorImage);
     DrawSync(0);
@@ -98,8 +98,8 @@ void CondorUpdateUnitCounts(void) {
     g_CondorNumber = g_CondorEnemyCount;
     digits[0] = CondorNextDigit(10);
     digits[1] = CondorNextDigit(1);
-    CondorCopyDigit(digits[0], 0);
-    CondorCopyDigit(digits[1], 1);
+    CondorCopyDigit(digits[0], 0, 2);
+    CondorCopyDigit(digits[1], 1, 2);
     setRECT(&g_CondorUploadRect, CONDOR_PANELS_VRAM_X + 8, 40, 4, 8);
     LoadImage(&g_CondorUploadRect, g_CondorImage);
     DrawSync(0);
@@ -195,16 +195,6 @@ inline u8 CondorNextDigit(u32 unit) {
     return digit;
 }
 
-static inline void CondorCopyPointDigit(u8 digit, u8 column) {
-    s32 row;
-
-    if (digit != CONDOR_GLYPH_EMPTY) {
-        for (row = 0; row < 8; row++) {
-            g_CondorImage[column + row * 16] = CONDOR_DIGITS[row][digit];
-        }
-    }
-}
-
 // Uploads the points of the chosen unit, like 120/200, and its name.
 void CondorDrawUnitHpText(void) {
     u8 digits[10];
@@ -228,7 +218,7 @@ void CondorDrawUnitHpText(void) {
         g_CondorImage[i] = 0;
     }
     for (i = 0; i < 10; i++) {
-        CondorCopyPointDigit(digits[i], i);
+        CondorCopyDigit(digits[i], i, 16);
     }
     setRECT(&g_CondorUploadRect, CONDOR_PANELS_VRAM_X, 0xD0, 0x20, 0x10);
     LoadImage(&g_CondorUploadRect, g_CondorImage);

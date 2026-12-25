@@ -244,7 +244,7 @@ s32 SnowStayOrEnterNextTile(SnowTrackWork* work) {
 
 s32 SnowEnterNextCourse(SnowTrackWork* work);
 
-s32 SnowEnterRightBranch(SnowTrackWork* work) {
+inline s32 SnowEnterRightBranch(SnowTrackWork* work) {
 #ifdef SNOW_SECOND_COURSE
     if (g_SnowCourses[work->course->next].closed) {
         return SNOW_TRACK_RIGHT_CLOSED;
@@ -270,7 +270,7 @@ s32 SnowEnterNextCourse(SnowTrackWork* work) {
     return SNOW_TRACK_INSIDE;
 }
 
-s32 SnowEnterLeftBranch(SnowTrackWork* work) {
+inline s32 SnowEnterLeftBranch(SnowTrackWork* work) {
 #ifdef SNOW_SECOND_COURSE
     if (g_SnowCourses[work->course->nextBranch].closed) {
         return SNOW_TRACK_LEFT_CLOSED;
@@ -283,13 +283,7 @@ s32 SnowEnterLeftBranch(SnowTrackWork* work) {
 s32 SnowStayOrEnterRightBranch(SnowTrackWork* work) {
     work->poly = SnowFindSurfacePoly(&work->local, work->tile, work);
     if (work->poly < 0) {
-#ifdef SNOW_SECOND_COURSE
-        if (g_SnowCourses[work->course->next].closed) {
-            return SNOW_TRACK_RIGHT_CLOSED;
-        }
-#endif
-        work->courseId = work->course->next;
-        return SnowEnterNextCourse(work);
+        return SnowEnterRightBranch(work);
     }
     g_SnowPolyIdx = work->poly;
     g_SnowSurfaceType = work->triangle.vertices[SNOW_POLY_SURFACE];
@@ -299,13 +293,7 @@ s32 SnowStayOrEnterRightBranch(SnowTrackWork* work) {
 s32 SnowStayOrEnterLeftBranch(SnowTrackWork* work) {
     work->poly = SnowFindSurfacePoly(&work->local, work->tile, work);
     if (work->poly < 0) {
-#ifdef SNOW_SECOND_COURSE
-        if (g_SnowCourses[work->course->nextBranch].closed) {
-            return SNOW_TRACK_LEFT_CLOSED;
-        }
-#endif
-        work->courseId = work->course->nextBranch;
-        return SnowEnterNextCourse(work);
+        return SnowEnterLeftBranch(work);
     }
     g_SnowPolyIdx = work->poly;
     g_SnowSurfaceType = work->triangle.vertices[SNOW_POLY_SURFACE];

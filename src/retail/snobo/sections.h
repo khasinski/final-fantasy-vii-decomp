@@ -33,6 +33,14 @@ void SnowSpawnSnowball(s16 section, s32 angle, s16 kind, SnowPos* pos);
 void SnowSpawnBoulder(s16 section, s16 path, SnowPos* pos);
 void SnowSpawnTreeRow(s32 section);
 
+// Turns a template and moves it to its place.
+static inline void SnowPlaceInit(SnowPropInit* init, s32 angle, SnowPos* pos) {
+    init->rot.vy = angle;
+    init->pos.vx = pos->x;
+    init->pos.vy = pos->y;
+    init->pos.vz = pos->z;
+}
+
 static inline void SnowSpawnBalloon(s16 section, s32 angle, SnowPos* pos, s32 kind) {
     g_SnowBalloon.param[0] = kind;
     g_SnowBalloon.model = SNOW_MODEL_BALLOON;
@@ -44,75 +52,55 @@ static inline void SnowSpawnBalloon(s16 section, s32 angle, SnowPos* pos, s32 ki
     SnowSpawnProp(section, &g_SnowBalloon);
 }
 
-static inline void SnowSpawnLoose(s16 section, s32 model, s32 angle, SnowPos* pos) {
+static inline void SnowSpawnJumperAs(s16 section, s32 model, s32 angle, SnowPos* pos, SnowPropUpdate update) {
     g_SnowJumper.model = model;
     g_SnowJumper.rot.vy = angle;
-    g_SnowJumper.update = SnowPropHitCheck;
+    g_SnowJumper.update = update;
     g_SnowJumper.pos.vx = pos->x;
     g_SnowJumper.pos.vy = g_SnowJumper.pos.pad = pos->y;
     g_SnowJumper.pos.vz = pos->z;
     SnowSpawnProp(section, &g_SnowJumper);
 }
 
+static inline void SnowSpawnLoose(s16 section, s32 model, s32 angle, SnowPos* pos) {
+    SnowSpawnJumperAs(section, model, angle, pos, SnowPropHitCheck);
+}
+
 static inline void SnowSpawnJumper(s16 section, s32 model, s32 angle, SnowPos* pos) {
-    g_SnowJumper.model = model;
-    g_SnowJumper.rot.vy = angle;
-    g_SnowJumper.update = SnowPropJumpBob;
-    g_SnowJumper.pos.vx = pos->x;
-    g_SnowJumper.pos.vy = g_SnowJumper.pos.pad = pos->y;
-    g_SnowJumper.pos.vz = pos->z;
-    SnowSpawnProp(section, &g_SnowJumper);
+    SnowSpawnJumperAs(section, model, angle, pos, SnowPropJumpBob);
 }
 
 static inline void SnowSpawnFigure(s16 section, s32 model, s32 angle, SnowPos* pos) {
     g_SnowFigure.model = model;
-    g_SnowFigure.rot.vy = angle;
-    g_SnowFigure.pos.vx = pos->x;
-    g_SnowFigure.pos.vy = pos->y;
-    g_SnowFigure.pos.vz = pos->z;
+    SnowPlaceInit(&g_SnowFigure, angle, pos);
     SnowSpawnProp(section, &g_SnowFigure);
 }
 
 static inline void SnowSpawnLog(s16 section, s32 model, s32 angle, SnowPos* pos) {
     g_SnowLog.model = model;
-    g_SnowLog.rot.vy = angle;
-    g_SnowLog.pos.vx = pos->x;
-    g_SnowLog.pos.vy = pos->y;
-    g_SnowLog.pos.vz = pos->z;
+    SnowPlaceInit(&g_SnowLog, angle, pos);
     SnowSpawnProp(section, &g_SnowLog);
 }
 
 static inline void SnowSpawnRock(s16 section, s32 model, s32 angle, SnowPos* pos) {
     g_SnowRock.model = model;
-    g_SnowRock.rot.vy = angle;
-    g_SnowRock.pos.vx = pos->x;
-    g_SnowRock.pos.vy = pos->y;
-    g_SnowRock.pos.vz = pos->z;
+    SnowPlaceInit(&g_SnowRock, angle, pos);
     SnowSpawnProp(section, &g_SnowRock);
 }
 
 static inline void SnowSpawnIgloo(s16 section, s32 angle, SnowPos* pos) {
-    g_SnowIgloo.rot.vy = angle;
-    g_SnowIgloo.pos.vx = pos->x;
-    g_SnowIgloo.pos.vy = pos->y;
-    g_SnowIgloo.pos.vz = pos->z;
+    SnowPlaceInit(&g_SnowIgloo, angle, pos);
     SnowSpawnProp(section, &g_SnowIgloo);
 }
 
 static inline void SnowSpawnPillar(s16 section, s32 angle, SnowPos* pos) {
-    g_SnowPillar.rot.vy = angle;
-    g_SnowPillar.pos.vx = pos->x;
-    g_SnowPillar.pos.vy = pos->y;
-    g_SnowPillar.pos.vz = pos->z;
+    SnowPlaceInit(&g_SnowPillar, angle, pos);
     SnowSpawnProp(section, &g_SnowPillar);
 }
 
 static inline void SnowSpawnWarningSign(s16 section, s32 angle, SnowPos* pos) {
     g_SnowWarningSign.model = g_SnowWarningSignModel;
-    g_SnowWarningSign.rot.vy = angle;
-    g_SnowWarningSign.pos.vx = pos->x;
-    g_SnowWarningSign.pos.vy = pos->y;
-    g_SnowWarningSign.pos.vz = pos->z;
+    SnowPlaceInit(&g_SnowWarningSign, angle, pos);
     SnowSpawnProp(section, &g_SnowWarningSign);
 }
 
