@@ -42,7 +42,7 @@ void MagicDrawBushinDust(void) {
         effect->vel.vx = (effect->vel.vx * 192) / 256;
         effect->vel.vy = (effect->vel.vy * 192) / 256;
         effect->vel.vz = (effect->vel.vz * 192) / 256;
-        if (++effect->frame == g_MagicDustMaxFrame) {
+        if (++effect->frame == g_MagicDustFrameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }

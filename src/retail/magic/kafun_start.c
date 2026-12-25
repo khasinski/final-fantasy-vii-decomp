@@ -6,7 +6,7 @@
 #define HIT_FRAME 40
 #define ATTACK_FRAMES 50
 
-extern s16 g_MagicMouthBone;
+extern s16 g_MagicSourcePart; // where the beam leaves the caster, in boneIndices
 
 void MagicUpdateAttack(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
@@ -70,7 +70,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     MagicBeamEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     s16 i;
 
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[g_MagicMouthBone], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[g_MagicSourcePart], &effect->pos);
     BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
     for (i = 0; i < SPARK_COUNT; i++) {
@@ -90,5 +90,5 @@ void MagicStartAlternate(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicAttachTarget);
     BattlePlaySoundAtActor(0x69, caster, AKAO_PAN_CENTER);
-    g_MagicMouthBone = 9;
+    g_MagicSourcePart = PART_ATTACK;
 }

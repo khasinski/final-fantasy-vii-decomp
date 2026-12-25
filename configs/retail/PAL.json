@@ -16354,7 +16354,7 @@
         "addresses": {
           ".text": "0x801b0f3c",
           "g_MagicDustDesc": "0x801db14c",
-          "g_MagicDustMaxFrame": "0x801d87f0",
+          "g_MagicDustFrameCount": "0x801d87f0",
           "g_MagicHitModel": "0x801db13c",
           "g_MagicImpact": "0x801db158",
           "g_MagicImpactFrameCount": "0x801d8728",
@@ -18691,7 +18691,7 @@
           ".text": "0x801b07f8",
           "MagicFlipPage": "0x801b0000",
           "MagicUpdatePath": "0x801b0454",
-          "g_MagicMouthBone": "0x801c8e78",
+          "g_MagicSourcePart": "0x801c8e78",
           "g_MagicTexture": "0x801b0a20"
         }
       },
@@ -23538,7 +23538,7 @@
           "MagicDrawMist": "0x801b0148",
           "MagicFlipPage": "0x801b0020",
           "MagicUpdateSparks": "0x801b06e4",
-          "g_MagicMouthBone": "0x801d16a8",
+          "g_MagicSourcePart": "0x801d16a8",
           "g_MagicSparks": "0x801d16e8",
           "g_MagicTexture": "0x801b1460"
         }
