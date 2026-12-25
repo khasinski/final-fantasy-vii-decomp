@@ -260,7 +260,7 @@ void MagicStart(s32 targets) {
 
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    COUNT_TARGETS((targets >> i) & 1, g_MagicTarget);
+    COUNT_TARGETS(i, count, (targets >> i) & 1, g_MagicTarget);
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicSparkCount = 0;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), SFX_GOBLIN_PUNCH);

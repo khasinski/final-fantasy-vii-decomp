@@ -170,8 +170,7 @@ s32 MGICMENU_Main(s32 frame) {
             for (i = 0; i < NUM_PARTY; i++) {
                 if (Savemap.partyID[i] != CHAR_EMPTY) {
                     SysMenuDrawPartyStatus(value + 80, y + 10 + i * 56, i);
-                    SysMenuDrawAvatar(value + 22, y + 5 + i * 56, 48, 48, 0, PARTY_PORTRAIT_V(i), 48, 48,
-                                      PARTY_PORTRAIT_CLUT(i), 0);
+                    SysMenuDrawPartyPortrait(value + 22, y + 5 + i * 56, i);
                     setRECT(&rect, 0, 0, 256, 256);
                     SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
                 }

@@ -33,7 +33,7 @@ s32 MagicTifaFirstTarget(s32 mask) {
     s32 count;
     s32 result;
 
-    COUNT_TARGETS((mask >> i) & 1, result);
+    COUNT_TARGETS(i, count, (mask >> i) & 1, result);
     return result;
 }
 

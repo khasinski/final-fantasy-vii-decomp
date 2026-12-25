@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
-#include "draw_model.h"
 
 #define BURST_END 18 // no new bursts from this frame on
 #define BURST_FRAMES 8

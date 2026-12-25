@@ -229,7 +229,7 @@ void MagicBeginAnimation(void) {
     s32 target;
     s32 i;
 
-    COUNT_TARGETS((1 << i) & g_MagicTargets, target);
+    COUNT_TARGETS(i, count, (1 << i) & g_MagicTargets, target);
     effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     work = ROCK_WORK;

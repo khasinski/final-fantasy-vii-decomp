@@ -119,10 +119,9 @@ s32 SysMenuAddMateria(s32 materia);
 void SysMenuLoadParty(void);
 void SysMenuCopyWindowRect(MenuRect* rect, MenuRect* src);
 void SysMenuDrawAvatar(s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 tw, s32 th, s32 clut, s32 semiTrans);
-// Portrait of a party member
-static inline void SysMenuDrawPartyPortrait(s32 x, s32 y, s32 partySlot) {
-    SysMenuDrawAvatar(x, y, 48, 48, 0, PARTY_PORTRAIT_V(partySlot), 48, 48, PARTY_PORTRAIT_CLUT(partySlot), 0);
-}
+// Portrait of a party member. A macro: as a static inline it gives other code in the target list of the magic menu.
+#define SysMenuDrawPartyPortrait(x, y, partySlot)                                                                      \
+    SysMenuDrawAvatar(x, y, 48, 48, 0, PARTY_PORTRAIT_V(partySlot), 48, 48, PARTY_PORTRAIT_CLUT(partySlot), 0)
 void SysMenuDrawAvatar2(s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 tw, s32 th, s32 clut, s32 semiTrans);
 void SysMenuDrawCursor(s32 x, s32 y);
 void SysMenuDrawHorizontalLine(s32 x0, s32 x1, s32 y, s32 color); // horizontal line, colour as 0xRRGGBB

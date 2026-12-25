@@ -1,5 +1,6 @@
 // Included by hanmmer.c and toybox.c, which define HAMMER_EFFECT, the type of its slot, HAMMER_MODEL and
 // HAMMER_HIT().
+#include "draw_model.h"
 
 #define HAMMER_FRAMES 26
 #define GROW_FRAMES 8

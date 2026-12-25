@@ -73,7 +73,8 @@ void MagicDrawCrystal(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     if (effect->frame <= BREAK_FRAME - 1) {
-        SET_MODEL_DESC(SCRATCH_MODEL, g_MagicCrystalModel, MODEL_SEMI_TRANS, level = 0x80, BLEND_ADD, 0);
+        SET_MODEL_DESC(SCRATCH_MODEL, g_MagicCrystalModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
+        level = 0x80;
         if (effect->frame < FADE_FRAMES) {
             SCRATCH_MODEL->color = level - (FADE_FRAMES - effect->frame) * 16;
         }
@@ -185,7 +186,8 @@ void MagicDrawCorner(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     desc = SCRATCH_MODEL;
-    SET_MODEL_DESC(desc, g_MagicCornerModel, MODEL_SEMI_TRANS, level = 0x80, BLEND_ADD, 0);
+    SET_MODEL_DESC(desc, g_MagicCornerModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
+    level = 0x80;
     if (effect->frame < FADE_FRAMES) {
         desc->color = level - (FADE_FRAMES - effect->frame) * 16;
     } else if (effect->frame >= effect->frames - FADE_FRAMES) {

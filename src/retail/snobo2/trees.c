@@ -59,12 +59,14 @@ static inline void SnowSpawnTree(s16 section, SnowPropInit* init, SnowKindSpot* 
     }
 }
 
+enum { FALL_MINUS_Z, FALL_PLUS_Z };
+
 // A fast rider knocks the tree over.
-static inline void SnowTreeStand(SnowProp* prop, s32 plusZ) {
+static inline void SnowTreeStand(SnowProp* prop, s32 direction) {
     if (prop->hitFlags) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            prop->init.update = plusZ ? SnowTreeFallPlusZ : SnowTreeFallMinusZ;
+            prop->init.update = direction == FALL_PLUS_Z ? SnowTreeFallPlusZ : SnowTreeFallMinusZ;
             SnowPlaySfx(1, SNOW_SFX_KNOCK_AWAY, AKAO_VOL_MAX);
         } else {
             prop->init.update = SnowPropFallen;
@@ -77,7 +79,7 @@ void SnowSpawnTreePlusZ(s16 section, SnowKindSpot* spot) {
 }
 
 void SnowTreePlusZ(SnowProp* prop) {
-    SnowTreeStand(prop, 1);
+    SnowTreeStand(prop, FALL_PLUS_Z);
 }
 
 // Falls towards +Z. The two kinds of trees differ in this, not in the side of the course.
@@ -94,7 +96,7 @@ void SnowSpawnTreeMinusZ(s16 section, SnowKindSpot* spot) {
 }
 
 void SnowTreeMinusZ(SnowProp* prop) {
-    SnowTreeStand(prop, 0);
+    SnowTreeStand(prop, FALL_MINUS_Z);
 }
 
 // Falls towards -Z.

@@ -286,6 +286,6 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
-    COUNT_TARGETS((targets >> i) & 1, g_MagicFirstTarget);
+    COUNT_TARGETS(i, count, (targets >> i) & 1, g_MagicFirstTarget);
     g_MagicCaster = caster;
 }

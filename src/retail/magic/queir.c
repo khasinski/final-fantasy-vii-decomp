@@ -226,7 +226,8 @@ void MagicDrawRays(void) {
     if (effect->growth != 0) {
         model = g_MagicRayModel2;
     }
-    SET_MODEL_DESC(desc, model, MODEL_SEMI_TRANS, bright = 0x80, BLEND_ADD, 0);
+    SET_MODEL_DESC(desc, model, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
+    bright = 0x80;
     if (effect->frame > effect->step) {
         level = (effect->frame - effect->step) * 16;
         if (level > 0x80) {
@@ -369,7 +370,7 @@ void MagicBeginAnimation(void) {
     s32 target;
     s32 i;
 
-    COUNT_TARGETS((1 << i) & g_MagicTargets, target);
+    COUNT_TARGETS(i, count, (1 << i) & g_MagicTargets, target);
     effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     if (count == 1) {

@@ -137,9 +137,9 @@ typedef struct {
         }                                                                                                              \
     }
 
-// Counts the targets in "count"; "first" becomes the lowest of them. "isTarget" is the test for actor i: one of the
-// two forms (targets >> i) & 1 and (1 << i) & targets, which the compiler does not take for the same.
-#define COUNT_TARGETS(isTarget, first)                                                                                 \
+// Counts the targets; "first" becomes the lowest of them. "isTarget" is the test for actor i: one of the two forms
+// (targets >> i) & 1 and (1 << i) & targets, which the compiler does not take for the same.
+#define COUNT_TARGETS(i, count, isTarget, first)                                                                       \
     for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {                                                                \
         if (isTarget) {                                                                                                \
             if (++count == 1) {                                                                                        \
