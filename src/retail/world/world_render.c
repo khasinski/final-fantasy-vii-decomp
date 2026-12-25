@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
+#include <libetc.h>
 
 typedef struct {
     u32 offset; // of the first frame

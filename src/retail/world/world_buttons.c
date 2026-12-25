@@ -62,7 +62,6 @@ void WmHandleButtons(void) {
     s32 shoulder;
     s32 moving;
     s32 shift;
-    s16 heading;
 
     moveX = moveZ = 0;
     WmSetPcEntityAsActiveEntity();

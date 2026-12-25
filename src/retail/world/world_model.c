@@ -6,6 +6,7 @@
 extern SVECTOR g_WorldModelColors[];
 extern u8 g_WorldKawaiBufferIndex[1];
 
+void MulRotMatrix0(MATRIX* m0, MATRIX* m1); // in no header of the library
 s32 WmApplyModelLightingToPacket(FieldModel* model, u8* packet);
 
 // Water, forests and the marsh: what is below the ground is not drawn
@@ -47,7 +48,6 @@ void WmDrawGroundQuad(s16 halfX, s16 halfZ, s16 y, s16 angle, POLY_FT4* prim, s3
     s32 sz2;
     s32 minz;
     s32 minz2;
-    s32 otz;
 
     position.vx = GROUND_X(prim);
     position.vy = -g_WorldCameraTargetHeight;

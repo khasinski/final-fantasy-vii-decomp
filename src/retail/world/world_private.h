@@ -344,7 +344,7 @@ typedef struct {
 
 #define SECTION(file, offset) ((u32*)(file) + ((offset) >> 2))
 
-extern WorldEntrance g_WorldEntrances[]; // two for each field that has an entrance on the map
+extern WorldEntrance g_WorldEntrances[]; // two places for each entrance of the map
 extern s32 g_WorldDataFiles[];
 extern s32 g_WorldRestFiles[];      // what is loaded when the textures are there already
 extern s32 g_WorldMapQuarters[];    // groups of four blocks, one for each position

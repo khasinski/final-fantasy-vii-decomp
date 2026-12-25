@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
+#include <libetc.h>
 
 #define FIRST_FILE_WITHOUT_PRELOAD 11 // under water and the snow
 #define ANIMATION_WORDS 0x3800
@@ -15,6 +16,8 @@
     defined(RETAIL_PAL_ES_REV1)
 #define WORLD_PAL
 #endif
+
+void SysCdromInit(void);
 
 extern u32 g_WorldPalettes[PALETTE_WORDS];
 extern u32 g_WorldTextureAnimations[ANIMATION_WORDS];
