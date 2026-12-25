@@ -4,7 +4,7 @@
 // Glyphs of the small digits, which come after the ten of them.
 #define CONDOR_GLYPH_SLASH 12
 #define CONDOR_GLYPH_TO 13
-#define CONDOR_GLYPH_NONE 14 // for a kind that does not attack
+#define CONDOR_GLYPH_NONE 14 // for a kind without an attack or without a range
 #define CONDOR_GLYPH_WORD 0x80
 #define CONDOR_GLYPH_EMPTY 0xFF
 
@@ -113,7 +113,8 @@ static inline void CondorUploadImage(RECT* rect, u32* image, s16 x, s16 y, s16 w
     LoadImage(rect, image);
 }
 
-// The name of a kind of soldier and the number of this one.
+// Uploads the name of a kind of unit and the number of this one, in the ring the number of the next one of the kind.
+// The kind -1 is for the answers yes and no.
 void CondorUploadName(s16 type, s16 index) {
     u8 digits[2];
     s32 i;
@@ -138,7 +139,7 @@ void CondorUploadName(s16 type, s16 index) {
     } else {
 #endif
         if (index == -1) {
-            digits[0] = 11;
+            digits[0] = 11; // empty, behind the ten digits
             digits[1] = 11;
         } else {
             g_CondorNumber = g_CondorUnits[index].serial;
@@ -314,11 +315,11 @@ static inline void CondorCopyInfoGlyph(u8 glyph, u8 column, u8 width) {
     }
 }
 
-// Uploads the portrait, the points, the attack and the range of the kind of unit in the menu.
+// Uploads the description, the points, the attack and the range of the kind in front of the ring, and the money.
 void CondorDrawKindInfo(s16 type) {
     u8 glyphs[16];
-    // Where the portrait of each kind is in the picture: column and row, both in units of 16 pixels
-    u8 portraits[] = {
+    // Where the description of each kind is in the picture: column and row, both in units of 16 pixels
+    u8 descs[] = {
         10, 6, // none
         0, 0,  // CONDOR_FIGHTER
         0, 2,  // CONDOR_ATTACKER
@@ -338,7 +339,7 @@ void CondorDrawKindInfo(s16 type) {
     s32 i;
 
     CondorUploadImage(&g_CondorUnitDescRect,
-                      (u32*)CONDOR_UNIT_DESCS + (u16)(portraits[type * 2] * 2 | portraits[type * 2 + 1] << 9),
+                      (u32*)CONDOR_UNIT_DESCS + (u16)(descs[type * 2] * 2 | descs[type * 2 + 1] << 9),
                       CONDOR_PANELS_VRAM_X, 0xC0, 64, 32);
     DrawSync(0);
     for (i = 0; i < 0x200; i++) {

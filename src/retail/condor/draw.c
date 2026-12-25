@@ -74,7 +74,7 @@ static inline void CondorPoseUnit(CondorUnit* unit, MATRIX* body, MATRIX* turn, 
     ScaleMatrix(turn, &unit->scale);
 }
 
-// Gives the depth of the last triangle.
+// Gives the depth of the last triangle that it drew.
 static inline s32 CondorDrawUnitMesh(CondorUnitMesh* mesh, u_long* ot, s32 bufIdx) {
     CondorUnitTri* tri;
     POLY_G3* poly;

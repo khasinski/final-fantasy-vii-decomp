@@ -33,7 +33,7 @@ void CondorSetupCommands(void) {
     }
 }
 
-// The one that the menu points at.
+// The one that the menu points at. An inline function gives other code.
 #define CONDOR_CHOSEN_COMMAND(cmd)                                                                 \
     if (g_CondorCmdCount == 0) {                                                                   \
         g_CondorCmd0 = CONDOR_COMMAND_NONE;                                                        \

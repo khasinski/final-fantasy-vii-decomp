@@ -84,7 +84,7 @@ s16 CondorHitEnemies(CondorUnit* weapon) {
     return 0;
 }
 
-// Hurts the first one that it finds. The result is 1 if there was one.
+// Hurts the first soldier that it touches and that is not hurt already. The result is 1 if there was one.
 s16 CondorHitAllies(CondorUnit* weapon) {
     s16 i;
     CondorUnit* target;

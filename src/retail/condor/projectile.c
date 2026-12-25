@@ -29,8 +29,8 @@ static inline s32 CondorHasLanded(CondorUnit* unit) {
     return landed;
 }
 
-// The stones roll for some time, the shells fall in a curve and explode, and the arrows fly until
-// they hit somebody or their range is over. It never sets its result.
+// The stones roll for some time, the shells fall in a curve and explode, and the arrows go
+// three pixels in a frame until they hit somebody or have gone three times the range. It never sets its result.
 s16 CondorMoveProjectile(CondorUnit* unit) {
     s16 hit;
 

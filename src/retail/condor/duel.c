@@ -162,7 +162,7 @@ s16 CondorDuel(s32 index, s32 other) {
     return CONDOR_DUEL_GOES_ON;
 }
 
-// Goes on with the battle, and with the menu of the unit that had one.
+// Goes on with the battle. Opens the menu of the soldier of the duel if the player asked for it and he can fight.
 void CondorEndMeleeDuel(s32 index, s32 other) {
     g_CondorSubMode = CONDOR_MODE_BATTLE;
     g_CondorPauseFlag = 0;

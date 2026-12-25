@@ -3,7 +3,7 @@
 #include "line.h"
 #include "nav.h"
 
-// A path lists points of the map in sixteenths, x in the low byte.
+// A path lists points of the map in units of 16 pixels, x in the low byte.
 #define CONDOR_PATH_END 0xFF
 
 // Sends an enemy to the next point of its path. A soldier stands and looks down.
@@ -49,7 +49,6 @@ void CondorAdvancePath(CondorUnit* unit) {
 s32 CondorResetUnitAnim(CondorUnit* unit) {
     u8* data;
     s32 place;
-    s32 step;
     u16 script;
 
     unit->frame = 0;
@@ -117,7 +116,6 @@ s16 CondorCheckNoGround(s16 type, CondorPoint* point) {
 // matters for the fighters, and for the places behind them only with CONDOR_NEEDS_ROOM in the slot.
 s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* point) {
     CondorUnitKind* kind;
-    CondorNavTri* tri;
     u16 index;
     s32 step;
 

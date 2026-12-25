@@ -83,6 +83,7 @@ s32 CondorDrawMap(u_long* ot) {
         if (rest >= 0xE0) {
             rest = 0xE0;
         }
+        // No row gets to 0x1F0 here. Without the test the code differs.
         for (row = 0, y = 0x100 - (g_CondorDrawnCamY & 0xFF); row < rest; row += 16, y += 16) {
             v = row;
             if (row == 0x1F0) {

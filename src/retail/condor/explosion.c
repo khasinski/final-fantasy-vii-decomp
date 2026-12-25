@@ -19,14 +19,14 @@
     (poly)->v2 = ((explosion)->image & 4) * 8 + (top) + 31;                                        \
     (poly)->u3 = (((explosion)->image & 3) << 6) + 63;                                             \
     (poly)->v3 = ((explosion)->image & 4) * 8 + (top) + 31;                                        \
-    (poly)->x0 = (explosion)->x + 0x80;                                                            \
-    (poly)->y0 = (explosion)->y + 0x68;                                                            \
-    (poly)->x1 = (explosion)->x + 0xC0;                                                            \
-    (poly)->y1 = (explosion)->y + 0x68;                                                            \
-    (poly)->x2 = (explosion)->x + 0x80;                                                            \
-    (poly)->y2 = (explosion)->y + 0x88;                                                            \
-    (poly)->x3 = (explosion)->x + 0xC0;                                                            \
-    (poly)->y3 = (explosion)->y + 0x88
+    (poly)->x0 = (explosion)->x + CONDOR_GEOM_X - 32;                                              \
+    (poly)->y0 = (explosion)->y + CONDOR_GEOM_Y - 16;                                              \
+    (poly)->x1 = (explosion)->x + CONDOR_GEOM_X + 32;                                              \
+    (poly)->y1 = (explosion)->y + CONDOR_GEOM_Y - 16;                                              \
+    (poly)->x2 = (explosion)->x + CONDOR_GEOM_X - 32;                                              \
+    (poly)->y2 = (explosion)->y + CONDOR_GEOM_Y + 16;                                              \
+    (poly)->x3 = (explosion)->x + CONDOR_GEOM_X + 32;                                              \
+    (poly)->y3 = (explosion)->y + CONDOR_GEOM_Y + 16
 
 // Goes on with the frames of an explosion and draws it. An inline function gives other code.
 #define CONDOR_STEP_BLAST(poly, explosion, clutY, top)                                             \
@@ -101,7 +101,7 @@ void CondorDrawExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
     }
 }
 
-// The same for the smaller one of a plain catapult, with other colors and half the width. It hurts during the last row
+// The same for a plain catapult, with other images and colors. It hurts in a box of half the width, during the last row
 // but one, which takes two frames.
 void CondorDrawSmallExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
     CondorUnit blast;

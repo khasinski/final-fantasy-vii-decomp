@@ -14,8 +14,9 @@
 // the bottom. The pos of a unit is from the upper left corner and its view from the middle of the map; the files, and
 // the point for CondorInitUnit, count y from the bottom instead.
 // Steps are in 1/256 of a pixel. An angle has 0x1000 for the whole circle: 0 is down, 0x400 left and 0x800 up.
-// Times are in frames, 60 in a second. The stepTimer of a fighter passes faster with g_CondorSpeedStep. Each time
-// that it is over the unit takes a step, and its other times count these steps.
+// Times are in frames, 60 in a second and 50 in the PAL versions. The stepTimer of a fighter passes faster with
+// g_CondorSpeedStep. Each time that it is over the unit takes a step, and its waitTimer and searchTimer count these
+// steps.
 #define CONDOR_MAP_HEIGHT 0x400
 #define CONDOR_MIDDLE_X 0x100
 #define CONDOR_MIDDLE_Y 0x200
@@ -84,8 +85,7 @@
 #endif
 
 // The kinds of units. Attacker, beast, shooter, wyvern, defender and barbarian each beat the next one, and the
-// barbarian beats the attacker. This circle, the order in the ring and the rules of the game give the names of 2, 3
-// and 17 to 19.
+// barbarian beats the attacker. The names of 1 to 8, 12, 13 and 16 to 19 are in the pictures at CONDOR_NAMES.
 enum CondorKind {
     CONDOR_FIGHTER = 1,
     CONDOR_ATTACKER = 2,
@@ -129,8 +129,8 @@ enum CondorUnitFlag {
     CONDOR_UNIT_HEALED = 0x40
 };
 
-// The first three are also the lights in the panel of a unit.
-enum CondorAnimFlag {
+// The actionFlags of a unit. The first three are also the lights in its panel.
+enum CondorActionFlag {
     CONDOR_MOVES = 1,
     CONDOR_FIGHTS = 2,
     CONDOR_HEALS = 4,
@@ -277,7 +277,8 @@ enum CondorLight {
     CONDOR_LIGHT_PAUSE = 3 // darker still
 };
 
-// The colors of the tiles for each of them. The light changes by one step in a frame.
+// The colors of the tiles for each of them. The light of a buffer changes by one step in each second frame, when it is
+// the current one.
 #define CONDOR_FULL_LIGHT 128
 #define CONDOR_MENU_LIGHT 80
 #define CONDOR_PAUSE_LIGHT 48
@@ -479,7 +480,7 @@ typedef struct {
     /* 0x48 */ SVECTOR pos;  // on the map
     /* 0x50 */ SVECTOR view; // from the middle of the map
     /* 0x58 */ SVECTOR vel;
-    /* 0x60 */ SVECTOR angle; // vy is where it looks, the others follow the ground
+    /* 0x60 */ SVECTOR angle; // vx and vz follow the ground; vy stays 0 for a fighter, which looks along aimDir
     /* 0x68 */ VECTOR scale;
 } CondorUnit;
 
@@ -520,7 +521,7 @@ typedef struct {
     /* 0x1 */ u8 x; // in 16 pixels
     /* 0x2 */ u8 y;
     /* 0x3 */ u8 path;
-    /* 0x4 */ u16 time; // in seconds at the lowest speed of the battle
+    /* 0x4 */ u16 time; // in 60 frames at the lowest speed of the battle
     /* 0x6 */ u8 targeting;
 } CondorSpawn;
 
@@ -848,7 +849,7 @@ extern SVECTOR g_CondorRingCenter;
 extern MATRIX* g_CondorRingMatrix; // never set
 extern s16 g_CondorSoldierSpin;
 extern s16 g_CondorMarkSpin;
-extern s16 g_CondorSpawnPending; // the ring opens in the next frame
+extern s16 g_CondorSpawnPending; // the player asked for the ring, which CondorUpdateFrame opens
 extern s16 g_CondorPlacedSlot;
 extern s16 g_CondorAimAngle; // of a machine, 0 for down to the right and 0x400 for down to the left; and of the ring
 extern u16 g_CondorOldAim; // before the player turned the unit
@@ -1138,7 +1139,7 @@ void CondorUpdateMachineUnit(CondorUnit* unit);
 void CondorUpdateUnitState(CondorUnit* unit);
 void CondorUpdateFighterUnit(CondorUnit* unit);
 s16 CondorShootAt(CondorUnit* unit, s32 index);
-s16 CondorShootAgain(CondorUnit* unit);
+s16 CondorShootTarget(CondorUnit* unit);
 s16 CondorShootNearby(CondorUnit* unit);
 s16 CondorUpdateShooting(CondorUnit* unit);
 void CondorUpdateShooterUnit(CondorUnit* unit);
