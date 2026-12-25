@@ -385,8 +385,8 @@ s32 LIMTMENU_Update(s32 frame) {
             } else if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 if (hasLevel[g_LimitMenuTables[LIMIT_STATE_SET_LEVEL].column +
                              g_LimitMenuTables[LIMIT_STATE_SET_LEVEL].row * 2]) {
-                    SysMenuSetCursorMovement(&g_LimitMenuTables[LIMIT_STATE_CONFIRM], 0, 1, 1, 2, 0, 0, 1, 2, 0, 0,
-                                             WRAP_NONE, WRAP_SAME, SCROLL_NONE);
+                    SysMenuSetCursorMovement(&g_LimitMenuTables[LIMIT_STATE_CONFIRM], 0, PROMPT_NO, 1, 2, 0, 0, 1, 2, 0,
+                                             0, WRAP_NONE, WRAP_SAME, SCROLL_NONE);
                     g_LimitMenuState = LIMIT_STATE_CONFIRM;
                 } else {
                     PlaySfx(SFX_MENU_BAD);
@@ -459,7 +459,7 @@ s32 LIMTMENU_Update(s32 frame) {
             break;
         case LIMIT_STATE_CONFIRM:
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
-                if (g_LimitMenuTables[g_LimitMenuState].row == 0) {
+                if (g_LimitMenuTables[g_LimitMenuState].row == PROMPT_YES) {
                     PlaySfx(SFX_MENU_CURSOR_MOVE);
                     Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[g_LimitPartySlot]]].limit_charge = 0;
                     for (k = 0; k < LIMITS_PER_LEVEL; k++) {

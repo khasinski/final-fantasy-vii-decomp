@@ -1971,8 +1971,8 @@ s32 MATERIA_Update(s32 frame) {
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 if (Savemap.materia[CURSOR_ROW(g_MateriaMenuTables[MATERIA_STATE_DISCARD])] != MATERIA_EMPTY) {
                     MateriaPlaySfx(SFX_MENU_CURSOR_MOVE);
-                    SysMenuSetCursorMovement(&g_MateriaMenuTables[MATERIA_STATE_DISCARD_CONFIRM], 0, 1, 1, 2, 0, 0, 1,
-                                             2, 0, 0, WRAP_NONE, WRAP_SAME, SCROLL_NONE);
+                    SysMenuSetCursorMovement(&g_MateriaMenuTables[MATERIA_STATE_DISCARD_CONFIRM], 0, PROMPT_NO, 1, 2, 0,
+                                             0, 1, 2, 0, 0, WRAP_NONE, WRAP_SAME, SCROLL_NONE);
                     g_MateriaState = MATERIA_STATE_DISCARD_CONFIRM;
                 } else {
                     MateriaPlaySfx(SFX_MENU_BAD);
@@ -1985,7 +1985,7 @@ s32 MATERIA_Update(s32 frame) {
         break;
     case MATERIA_STATE_DISCARD_CONFIRM:
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
-            if (g_MateriaMenuTables[MATERIA_STATE_DISCARD_CONFIRM].row == 0) {
+            if (g_MateriaMenuTables[MATERIA_STATE_DISCARD_CONFIRM].row == PROMPT_YES) {
                 MateriaPlaySfx(SFX_MENU_CURSOR_MOVE);
                 g_MateriaState = MATERIA_STATE_DISCARD;
                 Savemap.materia[CURSOR_ROW(g_MateriaMenuTables[MATERIA_STATE_DISCARD])] = MATERIA_EMPTY;

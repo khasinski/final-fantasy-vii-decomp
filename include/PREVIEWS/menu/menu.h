@@ -24,6 +24,12 @@ typedef enum {
     MENU_FADE_OUT = 2,
 } MenuFadeState;
 
+// Rows of a question
+typedef enum {
+    PROMPT_YES = 0,
+    PROMPT_NO = 1,
+} PromptOption;
+
 #define FONT_BACKUP_WORDS 2880
 #define AVATAR_CLUT_BACKUP_WORDS 2560 // the CLUTs of the nine portraits take 1152
 #define CLUT_BACKUP_WORDS 384

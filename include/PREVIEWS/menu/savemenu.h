@@ -18,12 +18,6 @@ typedef enum {
     TITLE_OPTION_CONTINUE = 1,
 } TitleMenuOption;
 
-// Rows of the prompts to save and to format
-typedef enum {
-    PROMPT_YES = 0,
-    PROMPT_NO = 1,
-} PromptOption;
-
 typedef enum {
     CARD_STATUS_INSERTED = 0,
     CARD_STATUS_ERROR = 1, // never read
