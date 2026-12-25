@@ -52,7 +52,7 @@ u8 g_BattleStatusNames[32][5] = {
     _S("うんこ"),
 };
 s16 g_AtbBarPulseColor = 0;
-s16 g_AtbBarPulseValue = 4;
+s16 g_AtbBarPulseStep = 4;
 s16 g_ActiveCharsHPMPInited = 0;
 LimitGaugeColor g_BattleLimitBarColors[8] = {
     {0, 0, 128},
@@ -353,13 +353,13 @@ void BattleMenuUpdateHpMpBars(void) {
     }
 
     // colour of the full time gauge
-    g_AtbBarPulseColor += g_AtbBarPulseValue;
+    g_AtbBarPulseColor += g_AtbBarPulseStep;
     if (g_AtbBarPulseColor > 176) {
-        g_AtbBarPulseValue = -g_AtbBarPulseValue;
+        g_AtbBarPulseStep = -g_AtbBarPulseStep;
     }
     if (g_AtbBarPulseColor < 0) {
         g_AtbBarPulseColor = 0;
-        g_AtbBarPulseValue = -g_AtbBarPulseValue;
+        g_AtbBarPulseStep = -g_AtbBarPulseStep;
     }
 
     for (i = 0; i < NUM_PARTY; i++) {
@@ -516,15 +516,15 @@ void BattleMenuDrawStatus(void) {
             SysMenuDrawString(14, i * 16 + 8, Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[i]]].name,
                               alive ? TEXT_WHITE : TEXT_RED);
         }
-        if (units[i].atbTimer == ATB_FULL) {
+        if (units[i].atbGauge == ATB_FULL) {
             if (BattleMenuWidgetGetState(WIDGET_COMMAND) == WIDGET_STATE_OPEN && g_BattleMenuPartySlot == i) {
-                SysMenuDrawProgressBar(280, i * 16 + 10, units[i].atbTimer >> 11, 6, g_AtbBarPulseColor,
+                SysMenuDrawProgressBar(280, i * 16 + 10, units[i].atbGauge >> 11, 6, g_AtbBarPulseColor,
                                        g_AtbBarPulseColor / 2, 0);
             } else {
-                SysMenuDrawProgressBar(280, i * 16 + 10, units[i].atbTimer >> 11, 6, 128, 128, 32);
+                SysMenuDrawProgressBar(280, i * 16 + 10, units[i].atbGauge >> 11, 6, 128, 128, 32);
             }
         } else {
-            SysMenuDrawProgressBar(280, i * 16 + 10, units[i].atbTimer >> 11, 6, 16, 128, 64);
+            SysMenuDrawProgressBar(280, i * 16 + 10, units[i].atbGauge >> 11, 6, 16, 128, 64);
         }
         SysMenuDrawTexturedRect(277, i * 16 + 9, 16, 0, 40, 10, 1, 0);
         if ((g_BattleData.limitReadyMask >> i) & 1) {
@@ -2197,8 +2197,8 @@ static s16 BattleMenuFindTargetInDirection(s16 unit, s16 mode, s16 direction) {
     s16 nearest;
 
     count = 0;
-    x = g_modelScreenPos[unit].prevX;
-    y = g_modelScreenPos[unit].prevY;
+    x = g_BattleModelScreenPos[unit].prevX;
+    y = g_BattleModelScreenPos[unit].prevY;
     for (i = 0; i < NUM_TARGET_UNITS; i++) {
         if (i == unit) {
             continue;
@@ -2212,8 +2212,8 @@ static s16 BattleMenuFindTargetInDirection(s16 unit, s16 mode, s16 direction) {
         if (!TARGET_IN_MASK(i)) {
             continue;
         }
-        otherX = g_modelScreenPos[i].prevX;
-        otherY = g_modelScreenPos[i].prevY;
+        otherX = g_BattleModelScreenPos[i].prevX;
+        otherY = g_BattleModelScreenPos[i].prevY;
         switch (direction) {
         case DIRECTION_UP:
             inDirection = abs(x - otherX) <= abs(y - otherY) && y >= otherY;

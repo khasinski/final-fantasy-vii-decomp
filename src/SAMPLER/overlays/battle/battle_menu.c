@@ -47,7 +47,7 @@ void BattleMenuLimitClose(void);
 
 ActiveCharacterData g_ActiveCharacters[NUM_PARTY];
 volatile s32 g_dbIndex;
-ModelScreenPos g_modelScreenPos[NUM_BATTLE_UNIT];
+ModelScreenPos g_BattleModelScreenPos[NUM_BATTLE_UNIT];
 void* g_BattlePrim;
 u16 g_BattleTargetMask;
 u8 s_StatusFrameSprites[] = {
@@ -961,14 +961,14 @@ static void BattleTargetCursorDraw(OT_TYPE* ot, s16 unit) {
     s16 y;
 
     if (g_BattleModels[unit].defaultRotY == 0) {
-        x = g_modelScreenPos[unit].x - TARGET_CURSOR_WIDTH;
+        x = g_BattleModelScreenPos[unit].x - TARGET_CURSOR_WIDTH;
         g_TargetCursorIcon = 1;
     } else {
-        x = g_modelScreenPos[unit].x;
+        x = g_BattleModelScreenPos[unit].x;
         g_TargetCursorIcon = 0;
     }
     x &= ~1;
-    y = g_modelScreenPos[unit].y;
+    y = g_BattleModelScreenPos[unit].y;
     y &= ~1;
     if (g_BattleMenuLocked != 0 || g_BattleTargetInvalid != 0) {
         x = 32;
@@ -3070,8 +3070,8 @@ s16 direction;
     s16 nearest;
 
     count = 0;
-    x = g_modelScreenPos[unit].x;
-    y = g_modelScreenPos[unit].y;
+    x = g_BattleModelScreenPos[unit].x;
+    y = g_BattleModelScreenPos[unit].y;
     for (i = 0; i < 10; i++) {
         if (i == unit) {
             continue;
@@ -3085,8 +3085,8 @@ s16 direction;
         if (!TARGET_IN_MASK(i)) {
             continue;
         }
-        otherX = g_modelScreenPos[i].x;
-        otherY = g_modelScreenPos[i].y;
+        otherX = g_BattleModelScreenPos[i].x;
+        otherY = g_BattleModelScreenPos[i].y;
         switch (direction) {
         case 0:
             inDirection = abs(x - otherX) <= abs(y - otherY) && y >= otherY;

@@ -130,7 +130,7 @@ static void BattleHoldCameraTick(void);
 static void BattleResetUnitAnimScript(s16 actor);
 static void BattleStartPillarTick(void);
 static void BattleDelayedFlashTick(void);
-static void BattleResetModelScale(s16 actor);
+static void BattlePrepareActorDeath(s16 actor);
 static void BattleStartDeath(s16 actor, u8 type, u8 playSound);
 static void BattleStartUnitDeath(s16 actor, u8 playSound);
 static void BattleTextureScriptTick(void);
@@ -189,7 +189,7 @@ u8 g_BattleIdleScript[4] = {0, ANIM_OP_END};
 u8 g_BattleAppearScript[8] = {
     ANIM_OP_SET_VISIBLE, 0, ANIM_OP_FADE_IN, ANIM_OP_SET_WAIT_FADE, ANIM_OP_WAIT, 0, ANIM_OP_END,
 };
-u8 g_BattleMagicScript[8] = {
+u8 g_BattleSelfEffectScript[8] = {
     ANIM_OP_LOAD_EFFECT, ANIM_OP_LABEL, ANIM_OP_SET_WAIT, 1, ANIM_OP_WAIT,
     ANIM_OP_GOTO_LABEL_LOADING, ANIM_OP_RUN_MAGIC, ANIM_OP_END,
 };
@@ -1753,7 +1753,7 @@ u8* data;
         work->script = g_BattleToFrontRowScript;
         break;
     case ANIM_SELF_EFFECT:
-        work->script = g_BattleMagicScript;
+        work->script = g_BattleSelfEffectScript;
         break;
     case ANIM_EFFECT_WAIT:
         work->script = g_BattleEffectWaitScript;
@@ -1862,7 +1862,7 @@ u8* data;
                 break;
             case ANIM_OP_CAMERA_SCRIPT:
                 g_BattleOpeningCamera = READ_U8();
-                g_BattleActionQueue[g_BattleQueue1Index].cameraId = CAM_SCRIPT_OPENING;
+                g_BattleActionQueue[g_BattleActionQueuePos].cameraId = CAM_SCRIPT_OPENING;
                 BattleQueue1CameraInit();
                 break;
             case ANIM_OP_CAMERA_PLACEMENT:
@@ -2116,7 +2116,7 @@ u8* data;
                 break;
             case ANIM_OP_COLLAPSE:
                 g_BattleModels[actor].ready = 1;
-                BattleResetModelScale(actor);
+                BattlePrepareActorDeath(actor);
                 work->slot = BattleMovementRegister(BattleDeathBreakApartTick);
                 g_BattleMovementSlots[work->slot].death.actor = actor;
                 g_BattleMovementSlots[work->slot].death.red = 0;
@@ -2931,8 +2931,8 @@ static void BattleStartPillarTick(void) {
 }
 
 static void BattleHitIconTick(void) {
-    if (g_modelScreenPos[g_BattleActingSlot].prevX <
-        g_modelScreenPos[g_BattleDetachedSlots[g_BattleDetachedCursor].hitIcon.actor].prevX) {
+    if (g_BattleModelScreenPos[g_BattleActingSlot].prevX <
+        g_BattleModelScreenPos[g_BattleDetachedSlots[g_BattleDetachedCursor].hitIcon.actor].prevX) {
         g_BattleDetachedSlots[g_BattleDetachedCursor].hitIcon.iconId |= KEYFRAME_MIRROR;
     }
     BattleSpawnKeyframeEffectOnUnit(g_BattleDetachedSlots[g_BattleDetachedCursor].hitIcon.actor,
@@ -2955,7 +2955,7 @@ static void BattleDelayedFlashTick(void) {
     g_BattleDetachedSlots[g_BattleDetachedCursor].delay.framesLeft--;
 }
 
-static void BattleResetModelScale(s16 actor) {
+static void BattlePrepareActorDeath(s16 actor) {
     BattleActorState* unit = &g_BattleActorStates[actor];
     unit->scaleZ = FP12_ONE;
     unit->scaleY = FP12_ONE;
@@ -2966,7 +2966,7 @@ static void BattleResetModelScale(s16 actor) {
 static void BattleStartDeath(s16 actor, u8 type, u8 playSound) {
     s32 slot;
 
-    BattleResetModelScale(actor);
+    BattlePrepareActorDeath(actor);
     switch (type) {
     case DEATH_FADE:
         slot = BattleEffectRegister(BattleDeathFadeTick);
@@ -3013,7 +3013,7 @@ static void BattleStartDeath(s16 actor, u8 type, u8 playSound) {
 static void BattleStartUnitDeath(s16 actor, u8 playSound) {
     s32 slot;
 
-    BattleResetModelScale(actor);
+    BattlePrepareActorDeath(actor);
     switch (g_BattleData.actors[actor].deathType) {
     case DEATH_FADE:
         slot = BattleEffectRegister(BattleDeathFadeTick);
@@ -3246,7 +3246,7 @@ void BattleApplyImpactReaction(void) {
             g_BattleActorStates[g_BattleEffectSlots[g_BattleEffectCursor].impact.target].flags |= ACTOR_HURT;
             g_BattleLastHitActor = g_BattleEffectSlots[g_BattleEffectCursor].impact.target;
         }
-    } else if (g_BattleActionQueue[g_BattleQueue1Index].type == QUEUE_ENTRY_EFFECT_ONLY) {
+    } else if (g_BattleActionQueue[g_BattleActionQueuePos].type == QUEUE_ENTRY_EFFECT_ONLY) {
         g_BattleModels[attacker].ready = 1;
     }
     g_BattleEffectSlots[g_BattleEffectCursor].impact.id = -1;

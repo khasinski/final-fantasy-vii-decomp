@@ -523,7 +523,7 @@ extern s16 g_BattleBannerMessageId;
 extern s32 g_TargetCursorDrawn;
 
 extern s16 g_AtbBarPulseColor;
-extern s16 g_AtbBarPulseValue;
+extern s16 g_AtbBarPulseStep;
 extern s16 g_ActiveCharsHPMPInited;
 
 extern s16 g_BattleMenuModalWidgetId; // btlmenu_activeWindowId
@@ -824,7 +824,7 @@ typedef struct {
 extern s16 g_BattleMenuResetPending;
 extern u8 g_BattlePrevLimitReadyMask; // btlmenu_prevLimitReadyMask
 
-extern ModelScreenPos g_modelScreenPos[NUM_BATTLE_UNIT];
+extern ModelScreenPos g_BattleModelScreenPos[NUM_BATTLE_UNIT];
 
 extern u8 g_BattleCdromBusy;
 extern s32 g_BattleEventLog[];
@@ -1054,7 +1054,7 @@ extern u8 g_BattleTargetSlots[NUM_BATTLE_UNIT]; // of the current action, when i
 extern u8 g_BattleMultiTarget;
 extern u8 g_BattleActionTargetCount;
 
-extern u8 g_BattleQueue1Index;
+extern u8 g_BattleActionQueuePos;
 extern u8 g_BattleActingSlot;
 extern u8 g_BattleCameraFocusSlot;
 extern u8 g_BattleActorsReady;

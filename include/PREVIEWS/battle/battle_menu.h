@@ -316,7 +316,7 @@ extern s32 g_BattleMpBarFill[NUM_BATTLE_ACTOR];
 extern u8 g_BattleHpBarModes[12]; // MenuHpMpBar.barMode: 0 = still, 1 = rising, 2 = falling
 extern u8 g_BattleMpBarModes[12];
 extern s16 g_AtbBarPulseColor;
-extern s16 g_AtbBarPulseValue;
+extern s16 g_AtbBarPulseStep;
 extern s16 g_ActiveCharsHPMPInited;
 extern u16 g_BattleMenuLimitReadyMask;
 extern u8 g_BattlePrevLimitReadyMask;

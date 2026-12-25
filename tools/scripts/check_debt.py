@@ -6,7 +6,7 @@ Categories checked:
   - asm: __asm__ / asm outside GTE/SDK headers
   - goto: goto statements
   - do_while_0: do { ... } while (0) outside multi-statement macros
-  - empty_stmt: empty for/while/if bodies (for (...);, if (...) {})
+  - empty_stmt: empty for/if bodies (for (...);, if (...) {})
   - const_if: if (0) / if (1)
   - dead_div: standalone unused division expression
   - volatile_cast: (volatile T*)& on ordinary variables

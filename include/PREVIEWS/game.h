@@ -696,7 +696,7 @@ typedef struct {
     u8 quadraAttacksLeft;
     u8 targetFlags;
     u8 menuOptionFlags;
-    u8 costModifier;
+    u8 materiaEffectFlags;
 } MagicRecord;
 
 // Battle command ids. The "All" versions of Steal, Sense and so on keep the id of the
@@ -737,7 +737,7 @@ typedef enum {
 
 typedef struct {
     u8 abilityId;
-    u8 selected; // for magic and commands; for the others the stars or the bonus in percent
+    u8 unlockedOrValue; // 0/1 unlocked for magic and commands; stars or percent bonus for others
 } MateriaInfoAttribute;
 
 typedef struct {
@@ -745,7 +745,7 @@ typedef struct {
     u8 allCount;
     u8 quadraLevel; // number of linked Quadra Magic
     u8 quadCount;   // uses in a battle
-    u8 costModifier;
+    u8 materiaEffectFlags;
 } CurrentCharMagicCommand;
 
 typedef struct {
@@ -820,7 +820,7 @@ typedef struct {
     u8 effectsModifier;
     u32 statuses;
     u16 elements;
-    u16 flags;
+    u16 attackFlags;
 } AttackData;
 
 // Kernel item record, one per item id below 0x80 (g_ItemTable). From 0x0C on it
@@ -839,7 +839,7 @@ typedef struct {
     u8 effectsModifier;
     u32 statuses;
     u16 elements;
-    u16 flags;
+    u16 attackFlags;
 } ItemRecord;
 
 // Kernel armor record, one per armor id (g_ArmorTable).
@@ -906,7 +906,7 @@ typedef struct {
                             // three of them for Barret), [1] critical hit, [2] miss (0x2F on firearms,
                             // else 0x05)
     u8 impactEffect;        // impact-effect id (varies per weapon)
-    u16 specialAttackFlags; // always 0xFFFF
+    u16 attackFlags; // always 0xFFFF
     u16 restrictionMask;    // a set bit forbids: see ItemRestrictionFlags (0xFFF6 if it
                             // can be sold and thrown, 0xFFFE on gloves and clips: no throwing,
                             // 0xFFFF on a few: neither)
@@ -995,7 +995,7 @@ typedef enum {
     NUM_STATS,
 } StatIndex;
 
-// ActiveCharCommandMenu.materiaEffectFlags and MagicRecord.costModifier
+// ActiveCharCommandMenu.materiaEffectFlags and MagicRecord.materiaEffectFlags
 typedef enum {
     MATERIA_EFFECT_MP_ABSORB = 0x1,
     MATERIA_EFFECT_HP_ABSORB = 0x2,
@@ -1021,7 +1021,7 @@ typedef struct {
 typedef struct {
     u8 counterType;
     u8 battleCommand; // command or attack id, or COUNTER_ANY_*
-    u8 materiaAttribute;
+    u8 chanceOrUses;
 } ActiveCharEnabledCounter;
 
 typedef struct {
@@ -1070,7 +1070,7 @@ typedef struct {
     s16 maxHp;
     s16 mp;
     s16 maxMp;
-    u16 atbTimer;   // seeded from BattleWork.turn[].atbGauge
+    u16 atbGauge;   // seeded from BattleWork.turn[].atbGauge
     u16 limitGauge; // limitBar << 8
     u16 barrierGauge;
     u16 mBarrierGauge;
@@ -1096,7 +1096,7 @@ typedef struct {
     s16 pad3;
     // added to the rates of the party by SysCalcTotalLureGilPreempVal
     u8 gilBonus;
-    u8 encounterRate;
+    u8 encounterUpRate;
     u8 chocoboChance;
     u8 preemptiveChance;
 } ActiveCharacterData;
@@ -1730,11 +1730,11 @@ extern WindowData g_WindowData[4];
 extern u8 g_FieldScriptSyncState[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES]; // sync states of entity scripts per
                                          // priority level
 extern FieldModelLoaderData* g_FieldModelLoaderData;
-extern s16 g_VSyncFlag;
+extern s16 g_VSyncFlag; // only written
 extern FieldModelLoaderHeader* g_FieldModelLoaderHeader;
 extern s16 g_FieldLineCount;
 extern u16 g_FieldPaletteBuffer[64][16];
-extern s8 g_FieldDebugErrorShown;
+extern s8 g_FieldDebugErrorShown; // only written
 extern volatile s16 g_VSyncRenderMode;
 extern s16 g_PlayerModelId;
 extern s16 g_FieldPreloadState;

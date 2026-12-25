@@ -1071,14 +1071,14 @@ static void BattleTargetCursorDraw(OT_TYPE* ot, s16 unit) {
     s16 y;
 
     if (g_BattleModels[unit].defaultRotY == 0) {
-        x = g_modelScreenPos[unit].prevX - TARGET_CURSOR_WIDTH;
+        x = g_BattleModelScreenPos[unit].prevX - TARGET_CURSOR_WIDTH;
         g_TargetCursorIcon = 1;
     } else {
-        x = g_modelScreenPos[unit].prevX;
+        x = g_BattleModelScreenPos[unit].prevX;
         g_TargetCursorIcon = 0;
     }
     x &= ~1;
-    y = g_modelScreenPos[unit].prevY;
+    y = g_BattleModelScreenPos[unit].prevY;
     y &= ~1;
     if (g_BattleMenuLocked != 0 || g_BattleTargetInvalid != 0) {
         x = 32;

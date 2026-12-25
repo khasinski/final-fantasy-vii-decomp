@@ -1,8 +1,8 @@
 # Sony PSX SDK (PsyQ) Source Provenance
 
 This document records the origin and license status of C source files under
-`src/retail/main/psxsdk/` (and shared `src/*/main/psxsdk/` units referenced by
-retail builds).
+`src/retail/main/psxsdk/` (and `src/SAMPLER/main/psxsdk/libgte/matrix.c` for
+SAMPLER).
 
 ## Reference Projects
 

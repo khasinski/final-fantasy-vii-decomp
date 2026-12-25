@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""maspsx with two habits of the demos' assembler.
+"""maspsx with habits of the game's assembler and retail matching hooks.
 
 A jump table is always reached with lui/addiu/addu/lw 0($at), even where other indexed loads fold %lo into
-the load. In .bss each static variable is aligned to 4 and each global one by its size.
+the load. In .bss each static variable is aligned to 4 and each global one by its size. When
+FF7D_FUNCTION_SYMBOLS=1, each .ent also emits .weak so internal calls keep named relocations. For
+ASPSX <= 2.21, a load-delay nop is inserted before li/lui that overwrites the loaded register.
 """
 import os
 import re

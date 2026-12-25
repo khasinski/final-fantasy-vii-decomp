@@ -829,7 +829,7 @@ typedef struct {
     s16 attackSound[3]; // [0] normal hit, [1] critical, [2] miss; 0x100 set from WeaponRecord.soundIdMask
     u16 attackElement;
     u16 cameraMovementId;
-    u16 specialAttackFlags;
+    u16 attackFlags;
     s32 attackStatusMask;
 } BattleUnitAttackSetup;
 

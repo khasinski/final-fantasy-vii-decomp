@@ -69,13 +69,13 @@ extern u8 g_MateriaElements[9][ELEMENT_NAME_SIZE];
     SysMenuDrawString(18, 152, label, TEXT_WHITE);                                                                     \
     width = SysGetSingleStringWidth(label);                                                                            \
     SysMenuDrawSingleFontLetter(width + 22, 154, FONT_PLUS, TEXT_WHITE);                                               \
-    SysMenuDrawDigitsWithLeadingZeroes(width + 30, 154, g_MateriaMenuInfo->attributes[0].selected, digits, TEXT_YELLOW); \
+    SysMenuDrawDigitsWithLeadingZeroes(width + 30, 154, g_MateriaMenuInfo->attributes[0].unlockedOrValue, digits, TEXT_YELLOW); \
     SysMenuDrawSingleFontLetter(width + (digits == 3 ? 51 : 44), 154, FONT_PERCENT, TEXT_WHITE);                       \
 }
 #else
 static inline void DrawMateriaBonus(u8* label, s32 x, s32 digits) {
     SysMenuDrawString(18, 152, label, TEXT_WHITE);
-    SysMenuDrawDigitsWithLeadingZeroes(x, 154, g_MateriaMenuInfo->attributes[0].selected, digits, TEXT_YELLOW);
+    SysMenuDrawDigitsWithLeadingZeroes(x, 154, g_MateriaMenuInfo->attributes[0].unlockedOrValue, digits, TEXT_YELLOW);
     SysMenuDrawSingleFontLetter(x - (digits == 3 ? 7 : 8), 154, FONT_PLUS, TEXT_WHITE);
     SysMenuDrawSingleFontLetter(x + digits * 7, 154, FONT_PERCENT, TEXT_WHITE);
 }
@@ -163,7 +163,7 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
         case MATERIA_INFO_MAGIC:
             for (i = 0, line = 0; i < 5; i++) {
                 if (g_MateriaMenuInfo->attributes[i].abilityId != MAGIC_NONE) {
-                    color = g_MateriaMenuInfo->attributes[i].selected ? TEXT_WHITE : TEXT_GREY;
+                    color = g_MateriaMenuInfo->attributes[i].unlockedOrValue ? TEXT_WHITE : TEXT_GREY;
                     SysMenuDrawString(
                         24, line * 12 + 152,
                         SysKernGetString(STRING_MAGIC, g_MateriaMenuInfo->attributes[i].abilityId, KERNEL_NAME),
@@ -181,7 +181,7 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
         case MATERIA_INFO_ATTACK_COMMAND:
             for (i = 0, line = 0; i < 5; i++) {
                 if (g_MateriaMenuInfo->attributes[i].abilityId != CMD_NONE) {
-                    color = g_MateriaMenuInfo->attributes[i].selected ? TEXT_WHITE : TEXT_GREY;
+                    color = g_MateriaMenuInfo->attributes[i].unlockedOrValue ? TEXT_WHITE : TEXT_GREY;
                     SysMenuDrawString(
                         24, line * 12 + 152,
                         SysKernGetString(STRING_COMMAND, g_MateriaMenuInfo->attributes[i].abilityId, KERNEL_NAME),
@@ -214,32 +214,32 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
 #else
             case MATERIA_MP_PLUS:
                 SysMenuDraw8widthFont(18, 152, g_MateriaText[MATERIA_TEXT_MAX_MP_UP], TEXT_WHITE);
-                SysMenuDrawDigitsWithoutLeadingZeroes(60, 152, g_MateriaMenuInfo->attributes[0].selected, 3,
+                SysMenuDrawDigitsWithoutLeadingZeroes(60, 152, g_MateriaMenuInfo->attributes[0].unlockedOrValue, 3,
                                                       TEXT_YELLOW);
                 break;
             case MATERIA_HP_PLUS:
                 SysMenuDraw8widthFont(18, 152, g_MateriaText[MATERIA_TEXT_MAX_HP_UP], TEXT_WHITE);
-                SysMenuDrawDigitsWithoutLeadingZeroes(60, 152, g_MateriaMenuInfo->attributes[0].selected, 3,
+                SysMenuDrawDigitsWithoutLeadingZeroes(60, 152, g_MateriaMenuInfo->attributes[0].unlockedOrValue, 3,
                                                       TEXT_YELLOW);
                 break;
             case MATERIA_SPEED_PLUS:
                 SysMenuDraw8widthFont(18, 152, g_MateriaText[MATERIA_TEXT_SPEED_UP], TEXT_WHITE);
-                SysMenuDrawDigitsWithoutLeadingZeroes(52, 152, g_MateriaMenuInfo->attributes[0].selected, 3,
+                SysMenuDrawDigitsWithoutLeadingZeroes(52, 152, g_MateriaMenuInfo->attributes[0].unlockedOrValue, 3,
                                                       TEXT_YELLOW);
                 break;
             case MATERIA_MAGIC_PLUS:
                 SysMenuDraw8widthFont(18, 152, g_MateriaText[MATERIA_TEXT_MAGIC_UP], TEXT_WHITE);
-                SysMenuDrawDigitsWithoutLeadingZeroes(52, 152, g_MateriaMenuInfo->attributes[0].selected, 3,
+                SysMenuDrawDigitsWithoutLeadingZeroes(52, 152, g_MateriaMenuInfo->attributes[0].unlockedOrValue, 3,
                                                       TEXT_YELLOW);
                 break;
             case MATERIA_LUCK_PLUS:
                 SysMenuDraw8widthFont(18, 152, g_MateriaText[MATERIA_TEXT_LUCK_UP], TEXT_WHITE);
-                SysMenuDrawDigitsWithoutLeadingZeroes(36, 152, g_MateriaMenuInfo->attributes[0].selected, 3,
+                SysMenuDrawDigitsWithoutLeadingZeroes(36, 152, g_MateriaMenuInfo->attributes[0].unlockedOrValue, 3,
                                                       TEXT_YELLOW);
                 break;
             case MATERIA_COVER:
                 SysMenuDraw8widthFont(18, 152, g_MateriaText[MATERIA_TEXT_COVER_UP], TEXT_WHITE);
-                SysMenuDrawDigitsWithoutLeadingZeroes(44, 152, g_MateriaMenuInfo->attributes[0].selected, 3,
+                SysMenuDrawDigitsWithoutLeadingZeroes(44, 152, g_MateriaMenuInfo->attributes[0].unlockedOrValue, 3,
                                                       TEXT_YELLOW);
                 break;
 #endif

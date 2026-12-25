@@ -2,11 +2,11 @@
   "asm": {
     "src/PREVIEWS/overlays/field/field_kawai_char_model.c": {
       "count": 37,
-      "reason": "GTE inline-asm pipeline macros matching Kawai vertex/color scheduling (see reviews/kawai-piny.md)."
+      "reason": "GTE inline-asm pipeline macros matching Kawai vertex/color scheduling (see docs/remaining-workarounds.md)."
     },
     "src/retail/submar/floor.c": {
       "count": 12,
-      "reason": "GTE inline-asm macros and return-register move for SubDrawColumns/SubDrawSeaFloor (see docs/submar-exceptions.md)."
+      "reason": "GTE inline-asm macros and return-register move for SubDrawColumns (see docs/submar-exceptions.md)."
     }
   },
   "byte_cast": {
@@ -136,7 +136,7 @@
   "pin": {
     "src/PREVIEWS/overlays/field/field_kawai_char_model.c": {
       "count": 6,
-      "reason": "Register-pinned temporaries required by cc1 2.7.2 register allocation (see reviews/kawai-piny.md)."
+      "reason": "Register-pinned temporaries required by cc1 2.7.2 register allocation (see docs/remaining-workarounds.md)."
     },
     "src/retail/submar/aim.h": {
       "count": 3,
