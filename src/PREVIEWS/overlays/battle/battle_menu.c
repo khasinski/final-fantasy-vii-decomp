@@ -528,6 +528,7 @@ void (*g_BattleMenuWidgetUpdate[NUM_WIDGETS])(void) = {
     BattleMenuTifaSlotsUpdate,    BattleMenuHandicapUpdate,   BattleMenuNullUpdate,
     BattleMenuNullUpdate,         BattleMenuNullUpdate,
 };
+// never read: BattleMenuWidgetClose only changes the state
 void (*g_BattleMenuWidgetClose[NUM_WIDGETS])(void) = {
     BattleMenuStatusClose,       BattleMenuCommandClose,      BattleMenuChangeClose,        BattleMenuDefendClose,
     BattleMenuEnemySkillClose,   BattleMenuItemClose,         BattleMenuMagicClose,         BattleMenuSummonClose,
@@ -609,7 +610,7 @@ s16 g_BattleLimitCursorHidden;
 u8 g_BattleManipulatedEnemy;
 s16 g_BattleTargetStatusKind;
 s16 g_BattleLimitCount;
-u8 g_HandicapFlag;
+u8 g_HandicapFlag; // only cleared
 u8 g_HandicapReelSeed;
 void* g_BattlePrim;
 BattleSpriteCursor g_BattleFrameSpriteCursor;
@@ -2094,7 +2095,6 @@ void BattleMenuStatusUpdate(void) {
 }
 
 void BattleMenuStatusClose(void) {}
-
 
 void BattleMenuCoinInit(void) {
     g_BattleCoinAmount = Savemap.gil;

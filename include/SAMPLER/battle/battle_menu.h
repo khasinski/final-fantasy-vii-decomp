@@ -2,7 +2,8 @@
 #define BATTLE_MENU_H
 
 // The battle menu: the strip of windows at the bottom of the screen, the lists it opens,
-// the target cursor and the message banner. Everything here is private to the BATTLE overlay.
+// the target cursor and the message banner. Only the BATTLE overlay uses this,
+// though some of the variables are in the main program.
 #include "battle/battle_private.h"
 #include "main/sysmenu.h"
 
@@ -101,8 +102,6 @@ enum {
     BATTLE_TEXT_USES_LEFT = 0x2D,
 };
 
-// Character codes, the others are in main/sysmenu.h
-
 typedef struct {
     s16 left;
     s16 top;
@@ -187,8 +186,8 @@ typedef struct {
 } BattleEventVector;
 
 extern BattleMenuFrame g_BattleMenuFrames[];
-extern void (*g_BattleMenuWidgetInit[])(void);
-extern void (*g_BattleMenuWidgetUpdate[])(void);
+extern void (*g_BattleMenuWidgetInit[28])(void);
+extern void (*g_BattleMenuWidgetUpdate[28])(void);
 extern s16 g_BattleMenuPartySlot;    // whose turn the menu is for
 extern s32 g_BattleManipulatedEnemy; // enemy slot the manipulate list is for
 extern s32 g_BattleMenuInputLocked;  // the frame's button press has been used
