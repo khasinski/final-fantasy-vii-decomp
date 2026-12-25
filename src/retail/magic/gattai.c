@@ -21,7 +21,7 @@ s32 MagicStart(s32 targetMask, s32 caster) {
     g_BattleDetachedSlots[slot].modelScale.actor = caster;
     g_BattleDetachedSlots[slot].modelScale.scaleStep = 256;
     g_BattleModelFadeFrames = 14;
-    BattlePlaySoundCentered(0x29);
+    BattlePlaySoundCentered(SFX_SUMMON_DISAPPEAR);
     if (caster == 0) {
         g_BattleModels[1].animControlFlags |= ANIM_CTRL_FADE_OUT;
         g_BattleModels[2].animControlFlags |= ANIM_CTRL_FADE_OUT;

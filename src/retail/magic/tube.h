@@ -1,8 +1,7 @@
 #ifndef RETAIL_MAGIC_TUBE_H
 #define RETAIL_MAGIC_TUBE_H
 
-#include <common.h>
-#include <libgte.h>
+#include "effect.h"
 
 // Work area in the scratchpad: a four-sided tube drawn piece by piece.
 typedef struct {
@@ -16,9 +15,9 @@ typedef struct {
     s32 screen[4];
     s32 lastScreen[4];
     s32 lastOtz;
-    s32 base;
-    s32 color;
-    s32 lastColor;
+    ColorWord base;
+    ColorWord color;
+    ColorWord lastColor;
 #ifndef TUBE_SHORT
     s32 pad70[4];
 #endif

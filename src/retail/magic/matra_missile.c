@@ -164,7 +164,7 @@ void MagicUpdateMissile(void) {
     i = missile->read;
     work->to = missile->trail[i];
     work->from = work->to;
-    work->base = work->color = color;
+    work->base.word = work->color.word = color;
     work->from.vx -= 100;
     work->from.vy -= 100;
     work->from.vz -= 100;
@@ -229,17 +229,17 @@ void MagicAddTube(MagicTubeWork* work, s32 step, s32 steps, s32 reverse) {
     s32 i;
 
     if (reverse) {
-        near = work->lastColor;
-        far = work->color;
+        near = work->lastColor.word;
+        far = work->color.word;
     } else {
         gte_SetFarColor(0x60, 0x60, 0x60);
         i = (0x1000 / steps) * step;
-        gte_ldrgb(&work->base);
+        gte_ldrgb(&work->base.rgb);
         gte_lddp(i);
         gte_dpcs();
-        gte_strgb(&work->color);
-        near = work->color;
-        far = work->lastColor;
+        gte_strgb(&work->color.rgb);
+        near = work->color.word;
+        far = work->lastColor.word;
     }
     poly = g_MagicPrimBuffer;
     otz = (work->lastOtz + work->otz) >> 3;

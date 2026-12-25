@@ -72,6 +72,7 @@ RideNode* RideNodeAlloc(
 }
 
 #ifdef RIDE_HIGHWAY
+// Nothing calls it.
 void RideNodeSetTransform(RideNode* node, SVECTOR* rot, VECTOR* pos) {
     RotMatrixYXZ(rot, &node->m);
     node->m.t[0] = pos->vx;

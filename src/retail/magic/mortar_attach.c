@@ -9,5 +9,5 @@ void MagicAttachTarget(s32 target, s32 caster) {
     BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
     effect->caster = caster;
-    BattlePlaySoundAtActor(0x14, caster, 0);
+    BattlePlaySoundAtActor(SFX_GRENADE, caster, 0);
 }

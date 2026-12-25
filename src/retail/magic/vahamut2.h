@@ -83,6 +83,11 @@ typedef struct {
 #define SKY_FRAMES 320
 #define BREAK_FRAMES 30
 #define FALL_FRAMES 40
+// The land and the sky: bright during the first two acts of SKY_FRAMES, darker and darker during the third, in which
+// the dragon gathers its energy.
+#define BRIGHT_FRAMES 218
+#define DARKEN_FRAMES 42
+
 #define FLIGHT_FRAMES (RISE_FRAMES + CLIMB_FRAMES + SKY_FRAMES)
 
 // The fall is not upright: it begins this far to the side.

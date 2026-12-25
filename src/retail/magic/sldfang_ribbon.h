@@ -26,9 +26,9 @@ typedef struct {
     s32 lastPoints[2];
     u8 pad98[0x48];
     s32 lastDepth;
-    s32 color;
-    s32 faded;
-    s32 lastFaded;
+    ColorWord color;
+    ColorWord faded;
+    ColorWord lastFaded;
     u8 padF0[0x10];
     SVECTOR angles;
     MATRIX turn;

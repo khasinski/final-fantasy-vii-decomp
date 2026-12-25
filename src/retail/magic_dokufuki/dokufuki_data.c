@@ -26,7 +26,7 @@ static SPRITE_ANIM(8) s_SparkAnim = {
     },
 };
 
-s16 g_MagicMouthBone = 6;
+s16 g_MagicSourcePart = PART_HAND;
 SpriteRenderDesc g_MagicCloud = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicCloudAnimations[] = {(SpriteAnim*)&s_CloudAnim0, (SpriteAnim*)&s_SparkAnim};
 SpriteRenderDesc g_MagicPuff = {(SpriteAnim*)&g_MagicPuffAnimation, {32, 32, 32, SPRITE_POLY}};

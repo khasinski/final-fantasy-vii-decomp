@@ -235,7 +235,7 @@ s32 (*g_endingOpcodeHandlers[])(void) = {
 OT_TYPE g_endingFadeOutOT[2];
 TILE g_endingFadeOutTile[2];
 DR_MODE g_endingFadeOutDrMode[2];
-u8 g_endingFadeWork[80];
+u8 g_endingUnused[80]; // never used, only takes up space
 void* g_endingMovieBuffer;
 s16* g_endingScriptPc;
 EndingSprite g_endingSprites[32];

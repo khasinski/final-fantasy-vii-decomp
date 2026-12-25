@@ -30,9 +30,9 @@ s32 EndingOpInitStarfield(void) {
     }
     for (x = 0; x < LEN(g_endingStarLines); x++) {
         for (i = 0; i < NUM_STARS; i++) {
-            g_endingStarLines[x][i].r1 = 0xA0;
-            g_endingStarLines[x][i].g1 = 0xDC;
-            g_endingStarLines[x][i].b1 = 0xFA;
+            g_endingStarLines[x][i].r1 = STAR_R;
+            g_endingStarLines[x][i].g1 = STAR_G;
+            g_endingStarLines[x][i].b1 = STAR_B;
             // Original sets r0/g0/b0 to 0x10 and immediately overwrites them with 0.
             g_endingStarLines[x][i].r0 = 0x10;
             g_endingStarLines[x][i].g0 = 0x10;
@@ -97,27 +97,28 @@ s32 EndingOpDrawStarfield(void) {
         EndingObjUpdateMatrixYXZ(&g_endingStars[i].obj);
         SetRotMatrix(&g_endingStars[i].obj.mtx);
         SetTransMatrix(&g_endingStars[i].obj.mtx);
+        // `depth` only takes up the screen position of the third point, which is not needed.
         otz = RotTransPers3(&g_endingStarVerts[0], &g_endingStarVerts[1], &g_endingStarVerts[2],
                             (long*)&g_endingStarLines[g_endingStarBuf][i].x0,
                             (long*)&g_endingStarLines[g_endingStarBuf][i].x1, &depth, &p, &flag);
 
         depth = g_endingStars[i].obj.pos.vz >> 6;
 
-        r = 0xA0 - depth;
+        r = STAR_R - depth;
         if (r < 0) {
             g_endingStarLines[g_endingStarBuf][i].r1 = 0;
         } else {
             g_endingStarLines[g_endingStarBuf][i].r1 = r;
         }
 
-        g = 0xDC - depth;
+        g = STAR_G - depth;
         if (g < 0) {
             g_endingStarLines[g_endingStarBuf][i].g1 = 0;
         } else {
             g_endingStarLines[g_endingStarBuf][i].g1 = g;
         }
 
-        b = 0xFA - depth;
+        b = STAR_B - depth;
         if (b < 0) {
             g_endingStarLines[g_endingStarBuf][i].b1 = 0;
         } else {

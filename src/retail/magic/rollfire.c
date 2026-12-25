@@ -127,7 +127,7 @@ void MagicUpdateRoll(void) {
         BattleEffectRegister(MagicDrawParticles);
     }
     if (effect->frame == 0) {
-        BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x88);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, SFX_AMB_FIRE);
     }
     if (effect->frame >= 0 && effect->frame < 58) {
         BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].bones[NOZZLE_BONE].m,

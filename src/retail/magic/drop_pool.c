@@ -42,5 +42,5 @@ s16 MagicAddDrop(void) {
             return i;
         }
     }
-    BattlePlaySoundAtActor(6, -1, AKAO_PAN_CENTER);
+    BattlePlaySoundAtActor(SFX_CURE, -1, AKAO_PAN_CENTER);
 }

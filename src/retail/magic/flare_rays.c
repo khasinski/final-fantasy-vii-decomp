@@ -21,15 +21,7 @@ extern SpriteRenderDesc g_MagicBurst;
         rotation.vx = 0;                                                                                               \
         rotation.vy = yaw;                                                                                             \
         rotation.vz = 0;                                                                                               \
-        RotMatrix(&rotation, &matrix);                                                                                 \
-        matrix.t[0] = effect->pos.vx;                                                                                  \
-        matrix.t[1] = effect->pos.vy;                                                                                  \
-        matrix.t[2] = effect->pos.vz;                                                                                  \
-        scale.vx = scale.vy = scale.vz = effect->size;                                                                 \
-        ScaleMatrix(&matrix, &scale);                                                                                  \
-        CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);                                                            \
-        SetRotMatrix(&matrix);                                                                                         \
-        SetTransMatrix(&matrix);                                                                                       \
+        PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);                                               \
         SET_MODEL_DESC(SCRATCH_MODEL, flareModel, MODEL_SEMI_TRANS, 128, FLARE_TPAGE, 0);                              \
         if (effect->frame >= (fadeFrame)) {                                                                            \
             SCRATCH_MODEL->color -= (effect->frame - (fadeFrame)) * (128 / FLARE_FADE_FRAMES);                         \

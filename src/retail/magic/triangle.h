@@ -7,7 +7,7 @@
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos;
+    SVECTOR pos;      // of the whole effect: where the caster is; nothing reads it
     SVECTOR velocity; // of a bolt: its angles; of the whole effect: where the target is
     s16 type;
     s16 angle;

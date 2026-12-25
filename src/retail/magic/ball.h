@@ -3,8 +3,7 @@
 
 #include "effect.h"
 #include "launch.h"
-
-#define FLIGHT_FRAMES 8 // of the ball, to the target
+#include "ball_flight.h"
 
 // The bone of the caster the ball comes from, in boneIndices
 #ifndef BALL_PART
@@ -26,7 +25,6 @@ typedef struct {
 extern MagicBallEffect g_BattleEffectSlots[];
 
 void MagicDrawBall(void);
-void MagicUpdateBall(void);
 void MagicDrawBallGlow(void);
 void MagicDrawBallRing(void);
 void MagicDrawBallLightning(void);

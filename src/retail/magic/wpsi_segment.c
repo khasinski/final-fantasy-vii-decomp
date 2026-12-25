@@ -9,10 +9,10 @@ void MagicAddTrailSegment(MagicTrailWork* work, s32 step, s32 count) {
     s32 color;
     s32 lastColor;
 
-    DpqColor((CVECTOR*)&work->color, 0x1000 / count * step, (CVECTOR*)&work->faded);
+    DpqColor(&work->color.rgb, 0x1000 / count * step, &work->faded.rgb);
     prim = g_MagicPrimBuffer;
-    color = work->faded;
-    lastColor = work->lastFaded;
+    color = work->faded.word;
+    lastColor = work->lastFaded.word;
     depth = (work->lastDepth + work->depth) >> 3;
     if (depth > 0) {
         PRIM_WORD(prim->x0) = work->points[0];

@@ -49,17 +49,17 @@ void MagicDrawTerrainPatch(void) {
     }
 
     frame = effect->frame;
-    if (frame < 218) {
+    if (frame < BRIGHT_FRAMES) {
         g_MagicTerrainPatchDesc.color = 0;
     } else {
-        frame -= 218;
-        if (frame < 42) {
-            t = (frame << 12) / 42;
+        frame -= BRIGHT_FRAMES;
+        if (frame < DARKEN_FRAMES) {
+            t = (frame << 12) / DARKEN_FRAMES;
             g_MagicTerrainPatchDesc.color = (t * 0xC00) >> 12;
         } else {
-            frame -= 42;
+            frame -= DARKEN_FRAMES;
             if (frame < 0) { // never: the part that lights it up again has no frames
-                t = 0x1000 - (frame << 12) / 42;
+                t = 0x1000 - (frame << 12) / DARKEN_FRAMES;
                 g_MagicTerrainPatchDesc.color = (t * 0xC00) >> 12;
             } else {
                 effect->startFrame = EFFECT_DONE;
@@ -83,7 +83,7 @@ void MagicDrawTerrainPatch(void) {
 
     if (!g_BattlePaused) {
         effect->frame++;
-        t = (effect->frame << 12) / 260;
+        t = (effect->frame << 12) / (BRIGHT_FRAMES + DARKEN_FRAMES);
         g_MagicTerrainMatrix.t[0] = (-(t * 2000) >> 12) + 1000;
         g_MagicTerrainMatrix.t[1] = 5000;
         g_MagicTerrainMatrix.t[2] = 0;
@@ -99,13 +99,13 @@ void MagicDrawSky(void) {
     u32 horizon;
     s32 i;
 
-    if (frame >= 218) {
-        frame -= 218;
-        if (frame < 42) {
-            t = (frame << 12) / 42;
+    if (frame >= BRIGHT_FRAMES) {
+        frame -= BRIGHT_FRAMES;
+        if (frame < DARKEN_FRAMES) {
+            t = (frame << 12) / DARKEN_FRAMES;
             FADE_SKY(t);
         } else {
-            frame -= 42;
+            frame -= DARKEN_FRAMES;
             if (frame < 15) {
                 t = 0x1000 - (frame << 12) / 15;
                 FADE_SKY(t);

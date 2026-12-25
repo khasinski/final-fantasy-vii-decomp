@@ -47,7 +47,7 @@ extern VECTOR g_MagicRayScaleB;
 extern ModelRenderDesc g_MagicRayModelB;
 extern ModelRenderDesc g_MagicHitModel;
 extern SpriteRenderDesc g_MagicDustDesc;
-extern s32 g_MagicDustMaxFrame;
+extern s32 g_MagicDustFrameCount;
 extern SVECTOR g_MagicPillarRot;
 extern VECTOR g_MagicPillarScale;
 extern s32 g_MagicPillarLevel;

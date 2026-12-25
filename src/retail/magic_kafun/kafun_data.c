@@ -21,7 +21,7 @@ static SPRITE_ANIM(1) s_MistAnim = {
     },
 };
 
-s16 g_MagicMouthBone = 8;
+s16 g_MagicSourcePart = PART_MOUTH;
 SpriteRenderDesc g_MagicImpact = {(SpriteAnim*)&s_ImpactAnim, {128, 128, 128, SPRITE_POLY}};
 SpriteRenderDesc g_MagicMist = {(SpriteAnim*)&s_MistAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 s16 g_MagicBeamLevel = 0;

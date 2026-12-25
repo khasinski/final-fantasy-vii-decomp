@@ -61,7 +61,7 @@ void RIBBON_FUNCTION(void) {
     SetTransMatrix(&g_BattleWorldView.m);
     SetFarColor(g_MagicRibbonLooks[RIBBON_LOOK].far.r, g_MagicRibbonLooks[RIBBON_LOOK].far.g,
         g_MagicRibbonLooks[RIBBON_LOOK].far.b);
-    work->color = work->faded = PRIM_WORD(g_MagicRibbonLooks[RIBBON_LOOK].color);
+    work->color.word = work->faded.word = PRIM_WORD(g_MagicRibbonLooks[RIBBON_LOOK].color);
     count = trail->count - 1;
     radius = effect->radius;
     reach = effect->reach;

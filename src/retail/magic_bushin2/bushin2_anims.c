@@ -16,7 +16,7 @@ SPRITE_ANIM(8) g_Bushin2ImpactAnim = {
     },
 };
 
-// g_MagicDustMaxFrame is its number of frames.
+// g_MagicDustFrameCount is its number of frames.
 SPRITE_ANIM(8) g_Bushin2DustAnim = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 832, 0), PALETTE(4)),

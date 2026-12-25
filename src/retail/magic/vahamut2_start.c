@@ -175,16 +175,16 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicDrawSky);
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x28B, 0x28C, 0x28D);
             }
-        } else if ((frame -= 55) < 163) {
+        } else if ((frame -= 55) < BRIGHT_FRAMES - 55) {
             // the dragon comes down and stays
-        } else if ((frame -= 163) < 42) {
+        } else if ((frame -= BRIGHT_FRAMES - 55) < DARKEN_FRAMES) {
             if (frame == 0) {
                 BattleEffectRegister(MagicSpawnEnergyOrbs);
                 BattleEffectRegister(MagicDrawChargeBall);
                 BattleEffectRegister(MagicSpawnRays);
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x28E, 0x28F, 0x290);
             }
-        } else if ((frame -= 42) < 15) {
+        } else if ((frame -= DARKEN_FRAMES) < 15) {
             if (frame == 0) {
                 BattleEffectRegister(MagicDrawBeam);
             }

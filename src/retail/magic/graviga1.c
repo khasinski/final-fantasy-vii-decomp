@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "graviga1.h"
+#include "ball_flight.h"
 #include "model_prims.h"
 
 #define CIRCLE_SPARKS 16
@@ -7,7 +8,6 @@
 
 // Frames of the attack: the stage gets paler, then the shot flies. The rest counts from its launch.
 #define STAGE_FADE_FRAMES 4
-#define SHOT_FRAMES 8
 #define CIRCLES_FRAME 12
 #define HIT_FRAME 15
 
@@ -40,8 +40,6 @@ typedef struct {
 extern BattleSpriteDesc g_MagicGlow;
 extern BattleSpriteDesc g_MagicSpark;
 extern SpriteRenderDesc g_MagicLightning;
-
-void MagicUpdateBall(void);
 
 // The dark glow at the target: grows, stays, then grows on while it fades.
 void MagicDrawGlow(void) {
@@ -287,9 +285,9 @@ void MagicUpdateAttack(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBall)];
         BattleGetPartPosition(effect->caster, FIRST_BONE(effect->caster), &child->pos);
         center = effect->pos;
-        child->velocity.vx = (center.vx - child->pos.vx) / SHOT_FRAMES;
-        child->velocity.vy = (center.vy - child->pos.vy) / SHOT_FRAMES;
-        child->velocity.vz = (center.vz - child->pos.vz) / SHOT_FRAMES;
+        child->velocity.vx = (center.vx - child->pos.vx) / FLIGHT_FRAMES;
+        child->velocity.vy = (center.vy - child->pos.vy) / FLIGHT_FRAMES;
+        child->velocity.vz = (center.vz - child->pos.vz) / FLIGHT_FRAMES;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), SFX_GRAVIDE);
     }
     if (frame == CIRCLES_FRAME) {
@@ -306,7 +304,7 @@ void MagicUpdateAttack(void) {
         child->velocity.vy = 0x400;
         child->velocity.vz = 0;
     }
-    if (frame == SHOT_FRAMES) {
+    if (frame == FLIGHT_FRAMES) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLightning)];
         child->startFrame = 0;
         child->pos = effect->pos;
