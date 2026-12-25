@@ -19,8 +19,12 @@
 
 // Three corners in a row for the next command.
 #define gte_ldcorners(corners)                                                                     \
-    __asm__ volatile("lwc2 $0,0(%0); lwc2 $1,4(%0); lwc2 $2,12(%0);"                               \
-                     "lwc2 $3,16(%0); lwc2 $4,24(%0); lwc2 $5,28(%0)" : : "r"(corners))
+    gte_lwc2(0, corners, 0);                                                                       \
+    gte_lwc2(1, corners, 4);                                                                       \
+    gte_lwc2(2, corners, 12);                                                                      \
+    gte_lwc2(3, corners, 16);                                                                      \
+    gte_lwc2(4, corners, 24);                                                                      \
+    gte_lwc2(5, corners, 28)
 
 // Moves a corner by words. All loads come before the stores, as the loop shows the scheduler.
 #define LOAD_CORNER(from)                                                                          \

@@ -26,12 +26,15 @@
 #define SEA_EDGE (SUB_SEA_HALF - SUB_CELL_SIZE / 2)
 #define SEA_BLEND (SUB_SEMI_TRANS << 24) // the bit for half transparent in the command of a primitive
 
+// A point of SeaWork.
+#define gte_ldpoint(reg0, reg1, work, p)                                                           \
+    gte_lwc2(reg0, work, OFFSET_OF(SeaWork, points[p]));                                           \
+    gte_lwc2(reg1, work, OFFSET_OF(SeaWork, points[p]) + 4)
 // Three points of SeaWork for the next command. With the numbers in place of pointers cc1 keeps no register for them.
 #define gte_ldpoints(work, p0, p1, p2)                                                             \
-    __asm__ volatile("lwc2 $0,%1(%0); lwc2 $1,%1+4(%0); lwc2 $2,%2(%0);"                           \
-                     "lwc2 $3,%2+4(%0); lwc2 $4,%3(%0); lwc2 $5,%3+4(%0)"                          \
-                     : : "r"(work), "i"(OFFSET_OF(SeaWork, points[p0])),                           \
-                         "i"(OFFSET_OF(SeaWork, points[p1])), "i"(OFFSET_OF(SeaWork, points[p2])))
+    gte_ldpoint(0, 1, work, p0);                                                                   \
+    gte_ldpoint(2, 3, work, p1);                                                                   \
+    gte_ldpoint(4, 5, work, p2)
 
 // Keeps the number of a square in the map.
 #define CLAMP_SQUARE(square, last)                                                                 \
