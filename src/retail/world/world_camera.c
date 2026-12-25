@@ -2,7 +2,7 @@
 #include "world_private.h"
 #include <psxsdk/inline_o.h>
 
-#define TILT_ON 0x80 // of the average, which reaches 256
+#define TILT_ON 0x80 // of the average, which reaches 249 when the input stays 1
 #define TILT_DELAY 15 // frames
 #define TILT_STEP 5
 #define TILT_MAX 350
@@ -176,7 +176,7 @@ void WmSetModelTransformMatrix(FieldModel* model, SVECTOR* rotation, MATRIX* m, 
 }
 
 // Tilts the camera when the ground hides the player for a while, and back when it does not. WorldDrawTriangles sets the
-// input for a near triangle across the middle of the screen
+// input for a near triangle around the point 160, 160 of the screen
 void WorldCameraUpdateTilt(void) {
     if (g_WorldState == WORLD_STATE_RUNNING && g_WorldMapId != WORLD_MAP_UNDERWATER) {
         g_WorldTiltAverage = (g_WorldTiltAverage * 7 + (g_WorldTiltInput << 8)) >> 3;

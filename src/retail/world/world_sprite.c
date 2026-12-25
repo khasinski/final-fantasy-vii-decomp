@@ -171,7 +171,7 @@ void WorldSpritesDraw(void) {
     SVECTOR rotation;
     MATRIX flat;
     MATRIX facing;
-    MATRIX turned; // never used
+    MATRIX turned; // computed, but never used
     WorldSprite* sprite;
     s32 dx;
     s32 dy;

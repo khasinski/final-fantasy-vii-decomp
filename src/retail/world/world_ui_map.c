@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The small and the large map in the corner of the screen.
 #include "world_private.h"
+#include <libetc.h>
 #include <psxsdk/inline_o.h>
 
 #define SMALL_SCALE 8 // pixels for a block
@@ -91,7 +92,7 @@ void WmUiMapUpdate(s16 heading) {
             marker->y0 = y + ((g_WorldUiScale * position.vz) >> BLOCK_SHIFT) - 4;
             time = VSync(-1) + i * 4;
             blink = (i ? time >> 1 : time) & 16;
-            time = g_WorldUiScale > SMALL_SCALE ? blink * 2 + 4 : blink + 4;
+            time = g_WorldUiScale > SMALL_SCALE ? blink * 2 + 4 : blink + 4; // from here on v of the picture
             marker->v0 = time;
             addPrim(g_WorldOt, marker);
         }

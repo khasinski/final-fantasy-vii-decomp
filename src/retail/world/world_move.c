@@ -25,6 +25,8 @@ extern s32 g_WorldProbeSide;   // to which the player turns first when the way i
 extern s32 g_WorldProbeFrames; // since the side changed
 extern VECTOR g_WorldPlayerPosition;
 
+void ReadRotMatrix(MATRIX* m);
+void SystemCdromAbortLoading(void);
 void WmQueueBlocksAroundPos(VECTOR* position);
 void WmRequestVisibleChunks(VECTOR* position, s16 angle);
 void WmLoadClosestMapFileBlock(s16 chunkX, s16 chunkZ);
@@ -33,7 +35,7 @@ void WorldChunksFill(void);
 s16 WmGetNumberOfMapToLoad(void);
 void WorldWaitForBlocks(s32 state);
 void WmMovePcEntityByDistance(s32 distance);
-void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle);
+void WorldPlayerMove(VECTOR* start, VECTOR* player, VECTOR* end, s16 angle);
 s32 WorldInputHasNoDelay(void);
 void WorldPlayerMoved(void);
 void WmInitLoadMapFileStruct(void);
@@ -85,14 +87,14 @@ void WmSetMapPosAndNeighbors(WorldProbe* probes, SVECTOR* moved, SVECTOR* turn, 
     PROBE_START(&probes[4], turn->vy);
 }
 
-// Moves the player to the first free place, with the smallest turn, and draws the ground around the camera
-void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
+// Moves the player to the first free place, with the smallest turn, and draws the ground around the player
+void WorldPlayerMove(VECTOR* start, VECTOR* player, VECTOR* end, s16 angle) {
     WorldProbe probes[NUM_SIDES][NUM_DIRECTIONS][NUM_PLACES];
     WorldProbe* waiting[MAX_WAITING];
     SVECTOR moved;
     SVECTOR turn;
     SVECTOR origin;
-    SVECTOR cameraInChunk;
+    SVECTOR playerInChunk;
     SVECTOR centerInChunk;
     VECTOR center;
     MATRIX m;
@@ -138,8 +140,8 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
     moved.vz = distance;
     TransMatrix(&m, start);
     turn.vx = turn.vz = 0;
-    WmExtractLoopCoordsTopBottomParts(camera, &cameraInChunk, &chunkX, &chunkZ);
-    WorldCameraFollow(camera, 0);
+    WmExtractLoopCoordsTopBottomParts(player, &playerInChunk, &chunkX, &chunkZ);
+    WorldCameraFollow(player, 0);
     WorldGetCameraTarget(&center);
     WmExtractLoopCoordsTopBottomParts(&center, &centerInChunk, &x, &z);
     if (x - chunkX > CHUNK_COLUMNS / 2) {
@@ -340,8 +342,8 @@ notLoaded:
     }
     g_WorldProbeFrames++;
 
-    WmExtractLoopCoordsTopBottomParts(camera, &cameraInChunk, &x, &z);
-    WorldFindVisibleChunks(camera, angle, visible);
+    WmExtractLoopCoordsTopBottomParts(player, &playerInChunk, &x, &z);
+    WorldFindVisibleChunks(player, angle, visible);
     previous = NULL;
     chunk = g_WorldChunks;
     while (chunk != NULL) {
