@@ -243,7 +243,7 @@ void dma_execute(s32 channel, void* address, u32 blocks, u32 words, u32 control,
     s32 value;
     u_char mask;
     volatile s32 last;
-    volatile s32* reg;
+    volatile u_long* reg;
 
     for (i = 0; DMA_CHANNELS[channel].chcr & DMA_BUSY; i++) {
         if (i == 0x10000) {
@@ -266,11 +266,11 @@ void dma_execute(s32 channel, void* address, u32 blocks, u32 words, u32 control,
     value = value + 3;
     enable = 1;
     enable = enable << value;
-    reg = (volatile s32*)&DMA_CHANNELS[channel].madr;
+    reg = &DMA_CHANNELS[channel].madr;
     value = *dma_pcr;
     value |= enable;
     *dma_pcr = value;
-    *reg++ = (s32)address;
+    *reg++ = (u_long)address;
     *reg++ = (blocks << 16) | words;
     while (!(*cd_index & 0x40)) {
     }

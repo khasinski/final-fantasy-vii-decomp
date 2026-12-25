@@ -1158,7 +1158,7 @@ s32 CopyDialogToMapName(s16 stringId) {
     return 1;
 }
 
-void SystemMessageSetCharName(s16 battleCharId, s16 stringId) {
+void CopyDialogToCharName(s16 battleCharId, s16 stringId) {
     u8* newName;
     s16 len;
     u8* charName;

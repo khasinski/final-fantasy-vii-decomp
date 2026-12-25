@@ -64,9 +64,9 @@ void FieldBackgroundInitPackets(SPRT_16* sprite16, SPRT* sprite, FieldBgAnimEntr
 
     g_FieldBgSpriteToDrawModeOffset = 0;
     g_FieldBgAnimatedDrawModeCount = 0;
-    record = (*g_FieldTilemap)->data;
-    layer0 = (FieldBgTile16*)((u8*)*g_FieldTilemap + (*g_FieldTilemap)->layer0Offset);
-    texturePages = (u16*)((u8*)*g_FieldTilemap + (*g_FieldTilemap)->texturePageOffset);
+    record = (*g_FieldTilemapP)->data;
+    layer0 = (FieldBgTile16*)((u8*)*g_FieldTilemapP + (*g_FieldTilemapP)->layer0Offset);
+    texturePages = (u16*)((u8*)*g_FieldTilemapP + (*g_FieldTilemapP)->texturePageOffset);
     for (;; record += 3) {
         s32 type = record[0];
         if (type == BG_RECORD_END) {
@@ -91,7 +91,7 @@ void FieldBackgroundInitPackets(SPRT_16* sprite16, SPRT* sprite, FieldBgAnimEntr
     }
     g_FieldBgSpriteToDrawModeOffset = spriteCount - g_FieldBgSpriteToDrawModeOffset;
 
-    layer1 = (FieldBgAnimatedTile16*)((u8*)*g_FieldTilemap + (*g_FieldTilemap)->layer1Offset);
+    layer1 = (FieldBgAnimatedTile16*)((u8*)*g_FieldTilemapP + (*g_FieldTilemapP)->layer1Offset);
     for (;; record += 3) {
         s32 type = record[0];
         if (type == BG_RECORD_END) {
@@ -119,7 +119,7 @@ void FieldBackgroundInitPackets(SPRT_16* sprite16, SPRT* sprite, FieldBgAnimEntr
         }
     }
     g_FieldBg16SpriteCount = spriteCount;
-    g_FieldBgBigTiles = (FieldBgTile*)((u8*)*g_FieldTilemap + (*g_FieldTilemap)->layers23Offset);
+    g_FieldBgBigTiles = (FieldBgTile*)((u8*)*g_FieldTilemapP + (*g_FieldTilemapP)->layers23Offset);
 
     for (;; record += 3) {
         s32 type = record[0];
@@ -190,7 +190,7 @@ void AddBackgroundToRender(FieldRenderData* renderData) {
     s32 depth;
     s16* data;
 
-    data = (*g_FieldTilemap)->data;
+    data = (*g_FieldTilemapP)->data;
 
     while (1) {
         s32 type = data[0];

@@ -10,7 +10,8 @@
 #define ENTITY_NAME_SIZE 8
 #define ENTITY_SCRIPTS_SIZE (SCRIPTS_PER_ENTITY * 2)
 
-#define GET_ENTITY_NAME(entityId) ((char*)g_FieldScripts + sizeof(FieldScriptHeader) + (entityId) * ENTITY_NAME_SIZE)
+typedef char FieldEntityName[ENTITY_NAME_SIZE];
+#define GET_ENTITY_NAME(entityId) (((FieldEntityName*)(g_FieldScripts + 1))[entityId])
 
 // Reads two bytes. The addresses are added as numbers, additions to a pointer do not match.
 #define GET_FIELD_SCRIPT_OFFSET(dst, scriptOffset, entityDataOffset, extrasHeaderSize)                                 \
@@ -120,6 +121,9 @@ enum { ACTION_START, ACTION_RUNNING, ACTION_DONE };
 
 // Animations that every walking model has.
 enum { ANIM_STAND, ANIM_WALK, ANIM_RUN };
+
+// Target slot selector (operand 3) of the ccanm opcode.
+enum { CCANM_IDLE, CCANM_WALK, CCANM_RUN };
 
 // g_EntitySplitJoinState
 enum { SPLIT_JOIN_NONE, SPLIT_JOIN_MOVE, SPLIT_JOIN_TURN, SPLIT_JOIN_DONE };
@@ -341,7 +345,7 @@ enum { FILE_DAT, FILE_MIM, FILE_BSX };
 #define FIELD_LOAD_BUFFER_SIZE 0x4E000
 
 extern u8* g_FieldModelDataEnd;
-extern FieldTilemap** g_FieldTilemap;
+extern FieldTilemap** g_FieldTilemapP;
 extern FieldCamera* g_FieldCamera;
 extern FieldCamera** g_FieldCameraP;
 extern u32 g_FieldFileInfo[]; // sector and size of the three files of each map
@@ -492,7 +496,7 @@ void FieldDialogSetWindowHeight(s16 window, s16 height);
 s32 FieldDialogMessageUpdateStates(u8 window, u8 message);
 s32 FieldDialogAskUpdateStates(u8 window, u8 message, u8 first, u8 last, s16* selectedLine);
 s32 CopyDialogToMapName(s16 stringId);
-void SystemMessageSetCharName(s16 battleCharId, s16 stringId);
+void CopyDialogToCharName(s16 battleCharId, s16 stringId);
 
 // field_debug.c
 void FieldDebugInitBuffers(void);
@@ -547,7 +551,7 @@ extern FieldTriggers** g_FieldTriggersP;
 extern FieldScriptHeader** g_FieldScriptsP;
 extern u8 g_RandomTableStep;
 extern u8 g_RandomTableIndex;
-extern s8 g_DebugLastActor;
+extern s8 g_DebugLastActor; // only written
 extern u8 g_EncounterRandomIndex;
 extern s16 g_PrevEncounterId;
 

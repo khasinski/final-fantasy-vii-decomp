@@ -24,7 +24,7 @@ extern s32 g_WorldEnterHeld; // frames for which the button is held
 void WorldSetBoarding(s32 boarding);
 void WorldEffectStartGrowing(void);
 s16 WmGetPcEntityTotalRot(void);
-void WmUnlinkPcEntityFromAll(void);
+void WorldPlayerFree(void);
 void WorldPlayerRemoveRider(void);
 void WmSetCollidingActorAsActiveEntity(void);
 s32 WorldIsBeforeAirship(void);
@@ -107,7 +107,7 @@ void WorldPlayerBoard(void) {
             return;
         }
         WorldPlayerRemoveRider();
-        WmUnlinkPcEntityFromAll();
+        WorldPlayerFree();
         WmSetActiveEntityAsPcEntity();
         switch (WmGetModelIdFromPcEntity()) {
         case MODEL_HIGHWIND:

@@ -488,7 +488,7 @@ void WorldTrackArrive(s32 index) {
     WmSetActiveEntityWithModelId(GET_TRACK_MODEL(index));
     switch (g_WorldTrackEvent) {
     case TRACK_EVENT_CHOCOBO:
-        WmUnlinkActiveEntityFromAll();
+        WorldActiveActorFree();
         g_WorldTrackEvent = TRACK_EVENT_NONE;
         break;
     case TRACK_EVENT_ARRIVES:
@@ -501,7 +501,7 @@ void WorldTrackArrive(s32 index) {
         break;
     case TRACK_EVENT_LEAVES:
         WorldActorRemoveRider();
-        WmUnlinkActiveEntityFromAll();
+        WorldActiveActorFree();
         break;
     }
 }

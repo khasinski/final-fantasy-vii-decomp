@@ -49,7 +49,7 @@ void WmCreateSkyboxOverlayRenderBuffers(void) {
 
 POLY_G4* WmGetSkyboxOverlayCurrRenderBuffer(void) { return &g_WorldSky[WmGetCurrRenderBufferId()]; }
 
-DR_MODE* WmGetSkyboxOverlayCurrTextureSettingBuffer(void) { return &g_WorldSkyModes[WmGetCurrRenderBufferId()]; }
+DR_MODE* WorldGetSkyDrawMode(void) { return &g_WorldSkyModes[WmGetCurrRenderBufferId()]; }
 
 s32 WorldGetHorizonY(void) { return g_WorldHorizonY; }
 

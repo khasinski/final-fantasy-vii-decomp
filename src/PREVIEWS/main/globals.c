@@ -167,7 +167,7 @@ s16 g_CameraScrollEnabled;
 FieldTriggers** g_FieldTriggersP;
 s16 g_CameraScrollNumSteps;
 FieldEncounters** g_FieldEncountersP;
-FieldTilemap** g_FieldTilemap;
+FieldTilemap** g_FieldTilemapP;
 
 // Sound
 s32 g_AkaoMusicSlot;

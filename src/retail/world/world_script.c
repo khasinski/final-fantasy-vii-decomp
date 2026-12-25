@@ -157,7 +157,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
             WmInsertInEntityStructList();
             WmInitActiveEntityStruct(value);
         }
-        g_WorldActiveActor->riding = actor;
+        g_WorldActiveActor->rider = actor;
         g_WorldActiveActor->flags |= ACTOR_VISIBLE;
         break;
     case SCRIPT_SET_PLAYER:
@@ -280,7 +280,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         }
         break;
     case SCRIPT_REMOVE_ACTOR:
-        WmUnlinkActiveEntityFromAll();
+        WorldActiveActorFree();
         break;
     case SCRIPT_SHOW_ACTOR:
         g_WorldActiveActor->flags &= ~ACTOR_HIDDEN;

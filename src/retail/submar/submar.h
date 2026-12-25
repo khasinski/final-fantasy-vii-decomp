@@ -439,8 +439,8 @@ typedef struct {
 typedef struct {
     /* 0x0 */ s16 x[2];
     /* 0x4 */ s16 y[2];
-    /* 0x8 */ s16 shakenX; // what the shaking adds now
-    /* 0xA */ s16 shakenY;
+    /* 0x8 */ s16 shakeX; // what the shaking adds now
+    /* 0xA */ s16 shakeY;
 } SubScreen;
 
 // Times in frames of the screen, but for seconds and minutes: both are the whole time that has passed.

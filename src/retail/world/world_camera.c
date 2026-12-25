@@ -25,7 +25,7 @@ void WorldSetPlayerDirection(s16 direction) {
 s32 WorldInputHasNoDelay(void) { return !g_WorldInputDelay; }
 
 // The middle of the screen, the distances of the screen and the camera, and the fog follow the height of the vehicle
-void UpdateFogRanges(void) {
+void WorldUpdateCameraAndFog(void) {
     s32 level;
 
     if (g_WorldCameraPreviousView == VIEW_HIGH) {
@@ -81,7 +81,7 @@ s16 WmUpdateCameraTransition(void) {
             } else if (g_WorldRise > RISE_MAX) {
                 g_WorldRise = RISE_MAX;
             }
-            UpdateFogRanges();
+            WorldUpdateCameraAndFog();
             WmGetPosFromPcEntity(&position);
             WmGetPos2FromPcEntity(&previous);
             ground = WmGetPcEntityOriginalY();
