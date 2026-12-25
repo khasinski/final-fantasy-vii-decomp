@@ -87,8 +87,8 @@ void BattleResultsMain(void) {
     }
     // The Transform of Cait Sith has merged the party into one unit. Each of the merged members gets an equal share of
     // the HP and MP that are left.
-    if (g_BattleWork.reviveMask) {
-        numMerged = SysCountActiveBits(g_BattleWork.reviveMask);
+    if (g_BattleWork.mergedPartyMask) {
+        numMerged = SysCountActiveBits(g_BattleWork.mergedPartyMask);
         numPresent = 0;
         for (i = 0; i < START_ENEMY; i++) {
             if (g_BattleState.combatant[i].actorId != -1) {
@@ -100,7 +100,7 @@ void BattleResultsMain(void) {
         hp /= numMerged;
         mp /= numMerged;
         if (numPresent == 0) {
-            g_BattleWork.reviveMask = 0;
+            g_BattleWork.mergedPartyMask = 0;
         }
     }
     // from here on `flags` has bits of BattleEndFlags and of BattleEventType, which do not collide
@@ -272,7 +272,7 @@ void BattleResultsMain(void) {
     }
 }
 
-// Writes the party back to the save data. sharedHp and sharedMp are for the members in reviveMask.
+// Writes the party back to the save data. sharedHp and sharedMp are for the members in mergedPartyMask.
 static void CommitBattleResults(s32 sharedHp, s32 sharedMp) {
     SavePartyMember* c;
     SavePartyMember* src;
@@ -301,7 +301,7 @@ static void CommitBattleResults(s32 sharedHp, s32 sharedMp) {
         hp = g_BattleState.combatant[unitSlot].curHP;
         mp = g_BattleState.combatant[unitSlot].curMP;
         id = g_BattlePartyIDs[unitSlot];
-        if ((g_BattleWork.reviveMask >> unitSlot) & 1) {
+        if ((g_BattleWork.mergedPartyMask >> unitSlot) & 1) {
             hp = sharedHp;
             mp = sharedMp;
         }

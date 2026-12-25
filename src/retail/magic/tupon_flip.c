@@ -48,7 +48,7 @@ void MagicFlipWorld(void) {
             }
         }
     }
-    if (g_BattleModels[EFFECT_MODEL_SLOT].pCameraMatrix == &g_BattleWorldView.m) {
+    if (g_BattleModels[EFFECT_MODEL_SLOT].parentMatrix == &g_BattleWorldView.m) {
         g_BattleModels[EFFECT_MODEL_SLOT].rootRot.vx = g_MagicFlipWork->rot.vx = -g_BattleWorldView.rot.vx;
         g_MagicFlipWork->rot.vy = g_MagicFlipWork->rot.vz = 0;
         RotMatrixYXZ(&g_MagicFlipWork->rot, &g_MagicFlipWork->mat);

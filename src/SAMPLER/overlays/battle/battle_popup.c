@@ -160,8 +160,8 @@ static void BattleDamagePopupStep(s32 slotIndex) {
             slot->id = -1;
             return;
         }
-        SetRotMatrix(&g_BattleModels[slot->actor].stageMatrix);
-        SetTransMatrix(&g_BattleModels[slot->actor].stageMatrix);
+        SetRotMatrix(&g_BattleModels[slot->actor].rootMatrix);
+        SetTransMatrix(&g_BattleModels[slot->actor].rootMatrix);
         pos.vy = slot->height;
         SCRATCH_S32(4) = RotTransPers(&pos, &SCRATCH_S32(1), &SCRATCH_S32(2), &SCRATCH_S32(3)) >> 11;
         slot->screenX = SCRATCH_S32(1);

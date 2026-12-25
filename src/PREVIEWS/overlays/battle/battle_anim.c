@@ -1682,14 +1682,14 @@ void BattleGetWeaponBoneNumAndInitBones(s16* count, u16* data, s16 actor) {
 }
 
 static s32 BattleModelReadAnimIntoMatrix(s16 actor, s16 numBones, u8* anim) {
-    g_BattleModels[actor].animInProgress = BattleModelReadAnimStream(
-        g_BattleModels[actor].boneTransforms, g_BattleModels[actor].animInProgress, numBones, anim);
-    return g_BattleModels[actor].animInProgress == 0;
+    g_BattleModels[actor].animBitPos = BattleModelReadAnimStream(
+        g_BattleModels[actor].boneTransforms, g_BattleModels[actor].animBitPos, numBones, anim);
+    return g_BattleModels[actor].animBitPos == 0;
 }
 
 static void BattleWeaponReadAnimIntoMatrix(s16 actor, s16 numBones, u8* anim) {
-    g_BattleWeaponModels[actor].animInProgress = BattleModelReadAnimStream(
-        g_BattleWeaponModels[actor].bones, g_BattleWeaponModels[actor].animInProgress, numBones, anim);
+    g_BattleWeaponModels[actor].animBitPos = BattleModelReadAnimStream(
+        g_BattleWeaponModels[actor].bones, g_BattleWeaponModels[actor].animBitPos, numBones, anim);
 }
 
 #define READ_U8() (work->script[g_BattleModels[actor].scriptPc++])
@@ -1763,10 +1763,10 @@ u8* data;
                     work->op = work->script[g_BattleModels[actor].scriptPc];
                     if (work->op == ANIM_OP_IDLE) {
                         g_BattleModels[actor].scriptPc = 0;
-                        g_BattleWeaponModels[actor].animInProgress = 0;
-                        g_BattleModels[actor].scriptWaitFrames = g_BattleModels[actor].animInProgress =
+                        g_BattleWeaponModels[actor].animBitPos = 0;
+                        g_BattleModels[actor].scriptWaitFrames = g_BattleModels[actor].animBitPos =
                             g_BattleActorStates[actor].animFrames = 0;
-                        g_BattleModels[actor].nextAnimId = work->script[0];
+                        g_BattleModels[actor].animClipId = work->script[0];
                         g_BattleModels[actor].animId = g_BattleIdleAnimIds[actor];
                         work->script = scripts[g_BattleModels[actor].animId];
                         BattleResetUnitAnimScript(actor);
@@ -1802,10 +1802,10 @@ u8* data;
             }
             case ANIM_OP_PLAY_RANDOM_START:
                 g_BattleModels[actor].scriptPc++;
-                g_BattleModels[actor].nextAnimId = READ_U8();
-                g_BattleModels[actor].animInProgress = 0;
+                g_BattleModels[actor].animClipId = READ_U8();
+                g_BattleModels[actor].animBitPos = 0;
                 g_BattleActorStates[actor].animFrames = 0;
-                g_BattleWeaponModels[actor].animInProgress = 0;
+                g_BattleWeaponModels[actor].animBitPos = 0;
                 g_BattleRandomAnimStart += 3;
                 SCRATCH_S32(0) = g_BattleRandomAnimStart & 0xF;
                 for (i = 0; i < SCRATCH_S32(0); i++) {
@@ -2703,9 +2703,9 @@ u8* data;
                 g_BattleCameraHeld = 0;
                 break;
             case ANIM_OP_RESUME_ANIM:
-                g_BattleModels[actor].nextAnimId = READ_U8();
-                g_BattleModels[actor].animInProgress = 0;
-                g_BattleWeaponModels[actor].animInProgress = 0;
+                g_BattleModels[actor].animClipId = READ_U8();
+                g_BattleModels[actor].animBitPos = 0;
+                g_BattleWeaponModels[actor].animBitPos = 0;
                 if (g_BattleActorStates[actor].animFrames != 0) {
                     for (i = 0; i < g_BattleActorStates[actor].animFrames; i++) {
                         BattleReadUnitAnimFrame(actor, anims, data);
@@ -2715,9 +2715,9 @@ u8* data;
                 break;
             case ANIM_OP_RESUME_ANIM_CAMERA:
                 BattleDetachedRegister(BattleHoldCameraTick);
-                g_BattleModels[actor].nextAnimId = READ_U8();
-                g_BattleModels[actor].animInProgress = 0;
-                g_BattleWeaponModels[actor].animInProgress = 0;
+                g_BattleModels[actor].animClipId = READ_U8();
+                g_BattleModels[actor].animBitPos = 0;
+                g_BattleWeaponModels[actor].animBitPos = 0;
                 if (g_BattleActorStates[actor].animFrames != 0) {
                     for (i = 0; i < g_BattleActorStates[actor].animFrames; i++) {
                         BattleReadUnitAnimFrame(actor, anims, data);
@@ -2730,10 +2730,10 @@ u8* data;
             case ANIM_OP_NOP:
                 break;
             default:
-                g_BattleModels[actor].nextAnimId = work->op;
-                g_BattleModels[actor].animInProgress = 0;
+                g_BattleModels[actor].animClipId = work->op;
+                g_BattleModels[actor].animBitPos = 0;
                 g_BattleActorStates[actor].animFrames = 0;
-                g_BattleWeaponModels[actor].animInProgress = 0;
+                g_BattleWeaponModels[actor].animBitPos = 0;
                 work->run = 0;
                 break;
             }
@@ -2759,8 +2759,8 @@ u8* data;
                 }
                 break;
             case ANIM_SPEED_STOPPED:
-                g_BattleModels[actor].animInProgress = 0;
-                g_BattleWeaponModels[actor].animInProgress = 0;
+                g_BattleModels[actor].animBitPos = 0;
+                g_BattleWeaponModels[actor].animBitPos = 0;
                 BattleReadUnitAnimFrame(actor, anims, data);
                 break;
             }
@@ -2771,16 +2771,16 @@ u8* data;
 // Reads the current animation frame of a unit and of its weapon, if it has one.
 void BattleReadUnitAnimFrame(s16 actor, s32* anims, u8* data) {
     g_BattleModels[actor].scriptEnabled = BattleModelReadAnimIntoMatrix(actor, g_BattleModels[actor].numBones,
-                                                                        data + anims[g_BattleModels[actor].nextAnimId]);
+                                                                        data + anims[g_BattleModels[actor].animClipId]);
     if (actor < START_ENEMY) {
         if (g_BattleModels[actor].deathType & DEATH_TYPE_HAS_WEAPON) {
             BattleWeaponReadAnimIntoMatrix(actor, g_BattleWeaponModels[actor].numBones,
-                                           data + anims[g_BattleModels[actor].nextAnimId + PLAYER_WEAPON_ANIMS]);
+                                           data + anims[g_BattleModels[actor].animClipId + PLAYER_WEAPON_ANIMS]);
         }
     } else {
         if (g_BattleModels[actor].deathType & DEATH_TYPE_HAS_WEAPON) {
             BattleWeaponReadAnimIntoMatrix(actor, g_BattleWeaponModels[actor].numBones,
-                                           data + anims[g_BattleModels[actor].nextAnimId + ENEMY_WEAPON_ANIMS]);
+                                           data + anims[g_BattleModels[actor].animClipId + ENEMY_WEAPON_ANIMS]);
         }
     }
 }
@@ -3169,7 +3169,7 @@ void BattleApplyImpactReaction(void) {
     attacker = g_BattleEffectSlots[g_BattleEffectCursor].impact.attacker;
     target = g_BattleEffectSlots[g_BattleEffectCursor].impact.target;
     if (attacker != target) {
-        if (g_BattleModels[target].queuedActionId == ANIM_NO_REACTION) {
+        if (g_BattleModels[target].hurtAnimId == ANIM_NO_REACTION) {
             if (target >= START_ENEMY) {
                 if (g_BattleSequenceImpact == 0) {
                     cond = (g_BattleKilledTargetMask >> target) & 1;
@@ -3193,7 +3193,7 @@ void BattleApplyImpactReaction(void) {
                 g_BattleData.actors[START_ENEMY].idleActionId = 5;
             } else {
                 g_BattleModels[g_BattleEffectSlots[g_BattleEffectCursor].impact.target].animId =
-                    g_BattleModels[g_BattleEffectSlots[g_BattleEffectCursor].impact.target].queuedActionId;
+                    g_BattleModels[g_BattleEffectSlots[g_BattleEffectCursor].impact.target].hurtAnimId;
             }
             g_BattleActorStates[g_BattleEffectSlots[g_BattleEffectCursor].impact.target].flags |= ACTOR_HURT;
             g_BattleModels[g_BattleEffectSlots[g_BattleEffectCursor].impact.target].animControlFlags |=
@@ -3209,7 +3209,7 @@ void BattleApplyImpactReaction(void) {
         }
     } else if ((g_BattleKilledTargetMask >> attacker) & 1) {
         if (attacker >= START_ENEMY) {
-            g_BattleModels[attacker].animId = g_BattleModels[attacker].queuedActionId;
+            g_BattleModels[attacker].animId = g_BattleModels[attacker].hurtAnimId;
             g_BattleModels[g_BattleEffectSlots[g_BattleEffectCursor].impact.target].animControlFlags |=
                 ANIM_CTRL_RESTART;
             g_BattleActorStates[g_BattleEffectSlots[g_BattleEffectCursor].impact.target].flags |= ACTOR_HURT;

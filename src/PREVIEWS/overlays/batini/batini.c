@@ -321,7 +321,7 @@ static void BattleInitPlayer(void) {
             turn->formationIndex = 0xFF;
             g_BattleData.actors[i].charId = charId;
             unit->actorId = charId;
-            unit->formationIndex = charId + 0x10;
+            unit->unitLetterIndex = charId + 0x10;
             unit->level = member->level;
             unit->idleActionOverride = 0;
             unit->evadeActionId = 8;
@@ -985,14 +985,14 @@ void BattleInitEnemyUnits(void) {
             turn->accessoryEffectId = -1;
             turn->successorSlot = -1;
             turn->formationIndex = -1;
-            turn->statusProtectionMask = ~enemy->statusImmunities;
+            turn->statusProtectionMask = ~enemy->statusVulnerabilityMask;
 
             g_BattleState.enemyUnitMask |= 1 << (i + START_ENEMY);
 
-            unit->formationIndex = 0;
+            unit->unitLetterIndex = 0;
             for (j = 0; j < i; j++) {
                 if (g_BattleState.combatant[j + START_ENEMY].enemyId == unit->enemyId) {
-                    unit->formationIndex++;
+                    unit->unitLetterIndex++;
                 }
             }
 
@@ -1035,7 +1035,7 @@ void BattleInitEnemyUnits(void) {
     // byte in front of the counters.
     for (i = 0; i < NUM_ENEMY; i++) {
         if (g_BattleWork.enemyTypeCount[g_BattleData.activeEncounter.formation[i].enemyTypeIndex] >= 2) {
-            g_BattleWork.turn[i + START_ENEMY].formationIndex = g_BattleState.combatant[i + START_ENEMY].formationIndex;
+            g_BattleWork.turn[i + START_ENEMY].formationIndex = g_BattleState.combatant[i + START_ENEMY].unitLetterIndex;
         }
     }
 }
@@ -1098,7 +1098,7 @@ static void BattleInitLoadSceneData(s32 sceneID, void (*cb)(void)) {
     SysMemCopy32(&g_BattleWork.attackIDs, scene.attackIDs, sizeof(scene.attackIDs));
     SysMemCopy32(&g_BattleWork.attackNames, &scene.attackNames, sizeof(scene.attackNames));
     SysMemCopy32(&g_BattleWork.formationAI, &scene.formationAI, sizeof(scene.formationAI));
-    SysMemCopy32(&g_BattleWork.aiScriptBuffer, &scene.script, sizeof(scene.script));
+    SysMemCopy32(&g_BattleWork.aiScriptBuffer, &scene.aiScriptBuffer, sizeof(scene.aiScriptBuffer));
     if ((g_BattleData.flags & EVENT_BATTLE_PREEMPTIVE) &&
         (g_BattleData.activeEncounter.setup.flags & SETUP_CAN_PREEMPT)) {
         if (g_BattleData.activeEncounter.setup.type == SETUP_DEFAULT) {

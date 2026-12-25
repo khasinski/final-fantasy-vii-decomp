@@ -127,7 +127,7 @@ typedef struct {
 } CameraPos;
 typedef struct {
     CameraPos start;
-    CameraPos direction;
+    CameraPos target;
 } CameraPlacement;
 
 typedef struct {
@@ -272,7 +272,7 @@ typedef struct {
 
 // A weapon file has a single bone.
 typedef struct {
-    s32 animInProgress;
+    s32 animBitPos;
     s32* boneModels[1];
     BattleModelSub bones[1];
     s16 numBones;
@@ -300,12 +300,12 @@ enum BattleModelDeathType {
 typedef struct {
     s16 modelId;
     s16 animId;
-    s16 queuedActionId;
+    s16 hurtAnimId;
     s16 scale;
     u16 shadowScaleX;
     u16 shadowScaleZ;
     u16 shadowOffsetZ;
-    s16 nextAnimId;
+    s16 animClipId;
     s16 numBones;
     s16 collisionRadius;
     s16 blendAlpha;
@@ -330,12 +330,12 @@ typedef struct {
     u8 scriptWaitFrames;
     u8 animControlFlags;
     u8 boneFlags[53];
-    s32 animInProgress;
+    s32 animBitPos;
     s32* boneModels[50];
-    MATRIX stageMatrix;
+    MATRIX rootMatrix;
     SVECTOR rootRot;
     SVECTOR rootTrans;
-    MATRIX* pCameraMatrix;
+    MATRIX* parentMatrix;
     BattleModelSub boneTransforms[50];
 } BattleModel;
 

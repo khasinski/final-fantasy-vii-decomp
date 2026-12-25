@@ -125,19 +125,19 @@ s16 actor;
 
 static s32 BattleModelReadAnimIntoMatrix(s16 actor, s16 numBones, u8* anim) {
     if (actor == EFFECT_MODEL_SLOT) {
-        g_BattleModels[EFFECT_MODEL_SLOT].animInProgress =
+        g_BattleModels[EFFECT_MODEL_SLOT].animBitPos =
             BattleModelReadPackedAnimStream(g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms,
-                                            g_BattleModels[EFFECT_MODEL_SLOT].animInProgress, numBones, anim);
+                                            g_BattleModels[EFFECT_MODEL_SLOT].animBitPos, numBones, anim);
     } else {
-        g_BattleModels[actor].animInProgress = BattleModelReadAnimStream(
-            g_BattleModels[actor].boneTransforms, g_BattleModels[actor].animInProgress, numBones, anim);
+        g_BattleModels[actor].animBitPos = BattleModelReadAnimStream(
+            g_BattleModels[actor].boneTransforms, g_BattleModels[actor].animBitPos, numBones, anim);
     }
-    return g_BattleModels[actor].animInProgress == 0;
+    return g_BattleModels[actor].animBitPos == 0;
 }
 
 static void BattleWeaponReadAnimIntoMatrix(s16 actor, s16 numBones, u8* anim) {
-    g_BattleWeaponModels[actor].animInProgress = BattleModelReadAnimStream(
-        g_BattleWeaponModels[actor].bones, g_BattleWeaponModels[actor].animInProgress, numBones, anim);
+    g_BattleWeaponModels[actor].animBitPos = BattleModelReadAnimStream(
+        g_BattleWeaponModels[actor].bones, g_BattleWeaponModels[actor].animBitPos, numBones, anim);
 }
 
 #define READ_U8() (work->script[g_BattleModels[actor].scriptPc++])
@@ -173,10 +173,10 @@ u8* data;
                     work->op = work->script[g_BattleModels[actor].scriptPc];
                     if (work->op == ANIM_OP_IDLE) {
                         g_BattleModels[actor].scriptPc = 0;
-                        g_BattleWeaponModels[actor].animInProgress = 0;
-                        g_BattleModels[actor].animInProgress = 0;
+                        g_BattleWeaponModels[actor].animBitPos = 0;
+                        g_BattleModels[actor].animBitPos = 0;
                         g_BattleModels[actor].scriptWaitFrames = 0;
-                        g_BattleModels[actor].nextAnimId = work->script[0];
+                        g_BattleModels[actor].animClipId = work->script[0];
                         if (actor < START_ENEMY) {
                             g_BattleModels[actor].animId = g_BattleIdleAnimIds[actor];
                             work->script = scripts[g_BattleModels[actor].animId];
@@ -354,9 +354,9 @@ u8* data;
                 g_BattleDetachedSlots[work->a1.slot].delay.argument = SCRATCH_S32(1);
                 break;
             case ANIM_OP_QUEUED_ANIM:
-                g_BattleModels[actor].nextAnimId = g_BattleModels[actor].queuedActionId;
-                g_BattleModels[actor].animInProgress = 0;
-                g_BattleWeaponModels[actor].animInProgress = 0;
+                g_BattleModels[actor].animClipId = g_BattleModels[actor].hurtAnimId;
+                g_BattleModels[actor].animBitPos = 0;
+                g_BattleWeaponModels[actor].animBitPos = 0;
                 work->run = 0;
                 break;
             case ANIM_OP_END_2:
@@ -546,22 +546,22 @@ u8* data;
                         return;
                     }
                 }
-                g_BattleModels[actor].nextAnimId = work->op;
-                g_BattleModels[actor].animInProgress = 0;
-                g_BattleWeaponModels[actor].animInProgress = 0;
+                g_BattleModels[actor].animClipId = work->op;
+                g_BattleModels[actor].animBitPos = 0;
+                g_BattleWeaponModels[actor].animBitPos = 0;
                 work->run = 0;
                 break;
             }
         }
     }
     g_BattleModels[actor].scriptEnabled = BattleModelReadAnimIntoMatrix(actor, g_BattleModels[actor].numBones,
-                                                                        data + anims[g_BattleModels[actor].nextAnimId]);
+                                                                        data + anims[g_BattleModels[actor].animClipId]);
     if (actor < START_ENEMY) {
         BattleWeaponReadAnimIntoMatrix(actor, g_BattleWeaponModels[actor].numBones,
-                                       data + anims[g_BattleModels[actor].nextAnimId + PLAYER_WEAPON_ANIMS]);
+                                       data + anims[g_BattleModels[actor].animClipId + PLAYER_WEAPON_ANIMS]);
     } else if (g_BattleModels[actor].deathType & DEATH_TYPE_HAS_WEAPON) {
         BattleWeaponReadAnimIntoMatrix(actor, g_BattleWeaponModels[actor].numBones,
-                                       data + anims[g_BattleModels[actor].nextAnimId + ENEMY_WEAPON_ANIMS]);
+                                       data + anims[g_BattleModels[actor].animClipId + ENEMY_WEAPON_ANIMS]);
     }
 }
 
@@ -621,7 +621,7 @@ void BattleImpactTick(void) {
             if ((g_BattleEffectSlots[g_BattleEffectCursor].impact.damageFlags & DAMAGE_HEAL) && target < START_ENEMY) {
                 g_BattleModels[target].animId = g_BattleIdleAnimIds[target];
             } else {
-                g_BattleModels[target].animId = g_BattleModels[target].queuedActionId;
+                g_BattleModels[target].animId = g_BattleModels[target].hurtAnimId;
             }
             g_BattleModels[g_BattleEffectSlots[g_BattleEffectCursor].impact.target].animControlFlags |=
                 ANIM_CTRL_RESTART;
