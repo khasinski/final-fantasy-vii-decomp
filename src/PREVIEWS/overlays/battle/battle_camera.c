@@ -359,9 +359,9 @@ static void CopyCameraStartEndFromBattleSetup(void) {
     g_BattleCameraPos.vx = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].start.x;
     g_BattleCameraPos.vy = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].start.y;
     g_BattleCameraPos.vz = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].start.z;
-    g_BattleCameraTarget.vx = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].direction.x;
-    g_BattleCameraTarget.vy = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].direction.y;
-    g_BattleCameraTarget.vz = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].direction.z;
+    g_BattleCameraTarget.vx = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].target.x;
+    g_BattleCameraTarget.vy = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].target.y;
+    g_BattleCameraTarget.vz = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].target.z;
 }
 
 // The three variants of every script run side by side; one of them is shown.
@@ -927,17 +927,17 @@ static void BattleExecuteCameraTargetScript(u8 variant, s16 attackEffectId, s16 
             break;
         case CAM_TARGET_SET_PLACEMENT:
             g_BattleCameraTargetStates[variant].x =
-                g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].direction.x;
+                g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].target.x;
             g_BattleCameraTargetStates[variant].y =
-                g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].direction.y;
+                g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].target.y;
             g_BattleCameraTargetStates[variant].z =
-                g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].direction.z;
+                g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].target.z;
             break;
         case CAM_TARGET_MOVE_TO_PLACEMENT:
             slot = &g_BattleCameraSlots[BattleCameraRegister(BattleCameraTargetMoveTick)].move;
-            slot->toX = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].direction.x;
-            slot->toY = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].direction.y;
-            slot->toZ = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].direction.z;
+            slot->toX = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].target.x;
+            slot->toY = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].target.y;
+            slot->toZ = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].target.z;
             slot->framesLeft = NEXT_TARGET_BYTE;
             slot->fromX = g_BattleCameraTargetStates[variant].x;
             slot->fromY = g_BattleCameraTargetStates[variant].y;
@@ -1327,13 +1327,13 @@ static void BattleCameraReturnToDefault(void) {
         dz = (g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].start.z - g_BattleCameraPos.vz) / 2;
         g_BattleCameraPosStates[CAMERA_VARIANT_RETURN].z = g_BattleCameraPos.vz + dz;
         targetDx =
-            (g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].direction.x - g_BattleCameraTarget.vx) / 2;
+            (g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].target.x - g_BattleCameraTarget.vx) / 2;
         g_BattleCameraTargetStates[CAMERA_VARIANT_RETURN].x = g_BattleCameraTarget.vx + targetDx;
         targetDy =
-            (g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].direction.y - g_BattleCameraTarget.vy) / 2;
+            (g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].target.y - g_BattleCameraTarget.vy) / 2;
         g_BattleCameraTargetStates[CAMERA_VARIANT_RETURN].y = g_BattleCameraTarget.vy + targetDy;
         targetDz =
-            (g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].direction.z - g_BattleCameraTarget.vz) / 2;
+            (g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].target.z - g_BattleCameraTarget.vz) / 2;
         g_BattleCameraTargetStates[CAMERA_VARIANT_RETURN].z = g_BattleCameraTarget.vz + targetDz;
         if (dx == 0 && dy == 0 && dz == 0 && targetDx == 0 && targetDy == 0 && targetDz == 0) {
             g_BattleCameraReturning = 0;

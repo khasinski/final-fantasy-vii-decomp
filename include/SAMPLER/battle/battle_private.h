@@ -910,7 +910,7 @@ enum BattleStageType {
 #define STAGE_MODEL(index) (g_BattleStage.bytes + g_BattleStage.header.offsets[index])
 
 // The root matrix, rotation, translation and parent of a model seen as one more bone
-#define MODEL_ROOT(model) ((BattleModelSub*)&(model).stageMatrix)
+#define MODEL_ROOT(model) ((BattleModelSub*)&(model).rootMatrix)
 
 #define SCRATCH_S32(index) (*(s32*)getScratchAddr(index))
 #define SCRATCH_VECTOR ((VECTOR*)getScratchAddr(0))

@@ -432,7 +432,7 @@ static void BattlePlayerModelsUpdateBonesPos(void) {
     }
     for (i = 0; i < NUM_PARTY; i++) {
         BattleUnitInitBonesAndMatrixes(i, MODEL_FILE_PART(i, g_BattleModelFiles[i].header.skeletonOffset));
-        BattleBoneSetParentMatrix(&g_BattleModels[i].stageMatrix, g_BattleWeaponModels[i].bones);
+        BattleBoneSetParentMatrix(&g_BattleModels[i].rootMatrix, g_BattleWeaponModels[i].bones);
         BattleGetWeaponBoneNumAndInitBones(
             &g_BattleWeaponModels[i].numBones,
             (u16*)(g_BattlePlayerWeaponData[i].table.offsets[0] + (u32)&g_BattlePlayerWeaponData[i]), i);
@@ -472,9 +472,9 @@ static void BattlePlayerModelsUpdateBonesPos(void) {
     g_BattleModels[0].clutOffset = 0;
     g_BattleModels[1].clutOffset = 3 * CLUT_ROW;
     g_BattleModels[2].clutOffset = 6 * CLUT_ROW;
-    BattleBoneSetParentMatrix(&g_BattleModels[0].stageMatrix, &g_BattleModels[0].boneTransforms[CURSOR_BONE]);
-    BattleBoneSetParentMatrix(&g_BattleModels[1].stageMatrix, &g_BattleModels[1].boneTransforms[CURSOR_BONE]);
-    BattleBoneSetParentMatrix(&g_BattleModels[2].stageMatrix, &g_BattleModels[2].boneTransforms[CURSOR_BONE]);
+    BattleBoneSetParentMatrix(&g_BattleModels[0].rootMatrix, &g_BattleModels[0].boneTransforms[CURSOR_BONE]);
+    BattleBoneSetParentMatrix(&g_BattleModels[1].rootMatrix, &g_BattleModels[1].boneTransforms[CURSOR_BONE]);
+    BattleBoneSetParentMatrix(&g_BattleModels[2].rootMatrix, &g_BattleModels[2].boneTransforms[CURSOR_BONE]);
     for (i = 0; i < NUM_PARTY; i++) {
         g_BattleIdleAnimIds[i] = g_BattleData.actors[i].idleAnimId;
     }
@@ -514,7 +514,7 @@ void BattleParseEnemyModels(void) {
         g_BattleModels[i].shadowOffsetZ = settings->settings[2];
         g_BattleModels[i].modelId = settings->modelId;
         if (g_BattleModels[i].deathType & DEATH_TYPE_HAS_WEAPON) {
-            BattleBoneSetParentMatrix(&g_BattleModels[i].stageMatrix, g_BattleWeaponModels[i].bones);
+            BattleBoneSetParentMatrix(&g_BattleModels[i].rootMatrix, g_BattleWeaponModels[i].bones);
             BattleGetWeaponBoneNumAndInitBones(
                 &g_BattleWeaponModels[i].numBones,
                 MODEL_FILE_PART(file,
@@ -718,13 +718,13 @@ void BattleQueue1Execute(void) {
                 if (g_BattleQueueTargets[1].targetSlot == -1) {
                     g_BattleMultiTarget = 0;
                     g_BattleCameraFocusSlot = QUEUE1_TARGET.targetSlot;
-                    g_BattleModels[g_BattleCameraFocusSlot].queuedActionId = QUEUE1_TARGET.hurtAnimId;
+                    g_BattleModels[g_BattleCameraFocusSlot].hurtAnimId = QUEUE1_TARGET.hurtAnimId;
                     if (g_BattleCameraFocusSlot < START_ENEMY) {
-                        if (g_BattleModels[g_BattleCameraFocusSlot].queuedActionId !=
+                        if (g_BattleModels[g_BattleCameraFocusSlot].hurtAnimId !=
                             g_BattleIdleAnimIds[g_BattleCameraFocusSlot]) {
                             g_BattleModels[g_BattleCameraFocusSlot].ready = 0;
                         }
-                    } else if (g_BattleModels[g_BattleCameraFocusSlot].queuedActionId != 0) {
+                    } else if (g_BattleModels[g_BattleCameraFocusSlot].hurtAnimId != 0) {
                         g_BattleModels[g_BattleCameraFocusSlot].ready = 0;
                     }
                     g_BattleTargetEffects[g_BattleCameraFocusSlot].impactIndex = QUEUE1_TARGET.impactIndex;
@@ -735,14 +735,14 @@ void BattleQueue1Execute(void) {
                 } else {
                     g_BattleMultiTarget = 1;
                     g_BattleTargetSlots[QUEUE1_ENTRY.targetIndex] = QUEUE1_TARGET.targetSlot;
-                    g_BattleModels[g_BattleTargetSlots[QUEUE1_ENTRY.targetIndex]].queuedActionId =
+                    g_BattleModels[g_BattleTargetSlots[QUEUE1_ENTRY.targetIndex]].hurtAnimId =
                         QUEUE1_TARGET.hurtAnimId;
                     if (g_BattleTargetSlots[QUEUE1_ENTRY.targetIndex] < START_ENEMY) {
-                        if (g_BattleModels[g_BattleTargetSlots[QUEUE1_ENTRY.targetIndex]].queuedActionId !=
+                        if (g_BattleModels[g_BattleTargetSlots[QUEUE1_ENTRY.targetIndex]].hurtAnimId !=
                             g_BattleIdleAnimIds[g_BattleTargetSlots[QUEUE1_ENTRY.targetIndex]]) {
                             g_BattleModels[g_BattleTargetSlots[QUEUE1_ENTRY.targetIndex]].ready = 0;
                         }
-                    } else if (g_BattleModels[g_BattleTargetSlots[QUEUE1_ENTRY.targetIndex]].queuedActionId != 0) {
+                    } else if (g_BattleModels[g_BattleTargetSlots[QUEUE1_ENTRY.targetIndex]].hurtAnimId != 0) {
                         g_BattleModels[g_BattleTargetSlots[QUEUE1_ENTRY.targetIndex]].ready = 0;
                     }
                     g_BattleTargetEffects[QUEUE1_TARGET.targetSlot].impactIndex = QUEUE1_TARGET.impactIndex;
@@ -1150,8 +1150,8 @@ void BattleUpdateMatrixWithSelfAndParentAndSetToGte(BattleModelSub* modelSub) {
 static void BattleDrawWeapon(s16 actor) {
     s32 i;
 
-    SetRotMatrix(&g_BattleModels[actor].stageMatrix);
-    SetTransMatrix(&g_BattleModels[actor].stageMatrix);
+    SetRotMatrix(&g_BattleModels[actor].rootMatrix);
+    SetTransMatrix(&g_BattleModels[actor].rootMatrix);
     for (i = 0; i < g_BattleWeaponModels[actor].numBones; i++) {
         RotMatrixYXZ(&g_BattleWeaponModels[actor].bones[i].rot, &g_BattleWeaponModels[actor].bones[i].m);
     }
@@ -1187,7 +1187,7 @@ static void BattleLoadStageTexture(void) {
 
 void BattleUnitInitBonesAndMatrixes(s16 actor, void* skeleton) {
     BattleBoneSetParentMatrix(&g_BattleStageBones[0].m, MODEL_ROOT(g_BattleModels[actor]));
-    BattleBoneSetParentMatrix(&g_BattleModels[actor].stageMatrix, g_BattleModels[actor].boneTransforms);
+    BattleBoneSetParentMatrix(&g_BattleModels[actor].rootMatrix, g_BattleModels[actor].boneTransforms);
     BattleGetModelBoneNumAndInitBones(&g_BattleModels[actor].numBones, skeleton, actor);
 }
 

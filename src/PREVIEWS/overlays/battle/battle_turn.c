@@ -2013,7 +2013,7 @@ void BattleRemovePlayersFromBattle(s32 unitSlot, s32 mask) {
 
         g_BattleData.actors[i].charId = -1;
         g_BattleState.combatant[i].actorId = -1;
-        g_BattleState.combatant[i].formationIndex = -1;
+        g_BattleState.combatant[i].unitLetterIndex = -1;
         g_BattleState.combatant[i].status = 0;
         g_BattleState.combatant[i].stateFlags = 0;
         g_BattleWork.turn[i].hpChangeRate = 0;
@@ -3356,7 +3356,7 @@ static void BattleApplyCaitSithTransform(void) {
             }
 
             playerCount++;
-            g_BattleWork.reviveMask |= 1 << i;
+            g_BattleWork.mergedPartyMask |= 1 << i;
         }
     }
 
@@ -3650,7 +3650,7 @@ void BattleResolveCover(BattleQueueTargetEntry* entry) {
     if (coverMask) {
         entry->targetSlot = SysGetHighestBitNumber(coverMask);
         entry->sourceSlot = targetSlot;
-        g_BattleState.combatant[entry->targetSlot].coverTargetSlot = g_BattleState.combatant[targetSlot].formationIndex;
+        g_BattleState.combatant[entry->targetSlot].coverTargetId = g_BattleState.combatant[targetSlot].unitLetterIndex;
     }
 }
 
@@ -4102,7 +4102,7 @@ static void BattleMainDmgCalculation(s32 sourceSlot, s32 targetSlot) {
     target->targetSlot = targetSlot;
     target->sourceSlot = sourceSlot;
     target->flags = 0;
-    g_BattleState.combatant[targetSlot].coverTargetSlot = 0xFF;
+    g_BattleState.combatant[targetSlot].coverTargetId = 0xFF;
     BattleResolveCover(target);
     BattleCalcTargStats(target->targetSlot);
     if (target->targetSlot != targetSlot) {
@@ -5467,7 +5467,7 @@ void BattlePostRemoveDeath(s32 unitSlot, s32 statusBit, s32 gained) {
     }
 
     g_BattleState.combatant[unitSlot].stateFlags &= ~UNIT_KO_PROCESSED;
-    g_BattleData.actors[unitSlot].deathType = g_BattleWork.turn[unitSlot].deathEffectState;
+    g_BattleData.actors[unitSlot].deathType = g_BattleWork.turn[unitSlot].savedDeathType;
 
     BattlePostChangeSpeed(unitSlot, statusBit, gained);
 

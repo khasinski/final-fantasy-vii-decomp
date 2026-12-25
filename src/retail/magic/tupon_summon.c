@@ -88,7 +88,7 @@ void MagicFlySummonPast(void) {
     s32 i;
 
     if (effect->frame == 0) {
-        RotMatrixYXZ(&g_MagicPassAngles, &model->stageMatrix);
+        RotMatrixYXZ(&g_MagicPassAngles, &model->rootMatrix);
     }
     frame = effect->frame;
     if (frame < 10) {
@@ -97,11 +97,11 @@ void MagicFlySummonPast(void) {
             progress /= 4;
             progress = rsin(progress);
         }
-        model->stageMatrix.t[0] =
+        model->rootMatrix.t[0] =
             g_MagicPassStart.vx + (((g_MagicPassMiddle.vx - g_MagicPassStart.vx) * progress) >> 12);
-        model->stageMatrix.t[1] =
+        model->rootMatrix.t[1] =
             g_MagicPassStart.vy + (((g_MagicPassMiddle.vy - g_MagicPassStart.vy) * progress) >> 12);
-        model->stageMatrix.t[2] =
+        model->rootMatrix.t[2] =
             g_MagicPassStart.vz + (((g_MagicPassMiddle.vz - g_MagicPassStart.vz) * progress) >> 12);
     } else {
         frame -= 10;
@@ -115,11 +115,11 @@ void MagicFlySummonPast(void) {
                     progress = rsin(progress);
                 }
                 progress = 0x1000 - progress;
-                model->stageMatrix.t[0] =
+                model->rootMatrix.t[0] =
                     g_MagicPassMiddle.vx + (((g_MagicPassEnd.vx - g_MagicPassMiddle.vx) * progress) >> 12);
-                model->stageMatrix.t[1] =
+                model->rootMatrix.t[1] =
                     g_MagicPassMiddle.vy + (((g_MagicPassEnd.vy - g_MagicPassMiddle.vy) * progress) >> 12);
-                model->stageMatrix.t[2] =
+                model->rootMatrix.t[2] =
                     g_MagicPassMiddle.vz + (((g_MagicPassEnd.vz - g_MagicPassMiddle.vz) * progress) >> 12);
             } else {
                 effect->startFrame = EFFECT_DONE;

@@ -53,7 +53,7 @@ void MagicPlaceModels(GroundWork* work, s32 scale) {
     g_BattleTrianglesDrawn = g_BattleTrianglesTested = 0;
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         // The root has the layout of a BattleModelSub. Reached as rootTrans of the BattleModel, it gives other code.
-        root = (BattleModelSub*)&g_BattleModels[i].stageMatrix;
+        root = (BattleModelSub*)&g_BattleModels[i].rootMatrix;
         pos = &root->trans;
         if (root->trans.vx >= left && root->trans.vx <= right && root->trans.vz >= back && root->trans.vz <= front) {
             MagicFindGround(work, pos);

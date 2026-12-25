@@ -2055,11 +2055,11 @@ static void BattleCameraReturnToDefault(void) {
         g_BattleCameraPosStates[CAM_STATE_DEFAULT].y = g_BattleCameraPos.vy + dy;
         dz = (g_BattleData.activeEncounter.camera.start.z - g_BattleCameraPos.vz) / 2;
         g_BattleCameraPosStates[CAM_STATE_DEFAULT].z = g_BattleCameraPos.vz + dz;
-        targetDx = (g_BattleData.activeEncounter.camera.direction.x - g_BattleCameraTarget.vx) / 2;
+        targetDx = (g_BattleData.activeEncounter.camera.target.x - g_BattleCameraTarget.vx) / 2;
         g_BattleCameraTargetStates[CAM_STATE_DEFAULT].x = g_BattleCameraTarget.vx + targetDx;
-        targetDy = (g_BattleData.activeEncounter.camera.direction.y - g_BattleCameraTarget.vy) / 2;
+        targetDy = (g_BattleData.activeEncounter.camera.target.y - g_BattleCameraTarget.vy) / 2;
         g_BattleCameraTargetStates[CAM_STATE_DEFAULT].y = g_BattleCameraTarget.vy + targetDy;
-        targetDz = (g_BattleData.activeEncounter.camera.direction.z - g_BattleCameraTarget.vz) / 2;
+        targetDz = (g_BattleData.activeEncounter.camera.target.z - g_BattleCameraTarget.vz) / 2;
         g_BattleCameraTargetStates[CAM_STATE_DEFAULT].z = g_BattleCameraTarget.vz + targetDz;
         if (dx == 0 && dy == 0 && dz == 0 && targetDx == 0 && targetDy == 0 && targetDz == 0) {
             g_BattleCameraReturning = 0;

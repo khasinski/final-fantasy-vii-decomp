@@ -220,7 +220,7 @@ typedef struct {
     u8 level;
     s8 targetSubSlot;
     s8 minElemInfluence;
-    u8 formationIndex;
+    u8 unitLetterIndex; // enemies: duplicate letter index (0='A', 1='B', ...); party: charId + 0x10; 0xFF = empty
     u8 physAttack;
     u8 magAttack;
     u8 physEvade;
@@ -231,7 +231,7 @@ typedef struct {
     u8 dexterity;
     u8 luck;
     s8 idleActionOverride; // party member's forced idle pose, 0 = none
-    u8 coverTargetSlot;
+    u8 coverTargetId;
     u16 attackMask;
     u16 attackerMask;     // bit of the last unit whose action hit or killed this one
     u16 physAttackerMask; // attackerMask, but only for physical actions that provoked this unit
@@ -340,7 +340,7 @@ typedef struct {
 } CameraPos;
 typedef struct {
     CameraPos start;
-    CameraPos direction;
+    CameraPos target;
 } CameraPlacement;
 
 // https://github.com/petfriendamy/ff7-scarlet/blob/main/src/SceneEditor/EnemyLocation.cs
@@ -389,7 +389,7 @@ typedef struct {
     u32 hp;
     u32 exp;
     u32 gil;
-    u32 statusImmunities;
+    u32 statusVulnerabilityMask;
     u32 pad1;
 } SceneEnemy;
 
@@ -412,7 +412,7 @@ typedef struct {
     u8 attackNames[0x20][ENEMY_NAME_SIZE];
 
     FormationAIScripts formationAI;
-    u8 script[0x1000];
+    u8 aiScriptBuffer[0x1000];
 } SceneContainer;
 
 typedef struct {
@@ -539,7 +539,7 @@ typedef struct {
 
 // A weapon file has a single bone.
 typedef struct {
-    s32 animInProgress;
+    s32 animBitPos;
     s32* boneModels[1];
     BattleModelSub bones[1];
     s16 numBones;
@@ -573,12 +573,12 @@ enum BattleModelDeathTypeBits {
 typedef struct {
     s16 modelId;
     s16 animId;
-    s16 queuedActionId;
+    s16 hurtAnimId;
     s16 scale;
     u16 shadowScaleX;
     u16 shadowScaleZ;
     s16 shadowOffsetZ; // -1: the shadow stays at the root
-    s16 nextAnimId;
+    s16 animClipId;
     s16 numBones;
     s16 collisionRadius;
     s16 blendAlpha;
@@ -603,12 +603,12 @@ typedef struct {
     u8 scriptWaitFrames;
     u8 animControlFlags;
     u8 boneFlags[53];
-    s32 animInProgress;
+    s32 animBitPos;
     s32* boneModels[50];
-    MATRIX stageMatrix;
+    MATRIX rootMatrix;
     SVECTOR rootRot;
     SVECTOR rootTrans;
-    MATRIX* pCameraMatrix;
+    MATRIX* parentMatrix;
     BattleModelSub boneTransforms[50];
 } BattleModel;
 
@@ -748,7 +748,7 @@ typedef struct {
     u8 reflectsLeft; // before the Reflect status wears off
     u8 miscFlags;    // BattleUnitMiscFlags
     u8 turnCount;    // turns this unit has finished; all multi-actions are grouped as one turn
-    u8 deathEffectState;
+    u8 savedDeathType;
     s32 pendingHpAbsorb; // negative = gain; see BattleAddPendingAbsorb
     s32 pendingMpAbsorb;
     s32 statusProtectionMask;
@@ -860,10 +860,10 @@ typedef struct {
     u16 escapedUnitMask; // left the battle alive
     u16 petrifiedMask;
     u16 frameRnd; // Random u16 roll every frame, used for steal and escape
-    u16 reviveMask;
+    u16 mergedPartyMask;
     u8 enemyTypeCount[NUM_ENEMY_TYPES];
     u8 pad1;
-    u16 attackerUnitMask;
+    u16 hitReactedUnitMask;
     u16 postExecContext[2]; // materiaEffects | quadraLevel << 8 of postExecAction
     s16 pendingActionPriority;
     u16 ejectedUnitMask; // removed by an attack, no reaction or KO script
