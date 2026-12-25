@@ -5,8 +5,8 @@
 
 // Where the texts of the menus are, which depends on how long they are in each language.
 
-// The signs that appear in a run: a place on the screen, a place in the texture page with the CLUT and a size, each of
-// them packed.
+// The signs of a run and of a new record: a place on the screen and a size, each of them packed (the texture
+// coordinates with their CLUTs are in menu.h, except SNOW_COURSE_RECORD_UV below).
 #if defined(RETAIL_PAL_DE)
 #define SNOW_TIME_ATTACK_XY 0xFFC8FFA4
 #define SNOW_TIME_ATTACK_WH 0x003000B8

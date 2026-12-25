@@ -11,6 +11,7 @@ Categories checked:
   - dead_div: standalone unused division expression
   - volatile_cast: (volatile T*)& on ordinary variables
   - byte_cast: byte-pointer arithmetic casts ((u8*)ptr + ...) on structs
+  - unused_field: struct/union field named unused*
   - unused_local: local variable named unused*
   - placeholder_name: var_*, temp_*, arg[0-9]+, D_8..., func_8..., unk*
 
@@ -166,12 +167,32 @@ def scan_file(path):
         in_macro.append(is_m)
         macro_cont = is_m and line.rstrip().endswith("\\")
 
+    re_struct_open = re.compile(r"\b(?:struct|union)\b[^{;()]*\{")
+    brace_depth = 0
+    struct_stack = []
+    prev_nonempty = ""
     findings = []
     asm_exempt = is_asm_exempt(rel)
     is_psxsdk = "/psxsdk/" in rel or rel.startswith("include/psxsdk/")
     for idx, code in enumerate(code_lines):
-        if not code.strip():
+        stripped = code.strip()
+        if not stripped:
             continue
+        in_struct = bool(struct_stack)
+        opens = code.count("{")
+        closes = code.count("}")
+        if opens and not in_macro[idx]:
+            if re_struct_open.search(code) or (
+                stripped.startswith("{")
+                and re.search(r"\b(?:struct|union)\b", prev_nonempty)
+                and ";" not in prev_nonempty
+            ):
+                struct_stack.append(brace_depth + 1)
+        if not in_macro[idx]:
+            brace_depth += opens - closes
+            while struct_stack and brace_depth < struct_stack[-1]:
+                struct_stack.pop()
+            prev_nonempty = stripped
         ln = idx + 1
         explained = has_nearby_comment(lines, comment_flags, idx)
 
@@ -209,7 +230,8 @@ def scan_file(path):
             findings.append(("byte_cast", rel, ln, explained, lines[idx].strip()))
 
         if RE_UNUSED_LOCAL.search(code) and not code.strip().startswith("return"):
-            findings.append(("unused_local", rel, ln, explained, lines[idx].strip()))
+            kind = "unused_field" if in_struct else "unused_local"
+            findings.append((kind, rel, ln, explained, lines[idx].strip()))
 
         if not is_psxsdk:
             m = RE_PLACEHOLDER.search(code)

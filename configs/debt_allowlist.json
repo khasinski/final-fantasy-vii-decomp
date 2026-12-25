@@ -143,53 +143,59 @@
       "reason": "Temporary register pins in SubSeaSplit (see docs/submar-exceptions.md)."
     }
   },
-  "unused_local": {
+  "unused_field": {
     "include/PREVIEWS/battle/battle_menu.h": {
       "count": 1,
-      "reason": "Unused local variable required to preserve original stack frame size/layout."
+      "reason": "Binary-layout unused/padding struct field."
     },
     "include/PREVIEWS/game.h": {
       "count": 11,
-      "reason": "Unused local variable required to preserve original stack frame size/layout."
+      "reason": "Binary-layout unused/padding struct field."
     },
     "include/SAMPLER/battle/battle_menu.h": {
       "count": 1,
-      "reason": "Unused local variable required to preserve original stack frame size/layout."
+      "reason": "Binary-layout unused/padding struct field."
     },
     "src/PREVIEWS/main/materia.c": {
       "count": 1,
-      "reason": "Unused local variable required to preserve original stack frame size/layout."
+      "reason": "Binary-layout unused/padding struct field."
     },
+    "src/retail/magic/flame.h": {
+      "count": 1,
+      "reason": "Binary-layout unused/padding struct field."
+    },
+    "src/retail/magic/garyu_tornado.c": {
+      "count": 2,
+      "reason": "Binary-layout unused/padding struct field."
+    },
+    "src/retail/magic/model_cue.h": {
+      "count": 1,
+      "reason": "Binary-layout unused/padding struct field."
+    },
+    "src/retail/magic/vahamut0.h": {
+      "count": 2,
+      "reason": "Binary-layout unused/padding struct field."
+    },
+    "src/retail/main/psxsdk/libcd/c_011.c": {
+      "count": 1,
+      "reason": "Binary-layout unused/padding struct field."
+    },
+    "src/retail/main/psxsdk/libetc/intr_dma.c": {
+      "count": 1,
+      "reason": "Binary-layout unused/padding struct field."
+    },
+    "src/retail/world/world_tables.c": {
+      "count": 1,
+      "reason": "Binary-layout unused/padding struct field."
+    }
+  },
+  "unused_local": {
     "src/PREVIEWS/main/menu.c": {
       "count": 4,
       "reason": "Unused local variable required to preserve original stack frame size/layout."
     },
-    "src/PREVIEWS/overlays/bginmenu/bginmenu.c": {
-      "count": 2,
-      "reason": "Unused local variable required to preserve original stack frame size/layout."
-    },
-    "src/PREVIEWS/overlays/chngmenu/chngmenu.c": {
-      "count": 2,
-      "reason": "Unused local variable required to preserve original stack frame size/layout."
-    },
-    "src/PREVIEWS/overlays/cnfgmenu/cnfgmenu.c": {
-      "count": 2,
-      "reason": "Unused local variable required to preserve original stack frame size/layout."
-    },
     "src/PREVIEWS/overlays/ending/ending.c": {
       "count": 3,
-      "reason": "Unused local variable required to preserve original stack frame size/layout."
-    },
-    "src/PREVIEWS/overlays/eqipmenu/eqipmenu.c": {
-      "count": 4,
-      "reason": "Unused local variable required to preserve original stack frame size/layout."
-    },
-    "src/PREVIEWS/overlays/field/field_kawai_char_model.c": {
-      "count": 3,
-      "reason": "Unused local variable required to preserve original stack frame size/layout."
-    },
-    "src/PREVIEWS/overlays/formmenu/formmenu.c": {
-      "count": 2,
       "reason": "Unused local variable required to preserve original stack frame size/layout."
     },
     "src/PREVIEWS/overlays/magic_choco0/choco0.c": {
@@ -203,18 +209,6 @@
     "src/PREVIEWS/overlays/magic_lv5deth/lv5deth.c": {
       "count": 1,
       "reason": "Unused local variable in MAGIC effect preserving original stack frame size."
-    },
-    "src/PREVIEWS/overlays/savemenu/savemenu.c": {
-      "count": 3,
-      "reason": "Unused local variable required to preserve original stack frame size/layout."
-    },
-    "src/PREVIEWS/overlays/shopmenu/shopmenu.c": {
-      "count": 2,
-      "reason": "Unused local variable required to preserve original stack frame size/layout."
-    },
-    "src/PREVIEWS/overlays/statmenu/statmenu.c": {
-      "count": 5,
-      "reason": "Unused local variable required to preserve original stack frame size/layout."
     },
     "src/SAMPLER/main/kernel.c": {
       "count": 1,
@@ -274,34 +268,6 @@
     },
     "src/retail/highway/highway_rider.c": {
       "count": 2,
-      "reason": "Unused local variable required to preserve original stack frame size/layout."
-    },
-    "src/retail/magic/flame.h": {
-      "count": 1,
-      "reason": "Unused local variable in MAGIC effect preserving original stack frame size."
-    },
-    "src/retail/magic/garyu_tornado.c": {
-      "count": 2,
-      "reason": "Unused local variable in MAGIC effect preserving original stack frame size."
-    },
-    "src/retail/magic/model_cue.h": {
-      "count": 1,
-      "reason": "Unused local variable in MAGIC effect preserving original stack frame size."
-    },
-    "src/retail/magic/vahamut0.h": {
-      "count": 2,
-      "reason": "Unused local variable in MAGIC effect preserving original stack frame size."
-    },
-    "src/retail/main/psxsdk/libcd/c_011.c": {
-      "count": 1,
-      "reason": "Unused local variable required to preserve original stack frame size/layout."
-    },
-    "src/retail/main/psxsdk/libetc/intr_dma.c": {
-      "count": 1,
-      "reason": "Unused local variable required to preserve original stack frame size/layout."
-    },
-    "src/retail/world/world_tables.c": {
-      "count": 1,
       "reason": "Unused local variable required to preserve original stack frame size/layout."
     }
   },
