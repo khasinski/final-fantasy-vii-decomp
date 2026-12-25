@@ -87,11 +87,11 @@ MovedModelRenderDesc g_MagicBurst = {
     {g_MagicSphereModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 255, TPAGE(0, 1, 0, 0), 0}, g_MagicFaceOffsets,
 };
 BattleSpriteDesc g_MagicDroplet = {
-    -24, -24, 128, 0, 48, 48, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 896, 0), getClut(128, 483),
+    -24, -24, 128, 0, 48, 48, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 896, 0), PALETTE(3),
 };
 MATRIX g_MagicDropletMatrix = {0};
 BattleSpriteDesc g_MagicSplash = {
-    -24, -24, 128, 0, 48, 48, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 896, 0), getClut(128, 483),
+    -24, -24, 128, 0, 48, 48, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 896, 0), PALETTE(3),
 };
 MATRIX g_MagicSplashMatrix = {0};
 ModelRenderDesc g_MagicSea = {g_RivaSeaModel, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};

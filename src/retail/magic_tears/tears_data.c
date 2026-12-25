@@ -2,5 +2,5 @@
 // Descriptors of the effect tears.
 #include "../magic/effect_data.h"
 BattleSpriteDesc g_MagicDrop = {
-    -16, -16, 0, 0, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 640, 256), getClut(112, 485),
+    -16, -16, 0, 0, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 640, 256), getClut(112, 485),
 };

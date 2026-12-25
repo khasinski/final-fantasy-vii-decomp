@@ -8,19 +8,19 @@ extern s32 g_NadareWaveModel[];
 // g_MagicSnowFrames is its number of frames.
 static SPRITE_ANIM(16) s_SnowAnim = {
     SPRITE_ANIM_MARK, 16, {
-        SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_TRANS, 0, PAGE(1, 960, 0), getClut(128, 482)),
-        SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_TRANS, 1, PAGE(1, 960, 0), getClut(128, 482)),
-        SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_TRANS, 2, PAGE(1, 960, 0), getClut(128, 482)),
-        SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_TRANS, 3, PAGE(1, 960, 0), getClut(128, 482)),
+        SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_TRANS, 0, PAGE(1, 960, 0), PALETTE(2)),
+        SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_TRANS, 1, PAGE(1, 960, 0), PALETTE(2)),
+        SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_TRANS, 2, PAGE(1, 960, 0), PALETTE(2)),
+        SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_TRANS, 3, PAGE(1, 960, 0), PALETTE(2)),
     },
 };
 
 // g_MagicImpactFrameCount is its number of frames.
 static SPRITE_ANIM(12) s_ImpactAnim = {
     SPRITE_ANIM_MARK, 12, {
-        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 896, 0), getClut(128, 483)),
-        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 896, 0), getClut(128, 483)),
-        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 896, 0), getClut(128, 483)),
+        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 896, 0), PALETTE(3)),
+        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 896, 0), PALETTE(3)),
+        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 896, 0), PALETTE(3)),
     },
 };
 

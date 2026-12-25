@@ -35,7 +35,7 @@ TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE};
 POLY_FT4 g_MagicMaskPoly = {
     PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS,
     0, 0, 127, 224, 0,
-    0, 0, 127, 224, TPAGE(0, 0, 0, 256),
+    0, 0, 127, 224, PAGE(0, 0, 256),
     0, 0, 127, 224, 0,
     0, 0, 127, 224,
 };

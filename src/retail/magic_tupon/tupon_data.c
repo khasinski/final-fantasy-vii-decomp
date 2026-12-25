@@ -96,8 +96,8 @@ s16 g_MagicCameraScript[] = {
 MATRIX g_MagicSpriteMatrix = {0};
 TuponFadeEffect* g_MagicFadeSlot = 0;
 TILE g_MagicFadeTiles[2] = {
-    {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
-    {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
+    {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, VIEW_WIDTH, VIEW_HEIGHT},
+    {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, VIEW_WIDTH, VIEW_HEIGHT},
 };
 s32 g_MagicFadeFlip = 0;
 CVECTOR g_MagicFarColors[6] = {
@@ -179,8 +179,8 @@ SVECTOR g_MagicPassStart = {7000, 1500, 20000};
 SVECTOR g_MagicPassMiddle = {0, 1800, 20000};
 SVECTOR g_MagicPassEnd = {-8000, 2100, 20000};
 TILE g_MagicSkyTiles[2] = {
-    {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
-    {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
+    {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, VIEW_WIDTH, VIEW_HEIGHT},
+    {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, VIEW_WIDTH, VIEW_HEIGHT},
 };
 CVECTOR g_MagicSkyColor = {0, 0, 0, PRIM_TILE | PRIM_TRANS};
 s32 g_MagicSkyFlip = 0;

@@ -3,7 +3,7 @@
 #define PALETTE_ROW 484
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 896, 0)
+#define TEXTURE_PAGE PAGE(1, 896, 0)
 
 typedef struct MagicSplash MagicSplash;
 

@@ -11,7 +11,7 @@
 // A frame with one SPRITE_CELL of 64 texels
 #define WIDE_CELL_64(column, row, texelHeight)                                                                         \
     WIDE_16(0), WIDE_16(1), WIDE_32(WIDE_FLAGS(column, texelHeight)), WIDE_16(-32), WIDE_16(-32),                      \
-        WIDE_16((column) * 64), WIDE_16((row) * 64), WIDE_16(TPAGE(0, 1, 960, 0)), WIDE_16(getClut(128, 480)),         \
+        WIDE_16((column) * 64), WIDE_16((row) * 64), WIDE_16(PAGE(1, 960, 0)), WIDE_16(PALETTE(0)),         \
         WIDE(64), WIDE(SPRITE_CELL_TEXELS(64, column)), WIDE(64), WIDE(texelHeight)
 
 s32 g_TifaUnusedWideAnim[] = {

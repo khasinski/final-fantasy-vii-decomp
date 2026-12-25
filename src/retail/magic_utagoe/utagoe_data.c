@@ -2,7 +2,7 @@
 // Animations and descriptors of the effect utagoe.
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
+#define TEXTURE_PAGE PAGE(1, 768, 0)
 
 static SPRITE_ANIM_OF(1, 4) s_NoteAnim = {
     SPRITE_ANIM_MARK, 1, {

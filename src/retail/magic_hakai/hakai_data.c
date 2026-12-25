@@ -2,7 +2,7 @@
 // The animations, descriptors and settings of the effect hakai, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
+#define TEXTURE_PAGE PAGE(1, 768, 0)
 
 static SPRITE_ANIM(12) s_BurstAnim0 = {
     SPRITE_ANIM_MARK, 12, {

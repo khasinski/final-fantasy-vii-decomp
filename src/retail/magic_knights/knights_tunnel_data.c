@@ -83,8 +83,8 @@ ScaleWork* g_MagicShardFlyWork = (ScaleWork*)getScratchAddr(192);
 ModelRenderDesc g_MagicShardRender = {g_MagicShatterDomeModel, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s32 g_MagicShardPage = 0;
 TILE g_MagicShardTiles[2] = {
-    {PRIM_LENGTH(3), 255, 255, 255, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
-    {PRIM_LENGTH(3), 255, 255, 255, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
+    {PRIM_LENGTH(3), 255, 255, 255, PRIM_TILE | PRIM_TRANS, 0, 0, VIEW_WIDTH, VIEW_HEIGHT},
+    {PRIM_LENGTH(3), 255, 255, 255, PRIM_TILE | PRIM_TRANS, 0, 0, VIEW_WIDTH, VIEW_HEIGHT},
 };
 ModelWork* g_MagicShatterWork = (ModelWork*)getScratchAddr(0);
 s32 g_MagicKnightSlot = 0;

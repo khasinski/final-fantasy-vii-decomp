@@ -28,7 +28,7 @@ static SPRITE_ANIM(8) s_SparkAnim = {
 // g_MagicMuzzleFrames is its number of frames.
 static SPRITE_ANIM(4) s_MuzzleAnim = {
     SPRITE_ANIM_MARK, 4, {
-        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 832, 0), getClut(128, 481)),
+        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 832, 0), PALETTE(1)),
     },
 };
 

@@ -11,13 +11,13 @@ static SPRITE_ANIM(16) s_OrbAnim = {
 
 static SPRITE_ANIM(1) s_DropAnim = {
     SPRITE_ANIM_MARK, 1, {
-        SPRITE_CELL(64, SPRITE_TRANS, 0, 1, PAGE(1, 896, 0), getClut(128, 483)),
+        SPRITE_CELL(64, SPRITE_TRANS, 0, 1, PAGE(1, 896, 0), PALETTE(3)),
     },
 };
 
 static SPRITE_ANIM(1) s_OrbitDropAnim = {
     SPRITE_ANIM_MARK, 1, {
-        SPRITE_CELL(64, SPRITE_TRANS, 0, 0, PAGE(1, 896, 0), getClut(128, 482)),
+        SPRITE_CELL(64, SPRITE_TRANS, 0, 0, PAGE(1, 896, 0), PALETTE(2)),
     },
 };
 

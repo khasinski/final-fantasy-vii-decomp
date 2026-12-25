@@ -2,7 +2,7 @@
 // Animations of the effect thundg1.
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 896, 0)
+#define TEXTURE_PAGE PAGE(1, 896, 0)
 
 // The bolt itself
 SPRITE_ANIM_OF(1, 2) g_MagicBoltAnim = {

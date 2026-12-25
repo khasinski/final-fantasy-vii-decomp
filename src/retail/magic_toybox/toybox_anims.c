@@ -3,4 +3,4 @@
 #include "../magic/effect_data.h"
 #include "../magic/puff_anim.h"
 
-PuffAnim g_ToyboxDustAnim = PUFF_ANIM(SPRITE_TRANS, TPAGE(0, 1, 768, 0), getClut(128, 480));
+PuffAnim g_ToyboxDustAnim = PUFF_ANIM(SPRITE_TRANS, PAGE(1, 768, 0), PALETTE(0));

@@ -4,7 +4,7 @@
 #include "../magic/effect_data.h"
 #include "../magic/bioga2.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 832, 0)
+#define TEXTURE_PAGE PAGE(1, 832, 0)
 
 extern SVECTOR g_Bioga2SmokeVertices1[];
 extern SVECTOR g_Bioga2SmokeVertices2[];

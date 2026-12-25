@@ -3,7 +3,7 @@
 #define PALETTE_ROW 481
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 960, 0)
+#define TEXTURE_PAGE PAGE(1, 960, 0)
 
 // g_MagicBoltSparkFrames is its number of frames.
 SPRITE_ANIM(7) g_Thundg1BoltSparkAnim = {

@@ -3,7 +3,7 @@
 #include "../magic/effect_data.h"
 
 BattleSpriteDesc g_MagicSparkle = {
-    -16, -16, 0, 64, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 640, 256), getClut(112, 485),
+    -16, -16, 0, 64, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 640, 256), getClut(112, 485),
 };
 // of each frame; the last three are never read
 u8 g_MagicSparkleColumns[] = {

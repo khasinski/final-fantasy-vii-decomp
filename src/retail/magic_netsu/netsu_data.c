@@ -20,7 +20,7 @@ extern s32 g_NetsuRockModel4[];
 extern s32 g_NetsuWaveModel[];
 
 // Pieces of stone. heat_wave.c takes one of the first 16, never the last four.
-static SPRITE_ANIM(20) s_StoneAnim = DEBRIS_ANIM(0, 4, 0, PAGE(1, 960, 0), getClut(128, 484));
+static SPRITE_ANIM(20) s_StoneAnim = DEBRIS_ANIM(0, 4, 0, PAGE(1, 960, 0), PALETTE(4));
 
 // g_MagicImpactFrameCount is its number of frames.
 static SPRITE_ANIM(8) s_ImpactAnim = {
@@ -31,19 +31,19 @@ static SPRITE_ANIM(8) s_ImpactAnim = {
 
 static SPRITE_ANIM(1) s_OrbGlowAnim = {
     SPRITE_ANIM_MARK, 1, {
-        SPRITE_CELL(64, SPRITE_TRANS, 0, 2, PAGE(1, 960, 0), getClut(128, 485)),
+        SPRITE_CELL(64, SPRITE_TRANS, 0, 2, PAGE(1, 960, 0), PALETTE(5)),
     },
 };
 
 static SPRITE_ANIM_OF(1, 4) s_WaveShadowAnim = {
     SPRITE_ANIM_MARK, 1, {
         {0, 4, {
-            SPRITE_QUAD(SPRITE_TRANS, -120, -120, 0, 0, PAGE(2, 960, 0), getClut(128, 483), 120, 120, 120, 120),
-            SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_TRANS, 0, -120, 0, 0, PAGE(2, 960, 0), getClut(128, 483), 120, 120, 120,
+            SPRITE_QUAD(SPRITE_TRANS, -120, -120, 0, 0, PAGE(2, 960, 0), PALETTE(3), 120, 120, 120, 120),
+            SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_TRANS, 0, -120, 0, 0, PAGE(2, 960, 0), PALETTE(3), 120, 120, 120,
                 120),
-            SPRITE_QUAD(SPRITE_FLIP_V | SPRITE_TRANS, -120, 0, 0, 0, PAGE(2, 960, 0), getClut(128, 483), 120, 120, 120,
+            SPRITE_QUAD(SPRITE_FLIP_V | SPRITE_TRANS, -120, 0, 0, 0, PAGE(2, 960, 0), PALETTE(3), 120, 120, 120,
                 120),
-            SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS, 0, 0, 0, 0, PAGE(2, 960, 0), getClut(128, 483),
+            SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS, 0, 0, 0, 0, PAGE(2, 960, 0), PALETTE(3),
                 120, 120, 120, 120),
         }},
     },

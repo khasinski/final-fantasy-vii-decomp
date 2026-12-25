@@ -6,7 +6,7 @@
 #define NAME(name) g_Hikari2##name
 #endif
 
-#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
+#define TEXTURE_PAGE PAGE(1, 768, 0)
 
 // g_MagicImpactExactFrameCount is its number of frames.
 SPRITE_ANIM(6) NAME(ImpactExactAnim) = {

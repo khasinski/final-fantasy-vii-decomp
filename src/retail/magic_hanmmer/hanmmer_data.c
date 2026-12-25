@@ -3,5 +3,5 @@
 #include "../magic/effect_data.h"
 
 BattleSpriteDesc g_MagicBurst = {
-    -16, -16, 0, 32, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 768, 256), getClut(112, 503),
+    -16, -16, 0, 32, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 768, 256), getClut(112, 503),
 };

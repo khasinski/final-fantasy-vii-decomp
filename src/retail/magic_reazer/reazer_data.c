@@ -2,7 +2,7 @@
 // Animations, descriptors and settings of the effect reazer.
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
+#define TEXTURE_PAGE PAGE(1, 768, 0)
 
 static struct {
     s32 mark;

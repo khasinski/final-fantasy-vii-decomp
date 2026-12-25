@@ -29,7 +29,7 @@ static SPRITE_ANIM(2) s_UnusedAnim = {
     },
 };
 
-static SPRITE_ANIM(20) s_DebrisAnim = DEBRIS_ANIM(0, 0, 2, TPAGE(0, 1, 896, 0), getClut(128, 481));
+static SPRITE_ANIM(20) s_DebrisAnim = DEBRIS_ANIM(0, 0, 2, PAGE(1, 896, 0), PALETTE(1));
 
 static SPRITE_ANIM(8) s_SequenceAnim0 = {
 #include "../magic/anim_sprite_8.h"

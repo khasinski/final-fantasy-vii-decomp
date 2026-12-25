@@ -11,15 +11,15 @@ extern s32 g_NanntokaRockModel3[];
 
 // The first picture line of each of the ten frames
 MagicBandTexture g_MagicBandTextures[10] = {
-    {BAND_END(0, 128, getClut(128, 482)), BAND_END(127, 128, TPAGE(0, 1, 832, 0))},
-    {BAND_END(128, 128, getClut(128, 482)), BAND_END(255, 128, TPAGE(0, 1, 832, 0))},
-    {BAND_END(0, 0, getClut(128, 482)), BAND_END(127, 0, TPAGE(0, 1, 896, 0))},
-    {BAND_END(128, 0, getClut(128, 482)), BAND_END(255, 0, TPAGE(0, 1, 896, 0))},
-    {BAND_END(0, 128, getClut(128, 482)), BAND_END(127, 128, TPAGE(0, 1, 896, 0))},
-    {BAND_END(128, 128, getClut(128, 482)), BAND_END(255, 128, TPAGE(0, 1, 896, 0))},
-    {BAND_END(0, 0, getClut(128, 482)), BAND_END(127, 0, TPAGE(0, 1, 960, 0))},
-    {BAND_END(128, 0, getClut(128, 482)), BAND_END(255, 0, TPAGE(0, 1, 960, 0))},
-    {BAND_END(0, 128, getClut(128, 482)), BAND_END(127, 128, TPAGE(0, 1, 960, 0))},
-    {BAND_END(128, 128, getClut(128, 482)), BAND_END(255, 128, TPAGE(0, 1, 960, 0))},
+    {BAND_END(0, 128, PALETTE(2)), BAND_END(127, 128, PAGE(1, 832, 0))},
+    {BAND_END(128, 128, PALETTE(2)), BAND_END(255, 128, PAGE(1, 832, 0))},
+    {BAND_END(0, 0, PALETTE(2)), BAND_END(127, 0, PAGE(1, 896, 0))},
+    {BAND_END(128, 0, PALETTE(2)), BAND_END(255, 0, PAGE(1, 896, 0))},
+    {BAND_END(0, 128, PALETTE(2)), BAND_END(127, 128, PAGE(1, 896, 0))},
+    {BAND_END(128, 128, PALETTE(2)), BAND_END(255, 128, PAGE(1, 896, 0))},
+    {BAND_END(0, 0, PALETTE(2)), BAND_END(127, 0, PAGE(1, 960, 0))},
+    {BAND_END(128, 0, PALETTE(2)), BAND_END(255, 0, PAGE(1, 960, 0))},
+    {BAND_END(0, 128, PALETTE(2)), BAND_END(127, 128, PAGE(1, 960, 0))},
+    {BAND_END(128, 128, PALETTE(2)), BAND_END(255, 128, PAGE(1, 960, 0))},
 };
 s32* g_MagicRockModels[3] = {g_NanntokaRockModel1, g_NanntokaRockModel2, g_NanntokaRockModel3};

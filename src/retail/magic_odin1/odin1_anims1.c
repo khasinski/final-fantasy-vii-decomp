@@ -5,19 +5,19 @@
 // not used: the pictures of g_MagicSmokeFrames, but added to the background instead of subtracted
 static SPRITE_ANIM(16) s_UnusedAnim = {
     SPRITE_ANIM_MARK, 16, {
-        SPRITE_ROW_64(0, 0, PAGE(1, 768, 0), getClut(128, 480)),
-        SPRITE_ROW_64(0, 1, PAGE(1, 768, 0), getClut(128, 480)),
-        SPRITE_ROW_64(0, 2, PAGE(1, 768, 0), getClut(128, 480)),
-        SPRITE_ROW_64(0, 3, PAGE(1, 768, 0), getClut(128, 480)),
+        SPRITE_ROW_64(0, 0, PAGE(1, 768, 0), PALETTE(0)),
+        SPRITE_ROW_64(0, 1, PAGE(1, 768, 0), PALETTE(0)),
+        SPRITE_ROW_64(0, 2, PAGE(1, 768, 0), PALETTE(0)),
+        SPRITE_ROW_64(0, 3, PAGE(1, 768, 0), PALETTE(0)),
     },
 };
 
 SPRITE_ANIM(16) g_MagicSmokeFrames = {
     SPRITE_ANIM_MARK, 16, {
-        SPRITE_ROW_64(0, 0, PAGE(2, 768, 0), getClut(128, 480)),
-        SPRITE_ROW_64(0, 1, PAGE(2, 768, 0), getClut(128, 480)),
-        SPRITE_ROW_64(0, 2, PAGE(2, 768, 0), getClut(128, 480)),
-        SPRITE_ROW_64(0, 3, PAGE(2, 768, 0), getClut(128, 480)),
+        SPRITE_ROW_64(0, 0, PAGE(2, 768, 0), PALETTE(0)),
+        SPRITE_ROW_64(0, 1, PAGE(2, 768, 0), PALETTE(0)),
+        SPRITE_ROW_64(0, 2, PAGE(2, 768, 0), PALETTE(0)),
+        SPRITE_ROW_64(0, 3, PAGE(2, 768, 0), PALETTE(0)),
     },
 };
 

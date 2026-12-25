@@ -3,7 +3,7 @@
 #define PALETTE_ROW 485
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 960, 0)
+#define TEXTURE_PAGE PAGE(1, 960, 0)
 
 extern s32 g_SouthernStarModel[];
 

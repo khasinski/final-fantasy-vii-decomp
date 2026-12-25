@@ -3,7 +3,7 @@
 #include "../magic/effect_data.h"
 
 BattleSpriteDesc g_MagicStarSprite = {
-    -16, -32, 0, 32, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 640, 256), getClut(112, 481),
+    -16, -32, 0, 32, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 640, 256), getClut(112, 481),
 };
 MATRIX g_MagicStarMatrix = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
 s16 g_MagicStageFade = 0;

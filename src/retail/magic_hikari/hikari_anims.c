@@ -2,7 +2,7 @@
 // Animations of the effect hikari.
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
+#define TEXTURE_PAGE PAGE(1, 768, 0)
 
 // g_MagicImpactExactFrameCount is its number of frames.
 SPRITE_ANIM(6) g_HikariImpactExactAnim = {

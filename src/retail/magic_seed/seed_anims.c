@@ -3,7 +3,7 @@
 #define PALETTE_ROW 483
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
+#define TEXTURE_PAGE PAGE(1, 768, 0)
 
 // g_MagicPuffFrameCount is its number of frames.
 static SPRITE_ANIM(8) s_PuffAnim = {

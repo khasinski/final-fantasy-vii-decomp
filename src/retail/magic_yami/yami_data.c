@@ -21,22 +21,22 @@ static SPRITE_ANIM(3) s_FlameAnim = {
 
 static SPRITE_ANIM(6) s_ExhaustAnim = {
     SPRITE_ANIM_MARK, 6, {
-        SPRITE_CELL(32, SPRITE_TRANS, 0, 4, PAGE(1, 768, 0), getClut(128, 482)),
-        SPRITE_CELL(32, SPRITE_TRANS, 1, 4, PAGE(1, 768, 0), getClut(128, 482)),
-        SPRITE_CELL(32, SPRITE_TRANS, 2, 4, PAGE(1, 768, 0), getClut(128, 482)),
-        SPRITE_CELL(32, SPRITE_TRANS, 3, 4, PAGE(1, 768, 0), getClut(128, 482)),
-        SPRITE_CELL(32, SPRITE_TRANS, 4, 4, PAGE(1, 768, 0), getClut(128, 482)),
-        SPRITE_CELL(32, SPRITE_TRANS, 5, 4, PAGE(1, 768, 0), getClut(128, 482)),
+        SPRITE_CELL(32, SPRITE_TRANS, 0, 4, PAGE(1, 768, 0), PALETTE(2)),
+        SPRITE_CELL(32, SPRITE_TRANS, 1, 4, PAGE(1, 768, 0), PALETTE(2)),
+        SPRITE_CELL(32, SPRITE_TRANS, 2, 4, PAGE(1, 768, 0), PALETTE(2)),
+        SPRITE_CELL(32, SPRITE_TRANS, 3, 4, PAGE(1, 768, 0), PALETTE(2)),
+        SPRITE_CELL(32, SPRITE_TRANS, 4, 4, PAGE(1, 768, 0), PALETTE(2)),
+        SPRITE_CELL(32, SPRITE_TRANS, 5, 4, PAGE(1, 768, 0), PALETTE(2)),
     },
 };
 
 // g_MagicPuffFrameCount is its number of frames.
 static SPRITE_ANIM(16) s_PuffAnim = {
     SPRITE_ANIM_MARK, 16, {
-        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(2, 960, 0), getClut(128, 481)),
-        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(2, 960, 0), getClut(128, 481)),
-        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(2, 960, 0), getClut(128, 481)),
-        SPRITE_ROW_64(SPRITE_TRANS, 3, PAGE(2, 960, 0), getClut(128, 481)),
+        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(2, 960, 0), PALETTE(1)),
+        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(2, 960, 0), PALETTE(1)),
+        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(2, 960, 0), PALETTE(1)),
+        SPRITE_ROW_64(SPRITE_TRANS, 3, PAGE(2, 960, 0), PALETTE(1)),
     },
 };
 

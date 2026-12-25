@@ -17,8 +17,8 @@ SpriteRenderDesc g_MagicReticleDesc = {&g_SBeamReticleAnim, {128, 128, 128, SPRI
 MATRIX g_MagicReticleMat = {{{0x800, 0, 0}, {0, 0x800, 0}, {0, 0, 0x800}}, {0, 0, 0}};
 SVECTOR g_MagicSightStart = {0, 0, 5000};
 TILE g_MagicDarkTiles[2] = {
-    {PRIM_LENGTH(3), 0, 128, 255, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
-    {PRIM_LENGTH(3), 0, 128, 255, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},
+    {PRIM_LENGTH(3), 0, 128, 255, PRIM_TILE | PRIM_TRANS, 0, 0, VIEW_WIDTH, VIEW_HEIGHT},
+    {PRIM_LENGTH(3), 0, 128, 255, PRIM_TILE | PRIM_TRANS, 0, 0, VIEW_WIDTH, VIEW_HEIGHT},
 };
 ModelRenderDesc g_MagicBeamModel = {
     g_SBeamBeamModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,

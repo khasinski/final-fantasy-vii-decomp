@@ -3,7 +3,7 @@
 #define PALETTE_ROW 481
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 832, 0)
+#define TEXTURE_PAGE PAGE(1, 832, 0)
 
 // A thin ring that widens and breaks up. Only g_MagicUnusedRipple points to it.
 SPRITE_ANIM(6) g_Odin1UnusedRippleAnim = {
