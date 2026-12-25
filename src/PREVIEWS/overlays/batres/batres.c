@@ -7,7 +7,7 @@
 #include "main/main_private.h"
 #include "menu/levelup.h"
 
-// statuses that outlast the battle on the results screen
+// statuses that the party still shows after the end of the battle, until the results screen
 #define RESULT_STATUS_MASK (STATUS_DEATH | STATUS_SADNESS | STATUS_FURY | STATUS_FROG | STATUS_SMALL)
 
 // Savemap.memory_bank_4: AP of all battles, four bytes

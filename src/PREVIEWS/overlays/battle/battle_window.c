@@ -698,11 +698,10 @@ void BattleMenuDrawCommands(BattleMenuTables* tables) {
                     // the letters of "Limit" cycle through the colours
                     name = SysKernGetString(STRING_COMMAND, CMD_LIMIT, KERNEL_NAME);
                     for (k = 0; k < 32; k++) {
-                        if ((u8)name[k] == TEXT_END) {
+                        if (name[k] == TEXT_END) {
                             break;
                         }
-                        x = SysMenuDrawSingleLetter(x, row * 12 + 5, ((g_BattleMenuFrameCount >> 1) - k) & 7,
-                                                    (u8)name[k]);
+                        x = SysMenuDrawSingleLetter(x, row * 12 + 5, ((g_BattleMenuFrameCount >> 1) - k) & 7, name[k]);
                     }
 #ifdef BATTLE_WINDOW_LOCALIZED
                     SysMenuSetDrawMode(0, 1, FONT_TPAGE(FONT_TPAGE_X), NULL);
@@ -1885,8 +1884,10 @@ BW_LOCAL void BattleMenuStripRestrictedMateria(s32 charId, s32 handicap) {
 }
 
 // Called before the next fight: adds the points of the last reel and applies its handicap, to the savemap where
-// it can. The ones that change values derived from the equipment are applied again for every round so far.
+// it can. The ones that change values derived from the equipment and the loss of the Item command are applied again
+// for every round so far.
 void BattleHandicapApply(void) {
+    // GCC only matches with the const
     u8* const savedPoints = &Savemap.memory_bank_1[BANK1_BATTLE_POINTS];
     s32 round;
     s32 points;
@@ -2255,7 +2256,7 @@ static s16 BattleMenuFindTargetInDirection(s16 unit, s16 mode, s16 direction) {
 // Moves the target cursor with the pad. In a side attack or between two enemy groups Left and Right go from
 // one group to the next; L1 and R1 switch between one target and the whole side.
 void BattleMenuUpdateTarget(void) {
-    u16* pad = &g_Pad0KeysRepeat;
+    u16* pad = &g_Pad0KeysRepeat; // GCC only matches with the pointer
     s32 keys = *pad >> 12;
     s16 direction;
     s32 i;

@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 #include "battle/battle_private.h"
-#undef BOX
 
 // Loads a TIM, its image moved by `pageStep` texture pages and its palette by (clutX, clutY).
 void BattleSetLoadTimToVram(u_long* addr, s32 pageStep, s16 clutX, s16 clutY) {

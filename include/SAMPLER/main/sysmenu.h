@@ -39,7 +39,7 @@ enum {
 #define FONT_CLUT_Y 496                             // 8 text colours, one per row
 #define FONT_TPAGE(x) ((((x) & 0x3FF) >> 6) | 0x30) // 4bpp, additive, y 256
 
-// Rows of the font CLUT that the code uses by number
+// Colours of text and digits: rows from FONT_CLUT_Y and MENU_CLUT_Y
 typedef enum {
     TEXT_GREY = 0,
     TEXT_RED = 2,

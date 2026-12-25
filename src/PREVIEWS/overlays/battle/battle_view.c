@@ -18,6 +18,7 @@ static void BattleCopyMatrix(MATRIX* dst, MATRIX* src) {
     dst->t[2] = src->t[2];
 }
 
+// unused
 void BattleSetViewMatrix(MATRIX* m, SVECTOR* pos, SVECTOR* rot) {
     RotMatrix(rot, m);
     gte_SetRotMatrix(m);
@@ -85,7 +86,7 @@ void BattleLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up) {
     m->t[2] = -m->t[2];
 }
 
-// BattleLookAt without the last step: the translation is the rotated position of the eye and not its negative.
+// unused. BattleLookAt without the last step: the translation is the rotated position of the eye and not its negative.
 void BattleLookAtNoNegate(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up) {
     VECTOR d;
     VECTOR x;
