@@ -18,6 +18,7 @@ void SysMenuRestorePoly(void) { g_PolyPtr.poly = s_SavedPoly; }
 
 void SysMenuSetOtag(OT_TYPE* otag) { g_CurrentOT = otag; }
 
+// The next two are unused in the original.
 void SysMenuSaveOtag(void) { s_SavedOtag = g_CurrentOT; }
 
 void SysMenuRestoreOtag(void) { g_CurrentOT = s_SavedOtag; }
@@ -213,8 +214,10 @@ void SysMenuDrawString(s32 x, s32 y, const char* str, s32 color) {
     }
 }
 
-// Draws one 8x8 letter. Kana with a voiced (below 0x29) or half-voiced mark (below 0x33) are
-// the plain kana plus the mark in the row above.
+#define CHAR_FIRST_HALF_VOICED 0x29 // kana with a voicing mark come first, then those with the round mark
+#define CHAR_FIRST_UNVOICED 0x33
+
+// Draws one 8x8 letter. Kana with a mark are the plain kana plus the mark in the row above.
 void SysMenuDrawSingleFontLetter(s16 x, s16 y, s32 ch, u8 color) {
     s32 index;
     s32 u;
@@ -222,7 +225,7 @@ void SysMenuDrawSingleFontLetter(s16 x, s16 y, s32 ch, u8 color) {
     u32 c;
 
     c = ch & 0xFF;
-    if (c < 0x29) {
+    if (c < CHAR_FIRST_HALF_VOICED) {
         setSprt8(g_PolyPtr.sprt8);
         SetShadeTex(g_PolyPtr.sprt8, 1);
         g_PolyPtr.sprt8->x0 = x;
@@ -236,7 +239,8 @@ void SysMenuDrawSingleFontLetter(s16 x, s16 y, s32 ch, u8 color) {
         index >>= 4;
         index *= 8;
         v = index + 0x80;
-    } else if ((u8)(ch - 0xB4) >= 0x1A && (u8)(ch - 0x29) < 0xA) {
+    } else if ((u8)(ch - 0xB4) >= 0x1A &&
+               (u8)(ch - CHAR_FIRST_HALF_VOICED) < CHAR_FIRST_UNVOICED - CHAR_FIRST_HALF_VOICED) {
         setSprt8(g_PolyPtr.sprt8);
         SetShadeTex(g_PolyPtr.sprt8, 1);
         g_PolyPtr.sprt8->x0 = x;

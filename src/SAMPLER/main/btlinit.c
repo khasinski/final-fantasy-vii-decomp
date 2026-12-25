@@ -4,13 +4,25 @@
 
 #define TIM_HAS_CLUT 8
 
+// A TIM file. If it has a CLUT, that is the first block and the picture is a second one
+typedef struct {
+    u32 id;
+    u32 mode;
+    u32 blockSize; // in bytes, from this field on
+    RECT rect;
+    u_long data[1];
+} TimFile;
+
 // Sends a TIM to VRAM
 void SysLoadUncompressImg(u8* tim) {
-    if (((u32*)tim)[1] & TIM_HAS_CLUT) {
-        LoadImage((RECT*)(tim + 12), (u_long*)(tim + 20));
-        tim += (((u32*)tim)[2] >> 2) << 2;
+    TimFile* file = (TimFile*)tim;
+
+    if (file->mode & TIM_HAS_CLUT) {
+        LoadImage(&file->rect, file->data);
+        // from blockSize on, the fields are now those of the picture
+        file = (TimFile*)((u8*)file + ((file->blockSize >> 2) << 2));
     }
-    LoadImage((RECT*)(tim + 12), (u_long*)(tim + 20));
+    LoadImage(&file->rect, file->data);
 }
 
 void SysLoadDrawSync(void) { DrawSync(0); }
