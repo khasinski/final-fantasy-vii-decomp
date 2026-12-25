@@ -9,7 +9,7 @@
 // Bolt2 (サンダラ / Thundara), tier 2.
 
 #define SPAWN_LIFETIME 21
-#define BOLT_LIFETIME 8
+#define SHOCKWAVE_LIFETIME 8
 #define FLASH_LIFETIME 4
 #define IMPACT_LIFETIME 16
 #define SPARK_LIFETIME 8
@@ -74,8 +74,8 @@ u_long thundera_impact_frames[50] = {
     0x00010000, 0x00000140, 0xFFC0FFE0, 0x00400080, 0x7848002D, 0x00400040,
     0x00010000, 0x00000140, 0xFFC0FFE0, 0x004000C0, 0x7848002D, 0x0040003F,
 };
-s32 thundera_bolt_model[] = {
-#include "magic_thundera/thundera_bolt_model.inc"
+s32 thundera_shockwave_model[] = {
+#include "magic_thundera/thundera_shockwave_model.inc"
 };
 u_long thundera_texture[] = {
 #include "magic_thundera/thundera_texture.inc"
@@ -92,7 +92,7 @@ MATRIX thundera_spark_matrix = {
 
 void MAGIC_Thundera(s32 targetMask, s32 callbackArg) { ThunderaMainSetup(targetMask, callbackArg); }
 
-static void ThunderaRenderBolt(void) {
+static void ThunderaRenderShockwave(void) {
     MATRIX matrix;
     ModelRenderDesc* desc;
     ThunderaData* effect;
@@ -112,7 +112,7 @@ static void ThunderaRenderBolt(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     desc = (ModelRenderDesc*)getScratchAddr(0);
-    desc->model = thundera_bolt_model;
+    desc->model = thundera_shockwave_model;
     desc->flags = MODEL_SEMI_TRANS;
     desc->uvOffset = 0;
     desc->color = grey;
@@ -123,7 +123,7 @@ static void ThunderaRenderBolt(void) {
         effect->Scale += effect->ScaleStep;
         effect->ScaleStep -= effect->ScaleStep >> 2;
         effect->AnimationFrame++;
-        if (effect->AnimationFrame == BOLT_LIFETIME) {
+        if (effect->AnimationFrame == SHOCKWAVE_LIFETIME) {
             effect->StartFrame = EFFECT_DONE;
         }
     }
@@ -224,7 +224,7 @@ static void ThunderaSpawnBolt(void) {
         }
         frame = effect->AnimationFrame;
         if (frame < SPAWN_LIFETIME && !(frame & 1)) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(ThunderaRenderBolt)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(ThunderaRenderShockwave)];
             child->Pos.vx = (effect->Pos.vx + rand() % 2000) - 1000;
             child->Pos.vy = 0;
             child->Pos.vz = (effect->Pos.vz + rand() % 2000) - 1000;

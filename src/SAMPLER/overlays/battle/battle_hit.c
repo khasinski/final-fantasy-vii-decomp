@@ -215,7 +215,7 @@ void BattleSpawnGunFire(s32 target, s32 actor, BattleModelSub* bone, s16 depth, 
 
     slot->target = target;
     slot->actor = actor;
-    slot->matrix = bone;
+    slot->matrix = &bone->m;
     slot->depth = depth;
     slot->delay = delay;
     slot->count = count;

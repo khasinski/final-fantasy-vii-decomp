@@ -104,32 +104,21 @@ void BattleShortGlitterTick(void) {
     }
 }
 
-void BattleSpawnCureGlitter(s32 actor, s32 callbackArg) {
+// v: row of the texture
+static inline void BattleSpawnGlitter(s32 actor, s32 v, s32 clut) {
     BattleGlitterSlot* slot = &g_BattleEffectSlots[BattleEffectRegister(BattleGlitterTick)].glitter;
 
     slot->actor = actor;
     slot->part = 0;
-    slot->v = 0;
-    slot->clut = EFFECT_CLUT(0);
+    slot->v = v;
+    slot->clut = clut;
 }
 
-void BattleSpawnCure2Glitter(s32 actor, s32 callbackArg) {
-    BattleGlitterSlot* slot = &g_BattleEffectSlots[BattleEffectRegister(BattleGlitterTick)].glitter;
+void BattleSpawnCureGlitter(s32 actor, s32 callbackArg) { BattleSpawnGlitter(actor, 0, EFFECT_CLUT(0)); }
 
-    slot->actor = actor;
-    slot->part = 0;
-    slot->v = 32;
-    slot->clut = EFFECT_CLUT(1);
-}
+void BattleSpawnCure2Glitter(s32 actor, s32 callbackArg) { BattleSpawnGlitter(actor, 32, EFFECT_CLUT(1)); }
 
-void BattleSpawnCure3Glitter(s32 actor, s32 callbackArg) {
-    BattleGlitterSlot* slot = &g_BattleEffectSlots[BattleEffectRegister(BattleGlitterTick)].glitter;
-
-    slot->actor = actor;
-    slot->part = 0;
-    slot->v = 64;
-    slot->clut = EFFECT_CLUT(5);
-}
+void BattleSpawnCure3Glitter(s32 actor, s32 callbackArg) { BattleSpawnGlitter(actor, 64, EFFECT_CLUT(5)); }
 
 void BattleSpawnMixedGlitter(s32 actor, s32 callbackArg) {
     BattleGlitterSlot* slot = &g_BattleEffectSlots[BattleEffectRegister(BattleMixedGlitterTick)].glitter;
@@ -145,41 +134,13 @@ void BattleSpawnShortGlitter(s32 actor, s32 callbackArg) {
     slot->part = 0;
 }
 
-void BattleSpawnGlitter2(s32 actor, s32 callbackArg) {
-    BattleGlitterSlot* slot = &g_BattleEffectSlots[BattleEffectRegister(BattleGlitterTick)].glitter;
+void BattleSpawnGlitter2(s32 actor, s32 callbackArg) { BattleSpawnGlitter(actor, 96, EFFECT_CLUT(2)); }
 
-    slot->actor = actor;
-    slot->part = 0;
-    slot->v = 96;
-    slot->clut = EFFECT_CLUT(2);
-}
+void BattleSpawnEtherGlitter(s32 actor, s32 callbackArg) { BattleSpawnGlitter(actor, 0, EFFECT_CLUT(9)); }
 
-void BattleSpawnEtherGlitter(s32 actor, s32 callbackArg) {
-    BattleGlitterSlot* slot = &g_BattleEffectSlots[BattleEffectRegister(BattleGlitterTick)].glitter;
+void BattleSpawnGlitter4(s32 actor, s32 callbackArg) { BattleSpawnGlitter(actor, 32, EFFECT_CLUT(4)); }
 
-    slot->actor = actor;
-    slot->part = 0;
-    slot->v = 0;
-    slot->clut = EFFECT_CLUT(9);
-}
-
-void BattleSpawnGlitter4(s32 actor, s32 callbackArg) {
-    BattleGlitterSlot* slot = &g_BattleEffectSlots[BattleEffectRegister(BattleGlitterTick)].glitter;
-
-    slot->actor = actor;
-    slot->part = 0;
-    slot->v = 32;
-    slot->clut = EFFECT_CLUT(4);
-}
-
-void BattleSpawnGlitter3(s32 actor, s32 callbackArg) {
-    BattleGlitterSlot* slot = &g_BattleEffectSlots[BattleEffectRegister(BattleGlitterTick)].glitter;
-
-    slot->actor = actor;
-    slot->part = 0;
-    slot->v = 32;
-    slot->clut = EFFECT_CLUT(3);
-}
+void BattleSpawnGlitter3(s32 actor, s32 callbackArg) { BattleSpawnGlitter(actor, 32, EFFECT_CLUT(3)); }
 
 // The healing effects reach up to four targets at once, more of them one after the other.
 // Potions share the effects of the spells.

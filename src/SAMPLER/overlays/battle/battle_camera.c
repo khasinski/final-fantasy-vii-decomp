@@ -1951,6 +1951,15 @@ static s16 BattleAbsDiff(s16 a, s16 b) {
 
 static s32 BattleApplySign(s32 sign, s32 value) { return sign < 0 ? -value : value; }
 
+static inline void BattleCameraMoveSetSteps(BattleCameraMoveSlot* slot) {
+    slot->stepX =
+        ((BattleApplySign(slot->toX - slot->fromX, BattleAbsDiff(slot->toX, slot->fromX)) + 1) * 16) / slot->framesLeft;
+    slot->stepY =
+        ((BattleApplySign(slot->toY - slot->fromY, BattleAbsDiff(slot->toY, slot->fromY)) + 1) * 16) / slot->framesLeft;
+    slot->stepZ =
+        ((BattleApplySign(slot->toZ - slot->fromZ, BattleAbsDiff(slot->toZ, slot->fromZ)) + 1) * 16) / slot->framesLeft;
+}
+
 static void BattleCameraMoveTick(void) {
     switch (g_BattleCameraSlots[g_BattleCameraCursor].move.state) {
     case 0:
@@ -1967,12 +1976,7 @@ static void BattleCameraMoveStart(s16 slotIndex) {
     BattleCameraMoveSlot* slot = &g_BattleCameraSlots[slotIndex].move;
 
     slot->state++;
-    slot->stepX =
-        ((BattleApplySign(slot->toX - slot->fromX, BattleAbsDiff(slot->toX, slot->fromX)) + 1) * 16) / slot->framesLeft;
-    slot->stepY =
-        ((BattleApplySign(slot->toY - slot->fromY, BattleAbsDiff(slot->toY, slot->fromY)) + 1) * 16) / slot->framesLeft;
-    slot->stepZ =
-        ((BattleApplySign(slot->toZ - slot->fromZ, BattleAbsDiff(slot->toZ, slot->fromZ)) + 1) * 16) / slot->framesLeft;
+    BattleCameraMoveSetSteps(slot);
 }
 
 static void BattleCameraMoveStep(s16 slotIndex) {
@@ -2011,12 +2015,7 @@ static void BattleCameraTargetMoveStart(s16 slotIndex) {
     BattleCameraMoveSlot* slot = &g_BattleCameraSlots[slotIndex].move;
 
     slot->state++;
-    slot->stepX =
-        ((BattleApplySign(slot->toX - slot->fromX, BattleAbsDiff(slot->toX, slot->fromX)) + 1) * 16) / slot->framesLeft;
-    slot->stepY =
-        ((BattleApplySign(slot->toY - slot->fromY, BattleAbsDiff(slot->toY, slot->fromY)) + 1) * 16) / slot->framesLeft;
-    slot->stepZ =
-        ((BattleApplySign(slot->toZ - slot->fromZ, BattleAbsDiff(slot->toZ, slot->fromZ)) + 1) * 16) / slot->framesLeft;
+    BattleCameraMoveSetSteps(slot);
 }
 
 static void BattleCameraTargetMoveStep(s16 slotIndex) {

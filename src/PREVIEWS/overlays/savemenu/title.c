@@ -310,19 +310,16 @@ void SaveHandleScrollCursor(MenuTable* menu) {
 }
 
 // Testing an event clears it, so that the waits below see only new ones.
-static void ClearSwCardEvents(void) {
-    TestEvent(g_MemcardEvents[0]);
-    TestEvent(g_MemcardEvents[1]);
-    TestEvent(g_MemcardEvents[2]);
-    TestEvent(g_MemcardEvents[3]);
+static inline void ClearCardEvents(s32* events) {
+    TestEvent(events[0]);
+    TestEvent(events[1]);
+    TestEvent(events[2]);
+    TestEvent(events[3]);
 }
 
-static void ClearHwCardEvents(void) {
-    TestEvent(g_MemcardEvents[4]);
-    TestEvent(g_MemcardEvents[5]);
-    TestEvent(g_MemcardEvents[6]);
-    TestEvent(g_MemcardEvents[7]);
-}
+static void ClearSwCardEvents(void) { ClearCardEvents(&g_MemcardEvents[0]); }
+
+static void ClearHwCardEvents(void) { ClearCardEvents(&g_MemcardEvents[4]); }
 
 static s32 SaveWaitSwCardStatus(void) {
     while (1) {

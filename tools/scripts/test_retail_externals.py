@@ -28,7 +28,7 @@ GTE = {
 # Only these three JALs have relocatable operands in the SDK routines below.
 CALLS = {"SetDrawArea": ("get_cs", "get_ce"), "SetDrawOffset": ("get_ofs",)}
 OTHER = {"ReadGeomOffset", "ScaleMatrixL", "AddPrims", "CatPrim", "SetDrawMove"}
-RENDERER = "BattleModelAddPrims2"
+RENDERER = "BattleModelAddPrimsMoved"
 # The vector that BattleLookAt gets as the direction up.
 CAMERA_UP = "g_BattleCameraUp"
 # Its first call in BattleUpdateCameraMatrix.

@@ -277,43 +277,42 @@ static void BattleLoadSecondEnemy(void) {
     }
 }
 
-static void BattleLoadSecondPlayer(void) {
-    s32 id = g_BattleData.actors[1].charId;
+static inline void BattleStartLoadPlayer(s32 unit, void (*next)(void)) {
+    s32 id = g_BattleData.actors[unit].charId;
 
     SysCdromStartLoadLzs(g_BattlePlayerFiles[id * 2 + FILE_SECTOR], g_BattlePlayerFiles[id * 2 + FILE_SIZE],
-                         (u_long*)&g_BattleModelFiles[1], BattleLoadThirdPlayer);
+                         (u_long*)&g_BattleModelFiles[unit], next);
+}
+
+static inline void BattleStartLoadWeapon(s32 unit, void (*next)(void)) {
+    s32 id = g_BattleData.actors[unit].charId;
+
+    SysCdromStartLoadLzs(g_BattleWeaponFiles[id * 2 + FILE_SECTOR], g_BattleWeaponFiles[id * 2 + FILE_SIZE],
+                         (u_long*)&g_BattlePlayerWeaponData[unit], next);
+}
+
+static void BattleLoadSecondPlayer(void) {
+    BattleStartLoadPlayer(1, BattleLoadThirdPlayer);
     g_BattleLoadStep = 2;
 }
 
 static void BattleLoadThirdPlayer(void) {
-    s32 id = g_BattleData.actors[2].charId;
-
-    SysCdromStartLoadLzs(g_BattlePlayerFiles[id * 2 + FILE_SECTOR], g_BattlePlayerFiles[id * 2 + FILE_SIZE],
-                         (u_long*)&g_BattleModelFiles[2], BattleLoadFirstWeapon);
+    BattleStartLoadPlayer(2, BattleLoadFirstWeapon);
     g_BattleLoadStep = 3;
 }
 
 static void BattleLoadFirstWeapon(void) {
-    s32 id = g_BattleData.actors[0].charId;
-
-    SysCdromStartLoadLzs(g_BattleWeaponFiles[id * 2 + FILE_SECTOR], g_BattleWeaponFiles[id * 2 + FILE_SIZE],
-                         (u_long*)&g_BattlePlayerWeaponData[0], BattleLoadSecondWeapon);
+    BattleStartLoadWeapon(0, BattleLoadSecondWeapon);
     g_BattleLoadStep = 4;
 }
 
 static void BattleLoadSecondWeapon(void) {
-    s32 id = g_BattleData.actors[1].charId;
-
-    SysCdromStartLoadLzs(g_BattleWeaponFiles[id * 2 + FILE_SECTOR], g_BattleWeaponFiles[id * 2 + FILE_SIZE],
-                         (u_long*)&g_BattlePlayerWeaponData[1], BattleLoadThirdWeapon);
+    BattleStartLoadWeapon(1, BattleLoadThirdWeapon);
     g_BattleLoadStep = 5;
 }
 
 static void BattleLoadThirdWeapon(void) {
-    s32 id = g_BattleData.actors[2].charId;
-
-    SysCdromStartLoadLzs(g_BattleWeaponFiles[id * 2 + FILE_SECTOR], g_BattleWeaponFiles[id * 2 + FILE_SIZE],
-                         (u_long*)&g_BattlePlayerWeaponData[2], BattleLoadSeffects);
+    BattleStartLoadWeapon(2, BattleLoadSeffects);
     g_BattleLoadStep = 6;
 }
 
@@ -322,10 +321,7 @@ static void BattleLoadSeffects(void) {
 }
 
 void BattleLoadFirstPlayer(void) {
-    s32 id = g_BattleData.actors[0].charId;
-
-    SysCdromStartLoadLzs(g_BattlePlayerFiles[id * 2 + FILE_SECTOR], g_BattlePlayerFiles[id * 2 + FILE_SIZE],
-                         (u_long*)&g_BattleModelFiles[0], BattleLoadSecondPlayer);
+    BattleStartLoadPlayer(0, BattleLoadSecondPlayer);
     g_BattleLoadStep = 1;
 }
 

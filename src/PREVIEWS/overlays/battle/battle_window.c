@@ -54,16 +54,7 @@ u8 g_BattleStatusNames[32][5] = {
 s16 g_AtbBarPulseColor = 0;
 s16 g_AtbBarPulseStep = 4;
 s16 g_ActiveCharsHPMPInited = 0;
-LimitGaugeColor g_BattleLimitBarColors[8] = {
-    {0, 0, 128},
-    {128, 0, 128},
-    {128},
-    {128, 64},
-    {128, 128},
-    {64, 128},
-    {0, 128},
-    {0, 128, 128},
-};
+LimitGaugeColor g_BattleLimitBarColors[8] = {LIMIT_GAUGE_COLORS};
 s32 g_BattleShownStatus[NUM_PARTY] = {0, 0, 0};
 u8 g_BattleLimitTintHeights[4] = {25, 41, 57, 0};
 u8 g_BattleLimitLevelDigitU[4] = {64, 72, 80, 88};

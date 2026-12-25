@@ -70,9 +70,9 @@ void MagicDrawTunnelSegments(MATRIX* view, s32 scroll, s32 startZ, s32 segments,
     for (i = 0; i < segments; i++) {
         if (style < 2) {
             if (g_MagicTunnelDrawn >= 2) {
-                g_BattlePrim = BattleModelAddPrims2(desc, &g_cDb->ot[0xFFE], 0, g_BattlePrim);
+                g_BattlePrim = BattleModelAddPrimsMoved(desc, &g_cDb->ot[0xFFE], 0, g_BattlePrim);
             } else {
-                g_MagicTunnelPrim = BattleModelAddPrims2(desc, &g_cDb->ot[0xFFE], 0, g_MagicTunnelPrim);
+                g_MagicTunnelPrim = BattleModelAddPrimsMoved(desc, &g_cDb->ot[0xFFE], 0, g_MagicTunnelPrim);
             }
         } else {
             if (g_MagicTunnelDrawn >= 2) {

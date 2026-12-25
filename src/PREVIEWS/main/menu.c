@@ -218,22 +218,8 @@ u8 g_MenuEntryKinds[20] = {
 };
 u8 g_RewardCursorY[] = {62, 83, 202}; // take all, items, exit
 s32 g_ClockUnits[6] = {36000, 3600, 600, 60, 10, 1};
-LimitGaugeColor g_LimitBarColors[8] = {
-    {0, 0, 128},
-    {128, 0, 128},
-    {128},
-    {128, 64},
-    {128, 128},
-    {64, 128},
-    {0, 128},
-    {0, 128, 128},
-};
-u8 g_MateriaRanks[92] = {
-    29, 30, 33, 34, 35, 69, 43, 36, 32, 38, 39, 40, 84, 42, 70, 71, 28, 4, 63, 85, 86, 65, 9, 31, 83, 78, 48, 50, 51,
-    54, 56, 57, 59, 60, 61, 80, 15, 16, 5, 53, 62, 45, 58, 79, 72, 1, 2, 3, 89, 10, 11, 18, 12, 13, 14, 19, 20, 21,
-    22, 23, 17, 26, 24, 8, 55, 25, 6, 7, 27, 64, 75, 76, 77, 88, 37, 41, 44, 46, 47, 49, 52, 66, 67, 68, 73, 74, 81,
-    82, 87, 90, 91, 0,
-};
+LimitGaugeColor g_LimitBarColors[8] = {LIMIT_GAUGE_COLORS};
+u8 g_MateriaRanks[92] = {MATERIA_RANKS};
 s32 g_LevelSnapshotCharIds[8] = {
     CHAR_CLOUD, CHAR_BARRET, CHAR_TIFA, CHAR_RED, CHAR_YUFFIE, CHAR_CAITSITH, CHAR_VINCENT, CHAR_CID,
 };
@@ -1212,7 +1198,7 @@ static void SysMenuUpdateExpResult(void) {
 #endif
             setRECT(&rect, 0, 0, 256, 256);
             SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
-            SysMenuDrawAvatar(22, y + 4, 48, 48, 0, PARTY_PORTRAIT_V(i), 48, 48, PARTY_PORTRAIT_CLUT(i), 0);
+            SysMenuDrawPartyPortrait(22, y + 4, i);
             setRECT(&rect, 0, 0, 256, 256);
             SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
         }
@@ -1743,8 +1729,7 @@ static void SysMenuDrawMainMenu(s32 frame) {
             slotY = i * SLOT_H + 18;
             avatarX = ((Savemap.party[charId].order ^ 1) & 1) * 24;
             SysMenuDrawPartyStatus(x + 102, i * SLOT_H + 31, i);
-            SysMenuDrawAvatar(x + avatarX + 22, i * SLOT_H + 29, 48, 48, 0, PARTY_PORTRAIT_V(i), 48, 48,
-                              PARTY_PORTRAIT_CLUT(i), 0);
+            SysMenuDrawPartyPortrait(x + avatarX + 22, i * SLOT_H + 29, i);
             SysMenuDrawProgressBar(x + 203, i * SLOT_H + 46, Savemap.party[charId].level_progress_bar, 6, 128, 32, 32);
             if (Savemap.party[charId].limit_charge == LIMIT_GAUGE_FULL) {
                 k = (frame >> 1) & 7;

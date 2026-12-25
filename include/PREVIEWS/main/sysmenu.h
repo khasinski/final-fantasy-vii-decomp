@@ -119,6 +119,10 @@ s32 SysMenuAddMateria(s32 materia);
 void SysMenuLoadParty(void);
 void SysMenuCopyWindowRect(MenuRect* rect, MenuRect* src);
 void SysMenuDrawAvatar(s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 tw, s32 th, s32 clut, s32 semiTrans);
+// Portrait of a party member
+static inline void SysMenuDrawPartyPortrait(s32 x, s32 y, s32 partySlot) {
+    SysMenuDrawAvatar(x, y, 48, 48, 0, PARTY_PORTRAIT_V(partySlot), 48, 48, PARTY_PORTRAIT_CLUT(partySlot), 0);
+}
 void SysMenuDrawAvatar2(s32 x, s32 y, s32 w, s32 h, s32 u, s32 v, s32 tw, s32 th, s32 clut, s32 semiTrans);
 void SysMenuDrawCursor(s32 x, s32 y);
 void SysMenuDrawHorizontalLine(s32 x0, s32 x1, s32 y, s32 color); // horizontal line, colour as 0xRRGGBB
@@ -172,11 +176,21 @@ typedef struct {
 
 #define LIMIT_GAUGE_FULL 0xFF // SavePartyMember.limit_charge
 
-// In the colours of the limit gauge
+// Colours of the limit gauge: a full one goes through all of them. Main, battle and the menus each keep a copy.
+#define LIMIT_GAUGE_COLORS                                                                                             \
+    {0, 0, 128}, {128, 0, 128}, {128, 0, 0}, {128, 64, 0}, {128, 128, 0}, {64, 128, 0}, {0, 128, 0}, {0, 128, 128}
+
 enum {
     LIMIT_COLOR_SADNESS = 0,
     LIMIT_COLOR_FURY = 2,
 };
+
+// Place of each materia, by its ID, when they are put in order. Main and the item menu each keep a copy.
+#define MATERIA_RANKS                                                                                                  \
+    29, 30, 33, 34, 35, 69, 43, 36, 32, 38, 39, 40, 84, 42, 70, 71, 28, 4, 63, 85, 86, 65, 9, 31, 83, 78, 48, 50, 51,  \
+    54, 56, 57, 59, 60, 61, 80, 15, 16, 5, 53, 62, 45, 58, 79, 72, 1, 2, 3, 89, 10, 11, 18, 12, 13, 14, 19, 20, 21,    \
+    22, 23, 17, 26, 24, 8, 55, 25, 6, 7, 27, 64, 75, 76, 77, 88, 37, 41, 44, 46, 47, 49, 52, 66, 67, 68, 73, 74, 81,   \
+    82, 87, 90, 91, 0
 
 // Texture page of the menu font and icons with a blending mode
 #define MENU_TPAGE(abr) (0x1F | ((abr) << 5))

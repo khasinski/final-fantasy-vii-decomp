@@ -197,16 +197,7 @@ MenuRect g_LimitWindows[4] = {
     {88, 37, 189, 83},
 #endif
 };
-LimitGaugeColor g_LimitGaugeColors[8] = {
-    {0, 0, 128},
-    {128, 0, 128},
-    {128, 0, 0},
-    {128, 64, 0},
-    {128, 128, 0},
-    {64, 128, 0},
-    {0, 128, 0},
-    {0, 128, 128},
-};
+LimitGaugeColor g_LimitGaugeColors[8] = {LIMIT_GAUGE_COLORS};
 MenuTable g_LimitMenuTables[10]; // by LimitMenuState
 s32 g_LimitPartySlot;
 
@@ -231,8 +222,7 @@ static void LimitDrawHeader(s32 frame) {
     s32 b;
 
     SysMenuDrawPartyStatus(62, 14, g_LimitPartySlot);
-    SysMenuDrawAvatar(10, 9, 48, 48, 0, PARTY_PORTRAIT_V(g_LimitPartySlot), 48, 48,
-                      PARTY_PORTRAIT_CLUT(g_LimitPartySlot), 0);
+    SysMenuDrawPartyPortrait(10, 9, g_LimitPartySlot);
 #ifdef LIMIT_TEXT_SIZE
     SysMenuDrawString(186, 14, g_MenuLabels[LABEL_LIMIT_LEVEL], TEXT_WHITE);
 #endif

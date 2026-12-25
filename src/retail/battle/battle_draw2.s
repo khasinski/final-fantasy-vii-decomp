@@ -13,7 +13,7 @@
 
 .section .text, "ax"
 
-glabel BattleModelAddPrims2
+glabel BattleModelAddPrimsMoved
     sw         $s0, -0x4($sp)
     sw         $s1, -0x8($sp)
     sw         $s2, -0xC($sp)
@@ -31,14 +31,14 @@ glabel BattleModelAddPrims2
     lw         $s7, 0x10($a0)
     lw         $a0, 0x0($a0)
     andi       $v0, $s0, 0x80
-    bnez       $v0, .LBattleModelAddPrims2_1
+    bnez       $v0, .LBattleModelAddPrimsMoved_1
      nop
     addu       $v0, $s2, $zero
     sll        $v0, $v0, 8
     or         $s2, $s2, $v0
     sll        $v0, $v0, 8
     or         $s2, $s2, $v0
-.LBattleModelAddPrims2_1:
+.LBattleModelAddPrimsMoved_1:
     sll        $s4, $s4, 16
     addiu      $v0, $zero, 0xE
     sub        $a2, $v0, $a2
@@ -49,19 +49,19 @@ glabel BattleModelAddPrims2
     sll        $v0, $v0, 22
     or         $s2, $s2, $v0
     addu       $s6, $zero, $zero
-    lui        $at, (MODULE_START + 0x2f8) >> 16 # address of .LBattleModelAddPrims2_11
+    lui        $at, (MODULE_START + 0x2f8) >> 16 # address of .LBattleModelAddPrimsMoved_11
     ori        $at, $at, (MODULE_START + 0x2f8) & 0xFFFF
     andi       $v0, $s0, 0x40
-    bnez       $v0, .LBattleModelAddPrims2_2
+    bnez       $v0, .LBattleModelAddPrimsMoved_2
      nop
     lh         $v0, 0x2($a0)
     nop
     andi       $v0, $v0, 0x19F
     add        $s3, $v0, $s3
-.LBattleModelAddPrims2_2:
+.LBattleModelAddPrimsMoved_2:
     lh         $t8, 0x0($a0)
     addiu      $a0, $a0, 0x4
-    beqz       $t8, .LBattleModelAddPrims2_12
+    beqz       $t8, .LBattleModelAddPrimsMoved_12
      addiu     $t8, $t8, -0x1
     lh         $t4, 0x0($a0)
     lh         $t5, 0x2($a0)
@@ -69,7 +69,7 @@ glabel BattleModelAddPrims2
     addu       $t4, $s5, $t4
     addu       $t5, $s5, $t5
     addu       $t6, $s5, $t6
-.LBattleModelAddPrims2_3:
+.LBattleModelAddPrimsMoved_3:
     lw         $t0, 0x0($s7)
     lw         $t1, 0x4($s7)
     addiu      $s7, $s7, 0x8
@@ -103,18 +103,18 @@ glabel BattleModelAddPrims2
     nclip
     lui        $v1, 0x6
     and        $v0, $v0, $v1
-    bnez       $v0, .LBattleModelAddPrims2_11
+    bnez       $v0, .LBattleModelAddPrimsMoved_11
      nop
     andi       $v0, $s0, 0x20
-    bnez       $v0, .LBattleModelAddPrims2_4
+    bnez       $v0, .LBattleModelAddPrimsMoved_4
      nop
     mfc2       $v0, $24
     nop
-    beqz       $v0, .LBattleModelAddPrims2_11
+    beqz       $v0, .LBattleModelAddPrimsMoved_11
      xor       $v0, $v0, $s6
-    bltz       $v0, .LBattleModelAddPrims2_11
+    bltz       $v0, .LBattleModelAddPrimsMoved_11
      nop
-.LBattleModelAddPrims2_4:
+.LBattleModelAddPrimsMoved_4:
     mfc2       $t0, $12
     mfc2       $t1, $13
     mfc2       $t2, $14
@@ -146,35 +146,35 @@ glabel BattleModelAddPrims2
     add        $t1, $t1, $s1
     add        $t2, $t2, $s1
     andi       $v0, $s0, 0x200
-    beqz       $v0, .LBattleModelAddPrims2_5
+    beqz       $v0, .LBattleModelAddPrimsMoved_5
      nop
     xori       $t0, $t0, 0xFF00
     xori       $t1, $t1, 0xFF00
     xori       $t2, $t2, 0xFF00
-.LBattleModelAddPrims2_5:
+.LBattleModelAddPrimsMoved_5:
     sw         $t0, 0xC($a3)
     sh         $t1, 0x14($a3)
     sh         $t2, 0x1C($a3)
     lh         $t0, -0xA($a0)
     andi       $v0, $s0, 0x40
-    beqz       $v0, .LBattleModelAddPrims2_6
+    beqz       $v0, .LBattleModelAddPrimsMoved_6
      nop
     srl        $v0, $t0, 8
     andi       $v0, $v0, 0x19F
     add        $v0, $v0, $s3
     sh         $v0, 0x16($a3)
-    j          .LBattleModelAddPrims2_7
+    j          .LBattleModelAddPrimsMoved_7
      addu      $t1, $zero, $zero
-.LBattleModelAddPrims2_6:
+.LBattleModelAddPrimsMoved_6:
     sh         $s3, 0x16($a3)
     andi       $v0, $s0, 0x100
-    beqz       $v0, .LBattleModelAddPrims2_7
+    beqz       $v0, .LBattleModelAddPrimsMoved_7
      addu      $t1, $zero, $zero
     andi       $t1, $t0, 0xFF00
     sll        $t1, $t1, 16
-.LBattleModelAddPrims2_7:
+.LBattleModelAddPrimsMoved_7:
     andi       $v0, $s0, 0x80
-    beqz       $v0, .LBattleModelAddPrims2_8
+    beqz       $v0, .LBattleModelAddPrimsMoved_8
      nop
     lui        $v0, 0xFF00
     and        $v0, $s2, $v0
@@ -187,9 +187,9 @@ glabel BattleModelAddPrims2
     sll        $v1, $v1, 8
     or         $v0, $v0, $v1
     andi       $v1, $s0, 0x10
-    bnez       $v1, .LBattleModelAddPrims2_9
+    bnez       $v1, .LBattleModelAddPrimsMoved_9
      andi      $v1, $s2, 0xFFFF
-    beqz       $v1, .LBattleModelAddPrims2_9
+    beqz       $v1, .LBattleModelAddPrimsMoved_9
      nop
     mtc2       $v1, $8
     mtc2       $v0, $6
@@ -204,25 +204,25 @@ glabel BattleModelAddPrims2
     or         $v0, $v0, $v1
     or         $v0, $v0, $t1
     sw         $v0, 0x4($a3)
-    j          .LBattleModelAddPrims2_10
+    j          .LBattleModelAddPrimsMoved_10
      nop
-.LBattleModelAddPrims2_8:
+.LBattleModelAddPrimsMoved_8:
     lui        $v0, 0x2400
     or         $v0, $v0, $s2
-.LBattleModelAddPrims2_9:
+.LBattleModelAddPrimsMoved_9:
     or         $v0, $v0, $t1
     sw         $v0, 0x4($a3)
-.LBattleModelAddPrims2_10:
+.LBattleModelAddPrimsMoved_10:
     addiu      $a3, $a3, 0x20
-.LBattleModelAddPrims2_11:
-    bnez       $t8, .LBattleModelAddPrims2_3
+.LBattleModelAddPrimsMoved_11:
+    bnez       $t8, .LBattleModelAddPrimsMoved_3
      addi      $t8, $t8, -0x1
-.LBattleModelAddPrims2_12:
-    lui        $at, (MODULE_START + 0x594) >> 16 # address of .LBattleModelAddPrims2_21
+.LBattleModelAddPrimsMoved_12:
+    lui        $at, (MODULE_START + 0x594) >> 16 # address of .LBattleModelAddPrimsMoved_21
     ori        $at, $at, (MODULE_START + 0x594) & 0xFFFF
     lw         $t8, 0x0($a0)
     addiu      $a0, $a0, 0x4
-    beqz       $t8, .LBattleModelAddPrims2_22
+    beqz       $t8, .LBattleModelAddPrimsMoved_22
      addiu     $t8, $t8, -0x1
     lh         $t4, 0x0($a0)
     lh         $t5, 0x2($a0)
@@ -230,7 +230,7 @@ glabel BattleModelAddPrims2
     addu       $t4, $s5, $t4
     addu       $t5, $s5, $t5
     addu       $t6, $s5, $t6
-.LBattleModelAddPrims2_13:
+.LBattleModelAddPrimsMoved_13:
     lw         $t0, 0x0($s7)
     lw         $t1, 0x4($s7)
     addi       $s7, $s7, 0x8
@@ -264,18 +264,18 @@ glabel BattleModelAddPrims2
     nclip
     lui        $v1, 0x6
     and        $v0, $v0, $v1
-    bnez       $v0, .LBattleModelAddPrims2_21
+    bnez       $v0, .LBattleModelAddPrimsMoved_21
      nop
     andi       $v0, $s0, 0x20
-    bnez       $v0, .LBattleModelAddPrims2_14
+    bnez       $v0, .LBattleModelAddPrimsMoved_14
      nop
     mfc2       $v0, $24
     nop
-    beqz       $v0, .LBattleModelAddPrims2_14
+    beqz       $v0, .LBattleModelAddPrimsMoved_14
      xor       $v0, $v0, $s6
-    bltz       $v0, .LBattleModelAddPrims2_21
+    bltz       $v0, .LBattleModelAddPrimsMoved_21
      nop
-.LBattleModelAddPrims2_14:
+.LBattleModelAddPrimsMoved_14:
     lh         $t7, -0xE($a0)
     nop
     addu       $t7, $s5, $t7
@@ -321,37 +321,37 @@ glabel BattleModelAddPrims2
     add        $t2, $t2, $s1
     add        $t3, $t3, $s1
     andi       $v0, $s0, 0x200
-    beqz       $v0, .LBattleModelAddPrims2_15
+    beqz       $v0, .LBattleModelAddPrimsMoved_15
      nop
     xori       $t0, $t0, 0xFF00
     xori       $t1, $t1, 0xFF00
     xori       $t2, $t2, 0xFF00
     xori       $t3, $t3, 0xFF00
-.LBattleModelAddPrims2_15:
+.LBattleModelAddPrimsMoved_15:
     sw         $t0, 0xC($a3)
     sh         $t1, 0x14($a3)
     sh         $t2, 0x1C($a3)
     sh         $t3, 0x24($a3)
     lh         $t0, -0x2($a0)
     andi       $v0, $s0, 0x40
-    beqz       $v0, .LBattleModelAddPrims2_16
+    beqz       $v0, .LBattleModelAddPrimsMoved_16
      nop
     srl        $v0, $t0, 8
     andi       $v0, $v0, 0x19F
     add        $v0, $v0, $s3
     sh         $v0, 0x16($a3)
-    j          .LBattleModelAddPrims2_17
+    j          .LBattleModelAddPrimsMoved_17
      addu      $t1, $zero, $zero
-.LBattleModelAddPrims2_16:
+.LBattleModelAddPrimsMoved_16:
     sh         $s3, 0x16($a3)
     andi       $v0, $s0, 0x100
-    beqz       $v0, .LBattleModelAddPrims2_17
+    beqz       $v0, .LBattleModelAddPrimsMoved_17
      addu      $t1, $zero, $zero
     andi       $t1, $t0, 0xFF00
     sll        $t1, $t1, 16
-.LBattleModelAddPrims2_17:
+.LBattleModelAddPrimsMoved_17:
     andi       $v0, $s0, 0x80
-    beqz       $v0, .LBattleModelAddPrims2_18
+    beqz       $v0, .LBattleModelAddPrimsMoved_18
      nop
     lui        $v0, 0xFF00
     and        $v0, $s2, $v0
@@ -364,9 +364,9 @@ glabel BattleModelAddPrims2
     sll        $v1, $v1, 8
     or         $v0, $v0, $v1
     andi       $v1, $s0, 0x10
-    bnez       $v1, .LBattleModelAddPrims2_19
+    bnez       $v1, .LBattleModelAddPrimsMoved_19
      andi      $v1, $s2, 0xFFFF
-    beqz       $v1, .LBattleModelAddPrims2_19
+    beqz       $v1, .LBattleModelAddPrimsMoved_19
      nop
     mtc2       $v1, $8
     mtc2       $v0, $6
@@ -381,20 +381,20 @@ glabel BattleModelAddPrims2
     or         $v0, $v0, $v1
     or         $v0, $v0, $t1
     sw         $v0, 0x4($a3)
-    j          .LBattleModelAddPrims2_20
+    j          .LBattleModelAddPrimsMoved_20
      nop
-.LBattleModelAddPrims2_18:
+.LBattleModelAddPrimsMoved_18:
     lui        $v0, 0x2C00
     or         $v0, $v0, $s2
-.LBattleModelAddPrims2_19:
+.LBattleModelAddPrimsMoved_19:
     or         $v0, $v0, $t1
     sw         $v0, 0x4($a3)
-.LBattleModelAddPrims2_20:
+.LBattleModelAddPrimsMoved_20:
     addiu      $a3, $a3, 0x28
-.LBattleModelAddPrims2_21:
-    bnez       $t8, .LBattleModelAddPrims2_13
+.LBattleModelAddPrimsMoved_21:
+    bnez       $t8, .LBattleModelAddPrimsMoved_13
      addi      $t8, $t8, -0x1
-.LBattleModelAddPrims2_22:
+.LBattleModelAddPrimsMoved_22:
     lw         $ra, -0x24($sp)
     lw         $s7, -0x20($sp)
     lw         $s6, -0x1C($sp)
@@ -406,7 +406,7 @@ glabel BattleModelAddPrims2
     lw         $s0, -0x4($sp)
     jr         $ra
      addu      $v0, $a3, $zero
-endlabel BattleModelAddPrims2
+endlabel BattleModelAddPrimsMoved
 
 glabel BattleIsTriangleVisible2
     sll        $v0, $t0, 16

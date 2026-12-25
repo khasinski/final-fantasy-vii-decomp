@@ -112,6 +112,13 @@ typedef struct {
     s16 targetIndex; // first g_BattleQueueTargets entry, -1 = none
 } BattleActionQueueEntry;
 
+// The start of every slot; an id of -1 frees it
+typedef struct {
+    s16 id;
+    s16 state;
+    u8 pad[0x1C];
+} BattleSlotHeader;
+
 // A model moving in a straight line, a jump or a hop
 typedef struct {
     s16 id;
@@ -410,13 +417,6 @@ typedef struct {
     u8 pad2[7];
 } BattleTextureScriptSlot;
 
-// The start of every slot; an id of -1 frees it
-typedef struct {
-    s16 id;
-    s16 state;
-    u8 pad[0x1C];
-} BattleDetachedHeader;
-
 typedef struct {
     s16 id;
     s16 state;
@@ -498,7 +498,7 @@ typedef struct {
 } BattleGunFireSlot;
 
 typedef union {
-    BattleDetachedHeader base;
+    BattleSlotHeader base;
     BattleDamagePopupSlot damagePopup;
     BattleModelShakeSlot modelShake;
     BattleImpactCommitSlot impactCommit;
@@ -524,7 +524,7 @@ typedef union {
 } BattleDetachedSlot;
 
 typedef union {
-    BattleDetachedHeader base;
+    BattleSlotHeader base;
     BattleMoveSlot move;
     BattleSlideSlot slide;
     BattleRiseSlot rise;
@@ -534,7 +534,7 @@ typedef union {
 } BattleMovementSlot;
 
 typedef union {
-    BattleDetachedHeader base;
+    BattleSlotHeader base;
     MagicAnimationData magicAnimation;
     BattleActionNameSlot actionName;
     BattleImpactSlot impact;
@@ -1244,7 +1244,7 @@ typedef struct {
 } BattleCameraOrbitSlot;
 
 typedef union {
-    BattleDetachedHeader base;
+    BattleSlotHeader base;
     BattleCameraMoveSlot move;
     BattleCameraFollowSlot follow;
     BattleCameraOrbitSlot orbit;
@@ -1312,7 +1312,7 @@ extern BattlePlayerModelFile g_BattlePlayerModelFiles[NUM_PARTY];
 typedef struct {
     s8 targetSlot; // -1 ends the list
     s8 sourceSlot;
-    s8 hurtAnimScript;
+    s8 hurtAnimId;
     s8 impactIndex; // in g_BattleImpacts, -1 = none
     u16 flags;         // BattleTargetEntryFlags
     u16 pad;

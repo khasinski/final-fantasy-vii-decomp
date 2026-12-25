@@ -352,7 +352,7 @@ u8* data;
                 SCRATCH_S32(1) = READ_S16();
                 work->a1.slot = BattleDetachedRegister(BattleDelayedSoundTick);
                 g_BattleDetachedSlots[work->a1.slot].delay.framesLeft = SCRATCH_S32(0);
-                g_BattleDetachedSlots[work->a1.slot].delay.argument = SCRATCH_S32(1);
+                g_BattleDetachedSlots[work->a1.slot].delay.param = SCRATCH_S32(1);
                 break;
             case ANIM_OP_QUEUED_ANIM:
                 g_BattleModels[actor].animClipId = g_BattleModels[actor].hurtAnimId;
@@ -503,7 +503,7 @@ u8* data;
             case ANIM_OP_RUN_MAGIC_DELAYED:
                 work->a1.delay = READ_U8();
                 work->a2.slot = BattleDetachedRegister(BattleDelayedMagicTick);
-                g_BattleDetachedSlots[work->a2.slot].delay.argument = actor;
+                g_BattleDetachedSlots[work->a2.slot].delay.param = actor;
                 g_BattleDetachedSlots[work->a2.slot].delay.framesLeft = work->a1.delay;
                 break;
             case ANIM_OP_RUN_MAGIC:
@@ -711,7 +711,7 @@ static void BattleModelHopTick(void) {
 
 static void BattleDelayedSoundTick(void) {
     if (g_BattleDetachedSlots[g_BattleDetachedCursor].delay.framesLeft == 0) {
-        BattlePlaySoundCentered(g_BattleDetachedSlots[g_BattleDetachedCursor].delay.argument);
+        BattlePlaySoundCentered(g_BattleDetachedSlots[g_BattleDetachedCursor].delay.param);
         g_BattleDetachedSlots[g_BattleDetachedCursor].base.id = -1;
         return;
     }
@@ -721,7 +721,7 @@ static void BattleDelayedSoundTick(void) {
 static void BattleDelayedMagicTick(void) {
     if (g_BattleDetachedSlots[g_BattleDetachedCursor].delay.framesLeft == 0) {
         if (g_BattleCdromBusy == 0) {
-            BattleDispatchModelRunMagic(g_BattleDetachedSlots[g_BattleDetachedCursor].delay.argument);
+            BattleDispatchModelRunMagic(g_BattleDetachedSlots[g_BattleDetachedCursor].delay.param);
             g_BattleDetachedSlots[g_BattleDetachedCursor].base.id = -1;
         }
     } else {

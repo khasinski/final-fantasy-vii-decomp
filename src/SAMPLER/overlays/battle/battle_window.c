@@ -165,14 +165,14 @@ void BattleMenuDrawStatus(OT_TYPE* ot) {
         !(g_Pad0Keys & PAD_SQUARE)) {
         return;
     }
-    BattleSetDrawMode(ot, 0, 1, MENU_TPAGE_ABR(2), NULL);
+    BattleSetDrawMode(ot, 0, 1, MENU_TPAGE(2), NULL);
     for (i = 0; i < NUM_PARTY; i++) {
         if (Savemap.partyID[i] == CHAR_EMPTY) {
             continue;
         }
         targetable = g_BattleTargetMask & (1 << i);
         BattleMenuDrawPartyHpMpBars(ot, i);
-        BattleSetDrawMode(ot, 0, 1, MENU_TPAGE_ABR(2), NULL);
+        BattleSetDrawMode(ot, 0, 1, MENU_TPAGE(2), NULL);
         BattleSetTextLength(8);
         if (BattleMenuWidgetGetState(WIDGET_COMMAND) == WIDGET_STATE_OPEN && g_BattleMenuPartySlot == i &&
             BattleMenuWidgetGetState(WIDGET_LIMIT) != WIDGET_STATE_OPEN) {
@@ -217,7 +217,7 @@ void BattleMenuDrawStatus(OT_TYPE* ot) {
             BattleDrawDigitsWithoutLeadingZeroes(ot, 210, i * 16 + 8, g_BattleShownMp[i] >> 8, 3, 2);
         }
         BattleDrawTexturedRect(ot, 231, i * 16 + 8, 216, 0, 4, 8, 1);
-        BattleSetDrawMode(ot, 0, 1, MENU_TPAGE_ABR(1), NULL);
+        BattleSetDrawMode(ot, 0, 1, MENU_TPAGE(1), NULL);
     }
 }
 
@@ -282,7 +282,7 @@ void BattleMenuDrawItems(OT_TYPE* ot) {
                                                  2, 7);
         }
     }
-    BattleSetDrawMode(ot, 0, 1, MENU_TPAGE_ABR(1), NULL);
+    BattleSetDrawMode(ot, 0, 1, MENU_TPAGE(1), NULL);
     BattleSetTextLength(10);
     for (i = 0; i < rows; i++) {
         if (items[i * 2 + first + 1].id != ITEM_NONE) {
@@ -315,7 +315,7 @@ void BattleMenuDrawLimits(OT_TYPE* ot) {
     setRGB0(&g_BattleLimitTintTiles[g_dbIndex], 144, 0, 0);
     AddPrim(ot, &g_BattleLimitTintTiles[g_dbIndex]);
     setRECT(&texWindow, 0, 0, 256, 256);
-    BattleSetDrawMode(ot, 0, 1, MENU_TPAGE_ABR(1), &texWindow);
+    BattleSetDrawMode(ot, 0, 1, MENU_TPAGE(1), &texWindow);
 }
 
 void BattleMenuDrawMagic(OT_TYPE* ot) {

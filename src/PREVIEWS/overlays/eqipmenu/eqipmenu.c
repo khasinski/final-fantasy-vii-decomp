@@ -533,8 +533,7 @@ s32 EQIPMENU_Update(s32 frame) {
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
     SysMenuDrawPartyStatus(66, 13, g_EquipPartySlot);
-    SysMenuDrawAvatar(10, 9, 48, 48, 0, PARTY_PORTRAIT_V(g_EquipPartySlot), 48, 48,
-                      PARTY_PORTRAIT_CLUT(g_EquipPartySlot), 0);
+    SysMenuDrawPartyPortrait(10, 9, g_EquipPartySlot);
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
     SysMenuDebugMark(10);
@@ -1556,8 +1555,7 @@ static void MateriaDrawCharacter(void) {
     RECT rect;
 
     SysMenuDrawPartyStatus(62, 19, g_MateriaPartySlot);
-    SysMenuDrawAvatar(10, 14, 48, 48, 0, PARTY_PORTRAIT_V(g_MateriaPartySlot), 48, 48,
-                      PARTY_PORTRAIT_CLUT(g_MateriaPartySlot), 0);
+    SysMenuDrawPartyPortrait(10, 14, g_MateriaPartySlot);
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
 }

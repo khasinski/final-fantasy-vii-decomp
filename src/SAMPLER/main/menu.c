@@ -89,17 +89,17 @@ static DRAWENV g_MenuDrawEnvs[2];
 static DISPENV g_MenuDispEnvs[2];
 static OT_TYPE g_BattleResultOTs[2][OT_SIZE];
 
-static void SysMenuSound(u16 sound) {
+static void SysMenuSound(u16 soundId) {
     g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
-    g_AkaoCmd.params[0] = sound;
-    g_AkaoCmd.params[1] = sound;
+    g_AkaoCmd.params[0] = soundId;
+    g_AkaoCmd.params[1] = soundId;
     AkaoExec();
 }
 
-static void SysMenuPlaySoundSlot2(u16 sound) {
+static void SysMenuPlaySoundSlot2(u16 soundId) {
     g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
     g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-    g_AkaoCmd.params[1] = sound;
+    g_AkaoCmd.params[1] = soundId;
     AkaoExec();
 }
 
@@ -173,7 +173,7 @@ static void SysMenuUpdateRewards(void) {
         setRGB0(&g_MenuFadeTiles[g_MenuRenderBufferIndex], g_MenuFadeLevel, g_MenuFadeLevel, g_MenuFadeLevel);
         AddPrim(g_MenuOT, &g_MenuFadeTiles[g_MenuRenderBufferIndex]);
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, MENU_TPAGE_ABR(2), &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(2), &rect);
         if (g_MenuFadeLevel >= 256 && g_BattleResultState == RESULT_FADE_OUT) {
             g_MenuFadeLevel = 255;
             g_BattleResultState = RESULT_LAST_FRAME;
@@ -207,7 +207,7 @@ static void SysMenuUpdateRewards(void) {
         }
     }
     setRECT(&rect, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, MENU_TPAGE_ABR(2), &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(2), &rect);
     SysMenuDrawString(32, 38, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_GIL_WON), COLOR_WHITE);
     SysMenuDrawString(200, 38, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_GIL), COLOR_WHITE);
     if (g_RewardMenuHasItems) {
@@ -321,7 +321,7 @@ static void SysMenuUpdateExpResult(void) {
         SysMenuDrawDigitsWithoutLeadingZeroes(288, y + 36, g_BattleRewards.levels[i].xpNextLevel, 7, color);
         SysMenuDrawDigitsWithoutLeadingZeroes(145, y + 36, Savemap.party[Savemap.partyID[i]].level, 2, color);
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, MENU_TPAGE_ABR(1), &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
         s_RewardTimer = 100;
         switch (i) {
         case 0:
@@ -335,7 +335,7 @@ static void SysMenuUpdateExpResult(void) {
             break;
         }
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, MENU_TPAGE_ABR(3), &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
         SysMenuSetWindowRect(&win, 0, y, WINDOW_W, ROW_H);
         SysMenuDrawWindow(&win);
     }
@@ -433,7 +433,7 @@ void SysMenuDrawBattleResult(void) {
         setRGB0(&g_MenuFadeTiles[g_MenuRenderBufferIndex], g_MenuFadeLevel, g_MenuFadeLevel, g_MenuFadeLevel);
         AddPrim(g_MenuOT, &g_MenuFadeTiles[g_MenuRenderBufferIndex]);
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, MENU_TPAGE_ABR(2), &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(2), &rect);
         g_BattleResultState = RESULT_END;
         break;
     }

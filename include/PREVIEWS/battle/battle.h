@@ -668,7 +668,7 @@ enum ModelRenderFlags {
     MODEL_PRIM_TPAGE = 0x40,        // tpage from primitive byte 7, not tpage
     MODEL_DEPTH_CUE = 0x80,         // offset 0xA feeds GTE IR0; see below
     MODEL_PRIM_PACKET_BITS = 0x100, // primitive byte 7 << 18 ORed into colour
-    MODEL_FLIP_V = 0x200,           // only BattleModelAddPrims2: turns the texture upside down
+    MODEL_FLIP_V = 0x200,           // only BattleModelAddPrimsMoved: turns the texture upside down
 };
 
 // Model descriptor read by BattleModelAddPrims. Field readings agree with Akari's
@@ -684,7 +684,7 @@ typedef struct {
     s16 clut;     // packet clut halfword
 } ModelRenderDesc;
 
-// The same for BattleModelAddPrims2, which draws the faces apart from each other.
+// The same for BattleModelAddPrimsMoved, which draws the faces apart from each other.
 typedef struct {
     ModelRenderDesc base;
     SVECTOR* faceOffsets; // added to the vertices, one per face
@@ -964,7 +964,7 @@ typedef struct BattleCurrentAction {
     s32 hitFlags; // BattleActionFlags; starts as a copy of actionFlags
     s32 reserved;
     s32 damageFlags; // BattleDamageFlags
-    s32 hurtAnimScript;
+    s32 hurtAnimId;
     u32 targetStatus;
     s32 targetProtectionStatus;
     s32 affinityFlags;
@@ -1010,7 +1010,7 @@ void BattleEnqueueClearImage(RECT* rect, s32 r, s32 g, s32 b);
 void BattleEnqueueLoadImage(RECT* rect, u_long* ptr);
 void BattleAddDrawModePrim(u_long* ot, u16 tpage);
 void* BattleModelAddPrims(ModelRenderDesc*, u_long**, int, void*);
-void* BattleModelAddPrims2(MovedModelRenderDesc*, u_long**, int, void*);
+void* BattleModelAddPrimsMoved(MovedModelRenderDesc*, u_long**, int, void*);
 // Build the model matrix for a battle effect: `scale` goes on the matrix
 // diagonal, `pos` is transformed into view space to become the translation,
 // and `depthBias` nudges it along that view vector (negative pulls it toward

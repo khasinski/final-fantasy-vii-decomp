@@ -198,8 +198,8 @@ void BattleEventQueueInit(void) {
 }
 
 void BattleQueueEvent(s32 queue, s32 unitSlot, s32 callbackId, s32 param) {
-    s32 idx = g_BattleEventQueueWriteIdx[queue];
-    BattleCallbackEvent* event = &g_BattleCallbackEvent[queue][idx];
+    s32 index = g_BattleEventQueueWriteIdx[queue];
+    BattleCallbackEvent* event = &g_BattleCallbackEvent[queue][index];
 
     if (event->unitSlot != 0xFF) {
         return;
@@ -207,16 +207,16 @@ void BattleQueueEvent(s32 queue, s32 unitSlot, s32 callbackId, s32 param) {
     event->param = param;
     event->callbackId = callbackId;
     event->unitSlot = unitSlot;
-    g_BattleEventQueueWriteIdx[queue] = BattleGetNextEventQueueIndex(idx);
+    g_BattleEventQueueWriteIdx[queue] = BattleGetNextEventQueueIndex(index);
 }
 
 void BattleProcessEventQueue(s32 queue) {
     BattleCallbackEvent* event;
-    s32 idx;
+    s32 index;
     s32 unitSlot;
 
-    idx = g_BattleEventQueueReadIdx[queue];
-    event = &g_BattleCallbackEvent[queue][idx];
+    index = g_BattleEventQueueReadIdx[queue];
+    event = &g_BattleCallbackEvent[queue][index];
     while (event->unitSlot != 0xFF) {
         unitSlot = event->unitSlot;
         switch (queue) {
@@ -247,8 +247,8 @@ void BattleProcessEventQueue(s32 queue) {
             break;
         }
         event->unitSlot = 0xFF;
-        idx = BattleGetNextEventQueueIndex(idx);
-        event = &g_BattleCallbackEvent[queue][idx];
-        g_BattleEventQueueReadIdx[queue] = idx;
+        index = BattleGetNextEventQueueIndex(index);
+        event = &g_BattleCallbackEvent[queue][index];
+        g_BattleEventQueueReadIdx[queue] = index;
     }
 }

@@ -116,8 +116,7 @@ static void DrawCharacterHeader(void) {
     RECT rect;
 
     SysMenuDrawPartyStatus(62, 28, g_MagicPartySlot);
-    SysMenuDrawAvatar(10, 23, 48, 48, 0, PARTY_PORTRAIT_V(g_MagicPartySlot), 48, 48,
-                      PARTY_PORTRAIT_CLUT(g_MagicPartySlot), 0);
+    SysMenuDrawPartyPortrait(10, 23, g_MagicPartySlot);
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
 }

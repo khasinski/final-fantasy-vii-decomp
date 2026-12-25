@@ -115,7 +115,7 @@ static POLY_FT4* BattleAddPopupSprite(OT_TYPE* ot, s16 x, s16 y, s16 u, u16 v, u
     POLY_FT4* poly = g_BattlePrim;
 
     SetPolyFT4(poly);
-    poly->tpage = MENU_TPAGE;
+    poly->tpage = MENU_TPAGE(0);
     if (!(flags & DAMAGE_HEAL)) {
         poly->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + 7);
     } else {

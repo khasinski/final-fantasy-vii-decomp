@@ -153,12 +153,7 @@ u16 g_ItemNameSortKeys[320] = {
 #endif
 };
 #endif
-u8 g_MateriaPriority[92] = {
-    29, 30, 33, 34, 35, 69, 43, 36, 32, 38, 39, 40, 84, 42, 70, 71, 28, 4, 63, 85, 86, 65, 9, 31, 83, 78, 48, 50, 51,
-    54, 56, 57, 59, 60, 61, 80, 15, 16, 5, 53, 62, 45, 58, 79, 72, 1, 2, 3, 89, 10, 11, 18, 12, 13, 14, 19, 20, 21,
-    22, 23, 17, 26, 24, 8, 55, 25, 6, 7, 27, 64, 75, 76, 77, 88, 37, 41, 44, 46, 47, 49, 52, 66, 67, 68, 73, 74, 81,
-    82, 87, 90, 91, 0,
-};
+u8 g_MateriaPriority[92] = {MATERIA_RANKS};
 u8 g_CoinTextureTim[] = {
 #include "itemmenu/CoinTextureTim.inc"
 };
@@ -351,67 +346,37 @@ static s32 CompareItemsByName(s16 slotA, s16 slotB, u16** items) {
     return Sign(sortKeyA - sortKeyB);
 }
 
-// Sort comparator for the "Field" arrange option: groups items usable in the
-// field (without ITEM_RESTRICT_FIELD) ahead of others; empty slots sort last.
+// Sort comparator: groups the items without the restriction ahead of others; empty slots sort last.
+static inline s32 CompareItemsByUse(s16 slotA, s16 slotB, u16** items, s32 restriction) {
+    u16 itemA = (*items)[slotA];
+    s32 priorityA;
+    u16 itemB;
+    s32 priorityB;
+    if (itemA == INV_EMPTY) {
+        priorityA = 0;
+    } else {
+        priorityA = (SysMenuGetInventoryRestrictionMask(INV_ID(itemA)) & restriction) ? 1 : 2;
+    }
+    itemB = (*items)[slotB];
+    if (itemB == INV_EMPTY) {
+        priorityB = 0;
+    } else {
+        priorityB = (SysMenuGetInventoryRestrictionMask(INV_ID(itemB)) & restriction) ? 1 : 2;
+    }
+    return Sign(priorityB - priorityA);
+}
+
+// The "Field", "Battle" and "Throw" arrange options
 static s32 CompareItemsByField(s16 slotA, s16 slotB, u16** items) {
-    u16 itemA = (*items)[slotA];
-    s32 priorityA;
-    u16 itemB;
-    s32 priorityB;
-    if (itemA == INV_EMPTY) {
-        priorityA = 0;
-    } else {
-        priorityA = (SysMenuGetInventoryRestrictionMask(INV_ID(itemA)) & ITEM_RESTRICT_FIELD) ? 1 : 2;
-    }
-    itemB = (*items)[slotB];
-    if (itemB == INV_EMPTY) {
-        priorityB = 0;
-    } else {
-        priorityB = (SysMenuGetInventoryRestrictionMask(INV_ID(itemB)) & ITEM_RESTRICT_FIELD) ? 1 : 2;
-    }
-    return Sign(priorityB - priorityA);
+    return CompareItemsByUse(slotA, slotB, items, ITEM_RESTRICT_FIELD);
 }
 
-// Sort comparator for the "Battle" arrange option: groups items usable in
-// battle (without ITEM_RESTRICT_BATTLE) ahead of others; empty slots sort last.
 static s32 CompareItemsByBattle(s16 slotA, s16 slotB, u16** items) {
-    u16 itemA = (*items)[slotA];
-    s32 priorityA;
-    u16 itemB;
-    s32 priorityB;
-    if (itemA == INV_EMPTY) {
-        priorityA = 0;
-    } else {
-        priorityA = (SysMenuGetInventoryRestrictionMask(INV_ID(itemA)) & ITEM_RESTRICT_BATTLE) ? 1 : 2;
-    }
-    itemB = (*items)[slotB];
-    if (itemB == INV_EMPTY) {
-        priorityB = 0;
-    } else {
-        priorityB = (SysMenuGetInventoryRestrictionMask(INV_ID(itemB)) & ITEM_RESTRICT_BATTLE) ? 1 : 2;
-    }
-    return Sign(priorityB - priorityA);
+    return CompareItemsByUse(slotA, slotB, items, ITEM_RESTRICT_BATTLE);
 }
 
-// Sort comparator for the "Throw" arrange option: groups throwable items
-// (without ITEM_RESTRICT_THROW) ahead of others; empty slots sort last.
 static s32 CompareItemsByThrow(s16 slotA, s16 slotB, u16** items) {
-    u16 itemA = (*items)[slotA];
-    s32 priorityA;
-    u16 itemB;
-    s32 priorityB;
-    if (itemA == INV_EMPTY) {
-        priorityA = 0;
-    } else {
-        priorityA = (SysMenuGetInventoryRestrictionMask(INV_ID(itemA)) & ITEM_RESTRICT_THROW) ? 1 : 2;
-    }
-    itemB = (*items)[slotB];
-    if (itemB == INV_EMPTY) {
-        priorityB = 0;
-    } else {
-        priorityB = (SysMenuGetInventoryRestrictionMask(INV_ID(itemB)) & ITEM_RESTRICT_THROW) ? 1 : 2;
-    }
-    return Sign(priorityB - priorityA);
+    return CompareItemsByUse(slotA, slotB, items, ITEM_RESTRICT_THROW);
 }
 
 static void SwapItemSlots(s16 slotA, s16 slotB, u16** items) { SwapU16(&(*items)[slotA], &(*items)[slotB]); }
@@ -549,8 +514,7 @@ s32 ITEMMENU_Update(s32 frame) {
         for (i = 0; i < NUM_PARTY; i++) {
             if (Savemap.partyID[i] != CHAR_EMPTY) {
                 SysMenuDrawPartyStatus(x + 80, i * 56 + 59, i);
-                SysMenuDrawAvatar(x + 22, i * 56 + 54, 48, 48, 0, PARTY_PORTRAIT_V(i), 48, 48,
-                                  PARTY_PORTRAIT_CLUT(i), 0);
+                SysMenuDrawPartyPortrait(x + 22, i * 56 + 54, i);
                 setRECT(&rect, 0, 0, 256, 256);
                 SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
             }
@@ -639,7 +603,7 @@ s32 ITEMMENU_Update(s32 frame) {
         for (i = 0; i < NUM_PARTY; i++) {
             if (Savemap.partyID[i] != CHAR_EMPTY) {
                 SysMenuDrawPartyStatus(80, i * 56 + 59, i);
-                SysMenuDrawAvatar(22, i * 56 + 54, 48, 48, 0, PARTY_PORTRAIT_V(i), 48, 48, PARTY_PORTRAIT_CLUT(i), 0);
+                SysMenuDrawPartyPortrait(22, i * 56 + 54, i);
                 setRECT(&rect, 0, 0, 256, 256);
                 SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
             }

@@ -519,6 +519,24 @@ static void BattlePlayDeathSound(u8 actor, s16 sound, u8 enabled) {
     }
 }
 
+// The first frame of a death that goes on for `frames`. Returns the unit.
+static inline s32 BattleDeathStart(s32 frames) {
+    s32 actor;
+
+    g_BattleEffectSlots[g_BattleEffectCursor].death.framesLeft = frames;
+    g_BattleEffectSlots[g_BattleEffectCursor].death.state++;
+    actor = g_BattleEffectSlots[g_BattleEffectCursor].death.actor;
+    BattlePlayDeathSound(actor, SFX_ENEMY_DEATH, g_BattleEffectSlots[g_BattleEffectCursor].death.playSound);
+    return actor;
+}
+
+// The unit is gone, and no longer holds up the battle.
+static inline void BattleDeathFinish(s32 actor) {
+    g_BattleModels[actor].specialFlags &= ~BATTLE_MODEL_LOADED;
+    g_BattleActorStates[actor].flags &= ~ACTOR_DYING;
+    g_BattleModels[actor].ready = 1;
+}
+
 // An enemy blends into red while its bones twist.
 static void BattleDeathTwistStep(u8 slot) {
     s32 actor = g_BattleEffectSlots[slot].death.actor;
@@ -526,9 +544,7 @@ static void BattleDeathTwistStep(u8 slot) {
 
     if (g_BattleEffectSlots[slot].death.framesLeft == 0) {
         g_BattleEffectSlots[slot].death.id = -1;
-        g_BattleModels[actor].specialFlags &= ~BATTLE_MODEL_LOADED;
-        g_BattleActorStates[actor].flags &= ~ACTOR_DYING;
-        g_BattleModels[actor].ready = 1;
+        BattleDeathFinish(actor);
         g_BattleActorStates[actor].animSpeed = ANIM_SPEED_NORMAL;
         BattleModelResetPose(actor);
     } else {
@@ -546,10 +562,7 @@ void BattleDeathTwistTick(void) {
 
     switch (g_BattleEffectSlots[g_BattleEffectCursor].death.state) {
     case 0:
-        g_BattleEffectSlots[g_BattleEffectCursor].death.framesLeft = 14;
-        g_BattleEffectSlots[g_BattleEffectCursor].death.state++;
-        actor = g_BattleEffectSlots[g_BattleEffectCursor].death.actor;
-        BattlePlayDeathSound(actor, SFX_ENEMY_DEATH, g_BattleEffectSlots[g_BattleEffectCursor].death.playSound);
+        actor = BattleDeathStart(14);
         g_BattleActorStates[actor].animSpeed = ANIM_SPEED_STOPPED;
         g_BattleModels[actor].colorR = 248;
         g_BattleModels[actor].colorG = 0;
@@ -569,9 +582,7 @@ static void BattleDeathFadeStep(u8 slot) {
 
     if (g_BattleEffectSlots[slot].death.framesLeft == 0) {
         g_BattleEffectSlots[slot].death.id = -1;
-        g_BattleModels[actor].specialFlags &= ~BATTLE_MODEL_LOADED;
-        g_BattleActorStates[actor].flags &= ~ACTOR_DYING;
-        g_BattleModels[actor].ready = 1;
+        BattleDeathFinish(actor);
         BattleModelResetPose(actor);
     } else {
         g_BattleModels[actor].blendAlpha += 128;
@@ -585,10 +596,7 @@ void BattleDeathFadeTick(void) {
 
     switch (g_BattleEffectSlots[g_BattleEffectCursor].death.state) {
     case 0:
-        g_BattleEffectSlots[g_BattleEffectCursor].death.framesLeft = 14;
-        g_BattleEffectSlots[g_BattleEffectCursor].death.state++;
-        actor = g_BattleEffectSlots[g_BattleEffectCursor].death.actor;
-        BattlePlayDeathSound(actor, SFX_ENEMY_DEATH, g_BattleEffectSlots[g_BattleEffectCursor].death.playSound);
+        actor = BattleDeathStart(14);
         g_BattleModels[actor].colorR = 248;
         g_BattleModels[actor].colorG = 0;
         g_BattleModels[actor].colorB = 0;
@@ -608,9 +616,7 @@ static void BattleDeathBreakApartStep(u8 slot) {
 
     if (g_BattleMovementSlots[slot].death.framesLeft == 0) {
         g_BattleMovementSlots[slot].death.id = -1;
-        g_BattleModels[actor].specialFlags &= ~BATTLE_MODEL_LOADED;
-        g_BattleActorStates[actor].flags &= ~ACTOR_DYING;
-        g_BattleModels[actor].ready = 1;
+        BattleDeathFinish(actor);
         BattleModelResetPose(actor);
     } else {
         g_BattleModels[actor].blendAlpha += 128;
@@ -655,9 +661,7 @@ static void BattleDeathMeltStep(u8 slot) {
 
     if (g_BattleEffectSlots[slot].death.framesLeft == 0) {
         g_BattleEffectSlots[slot].death.id = -1;
-        g_BattleModels[actor].specialFlags &= ~BATTLE_MODEL_LOADED;
-        g_BattleActorStates[actor].flags &= ~ACTOR_DYING;
-        g_BattleModels[actor].ready = 1;
+        BattleDeathFinish(actor);
         BattleModelResetPose(actor);
     } else {
         g_BattleModels[actor].blendAlpha += 128;
@@ -674,10 +678,7 @@ void BattleDeathMeltTick(void) {
 
     switch (g_BattleEffectSlots[g_BattleEffectCursor].death.state) {
     case 0:
-        g_BattleEffectSlots[g_BattleEffectCursor].death.framesLeft = 14;
-        g_BattleEffectSlots[g_BattleEffectCursor].death.state++;
-        actor = g_BattleEffectSlots[g_BattleEffectCursor].death.actor;
-        BattlePlayDeathSound(actor, SFX_ENEMY_DEATH, g_BattleEffectSlots[g_BattleEffectCursor].death.playSound);
+        actor = BattleDeathStart(14);
         g_BattleModels[actor].colorR = 248;
         g_BattleModels[actor].colorG = 0;
         g_BattleModels[actor].colorB = 0;
@@ -717,9 +718,7 @@ static void BattleDeathBossStep(u8 slot) {
 
     if (g_BattleEffectSlots[slot].death.framesLeft == 1) {
         g_BattleEffectSlots[slot].death.id = -1;
-        g_BattleModels[actor].specialFlags &= ~BATTLE_MODEL_LOADED;
-        g_BattleActorStates[actor].flags &= ~ACTOR_DYING;
-        g_BattleModels[actor].ready = 1;
+        BattleDeathFinish(actor);
         g_BattleModels[actor].colorR = 0;
         g_BattleModels[actor].blendAlpha = FP12_ONE;
         BattleModelResetPose(actor);
@@ -762,9 +761,7 @@ static void BattleDeathMorphStep(u8 slot) {
 
     if (g_BattleEffectSlots[slot].death.framesLeft == 0) {
         g_BattleEffectSlots[slot].death.id = -1;
-        g_BattleModels[actor].specialFlags &= ~BATTLE_MODEL_LOADED;
-        g_BattleActorStates[actor].flags &= ~ACTOR_DYING;
-        g_BattleModels[actor].ready = 1;
+        BattleDeathFinish(actor);
     } else {
         g_BattleModels[actor].blendAlpha += 128;
         g_BattleModels[actor].colorR -= 8;
@@ -783,10 +780,7 @@ void BattleDeathMorphTick(void) {
 
     switch (g_BattleEffectSlots[g_BattleEffectCursor].death.state) {
     case 0:
-        g_BattleEffectSlots[g_BattleEffectCursor].death.framesLeft = 16;
-        g_BattleEffectSlots[g_BattleEffectCursor].death.state++;
-        actor = g_BattleEffectSlots[g_BattleEffectCursor].death.actor;
-        BattlePlayDeathSound(actor, SFX_ENEMY_DEATH, g_BattleEffectSlots[g_BattleEffectCursor].death.playSound);
+        actor = BattleDeathStart(16);
         g_BattleModels[actor].colorR = 128;
         g_BattleModels[actor].colorG = 128;
         g_BattleModels[actor].colorB = 128;
@@ -805,9 +799,7 @@ static void BattleDeathRiseStep(u8 slot) {
 
     if (g_BattleEffectSlots[slot].death.framesLeft == 0) {
         g_BattleEffectSlots[slot].death.id = -1;
-        g_BattleModels[actor].specialFlags &= ~BATTLE_MODEL_LOADED;
-        g_BattleActorStates[actor].flags &= ~ACTOR_DYING;
-        g_BattleModels[actor].ready = 1;
+        BattleDeathFinish(actor);
     } else {
         g_BattleModels[actor].blendAlpha += 128;
         g_BattleModels[actor].colorR -= 8;
@@ -826,10 +818,7 @@ void BattleDeathRiseTick(void) {
 
     switch (g_BattleEffectSlots[g_BattleEffectCursor].death.state) {
     case 0:
-        g_BattleEffectSlots[g_BattleEffectCursor].death.framesLeft = 16;
-        g_BattleEffectSlots[g_BattleEffectCursor].death.state++;
-        actor = g_BattleEffectSlots[g_BattleEffectCursor].death.actor;
-        BattlePlayDeathSound(actor, SFX_ENEMY_DEATH, g_BattleEffectSlots[g_BattleEffectCursor].death.playSound);
+        actor = BattleDeathStart(16);
         g_BattleModels[actor].colorR = 128;
         g_BattleModels[actor].colorG = 128;
         g_BattleModels[actor].colorB = 128;

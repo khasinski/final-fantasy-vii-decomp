@@ -9,7 +9,7 @@
 // Bolt2 (サンダラ / Thundara), tier 2.
 
 #define SPAWN_LIFETIME 21
-#define BOLT_LIFETIME 8
+#define SHOCKWAVE_LIFETIME 8
 #define FLASH_LIFETIME 4
 #define IMPACT_LIFETIME 16
 #define SPARK_LIFETIME 8
@@ -96,7 +96,7 @@ static void ThunderaRenderShockwave(void) {
         effect->Scale += effect->ScaleStep;
         effect->ScaleStep -= effect->ScaleStep >> 2;
         effect->AnimationFrame++;
-        if (effect->AnimationFrame == BOLT_LIFETIME) {
+        if (effect->AnimationFrame == SHOCKWAVE_LIFETIME) {
             effect->StartFrame = EFFECT_DONE;
         }
     }

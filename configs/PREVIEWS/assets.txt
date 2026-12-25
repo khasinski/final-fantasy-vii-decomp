@@ -26,7 +26,7 @@ magic_sennkoku 0x801B0930 u_long 80 sennkoku_image
 magic_sennkoku 0x801B0A70 u_long 4763 sennkoku_effect_model
 magic_thunder 0x801B0898 u8 1300 thunder_model_data
 magic_thunder 0x801B0DAC u_long 16416 thunder_texture
-magic_thundera 0x801B0C08 s32 165 thundera_bolt_model
+magic_thundera 0x801B0C08 s32 165 thundera_shockwave_model
 magic_thundera 0x801B0E9C u_long 24712 thundera_texture
 namemenu 0x801D1E70 u8 2852 CloudTim
 namemenu 0x801D2994 u8 2852 BarretTim

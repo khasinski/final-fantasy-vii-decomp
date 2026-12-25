@@ -619,7 +619,7 @@ void BattleMenuDrawFadeAndCursor(u_long* ot) {
         SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, BATTLE_MENU_Y(g_dbIndex), BATTLE_SCREEN_WIDTH, BATTLE_MENU_HEIGHT);
         g_BattleWidgetDrawEnv.dfe = 1;
         g_BattleWidgetDrawEnv.isbg = 0;
-        g_BattleWidgetDrawEnv.tpage = MENU_TPAGE_ABR(2);
+        g_BattleWidgetDrawEnv.tpage = MENU_TPAGE(2);
         SetDrawEnv(g_BattlePolyPtr.dr_env, &g_BattleWidgetDrawEnv);
         AddPrim(&ot[OT_OVERLAY], g_BattlePolyPtr.dr_env);
         g_BattlePolyPtr.dr_env++;
@@ -719,7 +719,7 @@ void BattleMenuDrawFadeAndCursor(u_long* ot) {
         SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, BATTLE_MENU_Y(g_dbIndex), BATTLE_SCREEN_WIDTH, BATTLE_MENU_HEIGHT);
         g_BattleWidgetDrawEnv.dfe = 1;
         g_BattleWidgetDrawEnv.isbg = 0;
-        g_BattleWidgetDrawEnv.tpage = MENU_TPAGE_ABR(2);
+        g_BattleWidgetDrawEnv.tpage = MENU_TPAGE(2);
         SetDrawEnv(g_BattlePolyPtr.dr_env, &g_BattleWidgetDrawEnv);
         AddPrim(&ot[OT_OVERLAY], g_BattlePolyPtr.dr_env);
         g_BattlePolyPtr.dr_env++;
@@ -742,7 +742,7 @@ void BattleMenuSetListClip(u_long* ot, s16 id) {
         g_dbIndex == 0 ? y + offsetY + BATTLE_MENU_Y(0) + 3 : offsetY + y + BATTLE_MENU_Y(1) + 3;
     g_BattleWidgetDrawEnv.clip.w = g_BattleMenuFrames[id].curW;
     g_BattleWidgetDrawEnv.clip.h = g_BattleMenuFrames[id].curH - 5;
-    g_BattleWidgetDrawEnv.tpage = MENU_TPAGE_ABR(2);
+    g_BattleWidgetDrawEnv.tpage = MENU_TPAGE(2);
     SetDrawEnv(g_BattlePolyPtr.dr_env, &g_BattleWidgetDrawEnv);
     AddPrim(ot, g_BattlePolyPtr.dr_env);
     g_BattlePolyPtr.dr_env++;
@@ -801,7 +801,7 @@ static void BattleTargetCursorQueueSprite(OT_TYPE* ot, s16 x, s16 y) {
     g_BattleWidgetDrawEnv.clip.h -= 8;
     g_BattleWidgetDrawEnv.isbg = 0;
     g_BattleWidgetDrawEnv.dfe = 1;
-    g_BattleWidgetDrawEnv.tpage = MENU_TPAGE_ABR(2);
+    g_BattleWidgetDrawEnv.tpage = MENU_TPAGE(2);
     SetDrawEnv(g_BattlePolyPtr.dr_env, &g_BattleWidgetDrawEnv);
     AddPrim(ot, g_BattlePolyPtr.dr_env);
     g_BattlePolyPtr.dr_env++;
@@ -1221,7 +1221,7 @@ void BattleDrawScrollbar(OT_TYPE* ot, MenuScrollbar* bar) {
     g_BattlePolyPtr.tile->g0 = 80;
     g_BattlePolyPtr.tile->b0 = 80;
     AddPrim(ot, g_BattlePolyPtr.tile++);
-    BattleSetDrawMode(ot, 0, 1, MENU_TPAGE, NULL);
+    BattleSetDrawMode(ot, 0, 1, MENU_TPAGE(0), NULL);
 }
 
 // Bar with a highlight along its middle line
@@ -1615,7 +1615,7 @@ void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) 
             break;
         }
         setRECT(&g_BattleBannerTexWindows[1], 0, 0, 256, 256);
-        SetDrawMode((DR_MODE*)g_BattlePrim, 0, 1, MENU_TPAGE_ABR(1), &g_BattleBannerTexWindows[1]);
+        SetDrawMode((DR_MODE*)g_BattlePrim, 0, 1, MENU_TPAGE(1), &g_BattleBannerTexWindows[1]);
         AddPrim(ot, ((DR_MODE*)g_BattlePrim)++);
     }
     w = g_BattleMenuFrames[id].w - 5;
@@ -1633,11 +1633,11 @@ void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) 
         ((TILE*)g_BattlePrim)->b0 = 0;
         AddPrim(ot, ((TILE*)g_BattlePrim)++);
         setRECT(&g_BattleBannerTexWindows[1], 0, 0, 256, 256);
-        SetDrawMode((DR_MODE*)g_BattlePrim, 0, 1, MENU_TPAGE_ABR(1), &g_BattleBannerTexWindows[1]);
+        SetDrawMode((DR_MODE*)g_BattlePrim, 0, 1, MENU_TPAGE(1), &g_BattleBannerTexWindows[1]);
         AddPrim(ot, ((DR_MODE*)g_BattlePrim)++);
     }
     setRECT(&g_BattleBannerTexWindows[1], 0, 0, 256, 256);
-    SetDrawMode((DR_MODE*)g_BattlePrim, 0, 1, MENU_TPAGE_ABR(1), &g_BattleBannerTexWindows[1]);
+    SetDrawMode((DR_MODE*)g_BattlePrim, 0, 1, MENU_TPAGE(1), &g_BattleBannerTexWindows[1]);
     AddPrim(ot, ((DR_MODE*)g_BattlePrim)++);
     if (w < 224) {
         SetPolyGT4((POLY_GT4*)g_BattlePrim);
@@ -1670,7 +1670,7 @@ void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) 
         ((POLY_GT4*)g_BattlePrim)->r3 = 63;
         ((POLY_GT4*)g_BattlePrim)->g3 = 63;
         ((POLY_GT4*)g_BattlePrim)->b3 = 63;
-        ((POLY_GT4*)g_BattlePrim)->tpage = MENU_TPAGE;
+        ((POLY_GT4*)g_BattlePrim)->tpage = MENU_TPAGE(0);
         ((POLY_GT4*)g_BattlePrim)->clut = getClut(MENU_CLUT_X, MENU_CLUT_Y);
         AddPrim(ot, ((POLY_GT4*)g_BattlePrim)++);
     } else {
@@ -1707,7 +1707,7 @@ void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) 
         ((POLY_GT4*)g_BattlePrim)->r3 = bottomShade;
         ((POLY_GT4*)g_BattlePrim)->g3 = bottomShade;
         ((POLY_GT4*)g_BattlePrim)->b3 = bottomShade;
-        ((POLY_GT4*)g_BattlePrim)->tpage = MENU_TPAGE;
+        ((POLY_GT4*)g_BattlePrim)->tpage = MENU_TPAGE(0);
         ((POLY_GT4*)g_BattlePrim)->clut = getClut(MENU_CLUT_X, MENU_CLUT_Y);
         AddPrim(ot, ((POLY_GT4*)g_BattlePrim)++);
         SetPolyGT4((POLY_GT4*)g_BattlePrim);
@@ -1740,12 +1740,12 @@ void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) 
         ((POLY_GT4*)g_BattlePrim)->r3 = 64;
         ((POLY_GT4*)g_BattlePrim)->g3 = 64;
         ((POLY_GT4*)g_BattlePrim)->b3 = 64;
-        ((POLY_GT4*)g_BattlePrim)->tpage = MENU_TPAGE;
+        ((POLY_GT4*)g_BattlePrim)->tpage = MENU_TPAGE(0);
         ((POLY_GT4*)g_BattlePrim)->clut = getClut(MENU_CLUT_X, MENU_CLUT_Y);
         AddPrim(ot, ((POLY_GT4*)g_BattlePrim)++);
     }
     setRECT(&g_BattleBannerTexWindows[0], 96, 224, 32, 32); // window background tile
-    SetDrawMode((DR_MODE*)g_BattlePrim, 0, 1, MENU_TPAGE, &g_BattleBannerTexWindows[0]);
+    SetDrawMode((DR_MODE*)g_BattlePrim, 0, 1, MENU_TPAGE(0), &g_BattleBannerTexWindows[0]);
     AddPrim(ot, ((DR_MODE*)g_BattlePrim)++);
 }
 
@@ -2025,7 +2025,7 @@ static void BattleMenuSetWidgetClip(OT_TYPE* ot, s16 id) {
     } else {
         g_BattleWidgetDrawEnv.clip.h = g_BattleMenuFrames[WIDGET_STATUS].curH;
     }
-    g_BattleWidgetDrawEnv.tpage = MENU_TPAGE_ABR(2);
+    g_BattleWidgetDrawEnv.tpage = MENU_TPAGE(2);
     SetDrawEnv(g_BattlePolyPtr.dr_env, &g_BattleWidgetDrawEnv);
     AddPrim(ot, g_BattlePolyPtr.dr_env);
     g_BattlePolyPtr.dr_env++;

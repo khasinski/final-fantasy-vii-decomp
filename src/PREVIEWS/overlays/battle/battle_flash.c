@@ -329,7 +329,7 @@ void BattleSpawnPillar(s32 actor, s32 pillarType) {
 
 // BUG: it is registered as an effect, but takes the slot of a detached callback.
 static void BattleQuickScreenFlashTick(void) {
-    BattleDetachedHeader* slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].base;
+    BattleSlotHeader* slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].base;
 
     if (g_BattlePaused == 0) {
         if (slot->state == 0) {

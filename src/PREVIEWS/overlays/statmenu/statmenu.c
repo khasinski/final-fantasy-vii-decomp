@@ -52,9 +52,7 @@ MenuRect g_CommandWindow[8] = {
     {0, 0, 251, 56},
     {0, 0, 69, 56},
 };
-LimitGaugeColor g_LimitGaugeColors[8] = {
-    {0, 0, 128}, {128, 0, 128}, {128, 0, 0}, {128, 64, 0}, {128, 128, 0}, {64, 128, 0}, {0, 128, 0}, {0, 128, 128},
-};
+LimitGaugeColor g_LimitGaugeColors[8] = {LIMIT_GAUGE_COLORS};
 MenuTable g_StatMenuTables[3];
 s32 g_StatPartySlot; // party slot on display
 
@@ -75,8 +73,7 @@ static void DrawCharacterHeader(void) {
     RECT rect;
 
     SysMenuDrawPartyStatus(62, 14, g_StatPartySlot);
-    SysMenuDrawAvatar(10, 9, 48, 48, 0, PARTY_PORTRAIT_V(g_StatPartySlot), 48, 48,
-                      PARTY_PORTRAIT_CLUT(g_StatPartySlot), 0);
+    SysMenuDrawPartyPortrait(10, 9, g_StatPartySlot);
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
 }

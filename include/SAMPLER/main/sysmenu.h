@@ -41,8 +41,7 @@ enum {
 // Window frame, cursor, digit and portrait texture page and its CLUTs.
 #define MENU_TPAGE_X 960
 #define MENU_TPAGE_Y 256
-#define MENU_TPAGE 0x1F // the same, 4bpp
-#define MENU_TPAGE_ABR(abr) (MENU_TPAGE | (abr) << 5) // with a semi-transparency rate
+#define MENU_TPAGE(abr) (0x1F | ((abr) << 5)) // the same, 4bpp, with a semi-transparency rate
 #define MENU_CLUT_X 256
 #define MENU_CLUT_Y 480
 

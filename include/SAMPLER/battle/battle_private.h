@@ -27,8 +27,9 @@ typedef struct {
     u8 cmdIndex; // BattleCommand
 } BattleActionQueueEntry;
 
+// The start of every slot
 typedef struct {
-    s16 id; // -1 frees the slot
+    s16 id; // -1 frees it
     s16 state;
     s16 framesLeft;
     u8 pad[0x1A];
@@ -105,14 +106,6 @@ typedef struct {
     s16 id;
     s16 state;
     s16 framesLeft;
-    s16 delayLeft;
-    u8 pad[0x18];
-} BattleActionNameSlot;
-
-typedef struct {
-    s16 id;
-    s16 state;
-    s16 framesLeft;
     s16 impactIndex; // -1 = no damage number
     s16 target;
     s16 damage;
@@ -124,15 +117,6 @@ typedef struct {
     u8 targetIndex;
     u8 pad1[6];
 } BattleImpactSlot;
-
-typedef struct {
-    s16 cursor; // -1 once every target is sent
-    s16 frame;
-    s16 delay;
-    s16 interval;
-    s16 targetMask;
-    u8 pad[0x16];
-} BattleTargetEventSlot;
 
 // Sends one impact event after a delay
 typedef struct {
@@ -175,31 +159,6 @@ typedef struct {
 } BattlePillarSlot;
 
 typedef struct {
-    s16 flags;
-    s16 frame;
-    SVECTOR pos;
-    s8* script;
-    s16 pad0;
-    s16 scale;
-    u8 pad1[4];
-    s16 depthBias;
-    u8 pad2[6];
-} BattleKeyframeEffectSlot;
-
-typedef struct {
-    s16 animAndFlags;
-    s16 frame;
-    SVECTOR pos;
-    u8 pad0[6];
-    s16 scale;
-    s16 offsetX;
-    s16 offsetY;
-    s16 depthBias;
-    s16 clutBias;
-    u8 pad1[4];
-} BattleKeyframeParticleSlot;
-
-typedef struct {
     s16 id; // BattleEffectDustClouds keeps its actor here
     s16 frame;
     SVECTOR pos;
@@ -234,9 +193,8 @@ typedef struct {
     s16 id;
     s16 state;
     s16 framesLeft;
-    s16 argument; // the sound to play or the actor
-    s16 actor;
-    u8 pad[0x16];
+    s16 param; // the sound to play or the unit
+    u8 pad[0x18];
 } BattleDelaySlot;
 
 typedef struct {
@@ -267,54 +225,12 @@ typedef struct {
 
 typedef struct {
     s16 id;
-    s16 scaleStep;
-    s16 framesLeft;
-    s16 actor;
-    u8 pad[0x18];
-} BattleModelScaleSlot;
-
-typedef struct {
-    s16 id;
     s16 state;
     s16 framesLeft;
     s16 pad0;
     s16 colorStep;
     u8 pad1[0x16];
 } BattleScreenFadeSlot;
-
-typedef struct {
-    s16 id;
-    s16 pillarType;
-    s16 soundId;
-    u8 pad[0x1A];
-} BattlePillarStartSlot;
-
-typedef struct {
-    s16 id;
-    u8 pad0[6];
-    s16 actor;
-    u8 pad1[0xA];
-    s32 iconId;
-    u8 pad2[8];
-} BattleFacingFlipSlot;
-
-typedef struct {
-    s16 id;
-    s16 scriptId;
-    s16 framesLeft;
-    s16 actor;
-    u8 pad0[8];
-    u8* script;
-    s32 pad1;
-    u8 scriptPos;
-    u8 pad2[7];
-} BattleTextureScriptSlot;
-
-typedef struct {
-    s16 id;
-    s16 state;
-    u8 pad[0x1C];
-} BattleDetachedHeader;
 
 typedef struct {
     s16 id;
@@ -333,46 +249,6 @@ typedef struct {
 
 typedef struct {
     s16 id;
-    s16 state;
-    s16 framesLeft;
-    s16 pad0;
-    s16 actor;
-    s16 baseZ;
-    u8 pad1[0x14];
-} BattleModelShakeSlot;
-
-typedef struct {
-    s16 id;
-    s16 state;
-    s16 framesLeft;
-    s16 pad0;
-    s16 impactIndex;
-    s16 targetIndex;
-    u8 pad1[0x14];
-} BattleDelayedCleanupSlot;
-
-typedef struct {
-    s16 id;
-    s16 frame;
-    s32 matrix;
-    s32 last;
-    s32 color;
-    u8* colorStep;
-    s16 tipZ; // of the other end of the edge, seen from the bone
-    s16 duration;
-    u8 pad[8];
-} BattleTrailSpawnerSlot;
-
-typedef struct {
-    s16 id;
-    s16 frame;
-    s32* model;
-    s16 actor;
-    u8 pad[0x16];
-} BattleActorFlashSlot;
-
-typedef struct {
-    s16 id;
     s16 elapsed;
     s16 target;
     s16 actor;
@@ -380,7 +256,7 @@ typedef struct {
     s16 count;
     u8 pad[0xE];
     s16 depth;
-    void* matrix;
+    MATRIX* matrix;
 } BattleGunFireSlot;
 
 typedef struct {
@@ -395,17 +271,10 @@ typedef struct {
 } BattleHitSpriteSlot;
 
 typedef union {
-    BattleDetachedHeader base;
-    BattleDamagePopupSlot damagePopup;
-    BattleModelShakeSlot modelShake;
-    BattleDelayedCleanupSlot delayedCleanup;
-    BattleTrailSpawnerSlot trailSpawner;
-    BattleActorFlashSlot actorFlash;
+    BattleSlotHeader base;
     BattleGunFireSlot gunFire;
     BattlePillarSlot pillar;
     BattleHitSpriteSlot hitSprite;
-    BattleKeyframeEffectSlot keyframeEffect;
-    BattleKeyframeParticleSlot keyframeParticle;
     BattleSparkleSlot sparkle;
     BattleGroundGlowSlot groundGlow;
     BattleBounceParticle bounceParticle;
@@ -414,11 +283,6 @@ typedef union {
     BattleModelFadeSlot limitGlow;
     BattleFadeSlot fade;
     BattleBandsSlot bands;
-    BattleModelScaleSlot modelScale;
-    BattleScreenFadeSlot screenFade;
-    BattlePillarStartSlot pillarStart;
-    BattleFacingFlipSlot facingFlip;
-    BattleTextureScriptSlot textureScript;
 } BattleDetachedSlot;
 
 typedef union {
@@ -428,28 +292,15 @@ typedef union {
     BattleScreenFadeSlot screenFade;
     BattleFadeSlot fade;
     MagicAnimationData magicAnimation;
-    BattleActionNameSlot actionName;
     BattleImpactSlot impact;
-    BattleTargetEventSlot targetEvent;
     BattleDelayedImpactSlot delayedImpact;
     BattleScreenRampSlot screenRamp;
     BattleGlitterSlot glitter;
-    BattleModelScaleSlot modelScale;
 } BattleEffectSlot;
 
 typedef struct {
     short vx, vy, vz;
 } ShortVectorXYZ;
-
-typedef struct {
-    s16 parent;
-    s16 height;
-} BattleModelBone;
-
-typedef struct {
-    s32 boneOffset; // from data
-    u8 data[1];
-} BattleModelBones;
 
 // A picture cut into tiles, with its place in a hierarchy of moving objects
 typedef struct BattleTileSheet {

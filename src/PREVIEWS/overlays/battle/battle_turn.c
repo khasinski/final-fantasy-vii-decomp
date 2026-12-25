@@ -349,11 +349,11 @@ static void BattleReplaceTargetHurtAnim(s32 targetSlot, s32 oldAnim, s32 newAnim
 
     for (; i < LEN(g_BattleQueueTargets); i++) {
         BattleQueueTargetEntry* entry = &g_BattleQueueTargets[i];
-        if (entry->targetSlot != targetSlot || entry->hurtAnimScript != oldAnim) {
+        if (entry->targetSlot != targetSlot || entry->hurtAnimId != oldAnim) {
             continue;
         }
         if (killOnly != 1 || (entry->flags & TARGET_ENTRY_KILL)) {
-            entry->hurtAnimScript = newAnim;
+            entry->hurtAnimId = newAnim;
         }
     }
 }
@@ -2569,7 +2569,7 @@ void BattleQueueCurrentActionEffect(void) {
         target = BattleQueueTargetAlloc();
         target->targetSlot = g_CurrentAction->actorSlot;
         target->sourceSlot = g_CurrentAction->actorSlot;
-        target->hurtAnimScript = 0;
+        target->hurtAnimId = 0;
         target->flags = 0;
         BattleEndQueueTargets();
     }
@@ -3030,7 +3030,7 @@ s32 BattleApplyActionEffect(s32 effectPhase) {
 
         if (g_CurrentAction->power == 0) {
             g_CurrentAction->hitFlags |= ACTION_NO_DAMAGE;
-            g_CurrentAction->hurtAnimScript = g_BattleState.combatant[g_CurrentAction->targetSlot].hurtActionId;
+            g_CurrentAction->hurtAnimId = g_BattleState.combatant[g_CurrentAction->targetSlot].hurtActionId;
         }
         break;
     case ACTION_EFFECT_STEAL_ITEM:
@@ -3040,7 +3040,7 @@ s32 BattleApplyActionEffect(s32 effectPhase) {
 
         if (g_CurrentAction->power == 0) {
             g_CurrentAction->hitFlags |= ACTION_NO_DAMAGE;
-            g_CurrentAction->hurtAnimScript = g_BattleState.combatant[g_CurrentAction->targetSlot].hurtActionId;
+            g_CurrentAction->hurtAnimId = g_BattleState.combatant[g_CurrentAction->targetSlot].hurtActionId;
         }
         break;
     case ACTION_EFFECT_TOY_BOX:
@@ -3117,7 +3117,7 @@ s32 BattleApplyActionEffect(s32 effectPhase) {
                              1 << g_CurrentAction->targetSlot);
         }
 
-        g_CurrentAction->hurtAnimScript = BattleGetHurtAnimScript();
+        g_CurrentAction->hurtAnimId = BattleGetHurtAnimScript();
         break;
     case ACTION_EFFECT_BLOW_AWAY: {
         s32 targetMask = 1 << g_CurrentAction->targetSlot;
@@ -3127,7 +3127,7 @@ s32 BattleApplyActionEffect(s32 effectPhase) {
         }
 
         g_BattleWork.escapedUnitMask |= targetMask;
-        g_CurrentAction->hurtAnimScript = BattleGetHurtAnimScript();
+        g_CurrentAction->hurtAnimId = BattleGetHurtAnimScript();
         break;
     }
     case ACTION_EFFECT_TIFA_REELS: {
@@ -3207,7 +3207,7 @@ s32 BattleApplyActionEffect(s32 effectPhase) {
         break;
     case ACTION_EFFECT_SWITCH_ROW:
         if (BattleCanChangeRow() && g_CurrentAction->targetSlot < NUM_PARTY) {
-            g_CurrentAction->hurtAnimScript =
+            g_CurrentAction->hurtAnimId =
                 (g_BattleState.combatant[g_CurrentAction->targetSlot].stateFlags & UNIT_BACK_ROW) ? ANIM_TO_FRONT_ROW
                                                                                                  : ANIM_TO_BACK_ROW;
             g_BattleState.combatant[g_CurrentAction->targetSlot].stateFlags ^= UNIT_BACK_ROW;
@@ -3245,7 +3245,7 @@ s32 BattleApplyActionEffect(s32 effectPhase) {
             g_CurrentAction->actionFlags |= ACTION_TARGET_DEPARTED;
             break;
         case EFFECT_PHASE_LANDED_HIT:
-            g_CurrentAction->hurtAnimScript = ANIM_NO_REACTION;
+            g_CurrentAction->hurtAnimId = ANIM_NO_REACTION;
             break;
         }
         break;
@@ -4031,7 +4031,7 @@ static void BattleLearnEnemySkill(void) {
             id = g_CurrentAction->absoluteActionIndex;
             BattleAddStringToDisplay(g_CurrentAction->targetSlot, BATTLE_TEXT_LEARNED_ENEMY_SKILL, 1, &id);
             BattleQueueEvent(EVENT_QUEUE_MAIN, g_CurrentAction->targetSlot, MAIN_EVENT_ENEMY_SKILL, id);
-            g_CurrentAction->hurtAnimScript = ANIM_REFLECT;
+            g_CurrentAction->hurtAnimId = ANIM_REFLECT;
         }
     }
 }
@@ -4072,7 +4072,7 @@ void BattleResolvePendingAbsorb(s32 targetSlot, s32 isMp) {
     entry = BattleQueueTargetAlloc();
     entry->targetSlot = targetSlot;
     entry->sourceSlot = targetSlot;
-    entry->hurtAnimScript = ANIM_ABSORB;
+    entry->hurtAnimId = ANIM_ABSORB;
     entry->flags = flags;
     entry->targetStatus = g_BattleState.combatant[targetSlot].status;
     BattleCreateImpactData(entry, g_CurrentAction->tmpDamage, g_CurrentAction->damageFlags, -1, -1);
@@ -4218,7 +4218,7 @@ static void BattleMainDmgCalculation(s32 sourceSlot, s32 targetSlot) {
             g_CurrentAction->hitFlags |= ACTION_NO_DAMAGE;
             target->flags |= TARGET_ENTRY_REFLECT;
             if (targetSlot < NUM_PARTY) {
-                g_CurrentAction->hurtAnimScript = ANIM_REFLECT;
+                g_CurrentAction->hurtAnimId = ANIM_REFLECT;
             }
         }
         if (g_CurrentAction->hitFlags & ACTION_BARRIER) {
@@ -4271,7 +4271,7 @@ static void BattleMainDmgCalculation(s32 sourceSlot, s32 targetSlot) {
             g_CurrentAction->targetImpactSfxId = g_CurrentAction->impactSfxIds[0];
         }
         if ((g_CurrentAction->damageFlags & DAMAGE_HEAL) || (g_CurrentAction->displayDamage == 0)) {
-            g_CurrentAction->hurtAnimScript = ANIM_NO_REACTION;
+            g_CurrentAction->hurtAnimId = ANIM_NO_REACTION;
         } else {
             BattleSelectHurtAnim(0);
         }
@@ -4354,9 +4354,9 @@ static void BattleMainDmgCalculation(s32 sourceSlot, s32 targetSlot) {
     }
 
     target->targetStatus = g_BattleState.combatant[targetSlot].status;
-    target->hurtAnimScript = g_CurrentAction->hurtAnimScript;
+    target->hurtAnimId = g_CurrentAction->hurtAnimId;
     if (g_CurrentAction->hitFlags & ACTION_COVERED) {
-        target->hurtAnimScript = ANIM_COVER;
+        target->hurtAnimId = ANIM_COVER;
     }
     if (g_BattleState.combatant[targetSlot].status & STATUS_DEATH) {
         target->flags = (target->flags | TARGET_ENTRY_KILL) & ~TARGET_ENTRY_STATUS;
@@ -4374,15 +4374,15 @@ static void BattleMainDmgCalculation(s32 sourceSlot, s32 targetSlot) {
 void BattleSelectHurtAnim(s32 isRevived) {
     if (isRevived) {
         if (g_CurrentAction->targetSlot >= START_ENEMY) {
-            g_CurrentAction->hurtAnimScript = ANIM_APPEAR;
+            g_CurrentAction->hurtAnimId = ANIM_APPEAR;
         }
     } else {
         if (g_CurrentAction->targetStatus & STATUS_STOP) {
-            g_CurrentAction->hurtAnimScript = ANIM_HURT_TURN;
+            g_CurrentAction->hurtAnimId = ANIM_HURT_TURN;
         } else if (g_CurrentAction->targetStatus & STATUS_FROG) {
-            g_CurrentAction->hurtAnimScript = ANIM_HURT_FROG;
+            g_CurrentAction->hurtAnimId = ANIM_HURT_FROG;
         } else {
-            g_CurrentAction->hurtAnimScript = BattleGetHurtAnimScript();
+            g_CurrentAction->hurtAnimId = BattleGetHurtAnimScript();
         }
     }
 }
@@ -4399,7 +4399,7 @@ void BattleCalcTargStats(s32 targetSlot) {
     g_CurrentAction->facingFlags = 0;
     g_CurrentAction->hitFlags = g_CurrentAction->actionFlags;
     g_CurrentAction->targetAttackPercent = g_CurrentAction->attackPercent;
-    g_CurrentAction->hurtAnimScript = g_BattleState.combatant[targetSlot].evadeActionId;
+    g_CurrentAction->hurtAnimId = g_BattleState.combatant[targetSlot].evadeActionId;
     g_CurrentAction->targetStatus = g_BattleState.combatant[targetSlot].status;
     g_CurrentAction->targetLevel = g_BattleState.combatant[targetSlot].level;
     g_CurrentAction->targetHP = g_BattleState.combatant[targetSlot].curHP;
@@ -4419,7 +4419,7 @@ void BattleCalcTargStats(s32 targetSlot) {
     BattleClearHitResult();
 
     if (g_CurrentAction->power == 0) {
-        g_CurrentAction->hurtAnimScript = ANIM_NO_REACTION;
+        g_CurrentAction->hurtAnimId = ANIM_NO_REACTION;
     }
 
     if (BattleRollStatusHit()) {
@@ -6439,7 +6439,7 @@ void BattleQueueEffect(s32 unitSlot, s32 animId, s32 actionId, s32 attackEffectI
 
     target->targetSlot = unitSlot;
     target->sourceSlot = unitSlot;
-    target->hurtAnimScript = ANIM_NO_REACTION;
+    target->hurtAnimId = ANIM_NO_REACTION;
     target->flags = flags;
     target->targetStatus = statusMask;
     BattleEndQueueTargets();

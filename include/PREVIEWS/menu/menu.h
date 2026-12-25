@@ -62,6 +62,21 @@ typedef enum {
     EQUIP_TEXT_GROWTH = 19,
 } EquipText;
 
+// The materia that a master materia of each kind stands for
+#define MASTER_MAGIC_MATERIA                                                                                           \
+    MATERIA_FIRE, MATERIA_ICE, MATERIA_EARTH, MATERIA_LIGHTNING, MATERIA_RESTORE, MATERIA_HEAL, MATERIA_REVIVE,        \
+    MATERIA_SEAL, MATERIA_MYSTIFY, MATERIA_TRANSFORM, MATERIA_EXIT, MATERIA_POISON, MATERIA_GRAVITY,                   \
+    MATERIA_BARRIER, MATERIA_COMET, MATERIA_TIME, MATERIA_DESTRUCT, MATERIA_CONTAIN, MATERIA_FULL_CURE,                \
+    MATERIA_SHIELD, MATERIA_ULTIMA
+#define MASTER_SUMMON_MATERIA                                                                                          \
+    MATERIA_CHOCO_MOG, MATERIA_SHIVA, MATERIA_IFRIT, MATERIA_RAMUH, MATERIA_TITAN, MATERIA_ODIN,                       \
+    MATERIA_LEVIATHAN, MATERIA_BAHAMUT, MATERIA_KJATA, MATERIA_ALEXANDER, MATERIA_PHOENIX, MATERIA_NEO_BAHAMUT,        \
+    MATERIA_HADES, MATERIA_TYPOON, MATERIA_BAHAMUT_ZERO, MATERIA_KNIGHTS_OF_ROUND
+#define MASTER_COMMAND_MATERIA                                                                                         \
+    MATERIA_STEAL, MATERIA_SENSE, MATERIA_THROW, MATERIA_MORPH, MATERIA_DEATHBLOW, MATERIA_MANIPULATE,                 \
+    MATERIA_MIME
+#define MASTER_BAHAMUT_MATERIA MATERIA_BAHAMUT, MATERIA_NEO_BAHAMUT // those that turn into Bahamut ZERO
+
 extern s32 g_MateriaMenuOpen; // 1 while the materia menu is open; never read
 extern s32 g_MenuPartySlot; // party slot the next menu opens with
 extern s32 g_PartyLimitsPending;

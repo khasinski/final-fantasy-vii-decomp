@@ -123,7 +123,7 @@ static inline void func_800D81B4_Shade(u8* prim, s32 flags, u32 color, u32 tpage
     *(u32*)(prim + 0x04) = c | blend;
 }
 
-void* func_800D81B4_c(func_800D81B4_Desc* desc, u32* ot, s32 depth, u8* prim) __asm__("BattleModelAddPrims2");
+void* func_800D81B4_c(func_800D81B4_Desc* desc, u32* ot, s32 depth, u8* prim) __asm__("BattleModelAddPrimsMoved");
 void* func_800D81B4_c(func_800D81B4_Desc* desc, u32* ot, s32 depth, u8* prim) {
     s32 a, b, c, d;
     s32 n;

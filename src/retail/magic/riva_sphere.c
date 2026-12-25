@@ -59,13 +59,13 @@ void MagicDrawSphere(void) {
         CompMatrix(&g_MagicView, &matrix, &matrix);
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
-        g_MagicPrimBuffer = BattleModelAddPrims2(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrimsMoved(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
         RotMatrixYXZ(&g_MagicSphereRotation2, &matrix);
         scale.vx = scale.vy = scale.vz = 0x2000;
         ScaleMatrix(&matrix, &scale);
         CompMatrix(&g_MagicView, &matrix, &matrix);
         SetRotMatrix(&matrix);
-        g_MagicPrimBuffer = BattleModelAddPrims2(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrimsMoved(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         if (++effect->frame < SPHERE_LIFETIME) {

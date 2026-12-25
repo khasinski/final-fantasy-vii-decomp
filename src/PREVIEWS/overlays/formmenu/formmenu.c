@@ -108,16 +108,7 @@ MenuRect g_FormCommandWindow[8] = { // unused in the original
     {0, 0, 251, 56},
     {0, 0, 69, 56},
 };
-LimitGaugeColor g_FormGaugeColors[8] = { // unused in the original
-    {0, 0, 128},
-    {128, 0, 128},
-    {128, 0, 0},
-    {128, 64, 0},
-    {128, 128, 0},
-    {64, 128, 0},
-    {0, 128, 0},
-    {0, 128, 128},
-};
+LimitGaugeColor g_LimitGaugeColors[8] = {LIMIT_GAUGE_COLORS}; // unused in the original
 s32 g_FormPartySize; // members the party must have to leave the menu a field script opened
 OT_TYPE* g_FormOt;
 OT_TYPE g_FormOtags[2];
