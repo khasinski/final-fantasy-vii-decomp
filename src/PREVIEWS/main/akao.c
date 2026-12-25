@@ -7,6 +7,7 @@
 
 #define AKAO_HCOUNT_PER_TICK 66 // scanlines per sequencer update
 #define AKAO_MAX_TICKS 8
+#define AKAO_INSTR_SOUND 5 // of the sound effects, before the sequence picks one
 
 #define READ_S8(addr) ((s8)(*(addr)++))
 #define READ_S16(addr) ((s16)(*(addr)++ | (*(addr)++ << 8)))
@@ -382,7 +383,7 @@ static void AkaoCopyMusic(s32* src, u32 size) {
 static void SoundChannelInit(AkaoChannel* channel, u8* seqData) {
     channel->akaoSequencePointer = seqData;
     channel->volumeMultiplier = 0x78;
-    AkaoInstrInit(channel, 5);
+    AkaoInstrInit(channel, AKAO_INSTR_SOUND);
     channel->octave = 2;
     channel->fineTuning = 0;
     channel->transpose = 0;
@@ -392,7 +393,7 @@ static void SoundChannelInit(AkaoChannel* channel, u8* seqData) {
     channel->lengthFixed = 0;
     channel->lengthStored = 0;
     channel->pitchSlideStepsCur = 0;
-    channel->volumeLevel = 0x32000000;
+    channel->volumeLevel = 100 << 23;
     channel->volSlideSteps = 0;
     channel->updateFlags = 0;
     channel->loopId = 0;
@@ -429,7 +430,7 @@ void AkaoMusicChannelsInit(void) {
             active ^= bit;
             channel->akaoSequencePointer = (u8*)offsets + offset;
             channel->length = AKAO_LENGTH(3, 1);
-            channel->volumeMultiplier = 0x7F;
+            channel->volumeMultiplier = AKAO_VOL_MAX;
             AkaoInstrInit(channel, AKAO_INSTR_DEFAULT);
             channel->volumeLevel = 0x3FFF0000;
             channel->volBalance = 0x4000;
@@ -662,7 +663,6 @@ void AkaoSoundMenuChannelsInit(u8* seq0, u8* seq1) {
     channel[1].playingType = AKAO_MENU;
     channel[0].sfxTicks = -1;
     channel[1].sfxTicks = -1;
-    active = 0;
     if (seq0) {
         active = 1;
         SoundChannelInit(channel, seq0);
@@ -978,8 +978,8 @@ void AkaoMusicRestoreChannelsAndConfig(u16 slot) {
     }
 }
 
-// Moves the current song with its sequences to the second set of channels and starts to fade it out there, one voice
-// after the other from the last to the first.
+// Copies the current song with its sequences to the second set of channels and starts to fade it out there. All voices
+// get quieter at once, but the last one is silent first and the first one last.
 void AkaoMusicCopyChannels1Into2(void) {
     u32* src;
     u32* dst;
@@ -2080,7 +2080,7 @@ static void AkaoStreamIrqCallbackSplit1(void) {
 
 // Takes the next free entry of the queue, whose size is not checked.
 static void AkaoGetCommandQueue(AkaoCmd** outCmd) {
-    *outCmd = g_AkaoCommandQueue;
+    *outCmd = g_AkaoCommandQueue; // overwritten at once, the original has it
     *outCmd = &g_AkaoCommandQueue[g_AkaoCommandQueueCount];
     g_AkaoCommandQueueCount++;
 }
@@ -4252,7 +4252,7 @@ static void AkaoOp_BE_PanLfoOff(AkaoChannel* track) {
 
 static void AkaoOp_C4_NoiseOn(AkaoChannel* track, AkaoChannelConfig* config, u32 mask) {
     if (track->playingType == AKAO_MUSIC) {
-        config->noiseMask = mask | config->noiseMask;
+        config->noiseMask |= mask;
     } else {
         g_AkaoSfxLanes->noiseMask |= mask;
     }
@@ -4273,7 +4273,7 @@ static void AkaoOp_C5_NoiseOff(AkaoChannel* track, AkaoChannelConfig* config, u3
 
 static void AkaoOp_C6_PitchLfoOn(AkaoChannel* track, AkaoChannelConfig* config, u32 mask) {
     if (track->playingType == AKAO_MUSIC) {
-        config->pitchLfoMask = mask | config->pitchLfoMask;
+        config->pitchLfoMask |= mask;
     } else if (!(mask & AKAO_VOICES_EVEN)) {
         g_AkaoSfxLanes->pitchLfoMask |= mask;
     }
@@ -4292,7 +4292,7 @@ static void AkaoOp_C7_PitchLfoOff(AkaoChannel* track, AkaoChannelConfig* config,
 
 static void AkaoOp_C2_ReverbOn(AkaoChannel* track, AkaoChannelConfig* config, u32 mask) {
     if (track->playingType == AKAO_MUSIC) {
-        config->reverbMask = mask | config->reverbMask;
+        config->reverbMask |= mask;
     } else {
         g_AkaoSfxLanes->reverbMask |= mask;
     }
@@ -4301,7 +4301,7 @@ static void AkaoOp_C2_ReverbOn(AkaoChannel* track, AkaoChannelConfig* config, u3
 
 static void AkaoOp_C3_ReverbOff(AkaoChannel* track, AkaoChannelConfig* config, u32 mask) {
     if (track->playingType == AKAO_MUSIC) {
-        config->reverbMask = ~mask & config->reverbMask;
+        config->reverbMask &= ~mask;
     } else {
         g_AkaoSfxLanes->reverbMask &= ~mask;
     }
