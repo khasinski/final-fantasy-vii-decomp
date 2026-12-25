@@ -223,7 +223,7 @@ void MagicBeginRaise(void) {
     s32 radius;
     s32 i;
 
-    COUNT_TARGETS((1 << i) & g_MagicTargets, target);
+    COUNT_TARGETS(i, count, (1 << i) & g_MagicTargets, target);
     effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRaiseModel)];
@@ -533,7 +533,7 @@ void MagicBeginArise(void) {
     s32 count;
     s32 i;
 
-    COUNT_TARGETS((1 << i) & g_MagicTargets, g_MagicTarget);
+    COUNT_TARGETS(i, count, (1 << i) & g_MagicTargets, g_MagicTarget);
     effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     if (count == 1) {

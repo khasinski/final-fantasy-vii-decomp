@@ -229,7 +229,8 @@ void MagicDrawDie(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicDieModel, 0, level = 0x80, BLEND_ADD, 0);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicDieModel, 0, 0x80, BLEND_ADD, 0);
+    level = 0x80;
     if (effect->frame >= DIE_FADE_FRAME) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
         SCRATCH_MODEL->color = level - (effect->frame - DIE_FADE_FRAME) * 16;

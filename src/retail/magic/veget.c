@@ -24,11 +24,17 @@ typedef struct {
     SVECTOR to;
 } MagicThrowPath;
 
+// Work area in the scratchpad; the two have nothing to do with each other.
+typedef struct {
+    SVECTOR sparkle; // place of a sparkle on the floor
+    MATRIX matrix;   // of the item, then of its shadow
+} MagicThrowWork;
+
 extern MagicThrowEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicItem;
 extern ModelRenderDesc g_MagicShadow;
 extern MATRIX g_MagicShadowMatrix;
-extern VectorWork* g_MagicScratch;
+extern MagicThrowWork* g_MagicScratch;
 extern MagicThrowPath* g_MagicThrowPath;
 extern s32* g_MagicItemModel;
 extern s32 g_MagicItem0[];
@@ -61,10 +67,10 @@ START_ITEM(7)
 #define SPAWN_FLOOR_SPARKLES(effect, angle, i)                                                                         \
     for (i = 0; i < FLOOR_SPARKLES; i++) {                                                                             \
         angle = (i << 12) / FLOOR_SPARKLES + rand() % (0x1000 / FLOOR_SPARKLES);                                       \
-        g_MagicScratch->vector.vx = effect->pos.vx + ((rsin(angle) * 100) >> 12);                                      \
-        g_MagicScratch->vector.vy = 0;                                                                                 \
-        g_MagicScratch->vector.vz = effect->pos.vz + ((rcos(angle) * 100) >> 12);                                      \
-        BattleSpawnSparkleEffect(&g_MagicScratch->vector, 0x1000, 0x1000);                                             \
+        g_MagicScratch->sparkle.vx = effect->pos.vx + ((rsin(angle) * 100) >> 12);                                      \
+        g_MagicScratch->sparkle.vy = 0;                                                                                 \
+        g_MagicScratch->sparkle.vz = effect->pos.vz + ((rcos(angle) * 100) >> 12);                                      \
+        BattleSpawnSparkleEffect(&g_MagicScratch->sparkle, 0x1000, 0x1000);                                             \
     }
 
 // Flies to its place, bounces once, lies there and fades.

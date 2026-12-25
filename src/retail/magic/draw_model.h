@@ -3,7 +3,8 @@
 
 #include "effect.h"
 
-// What an effect does before BattleModelAddPrims
+// What an effect does before BattleModelAddPrims. No do { } while (0) around the macros: it changes the code of most
+// effects, so do not use them as the body of an if without braces.
 
 // Sets the turn, the place and the size of a model.
 #define PLACE_MODEL(rot, mat, scale, place, size)                                                                      \

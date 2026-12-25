@@ -118,7 +118,7 @@ void MagicStart(s32 targets, s32 caster) {
 
     g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectReazerPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    COUNT_TARGETS((targets >> i) & 1, g_MagicTarget);
+    COUNT_TARGETS(i, count, (targets >> i) & 1, g_MagicTarget);
     g_MagicCaster = caster;
     g_MagicEndFrame = 0;
     g_MagicHitCount = 0;

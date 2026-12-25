@@ -19,7 +19,7 @@ void MagicStart(s32 targetMask, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
 #endif
     g_MagicTargetMask = targetMask;
-    COUNT_TARGETS((targetMask >> i) & 1, g_MagicFirstTarget);
+    COUNT_TARGETS(i, count, (targetMask >> i) & 1, g_MagicFirstTarget);
     g_MagicCaster = caster;
     BattleEffectRegister(MagicBeginAnimation);
 }

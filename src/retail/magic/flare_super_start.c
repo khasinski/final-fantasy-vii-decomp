@@ -7,7 +7,7 @@ void MagicStart(s32 targets) {
 
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    COUNT_TARGETS((targets >> i) & 1, g_MagicTarget);
+    COUNT_TARGETS(i, count, (targets >> i) & 1, g_MagicTarget);
     BattleEffectRegister(MagicUpdateVeil);
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     g_MagicVeil.color.cd = 0;

@@ -12,7 +12,7 @@ void MagicBeginDoll(void) {
     s32 count;
     s32 i;
 
-    COUNT_TARGETS((1 << i) & g_MagicTargets, g_MagicTarget);
+    COUNT_TARGETS(i, count, (1 << i) & g_MagicTargets, g_MagicTarget);
     effect = (MagicHopEffect*)CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     effect = (MagicHopEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDoll)];

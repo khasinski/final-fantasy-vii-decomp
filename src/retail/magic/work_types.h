@@ -132,7 +132,7 @@ typedef struct {
     s32 flag;
 } QuadWork;
 
-// or a shape that is always the same, which the matrix puts in its place
+// or the points of a table, which the matrix scales and puts in their place
 typedef struct {
     MATRIX matrix;
     VECTOR scale;

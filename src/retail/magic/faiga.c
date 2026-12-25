@@ -240,7 +240,7 @@ void MagicBeginAnimation(void) {
     s32 count;
     s32 i;
 
-    COUNT_TARGETS((1 << i) & g_MagicTargets, target);
+    COUNT_TARGETS(i, count, (1 << i) & g_MagicTargets, target);
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     slots = g_BattleEffectSlots;
     effect = &slots[BattleEffectRegister(MagicDrawBall)];

@@ -160,7 +160,7 @@ void MagicStartVariant(s32 targets, s32 caster, s32 big) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTextures, 0, 0, 0);
     g_MagicTargets = targets; // not read
-    COUNT_TARGETS((targets >> i) & 1, g_MagicTarget);
+    COUNT_TARGETS(i, count, (targets >> i) & 1, g_MagicTarget);
     g_MagicCaster = caster;
     if (big) {
         BattleEffectRegister(MagicBeginBigAttack);

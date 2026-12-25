@@ -58,7 +58,8 @@ void MagicDrawTube(void) {
     ScaleMatrix(&matrix, &scale);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicTubeModel, MODEL_SEMI_TRANS, level = 0x80, BLEND_ADD, 0);
+    SET_MODEL_DESC(SCRATCH_MODEL, g_MagicTubeModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
+    level = 0x80;
     if (effect->frame >= TUBE_FADE_FRAME) {
         SCRATCH_MODEL->color = level - (effect->frame - TUBE_FADE_FRAME) * 10;
     }
