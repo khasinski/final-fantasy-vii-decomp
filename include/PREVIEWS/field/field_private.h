@@ -260,9 +260,6 @@ typedef struct {
 // FieldEntity.kawaiState
 enum { KAWAI_IDLE, KAWAI_REQUESTED, KAWAI_FINISHED };
 
-// Last parameter of the KAWAI effects that go through the parts of a model, kept in the scratchpad for them.
-#define KAWAI_PART_FLAGS (*(s32*)getScratchAddr(128))
-
 // g_KawaiPointLightState
 typedef enum {
     POINT_LIGHT_OFF = -1,
