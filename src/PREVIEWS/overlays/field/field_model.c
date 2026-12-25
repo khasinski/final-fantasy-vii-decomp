@@ -274,14 +274,14 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
             KAWAI_WRITE_S16(params, 0, 0);
             KAWAI_WRITE_S16(params, 2, 0);
             KAWAI_WRITE_S16(params, 4, 0);
-            params[6] = KAWAI_LIGHT_ALL;
+            params[6] = KAWAI_COLOR_ALL;
             KawaiAddColorToModel(&models->models[modelId], params);
             bufferIndex = &g_FieldPrimitiveBufferIndex;
             *bufferIndex ^= 1;
             KAWAI_WRITE_S16(params, 0, 0);
             KAWAI_WRITE_S16(params, 2, 0);
             KAWAI_WRITE_S16(params, 4, 0);
-            params[6] = KAWAI_LIGHT_ALL;
+            params[6] = KAWAI_COLOR_ALL;
             KawaiAddColorToModel(&models->models[modelId], params);
             *bufferIndex ^= 1;
         }

@@ -18,9 +18,9 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
     } else {
         g_ChocoboNextPacket = (u8*)(CHOCOBO_MODEL_ADDRESS + COURSE_A_MODELS_SIZE);
     }
-    // Neither is used: the light parameters and KawaiLightModel overwrite both words.
+    // Neither is used: the light parameters and KawaiAddColorToModel overwrite both words.
     *getScratchAddr(0) = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
-    KAWAI_PART_FLAGS = KAWAI_LIGHT_ALL;
+    KAWAI_PART_FLAGS = KAWAI_COLOR_ALL;
     for (i = 0; i < NUM_CHOCOBO; i++) {
         g_ChocoboRacers[i].mountModel = i;
         model = &data->models[i];
@@ -29,9 +29,9 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
         if (Savemap.memory_bank_3[CHOCOBO_VAR_SPECIAL_RIVAL] && i == 1) {
             SET_MODEL_LIGHT(-100, -100, -100);
             g_KawaiBufferIndex[0] = 0;
-            KawaiLightModel(model, g_ChocoboLightParams);
+            KawaiAddColorToModel(model, g_ChocoboLightParams);
             g_KawaiBufferIndex[0] = 1;
-            KawaiLightModel(model, g_ChocoboLightParams);
+            KawaiAddColorToModel(model, g_ChocoboLightParams);
             g_ChocoboLightColors[i].r = g_ChocoboLightColors[i].g = g_ChocoboLightColors[i].b = 64;
         } else if (g_ChocoboPlayerRacing && i == 0) {
             s32 color = Savemap.memory_bank_3[CHOCOBO_VAR_COLOR];
@@ -39,19 +39,19 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
             SET_MODEL_LIGHT(g_ChocoboPlayerLight[color].r, g_ChocoboPlayerLight[color].g,
                             g_ChocoboPlayerLight[color].b);
             g_KawaiBufferIndex[0] = 0;
-            KawaiLightModel(model, g_ChocoboLightParams);
+            KawaiAddColorToModel(model, g_ChocoboLightParams);
             SET_MODEL_LIGHT(g_ChocoboPlayerLightAlt[color].r, g_ChocoboPlayerLightAlt[color].g,
                             g_ChocoboPlayerLightAlt[color].b);
             g_KawaiBufferIndex[0] = 1;
-            KawaiLightModel(model, g_ChocoboLightParams);
+            KawaiAddColorToModel(model, g_ChocoboLightParams);
         } else {
             g_ChocoboLightColors[i] = g_ChocoboMountLight[i];
             SET_MODEL_LIGHT(g_ChocoboMountLight[i].r, g_ChocoboMountLight[i].g, g_ChocoboMountLight[i].b);
             g_KawaiBufferIndex[0] = 0;
-            KawaiLightModel(model, g_ChocoboLightParams);
+            KawaiAddColorToModel(model, g_ChocoboLightParams);
             SET_MODEL_LIGHT(g_ChocoboMountLight[i].r, g_ChocoboMountLight[i].g, g_ChocoboMountLight[i].b);
             g_KawaiBufferIndex[0] = 1;
-            KawaiLightModel(model, g_ChocoboLightParams);
+            KawaiAddColorToModel(model, g_ChocoboLightParams);
         }
     }
 

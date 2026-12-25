@@ -51,8 +51,8 @@ void HighwayKawaiModelsInit(void) {
         KAWAI_WRITE_S16(g_HighwayKawaiLight, 0, grey);                                                                 \
         KAWAI_WRITE_S16(g_HighwayKawaiLight, 2, grey);                                                                 \
         KAWAI_WRITE_S16(g_HighwayKawaiLight, 4, grey);                                                                 \
-        g_HighwayKawaiLight[6] = KAWAI_LIGHT_ALL;                                                                      \
-        KawaiLightModel(model, g_HighwayKawaiLight);                                                                   \
+        g_HighwayKawaiLight[6] = KAWAI_COLOR_ALL;                                                                      \
+        KawaiAddColorToModel(model, g_HighwayKawaiLight);                                                              \
     }
 
 void HighwayKawaiModelsUpdate(void) {

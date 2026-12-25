@@ -20,8 +20,8 @@ typedef enum {
     KAWAI_POINT_LIGHT,
 } KawaiType;
 
-// Last parameter of KAWAI_COLOR, KAWAI_COLOR_FADE and KawaiLightModel: also the packets that are in no ordering table.
-#define KAWAI_LIGHT_ALL 1
+// Last parameter of KAWAI_COLOR, KAWAI_COLOR_FADE and KawaiAddColorToModel: also the packets in no ordering table.
+#define KAWAI_COLOR_ALL 1
 
 // Last parameter of the KAWAI effects that go through the parts of a model, kept in the scratchpad for them.
 #define KAWAI_PART_FLAGS (*(s32*)getScratchAddr(128))

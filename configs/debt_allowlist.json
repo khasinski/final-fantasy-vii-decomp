@@ -128,7 +128,7 @@
   "pin": {
     "src/PREVIEWS/overlays/field/field_kawai_char_model.c": {
       "count": 6,
-      "reason": "Register-pinned temporaries required by cc1 2.7.2 register allocation (see docs/remaining-workarounds.md)."
+      "reason": "Register-pinned temporaries required by cc1 2.6.3 register allocation (see docs/remaining-workarounds.md)."
     },
     "src/retail/submar/aim.h": {
       "count": 3,

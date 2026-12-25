@@ -360,9 +360,9 @@ void ChocoboSetupRacers(void) {
             break;
         }
         g_KawaiBufferIndex[0] = 0;
-        KawaiLightModel(model, g_ChocoboLightParams);
+        KawaiAddColorToModel(model, g_ChocoboLightParams);
         g_KawaiBufferIndex[0] = 1;
-        KawaiLightModel(model, g_ChocoboLightParams);
+        KawaiAddColorToModel(model, g_ChocoboLightParams);
     }
 }
 

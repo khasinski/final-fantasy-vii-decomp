@@ -14,9 +14,9 @@ u8* KawaiCreatePartPackets(FieldModelPart* part, u8* nextFree, s32 relocate, s32
 void KawaiScaleModel(FieldModel* model, s16 scale, s32 force);
 void KawaiScaleVertices(FieldModelPart* part, s16 scale, s32 force);
 void KawaiScaleAnimationTranslations(FieldModelAnimation* animation, s16 scale, s32 force);
-// params: red, green and blue as s16, then KAWAI_LIGHT_ALL to light also the packets that are in no ordering table.
-s32 KawaiLightModel(FieldModel* model, u8* params);
-void KawaiLightPart(FieldModelPart* part, s16 r, s16 g, s16 b);
+// params: red, green and blue as s16, then KAWAI_COLOR_ALL to light also the packets that are in no ordering table.
+s32 KawaiAddColorToModel(FieldModel* model, u8* params);
+void KawaiAddColorToPart(FieldModelPart* part, s16 r, s16 g, s16 b);
 
 void KawaiDrawModel(FieldModel* model);
 // The first word of the scratchpad tells what to apply: KAWAI_MOVE_BONES, KAWAI_PLACE_MODEL.

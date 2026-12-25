@@ -52,7 +52,7 @@ s32 KawaiAddColorToModel(FieldModel* model, u8* params) {
     gte_strgb(&(packet)->r3);                                                                                          \
     setcode(packet, code)
 
-// All packets of one kind. Without KAWAI_LIGHT_ALL only those that are linked into an ordering table.
+// All packets of one kind. Without KAWAI_COLOR_ALL only those that are linked into an ordering table.
 #define ADD_TO_PACKETS(count, Packet, Polygon, ADD)                                                                    \
     n = count;                                                                                                         \
     for (i = 0; i < n; i++, packets += sizeof(Packet), polygons += sizeof(Polygon)) {                                  \
@@ -99,7 +99,7 @@ void KawaiAddColorToPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
     rOffset = r << 4;
     gOffset = g << 4;
     bOffset = b << 4;
-    if (KAWAI_PART_FLAGS & KAWAI_LIGHT_ALL) {
+    if (KAWAI_PART_FLAGS & KAWAI_COLOR_ALL) {
         ADD_TO_ALL_KINDS(ADD_TO_PACKETS);
     } else {
         ADD_TO_ALL_KINDS(ADD_TO_LINKED_PACKETS);

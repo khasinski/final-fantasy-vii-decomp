@@ -727,7 +727,7 @@ void ChocoboDrawTrackSegmentRange(s32 start, s32 end);
     SET_LIGHT_CHANNEL(0, red)                                   \
     SET_LIGHT_CHANNEL(1, green)                                 \
     SET_LIGHT_CHANNEL(2, blue)                                  \
-    g_ChocoboLightParams[6] = KAWAI_LIGHT_ALL
+    g_ChocoboLightParams[6] = KAWAI_COLOR_ALL
 
 // The laneWeight of the side p0.
 #define LANE_SCALE 256

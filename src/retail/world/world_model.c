@@ -7,7 +7,7 @@ extern SVECTOR g_WorldModelColors[];
 extern u8 g_WorldKawaiBufferIndex[1];
 
 void MulRotMatrix0(MATRIX* m0, MATRIX* m1); // in no header of the library
-s32 WmApplyModelLightingToPacket(FieldModel* model, u8* packet);
+s32 WmAddColorToModel(FieldModel* model, u8* packet);
 
 // Water, forests and the marsh: what is below the ground is not drawn
 #define TERRAINS_HIDING_FEET 0x060400FA
@@ -289,8 +289,8 @@ void WmApplyModelLightingById(s16 id, s16 color) {
         KAWAI_WRITE_S16(packet, 0, rgb->vx);
         KAWAI_WRITE_S16(packet, 2, rgb->vy);
         KAWAI_WRITE_S16(packet, 4, rgb->vz);
-        packet[6] = KAWAI_LIGHT_ALL;
-        WmApplyModelLightingToPacket(model, packet);
+        packet[6] = KAWAI_COLOR_ALL;
+        WmAddColorToModel(model, packet);
         *buffer = *buffer == 0;
     }
 }

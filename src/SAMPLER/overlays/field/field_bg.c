@@ -182,8 +182,8 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
             }
             g_CameraScrollX = -screenPos.vx;
             g_CameraScrollY = -screenPos.vy;
-            g_FieldBgSourceOffsetX = screenPos.vx - (g_CameraCenterX - SCREEN_W);
-            g_FieldBgSourceOffsetY = screenPos.vy - (g_CameraCenterY - VIEW_BOTTOM);
+            g_FieldBgViewEndX = screenPos.vx - (g_CameraCenterX - SCREEN_W);
+            g_FieldBgViewEndY = screenPos.vy - (g_CameraCenterY - VIEW_BOTTOM);
         } else {
             if (renderData == g_FieldRenderData) {
                 g_DrawEnvs[0].ofs[0] = g_CameraCenterX - g_FieldCamera->offset.vx + g_CameraScrollX;
@@ -192,8 +192,8 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
                 g_DrawEnvs[1].ofs[0] = g_CameraCenterX - g_FieldCamera->offset.vx + g_CameraScrollX;
                 g_DrawEnvs[1].ofs[1] = g_CameraCenterY + g_FieldCamera->offset.vy + g_CameraScrollY + BUFFER_1_Y;
             }
-            g_FieldBgSourceOffsetX = SCREEN_W - g_CameraCenterX - g_CameraScrollX;
-            g_FieldBgSourceOffsetY = VIEW_BOTTOM - g_CameraCenterY - g_CameraScrollY;
+            g_FieldBgViewEndX = SCREEN_W - g_CameraCenterX - g_CameraScrollX;
+            g_FieldBgViewEndY = VIEW_BOTTOM - g_CameraCenterY - g_CameraScrollY;
         }
     } else if (renderData == g_FieldRenderData) {
         g_DrawEnvs[0].ofs[0] = g_CameraCenterX + g_CameraScrollX;
@@ -288,9 +288,9 @@ void AddBackgroundToRender(OT_TYPE* ot, SPRT_16* bg1, FieldBgAnimEntry* bgAnim, 
         }
         if (type == BG_RECORD_DRAW_MODE) {
             addPrim(&ot[LEN(g_FieldRenderData[0].ot) - 1], &bgDm[data[1]]);
-        } else if (g_FieldBgSourceOffsetY - 256 < type && type < g_FieldBgSourceOffsetY) {
+        } else if (g_FieldBgViewEndY - 256 < type && type < g_FieldBgViewEndY) {
             for (index = data[1], count = data[2]; count != 0; index++, count--) {
-                if (g_FieldBgSourceOffsetX - VISIBLE_W < bg1[index].x0 && bg1[index].x0 < g_FieldBgSourceOffsetX) {
+                if (g_FieldBgViewEndX - VISIBLE_W < bg1[index].x0 && bg1[index].x0 < g_FieldBgViewEndX) {
                     addPrim(&ot[LEN(g_FieldRenderData[0].ot) - 1], &bg1[index]);
                 }
             }
@@ -303,9 +303,9 @@ void AddBackgroundToRender(OT_TYPE* ot, SPRT_16* bg1, FieldBgAnimEntry* bgAnim, 
         if (type == BG_RECORD_END) {
             break;
         }
-        if (g_FieldBgSourceOffsetY - 256 < type && type < g_FieldBgSourceOffsetY) {
+        if (g_FieldBgViewEndY - 256 < type && type < g_FieldBgViewEndY) {
             for (index = data[1], count = data[2]; count != 0; index++, count--) {
-                if (bg1[index].x0 > g_FieldBgSourceOffsetX - VISIBLE_W && bg1[index].x0 < g_FieldBgSourceOffsetX) {
+                if (bg1[index].x0 > g_FieldBgViewEndX - VISIBLE_W && bg1[index].x0 < g_FieldBgViewEndX) {
                     group = bgAnim[index].parameter & BG_GROUP;
                     if (!group) {
                         depth = SPRITE_DEPTH(bg1[index]);

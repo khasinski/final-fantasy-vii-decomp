@@ -3,7 +3,7 @@
 #define KawaiScaleModel WmScaleModelAll
 #define KawaiScaleVertices WmScaleModelVertexes
 #define KawaiScaleAnimationTranslations WmScaleModelAnimations
-#define KawaiLightModel WmApplyModelLightingToPacket
-#define KawaiLightPart WmApplyPolyLightingToPacket
+#define KawaiAddColorToModel WmAddColorToModel
+#define KawaiAddColorToPart WmAddColorToPart
 #define g_KawaiBufferIndex g_WorldKawaiBufferIndex
 #include "../kawai_lighting.inc"

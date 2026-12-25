@@ -11,7 +11,7 @@
     KAWAI_WRITE_S16(packet, 0, 0);                                                                                     \
     KAWAI_WRITE_S16(packet, 2, 0);                                                                                     \
     KAWAI_WRITE_S16(packet, 4, 0);                                                                                     \
-    packet[6] = KAWAI_LIGHT_ALL
+    packet[6] = KAWAI_COLOR_ALL
 
 typedef struct {
     /* 0x00 */ u32 count;    // of the offsets
@@ -39,7 +39,7 @@ extern u8 g_WorldKawaiBufferIndex[1];
 extern void* g_WorldKawaiClippedVertices;
 extern u8 g_WorldClippedVertices[];
 
-s32 WmApplyModelLightingToPacket(FieldModel* model, u8* packet);
+s32 WmAddColorToModel(FieldModel* model, u8* packet);
 void WmCalculateBoneMatrixes(FieldModel* model, MATRIX* m, s16 animation, s16 frame);
 void WmCalculateModelLighting(FieldModel* model, u8* packet);
 s32 WmGetModelTotalRenderPacketSize(FieldModel* model);
@@ -108,11 +108,11 @@ void WmCalculateBonesAndLighting(FieldModel* model) {
     packet[KAWAI_LIGHT_FORCE] = 0;
     WmCalculateModelLighting(model, packet);
     CLEAR_LIGHT();
-    WmApplyModelLightingToPacket(model, packet);
+    WmAddColorToModel(model, packet);
     buffer = g_WorldKawaiBufferIndex;
     CLEAR_LIGHT();
     *buffer ^= 1;
-    WmApplyModelLightingToPacket(model, packet);
+    WmAddColorToModel(model, packet);
     *buffer ^= 1;
     WmSetGteColourSettings();
 }

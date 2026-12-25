@@ -361,8 +361,8 @@ extern s16 g_CameraScrollTargetX;
 extern s16 g_CameraScrollStartY;
 extern s16 g_CameraScrollTargetY;
 // The right and the bottom edge of the part of the map that is on the screen
-extern s16 g_FieldBgSourceOffsetX;
-extern s16 g_FieldBgSourceOffsetY;
+extern s16 g_FieldBgViewEndX;
+extern s16 g_FieldBgViewEndY;
 extern s16 g_FieldFileSet;
 extern FieldCamera* g_FieldCamera;
 extern u8 g_FieldDebugErrorShown;
