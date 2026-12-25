@@ -263,7 +263,7 @@ u16 SubMain(u8 mission) {
 
         // The music of the story gets quieter from the start, and what is left of it goes after 16 seconds. A second
         // later the alert music starts, and from the next second on its volume follows the warnings.
-        // Each command is sent again in every pass of its second, so the alert music starts anew as long as that lasts.
+        // Each command is sent again in every pass of its second. The driver does not start music that already plays.
         if (g_SubMission == 0) {
             if (g_SubTimer.seconds == SUB_STORY_MUSIC_END) {
                 g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;

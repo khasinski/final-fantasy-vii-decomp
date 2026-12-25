@@ -220,7 +220,7 @@ void SubMovePlayer(void) {
     {
         s32 dy, dz;
         s32 height;
-        s32 angle;
+        s32 angle; // then its sine, the length of the light down to the ground and the flags of the GTE
 
         // Runs once: only the end of a loop keeps the sign extensions of lightDir for the GTE behind the stores to the
         // light. Without it 34 lines differ, not counting the registers; the closest other form, one macro for the

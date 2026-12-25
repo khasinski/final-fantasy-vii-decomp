@@ -138,7 +138,7 @@ void SubUpdateColumns(void) {
     right = cell + 1;
     up = cell - SUB_MAP_SIDE;
     down = cell + SUB_MAP_SIDE;
-    for (i = 0; i < SUB_MAP_CELLS; cell++, left++, right++, down++, up++, i++) {
+    for (; i < SUB_MAP_CELLS; cell++, left++, right++, down++, up++, i++) {
         y = cell->topY;
         flags = cell->flags;
         goal = cell->floorY;

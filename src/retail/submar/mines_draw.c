@@ -113,14 +113,14 @@ void SubDrawMines(void) {
             s32 xx;
             s32 dist;
             s32 range;
-            s32 zeros;
-            s32 shift;
+            s32 zeros; // first the square of Y
+            s32 shift; // first the square of Z
             s32 behind;
 
             gte_readmac(xx, zeros, shift);
             xx += zeros;
             xx += shift;
-            gte_mtc2(xx, 30);
+            gte_ldlzc(xx);
             gte_waitzeros(zeros);
             zeros = (zeros >> 1) << 1;
             shift = (31 - zeros) / 2;

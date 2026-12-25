@@ -276,7 +276,7 @@ enum SubModelNumber {
 #define SUB_LOCK_TIME 45 // frames until the lock goes back one state
 
 #define SUB_ENEMY_ALIVE 0x01
-#define SUB_ENEMY_STOPPED 0x02 // it left the sea
+#define SUB_ENEMY_STOPPED 0x02 // it came to the border of the sea
 #define SUB_ENEMY_PRESENT (SUB_ENEMY_ALIVE | SUB_ENEMY_STOPPED)
 #define SUB_ENEMY_AHEAD 0x04   // before the player
 #define SUB_ENEMY_AIMS 0x08    // the player is before it
@@ -443,7 +443,8 @@ typedef struct {
     /* 0xA */ s16 shakeY;
 } SubScreen;
 
-// Times in frames of the screen, but for seconds and minutes: both are the whole time that has passed.
+// Times in frames of the screen, but for seconds and minutes: both are the whole time that has passed, counted with 60
+// frames to a second, also in PAL.
 typedef struct {
     /* 0x00 */ s32 start;
     /* 0x04 */ s32 last;
@@ -543,7 +544,7 @@ typedef struct {
 #define SUB_LENGTH(type) ((sizeof(type) / 4 - 1) << 24)
 // Two halfwords or four bytes at once, such as a place on the screen or a colour.
 #define WORD(value) (*(s32*)&(value))
-// Where a field is, for the instructions of the GTE that take an offset.
+// Where a field is, for loads and stores in assembly that take an offset.
 #define OFFSET_OF(type, field) ((s32)&((type*)0)->field)
 // The address that ends a list, and the tag of a primitive that is the last one.
 #define SUB_LIST_END 0xFFFFFF
@@ -623,7 +624,8 @@ extern VECTOR g_SubAxisZ;
 extern VECTOR g_SubUp;
 extern s32 g_SubFov; // the distance of the screen from the eye: the higher, the narrower is the view
 
-// The squares around viewPos of the player whose columns and filled ground are drawn: the first and the last one.
+// The squares whose columns and filled ground are drawn: the first and the last one, counted from that of viewPos of
+// the player.
 extern s16 g_SubWindowX[2];
 extern s16 g_SubWindowZ[2];
 
