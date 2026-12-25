@@ -5,10 +5,8 @@
 extern u16 g_BattleFlags; // bit 0 stops the ATB gauges
 extern s32 g_BattleMessageTimer;
 extern s16 g_BattleSelectableMask;
-#define ATB_FULL 0xFFFF
 #define ATB_LIMIT_INCREMENT 0x400 // when a Limit has become ready
 #define LIMIT_FILL_INCREMENT 0x400
-#define SPELL_NONE 0xFF
 // Messages of BattleBannerSetMessage
 #define BATTLE_TEXT_DEFEAT 8
 // g_BattleImpactSfxId and g_BattleImpactEffectId, both -1 if none
@@ -30,19 +28,20 @@ static void BattleProcessIncomingItems(void);
 static u16 BattleAddSaturated(u16 a, u16 b);
 static void BattleUpdateUnitMasks(void);
 static void BattleActionQueueReset(void);
-static void BattleActionQueueAdd(s32 actorSlot, s32 type, s32 animId, s32 actionId, s32 attackEffectId, s32 cameraId);
+static void BattleActionQueueAdd(s32 actorSlot, s32 type, s32 animId, s32 cmdIndex, s32 attackEffectId, s32 cameraId);
 static void BattleUpdateActionQueue(void);
-s32 SysGetRandomByteFromTable(void);
+s32 SysGetRandomByteFromTable(void); // returns a u8, but with that type the callers here would mask it again
 s32 SysRandomTwoBytes(void);
 
 s32 g_BattleLimitFillOff = 0;
-u8 g_BattleTurnFlags[4] = {0, 0, 84, 32};
+u8 g_BattleTurnFlags[4] = {0, 0, 84, 32}; // unused
 u8 g_BattleTurnOrder[16] = {255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255};
-u8 g_BattleSpecialTurns[4] = {255, 255, 255, 255};
+u8 g_BattleSpecialTurns[4] = {255, 255, 255, 255}; // only BattleSpecialTurnGetFirst reads it
 // NUM_BATTLE_COMMANDS for each party slot
 u8 g_BattleCommandLayouts[48] = {
-    1, 2, 3, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    CMD_ATTACK, CMD_MAGIC, CMD_SUMMON, CMD_ITEM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //
+    CMD_ATTACK, CMD_MAGIC, CMD_SUMMON, CMD_ITEM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, //
+    CMD_ATTACK, CMD_MAGIC, CMD_SUMMON, CMD_ITEM, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
 s32 g_BattleIncomingItemReadIdx = 0;
 s32 g_BattleIncomingItemWriteIdx = 0;
@@ -51,7 +50,7 @@ static u8 g_BattleMagicCounts[4];
 static u8 g_BattleSummonCounts[4];
 static s16 g_BattleIncomingItemQueue[8];
 static BattleReservedItem g_BattleReservedItems[8];
-static s32 s_BattleItemWork[5];
+static s32 s_BattleItemWork[5]; // unused
 static s16 g_BattleActionQueueIndex;
 static s16 g_BattleActionQueueTargIndex;
 static s16 g_BattleImpactCount;
@@ -66,7 +65,7 @@ s32 g_BattleMessageTimer;
 BattleImpactData g_BattleImpacts[32];
 BattleQueueTargetEntry g_BattleQueueTargets[32];
 s16 g_BattleCurrentUnit;
-s16 g_BattleSelectableMask;
+s16 g_BattleSelectableMask; // never read
 s32 g_BattleMessageId;
 u16 g_BattleFlags; // bit 0 stops the ATB gauges
 BattleData g_BattleData;
@@ -244,6 +243,7 @@ void BattleUpdateUnits(void) {
     }
 }
 
+// Unused
 static void BattleQueueLimit(s32 unitSlot, s32 attackIndex) {
     BattlePendingAction* action = &g_BattleState.pending.actions[g_BattleState.pending.writeIdx];
 
@@ -382,6 +382,7 @@ s16 BattleTurnOrderGetFirst(void) {
     return first;
 }
 
+// Unused
 static s16 BattleSpecialTurnGetFirst(void) {
     s16 first = -1;
 
@@ -635,7 +636,7 @@ static void BattleInitMagicMenu(s32 unitSlot, MagicRecord* menu) {
                         menu[slot].allAttacksLeft = 0;
                         menu[slot].quadraAttacksLeft = 0;
                         menu[slot].menuOptionFlags = 0;
-                        if (id == 43) {
+                        if (id == ATTACK_ID_THUNDER) {
                             menu[slot].allAttacksLeft = 1;
                             menu[slot].menuOptionFlags = MENU_OPTION_MULTI_TARGET | MENU_OPTION_ALL_TARGETS;
                         }
@@ -714,7 +715,7 @@ static void BattleInitMain(void) {
         ActiveCharacterData* character = &g_ActiveCharacters[i];
         u8 partyId = Savemap.partyID[i];
 
-        if (partyId != 0xFF) {
+        if (partyId != CHAR_EMPTY) {
             for (j = 0; j < NUM_PARTY; j++) {
                 SavePartyMember* member = &Savemap.party[j];
                 u16 charId = partyId;
@@ -1045,14 +1046,14 @@ static s32 BattleOpcodeGetRndBit(u16 mask) {
 
 // Targets of an action that has none left
 static s32 BattleSelectDefaultTargets(u32 targetFlags) {
-    s32 party = (targetFlags >> 1) & 1;
-    s32 side = party;
+    s32 otherSide = (targetFlags >> 1) & 1; // TARGET_START_ENEMY_ROW: the side opposite the actor
+    s32 side = otherSide;
     u16 mask;
 
     if (g_BattleCurrentUnit < START_ENEMY) {
-        s32 enemy = party ^ 1;
+        s32 partySide = otherSide ^ 1;
 
-        SET_SIDE_MASK(mask, enemy);
+        SET_SIDE_MASK(mask, partySide);
     } else {
         SET_SIDE_MASK(mask, side);
     }
@@ -1077,7 +1078,7 @@ static void BattleActionQueueReset(void) {
     g_BattleActionQueue[0].type = QUEUE_ENTRY_END;
 }
 
-static void BattleActionQueueAdd(s32 actorSlot, s32 type, s32 animId, s32 actionId, s32 attackEffectId, s32 cameraId) {
+static void BattleActionQueueAdd(s32 actorSlot, s32 type, s32 animId, s32 cmdIndex, s32 attackEffectId, s32 cameraId) {
     BattleActionQueueEntry* entry = &g_BattleActionQueue[g_BattleActionQueueIndex++];
 
     entry->actorSlot = actorSlot;
@@ -1090,11 +1091,11 @@ static void BattleActionQueueAdd(s32 actorSlot, s32 type, s32 animId, s32 action
         case QUEUE_ENTRY_FADE_OUT:
             entry->animId = animId;
             entry->targetIndex = 0;
-            entry->cmdIndex = actionId;
+            entry->cmdIndex = cmdIndex;
             entry->attackEffectId = attackEffectId;
             break;
         case QUEUE_ENTRY_ACTION:
-            entry->cmdIndex = actionId;
+            entry->cmdIndex = cmdIndex;
             entry->attackEffectId = attackEffectId;
             entry->animId = animId;
             entry->targetIndex = g_BattleActionQueueTargIndex;
@@ -1126,7 +1127,7 @@ static void BattleApplyHit(s16 unitSlot, s32 amount) {
     if (g_BattleCurrentUnit == unitSlot || amount == -1 || (g_BattleHitFlags & HIT_HEAL)) {
         target->hurtAnimId = animId;
     } else {
-        target->hurtAnimId = 1;
+        target->hurtAnimId = ANIM_HURT;
     }
     target->flags = 0;
     if (g_BattleHitFlags & HIT_NO_NUMBER) {
@@ -1259,7 +1260,7 @@ static void BattleExecuteAction(BattlePendingAction* action) {
     cameraId = -1;
     id = 0;
     power = 16;
-    animId = 2;
+    animId = ANIM_ATTACK;
     formula = FORMULA_PHYSICAL;
     BattleProcessEventQueue(EVENT_QUEUE_FRAME);
     attackEffectId = 0;
@@ -1409,7 +1410,7 @@ static void BattleExecuteAction(BattlePendingAction* action) {
         case CMD_LIMIT:
             cameraId = g_KernelData.attacks[id].cameraIDs[BATTLE_ATK_CAMERA_SINGLE];
             unit->events |= UNIT_EVENT_USED_LIMIT;
-            animId = attackEffectId % 13 + ANIM_LIMITS;
+            animId = attackEffectId % NUM_CHARACTER_LIMITS + ANIM_LIMITS;
             break;
         case CMD_ITEM:
             if (targets & g_BattleData.unitPresentMask) {
@@ -1511,6 +1512,8 @@ static s32 BattleExecuteQueuedAction(s32 queue) {
     if (g_BattleState.pending.readIdx[queue] != g_BattleState.pending.writeIdx) {
         pending = &g_BattleState.pending;
         readIdx = g_BattleState.pending.readIdx;
+        // &pending->actions[(s16)idx] and &readIdx[queue] with the additions in the order of the original. Without the
+        // NULL the compiler moves the second address out of the loop.
         do {
             after = idx + 1;
             action = (BattlePendingAction*)((s16)idx * sizeof(BattlePendingAction) + (s32)pending);

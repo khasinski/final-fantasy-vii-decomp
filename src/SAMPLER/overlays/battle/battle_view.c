@@ -119,7 +119,7 @@ void BattleBackdropNop2(void) {}
 
 void BattleBackdropNop3(void) {}
 
-// Copies a matrix a member at a time, the rotation by columns.
+// Unused. Copies a matrix a member at a time, the rotation by columns.
 static void BattleCopyMatrix(MATRIX* dst, MATRIX* src) {
     dst->m[0][0] = src->m[0][0];
     dst->m[1][0] = src->m[1][0];
@@ -148,6 +148,7 @@ void BattleTileSheetLink(BattleTileSheet* parent, BattleTileSheet* sheet) {
     sheet->rot.pad = 0;
 }
 
+// Unused
 void BattleSetViewMatrix(MATRIX* m, SVECTOR* pos, SVECTOR* rot) {
     s32 unused[4];
 
@@ -217,7 +218,7 @@ void BattleLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up) {
     m->t[2] = -m->t[2];
 }
 
-// BattleLookAt without the last step: the translation is the rotated position of the eye and not its negative.
+// Unused. BattleLookAt without the last step: the translation is the rotated position of the eye and not its negative.
 void BattleLookAtNoNegate(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up) {
     VECTOR d;
     VECTOR x;
@@ -271,6 +272,7 @@ void BattleLookAtNoNegate(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up) 
     gte_stlvnl(m->t);
 }
 
+// Unused, like the other functions that draw a sheet with polygons: the backdrop is made of sprites
 s32 BattleTileSheetUpdateMatrix(MATRIX* view, BattleTileSheet* sheet) {
     s32 flag;
     VECTOR* trans;
@@ -306,7 +308,7 @@ void BattleTileSheetSetSize(u16* layout, BattleTileSheet* sheet) {
 
 #define TILE_SEMI_TRANS 4
 
-// Each tile of the layout is a word of flags and the u, v of its texture.
+// Unused. Each tile of the layout is a word of flags and the u, v of its texture.
 // The loops have rows and columns swapped, which makes no difference: only the number of tiles counts.
 void BattleTileSheetInitPolys(u16* layout, POLY_FT4* poly, BattleTileSheet* sheet) {
     u16* tile = layout + 4;
@@ -381,7 +383,7 @@ void BattleTileSheetInitPolys(u16* layout, POLY_FT4* poly, BattleTileSheet* shee
     }
 }
 
-// The corners of the tiles, with the middle of the sheet at the origin
+// Unused. The corners of the tiles, with the middle of the sheet at the origin
 void BattleTileSheetInitVertices(SVECTOR* vertex, BattleTileSheet* sheet) {
     s32 i;
     s32 j;
@@ -402,7 +404,7 @@ void BattleTileSheetInitVertices(SVECTOR* vertex, BattleTileSheet* sheet) {
     }
 }
 
-// Projects the vertices in place, then adds the tiles to an ordering table of 1 << otLen entries.
+// Unused. Projects the vertices in place, then adds the tiles to an ordering table of 1 << otLen entries.
 POLY_FT4* BattleTileSheetDraw(u_long* ot, s32 otLen, POLY_FT4* poly, SVECTOR* vertices, BattleTileSheet* sheet) {
     SVECTOR* vertex;
     s32 i;
@@ -445,7 +447,7 @@ POLY_FT4* BattleTileSheetDraw(u_long* ot, s32 otLen, POLY_FT4* poly, SVECTOR* ve
 
 void BattleTileSheetNop(void) {}
 
-// Sorts the units that can be picked into a 10x10 grid by where they stand.
+// Sorts the units that can be picked into a 10x10 grid by where they stand. Nothing reads the grid.
 void BattleBuildPositionGrid(void) {
     s16 i;
     s16 j;
@@ -494,6 +496,7 @@ void BattleBuildPositionGrid(void) {
             x = g_BattleHomePositions[i].vx;
             z = (s16)(z - minZ) / maxZ;
             x = (s16)(x - minX) / maxX;
+            // g_BattlePositionGrid[z][x]; this way the compiler does not move the address out of the loop
             row = g_BattlePositionGrid[0];
             cell = z * 10 + row;
             cell[x] = i;
