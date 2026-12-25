@@ -20,7 +20,7 @@ extern s32 g_MagicBeamFrameCount;
 extern SpriteRenderDesc g_MagicBeam;
 extern SVECTOR g_MagicBeamRotation;
 
-// A flat beam from a gun to the target
+// A flat beam from a hand to the target
 void MagicDrawBeam(void) {
     MagicLaserEffect* effect = CURRENT_EFFECT;
     MATRIX facing;
@@ -56,7 +56,7 @@ void MagicDrawBeam(void) {
     }
 }
 
-// Both guns fire, then the target is covered with explosions.
+// Both hands fire, then the target is covered with explosions.
 void MagicUpdateLaser(void) {
     MagicLaserEffect* effect = CURRENT_EFFECT;
     MagicLaserEffect* child;
@@ -69,7 +69,7 @@ void MagicUpdateLaser(void) {
         return;
     }
     if (effect->frame == 0) {
-        for (i = 6; i < 8; i++) {
+        for (i = PART_HAND; i <= PART_OTHER_HAND; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
             BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[i], &child->pos);
             child->to.vx = effect->to.vx;

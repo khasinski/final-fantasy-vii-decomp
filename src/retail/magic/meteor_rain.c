@@ -15,8 +15,6 @@
 #define LIGHTEN_FRAME 67
 #define ATTACK_FRAMES 75
 
-#define WRAP ((WrapWork*)0x1F800000)
-
 extern s32 g_MagicDomeModel[];
 extern s32 g_MagicFlameConeModel[];
 extern s32 g_MagicShockModel[];
@@ -414,8 +412,8 @@ void MagicBeginAnimation(void) {
     BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicSource);
     g_MagicSource.pad = g_BattleModels[g_MagicCaster].collisionRadius;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMeteorRain)].index = 0;
-    WRAP->model = g_MagicPillarModel;
-    MagicWrapPillar(WRAP);
+    WRAP_WORK->model = g_MagicPillarModel;
+    MagicWrapPillar(WRAP_WORK);
 }
 
 void MagicStart(s32 targets, s32 caster) {

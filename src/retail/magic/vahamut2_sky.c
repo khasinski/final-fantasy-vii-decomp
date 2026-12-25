@@ -3,10 +3,10 @@
 #include "effect_prims.h"
 
 extern ModelRenderDesc g_MagicTerrainPatchDesc;
-extern ModelRenderDesc g_MagicStarsDesc;
-extern MATRIX g_MagicStarsMatrix;
-extern MATRIX g_MagicPlanetMatrix;
-extern ModelWork* g_MagicPlanetWork;
+extern ModelRenderDesc g_MagicShadowDesc;
+extern MATRIX g_MagicShadowMatrix;
+extern MATRIX g_MagicTerrainMatrix;
+extern ModelWork* g_MagicTerrainWork;
 
 extern TILE g_MagicSkyTiles[2];
 extern POLY_G4 g_MagicSkyUpper[2];
@@ -30,22 +30,22 @@ extern Vahamut2SkyWork* g_MagicSkyWork;
         PRIM_WORD(g_MagicSkyLower[g_MagicSkyPage].r0) = PRIM_WORD(g_MagicSkyLower[g_MagicSkyPage].r1) =                \
             (horizon & 0xFFFFFF) | G4_CODE_TRANS
 
-// The planet drifts by in front of the stars, and darkens at the end.
+// The land far below drifts by under the shadow of the flying ground, and darkens at the end.
 void MagicDrawTerrainPatch(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 t;
 
     if (effect->frame == 0) {
-        g_MagicPlanetWork->rotation.vx = 0;
-        g_MagicPlanetWork->rotation.vy = 0x400;
-        g_MagicPlanetWork->rotation.vz = 0;
-        RotMatrixYXZ(&g_MagicPlanetWork->rotation, &g_MagicPlanetMatrix);
-        g_MagicPlanetMatrix.t[0] = 1000;
-        g_MagicPlanetMatrix.t[1] = 5000;
-        g_MagicPlanetMatrix.t[2] = 0;
-        g_MagicPlanetWork->scale.vx = g_MagicPlanetWork->scale.vy = g_MagicPlanetWork->scale.vz = 0x3800;
-        ScaleMatrix(&g_MagicPlanetMatrix, &g_MagicPlanetWork->scale);
+        g_MagicTerrainWork->rotation.vx = 0;
+        g_MagicTerrainWork->rotation.vy = 0x400;
+        g_MagicTerrainWork->rotation.vz = 0;
+        RotMatrixYXZ(&g_MagicTerrainWork->rotation, &g_MagicTerrainMatrix);
+        g_MagicTerrainMatrix.t[0] = 1000;
+        g_MagicTerrainMatrix.t[1] = 5000;
+        g_MagicTerrainMatrix.t[2] = 0;
+        g_MagicTerrainWork->scale.vx = g_MagicTerrainWork->scale.vy = g_MagicTerrainWork->scale.vz = 0x3800;
+        ScaleMatrix(&g_MagicTerrainMatrix, &g_MagicTerrainWork->scale);
     }
 
     frame = effect->frame;
@@ -68,34 +68,34 @@ void MagicDrawTerrainPatch(void) {
         }
     }
 
-    CompMatrix(&g_MagicView, &g_MagicPlanetMatrix, &g_MagicPlanetWork->matrix);
-    SetRotMatrix(&g_MagicPlanetWork->matrix);
-    SetTransMatrix(&g_MagicPlanetWork->matrix);
+    CompMatrix(&g_MagicView, &g_MagicTerrainMatrix, &g_MagicTerrainWork->matrix);
+    SetRotMatrix(&g_MagicTerrainWork->matrix);
+    SetTransMatrix(&g_MagicTerrainWork->matrix);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicTerrainPatchDesc, &g_cDb->ot[0xFFE], 0, g_BattlePrim);
 
-    CompMatrix(&g_MagicView, &g_MagicStarsMatrix, &g_MagicPlanetWork->matrix);
-    SetRotMatrix(&g_MagicPlanetWork->matrix);
-    SetTransMatrix(&g_MagicPlanetWork->matrix);
-    BattleAddDrawModePrim((u_long*)&g_cDb->ot[0xFFD], BLEND_ADD);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicStarsDesc, &g_cDb->ot[0xFFD], 0, g_BattlePrim);
-    BattleAddDrawModePrim((u_long*)&g_cDb->ot[0xFFD], BLEND_SUBTRACT);
+    CompMatrix(&g_MagicView, &g_MagicShadowMatrix, &g_MagicTerrainWork->matrix);
+    SetRotMatrix(&g_MagicTerrainWork->matrix);
+    SetTransMatrix(&g_MagicTerrainWork->matrix);
+    BattleAddDrawModePrim(&g_cDb->ot[0xFFD], BLEND_ADD);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicShadowDesc, &g_cDb->ot[0xFFD], 0, g_BattlePrim);
+    BattleAddDrawModePrim(&g_cDb->ot[0xFFD], BLEND_SUBTRACT);
 
     if (!g_BattlePaused) {
         effect->frame++;
         t = (effect->frame << 12) / 260;
-        g_MagicPlanetMatrix.t[0] = (-(t * 2000) >> 12) + 1000;
-        g_MagicPlanetMatrix.t[1] = 5000;
-        g_MagicPlanetMatrix.t[2] = 0;
+        g_MagicTerrainMatrix.t[0] = (-(t * 2000) >> 12) + 1000;
+        g_MagicTerrainMatrix.t[1] = 5000;
+        g_MagicTerrainMatrix.t[2] = 0;
     }
 }
 
-// The sky behind the planet: a tile, and a gradient on both sides of the horizon.
+// The sky behind the land: a tile, and a gradient on both sides of the horizon.
 void MagicDrawSky(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 t;
-    u32 sky;
+    u32 sky; // both hold a CVECTOR; declared as one they change the code
     u32 horizon;
     s32 i;
 
@@ -137,7 +137,7 @@ void MagicDrawSky(void) {
     SetTransMatrix(&g_MagicSkyWork->matrix);
     RotTransPers3(&g_MagicHorizonPoint, &g_MagicSkyTopPoint, &g_MagicSkyBottomPoint,
                   (long*)&g_MagicSkyWork->xy[0], (long*)&g_MagicSkyWork->xy[1], (long*)&g_MagicSkyWork->xy[2],
-                  &g_MagicSkyWork->depth, &g_MagicSkyWork->flag);
+                  &g_MagicSkyWork->p, &g_MagicSkyWork->flag);
     g_MagicSkyUpper[g_MagicSkyPage].y0 = g_MagicSkyUpper[g_MagicSkyPage].y1 = g_MagicSkyWork->xy[1].vy;
     g_MagicSkyUpper[g_MagicSkyPage].y2 = g_MagicSkyUpper[g_MagicSkyPage].y3 = g_MagicSkyWork->xy[0].vy;
     g_MagicSkyLower[g_MagicSkyPage].y0 = g_MagicSkyLower[g_MagicSkyPage].y1 = g_MagicSkyWork->xy[0].vy;

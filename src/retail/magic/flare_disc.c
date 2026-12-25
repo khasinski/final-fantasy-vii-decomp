@@ -52,7 +52,7 @@ void MagicDrawFlareDisc(void) {
     setPolyFT4(poly);
     PRIM_WORD(poly->r0) = level | FT4_CODE_TRANS;
     poly->tpage = PAGE(2, 960, 0);
-    poly->clut = getClut(128, 484);
+    poly->clut = PALETTE(4);
     PRIM_HALF(poly->u0) = 0x8000;
     PRIM_HALF(poly->u1) = 0x8080;
     PRIM_HALF(poly->u2) = 0xFF00;

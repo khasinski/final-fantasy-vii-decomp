@@ -2,13 +2,7 @@
 #include "vahamut2.h"
 
 typedef struct {
-    SVECTOR rotation;
-    SVECTOR unused; // nothing reads or writes it
-    s16 scale;
-} Vahamut2Tumble;
-
-typedef struct {
-    s16 shape;
+    s16 shape; // EFFECT_DONE at the end
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;
@@ -34,7 +28,7 @@ void MagicDrawDebris(void) {
             t = (frame << 12) / 10;
             g_MagicDebrisDesc.color = t;
         } else {
-            debris->shape = -1;
+            debris->shape = EFFECT_DONE;
             return;
         }
     }

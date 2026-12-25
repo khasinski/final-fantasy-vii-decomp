@@ -131,8 +131,8 @@ void MagicDrawStar(void) {
     }
 }
 
-// Lights and spiky stars rain down around the middle of the targets while small flashes surround each of them. Larger ones
-// come with the hit.
+// Lights and spiky stars rain down around the middle of the targets while small flashes surround each of them. Larger
+// ones come with the hit.
 void MagicUpdateCross(void) {
     MagicCrossEffect* effect = CURRENT_EFFECT;
     MagicCrossEffect* child;

@@ -1,17 +1,18 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "wep4.h"
 
-extern s32 g_MagicImpactTargets;
+extern s32 g_MagicTargetMask;
 
+// Dust from the start, discharges from frame 32, pillars in 92, geysers in 126, rocks and the targets from 128 on.
 void MagicUpdate(void) {
     MagicEruptionEffect* effect;
     MagicEruptionEffect* child;
-    MagicEruptionEffect* rock;
+    MagicEruptionEffect* rock; // also a thrown target
     SVECTOR pos;
-    s32 value;
-    s32 size;
-    s32 total;
-    s32 count;
+    s32 value; // a width, a speed, a range or a random factor
+    s32 size;  // of a geyser; also the speed of a pillar and the kind of a rock
+    s32 total; // of the widths; also the size of the geysers, the spread of the rocks and the slot of a target
+    s32 count; // of the geysers without a target; also the scale of a rock
     s32 i;
 
     BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicCasterPos);
@@ -47,7 +48,7 @@ void MagicUpdate(void) {
             pos.vx += value;
             total += value;
             child->kind = rand() % 8 + 20;
-            child->change = child->size / (30 - child->kind);
+            child->change = child->size / (WHITE_PILLAR_FRAMES - child->kind);
         }
         pos.vx = g_MagicCasterPos.vx - 2800;
         pos.vy = g_MagicCasterPos.vy + 300;
@@ -64,7 +65,7 @@ void MagicUpdate(void) {
             child->pos.vz = pos.vz;
             pos.vx += value;
             child->kind = rand() % 6 + 18;
-            child->change = child->size / (26 - child->kind);
+            child->change = child->size / (PILLAR_FRAMES - child->kind);
         }
         pos.vx = g_MagicCasterPos.vx - 2600;
         pos.vy = g_MagicCasterPos.vy + 300;
@@ -81,7 +82,7 @@ void MagicUpdate(void) {
             child->pos.vz = pos.vz;
             pos.vx += value;
             child->kind = rand() % 6 + 18;
-            child->change = child->size / (26 - child->kind);
+            child->change = child->size / (PILLAR_FRAMES - child->kind);
             total += value;
             size = rand() % 160 + 60;
             if (g_MagicCasterPos.vx > pos.vx) {
@@ -95,7 +96,7 @@ void MagicUpdate(void) {
         total = 0x2A1A;
         for (i = 0; i < g_MagicTargetCount; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGeyser)];
-            // The original takes the number in the list for the slot here.
+            // Bug of the original: i counts the list, the slot would be g_MagicTargets[i].
             BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
             value = g_BattleModels[i].collisionRadius * 3;
             child->pos.vx += rand() % (value * 2) - value;
@@ -193,7 +194,7 @@ void MagicBeginAnimation(void) {
 
     CURRENT_EFFECT->startFrame = EFFECT_DONE;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)].index = 0;
-    BattleEntityGetCenter(g_MagicImpactTargets, &g_MagicTargetPos);
+    BattleEntityGetCenter(g_MagicTargetMask, &g_MagicTargetPos);
 }
 
 void MagicStart(s32 targets, s32 caster) {
@@ -202,7 +203,7 @@ void MagicStart(s32 targets, s32 caster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAnimation);
-    g_MagicImpactTargets = targets;
+    g_MagicTargetMask = targets;
     g_MagicTargetCount = 0;
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {

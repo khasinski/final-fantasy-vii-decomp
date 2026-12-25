@@ -16,7 +16,7 @@ typedef struct {
 #define COLUMN_START 0
 #define COLUMN_FRAMES 15
 
-// The flash in the middle of the battlefield when the blast lands.
+// The flash where the blast lands: grows for 15 frames and fades in the last ten.
 void MagicDrawHitFlash(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -36,7 +36,7 @@ void MagicDrawHitFlash(void) {
     }
 
     t = (effect->frame << 12) / 15;
-    MagicSetSpriteMatrix(&g_MagicHitFlashPos, (s16)t, 0);
+    MagicSetSpriteMatrix(&g_MagicHitFlashPos, t, 0);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicHitFlashModel, &g_cDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
@@ -184,7 +184,7 @@ void MagicSpawnRays(void) {
     s32 rate;
 
     if (!g_BattlePaused) {
-        rate = (-(((effect->frame << 12) / 30) * 0x800) >> 12) + 0xA00;
+        rate = (-(((effect->frame << 12) / 30) * (8 * ONE_PIECE)) >> 12) + 10 * ONE_PIECE;
         ADD_FRACTION(rate, effect->frame);
         while (rate >= ONE_PIECE) {
             rate -= ONE_PIECE;
@@ -226,7 +226,7 @@ void MagicSpawnSmoke(void) {
 
     if (!g_BattlePaused) {
         t = (effect->frame << 12) / 30;
-        rate = (-(t * 0x800) >> 12) + 0xA00;
+        rate = (-(t * (8 * ONE_PIECE)) >> 12) + 10 * ONE_PIECE;
         ADD_FRACTION(rate, effect->frame);
         radius = (t * 10000) >> 12;
         while (rate >= ONE_PIECE) {
@@ -245,7 +245,8 @@ void MagicSpawnSmoke(void) {
     }
 }
 
-// The column of light where the blast lands. It gets thinner from the start.
+// The column of light where the blast lands. It gets thinner from the start; the disc of light
+// at its foot keeps its size.
 void MagicDrawColumn(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     s32 frame;
@@ -274,8 +275,8 @@ void MagicDrawColumn(void) {
     SetRotMatrix(&g_MagicColumnMat);
     SetTransMatrix(&g_MagicColumnMat);
     g_BattlePrim = BattleModelAddPrims(&g_MagicColumnModel, g_cDb->ot, 12, g_BattlePrim);
-    SetRotMatrix(&g_MagicColumnCoreMat);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicColumnCoreModel, g_cDb->ot, 12, g_BattlePrim);
+    SetRotMatrix(&g_MagicColumnGlowMat);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicColumnGlowModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }

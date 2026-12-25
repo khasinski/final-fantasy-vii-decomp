@@ -629,6 +629,9 @@ typedef struct {
     BattleModelSub bones[50];
 } BattleModel;
 
+// The root matrix, rotation, translation and parent of a model seen as one more bone
+#define MODEL_ROOT(model) ((BattleModelSub*)&(model).rootMatrix)
+
 // Everything one of the two frames needs. The ordering tables are joined before drawing.
 typedef struct {
     DRAWENV draw;

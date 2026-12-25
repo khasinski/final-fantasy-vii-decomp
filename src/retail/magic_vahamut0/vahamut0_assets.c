@@ -19,12 +19,12 @@ s32 g_Vahamut0SkyModel[] = {
 #include "magic_vahamut0/g_Vahamut0SkyModel.inc"
 };
 
-s32 g_Vahamut0CloudAModel[] = {
-#include "magic_vahamut0/g_Vahamut0CloudAModel.inc"
+s32 g_Vahamut0PlanetModel[] = {
+#include "magic_vahamut0/g_Vahamut0PlanetModel.inc"
 };
 
-s32 g_Vahamut0CloudBModel[] = {
-#include "magic_vahamut0/g_Vahamut0CloudBModel.inc"
+s32 g_Vahamut0CloudModel[] = {
+#include "magic_vahamut0/g_Vahamut0CloudModel.inc"
 };
 
 s32 g_Vahamut0CrescentModel[] = {
@@ -63,6 +63,6 @@ s32 g_Vahamut0ShockModel[] = {
 #include "magic_vahamut0/g_Vahamut0ShockModel.inc"
 };
 
-s32 g_Vahamut0ShockGlowModel[] = {
-#include "magic_vahamut0/g_Vahamut0ShockGlowModel.inc"
+s32 g_Vahamut0DarkDiscModel[] = {
+#include "magic_vahamut0/g_Vahamut0DarkDiscModel.inc"
 };

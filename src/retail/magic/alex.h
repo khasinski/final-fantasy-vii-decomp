@@ -4,6 +4,7 @@
 #include "vertex_morph.h"
 #include "summon_camera.h"
 #include "render_target.h"
+#include "view.h"
 #include "work_types.h"
 
 typedef struct {
@@ -94,7 +95,6 @@ extern s32* g_MagicDebrisModels[3];
 extern ModelWork* g_MagicDebrisWork;
 
 void* MagicAddHeightCuedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer);
-MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s16 scale, s32 depthBias); // the scale is s32 in sprite.c
 void MagicClearParticles(void);
 MagicParticle* MagicAddParticle(MagicParticleTask task);
 void MagicUpdateParticles(void);

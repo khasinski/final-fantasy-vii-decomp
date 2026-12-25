@@ -105,7 +105,7 @@ void MagicDrawBurst(void) {
         burst->startFrame = EFFECT_DONE;
         return;
     }
-    MagicSetSpriteMatrix(&burst->pos, (s16)scale, -500); // the cast is needed by the compiler
+    MagicSetSpriteMatrix(&burst->pos, scale, -500);
     g_BattlePrim = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         burst->frame++;

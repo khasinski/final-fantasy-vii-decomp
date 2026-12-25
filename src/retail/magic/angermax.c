@@ -152,7 +152,7 @@ void MagicDrawGroundLight(void) {
             PRIM_WORD(prim->r0) = FT4_CODE_TRANS | 0x202020;
         }
         prim->clut = getClut(112, 483);
-        prim->tpage = TPAGE(0, 1, 640, 256);
+        prim->tpage = PAGE(1, 640, 256);
         *(s16*)&prim->u0 = 0xC000; // (0, 192); s16 instead of PRIM_HALF is needed by the compiler
         *(s16*)&prim->u1 = 0xC03F;
         *(s16*)&prim->u2 = 0xFF00;

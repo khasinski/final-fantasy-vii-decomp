@@ -394,6 +394,6 @@ void MagicBeginAnimation(void) {
         radius = MAX_UNIT_RADIUS;
     }
     effect->size = radius;
-    WRAP_WORK->model = (u8*)g_MagicPillarModel;
+    WRAP_WORK->model = g_MagicPillarModel;
     MagicWrapPillar(WRAP_WORK);
 }

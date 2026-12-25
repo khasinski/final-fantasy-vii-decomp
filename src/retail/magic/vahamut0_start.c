@@ -1,12 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-
-// Files of this effect that are loaded over the first one while it runs.
-#define VAHAMUT0_FILE_PLANETS 7
-#define VAHAMUT0_FILE_FACE 8
-#define VAHAMUT0_FILE_FLASH 9
-#define VAHAMUT0_FILE_BLAST 10
+// Files of this effect that are loaded while it runs, all but the cloud hole over the first one
+#define VAHAMUT0_FILE_SPACE 7 // the pictures of the stars, the nebulae and the lens flares
+#define VAHAMUT0_FILE_HOLE 8
+#define VAHAMUT0_FILE_BLAST_TEXTURES 9 // of the smoke and the wave
+#define VAHAMUT0_FILE_BLAST 10 // the models and one more picture
 
 extern MATRIX g_MagicPlace;
 extern SVECTOR g_MagicPlaceAngle;
@@ -52,8 +51,8 @@ void MagicTurnSpace(s32 frame) {
 
 // The whole summon, one act after another. Each file is asked for while the act before runs.
 void MagicUpdateSequence(void) {
-    Vahamut0Clouds* effect = (Vahamut0Clouds*)CURRENT_EFFECT;
-    Vahamut0Clouds* child;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
+    Vahamut0Planet* child;
     BattleEvent* event;
     s32 frame;
     s32 i;
@@ -66,14 +65,14 @@ void MagicUpdateSequence(void) {
         } else if ((frame -= 5) < 30) {
             if (frame == 0) {
                 event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->u.file = VAHAMUT0_FILE_PLANETS;
+                event->u.file = VAHAMUT0_FILE_SPACE;
                 event->buffer = g_MagicFile;
             }
             if (frame == 28) {
                 BattleWaitCdrom();
-                BattleEnqueueLoadImage((RECT*)&g_MagicFile[g_MagicFile[1]], &g_MagicFile[g_MagicFile[1] + 2]);
-                BattleEnqueueLoadImage((RECT*)&g_MagicFile[g_MagicFile[2]], &g_MagicFile[g_MagicFile[2] + 2]);
-                BattleEnqueueLoadImage((RECT*)&g_MagicFile[g_MagicFile[3]], &g_MagicFile[g_MagicFile[3] + 2]);
+                BattleEnqueueLoadImage((RECT*)FILE_PART(g_MagicFile, 1), FILE_PART(g_MagicFile, 1) + 2);
+                BattleEnqueueLoadImage((RECT*)FILE_PART(g_MagicFile, 2), FILE_PART(g_MagicFile, 2) + 2);
+                BattleEnqueueLoadImage((RECT*)FILE_PART(g_MagicFile, 3), FILE_PART(g_MagicFile, 3) + 2);
             }
             if (frame == 0) {
                 BattleScreenFlashIn(25);
@@ -93,9 +92,9 @@ void MagicUpdateSequence(void) {
                 BattleScreenFlashOut(15);
             }
             if (frame == 0) {
-                child = (Vahamut0Clouds*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawClouds)];
-                child->rotA.vx = child->rotA.vy = child->rotA.vz = 0;
-                child->rotB.vx = child->rotB.vy = child->rotB.vz = 0;
+                child = (Vahamut0Planet*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawPlanet)];
+                child->planetRot.vx = child->planetRot.vy = child->planetRot.vz = 0;
+                child->cloudRot.vx = child->cloudRot.vy = child->cloudRot.vz = 0;
                 BattleEffectRegister(MagicDrawSkyModel);
                 BattleEffectRegister(MagicDrawStars);
             }
@@ -103,13 +102,13 @@ void MagicUpdateSequence(void) {
             MagicTurnSpace(frame);
         } else if ((frame -= 180) < 30) {
             if (frame == 0) {
-                BattleEffectRegister(MagicSpawnPlanets);
+                BattleEffectRegister(MagicSpawnSunrise);
             }
             if (frame == 5) {
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x2A5, 0x2A6, 0x2A7);
             }
         } else if ((frame -= 30) < 15) {
-            // Nothing new starts in the next seven acts, only their lengths count.
+            // Nothing new starts in this act and the next six, only their lengths count.
         } else if ((frame -= 15) < 10) {
             // wait
         } else if ((frame -= 10) < 15) {
@@ -125,7 +124,7 @@ void MagicUpdateSequence(void) {
         } else if ((frame -= 30) < 30) {
             if (frame == 0) {
                 BattleEffectRegister(MagicSpawnStreaks);
-                BattleEffectRegister(MagicDrawFlareCore);
+                BattleEffectRegister(MagicDrawFlareRing);
             }
         } else if ((frame -= 30) < 15) {
             // wait
@@ -144,32 +143,32 @@ void MagicUpdateSequence(void) {
         } else if ((frame -= 90) < 55) {
             if (frame == 15) {
                 BattleEffectRegister(MagicDrawShock);
-                BattleEffectRegister(MagicDrawShockGlow);
+                BattleEffectRegister(MagicDrawDarkDisc);
             }
             if (frame == 35) {
                 event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->u.file = VAHAMUT0_FILE_FACE;
-                event->buffer = g_MagicFaceFile;
+                event->u.file = VAHAMUT0_FILE_HOLE;
+                event->buffer = g_MagicHoleFile;
             }
             if (frame == 46) {
                 BattleScreenFlashIn(6);
             }
             if (frame == 52) {
                 BattleWaitCdrom();
-                BattleSetLoadTimToVram(FILE_PART(g_MagicFaceFile, 1), 0, 0, 0);
+                BattleSetLoadTimToVram(FILE_PART(g_MagicHoleFile, 1), 0, 0, 0);
             }
         } else if ((frame -= 55) < 70) {
             if (frame == 0) {
                 event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->u.file = VAHAMUT0_FILE_FLASH;
+                event->u.file = VAHAMUT0_FILE_BLAST_TEXTURES;
                 event->buffer = g_MagicFile;
                 BattleScreenFlashOut(6);
-                BattleEffectRegister(MagicDrawFace);
-                BattleEffectRegister(MagicDrawFaceBg);
+                BattleEffectRegister(MagicDrawCloudHole);
+                BattleEffectRegister(MagicDrawCloudHoleBg);
                 BattleEffectRegister(MagicDrawGleam);
             }
             if (frame == 25) {
-                BattleEffectRegister(MagicDrawGlobe);
+                BattleEffectRegister(MagicDrawHoleGlow);
             }
             if (frame == 55) {
                 BattleWaitCdrom();
@@ -187,7 +186,7 @@ void MagicUpdateSequence(void) {
             if (frame == 0) {
                 g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
                 g_BattleStageTint.level = 0;
-                g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
+                g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
                 BattleStartStageFade(0x1000, 10);
                 for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
                     g_BattleModels[i].specialFlags = g_MagicSavedFlags[i];
@@ -224,7 +223,7 @@ void MagicUpdateSequence(void) {
         } else {
             BattleScreenFlashOut(15);
             g_BattleStageTint.level = 0;
-            g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
+            g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((g_MagicTargets >> i) & 1) {
                     BattleQueueTargetImpact(i);
@@ -242,9 +241,10 @@ void MagicUpdateSequence(void) {
 #define SUMMON_STEP_Y -200
 #define SUMMON_STEP_Z -360
 
-// Bahamut flies away in a curve, waits above the clouds for the shot and is seen once more.
+// Bahamut comes flying out of the distance, turns around, waits above the planet until the shot and is seen once more
+// from afar, where the shaft begins.
 void MagicMoveSummon(void) {
-    Vahamut0Clouds* effect = (Vahamut0Clouds*)CURRENT_EFFECT;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[EFFECT_MODEL_SLOT];
     BattleEvent* event;
     s32 frame;
@@ -285,7 +285,7 @@ void MagicMoveSummon(void) {
                 g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x200;
             }
             if (frame < 15) {
-                MagicEaseCamera((frame << 12) / 15, -0x1FF);
+                MagicEaseCamera((frame << 12) / 15, -0x1FF); // not used, as the one below
             } else if ((frame -= 15) < 20) {
                 t = (frame << 12) / 20;
                 g_BattleModels[EFFECT_MODEL_SLOT].rootRot.vy = g_MagicPlaceAngle.vy + (-(t * 0x800) >> 12);
@@ -348,7 +348,7 @@ void MagicMoveSummon(void) {
     }
 }
 
-// Places the scene in the middle of the targets.
+// Places the scene as deep in the battlefield as the middle of the targets, turned to the side they stand on.
 void MagicStart(s32 targets, s32 caster) {
     SVECTOR center;
 

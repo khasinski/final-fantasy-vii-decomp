@@ -7,7 +7,7 @@ void MagicDrawArcThrow(void) {
     SVECTOR rotation;
     MATRIX matrix;
     MATRIX facing;
-    VECTOR direction;
+    VECTOR direction; // then the offset of the model
     VECTOR axis;
     s32 scale;
     s32 height;
@@ -49,7 +49,7 @@ void MagicDrawThrow(void) {
     SVECTOR rotation;
     MATRIX matrix;
     MATRIX facing;
-    VECTOR direction;
+    VECTOR offset;
     VECTOR axis;
 
     rotation.vx = 0;
@@ -57,7 +57,7 @@ void MagicDrawThrow(void) {
     rotation.vz = 0;
     RotMatrix(&rotation, &matrix);
     PLACE_THROW(matrix, effect, facing, axis);
-    SET_THROW_MODEL(matrix, direction, 420);
+    SET_THROW_MODEL(matrix, offset, 420);
     DRAW_THROW_MODEL(effect, 22, 512);
     if (!g_BattlePaused) {
         if (effect->frame < 5) {
@@ -73,7 +73,7 @@ void MagicDrawPiercingThrow(void) {
     SVECTOR rotation;
     MATRIX matrix;
     MATRIX facing;
-    VECTOR direction;
+    VECTOR offset;
     VECTOR axis;
 
     rotation.vx = 0;
@@ -81,7 +81,7 @@ void MagicDrawPiercingThrow(void) {
     rotation.vz = 0;
     RotMatrix(&rotation, &matrix);
     PLACE_THROW(matrix, effect, facing, axis);
-    SET_THROW_MODEL(matrix, direction, 420);
+    SET_THROW_MODEL(matrix, offset, 420);
     DRAW_THROW_MODEL(effect, 12, 227);
     if (!g_BattlePaused) {
         MOVE_THROW(effect);
@@ -108,7 +108,7 @@ void MagicUpdateArcThrow(void) {
         g_MagicThrowLastPos.vy = weapon->pos.vy - weapon->velocity.vy;
         g_MagicThrowLastPos.vz = weapon->pos.vz - weapon->velocity.vz;
     }
-    UPDATE_THROW_HIT(effect, 11, 0x156);
+    UPDATE_THROW_HIT(effect, 11, SFX_SPEAR_HIT);
 }
 
 void MagicUpdateThrow(void) {
@@ -124,7 +124,7 @@ void MagicUpdateThrow(void) {
         LAUNCH_THROW(weapon, speed, MagicDrawThrow, 5);
         SET_THROW_VELOCITY(weapon, speed);
     }
-    UPDATE_THROW_HIT(effect, 5, 0x156);
+    UPDATE_THROW_HIT(effect, 5, SFX_SPEAR_HIT);
 }
 
 #define SET_TRAIL_STYLE(n, start)                                                                                      \
@@ -141,12 +141,12 @@ void MagicUpdateThrow(void) {
     g_MagicTrailStyles[n].heightStep = -0x20;                                                                          \
     g_MagicTrailStyles[n].width = 8;                                                                                   \
     g_MagicTrailStyles[n].widthStep = 8;                                                                               \
-    g_MagicTrailStyles[n].length = -400
+    g_MagicTrailStyles[n].reach = -400
 
 void MagicUpdatePiercingThrow(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* child;
-    s32 value;
+    s32 value; // the speed, then the number of a trail
     VECTOR direction; // unused: the throw keeps its direction in g_MagicThrowDirection
 
     if (g_BattlePaused) {
@@ -171,7 +171,7 @@ void MagicUpdatePiercingThrow(void) {
         child->u.trail = value;
         SET_TRAIL_STYLE(1, 0x800);
     }
-    UPDATE_THROW_HIT(effect, 6, 0x156);
+    UPDATE_THROW_HIT(effect, 6, SFX_SPEAR_HIT);
 }
 
 void MagicBeginAnimation(void) {

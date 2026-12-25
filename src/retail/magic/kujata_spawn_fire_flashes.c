@@ -24,7 +24,7 @@ void MagicDrawFireFlash(void) {
         }
     }
 
-    MagicSetSpriteMatrix(&slot->pos, (s16)scale, 0);
+    MagicSetSpriteMatrix(&slot->pos, scale, 0);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicFireFlashModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {

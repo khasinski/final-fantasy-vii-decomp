@@ -18,6 +18,7 @@ void MagicDrawThrow(void) {
         scale = MagicGetRotationAxis(&g_MagicCasterFront, &g_MagicThrowDirection, &axis) / 190 + 1;
         height = (-(rsin(effect->pos.pad) * 400) >> 12) * scale;
     } else {
+        // A bug: in frame 12 this is still the angle, and the weapon is drawn far below the target.
         height = effect->pos.pad;
     }
     rotation.vx = 0;
@@ -51,12 +52,12 @@ void MagicDrawThrow(void) {
     }
 }
 
-// The same, but it turns over and over.
+// Thrown in an arc, turning over and over; it bounces off the target in another one.
 void MagicDrawSpinningThrow(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
-    MATRIX facing; // unused: only a weapon that does not spin is turned
+    MATRIX facing; // unused: only a weapon that does not spin points along its flight
     VECTOR direction;
     VECTOR axis;
     s32 scale;
@@ -102,7 +103,7 @@ void MagicUpdateThrow(void) {
         g_MagicThrowLastPos.vy = weapon->pos.vy - weapon->velocity.vy;
         g_MagicThrowLastPos.vz = weapon->pos.vz - weapon->velocity.vz;
     }
-    UPDATE_THROW_HIT(effect, 13, 0x1E4);
+    UPDATE_THROW_HIT(effect, 13, SFX_CANNON_HIT);
 }
 
 void MagicUpdateSpinningThrow(void) {
@@ -121,7 +122,7 @@ void MagicUpdateSpinningThrow(void) {
         weapon->angle = weapon->spin = rand() % 200 + 180;
         weapon->angleZ = weapon->spinZ = rand() % 150 + 160;
     }
-    UPDATE_THROW_HIT(effect, 18, 0x1E4);
+    UPDATE_THROW_HIT(effect, 18, SFX_CANNON_HIT);
 }
 
 void MagicBeginAnimation(void) {

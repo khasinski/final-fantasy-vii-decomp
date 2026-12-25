@@ -225,7 +225,7 @@ void MagicDrawPuddles(void) {
     CompMatrix(&g_MagicView, &g_MagicPuddlesPlace, g_MagicPuddlesMatrix);
     SetRotMatrix(g_MagicPuddlesMatrix);
     SetTransMatrix(g_MagicPuddlesMatrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPuddles, &g_cDb->ot[4095], 0, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPuddles, OT_BACK, 0, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -237,7 +237,7 @@ void MagicDrawSky(void) {
     CompMatrix(&g_MagicView, &g_MagicSkyPlace, g_MagicSkyMatrix);
     SetRotMatrix(g_MagicSkyMatrix);
     SetTransMatrix(g_MagicSkyMatrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSky, &g_cDb->ot[4095], 0, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSky, OT_BACK, 0, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= SKY_FRAMES) {

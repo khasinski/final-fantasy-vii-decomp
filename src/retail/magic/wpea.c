@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "weapon_throw.h"
 
-// Sticks in the target and fades.
+// Flies straight at the target, sticks in it and fades.
 void MagicDrawStab(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
@@ -25,7 +25,7 @@ void MagicDrawStab(void) {
     }
 }
 
-// The same, but it turns over and over and bounces off.
+// Spins level through the air; from the target on it flies ever faster upwards.
 void MagicDrawSpinningThrow(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
@@ -65,7 +65,7 @@ void MagicUpdateStab(void) {
         LAUNCH_THROW(weapon, speed, MagicDrawStab, 6);
         SET_THROW_VELOCITY(weapon, speed);
     }
-    UPDATE_THROW_HIT(effect, 6, 0x32);
+    UPDATE_THROW_HIT(effect, 6, SFX_ROD_HIT);
 }
 
 void MagicUpdateSpinningThrow(void) {
@@ -84,7 +84,7 @@ void MagicUpdateSpinningThrow(void) {
         weapon->angle = 0;
         weapon->spin = 800;
     }
-    UPDATE_THROW_HIT(effect, 5, 0x32);
+    UPDATE_THROW_HIT(effect, 5, SFX_ROD_HIT);
 }
 
 void MagicBeginAnimation(void) {

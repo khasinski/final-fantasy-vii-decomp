@@ -19,6 +19,7 @@ typedef struct {
 #define HEART_FRAMES 40
 #define PATH_FRAMES 60
 #define BUBBLE_COUNT 16
+#define HEART_MODEL_COUNT 7
 
 extern MagicCharmEffect g_BattleEffectSlots[];
 extern s32 g_MagicHeartGlowSphere[];
@@ -27,8 +28,8 @@ extern SpriteRenderDesc g_MagicBubble;
 extern SpriteRenderDesc g_MagicStar;
 extern SpriteRenderDesc g_MagicFallingStar;
 extern ModelRenderDesc g_MagicHeart;
-extern s32* g_MagicHeartModels[7];
-extern s16 g_MagicFlashLevel;
+extern s32* g_MagicHeartModels[HEART_MODEL_COUNT];
+extern s16 g_MagicFlashLevel; // goes up and down, but nothing reads it
 extern s16 g_MagicFallingStarAngle;
 
 void MagicDrawBubble(void) {
@@ -84,7 +85,7 @@ void MagicDrawFallingStar(void) {
 #define SET_HEART_TRANSFORM()                                                                                          \
     RotMatrixYXZ(&rotation, &matrix);                                                                                  \
     ScaleMatrix(&matrix, &scale);                                                                                      \
-    matrix.t[0] = effect->pos.vx + (rsin((effect->swing << 12) / 20) >> 2);                                            \
+    matrix.t[0] = effect->pos.vx + (rsin((effect->swing << 12) / FLIGHT_FRAMES) >> 2);                                 \
     matrix.t[1] = effect->pos.vy;                                                                                      \
     matrix.t[2] = effect->pos.vz;                                                                                      \
     CompMatrix(&g_BattleWorldView.m, &matrix, &view);                                                                  \
@@ -112,7 +113,7 @@ void MagicDrawHeart(void) {
     scale.vx = scale.vy = scale.vz = effect->scale;
     SET_HEART_TRANSFORM();
     g_MagicHeart.flags = MODEL_DEPTH_CUE;
-    g_MagicHeart.model = g_MagicHeartModels[effect->frame % 7];
+    g_MagicHeart.model = g_MagicHeartModels[effect->frame % HEART_MODEL_COUNT];
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHeart, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (g_BattlePaused) {
         return;
@@ -154,7 +155,7 @@ void MagicUpdatePath(void) {
     MagicCharmEffect* child;
     SVECTOR rotation;
     SVECTOR speed; // unused: left over, MagicUpdatePath in mizu.c turns the speed of its drops in it
-    SVECTOR offset;
+    SVECTOR velocity;
     MATRIX matrix;
     s16 i;
 
@@ -179,14 +180,14 @@ void MagicUpdatePath(void) {
         for (i = 0; i < BUBBLE_COUNT; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBubble)];
             BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
-            offset.vx = 0;
-            offset.vy = 0;
-            offset.vz = 80;
+            velocity.vx = 0;
+            velocity.vy = 0;
+            velocity.vz = 80;
             rotation.vx = i * 256;
             rotation.vy = rand();
             rotation.vz = 0;
             RotMatrixYXZ(&rotation, &matrix);
-            ApplyMatrixSV(&matrix, &offset, &child->velocity);
+            ApplyMatrixSV(&matrix, &velocity, &child->velocity);
             child->pos.vx += child->velocity.vx * 4;
             child->pos.vy += child->velocity.vy * 4;
             child->pos.vz += child->velocity.vz * 4;

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
+#include "effect.h"
 #include "wrap_cylinder.h"
 #include "model_prims.h"
 

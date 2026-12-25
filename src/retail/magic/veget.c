@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "launch.h"
 
 // Feeding a chocobo: one of eight vegetables, a model for each kind of greens, is thrown in front of it.
 #define FLOOR_SPARKLES 5
@@ -44,7 +45,7 @@ extern s32 g_MagicItem5[];
 extern s32 g_MagicItem6[];
 extern s32 g_MagicItem7[];
 
-void MagicStart();
+void MagicStart(); // called without a prototype: the targets and the caster pass through
 
 #define START_ITEM(index)                                                                                              \
     void MagicStartItem##index(void) {                                                                                 \
@@ -64,7 +65,7 @@ START_ITEM(7)
 // Five sparkles in a circle on the floor around it
 #define SPAWN_FLOOR_SPARKLES(effect, angle, i)                                                                         \
     for (i = 0; i < FLOOR_SPARKLES; i++) {                                                                             \
-        angle = (i << 12) / FLOOR_SPARKLES + rand() % 819;                                                             \
+        angle = (i << 12) / FLOOR_SPARKLES + rand() % (0x1000 / FLOOR_SPARKLES);                                       \
         g_MagicScratch->pos.vx = effect->pos.vx + ((rsin(angle) * 100) >> 12);                                         \
         g_MagicScratch->pos.vy = 0;                                                                                    \
         g_MagicScratch->pos.vz = effect->pos.vz + ((rcos(angle) * 100) >> 12);                                         \
@@ -161,9 +162,11 @@ void MagicAttachTarget(s32 target, s32 caster) {
                              ((rcos(g_BattleModels[target].rootRot.vy) *
                                (g_BattleModels[target].collisionRadius + 300)) >>
                               12);
+    // 15 frames of flight and 4 of the bounce at a quarter of the speed make 16 steps.
     effect->velocity.vx = (g_MagicThrowPath->to.vx - g_MagicThrowPath->from.vx) / 16;
     effect->velocity.vy = -200;
     effect->velocity.vz = (g_MagicThrowPath->to.vz - g_MagicThrowPath->from.vz) / 16;
+    // With this it is back on the floor after about 14 frames.
     effect->gravity = (2800 - g_MagicThrowPath->from.vy) / 98;
     effect->rotation.vx = effect->rotation.vy = effect->rotation.vz = 0;
 }

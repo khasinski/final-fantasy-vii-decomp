@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut2.h"
 
-#define DRAGON_FILE_SKY 5
-#define DRAGON_FILE_BEAM 6
+#define DRAGON_FILE_SKY 5  // the texture of the sky plane and the flares
+#define DRAGON_FILE_LAND 6 // those of the land below and the orbs
 
 extern SVECTOR g_MagicPlaceAngle;
 extern u8 g_MagicSavedFlags[NUM_BATTLE_ACTOR];
@@ -35,7 +35,7 @@ void MagicToggleTargetFlags(void) {
     g_MagicShadowsHidden ^= 1;
 }
 
-// The dragon comes down in front of the planet, and later stands behind the beam.
+// The dragon comes down above the land, stays, and draws back when it shoots the beam.
 void MagicMoveSummon(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     BattleEvent* event;
@@ -120,7 +120,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 10) < 10) {
             if (frame == 9) {
-                MagicAnimationRegister(0x3F0, 0, 0, (void (*)(s32, s32))MagicStartFighter);
+                MagicAnimationRegister(ENEMY_TEAM_MASK, 0, 0, MagicStartFighter);
                 MagicToggleTargetFlags();
             }
         } else if ((frame -= 10) < 25) {
@@ -136,12 +136,12 @@ void MagicUpdateSequence(void) {
                 BattleSetLoadTimToVram(g_MagicTextures, 0, 0, 0);
                 g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
             }
-        } else if ((frame -= 20) < 100) {
+        } else if ((frame -= 20) < CLIMB_FRAMES) {
             if (frame == 0) {
                 BattleEffectRegister(MagicDrawSkyPlane);
                 BattleEffectRegister(MagicDrawFlareOverlay);
                 event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->u.file = DRAGON_FILE_BEAM;
+                event->u.file = DRAGON_FILE_LAND;
                 event->buffer = g_MagicTextures;
             }
             if (frame == 15) {
@@ -168,7 +168,7 @@ void MagicUpdateSequence(void) {
                 BattleSetLoadTimToVram(&g_MagicTextures[g_MagicTextures[1]], 0, 0, 0);
                 BattleSetLoadTimToVram(&g_MagicTextures[g_MagicTextures[2]], 0, 0, 0);
             }
-        } else if ((frame -= 100) < 55) {
+        } else if ((frame -= CLIMB_FRAMES) < 55) {
             if (frame == 0) {
                 BattleScreenFlashOut(15);
                 BattleEffectRegister(MagicDrawTerrainPatch);
@@ -176,7 +176,7 @@ void MagicUpdateSequence(void) {
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x28B, 0x28C, 0x28D);
             }
         } else if ((frame -= 55) < 163) {
-            // the dragon comes down
+            // the dragon comes down and stays
         } else if ((frame -= 163) < 42) {
             if (frame == 0) {
                 BattleEffectRegister(MagicSpawnEnergyOrbs);
@@ -192,9 +192,9 @@ void MagicUpdateSequence(void) {
             if (frame == 0) {
                 BattleEffectRegister(MagicSpawnDebris);
             }
-        } else if ((frame -= 45) < 30) {
+        } else if ((frame -= 45) < BREAK_FRAMES) {
             // the beam covers the picture
-        } else if ((frame -= 30) < 40) {
+        } else if ((frame -= BREAK_FRAMES) < FALL_FRAMES) {
             if (frame == 0) {
                 BattleEffectRegister(MagicDrawImpact);
                 BattleEffectRegister(MagicSpawnFallingRocks);
@@ -210,12 +210,12 @@ void MagicUpdateSequence(void) {
             if (frame == 0) {
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x291, 0x292, 0x293);
             }
-        } else if ((frame -= 40) < 1) {
+        } else if ((frame -= FALL_FRAMES) < 1) {
             if (frame == 0) {
                 BattleScreenFlashOut(10);
             }
         } else {
-            ((void (*)())SysNop)(g_BattleModels[4].specialFlags); // left from debugging
+            ((void (*)())SysNop)(g_BattleModels[START_ENEMY].specialFlags); // left from debugging
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((g_MagicTargets >> i) & 1) {
                     BattleQueueTargetImpact(i);
@@ -255,5 +255,5 @@ void MagicStart(s32 targets, s32 caster) {
     }
     BattleEffectRegister(MagicUpdateSequence);
     g_BattleStageHideFlags |= STAGE_HIDE_RAIN;
-    ((void (*)())SysNop)(g_BattleModels[4].specialFlags); // left from debugging
+    ((void (*)())SysNop)(g_BattleModels[START_ENEMY].specialFlags); // left from debugging
 }

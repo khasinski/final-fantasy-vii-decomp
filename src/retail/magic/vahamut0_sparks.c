@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-// A turning ray around the mouth: a triangle drawn flat on the screen.
+// A ray that turns around the mouth: a triangle drawn flat on the screen, which gets wide and thin again.
 void MagicUpdateSpark(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;

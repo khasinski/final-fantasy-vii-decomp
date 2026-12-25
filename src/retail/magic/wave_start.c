@@ -1,21 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR origin;
-    SVECTOR target;
-    u8 pad[12];
-} MagicWaveEffect;
+#include "wave.h"
 
 extern MagicWaveEffect g_BattleEffectSlots[];
-extern s16 g_MagicTargets;
-extern s16 g_MagicWaveDirection;
-extern s16 g_MagicSineTable[4096];
 
-void MagicUpdateWave(void);
-
+// The wave rolls from the caster to the targets.
 void MagicStart(s32 targetMask, s32 caster) {
     MagicWaveEffect* effect;
     s16 i;

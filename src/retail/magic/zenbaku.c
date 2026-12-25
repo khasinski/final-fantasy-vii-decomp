@@ -7,11 +7,11 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    s16 radius;
-    s16 width;
+    s16 radius; // of the box in which the puffs appear
+    s16 width;  // of the box, twice the radius
     s16 bottom; // of the box, below pos
     s16 height;
-    s16 size;
+    s16 size; // of a puff, before the random factor
     s16 pad16;
     s16 firstPuff;
     s16 pad1A[3];
@@ -24,7 +24,7 @@ extern s32 g_MagicTargets;
 extern s32 g_MagicNextPuff;
 extern SVECTOR g_MagicPuffs[PUFF_COUNT]; // pad: scale
 
-// Draws the puffs of one blast. "last" is the last picture of the animation.
+// Draws the first puff of a blast: the loop runs only once. "last" is the last picture of the animation.
 #define DRAW_PUFFS(name, desc, last)                                                                                   \
     void name(void) {                                                                                                  \
         MagicBlastEffect* effect = CURRENT_EFFECT;                                                                     \
@@ -67,7 +67,8 @@ DRAW_PUFFS(MagicDrawSmoke, g_MagicSmoke, 7)
         }                                                                                                              \
     }
 
-// One or two blasts of each kind every frame, anywhere in the box. Only the first of the two is ever drawn.
+// From frame 2 to 36 a fire and a cloud of smoke start in every frame. Each gets one or two puffs, but only the first
+// is ever drawn.
 void MagicUpdateBlasts(void) {
     MagicBlastEffect* effect;
     MagicBlastEffect* puffs;
@@ -97,11 +98,7 @@ void MagicUpdateBlasts(void) {
         }
     }
     if (effect->frame == 44) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((1 << i) & g_MagicTargets) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (effect->frame >= 52) {
         effect->startFrame = EFFECT_DONE;

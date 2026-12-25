@@ -14,17 +14,17 @@ void MagicDrawStars(void) {
     s32 y;
     s32 i;
 
-    g_MagicStarWork->roll.m[0][0] = 0x1000;
-    g_MagicStarWork->roll.m[0][1] = 0;
-    g_MagicStarWork->roll.m[0][2] = 0;
-    g_MagicStarWork->roll.m[1][0] = 0;
-    g_MagicStarWork->roll.m[1][1] = g_MagicView.m[1][1];
-    g_MagicStarWork->roll.m[1][2] = -g_MagicView.m[1][2];
-    g_MagicStarWork->roll.m[2][0] = 0;
-    g_MagicStarWork->roll.m[2][1] = g_MagicView.m[1][2];
-    g_MagicStarWork->roll.m[2][2] = g_MagicView.m[1][1];
-    MulMatrix2(&g_MagicView, &g_MagicStarWork->roll);
-    scrollX = (ratan2(g_MagicStarWork->roll.m[2][2], g_MagicStarWork->roll.m[0][2]) << 11) >> 12;
+    g_MagicStarWork->pitch.m[0][0] = 0x1000;
+    g_MagicStarWork->pitch.m[0][1] = 0;
+    g_MagicStarWork->pitch.m[0][2] = 0;
+    g_MagicStarWork->pitch.m[1][0] = 0;
+    g_MagicStarWork->pitch.m[1][1] = g_MagicView.m[1][1];
+    g_MagicStarWork->pitch.m[1][2] = -g_MagicView.m[1][2];
+    g_MagicStarWork->pitch.m[2][0] = 0;
+    g_MagicStarWork->pitch.m[2][1] = g_MagicView.m[1][2];
+    g_MagicStarWork->pitch.m[2][2] = g_MagicView.m[1][1];
+    MulMatrix2(&g_MagicView, &g_MagicStarWork->pitch);
+    scrollX = (ratan2(g_MagicStarWork->pitch.m[2][2], g_MagicStarWork->pitch.m[0][2]) << 11) >> 12;
 
     g_MagicStarWork->heading.vx = g_MagicView.m[0][2];
     g_MagicStarWork->heading.vy = 0;

@@ -5,6 +5,7 @@
 #include <libgte.h>
 #include "spad_stack.h"
 
+// A ModelFaceFT4 whose texture coordinates are set one by one
 typedef struct {
     u16 v[4]; // byte offsets into the vertex list
     u8 u0, v0;
@@ -12,7 +13,8 @@ typedef struct {
     u8 u1, v1;
     u8 u2, v2;
     u8 u3, v3;
-    u16 pad;
+    u8 grey;
+    u8 attr;
 } WrapFace;
 
 typedef struct {
@@ -23,23 +25,26 @@ typedef struct {
 typedef struct {
     s16 angle;
     u8 face;
-    u8 upper; // row of the quad
+    u8 upper; // the row of the quad, not read
 } WrapEntry;
 
 typedef struct {
-    u8* model; // byte size of the vertices, vertices, then the faces
+    s32* model; // byte size of the vertices, vertices, then the faces
     u_long* ot;
     s32 shift;
     void* prim;
-    s32 tpage; // the texture page of the model, in the upper half
+    s32 tpage; // the texture page of the model, in the upper half. Only written.
     u8 pad14[0x9C - 0x14];
     VECTOR forward;
     VECTOR direction;
     VECTOR axis;
 } WrapWork;
 
+#define WRAP_WORK ((WrapWork*)0x1F800000)
+
+// An entry is swapped as one word.
 #define ENTRY_WORD(entry) (*(s32*)&(entry))
-#define WRAP_FACES 24
+#define WRAP_FACES 24 // in a row
 
 void* MagicWrapFaces(WrapWork* work, u8* vertices, WrapFaceList* list);
 void* MagicWrapPillar(WrapWork* work);

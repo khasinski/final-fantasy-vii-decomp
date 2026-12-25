@@ -1,7 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "wall.h"
 
-// The three strengths of the spell: the stronger, the larger and brighter the barrier.
+// Three strengths: the stronger, the larger and brighter the barrier. The spell Wall (magic 18) is MagicStart, nothing
+// calls the other two.
 void MagicStartSmall(s32 targets, s32 caster) {
     g_MagicBarrierScale = 0x1000;
     g_MagicBarrierFade = 0xD00;
@@ -18,6 +19,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x44);
 }
 
+// ... and this one has no sound.
 void MagicStartLarge(s32 targets, s32 caster) {
     g_MagicBarrierScale = 0x2000;
     g_MagicBarrierFade = 0;

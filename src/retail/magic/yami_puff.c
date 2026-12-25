@@ -5,11 +5,13 @@ extern SpriteRenderDesc g_MagicPuff;
 extern s32 g_MagicPuffFrameCount; // of its animation
 
 void MagicDrawPuff(void) {
-    MagicDarkEffect* effect = CURRENT_EFFECT;
+    MagicMissileEffect* effect = CURRENT_EFFECT;
     MATRIX* view = BattleSetBillboardMatrix(&effect->pos, 0x4000, 0);
 
     g_MagicPuff.frameIndex = effect->frame;
     if (view->t[2] > 0) {
+        // Takes the content of the bucket for its address, a mistake of the original: the mode comes behind the prim
+        // that was added last.
         BattleAddDrawModePrim((u_long*)g_cDb->ot[view->t[2] >> 4], BLEND_ADD);
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
     }

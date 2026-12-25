@@ -357,7 +357,7 @@ void MagicStart(s32 targetMask, s32 caster) {
     g_MagicCaster = caster;
     g_MagicCasterModel = &g_BattleModels[caster];
     // The root has the layout of a BattleModelSub. Reached as rootTrans of the BattleModel, it gives other code.
-    g_MagicCasterPos = &((BattleModelSub*)&g_BattleModels[caster].rootMatrix)->trans;
+    g_MagicCasterPos = &MODEL_ROOT(g_BattleModels[caster])->trans;
     for (i = 0; i < RIBBON_COUNT; i++) {
         g_MagicRibbons[i].used = 0;
     }

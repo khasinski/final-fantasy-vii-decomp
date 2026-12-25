@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-// The shell of the explosion: grows for 30 frames and fades from the sixth on.
+// The ring of the explosion on the planet, where the shaft ends: grows for 30 frames and fades after the first five.
 void MagicDrawShock(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -38,23 +38,23 @@ void MagicDrawShock(void) {
     }
 }
 
-// The larger shell behind it, subtracted from the picture.
-void MagicDrawShockGlow(void) {
+// The smaller disc behind it, subtracted from the picture: it grows for 40 frames.
+void MagicDrawDarkDisc(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     s32 scale = (((effect->frame << 12) / 40) * 0x2000) >> 12;
 
-    g_MagicShockGlowWork->scale.vx = g_MagicShockGlowWork->scale.vy = g_MagicShockGlowWork->scale.vz = scale;
-    RotMatrixYXZ(&g_MagicShockGlowRot, &g_MagicShockGlowWork->matrix);
-    g_MagicShockGlowWork->matrix.t[0] = 0;
-    g_MagicShockGlowWork->matrix.t[1] = -3536;
-    g_MagicShockGlowWork->matrix.t[2] = -3536;
-    ScaleMatrix(&g_MagicShockGlowWork->matrix, &g_MagicShockGlowWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicShockGlowWork->matrix, &g_MagicShockGlowWork->matrix);
-    SetRotMatrix(&g_MagicShockGlowWork->matrix);
-    SetTransMatrix(&g_MagicShockGlowWork->matrix);
+    g_MagicDarkDiscWork->scale.vx = g_MagicDarkDiscWork->scale.vy = g_MagicDarkDiscWork->scale.vz = scale;
+    RotMatrixYXZ(&g_MagicDarkDiscRot, &g_MagicDarkDiscWork->matrix);
+    g_MagicDarkDiscWork->matrix.t[0] = 0;
+    g_MagicDarkDiscWork->matrix.t[1] = -3536;
+    g_MagicDarkDiscWork->matrix.t[2] = -3536;
+    ScaleMatrix(&g_MagicDarkDiscWork->matrix, &g_MagicDarkDiscWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicDarkDiscWork->matrix, &g_MagicDarkDiscWork->matrix);
+    SetRotMatrix(&g_MagicDarkDiscWork->matrix);
+    SetTransMatrix(&g_MagicDarkDiscWork->matrix);
     SetFarColor(0, 0, 0);
     BattleAddDrawModePrim(&g_cDb->ot[0xFFA], BLEND_ADD);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicShockGlowModel, &g_cDb->ot[0xFFA], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicDarkDiscModel, &g_cDb->ot[0xFFA], 0, g_BattlePrim);
     BattleAddDrawModePrim(&g_cDb->ot[0xFFA], BLEND_SUBTRACT);
     if (!g_BattlePaused) {
         effect->frame++;

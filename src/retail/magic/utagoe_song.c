@@ -3,17 +3,17 @@
 #include "attack_target.h"
 
 extern s32 g_MagicTargets;
-extern SVECTOR g_MagicMouth;
+extern SVECTOR g_MagicCasterPos;
 extern SpriteRenderDesc g_MagicNote;
 
-// A note swings on its way from the mouth to the targets, grows and fades.
+// A note swings up and down on its way from the caster to the targets, grows and fades.
 void MagicDrawNote(void) {
     MagicNoteEffect* effect = CURRENT_EFFECT;
     u8 level;
-    s32 offset;
+    s32 step;
 
     if (effect->frame >= 14) {
-        level = -0x80 - (effect->frame - 14) * 16;
+        level = 0x80 - (effect->frame - 14) * 16;
     } else {
         level = 0x80;
     }
@@ -27,9 +27,10 @@ void MagicDrawNote(void) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
-        offset = ((effect->swing * rsin(effect->angle)) >> 12) - effect->pos.pad;
-        effect->pos.vy -= offset;
-        effect->pos.pad = offset;
+        step = ((effect->swing * rsin(effect->angle)) >> 12) - effect->pos.pad;
+        effect->pos.vy -= step;
+        // An original bug: this should keep the place on the sine, not the step. So the note does not follow a sine.
+        effect->pos.pad = step;
         effect->swing += effect->swing >> 4;
         effect->angle += effect->velocity.pad;
         if (effect->frame < 13) {
@@ -39,7 +40,7 @@ void MagicDrawNote(void) {
     }
 }
 
-// Two notes a frame; the stage is dark while they fly.
+// Two notes a frame, from the third to the 40th; until the end the stage is up to a quarter darker.
 void MagicUpdateSong(void) {
     MagicSongEffect* effect;
     MagicNoteEffect* note;
@@ -58,14 +59,14 @@ void MagicUpdateSong(void) {
     if (effect->frame >= 2 && effect->frame < 40) {
         for (i = 0; i < 2; i++) {
             note = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawNote)];
-            note->pos = g_MagicMouth;
+            note->pos = g_MagicCasterPos;
             note->pos.pad = 0;
             x = effect->pos.vx + rand() % effect->width - effect->radius;
             y = effect->pos.vy - rand() % effect->height + effect->bottom;
             z = effect->pos.vz + rand() % effect->width - effect->radius;
-            path.vx = x - g_MagicMouth.vx;
-            path.vy = y - g_MagicMouth.vy;
-            path.vz = z - g_MagicMouth.vz;
+            path.vx = x - g_MagicCasterPos.vx;
+            path.vy = y - g_MagicCasterPos.vy;
+            path.vz = z - g_MagicCasterPos.vz;
             note->velocity.vx = path.vx / 21;
             note->velocity.vy = path.vy / 21;
             note->velocity.vz = path.vz / 21;
@@ -98,13 +99,13 @@ void MagicUpdateSong(void) {
     effect->frame++;
 }
 
-// Waits one frame, then sets the box around the targets.
+// Runs once: takes the place of the caster and sets the box around the targets.
 void MagicBeginAnimation(void) {
     MagicSongEffect* effect = (MagicSongEffect*)CURRENT_EFFECT;
     s32 half;
 
     effect->startFrame = EFFECT_DONE;
-    BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicMouth);
+    BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicCasterPos);
     effect = (MagicSongEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSong)];
     BattleEntityGetCenter(g_MagicTargets, &effect->pos);
     effect->pos.vy = -1536;

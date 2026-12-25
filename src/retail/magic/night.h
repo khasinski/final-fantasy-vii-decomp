@@ -32,7 +32,6 @@ typedef struct {
 } MagicNightEffect;
 
 #define NIGHT_GLOW ((GlowWork*)0x1F800000)
-#define WRAP_WORK ((WrapWork*)0x1F800000)
 
 extern MagicNightEffect g_BattleEffectSlots[];
 extern s32 g_MagicSoulModel[];

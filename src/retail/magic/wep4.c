@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2
-// The ground sprays dust and light, breaks open and throws rocks and the targets up.
+// Aire Tam Storm of Emerald WEAPON: dust and discharges beside it, pillars of light in front of it, then geysers and
+// rocks come out of the ground around it and the targets are thrown up.
 #include "wep4.h"
 #include "model_extent.h"
 #include "effect_prims.h"
@@ -10,7 +11,7 @@ extern SVECTOR g_MagicSavedRot[NUM_BATTLE_ACTOR];
 extern u8 g_MagicSavedFlags[NUM_BATTLE_ACTOR];
 extern s32 g_MagicGeyserModel[];
 
-// Throws a target up, turning about its centre, until it lands on its back.
+// Throws a target up, turning about its centre, until it lands upside down. At the end it stands as before.
 void MagicThrowTarget(void) {
     MagicEruptionEffect* effect;
     SVECTOR offset;
@@ -29,7 +30,7 @@ void MagicThrowTarget(void) {
         g_MagicSavedRot[id] = g_BattleModels[id].rootRot;
         g_MagicSavedFlags[id] = g_BattleModels[id].specialFlags;
         g_BattleModels[id].specialFlags |= BATTLE_MODEL_NO_SHADOW | BATTLE_MODEL_NO_CURSOR;
-        MagicGetModelExtent(id, &effect->velocity.vx, &offset.vx);
+        MagicGetModelExtent(id, &effect->velocity.vx, &offset.vx); // neither is read
         BattleGetPartPosition(id, FIRST_BONE(id), &effect->pos);
         effect->size = rand() % 180 + 168;
         effect->speed = rand() % 208 + 150;
@@ -45,7 +46,7 @@ void MagicThrowTarget(void) {
     g_BattleModels[id].rootRot.vx += effect->size;
     g_BattleModels[id].rootRot.vz += effect->speed;
     // The root has the layout of a BattleModelSub. Reached as rootRot of the BattleModel, it gives other code.
-    RotMatrixYXZ(&((BattleModelSub*)&g_BattleModels[id].rootMatrix)->rot, &matrix);
+    RotMatrixYXZ(&MODEL_ROOT(g_BattleModels[id])->rot, &matrix);
     offset.vx = effect->pos.vx - g_MagicSavedTrans[id].vx;
     offset.vy = effect->pos.vy - g_MagicSavedTrans[id].vy;
     offset.vz = effect->pos.vz - g_MagicSavedTrans[id].vz;
@@ -80,7 +81,7 @@ void MagicThrowTarget(void) {
     effect->frame++;
 }
 
-// A rock that is thrown up, tumbles and fades.
+// A rock that is thrown up, tumbles and fades. It rises ever slower, but never falls.
 void MagicDrawRock(void) {
     MagicEruptionEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
@@ -224,7 +225,7 @@ void MagicDrawGreenPillar(void) {
     POLY_G4* upper;
 
     ADD_PILLAR(500, 0x70A060, 0x305020);
-    if (effect->frame >= 26) {
+    if (effect->frame >= PILLAR_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -250,7 +251,7 @@ void MagicDrawBluePillar(void) {
     POLY_G4* upper;
 
     ADD_PILLAR(500, 0xB07070, 0x603030);
-    if (effect->frame >= 26) {
+    if (effect->frame >= PILLAR_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -274,7 +275,7 @@ void MagicDrawWhitePillar(void) {
     POLY_G4* upper;
 
     ADD_PILLAR(400, 0xB0B0B0, 0x707070);
-    if (effect->frame >= 30) {
+    if (effect->frame >= WHITE_PILLAR_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {

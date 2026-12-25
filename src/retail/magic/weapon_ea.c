@@ -3,6 +3,8 @@
 #include "weapon.h"
 #include <libc.h>
 
+// Aerith, from the Guard Stick on. By chance 0: sticks in the target or 1: turns and bounces off.
+
 WEAPON_ENTRY(00, rand() % 2)
 WEAPON_ENTRY(01, rand() % 2)
 WEAPON_ENTRY(02, rand() % 2)

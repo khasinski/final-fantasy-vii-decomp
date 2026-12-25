@@ -4,13 +4,15 @@
 #include "effect.h"
 #include "attack_target.h"
 #include "geometry.h"
+#include "weapon.h"
 
-// Weapons that are thrown at a target (wpba, wpbi, wpcu, wpea, wpke, wpsi, wpyu).
+// The weapons of the command Throw: of Cloud (wpcu), Barret (wpba), Aerith (wpea), Cid (wpsi), Yuffie (wpyu, with the
+// coins of the command Coin), Cait Sith (wpke) and Vincent (wpbi). Those of Tifa and Red XIII cannot be thrown.
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos;      // pad: how far along the arc, or how fast it bounces off
-    SVECTOR velocity; // pad: how much further along the arc in one frame
+    SVECTOR pos; // pad: the angle along the arc; when it bounces off, the height (wpba) or the speed upwards (wpea)
+    SVECTOR velocity; // pad: the change of pos.pad in one frame
     s16 angle;
     s16 spin;
     s16 angleZ;
@@ -25,8 +27,6 @@ typedef struct {
 #define THROW_FRAMES 30
 
 extern MagicThrowEffect g_BattleEffectSlots[];
-extern s32* g_MagicWeaponResource;
-extern s32 g_MagicWeaponVariant;
 extern SVECTOR g_MagicTargetPos;
 extern SVECTOR g_MagicCasterPos; // pad: the caster's yaw
 extern VECTOR g_MagicCasterFront;
@@ -40,13 +40,14 @@ extern VECTOR g_MagicThrowDirection;
     MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicForward, &g_MagicThrowDirection, &axis), &facing, &axis);        \
     MulMatrix2(&facing, &matrix)
 
-// Moves the weapon "ahead" of its position along its own axis and sets the matrices of the GTE.
-#define SET_THROW_VIEW(matrix, offset, ahead)                                                                          \
+// Moves the weapon "back" along its own axis, against the flight (the models point to -Z), and sets the matrices of
+// the GTE.
+#define SET_THROW_VIEW(matrix, offset, back)                                                                           \
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);                                                                \
     SetRotMatrix(&matrix);                                                                                             \
     offset.vx = 0;                                                                                                     \
     offset.vy = 0;                                                                                                     \
-    offset.vz = ahead;                                                                                                 \
+    offset.vz = back;                                                                                                  \
     ApplyMatrixLV(&matrix, &offset, &offset);                                                                          \
     matrix.t[0] += offset.vx;                                                                                          \
     matrix.t[1] += offset.vy;                                                                                          \
@@ -62,8 +63,8 @@ extern VECTOR g_MagicThrowDirection;
     (desc)->tpage = 0;                                                                                                 \
     (desc)->clut = 0
 
-#define SET_THROW_MODEL(matrix, offset, ahead)                                                                         \
-    SET_THROW_VIEW(matrix, offset, ahead);                                                                             \
+#define SET_THROW_MODEL(matrix, offset, back)                                                                          \
+    SET_THROW_VIEW(matrix, offset, back);                                                                              \
     INIT_THROW_MODEL(SCRATCH_MODEL)
 
 // Lets the weapon fade from the frame "start" on.
@@ -77,7 +78,7 @@ extern VECTOR g_MagicThrowDirection;
     SetFarColor(0, 0, 0);                                                                                              \
     g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer)
 
-// Draws the weapon, which fades from the frame "start" on.
+// Draws the weapon, which fades from the frame "start" on, and ends it.
 #define DRAW_THROW_MODEL(effect, start, rate)                                                                          \
     FADE_THROW_MODEL(effect, start, rate)                                                                              \
     ADD_THROW_MODEL(SCRATCH_MODEL);                                                                                    \
@@ -95,7 +96,7 @@ extern VECTOR g_MagicThrowDirection;
     g_MagicThrowDirection.vy = goal.vy - g_MagicCasterPos.vy;                                                          \
     g_MagicThrowDirection.vz = goal.vz - g_MagicCasterPos.vz
 
-// Starts the weapon at the caster; it needs "frames" to the goal.
+// Starts the weapon at the caster. With "speed", the length of its velocity, it needs "frames" to the goal.
 #define LAUNCH_THROW_TO(goal, weapon, speed, draw, frames)                                                             \
     SET_THROW_DIRECTION(goal);                                                                                         \
     speed = SquareRoot0(VectorNormal(&g_MagicThrowDirection, &g_MagicThrowDirection)) / frames;                        \

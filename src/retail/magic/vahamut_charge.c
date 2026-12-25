@@ -31,7 +31,7 @@ extern VahamutLineWork* g_MagicLineWork;
 void MagicDrawCharge(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
-    s32 scale;
+    s16 scale;
 
     if (frame < 25) {
         g_MagicCharge.color = 0;
@@ -46,7 +46,7 @@ void MagicDrawCharge(void) {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    MagicSetSpriteMatrix(&g_MagicMouth, (s16)scale, 0);
+    MagicSetSpriteMatrix(&g_MagicMouth, scale, 0);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicCharge, &g_cDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
@@ -84,7 +84,7 @@ void MagicDrawChargeLine(void) {
     if (!(g_MagicLineWork->flag & GTE_CLIP_FLAGS)) {
         line->tag = PRIM_LENGTH(4);
         PRIM_WORD(line->r0) = G2_CODE_TRANS | 0xFFFF;
-        PRIM_WORD(line->r1) = 0x02008080;
+        PRIM_WORD(line->r1) = 0x02008080; // the 2 does nothing: it is outside the colour
         AddPrim(&g_cDb->ot[g_MagicLineWork->otz >> 2], line);
         g_BattlePrim = line + 1;
     }

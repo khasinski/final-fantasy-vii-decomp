@@ -7,15 +7,15 @@
 #define THROW_ARC_STEP 0x80
 #define THROW_FADE 22
 #define THROW_FADE_RATE 512
-#define THROW_SOUND 0x112
+#define THROW_SOUND SFX_SHOTGUN_HIT
 #endif
 
-// Thrown in an arc, turning over and over.
+// Thrown in an arc, turning over and over; it bounces off the target in another one.
 void MagicDrawThrow(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
-    MATRIX facing; // unused: only a weapon that does not spin is turned
+    MATRIX facing; // unused: only a weapon that does not spin points along its flight
     VECTOR direction;
     VECTOR axis;
     s32 scale;

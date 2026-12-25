@@ -5,7 +5,7 @@
 #define SHAFT_MODEL_LENGTH 5103
 
 // The great beam. It is first seen leaving the mouth and then, from outside, coming down on
-// the target, where a ball of light grows at its tip when it has arrived.
+// the planet, where a ball of light grows at its end when it has arrived.
 void MagicDrawBeamShaft(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;

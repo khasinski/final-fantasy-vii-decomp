@@ -13,7 +13,7 @@ extern s16 g_MagicPathB[];
 // The whole attack, one act after another
 void MagicUpdateScene(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
-    VahamutEffect* wave; // also the beam
+    VahamutEffect* sphere; // also the beam
     VahamutEffect* child;
     BattleEvent* event;
     s32 frame;
@@ -37,7 +37,7 @@ void MagicUpdateScene(void) {
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x27C, 0x27D, 0x27E);
             }
         } else if ((frame -= 45) < 30) {
-            // the sky opens
+            // the sky goes on opening
         } else if ((frame -= 30) < 10) {
             if (frame == 0) {
                 BattleEffectRegister(MagicDrawPillar);
@@ -64,7 +64,7 @@ void MagicUpdateScene(void) {
                 g_BattleStageTint.color.b = 0;
             }
         } else if ((frame -= 55) < 35) {
-            // the dragon takes aim
+            // nothing new: the dragon hangs in the air
         } else if ((frame -= 35) < 40) {
             if (frame == 10) {
                 BattleEffectRegister(MagicDrawCharge);
@@ -77,33 +77,33 @@ void MagicUpdateScene(void) {
             }
         } else if ((frame -= 40) < 5) {
             if (frame == 0) {
-                wave = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
-                wave->rot.vx = wave->rot.vy = wave->rot.vz = 0;
+                sphere = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
+                sphere->rot.vx = sphere->rot.vy = sphere->rot.vz = 0;
             }
         } else if ((frame -= 5) < 15) {
-            // the beam reaches the ground
+            // the beam grows out of the mouth
         } else if ((frame -= 15) < 10) {
-            // and stays there
+            // and reaches the ground
         } else if ((frame -= 10) < 15) {
             if (frame == 0) {
                 BattleEffectRegister(MagicSpawnBlasts);
                 MagicSpawnShake(100, 0, 15, 30);
             }
             if (frame < 10 && !(frame & 1)) {
-                wave = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurstSphere)];
-                wave->pos.vx = rand() % 6000 - 3000;
-                wave->pos.vy = rand() % 5000 - 5000;
-                wave->pos.vz = rand() % 6000 + 7000;
-                wave->rot.vx = rand() & 0xFFF;
-                wave->rot.vy = rand() & 0xFFF;
-                wave->rot.vz = rand() & 0xFFF;
-                wave->scale = wave->growth = rand() % 0x80 + 0x100;
+                sphere = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurstSphere)];
+                sphere->pos.vx = rand() % 6000 - 3000;
+                sphere->pos.vy = rand() % 5000 - 5000;
+                sphere->pos.vz = rand() % 6000 + 7000;
+                sphere->rot.vx = rand() & 0xFFF;
+                sphere->rot.vy = rand() & 0xFFF;
+                sphere->rot.vz = rand() & 0xFFF;
+                sphere->scale = sphere->growth = rand() % 0x80 + 0x100;
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
-                child->pos = wave->pos;
-                child->rot = wave->rot;
+                child->pos = sphere->pos;
+                child->rot = sphere->rot;
                 child->scale = child->growth = rand() % 0x200 + 0x400;
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
-                child->pos = wave->pos;
+                child->pos = sphere->pos;
                 child->scale = 0x1000;
             }
             if (frame == 0) {

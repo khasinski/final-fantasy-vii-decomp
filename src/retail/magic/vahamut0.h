@@ -8,27 +8,29 @@
 #include "tri_pers3.h"
 #include "work_types.h"
 
-// The slot of every part of the effect. Some parts have a view of their own.
+// The summon Bahamut ZERO.
+
+// The slot of most parts of the effect; the others have a view of their own.
 typedef struct {
     s16 startFrame; // EFFECT_DONE ends the part
     s16 frame;
     SVECTOR pos;
     SVECTOR rot;
     s16 pad14[4];
-    s16 scale;
+    s16 scale; // of a spark: only its width
     s16 spin;
 } Vahamut0Effect;
 
-// The view of the clouds and of the sequence that starts them: the rotations of the two shells.
+// The slot of the planet: its own rotation and that of its clouds.
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR rotA;
-    SVECTOR rotB;
+    SVECTOR planetRot;
+    SVECTOR cloudRot;
     s16 pad14[6];
-} Vahamut0Clouds;
+} Vahamut0Planet;
 
-// How long the sky, the stars and the clouds of the scene in space are drawn
+// How long the sky, the stars and the planet of the scene in space are drawn
 #define SPACE_FRAMES 550
 
 typedef struct {
@@ -43,40 +45,16 @@ typedef struct {
 } Vahamut0SparkWork;
 
 typedef struct {
-    SVECTOR point;
+    SVECTOR point; // first angles, then the end of the shaft
     VECTOR scale;
     MATRIX local;
     MATRIX mat;
     s32 flag;
 } Vahamut0ShaftWork;
 
-// The bone of the summoned Bahamut that the beam comes out of.
+// The bone of Bahamut whose matrix places what comes out of the mouth: glow, rings, sparks and beam
 #define VAHAMUT0_MOUTH_BONE 6
 #define VAHAMUT0_MOUTH_MATRIX (g_BattleModels[EFFECT_MODEL_SLOT].bones[VAHAMUT0_MOUTH_BONE].m)
-
-// A quad of a sprite frame, in units of 32.
-typedef struct {
-    u32 flags;
-    u16 x;
-    u16 y;
-    u16 u;
-    u16 v;
-    u16 tpage;
-    u16 clut;
-    u16 width;  // texels in the high byte
-    u16 height; // texels in the high byte
-} Vahamut0SpriteQuad;
-
-typedef struct {
-    s16 pad;
-    s16 quadCount;
-    Vahamut0SpriteQuad quads[1];
-} Vahamut0SpriteFrame;
-
-typedef union {
-    Vahamut0SpriteFrame* frame;
-    Vahamut0SpriteQuad* quad;
-} Vahamut0SpritePtr;
 
 typedef struct {
     SVECTOR corners[4];
@@ -86,8 +64,8 @@ typedef struct {
 
 typedef struct {
     s32 unused00[2];
-    VECTOR heading; // the view direction on the ground
-    MATRIX roll;
+    VECTOR heading; // the z axis of the scene as the camera sees it, without its height
+    MATRIX pitch;   // how far the camera looks up or down, then the view without it
 } Vahamut0StarWork;
 
 typedef struct {
@@ -106,10 +84,10 @@ typedef struct {
 typedef Vahamut0Effect MagicParticle;
 typedef void (*MagicParticleTask)(MagicParticle*);
 
-// The effect loads its parts one after another into the same buffers. A file is a list of
-// offsets in words, then the parts.
+// The effect loads its parts one after another into the same buffers. A file is
+// the number of its parts, their offsets in words, then the parts.
 extern u_long g_MagicFile[];
-extern u_long g_MagicFaceFile[];
+extern u_long g_MagicHoleFile[];
 #define FILE_PART(file, index) (&(file)[(file)[index]])
 
 extern Vahamut0Effect g_BattleEffectSlots[];
@@ -118,11 +96,11 @@ extern MagicParticleTask g_MagicParticleTasks[PARTICLE_COUNT];
 extern SVECTOR* g_MagicMorphWork; // the four blended vertices of a face
 extern Vahamut0SpriteWork* g_MagicSpriteWork;
 extern MATRIX g_MagicView;
-extern ModelRenderDesc g_MagicCloudAModel;
-extern ModelRenderDesc g_MagicCloudBModel;
-extern VECTOR g_MagicCloudAScale;
-extern VECTOR g_MagicCloudBScale;
-extern ScaleWork* g_MagicCloudWork;
+extern ModelRenderDesc g_MagicPlanetModel;
+extern ModelRenderDesc g_MagicCloudModel;
+extern VECTOR g_MagicPlanetScale;
+extern VECTOR g_MagicCloudScale;
+extern ScaleWork* g_MagicPlanetWork;
 extern MagicTileDesc g_MagicStarTile;
 extern MagicTileDesc g_MagicNebulaTiles[3];
 extern DVECTOR g_MagicNebulaPos[3];
@@ -136,7 +114,7 @@ extern SVECTOR g_MagicCrescentPos;
 extern ModelRenderDesc g_MagicCrescentModel;
 extern SVECTOR g_MagicSunGlowPos;
 extern ModelRenderDesc g_MagicSunGlowModel;
-extern s32 g_MagicPlanetStage;
+extern s32 g_MagicSunriseStage;
 extern Vahamut0LensFlare g_MagicLensFlares[5];
 extern SpriteRenderDesc g_MagicLensFlareSprite;
 extern CVECTOR g_MagicLensFlareColor;
@@ -166,20 +144,20 @@ extern Vahamut0ShaftWork* g_MagicShaftWork;
 extern ModelRenderDesc g_MagicShockModel;
 extern SVECTOR g_MagicShockRot;
 extern ScaleWork* g_MagicShockWork;
-extern ModelRenderDesc g_MagicShockGlowModel;
-extern SVECTOR g_MagicShockGlowRot;
-extern ScaleWork* g_MagicShockGlowWork;
+extern ModelRenderDesc g_MagicDarkDiscModel;
+extern SVECTOR g_MagicDarkDiscRot;
+extern ScaleWork* g_MagicDarkDiscWork;
 extern TILE g_MagicBgTiles[2];
 extern s32 g_MagicBgFlip;
-extern ModelRenderDesc g_MagicFaceModelA;
-extern ModelRenderDesc g_MagicFaceModelB;
-extern SVECTOR g_MagicFaceRotA;
-extern SVECTOR g_MagicFaceRotB;
-extern MATRIX g_MagicFaceMatA;
-extern MATRIX g_MagicFaceMatB;
-extern VECTOR* g_MagicFaceScale;
-extern u8* g_MagicFaceDeltasA;
-extern u8* g_MagicFaceDeltasB;
+extern ModelRenderDesc g_MagicHoleModelA;
+extern ModelRenderDesc g_MagicHoleModelB;
+extern SVECTOR g_MagicHoleRotA;
+extern SVECTOR g_MagicHoleRotB;
+extern MATRIX g_MagicHoleMatA;
+extern MATRIX g_MagicHoleMatB;
+extern VECTOR* g_MagicHoleScale;
+extern u8* g_MagicHoleDeltasA;
+extern u8* g_MagicHoleDeltasB;
 extern ModelRenderDesc g_MagicGleamModel;
 extern ModelWork* g_MagicGleamWork;
 extern ModelRenderDesc g_MagicHitFlashModel;
@@ -194,9 +172,9 @@ extern MATRIX* g_MagicRayWork;
 extern SpriteRenderDesc g_MagicSmokeSprite;
 extern SpriteAnim g_MagicSmokeAnim;
 extern ModelRenderDesc g_MagicColumnModel;
-extern ModelRenderDesc g_MagicColumnCoreModel;
+extern ModelRenderDesc g_MagicColumnGlowModel;
 extern MATRIX g_MagicColumnMat;
-extern MATRIX g_MagicColumnCoreMat;
+extern MATRIX g_MagicColumnGlowMat;
 extern Vahamut0ColumnWork* g_MagicColumnWork;
 
 void* MagicAddMorphedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, u8* deltas, s32 weight);
@@ -212,22 +190,22 @@ void MagicUpdateSpark(void);
 // Parts that the sequence starts
 void MagicClearParticles(void);
 void MagicUpdateParticles(void);
-void MagicDrawClouds(void);
+void MagicDrawPlanet(void);
 void MagicDrawSkyModel(void);
 void MagicDrawStars(void);
-void MagicSpawnPlanets(void);
+void MagicSpawnSunrise(void);
 void MagicSpawnStreaks(void);
-void MagicDrawFlareCore(void);
+void MagicDrawFlareRing(void);
 void MagicSpawnRings(void);
 void MagicDrawMouthGlow(void);
 void MagicSpawnSparks(void);
 void MagicDrawBeamShaft(void);
 void MagicDrawShock(void);
-void MagicDrawShockGlow(void);
-void MagicDrawFace(void);
-void MagicDrawFaceBg(void);
+void MagicDrawDarkDisc(void);
+void MagicDrawCloudHole(void);
+void MagicDrawCloudHoleBg(void);
 void MagicDrawGleam(void);
-void MagicDrawGlobe(void);
+void MagicDrawHoleGlow(void);
 void MagicDrawColumn(void);
 void MagicSpawnSmoke(void);
 void MagicDrawHitFlash(void);

@@ -1,7 +1,11 @@
 //! PSYQ=3.3 CC1=2.7.2
-// Rays and rings burst from the weapon, then orbs fly from it to the targets, leave trails and explode.
+// Emerald Beam of Emerald WEAPON: balls of light, spheres and rays around the place that shoots, then orbs that fly to
+// the targets with a trail and explode. A ring goes out with every other orb.
 #include "wep3.h"
 #include "geometry.h"
+
+#define WAVE_FADE_FRAME 4
+#define SPHERE_FADE_FRAME 36
 
 extern SpriteRenderDesc g_MagicBlast;
 extern SpriteRenderDesc g_MagicOrb;
@@ -9,14 +13,12 @@ extern SpriteRenderDesc g_MagicRay;
 extern s32 g_MagicGlowModel[];
 extern s32 g_MagicWaveModel[];
 extern s32 g_MagicSphereModel[];
-extern VECTOR g_MagicUp;
-extern MagicOrbTrail g_MagicTrails[TRAIL_COUNT];
-extern SVECTOR g_MagicTrailPoints[TRAIL_COUNT][TRAIL_POINTS];
+extern VECTOR g_MagicDown; // the way the picture of a ray lies before it is turned
 
-// The glow at the weapon when it fires
+// The glow that grows and fades where the orbs come from, just before the first of them
 void MagicDrawGlow(void) {
     MagicWeaponEffect* effect = CURRENT_EFFECT;
-    SVECTOR rotation; // unused, like the two below: left over, MagicDrawRing in white_fang.c has them for its model
+    SVECTOR rotation; // unused, like the two below: left over, MagicDrawBurst in mortar.c has them for its model
     MATRIX world;
     MATRIX view;
 
@@ -28,7 +30,7 @@ void MagicDrawGlow(void) {
     SCRATCH_MODEL->tpage = 0;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame > 0) {
-        SCRATCH_MODEL->color = (effect->frame - 1) * 0x333;
+        SCRATCH_MODEL->color = (effect->frame - 1) * (0x1000 / 5);
     }
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -66,12 +68,12 @@ void MagicDrawBlast(void) {
     }
 }
 
-// The trail grows from its oldest point to the orb.
+// The orb and its trail: the same picture at each point, larger from the oldest to the newest.
 void MagicDrawOrb(void) {
-    s32 size = 0xC80;
+    s32 size = ORB_SIZE;
     s32 i = 0;
     MagicWeaponEffect* effect = CURRENT_EFFECT;
-    MagicOrbTrail* trail = &g_MagicTrails[effect->trail];
+    MagicTrail* trail = &g_MagicTrails[effect->trail];
     SVECTOR* points = g_MagicTrailPoints[effect->trail];
     s32 index = trail->read;
     SVECTOR unused[2]; // the original reserves this space
@@ -80,6 +82,7 @@ void MagicDrawOrb(void) {
         if (index >= trail->length) {
             index = 0;
         }
+        // The cast is needed by the compiler: without it, or with an s16, the code differs.
         BattleSetBillboardMatrix(trail->points[index], (s16)size, -(size >> 4));
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
         index++;
@@ -91,7 +94,7 @@ void MagicDrawOrb(void) {
     if (!g_BattlePaused) {
         points[trail->write] = effect->pos;
         MagicTrailPush(trail, &points[trail->write]);
-        if (effect->frame < 8) {
+        if (effect->frame < ORB_FLIGHT_FRAMES) {
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vy += effect->velocity.vy;
             effect->pos.vz += effect->velocity.vz;
@@ -100,7 +103,7 @@ void MagicDrawOrb(void) {
     }
 }
 
-// A wave that leaves the weapon in the direction of the targets
+// A flat ring that stays where the orbs come from, faces the targets, grows and fades
 void MagicDrawWave(void) {
     MagicWeaponEffect* effect = CURRENT_EFFECT;
     SVECTOR unused; // the original reserves this space
@@ -123,8 +126,8 @@ void MagicDrawWave(void) {
     SCRATCH_MODEL->color = 0;
     SCRATCH_MODEL->tpage = 0;
     SCRATCH_MODEL->clut = 0;
-    if (effect->frame >= 4) {
-        SCRATCH_MODEL->color = (effect->frame - 4) * 0x2AA;
+    if (effect->frame >= WAVE_FADE_FRAME) {
+        SCRATCH_MODEL->color = (effect->frame - WAVE_FADE_FRAME) * (0x1000 / 6);
     }
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -138,7 +141,7 @@ void MagicDrawWave(void) {
     }
 }
 
-// A ray from the weapon: gets longer, wider and thin again.
+// A ray from where the orbs come from later: gets longer, first wider and then thin again.
 void MagicDrawRay(void) {
     MagicRayEffect* effect = (MagicRayEffect*)CURRENT_EFFECT;
     MATRIX matrix;
@@ -147,7 +150,7 @@ void MagicDrawRay(void) {
     VECTOR axis;
 
     direction = effect->direction;
-    MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicUp, &direction, &axis), &matrix, &axis);
+    MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicDown, &direction, &axis), &matrix, &axis);
     matrix.t[0] = g_MagicCasterPos.vx;
     matrix.t[1] = g_MagicCasterPos.vy;
     matrix.t[2] = g_MagicCasterPos.vz;
@@ -162,7 +165,7 @@ void MagicDrawRay(void) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame < 5) {
+        if (effect->frame < RAY_WIDEN_FRAMES) {
             effect->width += effect->widthSpeed;
         } else {
             effect->width -= effect->widthSpeed;
@@ -180,7 +183,7 @@ void MagicDrawRay(void) {
     }
 }
 
-// A sphere that tumbles around the weapon, grows and fades.
+// A sphere that turns, slower and slower, about two axes, grows and fades.
 void MagicDrawSphere(void) {
     MagicWeaponEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
@@ -211,8 +214,8 @@ void MagicDrawSphere(void) {
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
-    if (effect->frame >= 36) {
-        SCRATCH_MODEL->color = 0x80 - (effect->frame - 36) * 16;
+    if (effect->frame >= SPHERE_FADE_FRAME) {
+        SCRATCH_MODEL->color = 0x80 - (effect->frame - SPHERE_FADE_FRAME) * 16;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 44) {

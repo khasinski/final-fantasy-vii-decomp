@@ -52,7 +52,7 @@ void MagicSpawnRings(void) {
     }
 }
 
-// The ball of light in the mouth: grows slowly, swells before the shot and collapses.
+// The ball of light in the mouth: grows slowly, swells when the shot begins, collapses and stays small for five frames.
 void MagicDrawMouthGlow(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     VECTOR dir;

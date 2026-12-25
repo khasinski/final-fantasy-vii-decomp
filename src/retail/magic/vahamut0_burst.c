@@ -5,7 +5,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR vel;
+    SVECTOR offset; // from pos, the middle: times 1.2 at first, then less and less
     SVECTOR rot;
     s16 pad1C[2];
 } Vahamut0Streak;
@@ -17,9 +17,9 @@ void MagicUpdateStreak(void) {
     s32 way = 0x12FF - MagicEaseCamera(t, 0);
 
     RotMatrixYXZ(&effect->rot, &g_MagicStreakWork->matrix);
-    g_MagicStreakWork->matrix.t[0] = effect->pos.vx + ((effect->vel.vx * way) >> 12);
-    g_MagicStreakWork->matrix.t[1] = effect->pos.vy + ((effect->vel.vy * way) >> 12);
-    g_MagicStreakWork->matrix.t[2] = effect->pos.vz + ((effect->vel.vz * way) >> 12);
+    g_MagicStreakWork->matrix.t[0] = effect->pos.vx + ((effect->offset.vx * way) >> 12);
+    g_MagicStreakWork->matrix.t[1] = effect->pos.vy + ((effect->offset.vy * way) >> 12);
+    g_MagicStreakWork->matrix.t[2] = effect->pos.vz + ((effect->offset.vz * way) >> 12);
     g_MagicStreakWork->scale.vx = g_MagicStreakWork->scale.vz = 0x400;
     g_MagicStreakWork->scale.vy = ((0x1000 - t) * 0x5000) >> 12;
     ScaleMatrix(&g_MagicStreakWork->matrix, &g_MagicStreakWork->scale);
@@ -41,7 +41,7 @@ void MagicSpawnStreaks(void) {
     Vahamut0Streak* child;
     s32 rate;
     s32 angle;
-    s32 speed;
+    s32 distance;
 
     if (!g_BattlePaused) {
         rate = 8 * ONE_PIECE;
@@ -53,10 +53,10 @@ void MagicSpawnStreaks(void) {
             child->rot.vy = 0;
             angle = rand() & 0xFFF;
             child->rot.vz = angle;
-            speed = rand() % 600 + 1400;
-            child->vel.vx = (speed * rsin(angle)) >> 12;
-            child->vel.vy = (-speed * rcos(angle)) >> 12;
-            child->vel.vz = 0;
+            distance = rand() % 600 + 1400;
+            child->offset.vx = (distance * rsin(angle)) >> 12;
+            child->offset.vy = (-distance * rcos(angle)) >> 12;
+            child->offset.vz = 0;
             child->pos.vx = 0;
             child->pos.vy = -10000;
             child->pos.vz = -10000;
@@ -68,8 +68,8 @@ void MagicSpawnStreaks(void) {
     }
 }
 
-// The flash in the middle of the streaks: grows and fades.
-void MagicDrawFlareCore(void) {
+// A ring of light around the middle of the streaks: grows for 45 frames and fades after ten.
+void MagicDrawFlareRing(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 scale;
@@ -87,7 +87,7 @@ void MagicDrawFlareCore(void) {
     }
 
     scale = (MagicEaseCamera((effect->frame << 12) / 45, 0) * 5) >> 3;
-    MagicSetSpriteMatrix(&g_MagicFlarePos, (s16)scale, 0);
+    MagicSetSpriteMatrix(&g_MagicFlarePos, scale, 0);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicFlareModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {

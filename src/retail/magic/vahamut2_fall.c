@@ -12,7 +12,7 @@ extern Vahamut2RayWork* g_MagicFallRayWork;
 void MagicDrawImpact(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
-    s32 scale;
+    s16 scale;
 
     if (frame < 15) {
         g_MagicImpactDesc.color = 0;
@@ -26,7 +26,7 @@ void MagicDrawImpact(void) {
         }
     }
     scale = ((MagicEaseCamera((effect->frame << 12) / 30, -0x210) * 0x4B00) >> 12) + 0x500;
-    MagicSetSpriteMatrix(&g_MagicImpactPos, (s16)scale, 0);
+    MagicSetSpriteMatrix(&g_MagicImpactPos, scale, 0);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicImpactDesc, &g_cDb->ot[0xFFC], 0, g_BattlePrim);
     if (!g_BattlePaused) {
@@ -34,9 +34,9 @@ void MagicDrawImpact(void) {
     }
 }
 
-// Everything falls along the same slope.
-s32 MagicFallOffsetX(s32 height) {
-    return (height * -FALL_WAY) / -FALL_HEIGHT;
+// Everything falls along the same slope: x at the height y.
+s32 MagicFallOffsetX(s32 y) {
+    return (y * -FALL_WAY) / -FALL_HEIGHT;
 }
 
 // A rock that falls back to the ground together with the targets
@@ -108,12 +108,12 @@ void MagicMoveFighter(void) {
         } else if ((frame -= RISE_FRAMES) < CLIMB_FRAMES) {
             t = (frame << 12) / CLIMB_FRAMES;
             model->rootTrans.vy = -(t * 20000) >> 12;
-        } else if ((frame -= CLIMB_FRAMES) < SPACE_FRAMES) {
+        } else if ((frame -= CLIMB_FRAMES) < SKY_FRAMES) {
             if (frame == 0) {
                 model->rootTrans.vy = 0;
             }
-        } else if ((frame -= SPACE_FRAMES) < BREAK_FRAMES) {
-            // out of sight
+        } else if ((frame -= SKY_FRAMES) < BREAK_FRAMES) {
+            // stays in its place while the ground breaks
         } else if ((frame -= BREAK_FRAMES) < FALL_FRAMES) {
             if (frame == 0) {
                 effect->velocity.vy = 0;
@@ -140,7 +140,7 @@ void MagicMoveFighter(void) {
     }
 }
 
-void MagicStartFighter(s32 actor) {
+void MagicStartFighter(s32 actor, s32 callbackArg) {
     g_BattleEffectSlots[BattleEffectRegister(MagicMoveFighter)].startFrame = actor;
 }
 
@@ -153,21 +153,20 @@ void MagicDrawFallRay(void) {
 
     if (frame < 5) {
         t = (frame << 12) / 5;
-        g_MagicFallRayWork->scale.vx = (ray->length * t) >> 12;
+        g_MagicFallRayWork->scale.vx = (ray->width * t) >> 12;
     } else {
         frame -= 5;
         if (frame < 0) { // never: the part of full length has no frames
-            g_MagicFallRayWork->scale.vx = ray->length;
+            g_MagicFallRayWork->scale.vx = ray->width;
         } else if (frame < 5) {
             t = (frame << 12) / 5;
-            g_MagicFallRayWork->scale.vx = (ray->length * (0x1000 - t)) >> 12;
+            g_MagicFallRayWork->scale.vx = (ray->width * (0x1000 - t)) >> 12;
         } else {
             ray->startFrame = EFFECT_DONE;
             return;
         }
     }
-    ADD_RAY(g_MagicFallRayWork, ray, prim, G3_CODE_TRANS | 0x808080,
-            G3_CODE_TRANS | 0x208080);
+    PROJECT_RAY(g_MagicFallRayWork, ray, prim, G3_CODE_TRANS | 0x808080, G3_CODE_TRANS | 0x208080);
     AddPrim(&g_cDb->ot[0xFFD], prim);
     if (!g_BattlePaused) {
         ray->frame++;
@@ -194,7 +193,7 @@ void MagicSpawnFallRays(void) {
             ray->pos.vz = 0;
             ray->rotation.vx = ray->rotation.vy = 0;
             ray->rotation.vz = rand() % 0x800 - 0x200;
-            ray->length = rand() % 0x1000 + 0x800;
+            ray->width = rand() % 0x1000 + 0x800;
             rate -= ONE_PIECE;
         }
         if (++effect->frame >= 40) {

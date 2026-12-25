@@ -5,10 +5,11 @@ extern ModelRenderDesc g_MagicRockDesc;
 extern ModelWork* g_MagicRockWork;
 extern SVECTOR* g_MagicRockSpot;
 
+// A rock that falls until it is level with the battlefield, and darkens in its last frames
 void MagicDrawRock(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
-    s32 light;
+    s32 t;
 
     if (frame < 20) {
         g_MagicRockDesc.flags = MODEL_DEPTH_CUE;
@@ -17,17 +18,18 @@ void MagicDrawRock(void) {
         frame -= 20;
         if (frame < 5) {
             g_MagicRockDesc.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-            light = (frame << 12) / 5; // the darkness here
-            g_MagicRockDesc.color = light;
+            t = (frame << 12) / 5;
+            g_MagicRockDesc.color = t;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
         }
     }
     if (effect->fade) {
-        light = 0x1000 - g_MagicRockDesc.color;
-        g_MagicRockDesc.color = 0x1000 - ((light * (0x1000 - effect->fade)) >> 12);
+        t = 0x1000 - g_MagicRockDesc.color;
+        g_MagicRockDesc.color = 0x1000 - ((t * (0x1000 - effect->fade)) >> 12);
     }
+    // Not shifted as for the rocks that fall back later: the turn jumps back after 1/16 of a circle.
     g_MagicRockWork->rotation.vx = effect->spin.x;
     g_MagicRockWork->rotation.vy = effect->spin.y;
     g_MagicRockWork->rotation.vz = effect->spin.z;

@@ -2,24 +2,24 @@
 #include "weapon_throw.h"
 
 // Yuffie's weapons: thrown straight through the target, thrown and caught again, thrown to hit the target
-// as a shower of copies, or a volley spread over all the targets.
+// as a shower of copies. The last variant are the coins of the command Coin, spread over all the targets.
 
 typedef struct {
     s32 actor;
     SVECTOR pos; // pad holds the radius
-    s32 hits; // blades thrown at it
+    s32 hits; // coins thrown at it
     s32 pad10;
 } MagicShurikenTarget;
 
-enum { VOLLEY_THROW, VOLLEY_SHUFFLE, VOLLEY_DONE };
+enum { COINS_THROW, COINS_SHUFFLE, COINS_DONE };
 
 extern s32 g_MagicTargetCount;
 extern s32 g_MagicTargetMask;
-extern MagicShurikenTarget g_MagicVolleyTargets[NUM_ENEMY];
-extern s32 g_MagicVolleyOrder[NUM_ENEMY];
-extern s32 g_MagicVolleyIndex;
-extern s32 g_MagicVolleyState;
-extern s32 g_MagicVolleyHits; // for each target
+extern MagicShurikenTarget g_MagicCoinTargets[NUM_ENEMY];
+extern s32 g_MagicCoinOrder[NUM_ENEMY];
+extern s32 g_MagicCoinIndex;
+extern s32 g_MagicCoinState;
+extern s32 g_MagicCoinHits; // for each target
 
 void MagicDrawThrow(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
@@ -146,7 +146,7 @@ void MagicDrawShower(void) {
     }
 }
 
-void MagicDrawVolley(void) {
+void MagicDrawCoin(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
@@ -263,8 +263,8 @@ void MagicUpdateShower(void) {
     UPDATE_THROW_HIT(effect, 26, SFX_SHURIKEN_CRIT);
 }
 
-// Two blades a frame, each round of them over the targets in a new random order.
-void MagicUpdateVolley(void) {
+// Two coins a frame, each round of them over the targets in a new random order.
+void MagicUpdateCoins(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* child;
     SVECTOR pos;
@@ -280,37 +280,37 @@ void MagicUpdateVolley(void) {
     if (effect->frame == 0) {
         for (count = 0, i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargetMask) {
-                g_MagicVolleyTargets[count].actor = i;
-                BattleGetPartPosition(i, FIRST_BONE(i), &g_MagicVolleyTargets[count].pos);
+                g_MagicCoinTargets[count].actor = i;
+                BattleGetPartPosition(i, FIRST_BONE(i), &g_MagicCoinTargets[count].pos);
                 value = g_BattleModels[i].collisionRadius;
                 if (value > 1200) {
                     value = 1200;
                 }
-                g_MagicVolleyTargets[count].pos.pad = value;
-                g_MagicVolleyTargets[count].hits = 0;
+                g_MagicCoinTargets[count].pos.pad = value;
+                g_MagicCoinTargets[count].hits = 0;
                 count++;
             }
         }
         g_MagicTargetCount = count;
-        g_MagicVolleyState = VOLLEY_SHUFFLE;
-        g_MagicVolleyHits = 24 / count;
+        g_MagicCoinState = COINS_SHUFFLE;
+        g_MagicCoinHits = 24 / count;
         BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x2A0);
     }
-    if (g_MagicVolleyState == VOLLEY_SHUFFLE) {
+    if (g_MagicCoinState == COINS_SHUFFLE) {
         switch (g_MagicTargetCount) {
         case 1:
-            g_MagicVolleyOrder[0] = 0;
+            g_MagicCoinOrder[0] = 0;
             break;
         case 0:
             break;
         case 2:
             i = rand() % 2;
-            g_MagicVolleyOrder[0] = i;
-            g_MagicVolleyOrder[1] = (i + 1) & 1;
+            g_MagicCoinOrder[0] = i;
+            g_MagicCoinOrder[1] = (i + 1) & 1;
             break;
         default:
             for (i = 0; i < g_MagicTargetCount; i++) {
-                g_MagicVolleyOrder[i] = i;
+                g_MagicCoinOrder[i] = i;
             }
             for (i = 0; i < g_MagicTargetCount; i++) {
                 count = g_MagicTargetCount - i;
@@ -318,42 +318,42 @@ void MagicUpdateVolley(void) {
                     break;
                 }
                 value = rand() % count + i;
-                count = g_MagicVolleyOrder[i];
-                g_MagicVolleyOrder[i] = g_MagicVolleyOrder[value];
-                g_MagicVolleyOrder[value] = count;
+                count = g_MagicCoinOrder[i];
+                g_MagicCoinOrder[i] = g_MagicCoinOrder[value];
+                g_MagicCoinOrder[value] = count;
             }
             break;
         }
-        g_MagicVolleyState = VOLLEY_THROW;
-        g_MagicVolleyIndex = 0;
+        g_MagicCoinState = COINS_THROW;
+        g_MagicCoinIndex = 0;
     }
     i = 0;
-    if (g_MagicVolleyState == VOLLEY_THROW) {
-        count = g_MagicVolleyOrder[g_MagicVolleyIndex];
-        radius = g_MagicVolleyTargets[count].pos.pad;
+    if (g_MagicCoinState == COINS_THROW) {
+        count = g_MagicCoinOrder[g_MagicCoinIndex];
+        radius = g_MagicCoinTargets[count].pos.pad;
         for (; i < 2; i++) {
-            g_MagicVolleyTargets[count].hits++;
-            if (g_MagicVolleyTargets[count].hits > g_MagicVolleyHits) {
+            g_MagicCoinTargets[count].hits++;
+            if (g_MagicCoinTargets[count].hits > g_MagicCoinHits) {
                 break;
             }
-            pos = g_MagicVolleyTargets[count].pos;
+            pos = g_MagicCoinTargets[count].pos;
             pos.vx += rand() % (radius * 2) - radius;
             pos.vy += rand() % (radius * 2) - radius;
             pos.vz += rand() % (radius * 2) - radius;
-            LAUNCH_THROW_TO(pos, child, speed, MagicDrawVolley, 4);
+            LAUNCH_THROW_TO(pos, child, speed, MagicDrawCoin, 4);
             SET_THROW_VELOCITY(child, speed);
-            child->u.lifetime = THROW_FRAMES - effect->frame; // not read: MagicDrawVolley ends at frame 10
+            child->u.lifetime = THROW_FRAMES - effect->frame; // not read: MagicDrawCoin ends at frame 10
         }
-        if (++g_MagicVolleyIndex >= g_MagicTargetCount) {
+        if (++g_MagicCoinIndex >= g_MagicTargetCount) {
             for (speed = 0, i = 0; i < g_MagicTargetCount; i++) {
-                if (g_MagicVolleyTargets[i].hits >= g_MagicVolleyHits) {
+                if (g_MagicCoinTargets[i].hits >= g_MagicCoinHits) {
                     speed++;
                 }
             }
             if (speed >= g_MagicTargetCount) {
-                g_MagicVolleyState = VOLLEY_DONE;
+                g_MagicCoinState = COINS_DONE;
             } else {
-                g_MagicVolleyState = VOLLEY_SHUFFLE;
+                g_MagicCoinState = COINS_SHUFFLE;
             }
         }
     }
@@ -374,5 +374,5 @@ void MagicBeginAnimation(void) {
     BEGIN_THROW(THROW_VARIANT(0, MagicUpdateThrow)
                 THROW_VARIANT(1, MagicUpdateReturn)
                 THROW_VARIANT(2, MagicUpdateShower)
-                THROW_VARIANT(3, MagicUpdateVolley));
+                THROW_VARIANT(3, MagicUpdateCoins));
 }

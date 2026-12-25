@@ -5,7 +5,6 @@
 
 typedef struct MagicBeamWork MagicBeamWork; // of vahamut_beam.c
 typedef struct MagicHaloWork MagicHaloWork; // of vahamut_beam.c
-typedef struct MagicWaveWork MagicWaveWork; // of vahamut_sky.c
 typedef struct VahamutLineWork VahamutLineWork; // of vahamut_charge.c
 
 extern s32 g_VahamutSkyModel[];
@@ -130,8 +129,10 @@ ModelRenderDesc g_MagicGlow = {
     g_VahamutGlowModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 ModelRenderDesc g_MagicRing = {g_VahamutRingModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-ModelRenderDesc g_MagicBurstSphere = {g_VahamutBurstSphereModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-MagicWaveWork* g_MagicBurstSphereWork = (MagicWaveWork*)getScratchAddr(0);
+ModelRenderDesc g_MagicBurstSphere = {
+    g_VahamutBurstSphereModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+};
+ModelWork* g_MagicBurstSphereWork = (ModelWork*)getScratchAddr(0);
 SpriteAnim* g_MagicBlastFrames[] = {
     &g_VahamutBlastAnim0,
     &g_VahamutBlastAnim1,

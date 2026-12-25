@@ -2,6 +2,8 @@
 
 #include "weapon.h"
 
+// Cid, from the Spear on. 0: thrown in an arc, 1: straight at the target, 2: through it, with trails.
+
 WEAPON_ENTRY(00, 0)
 WEAPON_ENTRY(01, 0)
 WEAPON_ENTRY(02, 0)

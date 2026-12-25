@@ -1,9 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 
+#include "effect.h"
 #include "wrap_cylinder.h"
 #include "model_prims.h"
 
-extern WrapEntry g_MagicWrapFaces[];
+extern WrapEntry g_MagicWrapFaces[WRAP_FACES];
 
 // Stretches a texture once around a cylinder made of a row of quads: sorts the quads
 // by their angle and hands out the width of the texture in order.

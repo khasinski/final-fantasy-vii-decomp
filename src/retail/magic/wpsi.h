@@ -16,13 +16,13 @@ typedef struct {
     s32 spin;  // in one frame
     s32 twist; // from one point to the next
     s32 pad14;
-    s32 height;
-    s32 heightStep;
+    s32 height; // how far the ribbon lies from its trail; negative: up, before the turn
+    s32 heightStep; // from one point to the next
     s32 pad20;
-    s32 width; // an angle, too
+    s32 width; // half of it, as an angle
     s32 widthStep;
     s32 pad2C;
-    s32 length;
+    s32 reach; // how far behind its trail the ribbon lies; negative: in front of it
 } MagicTrailStyle;
 
 // Scratchpad work area
@@ -31,15 +31,15 @@ typedef struct {
     long depthCue;
     s32 depth;
     long flag;
-    SVECTOR newest;
-    SVECTOR oldest;
-    SVECTOR middle;
+    SVECTOR newest;   // where the weapon is
+    SVECTOR previous; // where it was a frame before
+    SVECTOR middle;   // between the two
     u8 pad28[8];
     SVECTOR edges[2];
     s32 points[2]; // SXY
     s32 lastPoints[2];
     s32 lastDepth;
-    s32 color;
+    s32 color; // this and the next two: a CVECTOR as one word
     s32 faded;
     s32 lastFaded;
     s32 height;

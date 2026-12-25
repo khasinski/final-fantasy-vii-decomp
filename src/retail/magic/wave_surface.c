@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include "effect.h"
-#include "effect_prims.h"
+#include "wave.h"
 #include <libgpu.h>
 #include <psxsdk/inline_c.h>
 
@@ -10,10 +9,8 @@
 #define WAVE_CELL 1000
 
 extern EffectSlot g_BattleEffectSlots[];
-extern s16 g_MagicWaveDirection; // 1 or -1 along z
 extern s16 g_MagicWaveLevel;     // brightness, 128 draws opaque
-extern s16 g_MagicWaveSpeed;
-extern s16 g_MagicSineTable[4096];
+extern s16 g_MagicWaveSpeed;     // of the water, the mean since the first frame
 
 // Mirrors a pair of texture coordinates within a 256-texel page, keeping 0 and 255
 // at the edges.
@@ -41,7 +38,7 @@ s16 MagicWaveHeight(s16 phase, s16 column) {
     return (g_MagicSineTable[256 + column * 96] * height) >> 12;
 }
 
-// The wave as a grid of quads that runs across the battlefield.
+// A sheet of water that drifts across the battlefield, and the crest that runs over it, faster than the water.
 void MagicDrawWave(void) {
     SVECTOR v[4];
     s32 otz;
@@ -63,10 +60,10 @@ void MagicDrawWave(void) {
     for (row = -4; row < WAVE_ROWS; row++) {
         for (column = 0; column < WAVE_COLUMNS; column++) {
             line = row - start / WAVE_CELL;
-            v[0].vx = (column - 8) * WAVE_CELL;
-            v[1].vx = (column - 8) * WAVE_CELL + WAVE_CELL;
-            v[2].vx = (column - 8) * WAVE_CELL;
-            v[3].vx = (column - 8) * WAVE_CELL + WAVE_CELL;
+            v[0].vx = (column - WAVE_COLUMNS / 2) * WAVE_CELL;
+            v[1].vx = (column - WAVE_COLUMNS / 2) * WAVE_CELL + WAVE_CELL;
+            v[2].vx = (column - WAVE_COLUMNS / 2) * WAVE_CELL;
+            v[3].vx = (column - WAVE_COLUMNS / 2) * WAVE_CELL + WAVE_CELL;
             v[0].vz = (start + (line - 8) * WAVE_CELL) * g_MagicWaveDirection;
             v[1].vz = (start + (line - 8) * WAVE_CELL) * g_MagicWaveDirection;
             v[2].vz = (start + (line - 8) * WAVE_CELL + WAVE_CELL) * g_MagicWaveDirection;

@@ -4,22 +4,28 @@
 #include "effect.h"
 #include "attack_target.h"
 
+#define TRAIL_CAPACITY 10
+#include "trail.h"
+
 #define TRAIL_COUNT 8
-#define TRAIL_POINTS 10
+#define ORB_SIZE 0xC80 // of the picture at the oldest point of the trail
+#define ORB_FLIGHT_FRAMES 8
+#define RAY_WIDEN_FRAMES 5
 
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // of a sphere, vx and vz: angles, vy and pad: how fast they change
+    SVECTOR velocity; // of a sphere, vx and vz: angles, vy: the change of vx in one frame, pad: that of vz
     s16 size;
     s16 growth;
-    s16 trail;
+    s16 trail; // of an orb that is drawn
     s16 pad1A;
-    s16 delay; // of the main effect and an orb: the trail to use
+    s16 delay; // in frames; of MagicUpdate and MagicUpdateOrb: the trail of the next orb
     s16 growFrames;
 } MagicWeaponEffect;
 
+// A ray has the same entries of g_BattleEffectSlots in another layout.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -31,24 +37,14 @@ typedef struct {
     s16 pad1C[2];
 } MagicRayEffect;
 
-// The latest points of an orb, oldest first.
-typedef struct {
-    s32 write;
-    s32 read;
-    s32 count;
-    s32 length;
-    s32 last; // index of the newest point
-    s32 previous;
-    SVECTOR* points[TRAIL_POINTS];
-} MagicOrbTrail;
-
 extern MagicWeaponEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicTargetPos;
-extern SVECTOR g_MagicCasterPos; // pad: its radius
+extern SVECTOR g_MagicCasterPos; // where the attack leaves the caster; pad: the radius of the caster and 0x100
 extern VECTOR g_MagicDirection;
 extern s32 g_MagicTargets;
+extern MagicTrail g_MagicTrails[TRAIL_COUNT];
+extern SVECTOR g_MagicTrailPoints[TRAIL_COUNT][TRAIL_CAPACITY];
 
-void MagicTrailPush(MagicOrbTrail* trail, SVECTOR* point);
 void MagicDrawGlow(void);
 void MagicDrawBlast(void);
 void MagicDrawOrb(void);

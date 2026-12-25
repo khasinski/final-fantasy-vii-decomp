@@ -3,8 +3,8 @@
 
 #define FLARE_OT_LEN 0x440
 
-extern ModelRenderDesc g_MagicFlareGlowDesc;
-extern ModelRenderDesc g_MagicFlareCoreDesc;
+extern ModelRenderDesc g_MagicFlareInnerDesc;
+extern ModelRenderDesc g_MagicFlareOuterDesc;
 extern s32 g_MagicFlarePage;
 extern TILE g_MagicFlareTiles[2];
 extern ModelWork* g_MagicFlareWork;
@@ -15,49 +15,49 @@ extern u_long g_MagicFlareOt[2][FLARE_OT_LEN];
 #define DRAW_FLARE(desc, first)                                                                                        \
     g_BattlePrim = BattleModelAddPrims(&desc, &g_MagicFlareOt[g_MagicFlarePage][first], 10, g_BattlePrim)
 
-// A flat disc of light over the flares; it fades.
+// The sky that the ground climbs to: a flat square of light in front of the flares, which fades out.
 void MagicDrawSkyPlane(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
     if (frame < 15) {
-        g_MagicDiscModel.color = 0;
+        g_MagicSkyPlaneDesc.color = 0;
     } else {
         frame -= 15;
         if (frame < 30) {
-            g_MagicDiscModel.color = (frame << 12) / 30;
+            g_MagicSkyPlaneDesc.color = (frame << 12) / 30;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
         }
     }
 
-    CompMatrix(&g_MagicView, &g_MagicDiscMat, &g_MagicDiscWork->matrix);
-    SetRotMatrix(&g_MagicDiscWork->matrix);
-    SetTransMatrix(&g_MagicDiscWork->matrix);
+    CompMatrix(&g_MagicView, &g_MagicSkyPlaneMat, &g_MagicSkyPlaneWork->matrix);
+    SetRotMatrix(&g_MagicSkyPlaneWork->matrix);
+    SetTransMatrix(&g_MagicSkyPlaneWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicDiscModel, &g_cDb->ot[0xFFD], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicSkyPlaneDesc, &g_cDb->ot[0xFFD], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
 }
 
-// Two flares, long tubes of light, fly apart, mirrored. They have ordering tables of their own behind everything
-// else, over a tile that covers the middle of the screen and later all of it.
+// Two flares, long tubes of light, fly apart, mirrored: each a tube inside a translucent one. They have ordering
+// tables of their own behind everything else, over a tile that covers the middle of the screen and later all of it.
 void MagicDrawFlares(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 t;
 
     if (frame < 0) {
-        g_MagicFlareGlowDesc.color = 0x1000;
+        g_MagicFlareInnerDesc.color = 0x1000;
     } else if (frame < 30) {
         t = (frame << 12) / 30;
-        g_MagicFlareGlowDesc.color = 0x1000 - t;
+        g_MagicFlareInnerDesc.color = 0x1000 - t;
     } else {
         frame -= 30;
         if (frame < 55) {
-            g_MagicFlareGlowDesc.color = 0;
+            g_MagicFlareInnerDesc.color = 0;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
@@ -66,17 +66,17 @@ void MagicDrawFlares(void) {
 
     frame = effect->frame;
     if (frame < 0) {
-        g_MagicFlareCoreDesc.color = 0x1000;
+        g_MagicFlareOuterDesc.color = 0x1000;
     } else if (frame < 30) {
         t = (frame << 12) / 30;
-        g_MagicFlareCoreDesc.color = 0x1000 - t;
+        g_MagicFlareOuterDesc.color = 0x1000 - t;
     } else {
-        g_MagicFlareCoreDesc.color = 0;
+        g_MagicFlareOuterDesc.color = 0;
     }
 
     if (effect->frame == 15) {
         g_MagicFlareTiles[0].x0 = g_MagicFlareTiles[1].x0 = 0;
-        g_MagicFlareTiles[0].w = g_MagicFlareTiles[1].w = 320;
+        g_MagicFlareTiles[0].w = g_MagicFlareTiles[1].w = VIEW_WIDTH;
     }
     effect->pos.vx = ((MagicEaseCamera((effect->frame << 12) / 85, 0x1C0) * 20400) >> 12) + 9600;
     ClearOTagR(g_MagicFlareOt[g_MagicFlarePage], FLARE_OT_LEN);
@@ -86,20 +86,20 @@ void MagicDrawFlares(void) {
     g_MagicFlareWork->rotation.vz = effect->frame * 24;
     RotMatrixYXZ(&g_MagicFlareWork->rotation, &g_MagicFlareWork->matrix);
     PLACE_MODEL(g_MagicFlareWork, effect->pos.vx, effect->pos.vy, effect->pos.vz, effect->scale);
-    DRAW_FLARE(g_MagicFlareGlowDesc, 0x40);
+    DRAW_FLARE(g_MagicFlareInnerDesc, 0x40);
     g_MagicFlareWork->rotation.vz = -g_MagicFlareWork->rotation.vz;
     RotMatrixYXZ(&g_MagicFlareWork->rotation, &g_MagicFlareWork->matrix);
     PLACE_MODEL(g_MagicFlareWork, -effect->pos.vx, effect->pos.vy, effect->pos.vz, effect->scale);
-    DRAW_FLARE(g_MagicFlareGlowDesc, 0x40);
+    DRAW_FLARE(g_MagicFlareInnerDesc, 0x40);
 
     g_MagicFlareWork->rotation.vz = effect->frame * 64;
     RotMatrixYXZ(&g_MagicFlareWork->rotation, &g_MagicFlareWork->matrix);
     PLACE_MODEL(g_MagicFlareWork, effect->pos.vx, effect->pos.vy, effect->pos.vz, 0x2000);
-    DRAW_FLARE(g_MagicFlareCoreDesc, 0);
+    DRAW_FLARE(g_MagicFlareOuterDesc, 0);
     g_MagicFlareWork->rotation.vz = -g_MagicFlareWork->rotation.vz;
     RotMatrixYXZ(&g_MagicFlareWork->rotation, &g_MagicFlareWork->matrix);
     PLACE_MODEL(g_MagicFlareWork, -effect->pos.vx, effect->pos.vy, effect->pos.vz, 0x2000);
-    DRAW_FLARE(g_MagicFlareCoreDesc, 0);
+    DRAW_FLARE(g_MagicFlareOuterDesc, 0);
 
     AddPrims(&g_cDb->ot[0xFFE], &g_MagicFlareOt[g_MagicFlarePage][FLARE_OT_LEN - 1], g_MagicFlareOt[g_MagicFlarePage]);
     AddPrim(OT_BACK, &g_MagicFlareTiles[g_MagicFlarePage]);
@@ -109,7 +109,7 @@ void MagicDrawFlares(void) {
     }
 }
 
-// A glow over the whole picture that slowly gets larger.
+// Darkens the edges of the picture: the model subtracts. The bright middle slowly gets larger.
 void MagicDrawFlareOverlay(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -140,7 +140,7 @@ void MagicDrawFlareOverlay(void) {
     }
 }
 
-// A shaft of light beside the rising ground. Its velocity is its rotation.
+// A shaft of light from the sky down to the battlefield, beside the climbing ground. Its velocity is its rotation.
 void MagicDrawShaft(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -184,7 +184,7 @@ void MagicDrawShaft(void) {
     }
 }
 
-// The shafts stand on both sides of the way. The rate is in 1/256 shafts a frame.
+// The shafts stand on both sides and lean outwards. The rate is in 1/256 shafts a frame.
 void MagicSpawnShafts(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     Vahamut2Effect* child;

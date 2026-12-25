@@ -5,26 +5,29 @@
 #include "attack_target.h"
 
 #define ROCK_KINDS 3
-#define SPRAY_COUNT 4
+#define SPRAY_COUNT 4 // three are used
 #define SPRAY_SIZE 100
+#define PILLAR_FRAMES 26
+#define WHITE_PILLAR_FRAMES 30
 
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // of anything that turns, vx and vz: angles. Of a thrown target, pad: its height
+    SVECTOR velocity; // of a rock, vx and vz: angles, pad: change of vy. Of a geyser, vx: angle, vy: its change.
+                      // Of a thrown target, pad: its height
     s16 size;         // of a thrown target: turn about X
-    s16 speed;        // of a rock: turn about X. Of a thrown target: turn about Z
+    s16 speed;        // of a rock: turn about X. Of a thrown target: turn about Z. Of a green pillar: along X
     s16 kind;         // of a rock: the model, of a pillar: when it narrows, of a geyser: height, of a target: fall
-    s16 change;       // of a rock: turn about Z, else of the size, height or fall
-    s16 index;        // of a spray and of a thrown target: which one, of a rock and of a geyser: frames, see there
-    s16 fadeFrame;
+    s16 change;       // of a rock: turn about Z, else how fast the size, the height or the fall changes
+    s16 index;        // of a spray, a thrown target: which one, of a rock: last frame, of a geyser: frames to wait
+    s16 fadeFrame;    // of a rock
 } MagicEruptionEffect;
 
 extern MagicEruptionEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicTargetPos;
 extern SVECTOR g_MagicCasterPos;
-extern s32 g_MagicTargets[NUM_BATTLE_ACTOR];
+extern s32 g_MagicTargets[NUM_BATTLE_ACTOR]; // a list, not a mask
 extern s32 g_MagicTargetCount;
 extern s32* g_MagicRockModels[ROCK_KINDS];
 extern s32 g_MagicRockSizes[ROCK_KINDS];  // of the models

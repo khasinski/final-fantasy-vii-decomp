@@ -1,14 +1,14 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "wep3.h"
 
-extern SVECTOR g_MagicBurstPos;
+extern SVECTOR g_MagicBurstPos; // the middle of the spheres
 
 #define FIRE_START 64
 #define FIRE_END 95
 #define SHAKE_END 111
 #define END_FRAME 130
 
-// The weapon charges with rising balls of light, spheres and rays, then fires an orb in every second frame.
+// Emerald WEAPON charges with rising balls of light, spheres and rays, then fires an orb in every second frame.
 void MagicUpdate(void) {
     MagicWeaponEffect* effect;
     MagicWeaponEffect* child;
@@ -44,7 +44,7 @@ void MagicUpdate(void) {
         for (i = 0; i < count; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
             angle = rand() % 0x1000;
-            radius = (s16)(g_MagicCasterPos.pad / 3) * 2 + rand() % 100;
+            radius = g_MagicCasterPos.pad / 3 * 2 + rand() % 100;
             child->pos.vx = g_MagicCasterPos.vx + ((rcos(angle) * radius) >> 12);
             child->pos.vy = g_MagicCasterPos.vy + (200 - rand() % 400);
             child->pos.vz = g_MagicCasterPos.vz + ((rsin(angle) * radius) >> 12);

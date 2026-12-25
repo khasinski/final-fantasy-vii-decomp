@@ -38,7 +38,7 @@ void MagicUpdateThrow(void) {
         LAUNCH_THROW(weapon, speed, MagicDrawThrow, 4);
         SET_THROW_VELOCITY(weapon, speed);
     }
-    UPDATE_THROW_HIT(effect, 4, 0x12);
+    UPDATE_THROW_HIT(effect, 4, SFX_SWORD_HIT);
 }
 
 void MagicBeginAnimation(void) {

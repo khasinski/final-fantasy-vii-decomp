@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
-#include "effect_prims.h"
 #include "effect_data.h"
 
 #define WAVE_RINGS 32
@@ -28,15 +27,15 @@ extern CVECTOR g_MagicWaveBaseColor;
 extern s32 g_MagicWaveBuffer;
 extern Vahamut0WaveWork* g_MagicWaveWork;
 
-// Lays out the flat rings and both primitives of every cell, behind the slots of the sub pool.
+// Lays out the flat rings and both primitives of every cell, behind the particles.
 void MagicBuildWave(void) {
     s32 i;
     s32 j;
     s32 k;
     s32 mirrored;
     s32 angle;
-    s32 radius;
-    s32 vEnd;
+    s32 radius; // first the row of the texture where a ring begins
+    s32 vEnd;   // both rows in steps of 2 texels
     u16 u0;
     u16 u1;
     MagicTileGT4* cell;
@@ -54,7 +53,7 @@ void MagicBuildWave(void) {
             cell->corners[1] = &g_MagicWaveGrid->verts[i][(j + 1) % WAVE_SIDES];
             cell->corners[2] = &g_MagicWaveGrid->verts[i + 1][j];
             cell->corners[3] = &g_MagicWaveGrid->verts[i + 1][(j + 1) % WAVE_SIDES];
-            if (j < 8) {
+            if (j < WAVE_SIDES / 2) {
                 u0 = j;
                 u1 = j + 1;
             } else {
@@ -62,8 +61,8 @@ void MagicBuildWave(void) {
                 u0 = mirrored;
                 u1 = mirrored - 1;
             }
-            u0 = u0 * 255 / 8;
-            u1 = u1 * 255 / 8;
+            u0 = u0 * 255 / (WAVE_SIDES / 2);
+            u1 = u1 * 255 / (WAVE_SIDES / 2);
             for (k = 0; k < 2; k++) {
                 cell->prims[k].tag = PRIM_LENGTH(12);
                 PRIM_WORD(cell->prims[k].r0) = GT4_GREY;
@@ -78,7 +77,7 @@ void MagicBuildWave(void) {
                 cell->prims[k].v2 = vEnd * 2;
                 cell->prims[k].u3 = u1;
                 cell->prims[k].v3 = vEnd * 2;
-                cell->prims[k].tpage = TPAGE(1, 1, 896, 0);
+                cell->prims[k].tpage = PAGE_256(1, 896, 0);
                 cell->prims[k].clut = getClut(768, 254);
             }
         }
@@ -101,7 +100,7 @@ void MagicBuildWave(void) {
     }
 }
 
-// Moves every ring by its velocity, never below the ground, and tints it by its height.
+// Moves every ring by its velocity, never below the ground, pulls it down and tints it by its height.
 void MagicStepWave(void) {
     s32 i;
     s32 j;
@@ -173,9 +172,9 @@ void MagicDrawWave(void) {
                             &g_MagicWaveWork->flag);
             if (!(g_MagicWaveWork->flag & GTE_CLIP_FLAGS)) {
                 PRIM_WORD(cell->prims[g_MagicWaveBuffer].r0) = PRIM_WORD(cell->prims[g_MagicWaveBuffer].r1) =
-                    *(u32*)&g_MagicWaveGrid->colors[i];
+                    PRIM_WORD(g_MagicWaveGrid->colors[i]);
                 PRIM_WORD(cell->prims[g_MagicWaveBuffer].r2) = PRIM_WORD(cell->prims[g_MagicWaveBuffer].r3) =
-                    *(u32*)&g_MagicWaveGrid->colors[i + 1];
+                    PRIM_WORD(g_MagicWaveGrid->colors[i + 1]);
                 AddPrim(&g_cDb->ot[g_MagicWaveWork->depth >> 2], &cell->prims[g_MagicWaveBuffer]);
             }
         }

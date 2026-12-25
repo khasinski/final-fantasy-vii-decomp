@@ -3,8 +3,8 @@
 
 #include "effect.h"
 
-extern s32 g_MagicBarrierScale;
-extern s32 g_MagicBarrierFade;
+extern s32 g_MagicBarrierScale; // 0x1000 is the size of the model
+extern s32 g_MagicBarrierFade;  // how far it is dimmed at its brightest: 0 not at all, 0x1000 to nothing
 
 void MagicSpawnBarrier(s32 target, s32 caster);
 

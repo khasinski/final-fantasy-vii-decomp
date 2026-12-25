@@ -1,6 +1,8 @@
 #ifndef RETAIL_MAGIC_VAHAMUT2_H
 #define RETAIL_MAGIC_VAHAMUT2_H
 
+// Neo Bahamut (SUMMON_VAHAMUT2)
+
 #include "effect.h"
 #include "summon_camera.h"
 #include "view.h"
@@ -13,28 +15,28 @@ typedef struct {
     u8 y;
     u8 z;
     u8 pad;
-} Vahamut2Spin; // angles in steps of 16 or 1
+} Vahamut2Spin; // angles in steps of 16 or 1; also set as one word
 
-// The slot of every part of the effect
+// The slot of most parts of the effect
 typedef struct {
-    s16 startFrame; // EFFECT_DONE ends the part; also the shape, or the frame of the parent at the birth
+    s16 startFrame; // EFFECT_DONE ends the part; also the shape, the fighter, or the frame of the parent at the birth
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // the rotation of the light shafts
+    SVECTOR velocity; // the rotation of the light shafts and the rings of the beam
     Vahamut2Spin spin;
     s16 scale;
-    s16 fade;
+    s16 fade; // how dark a rock is from the start
     s16 pad1C[2];
 } Vahamut2Effect;
 
-// The slot of a thin triangle of light
+// The slot of a triangle of light with its point in the middle. Its length is fixed.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR rotation;
     s16 pad14[2];
-    s16 length;
+    s16 width;
     s16 turn;
     s16 pad1C[2];
 } Vahamut2Ray;
@@ -44,7 +46,7 @@ typedef struct {
     MATRIX matrix;
     DVECTOR xy;
     s32 otz;
-    s32 depth;
+    s32 p;
     s32 flag;
     s32 offsetX;
     s32 offsetY;
@@ -62,29 +64,37 @@ typedef struct {
 // How one face of the broken ground flies away
 typedef struct {
     s16 delay;
-    s16 startFrame;
+    s16 startFrame; // set to 0, not read
     SVECTOR pos;
     SVECTOR velocity;
     SVECTOR rotation;
 } Vahamut2GroundPiece;
 
+// The turn and the size of a rock that the beam blows away
+typedef struct {
+    SVECTOR rotation;
+    SVECTOR unused; // nothing reads or writes it
+    s16 scale;
+} Vahamut2Tumble;
+
 typedef struct {
     MATRIX matrix;
     VECTOR scale;
     DVECTOR xy[3];
-    s32 depth;
+    s32 p;
     s32 flag;
 } Vahamut2SkyWork;
 
 #define GROUND_FACES 434
 
-// The ground with the fighters rises, climbs out of sight, flies in space and breaks; then everything falls back.
+// The ground with the fighters rises, climbs to the sky, stands high above the land and breaks; then the fighters fall
+// back.
 #define RISE_FRAMES 45
 #define CLIMB_FRAMES 100
-#define SPACE_FRAMES 320
+#define SKY_FRAMES 320
 #define BREAK_FRAMES 30
 #define FALL_FRAMES 40
-#define FLIGHT_FRAMES (RISE_FRAMES + CLIMB_FRAMES + SPACE_FRAMES)
+#define FLIGHT_FRAMES (RISE_FRAMES + CLIMB_FRAMES + SKY_FRAMES)
 
 // The fall is not upright: it begins this far to the side.
 #define FALL_HEIGHT 20000
@@ -101,11 +111,11 @@ typedef struct {
     SetRotMatrix(&(work)->matrix);                                                                                     \
     SetTransMatrix(&(work)->matrix)
 
-// Draws the triangle of a ray flat on the screen, from the projected position of the slot.
-#define ADD_RAY(work, ray, prim, innerColor, outerColor)                                                               \
+// Projects the triangle of a ray flat on the screen, from the position of the slot. The caller adds it to a list.
+#define PROJECT_RAY(work, ray, prim, innerColor, outerColor)                                                           \
     SetRotMatrix(&g_MagicView);                                                                                        \
     SetTransMatrix(&g_MagicView);                                                                                      \
-    (work)->otz = RotTransPers(&(ray)->pos, (int*)&(work)->xy, (int*)&(work)->depth, (int*)&(work)->flag);             \
+    (work)->otz = RotTransPers(&(ray)->pos, (int*)&(work)->xy, (int*)&(work)->p, (int*)&(work)->flag);                 \
     RotMatrixYXZ(&(ray)->rotation, &(work)->matrix);                                                                   \
     ReadGeomOffset(&(work)->offsetX, &(work)->offsetY);                                                                \
     (work)->matrix.t[0] = (work)->xy.vx - (work)->offsetX;                                                             \
@@ -129,17 +139,17 @@ extern MATRIX g_MagicBeamMatrix;
 extern MATRIX g_MagicPlace;
 extern s32 g_MagicTargets;
 
-extern ScaleWork* g_MagicDiscWork;
-extern MATRIX g_MagicDiscMat;
-extern ModelRenderDesc g_MagicDiscModel;
+extern ScaleWork* g_MagicSkyPlaneWork;
+extern MATRIX g_MagicSkyPlaneMat;
+extern ModelRenderDesc g_MagicSkyPlaneDesc;
 extern MATRIX g_MagicOverlayMat;
 extern ModelRenderDesc g_MagicOverlayModel;
 
-s32 MagicFallOffsetX(s32 height);
+s32 MagicFallOffsetX(s32 y);
 void* MagicAddGroundFaces(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MATRIX* matrix);
 
 // Parts that the sequence starts
-void MagicStartFighter(s32 actor);
+void MagicStartFighter(s32 actor, s32 callbackArg);
 void MagicSpawnBolts(void);
 void MagicDrawGround(void);
 void MagicSpawnDust(void);

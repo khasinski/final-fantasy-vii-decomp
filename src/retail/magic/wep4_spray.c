@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "wep4.h"
 
-// Blue discharges sprayed from two bones on each side of the caster, and dust on the ground before it.
+// Blue discharges around two bones on each side of the caster, and dust that falls to the ground on both sides.
 extern MagicSprayParticle g_MagicSpray[SPRAY_COUNT][SPRAY_SIZE];
 extern SpriteRenderDesc g_MagicLeftDischarge;
 extern SpriteRenderDesc g_MagicRightDischarge;
@@ -38,6 +38,7 @@ void MagicSprayLeft(void) {
     s32 i;
     s32 j;
 
+    // Bones of Emerald WEAPON, not entries of boneIndices
     BattleGetPartPosition(g_MagicCaster, 8, &first);
     BattleGetPartPosition(g_MagicCaster, 10, &second);
     rotation.vx = 0;
@@ -79,7 +80,7 @@ void MagicSprayLeft(void) {
     }
     if (effect->frame >= 32 && effect->frame < 112) {
         scaleBase = 0x1900;
-        count = effect->frame >> 4;
+        count = effect->frame >> 4; // always 2 in the end: the frame is at least 32
         if (count == 0) {
             count = 1;
         }
@@ -156,7 +157,7 @@ void MagicSprayRight(void) {
     }
     if (effect->frame >= 32 && effect->frame < 112) {
         scaleBase = 0x1900;
-        count = effect->frame >> 4;
+        count = effect->frame >> 4; // always 2 in the end: the frame is at least 32
         if (count == 0) {
             count = 1;
         }
@@ -187,7 +188,7 @@ void MagicSprayRight(void) {
     effect->frame++;
 }
 
-// Falls from the height of the caster to the ground and spreads to both sides.
+// Falls from above the first bone of the caster and drifts outwards, on both sides.
 void MagicSprayGround(void) {
     MagicEruptionEffect* effect = CURRENT_EFFECT;
     MagicSprayParticle* particles = g_MagicSpray[effect->index];

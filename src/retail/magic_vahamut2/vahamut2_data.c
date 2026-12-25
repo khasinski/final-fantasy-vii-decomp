@@ -5,9 +5,6 @@
 #include "../magic/effect_prims.h"
 #include "../magic/vahamut2.h"
 
-typedef struct Vahamut2Tumble Vahamut2Tumble; // of vahamut2_debris.c
-
-extern s32 g_MagicGroundModel[];
 extern SpriteAnim g_MagicBoltAnim;
 extern SpriteAnim g_MagicDustAnim;
 extern s32 g_Vahamut2SkyPlaneModel[];
@@ -54,13 +51,13 @@ SpriteRenderDesc g_MagicDustSprite = {&g_MagicDustAnim, {128, 128, 128, SPRITE_P
 ModelRenderDesc g_MagicRockDesc = {0, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelWork* g_MagicRockWork = (ModelWork*)getScratchAddr(0);
 SVECTOR* g_MagicRockSpot = (SVECTOR*)getScratchAddr(0);
-ModelRenderDesc g_MagicDiscModel = {
+ModelRenderDesc g_MagicSkyPlaneDesc = {
     g_Vahamut2SkyPlaneModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-MATRIX g_MagicDiscMat = {{{0x6800, 0, 0}, {0, 0x6800, 0}, {0, 0, 0x6800}}, {0, -20000, 0}};
-ScaleWork* g_MagicDiscWork = (ScaleWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicFlareGlowDesc = {g_Vahamut2FlareTubeModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-ModelRenderDesc g_MagicFlareCoreDesc = {
+MATRIX g_MagicSkyPlaneMat = {{{0x6800, 0, 0}, {0, 0x6800, 0}, {0, 0, 0x6800}}, {0, -20000, 0}};
+ScaleWork* g_MagicSkyPlaneWork = (ScaleWork*)getScratchAddr(0);
+ModelRenderDesc g_MagicFlareInnerDesc = {g_Vahamut2FlareTubeModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicFlareOuterDesc = {
     g_Vahamut2FlareTubeModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 s32 g_MagicFlarePage = 0;
@@ -78,14 +75,14 @@ ModelRenderDesc g_MagicShaftDesc = {
 };
 ScaleWork* g_MagicShaftWork = (ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicTerrainPatchDesc = {g_Vahamut2TerrainPatchModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-ModelRenderDesc g_MagicStarsDesc = {
+ModelRenderDesc g_MagicShadowDesc = {
     g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0,
 };
-MATRIX g_MagicStarsMatrix = {{{0x4000, 0, 0}, {0, 0x4000, 0}, {0, 0, 0x4000}}, {0, 5000, 0}};
-ModelWork* g_MagicPlanetWork = (ModelWork*)getScratchAddr(0);
+MATRIX g_MagicShadowMatrix = {{{0x4000, 0, 0}, {0, 0x4000, 0}, {0, 0, 0x4000}}, {0, 5000, 0}};
+ModelWork* g_MagicTerrainWork = (ModelWork*)getScratchAddr(0);
 TILE g_MagicSkyTiles[2] = {
-    {PRIM_LENGTH(3), 0, 32, 128, PRIM_TILE, 0, 0, 320, 166},
-    {PRIM_LENGTH(3), 0, 32, 128, PRIM_TILE, 0, 0, 320, 166},
+    {PRIM_LENGTH(3), 0, 32, 128, PRIM_TILE, 0, 0, VIEW_WIDTH, VIEW_HEIGHT},
+    {PRIM_LENGTH(3), 0, 32, 128, PRIM_TILE, 0, 0, VIEW_WIDTH, VIEW_HEIGHT},
 };
 // not used
 TILE g_MagicUnusedTiles[2] = {
@@ -129,7 +126,7 @@ SVECTOR g_MagicSkyBottomPoint = {0, 2628, 9000};
 Vahamut2SkyWork* g_MagicSkyWork = (Vahamut2SkyWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicOrbDesc = {&g_Vahamut2OrbAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 CVECTOR g_MagicOrbBaseColor = {128, 128, 128, SPRITE_POLY_TRANS};
-TurnWork* g_MagicOrbWork = (TurnWork*)getScratchAddr(0);
+VectorWork* g_MagicOrbWork = (VectorWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicBallDesc = {
     g_Vahamut2BallModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };

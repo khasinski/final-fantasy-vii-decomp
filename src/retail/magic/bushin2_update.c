@@ -90,7 +90,7 @@ void MagicDrawFlash(void) {
 
 // The placement of the root of a model has the layout of a bone. The sounds of a hit need it,
 // MODEL_POS does not match there.
-#define CASTER_ROOT ((BattleModelSub*)&g_BattleModels[g_MagicCaster].rootMatrix)
+#define CASTER_ROOT MODEL_ROOT(g_BattleModels[g_MagicCaster])
 #define PLAY_CASTER_SOUND(op, sound) PLAY_SOUND_AT(MODEL_POS(g_MagicCaster), op, sound)
 
 // The whole attack: the caster gathers strength, then stands in front of a target for each of the 15 hits.

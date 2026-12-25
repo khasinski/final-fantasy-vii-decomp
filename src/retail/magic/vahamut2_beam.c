@@ -10,7 +10,7 @@ extern MATRIX g_MagicBeamShape;
 extern MATRIX* g_MagicBeamWork;
 
 #define BEAM_LENGTH 31500
-#define BEAM_MODEL_LENGTH 9000
+#define BEAM_MODEL_LENGTH 9000 // about the straight part; with its round end the model is 12304 long
 
 // A ray around the ball of energy, turning
 void MagicDrawRay(void) {
@@ -21,24 +21,23 @@ void MagicDrawRay(void) {
 
     if (frame < 5) {
         t = (frame << 12) / 5;
-        g_MagicRayWork->scale.vx = (ray->length * t) >> 12;
+        g_MagicRayWork->scale.vx = (ray->width * t) >> 12;
     } else {
         frame -= 5;
         if (frame < 5) {
-            g_MagicRayWork->scale.vx = ray->length;
+            g_MagicRayWork->scale.vx = ray->width;
         } else {
             frame -= 5;
             if (frame < 5) {
                 t = (frame << 12) / 5;
-                g_MagicRayWork->scale.vx = (ray->length * (0x1000 - t)) >> 12;
+                g_MagicRayWork->scale.vx = (ray->width * (0x1000 - t)) >> 12;
             } else {
                 ray->startFrame = EFFECT_DONE;
                 return;
             }
         }
     }
-    ADD_RAY(g_MagicRayWork, ray, prim, G3_CODE_TRANS | 0x808080,
-            G3_CODE_TRANS | 0x808040);
+    PROJECT_RAY(g_MagicRayWork, ray, prim, G3_CODE_TRANS | 0x808080, G3_CODE_TRANS | 0x808040);
     AddPrim(&g_cDb->ot[(g_MagicRayWork->otz >> 2) - 32], prim);
     if (!g_BattlePaused) {
         ray->frame++;
@@ -65,7 +64,7 @@ void MagicSpawnRays(void) {
             if (rand() & 0x800) {
                 ray->turn = -ray->turn;
             }
-            ray->length = rand() % 0x1000 + 0x800;
+            ray->width = rand() % 0x1000 + 0x800;
             rate -= ONE_PIECE;
         }
         if (++effect->frame >= 27) {
@@ -105,7 +104,8 @@ void MagicDrawBeamRing(void) {
     }
 }
 
-// The beam shoots out in four frames and leaves rings behind. Later it swells and covers the picture.
+// The beam shoots out in four frames and leaves rings behind. The last of them sets three quarters of BEAM_LENGTH,
+// and it stays that long. Later it swells and covers the picture.
 void MagicDrawBeam(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     Vahamut2Effect* child;
@@ -168,6 +168,7 @@ void MagicDrawBeam(void) {
             }
         }
     }
+    // g_MagicBeamMatrix has the first place of the ball, (0, -1500, -7500): add how far it has moved since.
     CompMatrix(&g_MagicBeamMatrix, &g_MagicBeamShape, g_MagicBeamWork);
     g_MagicBeamWork->t[0] += g_MagicChargePos.vx;
     g_MagicBeamWork->t[1] += g_MagicChargePos.vy + 1500;

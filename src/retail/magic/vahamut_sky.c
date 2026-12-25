@@ -6,16 +6,10 @@
 #define SKY_HEIGHT -20000
 #define SHAPE_FRAMES 40 // the shape stops after 30 of them
 
-typedef struct {
-    SVECTOR pad0;
-    VECTOR scale;
-    MATRIX matrix;
-} MagicWaveWork;
-
 extern SpriteRenderDesc* g_MagicCloud;
 extern SpriteAnim g_MagicCloudFrames;
 extern SpriteAnim g_MagicFirstCloudFrames;
-extern SVECTOR g_MagicShape[SHAPE_POINTS];
+extern SVECTOR g_MagicShape[SHAPE_POINTS]; // the vertices in the model of the sky
 extern SVECTOR g_MagicShapeTarget[SHAPE_POINTS];
 extern SVECTOR g_MagicShapeStep[SHAPE_POINTS];
 extern ModelRenderDesc g_MagicSky;
@@ -23,7 +17,7 @@ extern SVECTOR g_MagicSkyAngle;
 extern ModelRenderDesc g_MagicGlow;
 extern ModelRenderDesc g_MagicRing;
 extern ModelRenderDesc g_MagicBurstSphere;
-extern MagicWaveWork* g_MagicBurstSphereWork;
+extern ModelWork* g_MagicBurstSphereWork; // the rotation is not used
 extern SpriteAnim* g_MagicBlastFrames[];
 extern SpriteRenderDesc g_MagicBlast;
 
@@ -41,7 +35,7 @@ void MagicDrawCloud(void) {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    // Nobody sets startFrame: it holds the number of the slot that started the cloud.
+    // Nobody sets startFrame: it holds the number of the slot that started the cloud, which is never 0.
     g_MagicCloud->frames = effect->startFrame == 0 ? &g_MagicFirstCloudFrames : &g_MagicCloudFrames;
     g_MagicCloud->color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
     g_MagicCloud->frameIndex = 0;
@@ -56,14 +50,14 @@ void MagicDrawCloud(void) {
 void MagicSpawnClouds(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
     SVECTOR* pos;
-    VECTOR* view;
+    VECTOR* world;
     s32* flag;
     VahamutEffect* cloud;
     s32 i;
 
     if (!g_BattlePaused) {
         pos = SCRATCH(SVECTOR, 0);
-        view = SCRATCH(VECTOR, 8);
+        world = SCRATCH(VECTOR, 8);
         flag = SCRATCH(s32, 0x18);
         SetRotMatrix(&g_MagicPlace);
         SetTransMatrix(&g_MagicPlace);
@@ -72,10 +66,10 @@ void MagicSpawnClouds(void) {
             pos->vx = rand() % 2000 - 1000;
             pos->vy = SKY_HEIGHT;
             pos->vz = rand() % 2000 - 1000;
-            RotTrans(pos, view, flag);
-            cloud->pos.vx = view->vx;
-            cloud->pos.vy = view->vy;
-            cloud->pos.vz = view->vz;
+            RotTrans(pos, world, flag);
+            cloud->pos.vx = world->vx;
+            cloud->pos.vy = world->vy;
+            cloud->pos.vz = world->vz;
             cloud->scale = rand() % 0x1000 + 0x1000;
         }
         if (++effect->frame >= 41) {
@@ -137,7 +131,7 @@ void MagicDrawSky(void) {
     SetRotMatrix(view);
     SetTransMatrix(view);
     g_MagicSky.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL;
-    g_BattlePrim = BattleModelAddPrims(&g_MagicSky, &g_cDb->ot[4095], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicSky, OT_BACK, 0, g_BattlePrim);
     model->t[1] = SKY_HEIGHT;
     angle = -(effect->frame * 16);
     g_MagicSkyAngle.vy = angle;
@@ -163,6 +157,7 @@ void MagicDrawSky(void) {
     }
 }
 
+// Flares up for 4 frames and fades in the next 4: in a burst and at the end of the beam.
 void MagicDrawGlow(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -178,7 +173,7 @@ void MagicDrawGlow(void) {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    MagicSetSpriteMatrix(&effect->pos, (s16)(scale * effect->scale >> 12), 0);
+    MagicSetSpriteMatrix(&effect->pos, scale * effect->scale >> 12, 0);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicGlow, &g_cDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
@@ -197,6 +192,7 @@ void MagicSetRotation(SVECTOR* rot, MATRIX* matrix) {
     RotMatrixZ(rot->vz, matrix);
 }
 
+// The ring around a burst: spreads more and more slowly and fades in the last 5 frames.
 void MagicDrawRing(void) {
     MATRIX* matrix = SCRATCH(MATRIX, 0);
     VECTOR* scale = SCRATCH(VECTOR, 0x20);
@@ -230,6 +226,7 @@ void MagicDrawRing(void) {
     }
 }
 
+// The sphere of a burst: grows more and more slowly, turns from orange to its own colours and then fades.
 void MagicDrawBurstSphere(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -248,7 +245,8 @@ void MagicDrawBurstSphere(void) {
     g_MagicBurstSphereWork->matrix.t[0] = effect->pos.vx;
     g_MagicBurstSphereWork->matrix.t[1] = effect->pos.vy;
     g_MagicBurstSphereWork->matrix.t[2] = effect->pos.vz;
-    g_MagicBurstSphereWork->scale.vx = g_MagicBurstSphereWork->scale.vy = g_MagicBurstSphereWork->scale.vz = effect->scale;
+    g_MagicBurstSphereWork->scale.vx = g_MagicBurstSphereWork->scale.vy = g_MagicBurstSphereWork->scale.vz =
+        effect->scale;
     ScaleMatrix(&g_MagicBurstSphereWork->matrix, &g_MagicBurstSphereWork->scale);
     CompMatrix(&g_MagicView, &g_MagicBurstSphereWork->matrix, &g_MagicBurstSphereWork->matrix);
     SetRotMatrix(&g_MagicBurstSphereWork->matrix);

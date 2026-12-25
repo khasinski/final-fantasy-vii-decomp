@@ -2,6 +2,9 @@
 
 #include "weapon.h"
 
+// Barret, from the Gatling Gun on. The Cannon Ball has no entry of its own: the battle uses that of the Gatling Gun.
+// 0: thrown point first, 1: turning over and over.
+
 WEAPON_ENTRY(00, 0)
 WEAPON_ENTRY(01, 1)
 WEAPON_ENTRY(02, 0)

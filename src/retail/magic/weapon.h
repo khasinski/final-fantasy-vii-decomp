@@ -3,8 +3,8 @@
 
 #include <common.h>
 
-// Each weapon overlay has a contiguous run of entry points in file
-// order. The selected resource and variant belong to that overlay.
+// The entry points of an overlay for the command Throw: one for each weapon of a character, in the order of the items
+// and without those that cannot be thrown. Each chooses the model and one of the ways to throw the overlay has.
 extern s32* g_MagicWeaponResource; // the model
 extern s32 g_MagicWeaponVariant;
 void MagicStart(s32 targetMask, s32 caster);

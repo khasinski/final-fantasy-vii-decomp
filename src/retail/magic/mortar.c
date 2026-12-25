@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "white_fang.h"
+#include "mortar.h"
+
+// With MORTAR_SINGLE (hakugek2) nothing sets the far colour of the depth cue here: it stays as the last user left it.
 
 extern SpriteRenderDesc g_MagicBlast;
 extern s32 g_MagicBlastFrames; // the count at the head of the sprite's data
@@ -7,17 +9,18 @@ extern SpriteRenderDesc g_MagicShard;
 extern SpriteAnim* g_MagicShardAnimations[3];
 extern ModelRenderDesc g_MagicArc;
 extern ModelRenderDesc g_MagicBurst;
-extern s32 g_MagicBurstOuterModel[];
-extern s32 g_MagicBurstInnerModel[];
-extern s32 g_MagicBurstOuterGlowModel[];
-extern s32 g_MagicBurstInnerGlowModel[];
+extern s32 g_MagicBurstDomeModel[];
+extern s32 g_MagicBurstRingModel[];
+extern s32 g_MagicBurstDomeGlowModel[];
+extern s32 g_MagicBurstGroundGlowModel[];
 
-// A ball of fire that turns into smoke, on a claw, lying in the plane of the attack.
+// A ball of fire that turns into smoke, at a foot or the mouth of the caster, upright in the plane of the
+// attack and tilted by 45 degrees.
 void MagicDrawBlast(void) {
     MATRIX view;
     MATRIX rotation;
     s32 flag;
-    MagicFangEffect* effect = CURRENT_EFFECT;
+    MagicMortarEffect* effect = CURRENT_EFFECT;
     s16 i;
 
     for (i = 0; i < 3; i++) {
@@ -41,13 +44,13 @@ void MagicDrawBlast(void) {
     }
 }
 
-// A spark or a splinter, thrown up, that turns in its flight. The last eight frames fade it.
+// A spark or a splinter, thrown up, that turns in its flight. It fades in the last seven frames.
 void MagicDrawShard(void) {
     MATRIX rotation;
     MATRIX view;
     SVECTOR angles;
     s32 flag;
-    MagicFangEffect* effect = CURRENT_EFFECT;
+    MagicMortarEffect* effect = CURRENT_EFFECT;
     s16 level;
     s16 i;
 
@@ -84,13 +87,14 @@ void MagicDrawShard(void) {
     }
 }
 
-// One of five arcs above each other, wider towards the ground, that turn and spread. All but the lowest rise.
+// One of five arcs above each other, wider towards the ground, that turn, spread and fade.
+// All but the lowest rise.
 void MagicDrawArc(void) {
     SVECTOR rotation;
     MATRIX world;
     MATRIX view;
     VECTOR scale;
-    MagicFangEffect* effect = CURRENT_EFFECT;
+    MagicMortarEffect* effect = CURRENT_EFFECT;
 
     rotation.vx = rotation.vz = 0;
     rotation.vy = effect->angle;
@@ -104,7 +108,7 @@ void MagicDrawArc(void) {
     CompMatrix(&g_BattleWorldView.m, &world, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-#ifndef FANG_SINGLE
+#ifndef MORTAR_SINGLE
     SetFarColor(0, 0, 0);
 #endif
     g_MagicArc.color = effect->frame * 200;
@@ -119,13 +123,14 @@ void MagicDrawArc(void) {
     }
 }
 
-// The burst on the ground: four models growing at two speeds.
+// The burst on the ground: a dome and its glow, a flat glow on the ground, and a low ring around the dome that
+// grows faster. All turn and fade.
 void MagicDrawBurst(void) {
     SVECTOR rotation;
     MATRIX world;
     MATRIX view;
     VECTOR scale;
-    MagicFangEffect* effect = CURRENT_EFFECT;
+    MagicMortarEffect* effect = CURRENT_EFFECT;
 
     rotation.vx = rotation.vz = 0;
     rotation.vy = effect->frame * 64;
@@ -138,11 +143,11 @@ void MagicDrawBurst(void) {
     CompMatrix(&g_BattleWorldView.m, &world, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-#ifndef FANG_SINGLE
+#ifndef MORTAR_SINGLE
     SetFarColor(0, 0, 0);
 #endif
     g_MagicBurst.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    g_MagicBurst.model = g_MagicBurstOuterModel;
+    g_MagicBurst.model = g_MagicBurstDomeModel;
     g_MagicBurst.color = 128 - effect->frame * 6;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     RotMatrixYXZ(&rotation, &world);
@@ -154,14 +159,14 @@ void MagicDrawBurst(void) {
     CompMatrix(&g_BattleWorldView.m, &world, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-#ifdef FANG_SINGLE
+#ifdef MORTAR_SINGLE
     RotMatrixYXZ(&rotation, &world);
 #endif
     g_MagicBurst.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    g_MagicBurst.model = g_MagicBurstInnerModel;
+    g_MagicBurst.model = g_MagicBurstRingModel;
     g_MagicBurst.color = 128 - effect->frame * 6;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
-#ifndef FANG_SINGLE
+#ifndef MORTAR_SINGLE
     RotMatrixYXZ(&rotation, &world);
 #endif
     scale.vx = scale.vy = scale.vz = effect->frame * 240 + 0x600;
@@ -173,11 +178,11 @@ void MagicDrawBurst(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicBurst.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    g_MagicBurst.model = g_MagicBurstOuterGlowModel;
+    g_MagicBurst.model = g_MagicBurstDomeGlowModel;
     g_MagicBurst.color = effect->frame * 48 + 0xC00;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     g_MagicBurst.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    g_MagicBurst.model = g_MagicBurstInnerGlowModel;
+    g_MagicBurst.model = g_MagicBurstGroundGlowModel;
     g_MagicBurst.color = effect->frame * 96;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {

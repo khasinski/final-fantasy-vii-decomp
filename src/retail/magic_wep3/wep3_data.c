@@ -8,7 +8,7 @@ extern SpriteAnim g_Wep3RayAnim;
 extern SpriteAnim g_Wep3BallAnim;
 
 VECTOR g_MagicForward = {0, 0, -0x1000};
-VECTOR g_MagicUp = {0, 0x1000, 0};
+VECTOR g_MagicDown = {0, 0x1000, 0};
 SpriteRenderDesc g_MagicBlast = {&g_Wep3BlastAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicOrb = {&g_Wep3OrbAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicRay = {&g_Wep3RayAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-// Moves up to its place at the side of the picture and stays there.
+// The light on the edge of the planet. It moves up and to the left for 30 frames and stays there for 80.
 void MagicDrawCrescent(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     MATRIX* mat = MagicSetSpriteMatrix(&g_MagicCrescentPos, 0x2800, 0);
@@ -31,7 +31,7 @@ void MagicDrawCrescent(void) {
     }
 }
 
-// The same for the sun glow behind the lens flares
+// The same for the glow of the sun behind the lens flares: 60 frames and 44
 void MagicDrawSunGlow(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     MATRIX* mat = MagicSetSpriteMatrix(&g_MagicSunGlowPos, 0x3000, 0);
@@ -61,7 +61,8 @@ void MagicDrawSunGlow(void) {
     }
 }
 
-// The lens flares that spread from one place, up and to the left of the middle of the scene, and fade.
+// The lens flares. They spread down and to the right from a place up and to the left of the middle of the scene, and
+// fade.
 void MagicDrawLensFlares(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -109,24 +110,24 @@ void MagicDrawLensFlares(void) {
     }
 }
 
-// Starts the two planets and the lens flares one after another.
-void MagicSpawnPlanets(void) {
+// The sun comes up behind the planet: starts the light on its edge, the glow and the lens flares one after another.
+void MagicSpawnSunrise(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
             BattleEffectRegister(MagicDrawCrescent);
-            g_MagicPlanetStage++;
+            g_MagicSunriseStage++;
         }
         if (effect->frame == 6) {
             BattleEffectRegister(MagicDrawSunGlow);
-            g_MagicPlanetStage++;
+            g_MagicSunriseStage++;
         }
         if (effect->frame == 23) {
             BattleEffectRegister(MagicDrawLensFlares);
-            g_MagicPlanetStage++;
+            g_MagicSunriseStage++;
         }
-        if (g_MagicPlanetStage >= 3) {
+        if (g_MagicSunriseStage >= 3) {
             effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;

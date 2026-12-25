@@ -13,12 +13,12 @@ typedef struct {
     s16 angle;
     s16 pad16;
     s16 spin; // set at random, not used
-    s16 rise;
+    s16 drop; // of the missile until it flies off: added to vy, so it sinks
     s16 target;
     s16 pad1E;
-} MagicDarkEffect;
+} MagicMissileEffect;
 
-extern MagicDarkEffect g_BattleEffectSlots[];
+extern MagicMissileEffect g_BattleEffectSlots[];
 extern s32* g_MagicMissileModels[FIN_FRAMES];
 
 void MagicDrawPuff(void);

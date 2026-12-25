@@ -33,7 +33,7 @@ typedef struct {
     VECTOR scale;
 } PieceWork;
 
-// A vector and the matrix that turns it: first the angles, then the direction
+// A vector and the matrix that turns it. Many tasks keep the angles in the vector first, then what is turned.
 typedef struct {
     SVECTOR vector;
     MATRIX matrix;

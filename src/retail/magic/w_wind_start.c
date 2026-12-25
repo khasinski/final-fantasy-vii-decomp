@@ -3,7 +3,7 @@
 
 extern s32 g_MagicTargets;
 
-// Around the caster if they are one of the targets, else around the middle one.
+// White Wind, enemy skill 3: the rings come from the caster if they are one of the targets, else from the middle one.
 void MagicStart(s32 targets, s32 caster) {
     MagicSparkleEffect* effect;
     s32 count;

@@ -1,28 +1,29 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-#define CLOUD_A_SPIN 0
-#define CLOUD_B_SPIN -4
+#define PLANET_SPIN 0
+#define CLOUD_SPIN -4
 
-// Draws the two turning shells of clouds. They are hidden for 90 frames and fade in again while the planets pass.
-void MagicDrawClouds(void) {
-    Vahamut0Clouds* effect = (Vahamut0Clouds*)CURRENT_EFFECT;
+// Draws the planet and the shell of clouds that turns around it. After 110 frames they are black for 90, the night, and
+// fade in again while the sun comes up.
+void MagicDrawPlanet(void) {
+    Vahamut0Planet* effect = (Vahamut0Planet*)CURRENT_EFFECT;
     s32 frame = effect->frame;
 
     if (frame < 110) {
-        g_MagicCloudAModel.color = g_MagicCloudBModel.color = 0;
+        g_MagicPlanetModel.color = g_MagicCloudModel.color = 0;
     } else {
         frame -= 110;
         if (frame < 90) {
-            g_MagicCloudAModel.color = g_MagicCloudBModel.color = 0x1000;
+            g_MagicPlanetModel.color = g_MagicCloudModel.color = 0x1000;
         } else {
             frame -= 90;
             if (frame < 55) {
-                g_MagicCloudAModel.color = g_MagicCloudBModel.color = 0x1000 - (frame << 12) / 55;
+                g_MagicPlanetModel.color = g_MagicCloudModel.color = 0x1000 - (frame << 12) / 55;
             } else {
                 frame -= 55;
                 if (frame < 295) {
-                    g_MagicCloudAModel.color = g_MagicCloudBModel.color = 0;
+                    g_MagicPlanetModel.color = g_MagicCloudModel.color = 0;
                 } else {
                     effect->startFrame = EFFECT_DONE;
                     return;
@@ -31,27 +32,27 @@ void MagicDrawClouds(void) {
         }
     }
 
-    RotMatrixYXZ(&effect->rotA, &g_MagicCloudWork->matrix);
-    g_MagicCloudWork->matrix.t[0] = g_MagicCloudWork->matrix.t[1] = g_MagicCloudWork->matrix.t[2] = 0;
-    ScaleMatrix(&g_MagicCloudWork->matrix, &g_MagicCloudAScale);
-    CompMatrix(&g_MagicView, &g_MagicCloudWork->matrix, &g_MagicCloudWork->matrix);
-    SetRotMatrix(&g_MagicCloudWork->matrix);
-    SetTransMatrix(&g_MagicCloudWork->matrix);
+    RotMatrixYXZ(&effect->planetRot, &g_MagicPlanetWork->matrix);
+    g_MagicPlanetWork->matrix.t[0] = g_MagicPlanetWork->matrix.t[1] = g_MagicPlanetWork->matrix.t[2] = 0;
+    ScaleMatrix(&g_MagicPlanetWork->matrix, &g_MagicPlanetScale);
+    CompMatrix(&g_MagicView, &g_MagicPlanetWork->matrix, &g_MagicPlanetWork->matrix);
+    SetRotMatrix(&g_MagicPlanetWork->matrix);
+    SetTransMatrix(&g_MagicPlanetWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicCloudAModel, &g_cDb->ot[0xFFC], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicPlanetModel, &g_cDb->ot[0xFFC], 0, g_BattlePrim);
 
-    RotMatrixYXZ(&effect->rotB, &g_MagicCloudWork->matrix);
-    g_MagicCloudWork->matrix.t[0] = g_MagicCloudWork->matrix.t[1] = g_MagicCloudWork->matrix.t[2] = 0;
-    ScaleMatrix(&g_MagicCloudWork->matrix, &g_MagicCloudBScale);
-    CompMatrix(&g_MagicView, &g_MagicCloudWork->matrix, &g_MagicCloudWork->matrix);
-    SetRotMatrix(&g_MagicCloudWork->matrix);
-    SetTransMatrix(&g_MagicCloudWork->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicCloudBModel, &g_cDb->ot[0xFFB], 0, g_BattlePrim);
+    RotMatrixYXZ(&effect->cloudRot, &g_MagicPlanetWork->matrix);
+    g_MagicPlanetWork->matrix.t[0] = g_MagicPlanetWork->matrix.t[1] = g_MagicPlanetWork->matrix.t[2] = 0;
+    ScaleMatrix(&g_MagicPlanetWork->matrix, &g_MagicCloudScale);
+    CompMatrix(&g_MagicView, &g_MagicPlanetWork->matrix, &g_MagicPlanetWork->matrix);
+    SetRotMatrix(&g_MagicPlanetWork->matrix);
+    SetTransMatrix(&g_MagicPlanetWork->matrix);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicCloudModel, &g_cDb->ot[0xFFB], 0, g_BattlePrim);
 
     if (!g_BattlePaused) {
         effect->frame++;
-        effect->rotA.vy += CLOUD_A_SPIN;
-        effect->rotB.vy += CLOUD_B_SPIN;
+        effect->planetRot.vy += PLANET_SPIN;
+        effect->cloudRot.vy += CLOUD_SPIN;
     }
 }
 

@@ -1,11 +1,9 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "wep3.h"
 
-// The parts that start others: the orbs from the weapon to the targets, and the rays around the weapon.
-extern MagicOrbTrail g_MagicTrails[TRAIL_COUNT];
-extern SVECTOR g_MagicTrailPoints[TRAIL_COUNT][TRAIL_POINTS];
+// The parts that start others: the orbs that fly to the targets, and the rays from the same place.
 
-// One shot: an orb and three explosions where it lands; every other shot sends out a wave too.
+// One shot: an orb and three explosions around the place where it lands; every other shot has a ring too.
 void MagicUpdateOrb(void) {
     MagicWeaponEffect* effect;
     MagicWeaponEffect* orb;
@@ -26,10 +24,10 @@ void MagicUpdateOrb(void) {
         }
         orb = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOrb)];
         orb->pos = g_MagicCasterPos;
-        orb->velocity.vx = (effect->pos.vx - orb->pos.vx) / 8;
-        orb->velocity.vy = (effect->pos.vy - orb->pos.vy) / 8;
-        orb->velocity.vz = (effect->pos.vz - orb->pos.vz) / 8;
-        orb->size = 0xC80;
+        orb->velocity.vx = (effect->pos.vx - orb->pos.vx) / ORB_FLIGHT_FRAMES;
+        orb->velocity.vy = (effect->pos.vy - orb->pos.vy) / ORB_FLIGHT_FRAMES;
+        orb->velocity.vz = (effect->pos.vz - orb->pos.vz) / ORB_FLIGHT_FRAMES;
+        orb->size = ORB_SIZE;
         orb->trail = effect->delay;
         g_MagicTrails[orb->trail].write = g_MagicTrails[orb->trail].read = g_MagicTrails[orb->trail].count = 0;
         g_MagicTrails[orb->trail].length = 6;
@@ -51,13 +49,13 @@ void MagicUpdateOrb(void) {
         }
         effect->startFrame = EFFECT_DONE;
     }
-    if (effect->frame >= 30) {
+    if (effect->frame >= 30) { // never: it ends in frame 11
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
 }
 
-// More and more rays, then fewer again
+// More and more rays, then fewer again: one to four in a frame, all to the side of the party
 void MagicUpdateRays(void) {
     MagicWeaponEffect* effect;
     MagicRayEffect* ray;
@@ -84,7 +82,7 @@ void MagicUpdateRays(void) {
             size = 0x17C0;
             size = ((rand() % 2560 + 0xA00) * size) >> 12;
             ray->width = ray->length = 0;
-            ray->lengthSpeed = ray->widthSpeed = size / 5;
+            ray->lengthSpeed = ray->widthSpeed = size / RAY_WIDEN_FRAMES;
         }
     }
     if (effect->frame >= 26) {

@@ -5,7 +5,9 @@
 #include "summon_camera.h"
 #include "view.h"
 
-// The slot of every part of the effect
+// The summon Bahamut.
+
+// The slot of the parts of the effect, all but the lines of the charge
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -13,11 +15,12 @@ typedef struct {
     SVECTOR rot;
     s16 scale;
     s16 growth;
-    MATRIX* matrix; // where a halo stands
+    MATRIX* matrix; // of a halo: the place of the beam, pos.vz is how far along it
     s16 pad1C[2];
 } VahamutEffect;
 
-#define SCRATCH(type, offset) ((type*)(0x1F800000 + offset))
+// A place in the scratchpad; the offset is in bytes, that of getScratchAddr() in words.
+#define SCRATCH(type, offset) ((type*)(0x1F800000 + (offset)))
 
 extern VahamutEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView;

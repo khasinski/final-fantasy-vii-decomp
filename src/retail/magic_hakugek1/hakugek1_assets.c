@@ -7,22 +7,22 @@ u_long g_MagicTexture[] = {
 #include "magic_hakugek1/g_MagicTexture.inc"
 };
 
-s32 g_MagicBurstOuterModel[] = {
-#include "magic_hakugek1/g_MagicBurstOuterModel.inc"
+s32 g_MagicBurstDomeModel[] = {
+#include "magic_hakugek1/g_MagicBurstDomeModel.inc"
 };
 
-s32 g_MagicBurstOuterGlowModel[] = {
-#include "magic_hakugek1/g_MagicBurstOuterGlowModel.inc"
+s32 g_MagicBurstDomeGlowModel[] = {
+#include "magic_hakugek1/g_MagicBurstDomeGlowModel.inc"
 };
 
-s32 g_MagicBurstInnerModel[] = {
-#include "magic_hakugek1/g_MagicBurstInnerModel.inc"
+s32 g_MagicBurstRingModel[] = {
+#include "magic_hakugek1/g_MagicBurstRingModel.inc"
 };
 
 s32 g_Hakugek1ArcModel[] = {
 #include "magic_hakugek1/g_Hakugek1ArcModel.inc"
 };
 
-s32 g_MagicBurstInnerGlowModel[] = {
-#include "magic_hakugek1/g_MagicBurstInnerGlowModel.inc"
+s32 g_MagicBurstGroundGlowModel[] = {
+#include "magic_hakugek1/g_MagicBurstGroundGlowModel.inc"
 };

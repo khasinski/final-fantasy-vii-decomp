@@ -36,7 +36,7 @@ void MagicTifaHeavenTarget(void) {
         g_BattleModels[effect->target].rootRot.vx += effect->rotXVel;
         g_BattleModels[effect->target].rootRot.vz += effect->rotZVel;
         // The root has the layout of a BattleModelSub. Reached as rootRot of the BattleModel, it gives other code.
-        RotMatrixYXZ(&((BattleModelSub*)&g_BattleModels[effect->target].rootMatrix)->rot, &matrix);
+        RotMatrixYXZ(&MODEL_ROOT(g_BattleModels[effect->target])->rot, &matrix);
         offset.vx = g_MagicTargetCenter.vx - g_MagicTargetHome.vx;
         offset.vy = g_MagicTargetCenter.vy - g_MagicTargetHome.vy;
         offset.vz = g_MagicTargetCenter.vz - g_MagicTargetHome.vz;

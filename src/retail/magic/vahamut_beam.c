@@ -15,7 +15,6 @@ typedef struct {
 } MagicBeamWork;
 
 #define BEAM_LENGTH 15000
-#define MATRIX_WORK SCRATCH(MATRIX, 0)
 
 extern VECTOR g_MagicPillarScale;
 extern SVECTOR g_MagicPillarAngle;
@@ -34,6 +33,8 @@ extern VECTOR g_MagicBeamHeadScale;
 extern VECTOR g_MagicBeamScale;
 extern MagicBeamWork* g_MagicBeamWork;
 
+// The pillar of light above the dragon, which gets longer as it comes down, and a storm of clouds that turns and
+// flickers around its foot. Both fade.
 void MagicDrawPillar(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
     s32 fade;
@@ -45,19 +46,19 @@ void MagicDrawPillar(void) {
     g_MagicPillarScale.vy = height > 0x7FFF ? 0x7FFF : height;
     angle = effect->frame * 128;
     g_MagicPillarAngle.vy = angle;
-    RotMatrixYXZ(&g_MagicPillarAngle, MATRIX_WORK);
-    ScaleMatrix(MATRIX_WORK, &g_MagicPillarScale);
-    MATRIX_WORK->t[0] = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vx;
-    MATRIX_WORK->t[1] = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy + 2000;
-    MATRIX_WORK->t[2] = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz;
-    CompMatrix(&g_BattleWorldView.m, MATRIX_WORK, MATRIX_WORK);
-    SetRotMatrix(MATRIX_WORK);
-    SetTransMatrix(MATRIX_WORK);
+    RotMatrixYXZ(&g_MagicPillarAngle, SCRATCH_MATRIX);
+    ScaleMatrix(SCRATCH_MATRIX, &g_MagicPillarScale);
+    SCRATCH_MATRIX->t[0] = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vx;
+    SCRATCH_MATRIX->t[1] = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy + 2000;
+    SCRATCH_MATRIX->t[2] = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz;
+    CompMatrix(&g_BattleWorldView.m, SCRATCH_MATRIX, SCRATCH_MATRIX);
+    SetRotMatrix(SCRATCH_MATRIX);
+    SetTransMatrix(SCRATCH_MATRIX);
     SetFarColor(0, 0, 0);
     g_MagicPillar.color = fade;
     g_BattlePrim = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_BattlePrim);
-    MulMatrix0(&g_MagicView, &g_MagicStormMatrix, MATRIX_WORK);
-    SetRotMatrix(MATRIX_WORK);
+    MulMatrix0(&g_MagicView, &g_MagicStormMatrix, SCRATCH_MATRIX);
+    SetRotMatrix(SCRATCH_MATRIX);
     if (g_MagicStormFlicker) {
         g_MagicStorm.color = fade;
     } else {
@@ -69,11 +70,12 @@ void MagicDrawPillar(void) {
         if (++effect->frame >= 55) {
             effect->startFrame = EFFECT_DONE;
         }
-        effect->pos.vy += effect->rot.vy;
+        effect->pos.vy += effect->rot.vy; // nothing reads it
         RotMatrixY(-160, &g_MagicStormMatrix);
     }
 }
 
+// A halo that grows at one place of the beam and fades
 void MagicDrawHalo(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -141,6 +143,7 @@ void MagicDrawBeam(void) {
             g_MagicBeamWork->vector.vy = 0;
             g_MagicBeamWork->vector.vz = -BEAM_LENGTH;
             ApplyMatrixSV(&g_MagicBeamWork->view, &g_MagicBeamWork->vector, &g_MagicBeamWork->vector);
+            // Original bug: this place is seen from the camera already, and MagicDrawGlow applies g_MagicView again.
             child->pos.vx = g_MagicBeamWork->vector.vx + g_MagicBeamWork->view.t[0];
             child->pos.vy = g_MagicBeamWork->vector.vy + g_MagicBeamWork->view.t[1];
             child->pos.vz = g_MagicBeamWork->vector.vz + g_MagicBeamWork->view.t[2];
@@ -153,7 +156,7 @@ void MagicDrawBeam(void) {
     g_MagicBeamHeadPlace.t[2] = -reach + 1000;
     CompMatrix(&g_MagicBeamWork->view, &g_MagicBeamHeadPlace, &g_MagicBeamWork->matrix);
     ScaleMatrix(&g_MagicBeamWork->matrix, &g_MagicBeamHeadScale);
-    SetRotMatrix(&g_MagicBeamHeadPlace);
+    SetRotMatrix(&g_MagicBeamHeadPlace); // not the matrix that was scaled: the head faces the camera in full size
     SetTransMatrix(&g_MagicBeamWork->matrix);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicBeamHead, g_cDb->ot, 12, g_BattlePrim);

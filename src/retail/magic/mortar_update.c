@@ -1,12 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "white_fang.h"
+#include "mortar.h"
 
 extern s16 g_MagicArcWidths[5];
 
-// Flash on both claws, then a burst with splinters and arcs on either side of the target.
-void MagicUpdateFang(void) {
-    MagicFangEffect* effect = CURRENT_EFFECT;
-    MagicFangEffect* child;
+// A blast on each foot of the caster, then a burst with splinters and arcs on either side of the target.
+void MagicUpdateMortar(void) {
+    MagicMortarEffect* effect = CURRENT_EFFECT;
+    MagicMortarEffect* child;
     SVECTOR pos;
     SVECTOR rotation; // unused, like `matrix`: left over, MagicUpdateFlames in kaen2_ball.c throws flames with them
     MATRIX matrix;

@@ -11,8 +11,8 @@ static inline void BlendVertex(SVECTOR* out, SVECTOR* base, SVECTOR* delta, s32 
     out->vz = base->vz + ((delta->vz * weight) >> 12);
 }
 
-// Draws a model whose vertices are moved by a second pool of deltas. The rest is as in
-// model_prims_lit.c, with gouraud faces.
+// Draws a model whose vertices are moved by a second pool of deltas. The rest is as in model_prims_lit.c, but it also
+// draws the gouraud faces and knows MODEL_SEMI_TRANS.
 void* MagicAddMorphedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, u8* deltas, s32 weight) {
     ModelPrimPtr prim;
     s32 flag;
@@ -89,7 +89,7 @@ void* MagicAddMorphedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* b
                         PRIM_WORD(prim.ft3->r0) = rgb;
                     }
                 } else {
-                    // Not set here, unlike below.
+                    // An original bug: rgb is not set, unlike below. It has what is left on the stack.
                     PRIM_WORD(prim.ft3->r0) = MODEL_GREY(PRIM_POLY_FT3, rgb);
                 }
                 if (desc->flags & MODEL_SEMI_TRANS) {

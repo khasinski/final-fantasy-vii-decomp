@@ -4,7 +4,7 @@
 
 void MagicStartVariant(s32 targetMask, s32 caster, s32 variant);
 
-// The entry points of an overlay that has several forms of its attack.
+// The entry points of an overlay that has several attacks or forms of one.
 #ifdef MAGIC_VARIANT_DATA
 extern s32 g_MagicEntryData[];
 #define VARIANT(id)                                                                                                    \

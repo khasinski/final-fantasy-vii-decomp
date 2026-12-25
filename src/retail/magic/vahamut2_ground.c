@@ -9,7 +9,7 @@ extern ModelRenderDesc g_MagicGroundDesc;
 extern MATRIX g_MagicGroundMatrix;
 extern TurnWork* g_MagicGroundWork;
 
-// Gives a piece its way from the middle of the ground outwards. The far pieces follow later.
+// Gives a piece its way from the middle of the ground outwards. The pieces nearest to the dragon start first.
 #define START_PIECE(piece)                                                                                             \
     speed = rand() % 256 + 0x200;                                                                                      \
     piece->velocity.vx = (piece->pos.vx * speed) >> 12;                                                                \
@@ -65,7 +65,7 @@ void MagicBreakGround(void) {
     }
 }
 
-// Moves the pieces towards the camera and works out their matrices.
+// Moves the pieces along the beam, away from the dragon, and works out their matrices.
 void MagicMoveGroundPieces(MATRIX* view) {
     Vahamut2GroundPiece* piece = g_MagicGroundPieces;
     MATRIX* matrix = g_MagicGroundPieceMatrices;
@@ -77,7 +77,7 @@ void MagicMoveGroundPieces(MATRIX* view) {
                 piece->delay--;
             } else {
                 if (piece->pos.vz >= 25000) {
-                    // The piece is behind the camera: hide it.
+                    // Far enough: without a size the piece is not seen.
                     matrix->m[0][0] = matrix->m[0][1] = matrix->m[0][2] = matrix->m[1][0] = matrix->m[1][1] =
                         matrix->m[1][2] = matrix->m[2][0] = matrix->m[2][1] = matrix->m[2][2] = 0;
                     piece++;
@@ -105,8 +105,9 @@ void MagicMoveGroundPieces(MATRIX* view) {
     }
 }
 
-// The ground with the targets on it: it rises into space, stands there before Neo Bahamut, shakes, tilts and breaks
-// into its faces.
+// The ground with the targets on it. It rises, climbs to the sky, stands high above the land before Neo Bahamut and
+// shakes in the beam. Then it breaks into its faces while it tilts; the last pieces are seen small where the fall
+// begins.
 void MagicDrawGround(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -131,7 +132,7 @@ void MagicDrawGround(void) {
                 }
             } else {
                 frame -= CLIMB_FRAMES;
-                if (frame < SPACE_FRAMES) {
+                if (frame < SKY_FRAMES) {
                     if (frame == 0) {
                         g_MagicGroundMatrix.t[1] = 0;
                     }
@@ -152,8 +153,8 @@ void MagicDrawGround(void) {
             if (frame == 0) {
                 MagicBreakGround();
             }
-            if (frame < 30) {
-                t = (frame << 12) / 30;
+            if (frame < BREAK_FRAMES) {
+                t = (frame << 12) / BREAK_FRAMES;
                 g_MagicGroundWork->rotation.vx = -(t * 64) >> 12;
                 g_MagicGroundWork->rotation.vy = 0;
                 g_MagicGroundWork->rotation.vz = (t * 128) >> 12;
@@ -162,7 +163,7 @@ void MagicDrawGround(void) {
                 g_MagicGroundWork->matrix.t[1] = g_MagicGroundWork->matrix.t[2] = frame * 30;
                 CompMatrix(&g_MagicView, &g_MagicGroundWork->matrix, &g_MagicGroundWork->matrix);
             } else {
-                if (frame == 30) {
+                if (frame == BREAK_FRAMES) {
                     g_MagicGroundMatrix.m[0][0] = g_MagicGroundMatrix.m[1][1] = g_MagicGroundMatrix.m[2][2] = 0x100;
                     g_MagicGroundMatrix.t[0] = -FALL_WAY;
                     g_MagicGroundMatrix.t[1] = -FALL_HEIGHT;

@@ -17,7 +17,8 @@ void MagicGetVertexDeltas(s32* from, SVECTOR* to, SVECTOR* deltas) {
     }
 }
 
-// 0 is the model itself, 0x1000 the other one.
+// Writes the shape between the two into the model: a progress of 0 is the one it had when the deltas were taken,
+// 0x1000 the other one.
 void MagicMorphVertices(s32* model, SVECTOR* to, SVECTOR* deltas, s32 progress) {
     s32 count = MODEL_VERTEX_COUNT(model);
     s32 i;

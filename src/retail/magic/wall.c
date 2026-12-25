@@ -14,7 +14,7 @@ extern MagicBarrierEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicBarrier;
 extern ModelRenderDesc g_MagicEcho;
 
-// Makes the wall fainter for the weaker spells and places it.
+// Dims the wall by g_MagicBarrierFade as well and places it.
 #define PLACE_WALL()                                                                                                   \
     fade += ((0x1000 - fade) * g_MagicBarrierFade) >> 12;                                                              \
     RotMatrixYXZ(&effect->rotation, &matrix);                                                                          \
@@ -32,7 +32,7 @@ extern ModelRenderDesc g_MagicEcho;
     child->rotation = effect->rotation;                                                                                \
     child->pos = effect->pos
 
-// The barrier shrinks to its size, stays and fades.
+// The barrier shrinks to its size as it appears, stays and fades.
 void MagicDrawBarrier(void) {
     MagicBarrierEffect* effect = CURRENT_EFFECT;
     s32 frame;
@@ -71,7 +71,7 @@ void MagicDrawBarrier(void) {
     }
 }
 
-// Two of these close in after the barrier.
+// Two of these follow the barrier: they shrink all the time and fade out as they reach its size.
 void MagicDrawEcho(void) {
     MagicBarrierEffect* effect = CURRENT_EFFECT;
     s32 frame;

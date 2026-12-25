@@ -4,8 +4,9 @@
 #define FINS_START 10
 #define LAUNCH_FRAMES 20
 #define MISSILE_FRAMES 33
+#define FLIGHT_FRAMES 15 // to the target at full speed
 #define EXHAUST_PUFFS 12
-#define DUST_COUNT 10
+#define SPARK_COUNT 10
 #define BURST_PUFFS 16
 #define IMPACT_COUNT 3
 
@@ -26,8 +27,8 @@ void MagicDrawMissile(void) {
     SVECTOR step;
     s32 flag;
     s32 p;
-    MagicDarkEffect* effect = CURRENT_EFFECT;
-    TILE_1* tile;
+    MagicMissileEffect* effect = CURRENT_EFFECT;
+    TILE_1* spark;
     s32 otz;
     s16 index;
     s16 i;
@@ -87,24 +88,24 @@ void MagicDrawMissile(void) {
     if (!g_BattlePaused) {
         SetRotMatrix(&g_BattleWorldView.m);
         SetTransMatrix(&g_BattleWorldView.m);
-        for (i = 0; i < DUST_COUNT; i++) {
+        for (i = 0; i < SPARK_COUNT; i++) {
             spot.vx = pos.vx + rand() % 400 - 200;
             spot.vy = pos.vy + rand() % 400 - 200;
             spot.vz = pos.vz + rand() % 400 - 200;
-            tile = (TILE_1*)g_MagicPrimBuffer;
-            SetTile1(tile);
-            tile->code = PRIM_TILE_1 | PRIM_TRANS;
-            otz = RotTransPers(&spot, (s32*)&tile->x0, &p, &flag);
+            spark = g_MagicPrimBuffer;
+            SetTile1(spark);
+            spark->code = PRIM_TILE_1 | PRIM_TRANS;
+            otz = RotTransPers(&spot, (s32*)&spark->x0, &p, &flag);
             if (otz > 0) {
-                setRGB0(tile, 0x80, 0x40, 0x20);
-                AddPrim(&g_cDb->ot[otz >> 2], tile);
-                g_MagicPrimBuffer = tile + 1;
+                setRGB0(spark, 0x80, 0x40, 0x20);
+                AddPrim(&g_cDb->ot[otz >> 2], spark);
+                g_MagicPrimBuffer = spark + 1;
             }
         }
         if (effect->frame < LAUNCH_FRAMES) {
             effect->pos.vx += effect->velocity.vx >> 3;
-            effect->pos.vy += (effect->velocity.vy >> 3) + effect->rise;
-            effect->rise--;
+            effect->pos.vy += (effect->velocity.vy >> 3) + effect->drop;
+            effect->drop--;
             effect->pos.vz += effect->velocity.vz >> 3;
         }
         if (effect->frame >= LAUNCH_FRAMES) {
@@ -120,8 +121,8 @@ void MagicDrawMissile(void) {
 
 // Launches the missile; where it ends it explodes into puffs that fly in all directions.
 void MagicUpdatePath(void) {
-    MagicDarkEffect* effect = CURRENT_EFFECT;
-    MagicDarkEffect* child;
+    MagicMissileEffect* effect = CURRENT_EFFECT;
+    MagicMissileEffect* child;
     SVECTOR offset; // unused: left over, MagicUpdatePath in seed.c turns the place of its seeds in it
     SVECTOR velocity;
     SVECTOR rotation;
@@ -139,10 +140,10 @@ void MagicUpdatePath(void) {
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
         child->angle = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
-        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 15;
-        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / 15;
-        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 15;
-        child->rise = 20;
+        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_FRAMES;
+        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / FLIGHT_FRAMES;
+        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
+        child->drop = 20;
     }
     if (effect->frame == 35) {
         for (i = 0; i < BURST_PUFFS; i++) {
