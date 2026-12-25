@@ -29,10 +29,11 @@ void MagicDrawPebble(void) {
     }
 }
 
+// Six pebbles fly off to all sides, with the given vertical speed.
 void MagicSpawnPebbles(MagicRockEffect* rock, s16 speed) {
     MagicRockEffect* effect;
     s16 angle;
-    s16 radius;
+    s16 outward;
     s16 i;
 
     for (i = 0; i < 6; i++) {
@@ -40,10 +41,10 @@ void MagicSpawnPebbles(MagicRockEffect* rock, s16 speed) {
         effect->pos.vx = rock->pos.vx;
         effect->pos.vy = rock->pos.vy;
         effect->pos.vz = rock->pos.vz;
-        radius = rand() % 100 + 100;
+        outward = rand() % 100 + 100;
         angle = rand() % 4096;
-        effect->velocity.vx = (rcos(angle) * radius) >> 12;
-        effect->velocity.vz = (rsin(angle) * radius) >> 12;
+        effect->velocity.vx = (rcos(angle) * outward) >> 12;
+        effect->velocity.vz = (rsin(angle) * outward) >> 12;
         effect->velocity.vy = speed;
         effect->kind = rand() % 16;
     }

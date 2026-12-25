@@ -14707,7 +14707,7 @@
         "addresses": {
           ".text": "0x801b1be4",
           "MagicAddModelPrims": "0x801b1124",
-          "g_MagicBgPoly": "0x801edb78",
+          "g_MagicMaskPoly": "0x801edb78",
           "g_MagicClearTile": "0x801edb68",
           "g_MagicDrawArea": "0x801ee214",
           "g_MagicDrawEnv": "0x801ee1d4",
@@ -14970,7 +14970,7 @@
         "addresses": {
           ".text": "0x801b0b20",
           "MagicAddModelPrims": "0x801b0060",
-          "g_MagicBgPoly": "0x801e3f4c",
+          "g_MagicMaskPoly": "0x801e3f4c",
           "g_MagicClearTile": "0x801e3f3c",
           "g_MagicDrawArea": "0x801e40c4",
           "g_MagicDrawEnv": "0x801e4084",
@@ -24013,7 +24013,7 @@
         "addresses": {
           ".text": "0x801b1c30",
           "MagicAddModelPrims": "0x801b02e8",
-          "g_MagicBgPoly": "0x801ec4c0",
+          "g_MagicMaskPoly": "0x801ec4c0",
           "g_MagicClearTile": "0x801ec4b0",
           "g_MagicDrawArea": "0x801ed168",
           "g_MagicDrawEnv": "0x801ed128",
@@ -26016,7 +26016,7 @@
           "g_MagicCaster": "0x801dc89c",
           "g_MagicCasterForward": "0x801b8864",
           "g_MagicEndFrame": "0x801dc8a0",
-          "g_MagicHeldCount": "0x801dc8b8",
+          "g_MagicMissCount": "0x801dc8b8",
           "g_MagicHitCount": "0x801dc8b4",
           "g_MagicMatraTargets": "0x801de05c",
           "g_MagicMissileSize": "0x801dc8b0",
@@ -26256,7 +26256,7 @@
           "g_MagicMissile": "0x801c99bc",
           "g_MagicMissileScale": "0x801c99ac",
           "g_MagicPrimBuffer": "0x801e19e8",
-          "g_MagicSmoke": "0x801c99d8"
+          "g_MagicTail": "0x801c99d8"
         }
       }
     },
@@ -28948,7 +28948,7 @@
           "MagicUpdateBolt": "0x801b058c",
           "g_MagicCaster": "0x801d268c",
           "g_MagicEndFrame": "0x801d2690",
-          "g_MagicHeldCount": "0x801d26a8",
+          "g_MagicMissCount": "0x801d26a8",
           "g_MagicHitCount": "0x801d26a4",
           "g_MagicMissiles": "0x801d26ac",
           "g_MagicOrigin": "0x801d2694",
@@ -28981,7 +28981,7 @@
           "MagicProjectTube": "0x801b11c0",
           "MagicRotateAboutAxis": "0x801b0184",
           "g_MagicCaster": "0x801d268c",
-          "g_MagicHeldCount": "0x801d26a8",
+          "g_MagicMissCount": "0x801d26a8",
           "g_MagicHitCount": "0x801d26a4",
           "g_MagicMissiles": "0x801d26ac",
           "g_MagicOriginSize": "0x801d269c",
@@ -29491,7 +29491,7 @@
           "g_MagicMissile": "0x801d4824",
           "g_MagicMissileScale": "0x801d4814",
           "g_MagicPrimBuffer": "0x801ec850",
-          "g_MagicSmoke": "0x801d4840"
+          "g_MagicTail": "0x801d4840"
         }
       }
     },
@@ -31820,7 +31820,7 @@
         "addresses": {
           ".text": "0x801b1ca8",
           "MagicAddModelPrims": "0x801b0080",
-          "g_MagicBgPoly": "0x801cc718",
+          "g_MagicMaskPoly": "0x801cc718",
           "g_MagicClearTile": "0x801cc708",
           "g_MagicDrawArea": "0x801cc8cc",
           "g_MagicDrawEnv": "0x801cc88c",
@@ -33090,7 +33090,7 @@
           ".text": "0x801b2d88",
           "MagicAddModelPrims": "0x801b0068",
           "g_MagicAngles": "0x801d35b4",
-          "g_MagicBgPoly": "0x801d3854",
+          "g_MagicMaskPoly": "0x801d3854",
           "g_MagicClearTile": "0x801d387c",
           "g_MagicDrawArea": "0x801d3a48",
           "g_MagicDrawEnv": "0x801d3a08",
@@ -33643,7 +33643,7 @@
         "addresses": {
           ".text": "0x801b1c0c",
           "MagicAddModelPrims": "0x801b114c",
-          "g_MagicBgPoly": "0x801ed900",
+          "g_MagicMaskPoly": "0x801ed900",
           "g_MagicClearTile": "0x801ed8f0",
           "g_MagicDrawArea": "0x801eddd4",
           "g_MagicDrawEnv": "0x801edd94",
@@ -34384,7 +34384,7 @@
         "addresses": {
           ".text": "0x801b0c44",
           "MagicAddModelPrims": "0x801b0184",
-          "g_MagicBgPoly": "0x801eee40",
+          "g_MagicMaskPoly": "0x801eee40",
           "g_MagicClearTile": "0x801eee30",
           "g_MagicDrawArea": "0x801ef4ec",
           "g_MagicDrawEnv": "0x801ef4ac",

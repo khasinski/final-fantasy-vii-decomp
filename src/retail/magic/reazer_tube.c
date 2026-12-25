@@ -1,12 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "reazer.h"
-#include "effect_prims.h"
 
 // Adds the four sides between the last two rings of corners.
 void MagicAddTube(MagicTubeWork* work, s32 step, s32 steps, s32 reverse) {
     POLY_G4* poly;
-    u32 near;
-    u32 far;
+    u32 near; // the colour at the last ring
+    u32 far;  // ... and at the one before it
     s32 otz;
     s32 i;
 

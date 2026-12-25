@@ -4,7 +4,7 @@
 #include "effect.h"
 #include "hit_draw.h"
 
-// The attack or one of its missiles.
+// One layout for the tasks of the attack: itself, its missiles, the whirl, the blast and the debris.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -12,8 +12,8 @@ typedef struct {
     SVECTOR velocity; // of the attack: where the target is
     s16 yaw;
     s16 pad16;
-    s16 picture; // of the debris and the dust
-    s16 lift;  // of a missile that leaves the tube
+    s16 picture; // of the debris; also set for the whirl and its dust, which do not read it
+    s16 drop; // of a missile that leaves the tube: added to vy, so it sinks
     s16 target;
     s16 caster;
 } MagicMissileEffect;

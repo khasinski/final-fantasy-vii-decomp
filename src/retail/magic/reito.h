@@ -18,6 +18,7 @@ typedef struct {
 
 #define SHARD_COUNT 80
 #define FALL_FRAME 30
+#define FLIGHT_FRAMES 8 // of a bolt, the same as in mgbeam.h
 
 extern MagicFreezeEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicHeading; // from the caster to the target

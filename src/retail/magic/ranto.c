@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
+// Big Brawl: Cid hits eight times, each time from another place.
 #define ROUND_COUNT 8
 
 typedef struct {
@@ -17,8 +18,8 @@ extern SpriteAnim g_MagicDustFrames;
 extern SpriteRenderDesc g_MagicDust;
 extern s16 g_MagicRound;
 extern s16 g_MagicRoundFrames[ROUND_COUNT];
-extern s16 g_MagicTargets;
-extern SVECTOR g_MagicCenter;
+extern s16 g_MagicTargets; // never read
+extern SVECTOR g_MagicCenter; // of the targets
 
 void MagicDrawDust(void) {
     MagicDashEffect* effect = CURRENT_EFFECT;
@@ -36,7 +37,8 @@ void MagicDrawDust(void) {
     }
 }
 
-// The caster is put beside a target, anywhere around it, before every hit.
+// The caster is put beside a target, anywhere around it, for every hit. Meanwhile dust flies up from its place and from
+// all around the center.
 void MagicUpdateDash(void) {
     MagicDashEffect* effect = CURRENT_EFFECT;
     MagicDashEffect* dust;
@@ -72,7 +74,7 @@ void MagicUpdateDash(void) {
         event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
         event->target = target;
         event->u.hit = g_MagicRound;
-        BattlePlaySoundAtActor(0x15A, target, 0);
+        BattlePlaySoundAtActor(SFX_SPEAR_CRIT, target, 0);
         g_MagicRound++;
     }
     if (effect->frame >= 31 && effect->frame < 71) {

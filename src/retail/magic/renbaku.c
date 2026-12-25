@@ -3,6 +3,7 @@
 
 #define PUFF_COUNT 311
 #define PUFFS_PER_FRAME 4
+#define PUFF_FRAMES 8 // the pictures of g_MagicPuff
 #define FLIGHT_SPEED 249
 
 typedef struct {
@@ -11,11 +12,11 @@ typedef struct {
     SVECTOR pos;
     s16 angle;
     s16 spin;
-    s16 radius;
-    s16 width;
-    s16 size;
+    s16 radius; // the puffs appear in a cube round the blast
+    s16 width;  // twice the radius
+    s16 size;   // of a puff, before the random factor
     s16 pad16;
-    s16 firstPuff; // of the whole effect: how far it sways, by 8
+    s16 firstPuff; // of the blast: an eighth of how far it sways
     s16 pad1A[3];
 } MagicBlastEffect;
 
@@ -30,7 +31,7 @@ extern VECTOR g_MagicFromCamera;
 extern VECTOR g_MagicSideways;
 extern VECTOR g_MagicPathStep;
 
-// The puffs are drawn towards the point that moves.
+// The puffs of one frame. Each frame takes them 1/32 of the way to the blast, which moves on.
 void MagicDrawPuffs(void) {
     MagicBlastEffect* effect = CURRENT_EFFECT;
     VECTOR direction;
@@ -57,7 +58,7 @@ void MagicDrawPuffs(void) {
             index = 0;
         }
     }
-    if (effect->frame >= 7) {
+    if (effect->frame >= PUFF_FRAMES - 1) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -65,6 +66,7 @@ void MagicDrawPuffs(void) {
     }
 }
 
+// The blast itself is not drawn: it swings from side to side of the path and leaves puffs behind.
 void MagicUpdateBlasts(void) {
     MagicBlastEffect* effect;
     MagicBlastEffect* puffs;

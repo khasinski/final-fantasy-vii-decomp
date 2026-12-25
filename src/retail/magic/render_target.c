@@ -5,7 +5,9 @@
 
 extern ModelRenderDesc g_MagicStageModel;
 extern TILE g_MagicClearTile;
-extern POLY_FT4 g_MagicBgPoly;
+// Drawn last, over the whole picture, with the same texel everywhere. MagicRenderStageToRect of kujata does this with
+// triangles and says why.
+extern POLY_FT4 g_MagicMaskPoly;
 extern DR_ENV g_MagicDrawEnv;
 extern DR_AREA g_MagicDrawArea;
 extern DR_OFFSET g_MagicDrawOffset;
@@ -20,9 +22,9 @@ void MagicRenderStageToRect(MATRIX* mat, RECT* rect) {
     SetDrawEnv(&g_MagicDrawEnv, &g_db[g_dbIndex ^ 1].draw);
     AddPrim(&g_cDb->otFront[1], &g_MagicDrawEnv);
 
-    g_MagicBgPoly.x1 = g_MagicBgPoly.x3 = rect->w;
-    g_MagicBgPoly.y2 = g_MagicBgPoly.y3 = rect->h;
-    AddPrim(&g_cDb->otFront[1], &g_MagicBgPoly);
+    g_MagicMaskPoly.x1 = g_MagicMaskPoly.x3 = rect->w;
+    g_MagicMaskPoly.y2 = g_MagicMaskPoly.y3 = rect->h;
+    AddPrim(&g_cDb->otFront[1], &g_MagicMaskPoly);
 
     ReadGeomOffset(&ox, &oy);
     SetGeomOffset(rect->w / 2, rect->h / 2);
@@ -30,7 +32,7 @@ void MagicRenderStageToRect(MATRIX* mat, RECT* rect) {
     SetTransMatrix(mat);
 
     g_MagicStageModel.model = g_BattleStageFirstPart;
-#ifdef RENDER_STAGE_FADE
+#ifdef RENDER_STAGE_FADE // alex: with the tint that the stage has at the moment
     SetFarColor(g_BattleStageTint.color.r, g_BattleStageTint.color.g, g_BattleStageTint.color.b);
     g_MagicStageModel.color = g_BattleStageTint.level;
 #endif

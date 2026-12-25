@@ -11,14 +11,14 @@ typedef struct {
     s16 pad06;
     SVECTOR pos;
     SVECTOR rotation; // the way it flies
-    s16 speed;
+    s16 speed;        // in sixteenths
     s16 scale;
-    s16 spin;
+    s16 spin; // added to rotation.vx in each frame
     s16 pad1E;
 } MagicSparkleEffect;
 
 extern MagicSparkleEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicDirection;
+extern SVECTOR g_MagicDirection; // the rotation of the next sparkle
 extern s32 g_MagicSparkleCount; // in a ring
 extern s32 g_MagicTargetCount;
 

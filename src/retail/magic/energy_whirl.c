@@ -16,7 +16,7 @@ void MagicDrawWhirl(void) {
     MATRIX world;
     MATRIX view;
     SVECTOR rotation;
-    SVECTOR tail; // unused, like the two below: left over, MagicDrawMissile in missile_draw.c has them for its smoke
+    SVECTOR tail; // unused, like the two below: left over, MagicDrawMissile in missile_draw.c has them for its tail
     SVECTOR puff;
     SVECTOR step;
     VECTOR scale;

@@ -20,22 +20,23 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     s16 angle;
-    s16 size; // of the smoke: how far it spreads
-    s16 growth; // of the smoke: twice as much; of the raising: how many extra lights there are
-    s16 speed; // of a ring: its height
-    s16 rise; // of a ring: how fast it gets flat
+    s16 size;   // of a picture or a ring: its scale; of a task that starts things: how far they spread
+    s16 growth; // of a ring: of its size; of MagicSpawnVapour: twice the size; of Arise: extra lights a frame
+    s16 speed;  // of vapour and lights: down; of a ring: its height
+    s16 drop;   // in a frame: how far the angel sinks, or how much flatter a ring gets
     s16 pad16[5];
 } MagicRaiseEffect;
 
-// The raising, in frames. The battle grows dark, the target comes into sight, and the others come back at the end.
-#define RAISE_FRAMES 75
+// Arise and Angel Whisper, in frames. The battle grows dark, the target comes into sight, and the others come back at
+// the end.
+#define ARISE_FRAMES 75
 #define FADE_OUT_FRAMES 10
 #define TARGET_FADE_START 38
 #define TARGET_FADE_END 57
 #define FADE_IN_START 67
 
 #define VARIANT_CLUT getClut(112, 485)
-#define RAISE_SOUND 0x1A7
+#define ARISE_SOUND 0x1A7
 
 extern MagicRaiseEffect g_BattleEffectSlots[];
 extern s32 g_MagicEntryData[];
@@ -45,9 +46,9 @@ extern BattleSpriteDesc g_MagicVapour;
 extern SpriteRenderDesc g_MagicLight;
 extern s32 g_MagicTargets;
 extern s32 g_MagicTarget;
-extern s32 g_MagicVariant; // 1: the smoke has another colour and the angel comes from above
-extern MagicSavedLook g_MagicSavedLooks[10];
-
+// 1: the smoke of Raise has another colour, and the angel of Arise comes down from above if there is one target
+extern s32 g_MagicVariant;
+extern MagicSavedLook g_MagicSavedLooks[NUM_BATTLE_ACTOR];
 
 void MagicStartRaise(s32 targets, s32 caster);
 void MagicStartArise(s32 targets, s32 caster);
@@ -122,6 +123,8 @@ void MagicDrawVapour(void) {
     }
 }
 
+// The angel of Raise comes down and goes up again. This task and the two that start the smoke and the vapour do not
+// check for a pause, unlike the others.
 void MagicUpdateRaiseModel(void) {
     MagicRaiseEffect* effect = CURRENT_EFFECT;
     BattleEvent* event;
@@ -135,10 +138,10 @@ void MagicUpdateRaiseModel(void) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
     }
     if (effect->frame >= 2 && effect->frame < 17) {
-        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy += effect->rise;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy += effect->drop;
     }
     if (effect->frame >= 33 && effect->frame < 48) {
-        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy -= effect->rise;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy -= effect->drop;
     }
     if (effect->frame == 40) {
         HIT_TARGETS();
@@ -149,7 +152,7 @@ void MagicUpdateRaiseModel(void) {
     effect->frame++;
 }
 
-// Smoke in a ring for a whole group.
+// Smoke that flies up and out from the middle to all sides, for a whole group.
 void MagicSpawnSmoke(void) {
     MagicRaiseEffect* effect = CURRENT_EFFECT;
     MagicSmokeEffect* smoke;
@@ -185,6 +188,7 @@ void MagicSpawnSmoke(void) {
     effect->frame++;
 }
 
+// Vapour that sinks from above the head, for a single target.
 void MagicSpawnVapour(void) {
     MagicRaiseEffect* effect = CURRENT_EFFECT;
     MagicRaiseEffect* child;
@@ -252,7 +256,7 @@ void MagicBeginRaise(void) {
     }
     effect->pos.vy -= 0x2A0;
     effect->angle = (g_BattleModels[g_MagicCaster].rootRot.vy + 0x800) & 0xFFF;
-    effect->rise = 42;
+    effect->drop = 42;
 }
 
 void MagicStartRaise(s32 targets, s32 caster) {
@@ -263,6 +267,7 @@ void MagicStartRaise(s32 targets, s32 caster) {
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x17E);
 }
 
+// The angel of Arise goes only one way, up or down, at half its speed at first.
 void MagicUpdateAngel(void) {
     MagicRaiseEffect* effect;
     BattleEvent* event;
@@ -279,9 +284,9 @@ void MagicUpdateAngel(void) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
     }
     if (effect->frame >= 2 && effect->frame < 16) {
-        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy += effect->rise >> 1;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy += effect->drop >> 1;
     } else if (effect->frame >= 16) {
-        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy += effect->rise;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy += effect->drop;
     }
     if (effect->frame >= 42) {
         effect->startFrame = EFFECT_DONE;
@@ -347,11 +352,11 @@ void MagicDrawRing(void) {
     }
     if (!g_BattlePaused) {
         effect->size += effect->growth;
-        effect->speed -= effect->rise;
+        effect->speed -= effect->drop;
         if (effect->speed < 0) {
             effect->speed = 0;
         }
-        effect->rise -= effect->rise >> 4;
+        effect->drop -= effect->drop >> 4;
         effect->frame++;
     }
 }
@@ -408,7 +413,7 @@ void MagicFadeOthers(void) {
         level = 0x1000;
     }
     g_BattleStageTint.level = level;
-    if (effect->frame >= RAISE_FRAMES) {
+    if (effect->frame >= ARISE_FRAMES) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             g_BattleModels[i].specialFlags &= ~BATTLE_MODEL_NO_CURSOR;
             g_BattleModels[i].blendAlpha = g_MagicSavedLooks[i].blendAlpha;
@@ -431,9 +436,10 @@ void MagicFadeOthers(void) {
     child->size = scale >> 1;                                                                                          \
     child->growth = scale / 8;                                                                                         \
     child->speed = scale / 3 * 2;                                                                                      \
-    child->rise = child->speed / 8
+    child->drop = child->speed / 8
 
-void MagicUpdateRaise(void) {
+// Rings widen on the ground, and lights and the angel rise from there.
+void MagicUpdateArise(void) {
     MagicRaiseEffect* effect;
     MagicRaiseEffect* child;
     s32 scale;
@@ -469,19 +475,19 @@ void MagicUpdateRaise(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAngel)];
         child->pos = effect->pos;
         child->angle = effect->angle;
-        child->rise = -80;
+        child->drop = -80;
     }
     if (effect->frame == 60) {
         HIT_TARGETS();
     }
-    if (effect->frame >= RAISE_FRAMES) {
+    if (effect->frame >= ARISE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
 }
 
-// The angel comes down from above here.
-void MagicUpdateRaiseOther(void) {
+// The same upside down for a single target: all of it starts above the target, and the lights and the angel sink.
+void MagicUpdateAngelWhisper(void) {
     MagicRaiseEffect* effect;
     MagicRaiseEffect* child;
     s32 scale;
@@ -518,12 +524,12 @@ void MagicUpdateRaiseOther(void) {
         child->pos = effect->pos;
         child->pos.vy += 0x200;
         child->angle = effect->angle;
-        child->rise = 60;
+        child->drop = 60;
     }
     if (effect->frame == 60) {
         HIT_TARGETS();
     }
-    if (effect->frame >= RAISE_FRAMES) {
+    if (effect->frame >= ARISE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -546,27 +552,27 @@ void MagicBeginArise(void) {
     effect->startFrame = EFFECT_DONE;
     if (count == 1) {
         if (g_MagicVariant) {
-            effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRaiseOther)];
+            effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAngelWhisper)];
             BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &effect->pos);
             effect->pos.vy = g_BattleModels[g_MagicTarget].rootTrans.vy - 0xA00;
-            BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), RAISE_SOUND);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), ARISE_SOUND);
         } else {
-            effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRaise)];
+            effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateArise)];
             BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &effect->pos);
             effect->pos.vy = g_BattleModels[g_MagicTarget].rootTrans.vy;
-            BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), RAISE_SOUND);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), ARISE_SOUND);
         }
         effect->angle = g_BattleModels[g_MagicTarget].rootRot.vy;
         effect->size = 700;
         effect->growth = 0;
     } else {
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRaise)];
+        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateArise)];
         BattleEntityGetCenter(g_MagicTargets, &effect->pos);
         effect->pos.vy = g_BattleModels[g_MagicCaster].rootTrans.vy;
         effect->angle = g_BattleModels[g_MagicCaster].rootRot.vy;
         effect->size = 1400;
         effect->growth = 1;
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), RAISE_SOUND);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), ARISE_SOUND);
     }
     BattleEffectRegister(MagicFadeOthers);
 }

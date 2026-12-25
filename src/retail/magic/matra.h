@@ -51,7 +51,7 @@ typedef struct {
     s32 acceleration;
     s32 swingGrowth;
     s32 distance; // to the goal, squared
-    s32 held; // of Reazer: frames since the bolt was made to linger
+    s32 missed; // of Reazer: frames since the bolt flew past the target
     s32 pad1C[2];
     SVECTOR pos;
     SVECTOR goal; // pad holds the radius of the target
@@ -83,7 +83,7 @@ extern SVECTOR g_MagicOrigin;
 extern s16 g_MagicOriginSize;
 extern s16 g_MagicMissileSize;
 extern s16 g_MagicHitCount; // these two are only cleared here, Reazer counts with them
-extern s16 g_MagicHeldCount;
+extern s16 g_MagicMissCount;
 extern MagicMissile g_MagicMissiles[MISSILE_COUNT];
 extern MagicMatraTarget g_MagicMatraTargets[NUM_ENEMY];
 extern s32 g_MagicOrder[NUM_ENEMY];

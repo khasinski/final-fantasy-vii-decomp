@@ -1,7 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "reazer.h"
 
-// One bolt of light: it leaves in an arc, aims at the target and homes in with a swing, and drags a tube behind it.
+// One bolt of light: it leaves the caster in an arc, aims at a random point about the target and homes in with a swing,
+// and drags a tube behind it.
 void MagicUpdateBolt(void) {
     MagicMatraEffect* effect = CURRENT_EFFECT;
     MagicTubeWork* work = TUBE_WORK;
@@ -16,9 +17,9 @@ void MagicUpdateBolt(void) {
     VECTOR unused3; // the original reserves this space
     MATRIX matrix;
     s16 state;
-    s32 moved;
+    s32 moved; // then the number of pieces of the tube
     s32 write; // or an angle, or a distance
-    s32 read;  // or a part of the swing
+    s32 read;  // or the present swing, or a lot
     s32 n;
     s32 i;
 
@@ -35,16 +36,16 @@ void MagicUpdateBolt(void) {
         missile->swing = g_MagicOriginSize + (g_MagicOriginSize >> 1);
         // fall through
     case MISSILE_SPREAD:
-        step.vx = (missile->speed * missile->side.vx) >> 12;
-        step.vy = (missile->speed * missile->side.vy) >> 12;
-        step.vz = (missile->speed * missile->side.vz) >> 12;
+        step.vx = FIXED_MUL(missile->speed, missile->side.vx);
+        step.vy = FIXED_MUL(missile->speed, missile->side.vy);
+        step.vz = FIXED_MUL(missile->speed, missile->side.vz);
         missile->pos.vx += step.vx;
         missile->pos.vy += step.vy;
         missile->pos.vz += step.vz;
-        read = (rsin((frame + 1) * 256) * missile->swing) >> 12;
-        head.vx = missile->pos.vx + ((read * -missile->direction.vx) >> 12);
-        head.vy = missile->pos.vy + ((read * -missile->direction.vy) >> 12);
-        head.vz = missile->pos.vz + ((read * -missile->direction.vz) >> 12);
+        read = FIXED_MUL(rsin((frame + 1) * 256), missile->swing);
+        head.vx = missile->pos.vx + FIXED_MUL(read, -missile->direction.vx);
+        head.vy = missile->pos.vy + FIXED_MUL(read, -missile->direction.vy);
+        head.vz = missile->pos.vz + FIXED_MUL(read, -missile->direction.vz);
         moved = 1;
         if (frame == 7) {
             missile->state = MISSILE_AIM;
@@ -55,7 +56,7 @@ void MagicUpdateBolt(void) {
         missile->speed = 507;
         missile->acceleration = rand() % 14 + 12;
         missile->swingGrowth = rand() % 8 + 8;
-        missile->held = 0;
+        missile->missed = 0;
         missile->aim.vx = missile->goal.vx - missile->pos.vx;
         missile->aim.vy = missile->goal.vy - missile->pos.vy;
         missile->aim.vz = missile->goal.vz - missile->pos.vz;
@@ -69,24 +70,24 @@ void MagicUpdateBolt(void) {
         missile->aim.pad = rand() % 8 + 4;
         // fall through
     case MISSILE_HOME:
-        step.vx = (missile->speed * missile->aim.vx) >> 12;
-        step.vy = (missile->speed * missile->aim.vy) >> 12;
-        step.vz = (missile->speed * missile->aim.vz) >> 12;
+        step.vx = FIXED_MUL(missile->speed, missile->aim.vx);
+        step.vy = FIXED_MUL(missile->speed, missile->aim.vy);
+        step.vz = FIXED_MUL(missile->speed, missile->aim.vz);
         missile->pos.vx += step.vx;
         missile->pos.vy += step.vy;
         missile->pos.vz += step.vz;
-        read = (rsin(missile->direction.pad) * missile->swing) >> 12;
-        head.vx = missile->pos.vx + ((read * missile->side.vx) >> 12);
-        head.vy = missile->pos.vy + ((read * missile->side.vy) >> 12);
-        head.vz = missile->pos.vz + ((read * missile->side.vz) >> 12);
+        read = FIXED_MUL(rsin(missile->direction.pad), missile->swing);
+        head.vx = missile->pos.vx + FIXED_MUL(read, missile->side.vx);
+        head.vy = missile->pos.vy + FIXED_MUL(read, missile->side.vy);
+        head.vz = missile->pos.vz + FIXED_MUL(read, missile->side.vz);
         moved = 1;
         missile->speed += missile->acceleration;
         missile->swing += missile->swingGrowth;
         missile->direction.pad += missile->side.pad;
         missile->side.pad -= missile->aim.pad;
-        if (missile->held) {
-            missile->held++;
-            if (missile->held >= 12) {
+        if (missile->missed) {
+            missile->missed++;
+            if (missile->missed >= 12) {
                 missile->state = MISSILE_HIT;
             }
             break;
@@ -97,16 +98,18 @@ void MagicUpdateBolt(void) {
         write = VectorNormal(&axis, &axis);
         if (write < missile->reach || missile->distance < write) {
             g_MagicHitCount++;
-            if (g_MagicHeldCount < 4) {
+            // Some bolts fly on past the goal for 11 frames, faster, and end without a blast: one in 16 and at most
+            // four, or one in four without a limit when the caster is the target.
+            if (g_MagicMissCount < 4) {
                 if (g_MagicTarget == g_MagicCaster) {
                     read = rand() % 4;
-                    g_MagicHeldCount = 0;
+                    g_MagicMissCount = 0;
                 } else {
                     read = rand() % 16;
                 }
                 if (read == 2) {
-                    missile->held = 1;
-                    g_MagicHeldCount++;
+                    missile->missed = 1;
+                    g_MagicMissCount++;
                     missile->acceleration *= 2;
                     break;
                 }
@@ -119,7 +122,7 @@ void MagicUpdateBolt(void) {
     case MISSILE_HIT:
         missile->state = MISSILE_FADE;
         missile->speed = frame;
-        if (missile->held == 0) {
+        if (missile->missed == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];
             child->pos = missile->hit;
             child->size = (missile->goal.pad << 12) / 300;

@@ -9,7 +9,7 @@
 // the direction when the caster is ready.
 void MagicStart(s32 targetMask, s32 caster) {
     MagicHadoEffect* effect;
-    VECTOR forward; // unused, like `direction`: left over, MagicStart in hado_start.c aims its burst with them
+    VECTOR forward; // unused, like `direction`: left over, MagicStart in hado_start.c aims with them
     SVECTOR direction;
 
     BattleEffectRegister(MagicFlipPage);

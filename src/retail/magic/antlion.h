@@ -63,7 +63,7 @@ typedef struct {
 
 extern ModelRenderDesc g_MagicStageModel;
 extern TILE g_MagicClearTile;
-extern POLY_FT4 g_MagicBgPoly;
+extern POLY_FT4 g_MagicMaskPoly;
 extern AntlionPitMesh* g_MagicPitMesh;
 extern SVECTOR g_MagicVortexRot0;
 extern SVECTOR g_MagicVortexRot1;

@@ -5,7 +5,7 @@
 #define MISSILE_COUNT 12
 #define MISSILE_TRAIL 24
 #define MISSILE_UNUSED 8
-#define TUBE_SHORT
+#define TUBE_SHORT // MagicTubeWork has no pad70
 #include "matra.h"
 
 extern s32 g_MagicTarget;

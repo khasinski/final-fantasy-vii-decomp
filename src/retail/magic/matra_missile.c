@@ -74,7 +74,7 @@ void MagicUpdateMissile(void) {
         missile->speed = 603;
         missile->acceleration = rand() % 14 + 16;
         missile->swingGrowth = rand() % 12 + 12;
-        missile->held = 0;
+        missile->missed = 0;
         missile->aim.vx = missile->goal.vx - missile->pos.vx;
         missile->aim.vy = missile->goal.vy - missile->pos.vy;
         missile->aim.vz = missile->goal.vz - missile->pos.vz;

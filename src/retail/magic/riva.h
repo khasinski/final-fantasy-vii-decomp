@@ -4,8 +4,8 @@
 #include "effect.h"
 #include "view.h"
 
-// Leviathan (Riva): a sphere of water bursts and the summon appears, it rises on a wave, and a
-// tidal wave rolls over the targets.
+// Leviathan (Riva): a sphere of water bursts and the summon appears, a wave rises behind it and
+// swallows it, and a tidal wave rolls over the targets.
 
 // Phases of the summon, in frames. MagicUpdateRiva walks through them.
 #define GATHER_LENGTH 60
@@ -23,8 +23,8 @@
 #define SPHERE_FACE_MAX 300
 #define DROPLET_LIFETIME 15
 #define SPLASH_COUNT 300
-#define PULSE_FRONT_FRAMES 135
-#define PULSE_LIFETIME 182
+#define SEA_FRONT_FRAMES 135 // until the tidal wave comes
+#define SEA_LIFETIME 182
 #define TIDAL_FADE_FRAME 47
 #define TIDAL_LIFETIME 62
 #define TIDAL_VERTEX_COUNT 480

@@ -174,7 +174,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicEndFrame = 0;
     g_MagicMissileSize = 0x400;
     g_MagicHitCount = 0;
-    g_MagicHeldCount = 0;
+    g_MagicMissCount = 0;
     g_MagicPhase = MATRA_NEW_ORDER;
     rotation.vx = 0;
     rotation.vy = MODEL_ROTATION(caster)->vy;

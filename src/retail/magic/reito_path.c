@@ -1,9 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "reito.h"
 
-#define BEAMS 3
+#define BOLTS_PER_FRAME 3
 
-// Shoots three spiralling beams per frame at the target, then freezes it.
+// Three bolts leave the muzzle every frame, each time turned further, so that they fly in spirals. The ice
+// begins to grow at the target just before the last ones leave.
 void MagicUpdatePath(void) {
     MagicFreezeEffect* effect = CURRENT_EFFECT;
     MagicFreezeEffect* child;
@@ -37,13 +38,13 @@ void MagicUpdatePath(void) {
             g_MagicHeading.t[2] = effect->pos.vz;
             SetRotMatrix(&g_MagicHeading);
             SetTransMatrix(&g_MagicHeading);
-            velocity.vx = (effect->velocity.vx - effect->pos.vx) / 8;
-            velocity.vy = (effect->velocity.vy - effect->pos.vy) / 8;
-            velocity.vz = (effect->velocity.vz - effect->pos.vz) / 8;
-            for (i = 0; i < BEAMS; i++) {
+            velocity.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_FRAMES;
+            velocity.vy = (effect->velocity.vy - effect->pos.vy) / FLIGHT_FRAMES;
+            velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
+            for (i = 0; i < BOLTS_PER_FRAME; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBolt)];
-                offset.vx = (rcos(effect->frame * 0x200 + i * 0x555) * 80) >> 12;
-                offset.vy = (rsin(effect->frame * 0x200 + i * 0x555) * 80) >> 12;
+                offset.vx = (rcos(effect->frame * 0x200 + i * (0x1000 / BOLTS_PER_FRAME)) * 80) >> 12;
+                offset.vy = (rsin(effect->frame * 0x200 + i * (0x1000 / BOLTS_PER_FRAME)) * 80) >> 12;
                 offset.vz = rand() % 100 - 50;
                 RotTransSV(&offset, &child->pos, &flag);
                 child->velocity.vx = velocity.vx;
