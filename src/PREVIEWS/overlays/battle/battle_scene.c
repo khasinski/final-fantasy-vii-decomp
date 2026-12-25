@@ -62,7 +62,7 @@ static void BattleDrawStage(void);
 static void BattleDrawScrollingStagePart(u8 bone, s32 step, s16 initial, s16 reset);
 static void BattleUpdateStageJolt(void);
 static void BattleUpdateStageBob(s32 index);
-static void BattleDrawStagePart(s32 index, OT_TYPE* ot, s32 depth, s32 flags);
+static void BattleDrawStagePart(s32 index, OT_TYPE* ot, s32 otLen, s32 flags);
 static void BattleDrawParty(void);
 static void BattleDrawEnemies(void);
 static void BattleUpdateModelMatrixesWithSelfAndParent(s32 actor);
@@ -503,7 +503,8 @@ static void BattleEnemyPlayInitAnims(void) {
 }
 
 static void BattleResetDisplay(void) {
-    BattleInitDisplay(320, 240, g_BattleProjection, g_BattleBackgroundR, g_BattleBackgroundG, g_BattleBackgroundB);
+    BattleInitDisplay(BATTLE_SCREEN_WIDTH, 240, g_BattleProjection, g_BattleBackgroundR, g_BattleBackgroundG,
+                      g_BattleBackgroundB);
 }
 
 static void BattleStartMenu(void) {
@@ -1090,8 +1091,6 @@ void BattleEnemyInitModelWithSettings(actorArg) u8 actorArg;
     BattleModelFile** file;
     BattleModelSettings* settings;
     s32 i;
-    u8* flags;
-    BattleModel* modelState;
 
     actor = actorArg;
     if (g_BattleActorStates[actor].modelFile == FROG_MODEL_FILE) {
@@ -1219,7 +1218,8 @@ static void BattleLoadEnemyTexture(s32 slot) {
     if (g_BattleData.activeEncounter.setup.stageID == STAGE_ID_FINAL) {
         BattleSetLoadTimToVram((u_long*)((u8*)data + MODEL_FILE_TEXTURE(data)), slot + 19, 0, 0);
     } else {
-        BattleSetLoadTimToVram((u_long*)((u8*)data + MODEL_FILE_TEXTURE(data)), slot + 18, 0, (slot + 3) * 3);
+        BattleSetLoadTimToVram((u_long*)((u8*)data + MODEL_FILE_TEXTURE(data)), slot + 18, 0,
+                               (slot + ENEMY_MODEL_FILE) * 3);
     }
     for (i = START_ENEMY; i < g_BattleEnemyModelFiles.enemyCount + START_ENEMY; i++) {
         if (g_BattleEnemyModelFiles.enemies[i - START_ENEMY].modelIndex == slot + ENEMY_MODEL_FILE) {
@@ -1916,7 +1916,7 @@ void BattleUpdateEnemyAnim(actor) s32 actor;
 // updated: those get another step.
 static void BattleUpdateEnemyAnims(void) {
     s32 i;
-    s32 x;
+    s32 x; // BUG: these two are never set. No harm: BattleUpdateEnemyAnim takes the unit only.
     s32 y;
 
     for (i = START_ENEMY; i < g_BattleEnemyModelFiles.enemyCount + START_ENEMY; i++) {
@@ -2195,7 +2195,7 @@ static void BattleUpdateStageBob(s32 index) {
     g_BattleStageTimers[index] = (g_BattleStageTimers[index] - 1) & 31;
 }
 
-static void BattleDrawStagePart(s32 index, OT_TYPE* ot, s32 depth, s32 flags) {
+static void BattleDrawStagePart(s32 index, OT_TYPE* ot, s32 otLen, s32 flags) {
     ModelRenderDesc* desc = (ModelRenderDesc*)getScratchAddr(200);
     s32 offset;
     s32 renderFlags;
@@ -2213,7 +2213,7 @@ static void BattleDrawStagePart(s32 index, OT_TYPE* ot, s32 depth, s32 flags) {
     desc->model = model;
     desc->flags = renderFlags;
     desc->color = g_BattleStageTint.level;
-    g_BattlePrim = BattleModelAddPrims(desc, ot, depth, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(desc, ot, otLen, g_BattlePrim);
 }
 
 static void BattleDrawParty(void) {
@@ -2538,7 +2538,7 @@ static void BattleLoadGameOverMusic(void) {
 static void BattlePlayLoadedMusic(void) {
     g_BattleGameOverMusicPending = 0;
     g_BattleVictoryMusicPending = 0;
-    g_AkaoCmd.opcode = !(!(g_BattleData.flags & EVENT_BATTLE_NO_MUSIC_SAVE) && !g_AkaoPrevBgmLanes[0].activeMask)
+    g_AkaoCmd.opcode = ((g_BattleData.flags & EVENT_BATTLE_NO_MUSIC_SAVE) || g_AkaoPrevBgmLanes[0].activeMask)
                            ? AKAO_PLAY_MUSIC
                            : AKAO_PLAY_MUSIC_SAVE_CURR;
     g_AkaoCmd.params[0] = (u_long)BATTLE_MUSIC_BUFFER;

@@ -382,14 +382,14 @@ void BattleTrailSpawnerTick(void) {
     BattleTrailSlot* trail;
 
     if (g_BattlePaused == 0) {
-        BattleComputeRelativeMatrix(&g_BattleWorldView.m, slot->matrix, (MATRIX*)getScratchAddr(0));
-        SetRotMatrix((MATRIX*)getScratchAddr(0));
-        SetTransMatrix((MATRIX*)getScratchAddr(0));
+        BattleComputeRelativeMatrix(&g_BattleWorldView.m, slot->matrix, SCRATCH_MATRIX);
+        SetRotMatrix(SCRATCH_MATRIX);
+        SetTransMatrix(SCRATCH_MATRIX);
         edge[1].vx = 0;
         edge[1].vy = 0;
-        edge[0].vx = ((MATRIX*)getScratchAddr(0))->t[0];
-        edge[0].vy = ((MATRIX*)getScratchAddr(0))->t[1];
-        edge[0].vz = ((MATRIX*)getScratchAddr(0))->t[2];
+        edge[0].vx = SCRATCH_MATRIX->t[0];
+        edge[0].vy = SCRATCH_MATRIX->t[1];
+        edge[0].vz = SCRATCH_MATRIX->t[2];
         edge[1].vz = slot->tipZ;
         RotTrans(&edge[1], view, &flag);
         edge[1].vx = view->vx;
