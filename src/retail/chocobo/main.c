@@ -316,8 +316,8 @@ void ChocoboResetRacerRotations(void) {
     for (i = 0; i < NUM_CHOCOBO; i++) {
         chocobo = &g_ChocoboRacers[i];
         model = &g_ChocoboModelData->models[chocobo->mountModel];
-        g_ChocoboModelData->models[chocobo->riderModel].rotationX = model->rotationX = 0xC0;
+        g_ChocoboModelData->models[chocobo->riderModel].rotationX = model->rotationX = MODEL_UPRIGHT_X;
         g_ChocoboModelData->models[chocobo->riderModel].rotationY = model->rotationY = 0;
-        g_ChocoboModelData->models[chocobo->riderModel].rotationZ = model->rotationZ = 0x80;
+        g_ChocoboModelData->models[chocobo->riderModel].rotationZ = model->rotationZ = MODEL_UPRIGHT_Z;
     }
 }

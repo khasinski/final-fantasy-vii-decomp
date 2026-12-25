@@ -69,7 +69,7 @@ void ChocoboDrawTrackSegments(void) {
 enum ChocoboCourseCommand { COURSE_TRIANGLE = 0, COURSE_QUAD = 1, COURSE_SPRITE = 33 };
 #define COURSE_END 0xFFFFFFFF
 
-// A colour is put together from two vertices.
+// A colour is put together from two vertices, or for r2 of a quad from a vertex and the top byte of color3.
 typedef union {
     struct {
         u16 rg;

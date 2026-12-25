@@ -17,7 +17,7 @@
 // The bytes of Savemap.memory_bank_3 that pass between the field scripts and the race. The race data of the
 // player's bird begin at the top speed.
 enum ChocoboFieldVars {
-    CHOCOBO_VAR_NAME = 0, // Six letters
+    CHOCOBO_VAR_NAME = BANK3_CHOCOBO_NAME, // Six letters
     CHOCOBO_VAR_RIDER = 6,
     CHOCOBO_VAR_COURSE = 7,
     CHOCOBO_VAR_NO_BETTING = 8, // The player races; the race has no bet menu and no result screen.
@@ -79,6 +79,10 @@ enum ChocoboModel {
     MODEL_JOCKEY = 10, // Six of them
     MODEL_PROPS = 16
 };
+
+// The rotation that makes a model of the race stand upright, in 256ths of a circle.
+#define MODEL_UPRIGHT_X 0xC0
+#define MODEL_UPRIGHT_Z 0x80
 
 // The animations of the birds and the riders.
 enum ChocoboAnimation {

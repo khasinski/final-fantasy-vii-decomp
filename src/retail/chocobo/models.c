@@ -18,8 +18,9 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
     } else {
         g_ChocoboNextPacket = (u8*)(CHOCOBO_MODEL_ADDRESS + COURSE_A_MODELS_SIZE);
     }
+    // Neither is used: the light parameters and KawaiLightModel overwrite both words.
     *getScratchAddr(0) = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
-    *getScratchAddr(0x80) = 1;
+    KAWAI_PART_FLAGS = KAWAI_LIGHT_ALL;
     for (i = 0; i < NUM_CHOCOBO; i++) {
         g_ChocoboRacers[i].mountModel = i;
         model = &data->models[i];
@@ -86,9 +87,9 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
     }
     for (i = 0; i < data->modelCount; i++) {
         model = &data->models[i];
-        model->rotationX = 0xC0;
+        model->rotationX = MODEL_UPRIGHT_X;
         model->translationY = 0;
-        model->rotationZ = 0x80;
+        model->rotationZ = MODEL_UPRIGHT_Z;
     }
     for (i = 0; i < g_ChocoboTrack->propCount; i++) {
         FieldModelPart* parts;

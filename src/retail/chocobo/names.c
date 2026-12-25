@@ -270,6 +270,7 @@ ChocoboRacerData g_ChocoboRacerData = {
         _S("ULLI   "),
         _S("ROSA   "),
 #elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+        // \xCA is the letter I with an acute accent, which the font table of tools/str.c does not have.
         _S("SAM    "),
         _S("ELENA  "),
         _S("BRUNO  "),
