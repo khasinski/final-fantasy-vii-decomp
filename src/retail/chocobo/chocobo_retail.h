@@ -499,7 +499,7 @@ typedef struct {
 #define COURSE_B_MODELS_SIZE 0x1E000
 
 // The race borrows the packet memory of the menu for its four AKAO tracks.
-#define CHOCOBO_MUSIC(offset) ((u8*)g_MenuPolyBuffers + (offset))
+#define CHOCOBO_MUSIC(offset) ((u8*)&g_MenuPolyBuffers[0][offset])
 #define CHOCOBO_MUSIC_RACE CHOCOBO_MUSIC(0x2000)
 #define CHOCOBO_MUSIC_BET CHOCOBO_MUSIC(0x3000)
 #define CHOCOBO_MUSIC_WON CHOCOBO_MUSIC(0x4000) // Also after a race that the player only watched.
