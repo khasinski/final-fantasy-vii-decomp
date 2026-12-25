@@ -66,6 +66,7 @@ MagicParticle* MagicAddParticle(SVECTOR* pos, SVECTOR* velocity, s32 life) {
     return NULL;
 }
 
+// Not called: the lists of forces are complete in the data.
 MagicForce* MagicAddForce(s32 kind) {
     s32 i;
 

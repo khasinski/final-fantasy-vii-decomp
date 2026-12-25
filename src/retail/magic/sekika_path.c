@@ -6,11 +6,11 @@ extern SVECTOR g_MagicDirection;
 
 s32 MagicDrawSight(void);
 
-// The beams reach for the target, a pulse and puffs of smoke cover it and the statue appears.
+// The beams reach for the target, a pulse and coloured flares cover it, and a rock closes around it and breaks.
 void MagicUpdatePath(void) {
     MagicStoneEffect* effect = CURRENT_EFFECT;
     MagicStoneEffect* child;
-    SVECTOR offset;
+    SVECTOR drift; // of a flare, before its random yaw
     SVECTOR rotation;
     MATRIX matrix;
     s32 flag;
@@ -52,19 +52,19 @@ void MagicUpdatePath(void) {
         child->type = rand() % 3;
         child->scale = (rand() % 3) * 0x800 + 0x1000;
         angle = rand() % 4096;
-        offset.vx = (rcos(angle) * 60) >> 12;
-        offset.vy = (rsin(angle) * 60) >> 12;
-        offset.vz = 0;
+        drift.vx = (rcos(angle) * 60) >> 12;
+        drift.vy = (rsin(angle) * 60) >> 12;
+        drift.vz = 0;
         rotation.vx = rotation.vz = 0;
         rotation.vy = rand() % 4096;
         RotMatrixYXZ(&rotation, &matrix);
         matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
-        RotTransSV(&offset, &child->velocity, &flag);
+        RotTransSV(&drift, &child->velocity, &flag);
     }
     if (effect->frame == 55) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStatue)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRock)];
         BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
         BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);

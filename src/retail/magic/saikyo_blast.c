@@ -8,7 +8,8 @@ extern s32* g_MagicBlastModels[8];
 extern SpriteRenderDesc g_MagicBlastGlow;
 extern s16 g_MagicBlastLevel;
 
-// The blast swells, throws rings in all directions and shakes the camera, then its light fades.
+// The blast swells and shakes the camera for its 30 frames. It throws rings in all directions in the first twelve and
+// gets darker from frame 16 on.
 void MagicDrawBlast(void) {
     MATRIX matrix;
     MATRIX view;
@@ -58,7 +59,7 @@ void MagicDrawBlast(void) {
                 SetRotMatrix(&matrix);
                 SetTransMatrix(&matrix);
                 RotTransSV(&velocity, &ring->velocity, &flag);
-                ring->kind = rand() % 7;
+                ring->kind = rand() % RING_KINDS;
             }
         }
         g_BattleCameraTarget.vy += 32 - (effect->frame % 2) * 64;

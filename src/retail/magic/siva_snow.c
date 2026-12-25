@@ -3,7 +3,8 @@
 #include "effect_prims.h"
 #include "summon_camera.h"
 
-#define SPARKLE_STEP 0x100
+#define FROST_LIFE 20
+#define SPARKLES_PER_FRAME 160 // of an ice shard, in 1/256 (ONE_PIECE)
 
 extern SpriteRenderDesc g_MagicSnow;
 extern SVECTOR g_MagicSnowVelocity;
@@ -12,11 +13,11 @@ extern ModelRenderDesc g_MagicVeil;
 extern ModelRenderDesc g_MagicGlow;
 extern ModelRenderDesc g_MagicFlash;
 extern ScaleWork* g_MagicFlashWork;
-extern s32 g_MagicSparkleDistance;
+extern s32 g_MagicSparkleTimer; // for all ice shards together
 extern SpriteRenderDesc g_MagicSparkle;
-extern u8 g_MagicSparkleFrames[]; // the sprite's data, with the count at the head
+extern u8 g_MagicSparkleFrames[]; // the frameCount of its animation
 extern ModelRenderDesc g_MagicIceShard;
-extern IceWork* g_MagicIceShardWork;
+extern ModelWork* g_MagicIceShardWork; // the rotation is not used
 
 // The drawing functions of the particles share their parameters; `lastPos` and `life` are not needed here.
 void MagicDrawSnow(SVECTOR* pos, SVECTOR* lastPos, s32 life) {
@@ -36,7 +37,7 @@ void MagicDrawFrost(SVECTOR* pos, SVECTOR* lastPos, s32 life) {
     SetTransMatrix(&g_MagicView);
     otz = RotTransPers(pos, (s32*)&tile->x0, &p, &flag);
     if (!(flag & GTE_CLIP_FLAGS)) {
-        level = (20 - life) * 8 + 20;
+        level = (FROST_LIFE - life) * 8 + 20;
         level = level | (level << 8) | (level << 16);
         tile->tag = PRIM_LENGTH(3);
         PRIM_WORD(tile->r0) = level | ((PRIM_TILE | PRIM_TRANS) << 24);
@@ -64,7 +65,7 @@ void MagicUpdateSnow(void) {
                 g_MagicSnowWork->vx = rand() % 10000 - 5000;
                 g_MagicSnowWork->vy = rand() % 10000 - 7000;
                 g_MagicSnowWork->vz = rand() % 10000 - 5000;
-                MagicAddParticle(g_MagicSnowWork, &g_MagicSnowVelocity, 20)->draw = MagicDrawFrost;
+                MagicAddParticle(g_MagicSnowWork, &g_MagicSnowVelocity, FROST_LIFE)->draw = MagicDrawFrost;
             }
         }
         effect->frame++;
@@ -195,7 +196,7 @@ void MagicDrawSparkle(MagicPuff* puff) {
     }
 }
 
-// A snowflake that flies away from a place high in the scene and leaves sparkles behind.
+// An ice shard that flies from a place high in the scene towards the targets and leaves sparkles behind.
 void MagicDrawIceShard(void) {
     MagicSivaEffect* effect = CURRENT_EFFECT;
     MagicPuff* puff;
@@ -217,8 +218,8 @@ void MagicDrawIceShard(void) {
         effect->pos.vx -= effect->velocity.vx;
         effect->pos.vy -= effect->velocity.vy;
         effect->pos.vz -= effect->velocity.vz;
-        for (g_MagicSparkleDistance += 160; g_MagicSparkleDistance >= SPARKLE_STEP;
-             g_MagicSparkleDistance -= SPARKLE_STEP) {
+        for (g_MagicSparkleTimer += SPARKLES_PER_FRAME; g_MagicSparkleTimer >= ONE_PIECE;
+             g_MagicSparkleTimer -= ONE_PIECE) {
             puff = MagicAddPuff(MagicDrawSparkle);
             puff->pos.vx = effect->pos.vx + (rand() % 200 - 100);
             puff->pos.vy = effect->pos.vy + (rand() % 200 - 100);

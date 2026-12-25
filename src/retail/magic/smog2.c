@@ -1,15 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
-#include "effect_prims.h"
 
-// Exhaust fumes: puffs shoot at the target and burst into a cloud and twelve curling wisps.
+// Exhaust fumes: puffs shoot at the target and burst into smoke, lightning and twelve curling wisps.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // of the cloud: where the target is
+    SVECTOR velocity; // of the task that starts the others: where the target is
     s16 size; // of a puff: which of g_MagicPuffSizes
-    s16 kind; // of a wisp: the phase of its curl
+    s16 kind; // of a burst: a BurstKind; of a wisp: the phase of its curl
     s16 target;
     s16 pad1A[3];
 } MagicSmogEffect;
@@ -18,24 +17,33 @@ typedef struct {
 #define WISP_FRAMES 20
 #define PUFF_FRAMES 8
 #define PUFF_COUNT 6
-#define CLOUD_FRAMES 30
+#define SMOG_FRAMES 30 // of the task that starts the others
+
+// Places in g_MagicBurstFrames
+enum BurstKind {
+    BURST_SMOKE,
+    BURST_RAYS,
+    BURST_LIGHTNING, // four of them, each flipped in another way
+    BURST_IMPACT = BURST_LIGHTNING + 4,
+    BURST_KINDS,
+};
 
 extern MagicSmogEffect g_BattleEffectSlots[];
-extern SpriteRenderDesc g_MagicSmoke;
-extern s16 g_MagicSmokeSizes[7];
-extern SpriteAnim* g_MagicSmokeFrames[7];
+extern SpriteRenderDesc g_MagicBurst;
+extern s16 g_MagicBurstSizes[BURST_KINDS];
+extern SpriteAnim* g_MagicBurstFrames[BURST_KINDS];
 extern SpriteRenderDesc g_MagicPuff;
 extern s16 g_MagicPuffSizes[PUFF_COUNT];
 
-void MagicDrawSmoke(void) {
+void MagicDrawBurst(void) {
     MagicSmogEffect* effect = CURRENT_EFFECT;
 
-    BattleSetBillboardMatrix(&effect->pos, g_MagicSmokeSizes[effect->kind], 0);
-    g_MagicSmoke.frameIndex = effect->frame;
-    g_MagicSmoke.frames = g_MagicSmokeFrames[effect->kind];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
+    BattleSetBillboardMatrix(&effect->pos, g_MagicBurstSizes[effect->kind], 0);
+    g_MagicBurst.frameIndex = effect->frame;
+    g_MagicBurst.frames = g_MagicBurstFrames[effect->kind];
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == g_MagicSmokeFrames[effect->kind]->frameCount) {
+        if (++effect->frame == g_MagicBurstFrames[effect->kind]->frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -83,7 +91,7 @@ void MagicAddWisp(s16 width, s16 phase, s16 step, s16 grey) {
         otz = RotTransPers4(&from[0], &from[1], &to[0], &to[1], (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
                             (long*)&poly->x3, &p, &flag);
         if (otz > 0) {
-            *(s32*)poly = PRIM_LENGTH(9);
+            poly->tag = PRIM_LENGTH(9);
             PRIM_WORD(poly->r0) = color;
             poly->u1 = poly->u3 = 128;
             poly->v0 = poly->v1 = i * 16;
@@ -103,7 +111,7 @@ void MagicDrawWisp(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x1800, 0);
     MagicAddWisp(8, effect->kind, 0x320, 120 - effect->frame * 6);
-    effect->kind += 0x100;
+    effect->kind += 0x100; // also while the battle is paused
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
@@ -133,8 +141,8 @@ void MagicDrawPuff(void) {
     }
 }
 
-#define SPAWN_SMOKE(range)                                                                                             \
-    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];                                                \
+#define SPAWN_BURST(range)                                                                                             \
+    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];                                                \
     child->pos.vx = effect->velocity.vx + rand() % (range) - (range) / 2;                                              \
     child->pos.vy = effect->velocity.vy + rand() % (range) - (range) / 2;                                              \
     child->pos.vz = effect->velocity.vz + rand() % (range) - (range) / 2;
@@ -170,12 +178,12 @@ void MagicUpdateSmog(void) {
             child->size = i;
         }
     }
-    if (effect->frame == 8) {
-        SPAWN_SMOKE(600);
-        child->kind = 1;
+    if (effect->frame == PUFF_FRAMES) {
+        SPAWN_BURST(600);
+        child->kind = BURST_RAYS;
         for (i = 0; i < 4; i++) {
-            SPAWN_SMOKE(1200);
-            child->kind = 0;
+            SPAWN_BURST(1200);
+            child->kind = BURST_SMOKE;
         }
         for (i = 0; i < 12; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWisp)];
@@ -194,15 +202,15 @@ void MagicUpdateSmog(void) {
         }
     }
     if (effect->frame >= 9 && effect->frame < 28) {
-        SPAWN_SMOKE(1000);
-        child->kind = 6;
-        SPAWN_SMOKE(1000);
-        child->kind = rand() % 4 + 2;
+        SPAWN_BURST(1000);
+        child->kind = BURST_IMPACT;
+        SPAWN_BURST(1000);
+        child->kind = rand() % 4 + BURST_LIGHTNING;
     }
     if (effect->frame == 25) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (++effect->frame == CLOUD_FRAMES) {
+    if (++effect->frame == SMOG_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_seald/g_MagicTexture.inc"
 };
 
-s32 g_MagicSealModel[] = {
-#include "magic_seald/g_MagicSealModel.inc"
+s32 g_MagicShieldModel[] = {
+#include "magic_seald/g_MagicShieldModel.inc"
 };
 
 s32 g_MagicGlowModel[] = {

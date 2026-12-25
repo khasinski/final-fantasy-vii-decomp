@@ -7,14 +7,14 @@
 
 #define TEXTURE_PAGE PAGE_256(1, 768, 0)
 
-extern SVECTOR g_StingSwirlFirstShape[];
-extern SVECTOR g_StingSwirlShape[];
-extern SVECTOR g_StingSwirlShape2[];
-extern SVECTOR g_StingSwirlShape3[];
-extern SVECTOR g_StingSwirlShape4[];
-extern SVECTOR g_StingSwirlShape5[];
-extern SVECTOR g_StingSwirlShape6[];
-extern SVECTOR g_StingSwirlShape7[];
+extern SVECTOR g_StingRidgeFirstShape[];
+extern SVECTOR g_StingRidgeShape[];
+extern SVECTOR g_StingRidgeShape2[];
+extern SVECTOR g_StingRidgeShape3[];
+extern SVECTOR g_StingRidgeShape4[];
+extern SVECTOR g_StingRidgeShape5[];
+extern SVECTOR g_StingRidgeShape6[];
+extern SVECTOR g_StingRidgeShape7[];
 
 SPRITE_ANIM(16) g_MagicDustFrames = {
     SPRITE_ANIM_MARK, 16, {
@@ -59,18 +59,18 @@ SpriteRenderDesc g_MagicDust = {(SpriteAnim*)&g_MagicDustFrames, {128, 128, 128,
 MATRIX g_MagicPictureView = {{{334, 0, 0}, {0, 0, 0x400}, {0, 0x400, 0}}, {0, 0, 3200}};
 MATRIX g_MagicPicturePlace = {{{0, 0, -0x1000}, {0, 0x1000, 0}, {0x1000, 0, 0}}, {0, 0, 0}};
 RECT g_MagicPictureRect = {896, 0, 128, 255};
-s32 g_MagicSwirlDustRest = 0;
-s32 g_MagicSwirlSide = 0;
-SVECTOR g_MagicSwirlDustAngles = {0, -128, 0};
-VECTOR g_MagicSwirlDustScale = {0x1000, 0x1000, 0xD00};
-ModelRenderDesc g_MagicSwirl = {
-    g_MagicSwirlModel, MODEL_MIRROR_X | MODEL_DEPTH_CUE, 0, 0x1000, TPAGE(0, 2, 0, 0), 0,
+s32 g_MagicRidgeDustRest = 0;
+s32 g_MagicRidgeSide = 0;
+SVECTOR g_MagicRidgeDustAngles = {0, -128, 0};
+VECTOR g_MagicRidgeDustScale = {0x1000, 0x1000, 0xD00};
+ModelRenderDesc g_MagicRidge = {
+    g_MagicRidgeModel, MODEL_MIRROR_X | MODEL_DEPTH_CUE, 0, 0x1000, TPAGE(0, 2, 0, 0), 0,
 };
 // the shape that the model has at first, not read
-SVECTOR* g_MagicSwirlFirstShape = g_StingSwirlFirstShape;
-SVECTOR* g_MagicSwirlShapes[SWIRL_SHAPES - 1] = {
-    g_StingSwirlShape, g_StingSwirlShape2, g_StingSwirlShape3, g_StingSwirlShape4, g_StingSwirlShape5,
-    g_StingSwirlShape6, g_StingSwirlShape7,
+SVECTOR* g_MagicRidgeFirstShape = g_StingRidgeFirstShape;
+SVECTOR* g_MagicRidgeShapes[RIDGE_SHAPES - 1] = {
+    g_StingRidgeShape, g_StingRidgeShape2, g_StingRidgeShape3, g_StingRidgeShape4, g_StingRidgeShape5,
+    g_StingRidgeShape6, g_StingRidgeShape7,
 };
-SVECTOR g_MagicSwirlAngles = {0, 0, 0};
-VECTOR g_MagicSwirlScale = {0x1000, 0x1000, 0xD00};
+SVECTOR g_MagicRidgeAngles = {0, 0, 0};
+VECTOR g_MagicRidgeScale = {0x1000, 0x1000, 0xD00};

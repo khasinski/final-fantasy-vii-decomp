@@ -7,11 +7,11 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR targetPos; // of a beam: its rotation, only the yaw in vy
+    SVECTOR targetPos; // of a beam and its flashes: the yaw in vy, which nothing uses
     s16 scale;
     s16 index;
     s16 length;
-    s16 animation; // of a flash: which one runs
+    s16 animation; // of a flash: which of the two runs
     s16 pad1C[2];
 } MagicSightEffect;
 

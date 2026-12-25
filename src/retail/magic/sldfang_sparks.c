@@ -4,7 +4,7 @@
 extern SpriteRenderDesc g_MagicDust;
 extern SpriteRenderDesc g_MagicSparkSprite;
 
-// Dust that opens sideways and is flat on the ground.
+// Dust that lies flat and stretches forward, away from the attacker.
 void MagicDrawDust(void) {
     SVECTOR angles;
     MATRIX matrix;
@@ -48,7 +48,8 @@ void MagicDrawDust(void) {
     }
 }
 
-// Each task moves its own run of the ring of sparks.
+// Each task moves its own run of the ring of sparks. Original bug: the index stands still during a pause, so only the
+// first spark of the run is drawn then.
 void MagicDrawSparks(void) {
     MagicFangEffect* effect = CURRENT_EFFECT;
     s32 index;
@@ -84,7 +85,8 @@ void MagicDrawSparks(void) {
     }
 }
 
-// The same sparks as single dots. No part of the effect starts it.
+// The same sparks as single dots, with the same bug; a hidden spark holds the index, too. No part of the effect starts
+// it.
 void MagicDrawDots(void) {
     long depthCue;
     long flag;

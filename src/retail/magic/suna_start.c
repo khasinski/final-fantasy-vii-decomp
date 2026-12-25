@@ -1,11 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "suna.h"
+#include "spark_beam.h"
 #include "hit_draw.h"
 
 extern s16 g_MagicTargets;
 extern u_long g_MagicPuffTexture[];
 
-// Blows a cone of sand over the targets, then puffs rise from them.
+// Blows a cone of sand over the targets, then puffs of it appear around them.
 void MagicUpdateAttack(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicBeamEffect* child;
@@ -23,9 +23,9 @@ void MagicUpdateAttack(void) {
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 20;
+        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_FRAMES;
         child->velocity.vy = 0;
-        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 20;
+        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
         child->angle = angle;
         child->growth = 0;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];

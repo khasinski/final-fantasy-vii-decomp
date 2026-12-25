@@ -9,7 +9,8 @@ extern ModelRenderDesc g_MagicWave;
 #define STONE_EFFECT MagicWaveEffect
 #include "stone.c"
 
-// One shell spreads around the blast and another over the ground; stones, rocks and hits come with them.
+// A flat ring spreads at the height of the blast and a smaller one over the ground; stones, rocks and puffs come
+// with them. The rings do not fade: under MODEL_DEPTH_CUE their colour is the share of black, here at most 1/32.
 void MagicDrawWave(void) {
     MATRIX view;
     MATRIX matrix;

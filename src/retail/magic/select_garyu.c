@@ -2,6 +2,7 @@
 
 #include "garyu.h"
 
+// Never called: MagicStart registers MagicSelectTornadoPage (garyu_start.c) instead.
 void MagicSelectPage(void) {
 #ifdef RETAIL_JP
     g_MagicPrimBuffer = !g_dbIndex ? g_MagicPages : g_MagicPages + PAGE_SIZE;

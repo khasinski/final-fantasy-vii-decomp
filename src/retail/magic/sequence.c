@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "effect.h"
 #include "hit_draw.h"
 
 #ifndef SEQUENCE_SCALE
@@ -28,7 +26,6 @@ extern MagicSequenceEffect g_BattleDetachedSlots[];
 extern MagicSequenceEffect g_BattleEffectSlots[];
 #endif
 #ifdef SEQUENCE_LOCAL
-extern void* g_MagicPrimBuffer;
 #define SEQUENCE_BUFFER g_MagicPrimBuffer
 #else
 #define SEQUENCE_BUFFER g_BattlePrim
@@ -39,9 +36,9 @@ extern SpriteAnim* g_MagicAnimations[];
 // Plays one of the animations of g_MagicAnimations at a place.
 void MagicDrawSequence(void) {
 #ifdef SEQUENCE_DETACHED
-    MagicSequenceEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    MagicSequenceEffect* effect = CURRENT_DETACHED;
 #else
-    MagicSequenceEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSequenceEffect* effect = CURRENT_EFFECT;
 #endif
 
 #ifdef SEQUENCE_FIRST_SCALE

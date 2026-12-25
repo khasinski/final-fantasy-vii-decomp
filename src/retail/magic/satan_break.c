@@ -2,11 +2,14 @@
 #include "satan_ground.h"
 #include "spad_stack.h"
 
-#define SHARD g_MagicShards[faces]
+// A shard goes when the frame is past (distance below the top)^2 / BREAK_STEP: the upper ones first, and the lower ones
+// mostly faster. The last ones, at the bottom, have 16.
+#define SKULL_HEIGHT 2254 // about
+#define BREAK_STEP 317532
 
 #define SET_SHARD()                                                                                                    \
     SHARD.pos.vy = y;                                                                                                  \
-    y += 2254;                                                                                                         \
+    y += SKULL_HEIGHT;                                                                                                 \
     y = y * y / step;                                                                                                  \
     SHARD.pos.vx = x;                                                                                                  \
     SHARD.pos.vz = z;                                                                                                  \
@@ -19,7 +22,7 @@
 
 static void* BreakFacesFT3(GroundWork* work, u8* pool, u16* list) {
     ModelFaceFT3* face = (ModelFaceFT3*)(list + 2);
-    s32 step = 317532;
+    s32 step = BREAK_STEP;
     s32 count = *list;
     s32 faces = work->faces;
     SVECTOR* vertex;
@@ -39,8 +42,8 @@ static void* BreakFacesFT3(GroundWork* work, u8* pool, u16* list) {
 
 static void* BreakFacesFT4(GroundWork* work, u8* pool, u16* list) {
     ModelFaceFT4* face = (ModelFaceFT4*)(list + 2);
-    s32 step = 317532;
-    s32 count = *(s32*)list;
+    s32 step = BREAK_STEP;
+    s32 count = *(s32*)list; // the whole word, needed by the compiler; the upper half is 0
     s32 faces = work->faces;
     SVECTOR* vertex;
     s32 rnd;

@@ -18,14 +18,14 @@ void MagicDrawBlot(void) {
     }
 }
 
-// Grows on the target, throws blots about and shrinks again.
+// Grows on the target and shrinks again, with a new blot somewhere around it in every frame.
 void MagicDrawSplash(void) {
     MagicInkEffect* effect = CURRENT_EFFECT;
     MagicInkEffect* child;
     MATRIX matrix;
     SVECTOR offset;
     SVECTOR rotation;
-    s32 flag[2];
+    s32 flag;
     s32 depth;
     s32 angle;
 
@@ -33,6 +33,7 @@ void MagicDrawSplash(void) {
     effect->size = rsin(effect->frame * 68) * 40 >> 12;
     depth = BattleSetBillboardMatrix(&effect->pos, (s16)(effect->size * 400), 0)->t[2];
     if (depth > 0) {
+        // Takes the content of the bucket for its address, a mistake of the original.
         BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], BLEND_ADD);
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSplash, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
@@ -55,7 +56,7 @@ void MagicDrawSplash(void) {
         matrix.t[2] = effect->pos.vz;
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
-        RotTransSV(&offset, &child->pos, flag);
+        RotTransSV(&offset, &child->pos, &flag);
         child->kind = rand() % 4;
         child->size = effect->size;
         if (++effect->frame == 30) {

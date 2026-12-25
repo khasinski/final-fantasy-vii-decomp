@@ -4,11 +4,11 @@
 #include "effect_prims.h"
 #include <psxsdk/inline_c.h>
 
-#define SHARD g_MagicSealShards[faces]
-#define FADE_FRAMES 8
+#define SHARD g_MagicShieldShards[faces]
+#define FADE_FRAMES 8 // in which the pieces appear
 #define INNER_FACES 128 // the inner sides, then the outer sides of the same triangles, wound the other way round
 
-extern MagicShard g_MagicSealShards[];
+extern MagicShard g_MagicShieldShards[];
 
 // Every face starts outside the model, somewhere along its normal, and has to get back.
 static ModelFaceFT4* ScatterFaces(ShatterWork* work, u8* pool, u16* list) {
@@ -121,7 +121,7 @@ void* MagicAddScatteredModel(ShatterWork* work, s32 frame) {
     u8* pool = MODEL_POOL(work->model);
     void* list = pool + *work->model;
 
-    work->tpage = *(u32*)list & 0xFFFF0000;
+    work->tpage = *(u32*)list & 0xFFFF0000; // the word holds the number of faces and the page
     work->faces = 0;
     SetSpadStack(SPAD_STACK);
     AddShardsFT3(work, pool, list, frame);

@@ -3,7 +3,9 @@
 
 #include "effect.h"
 
-// The slot of the rays, their impacts and what starts them.
+// Satellite Beam, a limit break of Barret.
+
+// The slot of the rays, their impacts and what starts them. s_beam_lock.c says how the tasks of the sight use it.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -11,7 +13,7 @@ typedef struct {
     SVECTOR rot; // or the speed of a piece
     s16 target;
     s16 scale; // or the turn of a piece about X
-    s16 depthBias; // or its turn about Y
+    s16 depthBias; // how far a ray is moved towards the camera, or the turn of a piece about Y
     s16 pad1A[3];
 } SBeamEffect;
 
@@ -34,7 +36,7 @@ extern s32 g_MagicTargetMask;
 extern s32 g_MagicBeamPitch;
 
 void MagicLockOnTargets(void);
-void MagicDrawMainImpact(void);
+void MagicSpawnMainImpact(void);
 void MagicDrawBeamFlash(void);
 void MagicDrawSubBeam(void);
 void MagicSpawnSubBeams(void);

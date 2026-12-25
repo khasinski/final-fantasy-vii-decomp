@@ -15,12 +15,12 @@ s32 g_ShinraBeamModel[] = {
 #include "magic_shinra/g_ShinraBeamModel.inc"
 };
 
-SVECTOR g_MagicBeamThin[] = {
-#include "magic_shinra/g_MagicBeamThin.inc"
+SVECTOR g_MagicBeamShort[] = {
+#include "magic_shinra/g_MagicBeamShort.inc"
 };
 
-SVECTOR g_MagicBeamWide[] = {
-#include "magic_shinra/g_MagicBeamWide.inc"
+SVECTOR g_MagicBeamLong[] = {
+#include "magic_shinra/g_MagicBeamLong.inc"
 };
 
 s32 g_MagicEntryData[] = {

@@ -6,7 +6,7 @@
 
 #define VERTEX(offset) MODEL_VERTEX(pool, offset)
 
-// The corners of a shard around its middle.
+// The corners of a shard around its middle. The fourth is not used.
 typedef struct {
     SVECTOR corners[4];
     SVECTOR middle;
@@ -100,7 +100,7 @@ void* MagicAddIce(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim) {
     return ft4;
 }
 
-// Draws the triangles of a block of ice, each with a matrix of its own.
+// Draws the triangles of a block of ice, each with a matrix of its own, and leaves out the faces with four corners.
 void* MagicAddShards(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim, MATRIX* matrix) {
     s32 flag;
     s32 otz;

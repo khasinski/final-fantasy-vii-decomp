@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-// Loads the rotation of the view turned and scaled, about the origin of the screen.
-// The original passes `pos`, but the function does not use it.
+// Loads the scaled view for a model with this rotation, but without a place: its origin is at the camera. Not used. The
+// original has the parameter `pos`, but the function ignores it.
 void MagicSetScaledMatrix(SVECTOR* pos, SVECTOR* rotation, s16 scale) {
     MATRIX turn;
     MATRIX matrix = {0};

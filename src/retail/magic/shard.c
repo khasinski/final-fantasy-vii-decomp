@@ -7,7 +7,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity;
+    u8 pad0C[8];
     s16 angle;
     s16 kind; // which model
     u8 pad[8];

@@ -7,7 +7,7 @@
 typedef struct {
     s32 actor;
     SVECTOR pos; // pad holds the radius
-    s32 hits;
+    s32 hits; // blades thrown at it
     s32 pad10;
 } MagicShurikenTarget;
 
@@ -15,8 +15,8 @@ enum { VOLLEY_THROW, VOLLEY_SHUFFLE, VOLLEY_DONE };
 
 extern s32 g_MagicTargetCount;
 extern s32 g_MagicTargetMask;
-extern MagicShurikenTarget g_MagicVolleyTargets[6];
-extern s32 g_MagicVolleyOrder[6];
+extern MagicShurikenTarget g_MagicVolleyTargets[NUM_ENEMY];
+extern s32 g_MagicVolleyOrder[NUM_ENEMY];
 extern s32 g_MagicVolleyIndex;
 extern s32 g_MagicVolleyState;
 extern s32 g_MagicVolleyHits; // for each target
@@ -105,7 +105,7 @@ void MagicDrawLaunch(void) {
     }
 }
 
-// One of the shower: flies into the target and sticks there until all of them have arrived.
+// One of the shower: flies into the target and sticks there until all of them fade together.
 void MagicDrawShower(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
@@ -225,7 +225,7 @@ void MagicUpdateShower(void) {
     MagicThrowEffect* child;
     VECTOR direction; // unused: the throw keeps its direction in g_MagicThrowDirection
     s32 speed;
-    s32 radius;
+    s32 radius; // of the target, then a component of the velocity
 
     if (g_BattlePaused) {
         return;
@@ -263,7 +263,7 @@ void MagicUpdateShower(void) {
     UPDATE_THROW_HIT(effect, 26, SFX_SHURIKEN_CRIT);
 }
 
-// Two blades a frame, each round of them over the targets in another order.
+// Two blades a frame, each round of them over the targets in a new random order.
 void MagicUpdateVolley(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* child;
@@ -342,7 +342,7 @@ void MagicUpdateVolley(void) {
             pos.vz += rand() % (radius * 2) - radius;
             LAUNCH_THROW_TO(pos, child, speed, MagicDrawVolley, 4);
             SET_THROW_VELOCITY(child, speed);
-            child->u.lifetime = 30 - effect->frame;
+            child->u.lifetime = THROW_FRAMES - effect->frame; // not read: MagicDrawVolley ends at frame 10
         }
         if (++g_MagicVolleyIndex >= g_MagicTargetCount) {
             for (speed = 0, i = 0; i < g_MagicTargetCount; i++) {
@@ -364,7 +364,7 @@ void MagicUpdateVolley(void) {
             }
         }
     }
-    if (effect->frame >= 30) {
+    if (effect->frame >= THROW_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

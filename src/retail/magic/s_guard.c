@@ -39,20 +39,15 @@ typedef struct {
     VECTOR scale;
 } MagicParticleWork;
 
-typedef struct {
-    SVECTOR vector;
-    MATRIX matrix;
-    VECTOR scale;
-} MagicStarWork;
-
 #define PARTICLE_WORK ((MagicParticleWork*)0x1F800000)
-#define STAR_WORK ((MagicStarWork*)0x1F800000)
+#define STAR_WORK ((PieceWork*)0x1F800000)
 
 extern MagicGuardEffect g_BattleEffectSlots[];
 extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
 extern SpriteRenderDesc g_MagicParticleSprite;
 extern SpriteRenderDesc g_MagicStar;
 
+// The particles also shrink and fade while the battle is paused, a mistake of the original.
 void MagicDrawParticles(void) {
     MagicGuardEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix = &PARTICLE_WORK->matrix;
@@ -85,7 +80,7 @@ void MagicDrawParticles(void) {
             count++;
         }
     }
-    if (count == 0 && g_BattleEffectCount < 3) {
+    if (count == 0 && g_BattleEffectCount < 3) { // only this task and MagicFlipPage are left
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -98,6 +93,7 @@ void MagicClearParticles(void) {
     }
 }
 
+// A mistake of the original: nothing is returned when all are in use. One target needs no more than 32.
 MagicParticle* MagicAddParticle(void) {
     s32 i;
 
@@ -133,7 +129,7 @@ void MagicUpdateTrail(void) {
         if (effect->radius > 500) {
             effect->radius = (effect->radius * 13) >> 4;
         }
-        effect->angle += 136533 / effect->radius;
+        effect->angle += 136533 / effect->radius; // always about 209 units along the circle
         effect->pos.vy += effect->fall;
         if (effect->fall > 30) {
             effect->fall = (effect->fall * 7) >> 3;
@@ -145,26 +141,28 @@ void MagicUpdateTrail(void) {
     }
 }
 
+// Flies off, ever slower, and fades in its last five frames. It also turns while the battle is paused.
 void MagicDrawStar(void) {
     MagicGuardEffect* effect = CURRENT_EFFECT;
-    SVECTOR* vector = &STAR_WORK->vector;
+    SVECTOR* rotation = &STAR_WORK->rotation;
     MATRIX* matrix = &STAR_WORK->matrix;
     VECTOR* scale = &STAR_WORK->scale;
     s32 frame;
 
     frame = effect->frame;
     if (frame < effect->startFrame) {
-        *(s32*)&g_MagicStar.color = FT4_GREY_TRANS;
+        PRIM_WORD(g_MagicStar.color) = FT4_GREY_TRANS;
     } else if ((frame -= effect->startFrame) < 5) {
+        // - 0x80 is the same as + 0x80 in a byte.
         g_MagicStar.color.r = g_MagicStar.color.g = g_MagicStar.color.b = -(frame << 7) / 5 - 0x80;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
     }
     BattleSetMatrixPosition(&effect->pos, 0, matrix);
-    vector->vx = vector->vy = 0;
-    vector->vz = effect->roll;
-    RotMatrixYXZ(vector, matrix);
+    rotation->vx = rotation->vy = 0;
+    rotation->vz = effect->roll;
+    RotMatrixYXZ(rotation, matrix);
     scale->vx = scale->vy = scale->vz = effect->size;
     ScaleMatrix(matrix, scale);
     SetRotMatrix(matrix);
@@ -186,14 +184,14 @@ void MagicUpdateTarget(void) {
     MagicGuardEffect* effect = CURRENT_EFFECT;
     MagicGuardEffect* trail;
     MagicGuardEffect* star;
-    SVECTOR* vector;
+    SVECTOR* vector; // the angles, then the direction of a star
     MATRIX* matrix;
     s32 i;
 
     if (g_BattlePaused) {
         return;
     }
-    vector = &STAR_WORK->vector;
+    vector = &STAR_WORK->rotation;
     matrix = &STAR_WORK->matrix;
     if (effect->frame == 0) {
         g_BattleStageTint.color.r = 0x80;

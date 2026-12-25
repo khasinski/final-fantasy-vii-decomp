@@ -5,19 +5,21 @@
 #include "view.h"
 #include "work_types.h"
 
-// Shiva: snow drifts in while the summon appears, she gathers cold in her hand and lets it go
-// over the targets, and the ice around them bursts.
+// Shiva: snow drifts in while the summon appears, she gathers cold in her hand and sends shards
+// of ice to the targets. Blocks of ice grow there and break up.
 #define ICE_COUNT 4
 #define PARTICLE_COUNT 200
-#define FORCE_COUNT 5
+#define FORCE_COUNT 5 // that MagicAddForce looks through; the lists of the effect are shorter
 #define PUFF_COUNT 500
-#define SNOWFLAKE_COUNT 60
+#define ICE_SHARD_COUNT 60 // that fly at once: four a frame, for 15 frames each
 
 typedef struct {
     s16 startFrame; // of a block of ice: which one it is
     s16 frame;
-    SVECTOR pos;      // of a block of ice: its rotation; the glow and the flashes do not read it, they stay at the hand
-    SVECTOR velocity; // of a flash: its rotation, of a block of ice: its spin
+    // Of a block of ice: the rotation of its shards. The glow and the flashes do not read it, they stay at the hand.
+    SVECTOR pos;
+    // Of a flash: its rotation, of a block of ice: the spin of its shards, of an ice shard: against its way
+    SVECTOR velocity;
     MATRIX* matrix;
     s16 size;
     s16 shard; // the first of a block of ice
@@ -31,17 +33,18 @@ typedef struct {
     s16 kind;
     s16 unused; // only cleared
     SVECTOR pos;
-    SVECTOR strength;
+    SVECTOR strength; // of a fan also the direction, of a swirl the axis
 } MagicForce;
 
 typedef struct {
     s16 forces; // the ones that act on it, as a mask
-    s16 life;
+    s16 life;   // frames left, 0: free
     SVECTOR pos;
     SVECTOR velocity;
     void (*draw)(SVECTOR* pos, SVECTOR* lastPos, s32 life);
 } MagicParticle;
 
+// A sparkle that an ice shard leaves behind
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -51,11 +54,11 @@ typedef struct {
 typedef struct {
     SVECTOR pos;
     SVECTOR velocity;
-    SVECTOR rotation; // this and the spin are set, but MagicMoveShards does not turn the shards
+    SVECTOR rotation; // this and the spin are only set: the shards of a block all turn alike
     SVECTOR spin;
 } MagicShard;
 
-// A face of the engine's models. It addresses vertices by byte offset into the pool.
+// A face of the blocks of ice, with a colour and a page of its own. It addresses vertices by byte offset into the pool.
 typedef struct {
     s16 v0, v1, v2;
     u16 tpage;
@@ -82,7 +85,7 @@ typedef union {
     IceQuad* quad;
 } IceFacePtr;
 
-// Matrices and what they are made of, kept in the scratchpad.
+// Of a block of ice: the start is laid out like ModelWork
 typedef struct {
     s32 pad[2];
     VECTOR scale;

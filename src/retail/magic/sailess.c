@@ -13,14 +13,14 @@ typedef struct {
     s16 growth;
     s16 target;
     s16 pad1A[3];
-} MagicGemEffect;
+} MagicDiscEffect;
 
-extern MagicGemEffect g_BattleEffectSlots[];
+extern MagicDiscEffect g_BattleEffectSlots[];
 extern s32 g_MagicDiscModel[];
 
-// Spins up in front of the target, then moves into its middle and fades. It hits on the way.
+// Grows in front of the target in one turn, then moves into its middle and fades. It hits on the way.
 void MagicDrawDisc(void) {
-    MagicGemEffect* effect = CURRENT_EFFECT;
+    MagicDiscEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     SVECTOR facing;
     SVECTOR offset;
@@ -76,9 +76,9 @@ void MagicDrawDisc(void) {
     }
 }
 
-// A gem for one target, sized to it.
-void MagicSpawnGem(s32 target, s32 caster) {
-    MagicGemEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDisc)];
+// The disc for one target, sized to it.
+void MagicSpawnDisc(s32 target, s32 caster) {
+    MagicDiscEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDisc)];
     s32 radius;
 
     BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
@@ -94,6 +94,6 @@ void MagicSpawnGem(s32 target, s32 caster) {
     if (radius > MAX_UNIT_RADIUS_SMALL) {
         radius = MAX_UNIT_RADIUS_SMALL;
     }
-    effect->growth = (radius << 12) / 2000;
+    effect->growth = (radius << 12) / 2000; // it grows for eight frames, and the model has a radius of 250
     effect->target = target;
 }

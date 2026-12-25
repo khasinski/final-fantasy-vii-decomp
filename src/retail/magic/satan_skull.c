@@ -5,7 +5,7 @@
 void MagicCopySkullVerts(SVECTOR* src) {
     s32 i;
 
-    for (i = 0; i < TERRAIN_VERTICES; i++) {
+    for (i = 0; i < SKULL_VERTICES; i++) {
         g_MagicSkullVerts[i] = src[i];
     }
 }
@@ -13,14 +13,15 @@ void MagicCopySkullVerts(SVECTOR* src) {
 void MagicDiffSkullVerts(SVECTOR* a, SVECTOR* b, SVECTOR* out) {
     s32 i;
 
-    for (i = 0; i < TERRAIN_VERTICES; i++) {
+    for (i = 0; i < SKULL_VERTICES; i++) {
         out[i].vx = b[i].vx - a[i].vx;
         out[i].vy = b[i].vy - a[i].vy;
         out[i].vz = b[i].vz - a[i].vz;
     }
 }
 
-void MagicDrawSatanTerrain(void) {
+// Not used: the scene calls MagicAddGround itself.
+void MagicDrawSkull(void) {
     ModelRenderDesc* desc = SCRATCH_MODEL;
 
     desc->model = g_MagicSkullModel;
@@ -32,7 +33,8 @@ void MagicDrawSatanTerrain(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
 }
 
-void MagicDrawSatanTerrainCustom(GroundWork* work, s32 depth) {
+// Not used either. "depth" is how far the colours go to the far colour.
+void MagicDrawSkullFaded(GroundWork* work, s32 depth) {
     work->model = g_MagicSkullModel;
     work->otLen = 12;
     work->flags = 0;

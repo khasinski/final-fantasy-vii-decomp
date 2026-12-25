@@ -1,9 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "satan_grid.h"
 
+// Used for the ends of the loops too, which are not reached: the last row and the last column are never looked at, a
+// bug of the original. A few faces have their middle there.
 #define CLAMP_INDEX(x, count) ((x) >= 0 ? ((x) < (count) ? (x) : (count) - 1) : 0)
 
-// Is the point above the triangle?
+// Is the point in the triangle, seen from above? On an edge counts as inside.
 s32 MagicIsInside(SVECTOR* point, SVECTOR* a, SVECTOR* b, SVECTOR* c) {
     s32 ab;
     s32 bc;
@@ -35,8 +37,8 @@ void MagicFindGround(GroundWork* work, SVECTOR* pos) {
     s32 j;
     s32 left;
     s32 right;
-    s32 back;
     s32 front;
+    s32 back;
     s32 inside;
     s32 height;
     GridFace* node;
@@ -53,20 +55,20 @@ void MagicFindGround(GroundWork* work, SVECTOR* pos) {
     work->point.vy = pos->vy;
     work->point.vz = z;
     x += GRID_LEFT;
-    z += GRID_BACK;
+    z += GRID_FRONT;
     x /= GRID_SQUARE;
     z /= GRID_SQUARE;
     left = x - 1;
     right = x + 2;
-    back = z - 1;
-    front = z + 2;
+    front = z - 1;
+    back = z + 2;
     left = CLAMP_INDEX(left, GRID_COLUMNS);
     right = CLAMP_INDEX(right, GRID_COLUMNS);
-    back = CLAMP_INDEX(back, GRID_ROWS);
     front = CLAMP_INDEX(front, GRID_ROWS);
+    back = CLAMP_INDEX(back, GRID_ROWS);
     work->squares = 0;
     work->found = 0;
-    for (i = back; i < front; i++) {
+    for (i = front; i < back; i++) {
         for (j = left; j < right; j++) {
             if (g_MagicGrid[i][j] != GRID_END) {
                 work->squares++;
@@ -76,7 +78,7 @@ void MagicFindGround(GroundWork* work, SVECTOR* pos) {
                     work->vertices[0] = *MODEL_VERTEX(pool, (u16)face->v0);
                     work->vertices[1] = *MODEL_VERTEX(pool, (u16)face->v1);
                     work->vertices[2] = *MODEL_VERTEX(pool, (u16)face->v2);
-                    work->vertices[3] = *MODEL_VERTEX(pool, (u16)face->v3);
+                    work->vertices[3] = *MODEL_VERTEX(pool, (u16)face->v3); // a triangle has none; not used then
                     inside = MagicIsInside(&work->point, &work->vertices[0], &work->vertices[1], &work->vertices[2]);
                     height = work->vertices[0].vy + work->vertices[1].vy + work->vertices[2].vy;
                     if (node->isQuad) {
@@ -102,7 +104,7 @@ void MagicFindGround(GroundWork* work, SVECTOR* pos) {
                             best = height;
                             work->corner = work->vertices[0];
                             work->found++;
-                            g_BattleTrianglesDrawn++; // those found under the point
+                            g_BattleTrianglesDrawn++; // here the faces that count as found
                         }
                     }
                     g_BattleTrianglesTested++; // the engine's counter takes these faces too

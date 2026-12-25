@@ -5,7 +5,7 @@
 #include "attack_target.h"
 #include "geometry.h"
 
-// Weapons that are thrown at one target (wpba, wpbi, wpcu, wpea, wpke, wpsi, wpyu).
+// Weapons that are thrown at a target (wpba, wpbi, wpcu, wpea, wpke, wpsi, wpyu).
 typedef struct {
     s16 startFrame;
     s16 frame;

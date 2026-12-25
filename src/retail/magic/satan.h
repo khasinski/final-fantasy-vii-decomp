@@ -5,9 +5,9 @@
 
 #define SATAN_SPIRITS 8
 #define SATAN_TRAIL_LENGTH 8
-#define TERRAIN_VERTICES 309
+#define SKULL_VERTICES 309 // of each of the three models of the face
 
-// The last positions of a spirit.
+// The last positions of a spirit, one less than there are items: head is the next free one, tail the oldest.
 typedef struct {
     s32 head;
     s32 tail;
@@ -27,9 +27,10 @@ typedef struct {
     s32 secondMaxTurn;
 } SatanPath;
 
-#define SPIRIT_ARRIVED 0x80000000
-#define SPIRIT_NEAR 0x40000000
-#define SPIRIT_FREE_ROLL 0x10000000
+#define SPIRIT_ARRIVED 0x80000000   // within nearDistance of the target
+// The arrival has been dealt with: SPIRIT_ARRIVED is not set again before the spirit has been further away.
+#define SPIRIT_ARRIVAL_SEEN 0x40000000
+#define SPIRIT_FREE_ROLL 0x10000000 // never set
 #define SPIRIT_LIMIT_TURN 0x04000000
 
 // Something that flies to its target in a curve.
@@ -60,8 +61,8 @@ typedef struct {
     s16 scale;
     s16 path; // of the spirit; for the glow the growth of its scale
     s16 pad10[2];
-    s16 phase; // of the scene or the camera; for MagicWaitScenePart the flag of the scene that it waits for
-    s16 timer; // in the phase; for a spirit its number, for MagicUpdateSatan the frame at which the scene ends
+    s16 phase; // of the scene, the ground, a spirit or the camera; for MagicWaitScenePart the SCENE_ flag it waits for
+    s16 timer; // in the phase; for a spirit its number, for MagicUpdateSatan the frame at which the tint starts to go
     s16 pad18[4];
 } SatanEffect;
 
@@ -72,16 +73,16 @@ extern s32 g_MagicSpiritCount;
 extern SatanSpirit g_MagicSpirits[SATAN_SPIRITS];
 extern SatanPath g_MagicPaths[SATAN_SPIRITS];
 extern s32 g_MagicSkullModel[];
-extern SVECTOR g_MagicSkullVerts[TERRAIN_VERTICES];
+extern SVECTOR g_MagicSkullVerts[SKULL_VERTICES];
 extern s32 g_MagicTargetMask;
 extern s32 g_MagicCasterIndex;
 // Flags of the scene, for g_MagicFlags. The camera and the functions that wait see them too.
-#define SCENE_LEAVE 0x2             // the camera has come to its end
+#define SCENE_LEAVE 0x2             // the camera has come to its end; only the unused one sets it
 #define SCENE_FIRST_PART 0x40       // the first part is over, the battle may start the second
-#define SCENE_SECOND_PART 0x80      // everything is over
+#define SCENE_SECOND_PART 0x80      // everything is over, the camera script stops too
 #define SCENE_ENDING 0x10000000     // the ground has broken up
 #define SCENE_ON_CASTER 0x20000000  // the caster is the only target: no spirits, the ground breaks up at once
-#define SCENE_FLASHED 0x40000000    // the light of the glows covers everything
+#define SCENE_WAITING 0x40000000    // between the two parts: the ground and the scene stand still
 #define SCENE_DONE 0x80000000       // no more pages to flip
 extern s32 g_MagicFlags;
 extern u8 g_MagicPages[2][0xC000];

@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_search/g_MagicTexture.inc"
 };
 
-s32 g_MagicBeamWideModel[] = {
-#include "magic_search/g_MagicBeamWideModel.inc"
+s32 g_MagicBeamOddModel[] = {
+#include "magic_search/g_MagicBeamOddModel.inc"
 };
 
 s32 g_MagicBeamModel[] = {

@@ -4,7 +4,7 @@
 
 extern s16 g_MagicShotCount;
 
-// Twenty frames of flight, then the ring and a shower of small explosions.
+// The star flies for twenty frames, then a disc of light widens on the target among a shower of sparks.
 void MagicUpdateShot(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
     MagicShotEffect* child;

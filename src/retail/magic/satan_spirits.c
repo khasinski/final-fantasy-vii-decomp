@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "satan.h"
 #include "satan_ground.h"
+#include "geometry.h"
 
 extern s32 g_MagicSpiritModel[];
 extern s32 g_MagicGlowModel[];
@@ -15,7 +16,8 @@ extern DR_AREA g_MagicDrawArea;
 extern DR_OFFSET g_MagicDrawOffset;
 extern u16 g_MagicDrawOffsetPos[2];
 
-// Draws a spirit and its trail. When it gets near its first target it goes on to the second.
+// Draws a spirit and its trail. When it gets near its first target it turns towards the second, level at first and then
+// slowly upwards.
 void MagicDrawSpirit(void) {
     SVECTOR unusedRotation; // the original reserves this space
     MATRIX m;
@@ -49,11 +51,11 @@ void MagicDrawSpirit(void) {
             ahead.vz = target.vz - spirit->pos.vz;
             VectorNormal(&ahead, &ahead);
             i = 1200; // how far ahead; the original takes the counter of the trail for it too
-            spirit->target.vx = spirit->pos.vx + ((ahead.vx * i) >> 12);
+            spirit->target.vx = spirit->pos.vx + FIXED_MUL(ahead.vx, i);
             spirit->target.vy = spirit->pos.vy;
-            spirit->target.vz = spirit->pos.vz + ((ahead.vz * i) >> 12);
+            spirit->target.vz = spirit->pos.vz + FIXED_MUL(ahead.vz, i);
             spirit->maxTurn = g_MagicPaths[effect->path].secondMaxTurn;
-            spirit->flags |= SPIRIT_NEAR;
+            spirit->flags |= SPIRIT_ARRIVAL_SEEN;
             effect->phase = 1;
         }
         break;
@@ -160,9 +162,9 @@ void MagicThrowSpirits(void) {
 
 #define PULL_CLOSER(pos)                                                                                               \
     VectorNormal(&(pos), &normal);                                                                                     \
-    (pos).vx += (closer * normal.vx) >> 12;                                                                            \
-    (pos).vy += (closer * normal.vy) >> 12;                                                                            \
-    (pos).vz += (closer * normal.vz) >> 12
+    (pos).vx += FIXED_MUL(closer, normal.vx);                                                                          \
+    (pos).vy += FIXED_MUL(closer, normal.vy);                                                                          \
+    (pos).vz += FIXED_MUL(closer, normal.vz)
 
 // The eyes of the face flash: two glows, always turned to the camera and a little before the face.
 void MagicDrawGlows(void) {
@@ -237,14 +239,15 @@ void MagicDrawGlows(void) {
     }
 }
 
-// Draws the ground of the stage from above into the texture of the ground that breaks up.
+// Draws the ground of the stage from above into the texture of the face that rises out of it. The face
+// reaches further to the front (-Z) than to the back, so its middle is 5 texels off that of the texture.
 void MagicRenderGround(RECT* rect) {
     SVECTOR rotation;
     MATRIX m;
     VECTOR scale;
     s32 ox;
     s32 oy;
-    s32 scaleX = 23;
+    s32 scaleX = 23; // units of the ground for a texel
     s32 scaleZ = 28;
     GroundWork* work;
 
@@ -274,12 +277,12 @@ void MagicRenderGround(RECT* rect) {
     SetGeomOffset(rect->w / 2, rect->h / 2);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    work = (GroundWork*)0x1F800000;
+    work = GROUND_WORK;
     work->model = g_BattleStageFirstPart;
     work->otLen = 0;
     work->flags = GROUND_BOTH_SIDES;
     work->prim = g_MagicPrimBuffer;
-    work->ot = (u_long*)&g_cDb->otFront[1];
+    work->ot = &g_cDb->otFront[1];
     SetFarColor(g_BattleStageTint.color.r, g_BattleStageTint.color.g, g_BattleStageTint.color.b);
     g_MagicPrimBuffer = MagicAddGround(work, 0x200);
     SetGeomOffset(ox, oy);

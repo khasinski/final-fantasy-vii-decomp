@@ -30,7 +30,7 @@ static SPRITE_ANIM(16) s_UnusedAnim = {
     },
 };
 
-static SPRITE_ANIM(16) s_SmokeAnim0 = {
+static SPRITE_ANIM(16) s_SmokeAnim = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 896, 0), PALETTE(2)),
         SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 896, 0), PALETTE(2)),
@@ -86,36 +86,36 @@ static struct {
     SPRITE_FRAME(SPRITE_TRANS, -8, -8, 184, 232, PAGE(1, 960, 0), PALETTE(3), 16, 16, 16, 16),
 };
 
-static SPRITE_ANIM(12) s_SmokeAnim2 = {
+static SPRITE_ANIM(12) s_LightningAnim0 = {
 #include "../magic/anim_sprite_12.h"
 };
 
-static SPRITE_ANIM(12) s_LightningAnim0 = {
+static SPRITE_ANIM(12) s_LightningAnim1 = {
 #include "../magic/anim_sprite_12_flip_u.h"
 };
 
-static SPRITE_ANIM(12) s_LightningAnim1 = {
+static SPRITE_ANIM(12) s_LightningAnim2 = {
 #include "../magic/anim_sprite_12_flip_v.h"
 };
 
-static SPRITE_ANIM(12) s_LightningAnim2 = {
+static SPRITE_ANIM(12) s_LightningAnim3 = {
 #include "../magic/anim_sprite_12_flip_uv.h"
 };
 
-static SPRITE_ANIM(8) s_SmokeAnim6 = {
+static SPRITE_ANIM(8) s_ImpactAnim = {
 #include "../magic/anim_sprite_8.h"
 };
 
-SpriteRenderDesc g_MagicSmoke = {0, {128, 128, 128, SPRITE_POLY}};
-s16 g_MagicSmokeSizes[7] = {0x1000, 0x2000, 0x2000, 0x2000, 0x2000, 0x2000, 0x2000};
-SpriteAnim* g_MagicSmokeFrames[7] = {
-    (SpriteAnim*)&s_SmokeAnim0,
+SpriteRenderDesc g_MagicBurst = {0, {128, 128, 128, SPRITE_POLY}};
+s16 g_MagicBurstSizes[7] = {0x1000, 0x2000, 0x2000, 0x2000, 0x2000, 0x2000, 0x2000};
+SpriteAnim* g_MagicBurstFrames[7] = {
+    (SpriteAnim*)&s_SmokeAnim,
     (SpriteAnim*)&s_BurstRayAnim,
-    (SpriteAnim*)&s_SmokeAnim2,
     (SpriteAnim*)&s_LightningAnim0,
     (SpriteAnim*)&s_LightningAnim1,
     (SpriteAnim*)&s_LightningAnim2,
-    (SpriteAnim*)&s_SmokeAnim6,
+    (SpriteAnim*)&s_LightningAnim3,
+    (SpriteAnim*)&s_ImpactAnim,
 };
 SpriteRenderDesc g_MagicPuff = {(SpriteAnim*)&s_PuffAnim, {96, 96, 96, SPRITE_POLY}};
 s16 g_MagicPuffSizes[6] = {0x1000, 0x1800, 0x1400, 0x1100, 0x980, 0x600};

@@ -28,12 +28,12 @@ void MagicSpawnSubBeams(void) {
 }
 
 void MagicSpawnTargetBeam(s32 index, s32 arg) {
-    SBeamEffect* child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMainImpact)];
+    SBeamEffect* child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnMainImpact)];
 
     if ((g_MagicTargetMask >> index) & 1) {
         BattleGetPartPosition(index, FIRST_BONE(index), &child->pos);
         child->pos.vy = 0;
-        child->depthBias = g_BattleModels[index].collisionRadius;
+        child->depthBias = g_BattleModels[index].collisionRadius; // set, never read
         child->target = index;
     } else {
         child->pos.vx = g_MagicTargetCenter.vx + (rand() % 6000 - 3000);
@@ -44,7 +44,8 @@ void MagicSpawnTargetBeam(s32 index, s32 arg) {
     }
 }
 
-// The whole attack: the sight first, then six beams, on the targets among the enemies or beside them, and smaller ones.
+// The whole attack: the sight first, then six beams, one for each place of an enemy, and smaller ones. The beam of a
+// place that is no target hits somewhere around the centre of the targets.
 void MagicUpdateSBeam(void) {
     SBeamEffect* effect = CURRENT_EFFECT;
     SBeamEffect* child;
@@ -56,7 +57,7 @@ void MagicUpdateSBeam(void) {
             BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x246);
         }
         if (effect->frame == 90) {
-            MagicAnimationRegister(0x3F0, 0, 5, MagicSpawnTargetBeam);
+            MagicAnimationRegister(ENEMY_TEAM_MASK, 0, 5, MagicSpawnTargetBeam);
             BattleEffectRegister(MagicSpawnSubBeams);
             effect->startFrame = EFFECT_DONE;
         }

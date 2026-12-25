@@ -6,18 +6,19 @@
 
 #define RISE_FRAMES 16
 #define OPEN_FRAMES 16
+// Heights are scales, 0x1000 is the size of the model.
 #define RISE_SPEED 219
-#define FULL_HEIGHT 3510  // about RISE_FRAMES * RISE_SPEED
-#define GROUND_FRONT 3416 // from the middle, like GRID_LEFT and GRID_BACK
+#define FULL_HEIGHT 3510 // about RISE_FRAMES * RISE_SPEED
+#define GROUND_BACK 3416 // from the middle to the edge at +Z, like GRID_LEFT and GRID_FRONT
 
 // What the ground does, one after the other. On the caster alone it breaks up right after the glow.
 enum { GROUND_RISE, GROUND_GLOW, GROUND_OPEN, GROUND_SPIRITS, GROUND_BREAK, GROUND_GONE, GROUND_END };
 
 extern SVECTOR g_MagicModelPos[NUM_BATTLE_ACTOR];
 extern u8 g_MagicModelFlags[NUM_BATTLE_ACTOR];
-extern SVECTOR g_MagicSkullRest[TERRAIN_VERTICES];
-extern SVECTOR g_MagicSkullOpen[TERRAIN_VERTICES]; // the face with its mouth open
-extern SVECTOR g_MagicSkullDiff[TERRAIN_VERTICES];
+extern SVECTOR g_MagicSkullRest[SKULL_VERTICES];
+extern SVECTOR g_MagicSkullOpen[SKULL_VERTICES]; // the face with its mouth open
+extern SVECTOR g_MagicSkullDiff[SKULL_VERTICES];
 extern RECT g_MagicGroundRect;
 extern s16 g_MagicCameraScript[];
 
@@ -28,10 +29,10 @@ void MagicInitSatanQueues(void);
 
 // Stands the models on the face that rises out of the ground; "scale" is the scale of its height.
 void MagicPlaceModels(GroundWork* work, s32 scale) {
-    s32 left;
-    s32 right;
-    s32 back;
-    s32 front;
+    s32 minX;
+    s32 maxX;
+    s32 minZ;
+    s32 maxZ;
     s32 i;
     s32 lift;
     BattleModelSub* root;
@@ -40,26 +41,26 @@ void MagicPlaceModels(GroundWork* work, s32 scale) {
     work->model = g_MagicSkullModel;
     work->flags = g_MagicSceneFlipped;
     if (g_MagicSceneFlipped) {
-        left = g_MagicGroundMatrix.t[0] - GRID_LEFT;
-        right = g_MagicGroundMatrix.t[0] + GRID_LEFT;
-        back = g_MagicGroundMatrix.t[2] - GROUND_FRONT;
-        front = g_MagicGroundMatrix.t[2] + GRID_BACK;
+        minX = g_MagicGroundMatrix.t[0] - GRID_LEFT;
+        maxX = g_MagicGroundMatrix.t[0] + GRID_LEFT;
+        minZ = g_MagicGroundMatrix.t[2] - GROUND_BACK;
+        maxZ = g_MagicGroundMatrix.t[2] + GRID_FRONT;
     } else {
-        left = g_MagicGroundMatrix.t[0] - GRID_LEFT;
-        right = g_MagicGroundMatrix.t[0] + GRID_LEFT;
-        back = g_MagicGroundMatrix.t[2] - GRID_BACK;
-        front = g_MagicGroundMatrix.t[2] + GROUND_FRONT;
+        minX = g_MagicGroundMatrix.t[0] - GRID_LEFT;
+        maxX = g_MagicGroundMatrix.t[0] + GRID_LEFT;
+        minZ = g_MagicGroundMatrix.t[2] - GRID_FRONT;
+        maxZ = g_MagicGroundMatrix.t[2] + GROUND_BACK;
     }
     g_BattleTrianglesDrawn = g_BattleTrianglesTested = 0;
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         // The root has the layout of a BattleModelSub. Reached as rootTrans of the BattleModel, it gives other code.
         root = (BattleModelSub*)&g_BattleModels[i].rootMatrix;
         pos = &root->trans;
-        if (root->trans.vx >= left && root->trans.vx <= right && root->trans.vz >= back && root->trans.vz <= front) {
+        if (root->trans.vx >= minX && root->trans.vx <= maxX && root->trans.vz >= minZ && root->trans.vz <= maxZ) {
             MagicFindGround(work, pos);
             if (work->found) {
                 work->point.vy = g_MagicModelPos[i].vy;
-                lift = (MagicVerticalDistance(&work->point, &work->corner, &work->normal) * scale) >> 12;
+                lift = FIXED_MUL(MagicVerticalDistance(&work->point, &work->corner, &work->normal), scale);
                 g_BattleModels[i].rootTrans.vy = g_MagicModelPos[i].vy - lift;
                 if (lift) {
                     g_BattleModels[i].specialFlags |= BATTLE_MODEL_NO_SHADOW;
@@ -76,11 +77,11 @@ void MagicPlaceModels(GroundWork* work, s32 scale) {
 // The ground under the targets rises as a huge face: its eyes flash, its mouth opens and lets out the spirits, and
 // it breaks into shards while the models on it come down again.
 void MagicUpdateGround(void) {
-    SVECTOR rotation; // unused: left over, MagicRenderGround in satan_spirits.c turns the ground by it
+    SVECTOR unusedRotation; // the original reserves this space
     MATRIX m;
     VECTOR scale;
     SatanEffect* effect = CURRENT_DETACHED;
-    GroundWork* work = (GroundWork*)0x1F800000;
+    GroundWork* work = GROUND_WORK;
     SatanEffect* added;
     s32 height;
     s32 modelHeight;
@@ -116,7 +117,7 @@ void MagicUpdateGround(void) {
                 PLAY_TARGET_SOUND(393);
             }
             if (effect->timer == 21) {
-                g_MagicFlags |= SCENE_FLASHED | SCENE_FIRST_PART;
+                g_MagicFlags |= SCENE_WAITING | SCENE_FIRST_PART;
                 effect->timer += 1;
             }
             if (effect->timer >= 32) {
@@ -138,7 +139,7 @@ void MagicUpdateGround(void) {
             }
             weight = effect->timer << 8;
             MagicCopySkullVerts(g_MagicSkullRest);
-            gteMIMefunc(g_MagicSkullVerts, g_MagicSkullDiff, TERRAIN_VERTICES, weight);
+            gteMIMefunc(g_MagicSkullVerts, g_MagicSkullDiff, SKULL_VERTICES, weight);
             if (effect->timer < OPEN_FRAMES) {
                 break;
             }
@@ -203,7 +204,7 @@ void MagicUpdateGround(void) {
     ScaleMatrix(&m, &scale);
     work->model = g_MagicSkullModel;
     work->otLen = 12;
-    work->ot = (u_long*)g_cDb->ot;
+    work->ot = g_cDb->ot;
     work->prim = g_MagicPrimBuffer;
     if (effect->phase < GROUND_BREAK) {
         CompMatrix(&g_BattleWorldView.m, &m, &m);
@@ -218,7 +219,7 @@ void MagicUpdateGround(void) {
         g_MagicPrimBuffer = MagicAddShards(work, effect->timer + 4);
     }
     MagicPlaceModels(work, modelHeight);
-    if (!(g_MagicFlags & SCENE_FLASHED) && !g_BattlePaused) {
+    if (!(g_MagicFlags & SCENE_WAITING) && !g_BattlePaused) {
         effect->frame++;
         effect->timer++;
     }
@@ -231,7 +232,7 @@ void MagicUpdateSatan(void) {
     s32 fade;
     s32 i;
 
-    if (g_MagicFlags & SCENE_FLASHED) {
+    if (g_MagicFlags & SCENE_WAITING) {
         return;
     }
     if (g_BattlePaused) {
@@ -334,13 +335,13 @@ void MagicInitSatanScene(void) {
         g_MagicModelPos[i] = g_BattleModels[i].rootTrans;
         g_MagicModelFlags[i] = g_BattleModels[i].specialFlags;
     }
-    work = (GroundWork*)0x1F800000;
+    work = GROUND_WORK;
     work->model = g_MagicSkullModel;
     MagicSortGround(work);
     MagicDiffSkullVerts(MODEL_VERTICES(g_MagicSkullModel), g_MagicSkullOpen, g_MagicSkullDiff);
     MagicInitSatanSpirits();
     MagicInitSatanQueues();
-    work->ot = (u_long*)g_MagicSkullOpen;
+    work->ot = (u_long*)g_MagicSkullOpen; // also for SCENE_ON_CASTER, where the mouth stays shut
     MagicBreakGround(work);
     MagicSpawnCamera(g_MagicCameraScript, &g_MagicGroundMatrix, g_MagicCasterIndex);
 }

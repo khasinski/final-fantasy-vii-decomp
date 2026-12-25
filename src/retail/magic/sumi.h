@@ -8,8 +8,8 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;
-    s16 size; // of a drop: which of the sizes in g_MagicInkSizes
-    s16 kind;
+    s16 size; // of the flying ink: which of the sizes in g_MagicInkSizes
+    s16 kind; // of a blot: which of g_MagicBlotFrames
     s16 target;
     s16 pad1A[3];
 } MagicInkEffect;

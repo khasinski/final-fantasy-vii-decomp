@@ -6,7 +6,7 @@
 #define HIT_SPARKS 8
 #define BIG_HIT_SPARKS 11
 
-// Fills the next places of the ring of sparks: they start near the effect and fly back at the attacker.
+// Fills the next places of the ring of sparks: they start near the effect and fly on, away from the attacker.
 #define THROW_SPARKS(number)                                                                                           \
     index = g_MagicNextSpark;                                                                                          \
         sparks = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparks)];                                          \
@@ -25,15 +25,15 @@
             ApplyMatrixLV(&matrix, &direction, &direction);                                                            \
             g_MagicSparks[index].hidden = 0;                                                                           \
             speed = rand() % 260;                                                                                      \
-            g_MagicSparks[index].pos.vx = effect->pos.vx + (speed * direction.vx >> 12);                               \
-            g_MagicSparks[index].pos.vy = effect->pos.vy + (speed * direction.vy >> 12);                               \
-            g_MagicSparks[index].pos.vz = effect->pos.vz + (speed * direction.vz >> 12);                               \
+            g_MagicSparks[index].pos.vx = effect->pos.vx + FIXED_MUL(speed, direction.vx);                             \
+            g_MagicSparks[index].pos.vy = effect->pos.vy + FIXED_MUL(speed, direction.vy);                             \
+            g_MagicSparks[index].pos.vz = effect->pos.vz + FIXED_MUL(speed, direction.vz);                             \
             speed = rand() % 120 + 290;                                                                                \
-            g_MagicSparks[index].velocity.vx = speed * direction.vx >> 12;                                             \
-            g_MagicSparks[index].velocity.vy = speed * direction.vy >> 12;                                             \
-            g_MagicSparks[index].velocity.vz = speed * direction.vz >> 12;                                             \
+            g_MagicSparks[index].velocity.vx = FIXED_MUL(speed, direction.vx);                                         \
+            g_MagicSparks[index].velocity.vy = FIXED_MUL(speed, direction.vy);                                         \
+            g_MagicSparks[index].velocity.vz = FIXED_MUL(speed, direction.vz);                                         \
             speed = rand() % 3072 + 3072;                                                                              \
-            g_MagicSparks[index].size = scale * speed >> 12;                                                           \
+            g_MagicSparks[index].size = FIXED_MUL(scale, speed);                                                       \
             index++;                                                                                                   \
             if (index >= SPARKS) {                                                                                     \
                 index = 0;                                                                                             \
@@ -41,7 +41,7 @@
         }                                                                                                              \
         g_MagicNextSpark = index
 
-// Throws a group of sparks back at the attacker for three frames.
+// Throws a group of sparks on past the target in each of three frames.
 void MagicAddHitSparks(void) {
     SVECTOR angles;
     MATRIX matrix;
@@ -99,15 +99,15 @@ void MagicAddBigHitSparks(void) {
                 VectorNormal(&side, &side);
                 ApplyMatrixLV(&matrix, &side, &side);
                 speed = (range >> 1) + rand() % range;
-                dust->pos.vx = effect->pos.vx + (speed * side.vx >> 12);
+                dust->pos.vx = effect->pos.vx + FIXED_MUL(speed, side.vx);
                 dust->pos.vy = -80;
-                dust->pos.vz = effect->pos.vz + (speed * side.vz >> 12);
+                dust->pos.vz = effect->pos.vz + FIXED_MUL(speed, side.vz);
                 speed = rand() % 160 + 100;
-                dust->velocity.vx = speed * direction.vx >> 12;
+                dust->velocity.vx = FIXED_MUL(speed, direction.vx);
                 dust->velocity.vy = 0;
-                dust->velocity.vz = speed * direction.vz >> 12;
+                dust->velocity.vz = FIXED_MUL(speed, direction.vz);
                 speed = rand() % 3072 + 2560;
-                dust->size = scale * speed >> 12;
+                dust->size = FIXED_MUL(scale, speed);
             }
         }
         if (effect->frame >= 0 && effect->frame < 3) {

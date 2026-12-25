@@ -207,21 +207,21 @@ s_beam dispatch_data flip_large s_beam_main_ray s_beam_core s_beam_rings s_beam_
 s_guard dispatch_data flip_large follow s_guard s_guard_start
 saikyo dispatch flip impact_exact_3000 saikyo_ring flare_short_orange shard_fast saikyo_wave saikyo_start saikyo_blast
 sailess dispatch select sailess sailess_start
-satan camera_satan ease_zero geometry script_satan select satan_break satan_ground satan_shards satan_start satan_dispatch satan_find_ground satan_grid satan_scene satan_spirits satan_view satan_seek duration satan_terrain satan_queues
+satan camera_satan ease_zero geometry script_satan select satan_break satan_ground satan_shards satan_start satan_dispatch satan_find_ground satan_grid satan_scene satan_spirits satan_view satan_seek duration satan_skull satan_queues
 scope flip targets view scaled_view scope scope_sight
 sdust dispatch_data select_sdust stardust
 seald dispatch select seald_model seald
 search flip impact_1800 scaled_view search search_sight
 seed endpoints_8 flip seed_puff seed seed_start
 seija dispatch_data flip_8000 sequence_seija seija_flash seija seija_start seija_sword
-sekika dispatch flip model_prims_plain model_prims_scatter pulse sekika_puff sekika sekika_statue sekika_start sekika_impact sekika_path sekika_sight
+sekika dispatch flip model_prims_plain model_prims_scatter pulse sekika_puff sekika sekika_rock sekika_start sekika_impact sekika_path sekika_sight
 sflea dispatch select flare_veil flare_rays_super flare_disc flare_sparks_super flare_super flare_super_start flare_super_veil
 shaku burst debris dispatch drift flare_red flip hado_glow hado_start hado_update_short impact_battle_2800 plume ring shard targets view volley
 shield fist_launch_shield fist_shield fist_start flip fist_update_shield
 shinra dispatch_data flip_8000 shinra
 shower dispatch flip launch sequence_shower shower shower_start
 siva camera dispatch_data duration ease script_siva sprite siva_models siva_forces siva_particles siva_snow siva siva_line siva_release
-sldfang geometry select variants_data world_line sldfang_attack sldfang_edge sldfang_hit sldfang_sparks sldfang_trail sldfang_segment sldfang_claw
+sldfang geometry select variants_data world_line sldfang_attack sldfang_edge sldfang_hit sldfang_sparks sldfang_trail sldfang_segment sldfang_ribbon
 slipl dispatch select slipl slipl_start
 slow dispatch flip_large slow slow_start
 smkball dispatch flip_large smkball smkball_start
@@ -230,7 +230,7 @@ southern cross_south dispatch flip sequence_south
 spade1 card card_begin card_motion dispatch geometry select spade1_trigger
 spade2 card card_begin card_motion card_trigger dispatch geometry select card_sparkle_draw card_sparkle spade2_heal
 spark select dispatch_null geometry spark_flash spark spark_thread
-sting anchor36 camera dispatch_pair duration ease_zero model_prims script_antlion shake sprite model_prims_ground sting_jump sting_swirl vertex_morph render_target_35 model_prims_mirror
+sting anchor36 camera dispatch_pair duration ease_zero model_prims script_antlion shake sprite model_prims_ground sting_jump sting_ridge vertex_morph render_target_35 model_prims_mirror
 stop clock_body clock_hand clock_dial clock_start dispatch select stop_start
 sumi flip sumi sumi_start
 suna flip sequence_suna spark_beam_long spark_beam_grains beam_spark suna_start

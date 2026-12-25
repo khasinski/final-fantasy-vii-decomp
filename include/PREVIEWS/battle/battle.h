@@ -1035,6 +1035,7 @@ void BattleLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up);
 void BattleSpawnSparkleEffect(SVECTOR* pos, s16 scaleX, s16 scaleY);
 void BattleSpawnFootDust(s32 actor);
 void BattleSpawnGunFire(s32 target, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 flags);
+#define KEYFRAME_MIRROR 0x100 // with the number of a keyframe effect: mirrored
 void BattleSpawnKeyframeEffectOnUnit(s32 actor, s32 scriptAndFlags);
 void BattleSpawnKeyframeEffectOnUnitScaled(s32 actor, s32 scriptAndFlags, s32 scale);
 void BattleSpawnTrail(BattleModelSub* bone, s32 length, u32 color, s32 fadeFrames, s32 duration);

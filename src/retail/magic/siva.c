@@ -4,12 +4,13 @@
 #include "model_prims.h"
 #include "summon_camera.h"
 
-#define HAND_PART 47 // of the summon; the next part is the tip of the hand
+#define HAND_BONE 47 // of the summon; the next one is the tip of the hand
 
 // A block of ice, in frames.
 #define ICE_GROW_LENGTH 5
 #define ICE_STAND_LENGTH 25 // with the growing
 #define ICE_BREAK_LENGTH 30
+#define ICE_SCALE 0x1200
 
 // What MagicUpdateSummon does with the summon, in frames.
 #define SUMMON_WAIT_LENGTH 34
@@ -27,7 +28,7 @@
 #define GATHER_LENGTH 50
 #define RELEASE_LENGTH 30
 #define FREEZE_LENGTH 35
-#define SHATTER_LENGTH 20
+#define SHATTER_LENGTH 20 // the ice breaks up from about 10 frames before it on
 
 extern SVECTOR g_MagicSceneRotation;
 extern MATRIX g_MagicScene; // where the scene plays: 5000 before the targets, on the side of the caster
@@ -41,16 +42,16 @@ extern ModelRenderDesc g_MagicIce;
 extern IceWork* g_MagicIceWork;
 extern MATRIX g_MagicIceMatrices[ICE_COUNT];
 extern SpriteRenderDesc g_MagicBurst;
-extern u8 g_MagicBurstFrames[];
+extern u8 g_MagicBurstFrames[]; // the frameCount of its animation
 extern ScaleWork* g_MagicBurstWork;
 extern s32 g_MagicBurstCursor;
 extern SVECTOR g_MagicBurstRotation;
-extern TurnWork* g_MagicBurstsWork;
+extern VectorWork* g_MagicBurstsWork;
 extern MATRIX g_MagicBurstMatrices[];
-extern SVECTOR g_MagicFingerOffset;
+extern SVECTOR g_MagicSwirlAxis; // in the space of the finger
 extern MATRIX* g_MagicFingerWork;
 extern SVECTOR g_MagicHandOffset;
-extern TurnWork* g_MagicHandWork;
+extern VectorWork* g_MagicHandWork;
 extern SVECTOR g_MagicSummonOffset;
 extern SVECTOR* g_MagicSummonWork;
 extern s32 g_MagicTargets;
@@ -117,7 +118,7 @@ void MagicMoveShards(s32* model, s32 shard, MATRIX* matrix, MATRIX* parent) {
     }
 }
 
-// A block of ice that grows out of the ground and then breaks up.
+// A block of ice that grows out of the ground and then breaks up. Its few faces with four corners vanish then.
 void MagicDrawIce(void) {
     MagicSivaEffect* effect = CURRENT_EFFECT;
     s32 frame;
@@ -129,9 +130,9 @@ void MagicDrawIce(void) {
         if (frame < ICE_GROW_LENGTH) {
             progress = (frame << 12) / ICE_GROW_LENGTH;
             g_MagicIceWork->scale.vx = g_MagicIceWork->scale.vy = g_MagicIceWork->scale.vz =
-                (progress * 0x1200) >> 12;
+                (progress * ICE_SCALE) >> 12;
         } else {
-            g_MagicIceWork->scale.vx = g_MagicIceWork->scale.vy = g_MagicIceWork->scale.vz = 0x1200;
+            g_MagicIceWork->scale.vx = g_MagicIceWork->scale.vy = g_MagicIceWork->scale.vz = ICE_SCALE;
         }
         CompMatrix(&g_MagicView, effect->matrix, &g_MagicIceWork->matrix);
         ScaleMatrix(&g_MagicIceWork->matrix, &g_MagicIceWork->scale);
@@ -141,7 +142,8 @@ void MagicDrawIce(void) {
     } else if ((frame -= ICE_STAND_LENGTH) < ICE_BREAK_LENGTH) {
         progress = (frame << 12) / ICE_BREAK_LENGTH;
         if (frame == 0) {
-            g_MagicIceWork->scale.vx = g_MagicIceWork->scale.vy = g_MagicIceWork->scale.vz = 0x1200;
+            // Original bug: if the battle is paused in this frame, the ice is scaled again each time it is drawn.
+            g_MagicIceWork->scale.vx = g_MagicIceWork->scale.vy = g_MagicIceWork->scale.vz = ICE_SCALE;
             ScaleMatrix(effect->matrix, &g_MagicIceWork->scale);
         }
         RotMatrixYXZ(&effect->pos, &g_MagicIceWork->matrix);
@@ -211,7 +213,7 @@ void MagicDrawBurst(void) {
     }
 }
 
-// Bursts of cold around the blocks of ice.
+// Bursts of cold around the blocks of ice, one for each in every frame.
 void MagicUpdateBursts(void) {
     MagicSivaEffect* effect = CURRENT_EFFECT;
     MagicSivaEffect* child;
@@ -220,15 +222,15 @@ void MagicUpdateBursts(void) {
     if (!g_BattlePaused) {
         for (i = 0; i < ICE_COUNT; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
-            g_MagicBurstsWork->rotation.vx = g_MagicIcePositions[i].vx + (rand() % 1600 - 800);
-            g_MagicBurstsWork->rotation.vy = 0;
-            g_MagicBurstsWork->rotation.vz = g_MagicIcePositions[i].vz + (rand() % 1600 - 800);
-            BattleMatrixFromDirection(&g_MagicBurstsWork->rotation, &g_MagicBurstMatrices[g_MagicBurstCursor]);
+            g_MagicBurstsWork->vector.vx = g_MagicIcePositions[i].vx + (rand() % 1600 - 800);
+            g_MagicBurstsWork->vector.vy = 0;
+            g_MagicBurstsWork->vector.vz = g_MagicIcePositions[i].vz + (rand() % 1600 - 800);
+            BattleMatrixFromDirection(&g_MagicBurstsWork->vector, &g_MagicBurstMatrices[g_MagicBurstCursor]);
             RotMatrixYXZ(&g_MagicBurstRotation, &g_MagicBurstsWork->matrix);
             MulMatrix(&g_MagicBurstMatrices[g_MagicBurstCursor], &g_MagicBurstsWork->matrix);
-            g_MagicBurstMatrices[g_MagicBurstCursor].t[0] = g_MagicBurstsWork->rotation.vx;
-            g_MagicBurstMatrices[g_MagicBurstCursor].t[1] = g_MagicBurstsWork->rotation.vy;
-            g_MagicBurstMatrices[g_MagicBurstCursor].t[2] = g_MagicBurstsWork->rotation.vz;
+            g_MagicBurstMatrices[g_MagicBurstCursor].t[0] = g_MagicBurstsWork->vector.vx;
+            g_MagicBurstMatrices[g_MagicBurstCursor].t[1] = g_MagicBurstsWork->vector.vy;
+            g_MagicBurstMatrices[g_MagicBurstCursor].t[2] = g_MagicBurstsWork->vector.vz;
             child->matrix = &g_MagicBurstMatrices[g_MagicBurstCursor];
             child->size = rand() % 0x2000 + 0x4000;
             g_MagicBurstCursor++;
@@ -239,16 +241,16 @@ void MagicUpdateBursts(void) {
     }
 }
 
-// Keeps the forces that pull the snow at the summon's hand.
+// Keeps the forces that pull the snow and the frost to the summon's hand and let them swirl there.
 void MagicUpdateHandForces(void) {
     MagicSivaEffect* effect = CURRENT_EFFECT;
 
-    BattleComputeRelativeMatrix(&g_MagicView, &g_BattleModels[EFFECT_MODEL_SLOT].bones[HAND_PART + 1].m,
+    BattleComputeRelativeMatrix(&g_MagicView, &g_BattleModels[EFFECT_MODEL_SLOT].bones[HAND_BONE + 1].m,
                                 g_MagicFingerWork);
     g_MagicForces[0].pos.vx = g_MagicForces[1].pos.vx = g_MagicFingerWork->t[0];
     g_MagicForces[0].pos.vy = g_MagicForces[1].pos.vy = g_MagicFingerWork->t[1];
     g_MagicForces[0].pos.vz = g_MagicForces[1].pos.vz = g_MagicFingerWork->t[2];
-    ApplyMatrixSV(g_MagicFingerWork, &g_MagicFingerOffset, &g_MagicForces[1].strength);
+    ApplyMatrixSV(g_MagicFingerWork, &g_MagicSwirlAxis, &g_MagicForces[1].strength);
     if (!g_BattlePaused) {
         if (++effect->frame >= 60) {
             effect->startFrame = EFFECT_DONE;
@@ -264,12 +266,12 @@ void MagicUpdateSiva(void) {
     s32 i;
 
     CompMatrix(&g_BattleWorldView.m, &g_MagicScene, &g_MagicView);
-    BattleComputeRelativeMatrix(&g_MagicView, &g_BattleModels[EFFECT_MODEL_SLOT].bones[HAND_PART].m,
+    BattleComputeRelativeMatrix(&g_MagicView, &g_BattleModels[EFFECT_MODEL_SLOT].bones[HAND_BONE].m,
                                 &g_MagicHandWork->matrix);
-    ApplyMatrixSV(&g_MagicHandWork->matrix, &g_MagicHandOffset, &g_MagicHandWork->rotation);
-    g_MagicHandPos.vx = g_MagicHandWork->rotation.vx + g_MagicHandWork->matrix.t[0];
-    g_MagicHandPos.vy = g_MagicHandWork->rotation.vy + g_MagicHandWork->matrix.t[1];
-    g_MagicHandPos.vz = g_MagicHandWork->rotation.vz + g_MagicHandWork->matrix.t[2];
+    ApplyMatrixSV(&g_MagicHandWork->matrix, &g_MagicHandOffset, &g_MagicHandWork->vector);
+    g_MagicHandPos.vx = g_MagicHandWork->vector.vx + g_MagicHandWork->matrix.t[0];
+    g_MagicHandPos.vy = g_MagicHandWork->vector.vy + g_MagicHandWork->matrix.t[1];
+    g_MagicHandPos.vz = g_MagicHandWork->vector.vz + g_MagicHandWork->matrix.t[2];
     if (!g_BattlePaused) {
         frame = effect->frame;
         if (frame < DARKEN_LENGTH) {
@@ -286,9 +288,9 @@ void MagicUpdateSiva(void) {
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x264, 0x265, 0x266);
             }
         } else if ((frame -= SNOW_LENGTH) < APPEAR_LENGTH) {
-            // summon appears
+            // MagicUpdateSummon brings the summon
         } else if ((frame -= APPEAR_LENGTH) < TURN_LENGTH) {
-            // summon appears
+            // she still sinks
         } else if ((frame -= TURN_LENGTH) < CHANT_LENGTH) {
             if (frame == 0) {
                 BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, AKAO_PAN_CENTER, 0x267, 0x268);

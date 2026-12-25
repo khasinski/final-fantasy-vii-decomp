@@ -3,7 +3,8 @@
 #include "spark.h"
 #include "effect_prims.h"
 
-// A thin triangle from the caster; its other end wanders about the axis.
+// A thin triangle from the caster, bright at that end. The other end gets wide and thin again, while it wanders around
+// the line to it.
 void MagicDrawThread(void) {
     MagicSparkEffect* effect = CURRENT_EFFECT;
     SVECTOR end;

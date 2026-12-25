@@ -11,10 +11,10 @@
 extern s16 g_MagicBeamLevel;
 extern ModelRenderDesc g_MagicBeam;
 extern s32 g_MagicBeamModel[];
-extern s32 g_MagicBeamWideModel[];
+extern s32 g_MagicBeamOddModel[];
 
-// One beam: two of them end in a spark where they point. Declared to return a value, but never
-// does; as a void function it does not match.
+// One of four beams. The two even ones leave a spark each frame at the distance of the target, where they point.
+// Declared to return a value, but never does; as a void function it does not match.
 s32 MagicDrawSight(void) {
     MATRIX matrix;
     MATRIX view; // unused: the view replaces the matrix in place
@@ -43,7 +43,7 @@ s32 MagicDrawSight(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
-    g_MagicBeam.model = !(effect->index & 1) ? g_MagicBeamModel : g_MagicBeamWideModel;
+    g_MagicBeam.model = !(effect->index & 1) ? g_MagicBeamModel : g_MagicBeamOddModel;
     g_MagicBeam.color = !(effect->index & 1) ? 0x1000 - g_MagicBeamLevel * 32 : 0x1000 - g_MagicBeamLevel * 24;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {

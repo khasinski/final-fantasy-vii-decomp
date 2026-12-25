@@ -7,6 +7,6 @@ u_long g_MagicTexture[] = {
 #include "magic_shower/g_MagicTexture.inc"
 };
 
-s32 g_ShowerRingModel[] = {
-#include "magic_shower/g_ShowerRingModel.inc"
+s32 g_ShowerDiscModel[] = {
+#include "magic_shower/g_ShowerDiscModel.inc"
 };

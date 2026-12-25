@@ -55,7 +55,7 @@ static void* AddFacesFT4(GroundWork* work, u8* pool, u16* list, s32 depth) {
     s32 i;
     POLY_FT4* prim = work->prim;
     s32 shift = 14 - work->otLen;
-    s32 count = *(s32*)list;
+    s32 count = *(s32*)list; // the whole word, needed by the compiler; the upper half is 0
     s32 flags = work->flags;
     s32 grey;
 

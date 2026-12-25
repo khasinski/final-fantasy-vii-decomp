@@ -1,10 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "rising_sparkle.h"
 
-#define STEP_WORK ((VectorWork*)0x1F800000)
-#define SPARKLE_FADE_FRAME 13
-#define SPARKLE_FADE_FRAMES 4
-
 extern BattleSpriteDesc g_MagicSparkle;
 
 // It turns upwards as it slows down.

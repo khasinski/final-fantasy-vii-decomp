@@ -3,14 +3,14 @@
 #include "../magic/effect_data.h"
 
 extern s32 g_SekikaPulseModel[];
-extern s32 g_SekikaStatueModel[];
-extern s32 g_SekikaStatueModel2[];
-extern s32 g_SekikaStatueModel3[];
-extern s32 g_SekikaStatueModel4[];
-extern s32 g_SekikaStatueModel5[];
-extern s32 g_SekikaStatueModel6[];
-extern s32 g_SekikaStatueModel7[];
-extern s32 g_SekikaStatueModel8[];
+extern s32 g_SekikaRockModel[];
+extern s32 g_SekikaRockModel2[];
+extern s32 g_SekikaRockModel3[];
+extern s32 g_SekikaRockModel4[];
+extern s32 g_SekikaRockModel5[];
+extern s32 g_SekikaRockModel6[];
+extern s32 g_SekikaRockModel7[];
+extern s32 g_SekikaRockModel8[];
 
 SPRITE_ANIM(8) g_SekikaBeamImpactAnim0 = {
 #include "../magic/anim_sprite_8_2.h"
@@ -60,12 +60,12 @@ ModelRenderDesc g_MagicPulseModel = {
     g_SekikaPulseModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };
 SVECTOR g_MagicPulseRotation = {-0x400, 0, 0};
-SVECTOR g_MagicStatueAngles = {0, 0, 0};
-VECTOR g_MagicStatueScale = {0x2800, 0x2800, 0x2800};
-ModelRenderDesc g_MagicStatue = {0, MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
-s32* g_MagicStatueModels[8] = {
-    g_SekikaStatueModel, g_SekikaStatueModel2, g_SekikaStatueModel3, g_SekikaStatueModel4, g_SekikaStatueModel5,
-    g_SekikaStatueModel6, g_SekikaStatueModel7, g_SekikaStatueModel8,
+SVECTOR g_MagicRockAngles = {0, 0, 0};
+VECTOR g_MagicRockScale = {0x2800, 0x2800, 0x2800};
+ModelRenderDesc g_MagicRock = {0, MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
+s32* g_MagicRockModels[8] = {
+    g_SekikaRockModel, g_SekikaRockModel2, g_SekikaRockModel3, g_SekikaRockModel4, g_SekikaRockModel5,
+    g_SekikaRockModel6, g_SekikaRockModel7, g_SekikaRockModel8,
 };
 s16 g_MagicBeamLevel = 0;
 ModelRenderDesc g_MagicBeam = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
