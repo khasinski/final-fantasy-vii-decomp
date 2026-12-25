@@ -210,7 +210,7 @@ typedef enum {
     SFX_0CD = 0x0CD,
     SFX_0CE = 0x0CE,
     SFX_0CF = 0x0CF,
-    SFX_MEMCARD_LOADED = 0x0D0,
+    SFX_MENU_SUCCESS = 0x0D0,
     SFX_0D1 = 0x0D1,
     SFX_0D2 = 0x0D2,
     SFX_0D3 = 0x0D3,

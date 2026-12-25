@@ -66,7 +66,7 @@ u8 g_SaveLabels[][SAVE_LABEL_SIZE] = {
     _S(""),
 #endif
 };
-u8 g_SaveFormatStrings[8][30] = {
+u8 g_SaveFormatStrings[8][SAVE_MESSAGE_SIZE] = {
     _S("しょりかんりょう"),
     _S(""),
     _S(""),
@@ -76,7 +76,7 @@ u8 g_SaveFormatStrings[8][30] = {
     _S("フォーマットしますか？"),
     _S("メモリーカードにんしきちゅうです。"),
 };
-u8 g_SaveErrorStrings[13][30] = {
+u8 g_SaveErrorStrings[13][SAVE_MESSAGE_SIZE] = {
     _S("メモリーカードがありません。"),
     _S("メモリーカードふりょうです、このカードはつかえません。"),
     _S("べつなメモリーカードとこうかんしてください。"),
@@ -837,7 +837,7 @@ static s32 TitleUpdate(s32 frame) {
                     PlaySfx(SFX_MENU_BAD);
                     SysMenuRequestAddWindow(g_SaveLabels[SAVE_STR_FILE_RUINED], TEXT_GREY);
                 } else {
-                    PlaySfx(SFX_MEMCARD_LOADED);
+                    PlaySfx(SFX_MENU_SUCCESS);
                     g_TitleFadeState = MENU_FADE_OUT;
 #ifndef RETAIL_JP
                     TitleApplySoundMode(CONFIG_SOUND(Savemap.config));
@@ -864,7 +864,7 @@ static s32 TitleUpdate(s32 frame) {
                     if (formatStatus == 1) {
                         g_MemCardSlotStatus[g_TitleMenuTables[TITLE_TABLE_SLOTS].row][CARD_STATUS_UNFORMATTED] = 0;
                         SysMenuRequestAddWindow(g_SaveFormatStrings[SAVE_FORMAT_STR_DONE], TEXT_WHITE);
-                        PlaySfx(SFX_MEMCARD_LOADED);
+                        PlaySfx(SFX_MENU_SUCCESS);
                     } else {
                         SysMenuRequestAddWindow(g_SaveFormatStrings[SAVE_FORMAT_STR_FAILED], TEXT_WHITE);
                         PlaySfx(SFX_MENU_BAD);
@@ -882,7 +882,7 @@ static s32 TitleUpdate(s32 frame) {
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 switch (g_TitleMenuTables[TITLE_TABLE_TITLE].row) {
                 case TITLE_OPTION_NEW_GAME:
-                    PlaySfx(SFX_MEMCARD_LOADED);
+                    PlaySfx(SFX_MENU_SUCCESS);
                     g_TitleResult = TITLE_RESULT_NEW_GAME;
                     g_TitleFadeState = MENU_FADE_OUT;
                     break;

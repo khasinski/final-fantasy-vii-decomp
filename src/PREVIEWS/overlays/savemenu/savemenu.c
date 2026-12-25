@@ -462,7 +462,7 @@ int SAVEMENU_HandleSave(s32 frame) {
             saveId |= CARD_PORT_STRIDE;
         }
         if (!SaveGameToCard(saveId)) {
-            PlaySfx(SFX_MEMCARD_LOADED);
+            PlaySfx(SFX_MENU_SUCCESS);
             SysMenuRequestAddWindow(g_SaveLabels[SAVE_STR_SAVED], TEXT_WHITE);
 #ifdef RETAIL_JP_INT
             g_SaveFileMask |= SAVE_INTERNATIONAL << ((g_SaveMenuTables[SAVE_STATE_FILE].row +
@@ -494,7 +494,7 @@ int SAVEMENU_HandleSave(s32 frame) {
                 if (formatStatus == 1) {
                     g_MemCardSlotStatus[g_SaveMenuTables[SAVE_STATE_SLOT].row][CARD_STATUS_UNFORMATTED] = 0;
                     SysMenuRequestAddWindow(g_SaveFormatStrings[SAVE_FORMAT_STR_DONE], TEXT_WHITE);
-                    PlaySfx(SFX_MEMCARD_LOADED);
+                    PlaySfx(SFX_MENU_SUCCESS);
                 } else {
                     SysMenuRequestAddWindow(g_SaveFormatStrings[SAVE_FORMAT_STR_FAILED], TEXT_WHITE);
                     PlaySfx(SFX_MENU_BAD);

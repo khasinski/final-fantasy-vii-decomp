@@ -1202,7 +1202,7 @@ static void ShopDrawPartyComparison(s32 frame) {
     s32 oldAttack;
     s32 newDefense;
     s32 oldDefense;
-    s32 size;
+    s32 size; // 256; the number itself gives other code
     s16 type;
     s32 id;
 

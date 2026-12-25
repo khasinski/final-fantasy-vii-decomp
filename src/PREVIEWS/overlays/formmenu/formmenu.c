@@ -121,9 +121,9 @@ s32 g_FormPickStep;   // 1 when the first character of a swap is chosen
 s32 g_FormStandalone; // opened by a field script, not from the main menu
 s32 g_FormViewedChar;
 s32 g_FormRequest;
-u8 g_FormFirstChar;
+u8 g_FormFirstChar; // never read
 u8* g_FormFirstSlot; // entry of the party or of g_FormReserve
-u8 g_FormSecondChar;
+u8 g_FormSecondChar; // never read
 u8* g_FormSecondSlot;
 u8 g_FormWork[16]; // unused in the original
 u_long g_FormAvatarClutVramBackup[AVATAR_CLUT_BACKUP_WORDS * 2];
@@ -170,6 +170,7 @@ static void FormDrawEquipment(s32 x, s32 y) {
     FormDrawMateriaSlots(x + 48, y + 48, g_ArmorTable[chr->armor].materiaSlot, (Materia*)chr->materia_armor);
 }
 
+// frame is not used, but without it the code of the caller differs.
 static void FormDrawExperience(s32 frame) {
     RECT rect;
     s32 charId = g_FormViewedChar;

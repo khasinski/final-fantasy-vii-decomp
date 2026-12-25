@@ -123,6 +123,7 @@ u8 g_DefaultNames[10][12] = {
     _S("シド"),
     _S("チョコボ"),
 };
+// By NameCommand; the last one is never drawn
 u8 g_NameCommandLabels[8][8] = {
     _S("ひらがな"),
     _S("カタカナ"),
@@ -135,7 +136,7 @@ u8 g_NameCommandLabels[8][8] = {
 };
 #endif
 
-#if !defined(NAME_MENU_LATIN) || (!defined(RETAIL_PAL_ES) && !defined(RETAIL_PAL_ES_REV1))
+#if !defined(NAME_MENU_LATIN) || !defined(RETAIL_PAL_ES)
 u8 g_KeyboardHiragana[92] = {
     107, 109, 105, 111, 113, 165, 167, 169, 171, 173, 75, 77, 79, 81, 83, 11, 13, 15, 17, 19, 85, 87, 89, 91, 93, 21,
     23, 25, 27, 29, 95, 97, 99, 101, 103, 31, 33, 35, 37, 39, 115, 117, 119, 121, 123, 63, 63, 63, 63, 209, 65, 67,
@@ -865,6 +866,7 @@ static void NameMenuUpdate(s32 frame) {
     // The lines after the page names and after the editing commands are blank.
     for (j = 0, n = 0; j < KEYBOARD_LINES; j++) {
         if (j != 3 && j != 6) {
+            // j is never negative, but without this test the code differs.
             if (j < 0 || j >= NUM_KEYBOARDS || g_KeyboardPage != j) {
                 color = TEXT_WHITE;
             } else {
@@ -918,6 +920,7 @@ static void NameMenuExit(void) {
     SysMenuRestoreAvatarClutVram(g_NameAvatarClutBackup);
 }
 
+// character: 0 to 8, or 100 and up for the chocobo.
 void NAMEMENU_Main(s32 character) {
     s32 frame;
 
