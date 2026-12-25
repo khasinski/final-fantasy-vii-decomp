@@ -513,7 +513,7 @@ void FieldEntityCheckTalk(void) {
             }
         }
         if (modelId != g_PlayerModelId) {
-            s32 limit = MAX_TALK_ANGLE;
+            s32 limit = MAX_TALK_ANGLE; // without limit and request the code differs
             if (bestDiff != limit) { // always true here
                 u8 request = 1;
                 g_FieldEntity[modelId].requestTalkScript = request;
