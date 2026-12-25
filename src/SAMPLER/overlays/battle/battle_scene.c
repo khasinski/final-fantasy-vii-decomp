@@ -713,7 +713,7 @@ void BattleQueue1Execute(void) {
             g_BattleModels[g_BattleActingSlot].ready = 0;
             g_BattleModels[g_BattleActingSlot].animId = QUEUE1_ENTRY.animId;
             g_BattleModels[g_BattleActingSlot].attackEffectId = QUEUE1_ENTRY.attackEffectId;
-            g_BattleModels[g_BattleActingSlot].currentActionId = QUEUE1_ENTRY.actionId;
+            g_BattleModels[g_BattleActingSlot].currentActionId = QUEUE1_ENTRY.cmdIndex;
             while (QUEUE1_TARGET.targetSlot != -1) {
                 if (g_BattleQueueTargets[1].targetSlot == -1) {
                     g_BattleMultiTarget = 0;
@@ -1245,7 +1245,7 @@ static void BattleDrawStageBackground(u8 off) { BattleBackdropDraw(off == 0); }
 static void BattleOverrideFirstAction(void) {
     if (g_BattleActionQueue[0].actorSlot == 2) {
         g_BattleActionQueue[0].animId = ANIM_LIMITS;
-        g_BattleActionQueue[0].actionId = CMD_LIMIT;
+        g_BattleActionQueue[0].cmdIndex = CMD_LIMIT;
         g_BattleActionQueue[0].attackEffectId = 0;
         g_BattleActionQueue[0].cameraId = 50;
     }

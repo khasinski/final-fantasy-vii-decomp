@@ -1394,7 +1394,7 @@ void BattleQueue1Execute(void) {
         case QUEUE_ENTRY_MESSAGE:
             BattleShowMessage(g_BattleActionQueue[g_BattleQueue1Index].param,
                               (u8)g_BattleActionQueue[g_BattleQueue1Index].animId,
-                              (u8)g_BattleActionQueue[g_BattleQueue1Index].actionId,
+                              (u8)g_BattleActionQueue[g_BattleQueue1Index].cmdIndex,
                               (u8)g_BattleActionQueue[g_BattleQueue1Index].attackEffectId);
             BattleUpdateRender();
             g_BattleQueue1Index++;
@@ -1494,7 +1494,7 @@ static void BattleQueue1InitPlayAnim(void) {
     }
     g_BattleModels[g_BattleActingSlot].animId = g_BattleActionQueue[g_BattleQueue1Index].animId;
     g_BattleModels[g_BattleActingSlot].attackEffectId = g_BattleActionQueue[g_BattleQueue1Index].attackEffectId;
-    g_BattleModels[g_BattleActingSlot].currentActionId = g_BattleActionQueue[g_BattleQueue1Index].actionId;
+    g_BattleModels[g_BattleActingSlot].currentActionId = g_BattleActionQueue[g_BattleQueue1Index].cmdIndex;
     g_BattleIndexedImpactCount = 0;
     g_BattleKeepTargetFacing = 0;
     g_BattleActorStates[g_BattleActingSlot].actionIndex = g_BattleActionQueue[g_BattleQueue1Index].param;
@@ -1520,19 +1520,19 @@ static void BattleQueue1AddNewTarg(void) {
     g_BattleModels[g_BattleActionTargets[g_BattleActionTargetCount].slot].hurtAnimId =
         CURRENT_QUEUE_TARGET.hurtAnimScript;
     g_BattleTargetEffects[g_BattleActionTargetCount].damage =
-        g_BattleImpacts[CURRENT_QUEUE_TARGET.extraDataIndex].damage;
+        g_BattleImpacts[CURRENT_QUEUE_TARGET.impactIndex].damage;
     g_BattleTargetEffects[g_BattleActionTargetCount].damageFlags =
-        g_BattleImpacts[CURRENT_QUEUE_TARGET.extraDataIndex].damageFlags;
-    g_BattleTargetEffects[g_BattleActionTargetCount].extraDataIndex = CURRENT_QUEUE_TARGET.extraDataIndex;
+        g_BattleImpacts[CURRENT_QUEUE_TARGET.impactIndex].damageFlags;
+    g_BattleTargetEffects[g_BattleActionTargetCount].impactIndex = CURRENT_QUEUE_TARGET.impactIndex;
     g_BattleTargetEffects[g_BattleActionTargetCount].targetIndex = g_BattleActionQueue[g_BattleQueue1Index].targetIndex;
-    if (CURRENT_QUEUE_TARGET.extraDataIndex == -1) {
+    if (CURRENT_QUEUE_TARGET.impactIndex == -1) {
         g_BattleTargetEffects[g_BattleActionTargetCount].impactSfxId = -1;
         g_BattleTargetEffects[g_BattleActionTargetCount].impactEffectId = -1;
     } else {
         g_BattleTargetEffects[g_BattleActionTargetCount].impactSfxId =
-            g_BattleImpacts[CURRENT_QUEUE_TARGET.extraDataIndex].impactSfxId;
+            g_BattleImpacts[CURRENT_QUEUE_TARGET.impactIndex].impactSfxId;
         g_BattleTargetEffects[g_BattleActionTargetCount].impactEffectId =
-            g_BattleImpacts[CURRENT_QUEUE_TARGET.extraDataIndex].impactEffectId;
+            g_BattleImpacts[CURRENT_QUEUE_TARGET.impactIndex].impactEffectId;
     }
     g_BattleActionTargetCount++;
 }
@@ -1795,7 +1795,7 @@ static void BattleInitImpactSlot(s32 target, s32 slot) {
     g_BattleEffectSlots[slot].impact.attacker = g_BattleActingSlot;
     g_BattleEffectSlots[slot].impact.sfxId = g_BattleTargetEffects[target].impactSfxId;
     g_BattleEffectSlots[slot].impact.effectId = g_BattleTargetEffects[target].impactEffectId;
-    g_BattleEffectSlots[slot].impact.extraDataIndex = g_BattleTargetEffects[target].extraDataIndex;
+    g_BattleEffectSlots[slot].impact.impactIndex = g_BattleTargetEffects[target].impactIndex;
     g_BattleEffectSlots[slot].impact.noDamage = g_BattleImpactNoDamage;
     g_BattleEffectSlots[slot].impact.targetIndex = g_BattleTargetEffects[target].targetIndex;
 }
@@ -2612,12 +2612,12 @@ void BattleDebugFillQueue(void) {
         g_BattleActionQueue[3].animId = ANIM_LIMITS + 3;
         g_BattleActionQueue[4].animId = ANIM_LIMITS + 4;
         g_BattleActionQueue[5].animId = ANIM_END_SEQUENCE;
-        g_BattleActionQueue[0].actionId = CMD_LIMIT;
-        g_BattleActionQueue[1].actionId = CMD_LIMIT;
-        g_BattleActionQueue[2].actionId = CMD_LIMIT;
-        g_BattleActionQueue[3].actionId = CMD_LIMIT;
-        g_BattleActionQueue[4].actionId = CMD_LIMIT;
-        g_BattleActionQueue[5].actionId = CMD_LIMIT;
+        g_BattleActionQueue[0].cmdIndex = CMD_LIMIT;
+        g_BattleActionQueue[1].cmdIndex = CMD_LIMIT;
+        g_BattleActionQueue[2].cmdIndex = CMD_LIMIT;
+        g_BattleActionQueue[3].cmdIndex = CMD_LIMIT;
+        g_BattleActionQueue[4].cmdIndex = CMD_LIMIT;
+        g_BattleActionQueue[5].cmdIndex = CMD_LIMIT;
         g_BattleActionQueue[0].attackEffectId = 30;
         g_BattleActionQueue[1].attackEffectId = 30;
         g_BattleActionQueue[2].attackEffectId = 30;
@@ -2652,32 +2652,32 @@ void BattleDebugFillQueue(void) {
         g_BattleImpacts[4].impactEffectId = -1;
         g_BattleQueueTargets[0].targetSlot = 4;
         g_BattleQueueTargets[0].hurtAnimScript = 1;
-        g_BattleQueueTargets[0].extraDataIndex = 0;
+        g_BattleQueueTargets[0].impactIndex = 0;
         g_BattleQueueTargets[0].flags = 0;
         g_BattleQueueTargets[1].targetSlot = -1;
         g_BattleQueueTargets[2].targetSlot = 5;
         g_BattleQueueTargets[2].hurtAnimScript = 1;
-        g_BattleQueueTargets[2].extraDataIndex = 1;
+        g_BattleQueueTargets[2].impactIndex = 1;
         g_BattleQueueTargets[2].flags = 0;
         g_BattleQueueTargets[3].targetSlot = -1;
         g_BattleQueueTargets[4].targetSlot = 4;
         g_BattleQueueTargets[4].hurtAnimScript = 1;
-        g_BattleQueueTargets[4].extraDataIndex = 2;
+        g_BattleQueueTargets[4].impactIndex = 2;
         g_BattleQueueTargets[4].flags = 0;
         g_BattleQueueTargets[5].targetSlot = -1;
         g_BattleQueueTargets[6].targetSlot = 6;
         g_BattleQueueTargets[6].hurtAnimScript = 1;
-        g_BattleQueueTargets[6].extraDataIndex = 3;
+        g_BattleQueueTargets[6].impactIndex = 3;
         g_BattleQueueTargets[6].flags = 0;
         g_BattleQueueTargets[7].targetSlot = -1;
         g_BattleQueueTargets[8].targetSlot = 4;
         g_BattleQueueTargets[8].hurtAnimScript = 1;
-        g_BattleQueueTargets[8].extraDataIndex = 4;
+        g_BattleQueueTargets[8].impactIndex = 4;
         g_BattleQueueTargets[8].flags = 0;
         g_BattleQueueTargets[9].targetSlot = -1;
         g_BattleQueueTargets[10].targetSlot = 2;
         g_BattleQueueTargets[10].hurtAnimScript = 0;
-        g_BattleQueueTargets[10].extraDataIndex = 0;
+        g_BattleQueueTargets[10].impactIndex = 0;
         g_BattleQueueTargets[10].flags = 0;
         g_BattleQueueTargets[11].targetSlot = -1;
     }

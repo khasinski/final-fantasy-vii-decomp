@@ -103,7 +103,7 @@ void BattleRestoreActionQueuePos(void) {
 
 BattleActionQueueEntry* BattleActionQueueAlloc(void) {
     BattleActionQueueEntry* entry = &g_BattleActionQueue[g_BattleActionQueueIndex];
-    entry->actionId = 0;
+    entry->cmdIndex = 0;
     entry->attackEffectId = 0;
     entry->targetIndex = g_BattleActionQueueTargIndex;
     if (g_BattleActionQueueIndex < LEN(g_BattleActionQueue)) {
@@ -116,7 +116,7 @@ BattleActionQueueEntry* BattleActionQueueAlloc(void) {
 
 BattleQueueTargetEntry* BattleQueueTargetAlloc(void) {
     BattleQueueTargetEntry* entry = &g_BattleQueueTargets[g_BattleActionQueueTargIndex];
-    entry->extraDataIndex = -1;
+    entry->impactIndex = -1;
     if (g_BattleActionQueueTargIndex < LEN(g_BattleQueueTargets)) {
         g_BattleActionQueueTargIndex++;
     } else {
@@ -151,7 +151,7 @@ void BattleKeepLastTargetKillFlag(void) {
 BattleImpactData* BattleAllocImpactData(BattleQueueTargetEntry* entry) {
     BattleImpactData* impact = &g_BattleImpacts[g_BattleImpactIndex];
 
-    entry->extraDataIndex = g_BattleImpactIndex;
+    entry->impactIndex = g_BattleImpactIndex;
     impact->targetSlot = entry->targetSlot;
     impact->currentHp = -1;
     impact->currentMp = -1;
@@ -177,7 +177,7 @@ void BattleActionQueueAdd(s32 unitSlot, s32 type, s32 animId, s32 param) {
 void BattleSetLastMsgTimeAndSfx(s32 msgDisplayTime, s32 playSfx) {
     if (g_BattleActionQueueIndex != 0) {
         BattleActionQueueEntry* entry = &g_BattleActionQueue[g_BattleActionQueueIndex - 1];
-        entry->actionId = msgDisplayTime;
+        entry->cmdIndex = msgDisplayTime;
         entry->attackEffectId = playSfx;
     }
 }

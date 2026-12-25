@@ -378,7 +378,7 @@ void BattleTrailSpawnerTick(void) {
     s32 flag;
     VECTOR* view = (VECTOR*)getScratchAddr(8);
     SVECTOR* edge = (SVECTOR*)getScratchAddr(12); // base and tip
-    BattleBlinkSlot* slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].blink;
+    BattleTrailSpawnerSlot* slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].trailSpawner;
     BattleTrailSlot* trail;
 
     if (g_BattlePaused == 0) {
@@ -439,7 +439,7 @@ void BattleTrailSpawnerTick(void) {
 
 // The top byte of `color` turns the rounding off.
 void BattleSpawnTrail(BattleModelSub* bone, s32 length, u32 color, s32 fadeFrames, s32 duration) {
-    BattleBlinkSlot* slot = &g_BattleDetachedSlots[BattleDetachedRegister(BattleTrailSpawnerTick)].blink;
+    BattleTrailSpawnerSlot* slot = &g_BattleDetachedSlots[BattleDetachedRegister(BattleTrailSpawnerTick)].trailSpawner;
 
     slot->id = color >> 24;
     slot->matrix = &bone->m;
