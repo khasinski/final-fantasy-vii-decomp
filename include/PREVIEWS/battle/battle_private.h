@@ -104,7 +104,7 @@ typedef struct {
     s8 actorSlot;      // -1 ends the queue
     s8 type;           // BattleQueueEntryType
     s8 attackEffectId; // message: 1 = with sound
-    s8 actionId;       // message: frames on the screen
+    s8 cmdIndex;       // message: frames on the screen
     s8 reserved4;      // always 0
     s8 animId;         // message: delay; scale: target scale, 16 = full size
     s16 param;         // action: displayed action index; message: string ID; scale: frames
@@ -213,7 +213,7 @@ typedef struct {
     s16 id;
     s16 state;
     s16 framesLeft;
-    s16 extraDataIndex;
+    s16 impactIndex;
     s16 target;
     s16 damage;
     s16 attacker;
@@ -475,7 +475,7 @@ typedef struct {
     s16 length;
     s16 duration;
     u8 pad[8];
-} BattleBlinkSlot;
+} BattleTrailSpawnerSlot;
 
 typedef struct {
     s16 id;
@@ -490,7 +490,7 @@ typedef struct {
 typedef struct {
     s16 id;
     s16 elapsed;
-    s16 attacker;
+    s16 target;
     s16 actor;
     s16 delay;
     s16 flags; // number of frames, and GUN_FIRE_NO_CASINGS
@@ -504,7 +504,7 @@ typedef union {
     BattleDamagePopupSlot damagePopup;
     BattleModelShakeSlot modelShake;
     BattleImpactCommitSlot impactCommit;
-    BattleBlinkSlot blink;
+    BattleTrailSpawnerSlot trailSpawner;
     BattleTrailSlot trail;
     BattleActorFlashSlot actorFlash;
     BattleGunFireSlot gunFire;
@@ -1311,7 +1311,7 @@ typedef struct {
     s8 targetSlot; // -1 ends the list
     s8 sourceSlot;
     s8 hurtAnimScript;
-    s8 extraDataIndex; // in g_BattleImpacts, -1 = none
+    s8 impactIndex; // in g_BattleImpacts, -1 = none
     u16 flags;         // BattleTargetEntryFlags
     u16 pad;
     u32 targetStatus;
@@ -1478,8 +1478,8 @@ typedef struct {
     s32 opcodeGroup;
     s32 operandKind[2];  // ScriptVmOperandKind
     s32 operandWidth[2]; // ScriptVmValueWidth
-    u16 operandMask[2];  // units with a value in var[slot]
-    u32 var[2][NUM_BATTLE_ACTOR];
+    u16 operandMask[2];  // units with a value in operandValues[slot]
+    u32 operandValues[2][NUM_BATTLE_ACTOR];
     /* variable length: indexed by `sp`, size inferred from sp initialization */
     u8 stack[512];
 } BattleScriptVm;
@@ -2112,8 +2112,8 @@ void BattleShellCasingTick(void);
 void BattleGroundGlowTick(void);
 void BattleMuzzleFlashTick(void);
 void BattleGunFireTick(void);
-void BattleSpawnGunFireAtMuzzle1(s32 attacker, s32 actor, s32 delay, s32 flags);
-void BattleSpawnGunFireAtMuzzle2(s32 attacker, s32 actor, s32 delay, s32 flags);
+void BattleSpawnGunFireAtMuzzle1(s32 target, s32 actor, s32 delay, s32 flags);
+void BattleSpawnGunFireAtMuzzle2(s32 target, s32 actor, s32 delay, s32 flags);
 void BattleKeyframeParticleTick(void);
 void BattleSpawnKeyframeEffect(SVECTOR* pos, s32 scriptAndFlags, s32 scale, s32 depthBias);
 
