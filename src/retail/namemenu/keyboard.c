@@ -3,6 +3,7 @@
 #include "../menu_layout.h"
 
 #ifdef MENU_LOCALIZED
+#define RETAIL // the text codes of the Latin font
 #define NAME_MENU_LATIN
 #if defined(RETAIL_PAL_DE)
 #define KEYBOARD_COLUMNS 11
