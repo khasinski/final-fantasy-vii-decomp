@@ -169,10 +169,10 @@ void DebugUpdateActor(s16 pageId, s16 entityId) {
 
     if (g_EntityToModel[entityId] != NO_MODEL) {
         FieldDebugStringCopy(g_DebugText, "X=");
-        FieldDebugStringHex4(g_pFieldEntity[g_EntityToModel[entityId]].PosX >> 12, g_DebugMessageBuffer);
+        FieldDebugStringHex4(FROM_FIXED(g_pFieldEntity[g_EntityToModel[entityId]].PosX), g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, " Y=");
-        FieldDebugStringHex4(g_pFieldEntity[g_EntityToModel[entityId]].PosY >> 12, g_DebugMessageBuffer);
+        FieldDebugStringHex4(FROM_FIXED(g_pFieldEntity[g_EntityToModel[entityId]].PosY), g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
             SetStrToDebugRow(pageId, 3, g_DebugText);
@@ -181,7 +181,7 @@ void DebugUpdateActor(s16 pageId, s16 entityId) {
             DebugPrintToFieldWindow(g_DebugText);
         }
         FieldDebugStringCopy(g_DebugText, "Z=");
-        FieldDebugStringHex4(g_pFieldEntity[g_EntityToModel[entityId]].PosZ >> 12, g_DebugMessageBuffer);
+        FieldDebugStringHex4(FROM_FIXED(g_pFieldEntity[g_EntityToModel[entityId]].PosZ), g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, " I=");
         FieldDebugStringHex4(g_pFieldEntity[g_EntityToModel[entityId]].PosI, g_DebugMessageBuffer);
@@ -851,7 +851,7 @@ s32 OpcodeFuncReq(void) {
     }
 
     //! @bug a request of lower importance takes over at once too. RET only looks for scripts of still lower importance,
-    //! so the interrupted one never goes on.
+    //! so the interrupted one stays behind until a later request of higher importance than its own has ended.
     if (g_FieldScriptPriority[target] < priority) {
         g_FieldSavedScriptIds[target][priority] = scriptId;
         g_SavedFieldScriptPC[target][g_FieldScriptPriority[target]] = g_FieldScriptPC[target];
@@ -1172,7 +1172,7 @@ s32 OpcodeFuncScrlo(void) {
 /*
  * Field-script opcode UC: lock or unlock player control.
  *
- * 1 freezes the player character, 0 gives the control back.
+ * 1 takes the player character away from the player, 0 gives it back.
  */
 s32 OpcodeFuncUc(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -1244,7 +1244,7 @@ s32 OpcodeFuncChar(void) {
     g_EntityToModel[g_CurrentEntity] = g_FieldModelCount++;
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].charId = GET_PARAM_U8(1);
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].visible = 1;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId = 0;
+    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId = ANIM_STAND;
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].entityId = g_CurrentEntity;
     PC_INC(2);
     return 0;
@@ -1412,8 +1412,8 @@ s32 OpcodeFuncMove(void) {
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_WALK;
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionArg = WALK_END_RANGE;
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionState = ACTION_START;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndX = FieldEventReadMemoryS16(1, 2) << 12;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndY = FieldEventReadMemoryS16(2, 4) << 12;
+    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndX = TO_FIXED(FieldEventReadMemoryS16(1, 2));
+    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndY = TO_FIXED(FieldEventReadMemoryS16(2, 4));
     if (g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId != ANIM_WALK) {
         g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId = ANIM_WALK;
         g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = 0;
@@ -1447,8 +1447,8 @@ s32 OpcodeFuncFmove(void) {
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_WALK;
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionArg = WALK_END_RANGE;
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionState = ACTION_START;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndX = FieldEventReadMemoryS16(1, 2) << 12;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndY = FieldEventReadMemoryS16(2, 4) << 12;
+    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndX = TO_FIXED(FieldEventReadMemoryS16(1, 2));
+    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndY = TO_FIXED(FieldEventReadMemoryS16(2, 4));
     return 1;
 }
 
@@ -1477,8 +1477,8 @@ s32 OpcodeFuncJump(void) {
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_JUMP;
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionArg = 64; // not used by a jump
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionState = ACTION_START;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndX = FieldEventReadMemoryS16(1, 3) << 12;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndY = FieldEventReadMemoryS16(2, 5) << 12;
+    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndX = TO_FIXED(FieldEventReadMemoryS16(1, 3));
+    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndY = TO_FIXED(FieldEventReadMemoryS16(2, 5));
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndI = FieldEventReadMemoryS16(3, 7);
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveSteps = FieldEventReadMemoryS16(4, 9);
     return 1;
@@ -1531,9 +1531,9 @@ s32 OpcodeFuncLader(void) {
         break;
     }
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionState = ACTION_START;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndX = FieldEventReadMemoryS16(1, 3) << 12;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndY = FieldEventReadMemoryS16(2, 5) << 12;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndZ = FieldEventReadMemoryS16(3, 7) << 12;
+    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndX = TO_FIXED(FieldEventReadMemoryS16(1, 3));
+    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndY = TO_FIXED(FieldEventReadMemoryS16(2, 5));
+    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndZ = TO_FIXED(FieldEventReadMemoryS16(3, 7));
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndI = FieldEventReadMemoryS16(4, 9);
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId = GET_PARAM_U8(12);
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = 0;
@@ -1670,8 +1670,8 @@ s32 OpcodeFuncGetaxy(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("getaxy", 4);
         }
-        FieldEventWriteMemoryS16(1, 3, g_pFieldEntity[g_EntityToModel[entityId]].PosX >> 12);
-        FieldEventWriteMemoryS16(2, 4, g_pFieldEntity[g_EntityToModel[entityId]].PosY >> 12);
+        FieldEventWriteMemoryS16(1, 3, FROM_FIXED(g_pFieldEntity[g_EntityToModel[entityId]].PosX));
+        FieldEventWriteMemoryS16(2, 4, FROM_FIXED(g_pFieldEntity[g_EntityToModel[entityId]].PosY));
     }
     PC_INC(5);
     return 0;
@@ -1684,9 +1684,9 @@ s32 OpcodeFuncAxyzi(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("axyzi", 7);
         }
-        FieldEventWriteMemoryS16(1, 4, g_pFieldEntity[g_EntityToModel[entityId]].PosX >> 12);
-        FieldEventWriteMemoryS16(2, 5, g_pFieldEntity[g_EntityToModel[entityId]].PosY >> 12);
-        FieldEventWriteMemoryS16(3, 6, g_pFieldEntity[g_EntityToModel[entityId]].PosZ >> 12);
+        FieldEventWriteMemoryS16(1, 4, FROM_FIXED(g_pFieldEntity[g_EntityToModel[entityId]].PosX));
+        FieldEventWriteMemoryS16(2, 5, FROM_FIXED(g_pFieldEntity[g_EntityToModel[entityId]].PosY));
+        FieldEventWriteMemoryS16(3, 6, FROM_FIXED(g_pFieldEntity[g_EntityToModel[entityId]].PosZ));
         FieldEventWriteMemoryS16(4, 7, g_pFieldEntity[g_EntityToModel[entityId]].PosI);
     }
     PC_INC(8);
@@ -1712,9 +1712,9 @@ s32 OpcodeFuncXyzi(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("xyzi", 8);
         }
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].PosX = FieldEventReadMemoryS16(1, 3) << 12;
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].PosY = FieldEventReadMemoryS16(2, 5) << 12;
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].PosZ = FieldEventReadMemoryS16(3, 7) << 12;
+        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].PosX = TO_FIXED(FieldEventReadMemoryS16(1, 3));
+        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].PosY = TO_FIXED(FieldEventReadMemoryS16(2, 5));
+        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].PosZ = TO_FIXED(FieldEventReadMemoryS16(3, 7));
         g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].PosI = FieldEventReadMemoryS16(4, 9);
     }
     PC_INC(11);
@@ -1726,9 +1726,9 @@ s32 OpcodeFuncXyz(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("xyz", 8);
         }
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].PosX = FieldEventReadMemoryS16(1, 3) << 12;
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].PosY = FieldEventReadMemoryS16(2, 5) << 12;
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].PosZ = FieldEventReadMemoryS16(3, 7) << 12;
+        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].PosX = TO_FIXED(FieldEventReadMemoryS16(1, 3));
+        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].PosY = TO_FIXED(FieldEventReadMemoryS16(2, 5));
+        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].PosZ = TO_FIXED(FieldEventReadMemoryS16(3, 7));
     }
     PC_INC(9);
     return 1;
@@ -1739,8 +1739,8 @@ s32 OpcodeFuncXyi(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("xyi", 8);
         }
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].PosX = FieldEventReadMemoryS16(1, 3) << 12;
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].PosY = FieldEventReadMemoryS16(2, 5) << 12;
+        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].PosX = TO_FIXED(FieldEventReadMemoryS16(1, 3));
+        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].PosY = TO_FIXED(FieldEventReadMemoryS16(2, 5));
         g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].PosI = FieldEventReadMemoryS16(3, 7);
     }
     PC_INC(9);
@@ -1822,8 +1822,8 @@ s32 OpcodeFuncWmode(void) {
 }
 
 /*
- * Field-script opcode WVSET: tie a value that the text of a window shows to a
- * variable of one of the 16-bit banks.
+ * Field-script opcode WVSET: tie a value for the text of a window to a
+ * variable of one of the 16-bit banks. This version never shows the values.
  */
 s32 OpcodeFuncWvset(void) {
     s16 bank;
