@@ -6,29 +6,42 @@
 #include "libspu_private.h"
 
 #ifdef VERSION_SAMPLER
-// Only the startup routines, without the later initialization of the allocator and queue.
-extern int _spu_startState;
-extern volatile s32 _spu_initState0;
-extern volatile s32 _spu_initState1;
+int _spu_startState = 0;
 #else
 int _spu_EVdma = 0;
 int _spu_keystat = 0;
+#endif
 int _spu_trans_mode = 0;
 int _spu_rev_flag = 0;
 int _spu_rev_reserve_wa = 0;
+#ifndef VERSION_SAMPLER
 int _spu_rev_offsetaddr = 0;
+#endif
 SpuReverbAttr _spu_rev_attr = {0};
+#ifdef VERSION_SAMPLER
+int _spu_rev_offsetaddr = 0;
+#else
 volatile s32 _spu_RQvoice = 0;
 volatile s32 _spu_RQmask = 0;
+#endif
 unsigned short _spu_voice_centerNote[] = {
     0xC000, 0xC000, 0xC000, 0xC000, 0xC000, 0xC000, 0xC000, 0xC000,
     0xC000, 0xC000, 0xC000, 0xC000, 0xC000, 0xC000, 0xC000, 0xC000,
     0xC000, 0xC000, 0xC000, 0xC000, 0xC000, 0xC000, 0xC000, 0xC000,
 };
-int _spu_zerobuf[256] = {};
-int _spu_env = 0;
-int _spu_isCalled = 0;
+#ifdef VERSION_SAMPLER
+int _spu_keystat = 0;
+int _spu_EVdma = 0;
+// No code in the demo references the word between the event and the two reset flags.
+int _spu_unused_800385C0 = 0;
+volatile s32 _spu_initState0 = 0;
+volatile s32 _spu_initState1 = 0;
 #endif
+int _spu_zerobuf[256] = {};
+#ifndef VERSION_SAMPLER
+int _spu_env = 0;
+#endif
+int _spu_isCalled = 0;
 
 void _SpuInit(int bHot) {
 #ifdef VERSION_SAMPLER

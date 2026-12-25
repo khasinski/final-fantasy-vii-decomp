@@ -79,9 +79,15 @@ ones, 1,602 bytes).
 - `SAMPLER` has an older one. The version string in its `intr.c` is `1.71 1995/08/29`; the other demo and the releases
   have `1.73 1995/11/10`. Real differences are under `VERSION_SAMPLER` in `intr.c`, `pad.c`, `cdread.c`, `s_sav.c`,
   `s_sca.c`, `s_srmp.c`, `s_ini.c`, `s_m_util.c`, `s_sk.c`, `s_stsa.c`, `spu.c`, `libspu_private.h` and
-  `libapi/counter.c`. Only `GetRCnt` from the shared counter file is linked here. The shared part of `spu.c`
-  starts at `_spu_write` and ends with `_spu_FgetRXXa`. The earlier transfer and initialization code and
-  `SPRINTF.OBJ` are still split from the executable.
+  `libapi/counter.c`. Only `GetRCnt` from the shared counter file is linked here.
+- In `SAMPLER` the entire `SPU.OBJ` text at `0x80024208..0x80025577` and its data and strings build from
+  `spu.c`. The delay loops are inline. Cold initialization passes a 32-byte record to a separate voice setup
+  routine. It has a different layout and mask from the public `SpuVoiceAttr`. The names `_spu_stopTransfer`
+  and `_spu_initVoices` describe the observed behavior. The names of those two entry points are unconfirmed.
+  In `s_ini.c` the 24 center notes precede the key and event state. The word at `0x800385C0` has no known use.
+- `src/SAMPLER/main/psxsdk/libspu/s_n2p.c` was recovered from the demo. All 193 entries of the pitch table
+  at `0x8003837C` match `floor(4096 * 2^(i / 192))`. The last entry is the octave endpoint.
+  The reverse conversion in `s_p2n.c` uses linear interpolation within each octave.
 - `src/SAMPLER/main/psxsdk/libspu/s_it.c` was recovered from the demo. This version of `SpuIsTransferCompleted`
   polls the DMA event in wait mode and records completion in `_spu_inTransfer`.
 - `src/SAMPLER/main/psxsdk/libgte/matrix.c` (`EigenMatrix`, `MatrixNormal_2` and others) is compiled C, not assembly

@@ -16,16 +16,23 @@
 #define TRANSFER_START 3
 
 #ifdef VERSION_SAMPLER
-extern int _spu_mem_mode;
-extern int _spu_mem_mode_unit;
+typedef int DmaCounter;
+#define IO_TIMEOUT 5000
+static int ioTimer = 0;
+u16 _spu_tsa = 0;
 #else
+typedef unsigned DmaCounter;
+#define IO_TIMEOUT DMA_TIMEOUT
+#endif
 union SpuUnion* _spu_RXX = (union SpuUnion*)0x1F801C00;
 static volatile unsigned* dma_spu_madr = (unsigned*)0x1F8010C0;
 static volatile unsigned* dma_spu_bcr = (unsigned*)0x1F8010C4;
 static volatile unsigned* dma_spu_chcr = (unsigned*)0x1F8010C8;
 static volatile unsigned* dma_dpcr = (unsigned*)0x1F8010F0;
 static volatile unsigned* spu_delay = (unsigned*)0x1F801014;
+#ifndef VERSION_SAMPLER
 u16 _spu_tsa = 0;
+#endif
 int _spu_transMode = 0;
 int _spu_addrMode = 0;
 int _spu_mem_mode = 2;
@@ -40,8 +47,69 @@ static int dma_direction = DMA_WRITE;
 static int spu_madr = 0;
 static int spu_bcr = 0;
 
+#ifdef VERSION_SAMPLER
+static inline void _spu_FsetDelayW(void) {
+    *spu_delay = (*spu_delay & 0xF0FFFFFF) | 0x20000000;
+}
+
+static inline void _spu_FsetDelayR(void) {
+    *spu_delay = (*spu_delay & 0xF0FFFFFF) | 0x22000000;
+}
+
+static inline void _spu_FwaitFs(void) {
+    volatile int i;
+    volatile int product;
+
+    product = 13;
+    for (i = 0; i < 240; i++) {
+        product *= 3;
+    }
+}
+
+int _spu_stopTransfer(void) {
+    u16 control = SPUR(spucnt);
+    SPUW(spucnt, control & ~(SPU_CTRL_MASK_SPU_ENABLE | SPU_CTRL_MASK_SRAM_TRANSFER_MODE));
+    _spu_FwaitFs();
+    control &= ~SPU_CTRL_MASK_SRAM_TRANSFER_MODE;
+    SPUW(spucnt, control);
+    return 0;
+}
+
+// Older 32-byte initialization record. Its mask bits differ from SpuVoiceAttr.
+typedef struct {
+    u32 voice;
+    u32 mask;
+    SpuVolume volume;
+    u32 unused0C; // The reset path skips the word between volume and pitch.
+    u16 pitch;
+    u16 unused12; // Both routines access pitch at 0x10 and the address at 0x14.
+    u32 addr;
+    u32 loop_addr;
+    union {
+        u32 value;
+        struct {
+            u16 second;
+            u16 first;
+        } regs;
+    } adsr;
+} InitialVoice;
+
+void _spu_initVoices(InitialVoice* attr);
+#endif
+
 int _spu_init(int bHot) {
-    unsigned dmaTimer;
+#ifdef VERSION_SAMPLER
+    InitialVoice attr;
+
+    _spu_transMode = 0;
+    _spu_addrMode = 0;
+    _spu_tsa = 0;
+    *dma_dpcr |= DMA_DPCR_SPU_PRIORITY_HIGH | DMA_DPCR_MASK_DMA4_ENABLE;
+    SPUW(spucnt, 0);
+    _spu_FwaitFs();
+    ioTimer = 0;
+#else
+    unsigned ioTimer;
     int i;
 
     *dma_dpcr |= DMA_DPCR_SPU_PRIORITY_HIGH | DMA_DPCR_MASK_DMA4_ENABLE;
@@ -55,9 +123,10 @@ int _spu_init(int bHot) {
     SPUW(main_vol.left, 0);
     SPUW(main_vol.right, 0);
 
-    dmaTimer = 0;
+    ioTimer = 0;
+#endif
     while (SPUR(spustat) & 0x7FF) {
-        if (++dmaTimer > DMA_TIMEOUT) {
+        if (++ioTimer > IO_TIMEOUT) {
             printf("SPU:T/O [%s]\n", "wait (reset)");
             break;
         }
@@ -68,15 +137,21 @@ int _spu_init(int bHot) {
     _spu_mem_mode_unit = 8;
     _spu_mem_mode_unitM = 7;
     SPUW(data_trans, 4);
+#ifdef VERSION_SAMPLER
+    SPUW(main_vol.left, 0);
+    SPUW(main_vol.right, 0);
+#endif
     SPUW(rev_vol.left, 0);
     SPUW(rev_vol.right, 0);
     SPUW(key_off[0], 0xFFFF);
     SPUW(key_off[1], 0xFFFF);
     SPUW(rev_mode[0], 0);
     SPUW(rev_mode[1], 0);
+#ifndef VERSION_SAMPLER
     for (i = 0; i < 10; i++) {
         _spu_RQ[i] = 0;
     }
+#endif
     if (!bHot) {
         SPUW(chan_fm[0], 0);
         SPUW(chan_fm[1], 0);
@@ -88,6 +163,19 @@ int _spu_init(int bHot) {
         SPUW(ex_vol.right, 0);
         _spu_tsa = 0x200;
         _spu_writeByIO(silent_block, sizeof(silent_block));
+#ifdef VERSION_SAMPLER
+        attr.voice = ~0;
+        attr.mask = 0x1F;
+        attr.volume.left = 0;
+        attr.volume.right = 0;
+        attr.pitch = 0x3FFF;
+        attr.addr = 0x200;
+        attr.adsr.value = 0;
+        _spu_addrMode = 0;
+        _spu_initVoices(&attr);
+        SPUR(key_on[0]) |= 0xFFFF;
+        SPUR(key_on[1]) |= 0xFF;
+#else
         for (i = 0; i < NUM_VOICES; i++) {
             SPUW(voice[i].volume.left, 0);
             SPUW(voice[i].volume.right, 0);
@@ -98,12 +186,18 @@ int _spu_init(int bHot) {
         }
         SPUW(key_on[0], 0xFFFF);
         SPUW(key_on[1], 0xFF);
+#endif
         _spu_FwaitFs();
         _spu_FwaitFs();
         _spu_FwaitFs();
         _spu_FwaitFs();
+#ifdef VERSION_SAMPLER
+        SPUR(key_off[0]) |= 0xFFFF;
+        SPUR(key_off[1]) |= 0xFF;
+#else
         SPUW(key_off[0], 0xFFFF);
         SPUW(key_off[1], 0xFF);
+#endif
         _spu_FwaitFs();
         _spu_FwaitFs();
         _spu_FwaitFs();
@@ -116,6 +210,52 @@ int _spu_init(int bHot) {
     return 0;
 }
 
+#ifdef VERSION_SAMPLER
+void _spu_initVoices(InitialVoice* attr) {
+    int i, reg;
+    u32 mask = attr->mask;
+    int all = !mask;
+    u32 addr;
+    u16 start;
+
+    for (i = 0; i < NUM_VOICES; i++) {
+        if (attr->voice & (1 << i)) {
+            reg = i * 8;
+            if (all || (mask & 1)) {
+                SPUW_RAW(reg, attr->volume.left);
+            }
+            if (all || (mask & 2)) {
+                SPUW_RAW(reg + 1, attr->volume.right);
+            }
+            if (all || (mask & 4)) {
+                SPUW_RAW(reg + 2, attr->pitch);
+            }
+            if (all || (mask & 8)) {
+                if (!_spu_addrMode) {
+                    SPUW_RAW(reg + 3, attr->addr);
+                } else {
+                    addr = attr->addr;
+                    if (_spu_mem_mode && addr % _spu_mem_mode_unit) {
+                        addr += _spu_mem_mode_unit;
+                    }
+                    start = addr >> _spu_mem_mode_plus;
+                    SPUW_RAW(reg + 3, start);
+                }
+            }
+            if (all || (mask & 16)) {
+                SPUW_RAW(reg + 4, attr->adsr.regs.first);
+            }
+            if (all || (mask & 16)) {
+                SPUW_RAW(reg + 5, attr->adsr.regs.second);
+            }
+            if (all || (mask & 0x100)) {
+                SPUW_RAW(reg + 7, attr->loop_addr);
+            }
+        }
+    }
+}
+#endif
+
 void _spu_writeByIO(unsigned char* addr, u_long size) {
     unsigned short spustat;
     int num_to_trans;
@@ -123,7 +263,9 @@ void _spu_writeByIO(unsigned char* addr, u_long size) {
     int spustat_cur;
     int i;
     unsigned short cnt;
-    unsigned timeout;
+#ifndef VERSION_SAMPLER
+    unsigned ioTimer;
+#endif
 
     cur_pos = (unsigned short*)addr;
     spustat = SPUR(spustat) & 0x7FF;
@@ -139,10 +281,9 @@ void _spu_writeByIO(unsigned char* addr, u_long size) {
         cnt |= SPU_CTRL_MASK_TRANSFER_MANUAL_WRITE;
         SPUW(spucnt, cnt);
         _spu_FwaitFs();
-        timeout = 0;
+        ioTimer = 0;
         while (SPUR(spustat) & 0x400) {
-            timeout++;
-            if (timeout > DMA_TIMEOUT) {
+            if (++ioTimer > IO_TIMEOUT) {
                 printf("SPU:T/O [%s]\n", "wait (wrdy H -> L)");
                 break;
             }
@@ -154,11 +295,10 @@ void _spu_writeByIO(unsigned char* addr, u_long size) {
     cnt = SPUR(spucnt);
     cnt &= ~SPU_CTRL_MASK_SRAM_TRANSFER_MODE;
     SPUW(spucnt, cnt);
-    timeout = 0;
+    ioTimer = 0;
     spustat_cur = SPUR(spustat) & 0x7FF;
     while (spustat_cur != spustat) {
-        timeout++;
-        if (timeout > DMA_TIMEOUT) {
+        if (++ioTimer > IO_TIMEOUT) {
             printf("SPU:T/O [%s]\n", "wait (dmaf clear/W)");
             return;
         }
@@ -167,7 +307,7 @@ void _spu_writeByIO(unsigned char* addr, u_long size) {
 }
 
 void _spu_FiDMA(void) {
-    unsigned timeout;
+    DmaCounter timeout;
     unsigned short cnt;
 
     if (dma_direction == DMA_WRITE) {
@@ -210,7 +350,7 @@ void _spu_r_(unsigned char* addr, u16 tsa, unsigned size) {
 
 int _spu_t(int cmd, ...) {
     unsigned channelControl;
-    unsigned i;
+    DmaCounter i;
     unsigned addr;
     va_list args;
     unsigned arg;
@@ -285,7 +425,6 @@ int _spu_t(int cmd, ...) {
     }
     return 0;
 }
-#endif
 
 unsigned _spu_write(unsigned char* addr, unsigned size) {
     if (_spu_transMode) {
