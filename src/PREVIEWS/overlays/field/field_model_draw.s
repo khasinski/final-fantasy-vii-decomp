@@ -78,7 +78,7 @@
 
 # void FieldModelPrepareRender(FieldModel* model)
 # Loads the matrix of each visible part and draws the part.
-# $s2 = model, $s5 = its first word (flags, kawaiType, boneCount, partCount), $s1 = partMatrices, $s0 = part,
+# $s2 = model, $s5 = its first word (visible, kawaiType, boneCount, partCount), $s1 = partMatrices, $s0 = part,
 # $s6 = first word of the part (flags, boneIndex, ...), $s3 = part number, $s4 = scratchpad
 glabel FieldModelPrepareRender
     addiu      $sp, $sp, -60

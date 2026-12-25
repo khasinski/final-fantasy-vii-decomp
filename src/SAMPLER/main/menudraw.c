@@ -1016,7 +1016,7 @@ s16 buffer;
             s_DialogRainbow = 0;
             s_DialogBlink = 0;
             s_DialogCharsLeft = windows[i].stringLength;
-            lastLineY = SysMenuDrawDialogString(DIALOG_TEXT_X, windows[i].textScrolling + 6,
+            lastLineY = SysMenuDrawDialogString(DIALOG_TEXT_X, windows[i].textScrollY + 6,
                                                 windows[i].currentWidth - 3, windows[i].text);
             if (windows[i].currentHeight - 3 < lastLineY + DIALOG_LINE_HEIGHT) {
                 windows[i].isFull = 1;

@@ -371,7 +371,7 @@ u8* FieldModelStructInit(FieldModelLoaderHeader* header, FieldModelData* modelDa
                 loaders[i].animationCount = 3;
             }
             entry = &modelData->models[loaders[i].modelEntryIndex];
-            entry->flags = 1;
+            entry->visible = 1;
             entry->kawaiType = KAWAI_NONE;
             entry->boneCount = loaders[i].boneCount;
             entry->partCount = loaders[i].partCount;
@@ -383,7 +383,7 @@ u8* FieldModelStructInit(FieldModelLoaderHeader* header, FieldModelData* modelDa
             entry->translationY = 0;
             entry->translationX = 0;
             entry->globalModelId = loaders[i].globalModelId;
-            entry->textureFaceId = loaders[i].faceId;
+            entry->textureFaceId = loaders[i].textureFaceId;
             entry->scale = 4096;
             partsOffset = loaders[i].boneCount * sizeof(FieldModelBone);
             entry->partsOffset = partsOffset;

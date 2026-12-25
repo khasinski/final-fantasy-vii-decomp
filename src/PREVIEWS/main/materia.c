@@ -1275,7 +1275,7 @@ static void SysAddMateriaAttackCommand(u8 stars, u8 materiaId) {
         info = g_MateriaInfo;
         ptr = g_MateriaData[materiaId].materiaAttributes;
         for (; i < LEN(info->attributes); i++) {
-            info->attributes[i].value = *ptr++;
+            info->attributes[i].abilityId = *ptr++;
             info->attributes[i].selected = 0;
         }
         if (info->maxStars == stars) {
@@ -1328,7 +1328,7 @@ static void SysAddMateriaWCommand(u8 subType, u8 id, s32 ap) {
     } else {
         g_MateriaInfoType = MATERIA_INFO_W_COMMAND;
         info = g_MateriaInfo;
-        info->attributes[0].value = g_MateriaData[id].materiaAttributes[0];
+        info->attributes[0].abilityId = g_MateriaData[id].materiaAttributes[0];
         info->attributes[0].selected = stars;
     }
 }
@@ -1353,7 +1353,7 @@ static void SysAddMateriaSupportCount(u8 materiaId, s32 ap) {
         return;
     }
     info = g_MateriaInfo;
-    info->attributes[0].value = g_MateriaData[materiaId].materiaAttributes[0];
+    info->attributes[0].abilityId = g_MateriaData[materiaId].materiaAttributes[0];
     info->attributes[0].selected = stars;
     switch (g_MateriaData[materiaId].materiaAttributes[0]) {
     case MATERIA_SUPPORT_FINAL_ATTACK:
@@ -1375,7 +1375,7 @@ static void SysAddMateriaSupportPercent(u8 materiaId, s32 ap) {
         return;
     }
     info = g_MateriaInfo;
-    info->attributes[0].value = g_MateriaData[materiaId].materiaAttributes[0];
+    info->attributes[0].abilityId = g_MateriaData[materiaId].materiaAttributes[0];
     info->attributes[0].selected = stars * 10;
     switch (g_MateriaData[materiaId].materiaAttributes[0]) {
     case 0x64:
@@ -1559,7 +1559,7 @@ static void SysAddMateriaStatPlus(u8 id, s32 ap) {
             g_MateriaData[materiaId].materiaAttributes[stars];
     } else {
         info = g_MateriaInfo;
-        info->attributes[0].value = g_MateriaData[materiaId].materiaAttributes[0];
+        info->attributes[0].abilityId = g_MateriaData[materiaId].materiaAttributes[0];
         info->attributes[0].selected = g_MateriaData[materiaId].materiaAttributes[stars];
         g_MateriaInfoType = MATERIA_INFO_STAT_PLUS;
     }
@@ -1580,7 +1580,7 @@ static void SysAddMateriaStatValue(u8 materiaId, s32 ap) {
         g_StatPercents[g_MateriaData[materiaId].materiaAttributes[0]] += value;
     } else {
         info = g_MateriaInfo;
-        info->attributes[0].value = g_MateriaData[materiaId].materiaAttributes[0];
+        info->attributes[0].abilityId = g_MateriaData[materiaId].materiaAttributes[0];
         info->attributes[0].selected = value;
         g_MateriaInfoType = MATERIA_INFO_VALUE;
     }
@@ -1621,7 +1621,7 @@ static void SysAddMateriaPreEmptive(u8 materiaId, s32 ap) {
         }
     } else {
         info = g_MateriaInfo;
-        info->attributes[0].value = g_MateriaData[materiaId].materiaAttributes[0];
+        info->attributes[0].abilityId = g_MateriaData[materiaId].materiaAttributes[0];
         info->attributes[0].selected = stars;
         g_MateriaInfoType = MATERIA_INFO_PRE_EMPTIVE;
     }
@@ -1658,7 +1658,7 @@ static void SysAddMateriaGilEncounter(u8 materiaId, s32 ap) {
         }
     } else {
         info = g_MateriaInfo;
-        info->attributes[0].value = g_MateriaData[materiaId].materiaAttributes[0];
+        info->attributes[0].abilityId = g_MateriaData[materiaId].materiaAttributes[0];
         info->attributes[0].selected = value; // bug of the original: not set for Enemy Away
         g_MateriaInfoType = MATERIA_INFO_GIL_ENCOUNTER;
     }
@@ -1831,7 +1831,7 @@ static void SysAddMateriaSummon(u8 materiaId, s32 ap) {
     } else {
         MateriaInfo* info = g_MateriaInfo;
 
-        info->attributes[0].value = summon - SUMMON_START;
+        info->attributes[0].abilityId = summon - SUMMON_START;
         info->attributes[0].selected = stars;
         g_MateriaInfoType = MATERIA_INFO_SUMMON;
     }
@@ -1870,7 +1870,7 @@ static void SysAddMateriaMagic(u8 materiaId, s32 ap) {
         info = g_MateriaInfo;
         ptr = g_MateriaData[materiaId].materiaAttributes;
         do {
-            info->attributes[i].value = *ptr++;
+            info->attributes[i].abilityId = *ptr++;
             info->attributes[i].selected = 0;
             i++;
         } while (i < LEN(info->attributes));
@@ -1901,7 +1901,7 @@ static void SysAddMateriaCommand(u8 materiaId, s32 ap) {
         info = g_MateriaInfo;
         ptr = g_MateriaData[materiaId].materiaAttributes;
         do {
-            info->attributes[i].value = *ptr++;
+            info->attributes[i].abilityId = *ptr++;
             info->attributes[i].selected = 0;
             i++;
         } while (i < LEN(info->attributes));
