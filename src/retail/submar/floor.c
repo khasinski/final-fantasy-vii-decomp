@@ -13,14 +13,13 @@
 #include "gte.h"
 #include "loads.h"
 
-// Memory-operand variants of SDK gte_stsxy/gte_stsz/gte_stotz/gte_stopz: inline_c.h takes a pointer in a register,
-// which adds an extra address computation instead of folding the scratchpad offset into swc2.
-#define gte_stsxy01_m(xy) __asm__ volatile("swc2 $12,%0; swc2 $13,%1" : "=m"((xy)[0]), "=m"((xy)[1]))
-#define gte_stsz12_m(z) __asm__ volatile("swc2 $17,%0; swc2 $18,%1" : "=m"((z)[0]), "=m"((z)[1]))
-#define gte_stotz_m(z) __asm__ volatile("swc2 $7,%0" : "=m"(*(z)))
-#define gte_stopz_m(z) __asm__ volatile("swc2 $24,%0" : "=m"(*(z)))
-// Fourth vertex of a POLY_F4 (offset 20); inline_c.h only has gte_stsxy2 at offset 0.
-#define gte_stsxy_f4_3(poly) __asm__ volatile("swc2 $14,20(%0)" : : "r"(poly) : "memory")
+// Places on the screen and depths into the scratchpad, two at a time.
+#define gte_stsxy01_at(base, offset)                                                               \
+    gte_swc2(12, base, offset);                                                                    \
+    gte_swc2(13, base, (offset) + 4)
+#define gte_stsz12_at(base, offset)                                                                \
+    gte_swc2(17, base, offset);                                                                    \
+    gte_swc2(18, base, (offset) + 4)
 // The colour of the first light: red, green in the upper half, and blue.
 #define gte_ldlight1(r, g, b)                                                                      \
     gte_ctc2(r, 16);                                                                               \
@@ -29,15 +28,12 @@
 
 // The direction of the light into vector 1, in two steps.
 #define gte_ldv1_2(v)                                                                              \
-    __asm__ volatile("lwc2 $2,0(%0)" : : "r"(v));                                                  \
-    __asm__ volatile("lwc2 $3,4(%0)" : : "r"(v))
-// The colour of the polygon before this one.
-#define gte_strgb_last(poly) __asm__ volatile("swc2 $22,-20(%0)" : : "r"(poly) : "memory")
+    gte_lwc2(2, v, 0);                                                                             \
+    gte_lwc2(3, v, 4)
 // A vector at an offset of the scratchpad.
 #define gte_ldv_at(reg0, reg1, base, offset)                                                       \
-    __asm__ volatile("lwc2 $" #reg0 ",%1(%0); lwc2 $" #reg1 ",%2(%0)" : : "r"(base), "i"(offset), "i"((offset) + 4))
-#define gte_ldv01_at(base)                                                                         \
-    __asm__ volatile("lwc2 $0,0(%0); lwc2 $1,4(%0); lwc2 $2,8(%0); lwc2 $3,12(%0)" : : "r"(base))
+    gte_lwc2(reg0, base, offset);                                                                  \
+    gte_lwc2(reg1, base, (offset) + 4)
 #define gte_ctc2_r(value, reg) __asm__ volatile("ctc2 %0,$" #reg : : "r"(value))
 #define gte_ldbkdir_3(r, g, b)                                                                     \
     gte_ctc2_r(r, 13);                                                                             \
@@ -249,14 +245,14 @@ POLY_F4* SubDrawColumns(void) {
                 }
                 gte_ldlight1(0, 0, 0);
                 gte_readflag_b(flag);
-                gte_stsxy_f4_3(poly);
+                gte_swc2(14, poly, OFFSET_OF(POLY_F4, x3));
                 if (flag < 0) {
                     continue;
                 }
                 gte_avsz4_b();
                 gte_ldv_at(0, 1, w, OFFSET_OF(ColumnWork, normal));
                 gte_mfc2(otz, 7);
-                gte_stotz_m(&w->otz);
+                gte_swc2(7, w, OFFSET_OF(ColumnWork, otz));
                 if (otz >= SUB_OT_LENGTH) {
                     continue;
                 }
@@ -296,7 +292,8 @@ POLY_F4* SubDrawColumns(void) {
                     *entry = SUB_ADDR(poly);
                     poly++;
                 }
-                gte_strgb_last(poly);
+                // The colour of the polygon before this one.
+                gte_swc2(22, poly, OFFSET_OF(POLY_F4, r0) - (s32)sizeof(POLY_F4));
             }
         }
     }
@@ -441,7 +438,8 @@ POLY_F4* SubDrawColumns(void) {
                 y0 = y;
                 w->v[0].vy = y0;
                 w->v[1].vy = y0;
-                gte_ldv01_at(w);
+                gte_ldv_at(0, 1, w, OFFSET_OF(ColumnWork, v[0]));
+                gte_ldv_at(2, 3, w, OFFSET_OF(ColumnWork, v[1]));
                 gte_rtpt();
                 step = SUB_DEPTH_STEP - y % SUB_DEPTH_STEP;
                 if (y + step > w->wallEnd) {
@@ -450,8 +448,8 @@ POLY_F4* SubDrawColumns(void) {
                 w->v[2].vy = y0;
                 w->v[0].vy = y + step;
                 w->v[1].vy = y + step;
-                gte_stsxy01_m(w->top);
-                gte_stsz12_m(w->topZ);
+                gte_stsxy01_at(w, OFFSET_OF(ColumnWork, top));
+                gte_stsz12_at(w, OFFSET_OF(ColumnWork, topZ));
                 do {
                     s32 dx; // then the blue of the light
                     s32 dy;
@@ -530,10 +528,10 @@ POLY_F4* SubDrawColumns(void) {
                     w->v[0].vy = y + step;
                     w->v[1].vy = y + step;
                     gte_readflag_b(flag);
-                    gte_stsxy01_m(w->bottom);
+                    gte_stsxy01_at(w, OFFSET_OF(ColumnWork, bottom));
                     gte_mtc2(t0, 16);
                     gte_mtc2(t1, 19);
-                    gte_stsz12_m(w->topZ);
+                    gte_stsz12_at(w, OFFSET_OF(ColumnWork, topZ));
                     gte_avsz4_b();
                     t0 = w->top[0];
                     t1 = w->top[1];
@@ -554,7 +552,7 @@ POLY_F4* SubDrawColumns(void) {
                     WORD(poly->x1) = t1;
                     WORD(poly->x2) = w->bottom[0];
                     WORD(poly->x3) = w->bottom[1];
-                    gte_stopz_m(&w->clip);
+                    gte_swc2(24, w, OFFSET_OF(ColumnWork, clip));
                     gte_mtc2(t1, 15);
                     gte_nclip();
                     gte_nop();
@@ -599,7 +597,8 @@ POLY_F4* SubDrawColumns(void) {
                         *entry = SUB_ADDR(poly);
                         poly++;
                     }
-                    gte_strgb_last(poly);
+                    // The colour of the polygon before this one.
+                    gte_swc2(22, poly, OFFSET_OF(POLY_F4, r0) - (s32)sizeof(POLY_F4));
                 } while (y < w->wallEnd);
             } while (w->side < 4);
         }

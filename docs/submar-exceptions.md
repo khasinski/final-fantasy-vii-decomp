@@ -17,7 +17,7 @@ details of what was tried. Where a function has two exceptions, the other one wa
 | `SubDrawSeaFloor` (`sea_draw.c`) | `gte_lh` of `loads.h` | all | 12 lines, 24 bytes too many | open, probably original |
 | `SubDrawSeaFloor` (`sea_draw.c`) | `gte_lhu` of `loads.h` | all | 24 lines (12), size right | open, no evidence |
 | `SubDrawColumns` (`floor.c`) | `gte_lh` of `loads.h` | all | 109 lines (61) | open, probably original |
-| `SubDrawColumns` (`floor.c`) | move of the result in assembly | all | 5 lines | open, no evidence |
+| `SubDrawColumns` (`floor.c`) | move of the result in assembly | all | 3 lines, 4 bytes too many | open, no evidence |
 | `SubDrawMines` (`mines_draw.c`) | `"$12"` in `gte_ldlight` of `gte.h` | all | 19 lines (0) | open, no evidence |
 | `SubAimEnemies`, `SubAimTorpedoes` through `SubLengthXZ` (`aim.h`) | 3 variables in `$12` to `$14` | all | 44 (21) and 43 (20) lines | open, probably original |
 | `SubRotPlayer` (`player.c`) | 3 variables in `$12` to `$14` | all but JP | 45 lines (11) | open, probably original |
@@ -65,13 +65,20 @@ left. Another form has the right size and order, but `$2` and `$3` are swapped i
 well after 40 minutes. In the original the limit of the loop has one register before and after its sign extension, so
 it was probably no variable that is set in both places. The variables of the function used again for the limits, in 203
 combinations, do not help. Ruled out as well: other types of the result, early returns, `goto`, `while (1)`, a loop that
-runs once, and an inline function.
+runs once, and an inline function. Variables of the loops in a block of their own, shared or not between the two loops,
+and other ways to write the second loop (about 200 forms) give 3 lines at best. The only caller, `SubMain`, does
+not use the result.
 
 ## `$12` in `SubDrawMines`
 
 The original uses `$12` nowhere in the loop over the mines, and has no
 stack frame for its variables. The compiler takes `$12`, and only the numbers of the registers differ. The macro therefore names `$12` as changed. Ruled out:
-cc1 2.6.3 (56 lines), and 44 combinations of unions for the colour, the corners and the range.
+cc1 2.6.3 (56 lines), and 44 combinations of unions for the colour, the corners and the range. About 470 forms with
+the variables of the inner blocks shared, renamed or moved between the blocks never free `$12` and match.
+
+`gte_stflg` and other macros of the SDK name `$12` as changed, so a macro made from one of them could have kept that.
+With `"$12"` in turn in ten macros that the loop uses, those that other functions use as well break one of these
+functions. The other two (`gte_dpcl_b`, `gte_strgb_m`) match, but only this loop uses them, so they show nothing.
 
 ## Variables in fixed registers
 
@@ -81,6 +88,12 @@ cc1 2.6.3 (56 lines), and 44 combinations of unions for the colour, the corners 
 - The global allocation takes the lowest free register, except for a copy of a register that the source names. A
   variable in `$12` with free registers below it therefore had its register named, or stood behind variables that the
   compiler dropped only after the allocation.
+- The registers that a function never uses show it best: `$7` to `$11` in the aiming
+  functions, `$6` to `$11` in `SubRotPlayer`, `$11` in `SubSeaSplit`. A variable without a name would have taken one of
+  them, whatever the source around it looks like. In `SubSeaSplit` this holds for the four variables above `$11`; `part`
+  goes to `$5` without its name in 22 forms.
+- Every subset of the names was tried in `SubSeaSplit` and `SubRotPlayer`. Leaving out a single one gives at least 42
+  and 20 lines.
 - In all of the discs only these four functions of C have it. The other places are Sony's library, assembly written by
   hand, and registers named in the text of the GTE macros.
 

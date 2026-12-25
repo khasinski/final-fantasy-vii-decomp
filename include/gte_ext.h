@@ -13,6 +13,11 @@
 // Variant with a load-delay nop when the next instruction reads the result immediately.
 #define gte_mfc2_n(value, reg) __asm__ volatile("mfc2 %0,$" #reg "; nop" : "=r"(value))
 
+// A data register from or to memory, at a constant offset from a pointer.
+#define gte_lwc2(reg, base, offset) __asm__ volatile("lwc2 $" #reg ",%1(%0)" : : "r"(base), "i"(offset))
+#define gte_swc2(reg, base, offset)                                                                \
+    __asm__ volatile("swc2 $" #reg ",%1(%0)" : : "r"(base), "i"(offset) : "memory")
+
 #define gte_readotz(value) gte_mfc2_n(value, 7)
 #define gte_readopz(value) gte_mfc2_n(value, 24)
 

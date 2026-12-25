@@ -52,8 +52,10 @@
 
 // Places on the screen into a primitive. The macros of the SDK store all three, or take the address of each place,
 // which costs an addition that the original does not have.
-#define gte_stline0(line) __asm__ volatile("swc2 $12,8(%0)" : : "r"(line) : "memory")
-#define gte_stline01(line) __asm__ volatile("swc2 $12,8(%0); swc2 $13,12(%0)" : : "r"(line) : "memory")
+#define gte_stline0(line) gte_swc2(12, line, 8)
+#define gte_stline01(line)                                                                         \
+    gte_swc2(12, line, 8);                                                                         \
+    gte_swc2(13, line, 12)
 // The second and the third place into a triangle; the first is where that of a line is.
 #define gte_stpoly12(poly) __asm__ volatile("swc2 $13,16(%0); swc2 $14,24(%0)" : : "r"(poly) : "memory")
 
@@ -69,10 +71,13 @@
 // Loads of IR1 to IR3 that differ from gte_ldlvl: in three steps, which puts the address in another register, with 0
 // for Y, and with one word of a structure for all three.
 #define gte_ldlvl3(v)                                                                              \
-    __asm__ volatile("lwc2 $9,0(%0)" : : "r"(v));                                                  \
-    __asm__ volatile("lwc2 $10,4(%0)" : : "r"(v));                                                 \
-    __asm__ volatile("lwc2 $11,8(%0)" : : "r"(v))
-#define gte_ldflat(v) __asm__ volatile("lwc2 $9,0(%0); mtc2 $0,$10; lwc2 $11,8(%0)" : : "r"(v))
+    gte_lwc2(9, v, 0);                                                                             \
+    gte_lwc2(10, v, 4);                                                                            \
+    gte_lwc2(11, v, 8)
+#define gte_ldflat(v)                                                                              \
+    gte_lwc2(9, v, 0);                                                                             \
+    gte_mtc2(0, 10);                                                                               \
+    gte_lwc2(11, v, 8)
 // Temporary exception: the "$12" keeps $12 free in the loop of SubDrawMines, the only user. This is a conclusion from
 // dumps of cc1 2.7.2 and not certain, see docs/submar-exceptions.md.
 #define gte_ldlight(base, offset)                                                                  \

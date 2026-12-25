@@ -1,12 +1,12 @@
 {
   "asm": {
     "src/PREVIEWS/overlays/field/field_kawai_char_model.c": {
-      "count": 37,
-      "reason": "GTE inline-asm pipeline macros matching Kawai vertex/color scheduling (see docs/remaining-workarounds.md)."
+      "count": 7,
+      "reason": "GTE loads and stores interleaved with the loops of KawaiSetColorToPartPktsBelowLvl and KawaiGradientColor (see docs/remaining-workarounds.md)."
     },
     "src/retail/submar/floor.c": {
-      "count": 12,
-      "reason": "GTE inline-asm macros and return-register move for SubDrawColumns (see docs/submar-exceptions.md)."
+      "count": 2,
+      "reason": "Move of a value that the compiler keeps in a register to a GTE control register, and the return-register move for SubDrawColumns (see docs/submar-exceptions.md)."
     }
   },
   "byte_cast": {
