@@ -313,6 +313,8 @@ void AkaoUpdatePitchAndVol(void) {
                     !--channel->vibratoRateCur) {
                     channel->vibratoRateCur = channel->vibratoRate;
                     value = (channel->vibratoBase * AkaoNextVibratoSample(channel)) >> 16;
+                    //! @bug vibratoPitch holds twice the value if it is positive: a match is by chance and loses an
+                    //! update
                     if (value != channel->vibratoPitch) {
                         channel->vibratoPitch = value;
                         channel->voiceAttr.mask |= SPU_VOICE_PITCH;
@@ -395,6 +397,8 @@ void AkaoUpdatePitchAndVol(void) {
                     !--channel->vibratoRateCur) {
                     channel->vibratoRateCur = channel->vibratoRate;
                     value = (channel->vibratoBase * AkaoNextVibratoSample(channel)) >> 16;
+                    //! @bug vibratoPitch holds twice the value if it is positive: a match is by chance and loses an
+                    //! update
                     if (value != channel->vibratoPitch) {
                         channel->vibratoPitch = value;
                         channel->voiceAttr.mask |= SPU_VOICE_PITCH;
@@ -859,7 +863,8 @@ void AkaoExecuteSequence(AkaoChannel* channel) {
     }
 }
 
-// Follows the jumps and loops of the sequence to the next note, tie or rest without running it.
+// Follows the jumps and loops of the sequence to the next note, tie or rest without running it. Meeting a rest or the
+// end of legato or full length on the way ends both already here.
 u8 AkaoGetNextNote(AkaoChannel* channel) {
     u8* sequence;
     u16 loopId;
@@ -1362,11 +1367,11 @@ inline void AkaoOp_C3_ReverbOff(AkaoChannel* track) {
 
 void AkaoOp_CC_LegatoOn(AkaoChannel* track) { track->sfxMask = AKAO_SFX_LEGATO; }
 
-void AkaoOp_CD_LegatoOff(AkaoChannel* track) {}
+void AkaoOp_CD_LegatoOff(AkaoChannel* track) {} // done by AkaoGetNextNote
 
 void AkaoOp_D0_FullLengthOn(AkaoChannel* track) { track->sfxMask = AKAO_SFX_FULL_LENGTH; }
 
-void AkaoOp_D1_FullLengthOff(AkaoChannel* track) {}
+void AkaoOp_D1_FullLengthOff(AkaoChannel* track) {} // done by AkaoGetNextNote
 
 void AkaoOp_AC_NoiseClockFreq(AkaoChannel* track) {
     u32 freq;
