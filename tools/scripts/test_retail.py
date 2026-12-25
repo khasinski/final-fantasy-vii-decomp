@@ -1818,5 +1818,57 @@ class NonmatchingCompileTest(unittest.TestCase):
         self.assertEqual(failures, [], "\n".join(failures))
 
 
+class NonmatchingEquivalenceTest(unittest.TestCase):
+    def test_gte_psx_spx_ops(self):
+        import verify_nonmatching_equiv as vne
+
+        g = vne.GTE()
+        # NCLIP: (0,0), (10,0), (0,10) -> 10*10 = 100
+        g.write_dr(12, 0)
+        g.write_dr(13, 10)
+        g.write_dr(14, 10 << 16)
+        g.exec_cmd(0x4B400006)
+        self.assertEqual(vne.s32(g.read_dr(24)), 100)
+
+        # OP (sf=0): (D1,D2,D3)=(2,3,4) x (IR1,IR2,IR3)=(5,6,7) -> (-3, 6, -3)
+        g.write_cr(0, 2)
+        g.write_cr(2, 3)
+        g.write_cr(4, 4)
+        g.write_dr(9, 5)
+        g.write_dr(10, 6)
+        g.write_dr(11, 7)
+        g.exec_cmd(0x4B70000C)
+        self.assertEqual((vne.s32(g.read_dr(25)), vne.s32(g.read_dr(26)), vne.s32(g.read_dr(27))), (-3, 6, -3))
+
+        # AVSZ3: ZSF3=0x555 (1/3), SZ1=SZ2=SZ3=300 -> OTZ ~= 300
+        g.write_cr(29, 0x0555)
+        g.write_dr(17, 300)
+        g.write_dr(18, 300)
+        g.write_dr(19, 300)
+        g.exec_cmd(0x4B58002D)
+        self.assertEqual(g.read_dr(7), (0x0555 * 900) >> 12)
+
+    def test_nonmatching_equiv_smoke(self):
+        import verify_nonmatching_equiv as vne
+
+        root = Path(__file__).resolve().parents[2]
+        if not (root / "tools/old-gcc/cc1").exists() or not shutil.which("mipsel-linux-gnu-as"):
+            self.skipTest("no compiler or cross binutils")
+        vne.verify_lzss(5, 20261225, "PREVIEWS")
+        vne.verify_lzss(5, 20261226, "SAMPLER")
+        vne.verify_highway(5, 20261227)
+        vne.verify_jet(5, 20261228)
+        vne.verify_world(5, 20261229)
+        vne.verify_main_misc(5, 20261230)
+        vne.verify_battle_flips(5, 20261231, "PREVIEWS")
+        vne.verify_battle_flips(5, 20261232, "SAMPLER")
+        vne.verify_battle_sprites(5, 20261233, "PREVIEWS")
+        vne.verify_battle_sprites(5, 20261234, "SAMPLER")
+        vne.verify_battle_models(5, 20261235, "PREVIEWS")
+        vne.verify_battle_models(5, 20261236, "SAMPLER")
+        vne.verify_field(5, 20261237, "PREVIEWS")
+        vne.verify_field(5, 20261238, "SAMPLER")
+
+
 if __name__ == "__main__":
     unittest.main()
