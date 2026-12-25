@@ -10,7 +10,7 @@ typedef struct {
     /* 0x08 */ s32 bottomColor;
 } SnowSkyBand;
 
-// The second game has no clouds. The later releases fill the screen above the bands with one color.
+// The second game has no clouds. Some releases fill the screen above the bands with one color.
 #ifdef SNOW_SECOND_COURSE
 #define SNOW_SKY_BANDS 3
 #define SNOW_FOG_COLOR 0x60F0A050

@@ -85,7 +85,7 @@ SnowRiderState g_SnowRiderStates[SNOW_STATE_COUNT] = {
 #endif
 };
 
-// How high the rider jumps before the shadow shows, or 0 for a state without a shadow.
+// How high the rider jumps before the shadow shows, or 0 for a state that never makes it appear.
 s16 g_SnowShadowHeights[SNOW_STATE_COUNT] = {
     [SNOW_STATE_IDLE] = 32,
     [SNOW_STATE_PUSH] = 32,

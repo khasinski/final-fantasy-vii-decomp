@@ -63,6 +63,7 @@ void SnowUpdateRiderPhysics(SnowRider* rider, SnowWork* work) {
                 rider->velocity.vy = rider->speed;
             }
         } else {
+            // Here the shift of the drag, which gets stronger with the time in the air.
             push = 16 - (rider->airborneTicks >> 2);
             if (push < 6) {
                 push = 6;
