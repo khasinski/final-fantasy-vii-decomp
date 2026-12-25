@@ -33,6 +33,7 @@ static void BattleCameraScaleOffset(s16 actor, u8 variant, u8 focused);
 static void BattleCameraReturnToDefault(void);
 static s32 BattleEaseCosine(s32 from, s32 to, s32 duration, s32 elapsed);
 
+// Nothing reads these two.
 u8** g_BattleOpeningCameraTable = g_BattleOpeningCameraScripts;
 u8** g_BattleOpeningTargetTable = g_BattleOpeningTargetScripts;
 // Scripts of BattleCameraPosOp and BattleCameraTargetOp for the opening of a battle; operands of two bytes are little
@@ -572,6 +573,7 @@ static void BattleExecuteCameraPositionScript(u8 variant, s16 attackEffectId, s1
                 ((g_BattleModels[g_BattleCameraFocusSlot].collisionRadius *
                   g_BattleModels[g_BattleCameraFocusSlot].scale) >>
                  12);
+            // nothing reads this slotId, but the code differs without it
             g_BattleCameraPosStates[variant].x =
                 g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vx -
                 (((slotId = rsin(scratch->angle) * scratch->value) / 4096) << CAMERA_SCRATCH(argument));
@@ -1354,5 +1356,5 @@ static void BattleCameraReturnToDefault(void) {
 static s32 BattleEaseCosine(s32 from, s32 to, s32 duration, s32 elapsed) {
     s32 delta = to - from;
 
-    return from + (rcos((s16)(elapsed * 0x800 / duration + 0x800)) + 0x1000) * delta / 0x2000;
+    return from + (rcos((s16)(elapsed * 0x800 / duration + 0x800)) + FP12_ONE) * delta / (2 * FP12_ONE);
 }

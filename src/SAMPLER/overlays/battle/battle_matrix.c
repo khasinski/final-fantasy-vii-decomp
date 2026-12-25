@@ -92,6 +92,7 @@ static void BattleEffectDustClouds(void) {
     slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].sparkle;
     actor = slot->id;
     bone = (&g_BattleModels[actor].boneIndices[11])[slot->frame & 1];
+    // these two do nothing, but the code differs without them
     actor++;
     actor--;
     if (bone != 0xFF) {
@@ -125,6 +126,7 @@ void BattleSpawnDustCloud(SVECTOR* pos, s16 scaleX, s16 scaleY) {
     slot->scaleY = scaleY;
 }
 
+// unused
 void BattleSpawnSparkleEffect(SVECTOR* pos, s16 scaleX, s16 scaleY) {
     BattleSparkleSlot* slot;
 
@@ -184,6 +186,7 @@ static void BattleAddDrawModePrim(u_long* ot, u16 tpage) {
     g_BattlePrim = dr_mode + 1;
 }
 
+// unused
 void BattleMatrixFromDirection(SVECTOR* dir, MATRIX* m) {
     VECTOR side;
     VECTOR up = {0, -FP12_ONE, 0};

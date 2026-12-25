@@ -25,7 +25,7 @@ u16 g_BattleTintedCluts[NUM_BATTLE_ACTOR][3][16];
 
 void BattleStoreUnitClut(u_long* pTim, s32 unit) {
     TIM_IMAGE tim;
-    s32 unused[2];
+    s32 unused[2]; // only the stack frame shows it
     u_long* dst = (u_long*)&g_BattleUnitCluts[(u8)unit];
     s32 i;
 
@@ -150,14 +150,13 @@ static void BattleUpdateEffectModelAnim(void) {
 
 static void BattleLoadEffectModel(void) {
     EffectModelHeader* header = &g_BattleEffectModel->header;
-    s32* offsets;
     BattleEffectModelSettings* settings;
     s32 i;
 
     header->offsets[1] += (s32)g_BattleEffectModel;
-    offsets = (s32*)header->offsets[1];
+    settings = (BattleEffectModelSettings*)header->offsets[1];
     for (i = 0; i < NUM_ENEMY_ANIM_SCRIPTS; i++) {
-        *offsets++ += header->offsets[1];
+        settings->animScripts[i] += header->offsets[1];
     }
     BattleUnitInitBonesAndMatrixes(EFFECT_MODEL_SLOT,
                                    g_BattleEffectModel->bytes + header->offsets[EFFECT_MODEL_SKELETON]);
