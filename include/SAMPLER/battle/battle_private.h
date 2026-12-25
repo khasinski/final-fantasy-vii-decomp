@@ -608,9 +608,11 @@ typedef struct {
     s16 flags;
 } BattleQueueTargetEntry;
 
-// Animations of the party, enemies have their own
+// Animations of the party. Enemies use the first two as well and have their own for the rest
 typedef enum {
     ANIM_IDLE = 0x00,
+    ANIM_HURT = 0x01,
+    ANIM_ATTACK = 0x02,
     ANIM_NEAR_DEATH = 0x17,
     ANIM_DEAD = 0x19,
     ANIM_USE_ITEM = 0x1A,
@@ -631,6 +633,15 @@ typedef enum {
     FORMULA_FIXED,
     FORMULA_HALF_HP = 5,
 } DamageFormula;
+
+#define ATB_FULL 0xFFFF         // atbGauge
+#define SPELL_NONE 0xFF         // empty entry of enabledMagic
+#define NUM_CHARACTER_LIMITS 13 // of the NUM_LIMITS limits, one character after the other
+
+// Attacks of the kernel's table with a special role
+typedef enum {
+    ATTACK_ID_THUNDER = 43, // the only spell with a use on all targets
+} BattleAttackId;
 
 #define ACCURACY_ALWAYS 0xFF
 #define ATTACK_ALWAYS_CRITICAL 152
