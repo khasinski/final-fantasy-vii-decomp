@@ -45,7 +45,7 @@ void SnowDrawTimes(SnowTime time, s16 x, s16 y) {
 }
 
 // Writes the seven digits of a time around the two separators of the text. The third parameter is the character for 0.
-void SnowWriteDigits(u8* dst, u32 value, s32 zero) {
+static inline void SnowPutDigits(u8* dst, u32 value, s32 zero) {
     dst[0] = zero + (value >> 28);
     dst[1] = zero + ((value >> 24) & 15);
     dst[3] = zero + ((value >> 20) & 15);
@@ -53,6 +53,10 @@ void SnowWriteDigits(u8* dst, u32 value, s32 zero) {
     dst[6] = zero + ((value >> 12) & 15);
     dst[7] = zero + ((value >> 8) & 15);
     dst[8] = zero + ((value >> 4) & 15);
+}
+
+void SnowWriteDigits(u8* dst, u32 value, s32 zero) {
+    SnowPutDigits(dst, value, zero);
 }
 
 // Three packed digits, with blanks for the leading zeros.
@@ -261,17 +265,6 @@ void SnowDrawScore(SnowPanel* panel, s32 frame, u_long* ot) {
 
 u8* g_SnowRankNames[SNOW_RANKS] = TEXT_RANKS;
 
-static inline u8* SnowFormatTime(u8* dst, u32 time) {
-    dst[0] = (time >> 28) + '0';
-    dst[1] = ((time >> 24) & 0xF) + '0';
-    dst[3] = ((time >> 20) & 0xF) + '0';
-    dst[4] = ((time >> 16) & 0xF) + '0';
-    dst[6] = ((time >> 12) & 0xF) + '0';
-    dst[7] = ((time >> 8) & 0xF) + '0';
-    dst[8] = ((time >> 4) & 0xF) + '0';
-    return dst;
-}
-
 // The five best times of a course. The new one pulses.
 void SnowDrawRecords(s32 course, s32 newRank, s32 frame) {
     s32 lines;
@@ -304,7 +297,8 @@ void SnowDrawRecords(s32 course, s32 newRank, s32 frame) {
             SnowDrawText(g_SnowRankNames[i], SNOW_RANK_X, i * 14 - 42, color);
             time = g_SnowRecords[course][i];
             if (time.value) {
-                text = SnowFormatTime(g_SnowRecordText, time.value);
+                SnowPutDigits(g_SnowRecordText, time.value, '0');
+                text = g_SnowRecordText;
             } else {
                 text = g_SnowNoRecordText;
             }

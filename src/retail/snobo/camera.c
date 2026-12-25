@@ -104,7 +104,7 @@ void SnowCalcCameraTarget(SVECTOR* localPos, SnowTile* tile, SnowWork* work) {
     s32 baseY;
     SVECTOR* verts;
     s32 startY;
-    s32 endY;
+    s32 endY; // in the end the limit below the rider
     s32 angle;
     s32 targetY;
 
@@ -113,11 +113,11 @@ void SnowCalcCameraTarget(SVECTOR* localPos, SnowTile* tile, SnowWork* work) {
     baseY = g_SnowCourse->points[seg].y;
     verts = g_SnowTiles[g_SnowCourse->tiles[seg]].verts;
 
-    startY = ((baseY + (baseY + verts[6].vy)) >> 1) - g_SnowViewOrigin.y;
+    startY = ((baseY + (baseY + verts[SNOW_ROW - 1].vy)) >> 1) - g_SnowViewOrigin.y;
     {
-        s32 y48 = baseY + verts[48].vy;
-        s32 y42 = baseY + verts[42].vy;
-        endY = ((y42 + y48) >> 1) - g_SnowViewOrigin.y;
+        s32 lastY = baseY + verts[SNOW_TILE_VERTS - 1].vy;
+        s32 firstY = baseY + verts[SNOW_TILE_VERTS - SNOW_ROW].vy;
+        endY = ((firstY + lastY) >> 1) - g_SnowViewOrigin.y;
     }
 
     if (curve != 0) {
@@ -130,20 +130,20 @@ void SnowCalcCameraTarget(SVECTOR* localPos, SnowTile* tile, SnowWork* work) {
         SnowYawMatrix(rotAngle, mat);
 
         if (curve > 0) {
-            work->local.vx = curve + tile->verts[3].vx;
+            work->local.vx = curve + tile->verts[SNOW_ROW / 2].vx;
             ApplyMatrixSV(mat, &work->local, &work->local);
             work->local.vx -= curve;
         } else {
-            curve = tile->verts[3].vx - curve;
+            curve = tile->verts[SNOW_ROW / 2].vx - curve;
             work->local.vx = -curve;
             ApplyMatrixSV(mat, &work->local, &work->local);
-            work->local.vx += curve + tile->verts[3].vx;
+            work->local.vx += curve + tile->verts[SNOW_ROW / 2].vx;
         }
 
         angle = g_SnowCurveAngle < 0 ? -g_SnowCurveAngle : g_SnowCurveAngle;
         startY += ((endY - startY) * angle) / tile->curveAngle;
     } else {
-        work->local.vx = tile->verts[3].vx;
+        work->local.vx = tile->verts[SNOW_ROW / 2].vx;
         work->local.vz = localPos->vz;
         startY += ((endY - startY) * localPos->vz) / tile->verts[5].pad;
     }

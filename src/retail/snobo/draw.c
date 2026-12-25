@@ -78,9 +78,6 @@ void SnowDrawCourse(u8 checkered, s32 behind, s16 count) {
     s16 segment;
     s16 courseId;
     s16 previous;
-    u32* sxy;
-    u32* sz;
-    u32* colors;
 
     work->branch = 0;
 #if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
@@ -160,13 +157,8 @@ drawBranch:
         work->tilesLeft = work->branchTilesLeft;
         SnowSetupSegMatrix(work);
         // The other branch starts at the half of the split row that is on the left of the rider.
-        sxy = work->stitchSxy;
-        sz = work->stitchSz;
-        colors = work->stitchColors;
-        sxy += SNOW_ROW - 1;
-        sz += SNOW_ROW - 1;
-        colors += SNOW_ROW - 1;
-        if (!SnowTransformSegVertsStitch(work, sxy, sz, colors)) {
+        if (!SnowTransformSegVertsStitch(work, &work->stitchSxy[SNOW_ROW - 1], &work->stitchSz[SNOW_ROW - 1],
+                                         &work->stitchColors[SNOW_ROW - 1])) {
             goto drawBranch;
         }
     }

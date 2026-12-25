@@ -10,7 +10,7 @@ extern u32 g_SnowRepeatButtons; // never read
 extern s32 g_SnowRepeatTimer;
 extern u_long g_SnowOtBuffers[2][SNOW_OT_SIZE];
 extern u8 g_SnowPrimBuffers[2][0xD000];
-extern s16 g_SnowPrimCount;
+extern s16 g_SnowPrimCount; // only cleared
 
 void SnowRelocateTmd(SnowTmdHeader* model);
 

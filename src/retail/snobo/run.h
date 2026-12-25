@@ -8,7 +8,7 @@
 
 // Draws the course as smooth snow or as a checkerboard. The first game has only the snow. The first release of the
 // second one shows every trial on the checkerboard and passes a whole word, although the function takes a byte. In the
-// later ones the player chooses between them, and the function looks for itself.
+// later ones the player chooses between them for the trials, and the function looks for itself.
 #ifndef SNOW_SECOND_COURSE
 void SnowDrawCourse(u8 checkered, s32 behind, s16 count);
 #define SNOW_DRAW_COURSE(behind, count) SnowDrawCourse(0, behind, count)
