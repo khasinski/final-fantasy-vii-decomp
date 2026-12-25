@@ -1,4 +1,5 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
+#include "fall.h"
 #include "rider.h"
 #include "script.h"
 #include "poses.h"
@@ -583,18 +584,6 @@ void SnowAlignYawToVel(SnowRider* rider) {
     }
 }
 
-// Throws the rider down, at least at a set speed.
 void SnowStartFall(void) {
-    s32 speed;
-
-    g_SnowRider.state.value = SNOW_STATE_FALL;
-    speed = g_SnowRider.velocity.vy;
-    if (speed < 0) {
-        speed = -speed;
-    }
-    if (speed <= 0x3FFFF) {
-        speed = 0x40000;
-    }
-    g_SnowRider.velocity.vy = speed;
-    SnowPlaySfx(2, SNOW_SFX_KNOCK_AWAY, 0);
+    SnowThrowDown();
 }

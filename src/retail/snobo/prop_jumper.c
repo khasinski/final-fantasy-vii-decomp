@@ -6,19 +6,23 @@
 void SnowPropFlyAway(SnowProp* prop);
 void SnowPropFallen(SnowProp* prop);
 
+static inline void SnowJumperHit(SnowProp* prop) {
+    g_SnowHitSection = prop->section;
+    if (prop->hitFlags & SNOW_HIT_FAST) {
+        prop->velocity.vx = prop->hitVx;
+        prop->velocity.vy = -0x28000;
+        prop->velocity.vz = prop->hitVz;
+        SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
+        prop->init.hitRadius = 0;
+        prop->init.update = SnowPropFlyAway;
+    } else {
+        prop->init.update = SnowPropFallen;
+    }
+}
+
 void SnowPropHitCheck(SnowProp* prop) {
     if (prop->hitFlags) {
-        g_SnowHitSection = prop->section;
-        if (prop->hitFlags & SNOW_HIT_FAST) {
-            prop->velocity.vx = prop->hitVx;
-            prop->velocity.vy = -0x28000;
-            prop->velocity.vz = prop->hitVz;
-            SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
-            prop->init.hitRadius = 0;
-            prop->init.update = SnowPropFlyAway;
-        } else {
-            prop->init.update = SnowPropFallen;
-        }
+        SnowJumperHit(prop);
     }
 }
 
@@ -47,17 +51,7 @@ void SnowPropFallen(SnowProp* prop) {
 
 void SnowPropJumpBob(SnowProp* prop) {
     if (prop->hitFlags) {
-        g_SnowHitSection = prop->section;
-        if (prop->hitFlags & SNOW_HIT_FAST) {
-            prop->velocity.vy = -0x28000;
-            prop->velocity.vx = prop->hitVx;
-            prop->velocity.vz = prop->hitVz;
-            SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
-            prop->init.hitRadius = 0;
-            prop->init.update = SnowPropFlyAway;
-        } else {
-            prop->init.update = SnowPropFallen;
-        }
+        SnowJumperHit(prop);
     } else {
         if (prop->timer-- < 0) {
             prop->velocity.vy = -0x8000;

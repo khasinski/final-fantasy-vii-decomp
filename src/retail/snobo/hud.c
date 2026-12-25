@@ -6,7 +6,6 @@
 #include "prims.h"
 #include <libgpu.h>
 
-#define SNOW_SPRITE_TAG 0x04000000
 #define SNOW_HUD_CLUT 0x78400000
 #define SNOW_DIGIT_WIDTH 8
 #define SNOW_DIGIT_HEIGHT 11
@@ -143,7 +142,7 @@ void SnowDrawTimer(SnowTime time, s32 x, s32 y) {
 
 // The timer calls this and the speed, which comes after it, has it inlined.
 inline void SnowDrawHudSprite(u32* sprite, s32 u, s32 width, s32 xy) {
-    sprite[0] = SNOW_SPRITE_TAG;
+    SNOW_SET_TAG(sprite, 4);
     sprite[1] = SNOW_SPRITE_RAW;
     sprite[2] = xy;
     u |= SNOW_HUD_CLUT;
@@ -180,7 +179,7 @@ void SnowDrawSpeed(u16 speed, s32 x, s32 y) {
     g_SnowPrim = (u8*)(mode + 1);
 }
 
-// A pulsing sign over the darkened screen.
+// A pulsing sign over the darkened screen. With SnowSprite and SnowRect instead of words the code is another one.
 void SnowDrawPauseSign(void) {
     u32* prim = (u32*)g_SnowPrim;
     u8 level = g_SnowFrameCounter & (SNOW_PULSE - 1);
@@ -191,14 +190,14 @@ void SnowDrawPauseSign(void) {
     level <<= SNOW_PULSE_SHIFT;
     level += 0x40;
 
-    prim[0] = SNOW_SPRITE_TAG;
+    SNOW_SET_TAG(prim, 4);
     prim[1] = 0x64000000 | (level << 16) | (level << 8) | level;
     prim[2] = SNOW_PAIR(-(SNOW_PAUSE_WIDTH / 2), -(SNOW_PAUSE_HEIGHT / 2));
     prim[3] = SNOW_HUD_CLUT | SNOW_PAUSE_UV;
     prim[4] = SNOW_PAIR(SNOW_PAUSE_WIDTH, SNOW_PAUSE_HEIGHT);
     AddPrim(g_SnowOt, prim);
     prim += 5;
-    prim[0] = 0x03000000;
+    SNOW_SET_TAG(prim, 3);
     prim[1] = SNOW_CODE_TILE_SEMI_TRANS;
     prim[2] = SNOW_SCREEN_XY;
     prim[3] = SNOW_SCREEN_WH;

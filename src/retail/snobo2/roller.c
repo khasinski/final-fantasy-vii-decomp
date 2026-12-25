@@ -51,8 +51,8 @@ inline s16 SnowRunFrame(s32 step) {
     return g_SnowRunFrames[step % LEN(g_SnowRunFrames)];
 }
 
-// Turns the vector of the work area around Y. The result goes to the
-// translation of the matrix.
+// Turns the vector of the work area around Y. The result goes to the translation of the matrix. SnowYawMatrix stores
+// the elements in another order.
 static inline void SnowTurnVector(s16 angle, SnowDrawWork* work) {
     u16* entry;
     MATRIX* mat;
