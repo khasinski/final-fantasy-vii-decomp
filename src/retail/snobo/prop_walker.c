@@ -79,7 +79,7 @@ void SnowPropWalkerFade(SnowProp* prop) {
     SnowFadeAfterHit(prop);
 }
 
-// Starts once the rider has passed the Z of the route, see SnowPatrolRoute.
+// Starts once the rider has passed the Z of the route, see SnowSpawnPatrol.
 void SnowPropWalkWait(SnowProp* prop) {
     if (g_SnowRider.position.vz < prop->init.param[1]) {
         if (g_SnowRider.speed > 0x200) {
