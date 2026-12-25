@@ -30,7 +30,7 @@ RECT text_box = {112, 410, 96, 32};
 
 DRAWENV draw_env;
 DISPENV disp_env;
-s32 done;
+s32 done; // written, but never read
 
 static void ScenePickerInit(void) {
     ResetGraph(0);
@@ -154,8 +154,8 @@ static s32 SwapRGB(u16 color) {
 static void RawImageConvert(RawImage* img) {
     s32 size;
     s32 i;
-    s32 limit;
-    s32 unused[2];
+    s32 limit;     // a copy of size, a plain loop gives other code
+    s32 unused[2]; // the original reserves this room
     u16 w, h;
 
     w = SWAP16(img->width);

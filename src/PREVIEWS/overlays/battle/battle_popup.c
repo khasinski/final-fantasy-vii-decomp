@@ -451,6 +451,7 @@ void BattleDamagePopupTick(void) {
     }
 }
 
+// x, y and height are not used: the slot has the place on the screen.
 static void BattleDrawDamagePopup(s16 x, s16 y, s16 number, s16 height, s16 flags) {
     BattleDamagePopupSlot* slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].damagePopup;
     s32 i;
@@ -895,6 +896,7 @@ void BattleOpeningBandsTick(void) {
         g_BattleDetachedSlots[slot].bands.lowerY = 87;
         g_BattleDetachedSlots[slot].bands.upperY = 8;
         g_BattleDetachedSlots[slot].bands.state++;
+        /* fallthrough */
     case 1:
         BattleOpeningBandsStep(slot);
         break;
@@ -1043,6 +1045,7 @@ void BattleQueuedModelScaleTick(void) {
     g_BattleEffectSlots[g_BattleEffectCursor].modelScale.framesLeft--;
 }
 
+// BattleGetRndU16 is not declared in this file: with a prototype the code differs.
 void BattleInitRain(void) {
     StageParticles* particles = &g_BattleStage.stage.particles;
     BattleModelSub* bone = particles->bones;
@@ -1149,6 +1152,7 @@ void BattleResetMessages(void) {
 
 void BattleShowMessage(s32 id, s32 delay, s32 duration, s32 playSound) {
     s32 i = 0;
+    // Plain indexing with i and a plain -1 give other code.
     s32 empty = -1;
     u8* durationPtr;
     BattleBannerMessage* slot;

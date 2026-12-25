@@ -1,7 +1,7 @@
 #ifndef BATTLE_PRIVATE_H
 #define BATTLE_PRIVATE_H
 
-// should be imported only by the BATTLE overlay, not BATINI or similar
+// for the battle module only: BATTLE, BATINI and BATRES, and the battle and magic code of the full game
 #include "battle/battle.h"
 #include "battle/battle_menu.h"
 #include "magic/magic.h"
@@ -1136,7 +1136,7 @@ extern BattleEvent g_BattleEventArgs[16];
 extern BattleTrailEdge g_BattleTrailHistory[2];
 extern EffectModel* g_BattleEffectModel;
 extern u8 g_BattleActorsReady;
-#define ATB_FULL 0xFFFF // atbGauge, atbGauge
+#define ATB_FULL 0xFFFF // atbGauge
 
 #define NUM_PLAYER_ANIM_SCRIPTS 74
 #define NUM_ENEMY_ANIM_SCRIPTS 32
@@ -1390,8 +1390,8 @@ typedef enum {
     BATTLE_PHASE_NEXT_INTRO,
 } BattlePhase;
 extern u8 g_BattlePhase;
-extern u8 g_BattleEnemyMarkerHidden; // retail only
-extern u8 g_BattleEnemyMarkerHiddenOnce;
+extern u8 g_BattleEnemyMarkerHidden;     // retail only
+extern u8 g_BattleEnemyMarkerHiddenOnce; // retail only
 extern u8 g_BattlePartyCount;
 extern ShortVectorXYZ g_BattleEffectModelStartPos;
 extern ShortVectorXYZ g_BattleHomePositions[];
@@ -1833,7 +1833,7 @@ extern BattleManipulateAttack g_BattleManipulateAttacks[NUM_ENEMY][16];
 
 #define FP12_ONE 0x1000
 
-// Lives in the scratchpad, behind the words of SCRATCH()
+// Lives in the scratchpad, behind the words of SCRATCH_S32()
 typedef struct {
     u8 run;
     u8 op;

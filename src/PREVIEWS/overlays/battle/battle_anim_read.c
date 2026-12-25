@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 #ifdef VERSION_SAMPLER
 #include "battle/battle_menu.h"
-#undef BOX
 #else
 #include "battle/battle_private.h"
 #endif

@@ -1,7 +1,7 @@
 #ifndef BATTLE_PRIVATE_H
 #define BATTLE_PRIVATE_H
 
-// should be imported only by the BATTLE overlay, not BATINI or similar
+// for the BATTLE overlay and the globals of the main program
 #include "battle/battle.h"
 #include "magic/magic.h"
 
@@ -126,7 +126,7 @@ typedef struct {
     u8 pad[0x1A];
 } BattleDelayedImpactSlot;
 
-// Brightness of the full-screen fade, 16.16 fixed point
+// Brightness of the full-screen fade, 8.8 fixed point
 typedef struct {
     s16 id;
     s16 state;
@@ -530,7 +530,7 @@ typedef struct {
     s16 z;
     s16 unit;
     s16 bone;
-    s32 listedVariant;
+    s32 listedVariant; // never read
     s32 variant;
     u8 pad[8];
 } BattleCameraFollowArgsSlot;
@@ -663,7 +663,7 @@ extern s16 g_BattleCurrentUnit; // whose action runs, -1 if none
 extern u16 g_BattleVictoryPending;
 extern s32 g_BattleMessageId; // message to show next, -1 if none
 extern u8 g_BattlePhase;      // BattlePhase
-extern u8 g_BattleLoadStep;   // model files loaded so far
+extern u8 g_BattleLoadStep;   // which file is read: enemy 1 to 3, later the three models and three weapons of the party
 
 extern s32 g_TargetCursorSavedX;
 extern s32 g_TargetCursorSavedY;
@@ -1021,13 +1021,19 @@ extern BattleAttackInfo g_BattleAttackInfo;
 
 // battle.c
 extern s32 g_BattleHitFlags;
-extern ActiveCharacterData g_ActiveCharacters[3];
 extern BattleItemEntry g_BattleItemList[MAX_INVENTORY_COUNT];
+
+// battle_menu.c
+extern ActiveCharacterData g_ActiveCharacters[3];
 extern volatile s32 g_dbIndex;
+
+// battle_anim.c
 extern s16 g_BattleCurrentTargetMask;
+
+// battle_callback.c
 extern short g_BattleEffectCount;
 
-// battle3.c
+// battle_sys.c
 extern volatile u8 g_SavemapBusy;
 
 #define FP12_ONE 0x1000
@@ -1090,7 +1096,6 @@ void BattleResetState(void);
 void BattleParseEnemyModels(void);
 void BattleQueue1CameraInit(void);
 void BattleUpdateRender(void);
-// battle1.c
 void BattlePlaySoundCentered(u16 soundId);
 void BattleDrawModel(s16 actor);
 void BattleUnitInitBonesAndMatrixes(s16 actor, void* skeleton);
@@ -1109,6 +1114,7 @@ void BattleFadeToBlackTick(void);
 u_long* BattleAddScreenFlash(u8 r, u8 g, u8 b);
 
 // battle_callback.c
+s32 BattleMovementRegister(void (*callback)(void));
 s32 BattleDetachedRegister(void (*callback)(void));
 s32 BattleCameraRegister(void (*callback)(void));
 void BattleCallbacksReset(void);
