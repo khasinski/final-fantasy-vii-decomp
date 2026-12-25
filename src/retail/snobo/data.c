@@ -82,7 +82,7 @@ s16 g_SnowGhostStyle = 1;
 #endif
 #else
 s32 g_SnowBgmOffset = 0;
-s32 g_SnowAmbienceOffset = 0x1C; // not used in the first game
+s32 g_SnowAmbienceOffset = 0x1C;
 #endif
 
 RECT g_SnowScreens = {0, 0, 320, 480};
