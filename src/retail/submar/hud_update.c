@@ -2,7 +2,7 @@
 
 #include "submar.h"
 
-// Angles for one point of the compass and for one line of the scale of the pitch.
+// Angles for one pixel of the compass and for one line of the scale of the pitch.
 #define SUB_YAW_SCALE 16
 #ifdef RETAIL_JP
 #define SUB_PITCH_SCALE 32
@@ -41,8 +41,7 @@
 // Brings the instruments up to date: depth, speed, compass, pitch, hull, dials, lamps, tubes and clock.
 void SubUpdateHud(void) {
     s32 value;
-    s32 u;
-    s32 n;
+    s32 u; // of the compass; declared in its block the code differs
 
     {
         s32 depth;
@@ -77,6 +76,7 @@ void SubUpdateHud(void) {
         SET_DIGIT(g_SubDepthReadout.digits[0], value);
     }
     {
+        s32 n; // percent of the speed in the file of the level
         s32 rest;
 
         value = g_SubPlayer.speed * 64 / (g_SubPlayerStart.speed * 2);
@@ -131,40 +131,42 @@ void SubUpdateHud(void) {
     }
     {
         s32 angle;
+        s32 titleColor;
+        s32 pointerColor;
 
         angle = g_SubPlayer.rot.vx;
-        u = SUB_SPRITE_BLEND(0x808080);
+        pointerColor = SUB_SPRITE_BLEND(0x808080);
         if (angle == 0) {
-            u = SUB_SPRITE_BLEND(0xC0C0A0);
+            pointerColor = SUB_SPRITE_BLEND(0xC0C0A0);
         }
-        n = SUB_SPRITE_BLEND(0x808080);
+        titleColor = SUB_SPRITE_BLEND(0x808080);
         if (angle == 0) {
-            n = SUB_SPRITE_COLOR(0x606060);
+            titleColor = SUB_SPRITE_COLOR(0x606060);
         }
         angle /= SUB_PITCH_SCALE;
-        SPRITE_COLOR(g_SubPitchGauge[0]) = n;
-        SPRITE_COLOR(g_SubPitchGauge[3]) = u;
+        SPRITE_COLOR(g_SubPitchGauge[0]) = titleColor;
+        SPRITE_COLOR(g_SubPitchGauge[3]) = pointerColor;
         g_SubPitchGauge[3].y0 = -48 - angle;
     }
     {
-        s32 n;
+        s32 hp;
 
-        n = g_SubPlayer.hp;
-        if (n < 0) {
-            n = 0;
+        hp = g_SubPlayer.hp;
+        if (hp < 0) {
+            hp = 0;
         }
-        value = n * 127 / SUB_PLAYER_HP;
-        if (value == 0 && n > 0) {
+        value = hp * 127 / SUB_PLAYER_HP;
+        if (value == 0 && hp > 0) {
             value = 1;
         }
         g_SubHullBar.bar.x3 = g_SubHullBar.bar.x1 = value - 63;
-        value = n * 255 / SUB_PLAYER_HP;
+        value = hp * 255 / SUB_PLAYER_HP;
         value = (value << 8) | (255 - value);
         WORD(g_SubHullBar.bar.r1) = value;
         WORD(g_SubHullBar.bar.r3) = value;
     }
     {
-        u16 uv;
+        u16 uv; // first the number of the picture
         s16 x0, x1;
         u8 u0, u1;
         u8 v, v2;
@@ -246,46 +248,48 @@ void SubUpdateHud(void) {
         s32 i;
         s32 tube;
         u32 color;
+        s32 v;
 
         for (i = 0; i < SUB_TUBES; i++) {
-            n = 0x20;
+            v = 0x20;
             tube = g_SubPlayer.tubes[i];
             value = tube & SUB_TUBE_FRAMES;
             color = SUB_SPRITE_BLEND(0);
             if (tube & SUB_TUBE_LOADING) {
                 value = value * 255 / g_SubTubeTime;
-                n = 0x18;
+                v = 0x18;
                 value = (255 - value) & 0xFF;
                 color = value | (value << 8) | (value << 16) | color;
             } else if (tube & SUB_TUBE_READY) {
                 color = SUB_SPRITE_BLEND(0xFFFFFF);
-                n = 0x10;
+                v = 0x10;
             }
             SPRITE_COLOR(g_SubTubeLamps[i + SUB_TUBES]) = color;
-            g_SubTubeLamps[i + SUB_TUBES].v0 = n;
+            g_SubTubeLamps[i + SUB_TUBES].v0 = v;
         }
     }
     {
         s32 x;
+        s32 seconds; // first frames
 
-        u = g_SubTimer.left;
-        if (u < 0) {
-            u = 0;
+        seconds = g_SubTimer.left;
+        if (seconds < 0) {
+            seconds = 0;
         }
-        u /= 60;
-        value = u / 600;
+        seconds /= 60;
+        value = seconds / 600;
         x = CLOCK_DIGIT_U(value);
-        u -= value * 600;
+        seconds -= value * 600;
         g_SubClock[2].u0 = x;
-        value = u / 60;
+        value = seconds / 60;
         x = CLOCK_DIGIT_U(value);
-        u -= value * 60;
+        seconds -= value * 60;
         g_SubClock[3].u0 = x;
-        value = u / 10;
+        value = seconds / 10;
         x = CLOCK_DIGIT_U(value);
-        u -= value * 10;
+        seconds -= value * 10;
         g_SubClock[4].u0 = x;
-        x = CLOCK_DIGIT_U(u);
+        x = CLOCK_DIGIT_U(seconds);
         g_SubClock[5].u0 = x;
     }
 }

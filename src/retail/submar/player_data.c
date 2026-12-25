@@ -75,7 +75,7 @@ u32 g_SubTrailHeads[5][4] = {
     HEAD(0x0000FF, 0x000080, 0x000020), // hit
     HEAD(0x00A000, 0x005000, 0x002800), // grounded
 };
-// The trail behind it from the front to the end.
+// The trail behind it from the front to the end. SubDrawTrails puts a colour of g_SubTrailHeads over the first two.
 u32 g_SubTrailShades[SUB_TRAIL_POINTS + 1] = {0xC0C0C0, 0x006060, 0x004040, 0x002020, 0x001010, 0x000000};
 
 s32 g_SubMisses = 0;

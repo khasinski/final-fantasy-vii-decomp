@@ -80,8 +80,8 @@
                                                                                                    \
         gte_lhu(color0, work, OFFSET_OF(SeaWork, points[first].y));                                \
         gte_lhu(color1, work, OFFSET_OF(SeaWork, points[second].y));                               \
-        color0 = work->colors[color0 >> 6];                                                        \
-        color1 = work->colors[color1 >> 6];                                                        \
+        color0 = work->colors[color0 / SUB_DEPTH_STEP];                                            \
+        color1 = work->colors[color1 / SUB_DEPTH_STEP];                                            \
         work->points[first].color = color0;                                                        \
         work->points[second].color = color1;                                                       \
     }

@@ -44,7 +44,7 @@
 typedef struct {
     /* 0x000 */ SVECTOR v[4];
     /* 0x020 */ u8 pad20[0x20];
-    /* 0x040 */ s32 top[2]; // the places of the upper edge on the screen, and their depths
+    /* 0x040 */ s32 top[2]; // the upper edge of a piece of a wall on the screen; its depths are in topZ
     /* 0x048 */ s32 bottom[2];
     /* 0x050 */ u8 pad50[0x10];
     /* 0x060 */ s32 topZ[2];
@@ -93,7 +93,6 @@ POLY_F4* SubDrawColumns(void) {
     SubMapCell* cell;
     s16 cx;
     s16 cz;
-    u16 height;
     s16 z0;
     s16 z1;
 
@@ -163,11 +162,11 @@ POLY_F4* SubDrawColumns(void) {
                 s32 dx;
                 s32 dy;
                 s32 dz;
-                s32 square; // of the distance, its root, then the shift
+                s32 square; // of the distance, then its root, then the shift
                 s32 scale;
-                s32 zeros; // at the start of the square, then the strength of the light
-                s32 shift;
-                s32 flag;
+                s32 zeros; // first the square of Z, last the strength of the light
+                s32 shift; // first the square of Y
+                s32 flag;  // then the side of the top that is seen
                 s32 otz;
                 s32 cos;
                 s32 minCos;
@@ -178,7 +177,7 @@ POLY_F4* SubDrawColumns(void) {
                 u32 color;
                 s16 x0;
                 s16 x1;
-                s32 bits;
+                s32 dist;
                 s32 far;
 
                 depth = cell->mineY;
@@ -206,7 +205,7 @@ POLY_F4* SubDrawColumns(void) {
                 gte_readmac(square, shift, zeros);
                 square += shift;
                 square += zeros;
-                gte_mtc2(square, 30);
+                gte_ldlzc(square);
                 gte_ldir(dx, dy, dz);
                 gte_readzeros(zeros);
                 zeros = (zeros >> 1) << 1;
@@ -215,10 +214,10 @@ POLY_F4* SubDrawColumns(void) {
                 scale = g_SubInvSqrt[square - 64];
                 gte_mtc2(scale, 8);
                 square = (g_SubSqrt[square - 64] << shift) >> 12;
-                bits = square;
+                dist = square;
                 w->dist = square;
                 square = shift;
-                if (w->lightFar < bits) {
+                if (w->lightFar < dist) {
                     continue;
                 }
                 gte_gpf0_b();
@@ -313,9 +312,9 @@ POLY_F4* SubDrawColumns(void) {
                 continue;
             }
             {
-                u32 depth = cell->mineY;
+                u32 depth = cell->mineY; // then the colour; with a variable for each the code differs
 
-                depth = w->code | w->colors[depth >> 6];
+                depth = w->code | w->colors[depth / SUB_DEPTH_STEP];
                 gte_mtc2(depth, 6);
             }
             gte_ldbkdir(zero, zero, zero);
@@ -454,11 +453,11 @@ POLY_F4* SubDrawColumns(void) {
                     s32 dx; // then the blue of the light
                     s32 dy;
                     s32 dz;
-                    s32 square; // first a place of the other end, last the entry of the ordering table
+                    s32 square; // of the distance; first a place of the other end, last the entry of the ordering table
                     s32 scale;
-                    s32 zeros;
-                    s32 shift;
-                    s32 t0;
+                    s32 zeros; // first the square of Z
+                    s32 shift; // first the square of Y
+                    s32 t0;    // t0 and t1: the depths of the upper edge, then its places on the screen
                     s32 t1;
                     s32 flag;
                     s32 light;
@@ -492,7 +491,7 @@ POLY_F4* SubDrawColumns(void) {
                     gte_readmac(square, shift, zeros);
                     square += shift;
                     square += zeros;
-                    gte_mtc2(square, 30);
+                    gte_ldlzc(square);
                     gte_ldir(dx, dy, dz);
                     gte_readzeros(zeros);
                     zeros = (zeros >> 1) << 1;

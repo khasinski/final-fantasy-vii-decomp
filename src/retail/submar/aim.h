@@ -17,7 +17,7 @@ typedef struct {
 // docs/submar-exceptions.md.
 static inline s32 SubLengthXZ(void) {
     register s32 square __asm__("$12");
-    register s32 shift __asm__("$13");
+    register s32 shift __asm__("$13"); // first the square of Z
     register s32 zeros __asm__("$14");
 
     gte_readmac13(square, shift);
