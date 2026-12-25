@@ -9,11 +9,9 @@
 #include "bgm.h"
 #include "akao.h"
 
-#define INFOF(...) (void)0
-
 #ifndef FF7_STR
-#define _S(x) x       // check the usage of 'bin/str' to see how this works
-#define _SL(len, x) x // same as _S, but for fixed-length strings with padding
+#define _S(x) x       // tools/str.c puts the bytes of the game's text in its place
+#define _SL(len, x) x // same as _S, but filled up with zeros to len bytes
 #define _SF(len, x) x // same as _SL, but pads with 0xFF instead of 0
 #endif
 
@@ -29,7 +27,6 @@
 #define MAX_INVENTORY_STACK 99
 #define MAX_MATERIA_COUNT 200
 #define NUM_MENU_COLOR 12
-#define LABEL_SIZE 12
 #define STAT_MAX 255
 #define MAX_LEVEL 99
 #define MAX_HP 9999
@@ -662,11 +659,6 @@ typedef enum {
     SOUND_WIDE = 2,
 } SoundMode;
 
-typedef struct {
-    u8 color[4];
-    u8 labels[23][LABEL_SIZE];
-} MainMenuColorLabels;
-
 // Targeting byte shared by weapons, magic, items and battle commands.
 // Bit meanings per https://ff7-mods.github.io/ff7-flat-wiki/FF7/Battle/Targeting_Data.html
 typedef enum {
@@ -887,7 +879,8 @@ typedef struct {
     u8 materiaGrowth;       // 0=None, 1=Normal, 2=Double, 3=Triple
     u8 criticalPercent;     // bonus critical-hit %
     u8 attackPercent;       // hit rate
-    u8 weaponModel;         // lo nibble = model index, hi nibble = animation mod
+    u8 weaponModel;         // lo nibble = model index, hi nibble = kind of gun: picks
+                            // the model file of Barret and Vincent
     u8 alignmentA;          // always 0xFF (alignment padding)
     u8 soundIdMask;         // bit i adds 0x100 to attackSound[i]
     u16 cameraMovementId;   // attack camera; always 0xFFFF
@@ -926,7 +919,7 @@ typedef struct {
     u32 statusProtect;    // status-immunity bitmask; e.g. Ribbon sets most
     u16 equipMask;        // equippable-by-character bitmask (see ArmorRecord);
                           // 0x01FF (all nine) on every accessory
-    u16 restrictionMask;  // a set bit forbids: (see ItemRestrictionFlags, 0xFFFE on every accessory)
+    u16 restrictionMask;  // a set bit forbids: see ItemRestrictionFlags (0xFFFE on every accessory)
 } AccessoryRecord;
 
 // Per-character record of KERNEL.BIN section 3 (battle and growth data).
