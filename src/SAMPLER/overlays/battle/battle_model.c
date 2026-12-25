@@ -20,8 +20,8 @@ s32 g_BattleCursorModel[34] = {
     0, 8388608,
 };
 EffectModel* g_BattleEffectModel;
-BattleUnitClut g_BattleUnitCluts[10];
-u16 g_BattleTintedCluts[10][3][16];
+BattleUnitClut g_BattleUnitCluts[NUM_BATTLE_ACTOR];
+u16 g_BattleTintedCluts[NUM_BATTLE_ACTOR][3][16];
 
 void BattleStoreUnitClut(u_long* pTim, s32 unit) {
     TIM_IMAGE tim;
@@ -46,7 +46,7 @@ void BattleUpdateModelCluts(void) {
     rect.x = 0;
     rect.y = 480;
     rect.w = 16;
-    rect.h = 27;
+    rect.h = 3 * NUM_BATTLE_UNIT;
     LoadImage(&rect, (u_long*)g_BattleTintedCluts);
 }
 

@@ -129,9 +129,9 @@ void MagicDrawHeldStick(void) {
     s16 heading;
 
     BattleGetPartPosition(effect->caster, HAND_BONE(effect->caster), &pos);
-    rotation.vx = g_BattleModels[effect->caster].boneTransforms[HAND_BONE(effect->caster)].rot.vx;
-    rotation.vy = g_BattleModels[effect->caster].boneTransforms[HAND_BONE(effect->caster)].rot.vy;
-    rotation.vz = g_BattleModels[effect->caster].boneTransforms[HAND_BONE(effect->caster)].rot.vz;
+    rotation.vx = g_BattleModels[effect->caster].bones[HAND_BONE(effect->caster)].rot.vx;
+    rotation.vy = g_BattleModels[effect->caster].bones[HAND_BONE(effect->caster)].rot.vy;
+    rotation.vz = g_BattleModels[effect->caster].bones[HAND_BONE(effect->caster)].rot.vz;
     heading = g_BattleModels[effect->caster].rootRot.vy;
     RotMatrix(&rotation, &matrix);
     RotMatrixY(heading, &matrix);

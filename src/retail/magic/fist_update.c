@@ -2,10 +2,10 @@
 
 #include "fist.h"
 
-#ifndef FIST_HIT_ICON
-#define FIST_HIT_ICON 0x3A
+#ifndef FIST_HIT_EFFECT
+#define FIST_HIT_EFFECT 0x3A
 #endif
-#define FIST_LAUNCH_ICON 0x27
+#define FIST_LAUNCH_EFFECT 0x27
 #define ATTACK_FRAMES 30
 
 void MagicUpdateFists(void) {
@@ -23,7 +23,7 @@ void MagicUpdateFists(void) {
         fist->velocity.vy = (effect->velocity.vy - fist->pos.vy) / g_MagicFlightTime;
         fist->velocity.vz = (effect->velocity.vz - fist->pos.vz) / g_MagicFlightTime;
         fist->hand = 0;
-        BattleSpawnFloatingIconAt(&fist->pos, FIST_LAUNCH_ICON, 0);
+        BattleSpawnKeyframeEffectAt(&fist->pos, FIST_LAUNCH_EFFECT, 0);
         if (g_MagicBothFists == 1) {
             fist = &g_BattleEffectSlots[BattleEffectRegister(MagicMoveFist)];
             BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[PART_OTHER_HAND],
@@ -32,12 +32,12 @@ void MagicUpdateFists(void) {
             fist->velocity.vy = (effect->velocity.vy - fist->pos.vy) / g_MagicFlightTime;
             fist->velocity.vz = (effect->velocity.vz - fist->pos.vz) / g_MagicFlightTime;
             fist->hand = 1;
-            BattleSpawnFloatingIconAt(&fist->pos, FIST_LAUNCH_ICON, 0);
+            BattleSpawnKeyframeEffectAt(&fist->pos, FIST_LAUNCH_EFFECT, 0);
         }
     }
     if (effect->frame == g_MagicFlightTime) {
         BattleEffectRegister(MagicFlashScreen);
-        BattleSpawnFloatingIconScaled(effect->target, FIST_HIT_ICON, 0x1000);
+        BattleSpawnKeyframeEffectOnUnitScaled(effect->target, FIST_HIT_EFFECT, 0x1000);
         BattleQueueTargetImpact(effect->target);
         BattlePlaySoundAtActor(0x14, effect->target, 0);
     }

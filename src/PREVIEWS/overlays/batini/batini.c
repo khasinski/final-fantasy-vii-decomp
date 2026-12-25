@@ -43,7 +43,6 @@ void BattleInitEnemyUnits(void);
 // in BATTLE
 void BattleInitCharCmdState(s32 unitSlot);
 u16 BattleGetRndU16(void);
-void BattleQueueMessage(s32 stringId);
 
 // in the main program
 s32 SystemGetFileLBA(s32 fileNo);
@@ -234,7 +233,7 @@ static void BattleInitATBTimers(void) {
         if ((presentMask >> i) & 1) {
             switch (g_BattleWork.encounterType) {
             case SETUP_DEFAULT:
-            case SETUP_PINCER_2: // SETUP_FRONT_ROW_ONLY, see g_BattleTypeMap
+            case SETUP_MAPPED_FRONT_ROW_ONLY:
                 t = timer[i] + 0xE000;
                 timer[i] = t - max;
                 break;
@@ -319,7 +318,7 @@ static void BattleInitPlayer(void) {
             turn->miscFlags = BATTLE_MISC_UNSTEALABLE;
             turn->successorSlot = -1;
             bit = 1;
-            turn->formationIndex = 0xFF;
+            turn->nameLetterIndex = 0xFF;
             g_BattleData.actors[i].charId = charId;
             unit->actorId = charId;
             unit->unitLetterIndex = charId + 0x10;
@@ -758,7 +757,7 @@ static void BattleInitFormation(void) {
     enemyMask = g_BattleState.enemyUnitMask;
     partyMask = g_BattleState.playerUnitMask;
     sideMask = 5; // the first and the third member stand on one side, the second on the other
-    if (g_BattleData.activeEncounter.setup.type == SETUP_SIDE_ATTACK_3) {
+    if (g_BattleData.activeEncounter.setup.type == SETUP_SIDE_ATTACK_4) {
         sideMask = ~5;
     }
     message = battle_intro_messages[g_BattleWork.encounterType];
@@ -992,7 +991,7 @@ void BattleInitEnemyUnits(void) {
             turn->enemy = enemy;
             turn->accessoryEffectId = -1;
             turn->successorSlot = -1;
-            turn->formationIndex = -1;
+            turn->nameLetterIndex = -1;
             turn->statusProtectionMask = ~enemy->statusVulnerabilityMask;
 
             g_BattleState.enemyUnitMask |= 1 << (i + START_ENEMY);
@@ -1043,7 +1042,8 @@ void BattleInitEnemyUnits(void) {
     // byte in front of the counters.
     for (i = 0; i < NUM_ENEMY; i++) {
         if (g_BattleWork.enemyTypeCount[g_BattleData.activeEncounter.formation[i].enemyTypeIndex] >= 2) {
-            g_BattleWork.turn[i + START_ENEMY].formationIndex = g_BattleState.combatant[i + START_ENEMY].unitLetterIndex;
+            g_BattleWork.turn[i + START_ENEMY].nameLetterIndex =
+                g_BattleState.combatant[i + START_ENEMY].unitLetterIndex;
         }
     }
 }
@@ -1072,10 +1072,10 @@ const u8 g_BattleTypeMap[NUM_SETUP] = {
     SETUP_BACK_ATTACK,
     SETUP_SIDE_ATTACK,
     SETUP_PINCER,
-    SETUP_SIDE_ATTACK, // SETUP_PINCER_2
     SETUP_SIDE_ATTACK, // SETUP_SIDE_ATTACK_2
     SETUP_SIDE_ATTACK, // SETUP_SIDE_ATTACK_3
-    SETUP_PINCER_2,    // SETUP_FRONT_ROW_ONLY, which has the number of SETUP_PINCER_2 from here on
+    SETUP_SIDE_ATTACK, // SETUP_SIDE_ATTACK_4
+    SETUP_MAPPED_FRONT_ROW_ONLY,
 };
 
 // Loads a scene from SCENE.BIN, while `cb` keeps running, and adapts it to the flags of the battle.

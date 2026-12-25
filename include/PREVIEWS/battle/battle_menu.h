@@ -47,6 +47,12 @@ typedef enum {
     WIDGET_STATE_CLOSING,
 } BattleMenuWidgetState;
 
+// g_BattleTargetMaskType: the units the target cursor can go to
+enum {
+    TARGET_MASK_IN_REACH,
+    TARGET_MASK_ALL,
+};
+
 // g_BattleTargetMode: which side the target cursor is on, and whether it takes the whole side
 typedef enum {
     TARGET_MODE_ANY = 0,
@@ -149,10 +155,6 @@ enum {
 #define SOUND_REEL_SPIN SFX_SLOT_SPIN
 #define SOUND_REEL_STOP SFX_1E3
 
-// SysKernGetString: which half of the entry
-#define TEXT_DESCRIPTION 0
-#define TEXT_NAME 8
-
 // Character codes
 #define CHAR_DIGIT_0 0x33
 #define CHAR_GIL_1 0x0C // katakana "giru"
@@ -179,7 +181,7 @@ typedef struct {
     s16 curH;
     s16 boxCount;
     BattleMenuBox boxes[16]; // windows of the frame
-    u8* sprites;             // see BattleMenuDrawFrameSprites
+    u8* sprites;             // packed, see BattleFrameSpriteKind
 } BattleMenuFrame;
 
 // Cursor and scroll position of every list, kept for each party member
@@ -241,7 +243,7 @@ extern s16 g_BattleMenuListIndex;      // place of the action in its list
 extern s16 g_BattleTargetReturnWidget; // widget to go back to from picking a target
 
 // The target cursor
-extern u8 g_BattleTargetMaskType; // 0 = targets in reach, 1 = all targets
+extern u8 g_BattleTargetMaskType;
 extern u8 g_BattleTargetMode;
 extern u8 g_BattleTargetUnit;
 extern u8 g_BattleTargetBlinkUnit;  // with several targets the cursor goes round them
@@ -344,8 +346,8 @@ extern u8 g_BattleReelsStoppedCount;
 extern u8 g_BattleReelInputDelay;
 extern u8 g_BattleReelSpeed; // index into g_BattleReelFramesPerSymbol
 extern u8 g_BattleReelFramesPerSymbol[];
-extern u8 g_CaitSithReels[3][16];
-extern BattleReelSymbolUV g_CaitSithSymbolUVs[3][8];
+extern u8 g_CaitSithReels[NUM_CAIT_SITH_REELS][16];
+extern BattleReelSymbolUV g_CaitSithSymbolUVs[NUM_CAIT_SITH_REELS][8];
 extern u8 g_CaitSithReelsRigged; // the reels slip to three of a kind
 extern u8 g_CaitSithReelResults[4];
 extern u8 g_CaitSithReelNudges[2]; // symbols reels 2 and 3 may still slip
@@ -382,11 +384,12 @@ void SysMenuDrawProgressBar(/* s16 x, s16 y, s16 w, s16 h, u8 r, u8 g, u8 b */);
 void SysMenuDrawReelShade(/* s16 x, s16 y, s16 w, s16 h */);
 s32 SysKernGetConditionSubmenu(s32 textType, s32 id);
 
-// battle.c
+// battle_turn.c
 void BattleVSyncUpdate(void);
-void BattleAnswerDialog(s32 accept);
+void BattleAnswerDialog(s32 isYes);
 s16 BattleTurnOrderGetFirst(void);
 
+// battle_sys.c
 extern s32 g_BattleEventLogCount;
 extern u8 g_BattleVsyncMode;
 

@@ -24,6 +24,7 @@ s32 g_BattleBurstModel[51] = {
     8421502, 2097192, 3145784, 2068315728, -26312640, 8421502, 1048600, 2097192, 2068315728, -26181568, 8421502, 0,
     0,
 };
+// The last 8 words are not part of the model: they are the SpriteAnim of g_BattleSparkSprite.
 s32 g_BattlePillarModel[59] = {
     64, -32899072, 65286, -131072, 65286, -32833786, 0, -65786, 0, -32833752, 65411, -65752, 65411, -32833661, 65320,
     -65661, 65320, 3866624, 6, 524344, 48, 2064121662, -2143355136, 8421376, 3670056, 3145760, 2064121662,
@@ -56,11 +57,14 @@ MATRIX g_BattlePillarShrinkMatrix = {
 };
 MATRIX* g_BattlePillarShrinkViewMatrix = SCRATCH_MATRIX;
 SpriteRenderDesc g_BattleSparkSprite = {&g_BattlePillarModel[51], {128, 128, 128, 46}, 32768, 0};
-s16 g_BattleSparkPalettes[6] = {128, 448, 576, 832, 896, -1};
+s16 g_BattleSparkPalettes[6] = {
+    2 * CLUT_ROW, 7 * CLUT_ROW, 9 * CLUT_ROW, 13 * CLUT_ROW, 14 * CLUT_ROW, -1,
+};
 
-static void BattleDrawMirroredQuadrants(s32* model, s16 color) {
+// `fade`: 0 shows the model as it is, FP12_ONE makes it black, which adds nothing to the picture.
+static void BattleDrawMirroredQuadrants(s32* model, s16 fade) {
     g_BattleBarrierDesc.model = model;
-    g_BattleBarrierDesc.color = color;
+    g_BattleBarrierDesc.color = fade;
     SetFarColor(0, 0, 0);
     PushMatrix();
     g_BattlePrim = BattleModelAddPrims(&g_BattleBarrierDesc, g_cDb->ot, 12, g_BattlePrim);
@@ -83,7 +87,7 @@ void BattleActorFlashTick(void) {
     MATRIX m;
     VECTOR scale;
     s32 frame;
-    s16 color;
+    s16 fade;
     BattleActorFlashSlot* slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].actorFlash;
     BattleModel* model = &g_BattleModels[slot->actor];
 
@@ -101,11 +105,11 @@ void BattleActorFlashTick(void) {
     SetTransMatrix(&m);
     frame = slot->frame;
     if (frame < 4) {
-        color = FP12_ONE - (frame << 12) / 4;
+        fade = FP12_ONE - (frame << 12) / 4;
     } else if ((frame -= 4) < 8) {
-        color = 0;
+        fade = 0;
     } else if ((frame -= 8) < 4) {
-        color = (frame << 12) / 4;
+        fade = (frame << 12) / 4;
     } else {
         slot->id = -1;
         return;
@@ -113,7 +117,7 @@ void BattleActorFlashTick(void) {
     if (g_BattlePaused == 0) {
         slot->frame++;
     }
-    BattleDrawMirroredQuadrants(slot->model, color);
+    BattleDrawMirroredQuadrants(slot->model, fade);
 }
 
 static void BattleSpawnActorFlash(s32 actor, s32 modelIndex) {
@@ -323,6 +327,7 @@ void BattleSpawnPillar(s32 actor, s32 pillarType) {
     }
 }
 
+// BUG: it is registered as an effect, but takes the slot of a detached callback.
 static void BattleQuickScreenFlashTick(void) {
     BattleDetachedHeader* slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].base;
 
@@ -339,4 +344,4 @@ static void BattleQuickScreenFlashTick(void) {
 }
 
 // unused
-static void BattleSpawnFixedPointRampEffect(void) { BattleEffectRegister(BattleQuickScreenFlashTick); }
+static void BattleSpawnQuickScreenFlash(void) { BattleEffectRegister(BattleQuickScreenFlashTick); }

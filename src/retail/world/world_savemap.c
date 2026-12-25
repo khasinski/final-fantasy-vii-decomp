@@ -14,7 +14,7 @@ enum { PROGRESS_LEFT_MIDGAR = 1000, PROGRESS_AIRSHIP = 1200, PROGRESS_LATE = 158
 #define PROGRESS (*(u16*)Savemap.memory_bank_1)
 #define MENU_LOCKED (*(u16*)&Savemap.memory_bank_1[BANK1_MENU_LOCKED_LO])
 #define COUNTDOWN_ON Savemap.memory_bank_1[BANK1_COUNTDOWN]
-#define ULTIMATE_WEAPON_DEFEATED (Savemap.memory_bank_1[0x7A] & 1)
+#define ULTIMATE_WEAPON_DEFEATED (Savemap.memory_bank_1[BANK1_MIXED_FLAGS] & 1)
 
 // Memory bank 4 ends with the state of the world map
 #define CRATER_CHANGED (Savemap.memory_bank_4[0x86] & 0x10)

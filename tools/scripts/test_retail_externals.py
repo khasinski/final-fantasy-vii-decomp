@@ -170,7 +170,7 @@ class RetailExternals(unittest.TestCase):
                     self.assertEqual(common[name], address)
                 for name, usa in (("BattleModelDeactivate", 0x800B8E48),
                                   ("BattleWaitCdrom", 0x800C610C),
-                                  ("BattleSpawnFloatingIconAt", 0x800D4D6C)):
+                                  ("BattleSpawnKeyframeEffectAt", 0x800D4D6C)):
                     self.assertIn(name, common)
                     if version == "USA":
                         self.assertEqual(common[name], hex(usa))

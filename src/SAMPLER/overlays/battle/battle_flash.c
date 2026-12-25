@@ -63,7 +63,7 @@ void BattlePillarBurstTick(void) {
     g_BattleBurstMatrix.t[2] = g_BattleModels[slot->actor].rootTrans.vz;
     CompMatrix(&g_BattleWorldView.m, &g_BattleBurstMatrix, &m);
     SetFarColor(0, 0, 0);
-    BattleDrawPillar(&m, g_BattleBurstModel, MODEL_NO_DEPTH_CUE | MODEL_SEMI_TRANS, fade);
+    BattleDrawPillar(&m, g_BattleBurstModel, MODEL_CUE_TEXTURED | MODEL_SEMI_TRANS, fade);
     if (g_BattlePaused == 0) {
         if (++slot->frame == 16) {
             slot->id = -1;
@@ -74,13 +74,13 @@ void BattlePillarBurstTick(void) {
 // Starts a burst every four frames.
 void BattleBurstTrailTick(void) {
     BattlePillarSlot* slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].pillar;
-    BattlePillarSlot* flash;
+    BattlePillarSlot* burst;
 
     if (g_BattlePaused == 0) {
         if (!(slot->frame & 3)) {
-            flash = &g_BattleDetachedSlots[BattleDetachedRegister(BattlePillarBurstTick)].pillar;
-            flash->pos = slot->pos;
-            flash->actor = slot->actor;
+            burst = &g_BattleDetachedSlots[BattleDetachedRegister(BattlePillarBurstTick)].pillar;
+            burst->pos = slot->pos;
+            burst->actor = slot->actor;
         }
         if (++slot->frame == 13) {
             slot->id = -1;
@@ -100,14 +100,14 @@ void BattlePillarGrowTick(void) {
     BattlePillarSlot* slot;
 
     slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].pillar;
-    g_BattlePillarGrowMatrix.m[1][1] = rsin(slot->frame << 7) + 0x1000;
+    g_BattlePillarGrowMatrix.m[1][1] = rsin(slot->frame << 7) + FP12_ONE;
     g_BattlePillarGrowMatrix.m[0][0] = g_BattlePillarGrowMatrix.m[2][2] = slot->frame * 1024;
     g_BattlePillarGrowMatrix.t[0] = g_BattleModels[slot->actor].rootTrans.vx;
     g_BattlePillarGrowMatrix.t[1] = g_BattleModels[slot->actor].rootTrans.vy;
     g_BattlePillarGrowMatrix.t[2] = g_BattleModels[slot->actor].rootTrans.vz;
     CompMatrix(&g_BattleWorldView.m, &g_BattlePillarGrowMatrix, &m);
     SetFarColor(0, 0, 0);
-    BattleDrawPillar(&m, g_BattlePillarModel, MODEL_NO_DEPTH_CUE | MODEL_SEMI_TRANS, 0);
+    BattleDrawPillar(&m, g_BattlePillarModel, MODEL_CUE_TEXTURED | MODEL_SEMI_TRANS, 0);
     if (g_BattlePaused == 0) {
         if (++slot->frame == 16) {
             slot->id = -1;
@@ -118,13 +118,13 @@ void BattlePillarGrowTick(void) {
 // Starts a pillar every four frames.
 void BattlePillarTrailTick(void) {
     BattlePillarSlot* slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].pillar;
-    BattlePillarSlot* flash;
+    BattlePillarSlot* pillar;
 
     if (g_BattlePaused == 0) {
         if (!(slot->frame & 3)) {
-            flash = &g_BattleDetachedSlots[BattleDetachedRegister(BattlePillarGrowTick)].pillar;
-            flash->pos = slot->pos;
-            flash->actor = slot->actor;
+            pillar = &g_BattleDetachedSlots[BattleDetachedRegister(BattlePillarGrowTick)].pillar;
+            pillar->pos = slot->pos;
+            pillar->actor = slot->actor;
         }
         if (++slot->frame == 13) {
             slot->id = -1;

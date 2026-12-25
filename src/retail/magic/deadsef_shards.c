@@ -71,7 +71,7 @@ void MagicSplitActor(void) {
 
     for (i = 0; i < actor->numBones; i++) {
         if (actor->boneModels[i] != NULL) {
-            BattleComputeRelativeMatrix(&g_BattleWorldView.m, &actor->boneTransforms[i].m, &matrix);
+            BattleComputeRelativeMatrix(&g_BattleWorldView.m, &actor->bones[i].m, &matrix);
             SetRotMatrix(&matrix);
             SetTransMatrix(&matrix);
             index = MagicSplitModel(actor->boneModels[i], index);

@@ -2,15 +2,15 @@
 #include "battle/battle_private.h"
 #undef BOX
 
-// Loads a TIM, its image moved by `imgXY` texture pages and its palette by (clutX, clutY).
-void BattleSetLoadTimToVram(u_long* addr, s32 imgXY, s16 clutX, s16 clutY) {
+// Loads a TIM, its image moved by `pageStep` texture pages and its palette by (clutX, clutY).
+void BattleSetLoadTimToVram(u_long* addr, s32 pageStep, s16 clutX, s16 clutY) {
     TIM_IMAGE tim;
     RECT clutRect;
     RECT imageRect;
     s32 page;
     s32 offset;
     s32 newPage;
-    s32 pageStep = imgXY;
+    s32 step = pageStep;
 
     OpenTIM(addr);
     ReadTIM(&tim);
@@ -23,7 +23,7 @@ void BattleSetLoadTimToVram(u_long* addr, s32 imgXY, s16 clutX, s16 clutY) {
     }
     if (tim.prect && tim.paddr) {
         page = (tim.prect->y & 0x300) >> 4 | (tim.prect->x & 0x3FF) >> 6;
-        newPage = page + pageStep;
+        newPage = page + step;
         offset = (page & 0x0F) * 0x40;
         imageRect.x = ((newPage & 0x0F) * 0x40 + (imageRect.x - offset)) & 0x3FF;
         offset = (page & 0x30) * 0x10;

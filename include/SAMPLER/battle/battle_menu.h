@@ -246,7 +246,7 @@ extern s16 g_TargetCursorErase;
 
 // Banner
 extern s16 g_BattleLimitMessageActive;
-extern s16 g_BattleLimitMessageUnit; // character ID
+extern s16 g_BattleLimitMessageCharId; // character ID
 extern s16 g_BattleLimitMessageFrames;
 extern s16 g_BattleHelpEnabled;
 extern u8* g_BattleBannerText;

@@ -95,7 +95,7 @@ void MagicUpdateSpit(void) {
         }
     }
     if (effect->frame == HIT_FRAME) {
-        BattleSpawnFloatingIcon(effect->target, 0x33);
+        BattleSpawnKeyframeEffectOnUnit(effect->target, 0x33);
         BattleQueueTargetImpact(effect->target);
     }
     if (effect->frame >= WEBS_START && effect->frame < WEBS_END) {

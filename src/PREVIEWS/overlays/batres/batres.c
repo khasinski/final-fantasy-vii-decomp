@@ -10,15 +10,10 @@
 // statuses that outlast the battle on the results screen
 #define RESULT_STATUS_MASK (STATUS_DEATH | STATUS_SADNESS | STATUS_FURY | STATUS_FROG | STATUS_SMALL)
 
-// BattleUnit.idleActionOverride
-#define IDLE_VICTORY 12
-#define IDLE_ESCAPED 14
-
 // Savemap.memory_bank_4: AP of all battles, four bytes
 #define BANK4_TOTAL_AP 2
 
 // in BATTLE
-void BattleQueueMessage(s32 stringId);
 void BattleGiveApToEquippedMateria(s32 partyId, s32 ap); // s16 and u16 there, but no conversion is made here
 
 // in the main program

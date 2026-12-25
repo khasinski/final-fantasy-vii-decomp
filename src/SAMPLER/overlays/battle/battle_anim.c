@@ -28,7 +28,7 @@ void BattleItemEther(s32 targetMask, s32 callbackArg);
 void BattleSpawnHitSprite(s32 actor, s32 type, s32 scale);
 
 u8 g_BattleCameraFocusSlot;
-BattleWeaponModel g_BattleWeaponModels[10];
+BattleWeaponModel g_BattleWeaponModels[NUM_BATTLE_ACTOR];
 short g_BattleEffectCursor;
 s16 g_BattleCurrentTargetMask;
 u8 g_BattleActingSlot;
@@ -59,8 +59,8 @@ short g_BattleHopHeights[3][8] = {
 };
 
 void BattleGetModelBoneNumAndInitBones(s16* count, u16* data, s16 actor) {
-    g_BattleModels[actor].boneTransforms[0].trans.vx = g_BattleModels[actor].boneTransforms[0].trans.vy =
-        g_BattleModels[actor].boneTransforms[0].trans.vz = 0;
+    g_BattleModels[actor].bones[0].trans.vx = g_BattleModels[actor].bones[0].trans.vy =
+        g_BattleModels[actor].bones[0].trans.vz = 0;
     *count = *data + 1;
     data += 2;
     for (SCRATCH_S32(0) = 0; SCRATCH_S32(0) < *count; SCRATCH_S32(0)++) {
@@ -79,11 +79,11 @@ void BattleGetModelBoneNumAndInitBones(s16* count, u16* data, s16 actor) {
         }
         if (SCRATCH_S32(0) != 0) {
             BattleBoneSetParentMatrix(
-                &g_BattleModels[actor].boneTransforms[BONE_ENTRIES(data)[SCRATCH_S32(0)].parent].m,
-                &g_BattleModels[actor].boneTransforms[SCRATCH_S32(0)]);
-            g_BattleModels[actor].boneTransforms[SCRATCH_S32(0)].trans.vx =
-                g_BattleModels[actor].boneTransforms[SCRATCH_S32(0)].trans.vy = 0;
-            g_BattleModels[actor].boneTransforms[SCRATCH_S32(0)].trans.vz =
+                &g_BattleModels[actor].bones[BONE_ENTRIES(data)[SCRATCH_S32(0)].parent].m,
+                &g_BattleModels[actor].bones[SCRATCH_S32(0)]);
+            g_BattleModels[actor].bones[SCRATCH_S32(0)].trans.vx =
+                g_BattleModels[actor].bones[SCRATCH_S32(0)].trans.vy = 0;
+            g_BattleModels[actor].bones[SCRATCH_S32(0)].trans.vz =
                 BONE_ENTRIES(data)[BONE_ENTRIES(data)[SCRATCH_S32(0)].parent].z;
         }
     }
@@ -123,19 +123,19 @@ s16 actor;
     }
 }
 
-static s32 BattleModelReadAnimIntoMatrix(s16 actor, s16 numBones, u8* anim) {
+static s32 BattleModelReadAnimFrame(s16 actor, s16 numBones, u8* anim) {
     if (actor == EFFECT_MODEL_SLOT) {
         g_BattleModels[EFFECT_MODEL_SLOT].animBitPos =
-            BattleModelReadPackedAnimStream(g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms,
+            BattleModelReadPackedAnimStream(g_BattleModels[EFFECT_MODEL_SLOT].bones,
                                             g_BattleModels[EFFECT_MODEL_SLOT].animBitPos, numBones, anim);
     } else {
         g_BattleModels[actor].animBitPos = BattleModelReadAnimStream(
-            g_BattleModels[actor].boneTransforms, g_BattleModels[actor].animBitPos, numBones, anim);
+            g_BattleModels[actor].bones, g_BattleModels[actor].animBitPos, numBones, anim);
     }
     return g_BattleModels[actor].animBitPos == 0;
 }
 
-static void BattleWeaponReadAnimIntoMatrix(s16 actor, s16 numBones, u8* anim) {
+static void BattleWeaponReadAnimFrame(s16 actor, s16 numBones, u8* anim) {
     g_BattleWeaponModels[actor].animBitPos = BattleModelReadAnimStream(
         g_BattleWeaponModels[actor].bones, g_BattleWeaponModels[actor].animBitPos, numBones, anim);
 }
@@ -148,7 +148,8 @@ static void BattleWeaponReadAnimIntoMatrix(s16 actor, s16 numBones, u8* anim) {
     SystemLoadFileBySector(g_BattleMagicFiles[(file) * 2 + FILE_SECTOR], g_BattleMagicFiles[(file) * 2 + FILE_SIZE],   \
                            BATTLE_LOAD_BUFFER, NULL)
 
-// Runs the script of a unit up to its next animation or wait, then reads the next animation frame.
+// Reads the next frame of a unit's animation. Once the animation is over, its script runs first, up to the next
+// animation. While the script waits (ANIM_OP_WAIT) no frame is read: the unit keeps its pose.
 void BattleExecuteUnitAnimScript(actor, scripts, anims, data)
 s16 actor;
 u8** scripts;
@@ -554,13 +555,13 @@ u8* data;
             }
         }
     }
-    g_BattleModels[actor].scriptEnabled = BattleModelReadAnimIntoMatrix(actor, g_BattleModels[actor].numBones,
+    g_BattleModels[actor].scriptEnabled = BattleModelReadAnimFrame(actor, g_BattleModels[actor].numBones,
                                                                         data + anims[g_BattleModels[actor].animClipId]);
     if (actor < START_ENEMY) {
-        BattleWeaponReadAnimIntoMatrix(actor, g_BattleWeaponModels[actor].numBones,
+        BattleWeaponReadAnimFrame(actor, g_BattleWeaponModels[actor].numBones,
                                        data + anims[g_BattleModels[actor].animClipId + PLAYER_WEAPON_ANIMS]);
     } else if (g_BattleModels[actor].deathType & DEATH_TYPE_HAS_WEAPON) {
-        BattleWeaponReadAnimIntoMatrix(actor, g_BattleWeaponModels[actor].numBones,
+        BattleWeaponReadAnimFrame(actor, g_BattleWeaponModels[actor].numBones,
                                        data + anims[g_BattleModels[actor].animClipId + ENEMY_WEAPON_ANIMS]);
     }
 }

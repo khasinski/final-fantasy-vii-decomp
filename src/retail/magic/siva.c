@@ -243,7 +243,7 @@ void MagicUpdateBursts(void) {
 void MagicUpdateHandForces(void) {
     MagicSivaEffect* effect = CURRENT_EFFECT;
 
-    BattleComputeRelativeMatrix(&g_MagicView, &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[HAND_PART + 1].m,
+    BattleComputeRelativeMatrix(&g_MagicView, &g_BattleModels[EFFECT_MODEL_SLOT].bones[HAND_PART + 1].m,
                                 g_MagicFingerWork);
     g_MagicForces[0].pos.vx = g_MagicForces[1].pos.vx = g_MagicFingerWork->t[0];
     g_MagicForces[0].pos.vy = g_MagicForces[1].pos.vy = g_MagicFingerWork->t[1];
@@ -264,7 +264,7 @@ void MagicUpdateSiva(void) {
     s32 i;
 
     CompMatrix(&g_BattleWorldView.m, &g_MagicScene, &g_MagicView);
-    BattleComputeRelativeMatrix(&g_MagicView, &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[HAND_PART].m,
+    BattleComputeRelativeMatrix(&g_MagicView, &g_BattleModels[EFFECT_MODEL_SLOT].bones[HAND_PART].m,
                                 &g_MagicHandWork->matrix);
     ApplyMatrixSV(&g_MagicHandWork->matrix, &g_MagicHandOffset, &g_MagicHandWork->rotation);
     g_MagicHandPos.vx = g_MagicHandWork->rotation.vx + g_MagicHandWork->matrix.t[0];

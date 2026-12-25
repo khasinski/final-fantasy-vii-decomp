@@ -56,7 +56,7 @@ void MagicUpdateAttack(void) {
             child->velocity.vz = (rcos(angle) * 200) >> 12;
             child->velocity.vy = -rand() % 200;
         }
-        BattleSpawnFloatingIconScaled(effect->target, 33, 0x1000);
+        BattleSpawnKeyframeEffectOnUnitScaled(effect->target, 33, 0x1000);
         BattlePlaySoundAtActor(SFX_SPEAR_CRIT, effect->caster, 0);
     }
     if (effect->frame == 68) {

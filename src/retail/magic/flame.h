@@ -56,7 +56,7 @@ enum { MAGIC_FLAME_RED, MAGIC_FLAME_BLUE, MAGIC_FLAME_MIXED };
 #define RIGHT_HAND 8 // in boneIndices
 #define LEFT_HAND 9
 #define FLAMES_PER_FRAME 4 // of each stream
-#define MUZZLE_BONE 2      // in boneTransforms
+#define MUZZLE_BONE 2      // in bones
 #define BLUE_CLUT 0x40
 
 extern MagicStreamEffect g_BattleEffectSlots[];

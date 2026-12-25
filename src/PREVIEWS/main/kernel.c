@@ -349,8 +349,8 @@ const char* SysKernGetString(s32 type, s32 index, s32 blockOffset) {
                     -1);
 #endif
 
-                if (g_BattleWork.turn[slot].formationIndex != 0xFF) {
-                    *str++ = g_BattleWork.turn[slot].formationIndex + TEXT_LETTER_A;
+                if (g_BattleWork.turn[slot].nameLetterIndex != 0xFF) {
+                    *str++ = g_BattleWork.turn[slot].nameLetterIndex + TEXT_LETTER_A;
                 }
 
                 if (g_BattleState.combatant[slot].stateFlags & UNIT_BACK_ROW) {

@@ -113,7 +113,8 @@ s32 g_BattleStageFiles[] = {
     DISC_FILE_SECTORS(STAGE2_STAGE85_LZS),
     DISC_FILE_SECTORS(STAGE2_STAGE86_LZS),
 };
-// The numbers of the enemy models go on from the stages and the party: see BattleSetupEnemyModelFiles
+// One table with g_BattlePlayerFiles: the last three stages, 17 files of the party and from 20 on the enemies, see
+// BattleSetupEnemyModelFiles
 s32 g_BattleEnemyFiles[] = {
     DISC_FILE_SECTORS(STAGE2_STAGE87_LZS),
     DISC_FILE_SECTORS(STAGE2_STAGE88_LZS),

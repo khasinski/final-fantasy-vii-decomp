@@ -22,11 +22,11 @@ void BattleSetEnabledMagicIndex(s32 unitSlot) {
         break;
     case CMD_SUMMON:
     case CMD_W_SUMMON:
-        first = NUM_MAGICS;
+        first = SUMMON_START;
         count = NUM_SUMMONS;
         break;
     case CMD_ENEMY_SKILL:
-        first = NUM_MAGICS + NUM_SUMMONS;
+        first = ENEMY_SKILL_START;
         count = NUM_ENEMY_SKILLS;
         break;
     }
@@ -65,7 +65,7 @@ void BattleAddSequenceAction(s32 actionIndex) {
     }
 }
 
-// Attempts to morph the enemy; does nothing if target cannot be morphed
+// The killed enemy leaves the item it can be morphed into, once. A boss gives it too, but keeps its own death.
 void BattleMorphEnemy(void) {
     s32 enemyTypeIndex;
     u16 morphItem;
@@ -101,6 +101,7 @@ void BattleRestoreActionQueuePos(void) {
     g_BattleActionQueueTargIndex = g_BattleSavedActionQueueTargIndex;
 }
 
+// BUG: with a full queue the entry is the one behind its end, and the callers write to it.
 BattleActionQueueEntry* BattleActionQueueAlloc(void) {
     BattleActionQueueEntry* entry = &g_BattleActionQueue[g_BattleActionQueueIndex];
     entry->cmdIndex = 0;
@@ -114,6 +115,7 @@ BattleActionQueueEntry* BattleActionQueueAlloc(void) {
     return entry;
 }
 
+// BUG: the same as in BattleActionQueueAlloc
 BattleQueueTargetEntry* BattleQueueTargetAlloc(void) {
     BattleQueueTargetEntry* entry = &g_BattleQueueTargets[g_BattleActionQueueTargIndex];
     entry->impactIndex = -1;
@@ -130,11 +132,9 @@ void BattleKeepLastTargetKillFlag(void) {
     s32 i;
     s32 targetSlot;
     s32 prev;
-    s32 none;
 
-    none = -1;
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-        lastKillRecord[i] = none;
+        lastKillRecord[i] = -1;
     }
     for (i = 0; i < g_BattleActionQueueTargIndex; i++) {
         targetSlot = g_BattleQueueTargets[i].targetSlot;
@@ -174,11 +174,11 @@ void BattleActionQueueAdd(s32 unitSlot, s32 type, s32 animId, s32 param) {
     entry->targetIndex = -1;
 }
 
-void BattleSetLastMsgTimeAndSfx(s32 msgDisplayTime, s32 playSfx) {
+void BattleSetLastMsgTimeAndSfx(s32 duration, s32 playSound) {
     if (g_BattleActionQueueIndex != 0) {
         BattleActionQueueEntry* entry = &g_BattleActionQueue[g_BattleActionQueueIndex - 1];
-        entry->cmdIndex = msgDisplayTime;
-        entry->attackEffectId = playSfx;
+        entry->cmdIndex = duration;
+        entry->attackEffectId = playSound;
     }
 }
 

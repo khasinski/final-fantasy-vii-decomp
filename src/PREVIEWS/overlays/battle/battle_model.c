@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
+// The palettes of the units with their tints, and the summons and other effects that bring a model of their own.
 #include "battle/battle_private.h"
 #include <psxsdk/inline_c.h>
 #include <libetc.h>
@@ -24,12 +25,12 @@ RECT g_BattleCaitSithClutRect;
 RECT g_BattleModelClutRect;
 EffectModel* g_BattleEffectModel;
 u8 g_BattleEffectModelState;
-BattleUnitClut g_BattleUnitCluts[10];
+BattleUnitClut g_BattleUnitCluts[NUM_BATTLE_ACTOR];
 s16 g_BattleCurrentTargetMask;
-u16 g_BattleTintedCluts[10][3][16];
+u16 g_BattleTintedCluts[NUM_BATTLE_ACTOR][3][16];
 u8 g_BattleEffectModelNotSummon;
 #ifdef RETAIL
-u8 g_BattleSavedSpecialFlags[10]; // specialFlags before the summon
+u8 g_BattleSavedSpecialFlags[NUM_BATTLE_ACTOR]; // specialFlags before the summon
 #endif
 
 void BattleStoreUnitClut(u_long* pTim, s32 unit) {
@@ -67,7 +68,7 @@ void BattleUpdateModelCluts(void) {
     g_BattleModelClutRect.x = 0;
     g_BattleModelClutRect.y = 480;
     g_BattleModelClutRect.w = 16;
-    g_BattleModelClutRect.h = 30;
+    g_BattleModelClutRect.h = 3 * NUM_BATTLE_ACTOR;
     BattleEnqueueLoadImage(&g_BattleModelClutRect, (u_long*)g_BattleTintedCluts);
 }
 
@@ -412,18 +413,19 @@ static void BattleUpdateEffectModelAnim(void) {
 }
 
 #ifdef RETAIL_JP
+// Settings part of the file
 typedef struct {
-    s32 offsets[8];
-    u16 pad0;
+    u8* animScripts[8];
+    u16 collisionRadius; // not used
     u16 shadowScaleX;
     u16 shadowScaleZ;
-} EffectModelParts;
-
+} BattleEffectModelSettings;
 #endif
+
 static void BattleLoadEffectModel(void) {
     EffectModelHeader* header = &g_BattleEffectModel->header;
 #ifdef RETAIL_JP
-    EffectModelParts* parts;
+    BattleEffectModelSettings* settings;
 #else
     s32* offsets;
 #endif
@@ -432,13 +434,13 @@ static void BattleLoadEffectModel(void) {
     if (g_BattleEffectOnlyAction == 0) {
         header->offsets[1] += (s32)g_BattleEffectModel;
 #ifdef RETAIL_JP
-        parts = (EffectModelParts*)header->offsets[1];
+        settings = (BattleEffectModelSettings*)header->offsets[1];
 #else
         offsets = (s32*)header->offsets[1];
 #endif
         for (i = 0; i < 8; i++) {
 #ifdef RETAIL_JP
-            parts->offsets[i] += header->offsets[1];
+            settings->animScripts[i] += header->offsets[1];
 #else
             *offsets++ += header->offsets[1];
 #endif
@@ -447,9 +449,9 @@ static void BattleLoadEffectModel(void) {
                                        g_BattleEffectModel->bytes + header->offsets[EFFECT_MODEL_SKELETON], 0);
 #ifdef RETAIL_JP
         // offsets[1] is an address by now, so this reads the wrong place; later releases store 0
-        parts = (EffectModelParts*)(g_BattleEffectModel->bytes + header->offsets[1]);
-        g_BattleModels[EFFECT_MODEL_SLOT].shadowScaleX = parts->shadowScaleX;
-        g_BattleModels[EFFECT_MODEL_SLOT].shadowScaleZ = parts->shadowScaleZ;
+        settings = (BattleEffectModelSettings*)(g_BattleEffectModel->bytes + header->offsets[1]);
+        g_BattleModels[EFFECT_MODEL_SLOT].shadowScaleX = settings->shadowScaleX;
+        g_BattleModels[EFFECT_MODEL_SLOT].shadowScaleZ = settings->shadowScaleZ;
 #else
         g_BattleModels[EFFECT_MODEL_SLOT].shadowScaleX = 0;
         g_BattleModels[EFFECT_MODEL_SLOT].shadowScaleZ = 0;

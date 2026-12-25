@@ -225,7 +225,7 @@ void MagicUpdateMuzzles(void) {
     }
     if (effect->frame >= 0 && effect->frame < STREAM_FRAMES) {
         BattleComputeRelativeMatrix(&g_BattleWorldView.m,
-                                    &g_BattleModels[effect->startFrame].boneTransforms[MUZZLE_BONE].m,
+                                    &g_BattleModels[effect->startFrame].bones[MUZZLE_BONE].m,
                                     &g_MagicMuzzleWork->matrix);
         SetRotMatrix(&g_MagicMuzzleWork->matrix);
         SetTransMatrix(&g_MagicMuzzleWork->matrix);

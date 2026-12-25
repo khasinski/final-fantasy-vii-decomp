@@ -28,7 +28,7 @@ extern MagicSpearWork* g_MagicSpearWork; // in the scratchpad
 void MagicDrawSpear(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
-    MATRIX* hand = &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[ODIN_SPEAR_BONE].m;
+    MATRIX* hand = &g_BattleModels[EFFECT_MODEL_SLOT].bones[ODIN_SPEAR_BONE].m;
     MATRIX* matrix;
     POLY_G4* poly;
     s32 progress;

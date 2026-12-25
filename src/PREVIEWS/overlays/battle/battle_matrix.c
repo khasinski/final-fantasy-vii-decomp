@@ -2,7 +2,7 @@
 #include "battle/battle_private.h"
 #include <libetc.h>
 
-BattleSpriteDesc g_BattleSparkleSprite = {-16, -32, 0, 160, 31, 31, 128, 128, 128, 46, 58, 31239};
+BattleSpriteDesc g_BattleSparkleSprite = {-16, -32, 0, 160, 31, 31, 128, 128, 128, 46, 58, EFFECT_CLUT(8)};
 MATRIX g_BattleSparkleMatrix = {
     {
         {0},
@@ -11,7 +11,7 @@ MATRIX g_BattleSparkleMatrix = {
     },
     {0},
 };
-BattleSpriteDesc g_BattleDustSprite = {-16, -32, 0, 160, 31, 31, 128, 128, 128, 46, 58, 31239};
+BattleSpriteDesc g_BattleDustSprite = {-16, -32, 0, 160, 31, 31, 128, 128, 128, 46, 58, EFFECT_CLUT(8)};
 MATRIX g_BattleBillboardMatrix = {
     {
         {0},
@@ -22,9 +22,9 @@ MATRIX g_BattleBillboardMatrix = {
 void BattleGetPartPosition(s32 actor, s32 bone, SVECTOR* pos) {
     MATRIX inverse;
 
-    pos->vx = g_BattleModels[actor].boneTransforms[bone].m.t[0] - g_BattleWorldView.m.t[0];
-    pos->vy = g_BattleModels[actor].boneTransforms[bone].m.t[1] - g_BattleWorldView.m.t[1];
-    pos->vz = g_BattleModels[actor].boneTransforms[bone].m.t[2] - g_BattleWorldView.m.t[2];
+    pos->vx = g_BattleModels[actor].bones[bone].m.t[0] - g_BattleWorldView.m.t[0];
+    pos->vy = g_BattleModels[actor].bones[bone].m.t[1] - g_BattleWorldView.m.t[1];
+    pos->vz = g_BattleModels[actor].bones[bone].m.t[2] - g_BattleWorldView.m.t[2];
     TransposeMatrix(&g_BattleWorldView.m, &inverse);
     ApplyMatrixSV(&inverse, pos, pos);
 }
@@ -81,6 +81,7 @@ void BattleEffectSingleDustCloud(void) {
     }
 }
 
+// Dust at the actor's feet, one and the other in turn. BUG: goes on while the battle is paused.
 static void BattleEffectDustClouds(void) {
     BattleSparkleSlot* cloud;
     BattleSparkleSlot* slot;
@@ -90,7 +91,7 @@ static void BattleEffectDustClouds(void) {
     slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].sparkle;
     actor = slot->id;
     bone = (&g_BattleModels[actor].boneIndices[11])[slot->frame & 1];
-    // No effect, but the original has it: without it the code differs.
+    // No effect
     actor++;
     actor--;
     if (bone != 0xFF) {
@@ -208,54 +209,56 @@ void BattleAddDrawModePrim(u_long* ot, u16 tpage) {
     g_BattlePrim = dr_mode + 1;
 }
 
+// Makes a matrix with the z axis along `dir`, the x axis level and the y axis pointing down.
 void BattleMatrixFromDirection(SVECTOR* dir, MATRIX* m) {
-    VECTOR side;
-    VECTOR up = {0, -FP12_ONE, 0};
-    VECTOR fwd;
+    VECTOR x;
+    VECTOR y = {0, -FP12_ONE, 0}; // overwritten before it is read
+    VECTOR z;
 
-    fwd.vx = dir->vx;
-    fwd.vy = dir->vy;
-    fwd.vz = dir->vz;
-    VectorNormal(&fwd, &fwd);
-    side.vx = fwd.vz;
-    side.vy = 0;
-    side.vz = -fwd.vx;
-    VectorNormal(&side, &side);
-    OuterProduct12(&fwd, &side, &up);
-    VectorNormal(&up, &up);
-    m->m[0][0] = side.vx;
-    m->m[1][0] = side.vy;
-    m->m[2][0] = side.vz;
-    m->m[0][1] = up.vx;
-    m->m[1][1] = up.vy;
-    m->m[2][1] = up.vz;
-    m->m[0][2] = fwd.vx;
-    m->m[1][2] = fwd.vy;
-    m->m[2][2] = fwd.vz;
+    z.vx = dir->vx;
+    z.vy = dir->vy;
+    z.vz = dir->vz;
+    VectorNormal(&z, &z);
+    x.vx = z.vz;
+    x.vy = 0;
+    x.vz = -z.vx;
+    VectorNormal(&x, &x);
+    OuterProduct12(&z, &x, &y);
+    VectorNormal(&y, &y);
+    m->m[0][0] = x.vx;
+    m->m[1][0] = x.vy;
+    m->m[2][0] = x.vz;
+    m->m[0][1] = y.vx;
+    m->m[1][1] = y.vy;
+    m->m[2][1] = y.vz;
+    m->m[0][2] = z.vx;
+    m->m[1][2] = z.vy;
+    m->m[2][2] = z.vz;
 }
 
+// Turns a matrix in view space about its y axis until it faces the screen. Its scale is lost.
 void BattleMatrixBillboardY(MATRIX* m) {
-    VECTOR side;
-    VECTOR up;
-    VECTOR fwd;
+    VECTOR x;
+    VECTOR y;
+    VECTOR z;
 
-    up.vx = m->m[0][1];
-    up.vy = m->m[1][1];
-    up.vz = m->m[2][1];
-    VectorNormal(&up, &up);
-    m->m[0][1] = up.vx;
-    m->m[1][1] = up.vy;
-    m->m[2][1] = up.vz;
-    side.vx = up.vy;
-    side.vy = -up.vx;
-    side.vz = 0;
-    VectorNormal(&side, &side);
-    m->m[0][0] = side.vx;
-    m->m[1][0] = side.vy;
-    m->m[2][0] = side.vz;
-    OuterProduct12(&side, &up, &fwd);
-    VectorNormal(&fwd, &fwd);
-    m->m[0][2] = fwd.vx;
-    m->m[1][2] = fwd.vy;
-    m->m[2][2] = fwd.vz;
+    y.vx = m->m[0][1];
+    y.vy = m->m[1][1];
+    y.vz = m->m[2][1];
+    VectorNormal(&y, &y);
+    m->m[0][1] = y.vx;
+    m->m[1][1] = y.vy;
+    m->m[2][1] = y.vz;
+    x.vx = y.vy;
+    x.vy = -y.vx;
+    x.vz = 0;
+    VectorNormal(&x, &x);
+    m->m[0][0] = x.vx;
+    m->m[1][0] = x.vy;
+    m->m[2][0] = x.vz;
+    OuterProduct12(&x, &y, &z);
+    VectorNormal(&z, &z);
+    m->m[0][2] = z.vx;
+    m->m[1][2] = z.vy;
+    m->m[2][2] = z.vz;
 }

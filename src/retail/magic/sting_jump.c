@@ -22,7 +22,7 @@ void* MagicAddGroundedActor(s32 actor, u_long* ot, s32 shift, void* prim) {
 
     for (i = 0; i < model->numBones; i++) {
         if (model->boneModels[i] != NULL) {
-            BattleComputeRelativeMatrix(&g_BattleWorldView.m, &model->boneTransforms[i].m, &matrix);
+            BattleComputeRelativeMatrix(&g_BattleWorldView.m, &model->bones[i].m, &matrix);
             desc.model = model->boneModels[i];
             desc.flags = MODEL_DEPTH_CUE;
             desc.uvOffset = 0;

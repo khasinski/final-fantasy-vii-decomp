@@ -27,9 +27,9 @@ void MagicUpdateSinkingModel(BattleModel* model, AntlionEffect* effect) {
         g_MagicShadowWork->matrix.t[0] = g_MagicShadowWork->matrix.t[1] = -effect->pos.vy;
         g_MagicShadowWork->matrix.t[2] = 0;
     } else {
-        g_MagicShadowWork->matrix.t[0] = model->boneTransforms[0].trans.vx;
+        g_MagicShadowWork->matrix.t[0] = model->bones[0].trans.vx;
         g_MagicShadowWork->matrix.t[1] = -effect->pos.vy;
-        g_MagicShadowWork->matrix.t[2] = model->boneTransforms[0].trans.vz + model->shadowOffsetZ;
+        g_MagicShadowWork->matrix.t[2] = model->bones[0].trans.vz + model->shadowOffsetZ;
     }
     g_MagicShadowWork->scale.vx = model->shadowScaleX;
     g_MagicShadowWork->scale.vy = 0;

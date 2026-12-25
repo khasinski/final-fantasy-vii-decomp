@@ -76,12 +76,12 @@ void MagicDrawGlow(void) {
     s32 frame;
     s16 scale;
 
-    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].boneTransforms[HAND_BONE1].m,
+    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].bones[HAND_BONE1].m,
                                 &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     RotTrans(&g_MagicHandOffset, &hand1, &flag);
-    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].boneTransforms[HAND_BONE2].m,
+    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].bones[HAND_BONE2].m,
                                 &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);

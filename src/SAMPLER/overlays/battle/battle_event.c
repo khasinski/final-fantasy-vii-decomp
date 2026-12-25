@@ -52,7 +52,7 @@ void BattleScreenFlashTick(void) {
             }
         }
     }
-    grey = ((u8*)&slot->level)[1];
+    grey = slot->level >> 8;
     g_BattlePrim = BattleAddScreenFlash(grey, grey, grey);
 }
 
@@ -86,13 +86,13 @@ void BattleAnimationUpdate(void) {
                 return;
             }
             while (((slot->TargetMask >> slot->TargetCursor) & 1) == 0) {
-                slot->TargetCursor = (u16)slot->TargetCursor + 1;
+                slot->TargetCursor++;
             }
             slot->Callback(slot->TargetCursor, slot->CallbackArg);
-            slot->TargetCursor = (u16)slot->TargetCursor + 1;
+            slot->TargetCursor++;
         } while (slot->FrameStep == 0); // 0 fans out to every target at once
     }
-    slot->FrameCounter = (u16)slot->FrameCounter + 1;
+    slot->FrameCounter++;
     if (slot->FrameCounter >= slot->FrameStep) {
         slot->FrameCounter = 0;
     }

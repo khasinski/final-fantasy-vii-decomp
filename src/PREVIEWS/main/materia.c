@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3 G=8 COMM=true
 
 #include "main/main_private.h"
+#include <savevars.h>
 
 typedef struct {
     u8 type1;
@@ -306,7 +307,7 @@ void SysCalcTotalLureGilPreempVal(void) {
     g_PreemptiveRate = RATE_NORMAL;
 #ifdef MATERIA_INTERNATIONAL
     // Recompute the party-wide Underwater flag in the field script bank.
-    Savemap.memory_bank_1[0x7A] &= ~0x80;
+    Savemap.memory_bank_1[BANK1_MIXED_FLAGS] &= ~0x80;
 #endif
     for (i = 0; i < NUM_PARTY; i++) {
         if (Savemap.partyID[i] != CHAR_EMPTY) {
@@ -318,7 +319,7 @@ void SysCalcTotalLureGilPreempVal(void) {
             g_PreemptiveRate += party_char->preemptiveChance;
 #ifdef MATERIA_INTERNATIONAL
             if (party_char->characterFlags & CHARFLAG_UNDERWATER) {
-                Savemap.memory_bank_1[0x7A] |= 0x80;
+                Savemap.memory_bank_1[BANK1_MIXED_FLAGS] |= 0x80;
             }
 #endif
         }

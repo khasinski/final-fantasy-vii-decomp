@@ -21,13 +21,13 @@ void MagicDrawWaterkickTrail(void) {
         ctx->center.vx = 0;
         ctx->center.vy = 0;
         ctx->center.vz = 0;
-        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_STANDING_FOOT].m, &ctx->center,
+        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].bones[TIFA_STANDING_FOOT].m, &ctx->center,
                             &ctx->origin);
         ctx->origin.vy = 0;
         ctx->center.vx = 0;
         ctx->center.vy = 0;
         ctx->center.vz = 0;
-        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_KICKING_FOOT].m, &ctx->center,
+        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].bones[TIFA_KICKING_FOOT].m, &ctx->center,
                             &ctx->outer);
         direction.vx = ctx->outer.vx - ctx->origin.vx;
         direction.vy = 0;
@@ -39,7 +39,7 @@ void MagicDrawWaterkickTrail(void) {
         ctx->center.vx = 0;
         ctx->center.vy = 0;
         ctx->center.vz = 0;
-        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_KICKING_FOOT].m, &ctx->center,
+        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].bones[TIFA_KICKING_FOOT].m, &ctx->center,
                             &ctx->outer);
         ctx->outer.vy = -60;
         MagicPushArc2(left, leftPoints, &ctx->outer, &ctx->origin, 0x80);

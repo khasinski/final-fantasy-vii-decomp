@@ -335,16 +335,16 @@ u8* g_BattleOpeningTargetScripts[103] = {
     s_OpeningTarget96,  s_OpeningTarget97, s_OpeningTarget98, s_OpeningTarget99, s_OpeningTarget100, s_OpeningTarget101,
     s_OpeningTarget102,
 };
-u8 g_BattleIdleCameraScript[4] = {255, 0, 0, 0};
-u8 g_BattleIdleTargetScript[4] = {255, 68, 68, 68};
+u8 g_BattleIdleCameraScript[4] = {CAM_POS_END, 0, 0, 0};
+u8 g_BattleIdleTargetScript[4] = {CAM_TARGET_END, 68, 68, 68};
 u8 g_BattleCameraTargetOnGround;
 BattleCameraSlot g_BattleCameraSlots[16];
 s16 g_BattleCameraCursor;
 u8 g_BattleCameraVariant;
 u8 g_BattleCameraReturning;
 SVECTOR g_BattleCameraTarget;
-BattleCameraPosState g_BattleCameraPosStates[4];
-BattleCameraTargetState g_BattleCameraTargetStates[4];
+BattleCameraPosState g_BattleCameraPosStates[NUM_CAMERA_VARIANTS + 1];
+BattleCameraTargetState g_BattleCameraTargetStates[NUM_CAMERA_VARIANTS + 1];
 SVECTOR g_BattleCameraPos;
 u8 g_BattleCameraFocusSlot;
 u8 g_BattleCameraPlacement;
@@ -355,10 +355,10 @@ static void BattleUpdateReturnCamera(void) {
     BattleApplyCameraVariant(CAMERA_VARIANT_RETURN);
 }
 
-static void CopyCameraStartEndFromBattleSetup(void) {
-    g_BattleCameraPos.vx = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].start.x;
-    g_BattleCameraPos.vy = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].start.y;
-    g_BattleCameraPos.vz = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].start.z;
+static void BattleSetPlacementCamera(void) {
+    g_BattleCameraPos.vx = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].pos.x;
+    g_BattleCameraPos.vy = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].pos.y;
+    g_BattleCameraPos.vz = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].pos.z;
     g_BattleCameraTarget.vx = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].target.x;
     g_BattleCameraTarget.vy = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].target.y;
     g_BattleCameraTarget.vz = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].target.z;
@@ -379,11 +379,11 @@ void BattleRunCameraScripts(s16 scriptId, s16 attackEffectId) {
 
 void BattleSelectCamera(s16 scriptId) {
     if (g_BattleData.activeEncounter.setup.stageID == STAGE_ID_FINAL) {
-        Savemap.config &= (u16)~CONFIG_CAMERA_MASK;
+        Savemap.config &= ~CONFIG_CAMERA_MASK;
     }
     if (g_BattleVictoryHandled == BATTLE_END_HANDLED) {
         if ((Savemap.config & CONFIG_CAMERA_MASK) == CONFIG_CAMERA_FIXED) {
-            CopyCameraStartEndFromBattleSetup();
+            BattleSetPlacementCamera();
         } else {
             g_BattleCameraReturning = 1;
             BattleApplyCameraVariant(g_BattleCameraVariant);
@@ -396,7 +396,7 @@ void BattleSelectCamera(s16 scriptId) {
             BattleApplyCameraVariant(g_BattleCameraVariant);
         } else if (scriptId == CAM_SCRIPT_IDLE) {
             if ((Savemap.config & CONFIG_CAMERA_MASK) == CONFIG_CAMERA_FIXED) {
-                CopyCameraStartEndFromBattleSetup();
+                BattleSetPlacementCamera();
             } else {
                 BattleUpdateReturnCamera();
             }
@@ -416,7 +416,7 @@ void BattleSelectCamera(s16 scriptId) {
                     BattleApplyCameraVariant(g_BattleCameraVariant);
                 }
             } else {
-                CopyCameraStartEndFromBattleSetup();
+                BattleSetPlacementCamera();
             }
         } else if (g_BattleActorsReady == 1 && g_BattleData.activeEncounter.setup.stageID != STAGE_ID_FINAL) {
             BattleUpdateReturnCamera();
@@ -477,7 +477,7 @@ static void BattleExecuteCameraPositionScript(u8 variant, s16 attackEffectId, s1
                 }
             }
             break;
-        case CAM_POS_SET_FLAG:
+        case CAM_POS_SET_TOGGLE:
             CAMERA_SCRATCH(x) = NEXT_POS_BYTE;
             CAMERA_SCRATCH(y) = NEXT_POS_BYTE;
             g_BattleEffectToggles[CAMERA_SCRATCH(x)] = CAMERA_SCRATCH(y);
@@ -497,18 +497,18 @@ static void BattleExecuteCameraPositionScript(u8 variant, s16 attackEffectId, s1
             g_BattleCameraPosStates[variant].z = g_BattleCameraPos.vz;
             break;
         case CAM_POS_SET_PLACEMENT:
-            g_BattleCameraPosStates[variant].x = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].start.x;
-            g_BattleCameraPosStates[variant].y = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].start.y;
-            g_BattleCameraPosStates[variant].z = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].start.z;
+            g_BattleCameraPosStates[variant].x = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].pos.x;
+            g_BattleCameraPosStates[variant].y = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].pos.y;
+            g_BattleCameraPosStates[variant].z = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].pos.z;
             break;
         case CAM_POS_SELECT_PLACEMENT:
             g_BattleCameraPlacement = NEXT_POS_BYTE;
             break;
         case CAM_POS_MOVE_TO_PLACEMENT:
             slot = &g_BattleCameraSlots[BattleCameraRegister(BattleCameraMoveTick)].move;
-            slot->toX = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].start.x;
-            slot->toY = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].start.y;
-            slot->toZ = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].start.z;
+            slot->toX = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].pos.x;
+            slot->toY = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].pos.y;
+            slot->toZ = g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].pos.z;
             slot->framesLeft = NEXT_POS_BYTE;
             slot->fromX = g_BattleCameraPosStates[variant].x;
             slot->fromY = g_BattleCameraPosStates[variant].y;
@@ -560,7 +560,9 @@ static void BattleExecuteCameraPositionScript(u8 variant, s16 attackEffectId, s1
         case CAM_POS_FOCUS_ALL_TARGETS:
             g_BattleCameraFocusSlot = CAM_FOCUS_ALL_TARGETS;
             break;
-        case CAM_POS_BEHIND_FOCUS:
+        // Operands of this and the next one: the shift of the distance, an angle and the height over the target.
+        // The angle counts from the front of the unit; 0x800 is behind it.
+        case CAM_POS_AROUND_FOCUS:
             CAMERA_SCRATCH(argument) = NEXT_POS_BYTE;
             CAMERA_SCRATCH(z) = BattleCameraReadS16(scratch->sequence, variant);
             scratch->angle = CAMERA_SCRATCH_U16(z) + 0x800 - g_BattleModels[g_BattleCameraFocusSlot].rootRot.vy;
@@ -579,7 +581,7 @@ static void BattleExecuteCameraPositionScript(u8 variant, s16 attackEffectId, s1
             g_BattleCameraPosStates[variant].y =
                 g_BattleCameraTargetStates[variant].y - BattleCameraReadS16(scratch->sequence, variant);
             break;
-        case CAM_POS_BEHIND_ACTOR:
+        case CAM_POS_AROUND_ACTOR:
             CAMERA_SCRATCH(argument) = NEXT_POS_BYTE;
             CAMERA_SCRATCH(z) = BattleCameraReadS16(scratch->sequence, variant);
             scratch->angle = CAMERA_SCRATCH_U16(z) + 0x800 - g_BattleModels[g_BattleActingSlot].rootRot.vy;
@@ -671,6 +673,7 @@ static void BattleExecuteCameraPositionScript(u8 variant, s16 attackEffectId, s1
             slot->variant = variant;
             break;
         case CAM_POS_MOVE_TO_VIEW:
+            // `bone` holds the number of the view here
             CAMERA_SCRATCH(bone) = NEXT_POS_BYTE;
             CAMERA_SCRATCH(argument) = NEXT_POS_BYTE;
             CAMERA_SCRATCH(x) = g_BattleActorStates[g_BattleCameraFocusSlot].cameraViews[CAMERA_SCRATCH(bone)][0] +
@@ -701,6 +704,7 @@ static void BattleExecuteCameraPositionScript(u8 variant, s16 attackEffectId, s1
         case CAM_POS_MOVE_TO_FOCUS:
 #if !defined(RETAIL) && !defined(RETAIL_JP)
             if (g_BattleCameraFocusSlot == CAM_FOCUS_ALL_TARGETS) {
+                // Not a unit, so it has no bone. The releases read one from behind the models, but do not use it.
                 g_BattleCameraPosStates[variant].cursor++;
                 CAMERA_SCRATCH(bone) = 0;
                 BattleCameraMoveToBone(g_BattleCameraFocusSlot, variant, scratch->sequence, 1);
@@ -730,6 +734,7 @@ static void BattleExecuteCameraPositionScript(u8 variant, s16 attackEffectId, s1
     }
 }
 
+// Circles the point the camera looks at. The radius is in units of 8.
 static void BattleCameraOrbitTick(void) {
     s32 slot = g_BattleCameraCursor;
     s32 variant = g_BattleCameraSlots[slot].orbit.variant;
@@ -956,6 +961,7 @@ static void BattleExecuteCameraTargetScript(u8 variant, s16 attackEffectId, s16 
             slot->variant = variant;
             break;
         case CAM_TARGET_MOVE_TO_VIEW:
+            // `bone` holds the number of the view here
             CAMERA_SCRATCH(bone) = NEXT_TARGET_BYTE;
             CAMERA_SCRATCH(argument) = NEXT_TARGET_BYTE;
             CAMERA_SCRATCH(x) = g_BattleActorStates[g_BattleCameraFocusSlot].cameraViews[CAMERA_SCRATCH(bone)][3] +
@@ -989,6 +995,7 @@ static void BattleExecuteCameraTargetScript(u8 variant, s16 attackEffectId, s16 
             if (g_BattleCameraFocusSlot == CAM_FOCUS_ALL_TARGETS) {
                 g_BattleCameraTargetStates[variant].cursor++;
                 CAMERA_SCRATCH(bone) = 0;
+                // BUG: looks at unit 0, not at the middle of the targets
                 BattleCameraTargetMoveToBone(0, variant, scratch->sequence);
                 break;
             }
@@ -1016,7 +1023,7 @@ static void BattleExecuteCameraTargetScript(u8 variant, s16 attackEffectId, s16 
     }
 }
 
-// The next operand of a script
+// The next two-byte operand of a script
 static s16 BattleCameraReadS16(u8* sequence, u8 variant) {
     u32 low = sequence[g_BattleCameraPosStates[variant].cursor++];
     u8 high = sequence[g_BattleCameraPosStates[variant].cursor++];
@@ -1066,7 +1073,8 @@ static void BattleCameraTargetFollowTick(void) {
     CAMERA_SCRATCH(bone) = bone = g_BattleCameraSlots[g_BattleCameraCursor].follow.bone;
     CAMERA_SCRATCH(variant) = g_BattleCameraSlots[g_BattleCameraCursor].follow.variant;
     BattleGetPartPosition(actor, bone, &pos);
-    CAMERA_SCRATCH(y) = BattleCameraAdjustTargetHeight(CAMERA_SCRATCH(y), (u8)CAMERA_SCRATCH(argument));
+    // BUG: comes before the offset is loaded, so the cameraHeight of the unit is lost
+    CAMERA_SCRATCH(y) = BattleCameraAdjustTargetHeight(CAMERA_SCRATCH(y), CAMERA_SCRATCH(argument));
     CAMERA_SCRATCH(x) = g_BattleCameraSlots[g_BattleCameraCursor].follow.x;
     CAMERA_SCRATCH(y) = (s16)g_BattleCameraSlots[g_BattleCameraCursor].follow.y;
     CAMERA_SCRATCH(z) = g_BattleCameraSlots[g_BattleCameraCursor].follow.z;
@@ -1097,7 +1105,7 @@ static void BattleCameraTargetSetToBone(s16 actor, s16 bone, s16 variant) {
         BattleEntityGetCenter(g_BattleCurrentTargetMask, &pos);
     } else {
         BattleGetPartPosition(actor, bone, &pos);
-        CAMERA_SCRATCH(y) = BattleCameraAdjustTargetHeight(CAMERA_SCRATCH(y), (u8)actor);
+        CAMERA_SCRATCH(y) = BattleCameraAdjustTargetHeight(CAMERA_SCRATCH(y), actor);
     }
     g_BattleCameraTargetStates[variant].x = pos.vx + CAMERA_SCRATCH_U16(x);
     g_BattleCameraTargetStates[variant].y = pos.vy + CAMERA_SCRATCH_U16(y);
@@ -1125,7 +1133,7 @@ static void BattleCameraTargetAddBonePosition(s16 actor, s16 bone) {
         BattleEntityGetCenter(g_BattleCurrentTargetMask, &pos);
     } else {
         BattleGetPartPosition(actor, bone, &pos);
-        CAMERA_SCRATCH(y) = BattleCameraAdjustTargetHeight(CAMERA_SCRATCH(y), (u8)actor);
+        CAMERA_SCRATCH(y) = BattleCameraAdjustTargetHeight(CAMERA_SCRATCH(y), actor);
     }
     CAMERA_SCRATCH(x) += pos.vx;
     CAMERA_SCRATCH(y) += pos.vy;
@@ -1195,6 +1203,7 @@ static void BattleCameraMoveStep(s16 slotIndex) {
             BattleEaseCosine(slot->fromZ, slot->toZ, slot->duration, slot->elapsed);
         slot->elapsed++;
     } else {
+        // BUG: the fraction of a step is lost in every frame. The last frame jumps to the end point.
         CAMERA_SCRATCH(x) = g_BattleCameraPosStates[slot->variant].x * 16;
         CAMERA_SCRATCH(y) = g_BattleCameraPosStates[slot->variant].y * 16;
         CAMERA_SCRATCH(z) = g_BattleCameraPosStates[slot->variant].z * 16;
@@ -1252,6 +1261,7 @@ static void BattleCameraTargetMoveStep(s16 slotIndex) {
         g_BattleCameraTargetStates[slot->variant].z =
             BattleEaseCosine(slot->fromZ, slot->toZ, slot->duration, slot->elapsed);
     } else {
+        // BUG: as in BattleCameraMoveStep
         CAMERA_SCRATCH(x) = g_BattleCameraTargetStates[slot->variant].x * 16;
         CAMERA_SCRATCH(y) = g_BattleCameraTargetStates[slot->variant].y * 16;
         CAMERA_SCRATCH(z) = g_BattleCameraTargetStates[slot->variant].z * 16;
@@ -1320,11 +1330,11 @@ static void BattleCameraReturnToDefault(void) {
     g_BattleCameraTargetStates[CAMERA_VARIANT_RETURN].y = g_BattleCameraTarget.vy;
     g_BattleCameraTargetStates[CAMERA_VARIANT_RETURN].z = g_BattleCameraTarget.vz;
     if (g_BattleCameraReturning != 0) {
-        dx = (g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].start.x - g_BattleCameraPos.vx) / 2;
+        dx = (g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].pos.x - g_BattleCameraPos.vx) / 2;
         g_BattleCameraPosStates[CAMERA_VARIANT_RETURN].x = g_BattleCameraPos.vx + dx;
-        dy = (g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].start.y - g_BattleCameraPos.vy) / 2;
+        dy = (g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].pos.y - g_BattleCameraPos.vy) / 2;
         g_BattleCameraPosStates[CAMERA_VARIANT_RETURN].y = g_BattleCameraPos.vy + dy;
-        dz = (g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].start.z - g_BattleCameraPos.vz) / 2;
+        dz = (g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].pos.z - g_BattleCameraPos.vz) / 2;
         g_BattleCameraPosStates[CAMERA_VARIANT_RETURN].z = g_BattleCameraPos.vz + dz;
         targetDx =
             (g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].target.x - g_BattleCameraTarget.vx) / 2;

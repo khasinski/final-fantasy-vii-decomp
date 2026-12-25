@@ -126,7 +126,7 @@ typedef struct {
     short x, y, z;
 } CameraPos;
 typedef struct {
-    CameraPos start;
+    CameraPos pos;
     CameraPos target;
 } CameraPlacement;
 
@@ -336,7 +336,7 @@ typedef struct {
     SVECTOR rootRot;
     SVECTOR rootTrans;
     MATRIX* parentMatrix;
-    BattleModelSub boneTransforms[50];
+    BattleModelSub bones[50];
 } BattleModel;
 
 // Everything one of the two frames needs. The ordering tables are joined before drawing.
@@ -360,7 +360,7 @@ enum ModelRenderFlags {
     MODEL_MIRROR_Y = 0x2,           // negates R12/R22/R32
     MODEL_MIRROR_Z = 0x4,           // negates R13/R23/R33
     MODEL_SEMI_TRANS = 0x8,         // sets bit 1 of the GPU command byte
-    MODEL_NO_DEPTH_CUE = 0x10,      // skips dpcs/dpct under MODEL_DEPTH_CUE
+    MODEL_CUE_TEXTURED = 0x10,      // only BattleModelAddPrims: the depth cue acts on textured faces too
     MODEL_NO_CULL = 0x20,           // skips nclip; both faces emitted
     MODEL_PRIM_TPAGE = 0x40,        // tpage from primitive byte 7, not tpage
     MODEL_DEPTH_CUE = 0x80,         // offset 0xA feeds GTE IR0; see below
@@ -453,7 +453,7 @@ extern short g_BattleEffectCursor;
 extern BattleModel g_BattleModels[NUM_BATTLE_ACTOR];
 
 s32 BattleEffectRegister(void (*callback)(void));
-void BattleSetLoadTimToVram(u_long* addr, s32 imgXY, s16 clutX, s16 clutY);
+void BattleSetLoadTimToVram(u_long* addr, s32 pageStep, s16 clutX, s16 clutY);
 
 void* BattleModelAddPrims2(ModelRenderDesc*, u_long**, int, void*);
 // Build the model matrix for a battle effect: `scale` goes on the matrix

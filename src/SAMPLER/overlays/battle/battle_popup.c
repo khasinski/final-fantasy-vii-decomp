@@ -8,10 +8,10 @@ static void BattleDrawDamagePopup(s16 x, s16 y, s16 damage, s16 height, s16 flag
 static u8 BattleGetDamageDigits(s16 number, s16* digits);
 static POLY_G4* BattleAddGradientBand(s16 x, s16 y, s16 w, s16 h, u8* colors);
 static u_long* BattleAddScreenDarken(u8 r, u8 g, u8 b);
-static u_long* BattleAddScreenFill(u8 r, u8 g, u8 b, s32 abr, u_long* ot);
+static u_long* BattleAddScreenFill(u8 r, u8 g, u8 b, s32 abr, OT_TYPE* ot);
 
-u8 g_BattlePopupHeights[18] = {
-    0, 2, 4, 6, 7, 8, 8, 7, 6, 4, 2, 0, 2, 4, 4, 2, 0, 0,
+u8 g_BattlePopupHeights[20] = {
+    0, 2, 4, 6, 7, 8, 8, 7, 6, 4, 2, 0, 2, 4, 4, 2, 0, 0, 0, 0,
 };
 s16 g_BattleBreakApartSteps[14] = {
     -160, -160, -160, -150, -150, -150, -140, -140, -140, -130, -130, -120, -110, -100,
@@ -32,21 +32,21 @@ static void BattleDrawUnitCursor(s32 actorArg) {
 
     switch (g_BattleModels[actor].modelId) {
     case 1:
-        g_BattleModels[actor].boneTransforms[CURSOR_BONE].trans.vy = -400;
+        g_BattleModels[actor].bones[CURSOR_BONE].trans.vy = -400;
         break;
     case 0:
-        g_BattleModels[actor].boneTransforms[CURSOR_BONE].trans.vy = 0;
+        g_BattleModels[actor].bones[CURSOR_BONE].trans.vy = 0;
         break;
     case 2:
-        g_BattleModels[actor].boneTransforms[CURSOR_BONE].trans.vy = 0;
+        g_BattleModels[actor].bones[CURSOR_BONE].trans.vy = 0;
         break;
     }
-    bone = &g_BattleModels[actor].boneTransforms[CURSOR_BONE];
-    g_BattleModels[actor].boneTransforms[CURSOR_BONE].rot.vy += 128;
+    bone = &g_BattleModels[actor].bones[CURSOR_BONE];
+    g_BattleModels[actor].bones[CURSOR_BONE].rot.vy += 128;
     RotMatrixYXZ(&bone->rot, &bone->m);
     BattleUpdateMatrixWithSelfAndParentAndSetToGte(bone);
     g_BattlePrim = BattleModelAddPrims(g_BattleCursorModel, g_cDb->ot, 12, g_BattlePrim, 0, 0, 0,
-                                       &g_BattleStagePolyCount, &g_BattleStageDrawnPolyCount);
+                                       &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
 }
 
 void BattleDrawUnitMarkers(u8 actor) {
@@ -110,12 +110,12 @@ static void BattleModelFlashTick(void) {
     g_BattleMovementSlots[g_BattleMovementCursor].modelFade.framesLeft--;
 }
 
-// Flag 1 makes the digits green, for healing.
-static POLY_FT4* BattleAddPopupSprite(u_long* ot, s16 x, s16 y, s16 u, u16 v, u16 w, u16 h, s32 unused, s32 flags) {
+// Green when `flags` has DAMAGE_HEAL
+static POLY_FT4* BattleAddPopupSprite(OT_TYPE* ot, s16 x, s16 y, s16 u, u16 v, u16 w, u16 h, s32 unused, s32 flags) {
     POLY_FT4* poly = g_BattlePrim;
 
     SetPolyFT4(poly);
-    poly->tpage = 31;
+    poly->tpage = MENU_TPAGE;
     if (!(flags & DAMAGE_HEAL)) {
         poly->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + 7);
     } else {
@@ -146,7 +146,7 @@ static void BattleDamagePopupStart(s32 slotIndex) {
 
     slot->framesLeft = 20;
     slot->frame = 0;
-    slot->height = g_BattleModels[actor].boneTransforms[2].trans.vz * 4;
+    slot->height = g_BattleModels[actor].bones[2].trans.vz * 4;
     BattleDamagePopupStep(slotIndex);
     slot->state = 1;
 }
@@ -186,16 +186,16 @@ static void BattleDrawDamagePopup(s16 x, s16 y, s16 damage, s16 height, s16 flag
     offset = SCRATCH_S32(2) * 4;
     if (damage == -1) {
         g_BattlePrim =
-            BattleAddPopupSprite((u_long*)g_cDb->otFront, slot->screenX - 16, slot->screenY, 112, 144, 8, 8, 0, flags);
+            BattleAddPopupSprite(g_cDb->otFront, slot->screenX - 16, slot->screenY, 112, 144, 8, 8, 0, flags);
         g_BattlePrim =
-            BattleAddPopupSprite((u_long*)g_cDb->otFront, slot->screenX - 8, slot->screenY, 120, 144, 8, 8, 0, flags);
+            BattleAddPopupSprite(g_cDb->otFront, slot->screenX - 8, slot->screenY, 120, 144, 8, 8, 0, flags);
         g_BattlePrim =
-            BattleAddPopupSprite((u_long*)g_cDb->otFront, slot->screenX, slot->screenY, 128, 144, 8, 8, 0, flags);
+            BattleAddPopupSprite(g_cDb->otFront, slot->screenX, slot->screenY, 128, 144, 8, 8, 0, flags);
         g_BattlePrim =
-            BattleAddPopupSprite((u_long*)g_cDb->otFront, slot->screenX + 8, slot->screenY, 136, 144, 8, 8, 0, flags);
+            BattleAddPopupSprite(g_cDb->otFront, slot->screenX + 8, slot->screenY, 136, 144, 8, 8, 0, flags);
     } else {
         for (i = 0; i < SCRATCH_S32(2); i++) {
-            g_BattlePrim = BattleAddPopupSprite((u_long*)g_cDb->otFront, slot->screenX + offset, slot->screenY,
+            g_BattlePrim = BattleAddPopupSprite(g_cDb->otFront, slot->screenX + offset, slot->screenY,
                                                 g_BattlePopupDigits[3 - i], 144, 8, 8, 0, flags);
             offset -= 8;
         }
@@ -280,11 +280,11 @@ static void BattleDeathBreakApartStep(u8 slot) {
             g_BattleModels[actor].blendAlpha += 0x80;
             g_BattleModels[actor].colorR -= 16;
             for (i = 0; i < g_BattleModels[actor].numBones; i++) {
-                g_BattleModels[actor].boneTransforms[i].trans.vy +=
+                g_BattleModels[actor].bones[i].trans.vy +=
                     g_BattleBreakApartSteps[g_BattleMovementSlots[slot].death.framesLeft - 1];
-                g_BattleModels[actor].boneTransforms[i].rot.vx += 256;
-                g_BattleModels[actor].boneTransforms[i].rot.vy += 256;
-                g_BattleModels[actor].boneTransforms[i].rot.vz += 256;
+                g_BattleModels[actor].bones[i].rot.vx += 256;
+                g_BattleModels[actor].bones[i].rot.vy += 256;
+                g_BattleModels[actor].bones[i].rot.vz += 256;
             }
             g_BattleMovementSlots[slot].death.framesLeft--;
         }
@@ -306,7 +306,7 @@ void BattleDeathBreakApartTick(void) {
         g_BattleModels[actor].colorB = 0;
         for (i = 0; i < g_BattleModels[actor].numBones; i++) {
             g_BattleModels[actor].boneFlags[i] |= MODEL_SEMI_TRANS;
-            g_BattleModels[actor].boneTransforms[i].trans.vz = 0;
+            g_BattleModels[actor].bones[i].trans.vz = 0;
         }
         if (g_BattleModels[actor].deathType & DEATH_TYPE_HAS_WEAPON) {
             for (i = 0; i < g_BattleWeaponModels[actor].numBones; i++) {
@@ -407,20 +407,20 @@ static POLY_G4* BattleAddGradientBand(s16 x, s16 y, s16 w, s16 h, u8* colors) {
     setRGB2(poly, colors[1], colors[1], colors[1]);
     setRGB3(poly, colors[1], colors[1], colors[1]);
     setXY4(poly, x, y, x + w, y, x, y + h, x + w, y + h);
-    addPrim((u32*)g_cDb->otFront, dr1);
-    addPrim((u32*)g_cDb->otFront, poly);
-    addPrim((u32*)g_cDb->otFront, dr0);
+    addPrim(g_cDb->otFront, dr1);
+    addPrim(g_cDb->otFront, poly);
+    addPrim(g_cDb->otFront, dr0);
     poly++;
     return poly;
 }
 
-u_long* BattleAddScreenFlash(u8 r, u8 g, u8 b) { return BattleAddScreenFill(r, g, b, 1, (u_long*)g_cDb->otFront); }
+u_long* BattleAddScreenFlash(u8 r, u8 g, u8 b) { return BattleAddScreenFill(r, g, b, 1, g_cDb->otFront); }
 
 static u_long* BattleAddScreenDarken(u8 r, u8 g, u8 b) {
-    return BattleAddScreenFill(r, g, b, 2, (u_long*)g_cDb->otScreen);
+    return BattleAddScreenFill(r, g, b, 2, g_cDb->otScreen);
 }
 
-static u_long* BattleAddScreenFill(u8 r, u8 g, u8 b, s32 abr, u_long* ot) {
+static u_long* BattleAddScreenFill(u8 r, u8 g, u8 b, s32 abr, OT_TYPE* ot) {
     DR_MODE* drMode;
     POLY_F4* poly;
 

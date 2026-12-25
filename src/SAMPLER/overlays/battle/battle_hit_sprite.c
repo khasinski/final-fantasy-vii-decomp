@@ -54,7 +54,7 @@ void BattleHitSpriteTick(void) {
     }
 }
 
-// Every other frame a groundGlow and a sprite at a random part of the actor.
+// Every other frame a glow on the ground and a sprite at a random part of the actor.
 void BattleHitSpriteBurstTick(void) {
     SVECTOR pos;
     BattleHitSpriteSlot* slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].hitSprite;
@@ -97,7 +97,7 @@ void BattleSpawnHitSprite(s32 actor, s32 type, s32 scale) {
         break;
     case 6:
         slot = &g_BattleDetachedSlots[BattleDetachedRegister(BattleHitSpriteBurstTick)].hitSprite;
-        slot->scale = 8;
+        slot->scale = 8; // number of frames
         slot->actor = actor;
         slot->depthBias = -g_BattleModels[actor].collisionRadius;
         break;

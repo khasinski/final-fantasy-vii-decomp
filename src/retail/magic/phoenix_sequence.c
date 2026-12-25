@@ -93,7 +93,7 @@ void MagicUpdateSequence(void) {
             if (frame < 15) {
                 // The camera rides on the bird.
                 BattleComputeRelativeMatrix(&g_BattleWorldView.m,
-                                            &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[SEAT_BONE].m,
+                                            &g_BattleModels[EFFECT_MODEL_SLOT].bones[SEAT_BONE].m,
                                             &g_MagicWork->matrix);
                 SetRotMatrix(&g_MagicLocal);
                 SetTransMatrix(&g_MagicWork->matrix);

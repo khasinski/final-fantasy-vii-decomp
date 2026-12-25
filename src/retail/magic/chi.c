@@ -44,7 +44,7 @@ void MagicUpdateDash(void) {
         MODEL_ROTATION(effect->caster)->vz = 0;
         g_MagicHitDelay = g_MagicHitFrames[g_MagicRound] - g_MagicRoundFrames[g_MagicRound];
         BattleSpawnTrail(
-            &g_BattleModels[g_MagicCaster].boneTransforms[g_BattleModels[g_MagicCaster].boneIndices[PART_HAND]],
+            &g_BattleModels[g_MagicCaster].bones[g_BattleModels[g_MagicCaster].boneIndices[PART_HAND]],
             200, 0x208020, 4,
             g_MagicRoundFrames[g_MagicRound + 1] - g_MagicRoundFrames[g_MagicRound]);
     }

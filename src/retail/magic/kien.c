@@ -6,7 +6,7 @@
 #define BLADE_FRAMES 18
 #define HIT_FRAME 16
 #define SLASHES_START 11
-#define BLADE_HIT_ICON 9
+#define BLADE_HIT_EFFECT 9
 #define ATTACK_FRAMES 40
 
 // How far the blade has faded. Original bug: all blades share it and nothing sets it back, so if there are several
@@ -98,7 +98,7 @@ void MagicUpdateBlade(void) {
         child->caster = effect->caster;
     }
     if (effect->frame == HIT_FRAME) {
-        BattleSpawnFloatingIconScaled(effect->target, BLADE_HIT_ICON, 0x1000);
+        BattleSpawnKeyframeEffectOnUnitScaled(effect->target, BLADE_HIT_EFFECT, 0x1000);
         BattleQueueTargetImpact(effect->target);
     }
     if (effect->frame >= SLASHES_START && effect->frame < HIT_FRAME) {

@@ -104,10 +104,10 @@ u8 g_BattleActorsReady;
 BattleEnemyModelFiles g_BattleEnemyModelFiles;
 u8 g_BattleVictoryHandled;
 BattleModelSub g_BattleStageBones[1];
-s32 g_BattleStageDrawnPolyCount;
+s32 g_BattleTrianglesDrawn;
 u8 g_BattleCameraVariant;
 u8 g_BattleActionTargetCount;
-s32 g_BattleStagePolyCount;
+s32 g_BattleTrianglesTested;
 u8 g_BattleStageType;
 BattleTargetEffectSettings g_BattleTargetEffects[45];
 u8 g_BattleGraphReset;
@@ -472,9 +472,9 @@ static void BattlePlayerModelsUpdateBonesPos(void) {
     g_BattleModels[0].clutOffset = 0;
     g_BattleModels[1].clutOffset = 3 * CLUT_ROW;
     g_BattleModels[2].clutOffset = 6 * CLUT_ROW;
-    BattleBoneSetParentMatrix(&g_BattleModels[0].rootMatrix, &g_BattleModels[0].boneTransforms[CURSOR_BONE]);
-    BattleBoneSetParentMatrix(&g_BattleModels[1].rootMatrix, &g_BattleModels[1].boneTransforms[CURSOR_BONE]);
-    BattleBoneSetParentMatrix(&g_BattleModels[2].rootMatrix, &g_BattleModels[2].boneTransforms[CURSOR_BONE]);
+    BattleBoneSetParentMatrix(&g_BattleModels[0].rootMatrix, &g_BattleModels[0].bones[CURSOR_BONE]);
+    BattleBoneSetParentMatrix(&g_BattleModels[1].rootMatrix, &g_BattleModels[1].bones[CURSOR_BONE]);
+    BattleBoneSetParentMatrix(&g_BattleModels[2].rootMatrix, &g_BattleModels[2].bones[CURSOR_BONE]);
     for (i = 0; i < NUM_PARTY; i++) {
         g_BattleIdleAnimIds[i] = g_BattleData.actors[i].idleAnimId;
     }
@@ -789,8 +789,8 @@ static void BattleWaitPauseEnd(void) {
 void BattleUpdateRender(void) {
     s32 i;
 
-    g_BattleStagePolyCount = 0;
-    g_BattleStageDrawnPolyCount = 0;
+    g_BattleTrianglesTested = 0;
+    g_BattleTrianglesDrawn = 0;
     g_BattleCdromBusy = SystemCdromReadChain();
     ClearOTagR((u_long*)g_cDb->otStage, 1);
     ClearOTagR((u_long*)&g_cDb->otStage[1], 1);
@@ -989,8 +989,8 @@ static void BattleUpdateScreenPositions(void) {
     s32 i;
 
     for (i = 0; i < NUM_BATTLE_UNIT; i++) {
-        SetRotMatrix(&g_BattleModels[i].boneTransforms[0].m);
-        SetTransMatrix(&g_BattleModels[i].boneTransforms[0].m);
+        SetRotMatrix(&g_BattleModels[i].bones[0].m);
+        SetTransMatrix(&g_BattleModels[i].bones[0].m);
         RotTransPers(&g_BattleOrigin, &sxy, &p, &flag);
         g_modelScreenPos[i].x = sxy;
         g_modelScreenPos[i].y = sxy >> 16;
@@ -1005,36 +1005,37 @@ static void BattleDrawStage(void) {
     RotMatrixYXZ(&g_BattleStageBones[0].rot, &g_BattleStageBones[0].m);
     BattleUpdateMatrixWithSelfAndParentAndSetToGte(g_BattleStageBones);
     if (g_BattleStageType == STAGE_TYPE_MOVING) {
-        g_BattlePrim = BattleModelAddPrims(STAGE_MODEL(1), g_cDb->otStage, 0, g_BattlePrim, MODEL_NO_DEPTH_CUE,
-                                           g_BattleStageTint.level, 0, &g_BattleStagePolyCount, &g_BattleStageDrawnPolyCount);
+        g_BattlePrim = BattleModelAddPrims(STAGE_MODEL(1), g_cDb->otStage, 0, g_BattlePrim, MODEL_CUE_TEXTURED,
+                                           g_BattleStageTint.level, 0, &g_BattleTrianglesTested,
+                                           &g_BattleTrianglesDrawn);
         for (i = 2; i < g_BattleStage.header.numOffsets - 1; i++) {
             g_BattlePrim =
-                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_NO_DEPTH_CUE, g_BattleStageTint.level,
-                                    0, &g_BattleStagePolyCount, &g_BattleStageDrawnPolyCount);
+                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_CUE_TEXTURED,
+                                    g_BattleStageTint.level, 0, &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
         }
     }
     if (g_BattleStageType == STAGE_TYPE_NORMAL) {
         for (i = 0; i < 17; i++) {
             g_BattlePrim =
-                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->otStage, 0, g_BattlePrim, MODEL_NO_DEPTH_CUE,
-                                    g_BattleStageTint.level, 0, &g_BattleStagePolyCount, &g_BattleStageDrawnPolyCount);
+                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->otStage, 0, g_BattlePrim, MODEL_CUE_TEXTURED,
+                                    g_BattleStageTint.level, 0, &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
         }
         for (i = 17; i < g_BattleStage.header.numOffsets - 1; i++) {
             g_BattlePrim =
-                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_NO_DEPTH_CUE, g_BattleStageTint.level,
-                                    0, &g_BattleStagePolyCount, &g_BattleStageDrawnPolyCount);
+                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_CUE_TEXTURED,
+                                    g_BattleStageTint.level, 0, &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
         }
     }
     if (g_BattleStageType == STAGE_TYPE_ELEVATOR) {
         for (i = 0; i < 10; i++) {
             g_BattlePrim =
-                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->otStage, 0, g_BattlePrim, MODEL_NO_DEPTH_CUE,
-                                    g_BattleStageTint.level, 0, &g_BattleStagePolyCount, &g_BattleStageDrawnPolyCount);
+                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->otStage, 0, g_BattlePrim, MODEL_CUE_TEXTURED,
+                                    g_BattleStageTint.level, 0, &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
         }
         for (i = 10; i < g_BattleStage.header.numOffsets - 1; i++) {
             g_BattlePrim =
-                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_NO_DEPTH_CUE, g_BattleStageTint.level,
-                                    0, &g_BattleStagePolyCount, &g_BattleStageDrawnPolyCount);
+                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_CUE_TEXTURED,
+                                    g_BattleStageTint.level, 0, &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
         }
     }
 }
@@ -1087,28 +1088,28 @@ void BattleDrawModel(s16 actor) {
     SetFarColor(g_BattleModels[actor].colorR, g_BattleModels[actor].colorG, g_BattleModels[actor].colorB);
     BattleDrawUnitMarkers(actor);
     for (i = 0; i < g_BattleModels[actor].numBones; i++) {
-        RotMatrixYXZ(&g_BattleModels[actor].boneTransforms[i].rot, &g_BattleModels[actor].boneTransforms[i].m);
+        RotMatrixYXZ(&g_BattleModels[actor].bones[i].rot, &g_BattleModels[actor].bones[i].m);
     }
     for (i = 0; i < g_BattleModels[actor].numBones; i++) {
-        BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleModels[actor].boneTransforms[i]);
+        BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleModels[actor].bones[i]);
         if (g_BattleModels[actor].boneModels[i] != NULL) {
             g_BattlePrim = BattleModelAddPrims(g_BattleModels[actor].boneModels[i], g_cDb->ot, 12, g_BattlePrim,
                                                g_BattleModels[actor].boneFlags[i], g_BattleModels[actor].blendAlpha,
-                                               g_BattleModels[actor].clutOffset, &g_BattleStagePolyCount,
-                                               &g_BattleStageDrawnPolyCount);
+                                               g_BattleModels[actor].clutOffset, &g_BattleTrianglesTested,
+                                               &g_BattleTrianglesDrawn);
         }
     }
     // The shadow lies on the ground below the first bone.
-    memcpy(&saved[0], &g_BattleModels[actor].boneTransforms[0], sizeof(BattleModelSub));
+    memcpy(&saved[0], &g_BattleModels[actor].bones[0], sizeof(BattleModelSub));
     memcpy(&saved[1], MODEL_ROOT(g_BattleModels[actor]), sizeof(BattleModelSub));
     model = &g_BattleModels[actor];
     root = MODEL_ROOT(g_BattleModels[actor]);
 
     g_BattleModels[actor].rootTrans.vy = 0;
-    g_BattleModels[actor].boneTransforms[0].trans.vy = 0;
-    g_BattleModels[actor].boneTransforms[0].rot.vx = 0;
-    g_BattleModels[actor].boneTransforms[0].rot.vz = 0;
-    g_BattleModels[actor].boneTransforms[0].trans.vz += g_BattleModels[actor].shadowOffsetZ;
+    g_BattleModels[actor].bones[0].trans.vy = 0;
+    g_BattleModels[actor].bones[0].rot.vx = 0;
+    g_BattleModels[actor].bones[0].rot.vz = 0;
+    g_BattleModels[actor].bones[0].trans.vz += g_BattleModels[actor].shadowOffsetZ;
     SCRATCH_S32(0) = SCRATCH_S32(1) = SCRATCH_S32(2) = g_BattleModels[actor].scale;
     SCRATCH_S32(3) = 0;
     RotMatrixYXZ(&root->rot, &root->m);
@@ -1116,7 +1117,7 @@ void BattleDrawModel(s16 actor) {
     ScaleMatrix(&root->m, SCRATCH_VECTOR);
     SetRotMatrix(&root->m);
     SetTransMatrix(&root->m);
-    bone = &g_BattleModels[actor].boneTransforms[0];
+    bone = &g_BattleModels[actor].bones[0];
 
     SCRATCH_S32(0) = g_BattleModels[actor].shadowScaleX;
     SCRATCH_S32(1) = FP12_ONE;
@@ -1129,7 +1130,7 @@ void BattleDrawModel(s16 actor) {
     SetTransMatrix(&bone->m);
     g_BattlePrim =
         BattleModelAddPrims(g_BattleShadowModel, &g_cDb->otStage[1], 0, g_BattlePrim, 0,
-                            g_BattleModels[actor].blendAlpha, 0, &g_BattleStagePolyCount, &g_BattleStageDrawnPolyCount);
+                            g_BattleModels[actor].blendAlpha, 0, &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
     memcpy(bone, &saved[0], sizeof(BattleModelSub));
     memcpy(MODEL_ROOT(g_BattleModels[actor]), &saved[1], sizeof(BattleModelSub));
 }
@@ -1162,8 +1163,8 @@ static void BattleDrawWeapon(s16 actor) {
         }
         g_BattlePrim = BattleModelAddPrims(g_BattleWeaponModels[actor].boneModels[i], g_cDb->ot, 12, g_BattlePrim,
                                            g_BattleWeaponModels[actor].boneFlags[i], g_BattleModels[actor].blendAlpha,
-                                           g_BattleModels[actor].clutOffset, &g_BattleStagePolyCount,
-                                           &g_BattleStageDrawnPolyCount);
+                                           g_BattleModels[actor].clutOffset, &g_BattleTrianglesTested,
+                                           &g_BattleTrianglesDrawn);
     }
 }
 
@@ -1187,7 +1188,7 @@ static void BattleLoadStageTexture(void) {
 
 void BattleUnitInitBonesAndMatrixes(s16 actor, void* skeleton) {
     BattleBoneSetParentMatrix(&g_BattleStageBones[0].m, MODEL_ROOT(g_BattleModels[actor]));
-    BattleBoneSetParentMatrix(&g_BattleModels[actor].rootMatrix, g_BattleModels[actor].boneTransforms);
+    BattleBoneSetParentMatrix(&g_BattleModels[actor].rootMatrix, g_BattleModels[actor].bones);
     BattleGetModelBoneNumAndInitBones(&g_BattleModels[actor].numBones, skeleton, actor);
 }
 

@@ -10,18 +10,15 @@ static void BattleAddStatusIconToRender(s32 actorArg, s16 v);
 static void BattleAddStatusDigitsToRender(s32 actorArg, u8 value);
 static POLY_FT4* BattleCreateStatusDigitsPackets(OT_TYPE** ot, SVECTOR* pos, u8 digit1, u8 digit2);
 static void BattleDrawDamagePopup(s16 x, s16 y, s16 number, s16 height, s16 flags);
-static s32 BattleGetDamageDigits(s32 number, s16* digits);
+static u8 BattleGetDamageDigits(s32 number, s16* digits);
 static POLY_G4* BattleAddGradientBand(s16 x, s16 y, s16 w, s16 h, u8* colors);
 static u_long* BattleAddScreenDarken(u8 r, u8 g, u8 b);
-static u_long* BattleAddScreenFill(u8 r, u8 g, u8 b, s32 abr, u_long* ot);
+static u_long* BattleAddScreenFill(u8 r, u8 g, u8 b, s32 abr, OT_TYPE* ot);
 static void BattleUpdateFrogModel(u8 actor);
 static void BattleUpdateSmallScale(u8 actor);
 static void* BattleAddRainSplash(OT_TYPE* ot, s16 u);
 static void* BattleAddRainDrop(OT_TYPE** ot);
 
-#ifdef RETAIL
-extern u8 g_BattleEnemyMarkerHidden;
-#endif
 BattleStatusTint g_BattleStatusTints[11] = {
     {0},
     {1, 0, 255},
@@ -78,7 +75,7 @@ SVECTOR* g_BattleStatusDigitsPos;
 s16 g_BattleStatusDigits[4];
 s16 g_BattlePopupDigits[4];
 BattleBannerMessage g_BattleMessageQueue[64];
-BattlePlayerModelFile g_BattlePlayerModelFiles[3];
+BattlePlayerModelFile g_BattlePlayerModelFiles[NUM_PARTY];
 BattleActorState g_BattleActorStates[NUM_BATTLE_ACTOR];
 u16 g_BattleScreenFadeB;
 u16 g_BattleScreenFadeG;
@@ -87,16 +84,17 @@ u16 g_BattleScreenFadeR;
 static void BattleDrawUnitCursor(s32 actorArg) {
     u8 actor = actorArg;
 
-    g_BattleModels[actor].boneTransforms[49].trans.vy = g_BattleActorStates[actor].height;
-    g_BattleModels[actor].boneTransforms[49].rot.vy += 128;
-    RotMatrixYXZ(&g_BattleModels[actor].boneTransforms[49].rot, &g_BattleModels[actor].boneTransforms[49].m);
-    BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleModels[actor].boneTransforms[49]);
+    g_BattleModels[actor].bones[CURSOR_BONE].trans.vy = g_BattleActorStates[actor].height;
+    g_BattleModels[actor].bones[CURSOR_BONE].rot.vy += 128;
+    RotMatrixYXZ(&g_BattleModels[actor].bones[CURSOR_BONE].rot,
+                 &g_BattleModels[actor].bones[CURSOR_BONE].m);
+    BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleModels[actor].bones[CURSOR_BONE]);
     CAMERA_MODEL->model = g_BattleCursorModel;
     CAMERA_MODEL->flags = MODEL_DEPTH_CUE | MODEL_NO_DEPTH_CUE;
     CAMERA_MODEL->clut = 0;
     CAMERA_MODEL->color = 0;
     CAMERA_MODEL->uvOffset = 0;
-    CAMERA_MODEL->tpage = 0x20;
+    CAMERA_MODEL->tpage = 1 << 5; // additive
     g_BattlePrim = BattleModelAddPrims(CAMERA_MODEL, g_cDb->ot, 12, g_BattlePrim);
 }
 
@@ -233,7 +231,7 @@ static void* BattleCreateStatusIconPacket(OT_TYPE** ot, SVECTOR* pos, s16 u, s16
     s32 otIndex;
 
     SetPolyFT4(poly);
-    poly->tpage = 0x3F;
+    poly->tpage = MENU_TPAGE(1);
     poly->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + 1);
     setRGB0(poly, 128, 128, 128);
     RotTrans(pos, (VECTOR*)g_BattleIconMatrix.t, &SCRATCH_S32(2));
@@ -261,6 +259,7 @@ static void* BattleCreateStatusIconPacket(OT_TYPE** ot, SVECTOR* pos, s16 u, s16
     }
     depth >>= 2;
     if (depth >= 2) {
+        // One past the end of DB.ot, which is the first entry of otStage
         if (depth > 0x1000) {
             otIndex = 0x1000;
         } else {
@@ -276,9 +275,9 @@ static void* BattleCreateStatusIconPacket(OT_TYPE** ot, SVECTOR* pos, s16 u, s16
 static void BattleAddStatusIconToRender(s32 actorArg, s16 v) {
     u8 actor = actorArg;
 
-    g_BattleStatusIconPos->vx = g_BattleModels[actor].boneTransforms[0].trans.vx;
+    g_BattleStatusIconPos->vx = g_BattleModels[actor].bones[0].trans.vx;
     g_BattleStatusIconPos->vy = g_BattleActorStates[actor].iconHeight;
-    g_BattleStatusIconPos->vz = g_BattleModels[actor].boneTransforms[0].trans.vz;
+    g_BattleStatusIconPos->vz = g_BattleModels[actor].bones[0].trans.vz;
     g_BattlePrim = BattleCreateStatusIconPacket(g_cDb->ot, g_BattleStatusIconPos,
                                                 g_BattleStatusIconFrameU[(g_BattleStatusIconTimer >> 3) & 3], v);
     g_BattleStatusIconTimer++;
@@ -296,9 +295,9 @@ static void BattleGet4DigitsFromValue(s16 value, s16* digits) {
 static void BattleAddStatusDigitsToRender(s32 actorArg, u8 value) {
     u8 actor = actorArg;
 
-    g_BattleStatusDigitsPos->vx = g_BattleModels[actor].boneTransforms[0].trans.vx;
+    g_BattleStatusDigitsPos->vx = g_BattleModels[actor].bones[0].trans.vx;
     g_BattleStatusDigitsPos->vy = g_BattleActorStates[actor].iconHeight;
-    g_BattleStatusDigitsPos->vz = g_BattleModels[actor].boneTransforms[0].trans.vz;
+    g_BattleStatusDigitsPos->vz = g_BattleModels[actor].bones[0].trans.vz;
     if (value != 0xFF) {
         BattleGet4DigitsFromValue(value, g_BattleStatusDigits);
         g_BattlePrim = BattleCreateStatusDigitsPackets(g_cDb->ot, g_BattleStatusDigitsPos, g_BattleStatusDigits[2],
@@ -313,11 +312,11 @@ static POLY_FT4* BattleCreateStatusDigitsPackets(OT_TYPE** ot, SVECTOR* pos, u8 
     s32 otIndex;
     s32 u;
 
-    polys[0] = (POLY_FT4*)g_BattlePrim;
-    polys[1] = (POLY_FT4*)g_BattlePrim + 40;
+    polys[0] = g_BattlePrim;
+    polys[1] = (POLY_FT4*)g_BattlePrim + 40; // 40 whole POLY_FT4s: the original wastes the room of 39
     for (i = 0; i < 2; i++) {
         SetPolyFT4(polys[i]);
-        polys[i]->tpage = 0x3F;
+        polys[i]->tpage = MENU_TPAGE(1);
         polys[i]->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + 7);
         setRGB0(polys[i], 128, 128, 128);
     }
@@ -375,11 +374,11 @@ static POLY_FT4* BattleCreateStatusDigitsPackets(OT_TYPE** ot, SVECTOR* pos, u8 
 }
 
 // Green when `flags` has DAMAGE_HEAL
-static SPRT* BattleAddPopupSprite(u32* ot, s16 x, s32 y, s32 u, u16 v, u16 w, u16 h, s32 flags) {
+static SPRT* BattleAddPopupSprite(OT_TYPE* ot, s16 x, s32 y, s32 u, u16 v, u16 w, u16 h, s32 flags) {
     DR_MODE* drMode = g_BattlePrim;
     SPRT* sprt = (SPRT*)(drMode + 20); // 20 whole DR_MODEs: the original wastes the room of 19
 
-    SetDrawMode(drMode, 1, 0, 31, NULL);
+    SetDrawMode(drMode, 1, 0, MENU_TPAGE(0), NULL);
     SetSprt(sprt);
     if (!(flags & DAMAGE_HEAL)) {
         sprt->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + 7);
@@ -402,7 +401,7 @@ void BattleDrawEnemyMarker(s32 slot) {
     u8 actor = slot;
 
     if (g_BattlePhase == BATTLE_PHASE_RUNNING && g_BattleMenuLocked == 0 && g_BattleEnemyMarkerHidden == 0) {
-        g_BattlePrim = BattleAddPopupSprite((u32*)g_cDb->otFront + 1, g_modelScreenPos[actor].x + 3,
+        g_BattlePrim = BattleAddPopupSprite(&g_cDb->otFront[1], g_modelScreenPos[actor].x + 3,
                                             (s16)(g_modelScreenPos[actor].y - 14), 0, 208, 48, 16, 0);
     }
 }
@@ -457,37 +456,39 @@ static void BattleDrawDamagePopup(s16 x, s16 y, s16 number, s16 height, s16 flag
     s32 i;
     s32 offset;
 
-    SCRATCH_S32(2) = (u8)BattleGetDamageDigits(number, g_BattlePopupDigits);
+    SCRATCH_S32(2) = BattleGetDamageDigits(number, g_BattlePopupDigits);
     switch (number) {
     case DAMAGE_TEXT_MISS:
         g_BattlePrim =
-            BattleAddPopupSprite((u32*)g_cDb->otFront + 1, slot->screenX - 12, slot->screenY, 128, 136, 24, 11, flags);
+            BattleAddPopupSprite(&g_cDb->otFront[1], slot->screenX - 12, slot->screenY, 128, 136, 24, 11, flags);
         return;
     case DAMAGE_TEXT_DEATH:
         g_BattlePrim =
-            BattleAddPopupSprite((u32*)g_cDb->otFront + 1, slot->screenX - 16, slot->screenY, 32, 224, 32, 10, flags);
+            BattleAddPopupSprite(&g_cDb->otFront[1], slot->screenX - 16, slot->screenY, 32, 224, 32, 10, flags);
         return;
     case DAMAGE_TEXT_RECOVERY:
         g_BattlePrim =
-            BattleAddPopupSprite((u32*)g_cDb->otFront + 1, slot->screenX - 24, slot->screenY, 32, 234, 32, 10, flags);
+            BattleAddPopupSprite(&g_cDb->otFront[1], slot->screenX - 24, slot->screenY, 32, 234, 32, 10, flags);
         g_BattlePrim =
-            BattleAddPopupSprite((u32*)g_cDb->otFront + 1, slot->screenX + 8, slot->screenY, 32, 244, 18, 10, flags);
+            BattleAddPopupSprite(&g_cDb->otFront[1], slot->screenX + 8, slot->screenY, 32, 244, 18, 10, flags);
+        // BUG: goes on to the digits, which draw the first 8 columns of "Miss" for -3
         break;
     }
     offset = SCRATCH_S32(2) * 4;
     if (flags & DAMAGE_MP) {
         // "MP"
-        g_BattlePrim = BattleAddPopupSprite((u32*)g_cDb->otFront + 1, slot->screenX + offset + 1,
+        g_BattlePrim = BattleAddPopupSprite(&g_cDb->otFront[1], slot->screenX + offset + 1,
                                             (s16)(slot->screenY + 6), 128, 147, 15, 5, flags);
     }
     for (i = 0; i < SCRATCH_S32(2); i++) {
-        g_BattlePrim = BattleAddPopupSprite((u32*)g_cDb->otFront + 1, slot->screenX - 8 + offset, slot->screenY,
+        g_BattlePrim = BattleAddPopupSprite(&g_cDb->otFront[1], slot->screenX - 8 + offset, slot->screenY,
                                             g_BattlePopupDigits[3 - i], 136, 8, 11, flags);
         offset -= 9;
     }
 }
 
-static s32 BattleGetDamageDigits(s32 number, s16* digits) {
+// Texture columns of the number's four digits. Returns how many are shown.
+static u8 BattleGetDamageDigits(s32 number, s16* digits) {
     s16 value = number;
     s32 i = 0;
     s32 quotient;
@@ -502,7 +503,7 @@ static s32 BattleGetDamageDigits(s32 number, s16* digits) {
     }
     for (i = 0; i < 3; i++) {
         if (digits[i] != 152) {
-            return (u8)(4 - i);
+            return 4 - i;
         }
         digits[i] = 0;
     }
@@ -534,7 +535,7 @@ static void BattleDeathTwistStep(u8 slot) {
         g_BattleModels[actor].blendAlpha += 128;
         g_BattleModels[actor].colorR -= 16;
         for (i = 0; i < g_BattleModels[actor].numBones; i++) {
-            g_BattleModels[actor].boneTransforms[i].rot.vy += 64;
+            g_BattleModels[actor].bones[i].rot.vy += 64;
         }
         g_BattleEffectSlots[slot].death.framesLeft--;
     }
@@ -617,11 +618,11 @@ static void BattleDeathBreakApartStep(u8 slot) {
             g_BattleModels[actor].colorR -= 16;
         }
         for (i = 0; i < g_BattleModels[actor].numBones; i++) {
-            g_BattleModels[actor].boneTransforms[i].trans.vy +=
+            g_BattleModels[actor].bones[i].trans.vy +=
                 g_BattleBreakApartSteps[g_BattleMovementSlots[slot].death.framesLeft - 1];
-            g_BattleModels[actor].boneTransforms[i].rot.vx += 256;
-            g_BattleModels[actor].boneTransforms[i].rot.vy += 256;
-            g_BattleModels[actor].boneTransforms[i].rot.vz += 256;
+            g_BattleModels[actor].bones[i].rot.vx += 256;
+            g_BattleModels[actor].bones[i].rot.vy += 256;
+            g_BattleModels[actor].bones[i].rot.vz += 256;
         }
         g_BattleMovementSlots[slot].death.framesLeft--;
     }
@@ -798,7 +799,7 @@ void BattleDeathMorphTick(void) {
     }
 }
 
-// Killed outright: rises, flat, and fades to black.
+// Killed by Flash: rises, flat, and fades to black.
 static void BattleDeathRiseStep(u8 slot) {
     s32 actor = g_BattleEffectSlots[slot].death.actor;
 
@@ -883,11 +884,14 @@ static void BattleOpeningBandsStep(s16 slot) {
         g_BattleDetachedSlots[slot].base.id = -1;
         return;
     }
-    g_BattlePrim = BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.upperY, 320, 47, g_BattleBandSolid);
     g_BattlePrim =
-        BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.upperY + 47, 320, 32, g_BattleBandFadeOut);
-    g_BattlePrim = BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.lowerY, 320, 32, g_BattleBandFadeIn);
-    g_BattlePrim = BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.lowerY + 32, 320, 47, g_BattleBandSolid);
+        BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.upperY, BATTLE_SCREEN_WIDTH, 47, g_BattleBandSolid);
+    g_BattlePrim = BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.upperY + 47, BATTLE_SCREEN_WIDTH, 32,
+                                         g_BattleBandFadeOut);
+    g_BattlePrim = BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.lowerY, BATTLE_SCREEN_WIDTH, 32,
+                                         g_BattleBandFadeIn);
+    g_BattlePrim = BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.lowerY + 32, BATTLE_SCREEN_WIDTH, 47,
+                                         g_BattleBandSolid);
     g_BattleDetachedSlots[slot].bands.lowerY += 4;
     g_BattleDetachedSlots[slot].bands.upperY -= 4;
     g_BattleDetachedSlots[slot].bands.framesLeft--;
@@ -926,20 +930,20 @@ static POLY_G4* BattleAddGradientBand(s16 x, s16 y, s16 w, s16 h, u8* colors) {
     setRGB2(poly, colors[1], colors[1], colors[1]);
     setRGB3(poly, colors[1], colors[1], colors[1]);
     setXY4(poly, x, y, x + w, y, x, y + h, x + w, y + h);
-    addPrim((u32*)g_cDb->otScreen, dr1);
-    addPrim((u32*)g_cDb->otScreen, poly);
-    addPrim((u32*)g_cDb->otScreen, dr0);
+    addPrim(g_cDb->otScreen, dr1);
+    addPrim(g_cDb->otScreen, poly);
+    addPrim(g_cDb->otScreen, dr0);
     poly++;
     return poly;
 }
 
-u_long* BattleAddScreenFlash(u8 r, u8 g, u8 b) { return BattleAddScreenFill(r, g, b, 1, (u_long*)&g_cDb->otFront[1]); }
+u_long* BattleAddScreenFlash(u8 r, u8 g, u8 b) { return BattleAddScreenFill(r, g, b, 1, &g_cDb->otFront[1]); }
 
 static u_long* BattleAddScreenDarken(u8 r, u8 g, u8 b) {
-    return BattleAddScreenFill(r, g, b, 2, (u_long*)&g_cDb->otScreen);
+    return BattleAddScreenFill(r, g, b, 2, g_cDb->otScreen);
 }
 
-static u_long* BattleAddScreenFill(u8 r, u8 g, u8 b, s32 abr, u_long* ot) {
+static u_long* BattleAddScreenFill(u8 r, u8 g, u8 b, s32 abr, OT_TYPE* ot) {
     DR_MODE* drMode = g_BattlePrim;
     POLY_F4* poly;
 
@@ -948,7 +952,7 @@ static u_long* BattleAddScreenFill(u8 r, u8 g, u8 b, s32 abr, u_long* ot) {
     SetPolyF4(poly);
     SetSemiTrans(poly, 1);
     setRGB0(poly, r, g, b);
-    setXY4(poly, 0, 8, 320, 8, 0, 166, 320, 166);
+    setXY4(poly, 0, 8, BATTLE_SCREEN_WIDTH, 8, 0, BATTLE_VIEW_HEIGHT, BATTLE_SCREEN_WIDTH, BATTLE_VIEW_HEIGHT);
     addPrim(ot, poly);
     addPrim(ot, drMode);
     return (u_long*)(poly + 1);
@@ -1160,7 +1164,7 @@ void BattleShowMessage(s32 id, s32 delay, s32 duration, s32 playSound) {
     u8* durationPtr;
     BattleBannerMessage* slot;
 
-    delay += 255;
+    delay += 255; // one less, as it is kept in 8 bits
     durationPtr = &g_BattleMessageQueue[0].duration;
     slot = g_BattleMessageQueue;
     for (; i < LEN(g_BattleMessageQueue); i++) {

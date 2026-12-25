@@ -53,7 +53,7 @@ enum UnitAnimOp {
     ANIM_OP_NOT_SMALL = 0xB3,
     ANIM_OP_FACE_FRONT = 0xB4,
     ANIM_OP_SPARKLE = 0xB5,
-    ANIM_OP_RESUME_ANIM_CAMERA = 0xB6,
+    ANIM_OP_RESUME_ANIM_HOLD_CAMERA = 0xB6,
     ANIM_OP_DIE = 0xB7,
     ANIM_OP_HIDE_DEAD = 0xB8,
     ANIM_OP_CAMERA_SCRIPT = 0xB9,
@@ -64,7 +64,7 @@ enum UnitAnimOp {
     ANIM_OP_SET_TOGGLE = 0xBF,
     ANIM_OP_IDLE = 0xC0,
     ANIM_OP_GOTO_LABEL = 0xC1,
-    ANIM_OP_IMPACT_ACTING = 0xC2,
+    ANIM_OP_IMPACT_DAMAGE = 0xC2,
     ANIM_OP_COLLAPSE = 0xC3,
     ANIM_OP_ESCAPE = 0xC4,
     ANIM_OP_SET_WAIT_FADE = 0xC5,
@@ -152,17 +152,13 @@ static void BattleDelayedMusicFadeTick(void);
 static void BattleRunItemEffect(u8 actor);
 static void BattleLoadActionEffect(u8 actor);
 
-BattleWeaponModel g_BattleWeaponModels[10];
+BattleWeaponModel g_BattleWeaponModels[NUM_BATTLE_ACTOR];
 short g_BattleEffectCursor;
 BattleModel g_BattleModels[NUM_BATTLE_ACTOR];
 u8 g_BattleActingSlot;
 u8 g_BattleCameraHeld;
 BattleEffectSlot g_BattleEffectSlots[100];
-#ifdef RETAIL
-extern u8 g_BattleEnemyMarkerHidden;
-extern u8 g_BattleEnemyMarkerHiddenOnce; // the marker is hidden only once in a battle
-extern s32 g_BattleTransformFiles[];
-#else
+#ifndef RETAIL
 s32 g_BattleTransformFiles[14] = {
     DISC_FILE_SECTORS(ENEMY6_GALL_LZS),
     DISC_FILE_SECTORS(ENEMY6_DEATHGIG_LZS),
@@ -176,19 +172,50 @@ s32 g_BattleTransformFiles[14] = {
 s16 g_BattleGunMuzzleDepths[16] = {
     200, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320,
 };
-u8 g_BattleHurtScript[16] = {206, 194, 0, 244, 1, 243, 238, 205, 194, 0, 246, 244, 1, 243, 238, 0};
-u8 g_BattleKilledScript[8] = {183, 244, 1, 243, 238, 0, 0, 0};
-u8 g_BattleHurtTurnScript[16] = {206, 229, 242, 229, 244, 1, 243, 238, 205, 229, 246, 229, 244, 1, 243, 238};
-u8 g_BattleNoAnimScript[4] = {238, 0, 0, 0};
-u8 g_BattleIdleScript[4] = {0, 238, 0, 0};
-u8 g_BattleAppearScript[8] = {231, 0, 225, 197, 243, 0, 238, 0};
-u8 g_BattleMagicScript[8] = {232, 201, 244, 1, 243, 202, 236, 238};
-u8 g_BattleToBackRowScript[12] = {229, 200, 0, 0, 86, 0, 6, 244, 6, 243, 227, 238};
-u8 g_BattleToFrontRowScript[12] = {229, 200, 0, 0, 170, 255, 6, 244, 6, 243, 227, 238};
-u8 g_BattleCastPillarScript[12] = {252, 3, 237, 230, 234, 12, 13, 14, 4, 250, 229, 238};
-u8 g_BattleSkillPillarScript[12] = {252, 3, 237, 164, 234, 12, 13, 14, 4, 250, 229, 238};
-u8 g_BattleSummonPillarScript[12] = {252, 3, 237, 165, 234, 12, 13, 14, 4, 250, 229, 238};
-u8 g_BattleEffectWaitScript[8] = {0, 224, 244, 25, 243, 250, 229, 238};
+u8 g_BattleHurtScript[16] = {
+    ANIM_OP_PARTY_ONLY, ANIM_OP_IMPACT_DAMAGE, 0, ANIM_OP_SET_WAIT, 1, ANIM_OP_WAIT, ANIM_OP_END,
+    ANIM_OP_PARTY_ONLY_END, ANIM_OP_IMPACT_DAMAGE, 0, ANIM_OP_DIE_IF_KILLED,
+    ANIM_OP_SET_WAIT, 1, ANIM_OP_WAIT, ANIM_OP_END,
+};
+u8 g_BattleKilledScript[8] = {ANIM_OP_DIE, ANIM_OP_SET_WAIT, 1, ANIM_OP_WAIT, ANIM_OP_END};
+u8 g_BattleHurtTurnScript[16] = {
+    ANIM_OP_PARTY_ONLY, ANIM_OP_FACE_ENEMY, ANIM_OP_NOP, ANIM_OP_FACE_ENEMY,
+    ANIM_OP_SET_WAIT, 1, ANIM_OP_WAIT, ANIM_OP_END,
+    ANIM_OP_PARTY_ONLY_END, ANIM_OP_FACE_ENEMY, ANIM_OP_DIE_IF_KILLED, ANIM_OP_FACE_ENEMY,
+    ANIM_OP_SET_WAIT, 1, ANIM_OP_WAIT, ANIM_OP_END,
+};
+u8 g_BattleNoAnimScript[4] = {ANIM_OP_END};
+u8 g_BattleIdleScript[4] = {0, ANIM_OP_END};
+u8 g_BattleAppearScript[8] = {
+    ANIM_OP_SET_VISIBLE, 0, ANIM_OP_FADE_IN, ANIM_OP_SET_WAIT_FADE, ANIM_OP_WAIT, 0, ANIM_OP_END,
+};
+u8 g_BattleMagicScript[8] = {
+    ANIM_OP_LOAD_EFFECT, ANIM_OP_LABEL, ANIM_OP_SET_WAIT, 1, ANIM_OP_WAIT,
+    ANIM_OP_GOTO_LABEL_LOADING, ANIM_OP_RUN_MAGIC, ANIM_OP_END,
+};
+// Six steps of 86 or -86 make BACK_ROW_DISTANCE
+u8 g_BattleToBackRowScript[12] = {
+    ANIM_OP_FACE_ENEMY, ANIM_OP_SLIDE, 0, 0, 86, 0, 6, ANIM_OP_SET_WAIT, 6, ANIM_OP_WAIT, ANIM_OP_SET_HOME, ANIM_OP_END,
+};
+u8 g_BattleToFrontRowScript[12] = {
+    ANIM_OP_FACE_ENEMY, ANIM_OP_SLIDE, 0, 0, 170, 255, 6,
+    ANIM_OP_SET_WAIT, 6, ANIM_OP_WAIT, ANIM_OP_SET_HOME, ANIM_OP_END,
+};
+u8 g_BattleCastPillarScript[12] = {
+    ANIM_OP_FACE_TARGET, 3, ANIM_OP_STEP_FORWARD, ANIM_OP_PILLAR_GROW, ANIM_OP_ACTION_NAME_NOW, 12, 13, 14, 4,
+    ANIM_OP_GO_HOME, ANIM_OP_FACE_ENEMY, ANIM_OP_END,
+};
+u8 g_BattleSkillPillarScript[12] = {
+    ANIM_OP_FACE_TARGET, 3, ANIM_OP_STEP_FORWARD, ANIM_OP_PILLAR_SHRINK, ANIM_OP_ACTION_NAME_NOW, 12, 13, 14, 4,
+    ANIM_OP_GO_HOME, ANIM_OP_FACE_ENEMY, ANIM_OP_END,
+};
+u8 g_BattleSummonPillarScript[12] = {
+    ANIM_OP_FACE_TARGET, 3, ANIM_OP_STEP_FORWARD, ANIM_OP_PILLAR_SPARKS, ANIM_OP_ACTION_NAME_NOW, 12, 13, 14, 4,
+    ANIM_OP_GO_HOME, ANIM_OP_FACE_ENEMY, ANIM_OP_END,
+};
+u8 g_BattleEffectWaitScript[8] = {
+    0, ANIM_OP_PILLAR_BURST, ANIM_OP_SET_WAIT, 25, ANIM_OP_WAIT, ANIM_OP_GO_HOME, ANIM_OP_FACE_ENEMY, ANIM_OP_END,
+};
 u8 g_BattleEscapeSoundPlayed = 0;
 short g_BattleHopHeights[9][8] = {
     {-50, -100, 0, 100, 50},
@@ -1375,7 +1402,7 @@ MagicEntry g_BattleEnemyAttackEntries[] = {
     BattleStartEffectWithModel,
     MAGIC_Magend,
     MAGIC_ToSeki,
-    BattleInitMagicCastEffect,
+    BattleStartSummonByEnemy,
     MAGIC_Carel_5,
 #ifdef RETAIL
     MAGIC_Antlion,
@@ -1621,8 +1648,8 @@ u8 g_BattleEffectToggles[8];
 s32 g_BattleSavedWeaponAnims[NUM_PARTY][NUM_EFFECT_ANIMS];
 
 void BattleGetModelBoneNumAndInitBones(s16* count, u16* data, s16 actor) {
-    g_BattleModels[actor].boneTransforms[0].trans.vx = g_BattleModels[actor].boneTransforms[0].trans.vy =
-        g_BattleModels[actor].boneTransforms[0].trans.vz = 0;
+    g_BattleModels[actor].bones[0].trans.vx = g_BattleModels[actor].bones[0].trans.vy =
+        g_BattleModels[actor].bones[0].trans.vz = 0;
     *count = *data + 1;
     data += 2;
     for (SCRATCH_S32(0) = 0; SCRATCH_S32(0) < *count; SCRATCH_S32(0)++) {
@@ -1641,11 +1668,11 @@ void BattleGetModelBoneNumAndInitBones(s16* count, u16* data, s16 actor) {
         }
         if (SCRATCH_S32(0) != 0) {
             BattleBoneSetParentMatrix(
-                &g_BattleModels[actor].boneTransforms[BONE_ENTRIES(data)[SCRATCH_S32(0)].parent].m,
-                &g_BattleModels[actor].boneTransforms[SCRATCH_S32(0)]);
-            g_BattleModels[actor].boneTransforms[SCRATCH_S32(0)].trans.vx =
-                g_BattleModels[actor].boneTransforms[SCRATCH_S32(0)].trans.vy = 0;
-            g_BattleModels[actor].boneTransforms[SCRATCH_S32(0)].trans.vz =
+                &g_BattleModels[actor].bones[BONE_ENTRIES(data)[SCRATCH_S32(0)].parent].m,
+                &g_BattleModels[actor].bones[SCRATCH_S32(0)]);
+            g_BattleModels[actor].bones[SCRATCH_S32(0)].trans.vx =
+                g_BattleModels[actor].bones[SCRATCH_S32(0)].trans.vy = 0;
+            g_BattleModels[actor].bones[SCRATCH_S32(0)].trans.vz =
                 BONE_ENTRIES(data)[BONE_ENTRIES(data)[SCRATCH_S32(0)].parent].z;
         }
     }
@@ -1681,13 +1708,13 @@ void BattleGetWeaponBoneNumAndInitBones(s16* count, u16* data, s16 actor) {
     }
 }
 
-static s32 BattleModelReadAnimIntoMatrix(s16 actor, s16 numBones, u8* anim) {
+static s32 BattleModelReadAnimFrame(s16 actor, s16 numBones, u8* anim) {
     g_BattleModels[actor].animBitPos = BattleModelReadAnimStream(
-        g_BattleModels[actor].boneTransforms, g_BattleModels[actor].animBitPos, numBones, anim);
+        g_BattleModels[actor].bones, g_BattleModels[actor].animBitPos, numBones, anim);
     return g_BattleModels[actor].animBitPos == 0;
 }
 
-static void BattleWeaponReadAnimIntoMatrix(s16 actor, s16 numBones, u8* anim) {
+static void BattleWeaponReadAnimFrame(s16 actor, s16 numBones, u8* anim) {
     g_BattleWeaponModels[actor].animBitPos = BattleModelReadAnimStream(
         g_BattleWeaponModels[actor].bones, g_BattleWeaponModels[actor].animBitPos, numBones, anim);
 }
@@ -1696,7 +1723,8 @@ static void BattleWeaponReadAnimIntoMatrix(s16 actor, s16 numBones, u8* anim) {
 
 #define READ_S16() BattleUnitAnimScriptReadS16(actor, work->script)
 
-// Runs the script of a unit up to its next animation or wait, then reads the next animation frame.
+// Reads the next frame of a unit's animation. Once the animation is over, its script runs first, up to the next
+// animation. While the script waits (ANIM_OP_WAIT) no frame is read: the unit keeps its pose.
 void BattleExecuteUnitAnimScript(actor, scripts, anims, data)
 s16 actor;
 u8** scripts;
@@ -1797,7 +1825,8 @@ u8* data;
                 g_BattleDetachedSlots[work->a1.slot].textureScript.scriptPos = 0;
                 g_BattleDetachedSlots[work->a1.slot].textureScript.framesLeft = 0;
                 g_BattleActorStates[actor].textureScriptId++;
-                g_BattleDetachedSlots[work->a1.slot].textureScript.scriptId = g_BattleActorStates[actor].textureScriptId;
+                g_BattleDetachedSlots[work->a1.slot].textureScript.scriptId =
+                    g_BattleActorStates[actor].textureScriptId;
                 break;
             }
             case ANIM_OP_PLAY_RANDOM_START:
@@ -1818,7 +1847,7 @@ u8* data;
             case ANIM_OP_SHOW_ENEMY_MARKER:
                 g_BattleEnemyMarkerHidden = 0;
                 break;
-            case ANIM_OP_HIDE_ENEMY_MARKER:
+            case ANIM_OP_HIDE_ENEMY_MARKER: // only once in a battle
                 if (g_BattleEnemyMarkerHiddenOnce == 0) {
                     g_BattleEnemyMarkerHidden = 1;
                     g_BattleEnemyMarkerHiddenOnce = 1;
@@ -1858,6 +1887,7 @@ u8* data;
             case ANIM_OP_TURN_FROM_DEFAULT:
                 g_BattleModels[actor].rootRot.vy = g_BattleModels[actor].defaultRotY;
                 g_BattleModels[actor].rootRot.vy += READ_S16();
+                // bug: without a break the next case turns the unit back at once
             case ANIM_OP_FACE_FRONT:
                 switch (g_BattleSetupType) {
                 case SETUP_BACK_ATTACK:
@@ -1901,8 +1931,8 @@ u8* data;
                     }
                     break;
                 case SETUP_SIDE_ATTACK:
-                case SETUP_PINCER_2:
                 case SETUP_SIDE_ATTACK_2:
+                case SETUP_SIDE_ATTACK_3:
                     if (actor >= START_ENEMY) {
                         if (actor == g_BattleActingSlot) {
                             if (g_BattleModels[g_BattleHitActor].defaultRotY == 0) {
@@ -1983,9 +2013,9 @@ u8* data;
                 if (g_BattleMultiTarget != 0) {
                     switch (g_BattleSetupType) {
                     case SETUP_SIDE_ATTACK:
-                    case SETUP_PINCER_2:
                     case SETUP_SIDE_ATTACK_2:
                     case SETUP_SIDE_ATTACK_3:
+                    case SETUP_SIDE_ATTACK_4:
                         for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
                             if (g_BattleModels[actor].defaultRotY == 0) {
                                 g_BattleModels[i].defaultRotY = 0x800;
@@ -2112,9 +2142,9 @@ u8* data;
                 g_BattleMovementSlots[SCRATCH_S32(3)].slide.framesLeft = SCRATCH_S32(2);
                 switch (g_BattleSetupType) {
                 case SETUP_SIDE_ATTACK:
-                case SETUP_PINCER_2:
                 case SETUP_SIDE_ATTACK_2:
                 case SETUP_SIDE_ATTACK_3:
+                case SETUP_SIDE_ATTACK_4:
                     if (g_BattleModels[actor].defaultRotY == 0) {
                         SCRATCH_S32(4) = SCRATCH_S32(1);
                     } else {
@@ -2195,12 +2225,13 @@ u8* data;
                 SCRATCH_S32(7) = READ_U8();
                 SCRATCH_S32(3) = READ_U8();
                 SCRATCH_S32(4) = READ_U8();
+                // bug: packed like a 15-bit color, but the bytes are full ones and BattleSpawnTrail takes 24 bits
                 SCRATCH_S32(5) = ((u8)SCRATCH_S32(2) << 10) | ((u8)SCRATCH_S32(6) << 5) | (u8)SCRATCH_S32(7);
                 if (SCRATCH_S32(0) == 0xFF) {
                     BattleSpawnTrail(MODEL_ROOT(g_BattleModels[actor]), SCRATCH_S32(1), SCRATCH_S32(5),
                                            SCRATCH_S32(3), SCRATCH_S32(4));
                 } else {
-                    BattleSpawnTrail(&g_BattleModels[actor].boneTransforms[SCRATCH_S32(0)], SCRATCH_S32(1),
+                    BattleSpawnTrail(&g_BattleModels[actor].bones[SCRATCH_S32(0)], SCRATCH_S32(1),
                                            SCRATCH_S32(5), SCRATCH_S32(3), SCRATCH_S32(4));
                 }
                 break;
@@ -2281,7 +2312,7 @@ u8* data;
             case ANIM_OP_GO_HOME:
                 BattleModelGoHome(actor);
                 break;
-            case ANIM_OP_IMPACT_ACTING:
+            case ANIM_OP_IMPACT_DAMAGE:
                 SCRATCH_S32(0) = READ_U8();
                 SCRATCH_S32(1) = BattleEffectRegister(BattleImpactDamageTick);
                 g_BattleEffectSlots[SCRATCH_S32(1)].impact.target = g_BattleHitActor;
@@ -2325,7 +2356,7 @@ u8* data;
                     }
                 }
                 break;
-            case ANIM_OP_PARTY_ONLY:
+            case ANIM_OP_PARTY_ONLY: // the part for the party has its own ANIM_OP_END, its end mark is no command
                 if (actor >= START_ENEMY) {
                     while (READ_U8() != ANIM_OP_PARTY_ONLY_END) {
                     }
@@ -2427,7 +2458,7 @@ u8* data;
             case ANIM_OP_GRAB_UPSIDE_DOWN:
                 g_BattleActorStates[g_BattleTargetActor].flags |= ACTOR_DRAW_LAST;
                 SCRATCH_S32(0) = READ_U8();
-                BattleBoneSetParentMatrix(&g_BattleModels[actor].boneTransforms[SCRATCH_S32(0)],
+                BattleBoneSetParentMatrix(&g_BattleModels[actor].bones[SCRATCH_S32(0)],
                                           MODEL_ROOT(g_BattleModels[g_BattleTargetActor]));
                 g_BattleModels[g_BattleTargetActor].rootTrans.vx = g_BattleModels[g_BattleTargetActor].rootTrans.vy =
                     g_BattleModels[g_BattleTargetActor].rootTrans.vz = g_BattleModels[g_BattleTargetActor].rootRot.vx =
@@ -2438,7 +2469,7 @@ u8* data;
             case ANIM_OP_GRAB:
                 g_BattleActorStates[g_BattleTargetActor].flags |= ACTOR_DRAW_LAST;
                 SCRATCH_S32(0) = READ_U8();
-                BattleBoneSetParentMatrix(&g_BattleModels[actor].boneTransforms[SCRATCH_S32(0)],
+                BattleBoneSetParentMatrix(&g_BattleModels[actor].bones[SCRATCH_S32(0)],
                                           MODEL_ROOT(g_BattleModels[g_BattleTargetActor]));
                 g_BattleModels[g_BattleTargetActor].rootTrans.vx = g_BattleModels[g_BattleTargetActor].rootTrans.vy =
                     g_BattleModels[g_BattleTargetActor].rootTrans.vz = g_BattleModels[g_BattleTargetActor].rootRot.vx =
@@ -2523,7 +2554,7 @@ u8* data;
                 depth = work->a3.depth;
                 BattleSpawnGunFire(
                     g_BattleHitActor, actor,
-                    &g_BattleModels[actor].boneTransforms[g_BattleModels[actor].boneIndices[work->frames]], depth,
+                    &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[work->frames]], depth,
                     work->a1.delay, work->a2.flags);
                 break;
             }
@@ -2572,7 +2603,7 @@ u8* data;
 #ifdef RETAIL
             case ANIM_OP_SET_CLUT_COLOR:
                 work->color = READ_U8();
-                // Units 6 to 9 share the last cluts, eight colors each.
+                // Units 6 to 9 each have half of one of the first two cluts of unit 4.
                 switch (actor) {
                 case 6:
                     SCRATCH_S32(0) = 0;
@@ -2617,7 +2648,7 @@ u8* data;
                 g_BattleActorStates[actor].status = g_BattleData.actors[actor].status;
                 g_BattleModels[actor].rootRot.vy = g_BattleModels[actor].defaultRotY;
                 work->a1.fileIndex = READ_U8();
-                if (work->a1.fileIndex == 0xA) {
+                if (work->a1.fileIndex == 0xA) { // back to Vincent, one file for each kind of gun
                     u8 kind = SysGetPartyPlayerStructureAddressByPartyId(actor)->weapon.weaponModel & 0xF0;
                     work->a2.weaponKind = kind;
                     switch (work->a2.weaponKind) {
@@ -2713,7 +2744,7 @@ u8* data;
                 }
                 work->run = 0;
                 break;
-            case ANIM_OP_RESUME_ANIM_CAMERA:
+            case ANIM_OP_RESUME_ANIM_HOLD_CAMERA:
                 BattleDetachedRegister(BattleHoldCameraTick);
                 g_BattleModels[actor].animClipId = READ_U8();
                 g_BattleModels[actor].animBitPos = 0;
@@ -2770,16 +2801,16 @@ u8* data;
 
 // Reads the current animation frame of a unit and of its weapon, if it has one.
 void BattleReadUnitAnimFrame(s16 actor, s32* anims, u8* data) {
-    g_BattleModels[actor].scriptEnabled = BattleModelReadAnimIntoMatrix(actor, g_BattleModels[actor].numBones,
+    g_BattleModels[actor].scriptEnabled = BattleModelReadAnimFrame(actor, g_BattleModels[actor].numBones,
                                                                         data + anims[g_BattleModels[actor].animClipId]);
     if (actor < START_ENEMY) {
         if (g_BattleModels[actor].deathType & DEATH_TYPE_HAS_WEAPON) {
-            BattleWeaponReadAnimIntoMatrix(actor, g_BattleWeaponModels[actor].numBones,
+            BattleWeaponReadAnimFrame(actor, g_BattleWeaponModels[actor].numBones,
                                            data + anims[g_BattleModels[actor].animClipId + PLAYER_WEAPON_ANIMS]);
         }
     } else {
         if (g_BattleModels[actor].deathType & DEATH_TYPE_HAS_WEAPON) {
-            BattleWeaponReadAnimIntoMatrix(actor, g_BattleWeaponModels[actor].numBones,
+            BattleWeaponReadAnimFrame(actor, g_BattleWeaponModels[actor].numBones,
                                            data + anims[g_BattleModels[actor].animClipId + ENEMY_WEAPON_ANIMS]);
         }
     }
@@ -2817,7 +2848,7 @@ static void BattleHoldCameraTick(void) {
 }
 
 // Starts moving a unit until it stands `distance` away from the edge of its target; `pos` is the
-// target's position or the middle of several. The scratchpad holds what a jump needs besides.
+// target's position or the middle of several. The scratchpad holds what a jump or a hop needs besides.
 void BattleStartModelApproach(s16 actor, u8* script, s16 distance, void (*tick)(void), s16 frames, SVECTOR* pos) {
     s16 angle;
     s16 radius;
@@ -2904,7 +2935,7 @@ static void BattleHitIconTick(void) {
         g_modelScreenPos[g_BattleDetachedSlots[g_BattleDetachedCursor].hitIcon.actor].prevX) {
         g_BattleDetachedSlots[g_BattleDetachedCursor].hitIcon.iconId |= KEYFRAME_MIRROR;
     }
-    BattleSpawnFloatingIcon(g_BattleDetachedSlots[g_BattleDetachedCursor].hitIcon.actor,
+    BattleSpawnKeyframeEffectOnUnit(g_BattleDetachedSlots[g_BattleDetachedCursor].hitIcon.actor,
                             g_BattleDetachedSlots[g_BattleDetachedCursor].hitIcon.iconId);
     g_BattleDetachedSlots[g_BattleDetachedCursor].base.id = -1;
 }
@@ -2912,7 +2943,7 @@ static void BattleHitIconTick(void) {
 void BattleGrenadeEffect(s32 targetMask, s16 actor) {
     BattlePlaySoundAtActor(SFX_GRENADE, actor, 0);
     BattleScheduleTargetImpacts(targetMask, 1, 1);
-    BattleSpawnFloatingIcon(g_BattleHitActor, 0x2C);
+    BattleSpawnKeyframeEffectOnUnit(g_BattleHitActor, 0x2C);
 }
 
 static void BattleDelayedFlashTick(void) {
@@ -3069,7 +3100,7 @@ static void BattleTextureScriptTick(void) {
     }
 }
 
-// Shows the new HP and MP three frames after the hit.
+// Shows the new HP and MP of a party member four frames after the hit.
 static void BattleImpactCommitTick(void) {
     switch (g_BattleDetachedSlots[g_BattleDetachedCursor].impactCommit.state) {
     case 0:
@@ -3086,7 +3117,7 @@ static void BattleImpactCommitTick(void) {
     }
 }
 
-// MBarrier wins when a target is under both barriers.
+// Shows the barrier that halved the damage: MBarrier against magical attacks, Barrier against the others.
 static void BattleStartBarrierFlash(void) {
     if ((g_BattleMBarrierTargetMask >> g_BattleEffectSlots[g_BattleEffectCursor].impact.target) & 1) {
         BattleTriggerMBarrierFlash(g_BattleEffectSlots[g_BattleEffectCursor].impact.target);
@@ -3152,7 +3183,7 @@ void BattleApplyImpactReaction(void) {
     s32 target;
 
     if (g_BattleEffectSlots[g_BattleEffectCursor].impact.sfxId != -1) {
-        if (g_BattleEffectSlots[g_BattleEffectCursor].impact.damage == -1 &&
+        if (g_BattleEffectSlots[g_BattleEffectCursor].impact.damage == DAMAGE_TEXT_MISS &&
             g_BattleEffectSlots[g_BattleEffectCursor].impact.attacker >= START_ENEMY) {
             BattlePlaySoundAtActor(SFX_SWORD_MISS, g_BattleEffectSlots[g_BattleEffectCursor].impact.target, 0);
         } else {
@@ -3443,7 +3474,7 @@ static void BattleModelJumpAcrossTick(void) {
 
 static void BattleDelayedIconTick(void) {
     if (g_BattleDetachedSlots[g_BattleDetachedCursor].delay.framesLeft == 0) {
-        BattleSpawnFloatingIcon(g_BattleDetachedSlots[g_BattleDetachedCursor].delay.actor,
+        BattleSpawnKeyframeEffectOnUnit(g_BattleDetachedSlots[g_BattleDetachedCursor].delay.actor,
                                 g_BattleDetachedSlots[g_BattleDetachedCursor].delay.param);
         g_BattleDetachedSlots[g_BattleDetachedCursor].base.id = -1;
         return;
@@ -3501,7 +3532,7 @@ void BattleSetPlayerEffectAnims(u8 actor, s32* offsets) {
         }
         for (i = 0; i < NUM_EFFECT_ANIMS; i++) {
             g_BattleModelFiles[actor]->animations[EFFECT_ANIMS + PLAYER_WEAPON_ANIMS + i] =
-                (u8*)offsets + offsets[i + 9] - (u8*)g_BattleModelFiles[actor];
+                (u8*)offsets + offsets[NUM_EFFECT_ANIMS + i + 1] - (u8*)g_BattleModelFiles[actor];
         }
     }
 }
@@ -3529,7 +3560,7 @@ void BattleRestorePlayerEffectAnims(actor) u8 actor;
 
 void BattleEffectNop(void) {}
 
-void BattleInitMagicCastEffect(void) {
+void BattleStartSummonByEnemy(void) {
     s32 slot;
     s32 i;
 
@@ -3615,17 +3646,18 @@ void BattleDispatchModelRunMagic(u8 actor) {
         }
         SCRATCH_S32(0) =
             g_BattleLimitEntries[g_BattleModels[actor].attackEffectId](g_BattleCurrentTargetMask, g_BattleActingSlot);
+        // These bring no animations.
         switch (g_BattleModels[actor].attackEffectId) {
         case 0x2D:
         case 0x2E:
         case 0x2F:
         case 0x30:
         case 0x38:
-        case 0x39:
-        case 0x3A:
+        case LIMIT_EFFECT_MOG_DANCE:
+        case LIMIT_EFFECT_TOY_SOLDIER:
         case 0x3B:
         case 0x3C:
-        case 0x3D:
+        case LIMIT_EFFECT_DEATH:
         case 0x3E:
         case 0x3F:
         case 0x40:

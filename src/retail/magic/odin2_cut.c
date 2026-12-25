@@ -125,7 +125,7 @@ void MagicSpawnGhosts(void) {
     if (!g_BattlePaused) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGhost)];
         child->startFrame = effect->frame;
-        BattleComputeRelativeMatrix(&g_MagicView, &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[ODIN_SWORD_BONE].m,
+        BattleComputeRelativeMatrix(&g_MagicView, &g_BattleModels[EFFECT_MODEL_SLOT].bones[ODIN_SWORD_BONE].m,
                                     &g_MagicGhostMatrices[effect->frame]);
         child->matrix = &g_MagicGhostMatrices[effect->frame];
         if (++effect->frame >= GHOST_COUNT) {

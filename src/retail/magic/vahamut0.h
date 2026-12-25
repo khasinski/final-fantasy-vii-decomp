@@ -52,7 +52,7 @@ typedef struct {
 
 // The bone of the summoned Bahamut that the beam comes out of.
 #define VAHAMUT0_MOUTH_BONE 6
-#define VAHAMUT0_MOUTH_MATRIX (g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[VAHAMUT0_MOUTH_BONE].m)
+#define VAHAMUT0_MOUTH_MATRIX (g_BattleModels[EFFECT_MODEL_SLOT].bones[VAHAMUT0_MOUTH_BONE].m)
 
 // A quad of a sprite frame, in units of 32.
 typedef struct {

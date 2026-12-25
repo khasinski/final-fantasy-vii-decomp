@@ -145,7 +145,7 @@ u8 s_TargetStatusFrameSprites[] = {
 #include "battle/TargetStatusFrameSprites.inc"
 };
 s16 g_BattleLimitMessageActive = 0;
-s16 g_BattleLimitMessageUnit = 0;
+s16 g_BattleLimitMessageCharId = 0;
 s16 g_BattleLimitMessageFrames = 0;
 s16 g_BattleBannerActive = 0;
 s16 g_BattleBannerMessageId = 0;
@@ -738,7 +738,8 @@ void BattleMenuSetListClip(u_long* ot, s16 id) {
     g_BattleWidgetDrawEnv.clip.x = g_BattleMenuFrames[id].offsetX + g_BattleMenuFrames[id].x;
     offsetY = g_BattleMenuFrames[id].offsetY;
     y = g_BattleMenuFrames[id].y;
-    g_BattleWidgetDrawEnv.clip.y = g_dbIndex == 0 ? y + offsetY + 409 : offsetY + y + 169;
+    g_BattleWidgetDrawEnv.clip.y =
+        g_dbIndex == 0 ? y + offsetY + BATTLE_MENU_Y(0) + 3 : offsetY + y + BATTLE_MENU_Y(1) + 3;
     g_BattleWidgetDrawEnv.clip.w = g_BattleMenuFrames[id].curW;
     g_BattleWidgetDrawEnv.clip.h = g_BattleMenuFrames[id].curH - 5;
     g_BattleWidgetDrawEnv.tpage = MENU_TPAGE_ABR(2);
@@ -770,7 +771,7 @@ void BattleTargetCursorReset(void) {
     g_TargetCursorSavedY = -256;
 }
 
-// The cursor itself. Only the part of the scene above the menu strip can be drawn on.
+// The cursor itself. It is clipped to the scene: from line 8 of the frame buffer down to the menu strip.
 static void BattleTargetCursorQueueSprite(OT_TYPE* ot, s16 x, s16 y) {
     setSprt(&g_TargetCursorSprts[0]);
     SetSemiTrans(&g_TargetCursorSprts[0], 1);
@@ -935,7 +936,7 @@ s16 y;
     g_TargetCursorRestoreSprts[0].x0 = 0;
     g_TargetCursorRestoreSprts[0].y0 = 0;
     g_TargetCursorRestoreSprts[0].u0 = 2;
-    g_TargetCursorRestoreSprts[0].v0 = g_dbIndex != 0 ? 150 : 166;
+    g_TargetCursorRestoreSprts[0].v0 = g_dbIndex != 0 ? BATTLE_VIEW_HEIGHT - 16 : BATTLE_VIEW_HEIGHT;
     g_TargetCursorRestoreSprts[0].w = TARGET_CURSOR_WIDTH;
     g_TargetCursorRestoreSprts[0].h = TARGET_CURSOR_HEIGHT;
     AddPrim(ot, &g_TargetCursorRestoreSprts[0]);
@@ -1220,7 +1221,7 @@ void BattleDrawScrollbar(OT_TYPE* ot, MenuScrollbar* bar) {
     g_BattlePolyPtr.tile->g0 = 80;
     g_BattlePolyPtr.tile->b0 = 80;
     AddPrim(ot, g_BattlePolyPtr.tile++);
-    BattleSetDrawMode(ot, 0, 1, 0x1F, NULL);
+    BattleSetDrawMode(ot, 0, 1, MENU_TPAGE, NULL);
 }
 
 // Bar with a highlight along its middle line
@@ -1319,42 +1320,42 @@ void BattleDrawString(OT_TYPE* ot, s16 x, s16 y, u8* text, u8 color) {
                 u = *text % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
                 v = *text / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE + FONT_PAGE_V;
                 clut = GetClut(MENU_CLUT_X, color + FONT_CLUT_Y);
-                advance = g_FontWidths[*text + 0xE7];
+                advance = g_FontWidths[*text + FONT_PAGE1_GLYPHS];
                 break;
             case TEXT_FONT_PAGE2:
                 text++;
                 u = *text % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
                 v = *text / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
                 clut = GetClut(MENU_CLUT_X + 16, color + FONT_CLUT_Y);
-                advance = g_FontWidths[*text + 0x1B9];
+                advance = g_FontWidths[*text + FONT_PAGE2_GLYPHS];
                 break;
             case TEXT_FONT_PAGE3:
                 text++;
                 u = *text % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
                 v = *text / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE + FONT_PAGE_V;
                 clut = GetClut(MENU_CLUT_X + 16, color + FONT_CLUT_Y);
-                advance = g_FontWidths[*text + 0x2A0];
+                advance = g_FontWidths[*text + FONT_PAGE3_GLYPHS];
                 break;
             case TEXT_FONT_PAGE4:
                 text++;
                 u = *text % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
                 v = *text / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
                 clut = GetClut(MENU_CLUT_X, color + FONT_CLUT_Y);
-                advance = g_FontWidths[*text + 0x372];
+                advance = g_FontWidths[*text + FONT_PAGE4_GLYPHS];
                 break;
             case TEXT_FONT_PAGE5:
                 text++;
                 u = *text % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
                 v = *text / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
                 clut = GetClut(MENU_CLUT_X + 16, color + FONT_CLUT_Y);
-                advance = g_FontWidths[*text + 0x444];
+                advance = g_FontWidths[*text + FONT_PAGE5_GLYPHS];
                 break;
             default:
                 u = c % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
                 v = c / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
                 clut = GetClut(MENU_CLUT_X, color + FONT_CLUT_Y);
                 if (*text == GLYPH_SPACE) {
-                    advance = g_FontWidths[0xB0];
+                    advance = g_FontWidths[GLYPH_SPACE_WIDTH];
                 } else {
                     advance = g_FontWidths[*text];
                 }
@@ -1438,7 +1439,7 @@ void BattleDraw8widthFont(OT_TYPE* ot, s16 x, s16 y, u8* text, u8 clutRow) {
 
 static void BattleMenuClearBusy(void) { g_BattleMenuBusy = 0; }
 
-// Banner at the top of the screen: the name of an action, a message, or help for the selected entry.
+// Window with the name of an action, a message, or help for the selected entry.
 // The scene's OT is used, so this packs its primitives into the scene's buffer.
 void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) {
     u8 buffer[256];
@@ -1505,15 +1506,15 @@ void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) 
         }
         if (*text == TEXT_FONT_PAGE1) {
             text++;
-            pos += g_FontWidths[*text + 0xE7];
+            pos += g_FontWidths[*text + FONT_PAGE1_GLYPHS];
         } else if (*text == TEXT_FONT_PAGE2) {
             text++;
-            pos += g_FontWidths[*text + 0x1B9];
+            pos += g_FontWidths[*text + FONT_PAGE2_GLYPHS];
         } else if (*text == TEXT_FONT_PAGE3) {
             text++;
-            pos += g_FontWidths[*text + 0x2A0];
+            pos += g_FontWidths[*text + FONT_PAGE3_GLYPHS];
         } else if (*text == GLYPH_SPACE) {
-            pos += g_FontWidths[0xB0];
+            pos += g_FontWidths[GLYPH_SPACE_WIDTH];
         } else {
             pos += g_FontWidths[*text];
         }
@@ -1532,28 +1533,28 @@ void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) 
             u = *text % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
             v = *text / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE + FONT_PAGE_V;
             clut = GetClut(MENU_CLUT_X, color + FONT_CLUT_Y);
-            advance = g_FontWidths[*text + 0xE7];
+            advance = g_FontWidths[*text + FONT_PAGE1_GLYPHS];
             break;
         case TEXT_FONT_PAGE2:
             text++;
             u = *text % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
             v = *text / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
             clut = GetClut(MENU_CLUT_X + 16, color + FONT_CLUT_Y);
-            advance = g_FontWidths[*text + 0x1B9];
+            advance = g_FontWidths[*text + FONT_PAGE2_GLYPHS];
             break;
         case TEXT_FONT_PAGE3:
             text++;
             u = *text % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
             v = *text / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE + FONT_PAGE_V;
             clut = GetClut(MENU_CLUT_X + 16, color + FONT_CLUT_Y);
-            advance = g_FontWidths[*text + 0x2A0];
+            advance = g_FontWidths[*text + FONT_PAGE3_GLYPHS];
             break;
         default:
             u = *text % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
             v = *text / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
             clut = GetClut(MENU_CLUT_X, color + FONT_CLUT_Y);
             if (*text == GLYPH_SPACE) {
-                advance = g_FontWidths[0xB0];
+                advance = g_FontWidths[GLYPH_SPACE_WIDTH];
             } else {
                 advance = g_FontWidths[*text];
             }
@@ -1614,7 +1615,7 @@ void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) 
             break;
         }
         setRECT(&g_BattleBannerTexWindows[1], 0, 0, 256, 256);
-        SetDrawMode((DR_MODE*)g_BattlePrim, 0, 1, 0x3F, &g_BattleBannerTexWindows[1]);
+        SetDrawMode((DR_MODE*)g_BattlePrim, 0, 1, MENU_TPAGE_ABR(1), &g_BattleBannerTexWindows[1]);
         AddPrim(ot, ((DR_MODE*)g_BattlePrim)++);
     }
     w = g_BattleMenuFrames[id].w - 5;
@@ -1632,11 +1633,11 @@ void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) 
         ((TILE*)g_BattlePrim)->b0 = 0;
         AddPrim(ot, ((TILE*)g_BattlePrim)++);
         setRECT(&g_BattleBannerTexWindows[1], 0, 0, 256, 256);
-        SetDrawMode((DR_MODE*)g_BattlePrim, 0, 1, 0x3F, &g_BattleBannerTexWindows[1]);
+        SetDrawMode((DR_MODE*)g_BattlePrim, 0, 1, MENU_TPAGE_ABR(1), &g_BattleBannerTexWindows[1]);
         AddPrim(ot, ((DR_MODE*)g_BattlePrim)++);
     }
     setRECT(&g_BattleBannerTexWindows[1], 0, 0, 256, 256);
-    SetDrawMode((DR_MODE*)g_BattlePrim, 0, 1, 0x3F, &g_BattleBannerTexWindows[1]);
+    SetDrawMode((DR_MODE*)g_BattlePrim, 0, 1, MENU_TPAGE_ABR(1), &g_BattleBannerTexWindows[1]);
     AddPrim(ot, ((DR_MODE*)g_BattlePrim)++);
     if (w < 224) {
         SetPolyGT4((POLY_GT4*)g_BattlePrim);
@@ -1669,7 +1670,7 @@ void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) 
         ((POLY_GT4*)g_BattlePrim)->r3 = 63;
         ((POLY_GT4*)g_BattlePrim)->g3 = 63;
         ((POLY_GT4*)g_BattlePrim)->b3 = 63;
-        ((POLY_GT4*)g_BattlePrim)->tpage = 0x1F;
+        ((POLY_GT4*)g_BattlePrim)->tpage = MENU_TPAGE;
         ((POLY_GT4*)g_BattlePrim)->clut = getClut(MENU_CLUT_X, MENU_CLUT_Y);
         AddPrim(ot, ((POLY_GT4*)g_BattlePrim)++);
     } else {
@@ -1706,7 +1707,7 @@ void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) 
         ((POLY_GT4*)g_BattlePrim)->r3 = bottomShade;
         ((POLY_GT4*)g_BattlePrim)->g3 = bottomShade;
         ((POLY_GT4*)g_BattlePrim)->b3 = bottomShade;
-        ((POLY_GT4*)g_BattlePrim)->tpage = 0x1F;
+        ((POLY_GT4*)g_BattlePrim)->tpage = MENU_TPAGE;
         ((POLY_GT4*)g_BattlePrim)->clut = getClut(MENU_CLUT_X, MENU_CLUT_Y);
         AddPrim(ot, ((POLY_GT4*)g_BattlePrim)++);
         SetPolyGT4((POLY_GT4*)g_BattlePrim);
@@ -1739,12 +1740,12 @@ void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) 
         ((POLY_GT4*)g_BattlePrim)->r3 = 64;
         ((POLY_GT4*)g_BattlePrim)->g3 = 64;
         ((POLY_GT4*)g_BattlePrim)->b3 = 64;
-        ((POLY_GT4*)g_BattlePrim)->tpage = 0x1F;
+        ((POLY_GT4*)g_BattlePrim)->tpage = MENU_TPAGE;
         ((POLY_GT4*)g_BattlePrim)->clut = getClut(MENU_CLUT_X, MENU_CLUT_Y);
         AddPrim(ot, ((POLY_GT4*)g_BattlePrim)++);
     }
     setRECT(&g_BattleBannerTexWindows[0], 96, 224, 32, 32); // window background tile
-    SetDrawMode((DR_MODE*)g_BattlePrim, 0, 1, 0x1F, &g_BattleBannerTexWindows[0]);
+    SetDrawMode((DR_MODE*)g_BattlePrim, 0, 1, MENU_TPAGE, &g_BattleBannerTexWindows[0]);
     AddPrim(ot, ((DR_MODE*)g_BattlePrim)++);
 }
 
@@ -1812,7 +1813,7 @@ static void BattleMenuDrawFrameShade(OT_TYPE* ot, s16 id) {
 
 static void BattleBannerSetLimitReady(s16 charId) {
     g_BattleLimitMessageActive = 1;
-    g_BattleLimitMessageUnit = charId;
+    g_BattleLimitMessageCharId = charId;
     g_BattleLimitMessageFrames = 32;
 }
 
@@ -1836,7 +1837,7 @@ void BattleBannerUpdate(OT_TYPE* ot) {
 
     if (g_BattleLimitMessageActive) {
         g_BattleBannerText =
-            SysKernGetString(STRING_BATTLE_MESSAGE, g_BattleLimitMessageUnit + BATTLE_TEXT_LIMIT_READY);
+            SysKernGetString(STRING_BATTLE_MESSAGE, g_BattleLimitMessageCharId + BATTLE_TEXT_LIMIT_READY);
         BattleBannerDraw(ot, WIDGET_HELP, 0, 0, 0);
         if (--g_BattleLimitMessageFrames == 0) {
             g_BattleLimitMessageActive = 0;
@@ -1860,6 +1861,7 @@ void BattleBannerUpdate(OT_TYPE* ot) {
                                              g_BattleMenuTables[g_BattleMenuPartySlot].command.row]
                                 .id);
         break;
+    // the texts of Change and Guard are in the kernel in the opposite order to their commands
     case WIDGET_CHANGE:
         if (g_BattleWidgetState[WIDGET_CHANGE] == WIDGET_STATE_OPEN) {
             g_BattleBannerText = SysKernGetDescription(STRING_COMMAND, CMD_DEFEND);
@@ -1975,7 +1977,7 @@ static void BattleMenuDrawWidgetContents(OT_TYPE* ot, s16 id) {
     case WIDGET_SUMMON:
         BattleMenuDrawSummons(ot);
         break;
-    case WIDGET_CHANGE:
+    case WIDGET_CHANGE: // the texts of Change and Guard have each other's command ids
         BattleSetTextLength(8);
         BattleDrawString(ot, 8, 7, SysKernGetString(STRING_COMMAND, CMD_DEFEND), 7);
         break;
@@ -2011,7 +2013,7 @@ static void BattleMenuSetWidgetClip(OT_TYPE* ot, s16 id) {
     g_BattleWidgetDrawEnv.clip.x = g_BattleMenuFrames[id].offsetX + g_BattleMenuFrames[id].x;
     offsetY = g_BattleMenuFrames[id].offsetY;
     y = g_BattleMenuFrames[id].y;
-    g_BattleWidgetDrawEnv.clip.y = g_dbIndex == 0 ? y + offsetY + 406 : offsetY + y + 166;
+    g_BattleWidgetDrawEnv.clip.y = g_dbIndex == 0 ? y + offsetY + BATTLE_MENU_Y(0) : offsetY + y + BATTLE_MENU_Y(1);
     g_BattleWidgetDrawEnv.clip.w = g_BattleMenuFrames[id].curW;
     if (id != WIDGET_STATUS || (g_Pad0Keys & PAD_SQUARE)) {
         g_BattleWidgetDrawEnv.clip.h = g_BattleMenuFrames[id].curH;
@@ -2042,7 +2044,7 @@ static void BattleMenuDrawFrameWindows(OT_TYPE* ot, s16 id) {
     s32 bottomShade;
 
     setRECT(&texWindow, 0, 0, 256, 256);
-    BattleSetDrawMode(ot, 0, 1, GetTPage(0, 1, 960, 256), &texWindow);
+    BattleSetDrawMode(ot, 0, 1, GetTPage(0, 1, MENU_TPAGE_X, MENU_TPAGE_Y), &texWindow);
     for (i = 0; i < g_BattleMenuFrames[id].boxCount; i++) {
         w = BOX.right - BOX.left + 1;
         h = BOX.bottom - BOX.top + 1;
@@ -2076,7 +2078,7 @@ static void BattleMenuDrawFrameWindows(OT_TYPE* ot, s16 id) {
             g_BattlePolyPtr.polygt4->r3 = 63;
             g_BattlePolyPtr.polygt4->g3 = 63;
             g_BattlePolyPtr.polygt4->b3 = 63;
-            g_BattlePolyPtr.polygt4->tpage = GetTPage(0, 0, 960, 256);
+            g_BattlePolyPtr.polygt4->tpage = GetTPage(0, 0, MENU_TPAGE_X, MENU_TPAGE_Y);
             g_BattlePolyPtr.polygt4->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y);
             AddPrim(ot, g_BattlePolyPtr.polygt4);
             g_BattlePolyPtr.polygt4++;
@@ -2112,7 +2114,7 @@ static void BattleMenuDrawFrameWindows(OT_TYPE* ot, s16 id) {
             g_BattlePolyPtr.polygt4->r3 = bottomShade;
             g_BattlePolyPtr.polygt4->g3 = bottomShade;
             g_BattlePolyPtr.polygt4->b3 = bottomShade;
-            g_BattlePolyPtr.polygt4->tpage = GetTPage(0, 0, 960, 256);
+            g_BattlePolyPtr.polygt4->tpage = GetTPage(0, 0, MENU_TPAGE_X, MENU_TPAGE_Y);
             g_BattlePolyPtr.polygt4->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y);
             AddPrim(ot, g_BattlePolyPtr.polygt4);
             g_BattlePolyPtr.polygt4++;
@@ -2145,14 +2147,14 @@ static void BattleMenuDrawFrameWindows(OT_TYPE* ot, s16 id) {
             g_BattlePolyPtr.polygt4->r3 = 63;
             g_BattlePolyPtr.polygt4->g3 = 63;
             g_BattlePolyPtr.polygt4->b3 = 63;
-            g_BattlePolyPtr.polygt4->tpage = GetTPage(0, 0, 960, 256);
+            g_BattlePolyPtr.polygt4->tpage = GetTPage(0, 0, MENU_TPAGE_X, MENU_TPAGE_Y);
             g_BattlePolyPtr.polygt4->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y);
             AddPrim(ot, g_BattlePolyPtr.polygt4);
             g_BattlePolyPtr.polygt4++;
         }
     }
     setRECT(&texWindow, 96, 224, 32, 32);
-    BattleSetDrawMode(ot, 0, 1, GetTPage(0, 1, 960, 256), &texWindow);
+    BattleSetDrawMode(ot, 0, 1, GetTPage(0, 1, MENU_TPAGE_X, MENU_TPAGE_Y), &texWindow);
 }
 
 static void BattleMenuDrawFrameSprites(OT_TYPE* ot, s16 id) {
@@ -2219,8 +2221,8 @@ void BattleMenuDrawActiveWidgets(OT_TYPE* ot) {
     for (i = 0; i < NUM_WIDGETS; i++) {
         if (i == WIDGET_STATUS || (g_BattleWidgetState[i] != WIDGET_STATE_CLOSED && !(g_Pad0Keys & PAD_SQUARE))) {
             if (g_BattleWidgetState[i] != WIDGET_STATE_CLOSED) {
-                g_MenuTexturePageX = 960;
-                g_MenuTexturePageY = 256;
+                g_MenuTexturePageX = MENU_TPAGE_X;
+                g_MenuTexturePageY = MENU_TPAGE_Y;
                 BattleMenuQueueWidget(ot, i);
             }
         }
@@ -2320,6 +2322,7 @@ void BattleMenuManipulateUpdate(void) {
                     g_BattleTargetReturnWidget = WIDGET_MANIPULATE;
                     g_BattleMenuModalWidgetId = WIDGET_STATUS;
                     g_BattleTargetCountActive = 0;
+                    // BUG: the place is worked out as in the command window, not as in this list
                     g_BattleMenuTargetFlags =
                         attacks[table->rowOffset * 2 + (table->column * 4 + table->row)].targetFlags;
                     if (g_BattleMenuTargetFlags & TARGET_MULTIPLE_DEFAULT) {
@@ -2996,7 +2999,7 @@ void BattleMenuLimitUpdate(void) {
 
 void BattleMenuLimitClose(void) {}
 
-// The status window rolls down slowly at the start of the battle, the others pop open in five frames.
+// Windows open from their middle: the status window by one line a frame, the others in five or six frames.
 static void BattleMenuWidgetGrow(s16 id) {
     if (id == WIDGET_STATUS) {
         g_BattleMenuFrames[id].curH++;
@@ -3281,7 +3284,7 @@ static void BattleMenuUpdateTarget(void) {
 }
 
 // Closes the menu and queues the action that has been put together.
-// Original function omits return; non-void return type is required for matching.
+// It returns nothing, though it is not void.
 static s32 BattleMenuConfirmAction(void) {
     s32 unit;
 

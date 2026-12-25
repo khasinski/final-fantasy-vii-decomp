@@ -66,8 +66,8 @@ void MagicUpdateDeathTrail(s32 swinging) {
     s32 step;
     s32 total;
 
-    MagicGetBonePoint(&g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[DEATH_BLADE_BONE].m, &g_MagicDeathGrip, &grip);
-    MagicGetBonePoint(&g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[DEATH_BLADE_BONE].m, &g_MagicDeathTip, &tip);
+    MagicGetBonePoint(&g_BattleModels[EFFECT_MODEL_SLOT].bones[DEATH_BLADE_BONE].m, &g_MagicDeathGrip, &grip);
+    MagicGetBonePoint(&g_BattleModels[EFFECT_MODEL_SLOT].bones[DEATH_BLADE_BONE].m, &g_MagicDeathTip, &tip);
     if (swinging) {
         write = g_MagicDeathBladeWrite;
         read = g_MagicDeathBladeRead;
@@ -125,7 +125,7 @@ void MagicUpdateDeathFan(s32 swinging) {
     s32 i;
     s32 j; // also how far a color is on its way to the next
 
-    MagicGetBonePoint(&g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[DEATH_BLADE_BONE].m, &g_MagicDeathGrip, &grip);
+    MagicGetBonePoint(&g_BattleModels[EFFECT_MODEL_SLOT].bones[DEATH_BLADE_BONE].m, &g_MagicDeathGrip, &grip);
     trail->direction.vx = grip.vx - g_MagicDeathPos.vx;
     trail->direction.vy = 0;
     trail->direction.vz = grip.vz - g_MagicDeathPos.vz;

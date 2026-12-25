@@ -10929,7 +10929,7 @@
             "BattleGetPartPosition": "0x800d3994",
             "BattleSpawnKeyframeEffect": "0x800d4c08",
             "g_BattleModels": "0x80151ce0",
-            "BattleSpawnFloatingIconScaled": "0x800d4cbc"
+            "BattleSpawnKeyframeEffectOnUnitScaled": "0x800d4cbc"
           },
           "functions": {
             "BattleKeyframeParticleTick": [
@@ -10948,15 +10948,15 @@
               3788,
               180
             ],
-            "BattleSpawnFloatingIconScaled": [
+            "BattleSpawnKeyframeEffectOnUnitScaled": [
               3968,
               144
             ],
-            "BattleSpawnFloatingIcon": [
+            "BattleSpawnKeyframeEffectOnUnit": [
               4112,
               32
             ],
-            "BattleSpawnFloatingIconAt": [
+            "BattleSpawnKeyframeEffectAt": [
               4144,
               36
             ]
@@ -11581,12 +11581,12 @@
             "ratan2": "0x8003ca54",
             "rcos": "0x80039978",
             "rsin": "0x800398ac",
-            "BattleModelReadAnimIntoMatrix": "0x800c7b60",
-            "BattleWeaponReadAnimIntoMatrix": "0x800c7be8",
+            "BattleModelReadAnimFrame": "0x800c7b60",
+            "BattleWeaponReadAnimFrame": "0x800c7be8",
             "g_BattleDetachedCursor": "0x801594d0",
             "g_BattleWaitFlags": "0x800fa1a0",
             "BattleSpawnPillar": "0x800d7178",
-            "BattleSpawnFloatingIcon": "0x800d4d4c",
+            "BattleSpawnKeyframeEffectOnUnit": "0x800d4d4c",
             "g_modelScreenPos": "0x80151af8",
             "BattleAddScreenFlash": "0x800c4fc8",
             "g_BattlePrim": "0x80164070",
@@ -11628,11 +11628,11 @@
               604,
               572
             ],
-            "BattleModelReadAnimIntoMatrix": [
+            "BattleModelReadAnimFrame": [
               1176,
               136
             ],
-            "BattleWeaponReadAnimIntoMatrix": [
+            "BattleWeaponReadAnimFrame": [
               1312,
               100
             ],
@@ -11792,7 +11792,7 @@
               37640,
               116
             ],
-            "BattleInitMagicCastEffect": [
+            "BattleStartSummonByEnemy": [
               37764,
               136
             ],
@@ -36090,7 +36090,7 @@
         ],
         "symbols": {
           "BattleGrenadeEffect": "0x800cdf6c",
-          "BattleInitMagicCastEffect": "0x800d0a4c",
+          "BattleStartSummonByEnemy": "0x800d0a4c",
           "BattleStartEffectWithModel": "0x800c6cb8",
           "MAGIC_Aeroga": "0x801b0000",
           "MAGIC_Almighty": "0x801b0000",
@@ -37942,7 +37942,7 @@
           "BattleActionSetWeaponTargets": "0x800a8d18",
           "BattleActionShowMessage": "0x800a795c",
           "BattleActionTargetSelf": "0x800a79a8",
-          "BattleActionType05": "0x800a7784",
+          "BattleActionDefend": "0x800a7784",
           "BattleActionUseItem": "0x800a73f8",
           "BattleActionWaitMessages": "0x800a4af4",
           "BattleSetTmpDmgAsKillCount": "0x800ae318",
@@ -37971,7 +37971,7 @@
           "BattlePostRemoveConfuseBerserk": "0x800af1d4",
           "BattlePostRemoveDeath": "0x800aef68",
           "BattlePostRemoveIncapacity": "0x800af320",
-          "BattlePostResetPose": "0x800af63c",
+          "BattlePostShowStatus": "0x800af63c",
           "BattleQueueCurrentActionEffect": "0x800a8424",
           "BattleReceiveItem": "0x800a6720",
           "BattleRemovePlayersFromBattle": "0x800a6e9c",
@@ -38012,7 +38012,7 @@
           "BattleUnitClearStatusTimer": "0x800aeb80",
           "BattleUnitCloseCommandMenu": "0x800a6590",
           "BattleUnitClrDisabledTurn": "0x800a6834",
-          "BattleUnitEnableBerserkToad": "0x800a67b8",
+          "BattleUnitSetDisabledTurn": "0x800a67b8",
           "BattleUnitFlushEnemyTurnMasks": "0x800a6ac4",
           "BattleUnitInitStatusTimer": "0x800aeb20",
           "BattleUnitMarkSensed": "0x800a7090",
@@ -38022,7 +38022,7 @@
           "BattleUnitResetAtbGauge": "0x800a653c",
           "BattleUnitResetTurn": "0x800a6748",
           "BattleUnitSetBacklogState": "0x800a6798",
-          "BattleUnitSetCtrlState": "0x800a66a4",
+          "BattleUnitResetAtbLimitTurn": "0x800a66a4",
           "BattleUnitSetHpChangeRate": "0x800af3ac",
           "BattleUnitSetManipulated": "0x800a6858",
           "BattleUnitSetMenuMaxHpMp": "0x800a7130",

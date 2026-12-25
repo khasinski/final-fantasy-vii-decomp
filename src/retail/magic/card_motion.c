@@ -159,9 +159,9 @@ void MagicCardStrike(void) {
         if (effect->frame == STRIKE_HIT_FRAME) {
             pan = BattlePositionToStereoPan(&effect->pos);
             if (pan > AKAO_PAN_CENTER) {
-                BattleSpawnFloatingIcon(g_MagicFirstTarget, 0x118);
+                BattleSpawnKeyframeEffectOnUnit(g_MagicFirstTarget, 0x118);
             } else {
-                BattleSpawnFloatingIcon(g_MagicFirstTarget, 0x18);
+                BattleSpawnKeyframeEffectOnUnit(g_MagicFirstTarget, 0x18);
             }
             BattleAkaoCommand(AKAO_PLAY_SOUND, pan, 0x1D8);
         }

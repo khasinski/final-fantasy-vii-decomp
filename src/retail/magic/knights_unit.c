@@ -11,7 +11,7 @@ void* MagicAddUnitPrims(s32 actor, u_long* ot, s32 shift, void* prim) {
     if (model->specialFlags & BATTLE_MODEL_LOADED) {
         for (i = 0; i < model->numBones; i++) {
             if (model->boneModels[i] != NULL) {
-                matrix = &model->boneTransforms[i].m;
+                matrix = &model->bones[i].m;
                 SetRotMatrix(matrix);
                 SetTransMatrix(matrix);
                 desc.model = model->boneModels[i];

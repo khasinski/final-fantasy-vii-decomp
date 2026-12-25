@@ -3,7 +3,7 @@
 
 #define GUN_Z -4500
 #define LIFT_RADIUS 3000
-#define ENEMY_BONES g_BattleModels[START_ENEMY].boneTransforms
+#define ENEMY_BONES g_BattleModels[START_ENEMY].bones
 
 void MagicUpdateSplinters(void);
 void MagicUpdateVolley(void);

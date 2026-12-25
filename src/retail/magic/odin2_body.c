@@ -21,7 +21,7 @@ void* MagicAddUnitPrims(s32 actor, u_long* ot, s32 shift, void* prim) {
 
     for (i = 0; i < model->numBones; i++) {
         if (model->boneModels[i] != NULL) {
-            matrix = &model->boneTransforms[i].m;
+            matrix = &model->bones[i].m;
             SetRotMatrix(matrix);
             SetTransMatrix(matrix);
             desc.model = model->boneModels[i];
@@ -55,7 +55,7 @@ void MagicDrawUnitPicture(s32 actor, RECT* rect, SVECTOR* place) {
     SetDrawOffset(&g_MagicPictureDrawOffset, g_MagicPictureOffset);
     AddPrim(&g_MagicPictureOt[PICTURE_OT_SIZE - 2], &g_MagicPictureDrawOffset);
     ReadGeomOffset(&offsetX, &offsetY);
-    matrix = &g_BattleModels[actor].boneTransforms[FIRST_BONE(actor)].m;
+    matrix = &g_BattleModels[actor].bones[FIRST_BONE(actor)].m;
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     place->vz = RotTransPers(&g_MagicPictureCenter, (long*)&place->vx, &p, &flag);

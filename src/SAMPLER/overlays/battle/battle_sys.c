@@ -71,8 +71,8 @@ void BattleEndPause(void) {
 
 #define FINISHED_DB (g_dbIndex == 0 ? &g_db[1] : &g_db[0])
 
-// Called on every VSync. When the battle has finished a frame, shows it and starts drawing it. The menu
-// is redrawn every time: BreakDraw stops the GPU so the menu can go ahead of the scene.
+// Called on every VSync. When the battle has finished a frame, starts drawing it and shows the one before. The
+// menu is redrawn every time: BreakDraw stops the GPU so the menu can go ahead of the scene.
 s32 BattleMenuVsyncUpdate(void) {
     s32 brk;
 

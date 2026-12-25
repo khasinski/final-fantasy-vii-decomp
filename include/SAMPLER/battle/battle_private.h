@@ -187,7 +187,7 @@ typedef struct {
 } BattleKeyframeEffectSlot;
 
 typedef struct {
-    s16 flags;
+    s16 animAndFlags;
     s16 frame;
     SVECTOR pos;
     u8 pad0[6];
@@ -358,7 +358,7 @@ typedef struct {
     s32 last;
     s32 color;
     u8* colorStep;
-    s16 length;
+    s16 tipZ; // of the other end of the edge, seen from the bone
     s16 duration;
     u8 pad[8];
 } BattleTrailSpawnerSlot;
@@ -1041,8 +1041,8 @@ extern s32 g_BattleShadowModel[];
 extern s32 g_BattleCursorModel[];
 extern ColorFade g_BattleStageTint;
 extern u8 g_BattleStageType;
-extern s32 g_BattleStagePolyCount;
-extern s32 g_BattleStageDrawnPolyCount;
+extern s32 g_BattleTrianglesTested;
+extern s32 g_BattleTrianglesDrawn;
 extern SVECTOR g_BattleOrigin;
 extern VECTOR g_BattleCameraUp;
 extern VECTOR g_BattleWorldScale;
@@ -1107,8 +1107,8 @@ enum BattleCameraPositionOp {
     CAM_POS_FOLLOW_UNIT = 0xEB,
     CAM_POS_SET_UNIT = 0xEF,
     CAM_POS_SET_ACTOR = 0xF0,
-    CAM_POS_BEHIND_ACTOR = 0xF2,
-    CAM_POS_BEHIND_FOCUS = 0xF3,
+    CAM_POS_AROUND_ACTOR = 0xF2,
+    CAM_POS_AROUND_FOCUS = 0xF3,
     CAM_POS_WAIT = 0xF4,
     CAM_POS_SET_WAIT = 0xF5,
     CAM_POS_SET_FOCUS = 0xF7,

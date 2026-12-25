@@ -5,7 +5,7 @@
 #define SICKLE_COUNT 6
 #define FOR_EACH_SICKLE for (i = 0; i < SICKLE_COUNT; i++)
 #define SICKLE_DIRECTION (i % 2 == 0 ? 1 : -1)
-#define ICON_SCALE 0x1800
+#define EFFECT_SCALE 0x1800
 #endif
 
 #define CUTS_START 14
@@ -49,7 +49,7 @@ void MagicUpdatePath(void) {
     }
     if (effect->frame == HIT_FRAME) {
         // Original bug, also below: g_BattleHitActor instead of the target, wrong if several units are hit
-        BattleSpawnFloatingIconScaled(g_BattleHitActor, 9, ICON_SCALE);
+        BattleSpawnKeyframeEffectOnUnitScaled(g_BattleHitActor, 9, EFFECT_SCALE);
         BattleQueueTargetImpact(effect->target);
     }
     if (effect->frame >= CUTS_START && effect->frame < HIT_FRAME) {

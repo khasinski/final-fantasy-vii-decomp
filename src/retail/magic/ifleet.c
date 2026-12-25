@@ -798,7 +798,7 @@ void MagicUpdateAttack(void) {
         }
     } else if ((frame -= PAUSE_LENGTH) < BREATHE_LENGTH) {
         BattleComputeRelativeMatrix(&g_BattleWorldView.m,
-                                    &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[MOUTH_BONE].m,
+                                    &g_BattleModels[EFFECT_MODEL_SLOT].bones[MOUTH_BONE].m,
                                     &g_MagicMouthWork->matrix);
         SetRotMatrix(&g_MagicMouthWork->matrix);
         SetTransMatrix(&g_MagicMouthWork->matrix);

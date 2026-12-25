@@ -158,9 +158,9 @@ void MagicUpdateMist(void) {
     for (i = 0; i < 3; i++) {
         particle = MagicAddParticle(MagicDrawMist);
         bone = rand() % g_BattleModels[EFFECT_MODEL_SLOT].numBones;
-        g_MagicMistWork->vector.vx = g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[bone].m.t[0] - g_MagicView.t[0];
-        g_MagicMistWork->vector.vy = g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[bone].m.t[1] - g_MagicView.t[1];
-        g_MagicMistWork->vector.vz = g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[bone].m.t[2] - g_MagicView.t[2];
+        g_MagicMistWork->vector.vx = g_BattleModels[EFFECT_MODEL_SLOT].bones[bone].m.t[0] - g_MagicView.t[0];
+        g_MagicMistWork->vector.vy = g_BattleModels[EFFECT_MODEL_SLOT].bones[bone].m.t[1] - g_MagicView.t[1];
+        g_MagicMistWork->vector.vz = g_BattleModels[EFFECT_MODEL_SLOT].bones[bone].m.t[2] - g_MagicView.t[2];
         ApplyRotMatrix(&g_MagicMistWork->vector, &g_MagicMistWork->out);
         particle->pos.vx = g_MagicMistWork->out.vx + rand() % 400 - 200 - 1000;
         particle->pos.vy = g_MagicMistWork->out.vy + (rand() % 400 - 200);

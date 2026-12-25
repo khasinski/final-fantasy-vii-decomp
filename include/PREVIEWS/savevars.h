@@ -17,6 +17,7 @@
 #define BANK1_KEY_ITEMS 0x40
 #define BANK1_MAGIC_TYPES_SHOWN 75 // bit 0: summon, bit 1: enemy skill
 #define BANK1_COUNTDOWN 95         // the world map sets 1 when it starts one; bit 1: counts up
+#define BANK1_MIXED_FLAGS 0x7A     // bit 0: Ultimate Weapon defeated, 6: enemy markers in battle, 7: Underwater materia
 // What the field scripts and CONDOR tell each other
 #define BANK1_CONDOR_STAGE 0xA9
 #define BANK1_CONDOR_ALLIES 0xAA

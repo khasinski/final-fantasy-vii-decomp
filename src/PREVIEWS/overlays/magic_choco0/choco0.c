@@ -655,8 +655,8 @@ static void Choco0RenderSwirlEyes(void) {
     s32 flag;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    SetRotMatrix(&g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[13].m);
-    SetTransMatrix(&g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[13].m);
+    SetRotMatrix(&g_BattleModels[EFFECT_MODEL_SLOT].bones[13].m);
+    SetTransMatrix(&g_BattleModels[EFFECT_MODEL_SLOT].bones[13].m);
     RotTrans(&choco0_left_eye_offset, (VECTOR*)choco0_left_eye_matrix.t, &flag);
     RotTrans(&choco0_right_eye_offset, (VECTOR*)choco0_right_eye_matrix.t, &flag);
     choco0_swirl_eye_desc.frameIndex = effect->AnimationFrame & 7;

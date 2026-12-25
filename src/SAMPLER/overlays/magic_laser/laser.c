@@ -130,7 +130,7 @@ static void LaserAnimationUpdate(void) {
             offset.vx = 0;
             offset.vz = -230;
             BattleComputeRelativeMatrix(&g_BattleWorldView.m,
-                                        &g_BattleModels[effect->CasterIndex].boneTransforms[MUZZLE_BONE].m, &matrix);
+                                        &g_BattleModels[effect->CasterIndex].bones[MUZZLE_BONE].m, &matrix);
             SetRotMatrix(&matrix);
             SetTransMatrix(&matrix);
             RotTrans(&offset, &muzzle, &flag);

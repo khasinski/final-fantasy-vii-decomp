@@ -156,7 +156,7 @@ void MagicUpdateDive(void) {
         event->target = effect->target;
         event->u.hit = effect->hit;
         effect->velocity.vy = -210; // not read
-        BattleSpawnFloatingIconScaled(effect->target, 0x23, 0x1000);
+        BattleSpawnKeyframeEffectOnUnitScaled(effect->target, 0x23, 0x1000);
         BattlePlaySoundAtActor(SFX_SPEAR_CRIT, effect->caster, 0);
     }
     if (effect->frame == BURST_FRAME) {

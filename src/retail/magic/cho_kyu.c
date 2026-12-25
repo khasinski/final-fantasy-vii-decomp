@@ -82,7 +82,7 @@ void MagicDrawShot(void) {
         offset.vy = rsin(g_MagicShotAngle) * 1200 >> 12;
         offset.vz = 0;
         RotTransSV(&offset, &offset, &flag);
-        BattleSpawnFloatingIconAt(&offset, 0x44, 0);
+        BattleSpawnKeyframeEffectAt(&offset, 0x44, 0);
         if (!(effect->frame & 1)) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHalo)];
             child->pos.vx = effect->pos.vx;

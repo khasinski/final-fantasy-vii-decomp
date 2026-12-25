@@ -61,12 +61,12 @@ void MagicDrawSummonInFront(void) {
 
     ClearOTagR(ot, OT_LENGTH);
     for (i = 0; i < model->numBones; i++) {
-        bone = &model->boneTransforms[i];
+        bone = &model->bones[i];
         RotMatrixYXZ(&bone->rot, g_MagicBoneWork);
-        g_MagicBoneWork->t[0] = model->boneTransforms[i].trans.vx;
-        g_MagicBoneWork->t[1] = model->boneTransforms[i].trans.vy;
-        g_MagicBoneWork->t[2] = model->boneTransforms[i].trans.vz;
-        CompMatrix(model->boneTransforms[i].parentMatrix, g_MagicBoneWork, &bone->m);
+        g_MagicBoneWork->t[0] = model->bones[i].trans.vx;
+        g_MagicBoneWork->t[1] = model->bones[i].trans.vy;
+        g_MagicBoneWork->t[2] = model->bones[i].trans.vz;
+        CompMatrix(model->bones[i].parentMatrix, g_MagicBoneWork, &bone->m);
         SetRotMatrix(&bone->m);
         SetTransMatrix(&bone->m);
         g_MagicBoneDesc.model = model->boneModels[i];
@@ -131,7 +131,7 @@ void MagicFlySummonPast(void) {
     if (!g_BattlePaused) {
         effect->frame++;
         g_MagicPassAnimPos =
-            BattleModelReadAnimStream(model->boneTransforms, g_MagicPassAnimPos, model->numBones, g_MagicPassAnim);
+            BattleModelReadAnimStream(model->bones, g_MagicPassAnimPos, model->numBones, g_MagicPassAnim);
     }
 }
 

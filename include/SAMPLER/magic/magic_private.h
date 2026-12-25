@@ -28,8 +28,8 @@ typedef struct {
 void BattlePlaySoundCentered(u16 soundId);
 // Draws one part of a battle model. fade is the depth cue factor (0: none),
 // clut is added to the CLUT of every textured face. Without a flag the fade
-// acts on the shaded faces only; MODEL_NO_DEPTH_CUE, contrary to its name, makes
-// it act on the textured ones too. The numbers of triangles read and drawn (two
+// acts on the shaded faces only; MODEL_CUE_TEXTURED makes it act on the textured
+// ones too. The numbers of triangles read and drawn (two
 // for a quad) are added to *faceCount and *drawnCount unless faceCount is NULL.
 void* BattleModelAddPrims(void* model, u_long** ot, s32 otLen, void* prim, s32 flags, s32 fade, s32 clut,
                           s32* faceCount, s32* drawnCount);

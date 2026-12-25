@@ -102,6 +102,7 @@ void BattleCallbacksReset(void) {
     s32 i;
 
 #ifdef VERSION_SAMPLER
+    // BUG: g_BattleDetachedCount keeps its value
     g_BattleMovementCount = g_BattleEffectCount = 0;
 #else
     g_BattleEffectCount = g_BattleMovementCount = g_BattleDetachedCount = 0;

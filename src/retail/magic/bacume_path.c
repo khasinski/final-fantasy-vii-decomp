@@ -66,7 +66,7 @@ void MagicUpdatePath(void) {
         }
     }
     if (effect->frame == HIT_FRAME) {
-        BattleSpawnFloatingIconScaled(effect->target, 0x31, 0x4000);
+        BattleSpawnKeyframeEffectOnUnitScaled(effect->target, 0x31, 0x4000);
         BattleQueueTargetImpact(effect->target);
     }
     if (++effect->frame >= PATH_FRAMES && trails == 0) {

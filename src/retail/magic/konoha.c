@@ -128,7 +128,7 @@ void MagicUpdateAttack(void) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
-                BattleSpawnFloatingIconScaled(i, 0x27, 0x1800);
+                BattleSpawnKeyframeEffectOnUnitScaled(i, 0x27, 0x1800);
             }
         }
     }

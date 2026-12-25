@@ -132,7 +132,7 @@ void MagicUpdateRoll(void) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x88);
     }
     if (effect->frame >= 0 && effect->frame < 58) {
-        BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].boneTransforms[2].m,
+        BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].bones[2].m,
                                     &g_MagicScratch->matrix);
         SetRotMatrix(&g_MagicScratch->matrix);
         SetTransMatrix(&g_MagicScratch->matrix);

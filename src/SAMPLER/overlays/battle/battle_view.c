@@ -136,6 +136,7 @@ static void BattleCopyMatrix(MATRIX* dst, MATRIX* src) {
 }
 
 // Hangs a sheet under its parent, at the parent's origin.
+// BUG: BattleBackdropInit has no parent for it, so the child is written through a NULL pointer.
 void BattleTileSheetLink(BattleTileSheet* parent, BattleTileSheet* sheet) {
     parent->child = sheet;
     sheet->parent = parent;
@@ -216,7 +217,7 @@ void BattleLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up) {
     m->t[2] = -m->t[2];
 }
 
-// BattleLookAt with the eye's position left as it is.
+// BattleLookAt without the last step: the translation is the rotated position of the eye and not its negative.
 void BattleLookAtNoNegate(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up) {
     VECTOR d;
     VECTOR x;
@@ -306,6 +307,7 @@ void BattleTileSheetSetSize(u16* layout, BattleTileSheet* sheet) {
 #define TILE_SEMI_TRANS 4
 
 // Each tile of the layout is a word of flags and the u, v of its texture.
+// The loops have rows and columns swapped, which makes no difference: only the number of tiles counts.
 void BattleTileSheetInitPolys(u16* layout, POLY_FT4* poly, BattleTileSheet* sheet) {
     u16* tile = layout + 4;
     s32 x, y;

@@ -55,7 +55,7 @@ void BattleScreenFlashTick(void) {
             }
         }
     }
-    grey = ((u8*)&slot->level)[1];
+    grey = slot->level >> 8;
     g_BattlePrim = BattleAddScreenFlash(grey, grey, grey);
 }
 
@@ -93,7 +93,7 @@ static void BattleStageFadeTick(void) {
     }
 }
 
-// Fades the stage to `target` over `frames` frames.
+// Fades the stage to `target` over `frames` frames. Does nothing while another fade runs.
 void BattleStartStageFade(s32 target, s32 frames) {
     BattleStageRampSlot* slot;
     s32 level;
@@ -124,14 +124,14 @@ void BattleAnimationUpdate(void) {
                 slot->TargetCursor = target;
             }
             slot->Callback(slot->TargetCursor, slot->CallbackArg);
-            slot->TargetCursor = (u16)slot->TargetCursor + 1;
+            slot->TargetCursor++;
             if (slot->TargetMask < (1 << slot->TargetCursor)) {
                 slot->TargetCursor = -1;
                 return;
             }
         } while (slot->FrameStep == 0); // 0 fans out to every target at once
     }
-    slot->FrameCounter = (u16)slot->FrameCounter + 1;
+    slot->FrameCounter++;
     if (slot->FrameCounter >= slot->FrameStep) {
         slot->FrameCounter = 0;
     }
@@ -196,9 +196,9 @@ s32 BattleGetTargetRadius(s32 target) {
 
 // Sends a sound command with up to five parameters; the command decides how many are copied.
 void BattleAkaoCommand(s32 cmdId, ...) {
-    void** args = (void**)&cmdId;
-    u32* dst = (u32*)cmdId;
-    u32* src;
+    u_long* args = (u_long*)&cmdId; // the parameters follow it on the stack
+    u_long* dst;
+    u_long* src;
     s32 cmd = *(u16*)args;
     s32 count;
     s32 nExtra;
@@ -220,8 +220,8 @@ void BattleAkaoCommand(s32 cmdId, ...) {
     }
     count = 1;
     if (count <= nExtra) {
-        dst = (u32*)g_AkaoCmd.params;
-        src = (u32*)args + 1;
+        dst = g_AkaoCmd.params;
+        src = args + 1;
         for (; count <= nExtra; count++) {
             *dst++ = *src++;
         }
@@ -349,8 +349,8 @@ void BattleTrailTick(void) {
         SetTransMatrix(&g_BattleWorldView.m);
         otz = RotAverage4(&slot->base, &slot->tip, &next->base, &next->tip, (long*)&quad->x0, (long*)&quad->x1,
                           (long*)&quad->x2, (long*)&quad->x3, &depth, &flag);
-        if (!(flag & 0x60000)) {
-            quad->tag = 0x08000000;
+        if (!(flag & 0x60000)) { // no depth or divide overflow
+            quad->tag = 0x08000000; // the length of a POLY_G4 in words
             *(s32*)&quad->r0 = *(s32*)&quad->r1 = slot->color;
             *(s32*)&quad->r2 = *(s32*)&quad->r3 = next->color;
             AddPrim(&g_cDb->ot[otz >> 2], quad);
@@ -390,7 +390,7 @@ void BattleTrailSpawnerTick(void) {
         edge[0].vx = ((MATRIX*)getScratchAddr(0))->t[0];
         edge[0].vy = ((MATRIX*)getScratchAddr(0))->t[1];
         edge[0].vz = ((MATRIX*)getScratchAddr(0))->t[2];
-        edge[1].vz = slot->length;
+        edge[1].vz = slot->tipZ;
         RotTrans(&edge[1], view, &flag);
         edge[1].vx = view->vx;
         edge[1].vy = view->vy;
@@ -443,7 +443,7 @@ void BattleSpawnTrail(BattleModelSub* bone, s32 length, u32 color, s32 fadeFrame
 
     slot->id = color >> 24;
     slot->matrix = &bone->m;
-    slot->length = -length;
+    slot->tipZ = -length;
     slot->last = NULL;
     slot->color = (color & 0xFFFFFF) | (TRAIL_PRIM_CODE << 24);
     slot->colorStep = BattleDivideColorChannels(color, fadeFrames);

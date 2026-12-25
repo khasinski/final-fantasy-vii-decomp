@@ -94,7 +94,7 @@ void MagicUpdateSword(void) {
     if (g_BattlePaused) {
         return;
     }
-    BattleComputeRelativeMatrix(&g_MagicView, &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[ODIN_SWORD_BONE].m,
+    BattleComputeRelativeMatrix(&g_MagicView, &g_BattleModels[EFFECT_MODEL_SLOT].bones[ODIN_SWORD_BONE].m,
                                 &g_MagicSwordWork->matrix);
     SetRotMatrix(&g_MagicSwordWork->matrix);
     SetTransMatrix(&g_MagicSwordWork->matrix);
@@ -167,8 +167,8 @@ void MagicUpdateRide(void) {
     if (g_MagicSwordGlows) {
         frame = g_MagicSwordPulse % SWORD_PULSE_FRAMES;
         g_MagicSword.color = ((rsin((frame << 12) / SWORD_PULSE_FRAMES) << 10) >> 12) + 0x400;
-        SetRotMatrix(&g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[ODIN_SWORD_BONE].m);
-        SetTransMatrix(&g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[ODIN_SWORD_BONE].m);
+        SetRotMatrix(&g_BattleModels[EFFECT_MODEL_SLOT].bones[ODIN_SWORD_BONE].m);
+        SetTransMatrix(&g_BattleModels[EFFECT_MODEL_SLOT].bones[ODIN_SWORD_BONE].m);
         SetFarColor(0, 0, 0);
         g_BattlePrim = MagicAddGlowPrims(&g_MagicSword, (u_long*)g_cDb->ot, 12, g_BattlePrim);
     }

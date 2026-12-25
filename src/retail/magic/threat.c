@@ -47,7 +47,7 @@ void MagicUpdateThreat(void) {
         child->scale = 0x2000;
         effect->frame++;
         if (effect->frame >= FLIGHT_FRAMES) {
-            BattleSpawnFloatingIcon(effect->target, 50);
+            BattleSpawnKeyframeEffectOnUnit(effect->target, 50);
             BattleQueueTargetImpact(effect->target);
             effect->startFrame = EFFECT_DONE;
         }

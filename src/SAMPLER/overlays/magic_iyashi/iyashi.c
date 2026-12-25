@@ -95,12 +95,12 @@ static void IyashiRenderGlow(void) {
     s32 frame;
     s32 scale;
 
-    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[iyashi_caster].boneTransforms[HAND_BONE1].m,
+    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[iyashi_caster].bones[HAND_BONE1].m,
                                 &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     RotTrans(&offset, &hand1, &flag);
-    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[iyashi_caster].boneTransforms[HAND_BONE2].m,
+    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[iyashi_caster].bones[HAND_BONE2].m,
                                 &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);

@@ -280,7 +280,7 @@ void BattleGroundGlowTick(void) {
         } else {
             *(u32*)&quad->r0 = 0x2E202020;
         }
-        quad->clut = 0x78C7;
+        quad->clut = EFFECT_CLUT(3);
         quad->tpage = 0x3A;
         *(s16*)&quad->u0 = 0xC000;
         *(s16*)&quad->u1 = 0xC03F;
@@ -332,7 +332,7 @@ void BattleGunFireTick(void) {
     MATRIX facing;
     SVECTOR velocity;
     BattleGunFireSlot* slot;
-    BattleGunFireSlot* child;
+    BattleDetachedSlot* child;
     BattleBounceParticle* particle;
     SVECTOR* pos;
     s32 elapsed;
@@ -344,14 +344,14 @@ void BattleGunFireTick(void) {
             elapsed -= slot->delay;
             if (elapsed < (s16)(slot->flags & ~GUN_FIRE_NO_CASINGS)) {
                 if (!(elapsed & 1)) {
-                    child = &g_BattleDetachedSlots[BattleDetachedRegister(BattleMuzzleFlashTick)].gunFire;
-                    child->actor = slot->actor;
-                    child->target = slot->target;
-                    child->matrix = slot->matrix;
-                    child->depth = slot->depth;
+                    child = &g_BattleDetachedSlots[BattleDetachedRegister(BattleMuzzleFlashTick)];
+                    child->gunFire.actor = slot->actor;
+                    child->gunFire.target = slot->target;
+                    child->gunFire.matrix = slot->matrix;
+                    child->gunFire.depth = slot->depth;
                     if (!(slot->flags & GUN_FIRE_NO_CASINGS)) {
-                        child = &g_BattleDetachedSlots[BattleDetachedRegister(BattleShellCasingTick)].gunFire;
-                        particle = (BattleBounceParticle*)child; // reusing child keeps cc1 register allocation
+                        child = &g_BattleDetachedSlots[BattleDetachedRegister(BattleShellCasingTick)];
+                        particle = &child->bounceParticle;
                         pos = &particle->pos;
                         BattleGetMatrixPosition(slot->matrix, pos);
                         velocity.vx = -60 - (rand() & 0xF);
@@ -386,22 +386,22 @@ void BattleSpawnGunFire(s32 target, s32 actor, BattleModelSub* bone, s16 depth, 
 
 void BattleSpawnGunFireAtMuzzle1(s32 target, s32 actor, s32 delay, s32 flags) {
     BattleSpawnGunFire(target, actor,
-                            &g_BattleModels[actor].boneTransforms[g_BattleModels[actor].boneIndices[6]],
+                            &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[6]],
                             g_BattleModels[actor].muzzleDepths[0], delay, flags);
 }
 
 void BattleSpawnGunFireAtMuzzle2(s32 target, s32 actor, s32 delay, s32 flags) {
     BattleSpawnGunFire(target, actor,
-                            &g_BattleModels[actor].boneTransforms[g_BattleModels[actor].boneIndices[7]],
+                            &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[7]],
                             g_BattleModels[actor].muzzleDepths[1], delay, flags);
 }
 
 void BattleSpawnGunFireAtBothMuzzles(s32 target, s32 actor, s32 delay, s32 flags) {
     BattleSpawnGunFire(target, actor,
-                            &g_BattleModels[actor].boneTransforms[g_BattleModels[actor].boneIndices[6]],
+                            &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[6]],
                             g_BattleModels[actor].muzzleDepths[0], delay, flags);
     BattleSpawnGunFire(target, actor,
-                            &g_BattleModels[actor].boneTransforms[g_BattleModels[actor].boneIndices[7]],
+                            &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[7]],
                             g_BattleModels[actor].muzzleDepths[1], delay, flags);
 }
 
@@ -417,7 +417,7 @@ void BattleKeyframeParticleTick(void) {
     desc->clutBias = p->clutBias;
     *(u32*)&desc->color = 0x2C808080;
     g_BattleParticleMatrix.m[0][0] = g_BattleParticleMatrix.m[1][1] = g_BattleParticleMatrix.m[2][2] = p->scale;
-    anim = p->flags;
+    anim = p->animAndFlags;
     if (anim != 8) {
         m = &g_BattleParticleMatrix;
         desc->frames = g_BattleParticleAnims[anim];
@@ -427,7 +427,7 @@ void BattleKeyframeParticleTick(void) {
         *m = g_BattleParticleMatrix;
         RotMatrixZ(0x200, m);
     }
-    if (p->flags & KEYFRAME_MIRROR) {
+    if (p->animAndFlags & KEYFRAME_MIRROR) {
         m->m[0][0] = -m->m[0][0];
         m->m[0][1] = -m->m[0][1];
         m->m[0][2] = -m->m[0][2];
@@ -440,7 +440,7 @@ void BattleKeyframeParticleTick(void) {
     g_BattlePrim = BattleSpriteAnimAdd(desc, g_cDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
         if (++p->frame >= desc->frames->frameCount) {
-            p->flags = -1;
+            p->animAndFlags = -1;
         }
     }
 }
@@ -451,7 +451,7 @@ void BattleSpawnKeyframeParticle(s8* key, SVECTOR* pos, BattleKeyframeEffectSlot
 
     p = &g_BattleDetachedSlots[BattleDetachedRegister(BattleKeyframeParticleTick)].keyframeParticle;
     p->pos = *pos;
-    p->flags = (*key++ - 1) | parent->flags;
+    p->animAndFlags = (*key++ - 1) | parent->flags;
     if (parent->flags & KEYFRAME_MIRROR) {
         p->offsetX = (-(*key++ << 3) * parent->scale) >> 12;
     } else {
@@ -518,15 +518,17 @@ void BattleSpawnKeyframeEffect(SVECTOR* pos, s32 scriptAndFlags, s32 scale, s32 
     slot->depthBias = depthBias;
 }
 
-void BattleSpawnFloatingIconScaled(s32 actor, s32 iconId, s32 scale) {
+void BattleSpawnKeyframeEffectOnUnitScaled(s32 actor, s32 scriptAndFlags, s32 scale) {
     SVECTOR pos;
 
     BattleGetPartPosition(actor, g_BattleModels[actor].boneIndices[0], &pos);
-    BattleSpawnKeyframeEffect(&pos, iconId, scale, -g_BattleModels[actor].collisionRadius);
+    BattleSpawnKeyframeEffect(&pos, scriptAndFlags, scale, -g_BattleModels[actor].collisionRadius);
 }
 
-void BattleSpawnFloatingIcon(s32 actor, s32 iconId) { BattleSpawnFloatingIconScaled(actor, iconId, FP12_ONE); }
+void BattleSpawnKeyframeEffectOnUnit(s32 actor, s32 scriptAndFlags) {
+    BattleSpawnKeyframeEffectOnUnitScaled(actor, scriptAndFlags, FP12_ONE);
+}
 
-void BattleSpawnFloatingIconAt(SVECTOR* pos, s32 iconId, s32 depthBias) {
-    BattleSpawnKeyframeEffect(pos, iconId, FP12_ONE, depthBias);
+void BattleSpawnKeyframeEffectAt(SVECTOR* pos, s32 scriptAndFlags, s32 depthBias) {
+    BattleSpawnKeyframeEffect(pos, scriptAndFlags, FP12_ONE, depthBias);
 }

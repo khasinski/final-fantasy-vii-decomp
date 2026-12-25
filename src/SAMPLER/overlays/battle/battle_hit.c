@@ -147,7 +147,7 @@ void BattleGunFireTick(void) {
     MATRIX facing;
     SVECTOR velocity;
     BattleGunFireSlot* slot;
-    BattleGunFireSlot* child;
+    BattleDetachedSlot* child;
     BattleBounceParticle* particle;
     SVECTOR* pos;
     s32 elapsed;
@@ -159,13 +159,13 @@ void BattleGunFireTick(void) {
             elapsed -= slot->delay;
             if (elapsed < slot->count) {
                 if (!(elapsed & 1)) {
-                    child = &g_BattleDetachedSlots[BattleDetachedRegister(BattleMuzzleFlashTick)].gunFire;
-                    child->actor = slot->actor;
-                    child->target = slot->target;
-                    child->matrix = slot->matrix;
-                    child->depth = slot->depth;
-                    child = &g_BattleDetachedSlots[BattleDetachedRegister(BattleShellCasingTick)].gunFire;
-                    particle = (BattleBounceParticle*)child; // reusing child keeps cc1 register allocation
+                    child = &g_BattleDetachedSlots[BattleDetachedRegister(BattleMuzzleFlashTick)];
+                    child->gunFire.actor = slot->actor;
+                    child->gunFire.target = slot->target;
+                    child->gunFire.matrix = slot->matrix;
+                    child->gunFire.depth = slot->depth;
+                    child = &g_BattleDetachedSlots[BattleDetachedRegister(BattleShellCasingTick)];
+                    particle = &child->bounceParticle;
                     pos = &particle->pos;
                     BattleGetMatrixPosition(slot->matrix, pos);
                     velocity.vx = -60 - (rand() & 0xF);
@@ -186,6 +186,7 @@ void BattleGunFireTick(void) {
     }
 }
 
+// bug: the impact goes to the unit in focus, nothing reads the target of the slot
 void BattleDelayedImpactTick(void) {
     BattleDelayedImpactSlot* slot = &g_BattleEffectSlots[g_BattleEffectCursor].delayedImpact;
 
@@ -221,21 +222,21 @@ void BattleSpawnGunFire(s32 target, s32 actor, BattleModelSub* bone, s16 depth, 
 }
 
 void BattleSpawnGunFireAtMuzzle1(s32 target, s32 actor, s32 delay, s32 count) {
-    BattleSpawnGunFire(target, actor, &g_BattleModels[actor].boneTransforms[g_BattleModels[actor].boneIndices[6]],
+    BattleSpawnGunFire(target, actor, &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[6]],
                             g_BattleModels[actor].muzzleDepths[0], delay, count);
     BattleSpawnDelayedImpact(target, delay);
 }
 
 void BattleSpawnGunFireAtMuzzle2(s32 target, s32 actor, s32 delay, s32 count) {
-    BattleSpawnGunFire(target, actor, &g_BattleModels[actor].boneTransforms[g_BattleModels[actor].boneIndices[7]],
+    BattleSpawnGunFire(target, actor, &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[7]],
                             g_BattleModels[actor].muzzleDepths[1], delay, count);
     BattleSpawnDelayedImpact(target, delay);
 }
 
 void BattleSpawnGunFireAtBothMuzzles(s32 target, s32 actor, s32 delay, s32 count) {
-    BattleSpawnGunFire(target, actor, &g_BattleModels[actor].boneTransforms[g_BattleModels[actor].boneIndices[6]],
+    BattleSpawnGunFire(target, actor, &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[6]],
                             g_BattleModels[actor].muzzleDepths[0], delay, count);
-    BattleSpawnGunFire(target, actor, &g_BattleModels[actor].boneTransforms[g_BattleModels[actor].boneIndices[7]],
+    BattleSpawnGunFire(target, actor, &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[7]],
                             g_BattleModels[actor].muzzleDepths[1], delay, count);
     BattleSpawnDelayedImpact(target, delay);
 }

@@ -9,11 +9,6 @@ s32 BattleCheckActionBlocked(void);
 #define BACKLOG_RUNNING 1 // a turn is being carried out
 #define BACKLOG_WAITING 2 // and another one is waiting
 
-// BattleUnit.idleActionId of the party; batres.c has the two for the end of the battle
-#define IDLE_WEAK 1 // little HP or a bad status
-#define IDLE_DEAD 2
-#define IDLE_ESCAPING 13
-
 typedef void (*BattleEventHandler)();
 extern u16 g_PartyAIScripts[];
 extern const u8 g_StatusBitTable[16];
@@ -28,11 +23,11 @@ void BattleUnitResetAtbGauge(s32 unitSlot, s32 param);
 void BattleUnitCloseCommandMenu(s32 unitSlot, s32 param);
 void BattleUnitResetLimit(s32 unitSlot, s32 param);
 void BattleUnitChkClearActiveTurn(s32 unitSlot, s32 param);
-void BattleUnitSetCtrlState(s32 unitSlot, s32 limitParam);
+void BattleUnitResetAtbLimitTurn(s32 unitSlot, s32 limitParam);
 void BattleReceiveItem(s32 unitSlot, s32 itemId);
 void BattleUnitResetTurn(s32 unitSlot, s32 param);
 void BattleUnitSetBacklogState(s32 unitSlot, s32 param);
-void BattleUnitEnableBerserkToad(s32 unitSlot, s32 param);
+void BattleUnitSetDisabledTurn(s32 unitSlot, s32 param);
 void BattleUnitClrDisabledTurn(s32 unitSlot, s32 param);
 void BattleUnitSetManipulated(s32 unitSlot, s32 isManipulated);
 void BattleUnitStealRndPartyItem(s32 unitSlot, s32 param);
@@ -59,7 +54,7 @@ void BattleUnitMarkSensed(s32 unitSlot, s32 param);
 void BattleUnitPlayAttackEffect(s32 unitSlot, s32 param);
 void BattleUnitSetMenuMaxHpMp(s32 unitSlot, s32 param);
 void BattleMainEventLastNop(void);
-void BattleActionType05(void);
+void BattleActionDefend(void);
 static void BattleDropUnreachableTargets(void);
 static void BattleApplyPendingAbsorb(s32 unitSlot, s32 isMp);
 static void BattleMainDmgCalculation(s32 sourceSlot, s32 targetSlot);
@@ -88,7 +83,7 @@ void BattleUnitSetHpChangeRate(s32 unitSlot, s32 statusBit, s32 gained);
 void BattlePostAddReflect(s32 unitSlot, s32 statusBit, s32 gained);
 void BattlePostChangeImprisoned(s32 unitSlot, s32 statusBit, s32 gained);
 void BattlePostChangeManipulate(s32 unitSlot, s32 statusBit, s32 gained);
-void BattlePostResetPose(s32 unitSlot, s32 statusBit, s32 gained);
+void BattlePostShowStatus(s32 unitSlot, s32 statusBit, s32 gained);
 static s32 BattleStatusBitToTimerIndex(s32 statusBit);
 void BattleRollPhysicalHit(void);
 void BattleRollMagicalHit(void);
@@ -96,7 +91,6 @@ static void BattleRollCriticalHit(void);
 static void BattleRollLevelHit(void);
 void BattleRollManipulateHit(void);
 void BattleUpperFunc03(void);
-void BattleQueueMessage(s32 stringId);
 static s32 BattleUnitIsNearDeath(s32 unitSlot);
 static u32 BattleCanChangeRow(void);
 void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx);
@@ -131,9 +125,9 @@ static void BattleAddStatMult(s32 unitSlot, s32 deltaPct, s32 statMask);
 static s32 BattleAskNextSquareRound(void);
 
 void (*g_BattleUnitEventHandlers[17])() = {
-    BattleUnitResetAtbGauge, BattleUnitResetLimit, BattleUnitSetCtrlState, BattleReceiveItem,
+    BattleUnitResetAtbGauge, BattleUnitResetLimit, BattleUnitResetAtbLimitTurn, BattleReceiveItem,
     BattleUnitCloseCommandMenu, BattleUnitResetTurn, BattleUnitChkClearActiveTurn, BattleUnitSetBacklogState,
-    BattleUnitEnableBerserkToad, BattleUnitClrDisabledTurn, BattleUnitSetManipulated, BattleUnitStealRndPartyItem,
+    BattleUnitSetDisabledTurn, BattleUnitClrDisabledTurn, BattleUnitSetManipulated, BattleUnitStealRndPartyItem,
     BattleUnitAddMenuListFlags, BattleUnitAddEnemySkill, BattleUnitFlushEnemyTurnMasks, BattleTurnSchedUpdateParty,
     BattleSearchAndRemoveItemFromSlot,
 };
@@ -153,7 +147,7 @@ BattleEventHandler* g_BattleEventHandlerTables[NUM_EVENT_QUEUES] = {
 };
 void (*g_BattleActionHandlers[31])() = {
     BattleResolveMagicActionIndex, BattleResolveSummonActionIndex, BattleActionUseItem,
-    BattleResolveEnemySkillActionIndex, BattleActionChangeRow, BattleActionType05, BattleResolveLimitActionIndex,
+    BattleResolveEnemySkillActionIndex, BattleActionChangeRow, BattleActionDefend, BattleResolveLimitActionIndex,
     BattleActionResolveEnemyAttack, BattleActionShowMessage, BattleActionExecute, BattleActionSelectTargets,
     BattleActionTargetSelf, BattleActionLoadAttack, BattleActionLoadItem, BattleActionLoadWeapon,
     BattleQueueCurrentActionEffect, BattleAction4xCut, BattleActionRunScript, BattleAction2xCut,
@@ -233,7 +227,7 @@ void (*g_BattleStatusChangeHandlers[16])() = {
     BattlePostAddIncapacity, BattlePostRemoveIncapacity, BattleUnitSetHpChangeRate, BattlePostAddReflect,
     BattlePostAddConfuseBerserk, BattleRestoreBattleActionIfCan, BattlePostRemoveConfuseBerserk,
     BattlePostChangeImprisoned, BattlePostChangeManipulate, BattleUnitInitStatusTimer, BattleUnitClearStatusTimer,
-    BattlePostResetPose,
+    BattlePostShowStatus,
 };
 // by status bit, index into g_BattleStatusChangeHandlers
 u8 g_BattleStatusGainHandlerIds[32] = {
@@ -1858,7 +1852,7 @@ void BattleUnitChkClearActiveTurn(s32 unitSlot, s32 param) {
     }
 }
 
-void BattleUnitSetCtrlState(s32 unitSlot, s32 limitParam) {
+void BattleUnitResetAtbLimitTurn(s32 unitSlot, s32 limitParam) {
     BattleUnitResetAtbGauge(unitSlot, limitParam);
     BattleUnitResetLimit(unitSlot, limitParam);
     BattleTurnOrderRemove(unitSlot);
@@ -1877,7 +1871,7 @@ void BattleUnitResetTurn(s32 unitSlot, s32 param) {
 
 void BattleUnitSetBacklogState(s32 unitSlot, s32 param) { BattleSetOrGetBacklogState(param); }
 
-void BattleUnitEnableBerserkToad(s32 unitSlot, s32 param) {
+void BattleUnitSetDisabledTurn(s32 unitSlot, s32 param) {
     BattleTurnOrderRemove(unitSlot);
     g_BattleWork.disabledUnitMask |= 1 << unitSlot;
     if ((g_BattleWork.activeUnitCmdMask >> unitSlot) & 1) {
@@ -1889,7 +1883,7 @@ void BattleUnitClrDisabledTurn(s32 unitSlot, s32 param) { g_BattleWork.disabledU
 
 void BattleUnitSetManipulated(s32 unitSlot, s32 isManipulated) {
     if (isManipulated) {
-        BattleUnitSetCtrlState(unitSlot, isManipulated);
+        BattleUnitResetAtbLimitTurn(unitSlot, isManipulated);
         g_BattleWork.manipulatedUnitMask |= 1 << unitSlot;
         return;
     }
@@ -2244,7 +2238,7 @@ void BattleActionChangeRow(void) {
     }
 }
 
-void BattleActionType05(void) {}
+void BattleActionDefend(void) {}
 
 // Limit Breaks from 0x60 are attacks of the kernel's table (Cait Sith's, Tifa's); the others come
 // 7 per character in the order Cloud, Barret, Aerith, Tifa, Cid, Red XIII, Cait Sith and Vincent, Yuffie
@@ -2708,8 +2702,8 @@ void BattleActionSense(void) {
 
         msgArgs[0] = i;
         msgArgs[1] = -1;
-        if (g_BattleWork.turn[i].formationIndex != 0xFF) {
-            msgArgs[1] = g_BattleWork.turn[i].formationIndex;
+        if (g_BattleWork.turn[i].nameLetterIndex != 0xFF) {
+            msgArgs[1] = g_BattleWork.turn[i].nameLetterIndex;
         }
         msgArgs[2] = g_BattleState.combatant[i].level;
 
@@ -3770,7 +3764,7 @@ void BattleActionExecute(void) {
             g_BattleReflectTargets[i] = -1;
         }
 
-        BattleSetFormulaAndBaseDmg();
+        BattleSetFormulaAndAttackStat();
 
         g_BattlePassFlags |= PASS_PENDING | PASS_FIRST;
         g_BattleNextPassTargetMasks[g_CurrentAction->actorSlot] = g_CurrentAction->allowedTargetsMask;
@@ -4509,7 +4503,7 @@ void BattleQueueFailedAction(s32 textId) {
 #ifdef RETAIL
         msgArgs[0] = g_CurrentAction->actorSlot;
         msgArgs[1] = -1;
-        letterIndex = g_BattleWork.turn[g_CurrentAction->actorSlot].formationIndex;
+        letterIndex = g_BattleWork.turn[g_CurrentAction->actorSlot].nameLetterIndex;
         if (letterIndex != 0xFF) {
             msgArgs[1] = letterIndex;
         }
@@ -4833,7 +4827,7 @@ void BattleDmgFormulaRun(void) {
     }
 }
 
-void BattleSetFormulaAndBaseDmg(void) {
+void BattleSetFormulaAndAttackStat(void) {
     // Effects of the damage formulas A0-A8
     static const u8 specialFormulaEffectIds[] = {
         ACTION_EFFECT_STATUS_COUNT,
@@ -5617,8 +5611,6 @@ void BattleUnitSetHpChangeRate(s32 unitSlot, s32 statusBit, s32 gained) {
 // The fourth reflection takes the status away
 void BattlePostAddReflect(s32 unitSlot, s32 statusBit, s32 gained) { g_BattleWork.turn[unitSlot].reflectsLeft = 3; }
 
-#define IDLE_IMPRISONED 19 // BattleUnit.idleActionOverride
-
 void BattlePostChangeImprisoned(s32 unitSlot, s32 statusBit, s32 gained) {
     switch (g_BattleWork.imprisonedType) {
     case IMPRISONED_DRAIN:
@@ -5656,7 +5648,7 @@ void BattlePostChangeManipulate(s32 unitSlot, s32 statusBit, s32 gained) {
     BattleQueueShowStatus(unitSlot);
 }
 
-void BattlePostResetPose(s32 unitSlot, s32 statusBit, s32 gained) { BattleQueueShowStatus(unitSlot); }
+void BattlePostShowStatus(s32 unitSlot, s32 statusBit, s32 gained) { BattleQueueShowStatus(unitSlot); }
 
 // Runs the gain/loss handler for each status bit that changed since the last call, after
 // stripping a dead unit's statuses. Returns 1 if a handler changed a unit's status again
@@ -6262,8 +6254,8 @@ void BattleRollManipulateHit(void) {
         msgArgs[0] = targetSlot;
         msgArgs[1] = 0xFFFF;
 
-        if (g_BattleWork.turn[targetSlot].formationIndex != 0xFF) {
-            msgArgs[1] = g_BattleWork.turn[targetSlot].formationIndex;
+        if (g_BattleWork.turn[targetSlot].nameLetterIndex != 0xFF) {
+            msgArgs[1] = g_BattleWork.turn[targetSlot].nameLetterIndex;
         }
 
         g_BattleWork.party[g_CurrentAction->actorSlot].manipulatedSlot = targetSlot;

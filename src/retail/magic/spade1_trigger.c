@@ -8,9 +8,9 @@ void MagicCardTrigger(void) {
     if (!g_BattlePaused) {
         if (effect->frame == CARD_RESOLVE_FRAME) {
             if (g_MagicCardOrigin.pad >= 0x400 && g_MagicCardOrigin.pad < 0xC00) {
-                BattleSpawnFloatingIcon(g_MagicFirstTarget, 0x115);
+                BattleSpawnKeyframeEffectOnUnit(g_MagicFirstTarget, 0x115);
             } else {
-                BattleSpawnFloatingIcon(g_MagicFirstTarget, 0x15);
+                BattleSpawnKeyframeEffectOnUnit(g_MagicFirstTarget, 0x15);
             }
             BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xE3);
         }

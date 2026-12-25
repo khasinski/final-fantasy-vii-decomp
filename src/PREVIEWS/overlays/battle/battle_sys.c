@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
-// The display: the two frame buffers, the frame loop of the VSync interrupt and the pause.
+// The display: the two frame buffers, the work of the VSync interrupt and the pause.
 #include "battle/battle_private.h"
 
 u16 g_BattleMenuLimitReadyMask = 0;
@@ -75,10 +75,9 @@ static void BattleLinkFrameOts(void) {
     g_db[g_dbIndex == 0].otBanner[1] = (u_long)&FINISHED_DB->otScreen[0] & 0xFFFFFF;
 }
 
-// Called on every VSync. When the battle has finished a frame, shows it and starts drawing it. The menu
-// is redrawn every time: BreakDraw stops the GPU so the menu can go ahead of the scene.
+// Called on every VSync. When the battle has finished a frame, starts drawing it and shows the one before. The
+// menu is redrawn every time: BreakDraw stops the GPU so the menu can go ahead of the scene.
 s32 BattleMenuVsyncUpdate(void) {
-    TILE* tile;
     s32 brk;
 
     g_BattleMenuBufferFlipped = 0;
@@ -151,7 +150,7 @@ void BattleInitDisplay(s32 w, s32 h, s32 screenZ, u8 r, u8 g, u8 b) {
     InitGeom();
     SetGeomOffset(w / 2, h / 2);
     SetGeomScreen(screenZ);
-    SetDefDrawEnv(&g_db[0].draw, 0, 0, 320, 472);
+    SetDefDrawEnv(&g_db[0].draw, 0, 0, BATTLE_SCREEN_WIDTH, 472);
     g_db[0].draw.isbg = 1;
     g_db[0].draw.dfe = 1;
     PutDrawEnv(&g_db[0].draw);
