@@ -18,7 +18,7 @@ DVECTOR g_MenuGridStep = {1, 1};
 u8 g_MenuColors[NUM_MENU_COLOR] = {0, 88, 176, 0, 0, 128, 0, 0, 80, 0, 0, 32};
 s32 s_TimerDivisors[4] = {600, 60, 10, 1}; // tens and units of minutes and seconds
 s32 digit_splitter[8] = {10000000, 1000000, 100000, 10000, 1000, 100, 10, 1};
-s16 s_DialogColor = 7;
+s16 s_DialogColor = TEXT_WHITE;
 s16 s_DialogBlink = 0;
 s16 s_DialogRainbow = 0;
 s16 s_DialogFrame = 0;     // animates blinking and rainbow text
@@ -722,7 +722,7 @@ s16 buffer;
             {
                 u8 style = windows[i].style;
 
-                s_DialogColor = 7;
+                s_DialogColor = TEXT_WHITE;
                 s_DialogRainbow = 0;
                 s_DialogBlink = 0;
                 s_DialogSemiTrans = (style >> 2) & 1; // style bit 2: semi-transparent text

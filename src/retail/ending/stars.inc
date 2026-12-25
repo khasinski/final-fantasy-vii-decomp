@@ -46,9 +46,9 @@ s32 EndingOpInitStarfield(void) {
 }
 
 s32 EndingOpDrawStarfield(void) {
-    s32 depth;
-    s32 p;
-    s32 flag;
+    long depth;
+    long p;
+    long flag;
     OT_TYPE* ot;
     s32 i;
     u32 otz;
@@ -81,7 +81,7 @@ s32 EndingOpDrawStarfield(void) {
     EndingLookAt(&g_endingCamera.obj.mtx, &g_endingCamera.obj.pos, &g_endingCamTarget, &g_endingCamUp);
 
     ot = g_endingStarOT[g_endingStarBuf];
-    ClearOTag(ot, NUM_STARS);
+    ClearOTag(ot, STAR_OT_SIZE);
 
     for (i = 0; i < NUM_STARS; i++) {
         if (g_endingStarBuf != 0) {
@@ -98,8 +98,8 @@ s32 EndingOpDrawStarfield(void) {
         SetRotMatrix(&g_endingStars[i].obj.mtx);
         SetTransMatrix(&g_endingStars[i].obj.mtx);
         otz = RotTransPers3(&g_endingStarVerts[0], &g_endingStarVerts[1], &g_endingStarVerts[2],
-                            (void*)&g_endingStarLines[g_endingStarBuf][i].x0,
-                            (void*)&g_endingStarLines[g_endingStarBuf][i].x1, (void*)&depth, (void*)&p, (void*)&flag);
+                            (long*)&g_endingStarLines[g_endingStarBuf][i].x0,
+                            (long*)&g_endingStarLines[g_endingStarBuf][i].x1, &depth, &p, &flag);
 
         depth = g_endingStars[i].obj.pos.vz >> 6;
 

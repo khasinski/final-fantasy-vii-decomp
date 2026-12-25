@@ -266,22 +266,22 @@ s32 semiTrans; // unused
         weapon = itemId - INV_TYPE_WEAPON_START;
         if (weapon < WEAPON_INDEX_CLOUD_MAX) {
             icon = ITEM_ICON_SWORD;
-        } else if (weapon < WEAPON_INDEX_BARRET_MAX) {
-            icon = ITEM_ICON_GUN_ARM;
         } else if (weapon < WEAPON_INDEX_TIFA_MAX) {
             icon = ITEM_ICON_GLOVE;
-        } else if (weapon < WEAPON_INDEX_AERIS_MAX) {
-            icon = ITEM_ICON_STAFF;
+        } else if (weapon < WEAPON_INDEX_BARRET_MAX) {
+            icon = ITEM_ICON_GUN_ARM;
         } else if (weapon < WEAPON_INDEX_RED_XIII_MAX) {
             icon = ITEM_ICON_CLIP;
+        } else if (weapon < WEAPON_INDEX_AERIS_MAX) {
+            icon = ITEM_ICON_STAFF;
+        } else if (weapon < WEAPON_INDEX_CID_MAX) {
+            icon = ITEM_ICON_SPEAR;
         } else if (weapon < WEAPON_INDEX_YUFFIE_MAX) {
             icon = ITEM_ICON_SHURIKEN;
         } else if (weapon < WEAPON_INDEX_CAIT_SITH_MAX) {
             icon = ITEM_ICON_MEGAPHONE;
-        } else if (weapon < WEAPON_INDEX_VINCENT_MAX) {
-            icon = ITEM_ICON_GUN;
         } else {
-            icon = ITEM_ICON_SPEAR;
+            icon = ITEM_ICON_GUN;
         }
     } else if (itemId < INV_TYPE_ACCESSORY_START) {
         icon = ITEM_ICON_ARMOR;

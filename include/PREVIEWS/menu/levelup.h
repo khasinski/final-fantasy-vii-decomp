@@ -5,10 +5,6 @@
 
 #define MAX_EXP 999999999
 
-#ifndef LEVEL_BAR_WIDTH
-#define LEVEL_BAR_WIDTH 61
-#endif
-
 // The entries of LevelUpRow.stat, baseStat and curve after those of StatIndex up to STAT_LUCK
 enum { ROW_HP = STAT_LUCK + 1, ROW_MP, CURVE_EXP };
 

@@ -83,6 +83,22 @@ enum {
 #define MENU_CLUT_X 256
 #define MENU_CLUT_Y 480
 
+// Colours of the menu fonts (rows of the font CLUT).
+typedef enum {
+    TEXT_GREY = 0,
+    TEXT_BLUE = 1,
+    TEXT_RED = 2,
+    TEXT_PURPLE = 3,
+    TEXT_GREEN = 4,
+    TEXT_CYAN = 5,
+    TEXT_YELLOW = 6,
+    TEXT_WHITE = 7,
+} MenuTextColor;
+
+// Portrait of a party member in the menu texture page
+#define PARTY_PORTRAIT_V(slot) ((slot) * 48 + 56)
+#define PARTY_PORTRAIT_CLUT(slot) ((slot) + 13)
+
 extern u8* g_MenuTutorial; // tutorial script of the map that the menu runs
 
 // menuwin.c
@@ -154,6 +170,8 @@ typedef struct {
     u8 b;
 } LimitGaugeColor;
 
+#define LIMIT_GAUGE_FULL 0xFF // SavePartyMember.limit_charge
+
 // In the colours of the limit gauge
 enum {
     LIMIT_COLOR_SADNESS = 0,
@@ -213,30 +231,36 @@ typedef enum {
     MATERIA_INFO_ATTACK_COMMAND,
 } MateriaInfoType;
 
+// What the title screen returns.
+typedef enum {
+    TITLE_RESULT_CONTINUE = 0,
+    TITLE_RESULT_NEW_GAME = 1,
+} TitleResult;
+
 // First weapon that is not the character's any more.
 typedef enum {
     WEAPON_INDEX_CLOUD_MAX = 0x10,
-    WEAPON_INDEX_BARRET_MAX = 0x20,
-    WEAPON_INDEX_TIFA_MAX = 0x30,
-    WEAPON_INDEX_AERIS_MAX = 0x3E,
-    WEAPON_INDEX_RED_XIII_MAX = 0x49,
-    WEAPON_INDEX_YUFFIE_MAX = 0x57,
-    WEAPON_INDEX_CAIT_SITH_MAX = 0x65,
-    WEAPON_INDEX_VINCENT_MAX = 0x72
+    WEAPON_INDEX_TIFA_MAX = 0x20,
+    WEAPON_INDEX_BARRET_MAX = 0x30,
+    WEAPON_INDEX_RED_XIII_MAX = 0x3E,
+    WEAPON_INDEX_AERIS_MAX = 0x49,
+    WEAPON_INDEX_CID_MAX = 0x57,
+    WEAPON_INDEX_YUFFIE_MAX = 0x65,
+    WEAPON_INDEX_CAIT_SITH_MAX = 0x72
 } WeaponIndex;
 
 // Icons of the item types, two in a row of the menu texture.
 typedef enum {
     ITEM_ICON_ITEM = 0,
     ITEM_ICON_SWORD = 1,
-    ITEM_ICON_GLOVE = 2,
-    ITEM_ICON_GUN_ARM = 3,
-    ITEM_ICON_CLIP = 4,
-    ITEM_ICON_STAFF = 5,
-    ITEM_ICON_MEGAPHONE = 6,
-    ITEM_ICON_GUN = 7,
-    ITEM_ICON_SPEAR = 8,
-    ITEM_ICON_SHURIKEN = 9,
+    ITEM_ICON_GUN_ARM = 2,
+    ITEM_ICON_GLOVE = 3,
+    ITEM_ICON_STAFF = 4,
+    ITEM_ICON_CLIP = 5,
+    ITEM_ICON_SHURIKEN = 6,
+    ITEM_ICON_MEGAPHONE = 7,
+    ITEM_ICON_GUN = 8,
+    ITEM_ICON_SPEAR = 9,
     ITEM_ICON_ARMOR = 0xA,
     ITEM_ICON_ACCESSORY = 0xB
 } ItemIcon;

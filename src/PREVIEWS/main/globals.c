@@ -16,7 +16,7 @@ u8 g_ChocoboRate;
 u8 g_PreemptiveRate;
 Gpu g_PolyPtr;
 u16 g_MateriaLevelUpMasks[3];
-u16 g_SaveSlotMask;
+u16 g_SaveFileMask;
 s32 g_BattleSceneID;
 s32 g_TutorialActive;
 DRAWENV g_MenuDrawEnvs[2];
@@ -128,7 +128,6 @@ ActiveCharacterData g_ActiveCharacters[9];
 u8 g_DebugCtrlPageOn;
 
 // Menus
-u16 g_MenuLocationFlags;
 s16 g_MateriaMenuUnlocked; // also lets Equip switch to Materia; nothing sets it
 
 // Battle

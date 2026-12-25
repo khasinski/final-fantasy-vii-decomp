@@ -23,20 +23,20 @@ s32 EQIPMENU_Update(s32 frame);
 void STATMENU_Main(s32 frame);
 void CHNGMENU_Main(void);
 s32 LIMTMENU_Update(s32 frame);
-s32 CNFGMENU_Main(s32 frame);
+void CNFGMENU_Main(s32 frame);
 void FORMMENU_Update(s32 frame);
-int SAVEMENU_HandleSave(s32 counter);
+int SAVEMENU_HandleSave(s32 frame);
 void PATYMENU_Main(void);
 void BGINMENU_Main(void);
 void NAMEMENU_Main(s32 charId);
 void FORMMENU_Main(s32 request);
 void SHOPMENU_Main(s32 shopId);
 void LIMTMENU_SetPartyLimits(void);
-void ITEMMENU_StealAllMateria(void);
+void ITEMMENU_StealBestMateria(void);
 void ITEMMENU_ReturnStolenMateria(void);
-void ITEMMENU_UnequipCharacterMateria(s32 charId);
-void ITEMMENU_RestoreCharacterMateria(s32 charId);
-void ITEMMENU_BackupCharacterMateria(s32 charId);
+void ITEMMENU_UnequipMateriaAndAccessory(s32 charId);
+void ITEMMENU_RestoreCharacterEquipment(s32 charId);
+void ITEMMENU_BackupCharacterEquipment(s32 charId);
 void ITEMMENU_LoadCoinTexture(void);
 
 #endif

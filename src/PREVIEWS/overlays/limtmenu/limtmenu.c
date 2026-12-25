@@ -9,7 +9,7 @@ typedef enum {
     LIMIT_STATE_COMMAND,     // "Set" or "Check"
     LIMIT_STATE_CHECK_LEVEL, // choosing the level to look at
     LIMIT_STATE_CHECK_LIMIT, // reading the descriptions of its techniques
-    LIMIT_STATE_CONFIRM,     // "The gauge will be emptied. Is it OK?"
+    LIMIT_STATE_CONFIRM,     // asks whether to change the level, which empties the gauge
 } LimitMenuState;
 
 // Rows of g_LimitText, after the names of the four levels.
@@ -213,14 +213,16 @@ s32 g_LimitPartySlot;
 #include "../menu_sound.inc"
 
 void LIMTMENU_Init(void) {
-    SysMenuSetCursorMovement(&g_LimitMenuTables[LIMIT_STATE_SET_LEVEL], 0, 0, 2, 2, 0, 0, 2, 2, 0, 0, 1, 1, 0);
-    SysMenuSetCursorMovement(&g_LimitMenuTables[LIMIT_STATE_COMMAND], 0, 0, 2, 1, 0, 0, 2, 1, 0, 0, 1, 0, 0);
+    SysMenuSetCursorMovement(&g_LimitMenuTables[LIMIT_STATE_SET_LEVEL], 0, 0, 2, 2, 0, 0, 2, 2, 0, 0, WRAP_SAME,
+                             WRAP_SAME, SCROLL_NONE);
+    SysMenuSetCursorMovement(&g_LimitMenuTables[LIMIT_STATE_COMMAND], 0, 0, 2, 1, 0, 0, 2, 1, 0, 0, WRAP_SAME,
+                             WRAP_NONE, SCROLL_NONE);
     g_LimitMenuState = LIMIT_STATE_COMMAND;
     g_LimitPartySlot = g_MenuPartySlot;
 }
 
 // Draws the character, the limit gauge (flashing when full, in another colour
-// for sadness and fury) and the current limit level.
+// for sadness and fury), the current limit level and the two commands.
 static void LimitDrawHeader(s32 frame) {
     RECT rect;
     s32 charId;
@@ -229,7 +231,8 @@ static void LimitDrawHeader(s32 frame) {
     s32 b;
 
     SysMenuDrawPartyStatus(62, 14, g_LimitPartySlot);
-    SysMenuDrawAvatar(10, 9, 48, 48, 0, PARTY_PORTRAIT_V(g_LimitPartySlot), 48, 48, PARTY_PORTRAIT_CLUT(g_LimitPartySlot), 0);
+    SysMenuDrawAvatar(10, 9, 48, 48, 0, PARTY_PORTRAIT_V(g_LimitPartySlot), 48, 48,
+                      PARTY_PORTRAIT_CLUT(g_LimitPartySlot), 0);
 #ifdef LIMIT_TEXT_SIZE
     SysMenuDrawString(186, 14, g_MenuLabels[LABEL_LIMIT_LEVEL], TEXT_WHITE);
 #endif
@@ -259,7 +262,8 @@ static void LimitDrawHeader(s32 frame) {
     SysMenuDrawProgressBar(203, 26, Savemap.party[charId].limit_charge * LEVEL_BAR_WIDTH / 256, 6, r, g, b);
     SysMenuDrawTexturedRect(202, 25, 136, 8, 64, 8, 7, 0);
     SysMenuDrawDigitsWithoutLeadingZeroes(
-        LIMIT_LEVEL_X, 16, Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[g_LimitPartySlot]]].limit_level, 1, TEXT_WHITE);
+        LIMIT_LEVEL_X, 16, Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[g_LimitPartySlot]]].limit_level, 1,
+        TEXT_WHITE);
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
 #ifdef LIMIT_TEXT_SIZE
@@ -270,9 +274,10 @@ static void LimitDrawHeader(s32 frame) {
 
 static inline s32 LimitCheckRowY(s32 row) { return row * 16 + 45; }
 static inline s32 LimitLevelRowY(s32 row) { return row * 64 + 6; }
-static inline s32 LimitLevelNameY(s32 row) { return row * 64 + 4; }
+static inline s32 LimitCheckLevelY(s32 row) { return row * 64 + 4; }
 static inline s32 LimitNameRowY(s32 row) { return row * 16 + 8; }
 
+// Returns nothing, but GCC only matches with s32.
 s32 LIMTMENU_Update(s32 frame) {
     RECT rect;
     u8 hasLevel[NUM_LIMIT_LEVELS];
@@ -324,14 +329,14 @@ s32 LIMTMENU_Update(s32 frame) {
             }
             {
                 s32 x = g_LimitMenuTables[LIMIT_STATE_CHECK_LEVEL].column * 166 + 16;
-                s32 y = g_LimitWindows[1].y + LimitLevelNameY(g_LimitMenuTables[LIMIT_STATE_CHECK_LEVEL].row);
+                s32 y = g_LimitWindows[1].y + LimitCheckLevelY(g_LimitMenuTables[LIMIT_STATE_CHECK_LEVEL].row);
 
                 SysMenuDrawCursor(x, y + LimitCheckRowY(g_LimitMenuTables[LIMIT_STATE_CHECK_LIMIT].row));
             }
             SysMenuDrawString(
                 24, g_LimitWindows[1].y + 6,
                 SysKernGetString(
-                    KERNEL_TEXT_LIMIT,
+                    STRING_LIMIT,
                     SysGetLimitCmdId(g_BattleCharIdToCharId[Savemap.partyID[g_LimitPartySlot]],
                                      g_LimitMenuTables[LIMIT_STATE_CHECK_LEVEL].column * LIMITS_PER_LEVEL +
                                          g_LimitMenuTables[LIMIT_STATE_CHECK_LEVEL].row * (2 * LIMITS_PER_LEVEL) +
@@ -342,10 +347,10 @@ s32 LIMTMENU_Update(s32 frame) {
         case LIMIT_STATE_CONFIRM:
             SysMenuDrawCursor(g_LimitWindows[3].x + 50,
                               g_LimitMenuTables[LIMIT_STATE_CONFIRM].row * 12 + g_LimitWindows[3].y + 56);
-            SysMenuDrawString(g_LimitWindows[3].x + LIMIT_CONFIRM_X, g_LimitWindows[3].y + 6, g_LimitText[LIMIT_TEXT_CONFIRM],
-                              TEXT_WHITE);
-            SysMenuDrawString(g_LimitWindows[3].x + LIMIT_CONFIRM_NEXT_X, g_LimitWindows[3].y + 22, g_LimitText[LIMIT_TEXT_CONFIRM + 1],
-                              TEXT_WHITE);
+            SysMenuDrawString(g_LimitWindows[3].x + LIMIT_CONFIRM_X, g_LimitWindows[3].y + 6,
+                              g_LimitText[LIMIT_TEXT_CONFIRM], TEXT_WHITE);
+            SysMenuDrawString(g_LimitWindows[3].x + LIMIT_CONFIRM_NEXT_X, g_LimitWindows[3].y + 22,
+                              g_LimitText[LIMIT_TEXT_CONFIRM + 1], TEXT_WHITE);
             SysMenuDrawString(g_LimitWindows[3].x + 8, g_LimitWindows[3].y + 38, g_LimitText[LIMIT_TEXT_CONFIRM + 2],
                               TEXT_WHITE);
             SysMenuDrawString(g_LimitWindows[3].x + 76, g_LimitWindows[3].y + 54, g_LimitText[LIMIT_TEXT_YES],
@@ -368,7 +373,7 @@ s32 LIMTMENU_Update(s32 frame) {
                 if ((Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[g_LimitPartySlot]]].limit_learn >>
                      (i * (2 * LIMITS_PER_LEVEL) + j * LIMITS_PER_LEVEL + k)) &
                     1) {
-                    name = SysKernGetString(KERNEL_TEXT_LIMIT,
+                    name = SysKernGetString(STRING_LIMIT,
                                             SysGetLimitCmdId(g_BattleCharIdToCharId[Savemap.partyID[g_LimitPartySlot]],
                                                              i * (2 * LIMITS_PER_LEVEL) + j * LIMITS_PER_LEVEL + k),
                                             KERNEL_NAME);
@@ -390,8 +395,8 @@ s32 LIMTMENU_Update(s32 frame) {
             } else if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 if (hasLevel[g_LimitMenuTables[LIMIT_STATE_SET_LEVEL].column +
                              g_LimitMenuTables[LIMIT_STATE_SET_LEVEL].row * 2]) {
-                    SysMenuSetCursorMovement(&g_LimitMenuTables[LIMIT_STATE_CONFIRM], 0, 1, 1, 2, 0, 0, 1, 2, 0, 0, 0,
-                                             1, 0);
+                    SysMenuSetCursorMovement(&g_LimitMenuTables[LIMIT_STATE_CONFIRM], 0, 1, 1, 2, 0, 0, 1, 2, 0, 0,
+                                             WRAP_NONE, WRAP_SAME, SCROLL_NONE);
                     g_LimitMenuState = LIMIT_STATE_CONFIRM;
                 } else {
                     PlaySfx(SFX_MENU_BAD);
@@ -401,16 +406,16 @@ s32 LIMTMENU_Update(s32 frame) {
         case LIMIT_STATE_COMMAND:
             if (g_Pad0KeysRepeat & PAD_CROSS) {
                 PlaySfx(SFX_MENU_BACK);
-                SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, 0);
+                SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, YAMA_NONE);
                 SysMenuLoadMenuFileById(YAMA_NONE);
             } else if (g_Pad0KeysRepeat & PAD_CIRCLE) {
                 if (g_LimitMenuTables[LIMIT_STATE_COMMAND].column == 0) {
-                    SysMenuSetCursorMovement(&g_LimitMenuTables[LIMIT_STATE_SET_LEVEL], 0, 0, 2, 2, 0, 0, 2, 2, 0, 0, 1,
-                                             1, 0);
+                    SysMenuSetCursorMovement(&g_LimitMenuTables[LIMIT_STATE_SET_LEVEL], 0, 0, 2, 2, 0, 0, 2, 2, 0, 0,
+                                             WRAP_SAME, WRAP_SAME, SCROLL_NONE);
                     g_LimitMenuState = LIMIT_STATE_SET_LEVEL;
                 } else {
                     SysMenuSetCursorMovement(&g_LimitMenuTables[LIMIT_STATE_CHECK_LEVEL], 0, 0, 2, 2, 0, 0, 2, 2, 0, 0,
-                                             1, 1, 0);
+                                             WRAP_SAME, WRAP_SAME, SCROLL_NONE);
                     g_LimitMenuState = LIMIT_STATE_CHECK_LEVEL;
                 }
             } else if (g_Pad0KeysRepeat & PAD_L1) {
@@ -447,7 +452,7 @@ s32 LIMTMENU_Update(s32 frame) {
                         }
                     }
                     SysMenuSetCursorMovement(&g_LimitMenuTables[LIMIT_STATE_CHECK_LIMIT], 0, 0, 1, count, 0, 0, 1,
-                                             count, 0, 0, 0, 1, 0);
+                                             count, 0, 0, WRAP_NONE, WRAP_SAME, SCROLL_NONE);
                 } else {
                     PlaySfx(SFX_MENU_BAD);
                 }

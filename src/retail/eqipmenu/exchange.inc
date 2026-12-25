@@ -46,10 +46,12 @@ static void MateriaExchangeInit(void) {
         }
     }
     g_ExchangeCount = count;
-    SysMenuSetCursorMovement(&g_MateriaMenuTables[MATERIA_STATE_EXCHANGE], 0, 0, 1, 10, 0, 0, 1, MAX_MATERIA_COUNT, 0,
-                             0, 0, 0, 0);
-    SysMenuSetCursorMovement(&g_MateriaMenuTables[MATERIA_STATE_EXCHANGE_SLOTS], 0, 0, 8, 2, 0, 0, 8, 2, 0, 0, 0, 0, 0);
-    SysMenuSetCursorMovement(&g_MateriaMenuTables[MATERIA_STATE_EXCHANGE_ROW], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, 0, 0, 0);
+    SysMenuSetCursorMovement(&g_MateriaMenuTables[MATERIA_STATE_EXCHANGE], 0, 0, 1, MATERIA_LIST_ROWS, 0, 0, 1,
+                             MAX_MATERIA_COUNT, 0, 0, WRAP_NONE, WRAP_NONE, SCROLL_NONE);
+    SysMenuSetCursorMovement(&g_MateriaMenuTables[MATERIA_STATE_EXCHANGE_SLOTS], 0, 0, NUM_MATERIA_ROW, 2, 0, 0,
+                             NUM_MATERIA_ROW, 2, 0, 0, WRAP_NONE, WRAP_NONE, SCROLL_NONE);
+    SysMenuSetCursorMovement(&g_MateriaMenuTables[MATERIA_STATE_EXCHANGE_ROW], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, WRAP_NONE,
+                             WRAP_NONE, SCROLL_NONE);
 }
 
 static s32 MateriaExchangeDrawName(s32 x, s32 y, s32 materia) {
@@ -85,7 +87,7 @@ static void MateriaExchangeDraw(s32 frame) {
     s32 x;
     s32 rows;
     s32 index;
-    s32 last = g_ExchangeCount - EXCHANGE_VISIBLE;
+    s32 lastTop = g_ExchangeCount - EXCHANGE_VISIBLE;
     SavePartyMember* member = &Savemap.party[g_ExchangeMembers[g_ExchangeTop + g_ExchangeRow]];
 
     if (g_ExchangePicked) {
@@ -181,7 +183,7 @@ static void MateriaExchangeDraw(s32 frame) {
     }
     setRECT(&rect, 0, 53, 364, 168);
     SysMenuSetDrawenv(&g_MenuDrawEnvs[g_MenuRenderBufferIndex], &rect);
-    if (last > 0) {
+    if (lastTop > 0) {
         g_MateriaScrollbar.visibleRows = EXCHANGE_VISIBLE;
         g_MateriaScrollbar.totalRows = g_ExchangeCount;
         g_MateriaScrollbar.topRow = g_ExchangeTop;
@@ -204,10 +206,9 @@ static inline u8* ExchangeSlotLayout(void) {
     return g_ArmorTable[EX_CURRENT.armor].materiaSlot;
 }
 
-// PSY-Q keeps v0 live at the switch exits. As in MATERIA_Update the caller ignores it.
 static s32 MateriaExchangeUpdate(void) {
     s32 lastRow = EXCHANGE_VISIBLE - 1;
-    s32 lastPage;
+    s32 lastTop;
     s32 i;
     s32 previousRow, previousColumn;
     MenuTable* rowCursor;
@@ -220,7 +221,7 @@ static s32 MateriaExchangeUpdate(void) {
     if (g_ExchangeCount <= EXCHANGE_VISIBLE) {
         lastRow = g_ExchangeCount - 1;
     }
-    lastPage = g_ExchangeCount - EXCHANGE_VISIBLE;
+    lastTop = g_ExchangeCount - EXCHANGE_VISIBLE;
     if (g_ExchangeScrolling == EXCHANGE_SCROLL_NONE) {
         if (g_Pad0KeysPressed & PAD_CROSS) {
             if (g_ExchangePicked == 0) {
@@ -256,7 +257,7 @@ static s32 MateriaExchangeUpdate(void) {
             case MATERIA_SLOTS_ARMOR:
                 destSlots = g_ArmorTable[EX_CURRENT.armor].materiaSlot;
                 source = &EX_CURRENT.materia_armor[EX_SLOTS.column];
-                // The game checks the regular menu column before removing from the exchange column.
+                // Original bug: tests the column of the regular menu instead of the one of this screen.
                 if (destSlots[g_MateriaMenuTables[MATERIA_STATE_SLOT].column] != SLOT_NONE &&
                     *source != MATERIA_EMPTY) {
                     i = SysMenuAddMateria(*source);
@@ -386,7 +387,7 @@ static s32 MateriaExchangeUpdate(void) {
                         MateriaPlaySfx(SFX_MENU_CURSOR_MOVE);
                         EX_SLOTS.row = MATERIA_SLOTS_WEAPON;
                         g_ExchangeRow++;
-                    } else if (g_ExchangeRow == EXCHANGE_VISIBLE - 1 && g_ExchangeTop < lastPage) {
+                    } else if (g_ExchangeRow == EXCHANGE_VISIBLE - 1 && g_ExchangeTop < lastTop) {
                         MateriaPlaySfx(SFX_MENU_CURSOR_MOVE);
                         g_ExchangeScrolling = EXCHANGE_SCROLL_DOWN;
                         g_ExchangeScroll = -1;
@@ -430,7 +431,7 @@ static s32 MateriaExchangeUpdate(void) {
                         MateriaPlaySfx(SFX_MENU_CURSOR_MOVE);
                         EX_ROW.row = EXCHANGE_ROW_BOTH;
                         g_ExchangeRow++;
-                    } else if (g_ExchangeRow == EXCHANGE_VISIBLE - 1 && g_ExchangeTop < lastPage) {
+                    } else if (g_ExchangeRow == EXCHANGE_VISIBLE - 1 && g_ExchangeTop < lastTop) {
                         MateriaPlaySfx(SFX_MENU_CURSOR_MOVE);
                         g_ExchangeScrolling = EXCHANGE_SCROLL_DOWN;
                         g_ExchangeScroll = -1;

@@ -181,7 +181,7 @@ u8 g_StatStatusNames[NUM_STATUSES][STATUS_NAME_SIZE] = {
     _S("Heilung"),
     _S("Barr."),
     _S("ZBarr."),
-    _S("Wasser"),
+    _S("Wasser"), // original bug: "water" for Reflect
     _S(""),
     _S("Schild"),
     _S("Todesstrafe"),

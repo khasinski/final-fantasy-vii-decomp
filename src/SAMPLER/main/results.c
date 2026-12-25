@@ -37,7 +37,7 @@ s32 SysResultsExpUpdate(void) {
     return counting;
 }
 
-// Puts the items won in the inventory
+// Puts the items the player took in the inventory
 void SysAddBattleEarnedItems(void) {
     s32 i;
     s32 j;

@@ -5,9 +5,10 @@
 const u8 battle_intro_messages[] = {
     0xFF, BATTLE_TEXT_PREEMPTIVE_ATTACK, BATTLE_TEXT_BACK_ATTACK, BATTLE_TEXT_SIDE_ATTACK, BATTLE_TEXT_PINCER_ATTACK,
     0xFF,
-}; // by battle type, 0xFF = none
+}; // by g_BattleWork.encounterType, 0xFF = none
 
-// The type that the battle uses for each type of the scene file. Four of them are all the same side attack to it.
+// g_BattleWork.encounterType for each type of the scene file. The rules of the battle go by it, and four types are the
+// same side attack to them; the models, the camera and the menus go by the type of the file.
 const u8 g_BattleTypeMap[NUM_SETUP] = {
     SETUP_DEFAULT,
     SETUP_PREEMPTIVE,

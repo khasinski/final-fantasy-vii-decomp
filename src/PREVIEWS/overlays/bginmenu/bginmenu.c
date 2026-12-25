@@ -13,20 +13,37 @@ MenuRect g_BginWindows[2] = {
     {0, 29, 364, 195},
 };
 u8 g_BginUnderConstruction[8] = _S("こうじちゅう"); // "under construction"
-s32 g_BginStateOrder[8] = {4, 3, 2, 1, -1, -1, -1, -1};
+s32 g_BginStateOrder[8] = {4, 3, 2, 1, -1, -1, -1, -1}; // unused in the original
 u8 g_MagicMateriaIds[21] = {
-    49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 64, 65, 68, 69, 70, 71, 72,
+    MATERIA_FIRE,   MATERIA_ICE,      MATERIA_EARTH,   MATERIA_LIGHTNING, MATERIA_RESTORE,
+    MATERIA_HEAL,   MATERIA_REVIVE,   MATERIA_SEAL,    MATERIA_MYSTIFY,   MATERIA_TRANSFORM,
+    MATERIA_EXIT,   MATERIA_POISON,   MATERIA_GRAVITY, MATERIA_BARRIER,   MATERIA_COMET,
+    MATERIA_TIME,   MATERIA_DESTRUCT, MATERIA_CONTAIN, MATERIA_FULL_CURE, MATERIA_SHIELD,
+    MATERIA_ULTIMA,
 };
-u8 g_SummonMateriaIds[16] = {74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89};
-u8 g_CommandMateriaIds[7] = {36, 37, 39, 40, 41, 42, 43};
-u8 g_BahamutMateriaIds[2] = {81, 85}; // Bahamut and Neo Bahamut
+u8 g_SummonMateriaIds[16] = {
+    MATERIA_CHOCO_MOG, MATERIA_SHIVA,     MATERIA_IFRIT,        MATERIA_RAMUH,
+    MATERIA_TITAN,     MATERIA_ODIN,      MATERIA_LEVIATHAN,    MATERIA_BAHAMUT,
+    MATERIA_KJATA,     MATERIA_ALEXANDER, MATERIA_PHOENIX,      MATERIA_NEO_BAHAMUT,
+    MATERIA_HADES,     MATERIA_TYPOON,    MATERIA_BAHAMUT_ZERO, MATERIA_KNIGHTS_OF_ROUND,
+};
+u8 g_CommandMateriaIds[7] = {
+    MATERIA_STEAL,     MATERIA_SENSE,      MATERIA_THROW, MATERIA_MORPH,
+    MATERIA_DEATHBLOW, MATERIA_MANIPULATE, MATERIA_MIME,
+};
+u8 g_BahamutMateriaIds[2] = {MATERIA_BAHAMUT, MATERIA_NEO_BAHAMUT};
 MenuTable g_BginMenuTables[3];
+
+// Operand of the two master materia commands of the field scripts
+enum { MASTER_KIND_MAGIC, MASTER_KIND_SUMMON, MASTER_KIND_COMMAND, MASTER_KIND_BAHAMUT_ZERO };
 
 void BGINMENU_Init(void) {
     s32 unused[2]; // unused, but the original has room for it on the stack
 
-    SysMenuSetCursorMovement(&g_BginMenuTables[0], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, 0, 1, 0);
-    SysMenuSetCursorMovement(&g_BginMenuTables[1], 0, 0, 1, 3, 0, 0, 1, 9, 0, 0, 0, 0, 0);
+    SysMenuSetCursorMovement(&g_BginMenuTables[0], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, WRAP_NONE, WRAP_SAME,
+                             SCROLL_NONE);
+    SysMenuSetCursorMovement(&g_BginMenuTables[1], 0, 0, 1, 3, 0, 0, 1, 9, 0, 0, WRAP_NONE, WRAP_NONE,
+                             SCROLL_NONE);
     g_BginMenuState = 0;
 }
 
@@ -45,7 +62,7 @@ void BGINMENU_Main(void) {
     }
     SysMenuHandleButtons(&g_BginMenuTables[g_BginMenuState]);
     if (g_Pad0KeysRepeat & PAD_CROSS) {
-        SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, 0);
+        SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, YAMA_NONE);
         SysMenuLoadMenuFileById(YAMA_NONE);
     }
 }
@@ -79,14 +96,14 @@ static void BankWrite16(BankU16* p, u16 value) {
     p->hi = value >> 8;
 }
 
-// Scales the current HP of the first five characters by a ratio out of 65535 held in
-// memory_bank_2[116..125], never dropping below 1.
+// Scales the current HP of the first five characters, Cloud to Red XIII, each by its own ratio out of 65535 in the
+// place of the gauges of the motorcycle chase. The result is at least 1.
 void BGINMENU_ScalePartyHp(void) {
     s32 i;
     s32 scaled;
 
     for (i = 0; i < 5; i++) {
-        scaled = Savemap.party[i].curHP * BankRead16((BankU16*)&Savemap.memory_bank_2[116] + i) / 65535;
+        scaled = Savemap.party[i].curHP * BankRead16((BankU16*)&Savemap.memory_bank_1[BANK1_HIGHWAY_HP] + i) / 65535;
         if (scaled <= 0) {
             scaled = 1;
         }
@@ -94,7 +111,7 @@ void BGINMENU_ScalePartyHp(void) {
     }
 }
 
-// Removes one mastered copy of the materia from the party's slots or the inventory.
+// Removes one mastered copy of the materia from the equipment of the characters in the PHS or the inventory.
 static void RemoveMasteredMateria(s32 materiaId) {
     s32 i, j;
 
@@ -125,7 +142,7 @@ static void RemoveMasteredMateria(s32 materiaId) {
     }
 }
 
-// Looks through the slots of every character in the party's reach and the inventory.
+// Looks through the equipment of every character in the PHS and the inventory.
 // Materia is stored as id | (ap << 8), an AP of 0xFFFFFF marks a mastered one.
 static s32 PartyHasMasteredMateria(s32 materiaId) {
     s32 i, j;
@@ -190,35 +207,35 @@ static s32 PartyHasMateria(s32 materiaId) {
     return 0;
 }
 
-// Tells the field script, in memory_bank_5[111], whether the party has every materia
-// a master materia (0 magic, 1 summon, 2 command) or Bahamut ZERO (3) is given for.
+// Tells the field script, whether the party has every materia a master materia or Bahamut ZERO is given for:
+// the ones for a master materia mastered.
 void BGINMENU_CheckMasterMateria(s32 kind) {
     s32 i;
 
-    Savemap.memory_bank_5[111] = 0;
+    Savemap.memory_bank_5[BANK5_MASTER_MATERIA_READY] = 0;
     switch (kind) {
-    case 0:
+    case MASTER_KIND_MAGIC:
         for (i = 0; i < LEN(g_MagicMateriaIds); i++) {
             if (!PartyHasMasteredMateria(g_MagicMateriaIds[i])) {
                 return;
             }
         }
         break;
-    case 1:
+    case MASTER_KIND_SUMMON:
         for (i = 0; i < LEN(g_SummonMateriaIds); i++) {
             if (!PartyHasMasteredMateria(g_SummonMateriaIds[i])) {
                 return;
             }
         }
         break;
-    case 2:
+    case MASTER_KIND_COMMAND:
         for (i = 0; i < LEN(g_CommandMateriaIds); i++) {
             if (!PartyHasMasteredMateria(g_CommandMateriaIds[i])) {
                 return;
             }
         }
         break;
-    case 3:
+    case MASTER_KIND_BAHAMUT_ZERO:
         for (i = 0; i < LEN(g_BahamutMateriaIds); i++) {
             if (!PartyHasMateria(g_BahamutMateriaIds[i])) {
                 return;
@@ -226,7 +243,7 @@ void BGINMENU_CheckMasterMateria(s32 kind) {
         }
         break;
     }
-    Savemap.memory_bank_5[111] = 1;
+    Savemap.memory_bank_5[BANK5_MASTER_MATERIA_READY] = 1;
 }
 
 // Trades the mastered materia for the master materia. Bahamut ZERO is given for nothing in return.
@@ -234,25 +251,25 @@ void BGINMENU_AddMasterMateria(s32 kind) {
     s32 i;
 
     switch (kind) {
-    case 0:
+    case MASTER_KIND_MAGIC:
         for (i = 0; i < LEN(g_MagicMateriaIds); i++) {
             RemoveMasteredMateria(g_MagicMateriaIds[i]);
         }
         SysMenuAddMateria(MATERIA_MASTER_MAGIC);
         break;
-    case 1:
+    case MASTER_KIND_SUMMON:
         for (i = 0; i < LEN(g_SummonMateriaIds); i++) {
             RemoveMasteredMateria(g_SummonMateriaIds[i]);
         }
         SysMenuAddMateria(MATERIA_MASTER_SUMMON);
         break;
-    case 2:
+    case MASTER_KIND_COMMAND:
         for (i = 0; i < LEN(g_CommandMateriaIds); i++) {
             RemoveMasteredMateria(g_CommandMateriaIds[i]);
         }
         SysMenuAddMateria(MATERIA_MASTER_COMMAND);
         break;
-    case 3:
+    case MASTER_KIND_BAHAMUT_ZERO:
         SysMenuAddMateria(MATERIA_BAHAMUT_ZERO);
         break;
     }

@@ -162,7 +162,7 @@ static u8* SysExpandBattleString(u8* dst, const u8* src) {
                 cursor = SysAppendCharName(arg, cursor);
                 break;
             case BATTLE_MSG_ARG_ITEM_NAME:
-                cursor = SysAppendString(cursor, SysKernGetString(STRING_ITEM, arg, 8), -1);
+                cursor = SysAppendString(cursor, SysKernGetString(STRING_ITEM, arg, KERNEL_NAME), -1);
                 break;
             case BATTLE_MSG_ARG_NUMBER:
                 i = 0;

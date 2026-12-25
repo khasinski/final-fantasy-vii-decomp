@@ -4,6 +4,9 @@
 #include <game.h>
 #include "main/sysmenu.h"
 
+#define PACK_ADDR ((u8*)0x801B0000)  // packed files of the BATTLE directory
+#define IMAGE_ADDR ((u8*)0x801C0000) // unpacked images of WINDOW.BIN and TITLE.BIN
+
 // Types of the sections of KERNEL.BIN
 typedef enum {
     KERNEL_COMMAND,

@@ -63,7 +63,7 @@ u8 g_ConfigValueLabels[17 + NUM_BUTTONS][CONFIG_LABEL_SIZE] = {
 u8 g_ConfigLabels[18][CONFIG_LABEL_SIZE] = {
     _S("Couleur de fenêtre"),
     _S("Son"),
-    _S("AUTRE"),
+    _S("AUTRE"), // original bug: "other", the text of the button function EXT, for the controller
     _S("Curseur"),
     _S("CTA"),
     _S("Vitesse de combat"),

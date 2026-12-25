@@ -71,14 +71,21 @@ typedef struct {
     s32 pad;
 } EndingBody;
 
+// Followed by the frame headers and the part lists (see SysGetSpriteFrame)
+typedef struct {
+    u16 numFrames;
+    u16 numPartLists;
+    s32 partLists[1]; // offsets from the start of the animation
+} EndingAnim;
+
 typedef struct {
     u16 flags;
-    s16 timer;
-    s16 speed;
+    s16 timer; // frames until the end of the fade
+    s16 speed; // 4096 is a pixel per frame
     u16 delay;
     u16 frame;
     u16 pad0;
-    void* anim;
+    EndingAnim* anim;
     u8 r;
     u8 g;
     u8 b;
@@ -87,22 +94,19 @@ typedef struct {
     u8 dg;
     u8 db;
     u8 pad2;
-    u8 r0;
-    u8 g0;
-    u8 b0;
+    u8 targetR;
+    u8 targetG;
+    u8 targetB;
     u8 pad3;
     EndingBody body;
-    s32 fixedX;
-    s32 fixedY;
-    s32 fixedZ;
-    u8 pad4[4];
+    VECTOR fixedPos; // 20.12
     VECTOR target;
 } EndingSprite;
 
 typedef struct {
     u8 pad0;
     u8 delay;
-    u16 pad1;
+    u16 partList;
     u16 originY;
     u16 originX;
 } EndingFrameHeader;
@@ -125,7 +129,7 @@ s32 EndingOpWaitCdIdle(void);
 s32 EndingOpLoadTim(void);
 s32 EndingOpLoadTimLzs(void);
 s32 EndingOpPlayMovie(void);
-s32 EndingOpWaitCdIdle2(void);
+s32 EndingOpWaitMovieEnd(void);
 s32 EndingOpSetResolution(void);
 s32 EndingOpSetDispMask(void);
 s32 EndingOpWaitFrames(void);
@@ -153,7 +157,7 @@ s32 EndingOpDrawStarfield(void);
 static void EndingLoadTim(void* addr, s16* tpage, s16* clut);
 static s32 EndingSpriteStepToward(EndingObj* obj, VECTOR* target, VECTOR* out, s32 speed);
 static void EndingInsertNode(EndingNode* newNode, s16 id, u8 prio, void (*fn)(EndingNode*));
-static void EndingTaskFixedSprites(void);
+static void EndingTaskFixedSprites(EndingNode* node);
 void SetGameResolution(s32 w, s32 h, s32 dist, u8 r, u8 g, u8 b);
 s32 StartFrame(s32 sync);
 static void EndingInitNodes(void);
@@ -162,8 +166,8 @@ static void EndingExecuteScript(void);
 static void EndingRunNodes(void);
 static void EndingSpriteMove(EndingSprite* spr);
 static void EndingSpriteFade(EndingSprite* spr);
-static POLY_FT4* EndingSpriteDraw(void* ot, s32 unused, POLY_FT4* prim, EndingSprite* spr);
-static void EndingTaskStaffRoll(void);
+static POLY_FT4* EndingSpriteDraw(OT_TYPE* ot, s32 unused, POLY_FT4* prim, EndingSprite* spr);
+static void EndingTaskStaffRoll(EndingNode* node);
 static void EndingSpriteAnimate(EndingSprite* spr);
 static void EndingRemoveNodeFromList(EndingNode* node);
 static EndingNode* EndingFindNodeById(s16 id);
@@ -181,7 +185,7 @@ s16 script_ending_credits[] = {
 };
 #endif
 s32 g_endingOpcodeFirstRun = 1;
-s32 g_endingScriptFrameFinished = 0;
+s32 g_endingScriptContinue = 0;
 #ifndef ENDING_FILE
 #define ENDING_FILE(name) DISC_FILE(name)
 #endif
@@ -202,7 +206,7 @@ s32 (*g_endingOpcodeHandlers[])(void) = {
     EndingOpLoadTim,
     EndingOpLoadTimLzs,
     EndingOpPlayMovie,
-    EndingOpWaitCdIdle2,
+    EndingOpWaitMovieEnd,
     EndingOpSetResolution,
     EndingOpSetDispMask,
     EndingOpWaitFrames,
@@ -236,12 +240,12 @@ void* g_endingMovieBuffer;
 s16* g_endingScriptPc;
 EndingSprite g_endingSprites[32];
 EndingNode g_endingNode4;
-TILE g_endingClearTile1[2];
-TILE g_endingClearTile2[2];
+TILE g_endingRollBarTop[2];
+TILE g_endingRollBarBottom[2];
 DRAWENV g_endingDrawEnvs[2];
 DISPENV g_endingDispEnvs[2];
-u32 g_endingPad0KeysReleased;
-u32 g_endingPad1KeysReleased;
+u32 g_endingPad0KeysUp;
+u32 g_endingPad1KeysUp;
 EndingNode g_endingNode0;
 EndingNode g_endingNode1;
 OT_TYPE* g_endingCurOT;
@@ -360,7 +364,7 @@ fade_out:
     ResetGraph(1);
 }
 
-static void EndingTaskFixedSprites(void) {
+static void EndingTaskFixedSprites(EndingNode* node) {
     u8 unused[0x100];
     s32 i;
 
@@ -425,22 +429,22 @@ s32 EndingOpFadeSprite(void) {
     s32 db = (target - g_endingSprites[id].b) / steps;
 
     g_endingSprites[id].timer = steps;
-    g_endingSprites[id].r0 = target;
-    g_endingSprites[id].g0 = target;
-    g_endingSprites[id].b0 = target;
+    g_endingSprites[id].targetR = target;
+    g_endingSprites[id].targetG = target;
+    g_endingSprites[id].targetB = target;
     g_endingSprites[id].flags |= ENDING_SPR_FADING;
     g_endingSprites[id].dr = dr;
     g_endingSprites[id].dg = dg;
     g_endingSprites[id].db = db;
-    g_endingScriptFrameFinished = 1;
+    g_endingScriptContinue = 1;
     return 1;
 }
 
-static void EndingTaskStaffRoll(void) {
+static void EndingTaskStaffRoll(EndingNode* node) {
     s32 i;
 
-    AddPrim(g_endingCurOT, &g_endingClearTile1[g_endingDbIndex]);
-    AddPrim(g_endingCurOT, &g_endingClearTile2[g_endingDbIndex]);
+    AddPrim(g_endingCurOT, &g_endingRollBarTop[g_endingDbIndex]);
+    AddPrim(g_endingCurOT, &g_endingRollBarBottom[g_endingDbIndex]);
     for (i = 0; i < LEN(g_endingSprites); i++) {
         if (g_endingSprites[i].flags & ENDING_SPR_ACTIVE) {
             EndingSprite* e = &g_endingSprites[i];
@@ -485,23 +489,23 @@ s32 EndingOpStartStaffRoll(void) {
 
     w = SCREEN_WIDTH;
     h = ROLL_BAR_HEIGHT;
-    for (k = 0; k < LEN(g_endingClearTile1); k++) {
-        SetTile(&g_endingClearTile1[k]);
-        SetTile(&g_endingClearTile2[k]);
-        g_endingClearTile1[k].x0 = 0;
-        g_endingClearTile1[k].y0 = 0;
-        g_endingClearTile1[k].w = w;
-        g_endingClearTile1[k].h = h;
-        g_endingClearTile2[k].x0 = 0;
-        g_endingClearTile2[k].y0 = ROLL_BOTTOM;
-        g_endingClearTile2[k].w = w;
-        g_endingClearTile2[k].h = h;
-        g_endingClearTile1[k].r0 = 0;
-        g_endingClearTile1[k].g0 = 0;
-        g_endingClearTile1[k].b0 = 0;
-        g_endingClearTile2[k].r0 = 0;
-        g_endingClearTile2[k].g0 = 0;
-        g_endingClearTile2[k].b0 = 0;
+    for (k = 0; k < LEN(g_endingRollBarTop); k++) {
+        SetTile(&g_endingRollBarTop[k]);
+        SetTile(&g_endingRollBarBottom[k]);
+        g_endingRollBarTop[k].x0 = 0;
+        g_endingRollBarTop[k].y0 = 0;
+        g_endingRollBarTop[k].w = w;
+        g_endingRollBarTop[k].h = h;
+        g_endingRollBarBottom[k].x0 = 0;
+        g_endingRollBarBottom[k].y0 = ROLL_BOTTOM;
+        g_endingRollBarBottom[k].w = w;
+        g_endingRollBarBottom[k].h = h;
+        g_endingRollBarTop[k].r0 = 0;
+        g_endingRollBarTop[k].g0 = 0;
+        g_endingRollBarTop[k].b0 = 0;
+        g_endingRollBarBottom[k].r0 = 0;
+        g_endingRollBarBottom[k].g0 = 0;
+        g_endingRollBarBottom[k].b0 = 0;
     }
     return 1;
 }
@@ -531,7 +535,7 @@ s32 EndingOpAddStaffRollLine(void) {
     return 0;
 }
 
-static void EndingTaskMovingSprites(void) {
+static void EndingTaskMovingSprites(EndingNode* node) {
     s32 i;
 
     for (i = 0; i < LEN(g_endingSprites); i++) {
@@ -557,9 +561,9 @@ s32 EndingOpStartMovingSprites(void) {
         g_endingSprites[i].body.obj.pos.vx = 0;
         g_endingSprites[i].body.obj.pos.vy = 0;
         g_endingSprites[i].body.obj.pos.vz = 0;
-        g_endingSprites[i].fixedX = 0;
-        g_endingSprites[i].fixedY = 0;
-        g_endingSprites[i].fixedZ = 0;
+        g_endingSprites[i].fixedPos.vx = 0;
+        g_endingSprites[i].fixedPos.vy = 0;
+        g_endingSprites[i].fixedPos.vz = 0;
         g_endingSprites[i].r = 0;
         g_endingSprites[i].g = 0;
         g_endingSprites[i].b = 0;
@@ -579,15 +583,15 @@ s32 EndingOpSetSprite(void) {
     g_endingSprites[id].delay = 0;
     g_endingSprites[id].frame = frame;
     g_endingSprites[id].anim = SysCdromGetPackPointer((void*)FILE_BUFFER, pack);
-    g_endingSprites[id].body.obj.pos.vx = g_endingSprites[id].fixedX = *g_endingScriptPc++;
-    g_endingSprites[id].body.obj.pos.vy = g_endingSprites[id].fixedY = *g_endingScriptPc++;
-    g_endingSprites[id].body.obj.pos.vz = g_endingSprites[id].fixedZ = *g_endingScriptPc++;
-    g_endingSprites[id].r = *(u8*)g_endingScriptPc++;
-    g_endingSprites[id].g = *(u8*)g_endingScriptPc++;
-    g_endingSprites[id].b = *(u8*)g_endingScriptPc++;
-    g_endingSprites[id].fixedX <<= 12;
-    g_endingSprites[id].fixedY <<= 12;
-    g_endingSprites[id].fixedZ <<= 12;
+    g_endingSprites[id].body.obj.pos.vx = g_endingSprites[id].fixedPos.vx = *g_endingScriptPc++;
+    g_endingSprites[id].body.obj.pos.vy = g_endingSprites[id].fixedPos.vy = *g_endingScriptPc++;
+    g_endingSprites[id].body.obj.pos.vz = g_endingSprites[id].fixedPos.vz = *g_endingScriptPc++;
+    g_endingSprites[id].r = (u8)*g_endingScriptPc++;
+    g_endingSprites[id].g = (u8)*g_endingScriptPc++;
+    g_endingSprites[id].b = (u8)*g_endingScriptPc++;
+    g_endingSprites[id].fixedPos.vx <<= 12;
+    g_endingSprites[id].fixedPos.vy <<= 12;
+    g_endingSprites[id].fixedPos.vz <<= 12;
     return 1;
 }
 
@@ -611,14 +615,14 @@ static void EndingExecuteScript(void) {
 
     do {
         pc = g_endingScriptPc++;
-        g_endingScriptFrameFinished = 0;
+        g_endingScriptContinue = 0;
         if (g_endingOpcodeHandlers[*pc]() == 0) {
             g_endingScriptPc = pc;
             g_endingOpcodeFirstRun = 0;
         } else {
             g_endingOpcodeFirstRun = 1;
         }
-    } while (g_endingScriptFrameFinished != 0);
+    } while (g_endingScriptContinue != 0);
 }
 
 static void EndingInitScriptPc(s16* script) { g_endingScriptPc = script; }
@@ -674,17 +678,17 @@ s32 EndingOpPlayMovie(void) {
     return 1;
 }
 
-s32 EndingOpWaitCdIdle2(void) { return SysCdromGetOp() == CDOP_IDLE; }
+s32 EndingOpWaitMovieEnd(void) { return SysCdromGetOp() == CDOP_IDLE; }
 
 s32 EndingOpSetResolution(void) {
     u8 unused[8];
     s32 w = *g_endingScriptPc++;
     s32 h = *g_endingScriptPc++;
     s32 dist = *g_endingScriptPc++;
-    s32 r = *(u8*)g_endingScriptPc++;
-    s32 g = *(u8*)g_endingScriptPc++;
+    s32 r = (u8)*g_endingScriptPc++;
+    s32 g = (u8)*g_endingScriptPc++;
 
-    SetGameResolution(w, h, dist, r, g, *(u8*)g_endingScriptPc++);
+    SetGameResolution(w, h, dist, r, g, (u8)*g_endingScriptPc++);
     StartFrame(0);
     return 1;
 }
@@ -756,6 +760,7 @@ s32 EndingOpWaitMovieFrame(void) {
     return 0;
 }
 
+// Unused in the original.
 static void EndingResetSystem(void) {
     StopCallback();
     ResetCallback();
@@ -766,7 +771,7 @@ static void EndingResetSystem(void) {
     SysCdromInit();
 }
 
-static void EndingStopDrawing(void) {
+inline void EndingStopDrawing(void) {
     s32 res;
     while ((res = BreakDraw()) == -1) {
         VSync(0);
@@ -780,19 +785,10 @@ static void EndingStopDrawing(void) {
 void SetGameResolution(s32 w, s32 h, s32 dist, u8 r, u8 g, u8 b) {
     RECT rect;
     s32 y;
-    s32 res;
 
     y = (h != 480) ? 240 : 0;
 
-    // Inline copy of EndingStopDrawing(); calling it directly changes codegen.
-    while ((res = BreakDraw()) == -1) {
-        VSync(0);
-    }
-    if (res != 0) {
-        do {
-        } while (IsIdleGPU(1) != 0);
-    }
-
+    EndingStopDrawing();
     ResetGraph(1);
     SetDispMask(0);
 #ifdef RETAIL_ENDING
@@ -851,14 +847,14 @@ s32 StartFrame(s32 sync) {
     g_CurrentDrawEnv = &g_endingDrawEnvs[g_endingDbIndex];
 
     pad0 = InputReadPadsRaw();
-    old1 = g_endingPad0KeysReleased;
-    old2 = g_endingPad1KeysReleased;
+    old1 = g_endingPad0KeysUp;
+    old2 = g_endingPad1KeysUp;
     pad1 = pad0 >> 16;
 
     g_endingPad0Keys = pad0;
     g_endingPad1Keys = pad1;
-    g_endingPad0KeysReleased = ~pad0;
-    g_endingPad1KeysReleased = ~pad1;
+    g_endingPad0KeysUp = ~pad0;
+    g_endingPad1KeysUp = ~pad1;
     g_endingPad0KeysPressed = old1 & pad0;
     g_endingPad1KeysPressed = old2 & pad1;
 
@@ -920,7 +916,7 @@ static void EndingInsertNode(EndingNode* newNode, s16 id, u8 prio, void (*fn)(En
         node = node->next;
     } while (node->next);
 
-    // Tail insertion repeated outside the loop for matching codegen.
+    // The same for a place before the last node
     if (prio > node->prio) {
         newNode->id = id;
         newNode->fn = fn;
@@ -967,7 +963,7 @@ void EndingPauseNode(EndingNode* node) { node->state = ENDING_NODE_PAUSED; } // 
 
 void EndingResumeNode(EndingNode* node) { node->state = ENDING_NODE_RUNNING; } // unused in the original
 
-void EndingKillNode(EndingNode* node) { node->state = ENDING_NODE_DEAD; }
+void EndingKillNode(EndingNode* node) { node->state = ENDING_NODE_DEAD; } // unused in the original
 
 static EndingNode* EndingFindNodeById(s16 id) {
     EndingNode* node = g_endingNode0.next;
@@ -993,13 +989,13 @@ static void EndingSpriteMove(EndingSprite* spr) {
         spr->flags ^= ENDING_SPR_MOVING;
     }
 
-    spr->fixedX += d.vx;
-    spr->fixedY += d.vy;
-    spr->fixedZ += d.vz;
+    spr->fixedPos.vx += d.vx;
+    spr->fixedPos.vy += d.vy;
+    spr->fixedPos.vz += d.vz;
 
-    spr->body.obj.pos.vx = spr->fixedX / 4096;
-    spr->body.obj.pos.vy = spr->fixedY / 4096;
-    spr->body.obj.pos.vz = spr->fixedZ / 4096;
+    spr->body.obj.pos.vx = spr->fixedPos.vx / 4096;
+    spr->body.obj.pos.vy = spr->fixedPos.vy / 4096;
+    spr->body.obj.pos.vz = spr->fixedPos.vz / 4096;
 }
 
 static void EndingSpriteFade(EndingSprite* spr) {
@@ -1010,9 +1006,9 @@ static void EndingSpriteFade(EndingSprite* spr) {
 
         if (--spr->timer == 0) {
             spr->flags ^= ENDING_SPR_FADING;
-            spr->r = spr->r0;
-            spr->g = spr->g0;
-            spr->b = spr->b0;
+            spr->r = spr->targetR;
+            spr->g = spr->targetG;
+            spr->b = spr->targetB;
         }
     }
 }
@@ -1024,7 +1020,7 @@ static void EndingSpriteAnimate(EndingSprite* spr) {
         return;
     }
 
-    count = *(u16*)spr->anim;
+    count = spr->anim->numFrames;
 
     if (spr->delay == 0) {
         spr->frame++;
@@ -1044,7 +1040,7 @@ static void EndingSpriteAnimate(EndingSprite* spr) {
     spr->delay--;
 }
 
-static POLY_FT4* EndingSpriteDraw(void* ot, s32 unused, POLY_FT4* prim, EndingSprite* spr) {
+static POLY_FT4* EndingSpriteDraw(OT_TYPE* ot, s32 unused, POLY_FT4* prim, EndingSprite* spr) {
     u32 count;
     u32 i;
     EndingFramePart* part;

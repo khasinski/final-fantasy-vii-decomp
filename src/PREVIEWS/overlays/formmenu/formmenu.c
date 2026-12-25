@@ -108,7 +108,7 @@ MenuRect g_FormCommandWindow[8] = { // unused in the original
     {0, 0, 251, 56},
     {0, 0, 69, 56},
 };
-u8 g_FormGaugeColors[8][3] = { // unused in the original
+LimitGaugeColor g_FormGaugeColors[8] = { // unused in the original
     {0, 0, 128},
     {128, 0, 128},
     {128, 0, 0},
@@ -118,7 +118,7 @@ u8 g_FormGaugeColors[8][3] = { // unused in the original
     {0, 128, 0},
     {0, 128, 128},
 };
-s32 g_FormPartySize; // members the party must have to leave the menu
+s32 g_FormPartySize; // members the party must have to leave the menu a field script opened
 OT_TYPE* g_FormOt;
 OT_TYPE g_FormOtags[2];
 MenuTable g_FormMenuTables[3];
@@ -183,11 +183,11 @@ static void FormDrawExperience(s32 frame) {
     RECT rect;
     s32 charId = g_FormViewedChar;
 #ifdef MENU_LOCALIZED
-    s32 labelWidth = 32;
+    s32 labelBase = 32;
 #endif
 
 #ifndef MENU_LOCALIZED
-    SysMenuDrawString(221, 92, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_EXP, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDrawString(221, 92, SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_EXP, KERNEL_NAME), TEXT_WHITE);
 #endif
     SysMenuDrawProgressBar(273, 108, Savemap.party[charId].level_progress_bar, 6, 128, 32, 32);
     SysMenuDrawTexturedRect(272, 107, 136, 8, 64, 8, 7, 0);
@@ -196,17 +196,20 @@ static void FormDrawExperience(s32 frame) {
     SysMenuDrawDigitsWithoutLeadingZeroes(276, 94, Savemap.party[charId].exp, 10, TEXT_WHITE);
     SysMenuDrawDigitsWithoutLeadingZeroes(276, 119, Savemap.party[charId].exp_to_next_level, 10, TEXT_WHITE);
 #ifndef MENU_LOCALIZED
-    SysMenuDraw8widthFont(180, 119, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDraw8widthFont(180, 119,
+                          SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME), TEXT_WHITE);
 #endif
     setRECT(&rect, 0, 0, 255, 255);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
 #ifdef MENU_LOCALIZED
     SysMenuDrawString(
-        FORM_LABEL_POSITION(labelWidth, SysGetSingleStringWidth(SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_EXP, KERNEL_NAME))),
-        92, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_EXP, KERNEL_NAME), TEXT_WHITE);
+        FORM_LABEL_POSITION(labelBase, SysGetSingleStringWidth(
+                                           SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_EXP, KERNEL_NAME))),
+        92, SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_EXP, KERNEL_NAME), TEXT_WHITE);
     SysMenuDrawString(
-        FORM_LABEL_POSITION(labelWidth, SysGetSingleStringWidth(SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME))),
-        117, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME), TEXT_WHITE);
+        FORM_LABEL_POSITION(labelBase, SysGetSingleStringWidth(
+                                           SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME))),
+        117, SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME), TEXT_WHITE);
 #endif
 }
 
@@ -294,7 +297,7 @@ static void FormSwapWithSecond(void) {
     for (i = 0; i < NUM_PARTY; i++) {
         if (Savemap.partyID[i] != CHAR_EMPTY) {
             SysInitPlayerStatFromEquip(i);
-            SysInitPlayerStatFromMateria((u8)i);
+            SysInitPlayerStatFromMateria((u8)i); // cast needed by the compiler
         }
     }
 }
@@ -337,8 +340,10 @@ void FORMMENU_Init(s32 standalone) {
     SysMenuStoreAvatarClutVram(g_FormAvatarClutVramBackup);
     DrawSync(0);
     SysMenuLoadAvatars();
-    SysMenuSetCursorMovement(&g_FormMenuTables[FORM_LIST_PARTY], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, 0, 1, 0);
-    SysMenuSetCursorMovement(&g_FormMenuTables[FORM_LIST_RESERVE], 0, 0, 3, 3, 0, 0, 3, 3, 0, 0, 0, 0, 0);
+    SysMenuSetCursorMovement(&g_FormMenuTables[FORM_LIST_PARTY], 0, 0, 1, NUM_PARTY, 0, 0, 1, NUM_PARTY, 0, 0,
+                             WRAP_NONE, WRAP_SAME, SCROLL_NONE);
+    SysMenuSetCursorMovement(&g_FormMenuTables[FORM_LIST_RESERVE], 0, 0, NUM_RESERVE_COLUMNS, NUM_RESERVE_ROWS, 0, 0,
+                             NUM_RESERVE_COLUMNS, NUM_RESERVE_ROWS, 0, 0, WRAP_NONE, WRAP_NONE, SCROLL_NONE);
     g_FormList = FORM_LIST_PARTY;
     for (i = 0; i < NUM_CHARACTERS; i++) {
         g_FormReserve[i] = CHAR_EMPTY;
@@ -480,7 +485,7 @@ void FORMMENU_Update(s32 frame) {
         SysMenuDrawString(FORM_TITLE_X, 11, g_FormText[FORM_TEXT_TITLE], TEXT_WHITE);
         SysMenuDrawWindow(&g_FormTitleWindow);
         if (frame & 0x80) {
-            SysMenuDrawString(16, 11, g_FormText[g_FormPartySize + 1], TEXT_WHITE);
+            SysMenuDrawString(16, 11, g_FormText[g_FormPartySize - 2 + FORM_TEXT_MAKE_TWO], TEXT_WHITE);
         } else if (g_FormRequest != 0) {
             if (g_FormRequest < 6) {
                 SysMenuDrawString(16, 11, g_FormText[FORM_TEXT_SPLIT_TWO], TEXT_WHITE);
@@ -562,12 +567,13 @@ void FORMMENU_Update(s32 frame) {
             }
         }
     }
-    for (k = 0; k < 4; k++) {
+    for (k = 0; k < LEN(g_FormWindows); k++) {
         SysMenuDrawWindow(&g_FormWindows[k]);
     }
 }
 
-// Keeps the portrait palettes of the new party and gives the VRAM back.
+// Gives the VRAM back. The palettes kept are still those of the old party: whoever opened the menu
+// loads the portraits of the new one.
 static void FormRestoreVram(void) {
     SysMenuStoreCharacterClutToRam(g_PartyPortraitClut);
     SysMenuLoadCharacterClutFromRam(g_FormClutBackup);
@@ -576,7 +582,8 @@ static void FormRestoreVram(void) {
 }
 
 // The party screen a field script opens. request is the number of members to
-// choose (0: three); 4 and more also pick the message on the help line.
+// choose (0: three). 4 to 7 ask for three and 8 for two, and the help line also tells
+// to split into two groups (4 and 5) or three.
 void FORMMENU_Main(s32 request) {
     u_long clut[CLUT_BACKUP_WORDS];
     s32 i;
@@ -584,7 +591,7 @@ void FORMMENU_Main(s32 request) {
     g_FormPartySize = request;
     g_FormRequest = 0;
     if (request == 0) {
-        g_FormPartySize = 3;
+        g_FormPartySize = NUM_PARTY;
     } else if (request < 4) {
         g_FormPartySize = request;
     } else {
@@ -592,7 +599,7 @@ void FORMMENU_Main(s32 request) {
         request -= 4;
         if (request >= 0) {
             if (request < 4) {
-                g_FormPartySize = 3;
+                g_FormPartySize = NUM_PARTY;
             } else if (request == 4) {
                 g_FormPartySize = 2;
             }
@@ -628,7 +635,7 @@ void FORMMENU_Main(s32 request) {
     for (i = 0; i < NUM_PARTY; i++) {
         if (Savemap.partyID[i] != CHAR_EMPTY) {
             SysInitPlayerStatFromEquip(i);
-            SysInitPlayerStatFromMateria((u8)i);
+            SysInitPlayerStatFromMateria((u8)i); // cast needed by the compiler
         }
     }
     VSync(0);

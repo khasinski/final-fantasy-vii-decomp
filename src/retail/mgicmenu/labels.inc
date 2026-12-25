@@ -72,6 +72,7 @@ u8 g_MagicLabels[14][MAGIC_LABEL_SIZE] = {
 };
 #endif
 
+// The tables of the demo in one: the types, the effects with their heading and "none", the message
 #define g_MagicTypeLabels g_MagicLabels
 #define g_MagicSupportLabels (g_MagicLabels + 3)
 #define g_MagicNotEnoughMp g_MagicLabels[13]

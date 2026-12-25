@@ -1,4 +1,5 @@
-// What a character says about a limit manual, by character and answer, then the alphabetical order of the items.
+// What each character says about a limit manual, by LimitManualText: Cloud to Yuffie, Vincent and Cid, then the only
+// answer of Cait Sith. After it the alphabetical order of the items.
 #if defined(RETAIL_USA) || defined(RETAIL_PAL)
 u8 g_LimitManualText[25][LIMIT_MANUAL_TEXT_SIZE] = {
     _S("OK! Got it!"),

@@ -18,7 +18,7 @@
 #define BATTLE_SQUARE_STAGE 37
 #define BATTLE_SQUARE_CAMERAS 0x60 // four of them
 
-#define ATB_FULL 0xFFFE // the next tick lets the unit act
+#define ATB_ALMOST_FULL 0xFFFE // one below ATB_FULL: the next tick fills the gauge and lets the unit act
 
 static void BattleInitLoadSceneData(s32 sceneID, void (*cb)(void));
 static void BattleInitEnemyAI(void);
@@ -69,7 +69,7 @@ void BattleInitMain(s32 sceneID) {
     }
     SysCalcTotalLureGilPreempVal();
 #ifdef RETAIL
-    offsets = (u8*)SysGetKernBattleTextById(BATTLE_TEXT_OFFSET_ENTRY);
+    offsets = SysGetKernBattleTextById(BATTLE_TEXT_OFFSET_ENTRY);
     g_FFTextNumberOffset = offsets[0];
     g_FFTextLetterOffset = offsets[1];
 #endif
@@ -208,7 +208,7 @@ void BattleInitSetup(s32 sceneID) {
 
 // Rolls the initial ATB gauge of every present unit. In a normal battle the best roll starts at 0xE000. Back attacks
 // and pincers empty the gauges of the party, preemptive and side attacks fill them. BATTLE_MODE_LIMIT_ONLY overrides
-// all of this: only the party starts with full gauges.
+// all of this: only the party starts with (almost) full gauges.
 static void BattleInitATBTimers(void) {
     s32 timer[NUM_BATTLE_ACTOR];
     s32 presentMask;
@@ -249,7 +249,7 @@ static void BattleInitATBTimers(void) {
                 break;
             default:
                 if (i < START_ENEMY) {
-                    timer[i] = ATB_FULL;
+                    timer[i] = ATB_ALMOST_FULL;
                 } else {
                     timer[i] = timer[i] >> 3;
                 }
@@ -257,7 +257,7 @@ static void BattleInitATBTimers(void) {
             }
             if (g_BattleState.setupFlags & BATTLE_MODE_LIMIT_ONLY) {
                 if (i < NUM_PARTY) {
-                    timer[i] = ATB_FULL;
+                    timer[i] = ATB_ALMOST_FULL;
                 } else {
                     timer[i] = 0;
                 }
@@ -310,6 +310,7 @@ static void BattleInitPlayer(void) {
         for (j = 0; j < NUM_CHARACTERS; j++) {
             member = &Savemap.party[j];
             if (g_BattleData.flags & EVENT_BATTLE_SQUARE) {
+                // copies every record on the way too; the one of the last member stays, and BATRES gives it back
                 g_BattleSquareSavedMember = *member;
             }
             if (member->char_id != charId) {
@@ -357,7 +358,7 @@ static void BattleInitPlayer(void) {
             weapon = &character->weapon;
             BattleInitApplyAccStatus(i, member->accessory);
             unit->stolenGil = 0;
-            unit->stolenItem = 0xFFFF;
+            unit->stolenItem = ITEM_NONE;
             for (soundIdx = 0; soundIdx < LEN(weapon->attackSound); soundIdx++) {
                 soundId = weapon->attackSound[soundIdx];
                 if (weapon->soundIdMask & bit) {
@@ -425,8 +426,9 @@ static void BattleInitPlayer(void) {
     }
 }
 
-// Takes over the level, HP, MP, stats, accessory and commands of the party from the save data for the next round of the
-// Battle Square, and applies the handicap that the player drew in between.
+// Takes over the level, HP, MP and accessory of the party from the save data and its stats and commands from
+// g_ActiveCharacters for the next round of the Battle Square. BattleHandicapApply has put most handicaps into these
+// already; those in g_BattleStartFXFlags are applied here.
 static void BattleInitPartyFromSavemap(void) {
     BattlePartyWork* party;
     ActiveCharacterData* character;
@@ -506,7 +508,7 @@ static void BattleInitCharCmdMenu(s32 unitSlot) {
     for (i = 0; i < LEN(character->commandMenu); i++) {
         flags = 0xFF;
         cmd = character->commandMenu[i].id;
-        if (cmd != 0xFF) {
+        if (cmd != CMD_NONE) {
             flags = g_BattleCommandTable[cmd].targetFlags;
             if (flags == 0xFF) {
                 flags = g_BattleWork.setup[unitSlot].targetFlags;
@@ -562,7 +564,7 @@ static void BattleInitResetExtraCmds(s32 unitSlot) {
     character = &g_ActiveCharacters[unitSlot];
     character->commandColumns = 1;
     for (i = 1; i < 4; i++) {
-        character->commandMenu[i].id = 0xFF;
+        character->commandMenu[i].id = CMD_NONE;
         character->commandMenu[i].initialCursorAction = CURSOR_ACTION_TARGET;
         character->commandMenu[i].targetFlags = 0;
         character->commandMenu[i].menuOptionFlags = MENU_OPTION_EMPTY | MENU_OPTION_DISABLED;
@@ -603,7 +605,8 @@ static s32 BattleGetEnemySkillMask(Materia materia) {
     s32 ret;
 
     ret = 0;
-    if (materia.materiaId != 0xFF && (g_MateriaData[materia.materiaId].materiaType & 0xF) == MATERIA_TYPE_ENEMY_SKILL) {
+    if (materia.materiaId != MATERIA_NONE &&
+        (g_MateriaData[materia.materiaId].materiaType & 0xF) == MATERIA_TYPE_ENEMY_SKILL) {
         ret = materia.ap | 0x80000000;
     }
     return ret;
@@ -614,6 +617,7 @@ static s32 BattleGetEquipEnemySkillMask(SavePartyMember* member) {
     s32 i;
 
     ret = 0;
+    // the save data has its materia as words
     for (i = 0; i < LEN(member->materia_weapon); i++) {
         ret |= BattleGetEnemySkillMask(*(Materia*)&member->materia_weapon[i]);
         ret |= BattleGetEnemySkillMask(*(Materia*)&member->materia_armor[i]);
@@ -635,7 +639,7 @@ static void BattleInitApplyAccStatus(s32 unitSlot, s32 accessory) {
     turn->statusProtectionMask &= ~party->accessoryStatusMask;
     party->accessoryStatusMask = 0;
     turn->accessoryEffectId = 0xFF;
-    if (accessory != 0xFF) {
+    if (accessory != ACCESSORY_NONE) {
         effect = g_AccessoryTable[accessory].specialEffect;
         turn->accessoryEffectId = effect;
         switch (effect) {
@@ -670,11 +674,12 @@ static void BattleInitApplyAccStatus(s32 unitSlot, s32 accessory) {
 
 // By bit of g_BattleStartFXFlags, START_FX_SMALL to START_FX_FROG. The lowest bit is never set.
 static const s32 battle_start_statuses[4] = {0, STATUS_SMALL, STATUS_POISON, STATUS_FROG};
-static const s32 battle_start_attacks[4] = {0, 10, 39, ATTACK_ID_TOAD}; // the attacks whose effects are shown
+// The attacks whose effects are shown; 39 is Bio. BUG: Small has the effect of Toad, Mini is attack 9.
+static const s32 battle_start_attacks[4] = {0, ATTACK_ID_TOAD, 39, ATTACK_ID_TOAD};
 
 // Applies the handicaps in g_BattleStartFXFlags to a party member: START_FX_RESTORE_HP gives back half of the max HP,
 // the bits of battle_start_statuses inflict their status unless the member is protected against it. Returns nonzero if
-// any of these bits is set.
+// any of these bits is set. Death Sentence is taken away first, even the one that the accessory has just given.
 static s32 BattleInitApplyStartFX(s32 unitSlot) {
     s32 mask;
     s32 ret;
@@ -732,12 +737,14 @@ static const u8 battle_intro_messages[8] = {
     // Not part of the table, which has the six types of g_BattleTypeMap: garbage that the assembler left behind it.
     // It differs between the releases, see src/retail/batini/batini_tables.c.
     13, 0,
-}; // by battle type, 0xFF = none
+}; // by g_BattleWork.encounterType, 0xFF = none
 
 // Shows the message of the battle type, for example "Back attack!", and decides which zones the party and the enemies
 // stand in and which units start with UNIT_FACING_REVERSED. A back attack swaps the rows of the party; side attacks,
 // pincers and SETUP_FRONT_ROW_ONLY have no back row. RETAIL: the fight with Ruby Weapon shows no message, and nobody of
 // the party turns around in it.
+// BUG: SETUP_FRONT_ROW_ONLY gets the zones of a side attack although its whole party stands on one side. The first and
+// the third member then make a back attack on an enemy that faces them.
 static void BattleInitFormation(void) {
     u16 zone[NUM_ZONES];
     s32 enemyMask;
@@ -839,7 +846,8 @@ static void BattleInitFormation(void) {
 
 // Builds the item list of the battle from the inventory, with the target and restriction flags of the items, weapons,
 // armors and accessories. The menu shows two items in a row and scrolls down to the last used slot.
-// RETAIL_JP: the first Japanese release also empties the slots with an impossible item or count.
+// RETAIL_JP: the first Japanese release also empties the slots with an impossible item or count. BUG: it leaves their
+// entries in the list at zero, and BATRES writes them back to the inventory as zero Potions.
 static void BattleInitItemList(void) {
     BattleItemEntry* entry;
     s32 i;
@@ -857,13 +865,13 @@ static void BattleInitItemList(void) {
         count = 0;
         targetFlags = 0;
         restrictionMask = BATTLE_ITEM_RESTRICT_MASK;
-        if (id != 0xFFFF) {
-            count = (u32)id >> 9; // seven bits, the id has nine
-            id &= 0x1FF;
+        if (id != INV_EMPTY) {
+            count = INV_COUNT((u32)id);
+            id = INV_ID(id);
 #ifdef RETAIL_JP
             if (id >= INV_TYPE_ACCESSORY_END || count > MAX_INVENTORY_STACK || count == 0) {
                 SysSetEngineErrorCode(BATTLE_ERROR_INVENTORY);
-                Savemap.inventory[i] = 0xFFFF;
+                Savemap.inventory[i] = INV_EMPTY;
                 continue;
             }
 #endif
@@ -976,7 +984,7 @@ void BattleInitEnemyUnits(void) {
             unit->status = 0;
             unit->prevStatus = 0;
             unit->stolenGil = 0;
-            unit->stolenItem = 0xFFFF;
+            unit->stolenItem = ITEM_NONE;
             // the formation data supplies only UNIT_VISIBLE..UNIT_AI_CONTROLLED
             unit->stateFlags = g_BattleData.activeEncounter.formation[i].flags & 0x1F;
             unit->formationRow = g_BattleData.activeEncounter.formation[i].row;
@@ -1055,7 +1063,8 @@ static void BattleInitEnemyAI(void) {
     }
 }
 
-// The type that the battle uses for each type of the scene file. Four of them are all the same side attack to it.
+// g_BattleWork.encounterType for each type of the scene file. The rules of the battle go by it, and four types are the
+// same side attack to them; the models, the camera and the menus go by the type of the file.
 // src/retail/batini/batini_tables.c repeats it for the retail releases, where other garbage follows.
 const u8 g_BattleTypeMap[NUM_SETUP] = {
     SETUP_DEFAULT,

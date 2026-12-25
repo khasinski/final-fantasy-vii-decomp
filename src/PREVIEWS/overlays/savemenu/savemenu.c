@@ -58,8 +58,8 @@ MenuRect g_SaveFileWindows[3] = {
     {0, 0, 364, 64},
 };
 MenuRect g_SaveTitleWindow = {278, 5, 86, 24};
-// Shift-JIS glyphs for the memory card manager, indexed by the game's character codes.
-u8 g_SaveSjisStar[] = "＊";
+u8 g_SaveSjisStar[] = "＊"; // unused in the original
+// The Shift-JIS character for each character code of the game, two bytes each. Only the digits are used.
 #ifdef MENU_LOCALIZED
 u8 shiftJis_table[] = "　！”＃＄％＆’（）＊＋，－．／０１２３４５６７８９：；＜＝＞？"
                       "＠ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ［￥］＾＿"
@@ -97,7 +97,7 @@ u8 shiftJis_table[] = "バばビびブぶベべボぼガがギぎグぐゲげゴ
 #endif
     ;
 #endif
-// The memory card icons, one for each save slot
+// The memory card icons, a TIM for each save file
 u8 save_icon_tims[] = {
 #include "savemenu/save_icon_tims.inc"
 };
@@ -118,7 +118,7 @@ OT_TYPE* g_SaveActiveOT;
 OT_TYPE* g_SaveOrderingTable[2][1];
 s32 g_SaveCardWait; // frames in which a missing card may still be found
 SaveHeader g_SaveHeaders[NUM_SAVE_FILES_PER_CARD];
-s32 g_SaveSlot;
+s32 g_SaveFileIndex;
 
 #include "../menu_sound.inc"
 
@@ -132,7 +132,8 @@ void SAVEMENU_Init(u8 standalone) {
     g_SaveCardWait = 240;
     g_SaveStandalone = standalone;
     g_SaveState = SAVE_STATE_SLOT;
-    SysMenuSetCursorMovement(&g_SaveMenuTables[SAVE_STATE_SLOT], 0, 0, 1, 2, 0, 0, 1, 2, 0, 0, 0, 1, 0);
+    SysMenuSetCursorMovement(&g_SaveMenuTables[SAVE_STATE_SLOT], 0, 0, 1, 2, 0, 0, 1, 2, 0, 0, WRAP_NONE, WRAP_SAME,
+                             SCROLL_NONE);
     SysMenuStoreFontPageVram(g_SaveFontVramBackup);
     SysMenuStoreAvatarClutVram(g_SaveAvatarClutVramBackup);
     SysMenuLoadAvatars();
@@ -145,7 +146,8 @@ static void SaveMenuClose(void) {
     SaveCleanupCardEvents();
 }
 
-int SAVEMENU_HandleSave(s32 counter) {
+// Draws and runs the menu for one frame. Nothing sets the result, which SAVEMENU_Main hands on.
+int SAVEMENU_HandleSave(s32 frame) {
     MenuRect win;
     RECT rect;
     s32 width;
@@ -164,18 +166,18 @@ int SAVEMENU_HandleSave(s32 counter) {
     if (g_SaveStandalone == 0) {
         SysMenuDrawMenuList(g_MenuRenderBufferIndex);
     } else if (g_SaveFadeState == MENU_FADE_IN) {
-        if (SaveMenuDoFade(-TITLE_FADE_STEP) == 0) {
+        if (SaveMenuDoFade(-SAVE_FADE_STEP) == 0) {
             g_SaveFadeState = MENU_FADE_ACTIVE;
         }
     } else if (g_SaveFadeState == MENU_FADE_OUT) {
-        if (SaveMenuDoFade(TITLE_FADE_STEP) == 255) {
+        if (SaveMenuDoFade(SAVE_FADE_STEP) == 255) {
             g_SaveFadeState = MENU_FADE_DONE;
         }
     }
-    if (!SysMenuGetMenuListState() || (g_SaveStandalone && g_SaveFadeState == MENU_FADE_ACTIVE)) {
+    if (SysMenuGetMenuListState() == MENU_LIST_CLOSED || (g_SaveStandalone && g_SaveFadeState == MENU_FADE_ACTIVE)) {
         if (!SysMenuIsWindowActive()) {
             if (g_SaveState >= SAVE_STATE_SLOT && g_SaveState < SAVE_STATE_CHECKING) {
-                SaveFetchAllCardStatus(counter);
+                SaveFetchAllCardStatus(frame);
             }
             if (g_SaveCardWait) {
                 g_SaveCardWait--;
@@ -239,7 +241,7 @@ int SAVEMENU_HandleSave(s32 counter) {
             } else {
                 SysMenuSetPoly(buster_tim + g_SaveBufferIndex * SAVE_POLY_BUFFER_SIZE);
             }
-            if (g_SaveState != SAVE_STATE_CONFIRM || (counter & 2)) {
+            if (g_SaveState != SAVE_STATE_CONFIRM || (frame & 2)) {
 #ifdef RETAIL_JP_INT
                 dimension = (g_SaveMenuTables[SAVE_STATE_FILE].row * 64) + 56;
                 SysMenuDrawCursor(8, dimension);
@@ -251,9 +253,9 @@ int SAVEMENU_HandleSave(s32 counter) {
             for (i = 0; i < rows; i++) {
 #ifdef RETAIL_JP_INT
                 // Loading accepts either release, but the save screen shows International files only.
-                if ((g_SaveSlotMask >> ((i + g_SaveMenuTables[SAVE_STATE_FILE].rowOffset) * 2)) & SAVE_INTERNATIONAL) {
+                if ((g_SaveFileMask >> ((i + g_SaveMenuTables[SAVE_STATE_FILE].rowOffset) * 2)) & SAVE_INTERNATIONAL) {
 #else
-                if (SaveSlotPresent(i + g_SaveMenuTables[SAVE_STATE_FILE].rowOffset)) {
+                if (SaveFilePresent(i + g_SaveMenuTables[SAVE_STATE_FILE].rowOffset)) {
 #endif
                     SysMenuStoreWindowColor();
                     SaveDrawSlot(0, i * 64 + 29 + g_SaveMenuTables[SAVE_STATE_FILE].scrollAnimY * 8,
@@ -319,7 +321,7 @@ int SAVEMENU_HandleSave(s32 counter) {
         break;
     case SAVE_STATE_FORMAT:
 #ifdef MENU_LOCALIZED
-        if (counter & 2) {
+        if (frame & 2) {
             SysMenuDrawCursor(g_SaveSlotWindow.x - 18,
                               g_SaveSlotWindow.y + 6 + g_SaveMenuTables[SAVE_STATE_SLOT].row * 12);
         }
@@ -352,7 +354,7 @@ int SAVEMENU_HandleSave(s32 counter) {
     }
     SysMenuSetWindowRect(&win, 0, 5, 364, 24);
     SysMenuDrawWindow(&win);
-    if (!(g_SaveStandalone == 0 && !SysMenuGetMenuListState()) &&
+    if (!(g_SaveStandalone == 0 && SysMenuGetMenuListState() == MENU_LIST_CLOSED) &&
         (g_SaveStandalone == 0 || g_SaveFadeState != MENU_FADE_ACTIVE)) {
         return;
     }
@@ -366,17 +368,17 @@ int SAVEMENU_HandleSave(s32 counter) {
                 PlaySfx(SFX_MENU_CURSOR_MOVE);
                 if (g_MemCardSlotStatus[g_SaveMenuTables[SAVE_STATE_SLOT].row][CARD_STATUS_UNFORMATTED]) {
                     g_SaveState = SAVE_STATE_FORMAT;
-                    SysMenuSetCursorMovement(&g_SaveMenuTables[SAVE_STATE_FORMAT], 0, 1, 1, 2, 0, 0, 1, 2, 0, 0, 0, 1,
-                                             0);
+                    SysMenuSetCursorMovement(&g_SaveMenuTables[SAVE_STATE_FORMAT], 0, PROMPT_NO, 1, 2, 0, 0, 1, 2, 0, 0,
+                                             WRAP_NONE, WRAP_SAME, SCROLL_NONE);
                 } else {
                     g_SaveState = SAVE_STATE_CHECKING;
                     g_SaveScanFileIndex = 0;
                     g_SaveScanCount = 0;
-                    g_SaveSlotMask = 0;
+                    g_SaveFileMask = 0;
                     g_SaveScanInitial = 1;
                     g_SaveTimer = 60;
                     SysMenuSetCursorMovement(&g_SaveMenuTables[SAVE_STATE_FILE], 0, 0, 1, 3, 0, 0, 1,
-                                             NUM_SAVE_FILES_PER_CARD, 0, 0, 0, 0, 0);
+                                             NUM_SAVE_FILES_PER_CARD, 0, 0, WRAP_NONE, WRAP_NONE, SCROLL_NONE);
                 }
             } else {
                 PlaySfx(SFX_MENU_BAD);
@@ -405,7 +407,8 @@ int SAVEMENU_HandleSave(s32 counter) {
         if ((g_SaveMenuTables[SAVE_STATE_FILE].scrollAnimY == 0) && (i == 0)) {
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 g_SaveState = SAVE_STATE_CONFIRM;
-                SysMenuSetCursorMovement(&g_SaveMenuTables[SAVE_STATE_CONFIRM], 0, 0, 1, 2, 0, 0, 1, 2, 0, 0, 0, 1, 0);
+                SysMenuSetCursorMovement(&g_SaveMenuTables[SAVE_STATE_CONFIRM], 0, PROMPT_YES, 1, 2, 0, 0, 1, 2, 0, 0,
+                                         WRAP_NONE, WRAP_SAME, SCROLL_NONE);
                 PlaySfx(SFX_MENU_CURSOR_MOVE);
             } else if (g_Pad0KeysPressed & PAD_CROSS) {
                 PlaySfx(SFX_MENU_BACK);
@@ -418,9 +421,9 @@ int SAVEMENU_HandleSave(s32 counter) {
             if (g_SaveScanInitial) {
                 g_SaveTimer = 0;
                 g_SaveScanInitial = 0;
-                g_SaveSlotMask = GetSaveSlotMask(g_SaveMenuTables[SAVE_STATE_SLOT].row);
+                g_SaveFileMask = GetSaveFileMask(g_SaveMenuTables[SAVE_STATE_SLOT].row);
             } else {
-                if (SaveSlotPresent(g_SaveScanFileIndex)) {
+                if (SaveFilePresent(g_SaveScanFileIndex)) {
                     i = SaveFetchHeader(g_SaveMenuTables[SAVE_STATE_SLOT].row, g_SaveScanFileIndex);
                 } else {
                     i = 0;
@@ -430,10 +433,11 @@ int SAVEMENU_HandleSave(s32 counter) {
                     g_SaveState = SAVE_STATE_SLOT;
                     SysMenuRequestAddWindow(g_SaveErrorStrings[SAVE_ERROR_STR_UNREADABLE], TEXT_RED);
                 }
+                // Original bug: goes on to the files even if the last one was unreadable.
                 if (g_SaveScanFileIndex == NUM_SAVE_FILES_PER_CARD) {
                     g_SaveScanFileIndex = NUM_SAVE_FILES_PER_CARD - 1;
                     g_SaveState = SAVE_STATE_CHECKING_WAIT;
-                    g_SaveTimer = TITLE_TRANSITION_DELAY;
+                    g_SaveTimer = SAVE_TRANSITION_DELAY;
                     PlaySfx(SFX_MENU_CONFIRMED);
                 }
             }
@@ -461,14 +465,15 @@ int SAVEMENU_HandleSave(s32 counter) {
             PlaySfx(SFX_MEMCARD_LOADED);
             SysMenuRequestAddWindow(g_SaveLabels[SAVE_STR_SAVED], TEXT_WHITE);
 #ifdef RETAIL_JP_INT
-            g_SaveSlotMask |= SAVE_INTERNATIONAL << ((g_SaveMenuTables[SAVE_STATE_FILE].row +
+            g_SaveFileMask |= SAVE_INTERNATIONAL << ((g_SaveMenuTables[SAVE_STATE_FILE].row +
                                                       g_SaveMenuTables[SAVE_STATE_FILE].rowOffset) *
                                                      2);
 #else
-            g_SaveSlotMask |=
+            g_SaveFileMask |=
                 1 << (g_SaveMenuTables[SAVE_STATE_FILE].row + g_SaveMenuTables[SAVE_STATE_FILE].rowOffset);
 #endif
         } else {
+            // whatever went wrong
             PlaySfx(SFX_MENU_BAD);
             SysMenuRequestAddWindow(g_SaveErrorStrings[SAVE_ERROR_STR_CARD_FULL], TEXT_WHITE);
         }
@@ -476,7 +481,7 @@ int SAVEMENU_HandleSave(s32 counter) {
     case SAVE_STATE_FORMAT:
         SysMenuHandleButtons(&g_SaveMenuTables[SAVE_STATE_FORMAT]);
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
-            if (g_SaveMenuTables[SAVE_STATE_FORMAT].row) {
+            if (g_SaveMenuTables[SAVE_STATE_FORMAT].row != PROMPT_YES) {
                 g_SaveState = SAVE_STATE_SLOT;
                 PlaySfx(SFX_MENU_BACK);
             } else {
@@ -503,12 +508,12 @@ int SAVEMENU_HandleSave(s32 counter) {
     case SAVE_STATE_CONFIRM:
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
             switch (g_SaveMenuTables[SAVE_STATE_CONFIRM].row) {
-            case 0: // yes
+            case PROMPT_YES:
                 PlaySfx(SFX_MENU_CURSOR_MOVE);
                 g_SaveState = SAVE_STATE_SAVING;
-                g_SaveTimer = TITLE_TRANSITION_DELAY;
+                g_SaveTimer = SAVE_TRANSITION_DELAY;
                 break;
-            case 1: // no
+            case PROMPT_NO:
                 PlaySfx(SFX_MENU_BACK);
                 g_SaveState = SAVE_STATE_FILE;
                 break;
@@ -601,7 +606,7 @@ void SaveInitCardEvents(void) {
         ExitCriticalSection();
         g_MemcardInitialized = 1;
     }
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < NUM_CARD_SLOTS; i++) {
         g_MemCardSlotStatus[i][CARD_STATUS_INSERTED] = 0;
         g_MemCardSlotStatus[i][CARD_STATUS_ERROR] = 0;
         g_MemCardSlotStatus[i][CARD_STATUS_UNFORMATTED] = 0;
@@ -658,7 +663,7 @@ static const char SaveSearchCard1[] = "bu00:*";
 static const char SavePathCard2[] = "bu10:%s";
 static const char SavePathCard1[] = "bu00:%s";
 
-// Titles the card manager shows, in Shift-JIS. The save time replaces the digits after the slash.
+// Titles the card manager shows, in Shift-JIS. The save time replaces the digits after the last slash.
 #ifdef MENU_LOCALIZED
 #define SAVE_TITLE_TIME 0x16
 #define SAVE_TITLE_PREFIX "ＦＦ７／ＳＡＶＥ"
@@ -679,12 +684,12 @@ u8* g_SaveFileTitles[NUM_SAVE_FILES_PER_CARD] = {
 
 // Returns a bitmask of the save files on the memory card in `cardSlot`, bit N for
 // file N + 1. The International release keeps two bits for each file instead,
-// SAVE_ORIGINAL and SAVE_INTERNATIONAL. Retries the directory open up to 100 times,
-// and gives up with an empty mask.
+// SAVE_ORIGINAL and SAVE_INTERNATIONAL. Tries up to 100 times to find a first
+// file, and gives up with an empty mask.
 #ifdef RETAIL_JP_INT
-u32 GetSaveSlotMask(s32 cardSlot) {
+u32 GetSaveFileMask(s32 cardSlot) {
 #else
-u16 GetSaveSlotMask(s32 cardSlot) {
+u16 GetSaveFileMask(s32 cardSlot) {
 #endif
     struct DIRENTRY dirEntry;
     s32 i;
@@ -752,7 +757,7 @@ static inline void FormatLoadPath(char* path, s32 saveId, u8 kind) {
 s32 LoadSaveHeader(s32 saveId) {
     struct DIRENTRY unused; // stack space of the original
 #ifdef RETAIL_JP_INT
-    u8 kind = (g_SaveSlotMask >> ((saveId & 15) * 2)) & 3;
+    u8 kind = (g_SaveFileMask >> ((saveId & 15) * 2)) & (SAVE_ORIGINAL | SAVE_INTERNATIONAL);
 #endif
     char path[32];
     s32 fd;
@@ -761,10 +766,10 @@ s32 LoadSaveHeader(s32 saveId) {
     u8* headerSrc;
     u8* headerDst;
     SaveHeader* headers;
-    s32 slot;
+    s32 file;
 
-    // Only the header page is needed to build the slot preview.
-    g_SaveWriteRemaining = 0x280;
+    // The slot preview needs only the SaveHeader, which is in the first 0x80 bytes of the save.
+    g_SaveBytesRemaining = sizeof(MemcardFileHeader) + 0x80;
 #ifdef RETAIL_JP_INT
     FormatLoadPath(path, saveId, kind);
 #else
@@ -779,10 +784,11 @@ s32 LoadSaveHeader(s32 saveId) {
         return 1;
     }
     readRetry = 30;
-    while ((readCount = read(fd, &g_SaveFile, g_SaveWriteRemaining)) != g_SaveWriteRemaining) {
+    while ((readCount = read(fd, &g_SaveFile, g_SaveBytesRemaining)) != g_SaveBytesRemaining) {
         readRetry--;
         if (readCount != -1) {
-            g_SaveWriteRemaining -= readCount;
+            // Original bug: the rest is then read to the start of g_SaveFile, and so in LoadSaveFile.
+            g_SaveBytesRemaining -= readCount;
         }
         if (readRetry == 0) {
             close(fd);
@@ -790,15 +796,15 @@ s32 LoadSaveHeader(s32 saveId) {
         }
     }
     close(fd);
-    slot = saveId & 15;
+    file = saveId & 15;
     headers = g_SaveHeaders;
-    headerDst = (u8*)&headers[slot];
+    headerDst = (u8*)&headers[file];
     headerSrc = (u8*)&g_SaveFile.save;
     memcpy(headerDst, headerSrc, sizeof(SaveHeader));
     return 0;
 }
 
-s32 LoadSaveFile(s32 saveId) {
+s16 LoadSaveFile(s32 saveId) {
     struct DIRENTRY unused; // stack space of the original
 #ifdef RETAIL_JP_INT
     u8 kind;
@@ -816,10 +822,10 @@ s32 LoadSaveFile(s32 saveId) {
 #ifndef RETAIL_JP_INT
     readCount = saveId;
 #endif
-    g_SaveWriteRemaining = sizeof(MemcardSaveFile);
+    g_SaveBytesRemaining = sizeof(MemcardSaveFile);
 #ifdef RETAIL_JP_INT
     // The file selector and descriptor share a temporary in International.
-    file = (g_SaveSlotMask >> ((saveId & 15) * 2)) & 3;
+    file = (g_SaveFileMask >> ((saveId & 15) * 2)) & (SAVE_ORIGINAL | SAVE_INTERNATIONAL);
     kind = file;
     FormatLoadPath(path, saveId, kind);
 #else
@@ -835,11 +841,11 @@ s32 LoadSaveFile(s32 saveId) {
         return 1;
     }
     readRetry = 30;
-    while ((readCount = read(file, &g_SaveFile, g_SaveWriteRemaining)) != g_SaveWriteRemaining) {
-        // Unlike the header reader, the original increments its retry counter here.
+    while ((readCount = read(file, &g_SaveFile, g_SaveBytesRemaining)) != g_SaveBytesRemaining) {
+        // Original bug: counts up, so that it never gives up.
         readRetry++;
         if (readCount != -1) {
-            g_SaveWriteRemaining -= readCount;
+            g_SaveBytesRemaining -= readCount;
         }
         if (readRetry == 0) {
             close(file);
@@ -862,7 +868,7 @@ s32 LoadSaveFile(s32 saveId) {
     return 0;
 }
 
-// Lead byte of a two-byte Shift-JIS kanji; unused in the original.
+// Lead byte of a level 2 Shift-JIS kanji, except for 0x98 and 0xE0; unused in the original.
 static s32 IsShiftJisKanji(s8 c) {
     if (c > (s8)0x98 && c < (s8)0xA0 || c > (s8)0xE0 && c < (s8)0xFD) {
         return 1;
@@ -912,7 +918,7 @@ static void CopyName(u8* dst, u8* src) {
 
     for (i = 0; i < g_SaveNameLength; i++) {
         *dst++ = *src;
-        if (*src == 0xFF) {
+        if (*src == TEXT_END) {
             break;
         }
         src++;
@@ -944,15 +950,15 @@ static void UpdateSaveHeader(void) {
     }
     Savemap.header.gil = Savemap.gil;
     Savemap.header.time = Savemap.time;
-    SetNameLength(24);
+    SetNameLength(PLACE_NAME_LENGTH);
     CopyName(Savemap.header.place_name, &Savemap.memory_bank_4[BANK4_PLACE_NAME]);
 }
 
 #ifdef RETAIL_JP_INT
 // Both paths are built, but only the International file is replaced.
-static s32 WriteSaveFile(s8* originalPath, s8* path, u8* title) {
+static s16 WriteSaveFile(s8* originalPath, s8* path, u8* title) {
 #else
-static s32 WriteSaveFile(s8* path, u8* title) {
+static s16 WriteSaveFile(s8* path, u8* title) {
 #endif
     u8 hour;
     u8 minute;
@@ -973,7 +979,7 @@ static s32 WriteSaveFile(s8* path, u8* title) {
     MemcardFileHeader unused; // stack space of the original
 
     UpdateSaveHeader();
-    g_SaveWriteRemaining = sizeof(MemcardSaveFile);
+    g_SaveBytesRemaining = sizeof(MemcardSaveFile);
     g_SaveFileHeader.magic[0] = 'S';
     g_SaveFileHeader.magic[1] = 'C';
     g_SaveFileHeader.iconFlag = 0x11;
@@ -1002,15 +1008,15 @@ static s32 WriteSaveFile(s8* path, u8* title) {
     digit = ((minute % 10) * 2) + SHIFT_JIS_DIGITS;
     g_SaveFileHeader.title[SAVE_TITLE_TIME + 8] = shiftJis_table[digit];
     g_SaveFileHeader.title[SAVE_TITLE_TIME + 9] = shiftJis_table[digit + 1];
-    memcpy(g_SaveFileHeader.iconPalette, &g_SaveIcons[g_SaveSlot * SAVE_ICON_SIZE],
+    memcpy(g_SaveFileHeader.iconPalette, &g_SaveIcons[g_SaveFileIndex * SAVE_ICON_SIZE],
            sizeof(g_SaveFileHeader.iconPalette));
-    memcpy(g_SaveFileHeader.iconFrame[0], &g_SaveIcons[(g_SaveSlot * SAVE_ICON_SIZE) + SAVE_ICON_BITMAP],
+    memcpy(g_SaveFileHeader.iconFrame[0], &g_SaveIcons[(g_SaveFileIndex * SAVE_ICON_SIZE) + SAVE_ICON_BITMAP],
            sizeof(g_SaveFileHeader.iconFrame[0]));
     memcpy(&g_SaveFile.header, &g_SaveFileHeader, sizeof(MemcardFileHeader));
     g_SavemapBusy = 1;
     Savemap.header.checksum = SaveCalcChecksum(sizeof(SaveWork) - 4, &Savemap.header.leader_level);
     savemapSrc = (u8*)&Savemap;
-    memcpy((u8*)&g_SaveFile.save, savemapSrc, sizeof(SaveWork));
+    memcpy(&g_SaveFile.save, savemapSrc, sizeof(SaveWork));
     g_SavemapBusy = 0;
 
     for (deleteRetry = 0; deleteRetry < 10; deleteRetry++) {
@@ -1037,13 +1043,14 @@ static s32 WriteSaveFile(s8* path, u8* title) {
     writeRetry = 30;
     while (1) {
         createdFd = fd;
-        written = write(createdFd, &g_SaveFile, g_SaveWriteRemaining);
-        if (written == g_SaveWriteRemaining) {
+        written = write(createdFd, &g_SaveFile, g_SaveBytesRemaining);
+        if (written == g_SaveBytesRemaining) {
             break;
         }
         writeRetry--;
         if (written != -1) {
-            g_SaveWriteRemaining -= written;
+            // Original bug: the rest is then written from the start of g_SaveFile.
+            g_SaveBytesRemaining -= written;
         }
         if (writeRetry == 0) {
             close(createdFd);
@@ -1058,8 +1065,8 @@ static s16 SaveGameToCard(s32 saveId) {
 #ifdef RETAIL_JP_INT
     char originalPath[64];
     char path[64];
-    s32 ret;
-    s32 slot;
+    s16 ret;
+    s32 file;
 
     if (saveId & CARD_PORT_STRIDE) {
         sprintf(originalPath, SavePathCard2, g_SaveFileNames[saveId & 15]);
@@ -1068,25 +1075,25 @@ static s16 SaveGameToCard(s32 saveId) {
         sprintf(originalPath, SavePathCard1, g_SaveFileNames[saveId & 15]);
         sprintf(path, SavePathCard1, g_InternationalFileNames[saveId & 15]);
     }
-    slot = saveId & 15;
-    g_SaveSlot = slot;
-    ret = WriteSaveFile(originalPath, path, g_SaveFileTitles[slot]);
+    file = saveId & 15;
+    g_SaveFileIndex = file;
+    ret = WriteSaveFile(originalPath, path, g_SaveFileTitles[file]);
 #else
     char path[64];
-    s32 ret;
-    s32 slot;
+    s16 ret;
+    s32 file;
 
     if (saveId & CARD_PORT_STRIDE) {
         sprintf(path, SavePathCard2, g_SaveFileNames[saveId & 15]);
     } else {
         sprintf(path, SavePathCard1, g_SaveFileNames[saveId & 15]);
     }
-    slot = saveId & 15;
-    g_SaveSlot = slot;
-    ret = WriteSaveFile(path, g_SaveFileTitles[slot]);
+    file = saveId & 15;
+    g_SaveFileIndex = file;
+    ret = WriteSaveFile(path, g_SaveFileTitles[file]);
 #endif
-    if (!(s16)ret) {
-        g_SaveHeaders[slot] = Savemap.header;
+    if (!ret) {
+        g_SaveHeaders[file] = Savemap.header;
     }
     return ret;
 }

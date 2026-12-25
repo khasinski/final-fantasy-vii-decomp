@@ -371,7 +371,7 @@ void main(void) {
         ResetFieldPreload();
         SysSavemapReset();
 #ifdef RETAIL_GAME
-        if (HandleTitle() == 1)
+        if (HandleTitle() == TITLE_RESULT_NEW_GAME)
 #endif
         {
             SysLoadInitialSavemap();

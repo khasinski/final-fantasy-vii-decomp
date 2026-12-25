@@ -116,7 +116,7 @@ u8 g_FormStatLabels[27][FORM_STAT_SIZE] = {
 u8 g_FormText[6][FORM_TEXT_SIZE] = {
     _S("Reformar"),
     _S("Divide tus aliados en dos grupos."),
-    _S("Divide tus aliados en dos grupos."),
+    _S("Divide tus aliados en dos grupos."), // original bug: two groups again instead of three
     _S("Haz un partido de dos."),
     _S("Haz un partido de tres."),
     _S("Selecciona con el botón START"),

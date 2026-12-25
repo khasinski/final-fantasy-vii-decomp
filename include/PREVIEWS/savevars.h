@@ -1,7 +1,7 @@
 #ifndef SAVEVARS_H
 #define SAVEVARS_H
 
-// Named offsets into Savemap.memory_bank_1..4 shared across main, menus, and overlays.
+// Named offsets into Savemap.memory_bank_1..5 shared across main, menus, and overlays.
 
 // memory_bank_1
 #define BANK1_JOIN_LEVEL 2
@@ -45,5 +45,8 @@
 #define BANK4_SAVE_CRYSTAL_FLAGS 0x60
 #define BANK4_PLACE_NAME 104
 #define PLACE_NAME_LENGTH 24 // with the end mark
+
+// memory_bank_5
+#define BANK5_MASTER_MATERIA_READY 111 // answer of BGINMENU_CheckMasterMateria
 
 #endif

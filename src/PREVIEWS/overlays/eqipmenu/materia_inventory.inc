@@ -1,4 +1,4 @@
-// Both lists show ten rows. The exchange screen has a fixed cursor and taller lines.
+// The list of the exchange screen always has the same cursor and has taller lines.
 #ifdef EX_INV
 #define INVENTORY_CURSOR EX_INV
 #define INVENTORY_TOP 56
@@ -30,9 +30,9 @@ static void MateriaDrawInventory(s32 state) {
     x = 246;
     y = 59;
 #endif
-    rows = 10;
+    rows = MATERIA_LIST_ROWS;
     if (INVENTORY_CURSOR.scrolling != 0) {
-        rows = 11;
+        rows = MATERIA_LIST_ROWS + 1;
     }
     for (i = 0; i < rows; i++) {
         if (Savemap.materia[i + INVENTORY_CURSOR.rowOffset] != MATERIA_EMPTY) {
@@ -45,7 +45,7 @@ static void MateriaDrawInventory(s32 state) {
                               TEXT_WHITE);
         }
     }
-    g_MateriaScrollbar.visibleRows = 10;
+    g_MateriaScrollbar.visibleRows = MATERIA_LIST_ROWS;
     g_MateriaScrollbar.totalRows = MAX_MATERIA_COUNT;
     g_MateriaScrollbar.topRow = INVENTORY_CURSOR.rowOffset;
     g_MateriaScrollbar.track.x = 352;
@@ -57,7 +57,8 @@ static void MateriaDrawInventory(s32 state) {
         color = SysMenuGetMateriaColor(MATERIA_ID(Savemap.materia[i + INVENTORY_CURSOR.rowOffset]));
         if (Savemap.materia[i + INVENTORY_CURSOR.rowOffset] != MATERIA_EMPTY) {
 #ifdef EX_INV
-            SysMenuDrawTexturedRect(x - 16, ExchangePosition(y, i * 16 - 1) + INVENTORY_CURSOR.scrollAnimY * INVENTORY_STEP,
+            SysMenuDrawTexturedRect(x - 16,
+                                    ExchangePosition(y, i * 16 - 1) + INVENTORY_CURSOR.scrollAnimY * INVENTORY_STEP,
 #else
             SysMenuDrawTexturedRect(232, i * 12 + 98 + INVENTORY_CURSOR.scrollAnimY * INVENTORY_STEP,
 #endif

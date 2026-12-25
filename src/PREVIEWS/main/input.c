@@ -94,7 +94,7 @@ static u8* TutorialShowMessage(u8* txt) {
 
     s_TutorialMessageVisible = 1;
     SysMenuSetPosAddWindow(1, s_TutorialMessageX, s_TutorialMessageY);
-    SysMenuRequestAddWindow(txt, 7);
+    SysMenuRequestAddWindow(txt, TEXT_WHITE);
 
     for (i = 0; i < 256; i++) {
         c = *txt;

@@ -5,35 +5,7 @@
 #include <savevars.h>
 #include "main/sysmenu.h"
 
-// Colours of the menu fonts (rows of the font CLUT).
-typedef enum {
-    TEXT_GREY = 0,
-    TEXT_BLUE = 1,
-    TEXT_RED = 2,
-    TEXT_GREEN = 4,
-    TEXT_CYAN = 5,
-    TEXT_YELLOW = 6,
-    TEXT_WHITE = 7,
-} MenuTextColor;
-
-// Text banks of KERNEL.BIN, the first argument of SysKernGetString. The third
-// one picks the name of an entry or its description.
-typedef enum {
-    KERNEL_TEXT_MAGIC = 0,
-    KERNEL_TEXT_SUMMON = 1,
-    KERNEL_TEXT_ENEMY_SKILL = 2,
-    KERNEL_TEXT_LIMIT = 3,
-    KERNEL_TEXT_ITEM = 4,
-    KERNEL_TEXT_COMMAND = 5,
-    KERNEL_TEXT_MENU = 8,
-    KERNEL_TEXT_MATERIA = 13,
-    KERNEL_TEXT_KEY_ITEM = 14,
-} KernelTextBank;
-
-#define KERNEL_DESCRIPTION 0
-#define KERNEL_NAME 8
-
-// Entries of KERNEL_TEXT_MENU.
+// Entries of STRING_BATTLE_MESSAGE that the menus use.
 #define MENU_TEXT_EXP 9
 #define MENU_TEXT_ENTER_NAME 10
 #define MENU_TEXT_ELEMENTS 11
@@ -41,10 +13,9 @@ typedef enum {
 #define MENU_TEXT_GROWTH 0x29
 #define MENU_TEXT_NEXT_LEVEL 0x2C
 #define MENU_TEXT_ALL 0x2D
+#define MENU_TEXT_CONFIG_HELP 55 // the first row of the config menu
 
-#define LIMIT_GAUGE_FULL 0xFF
-
-#define MENU_LOCK_SAVE 0x200
+#define MENU_LOCK_SAVE 0x200 // g_MenuLockedMask: 1 << (YAMA_SAVEMENU - 1), Save can't be opened
 
 typedef enum {
     MENU_FADE_DONE = -1,
@@ -53,10 +24,8 @@ typedef enum {
     MENU_FADE_OUT = 2,
 } MenuFadeState;
 
-#define PARTY_PORTRAIT_V(slot) ((slot) * 48 + 56)
-#define PARTY_PORTRAIT_CLUT(slot) ((slot) + 13)
 #define FONT_BACKUP_WORDS 2880
-#define AVATAR_CLUT_BACKUP_WORDS 2560
+#define AVATAR_CLUT_BACKUP_WORDS 2560 // the CLUTs of the nine portraits take 1152
 #define CLUT_BACKUP_WORDS 384
 
 // Entry of the whole list the cursor is on.
@@ -74,7 +43,7 @@ typedef enum {
     MATERIA_TEXT_AP = 7,
     MATERIA_TEXT_NEXT_LEVEL = 8,
     MATERIA_TEXT_MASTER = 9,
-    MATERIA_TEXT_ARRANGE_MENU = 10, // three lines
+    MATERIA_TEXT_ARRANGE_MENU = 10, // three lines, four in the versions with the exchange screen
     MATERIA_TEXT_SPEED_UP = 15,
     MATERIA_TEXT_COVER_UP = 16,
     MATERIA_TEXT_MAGIC_UP = 17,
@@ -93,13 +62,13 @@ typedef enum {
     EQUIP_TEXT_GROWTH = 19,
 } EquipText;
 
-extern s32 g_EquipMenuOpen;
-extern s32 g_MenuPartySlot; // party slot chosen in the main menu
+extern s32 g_MateriaMenuOpen; // 1 while the materia menu is open; never read
+extern s32 g_MenuPartySlot; // party slot the next menu opens with
 extern s32 g_PartyLimitsPending;
 extern s16 g_MateriaMenuUnlocked;
 extern u8 g_MateriaInfoMode;
 extern u8 g_MateriaMenuVisible;
-extern u16 g_MenuLocationFlags;
+extern u16 g_MenuLockedMask; // locked entries of the main menu, by YamadaFile - 1
 
 // The drawing functions keep only the low 16 bits of a coordinate and the low 8 of a
 // texture offset or colour; the menus hand them plain ints.

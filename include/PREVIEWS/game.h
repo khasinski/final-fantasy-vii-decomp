@@ -450,6 +450,10 @@ typedef enum {
     STRING_KEY_ITEM,
 } StringType;
 
+// Third argument of SysKernGetString
+#define KERNEL_DESCRIPTION 0
+#define KERNEL_NAME 8
+
 // MenuTable.scrolling
 enum { SCROLL_NONE, SCROLL_UP, SCROLL_DOWN };
 
@@ -582,7 +586,7 @@ typedef struct {
     u8 status_flags;       // Status effects that remain after battle. 0x10 = Sadness,
                            // 0x20 = Fury.
     u8 order;              // 0xFF = front row, 0xFE = back row
-    u8 level_progress_bar; // ui related
+    u8 level_progress_bar; // way to the next level, 0 to LEVEL_BAR_WIDTH
     u16 limit_learn;
     u16 kill_count;
     u16 limit_lv1_count;
@@ -728,12 +732,12 @@ typedef enum {
     CMD_POISON_TICK = 0x23,
     CMD_WAIT_MESSAGES = 0x24,
     CMD_KO = 0x25,   // default action of a unit killed by a timer or with a KO script
-    CMD_NONE = 0xFF, // queued for an enemy turn; its real command is chosen later
+    CMD_NONE = 0xFF, // empty slot of a menu; also queued for an enemy turn; its real command is chosen later
 } BattleCommand;
 
 typedef struct {
     u8 value;
-    u8 selected;
+    u8 selected; // for magic and commands; for the others the stars or the bonus in percent
 } MateriaInfoAttribute;
 
 typedef struct {
@@ -767,8 +771,24 @@ typedef struct {
     u8 materiaEffectFlags;
 } CurrentCharBattleMenuCommand;
 
+// What picking a command does: BattleCommandData.initialCursorAction
+typedef enum {
+    CURSOR_ACTION_TARGET,
+    CURSOR_ACTION_MAGIC,
+    CURSOR_ACTION_SUMMON,
+    CURSOR_ACTION_ITEM,
+    CURSOR_ACTION_ENEMY_SKILL,
+    CURSOR_ACTION_THROW,
+    CURSOR_ACTION_LIMIT,
+    CURSOR_ACTION_TARGET_IN_REACH, // like TARGET, without the enemies that stand behind others
+    CURSOR_ACTION_W_MAGIC,
+    CURSOR_ACTION_W_SUMMON,
+    CURSOR_ACTION_W_ITEM,
+    CURSOR_ACTION_COIN,
+} BattleCursorAction;
+
 typedef struct {
-    u8 initialCursorAction;
+    u8 initialCursorAction; // BattleCursorAction
     u8 targetFlags;
     u16 unknown;
     u16 cameraMovementSingleTarget;
@@ -1647,9 +1667,9 @@ extern u8 g_PreemptiveRate;
 extern s32 g_BattleSceneID;
 extern Gpu g_PolyPtr;
 #ifdef RETAIL_JP_INT
-extern u32 g_SaveSlotMask;
+extern u32 g_SaveFileMask;
 #else
-extern u16 g_SaveSlotMask;
+extern u16 g_SaveFileMask;
 #endif
 extern s32 g_MenuRenderBufferIndex;
 extern s32 g_BattleLoadFlags;
@@ -1842,6 +1862,7 @@ u8 SysMenuIsWindowActive(void);
 ActiveCharacterData* SysGetPartyPlayerStructureAddressByPartyId(s32 partyId);
 void InputUpdateKeyStates(void);
 s32 SysGetHoursFromSeconds(s32 seconds);
+s32 SysGetMinutesFromSeconds(s32 seconds);
 s32 BattleMenuVsyncUpdate(void);
 extern u8 g_BattleModeFlags;
 extern u16 g_EncounterDanger;

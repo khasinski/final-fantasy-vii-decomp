@@ -86,8 +86,8 @@ static TILE g_LogoTile[2] = {{0}, {0}};
                 return;                                                                                                \
             }                                                                                                          \
         }                                                                                                              \
-        CdControlB(CdlSetloc, (u_char*)&file, NULL);                                                                   \
-        CdRead((file.size + 0x7FF) >> 11, (void*)FILE_BUFFER, 0x80);                                                   \
+        CdControlB(CdlSetloc, (u_char*)&file.pos, NULL);                                                               \
+        CdRead((file.size + 0x7FF) >> 11, (void*)FILE_BUFFER, CdlModeSpeed);                                           \
         do {                                                                                                           \
             res = CdReadSync(1, 0);                                                                                    \
         } while (res > 0);                                                                                             \

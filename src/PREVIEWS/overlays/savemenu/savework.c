@@ -7,5 +7,5 @@ u_long g_SaveAvatarClutVramBackup[AVATAR_CLUT_BACKUP_WORDS];
 MemcardFileHeader g_SaveFileHeader;
 MemcardSaveFile g_SaveFile;
 u8 g_MemCardSlotStatus[NUM_CARD_SLOTS][3];
-s32 g_SaveWriteRemaining;
+s32 g_SaveBytesRemaining;
 u_long g_SaveFontVramBackup[FONT_BACKUP_WORDS];

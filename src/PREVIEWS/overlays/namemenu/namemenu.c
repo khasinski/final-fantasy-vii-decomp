@@ -10,10 +10,8 @@
 #define LATIN_LINES 5
 #define KEYBOARD_COLUMNS 10
 #define KEYBOARD_LINES 9
-#define LATIN_X 48
 #endif
 #define CHOCOBO_NAME_LEN 6
-#define NAME_END 0xFF
 #define NAME_CHOCOBO 9 // the entry after the nine characters
 
 typedef enum {
@@ -79,6 +77,7 @@ u8* g_NamePortraits[10] = {
     s_CloudTim, s_BarretTim, s_TifaTim, s_AerithTim, s_RedXiiiTim, s_YuffieTim, s_CaitSithTim, s_VincentTim, s_CidTim,
     s_ChocoboTim,
 };
+// By NameCheatId; the last one does nothing
 u8 g_CheatNames[6][16] = {
     _S("ポップアップ"),
     _S("マジますクレ"),
@@ -188,8 +187,8 @@ u8 g_KeyboardLatin[KEYBOARD_COLUMNS * LATIN_LINES] = {
 #endif
 };
 #if defined(RETAIL_PAL_ES)
-// The Spanish linker puts both empty kana tables at the start of the Latin
-// keyboard. Their symbols must stay distinct until link time.
+// The Spanish menu has no kana tables: both names stand for g_KeyboardLatin. With that name
+// alone the compiler would merge the pages, which are never shown.
 extern u8 g_KeyboardHiragana[];
 extern u8 g_KeyboardKatakana[];
 #endif
@@ -450,13 +449,22 @@ SavePartyMember g_InitialCharacters[12] = {
 };
 u8 g_NameEmptyText[4] = {255, 0, 0, 0}; // unused in the original
 s32 g_CheatMagicMateria[21] = {
-    49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 64, 65, 68, 69, 70, 71, 72,
+    MATERIA_FIRE,     MATERIA_ICE,     MATERIA_EARTH,     MATERIA_LIGHTNING, MATERIA_RESTORE,
+    MATERIA_HEAL,     MATERIA_REVIVE,  MATERIA_SEAL,      MATERIA_MYSTIFY,   MATERIA_TRANSFORM,
+    MATERIA_EXIT,     MATERIA_POISON,  MATERIA_GRAVITY,   MATERIA_BARRIER,   MATERIA_COMET,
+    MATERIA_TIME,     MATERIA_DESTRUCT, MATERIA_CONTAIN,  MATERIA_FULL_CURE, MATERIA_SHIELD,
+    MATERIA_ULTIMA,
 };
 s32 g_CheatSummonMateria[16] = {
-    74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89,
+    MATERIA_CHOCO_MOG, MATERIA_SHIVA,       MATERIA_IFRIT,        MATERIA_RAMUH,
+    MATERIA_TITAN,     MATERIA_ODIN,        MATERIA_LEVIATHAN,    MATERIA_BAHAMUT,
+    MATERIA_KJATA,     MATERIA_ALEXANDER,   MATERIA_PHOENIX,      MATERIA_NEO_BAHAMUT,
+    MATERIA_HADES,     MATERIA_TYPOON,      MATERIA_BAHAMUT_ZERO, MATERIA_KNIGHTS_OF_ROUND,
 };
-s32 g_CheatCommandMateria[7] = {36, 37, 39, 40, 41, 42, 43};
-s32 g_CheatBahamutMateria[2] = {81, 85};
+s32 g_CheatCommandMateria[7] = {
+    MATERIA_STEAL, MATERIA_SENSE, MATERIA_THROW, MATERIA_MORPH, MATERIA_DEATHBLOW, MATERIA_MANIPULATE, MATERIA_MIME,
+};
+s32 g_CheatBahamutMateria[2] = {MATERIA_BAHAMUT, MATERIA_NEO_BAHAMUT};
 OT_TYPE* g_NameOT;
 OT_TYPE g_NameOTs[2];
 MenuTable g_NameMenuTables[3];
@@ -487,12 +495,14 @@ static void FillInventory(void) {
         Savemap.inventory[i] = i | INV_STACK(MAX_INVENTORY_STACK);
     }
     for (i = 0; i < 256; i++) {
-        id = i - i / 91 * 91;
-        // Materia ids nothing is assigned to.
-        Savemap.materia[i] =
-            (id == 46 || id == 47 || id == 45 || id == 38 || id == 63 || id == 66 || id == 67 || id == 17) ? 29 : id;
+        id = i - i / (MATERIA_MASTER_SUMMON + 1) * (MATERIA_MASTER_SUMMON + 1);
+        // The ids without a materia, except 22, and Underwater become Elemental.
+        Savemap.materia[i] = (id == 46 || id == 47 || id == 45 || id == 38 || id == 63 || id == 66 || id == 67 ||
+                              id == MATERIA_UNDERWATER)
+                                 ? MATERIA_ELEMENTAL
+                                 : id;
     }
-    Savemap.materia[0] = 53;
+    Savemap.materia[0] = MATERIA_RESTORE;
     Savemap.phs_visibility_mask = 0xFFFF;
 }
 
@@ -503,10 +513,10 @@ static void SetDefaultName(void) {
 
     i = 0;
     g_NameLength = 0;
-    for (; i < 15; i++) {
+    for (; i < LEN(g_NameBuffer) - 1; i++) {
         g_NameBuffer[i] = g_DefaultNames[g_NameCharacter][i];
-        if (g_DefaultNames[g_NameCharacter][i] == NAME_END) {
-            g_NameBuffer[i + 1] = NAME_END;
+        if (g_DefaultNames[g_NameCharacter][i] == TEXT_END) {
+            g_NameBuffer[i + 1] = TEXT_END;
             if (i >= NAME_LEN) {
                 g_NameLength = NAME_LEN - 1;
             }
@@ -530,7 +540,7 @@ static void SetDefaultName(void) {
     (table).wrapModeY = wrapY;                                                                                         \
     (table).scrollAnimX = 0;                                                                                           \
     (table).scrollAnimY = 0;                                                                                           \
-    (table).scrolling = 0
+    (table).scrolling = SCROLL_NONE
 
 static void NameMenuInit(void) {
     g_NameMenuTable = NAME_TABLE_KEYBOARD;
@@ -539,8 +549,8 @@ static void NameMenuInit(void) {
 #else
     g_KeyboardPage = KEYBOARD_HIRAGANA;
 #endif
-    SET_TABLE(g_NameMenuTables[NAME_TABLE_KEYBOARD], KEYBOARD_COLUMNS, KEYBOARD_LINES, 0, 0);
-    SET_TABLE(g_NameMenuTables[NAME_TABLE_COMMANDS], 1, NUM_NAME_COMMANDS, 0, 1);
+    SET_TABLE(g_NameMenuTables[NAME_TABLE_KEYBOARD], KEYBOARD_COLUMNS, KEYBOARD_LINES, WRAP_NONE, WRAP_NONE);
+    SET_TABLE(g_NameMenuTables[NAME_TABLE_COMMANDS], 1, NUM_NAME_COMMANDS, WRAP_NONE, WRAP_SAME);
     // Young Cloud and Sephiroth have been using these two records.
     if (g_NameCharacter == CHAR_CAITSITH) {
         RestoreCharacter(CHAR_CAITSITH);
@@ -580,10 +590,10 @@ static inline void AppendNameLetter(s32 letter, s32 limit) {
     if (length != limit - 1) {
         g_NameLength = length + 1;
         g_NameBuffer[length] = letter;
-        g_NameBuffer[g_NameLength] = NAME_END;
+        g_NameBuffer[g_NameLength] = TEXT_END;
     } else {
         g_NameBuffer[limit - 1] = letter;
-        g_NameBuffer[limit] = NAME_END;
+        g_NameBuffer[limit] = TEXT_END;
     }
 }
 
@@ -596,11 +606,11 @@ static void AppendLetter(s32 letter) {
 }
 
 static inline void RemoveNameLetter(u8 length, s32 limit) {
-    if (length != limit - 1 || g_NameBuffer[length] == NAME_END) {
+    if (length != limit - 1 || g_NameBuffer[length] == TEXT_END) {
         g_NameLength = length - 1;
-        g_NameBuffer[g_NameLength] = NAME_END;
+        g_NameBuffer[g_NameLength] = TEXT_END;
     } else {
-        g_NameBuffer[limit - 1] = NAME_END;
+        g_NameBuffer[limit - 1] = TEXT_END;
     }
 }
 
@@ -766,7 +776,7 @@ static void NameMenuUpdate(s32 frame) {
 #endif
 #ifdef NAME_MENU_LATIN
                 case NAME_COMMAND_SPACE:
-                    AppendLetter(0);
+                    AppendLetter(TEXT_SPACE);
                     break;
 #else
                 case NAME_COMMAND_SPACE:
@@ -788,12 +798,12 @@ static void NameMenuUpdate(s32 frame) {
                                     Savemap.party[CHAR_CAITSITH].name[i] = g_NameBuffer[i];
                                 }
                             }
-                            Savemap.party[g_NameCharacter].name[i] = NAME_END;
+                            Savemap.party[g_NameCharacter].name[i] = TEXT_END;
                         } else {
                             for (; i < CHOCOBO_NAME_LEN; i++) {
                                 Savemap.memory_bank_3[BANK3_CHOCOBO_NAME + i] = g_NameBuffer[i];
                             }
-                            Savemap.memory_bank_3[BANK3_CHOCOBO_NAME + i] = NAME_END;
+                            Savemap.memory_bank_3[BANK3_CHOCOBO_NAME + i] = TEXT_END;
                         }
                         g_NameFadeState = MENU_FADE_OUT;
                     }
@@ -811,6 +821,7 @@ static void NameMenuUpdate(s32 frame) {
             PlaySfx(SFX_MENU_CURSOR_MOVE);
         }
     }
+    // The kana lines keep 10 letters where the keyboard is wider: those releases never show them.
     for (j = 0; j < KEYBOARD_LINES; j++) {
         for (i = 0; i < KEYBOARD_COLUMNS; i++) {
             switch (g_KeyboardPage) {
@@ -826,11 +837,12 @@ static void NameMenuUpdate(s32 frame) {
                     SysMenuDrawSingleLetter(i * 20 + LATIN_X, j * 16 + 98, TEXT_WHITE,
                                             g_KeyboardLatin[j * KEYBOARD_COLUMNS + i]);
                     setRECT(&rect, 0, 0, 256, 256);
-                    SysMenuSetDrawMode(0, 1, 0x7E, &rect);
+                    SysMenuSetDrawMode(0, 1, FONT_TPAGE(FONT_TPAGE_X) | 0x40, &rect); // blending mode 3
                 }
 #else
                 if (j < LATIN_LINES) {
-                    SysMenuDrawSingleFontLetter(i * 20 + 48, j * 14 + 98, g_KeyboardLatin[j * KEYBOARD_COLUMNS + i], TEXT_WHITE);
+                    SysMenuDrawSingleFontLetter(i * 20 + 48, j * 14 + 98, g_KeyboardLatin[j * KEYBOARD_COLUMNS + i],
+                                                TEXT_WHITE);
                 }
 #endif
                 break;
@@ -866,7 +878,7 @@ static void NameMenuUpdate(s32 frame) {
     // The lines after the page names and after the editing commands are blank.
     for (j = 0, n = 0; j < KEYBOARD_LINES; j++) {
         if (j != 3 && j != 6) {
-            if (j >= 3U || g_KeyboardPage != j) {
+            if (j < 0 || j >= NUM_KEYBOARDS || g_KeyboardPage != j) {
                 color = TEXT_WHITE;
             } else {
                 color = TEXT_YELLOW;
@@ -887,7 +899,7 @@ static void NameMenuUpdate(s32 frame) {
     }
 #endif
     i = 0;
-    n = NAME_END;
+    n = TEXT_END;
     x = 100;
     for (; i < NAME_LEN; i++, x += 13) {
         if (g_NameBuffer[i] == n) {
@@ -895,7 +907,7 @@ static void NameMenuUpdate(s32 frame) {
         }
         SysMenuDrawSingleLetter(x, 52, TEXT_WHITE, g_NameBuffer[i]);
     }
-    SysMenuDrawString(32, 14, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_ENTER_NAME, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDrawString(32, 14, SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_ENTER_NAME, KERNEL_NAME), TEXT_WHITE);
     SysMenuDrawAvatar2(22, 36, 48, 48, 0, 0, 48, 48, 0, 0);
     setRECT(&rect, 0, 0, 255, 255);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
@@ -968,12 +980,12 @@ void JoinParty(SavePartyMember* member) {
     LevelUpRow row;
     s32 level = 0;
     s32 n = 0;
-    s32 bias = 0;
+    s8 bias = 0;
     s32 i;
     s32 j;
 
     if (member->char_id < NUM_CHARACTERS) {
-        bias = (u8)g_CharacterTable[member->char_id].startLevelBias;
+        bias = g_CharacterTable[member->char_id].startLevelBias;
     }
     for (i = 0; i < NUM_CHARACTERS; i++) {
         if ((Savemap.phs_visibility_mask >> i) & 1) {
@@ -996,7 +1008,7 @@ void JoinParty(SavePartyMember* member) {
     if (bias & 1) {
         level = Savemap.memory_bank_1[BANK1_JOIN_LEVEL];
     } else {
-        level += (s8)bias / 2;
+        level += bias / 2;
     }
     if (level <= 0) {
         level = 1;

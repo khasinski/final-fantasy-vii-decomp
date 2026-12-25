@@ -1,5 +1,5 @@
 // clang-format off
-AKAO(192, 127, 0),
+AKAO(AKAO_VOLUME_SET, AKAO_VOL_MAX, 0),
 LOAD_FILE(1),
 RESOLUTION(640, 240, 512, 0, 0, 0),
 VSYNC_MODE(3),
@@ -465,7 +465,7 @@ FADE(17, 32, 0),
 FADE(18, 32, 0),
 FADE(19, 32, 0),
 FADE(20, 32, 0),
-FADE(21, 32, 0),
+FADE(21, 32, 0), // left from the demo, where sprite 21 is the Japanese text
 WAIT(32),
 STOP_SPRITES,
 RESOLUTION(640, 240, 512, 0, 0, 0),

@@ -41,18 +41,23 @@ typedef enum {
 #define NOTIFICATION_TEXT_SIZE 80
 #define NUM_LIMIT_SLOTS 10
 #define NUM_ITEM_TABS 3
+#define NUM_ARRANGE_MODES 8
+#define ITEM_LIST_ROWS 10 // of the items and the key items, shown at once
+#define KEY_ITEM_ROWS (MAX_KEY_ITEMS / 2)
+#define MAX_STAT_BONUS 255
+#define RESTORE_ALL 10000 // more HP or MP than anybody can have
 
 // What the menu says when a limit manual is used.
 typedef enum {
     LIMIT_MANUAL_LEARNED,
     LIMIT_MANUAL_TOO_EARLY,
     LIMIT_MANUAL_WRONG_CHARACTER,
-    NUM_LIMIT_MANUAL_TEXTS,
+    NUM_LIMIT_MANUAL_TEXTS, // for each character
 } LimitManualText;
 
 #define NUM_BACKUP_MATERIA 3
 
-// What ITEMMENU_BackupCharacterMateria keeps in Savemap.yuffie_stolen_materia.
+// What ITEMMENU_BackupCharacterEquipment keeps in Savemap.yuffie_stolen_materia.
 typedef struct {
     u8 partyID[NUM_PARTY];
     u8 pad;
@@ -84,7 +89,8 @@ typedef struct {
 #ifdef ITEM_ONE_COLUMN
 #include "../../../retail/itemmenu/messages.inc"
 #else
-// LimitManualText of each manual, then Cait Sith's answer
+// What each character says about a limit manual, by LimitManualText: Cloud to Yuffie, Vincent and Cid.
+// Then the only answer of Cait Sith.
 u8 g_LimitManualText[25][LIMIT_MANUAL_TEXT_SIZE] = {
     _S("そうか！　わかったぞ。"),
     _S("良くわからないな……"),
@@ -190,7 +196,10 @@ MenuRect g_ItemMenuWindows[4] = {
     {0, 49, 364, 172},
     {132, 17, ARRANGE_WIDTH, 106},
 };
-u8 g_LimitManualOwner[8] = {0, 1, 2, 3, 4, 5, 7, 8}; // character by manual, ITEM_OMNISLASH first
+// character by manual, ITEM_OMNISLASH first
+u8 g_LimitManualOwner[8] = {
+    CHAR_CLOUD, CHAR_BARRET, CHAR_TIFA, CHAR_AERITH, CHAR_RED, CHAR_YUFFIE, CHAR_VINCENT, CHAR_CID,
+};
 s32 g_ItemMenuSwapStep;
 s32 g_ItemMenuSwapColumn;
 s32 g_ItemMenuSwapRow;
@@ -200,7 +209,7 @@ s32 g_ItemMenuCurrentScreen;
 MenuScrollbar g_ItemMenuScrollbar;
 s32 g_ItemMenuPanelSlide; // frames until the party panel is in place
 u8 g_ItemMenuNotificationText[256];
-s32 g_MateriaStealLoot[48];
+s32 g_MateriaStealLoot[MAX_STOLEN_MATERIA];
 
 #include "../menu_sound.inc"
 
@@ -218,22 +227,22 @@ s32 color; // not used
         itemId -= INV_TYPE_WEAPON_START;
         if (itemId < WEAPON_INDEX_CLOUD_MAX) {
             icon = ITEM_ICON_SWORD;
-        } else if (itemId < WEAPON_INDEX_BARRET_MAX) {
-            icon = ITEM_ICON_GUN_ARM;
         } else if (itemId < WEAPON_INDEX_TIFA_MAX) {
             icon = ITEM_ICON_GLOVE;
-        } else if (itemId < WEAPON_INDEX_AERIS_MAX) {
-            icon = ITEM_ICON_STAFF;
+        } else if (itemId < WEAPON_INDEX_BARRET_MAX) {
+            icon = ITEM_ICON_GUN_ARM;
         } else if (itemId < WEAPON_INDEX_RED_XIII_MAX) {
             icon = ITEM_ICON_CLIP;
+        } else if (itemId < WEAPON_INDEX_AERIS_MAX) {
+            icon = ITEM_ICON_STAFF;
+        } else if (itemId < WEAPON_INDEX_CID_MAX) {
+            icon = ITEM_ICON_SPEAR;
         } else if (itemId < WEAPON_INDEX_YUFFIE_MAX) {
             icon = ITEM_ICON_SHURIKEN;
         } else if (itemId < WEAPON_INDEX_CAIT_SITH_MAX) {
             icon = ITEM_ICON_MEGAPHONE;
-        } else if (itemId < WEAPON_INDEX_VINCENT_MAX) {
-            icon = ITEM_ICON_GUN;
         } else {
-            icon = ITEM_ICON_SPEAR;
+            icon = ITEM_ICON_GUN;
         }
     } else if (itemId < INV_TYPE_ARMOR_END) {
         icon = ITEM_ICON_ARMOR;
@@ -438,19 +447,26 @@ static void ArrangeItems(s32 mode) {
 
 void ITEMMENU_Init(void) {
     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
-    SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR], 0, 0, 3, 1, 0, 0, 3, 1, 0, 0, 1, 0, 0);
-    SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_USE], 0, 0, ITEM_COLUMNS, 10, 0, 0, ITEM_COLUMNS,
-                             ITEM_ROWS, 0, 0, ITEM_COLUMNS == 1 ? 0 : 2, 0, 0);
-    SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, 0, 1, 0);
+    SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR], 0, 0, NUM_ITEM_TABS, 1, 0, 0, NUM_ITEM_TABS,
+                             1, 0, 0, WRAP_SAME, WRAP_NONE, SCROLL_NONE);
+    SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_USE], 0, 0, ITEM_COLUMNS, ITEM_LIST_ROWS, 0, 0,
+                             ITEM_COLUMNS, ITEM_ROWS, 0, 0, ITEM_COLUMNS == 1 ? WRAP_NONE : WRAP_NEXT, WRAP_NONE,
+                             SCROLL_NONE);
+    SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED], 0, 0, 1, NUM_PARTY, 0, 0, 1, NUM_PARTY,
+                             0, 0, WRAP_NONE, WRAP_SAME, SCROLL_NONE);
     BuildKeyItemList();
 }
 
-static s32 IsCharacterHpFull(s32 charId) { return g_ActiveCharacters[charId].maxHp == g_ActiveCharacters[charId].hp; }
+static s32 IsCharacterHpFull(s32 partySlot) {
+    return g_ActiveCharacters[partySlot].maxHp == g_ActiveCharacters[partySlot].hp;
+}
 
-static s32 IsCharacterMpFull(s32 charId) { return g_ActiveCharacters[charId].maxMp == g_ActiveCharacters[charId].mp; }
+static s32 IsCharacterMpFull(s32 partySlot) {
+    return g_ActiveCharacters[partySlot].maxMp == g_ActiveCharacters[partySlot].mp;
+}
 
-// True if the character knows every limit but the one from a manual.
-static s32 HasLearnedAllLimits(s32 charId) {
+// True if the character knows every limit but the one from a manual; false once that one is learned too.
+static s32 HasLearnedBaseLimits(s32 charId) {
     s32 mask;
     s32 i;
     for (i = 0, mask = 0; i < NUM_LIMIT_SLOTS; i++) {
@@ -473,13 +489,14 @@ static s32 GetItemUseFlagsContext(s32 itemId) {
             }
         }
     } else {
-        if (g_MenuLocationFlags & MENU_LOCK_SAVE) {
+        if (g_MenuLockedMask & MENU_LOCK_SAVE) {
             flags |= ITEM_RESTRICT_FIELD;
         }
     }
     return flags;
 }
 
+// Always copies NOTIFICATION_TEXT_SIZE bytes, more than any of the texts has.
 static void SetNotificationText(u8* text) {
     s32 i;
 
@@ -497,7 +514,7 @@ static inline s32 ArrangeRowY(s32 row) { return row * 12 + 6; }
 static inline s32 ArrangeRowY(s32 row) { return row * 12 + 8; }
 #endif
 
-// s32 return required for matching codegen (original omitted return type).
+// Declared s32 but returns nothing of use.
 s32 ITEMMENU_Update(s32 frame) {
     MenuRect panel;
     RECT rect;
@@ -532,7 +549,8 @@ s32 ITEMMENU_Update(s32 frame) {
         for (i = 0; i < NUM_PARTY; i++) {
             if (Savemap.partyID[i] != CHAR_EMPTY) {
                 SysMenuDrawPartyStatus(x + 80, i * 56 + 59, i);
-                SysMenuDrawAvatar(x + 22, i * 56 + 54, 48, 48, 0, PARTY_PORTRAIT_V(i), 48, 48, PARTY_PORTRAIT_CLUT(i), 0);
+                SysMenuDrawAvatar(x + 22, i * 56 + 54, 48, 48, 0, PARTY_PORTRAIT_V(i), 48, 48,
+                                  PARTY_PORTRAIT_CLUT(i), 0);
                 setRECT(&rect, 0, 0, 256, 256);
                 SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
             }
@@ -562,7 +580,7 @@ s32 ITEMMENU_Update(s32 frame) {
         id = ITEM_CELL(g_ItemMenuWidgets[ITEMMENU_SCREEN_USE]);
         item = Savemap.inventory[id];
         if (item != INV_EMPTY) {
-            SysMenuDrawString(16, 35, SysKernGetString(KERNEL_TEXT_ITEM, INV_ID(item), KERNEL_DESCRIPTION), TEXT_WHITE);
+            SysMenuDrawString(16, 35, SysKernGetString(STRING_ITEM, INV_ID(item), KERNEL_DESCRIPTION), TEXT_WHITE);
         }
         break;
     case ITEMMENU_SCREEN_ITEM_SELECTED:
@@ -572,7 +590,7 @@ s32 ITEMMENU_Update(s32 frame) {
         id = ITEM_CELL(g_ItemMenuWidgets[ITEMMENU_SCREEN_USE]);
         item = Savemap.inventory[id];
         if (item != INV_EMPTY) {
-            SysMenuDrawString(16, 35, SysKernGetString(KERNEL_TEXT_ITEM, INV_ID(item), KERNEL_DESCRIPTION), TEXT_WHITE);
+            SysMenuDrawString(16, 35, SysKernGetString(STRING_ITEM, INV_ID(item), KERNEL_DESCRIPTION), TEXT_WHITE);
         }
         break;
     case ITEMMENU_SCREEN_KEY_ITEMS:
@@ -583,7 +601,7 @@ s32 ITEMMENU_Update(s32 frame) {
                           g_ItemMenuWidgets[ITEMMENU_SCREEN_KEY_ITEMS].row * 16 + 60);
         id = CURSOR_CELL(g_ItemMenuWidgets[ITEMMENU_SCREEN_KEY_ITEMS]);
         if (g_KeyItemList[id] != KEY_ITEM_NONE) {
-            SysMenuDrawString(16, 35, SysKernGetString(KERNEL_TEXT_KEY_ITEM, g_KeyItemList[id], KERNEL_DESCRIPTION),
+            SysMenuDrawString(16, 35, SysKernGetString(STRING_KEY_ITEM, g_KeyItemList[id], KERNEL_DESCRIPTION),
                               TEXT_WHITE);
         }
         break;
@@ -593,10 +611,10 @@ s32 ITEMMENU_Update(s32 frame) {
         }
         y4 = g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_SELECT].row * 12 + 8;
         SysMenuDrawCursor(g_ItemMenuWindows[ITEM_WND_ARRANGE].x - 18, g_ItemMenuWindows[ITEM_WND_ARRANGE].y + y4);
-        for (i = 0; i < 8; i++) {
+        for (i = 0; i < NUM_ARRANGE_MODES; i++) {
             s32 yy = ArrangeRowY(i);
-            DrawItemLabel(g_ItemMenuWindows[ITEM_WND_ARRANGE].x + 8, g_ItemMenuWindows[ITEM_WND_ARRANGE].y + yy, g_ItemMenuLabels[NUM_ITEM_TABS + i],
-                          TEXT_WHITE);
+            DrawItemLabel(g_ItemMenuWindows[ITEM_WND_ARRANGE].x + 8, g_ItemMenuWindows[ITEM_WND_ARRANGE].y + yy,
+                          g_ItemMenuLabels[NUM_ITEM_TABS + i], TEXT_WHITE);
         }
         setRECT(&rect, 0, 0, 256, 256);
         SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
@@ -609,7 +627,7 @@ s32 ITEMMENU_Update(s32 frame) {
         id = ITEM_CELL(g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM]);
         item = Savemap.inventory[id];
         if (item != INV_EMPTY) {
-            SysMenuDrawString(16, 35, SysKernGetString(KERNEL_TEXT_ITEM, INV_ID(item), KERNEL_DESCRIPTION), TEXT_WHITE);
+            SysMenuDrawString(16, 35, SysKernGetString(STRING_ITEM, INV_ID(item), KERNEL_DESCRIPTION), TEXT_WHITE);
         }
         break;
     }
@@ -630,7 +648,7 @@ s32 ITEMMENU_Update(s32 frame) {
         SysMenuDrawWindow(&panel);
     }
 #endif
-    for (k = 0; k < 3; k++) {
+    for (k = 0; k < NUM_ITEM_TABS; k++) {
         DrawItemLabel(k * TAB_WIDTH + 34, 13, g_ItemMenuLabels[k], TEXT_WHITE);
     }
 #ifndef ITEM_ONE_COLUMN
@@ -658,7 +676,7 @@ s32 ITEMMENU_Update(s32 frame) {
         } else {
             w = ITEMMENU_SCREEN_USE;
         }
-        g_ItemMenuScrollbar.visibleRows = 10;
+        g_ItemMenuScrollbar.visibleRows = ITEM_LIST_ROWS;
         g_ItemMenuScrollbar.totalRows = ITEM_ROWS;
         g_ItemMenuScrollbar.topRow = g_ItemMenuWidgets[w].rowOffset;
         g_ItemMenuScrollbar.track.x = 352;
@@ -666,9 +684,9 @@ s32 ITEMMENU_Update(s32 frame) {
         g_ItemMenuScrollbar.track.w = 10;
         g_ItemMenuScrollbar.track.h = 165;
         SysMenuDrawScrollbar(&g_ItemMenuScrollbar);
-        n = 10;
+        n = ITEM_LIST_ROWS;
         if (g_ItemMenuWidgets[w].scrolling != 0) {
-            n = 11;
+            n = ITEM_LIST_ROWS + 1;
         }
         SysMenuDebugMark(9);
 #ifdef ITEM_ONE_COLUMN
@@ -681,7 +699,7 @@ s32 ITEMMENU_Update(s32 frame) {
                 id = INV_ID(item);
                 color = (GetItemUseFlagsContext(id) & ITEM_RESTRICT_FIELD) == 0 ? TEXT_WHITE : TEXT_GREY;
                 y = k * 16;
-                s = SysKernGetString(KERNEL_TEXT_ITEM, id, KERNEL_NAME);
+                s = SysKernGetString(STRING_ITEM, id, KERNEL_NAME);
                 SysMenuDrawString(214, y + ItemRowY(w, 58), s, color);
             }
         }
@@ -708,7 +726,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     id = INV_ID(item);
                     color = (GetItemUseFlagsContext(id) & ITEM_RESTRICT_FIELD) == 0 ? TEXT_WHITE : TEXT_GREY;
                     y = k * 16;
-                    s = SysKernGetString(KERNEL_TEXT_ITEM, id, KERNEL_NAME);
+                    s = SysKernGetString(STRING_ITEM, id, KERNEL_NAME);
                     SysMenuDrawString(j * 166 + 48, y + ItemRowY(w, 58), s, color);
                 }
             }
@@ -729,8 +747,8 @@ s32 ITEMMENU_Update(s32 frame) {
         }
 #endif
     } else {
-        g_ItemMenuScrollbar.visibleRows = 10;
-        g_ItemMenuScrollbar.totalRows = 32;
+        g_ItemMenuScrollbar.visibleRows = ITEM_LIST_ROWS;
+        g_ItemMenuScrollbar.totalRows = KEY_ITEM_ROWS;
         g_ItemMenuScrollbar.topRow = g_ItemMenuWidgets[ITEMMENU_SCREEN_KEY_ITEMS].rowOffset;
         g_ItemMenuScrollbar.track.x = 352;
         g_ItemMenuScrollbar.track.y = 53;
@@ -738,13 +756,13 @@ s32 ITEMMENU_Update(s32 frame) {
         g_ItemMenuScrollbar.track.h = 165;
         SysMenuDrawScrollbar(&g_ItemMenuScrollbar);
         SysMenuDebugMark(9);
-        for (k = 0; k < 12; k++) {
+        for (k = 0; k < ITEM_LIST_ROWS + 2; k++) {
             x = (g_ItemMenuWidgets[ITEMMENU_SCREEN_KEY_ITEMS].rowOffset + k) * 2;
             for (j = 0; j < 2; j++) {
                 id = x + j;
                 if (g_KeyItemList[id] != KEY_ITEM_NONE) {
                     s32 y = k * 16;
-                    s = SysKernGetString(KERNEL_TEXT_KEY_ITEM, g_KeyItemList[id], KERNEL_NAME);
+                    s = SysKernGetString(STRING_KEY_ITEM, g_KeyItemList[id], KERNEL_NAME);
                     SysMenuDrawString(j * 166 + 32, y + ItemRowY(ITEMMENU_SCREEN_KEY_ITEMS, 58), s, TEXT_WHITE);
                 }
             }
@@ -752,7 +770,7 @@ s32 ITEMMENU_Update(s32 frame) {
     }
     setRECT(&rect, 0, 53, 364, 165);
     SysMenuSetDrawenv(&g_MenuDrawEnvs[g_MenuRenderBufferIndex], &rect);
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i <= ITEM_WND_LIST; i++) {
         SysMenuDrawWindow(&g_ItemMenuWindows[i]);
     }
     if (SysMenuGetMenuListState() != MENU_LIST_CLOSED) {
@@ -768,13 +786,13 @@ s32 ITEMMENU_Update(s32 frame) {
                 g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
                 break;
             case ARRANGE_MENU_SELECTED:
-                SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_SELECT], 0, 0, 1, 8, 0, 0, 1, 8, 0,
-                                         0, 0, 1, 0);
+                SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_SELECT], 0, 0, 1, NUM_ARRANGE_MODES,
+                                         0, 0, 1, NUM_ARRANGE_MODES, 0, 0, WRAP_NONE, WRAP_SAME, SCROLL_NONE);
                 g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_ARRANGE_SELECT;
                 break;
             case KEY_ITEMS_MENU_SELECTED:
-                SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_KEY_ITEMS], 0, 0, 2, 10, 0, 0, 2, 32, 0, 0,
-                                         2, 0, 0);
+                SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_KEY_ITEMS], 0, 0, 2, ITEM_LIST_ROWS, 0, 0,
+                                         2, KEY_ITEM_ROWS, 0, 0, WRAP_NEXT, WRAP_NONE, SCROLL_NONE);
                 g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_KEY_ITEMS;
                 break;
             }
@@ -801,12 +819,12 @@ s32 ITEMMENU_Update(s32 frame) {
                             Savemap.party[CHAR_CAITSITH].level = 1;
                             Savemap.party[CHAR_CAITSITH].limit_level = 1;
                             Savemap.party[CHAR_CAITSITH].char_id = CHAR_CAITSITH;
-                            Savemap.party[CHAR_CAITSITH].limit_charge = 0xFF;
+                            Savemap.party[CHAR_CAITSITH].limit_charge = LIMIT_GAUGE_FULL;
                             Savemap.party[CHAR_CAITSITH].exp = 0xFFFFFF;
                             Savemap.party[CHAR_VINCENT].level = 1;
                             Savemap.party[CHAR_VINCENT].char_id = CHAR_VINCENT;
                             Savemap.party[CHAR_VINCENT].limit_level = 1;
-                            Savemap.party[CHAR_VINCENT].limit_charge = 0xFF;
+                            Savemap.party[CHAR_VINCENT].limit_charge = LIMIT_GAUGE_FULL;
                             Savemap.party[CHAR_VINCENT].exp = 0xFFFFFF;
                             break;
 #endif
@@ -841,6 +859,8 @@ s32 ITEMMENU_Update(s32 frame) {
         }
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
             id = INV_ID(Savemap.inventory[ITEM_CELL(g_ItemMenuWidgets[ITEMMENU_SCREEN_USE])]);
+            // The party ID is also the index of the saved character below, which it is not for young Cloud and
+            // Sephiroth: with them the sources, manuals, Hyper and Tranquilizer write past Savemap.party.
             ch = Savemap.partyID[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row];
             if (ch == CHAR_EMPTY && id != ITEM_MEGALIXIR && id != ITEM_TENT) {
                 PlaySfx(SFX_MENU_BAD);
@@ -856,7 +876,7 @@ s32 ITEMMENU_Update(s32 frame) {
                         Savemap.party[ch].status_flags = v & ~STATUS_SADNESS;
                     }
                     PlaySfx(SFX_MENU_APPLY);
-                    SysMenuRemoveItem(id | INV_STACK(1));
+                    SysMenuRemoveItem(INV_ENTRY(1, id));
                     if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
@@ -876,7 +896,7 @@ s32 ITEMMENU_Update(s32 frame) {
                         Savemap.party[ch].status_flags = v | STATUS_SADNESS;
                     }
                     PlaySfx(SFX_MENU_APPLY);
-                    SysMenuRemoveItem(id | INV_STACK(1));
+                    SysMenuRemoveItem(INV_ENTRY(1, id));
                     if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
@@ -895,10 +915,10 @@ s32 ITEMMENU_Update(s32 frame) {
             case ITEM_CHAOS:
             case ITEM_HIGHWIND:
                 if (ch == g_LimitManualOwner[id - ITEM_OMNISLASH]) {
-                    if (HasLearnedAllLimits(ch) != 0) {
+                    if (HasLearnedBaseLimits(ch) != 0) {
                         PlaySfx(SFX_MENU_SET);
                         Savemap.party[g_LimitManualOwner[id - ITEM_OMNISLASH]].limit_learn |= LIMIT_FINAL;
-                        SysMenuRemoveItem(id | INV_STACK(1));
+                        SysMenuRemoveItem(INV_ENTRY(1, id));
                         if (SysMenuSearchItem(id) == INV_EMPTY) {
                             g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
                         }
@@ -931,42 +951,42 @@ s32 ITEMMENU_Update(s32 frame) {
             case ITEM_LUCK_SOURCE:
                 switch (id) {
                 case ITEM_POWER_SOURCE:
-                    if (Savemap.party[ch].strength_bonus >= 255) {
+                    if (Savemap.party[ch].strength_bonus >= MAX_STAT_BONUS) {
                         PlaySfx(SFX_MENU_BAD);
                         return;
                     }
                     Savemap.party[ch].strength_bonus++;
                     break;
                 case ITEM_GUARD_SOURCE:
-                    if (Savemap.party[ch].vitality_bonus >= 255) {
+                    if (Savemap.party[ch].vitality_bonus >= MAX_STAT_BONUS) {
                         PlaySfx(SFX_MENU_BAD);
                         return;
                     }
                     Savemap.party[ch].vitality_bonus++;
                     break;
                 case ITEM_MAGIC_SOURCE:
-                    if (Savemap.party[ch].magic_bonus >= 255) {
+                    if (Savemap.party[ch].magic_bonus >= MAX_STAT_BONUS) {
                         PlaySfx(SFX_MENU_BAD);
                         return;
                     }
                     Savemap.party[ch].magic_bonus++;
                     break;
                 case ITEM_MIND_SOURCE:
-                    if (Savemap.party[ch].spirit_bonus >= 255) {
+                    if (Savemap.party[ch].spirit_bonus >= MAX_STAT_BONUS) {
                         PlaySfx(SFX_MENU_BAD);
                         return;
                     }
                     Savemap.party[ch].spirit_bonus++;
                     break;
                 case ITEM_SPEED_SOURCE:
-                    if (Savemap.party[ch].dexterity_bonus >= 255) {
+                    if (Savemap.party[ch].dexterity_bonus >= MAX_STAT_BONUS) {
                         PlaySfx(SFX_MENU_BAD);
                         return;
                     }
                     Savemap.party[ch].dexterity_bonus++;
                     break;
                 case ITEM_LUCK_SOURCE:
-                    if (Savemap.party[ch].luck_bonus >= 255) {
+                    if (Savemap.party[ch].luck_bonus >= MAX_STAT_BONUS) {
                         PlaySfx(SFX_MENU_BAD);
                         return;
                     }
@@ -976,7 +996,7 @@ s32 ITEMMENU_Update(s32 frame) {
                 PlaySfx(SFX_MENU_APPLY);
                 SysInitPlayerStatFromEquip(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row);
                 SysInitPlayerStatFromMateria((u8)g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row);
-                SysMenuRemoveItem(id | INV_STACK(1));
+                SysMenuRemoveItem(INV_ENTRY(1, id));
                 if (SysMenuSearchItem(id) != INV_EMPTY) {
                     return;
                 }
@@ -987,7 +1007,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].hp != 0) {
                     PlaySfx(SFX_MENU_APPLY);
                     SystemMenuAddHpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, RESTORE_POTION_HP);
-                    SysMenuRemoveItem(id | INV_STACK(1));
+                    SysMenuRemoveItem(INV_ENTRY(1, id));
                     if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
@@ -1003,7 +1023,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     PlaySfx(SFX_MENU_APPLY);
                     SystemMenuAddHpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row,
                                              RESTORE_HI_POTION_HP);
-                    SysMenuRemoveItem(id | INV_STACK(1));
+                    SysMenuRemoveItem(INV_ENTRY(1, id));
                     if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
@@ -1018,7 +1038,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].hp != 0) {
                     PlaySfx(SFX_MENU_APPLY);
                     SystemMenuAddMpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, RESTORE_ETHER_MP);
-                    SysMenuRemoveItem(id | INV_STACK(1));
+                    SysMenuRemoveItem(INV_ENTRY(1, id));
                     if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
@@ -1032,8 +1052,8 @@ s32 ITEMMENU_Update(s32 frame) {
                 if (IsCharacterMpFull(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row) == 0 &&
                     g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].hp != 0) {
                     PlaySfx(SFX_MENU_APPLY);
-                    SystemMenuAddMpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 10000);
-                    SysMenuRemoveItem(id | INV_STACK(1));
+                    SystemMenuAddMpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, RESTORE_ALL);
+                    SysMenuRemoveItem(INV_ENTRY(1, id));
                     if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
@@ -1049,7 +1069,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     SystemMenuAddHpByPartyId(
                         g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row,
                         g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].maxHp / 4);
-                    SysMenuRemoveItem(id | INV_STACK(1));
+                    SysMenuRemoveItem(INV_ENTRY(1, id));
                     if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
@@ -1060,6 +1080,7 @@ s32 ITEMMENU_Update(s32 frame) {
                 }
                 break;
             case ITEM_TENT:
+                // A dead member counts here but gets nothing: with the others at full HP and MP the item is wasted.
                 for (i = 0, ok = 0; i < NUM_PARTY; i++) {
                     if (Savemap.partyID[i] != CHAR_EMPTY && (IsCharacterHpFull(i) == 0 || IsCharacterMpFull(i) == 0)) {
                         ok = 1;
@@ -1068,12 +1089,12 @@ s32 ITEMMENU_Update(s32 frame) {
                 if (ok != 0) {
                     for (i = 0; i < NUM_PARTY; i++) {
                         if (g_ActiveCharacters[i].hp != 0 && Savemap.partyID[i] != CHAR_EMPTY) {
-                            SystemMenuAddHpByPartyId(i, 10000);
-                            SystemMenuAddMpByPartyId(i, 10000);
+                            SystemMenuAddHpByPartyId(i, RESTORE_ALL);
+                            SystemMenuAddMpByPartyId(i, RESTORE_ALL);
                         }
                     }
                     PlaySfx(SFX_MENU_APPLY);
-                    SysMenuRemoveItem(id | INV_STACK(1));
+                    SysMenuRemoveItem(INV_ENTRY(1, id));
                     if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
@@ -1087,8 +1108,8 @@ s32 ITEMMENU_Update(s32 frame) {
                 if (IsCharacterHpFull(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row) == 0 &&
                     g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].hp != 0) {
                     PlaySfx(SFX_MENU_APPLY);
-                    SystemMenuAddHpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 10000);
-                    SysMenuRemoveItem(id | INV_STACK(1));
+                    SystemMenuAddHpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, RESTORE_ALL);
+                    SysMenuRemoveItem(INV_ENTRY(1, id));
                     if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
@@ -1103,9 +1124,9 @@ s32 ITEMMENU_Update(s32 frame) {
                      IsCharacterMpFull(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row) == 0) &&
                     g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].hp != 0) {
                     PlaySfx(SFX_MENU_APPLY);
-                    SystemMenuAddHpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 10000);
-                    SystemMenuAddMpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 10000);
-                    SysMenuRemoveItem(id | INV_STACK(1));
+                    SystemMenuAddHpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, RESTORE_ALL);
+                    SystemMenuAddMpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, RESTORE_ALL);
+                    SysMenuRemoveItem(INV_ENTRY(1, id));
                     if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
@@ -1116,6 +1137,7 @@ s32 ITEMMENU_Update(s32 frame) {
                 }
                 break;
             case ITEM_MEGALIXIR:
+                // The same as the Tent.
                 for (i = 0, ok = 0; i < NUM_PARTY; i++) {
                     if (Savemap.partyID[i] != CHAR_EMPTY && (IsCharacterHpFull(i) == 0 || IsCharacterMpFull(i) == 0)) {
                         ok = 1;
@@ -1124,12 +1146,12 @@ s32 ITEMMENU_Update(s32 frame) {
                 if (ok != 0) {
                     for (i = 0; i < NUM_PARTY; i++) {
                         if (g_ActiveCharacters[i].hp != 0 && Savemap.partyID[i] != CHAR_EMPTY) {
-                            SystemMenuAddHpByPartyId(i, 10000);
-                            SystemMenuAddMpByPartyId(i, 10000);
+                            SystemMenuAddHpByPartyId(i, RESTORE_ALL);
+                            SystemMenuAddMpByPartyId(i, RESTORE_ALL);
                         }
                     }
                     PlaySfx(SFX_MENU_APPLY);
-                    SysMenuRemoveItem(id | INV_STACK(1));
+                    SysMenuRemoveItem(INV_ENTRY(1, id));
                     if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
@@ -1155,8 +1177,9 @@ s32 ITEMMENU_Update(s32 frame) {
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
             PlaySfx(SFX_MENU_CURSOR_MOVE);
             if (g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_SELECT].row == ITEM_ARRANGE_CUSTOMIZE) {
-                SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM], 0, 0, ITEM_COLUMNS, 10,
-                                         0, 0, ITEM_COLUMNS, ITEM_ROWS, 0, 0, ITEM_COLUMNS == 1 ? 0 : 2, 0, 0);
+                SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM], 0, 0, ITEM_COLUMNS,
+                                         ITEM_LIST_ROWS, 0, 0, ITEM_COLUMNS, ITEM_ROWS, 0, 0,
+                                         ITEM_COLUMNS == 1 ? WRAP_NONE : WRAP_NEXT, WRAP_NONE, SCROLL_NONE);
                 g_ItemMenuSwapStep = 0;
                 g_ItemMenuSwapColumn = 0;
                 g_ItemMenuSwapRow = 0;
@@ -1264,8 +1287,8 @@ static void OfferMateriaToSteal(s32* materia) {
     EvictWeakestStolenMateria(*materia, lowest);
 }
 
-// Puts a returned materia into the first free weapon or armor slot of the
-// characters. Returns 0 if placed, 1 if no slot was free.
+// Puts a returned materia into the first free weapon or armor slot, from the
+// last character to the first. Returns 0 if placed, 1 if no slot was free.
 static s32 ReequipReturnedMateria(s32 materia) {
     s32 charId;
     s32 i;
@@ -1333,7 +1356,9 @@ static void FinalizeMateriaSteal(void) {
     }
 }
 
-void ITEMMENU_StealAllMateria(void) {
+// Moves the best MAX_STOLEN_MATERIA of the equipped and the unused materia into
+// Savemap.yuffie_stolen_materia.
+void ITEMMENU_StealBestMateria(void) {
     s32 n;
     s32 charId;
     s32 i;
@@ -1373,7 +1398,7 @@ void ITEMMENU_ReturnStolenMateria(void) {
 }
 
 // Moves the materia and the accessory of a character into the inventories.
-void ITEMMENU_UnequipCharacterMateria(s32 charId) {
+void ITEMMENU_UnequipMateriaAndAccessory(s32 charId) {
     s32 i;
 
     for (i = 0; i < NUM_MATERIA_ROW; i++) {
@@ -1389,14 +1414,15 @@ void ITEMMENU_UnequipCharacterMateria(s32 charId) {
         }
     }
     if (Savemap.party[charId].accessory != ACCESSORY_NONE) {
-        SysMenuAddItem((Savemap.party[charId].accessory + INV_TYPE_ACCESSORY_START) | INV_STACK(1));
+        SysMenuAddItem(INV_ENTRY(1, Savemap.party[charId].accessory + INV_TYPE_ACCESSORY_START));
         Savemap.party[charId].accessory = ACCESSORY_NONE;
     }
 }
 
 // Puts away the party, the equipment of a character and the first three materia
-// of the inventory. The place of the stolen materia is used for that.
-void ITEMMENU_BackupCharacterMateria(s32 charId) {
+// of the inventory; the place of the stolen materia is used for that. The
+// character is left with weapon 0, the same armor and no materia.
+void ITEMMENU_BackupCharacterEquipment(s32 charId) {
     CharacterBackup* backup = (CharacterBackup*)Savemap.yuffie_stolen_materia;
     s32 i;
 
@@ -1418,7 +1444,8 @@ void ITEMMENU_BackupCharacterMateria(s32 charId) {
     Savemap.party[charId].weapon = 0;
 }
 
-void ITEMMENU_RestoreCharacterMateria(s32 charId) {
+// Undoes ITEMMENU_BackupCharacterEquipment; what the character got since is lost.
+void ITEMMENU_RestoreCharacterEquipment(s32 charId) {
     CharacterBackup* backup = (CharacterBackup*)Savemap.yuffie_stolen_materia;
     s32 i;
 

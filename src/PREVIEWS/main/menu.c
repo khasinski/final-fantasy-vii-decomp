@@ -16,17 +16,6 @@
 #define NOTICE_FRAMES 80
 #define MAX_SECONDS 359999 // 99:59:59
 
-// Text colours: rows of the font CLUTs
-enum {
-    COLOR_GREY = 0,
-    COLOR_RED = 2,
-    COLOR_PURPLE = 3,
-    COLOR_GREEN = 4,
-    COLOR_CYAN = 5,
-    COLOR_YELLOW = 6,
-    COLOR_WHITE = 7,
-};
-
 // g_NoticeState
 enum { NOTICE_NONE, NOTICE_OPENING, NOTICE_SHOWN, NOTICE_CLOSING };
 
@@ -259,7 +248,7 @@ s32 g_MenuId = 0;     // YamadaOvl
 s16 g_BattleResultState = 0;
 u8 g_BattleResultCounting = 0; // a button was pressed, the exp and AP run
 u8 g_NoticeState = 0;
-u8 g_NoticeColor = COLOR_RED;
+u8 g_NoticeColor = TEXT_RED;
 s32 g_NoticeTimer = 0;
 u8 g_NoticeHasPosition = 0; // else it is centred
 u8 g_NoticeFrame = 0;       // of the opening and closing
@@ -654,43 +643,43 @@ void SysMenuDrawCharStatus(s32 x, s32 y, s32 charId) {
     bar.g = 255;
     bar.b = 128;
     SysMenuDrawHpMpBar(&bar);
-    hpColor = COLOR_YELLOW;
+    hpColor = TEXT_YELLOW;
     dead = Savemap.party[charId].curHP == 0;
     if (Savemap.party[charId].hp_max / 4 < Savemap.party[charId].curHP) {
-        hpColor = COLOR_WHITE;
+        hpColor = TEXT_WHITE;
     }
-    mpColor = COLOR_YELLOW;
+    mpColor = TEXT_YELLOW;
     if (Savemap.party[charId].mp_max / 4 < Savemap.party[charId].curMP) {
-        mpColor = COLOR_WHITE;
+        mpColor = TEXT_WHITE;
     }
 #ifdef MENU_LOCALIZED
     if (Savemap.party[charId].status_flags & STATUS_SADNESS) {
-        SysMenuDrawString(x + 36, y + 11, g_MenuLabels[LABEL_SADNESS], COLOR_PURPLE);
+        SysMenuDrawString(x + 36, y + 11, g_MenuLabels[LABEL_SADNESS], TEXT_PURPLE);
     }
     if (Savemap.party[charId].status_flags & STATUS_FURY) {
-        SysMenuDrawString(x + 36, y + 11, g_MenuLabels[LABEL_FURY], COLOR_PURPLE);
+        SysMenuDrawString(x + 36, y + 11, g_MenuLabels[LABEL_FURY], TEXT_PURPLE);
     }
 #endif
-    SysMenuDrawString(x, y, Savemap.party[charId].name, dead ? COLOR_RED : COLOR_WHITE);
-    SysMenuDraw8widthFont(x, y + 13, g_PartyStatLabels[STAT_LABEL_LV], COLOR_CYAN);
+    SysMenuDrawString(x, y, Savemap.party[charId].name, dead ? TEXT_RED : TEXT_WHITE);
+    SysMenuDraw8widthFont(x, y + 13, g_PartyStatLabels[STAT_LABEL_LV], TEXT_CYAN);
     SysMenuDrawDigitsWithoutLeadingZeroes(x + 18, y + 13, Savemap.party[charId].level, PARTY_LEVEL_DIGITS,
-                                          dead ? COLOR_RED : COLOR_WHITE);
-    SysMenuDraw8widthFont(x, y + 24, g_PartyStatLabels[STAT_LABEL_HP], COLOR_CYAN);
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + 18, y + 23, Savemap.party[charId].curHP, 4, dead ? COLOR_RED : hpColor);
+                                          dead ? TEXT_RED : TEXT_WHITE);
+    SysMenuDraw8widthFont(x, y + 24, g_PartyStatLabels[STAT_LABEL_HP], TEXT_CYAN);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 18, y + 23, Savemap.party[charId].curHP, 4, dead ? TEXT_RED : hpColor);
     SysMenuDrawDigitsWithoutLeadingZeroes(x + 50, y + 23, Savemap.party[charId].hp_max, 4,
-                                          dead ? COLOR_RED : COLOR_WHITE);
-    SysMenuDraw8widthFont(x, y + 34, g_PartyStatLabels[STAT_LABEL_MP], COLOR_CYAN);
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + 18, y + 33, Savemap.party[charId].curMP, 4, dead ? COLOR_RED : mpColor);
+                                          dead ? TEXT_RED : TEXT_WHITE);
+    SysMenuDraw8widthFont(x, y + 34, g_PartyStatLabels[STAT_LABEL_MP], TEXT_CYAN);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 18, y + 33, Savemap.party[charId].curMP, 4, dead ? TEXT_RED : mpColor);
     SysMenuDrawDigitsWithoutLeadingZeroes(x + 50, y + 33, Savemap.party[charId].mp_max, 4,
-                                          dead ? COLOR_RED : COLOR_WHITE);
+                                          dead ? TEXT_RED : TEXT_WHITE);
     SysMenuDrawTexturedRect(x + 46, y + 33, 216, 0, 4, 8, 1, 0);
     SysMenuDrawTexturedRect(x + 46, y + 23, 216, 0, 4, 8, 1, 0);
 #ifndef MENU_LOCALIZED
     if (Savemap.party[charId].status_flags & STATUS_SADNESS) {
-        SysMenuDraw8widthFont(x + 50, y + 13, g_MenuLabels[LABEL_SADNESS], COLOR_PURPLE);
+        SysMenuDraw8widthFont(x + 50, y + 13, g_MenuLabels[LABEL_SADNESS], TEXT_PURPLE);
     }
     if (Savemap.party[charId].status_flags & STATUS_FURY) {
-        SysMenuDraw8widthFont(x + 50, y + 13, g_MenuLabels[LABEL_FURY], COLOR_PURPLE);
+        SysMenuDraw8widthFont(x + 50, y + 13, g_MenuLabels[LABEL_FURY], TEXT_PURPLE);
     }
 #endif
     setRECT(&tw, 0, 0, 256, 256);
@@ -734,45 +723,45 @@ void SysMenuDrawPartyStatus(s32 x, s32 y, s32 partyId) {
     SysMenuDrawHpMpBar(&bar);
     dead = g_ActiveCharacters[partyId].hp == 0;
     if (g_ActiveCharacters[partyId].maxHp / 4 < g_ActiveCharacters[partyId].hp) {
-        hpColor = COLOR_WHITE;
+        hpColor = TEXT_WHITE;
     } else {
-        hpColor = COLOR_YELLOW;
+        hpColor = TEXT_YELLOW;
     }
     if (g_ActiveCharacters[partyId].maxMp / 4 < g_ActiveCharacters[partyId].mp) {
-        mpColor = COLOR_WHITE;
+        mpColor = TEXT_WHITE;
     } else {
-        mpColor = COLOR_YELLOW;
+        mpColor = TEXT_YELLOW;
     }
 #ifdef MENU_LOCALIZED
     if (Savemap.party[charId].status_flags & STATUS_SADNESS) {
-        SysMenuDrawString(x + 36, y + 11, g_MenuLabels[LABEL_SADNESS], COLOR_PURPLE);
+        SysMenuDrawString(x + 36, y + 11, g_MenuLabels[LABEL_SADNESS], TEXT_PURPLE);
     }
     if (Savemap.party[charId].status_flags & STATUS_FURY) {
-        SysMenuDrawString(x + 36, y + 11, g_MenuLabels[LABEL_FURY], COLOR_PURPLE);
+        SysMenuDrawString(x + 36, y + 11, g_MenuLabels[LABEL_FURY], TEXT_PURPLE);
     }
 #endif
-    SysMenuDrawString(x, y, Savemap.party[charId].name, dead ? COLOR_RED : COLOR_WHITE);
-    SysMenuDraw8widthFont(x, y + 13, g_PartyStatLabels[STAT_LABEL_LV], COLOR_CYAN);
+    SysMenuDrawString(x, y, Savemap.party[charId].name, dead ? TEXT_RED : TEXT_WHITE);
+    SysMenuDraw8widthFont(x, y + 13, g_PartyStatLabels[STAT_LABEL_LV], TEXT_CYAN);
     SysMenuDrawDigitsWithoutLeadingZeroes(x + 18, y + 13, Savemap.party[charId].level, PARTY_LEVEL_DIGITS,
-                                          dead ? COLOR_RED : COLOR_WHITE);
-    SysMenuDraw8widthFont(x, y + 24, g_PartyStatLabels[STAT_LABEL_HP], COLOR_CYAN);
+                                          dead ? TEXT_RED : TEXT_WHITE);
+    SysMenuDraw8widthFont(x, y + 24, g_PartyStatLabels[STAT_LABEL_HP], TEXT_CYAN);
     SysMenuDrawDigitsWithoutLeadingZeroes(x + 18, y + 23, g_ActiveCharacters[partyId].hp, 4,
-                                          dead ? COLOR_RED : hpColor);
+                                          dead ? TEXT_RED : hpColor);
     SysMenuDrawDigitsWithoutLeadingZeroes(x + 50, y + 23, g_ActiveCharacters[partyId].maxHp, 4,
-                                          dead ? COLOR_RED : COLOR_WHITE);
-    SysMenuDraw8widthFont(x, y + 34, g_PartyStatLabels[STAT_LABEL_MP], COLOR_CYAN);
+                                          dead ? TEXT_RED : TEXT_WHITE);
+    SysMenuDraw8widthFont(x, y + 34, g_PartyStatLabels[STAT_LABEL_MP], TEXT_CYAN);
     SysMenuDrawDigitsWithoutLeadingZeroes(x + 18, y + 33, g_ActiveCharacters[partyId].mp, 4,
-                                          dead ? COLOR_RED : mpColor);
+                                          dead ? TEXT_RED : mpColor);
     SysMenuDrawDigitsWithoutLeadingZeroes(x + 50, y + 33, g_ActiveCharacters[partyId].maxMp, 4,
-                                          dead ? COLOR_RED : COLOR_WHITE);
+                                          dead ? TEXT_RED : TEXT_WHITE);
     SysMenuDrawTexturedRect(x + 46, y + 33, 216, 0, 4, 8, 1, 0);
     SysMenuDrawTexturedRect(x + 46, y + 23, 216, 0, 4, 8, 1, 0);
 #ifndef MENU_LOCALIZED
     if (Savemap.party[charId].status_flags & STATUS_SADNESS) {
-        SysMenuDraw8widthFont(x + 50, y + 13, g_MenuLabels[LABEL_SADNESS], COLOR_PURPLE);
+        SysMenuDraw8widthFont(x + 50, y + 13, g_MenuLabels[LABEL_SADNESS], TEXT_PURPLE);
     }
     if (Savemap.party[charId].status_flags & STATUS_FURY) {
-        SysMenuDraw8widthFont(x + 50, y + 13, g_MenuLabels[LABEL_FURY], COLOR_PURPLE);
+        SysMenuDraw8widthFont(x + 50, y + 13, g_MenuLabels[LABEL_FURY], TEXT_PURPLE);
     }
 #endif
     setRECT(&tw, 0, 0, 256, 256);
@@ -834,9 +823,9 @@ void SysMenuLoadMenuFileById(s32 yamaOvlId) {
     }
 }
 
-const char* SysGetMateriaName(s32 materiaId) { return SysKernGetString(STRING_MATERIA, materiaId, 8); }
+const char* SysGetMateriaName(s32 materiaId) { return SysKernGetString(STRING_MATERIA, materiaId, KERNEL_NAME); }
 
-const char* SysGetItemName(s32 itemId) { return SysKernGetString(STRING_ITEM, itemId, 8); }
+const char* SysGetItemName(s32 itemId) { return SysKernGetString(STRING_ITEM, itemId, KERNEL_NAME); }
 
 // One frame of the results page with the gil and items won
 static void SysMenuUpdateRewards(void) {
@@ -910,10 +899,10 @@ static void SysMenuUpdateRewards(void) {
             g_BattleResultState = RESULT_LAST_FRAME;
         }
     }
-    SysMenuDrawTexturedRect(336, 40, 248, 16, 8, 8, COLOR_WHITE, 0);
-    SysMenuDrawDigitsWithoutLeadingZeroes(266, 40, Savemap.gil, 10, COLOR_WHITE);
-    SysMenuDrawTexturedRect(160, 40, 248, 16, 8, 8, COLOR_WHITE, 0);
-    SysMenuDrawDigitsWithoutLeadingZeroes(111, 40, g_BattleRewards.gil, 7, COLOR_WHITE);
+    SysMenuDrawTexturedRect(336, 40, 248, 16, 8, 8, TEXT_WHITE, 0);
+    SysMenuDrawDigitsWithoutLeadingZeroes(266, 40, Savemap.gil, 10, TEXT_WHITE);
+    SysMenuDrawTexturedRect(160, 40, 248, 16, 8, 8, TEXT_WHITE, 0);
+    SysMenuDrawDigitsWithoutLeadingZeroes(111, 40, g_BattleRewards.gil, 7, TEXT_WHITE);
     if (g_RewardMenuHasItems) {
         if (g_RewardMenuTable.row == REWARD_ROW_TAKE_ALL) {
             x = 0;
@@ -929,36 +918,42 @@ static void SysMenuUpdateRewards(void) {
         for (i = 0; i < LEN(g_BattleRewards.items); i++) {
             if (g_BattleRewards.items[i].id != -1) {
                 SysMenuDrawDigitsWithoutLeadingZeroes(156, i * 32 + 85, g_BattleRewards.items[i].quantity, 2,
-                                                      g_BattleRewards.items[i].taken ? COLOR_GREY : COLOR_WHITE);
+                                                      g_BattleRewards.items[i].taken ? TEXT_GREY : TEXT_WHITE);
                 if (g_BattleRewards.items[i].taken) {
                     SysMenuDrawDigitsWithoutLeadingZeroes(332, i * 32 + 85, g_BattleRewards.items[i].quantity, 2,
-                                                          COLOR_WHITE);
+                                                          TEXT_WHITE);
                 }
             }
         }
     }
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(2), &rect);
-    SysMenuDrawString(32, 38, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_GIL_WON, 8), COLOR_WHITE);
-    SysMenuDrawString(200, 38, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_GIL, 8), COLOR_WHITE);
+    SysMenuDrawString(32, 38, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_GIL_WON, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDrawString(200, 38, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_GIL, KERNEL_NAME), TEXT_WHITE);
     if (g_RewardMenuHasItems) {
-        SysMenuDrawString(16, 12, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_ITEMS, 8), COLOR_WHITE);
-        SysMenuDrawString(24, 62, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TAKE_ALL, 8), COLOR_WHITE);
-        SysMenuDrawString(192, 62, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TAKEN, 8), COLOR_WHITE);
-        SysMenuDrawString(24, 202, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXIT, 8), COLOR_WHITE);
+        SysMenuDrawString(16, 12,
+                          SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_ITEMS, KERNEL_NAME), TEXT_WHITE);
+        SysMenuDrawString(24, 62,
+                          SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TAKE_ALL, KERNEL_NAME), TEXT_WHITE);
+        SysMenuDrawString(192, 62, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TAKEN, KERNEL_NAME), TEXT_WHITE);
+        SysMenuDrawString(24, 202, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXIT, KERNEL_NAME), TEXT_WHITE);
         for (i = 0; i < LEN(g_BattleRewards.items); i++) {
             if (g_BattleRewards.items[i].id != -1) {
-                SysMenuDrawString(48, i * 32 + 83, SysKernGetString(STRING_ITEM, g_BattleRewards.items[i].id, 8),
-                                  g_BattleRewards.items[i].taken ? COLOR_GREY : COLOR_WHITE);
+                SysMenuDrawString(48, i * 32 + 83,
+                                  SysKernGetString(STRING_ITEM, g_BattleRewards.items[i].id, KERNEL_NAME),
+                                  g_BattleRewards.items[i].taken ? TEXT_GREY : TEXT_WHITE);
                 if (g_BattleRewards.items[i].taken) {
-                    SysMenuDrawString(224, i * 32 + 83, SysKernGetString(STRING_ITEM, g_BattleRewards.items[i].id, 8),
-                                      COLOR_WHITE);
+                    SysMenuDrawString(224, i * 32 + 83,
+                                      SysKernGetString(STRING_ITEM, g_BattleRewards.items[i].id, KERNEL_NAME),
+                                      TEXT_WHITE);
                 }
             }
         }
     } else {
-        SysMenuDrawString(16, 12, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_GIL, 8), COLOR_WHITE);
-        SysMenuDrawString(24, 62, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_NO_ITEMS, 8), COLOR_WHITE);
+        SysMenuDrawString(16, 12,
+                          SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_GIL, KERNEL_NAME), TEXT_WHITE);
+        SysMenuDrawString(24, 62,
+                          SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_NO_ITEMS, KERNEL_NAME), TEXT_WHITE);
     }
     SysMenuSetWindowRect(&win, 0, 0, SCREEN_W, 32);
     SysMenuDrawWindow(&win);
@@ -985,12 +980,12 @@ static void SysMenuDrawLevelUpNotice(s32 x, s32 y) {
     s32 width = SysGetSingleStringWidth(g_MenuLabels[LABEL_LEVEL_UP]);
 #endif
 #ifdef RESULT_JAPANESE
-    SysMenuDraw8widthFont(x + 8, y + 6, g_MenuLabels[LABEL_LEVEL_UP], COLOR_YELLOW);
+    SysMenuDraw8widthFont(x + 8, y + 6, g_MenuLabels[LABEL_LEVEL_UP], TEXT_YELLOW);
 #endif
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
 #ifndef RESULT_JAPANESE
-    SysMenuDrawString(x + 8, y + 6, g_MenuLabels[LABEL_LEVEL_UP], COLOR_YELLOW);
+    SysMenuDrawString(x + 8, y + 6, g_MenuLabels[LABEL_LEVEL_UP], TEXT_YELLOW);
 #endif
 #ifdef RESULT_FIT_NOTICE
     SysMenuSetWindowRect(&window, x, y, width + 16, 20);
@@ -1006,13 +1001,13 @@ static void SysMenuDrawMateriaLevelUp(s32 x, s32 y, s32 materiaId) {
 
     SysMenuDrawTexturedRect(x + 8, y + 5, 128, 32, 16, 16, SysMenuGetMateriaColor(materiaId), 0);
 #ifdef RESULT_JAPANESE
-    SysMenuDraw8widthFont(x + 56, y + 18, g_MenuLabels[LABEL_LEVEL_UP], COLOR_YELLOW);
+    SysMenuDraw8widthFont(x + 56, y + 18, g_MenuLabels[LABEL_LEVEL_UP], TEXT_YELLOW);
 #endif
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
-    SysMenuDrawString(x + 24, y + 5, SysGetMateriaName(materiaId), COLOR_WHITE);
+    SysMenuDrawString(x + 24, y + 5, SysGetMateriaName(materiaId), TEXT_WHITE);
 #ifndef RESULT_JAPANESE
-    SysMenuDrawString(x + 56, y + 18, g_MenuLabels[LABEL_LEVEL_UP], COLOR_YELLOW);
+    SysMenuDrawString(x + 56, y + 18, g_MenuLabels[LABEL_LEVEL_UP], TEXT_YELLOW);
 #endif
     SysMenuSetWindowRect(&window, x, y, 130, 32);
     SysMenuDrawWindow(&window);
@@ -1034,8 +1029,8 @@ static void SysMenuDrawMateriaLevelUp(s32 x, s32 y, s32 materiaId) {
 #define NEW_LIMIT_TEXT g_MenuLabels[LABEL_NEW_LIMIT]
 #define NEW_MATERIA_TEXT g_MenuLabels[LABEL_NEW_MATERIA]
 #else
-#define NEW_LIMIT_TEXT SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_NEW_LIMIT, 8)
-#define NEW_MATERIA_TEXT SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_NEW_MATERIA, 8)
+#define NEW_LIMIT_TEXT SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_NEW_LIMIT, KERNEL_NAME)
+#define NEW_MATERIA_TEXT SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_NEW_MATERIA, KERNEL_NAME)
 #endif
 
 static void SysMenuDrawNewMateria(s32 x, s32 y) {
@@ -1045,8 +1040,8 @@ static void SysMenuDrawNewMateria(s32 x, s32 y) {
     SysMenuDrawTexturedRect(x + 8, y + RESULT_NAME_Y, 128, 32, 16, 16, SysMenuGetMateriaColor(g_ShownMateriaId), 0);
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
-    SysMenuDrawString(x + RESULT_MATERIA_X, y + RESULT_NOTICE_Y, NEW_MATERIA_TEXT, COLOR_WHITE);
-    SysMenuDrawString(x + 24, y + RESULT_NAME_Y, SysGetMateriaName(g_ShownMateriaId), COLOR_WHITE);
+    SysMenuDrawString(x + RESULT_MATERIA_X, y + RESULT_NOTICE_Y, NEW_MATERIA_TEXT, TEXT_WHITE);
+    SysMenuDrawString(x + 24, y + RESULT_NAME_Y, SysGetMateriaName(g_ShownMateriaId), TEXT_WHITE);
     SysMenuSetWindowRect(&window, x, y, 130, 35);
     SysMenuDrawWindow(&window);
 }
@@ -1055,12 +1050,12 @@ static void SysMenuDrawNewLimit(s32 x, s32 y, s32 partyId, s32 limitIndex) {
     RECT unused;
     MenuRect window;
 
-    SysMenuDrawString(x + RESULT_LIMIT_X, y + RESULT_NOTICE_Y, NEW_LIMIT_TEXT, COLOR_WHITE);
+    SysMenuDrawString(x + RESULT_LIMIT_X, y + RESULT_NOTICE_Y, NEW_LIMIT_TEXT, TEXT_WHITE);
     SysMenuDrawString(x + 8, y + RESULT_NAME_Y,
                       SysKernGetString(STRING_LIMIT,
                                        SysGetLimitCmdId(g_BattleCharIdToCharId[Savemap.partyID[partyId]], limitIndex),
                                        8),
-                      COLOR_YELLOW);
+                      TEXT_YELLOW);
     SysMenuSetWindowRect(&window, x, y, 130, 35);
     SysMenuDrawWindow(&window);
 }
@@ -1101,15 +1096,18 @@ static void SysMenuUpdateExpResult(void) {
             g_ShownMateriaTimer--;
         }
     }
-    SysMenuDrawTexturedRect(expX + 158, expY + 8, 248, 8, 8, 8, COLOR_WHITE, 0);
-    SysMenuDrawDigitsWithoutLeadingZeroes(expX + 95, expY + 8, g_BattleRewards.exp, 9, COLOR_WHITE);
-    SysMenuDrawTexturedRect(apX + 158, apY + 8, 248, 8, 8, 8, COLOR_WHITE, 0);
-    SysMenuDrawDigitsWithoutLeadingZeroes(apX + 95, apY + 8, g_BattleRewards.ap, 9, COLOR_WHITE);
+    SysMenuDrawTexturedRect(expX + 158, expY + 8, 248, 8, 8, 8, TEXT_WHITE, 0);
+    SysMenuDrawDigitsWithoutLeadingZeroes(expX + 95, expY + 8, g_BattleRewards.exp, 9, TEXT_WHITE);
+    SysMenuDrawTexturedRect(apX + 158, apY + 8, 248, 8, 8, 8, TEXT_WHITE, 0);
+    SysMenuDrawDigitsWithoutLeadingZeroes(apX + 95, apY + 8, g_BattleRewards.ap, 9, TEXT_WHITE);
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, GetTPage(0, 1, MENU_TPAGE_X, MENU_TPAGE_Y), &rect);
-    SysMenuDrawString(16, titleY + 12, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_EXP, 8), COLOR_WHITE);
-    SysMenuDrawString(expX + 32, expY + 6, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXP, 8), COLOR_WHITE);
-    SysMenuDrawString(apX + 48, apY + 6, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_AP, 8), COLOR_WHITE);
+    SysMenuDrawString(16, titleY + 12,
+                      SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_EXP, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDrawString(expX + 32, expY + 6,
+                      SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXP, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDrawString(apX + 48, apY + 6,
+                      SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_AP, KERNEL_NAME), TEXT_WHITE);
     SysMenuSetWindowRect(&win, 0, titleY, SCREEN_W, 32);
     SysMenuDrawWindow(&win);
     SysMenuSetWindowRect(&win, expX, expY, 184, 24);
@@ -1173,45 +1171,48 @@ static void SysMenuUpdateExpResult(void) {
                 g_ResultSlots[i].limitTimer--;
             }
 #ifndef RESULT_JAPANESE
-            color = COLOR_RED;
+            color = TEXT_RED;
 #endif
             if (g_ActiveCharacters[i].hp) {
                 if (g_ActiveCharacters[i].hp < g_ActiveCharacters[i].maxHp / 4) {
-                    color = COLOR_YELLOW;
+                    color = TEXT_YELLOW;
                 } else {
-                    color = COLOR_WHITE;
+                    color = TEXT_WHITE;
                 }
 
 #ifdef RESULT_JAPANESE
             } else {
-                color = COLOR_RED;
+                color = TEXT_RED;
 #endif
             }
 #ifdef RESULT_JAPANESE
-            SysMenuDrawString(226, y + 11, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXP_TOTAL, 8), color);
+            SysMenuDrawString(226, y + 11,
+                              SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXP_TOTAL, KERNEL_NAME), color);
 #else
-            SysMenuDrawString(RESULT_LEVEL_X, y + 34, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_LEVEL, 8),
-                              color);
-            SysMenuDrawString(RESULT_NEXT_X, y + 34, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_NEXT_LEVEL, 8),
-                              color);
-            SysMenuDrawString(226, y + 9, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXP_TOTAL, 8), color);
+            SysMenuDrawString(RESULT_LEVEL_X, y + 34,
+                              SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_LEVEL, KERNEL_NAME), color);
+            SysMenuDrawString(RESULT_NEXT_X, y + 34,
+                              SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_NEXT_LEVEL, KERNEL_NAME), color);
+            SysMenuDrawString(226, y + 9,
+                              SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXP_TOTAL, KERNEL_NAME), color);
 #endif
             SysMenuDrawString(88, y + 11, Savemap.party[charId].name, color);
             SysMenuDrawProgressBar(281, y + 25, g_BattleRewards.levels[i].levelProgressBar, 6, 128, 32, 32);
-            SysMenuDrawTexturedRect(280, y + 24, 136, 8, 64, 8, COLOR_WHITE, 0);
+            SysMenuDrawTexturedRect(280, y + 24, 136, 8, 64, 8, TEXT_WHITE, 0);
             SysMenuDrawTexturedRect(338, y + 12, 248, 8, 8, 8, color, 0);
             SysMenuDrawTexturedRect(338, y + 36, 248, 8, 8, 8, color, 0);
             SysMenuDrawDigitsWithoutLeadingZeroes(267, y + 12, g_BattleRewards.levels[i].xp, 10, color);
             SysMenuDrawDigitsWithoutLeadingZeroes(267, y + 36, g_BattleRewards.levels[i].xpNextLevel, 10, color);
             SysMenuDrawDigitsWithoutLeadingZeroes(145, y + 36, g_BattleRewards.levels[i].level, 2, color);
 #ifdef RESULT_JAPANESE
-            SysMenuDraw8widthFont(117, y + 36, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_LEVEL, 8), color);
-            SysMenuDraw8widthFont(184, y + 36, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_NEXT_LEVEL, 8),
-                                  color);
+            SysMenuDraw8widthFont(117, y + 36,
+                                  SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_LEVEL, KERNEL_NAME), color);
+            SysMenuDraw8widthFont(184, y + 36,
+                                  SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_NEXT_LEVEL, KERNEL_NAME), color);
 #endif
             setRECT(&rect, 0, 0, 256, 256);
             SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
-            SysMenuDrawAvatar(22, y + 4, 48, 48, 0, i * 48 + 56, 48, 48, i + 13, 0);
+            SysMenuDrawAvatar(22, y + 4, 48, 48, 0, PARTY_PORTRAIT_V(i), 48, 48, PARTY_PORTRAIT_CLUT(i), 0);
             setRECT(&rect, 0, 0, 256, 256);
             SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
         }
@@ -1411,7 +1412,7 @@ void SysMenuDrawMenuList(s32 buf) {
         closeStep = g_PartyMenuListTransitionFactor * 12;
         closeY = g_PartyMenuSelectedMenuId * closeStep / 16;
         closeY += 11;
-        SysMenuDrawString(294, closeY, g_MenuLabels[g_PartyMenuSelectedMenuId], COLOR_WHITE);
+        SysMenuDrawString(294, closeY, g_MenuLabels[g_PartyMenuSelectedMenuId], TEXT_WHITE);
         g_MenuListHeight = g_PartyMenuListTransitionFactor * 108 / 16 + 24;
         break;
     case MENU_LIST_SWITCHING:
@@ -1421,7 +1422,7 @@ void SysMenuDrawMenuList(s32 buf) {
             g_PartyMenuListState = MENU_LIST_FADE_IN_MENU;
             g_MenuInitFuncs[g_MenuId]();
         }
-        SysMenuDrawString(294, 11, g_MenuLabels[g_PartyMenuPreviousMenuId], COLOR_WHITE);
+        SysMenuDrawString(294, 11, g_MenuLabels[g_PartyMenuPreviousMenuId], TEXT_WHITE);
         g_MenuListHeight = 24;
         break;
     case MENU_LIST_FADE_IN_MENU:
@@ -1432,7 +1433,7 @@ void SysMenuDrawMenuList(s32 buf) {
         }
     case MENU_LIST_CLOSED:
         g_MenuListHeight = 24;
-        SysMenuDrawString(294, 11, g_MenuLabels[g_PartyMenuSelectedMenuId], COLOR_WHITE);
+        SysMenuDrawString(294, 11, g_MenuLabels[g_PartyMenuSelectedMenuId], TEXT_WHITE);
         break;
     case MENU_LIST_OPEN:
         g_MenuListHeight = 132;
@@ -1443,7 +1444,7 @@ void SysMenuDrawMenuList(s32 buf) {
             if ((g_MenuVisibleMask >> i) & 1) {
                 rowY = i * 12 + 11;
                 SysMenuDrawString(294, y + rowY, g_MenuLabels[i],
-                                  ((g_MenuLockedMask >> i) & 1) ? COLOR_GREY : COLOR_WHITE);
+                                  ((g_MenuLockedMask >> i) & 1) ? TEXT_GREY : TEXT_WHITE);
             }
         }
         break;
@@ -1457,7 +1458,7 @@ void SysMenuDrawMenuList(s32 buf) {
         } else {
             g_PartyMenuListState = MENU_LIST_OPENING;
         }
-        SysMenuDrawString(294, 11, g_MenuLabels[g_PartyMenuPreviousMenuId], COLOR_WHITE);
+        SysMenuDrawString(294, 11, g_MenuLabels[g_PartyMenuPreviousMenuId], TEXT_WHITE);
         g_MenuListHeight = 24;
         break;
     case MENU_LIST_OPENING:
@@ -1469,7 +1470,7 @@ void SysMenuDrawMenuList(s32 buf) {
         openStep = g_MenuListReturnFrame * 12;
         openY = g_PartyMenuPreviousMenuId * openStep / 16;
         openY += 11;
-        SysMenuDrawString(294, openY, g_MenuLabels[g_PartyMenuPreviousMenuId], COLOR_WHITE);
+        SysMenuDrawString(294, openY, g_MenuLabels[g_PartyMenuPreviousMenuId], TEXT_WHITE);
         g_MenuListHeight = g_MenuListReturnFrame * 108 / 16 + 24;
         g_MenuListReturnFrame++;
         break;
@@ -1694,41 +1695,41 @@ static void SysMenuDrawMainMenu(s32 frame) {
     SysMenuSetDrawenv(&g_MenuDrawEnvs[g_MenuRenderBufferIndex], &rect);
     SysMenuDrawMenuList(g_MenuRenderBufferIndex);
     y = 284 - g_MenuSlidePos * 84 / SLIDE_REST;
-    SysMenuDrawString(192, y + 6, &Savemap.memory_bank_4[BANK4_PLACE_NAME], COLOR_WHITE); // name of the place
+    SysMenuDrawString(192, y + 6, &Savemap.memory_bank_4[BANK4_PLACE_NAME], TEXT_WHITE); // name of the place
     SysMenuSetWindowRect(&win, 184, y, 180, 24);
     SysMenuDrawWindow(&win);
     x = 462 - g_MenuSlidePos * 184 / SLIDE_REST;
 #ifdef MENU_LOCALIZED
-    SysMenuDrawString(x + 4, 170, g_MenuLabels[LABEL_TIME], COLOR_WHITE);
-    SysMenuDrawString(x + 5, 184, g_MenuLabels[LABEL_GIL], COLOR_WHITE);
+    SysMenuDrawString(x + 4, 170, g_MenuLabels[LABEL_TIME], TEXT_WHITE);
+    SysMenuDrawString(x + 5, 184, g_MenuLabels[LABEL_GIL], TEXT_WHITE);
 #else
 #ifndef RESULT_JAPANESE
-    SysMenuDrawString(x + 4, 172, g_MenuLabels[LABEL_TIME], COLOR_WHITE);
-    SysMenuDrawString(x + 5, 186, g_MenuLabels[LABEL_GIL], COLOR_WHITE);
+    SysMenuDrawString(x + 4, 172, g_MenuLabels[LABEL_TIME], TEXT_WHITE);
+    SysMenuDrawString(x + 5, 186, g_MenuLabels[LABEL_GIL], TEXT_WHITE);
 #endif
 #endif
 #if defined(RETAIL_PAL_ES)
     // The Spanish clock omits seconds.
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + 45, 172, SysGetHoursFromSeconds(Savemap.time), 2, COLOR_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 45, 172, SysGetHoursFromSeconds(Savemap.time), 2, TEXT_WHITE);
     SysMenuDrawSingleFontLetter(x + 58, 173, FONT_COLON,
-                                Savemap.game_timer_fraction >= 0x8000 ? COLOR_GREY : COLOR_WHITE);
-    SysMenuDrawDigitsWithLeadingZeroes(x + 64, 172, SysGetMinutesFromSeconds(Savemap.time), 2, COLOR_WHITE);
+                                Savemap.game_timer_fraction >= 0x8000 ? TEXT_GREY : TEXT_WHITE);
+    SysMenuDrawDigitsWithLeadingZeroes(x + 64, 172, SysGetMinutesFromSeconds(Savemap.time), 2, TEXT_WHITE);
 #else
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + 31, 172, SysGetHoursFromSeconds(Savemap.time), 2, COLOR_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 31, 172, SysGetHoursFromSeconds(Savemap.time), 2, TEXT_WHITE);
     SysMenuDrawSingleFontLetter(x + 44, 173, FONT_COLON,
-                                Savemap.game_timer_fraction >= 0x8000 ? COLOR_GREY : COLOR_WHITE);
-    SysMenuDrawDigitsWithLeadingZeroes(x + 50, 172, SysGetMinutesFromSeconds(Savemap.time), 2, COLOR_WHITE);
+                                Savemap.game_timer_fraction >= 0x8000 ? TEXT_GREY : TEXT_WHITE);
+    SysMenuDrawDigitsWithLeadingZeroes(x + 50, 172, SysGetMinutesFromSeconds(Savemap.time), 2, TEXT_WHITE);
 #ifdef MENU_LOCALIZED
-    SysMenuDrawSingleFontLetter(x + 62, 173, FONT_COLON, COLOR_WHITE);
+    SysMenuDrawSingleFontLetter(x + 62, 173, FONT_COLON, TEXT_WHITE);
 #endif
-    SysMenuDrawDigitsWithLeadingZeroes(x + 67, 172, SysGetSecondsFromSeconds(Savemap.time), 2, COLOR_WHITE);
+    SysMenuDrawDigitsWithLeadingZeroes(x + 67, 172, SysGetSecondsFromSeconds(Savemap.time), 2, TEXT_WHITE);
 #endif
 #ifdef RESULT_JAPANESE
-    SysMenuDraw8widthFont(x + 4, 172, g_MenuLabels[LABEL_TIME], COLOR_WHITE);
+    SysMenuDraw8widthFont(x + 4, 172, g_MenuLabels[LABEL_TIME], TEXT_WHITE);
 #endif
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + 11, 186, Savemap.gil, 10, COLOR_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 11, 186, Savemap.gil, 10, TEXT_WHITE);
 #ifdef RESULT_JAPANESE
-    SysMenuDraw8widthFont(x + 5, 186, g_MenuLabels[LABEL_GIL], COLOR_WHITE);
+    SysMenuDraw8widthFont(x + 5, 186, g_MenuLabels[LABEL_GIL], TEXT_WHITE);
 #endif
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
@@ -1742,9 +1743,10 @@ static void SysMenuDrawMainMenu(s32 frame) {
             slotY = i * SLOT_H + 18;
             avatarX = ((Savemap.party[charId].order ^ 1) & 1) * 24;
             SysMenuDrawPartyStatus(x + 102, i * SLOT_H + 31, i);
-            SysMenuDrawAvatar(x + avatarX + 22, i * SLOT_H + 29, 48, 48, 0, i * 48 + 56, 48, 48, i + 13, 0);
+            SysMenuDrawAvatar(x + avatarX + 22, i * SLOT_H + 29, 48, 48, 0, PARTY_PORTRAIT_V(i), 48, 48,
+                              PARTY_PORTRAIT_CLUT(i), 0);
             SysMenuDrawProgressBar(x + 203, i * SLOT_H + 46, Savemap.party[charId].level_progress_bar, 6, 128, 32, 32);
-            if (Savemap.party[charId].limit_charge == 255) {
+            if (Savemap.party[charId].limit_charge == LIMIT_GAUGE_FULL) {
                 k = (frame >> 1) & 7;
                 r = g_LimitBarColors[k].r;
                 g = g_LimitBarColors[k].g;
@@ -1764,20 +1766,20 @@ static void SysMenuDrawMainMenu(s32 frame) {
             }
             SysMenuDrawProgressBar(x + 203, slotY + 49, Savemap.party[charId].limit_charge * LEVEL_BAR_WIDTH / 256, 6,
                                    r, g, b);
-            SysMenuDrawTexturedRect(x + 202, slotY + 27, 136, 8, 64, 8, COLOR_WHITE, 0);
-            SysMenuDrawTexturedRect(x + 202, slotY + 48, 136, 8, 64, 8, COLOR_WHITE, 0);
+            SysMenuDrawTexturedRect(x + 202, slotY + 27, 136, 8, 64, 8, TEXT_WHITE, 0);
+            SysMenuDrawTexturedRect(x + 202, slotY + 48, 136, 8, 64, 8, TEXT_WHITE, 0);
 #ifdef RESULT_JAPANESE
-            SysMenuDraw8widthFont(x + 186, slotY + 19, g_MenuLabels[LABEL_NEXT_LEVEL], COLOR_WHITE);
-            SysMenuDraw8widthFont(x + 186, slotY + 40, g_MenuLabels[LABEL_LIMIT_LEVEL], COLOR_WHITE);
+            SysMenuDraw8widthFont(x + 186, slotY + 19, g_MenuLabels[LABEL_NEXT_LEVEL], TEXT_WHITE);
+            SysMenuDraw8widthFont(x + 186, slotY + 40, g_MenuLabels[LABEL_LIMIT_LEVEL], TEXT_WHITE);
 #endif
             SysMenuDrawDigitsWithoutLeadingZeroes(x + MAIN_LIMIT_X, slotY + MAIN_LIMIT_Y,
                                                   Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[i]]].limit_level,
-                                                  1, COLOR_WHITE);
+                                                  1, TEXT_WHITE);
             setRECT(&rect, 0, 0, 256, 256);
             SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
 #ifndef RESULT_JAPANESE
-            SysMenuDrawString(x + 186, slotY + 16, g_MenuLabels[LABEL_NEXT_LEVEL], COLOR_WHITE);
-            SysMenuDrawString(x + 186, slotY + 37, g_MenuLabels[LABEL_LIMIT_LEVEL], COLOR_WHITE);
+            SysMenuDrawString(x + 186, slotY + 16, g_MenuLabels[LABEL_NEXT_LEVEL], TEXT_WHITE);
+            SysMenuDrawString(x + 186, slotY + 37, g_MenuLabels[LABEL_LIMIT_LEVEL], TEXT_WHITE);
 #endif
         }
     }
@@ -1858,7 +1860,7 @@ s32 SysMenuShow(u8* tutorial) {
         ClearOTag(g_MenuOT, LEN(g_MenuOrderingTables[0]));
         SysMenuSetOtag(g_MenuOT);
         if (g_TutorialActive != 0 && g_MainMenuState != MAIN_MENU_END && (frame & 0x10)) {
-            SysMenuDrawString(40, 206, g_MenuLabels[LABEL_TUTORIAL], COLOR_GREEN);
+            SysMenuDrawString(40, 206, g_MenuLabels[LABEL_TUTORIAL], TEXT_GREEN);
             SysMenuSetWindowRect(&rect, 32, 200, SysGetSingleStringWidth(g_MenuLabels[LABEL_TUTORIAL]) + 16, 24);
             SysMenuDrawWindow(&rect);
         }
@@ -1928,7 +1930,7 @@ void HandleStealAllMateria(void) {
     LoadMenuOvl(YAMA_ITEMMENU);
     do {
     } while (SystemCdromReadChain());
-    ITEMMENU_StealAllMateria();
+    ITEMMENU_StealBestMateria();
 }
 
 void HandleReturnStolenMateria(void) {
@@ -1942,21 +1944,21 @@ void HandleUnequipCharacterMateria(s32 charId) {
     LoadMenuOvl(YAMA_ITEMMENU);
     do {
     } while (SystemCdromReadChain());
-    ITEMMENU_UnequipCharacterMateria(charId);
+    ITEMMENU_UnequipMateriaAndAccessory(charId);
 }
 
 void HandleRestoreCharacterMateria(s32 charId) {
     LoadMenuOvl(YAMA_ITEMMENU);
     do {
     } while (SystemCdromReadChain());
-    ITEMMENU_RestoreCharacterMateria(charId);
+    ITEMMENU_RestoreCharacterEquipment(charId);
 }
 
 void HandleBackupCharacterMateria(s32 charId) {
     LoadMenuOvl(YAMA_ITEMMENU);
     do {
     } while (SystemCdromReadChain());
-    ITEMMENU_BackupCharacterMateria(charId);
+    ITEMMENU_BackupCharacterEquipment(charId);
 }
 
 void HandleLoadCoinTexture(void) {
@@ -2452,7 +2454,7 @@ void SysMenuLoadPartyLimits(void) {
 
 void SysMenuLoadParty(void) {
     RECT rect;
-    u_long fontVram[0x480];
+    u_long clutBackup[0x480];
     u_long buf[0x400];
     s32 i;
     s32 battleCharId;
@@ -2462,7 +2464,7 @@ void SysMenuLoadParty(void) {
     do {
     } while (SystemCdromReadChain());
     DrawSync(0);
-    SysMenuStoreAvatarClutVram(fontVram);
+    SysMenuStoreAvatarClutVram(clutBackup);
     DrawSync(0);
     i = 0;
     sectorOff = &g_AvatarFiles[FILE_SECTOR];
@@ -2482,7 +2484,7 @@ void SysMenuLoadParty(void) {
     setRECT(&rect, 384, 0, 256, 3);
     StoreImage(&rect, g_PartyPortraitClut);
     DrawSync(0);
-    SysMenuRestoreAvatarClutVram(fontVram);
+    SysMenuRestoreAvatarClutVram(clutBackup);
     DrawSync(0);
     VSync(6);
     do {

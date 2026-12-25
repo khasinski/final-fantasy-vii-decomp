@@ -18,22 +18,19 @@ typedef enum {
     TITLE_OPTION_CONTINUE = 1,
 } TitleMenuOption;
 
+// Rows of the prompts to save and to format
 typedef enum {
-    FORMAT_OPTION_YES = 0,
-    FORMAT_OPTION_NO = 1,
-} FormatMenuOption;
-
-typedef enum {
-    TITLE_RESULT_CONTINUE = 0,
-    TITLE_RESULT_NEW_GAME = 1,
-} TitleResult;
+    PROMPT_YES = 0,
+    PROMPT_NO = 1,
+} PromptOption;
 
 typedef enum {
     CARD_STATUS_INSERTED = 0,
-    CARD_STATUS_ERROR = 1,
+    CARD_STATUS_ERROR = 1, // never read
     CARD_STATUS_UNFORMATTED = 2,
 } CardStatusFlag;
 
+// Also the order of the software and of the hardware events in g_MemcardEvents, 4 each
 typedef enum {
     CARD_EVENT_SUCCESS = 0,
     CARD_EVENT_ERROR = 1,
@@ -41,6 +38,7 @@ typedef enum {
     CARD_EVENT_NEW_CARD = 3,
 } CardEventCode;
 
+// g_TitleMenuTables, by the StartMenuMode that uses the table
 typedef enum {
     TITLE_TABLE_SLOTS = 0,
     TITLE_TABLE_FILES = 1,
@@ -51,11 +49,11 @@ typedef enum {
 #define NUM_CARD_SLOTS 2
 #define CARD_SLOT_1 0
 #define CARD_SLOT_2 1
-#define CARD_PORT_STRIDE 0x10
+#define CARD_PORT_STRIDE 0x10 // set in a saveId: the card in slot 2; the low 4 bits are the file, 0 to 14
 #define NUM_SAVE_FILES_PER_CARD 15
 #define SAVE_HEADER_MAX_RETRIES 20
-#define TITLE_TRANSITION_DELAY 10
-#define TITLE_FADE_STEP 15
+#define SAVE_TRANSITION_DELAY 10 // frames
+#define SAVE_FADE_STEP 15
 
 // g_SaveLabels
 typedef enum {
@@ -90,7 +88,7 @@ typedef enum {
     SAVE_FORMAT_STR_FAILED = 4,
     SAVE_FORMAT_STR_UNFORMATTED = 5,
     SAVE_FORMAT_STR_PROMPT = 6,
-    SAVE_FORMAT_STR_DETECTING = 7,
+    SAVE_FORMAT_STR_DETECTING = 7, // in English "No Memory card."
 } SaveFormatStringId;
 
 // g_SaveErrorStrings
@@ -126,7 +124,7 @@ typedef struct {
 
 extern u8 save_icon_tims[];
 #define g_SaveIcons (save_icon_tims + 0x14) // SAVE_ICON_SIZE each: palette at 0, bitmap at SAVE_ICON_BITMAP
-extern u8 buster_tim[];                     // also the second polygon buffer once uploaded
+extern u8 buster_tim[];                     // also the two polygon buffers of the file list
 extern StartMenuMode g_MenuStartMode;
 #ifndef SAVE_LABEL_SIZE
 #define SAVE_LABEL_SIZE 24
@@ -135,17 +133,16 @@ extern StartMenuMode g_MenuStartMode;
 extern u8 g_SaveLabels[][SAVE_LABEL_SIZE];
 extern u8 g_SaveFormatStrings[8][SAVE_MESSAGE_SIZE];
 extern u8 g_SaveErrorStrings[][SAVE_MESSAGE_SIZE];
-extern MenuRect wnd_slot_window_rect[3]; // name, place and whole file
+extern MenuRect wnd_slot_window_rect[3]; // time and gil, place, whole file
 extern s32 g_TitleResult;
 extern u_long g_SaveCharClutBackup[CLUT_BACKUP_WORDS + 3];
 extern u_long g_SaveAvatarClutVramBackup[AVATAR_CLUT_BACKUP_WORDS];
 extern MemcardFileHeader g_SaveFileHeader;
 extern MemcardSaveFile g_SaveFile;
 extern u8 g_MemCardSlotStatus[NUM_CARD_SLOTS][3]; // by CardStatusFlag
-extern s32 g_SaveWriteRemaining;
+extern s32 g_SaveBytesRemaining;
 extern u_long g_SaveFontVramBackup[FONT_BACKUP_WORDS];
 
-s32 SysGetMinutesFromSeconds(s32 seconds);
 s32 SAVEMENU_Title(void);
 s32 SAVEMENU_Main(void);
 void SaveInitCardEvents(void);
@@ -154,19 +151,20 @@ void SaveCleanupCardEvents(void);
 // Two directory entries can correspond to the same slot number on International.
 #define SAVE_ORIGINAL 1
 #define SAVE_INTERNATIONAL 2
-#define SAVE_SLOT_BITS(slot) (3 << ((slot) * 2))
-static inline u32 SaveSlotPresent(s32 slot) { return g_SaveSlotMask & SAVE_SLOT_BITS(slot); }
-u32 GetSaveSlotMask(s32 cardSlot);
+#define SAVE_FILE_BITS(slot) (3 << ((slot) * 2))
+static inline u32 SaveFilePresent(s32 slot) { return g_SaveFileMask & SAVE_FILE_BITS(slot); }
+u32 GetSaveFileMask(s32 cardSlot);
 #else
-#define SaveSlotPresent(slot) ((g_SaveSlotMask >> (slot)) & 1)
-u16 GetSaveSlotMask(s32 cardSlot);
+#define SaveFilePresent(slot) ((g_SaveFileMask >> (slot)) & 1)
+u16 GetSaveFileMask(s32 cardSlot);
 #endif
 SaveHeader* SaveGetHeader(s32 file);
-void SaveFetchAllCardStatus(s32 retryCounter);
-s32 SaveFetchHeader(s32 cardId, s32 slotId);
-void SaveDrawSlot(s32 x, s32 y, s32 slotIndex);
+void SaveFetchAllCardStatus(s32 frame); // asks the cards every 64 frames
+s32 SaveFetchHeader(s32 cardSlot, s32 file); // 0, or 1 if it cannot be read
+void SaveDrawSlot(s32 x, s32 y, s32 file);
 void SaveHandleScrollCursor(MenuTable* menu);
+// Return 0, 1 if the file cannot be opened or 2 if it cannot be read.
 s32 LoadSaveHeader(s32 saveId);
-s32 LoadSaveFile(s32 saveId);
+s16 LoadSaveFile(s32 saveId);
 
 #endif

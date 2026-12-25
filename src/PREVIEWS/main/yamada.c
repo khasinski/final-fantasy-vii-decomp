@@ -4,8 +4,6 @@
 #include "main/main_private.h"
 #include "unzip.h"
 
-#define PACK_ADDR ((u8*)0x801B0000)
-#define IMAGE_ADDR ((u8*)0x801C0000)
 #define MODULE_ADDR ((u8*)0x800A0000)
 #define TIM_HAS_CLUT 8
 

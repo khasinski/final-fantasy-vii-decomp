@@ -2,7 +2,7 @@
 #define NUM_STATUS_EFFECTS 2
 #define PAGE_LINE_HEIGHT 14
 
-// The names of the elements (page 1) and of the statuses (page 2). White: the equipment has the effect of the row.
+// The names of the elements (page 1) and of the statuses (page 2). White: the effect of the row holds.
 static void DrawElementPage(s32 x, s32 y) {
     s32 row;
     s32 i;

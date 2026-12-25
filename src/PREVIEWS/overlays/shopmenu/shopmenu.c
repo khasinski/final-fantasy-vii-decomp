@@ -12,6 +12,8 @@
 #endif
 
 #define SHOP_MASTER_PRICE_RATE 70 // a mastered materia sells for this many times its price
+#define SHOP_BUY_ROWS 5          // lines of the list of goods
+#define SHOP_SELL_ROWS 10        // lines of the lists of items and materia
 
 typedef enum {
     SHOP_STATE_COMMAND,       // "Buy", "Sell" or "Exit"
@@ -27,7 +29,14 @@ typedef enum {
     SHOP_COMMAND_BUY,
     SHOP_COMMAND_SELL,
     SHOP_COMMAND_EXIT,
+    NUM_SHOP_COMMANDS,
 } ShopCommand;
+
+typedef enum {
+    SHOP_SELL_KIND_ITEM,
+    SHOP_SELL_KIND_MATERIA,
+    NUM_SHOP_SELL_KINDS,
+} ShopSellKind;
 
 typedef enum {
     SHOP_ENTRY_ITEM,
@@ -52,7 +61,7 @@ typedef enum {
     SHOP_TEXT_SELL_KIND,
     SHOP_TEXT_GIL_AFTER,
     SHOP_TEXT_MASTER_PRICE,
-    SHOP_TEXT_PRICE,
+    SHOP_TEXT_PRICE, // of a materia for sale, by its AP
 } ShopText;
 
 // What the shopkeeper says.
@@ -68,14 +77,27 @@ typedef enum {
     SHOP_MESSAGE_TOO_EXPENSIVE,
 } ShopMessage;
 
+// Rows of g_ShopTitles.
+typedef enum {
+    SHOP_TITLE_ITEM_UNUSED, // no shop has it
+    SHOP_TITLE_WEAPON,
+    SHOP_TITLE_ITEM,
+    SHOP_TITLE_MATERIA,
+    SHOP_TITLE_GENERAL,
+    SHOP_TITLE_VEGETABLE,
+    SHOP_TITLE_ACCESSORY,
+    SHOP_TITLE_TOOL,
+    SHOP_TITLE_HOTEL,
+} ShopTitle;
+
 typedef struct {
     s16 type; // ShopEntryType
     s32 id;
 } ShopEntry;
 
 typedef struct {
-    u8 title;      // index of g_ShopTitles
-    u8 messageSet; // index of g_ShopMessages
+    u8 title;      // ShopTitle
+    u8 messageSet; // index of g_ShopMessages, 0 in every shop
     s16 count;
     ShopEntry entries[10];
 } Shop;
@@ -88,6 +110,8 @@ typedef struct {
 #ifdef MENU_LOCALIZED
 #include "../../../retail/shopmenu/messages.inc"
 #else
+// Bug of the original without the last row (demo, JP): shop 32 has that title and shows what follows the
+// table, the first greeting.
 u8 g_ShopTitles[][20] = {
     _S("アイテムショップ"),
     _S("武器屋"),
@@ -98,7 +122,7 @@ u8 g_ShopTitles[][20] = {
     _S("アクセサリー屋"),
     _S("どうぐ屋"),
 #ifdef RETAIL_JP_INT
-    _S("ホテルショップ"), // shop 32 uses title index 8 even in the original release
+    _S("ホテルショップ"),
 #endif
 };
 u8 g_ShopMessages[5][10][20] = {
@@ -160,18 +184,18 @@ u8 g_ShopMessages[5][10][20] = {
 };
 #endif
 Shop g_Shops[80] = {
-    {1, 0, 3, {
+    {SHOP_TITLE_WEAPON, 0, 3, {
         {SHOP_ENTRY_ITEM, ITEM_IRON_BANGLE},
         {SHOP_ENTRY_ITEM, ITEM_ASSAULT_GUN},
         {SHOP_ENTRY_ITEM, ITEM_GRENADE},
     }},
-    {2, 0, 4, {
+    {SHOP_TITLE_ITEM, 0, 4, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ANTIDOTE},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {2, 0, 7, {
+    {SHOP_TITLE_ITEM, 0, 7, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ANTIDOTE},
@@ -180,37 +204,37 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_MATERIA, MATERIA_LIGHTNING},
         {SHOP_ENTRY_MATERIA, MATERIA_RESTORE},
     }},
-    {1, 0, 2, {
+    {SHOP_TITLE_WEAPON, 0, 2, {
         {SHOP_ENTRY_ITEM, ITEM_TITAN_BANGLE},
         {SHOP_ENTRY_ITEM, ITEM_GRENADE},
     }},
-    {2, 0, 4, {
+    {SHOP_TITLE_ITEM, 0, 4, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ANTIDOTE},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {3, 0, 4, {
+    {SHOP_TITLE_MATERIA, 0, 4, {
         {SHOP_ENTRY_MATERIA, MATERIA_FIRE},
         {SHOP_ENTRY_MATERIA, MATERIA_ICE},
         {SHOP_ENTRY_MATERIA, MATERIA_LIGHTNING},
         {SHOP_ENTRY_MATERIA, MATERIA_RESTORE},
     }},
-    {1, 0, 5, {
+    {SHOP_TITLE_WEAPON, 0, 5, {
         {SHOP_ENTRY_ITEM, ITEM_MYTHRIL_ROD},
         {SHOP_ENTRY_ITEM, ITEM_METAL_KNUCKLE},
         {SHOP_ENTRY_ITEM, ITEM_ASSAULT_GUN},
         {SHOP_ENTRY_ITEM, ITEM_TITAN_BANGLE},
         {SHOP_ENTRY_ITEM, ITEM_MYTHRIL_ARMLET},
     }},
-    {3, 0, 5, {
+    {SHOP_TITLE_MATERIA, 0, 5, {
         {SHOP_ENTRY_MATERIA, MATERIA_FIRE},
         {SHOP_ENTRY_MATERIA, MATERIA_ICE},
         {SHOP_ENTRY_MATERIA, MATERIA_LIGHTNING},
         {SHOP_ENTRY_MATERIA, MATERIA_RESTORE},
         {SHOP_ENTRY_MATERIA, MATERIA_COVER},
     }},
-    {2, 0, 9, {
+    {SHOP_TITLE_ITEM, 0, 9, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ANTIDOTE},
@@ -221,7 +245,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {4, 0, 7, {
+    {SHOP_TITLE_GENERAL, 0, 7, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ANTIDOTE},
@@ -230,21 +254,21 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_TRANQUILIZER},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {2, 0, 5, {
+    {SHOP_TITLE_ITEM, 0, 5, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ANTIDOTE},
         {SHOP_ENTRY_ITEM, ITEM_EYEDROP},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {1, 0, 5, {
+    {SHOP_TITLE_WEAPON, 0, 5, {
         {SHOP_ENTRY_ITEM, ITEM_MYTHRIL_SABER},
         {SHOP_ENTRY_ITEM, ITEM_CANNON_BALL},
         {SHOP_ENTRY_ITEM, ITEM_MYTHRIL_CLAW},
         {SHOP_ENTRY_ITEM, ITEM_FULL_METAL_STAFF},
         {SHOP_ENTRY_ITEM, ITEM_MYTHRIL_ARMLET},
     }},
-    {2, 0, 7, {
+    {SHOP_TITLE_ITEM, 0, 7, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ANTIDOTE},
@@ -253,14 +277,14 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_TRANQUILIZER},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {3, 0, 5, {
+    {SHOP_TITLE_MATERIA, 0, 5, {
         {SHOP_ENTRY_MATERIA, MATERIA_EARTH},
         {SHOP_ENTRY_MATERIA, MATERIA_POISON},
         {SHOP_ENTRY_MATERIA, MATERIA_STEAL},
         {SHOP_ENTRY_MATERIA, MATERIA_SENSE},
         {SHOP_ENTRY_MATERIA, MATERIA_HEAL},
     }},
-    {5, 0, 6, {
+    {SHOP_TITLE_VEGETABLE, 0, 6, {
         {SHOP_ENTRY_ITEM, ITEM_MIMETT_GREENS},
         {SHOP_ENTRY_ITEM, ITEM_CURIEL_GREENS},
         {SHOP_ENTRY_ITEM, ITEM_PAHSANA_GREENS},
@@ -268,7 +292,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_KRAKKA_GREENS},
         {SHOP_ENTRY_ITEM, ITEM_GYSAHL_GREENS},
     }},
-    {5, 0, 10, {
+    {SHOP_TITLE_VEGETABLE, 0, 10, {
         {SHOP_ENTRY_ITEM, ITEM_LASAN_NUT},
         {SHOP_ENTRY_ITEM, ITEM_SARAHA_NUT},
         {SHOP_ENTRY_ITEM, ITEM_LUCHILE_NUT},
@@ -280,34 +304,34 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_KRAKKA_GREENS},
         {SHOP_ENTRY_ITEM, ITEM_GYSAHL_GREENS},
     }},
-    {2, 0, 5, {
+    {SHOP_TITLE_ITEM, 0, 5, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_HYPER},
         {SHOP_ENTRY_ITEM, ITEM_TRANQUILIZER},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {3, 0, 4, {
+    {SHOP_TITLE_MATERIA, 0, 4, {
         {SHOP_ENTRY_MATERIA, MATERIA_FIRE},
         {SHOP_ENTRY_MATERIA, MATERIA_LIGHTNING},
         {SHOP_ENTRY_MATERIA, MATERIA_ICE},
         {SHOP_ENTRY_MATERIA, MATERIA_RESTORE},
     }},
-    {1, 0, 5, {
+    {SHOP_TITLE_WEAPON, 0, 5, {
         {SHOP_ENTRY_ITEM, ITEM_MYTHRIL_ARMLET},
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_GRENADE},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {1, 0, 5, {
+    {SHOP_TITLE_WEAPON, 0, 5, {
         {SHOP_ENTRY_ITEM, ITEM_MYTHRIL_SABER},
         {SHOP_ENTRY_ITEM, ITEM_CANNON_BALL},
         {SHOP_ENTRY_ITEM, ITEM_MYTHRIL_CLAW},
         {SHOP_ENTRY_ITEM, ITEM_FULL_METAL_STAFF},
         {SHOP_ENTRY_ITEM, ITEM_MYTHRIL_CLIP},
     }},
-    {2, 0, 9, {
+    {SHOP_TITLE_ITEM, 0, 9, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
@@ -318,14 +342,14 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_TRANQUILIZER},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {3, 0, 5, {
+    {SHOP_TITLE_MATERIA, 0, 5, {
         {SHOP_ENTRY_MATERIA, MATERIA_SENSE},
         {SHOP_ENTRY_MATERIA, MATERIA_SEAL},
         {SHOP_ENTRY_MATERIA, MATERIA_RESTORE},
         {SHOP_ENTRY_MATERIA, MATERIA_HEAL},
         {SHOP_ENTRY_MATERIA, MATERIA_REVIVE},
     }},
-    {1, 0, 6, {
+    {SHOP_TITLE_WEAPON, 0, 6, {
         {SHOP_ENTRY_ITEM, ITEM_HARDEDGE},
         {SHOP_ENTRY_ITEM, ITEM_GRAND_GLOVE},
         {SHOP_ENTRY_ITEM, ITEM_ATOMIC_SCISSORS},
@@ -333,28 +357,28 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_DIAMOND_PIN},
         {SHOP_ENTRY_ITEM, ITEM_BOOMERANG},
     }},
-    {6, 0, 2, {
+    {SHOP_TITLE_ACCESSORY, 0, 2, {
         {SHOP_ENTRY_ITEM, ITEM_SILVER_GLASSES},
         {SHOP_ENTRY_ITEM, ITEM_HEADBAND},
     }},
-    {3, 0, 5, {
+    {SHOP_TITLE_MATERIA, 0, 5, {
         {SHOP_ENTRY_MATERIA, MATERIA_FIRE},
         {SHOP_ENTRY_MATERIA, MATERIA_ICE},
         {SHOP_ENTRY_MATERIA, MATERIA_LIGHTNING},
         {SHOP_ENTRY_MATERIA, MATERIA_EARTH},
         {SHOP_ENTRY_MATERIA, MATERIA_POISON},
     }},
-    {2, 0, 2, {
+    {SHOP_TITLE_ITEM, 0, 2, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
     }},
-    {1, 0, 4, {
+    {SHOP_TITLE_WEAPON, 0, 4, {
         {SHOP_ENTRY_ITEM, ITEM_PLATINUM_BANGLE},
         {SHOP_ENTRY_ITEM, ITEM_CARBON_BANGLE},
         {SHOP_ENTRY_ITEM, ITEM_FOUR_SLOTS},
         {SHOP_ENTRY_ITEM, ITEM_MOLOTOV},
     }},
-    {3, 0, 7, {
+    {SHOP_TITLE_MATERIA, 0, 7, {
         {SHOP_ENTRY_MATERIA, MATERIA_HEAL},
         {SHOP_ENTRY_MATERIA, MATERIA_REVIVE},
         {SHOP_ENTRY_MATERIA, MATERIA_RESTORE},
@@ -363,7 +387,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_MATERIA, MATERIA_ICE},
         {SHOP_ENTRY_MATERIA, MATERIA_LIGHTNING},
     }},
-    {2, 0, 9, {
+    {SHOP_TITLE_ITEM, 0, 9, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
@@ -374,17 +398,17 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_TRANQUILIZER},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {1, 0, 3, {
+    {SHOP_TITLE_WEAPON, 0, 3, {
         {SHOP_ENTRY_ITEM, ITEM_CARBON_BANGLE},
         {SHOP_ENTRY_ITEM, ITEM_FORCE_STEALER},
         {SHOP_ENTRY_ITEM, ITEM_MOLOTOV},
     }},
-    {7, 0, 3, {
+    {SHOP_TITLE_TOOL, 0, 3, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {4, 0, 6, {
+    {SHOP_TITLE_GENERAL, 0, 6, {
         {SHOP_ENTRY_MATERIA, MATERIA_TRANSFORM},
         {SHOP_ENTRY_ITEM, ITEM_MAIDENS_KISS},
         {SHOP_ENTRY_ITEM, ITEM_CORNUCOPIA},
@@ -392,7 +416,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_HYPER},
         {SHOP_ENTRY_ITEM, ITEM_TRANQUILIZER},
     }},
-    {8, 0, 10, {
+    {SHOP_TITLE_HOTEL, 0, 10, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ETHER},
@@ -404,12 +428,12 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_HYPER},
         {SHOP_ENTRY_ITEM, ITEM_TRANQUILIZER},
     }},
-    {4, 0, 3, {
+    {SHOP_TITLE_GENERAL, 0, 3, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {1, 0, 9, {
+    {SHOP_TITLE_WEAPON, 0, 9, {
         {SHOP_ENTRY_ITEM, ITEM_HARDEDGE},
         {SHOP_ENTRY_ITEM, ITEM_GRAND_GLOVE},
         {SHOP_ENTRY_ITEM, ITEM_ATOMIC_SCISSORS},
@@ -420,7 +444,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_SHRIVEL},
         {SHOP_ENTRY_ITEM, ITEM_MOLOTOV},
     }},
-    {2, 0, 9, {
+    {SHOP_TITLE_ITEM, 0, 9, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
@@ -431,7 +455,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_HYPER},
         {SHOP_ENTRY_ITEM, ITEM_TRANQUILIZER},
     }},
-    {6, 0, 10, {
+    {SHOP_TITLE_ACCESSORY, 0, 10, {
         {SHOP_ENTRY_ITEM, ITEM_HEADBAND},
         {SHOP_ENTRY_ITEM, ITEM_SILVER_GLASSES},
         {SHOP_ENTRY_ITEM, ITEM_STAR_PENDANT},
@@ -443,7 +467,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_MATERIA, MATERIA_HEAL},
         {SHOP_ENTRY_MATERIA, MATERIA_TRANSFORM},
     }},
-    {1, 0, 8, {
+    {SHOP_TITLE_WEAPON, 0, 8, {
         {SHOP_ENTRY_ITEM, ITEM_BUTTERFLY_EDGE},
         {SHOP_ENTRY_ITEM, ITEM_TIGER_FANG},
         {SHOP_ENTRY_ITEM, ITEM_HEAVY_VULCAN},
@@ -453,7 +477,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_GREEN_MPHONE},
         {SHOP_ENTRY_ITEM, ITEM_SILVER_ARMLET},
     }},
-    {4, 0, 10, {
+    {SHOP_TITLE_GENERAL, 0, 10, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
@@ -465,19 +489,19 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_HYPER},
         {SHOP_ENTRY_ITEM, ITEM_TRANQUILIZER},
     }},
-    {3, 0, 4, {
+    {SHOP_TITLE_MATERIA, 0, 4, {
         {SHOP_ENTRY_MATERIA, MATERIA_MP_PLUS},
         {SHOP_ENTRY_MATERIA, MATERIA_HP_PLUS},
         {SHOP_ENTRY_MATERIA, MATERIA_MYSTIFY},
         {SHOP_ENTRY_MATERIA, MATERIA_TRANSFORM},
     }},
-    {4, 0, 4, {
+    {SHOP_TITLE_GENERAL, 0, 4, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {1, 0, 6, {
+    {SHOP_TITLE_WEAPON, 0, 6, {
         {SHOP_ENTRY_ITEM, ITEM_SHOTGUN},
         {SHOP_ENTRY_ITEM, ITEM_GOLD_ARMLET},
         {SHOP_ENTRY_ITEM, ITEM_POWER_WRIST},
@@ -485,7 +509,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_EARRING},
         {SHOP_ENTRY_ITEM, ITEM_TALISMAN},
     }},
-    {2, 0, 10, {
+    {SHOP_TITLE_ITEM, 0, 10, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
@@ -497,7 +521,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_MATERIA, MATERIA_EXIT},
         {SHOP_ENTRY_MATERIA, MATERIA_TIME},
     }},
-    {1, 0, 9, {
+    {SHOP_TITLE_WEAPON, 0, 9, {
         {SHOP_ENTRY_ITEM, ITEM_MURASAME},
         {SHOP_ENTRY_ITEM, ITEM_DIAMOND_KNUCKLE},
         {SHOP_ENTRY_ITEM, ITEM_CHAINSAW},
@@ -508,7 +532,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_RAZOR_RING},
         {SHOP_ENTRY_ITEM, ITEM_SHORTBARREL},
     }},
-    {2, 0, 9, {
+    {SHOP_TITLE_ITEM, 0, 9, {
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ETHER},
@@ -519,7 +543,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_SWIFT_BOLT},
         {SHOP_ENTRY_ITEM, ITEM_CHOCO_FEATHER},
     }},
-    {2, 0, 8, {
+    {SHOP_TITLE_ITEM, 0, 8, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
@@ -529,7 +553,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_MAIDENS_KISS},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {1, 0, 10, {
+    {SHOP_TITLE_WEAPON, 0, 10, {
         {SHOP_ENTRY_ITEM, ITEM_ORGANICS},
         {SHOP_ENTRY_ITEM, ITEM_DRAGON_CLAW},
         {SHOP_ENTRY_ITEM, ITEM_MICROLASER},
@@ -541,7 +565,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_TENT},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
     }},
-    {1, 0, 10, {
+    {SHOP_TITLE_WEAPON, 0, 10, {
         {SHOP_ENTRY_ITEM, ITEM_CRYSTAL_SWORD},
         {SHOP_ENTRY_ITEM, ITEM_CRYSTAL_GLOVE},
         {SHOP_ENTRY_ITEM, ITEM_AMCANNON},
@@ -553,7 +577,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_CRYSTAL_BANGLE},
         {SHOP_ENTRY_ITEM, ITEM_WIZARD_BRACELET},
     }},
-    {6, 0, 7, {
+    {SHOP_TITLE_ACCESSORY, 0, 7, {
         {SHOP_ENTRY_ITEM, ITEM_AMULET},
         {SHOP_ENTRY_ITEM, ITEM_FIRE_RING},
         {SHOP_ENTRY_ITEM, ITEM_ICE_RING},
@@ -562,7 +586,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_JEM_RING},
         {SHOP_ENTRY_ITEM, ITEM_WHITE_CAPE},
     }},
-    {2, 0, 7, {
+    {SHOP_TITLE_ITEM, 0, 7, {
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ETHER},
@@ -571,14 +595,14 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_REMEDY},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {3, 0, 5, {
+    {SHOP_TITLE_MATERIA, 0, 5, {
         {SHOP_ENTRY_MATERIA, MATERIA_HP_PLUS},
         {SHOP_ENTRY_MATERIA, MATERIA_MP_PLUS},
         {SHOP_ENTRY_MATERIA, MATERIA_TRANSFORM},
         {SHOP_ENTRY_MATERIA, MATERIA_GRAVITY},
         {SHOP_ENTRY_MATERIA, MATERIA_DESTRUCT},
     }},
-    {2, 0, 7, {
+    {SHOP_TITLE_ITEM, 0, 7, {
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ETHER},
@@ -587,20 +611,20 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_TENT},
         {SHOP_ENTRY_ITEM, ITEM_SMINE},
     }},
-    {3, 0, 5, {
+    {SHOP_TITLE_MATERIA, 0, 5, {
         {SHOP_ENTRY_MATERIA, MATERIA_THROW},
         {SHOP_ENTRY_MATERIA, MATERIA_MANIPULATE},
         {SHOP_ENTRY_MATERIA, MATERIA_DEATHBLOW},
         {SHOP_ENTRY_MATERIA, MATERIA_DESTRUCT},
         {SHOP_ENTRY_MATERIA, MATERIA_ALL},
     }},
-    {4, 0, 4, {
+    {SHOP_TITLE_GENERAL, 0, 4, {
         {SHOP_ENTRY_ITEM, ITEM_POROV_NUT},
         {SHOP_ENTRY_ITEM, ITEM_PRAM_NUT},
         {SHOP_ENTRY_ITEM, ITEM_SYLKIS_GREENS},
         {SHOP_ENTRY_ITEM, ITEM_REAGAN_GREENS},
     }},
-    {1, 0, 9, {
+    {SHOP_TITLE_WEAPON, 0, 9, {
         {SHOP_ENTRY_ITEM, ITEM_ATOMIC_SCISSORS},
         {SHOP_ENTRY_ITEM, ITEM_GRAND_GLOVE},
         {SHOP_ENTRY_ITEM, ITEM_STRIKING_STAFF},
@@ -611,7 +635,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_TRIDENT},
         {SHOP_ENTRY_ITEM, ITEM_QUICKSILVER},
     }},
-    {2, 0, 10, {
+    {SHOP_TITLE_ITEM, 0, 10, {
         {SHOP_ENTRY_ITEM, ITEM_WIND_SLASH},
         {SHOP_ENTRY_ITEM, ITEM_TWIN_VIPER},
         {SHOP_ENTRY_ITEM, ITEM_VIPER_HALBERD},
@@ -623,7 +647,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_WIZARD_STAFF},
         {SHOP_ENTRY_ITEM, ITEM_WIZER_STAFF},
     }},
-    {3, 0, 6, {
+    {SHOP_TITLE_MATERIA, 0, 6, {
         {SHOP_ENTRY_MATERIA, MATERIA_MAGIC_PLUS},
         {SHOP_ENTRY_MATERIA, MATERIA_REVIVE},
         {SHOP_ENTRY_MATERIA, MATERIA_MP_PLUS},
@@ -631,7 +655,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_MATERIA, MATERIA_EXIT},
         {SHOP_ENTRY_MATERIA, MATERIA_ALL},
     }},
-    {1, 0, 7, {
+    {SHOP_TITLE_WEAPON, 0, 7, {
         {SHOP_ENTRY_ITEM, ITEM_RUNE_BLADE},
         {SHOP_ENTRY_ITEM, ITEM_ENHANCE_SWORD},
         {SHOP_ENTRY_ITEM, ITEM_WMACHINE_GUN},
@@ -640,7 +664,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_KAISER_KNUCKLE},
         {SHOP_ENTRY_ITEM, ITEM_FAIRY_TALE},
     }},
-    {6, 0, 8, {
+    {SHOP_TITLE_ACCESSORY, 0, 8, {
         {SHOP_ENTRY_ITEM, ITEM_PLATINUM_BANGLE},
         {SHOP_ENTRY_ITEM, ITEM_POWERSOUL},
         {SHOP_ENTRY_ITEM, ITEM_ENEMY_LAUNCHER},
@@ -650,7 +674,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_SILVER_MPHONE},
         {SHOP_ENTRY_ITEM, ITEM_SNIPER_CR},
     }},
-    {2, 0, 8, {
+    {SHOP_TITLE_ITEM, 0, 8, {
         {SHOP_ENTRY_ITEM, ITEM_NAIL_BAT},
         {SHOP_ENTRY_ITEM, ITEM_ROCKET_PUNCH},
         {SHOP_ENTRY_ITEM, ITEM_WORK_GLOVE},
@@ -660,7 +684,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_MOP},
         {SHOP_ENTRY_ITEM, ITEM_SILVER_RIFLE},
     }},
-    {1, 0, 6, {
+    {SHOP_TITLE_WEAPON, 0, 6, {
         {SHOP_ENTRY_ITEM, ITEM_SOLID_BAZOOKA},
         {SHOP_ENTRY_ITEM, ITEM_CENTCLIP},
         {SHOP_ENTRY_ITEM, ITEM_SPIRAL_SHURIKEN},
@@ -668,7 +692,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_GOLD_MPHONE},
         {SHOP_ENTRY_ITEM, ITEM_SMINE},
     }},
-    {3, 0, 6, {
+    {SHOP_TITLE_MATERIA, 0, 6, {
         {SHOP_ENTRY_MATERIA, MATERIA_FIRE},
         {SHOP_ENTRY_MATERIA, MATERIA_ICE},
         {SHOP_ENTRY_MATERIA, MATERIA_LIGHTNING},
@@ -676,7 +700,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_MATERIA, MATERIA_GRAVITY},
         {SHOP_ENTRY_MATERIA, MATERIA_POISON},
     }},
-    {2, 0, 7, {
+    {SHOP_TITLE_ITEM, 0, 7, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
@@ -685,7 +709,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_TRANQUILIZER},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {1, 0, 9, {
+    {SHOP_TITLE_WEAPON, 0, 9, {
         {SHOP_ENTRY_ITEM, ITEM_SMINE},
         {SHOP_ENTRY_ITEM, ITEM_GOLD_ARMLET},
         {SHOP_ENTRY_ITEM, ITEM_EDINCOAT},
@@ -696,7 +720,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_PEACE_RING},
         {SHOP_ENTRY_ITEM, ITEM_SAFETY_BIT},
     }},
-    {2, 0, 10, {
+    {SHOP_TITLE_ITEM, 0, 10, {
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ETHER},
@@ -708,7 +732,7 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_MATERIA, MATERIA_DEATHBLOW},
         {SHOP_ENTRY_MATERIA, MATERIA_MANIPULATE},
     }},
-    {2, 0, 9, {
+    {SHOP_TITLE_ITEM, 0, 9, {
         {SHOP_ENTRY_ITEM, ITEM_DIAMOND_BANGLE},
         {SHOP_ENTRY_ITEM, ITEM_RUNE_ARMLET},
         {SHOP_ENTRY_ITEM, ITEM_POTION},
@@ -719,102 +743,103 @@ Shop g_Shops[80] = {
         {SHOP_ENTRY_ITEM, ITEM_TRANQUILIZER},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {2, 0, 5, {
+    {SHOP_TITLE_ITEM, 0, 5, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ETHER},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {2, 0, 5, {
+    {SHOP_TITLE_ITEM, 0, 5, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ETHER},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {2, 0, 5, {
+    {SHOP_TITLE_ITEM, 0, 5, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ETHER},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {2, 0, 5, {
+    {SHOP_TITLE_ITEM, 0, 5, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ETHER},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {2, 0, 5, {
+    {SHOP_TITLE_ITEM, 0, 5, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ETHER},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {2, 0, 5, {
+    {SHOP_TITLE_ITEM, 0, 5, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ETHER},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {2, 0, 5, {
+    {SHOP_TITLE_ITEM, 0, 5, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ETHER},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {2, 0, 5, {
+    {SHOP_TITLE_ITEM, 0, 5, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ETHER},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {2, 0, 5, {
+    {SHOP_TITLE_ITEM, 0, 5, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ETHER},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {2, 0, 5, {
+    {SHOP_TITLE_ITEM, 0, 5, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ETHER},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {2, 0, 5, {
+    {SHOP_TITLE_ITEM, 0, 5, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ETHER},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {2, 0, 5, {
+    {SHOP_TITLE_ITEM, 0, 5, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ETHER},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {2, 0, 5, {
+    {SHOP_TITLE_ITEM, 0, 5, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ETHER},
         {SHOP_ENTRY_ITEM, ITEM_TENT},
     }},
-    {2, 0, 5, {
+    {SHOP_TITLE_ITEM, 0, 5, {
         {SHOP_ENTRY_ITEM, ITEM_POTION},
         {SHOP_ENTRY_ITEM, ITEM_HI_POTION},
         {SHOP_ENTRY_ITEM, ITEM_PHOENIXDOWN},
         {SHOP_ENTRY_ITEM, ITEM_ETHER},
+        // the fifth one is empty, which makes it another Potion
     }},
 };
 #define g_MateriaText g_ShopMateriaText
@@ -955,10 +980,10 @@ typedef enum {
     SHOP_WND_SELL_LIST = 8,
     SHOP_WND_QUANTITY = 9,
     SHOP_WND_SELL_KIND = 10,
-    SHOP_WND_SELL_MAT_0 = 11,
-    SHOP_WND_SELL_MAT_1 = 12,
-    SHOP_WND_SELL_MAT_2 = 13,
-    SHOP_WND_SELL_MAT_3 = 14,
+    SHOP_WND_SELL_MAT_0 = 11, // prices, gil and how many there are
+    SHOP_WND_SELL_MAT_1 = 12, // description
+    SHOP_WND_SELL_MAT_2 = 13, // AP, abilities and stat changes
+    SHOP_WND_SELL_MAT_3 = 14, // the materia inventory
     SHOP_WND_TITLE = 15,
     NUM_SHOP_WINDOWS = 16,
 } ShopWindow;
@@ -1030,22 +1055,22 @@ s32 color; // not used
         weaponId = itemId - INV_TYPE_WEAPON_START;
         if (weaponId < WEAPON_INDEX_CLOUD_MAX) {
             icon = ITEM_ICON_SWORD;
-        } else if (weaponId < WEAPON_INDEX_BARRET_MAX) {
-            icon = ITEM_ICON_GUN_ARM;
         } else if (weaponId < WEAPON_INDEX_TIFA_MAX) {
             icon = ITEM_ICON_GLOVE;
-        } else if (weaponId < WEAPON_INDEX_AERIS_MAX) {
-            icon = ITEM_ICON_STAFF;
+        } else if (weaponId < WEAPON_INDEX_BARRET_MAX) {
+            icon = ITEM_ICON_GUN_ARM;
         } else if (weaponId < WEAPON_INDEX_RED_XIII_MAX) {
             icon = ITEM_ICON_CLIP;
+        } else if (weaponId < WEAPON_INDEX_AERIS_MAX) {
+            icon = ITEM_ICON_STAFF;
+        } else if (weaponId < WEAPON_INDEX_CID_MAX) {
+            icon = ITEM_ICON_SPEAR;
         } else if (weaponId < WEAPON_INDEX_YUFFIE_MAX) {
             icon = ITEM_ICON_SHURIKEN;
         } else if (weaponId < WEAPON_INDEX_CAIT_SITH_MAX) {
             icon = ITEM_ICON_MEGAPHONE;
-        } else if (weaponId < WEAPON_INDEX_VINCENT_MAX) {
-            icon = ITEM_ICON_GUN;
         } else {
-            icon = ITEM_ICON_SPEAR;
+            icon = ITEM_ICON_GUN;
         }
     } else if (itemId < INV_TYPE_ARMOR_END) {
         icon = ITEM_ICON_ARMOR;
@@ -1121,7 +1146,7 @@ static void ShopOpen(s32 shopId) {
     g_ShopFlag = 0;
 }
 
-// A materia sells for its AP, a mastered one for a multiple of its price.
+// A materia sells for its AP, a mastered one for a multiple of its price, one with a price of 1 for 1 gil.
 static s32 ShopGetMateriaSellPrice(u32 materia) {
     s32 price;
 
@@ -1166,7 +1191,7 @@ static void ShopDrawTitle(void) {
 }
 
 // Draws the portraits of the available characters, the party members in a pulsing frame,
-// and how attack and defense of those who can use the chosen goods would change.
+// and how the attack and defense of those who can wear the chosen weapon or armor would change.
 static void ShopDrawPartyComparison(s32 frame) {
     RECT rect;
     s32 i;
@@ -1193,7 +1218,7 @@ static void ShopDrawPartyComparison(s32 frame) {
             MENU_OutlineRect(x, y, 24, 24, color * 4);
         }
     }
-    SysMenuSetMaxStringLength(2);
+    SysMenuSetMaxStringLength(2); // the labels are cut to two letters
     for (i = 0; i < NUM_CHARACTERS; i++) {
         if ((Savemap.phs_visibility_mask >> i) & 1) {
             x = (i % 3) * 114 + 14;
@@ -1268,7 +1293,7 @@ static void ShopDrawPartyComparison(s32 frame) {
             SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
         }
     }
-    SysMenuSetMaxStringLength(0x80);
+    SysMenuSetMaxStringLength(0x80); // the main program starts with 64; this stays after the shop is closed
 }
 
 // How many of the chosen goods are in the inventory.
@@ -1313,12 +1338,12 @@ static s32 ShopCountEquippedMateria(s32 id) {
     for (i = 0; i < NUM_CHARACTERS; i++) {
         if ((available >> i) & 1) {
             for (j = 0; j < NUM_MATERIA_ROW; j++) {
-                if ((u8)Savemap.party[i].materia_weapon[j] == materiaId) {
+                if (MATERIA_ID(Savemap.party[i].materia_weapon[j]) == materiaId) {
                     count++;
                 }
             }
             for (j = 0; j < NUM_MATERIA_ROW; j++) {
-                if ((u8)Savemap.party[i].materia_armor[j] == materiaId) {
+                if (MATERIA_ID(Savemap.party[i].materia_armor[j]) == materiaId) {
                     count++;
                 }
             }
@@ -1363,12 +1388,12 @@ static s32 ShopCountEquipped(void) {
                 break;
             case SHOP_ENTRY_MATERIA:
                 for (j = 0; j < NUM_MATERIA_ROW; j++) {
-                    if ((u8)Savemap.party[i].materia_weapon[j] == materiaId) {
+                    if (MATERIA_ID(Savemap.party[i].materia_weapon[j]) == materiaId) {
                         count++;
                     }
                 }
                 for (j = 0; j < NUM_MATERIA_ROW; j++) {
-                    if ((u8)Savemap.party[i].materia_armor[j] == materiaId) {
+                    if (MATERIA_ID(Savemap.party[i].materia_armor[j]) == materiaId) {
                         count++;
                     }
                 }
@@ -1401,7 +1426,7 @@ static s32 ShopCountEquippedItem(s32 itemId) {
 #if defined(SHOP_VERTICAL) || defined(RETAIL_PAL)
                     if (Savemap.party[i].accessory + INV_TYPE_ACCESSORY_START == itemId) {
 #else
-                    // Demo, JP, JP_INT, and USA compare the armor ID even for accessories.
+                    // Bug of the original in the demo, JP, JP_INT and USA: the armor is compared, not the accessory.
                     if (Savemap.party[i].armor + INV_TYPE_ACCESSORY_START == itemId) {
 #endif
                         count++;
@@ -1418,14 +1443,16 @@ static void ShopInit(void) {
 
     g_ShopPrices = &g_ShopPriceTable;
 #ifdef SHOP_VERTICAL
-    SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_COMMAND], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, 0, 1, 0);
+    SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_COMMAND], 0, 0, 1, NUM_SHOP_COMMANDS, 0, 0, 1,
+                             NUM_SHOP_COMMANDS, 0, 0, WRAP_NONE, WRAP_SAME, SCROLL_NONE);
 #else
-    SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_COMMAND], 0, 0, 3, 1, 0, 0, 3, 1, 0, 0, 1, 0, 0);
+    SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_COMMAND], 0, 0, NUM_SHOP_COMMANDS, 1, 0, 0,
+                             NUM_SHOP_COMMANDS, 1, 0, 0, WRAP_SAME, WRAP_NONE, SCROLL_NONE);
 #endif
-    SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_SELL_ITEM], 0, 0, 2, 10, 0, 0, 2, MAX_INVENTORY_COUNT / 2, 0,
-                             0, 2, 0, 0);
-    SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_SELL_MATERIA], 0, 0, 1, 10, 0, 0, 1, MAX_MATERIA_COUNT, 0, 0,
-                             0, 0, 0);
+    SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_SELL_ITEM], 0, 0, 2, SHOP_SELL_ROWS, 0, 0, 2,
+                             MAX_INVENTORY_COUNT / 2, 0, 0, WRAP_NEXT, WRAP_NONE, SCROLL_NONE);
+    SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_SELL_MATERIA], 0, 0, 1, SHOP_SELL_ROWS, 0, 0, 1,
+                             MAX_MATERIA_COUNT, 0, 0, WRAP_NONE, WRAP_NONE, SCROLL_NONE);
     SysMenuStoreCharacterClutToRam(g_ShopClutBackup);
     DrawSync(0);
     SysMenuStoreFontPageVram(g_ShopFontVramBackup);
@@ -1466,7 +1493,7 @@ static inline s32 ShopAdd(s32 a, s32 b) { return a + b; }
 #define SHOP_LIST_INDEX i
 #endif
 
-// s32 return required for matching codegen (original omitted return type).
+// Returns nothing in spite of the s32; void compiles to other code.
 static s32 ShopUpdate(s32 frame) {
 #ifdef SHOP_VERTICAL
     s32 optionX;
@@ -1494,9 +1521,10 @@ static s32 ShopUpdate(s32 frame) {
 #ifdef SHOP_VERTICAL
         optionX = g_ShopWindows[SHOP_WND_SELL_KIND].x - 13;
         SysMenuDrawCursor(optionX, g_ShopWindows[SHOP_WND_SELL_KIND].y + ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL].row * 16, 8));
-        for (j = 0; j < 2; j++) {
+        for (j = 0; j < NUM_SHOP_SELL_KINDS; j++) {
             optionX = g_ShopWindows[SHOP_WND_SELL_KIND].x + 12;
-            SysMenuDrawString(optionX, ShopAdd(g_ShopWindows[SHOP_WND_SELL_KIND].y, j * 16 + 6), g_ShopOptions[3 + j], TEXT_WHITE);
+            SysMenuDrawString(optionX, ShopAdd(g_ShopWindows[SHOP_WND_SELL_KIND].y, j * 16 + 6),
+                              g_ShopOptions[NUM_SHOP_COMMANDS + j], TEXT_WHITE);
         }
 #else
         SysMenuDrawCursor(g_ShopWindows[SHOP_WND_SELL_KIND].x + ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL].column * SHOP_SELL_STEP, 6) -
@@ -1511,7 +1539,7 @@ static s32 ShopUpdate(s32 frame) {
             optionX = g_ShopWindows[SHOP_WND_COMMANDS].x - 19;
             SysMenuDrawCursor(optionX, g_ShopWindows[SHOP_WND_COMMANDS].y + ShopAdd(g_ShopMenuTables[SHOP_STATE_COMMAND].row * 16, 8));
         }
-        for (j = 0; j < 3; j++) {
+        for (j = 0; j < NUM_SHOP_COMMANDS; j++) {
             optionX = g_ShopWindows[SHOP_WND_COMMANDS].x + 8;
             SysMenuDrawString(optionX, ShopAdd(g_ShopWindows[SHOP_WND_COMMANDS].y, j * 16 + 6), g_ShopOptions[j], TEXT_WHITE);
         }
@@ -1532,7 +1560,7 @@ static s32 ShopUpdate(s32 frame) {
 #ifdef SHOP_VERTICAL
         optionX = g_ShopWindows[SHOP_WND_COMMANDS].x - 19;
         SysMenuDrawCursor(optionX, g_ShopWindows[SHOP_WND_COMMANDS].y + ShopAdd(g_ShopMenuTables[SHOP_STATE_COMMAND].row * 16, 8));
-        for (j = 0; j < 3; j++) {
+        for (j = 0; j < NUM_SHOP_COMMANDS; j++) {
             optionX = g_ShopWindows[SHOP_WND_COMMANDS].x + 8;
             SysMenuDrawString(optionX, ShopAdd(g_ShopWindows[SHOP_WND_COMMANDS].y, j * 16 + 6), g_ShopOptions[j], TEXT_WHITE);
         }
@@ -1553,7 +1581,7 @@ static s32 ShopUpdate(s32 frame) {
         if (Savemap.materia[CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_SELL_MATERIA])] != MATERIA_EMPTY) {
             SysMenuDrawString(
                 16, g_ShopWindows[SHOP_WND_SELL_MAT_1].y + 6,
-                SysKernGetString(KERNEL_TEXT_MATERIA,
+                SysKernGetString(STRING_MATERIA,
                                  MATERIA_ID(Savemap.materia[CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_SELL_MATERIA])]),
                                  KERNEL_DESCRIPTION),
                 TEXT_WHITE);
@@ -1565,9 +1593,9 @@ static s32 ShopUpdate(s32 frame) {
                             &g_ShopDrawEnv[g_ShopBuffer]);
         setRECT(&rect, 0, 5, 364, 219);
         SysMenuSetDrawenv(&g_ShopDrawEnv[g_ShopBuffer], &rect);
-        rows = 10;
-        if (g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].scrolling != 0) {
-            rows = 11;
+        rows = SHOP_SELL_ROWS;
+        if (g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].scrolling != SCROLL_NONE) {
+            rows = SHOP_SELL_ROWS + 1;
         }
         for (SHOP_LIST_INDEX = 0; SHOP_LIST_INDEX < rows; SHOP_LIST_INDEX++) {
             if (Savemap.materia[SHOP_LIST_INDEX + g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].rowOffset] !=
@@ -1579,7 +1607,7 @@ static s32 ShopUpdate(s32 frame) {
                     name, TEXT_WHITE);
             }
         }
-        g_ShopScrollbar.visibleRows = 10;
+        g_ShopScrollbar.visibleRows = SHOP_SELL_ROWS;
         g_ShopScrollbar.totalRows = MAX_MATERIA_COUNT;
         g_ShopScrollbar.topRow = g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].rowOffset;
         g_ShopScrollbar.track.x = 352;
@@ -1683,9 +1711,9 @@ static s32 ShopUpdate(s32 frame) {
         }
         if (type != SHOP_GEAR_NONE) {
             SysMenuDrawString(gearWindow.x + 16, gearWindow.y + 9,
-                              SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_SLOTS, KERNEL_NAME), TEXT_CYAN);
+                              SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_SLOTS, KERNEL_NAME), TEXT_CYAN);
             SysMenuDrawString(gearWindow.x + 16, gearWindow.y + 29,
-                              SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_GROWTH, KERNEL_NAME), TEXT_CYAN);
+                              SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_GROWTH, KERNEL_NAME), TEXT_CYAN);
             switch (type) {
             case SHOP_GEAR_WEAPON:
                 ShopDrawMateriaSlots(gearWindow.x + 92, gearWindow.y + 9,
@@ -1698,7 +1726,7 @@ static s32 ShopUpdate(s32 frame) {
                 growth = g_ArmorTable[id - INV_TYPE_ARMOR_START].materiaGrowth;
                 break;
             }
-            if (growth >= 4) {
+            if (growth >= 4) { // does not occur; only some versions have a fifth text
                 growth = 4;
             } else if (growth < 0) {
                 growth = 4;
@@ -1747,21 +1775,21 @@ static s32 ShopUpdate(s32 frame) {
         id = g_Shops[g_ShopId].entries[CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_BUY])].id;
         switch (g_Shops[g_ShopId].entries[CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_BUY])].type) {
         case SHOP_ENTRY_ITEM:
-            SysMenuDrawString(16, g_ShopWindows[SHOP_WND_DESC].y + 6, SysKernGetString(KERNEL_TEXT_ITEM, id, KERNEL_DESCRIPTION),
-                              TEXT_WHITE);
+            SysMenuDrawString(16, g_ShopWindows[SHOP_WND_DESC].y + 6,
+                              SysKernGetString(STRING_ITEM, id, KERNEL_DESCRIPTION), TEXT_WHITE);
             break;
         case SHOP_ENTRY_MATERIA:
             SysMenuDrawString(16, g_ShopWindows[SHOP_WND_DESC].y + 6,
-                              SysKernGetString(KERNEL_TEXT_MATERIA, MATERIA_ID(id), KERNEL_DESCRIPTION), TEXT_WHITE);
+                              SysKernGetString(STRING_MATERIA, MATERIA_ID(id), KERNEL_DESCRIPTION), TEXT_WHITE);
             break;
         case SHOP_ENTRY_NONE:
             break;
         }
         setRECT(&rect, 0, 5, 364, 219);
         SysMenuSetDrawenv(&g_ShopDrawEnv[g_ShopBuffer], &rect);
-        rows = 5;
-        if (g_ShopMenuTables[SHOP_STATE_BUY].scrolling != 0) {
-            rows = 6;
+        rows = SHOP_BUY_ROWS;
+        if (g_ShopMenuTables[SHOP_STATE_BUY].scrolling != SCROLL_NONE) {
+            rows = SHOP_BUY_ROWS + 1;
         }
         for (k = 0; k < rows; k++) {
             if (k + g_ShopMenuTables[SHOP_STATE_BUY].rowOffset >= g_Shops[g_ShopId].count) {
@@ -1773,12 +1801,12 @@ static s32 ShopUpdate(s32 frame) {
             y = top + off;
             switch (g_Shops[g_ShopId].entries[k + g_ShopMenuTables[SHOP_STATE_BUY].rowOffset].type) {
             case SHOP_ENTRY_ITEM:
-                SysMenuDrawString(44, y, SysKernGetString(KERNEL_TEXT_ITEM, id, KERNEL_NAME), TEXT_WHITE);
+                SysMenuDrawString(44, y, SysKernGetString(STRING_ITEM, id, KERNEL_NAME), TEXT_WHITE);
                 ShopDrawItemIcon(26, y - 3, id, 0);
                 SysMenuDrawDigitsWithoutLeadingZeroes(156, y, g_ShopPrices->item[INV_ID(id)], 10, TEXT_WHITE);
                 break;
             case SHOP_ENTRY_MATERIA:
-                SysMenuDrawString(40, y, SysKernGetString(KERNEL_TEXT_MATERIA, MATERIA_ID(id), KERNEL_NAME),
+                SysMenuDrawString(40, y, SysKernGetString(STRING_MATERIA, MATERIA_ID(id), KERNEL_NAME),
                                   TEXT_WHITE);
                 SysMenuDrawTexturedRect(26, y, 128, 32, 16, 16, SysMenuGetMateriaColor(MATERIA_ID(id)), 0);
                 SysMenuDrawDigitsWithoutLeadingZeroes(156, y, g_ShopPrices->materia[MATERIA_ID(id)], 10, TEXT_WHITE);
@@ -1789,8 +1817,8 @@ static s32 ShopUpdate(s32 frame) {
             setRECT(&rect, 0, 0, 256, 256);
             SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
         }
-        if (g_Shops[g_ShopId].count >= 6) {
-            g_ShopScrollbar.visibleRows = 5;
+        if (g_Shops[g_ShopId].count > SHOP_BUY_ROWS) {
+            g_ShopScrollbar.visibleRows = SHOP_BUY_ROWS;
             g_ShopScrollbar.totalRows = g_Shops[g_ShopId].count;
             g_ShopScrollbar.topRow = g_ShopMenuTables[SHOP_STATE_BUY].rowOffset;
             g_ShopScrollbar.track.x = g_ShopWindows[SHOP_WND_GOODS].x + g_ShopWindows[SHOP_WND_GOODS].w - 13;
@@ -1878,12 +1906,12 @@ static s32 ShopUpdate(s32 frame) {
         id = CURSOR_CELL(g_ShopMenuTables[SHOP_STATE_SELL_ITEM]);
         if (Savemap.inventory[id] != INV_EMPTY) {
             SysMenuDrawString(16, 35,
-                              SysKernGetString(KERNEL_TEXT_ITEM, INV_ID(Savemap.inventory[id]), KERNEL_DESCRIPTION),
+                              SysKernGetString(STRING_ITEM, INV_ID(Savemap.inventory[id]), KERNEL_DESCRIPTION),
                               TEXT_WHITE);
         }
         setRECT(&rect, 0, 5, 364, 219);
         SysMenuSetDrawenv(&g_ShopDrawEnv[g_ShopBuffer], &rect);
-        g_ShopScrollbar.visibleRows = 10;
+        g_ShopScrollbar.visibleRows = SHOP_SELL_ROWS;
         g_ShopScrollbar.totalRows = MAX_INVENTORY_COUNT / 2;
         g_ShopScrollbar.topRow = g_ShopMenuTables[SHOP_STATE_SELL_ITEM].rowOffset;
         g_ShopScrollbar.track.x = 352;
@@ -1892,9 +1920,9 @@ static s32 ShopUpdate(s32 frame) {
         g_ShopScrollbar.track.h = 165;
         SysMenuDrawScrollbar(&g_ShopScrollbar);
         SysMenuDebugMark(9);
-        rows = 11;
-        if (g_ShopMenuTables[SHOP_STATE_SELL_ITEM].scrolling == 0) {
-            rows = 10;
+        rows = SHOP_SELL_ROWS + 1;
+        if (g_ShopMenuTables[SHOP_STATE_SELL_ITEM].scrolling == SCROLL_NONE) {
+            rows = SHOP_SELL_ROWS;
         }
         for (j = 0; j < rows; j++) {
             i = 0;
@@ -1904,7 +1932,7 @@ static s32 ShopUpdate(s32 frame) {
                 if (Savemap.inventory[x + i] != INV_EMPTY) {
                     id = INV_ID(Savemap.inventory[x + i]);
                     color = (SysMenuGetInventoryRestrictionMask(id) & ITEM_RESTRICT_SELL) == 0 ? TEXT_WHITE : TEXT_GREY;
-                    name = SysKernGetString(KERNEL_TEXT_ITEM, id, KERNEL_NAME);
+                    name = SysKernGetString(STRING_ITEM, id, KERNEL_NAME);
                     SysMenuDrawString(i * 166 + SHOP_ITEM_NAME_X,
                                       row + ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL_ITEM].scrollAnimY * 4, 58), name,
                                       color);
@@ -1951,19 +1979,21 @@ static s32 ShopUpdate(s32 frame) {
             switch (SHOP_CHOICE(SHOP_STATE_COMMAND)) {
             case SHOP_COMMAND_BUY:
                 PlaySfx(SFX_MENU_CURSOR_MOVE);
-                SHOP_LIST_INDEX = 5;
-                if (g_Shops[g_ShopId].count < 6) {
+                SHOP_LIST_INDEX = SHOP_BUY_ROWS;
+                if (g_Shops[g_ShopId].count <= SHOP_BUY_ROWS) {
                     SHOP_LIST_INDEX = g_Shops[g_ShopId].count;
                 }
                 SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_BUY], 0, 0, 1, SHOP_LIST_INDEX, 0, 0, 1,
-                                         g_Shops[g_ShopId].count, 0, 0, 0, 0, 0);
+                                         g_Shops[g_ShopId].count, 0, 0, WRAP_NONE, WRAP_NONE, SCROLL_NONE);
                 g_ShopState = SHOP_STATE_BUY;
                 break;
             case SHOP_COMMAND_SELL:
 #ifdef SHOP_VERTICAL
-                SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_SELL], 0, 0, 1, 2, 0, 0, 1, 2, 0, 0, 0, 1, 0);
+                SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_SELL], 0, 0, 1, NUM_SHOP_SELL_KINDS, 0, 0, 1,
+                                         NUM_SHOP_SELL_KINDS, 0, 0, WRAP_NONE, WRAP_SAME, SCROLL_NONE);
 #else
-                SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_SELL], 0, 0, 2, 1, 0, 0, 2, 1, 0, 0, 1, 0, 0);
+                SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_SELL], 0, 0, NUM_SHOP_SELL_KINDS, 1, 0, 0,
+                                         NUM_SHOP_SELL_KINDS, 1, 0, 0, WRAP_SAME, WRAP_NONE, SCROLL_NONE);
 #endif
                 g_ShopState = SHOP_STATE_SELL;
                 break;
@@ -2027,7 +2057,7 @@ static s32 ShopUpdate(s32 frame) {
         }
         break;
     case SHOP_STATE_SELL_MATERIA:
-        if (g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].scrolling == 0) {
+        if (g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].scrolling == SCROLL_NONE) {
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 if (Savemap.materia[CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_SELL_MATERIA])] != MATERIA_EMPTY) {
                     PlaySfx(SFX_PURCHASE);
@@ -2055,6 +2085,7 @@ static s32 ShopUpdate(s32 frame) {
                 g_ShopQuantity++;
             }
         } else if ((g_Pad0KeysRepeat & PAD_UP) && g_ShopQuantity + 10 < ShopGetBuyLimit()) {
+            // Original quirk, for selling too: a step of ten does not get to the limit itself
             if (Savemap.gil >= g_ShopPrices->item[id] * (g_ShopQuantity + 10)) {
                 g_ShopQuantity += 10;
             }
@@ -2109,9 +2140,9 @@ static s32 ShopUpdate(s32 frame) {
     case SHOP_STATE_SELL:
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
             PlaySfx(SFX_MENU_CURSOR_MOVE);
-            if (SHOP_CHOICE(SHOP_STATE_SELL) != 0) {
-                SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_SELL_MATERIA], 0, 0, 1, 10, 0, 0, 1,
-                                         MAX_MATERIA_COUNT, 0, 0, 0, 0, 0);
+            if (SHOP_CHOICE(SHOP_STATE_SELL) != SHOP_SELL_KIND_ITEM) {
+                SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_SELL_MATERIA], 0, 0, 1, SHOP_SELL_ROWS, 0, 0, 1,
+                                         MAX_MATERIA_COUNT, 0, 0, WRAP_NONE, WRAP_NONE, SCROLL_NONE);
                 g_ShopState = SHOP_STATE_SELL_MATERIA;
             } else {
                 g_ShopState = SHOP_STATE_SELL_ITEM;

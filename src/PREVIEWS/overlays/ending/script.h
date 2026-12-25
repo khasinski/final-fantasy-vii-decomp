@@ -27,6 +27,7 @@
 #define WAIT_MOVIE_START 25
 #define AKAO(command, param0, param1) 26, command, param0, param1
 #define WAIT_MOVIE_FRAME(frame) 27, frame
+// Only with RETAIL_ENDING
 #define INIT_STARS 28
 #define DRAW_STARS 29
 
@@ -38,5 +39,6 @@
 #define PAGE(entry, frames) LOAD_TIM_LZS(entry), FADE(0, 32, 128), WAIT(frames), FADE(0, 32, 0), WAIT(32)
 // A line of the staff roll and the time until the next one
 #define LINE(entry, frame, frames) ROLL_LINE(entry, frame), WAIT(frames)
-// A letter of the last text
-#define LETTER(id, entry, frame, x, y) SPRITE(id, 1, entry, frame, x, y, 0, 0, 0, 0), FADE(id, 32, 128)
+// A letter of "Five hundred years later", the text before the last movie
+#define LETTER(id, entry, frame, x, y) \
+    SPRITE(id, ENDING_SPR_ACTIVE, entry, frame, x, y, 0, 0, 0, 0), FADE(id, 32, 128)

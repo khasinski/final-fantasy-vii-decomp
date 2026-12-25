@@ -14,8 +14,6 @@
 #define IDLE_VICTORY 12
 #define IDLE_ESCAPED 14
 
-#define MESSAGE_DEFEAT 8 // battle message, shown when the party has lost
-
 // Savemap.memory_bank_4: AP of all battles, four bytes
 #define BANK4_TOTAL_AP 2
 
@@ -103,7 +101,7 @@ void BattleResultsMain(void) {
             g_BattleWork.reviveMask = 0;
         }
     }
-    // from here on `flags` has bits of BattleEndFlags and of BattleEventType, which do not collide
+    // from here on `flags` has BattleEndFlags and these two of BattleEventType, whose bits are free there
     if (g_BattleData.flags & EVENT_BATTLE_SQUARE) {
         flags |= EVENT_BATTLE_SQUARE;
     }
@@ -136,7 +134,7 @@ void BattleResultsMain(void) {
         if (flags & BATTLE_END_DEFEAT) {
             if (!(flags & EVENT_BATTLE_SQUARE)) {
                 wait = 30;
-                BattleQueueMessage(MESSAGE_DEFEAT);
+                BattleQueueMessage(BATTLE_TEXT_DEFEAT);
                 g_BattleGameOverMusicPending = 1;
             }
         } else if (flags & BATTLE_END_ESCAPED) {
@@ -176,7 +174,7 @@ void BattleResultsMain(void) {
     } else if (flags & (BATTLE_END_ESCAPED | BATTLE_END_ESCAPE_EFFECT)) {
         g_BattleParams.mode |= BATTLE_RESULT_ESCAPED;
     }
-    // no enemy was left to beat
+    // every enemy has left the battle alive
     for (i = 0; i < NUM_ENEMY; i++) {
         if (g_BattleState.combatant[i + START_ENEMY].actorId != -1 &&
             !((g_BattleWork.escapedUnitMask >> (i + START_ENEMY)) & 1)) {
@@ -196,9 +194,9 @@ void BattleResultsMain(void) {
     BattleBannerSetMessage(-1);
     for (i = 0; i < MAX_INVENTORY_COUNT; i++) {
         item = &g_BattleItemList[i];
-        Savemap.inventory[i] = 0xFFFF;
-        if (item->id != 0xFFFF) {
-            Savemap.inventory[i] = (item->id & 0x1FF) | ((item->count << 9) & ~0x1FF);
+        Savemap.inventory[i] = INV_EMPTY;
+        if (item->id != ITEM_NONE) {
+            Savemap.inventory[i] = INV_ID(item->id) | (INV_STACK(item->count) & ~0x1FF);
         }
     }
     if (!(flags & (BATTLE_END_TIME_OUT | BATTLE_END_DEFEAT | BATTLE_END_ESCAPED | BATTLE_END_ESCAPE_EFFECT |
@@ -217,8 +215,8 @@ void BattleResultsMain(void) {
                 g_BattleRewards.gil += g_BattleState.combatant[i + START_ENEMY].gil;
                 g_BattleRewards.ap += enemy->ap;
                 if (!(g_BattleWork.turn[i + START_ENEMY].miscFlags & (BATTLE_MISC_UNSTEALABLE | BATTLE_MISC_MORPHED))) {
-                    drop = BattlePickEnemyItem(enemy, 0, 0, 0x100); // 0: items to drop
-                    if (drop != 0xFFFF) {
+                    drop = BattlePickEnemyItem(enemy, ITEM_RATE_DROP, 0, 0x100);
+                    if (drop != ITEM_NONE) {
                         for (j = 0; j < numItems; j++) {
                             if (g_BattleRewards.items[j].id == drop) {
                                 g_BattleRewards.items[j].quantity++;
@@ -353,11 +351,11 @@ static void LearnEnemySkills(SavePartyMember* c, u32 skills) {
     bits = skills << 8;
     for (i = 0; i < LEN(c->materia_weapon); i++) {
         id = c->materia_weapon[i];
-        if (id != 0xFF && (g_MateriaData[id].materiaType & 0xF) == MATERIA_TYPE_ENEMY_SKILL) {
+        if (id != MATERIA_NONE && (g_MateriaData[id].materiaType & 0xF) == MATERIA_TYPE_ENEMY_SKILL) {
             c->materia_weapon[i] |= bits;
         }
         id = c->materia_armor[i];
-        if (id != 0xFF && (g_MateriaData[id].materiaType & 0xF) == MATERIA_TYPE_ENEMY_SKILL) {
+        if (id != MATERIA_NONE && (g_MateriaData[id].materiaType & 0xF) == MATERIA_TYPE_ENEMY_SKILL) {
             c->materia_armor[i] |= bits;
         }
     }

@@ -18,8 +18,8 @@ static void MateriaDrawStats(void) {
                 SysMenuDrawSingleFontLetter(180, line * 11 + MATERIA_DIGIT_Y, FONT_PLUS, TEXT_WHITE);
                 color = TEXT_YELLOW;
             }
-            SysMenuDrawDigitsWithLeadingZeroes(188, line * 11 + MATERIA_DIGIT_Y, MateriaAbs(g_MateriaMenuInfo->statBonus[i]), 2,
-                                               color);
+            SysMenuDrawDigitsWithLeadingZeroes(188, line * 11 + MATERIA_DIGIT_Y,
+                                               MateriaAbs(g_MateriaMenuInfo->statBonus[i]), 2, color);
 #ifdef MENU_LOCALIZED
             SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), NULL);
             SysMenuDrawString(120, line * 11 + 152, g_MateriaText[MATERIA_TEXT_STATS + i], TEXT_WHITE);
@@ -106,9 +106,9 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
     }
 #ifdef MENU_LOCALIZED
     // The original lookup remains even though this menu uses its own element names.
-    SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_ELEMENTS, KERNEL_NAME);
+    SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_ELEMENTS, KERNEL_NAME);
 #else
-    elements = SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_ELEMENTS, KERNEL_NAME);
+    elements = SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_ELEMENTS, KERNEL_NAME);
 #endif
     j = g_MateriaData[id].elementIndex;
     if (j < 9) {
@@ -162,11 +162,11 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
         switch (g_MateriaInfoType) {
         case MATERIA_INFO_MAGIC:
             for (i = 0, line = 0; i < 5; i++) {
-                if (g_MateriaMenuInfo->attributes[i].value != 0xFF) {
+                if (g_MateriaMenuInfo->attributes[i].value != MAGIC_NONE) {
                     color = g_MateriaMenuInfo->attributes[i].selected ? TEXT_WHITE : TEXT_GREY;
                     SysMenuDrawString(
                         24, line * 12 + 152,
-                        SysKernGetString(KERNEL_TEXT_MAGIC, g_MateriaMenuInfo->attributes[i].value, KERNEL_NAME),
+                        SysKernGetString(STRING_MAGIC, g_MateriaMenuInfo->attributes[i].value, KERNEL_NAME),
                         color);
                     line++;
                 }
@@ -174,17 +174,17 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
             break;
         case MATERIA_INFO_SUMMON:
             SysMenuDrawString(20, 152,
-                              SysKernGetString(KERNEL_TEXT_SUMMON, g_MateriaMenuInfo->attributes[0].value, KERNEL_NAME),
+                              SysKernGetString(STRING_SUMMON, g_MateriaMenuInfo->attributes[0].value, KERNEL_NAME),
                               TEXT_WHITE);
             break;
         case MATERIA_INFO_COMMAND:
         case MATERIA_INFO_ATTACK_COMMAND:
             for (i = 0, line = 0; i < 5; i++) {
-                if (g_MateriaMenuInfo->attributes[i].value != 0xFF) {
+                if (g_MateriaMenuInfo->attributes[i].value != CMD_NONE) {
                     color = g_MateriaMenuInfo->attributes[i].selected ? TEXT_WHITE : TEXT_GREY;
                     SysMenuDrawString(
                         24, line * 12 + 152,
-                        SysKernGetString(KERNEL_TEXT_COMMAND, g_MateriaMenuInfo->attributes[i].value, KERNEL_NAME),
+                        SysKernGetString(STRING_COMMAND, g_MateriaMenuInfo->attributes[i].value, KERNEL_NAME),
                         color);
                     line++;
                 }
@@ -243,17 +243,17 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
                                                       TEXT_YELLOW);
                 break;
 #endif
-            case 5:
-            case 6:
-            case 7:
-            case 8:
-            case 9:
-            case 10:
-            case 11:
-            case 12:
-            case 13:
-            case 14:
-            case 15:
+            case MATERIA_EXP_PLUS:
+            case MATERIA_GIL_PLUS:
+            case MATERIA_ENEMY_AWAY:
+            case MATERIA_ENEMY_LURE:
+            case MATERIA_CHOCOBO_LURE:
+            case MATERIA_PRE_EMPTIVE:
+            case MATERIA_LONG_RANGE:
+            case MATERIA_MEGA_ALL:
+            case MATERIA_COUNTER_ATTACK:
+            case MATERIA_SLASH_ALL:
+            case MATERIA_DOUBLE_CUT:
                 DrawMateriaEffect(18, 152, g_MateriaText[MATERIA_TEXT_EFFECTS + id], TEXT_WHITE);
                 break;
             default:
@@ -283,7 +283,7 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
                     if ((skills >> (skill % NUM_ENEMY_SKILLS)) & 1) {
                         SysMenuDrawString(
                             j != 0 ? 122 : 29, row - scroll,
-                            SysKernGetString(KERNEL_TEXT_ENEMY_SKILL, skill % NUM_ENEMY_SKILLS, KERNEL_NAME),
+                            SysKernGetString(STRING_ENEMY_SKILL, skill % NUM_ENEMY_SKILLS, KERNEL_NAME),
                             TEXT_WHITE);
                     }
                 }

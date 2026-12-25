@@ -1,4 +1,4 @@
-// The position of an object in the space of its parent
+// Links an object to its parent and puts it at the origin of the parent, not turned and not scaled
 static void EndingObjInit(EndingObj* parent, EndingObj* child) {
     // BUG: writes to address 4 for an object without a parent
     parent->child = child;
@@ -154,8 +154,8 @@ static s32 EndingObjUpdateMatrixYXZ(EndingObj* obj) {
     return flag;
 }
 
-// Writes to `out` the 20.12 step from `obj` toward `target` at `speed`. Returns 1 on the last step (2 units or
-// closer). Unused in the original.
+// Writes to `out` the 20.12 step from `obj` toward `target` at `speed`. Returns 1 on the last step (-2 to 1
+// units on each axis). Unused in the original.
 static s32 EndingObjStepToward(EndingObj* obj, VECTOR* target, VECTOR* out, s32 speed) {
     VECTOR d;
 

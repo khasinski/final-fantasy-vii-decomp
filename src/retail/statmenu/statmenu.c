@@ -41,7 +41,7 @@
 #define LIMIT_LEVEL_X 212
 #endif
 
-// The translated PAL menus switch buffers for the entire page.
+// Only the second row of statuses goes to the extra buffers; in the translated PAL menus every page does.
 #if defined(RETAIL_USA) || defined(RETAIL_PAL)
 #define STAT_POLYS_FOR_IMMUNITIES
 #endif

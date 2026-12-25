@@ -47,22 +47,6 @@ typedef enum {
     WIDGET_STATE_CLOSING,
 } BattleMenuWidgetState;
 
-// What picking a command does: BattleCommandData.initialCursorAction
-typedef enum {
-    CURSOR_ACTION_TARGET,
-    CURSOR_ACTION_MAGIC,
-    CURSOR_ACTION_SUMMON,
-    CURSOR_ACTION_ITEM,
-    CURSOR_ACTION_ENEMY_SKILL,
-    CURSOR_ACTION_THROW,
-    CURSOR_ACTION_LIMIT,
-    CURSOR_ACTION_TARGET_IN_REACH, // like TARGET, without the enemies that stand behind others
-    CURSOR_ACTION_W_MAGIC,
-    CURSOR_ACTION_W_SUMMON,
-    CURSOR_ACTION_W_ITEM,
-    CURSOR_ACTION_COIN,
-} BattleCursorAction;
-
 // g_BattleTargetMode: which side the target cursor is on, and whether it takes the whole side
 typedef enum {
     TARGET_MODE_ANY = 0,

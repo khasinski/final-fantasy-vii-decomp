@@ -6,7 +6,6 @@
 #include "main/cd.h"
 #include "disc_files.h"
 
-#define PAD_SOFT_RESET (PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1 | PAD_SELECT | PAD_START)
 #define PAD_ANY_BUTTON (PAD_TRIANGLE | PAD_CIRCLE | PAD_CROSS | PAD_SQUARE)
 
 #define SCREEN_WIDTH 640
@@ -20,7 +19,6 @@
 #define HINT_BUFFER 0x800C8000
 #define GAMEOVER_RECT_Y GAMEOVER_Y
 #define GAMEOVER_FADE_HEIGHT (GAMEOVER_END_Y - GAMEOVER_Y)
-#define GAMEOVER_SIZE 0x40000
 #endif
 #define NUM_DISKS 3
 #define NUM_HINTS 9
@@ -50,6 +48,8 @@
 
 #ifndef DSCHANGE_FILE
 #define DSCHANGE_FILE(name) DISC_FILE(name)
+#define GAMEOVER_PICTURE DISC_FILE_SECTORS(MOVIE_OVER)
+#define GAMEOVER_MUSIC DISC_FILE_SECTORS(MOVIE_OVER2)
 #endif
 
 // sector and size of each
@@ -152,7 +152,8 @@ static inline void DsChangeInitGraph(s32 h) {
     db_index = 0;
 }
 
-// setRECT and the field loop have distinct starting rows in localized PAL builds.
+// Sends the lines of one field from top to bottom. initialY is overwritten at once; for the French and Spanish disk
+// picture it is not top.
 #define LOAD_FIELD(buffer, initialY, top, bottom) \
     src = (u8*)(field * IMAGE_STRIDE(PIC_WIDTH) + (buffer)); \
     setRECT(&rect, PIC_X, initialY, PIC_WIDTH, 1); \
@@ -164,7 +165,7 @@ static inline void DsChangeInitGraph(s32 h) {
     }
 
 // Shows the "insert disk" picture until the lid has been opened and closed or a
-// button is pressed, then checks the disk. Returns 1 on a soft reset.
+// button is pressed, then checks the disk. Returns 0 with the right disk, 1 on a soft reset.
 s32 DSCHANGE_WaitDiskLoop(s32 diskNo) {
     RECT rect;
     u8 cdResult[8];
@@ -214,7 +215,7 @@ s32 DSCHANGE_WaitDiskLoop(s32 diskNo) {
             (&db_fadeTile[buf])->x0 = PIC_X;
             (&db_fadeTile[buf])->y0 = HINT_Y;
             (&db_fadeTile[buf])->w = PIC_WIDTH;
-            (&db_fadeTile[buf])->h = GAMEOVER_END_Y;
+            (&db_fadeTile[buf])->h = SCREEN_HEIGHT - HINT_Y;
             AddPrim(&db_ot[buf], &db_fadeTile[buf]);
             SetDrawMode(&db_drMode[buf], 0, 0, GetTPage(2, 2, 0, 0), NULL);
             AddPrim(&db_ot[buf], &db_drMode[buf]);
@@ -225,7 +226,7 @@ s32 DSCHANGE_WaitDiskLoop(s32 diskNo) {
         SysCdromStop();
         while (1) {
             DsChangeStartFrame();
-            if (pad0_raw == PAD_SOFT_RESET) {
+            if (pad0_raw == SOFT_RESET_BUTTONS) {
                 skip = 1;
                 break;
             }
@@ -236,7 +237,7 @@ s32 DSCHANGE_WaitDiskLoop(s32 diskNo) {
             if (cdResult[0] & CdlStatShellOpen) {
                 do {
                     DsChangeStartFrame();
-                    if (pad0_raw == PAD_SOFT_RESET) {
+                    if (pad0_raw == SOFT_RESET_BUTTONS) {
                         skip = 1;
                         break;
                     }
@@ -287,11 +288,11 @@ void DSCHANGE_GameOver(void) {
 
     SetDispMask(0);
     DsChangeInitGraph(SCREEN_HEIGHT);
-    SysCdromLoadFile(LBA_MOVIE_OVER2, 0x800, (u_long*)IMAGE_BUFFER, NULL);
+    SysCdromLoadFile(GAMEOVER_MUSIC, (u_long*)IMAGE_BUFFER, NULL);
     g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
     g_AkaoCmd.params[0] = IMAGE_BUFFER;
     AkaoExec();
-    SysCdromLoadLzs(LBA_MOVIE_OVER, GAMEOVER_SIZE, (u_long*)IMAGE_BUFFER, NULL);
+    SysCdromLoadLzs(GAMEOVER_PICTURE, (u_long*)IMAGE_BUFFER, NULL);
     rect.w = SCREEN_WIDTH;
     rect.x = 0;
     rect.y = 0;

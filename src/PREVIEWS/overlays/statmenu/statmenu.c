@@ -6,8 +6,8 @@
 #define NUM_STATUSES 27
 #define STATUS_UNUSED 19 // STATUS_DUAL, which has no name in the menu
 
-// Linker-defined overlay scratch polygon buffer (shares unused overlay RAM).
 #ifdef STAT_SEPARATE_PAGES
+// Polygon buffers at the end of the overlay, behind its variables
 #ifdef STAT_POLYS_FOR_IMMUNITIES
 extern u8 g_StatStatusPolys[2][0x2000];
 #else
@@ -22,7 +22,8 @@ extern u8 g_StatStatusPolys[2][0x4000];
 #define LIMIT_LEVEL_X 212
 #define DrawStatLabel SysMenuDraw8widthFont
 #endif
-s32 g_StatPage = -1; // 0: stats and equipment, 1: elements/statuses (or elements only in localized), 2: statuses (localized)
+// 0: stats and equipment, 1: elements and statuses. With STAT_SEPARATE_PAGES 1: elements, 2: statuses
+s32 g_StatPage = -1;
 #ifdef STAT_SEPARATE_PAGES
 #include "../../../retail/statmenu/labels.inc"
 #else
@@ -33,7 +34,7 @@ u8 g_StatElementLabels[10][10] = {
 u8 g_StatLabels[NUM_BASE_STATS][10] = {
     _S("ちから"), _S("すばやさ"), _S("たいりょく"), _S("まりょく"), _S("せいしん"), _S("うん"),
 };
-// 7-9: weapon, armor, accessory
+// 0-6: the stats in the order of DrawStats, 7-9: weapon, armor, accessory
 u8 g_StatDerivedLabels[10][10] = {
     _S("こうげきりょく"), _S("めいちゅうりつ"),   _S("ぼうぎょりょく"), _S("かいひりつ"), _S("まほうこうげき"),
     _S("まほうぼうぎょ"), _S("まほうかいひりつ"), _S("ぶ　き："),       _S("ぼうぐ："),   _S("アクセサリ："),
@@ -45,7 +46,7 @@ u8 g_StatLimitLevelLabels[9][10] = {
 MenuRect g_StatWindow[1] = {
     {0, 5, 364, 219},
 };
-s16 g_CommandWindowWidths[4] = {60, 104, 152, 192}; // by number of command columns
+s16 g_CommandWindowWidths[4] = {60, 104, 152, 192}; // for 1 to 4 command columns
 MenuRect g_CommandWindow[8] = {
     {0, 0, 0, 56},
     {0, 0, 251, 56},
@@ -62,8 +63,10 @@ s32 g_StatPartySlot; // party slot on display
 void STATMENU_Init(void) {
     s32 unused[2]; // unused, but the original has room for it on the stack
 
-    SysMenuSetCursorMovement(&g_StatMenuTables[0], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, 0, 1, 0);
-    SysMenuSetCursorMovement(&g_StatMenuTables[1], 0, 0, 1, 3, 0, 0, 1, 9, 0, 0, 0, 0, 0);
+    SysMenuSetCursorMovement(&g_StatMenuTables[0], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, WRAP_NONE, WRAP_SAME,
+                             SCROLL_NONE);
+    SysMenuSetCursorMovement(&g_StatMenuTables[1], 0, 0, 1, 3, 0, 0, 1, 9, 0, 0, WRAP_NONE, WRAP_NONE,
+                             SCROLL_NONE);
     g_StatPage = 0;
     g_StatPartySlot = g_MenuPartySlot;
 }
@@ -72,7 +75,8 @@ static void DrawCharacterHeader(void) {
     RECT rect;
 
     SysMenuDrawPartyStatus(62, 14, g_StatPartySlot);
-    SysMenuDrawAvatar(10, 9, 48, 48, 0, PARTY_PORTRAIT_V(g_StatPartySlot), 48, 48, PARTY_PORTRAIT_CLUT(g_StatPartySlot), 0);
+    SysMenuDrawAvatar(10, 9, 48, 48, 0, PARTY_PORTRAIT_V(g_StatPartySlot), 48, 48,
+                      PARTY_PORTRAIT_CLUT(g_StatPartySlot), 0);
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
 }
@@ -91,7 +95,7 @@ static void DrawStatusRow(s32 x, s32 y, s32 row) {
         if (i == STATUS_UNUSED) {
             continue;
         }
-        letters = SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_ELEMENTS, KERNEL_NAME);
+        letters = SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_ELEMENTS, KERNEL_NAME);
         switch (row) {
         case 0:
             active = g_ActiveCharacters[g_StatPartySlot].physicalAttackStatuses & (1 << i);
@@ -100,7 +104,7 @@ static void DrawStatusRow(s32 x, s32 y, s32 row) {
             active = g_ActiveCharacters[g_StatPartySlot].immuneStatuses & (1 << i);
             break;
         }
-        if (i != 26) {
+        if (i != NUM_STATUSES - 1) {
             letterX = x + ((i % 13) * 14 + 106);
             if (i >= 20) {
                 letterX -= 14;
@@ -109,11 +113,12 @@ static void DrawStatusRow(s32 x, s32 y, s32 row) {
             if (i / 13) {
                 letterY += 16;
             }
-            SysMenuDrawSingleLetter(letterX, letterY, active ? 7 : 0,
+            SysMenuDrawSingleLetter(letterX, letterY, active ? TEXT_WHITE : TEXT_GREY,
                                     (letters[(NUM_ELEMENTS + i) * 2 + 1] << 8) | letters[(NUM_ELEMENTS + i) * 2]);
         } else {
-            SysMenuDrawSingleLetter(x + 274, y + row * 32 + 16, active ? 7 : 0,
-                                    (letters[(NUM_ELEMENTS + 26) * 2 + 1] << 8) | letters[(NUM_ELEMENTS + 26) * 2]);
+            SysMenuDrawSingleLetter(x + 274, y + row * 32 + 16, active ? TEXT_WHITE : TEXT_GREY,
+                                    (letters[(NUM_ELEMENTS + NUM_STATUSES - 1) * 2 + 1] << 8) |
+                                        letters[(NUM_ELEMENTS + NUM_STATUSES - 1) * 2]);
         }
     }
 }
@@ -126,7 +131,7 @@ static void DrawElementRow(s32 x, s32 y, s32 row) {
     s32 unused[4]; // unused, but the original has room for it on the stack
 
     for (i = 0; i < NUM_ELEMENTS; i++) {
-        letters = SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_ELEMENTS, KERNEL_NAME);
+        letters = SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_ELEMENTS, KERNEL_NAME);
         switch (row) {
         case 0:
             active = g_ActiveCharacters[g_StatPartySlot].physicalAttackElements & (1 << i);
@@ -141,7 +146,7 @@ static void DrawElementRow(s32 x, s32 y, s32 row) {
             active = g_ActiveCharacters[g_StatPartySlot].absorbedElements & (1 << i);
             break;
         }
-        SysMenuDrawSingleLetter(x + 106 + i * 14, y + row * 16, active ? 7 : 0,
+        SysMenuDrawSingleLetter(x + 106 + i * 14, y + row * 16, active ? TEXT_WHITE : TEXT_GREY,
                                 (letters[i * 2 + 1] << 8) | letters[i * 2]);
     }
 }
@@ -160,7 +165,7 @@ static void DrawElementPage(s32 x, s32 y) {
     DrawStatusRow(x, y + 68, 0);
     DrawStatusRow(x, y + 68, 1);
     setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x3E, &rect);
+    SysMenuSetDrawMode(0, 1, FONT_TPAGE(FONT_TPAGE_X), &rect);
     SysMenuDraw8widthFont(x, y + 4, g_StatElementLabels[0], TEXT_CYAN);
     SysMenuDraw8widthFont(x + 48, y + 4, g_StatElementLabels[2], TEXT_CYAN);
     SysMenuDraw8widthFont(x + 48, y + 20, g_StatElementLabels[4], TEXT_CYAN);
@@ -275,9 +280,9 @@ static void DrawLimitAndExp(s32 frame) {
         b = 80;
     }
     SysMenuDrawProgressBar(253, 51, Savemap.party[k].limit_charge * LEVEL_BAR_WIDTH / 256, 6, r, g, b);
-    SysMenuDrawString(148, 11, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_EXP, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDrawString(148, 11, SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_EXP, KERNEL_NAME), TEXT_WHITE);
 #ifdef STAT_SEPARATE_PAGES
-    SysMenuDrawString(148, 36, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDrawString(148, 36, SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME), TEXT_WHITE);
     SysMenuDrawString(148, 48, g_StatLimitLevelLabels[0], TEXT_WHITE);
 #endif
     SysMenuDrawProgressBar(206, 27, Savemap.party[id].level_progress_bar, 6, 128, 32, 32);
@@ -287,7 +292,8 @@ static void DrawLimitAndExp(s32 frame) {
     SysMenuDrawDigitsWithoutLeadingZeroes(196, 13, Savemap.party[id].exp, 10, TEXT_WHITE);
     SysMenuDrawDigitsWithoutLeadingZeroes(236, 38, Savemap.party[id].exp_to_next_level, 10, TEXT_WHITE);
 #ifndef STAT_SEPARATE_PAGES
-    SysMenuDraw8widthFont(148, 38, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDraw8widthFont(148, 38,
+                          SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME), TEXT_WHITE);
     SysMenuDraw8widthFont(148, 50, g_StatLimitLevelLabels[0], TEXT_WHITE);
 #endif
     SysMenuDrawDigitsWithoutLeadingZeroes(LIMIT_LEVEL_X, 50, Savemap.party[id].limit_level, 1, TEXT_WHITE);
@@ -319,14 +325,14 @@ static void DrawCommands(s32 x, s32 y) {
         columnX = x + offset;
         for (; j < 4; j++) {
             id = chr->commandMenu[j + i * 4].id;
-            if (id != 0xFF) {
+            if (id != CMD_NONE) {
                 indent = columns < 2 ? 0 : mask & 8;
 #ifdef STAT_SEPARATE_PAGES
                 SysMenuDrawString(columnX + indent, y + j * 12 + 5,
-                                  SysKernGetString(KERNEL_TEXT_COMMAND, id, KERNEL_NAME), TEXT_WHITE);
+                                  SysKernGetString(STRING_COMMAND, id, KERNEL_NAME), TEXT_WHITE);
 #else
                 SysMenuDraw8widthFont(columnX + indent, y + j * 12 + 7,
-                                      SysKernGetString(KERNEL_TEXT_COMMAND, id, KERNEL_NAME), TEXT_WHITE);
+                                      SysKernGetString(STRING_COMMAND, id, KERNEL_NAME), TEXT_WHITE);
 #endif
             }
         }
@@ -388,7 +394,7 @@ void STATMENU_Main(s32 frame) {
             g_StatPage = 1;
         } else if (g_Pad0KeysRepeat & PAD_CROSS) {
             PlaySfx(SFX_MENU_BACK);
-            SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, 0);
+            SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, YAMA_NONE);
             SysMenuLoadMenuFileById(YAMA_NONE);
         }
         break;
@@ -399,7 +405,7 @@ void STATMENU_Main(s32 frame) {
             g_StatPage = 2;
         } else if (g_Pad0KeysRepeat & PAD_CROSS) {
             PlaySfx(SFX_MENU_BACK);
-            SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, 0);
+            SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, YAMA_NONE);
             SysMenuLoadMenuFileById(YAMA_NONE);
         }
         break;
@@ -410,7 +416,7 @@ void STATMENU_Main(s32 frame) {
             g_StatPage = 0;
         } else if (g_Pad0KeysRepeat & PAD_CROSS) {
             PlaySfx(SFX_MENU_BACK);
-            SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, 0);
+            SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, YAMA_NONE);
             SysMenuLoadMenuFileById(YAMA_NONE);
         }
         break;

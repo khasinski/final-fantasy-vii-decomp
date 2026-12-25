@@ -14,13 +14,13 @@
 #else
 #define FORM_TITLE_X 294
 #endif
-// Position the experience labels relative to the 32-pixel text field.
+// x of an experience label: the labels end at the same place
 #ifdef RETAIL_PAL_DE
-#define FORM_LABEL_POSITION(box, width) ((box) + 242 - (width))
+#define FORM_LABEL_POSITION(base, width) ((base) + 242 - (width))
 #elif defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES)
-#define FORM_LABEL_POSITION(box, width) ((box) - (width) + 244)
+#define FORM_LABEL_POSITION(base, width) ((base) - (width) + 244)
 #else
-#define FORM_LABEL_POSITION(box, width) ((box) + 214 - (width))
+#define FORM_LABEL_POSITION(base, width) ((base) + 214 - (width))
 #endif
 #include "../../PREVIEWS/overlays/formmenu/formmenu.c"
 #endif

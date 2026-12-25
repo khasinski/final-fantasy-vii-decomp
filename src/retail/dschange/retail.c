@@ -27,23 +27,20 @@
 #define SIZE_MOVIE_DISK3_LZS SIZE_MOVIE_S_DISK3_LZS
 #endif
 
-// Disc 1 MOVIE sectors. The sound starts immediately after the compressed image.
-#ifdef RETAIL_JP
-#define LBA_MOVIE_OVER 127000
-#else
-#define LBA_MOVIE_OVER 128000
+#if defined(RETAIL_PAL_DE)
+#define GAMEOVER_PICTURE DISC_FILE_SECTORS(MOVIE_G_OVER_LZS)
+#elif defined(RETAIL_PAL_FR)
+#define GAMEOVER_PICTURE DISC_FILE_SECTORS(MOVIE_F_OVER_LZS)
+#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#define GAMEOVER_PICTURE DISC_FILE_SECTORS(MOVIE_S_OVER_LZS)
 #endif
-
-#if defined(RETAIL_PAL_FR)
-#define GAMEOVER_SIZE 0x33800
-#elif defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
-#define GAMEOVER_SIZE 0x32800
-#endif
-#ifdef GAMEOVER_SIZE
+#ifdef GAMEOVER_PICTURE
 #define DSCHANGE_LOCALIZED
+#else
+#define GAMEOVER_PICTURE DISC_FILE_SECTORS(MOVIE_OVER_LZS)
 #endif
+#define GAMEOVER_MUSIC DISC_FILE_SECTORS(MOVIE_OVER2_SND)
 #if defined(DSCHANGE_LOCALIZED) || defined(RETAIL_PAL)
 #define DSCHANGE_PAL
 #endif
-#define LBA_MOVIE_OVER2 (LBA_MOVIE_OVER + GAMEOVER_SIZE / 0x800)
 #include "../../PREVIEWS/overlays/dschange/dschange.c"

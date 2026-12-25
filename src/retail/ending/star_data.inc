@@ -1,4 +1,5 @@
 #define NUM_STARS 256
+#define STAR_OT_SIZE 256 // the 16 bit screen z / 256
 
 static SVECTOR g_endingStarVerts[] = {{0, 0, 0, 0}, {0, 0, -512, 0}, {0, 0, 0, 0}};
 static u32 g_endingStarBuf = 0;
@@ -12,7 +13,7 @@ static EndingBody g_endingStars[NUM_STARS];
 static LINE_G2 g_endingStarLines[2][NUM_STARS];
 static VECTOR g_endingCamUp;
 static SVECTOR g_endingCamTarget;
-static OT_TYPE g_endingStarOT[2][NUM_STARS];
+static OT_TYPE g_endingStarOT[2][STAR_OT_SIZE];
 
 static void EndingObjInit(EndingObj* parent, EndingObj* child);
 static s32 EndingObjUpdateMatrixYXZ(EndingObj* obj);

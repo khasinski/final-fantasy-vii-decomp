@@ -1,5 +1,5 @@
 /* Names only the C of this module uses (linker addresses). */
-g_MenuLocationFlags = 0x80062DBC;
+g_MenuLockedMask = 0x80062DBC;
 Savemap = 0x8009C720;
 g_LimitManualOwner = 0x801D3F64;
 g_ItemMenuWidgets = 0x801D3FC4;
