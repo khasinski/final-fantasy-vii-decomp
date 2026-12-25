@@ -158,8 +158,8 @@ static inline s16 CondorFindPrey(CondorUnit* unit, CondorHit* list, s16 count) {
 s16 CondorFindTarget(CondorUnit* unit) {
     s16 hit;
     s16 best;
+    s32 place;
     s32 path;
-    s32 pos;
 
     switch (unit->targeting) {
     case CONDOR_TARGET_CLOSEST:
@@ -198,12 +198,12 @@ s16 CondorFindTarget(CondorUnit* unit) {
             unit->target = CONDOR_NO_UNIT;
             unit->opponent = CONDOR_NO_UNIT;
             unit->targeting = 0;
-            path = CONDOR_PATH_PLACE(10, 2);
-            pos = unit->pathPos >> 8;
-            if ((pos & 0xF) == 6) {
-                path = CONDOR_PATH_PLACE(2, 2);
+            place = CONDOR_PATH_PLACE(10, 2);
+            path = unit->pathPos >> 8;
+            if ((path & 0xF) == 6) {
+                place = CONDOR_PATH_PLACE(2, 2);
             }
-            unit->pathPos = path;
+            unit->pathPos = place;
             CondorAdvancePath(unit);
             hit = -1;
             break;
@@ -524,8 +524,8 @@ static inline void CondorShowThrow(CondorUnit* unit) {
     CondorResetUnitAnim(unit);
 }
 
-// Throws at the target again if it can still be reached. The result is 1 if it did.
-s16 CondorShootAgain(CondorUnit* unit) {
+// Throws at the target of the unit if it can be reached. The result is 1 if it did.
+s16 CondorShootTarget(CondorUnit* unit) {
     s16 i;
 
     CondorFindInRange(unit);
@@ -578,7 +578,7 @@ s16 CondorUpdateShooting(CondorUnit* unit) {
     } else if (unit->target != CONDOR_NO_UNIT) {
         if (unit->waitTimer != 0) {
             unit->waitTimer--;
-        } else if (CondorShootAgain(unit) != 0) {
+        } else if (CondorShootTarget(unit) != 0) {
             busy = 1;
         } else {
             unit->targetX = g_CondorUnits[unit->target].pos.vx;
@@ -602,7 +602,7 @@ void CondorUpdateShooterUnit(CondorUnit* unit) {
     CondorMoveSoldier(unit);
 }
 
-// Heals the units that it stands next to, if they are the ones it was sent to.
+// Heals the unit that it was sent to when it stands next to it.
 void CondorHealTarget(CondorUnit* unit) {
     s16 i;
     s16 healed;

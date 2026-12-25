@@ -19,7 +19,7 @@ static inline void CondorShowNotice(s32 kind, s16 text, s16 index) {
     g_CondorNextCurUnit = index;
     g_CondorUploadTextId = text;
     CondorUploadName(g_CondorUnits[index].type, index);
-#ifndef RETAIL_JP // the first version keeps the cursor where it was
+#ifndef RETAIL_JP // the first version leaves the finger of the menu where it was
     g_CondorMenuCursor = 0;
     g_CondorMenuLeft = -8;
     g_CondorFingerX = -8;

@@ -2,11 +2,11 @@
 #include "condor.h"
 
 // The last place of the camera, the upper left corner of what the screen shows of the map.
-#define CONDOR_CAM_MAX_X 192
-#define CONDOR_CAM_MAX_Y 804
+#define CONDOR_CAM_MAX_X (CONDOR_MAP_WIDTH - CONDOR_SCREEN_WIDTH)
+#define CONDOR_CAM_MAX_Y (CONDOR_MAP_HEIGHT - 220) // only 220 lines of the screen are drawn
 
 // The last place of a point on the screen.
-#define CONDOR_SCREEN_MAX_X 320
+#define CONDOR_SCREEN_MAX_X CONDOR_SCREEN_WIDTH
 #define CONDOR_SCREEN_MAX_Y 204
 
 // Moves the goal while the player picks it and on the way back from it, otherwise the cursor.
