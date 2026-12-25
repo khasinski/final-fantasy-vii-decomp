@@ -173,7 +173,7 @@ void SubDrawMarkers(void) {
     LINE_F3* last;
     u32 state;
     s32 xy;
-    s32 color;
+    s32 color; // first the Z coordinate of the enemy
     s32 flag;
     s16 x;
     s16 y;
@@ -208,7 +208,7 @@ void SubDrawMarkers(void) {
                 case SUB_LOCK_FOUND:
                     color = SUB_CODE_LINE_F3 | 0x00FF00;
                     break;
-                case 0:
+                case 0: // never here, but without it the code differs
                     break;
             }
 #else
