@@ -344,6 +344,7 @@ s32 FieldCalcEaseInOut(s32 start, s32 target, s32 duration, s32 step) {
     u8 angle;
     s32 delta;
 
+    // from half a turn to a full one
     angle = (step << 12) / duration / 32 + FULL_TURN / 2;
     delta = target - start;
     start += (FieldEntityGetDirVectorY(angle) + 4096) * delta / 8192;
@@ -422,13 +423,6 @@ void FieldBGScrollInit(void) {
             g_FieldState.cameraScrollState = SCRLST_ACTIVE;
             break;
         case SCRL_TO_ENTITY_LINEAR:
-            g_CameraScrollEnabled = 1;
-            g_CameraScrollNumSteps = g_FieldState.cameraScrollNumSteps;
-            g_CameraScrollCurrentStep = 0;
-            g_CameraScrollStartX = g_CameraScrollX;
-            g_CameraScrollStartY = g_CameraScrollY;
-            g_FieldState.cameraScrollState = SCRLST_ACTIVE;
-            break;
         case SCRL_TO_ENTITY_SMOOTH:
             g_CameraScrollEnabled = 1;
             g_CameraScrollNumSteps = g_FieldState.cameraScrollNumSteps;
@@ -444,15 +438,6 @@ void FieldBGScrollInit(void) {
             g_FieldState.cameraScrollState = SCRLST_DONE;
             break;
         case SCRL_TO_COORDS_LINEAR:
-            g_CameraScrollEnabled = 1;
-            g_CameraScrollNumSteps = g_FieldState.cameraScrollNumSteps;
-            g_CameraScrollCurrentStep = 0;
-            g_CameraScrollStartX = g_CameraScrollX;
-            g_CameraScrollStartY = g_CameraScrollY;
-            g_CameraScrollTargetX = g_FieldState.cameraScrollTargetX;
-            g_CameraScrollTargetY = g_FieldState.cameraScrollTargetY;
-            g_FieldState.cameraScrollState = SCRLST_ACTIVE;
-            break;
         case SCRL_TO_COORDS_SMOOTH:
             g_CameraScrollEnabled = 1;
             g_CameraScrollNumSteps = g_FieldState.cameraScrollNumSteps;

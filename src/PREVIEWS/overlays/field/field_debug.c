@@ -43,7 +43,7 @@ s16 g_FieldDebugRChars;
 s16 g_FieldDebugRLines;
 s16 g_FieldDebugRTiles;
 s16 g_FieldDebugRDm;
-u32 g_FieldDebugOt[2][NUM_DEBUG_PAGES + 1];
+OT_TYPE g_FieldDebugOt[2][NUM_DEBUG_PAGES + 1];
 u16 g_FieldDebugCluts[8];
 s16 g_FieldDebugTransp; // background of the pages: 1 = semi-transparent, 2 = opaque, 0 and 3 = none
 

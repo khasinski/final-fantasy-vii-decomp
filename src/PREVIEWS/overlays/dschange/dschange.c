@@ -70,14 +70,14 @@ s32 diskchange_pics[(NUM_DISKS + NUM_HINTS) * 2] = {
 s32 db_index;
 DRAWENV db_drawenv[2];
 DISPENV db_dispenv[2];
-DISPENV* cdb_dispenv;
+DISPENV* cdb_dispenv; // only written, like the next one
 DRAWENV* cdb_drawenv;
 u32 pad0_released;
 u32 pad1_released;
 u32 pad0_raw;
-u32 pad1_raw;
+u32 pad1_raw; // only written
 u32 pad0_pressed;
-u32 pad1_pressed;
+u32 pad1_pressed; // only written
 OT_TYPE db_ot[2];
 TILE db_fadeTile[2];
 DR_MODE db_drMode[2];
@@ -121,8 +121,8 @@ static inline void DsChangeInitGraph(s32 h) {
         VSync(0);
     }
     if (res != 0) {
-        do {
-        } while (IsIdleGPU(1) != 0);
+        while (IsIdleGPU(1) != 0) {
+        }
     }
     ResetGraph(1);
     SetDefDrawEnv(&db_drawenv[0], 0, 0, SCREEN_WIDTH, h);
@@ -153,15 +153,15 @@ static inline void DsChangeInitGraph(s32 h) {
 }
 
 // Sends the lines of one field from top to bottom. initialY is overwritten at once; for the French and Spanish disk
-// picture it is not top.
-#define LOAD_FIELD(buffer, initialY, top, bottom) \
-    src = (u8*)(field * IMAGE_STRIDE(PIC_WIDTH) + (buffer)); \
-    setRECT(&rect, PIC_X, initialY, PIC_WIDTH, 1); \
+// picture and for the game over picture of the German, French and Spanish release it is not top.
+#define LOAD_FIELD(buffer, x, initialY, width, top, bottom) \
+    src = (u8*)(field * IMAGE_STRIDE(width) + (buffer)); \
+    setRECT(&rect, x, initialY, width, 1); \
     rect.y = field + (top); \
     while (rect.y < (bottom)) { \
         LoadImage(&rect, (u_long*)src); \
         rect.y += 2; \
-        src += 2 * IMAGE_STRIDE(PIC_WIDTH); \
+        src += 2 * IMAGE_STRIDE(width); \
     }
 
 // Shows the "insert disk" picture until the lid has been opened and closed or a
@@ -200,22 +200,18 @@ s32 DSCHANGE_WaitDiskLoop(s32 diskNo) {
             buf = DsChangeStartFrame();
             field = GetODE() ^ 1;
 #ifdef DSCHANGE_LOCALIZED
-            LOAD_FIELD(HINT_BUFFER, HINT_Y, HINT_Y, HINT_END_Y);
-            LOAD_FIELD(IMAGE_BUFFER, 330, DISK_Y, DISK_END_Y);
+            LOAD_FIELD(HINT_BUFFER, PIC_X, HINT_Y, PIC_WIDTH, HINT_Y, HINT_END_Y);
+            LOAD_FIELD(IMAGE_BUFFER, PIC_X, 330, PIC_WIDTH, DISK_Y, DISK_END_Y);
 #else
-            LOAD_FIELD(IMAGE_BUFFER, DISK_Y, DISK_Y, DISK_END_Y);
-            LOAD_FIELD(HINT_BUFFER, HINT_Y, HINT_Y, HINT_END_Y);
+            LOAD_FIELD(IMAGE_BUFFER, PIC_X, DISK_Y, PIC_WIDTH, DISK_Y, DISK_END_Y);
+            LOAD_FIELD(HINT_BUFFER, PIC_X, HINT_Y, PIC_WIDTH, HINT_Y, HINT_END_Y);
 #endif
             ClearOTagR(&db_ot[buf], 1);
             SetTile(&db_fadeTile[buf]);
             SetSemiTrans(&db_fadeTile[buf], 1);
-            (&db_fadeTile[buf])->r0 = fade;
-            (&db_fadeTile[buf])->g0 = fade;
-            (&db_fadeTile[buf])->b0 = fade;
-            (&db_fadeTile[buf])->x0 = PIC_X;
-            (&db_fadeTile[buf])->y0 = HINT_Y;
-            (&db_fadeTile[buf])->w = PIC_WIDTH;
-            (&db_fadeTile[buf])->h = SCREEN_HEIGHT - HINT_Y;
+            setRGB0(&db_fadeTile[buf], fade, fade, fade);
+            setXY0(&db_fadeTile[buf], PIC_X, HINT_Y);
+            setWH(&db_fadeTile[buf], PIC_WIDTH, SCREEN_HEIGHT - HINT_Y);
             AddPrim(&db_ot[buf], &db_fadeTile[buf]);
             SetDrawMode(&db_drMode[buf], 0, 0, GetTPage(2, 2, 0, 0), NULL);
             AddPrim(&db_ot[buf], &db_drMode[buf]);
@@ -254,13 +250,9 @@ s32 DSCHANGE_WaitDiskLoop(s32 diskNo) {
             ClearOTagR(&db_ot[buf], 1);
             SetTile(&db_fadeTile[buf]);
             SetSemiTrans(&db_fadeTile[buf], 1);
-            (&db_fadeTile[buf])->r0 = 8;
-            (&db_fadeTile[buf])->g0 = 8;
-            (&db_fadeTile[buf])->b0 = 8;
-            (&db_fadeTile[buf])->x0 = 0;
-            (&db_fadeTile[buf])->y0 = 0;
-            (&db_fadeTile[buf])->w = SCREEN_WIDTH;
-            (&db_fadeTile[buf])->h = SCREEN_HEIGHT;
+            setRGB0(&db_fadeTile[buf], 8, 8, 8);
+            setXY0(&db_fadeTile[buf], 0, 0);
+            setWH(&db_fadeTile[buf], SCREEN_WIDTH, SCREEN_HEIGHT);
             AddPrim(&db_ot[buf], &db_fadeTile[buf]);
             SetDrawMode(&db_drMode[buf], 0, 0, GetTPage(2, 2, 0, 0), NULL);
             AddPrim(&db_ot[buf], &db_drMode[buf]);
@@ -306,24 +298,13 @@ void DSCHANGE_GameOver(void) {
     for (fade = 255; fade >= 0; fade -= FADE_STEP) {
         buf = DsChangeStartFrame();
         field = GetODE() ^ 1;
-        src = (u8*)(field * IMAGE_STRIDE(GAMEOVER_WIDTH) + IMAGE_BUFFER);
-        setRECT(&rect, GAMEOVER_X, GAMEOVER_RECT_Y, GAMEOVER_WIDTH, 1);
-        rect.y = field + GAMEOVER_Y;
-        while (rect.y < GAMEOVER_END_Y) {
-            LoadImage(&rect, (u_long*)src);
-            rect.y += 2;
-            src += 2 * IMAGE_STRIDE(GAMEOVER_WIDTH);
-        }
+        LOAD_FIELD(IMAGE_BUFFER, GAMEOVER_X, GAMEOVER_RECT_Y, GAMEOVER_WIDTH, GAMEOVER_Y, GAMEOVER_END_Y);
         ClearOTagR(&db_ot[buf], 1);
         SetTile(&db_fadeTile[buf]);
         SetSemiTrans(&db_fadeTile[buf], 1);
-        (&db_fadeTile[buf])->r0 = fade;
-        (&db_fadeTile[buf])->g0 = fade;
-        (&db_fadeTile[buf])->b0 = fade;
-        (&db_fadeTile[buf])->x0 = GAMEOVER_X;
-        (&db_fadeTile[buf])->y0 = GAMEOVER_Y;
-        (&db_fadeTile[buf])->w = GAMEOVER_WIDTH;
-        (&db_fadeTile[buf])->h = GAMEOVER_FADE_HEIGHT;
+        setRGB0(&db_fadeTile[buf], fade, fade, fade);
+        setXY0(&db_fadeTile[buf], GAMEOVER_X, GAMEOVER_Y);
+        setWH(&db_fadeTile[buf], GAMEOVER_WIDTH, GAMEOVER_FADE_HEIGHT);
         AddPrim(&db_ot[buf], &db_fadeTile[buf]);
         SetDrawMode(&db_drMode[buf], 0, 0, GetTPage(2, 2, 0, 0), NULL);
         AddPrim(&db_ot[buf], &db_drMode[buf]);
@@ -345,13 +326,9 @@ void DSCHANGE_GameOver(void) {
         ClearOTagR(&db_ot[buf], 1);
         SetTile(&db_fadeTile[buf]);
         SetSemiTrans(&db_fadeTile[buf], 1);
-        (&db_fadeTile[buf])->r0 = 8;
-        (&db_fadeTile[buf])->g0 = 8;
-        (&db_fadeTile[buf])->b0 = 8;
-        (&db_fadeTile[buf])->x0 = 0;
-        (&db_fadeTile[buf])->y0 = 0;
-        (&db_fadeTile[buf])->w = SCREEN_WIDTH;
-        (&db_fadeTile[buf])->h = SCREEN_HEIGHT;
+        setRGB0(&db_fadeTile[buf], 8, 8, 8);
+        setXY0(&db_fadeTile[buf], 0, 0);
+        setWH(&db_fadeTile[buf], SCREEN_WIDTH, SCREEN_HEIGHT);
         AddPrim(&db_ot[buf], &db_fadeTile[buf]);
         SetDrawMode(&db_drMode[buf], 0, 0, GetTPage(2, 2, 0, 0), NULL);
         AddPrim(&db_ot[buf], &db_drMode[buf]);
