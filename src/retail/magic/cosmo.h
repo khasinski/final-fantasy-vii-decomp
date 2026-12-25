@@ -15,6 +15,8 @@ typedef struct {
     s16 caster; // never read
 } MagicCosmoEffect;
 
+#define STREAK_STEPS 10 // of a streak from its start to the middle of the orb
+
 extern MagicCosmoEffect g_BattleEffectSlots[];
 extern MagicCosmoEffect g_BattleDetachedSlots[];
 extern MATRIX g_MagicBurstBasis;

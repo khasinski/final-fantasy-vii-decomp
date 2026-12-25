@@ -70,9 +70,9 @@ void MagicDrawCharge(void) {
             child->pos.vx = effect->pos.vx + from.vx;
             child->pos.vy = effect->pos.vy + from.vy;
             child->pos.vz = effect->pos.vz + from.vz;
-            child->velocity.vx = -from.vx / 10;
-            child->velocity.vy = -from.vy / 10;
-            child->velocity.vz = -from.vz / 10;
+            child->velocity.vx = -from.vx / STREAK_STEPS;
+            child->velocity.vy = -from.vy / STREAK_STEPS;
+            child->velocity.vz = -from.vz / STREAK_STEPS;
         }
         if (effect->frame < SHRINK_FRAME) {
             g_MagicOrbScale += 64;

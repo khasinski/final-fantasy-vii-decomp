@@ -168,7 +168,7 @@ void MagicUpdateBolt(void) {
     i = missile->read;
     work->to = missile->trail[i];
     work->from = work->to;
-    work->base = work->color = 0x10;
+    work->base.word = work->color.word = 0x10;
     work->from.vx -= 100;
     work->from.vy -= 100;
     work->from.vz -= 100;

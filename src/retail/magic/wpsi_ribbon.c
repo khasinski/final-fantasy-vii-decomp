@@ -50,7 +50,7 @@ void MagicDrawTrail(void) {
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     SetFarColor(style->farColor.r, style->farColor.g, style->farColor.b);
-    work->color = work->faded = PRIM_WORD(style->color);
+    work->color.word = work->faded.word = PRIM_WORD(style->color);
     angle = effect->frame * style->spin + style->angle;
     work->height = style->height;
     work->width = style->width;

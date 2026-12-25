@@ -157,7 +157,7 @@ void MagicDrawStreak(void) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
-        if (++effect->frame == 9) {
+        if (++effect->frame == STREAK_STEPS - 1) {
             child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawGlint)];
             child->pos.vx = effect->pos.vx;
             child->pos.vy = effect->pos.vy;

@@ -133,7 +133,7 @@ void MagicUpdateTsurara(void) {
 void MagicSpawnTsurara(s32 target, s32 caster) {
     MagicTsuraraEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateTsurara)];
 
-    BattleGetPartPosition(caster, FIRST_BONE(caster), &effect->pos);
+    BattleGetPartPosition(caster, FIRST_BONE(caster), &effect->pos); // nothing reads it
     BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
 }

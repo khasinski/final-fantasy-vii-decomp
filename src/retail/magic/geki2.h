@@ -6,7 +6,7 @@
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos;
+    SVECTOR pos;      // of MagicUpdateQuake: where the caster is, not read
     SVECTOR velocity; // of MagicUpdateQuake: the centre of the targets, not read
     s16 angle;
     s16 kind;

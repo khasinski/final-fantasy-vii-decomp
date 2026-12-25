@@ -39,9 +39,9 @@ typedef struct {
     s32 points[2]; // SXY
     s32 lastPoints[2];
     s32 lastDepth;
-    s32 color; // this and the next two: a CVECTOR as one word
-    s32 faded;
-    s32 lastFaded;
+    ColorWord color;
+    ColorWord faded;
+    ColorWord lastFaded;
     s32 height;
     s32 pad64;
     s32 width;

@@ -87,15 +87,7 @@ void MagicUpdateBlasts(void) {
         rotation.vx = 0;                                                                                               \
         rotation.vy = effect->u.model.yaw;                                                                             \
         rotation.vz = 0;                                                                                               \
-        RotMatrix(&rotation, &matrix);                                                                                 \
-        matrix.t[0] = effect->pos.vx;                                                                                  \
-        matrix.t[1] = effect->pos.vy;                                                                                  \
-        matrix.t[2] = effect->pos.vz;                                                                                  \
-        scale.vx = scale.vy = scale.vz = effect->size;                                                                 \
-        ScaleMatrix(&matrix, &scale);                                                                                  \
-        CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);                                                            \
-        SetRotMatrix(&matrix);                                                                                         \
-        SetTransMatrix(&matrix);                                                                                       \
+        PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);                                               \
         SET_MODEL_DESC(SCRATCH_MODEL, blastModel, MODEL_SEMI_TRANS, 128, BLEND_ADD, 0);                                \
         if (effect->frame >= 8) {                                                                                      \
             SCRATCH_MODEL->color = 128 - (effect->frame - 8) * 16;                                                     \

@@ -34,15 +34,7 @@ extern s32 g_MagicTargets;
     rotation.vx = effect->angleX;                                                                                      \
     rotation.vy = effect->angleY;                                                                                      \
     rotation.vz = effect->angleZ;                                                                                      \
-    RotMatrix(&rotation, &matrix);                                                                                     \
-    matrix.t[0] = effect->pos.vx;                                                                                      \
-    matrix.t[1] = effect->pos.vy;                                                                                      \
-    matrix.t[2] = effect->pos.vz;                                                                                      \
-    scale.vx = scale.vy = scale.vz = effect->scale;                                                                    \
-    ScaleMatrix(&matrix, &scale);                                                                                      \
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);                                                                \
-    SetRotMatrix(&matrix);                                                                                             \
-    SetTransMatrix(&matrix);                                                                                           \
+    PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->scale);                                                  \
     model = SCRATCH_MODEL;                                                                                             \
     SET_MODEL_DESC(model, g_MagicPyramid, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);                                       \
     if (effect->frame >= FADE_START) {                                                                                 \

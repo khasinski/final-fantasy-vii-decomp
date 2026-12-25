@@ -10,13 +10,13 @@ void MagicAddTube(MagicTubeWork* work, s32 step, s32 steps, s32 reverse) {
     s32 i;
 
     if (reverse) {
-        near = work->lastColor;
-        far = work->color;
+        near = work->lastColor.word;
+        far = work->color.word;
     } else {
         SetFarColor(0x68, 0x28, 0x28);
-        DpqColor((CVECTOR*)&work->base, (0x1000 / steps) * step, (CVECTOR*)&work->color);
-        near = work->color;
-        far = work->lastColor;
+        DpqColor(&work->base.rgb, (0x1000 / steps) * step, &work->color.rgb);
+        near = work->color.word;
+        far = work->lastColor.word;
     }
     otz = (work->lastOtz + work->otz) >> 3;
     poly = g_MagicPrimBuffer;

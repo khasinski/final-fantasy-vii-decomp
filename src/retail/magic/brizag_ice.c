@@ -20,15 +20,7 @@ extern MagicIceEffect g_BattleEffectSlots[];
     angles.vx = 0;                                                                                                     \
     angles.vy = 0;                                                                                                     \
     angles.vz = 0;                                                                                                     \
-    RotMatrix(&angles, &matrix);                                                                                       \
-    matrix.t[0] = effect->pos.vx;                                                                                      \
-    matrix.t[1] = effect->pos.vy;                                                                                      \
-    matrix.t[2] = effect->pos.vz;                                                                                      \
-    scale.vx = scale.vy = scale.vz = effect->scale;                                                                    \
-    ScaleMatrix(&matrix, &scale);                                                                                      \
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);                                                                \
-    SetRotMatrix(&matrix);                                                                                             \
-    SetTransMatrix(&matrix)
+    PLACE_MODEL(angles, matrix, scale, effect->pos, effect->scale)
 
 #define DRAW_WHOLE_ICE(level)                                                                                          \
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicIce, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, level, BLEND_ADD, 0);                \
