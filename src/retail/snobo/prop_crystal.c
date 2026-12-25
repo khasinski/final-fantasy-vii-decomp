@@ -9,7 +9,7 @@ typedef struct {
     SnowWork work;
 } SnowCrystalWork;
 
-#define SNOW_CRYSTAL_WORK ((SnowCrystalWork*)((u8*)SNOW_SCRATCH + 0x98))
+#define SNOW_CRYSTAL_WORK ((SnowCrystalWork*)0x1F800098)
 
 void SnowPropCrystalFly(SnowProp* prop);
 void SnowPropCrystalFade(SnowProp* prop);
