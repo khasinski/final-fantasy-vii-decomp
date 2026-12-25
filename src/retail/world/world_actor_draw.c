@@ -145,7 +145,7 @@ void WorldActorDraw(WorldActor* actor) {
         if (x >= WORLD_WIDTH / 2) {
             x = WORLD_WIDTH - x;
         }
-        offset = DISTANCE(actor->pos.vz, actor->previous.vz);
+        offset = DISTANCE(actor->pos.vz, actor->previous.vz); // along z; with z itself the code differs
         if (offset >= WORLD_HEIGHT / 2) {
             offset = WORLD_HEIGHT - offset;
         }
@@ -256,7 +256,7 @@ void WorldActorDraw(WorldActor* actor) {
         }
     }
     shadow = &actor->shadow[WmGetCurrRenderBufferId()];
-    rotation.vx = rotation.vz = 0;
+    rotation.vx = rotation.vz = 0; // from here on the way from the actor to its shadow
     if (actor->model == MODEL_HIGHWIND) {
         rotation.vx = -10;
         rotation.vz = 80;

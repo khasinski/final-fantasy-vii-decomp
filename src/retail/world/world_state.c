@@ -1,9 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
+#include <libetc.h>
 
 void CopyAreaName(s16 area);
 void WmSyncPartyAndPcModel(void);
 void WmWriteSavemap(void);
+void SysMenuLoadParty(void);
+void SysMenuLoadPartyLimits(void);
+s32 SysMenuShow(u8* tutorial);
+int BreakDraw(void);
+int IsIdleGPU(int max_count);
 
 void WorldUpdateParty(void) {
     if (g_PartyUpdatedByFieldScript == 1) {
@@ -68,7 +74,7 @@ void WmUpdateWorldState(void) {
             WmAddMutexPriority(LOADS_PARTY);
             WorldUpdateParty();
             WorldStopDrawing();
-            SysMenuShow(0);
+            SysMenuShow(NULL);
             WmRemoveMutexPriority(LOADS_PARTY);
             WorldSetInputOn(1, INPUT_OFF_MENU);
             WmSyncPartyAndPcModel();

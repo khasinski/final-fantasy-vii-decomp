@@ -8291,7 +8291,7 @@
         "rsin": "0x80039824"
       }
     },
-    "src/retail/world/world_sky.c": {
+    "src/retail/world/world_palette.c": {
       "size": 684,
       "addresses": {
         ".text": "0x800b01cc",
@@ -9589,7 +9589,7 @@
         "WorldCameraFollow": "0x800a6988",
         "WorldEncounterDelay": "0x800b7a90",
         "WorldGetBoarding": "0x800a3698",
-        "WorldIsBeforeAirship": "0x800b7094",
+        "WorldIsBeforeHighwindMusic": "0x800b7094",
         "WorldIsInputOn": "0x800a21a0",
         "WorldIsPlayerOnChocobo": "0x800a9234",
         "WmUiMapRestoreMode": "0x800bc888",

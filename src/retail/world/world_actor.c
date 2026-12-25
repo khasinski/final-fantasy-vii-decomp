@@ -39,6 +39,7 @@ u8* WmReserveMapBuffer(s16 slot) {
         g_WorldFreeBlockRequests = g_WorldWaitingBlockRequests;
         g_WorldWaitingBlockRequests = NULL;
     }
+    // From here on last is the block at hand, a variable of its own gives other code
     for (last = g_WorldWaitingBlocks; last != NULL; last = last->next) {
         previous = last;
     }

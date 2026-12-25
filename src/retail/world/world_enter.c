@@ -27,7 +27,7 @@ s16 WmGetPcEntityTotalRot(void);
 void WorldPlayerFree(void);
 void WorldPlayerRemoveRider(void);
 void WmSetCollidingActorAsActiveEntity(void);
-s32 WorldIsBeforeAirship(void);
+s32 WorldIsBeforeHighwindMusic(void);
 void WmGetPos2FromActiveEntity(VECTOR* position);
 void WorldEncounterDelay(void);
 void WmScriptDisableForPcEntity(s32 disabled);
@@ -115,7 +115,7 @@ void WorldPlayerBoard(void) {
             WorldSetBoarding(1);
             WorldEffectStartGrowing();
             if (WmGetCurrentMusicTrack() < FIRST_LATE_TRACK) {
-                PlayMusicTrack(WorldIsBeforeAirship() ? MUSIC_OVERWORLD : MUSIC_HIGHWIND);
+                PlayMusicTrack(WorldIsBeforeHighwindMusic() ? MUSIC_OVERWORLD : MUSIC_HIGHWIND);
             }
             break;
         case MODEL_BUGGY:
