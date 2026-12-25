@@ -186,7 +186,7 @@ typedef enum {
     AFFINITY_DEATH = 0x1,
     AFFINITY_SURE_HIT = 0x2,
     AFFINITY_DOUBLE = 0x4,
-    AFFINITY_NORMAL = 0x8, // Unused?
+    AFFINITY_NORMAL = 0x8, // nothing tests it
     AFFINITY_HALF = 0x10,
     AFFINITY_NULLIFY = 0x20,
     AFFINITY_ABSORB = 0x40,
@@ -291,7 +291,7 @@ typedef struct {
     u16 pad3;
     u16 presentMask;
     u16 scriptSelfMask;
-    u16 scriptTargetMask; // targets of the action that a script queues, at first the living opponents
+    u16 scriptTargetMask; // targets of the actions a script queues: at first the living opponents, scripts can write it
     u16 scriptAllyAliveMask;
     u16 scriptAllyDeadMask;
     u16 scriptOpponentAliveMask;
@@ -305,8 +305,8 @@ typedef struct {
     u16 lastActionElements; // g_CurrentAction->elements of the last dispatched action
     u16 pad6;
     u16 sceneID;
-    u16 lastActionIndex; // g_CurrentAction->absoluteActionIndex of the last dispatched action
-    u16 setupFlags;      // BattleModeFlags
+    u16 lastActionIndex;     // g_CurrentAction->absoluteActionIndex of the last dispatched action
+    u16 setupFlags;          // BattleModeFlags
     u16 attackCategoryFlags; // BattleAttackFlags of the last action
     u16 setupParam;          // BATTLE_MODE_KEEP_ENEMY_HP: tableIndex; BATTLE_MODE_LIMIT_ONLY: frames to fill the gauge
     u16 pad7;
@@ -394,7 +394,7 @@ typedef struct {
     u8 dropItemRates[4];
     u16 dropItemIDs[4];
     u16 manipAttackIDs[3]; // for Manipulate; the first one is also the attack under Berserk or Silence
-    u16 silenceFlags; // bit 0: the AI script still runs under Silence
+    u16 silenceFlags;      // bit 0: the AI script still runs under Silence
     u16 mp;
     u16 ap;
     u16 morphItem;
@@ -767,7 +767,7 @@ typedef struct {
     s8 statMults[NUM_STAT_MULTS];
     u8 reflectsLeft; // at 0 one more reflection takes the status away
     u8 miscFlags;    // BattleUnitMiscFlags
-    u8 turnCount;    // turns this unit has finished; all multi-actions are grouped as one turn
+    u8 turnCount;    // goes on with each turn and each reaction; tells for Mime which commands were one turn
     u8 savedDeathType;
     s32 pendingHpAbsorb; // negative = gain; see BattleAddPendingAbsorb
     s32 pendingMpAbsorb;

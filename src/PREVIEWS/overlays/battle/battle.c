@@ -49,7 +49,7 @@ typedef struct {
 } BattleDoubleCommand;
 
 s32 g_BattleFocusedUnit = -1;
-u8 g_BattleTurnFlags[12] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+u8 g_BattleTurnFlags[12] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}; // unused
 u8 g_BattleTurnOrder[0x10] = {255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255};
 u8 g_BattlePartyScriptOverride[12] = {255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255};
 s32 g_BattleCmdOpcodeOffs[38];
@@ -252,7 +252,7 @@ const BattleCmdDefault g_BattleCmdDefaults[38] = {
     {ANIM_SUMMON, 0, 0}, // CMD_SUMMON
     {ANIM_USE_ITEM_ON_ENEMY, FORMULA_IDS(3, DMG_FORMULA_ITEM), 0}, // CMD_ITEM
     {ANIM_STEAL, 0, ACTION_NO_DAMAGE | ACTION_STEAL}, // CMD_STEAL
-    {ANIM_SENSE, 0, ACTION_NO_DAMAGE | ACTION_LONG_REACH | 0x400}, // CMD_SENSE
+    {ANIM_SENSE, 0, ACTION_NO_DAMAGE | ACTION_LONG_REACH | 0x400}, // CMD_SENSE; nothing tests 0x400
     {ANIM_USE_ITEM_ON_ENEMY, FORMULA_IDS(0, DMG_FORMULA_COIN), 0}, // CMD_COIN
     {ANIM_USE_ITEM_ON_ENEMY, FORMULA_IDS(0, DMG_FORMULA_THROW), 0}, // CMD_THROW
     {ANIM_MORPH, FORMULA_IDS(11, DMG_FORMULA_PHYSICAL), ACTION_MORPH}, // CMD_MORPH

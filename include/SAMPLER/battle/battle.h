@@ -323,7 +323,7 @@ typedef struct {
     u8 colorR;
     u8 colorG;
     u8 colorB;
-    u8 boneIndices[16]; // [0] root, [11] and [12] feet
+    u8 boneIndices[16]; // [0] root, [6] and [7] hands, [11] and [12] feet
 
     u8 scriptEnabled;
     u8 scriptPc;

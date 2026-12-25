@@ -903,17 +903,12 @@ s16 unitSlot;
 {
     s32 i;
     s16 entry;
-    s32 nextIdx;
-    s16* dst;
 
     for (i = 0; i < LEN(g_BattleReservedItems); i++) {
         entry = g_BattleReservedItems[i].itemId;
         if ((entry != -1) && (g_BattleReservedItems[i].unitSlot == unitSlot)) {
-            nextIdx = g_BattleIncomingItemWriteIdx + 1;
-            dst = &g_BattleIncomingItemQueue[g_BattleIncomingItemWriteIdx];
-            g_BattleIncomingItemWriteIdx = nextIdx;
-            *dst = entry;
-            g_BattleIncomingItemWriteIdx = nextIdx & (LEN(g_BattleIncomingItemQueue) - 1);
+            g_BattleIncomingItemQueue[g_BattleIncomingItemWriteIdx++] = entry;
+            g_BattleIncomingItemWriteIdx &= LEN(g_BattleIncomingItemQueue) - 1;
             g_BattleReservedItems[i].unitSlot = -1;
             g_BattleReservedItems[i].itemId = -1;
         }
