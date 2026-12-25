@@ -193,14 +193,14 @@ void CondorUpdateUnitAction(CondorUnit* unit, s32 index) {
 void CondorUpdateMeleeDuel(CondorUnit* unit, s32 index) {
     s32 other; // the number of the other one, and then the result of the blow
 
-    if (CondorOverlapAt(unit, unit->owner) != -1) {
+    if (CondorOverlapAt(unit, unit->opponent) != -1) {
         if (unit->duelStep == CONDOR_DUEL_NONE) {
-            other = g_CondorUnits[index].owner;
+            other = g_CondorUnits[index].opponent;
             if (g_CondorUnits[other].duelStep == CONDOR_DUEL_NONE) {
                 unit->duelStep = CONDOR_DUEL_START;
             }
         } else if (g_CondorSubMode == CONDOR_MODE_BATTLE) {
-            other = g_CondorUnits[index].owner;
+            other = g_CondorUnits[index].opponent;
             other = CondorDuel(index, other);
             if (other == CONDOR_DUEL_SURVIVED) {
                 unit->duelStep = CONDOR_DUEL_NONE;
@@ -209,7 +209,7 @@ void CondorUpdateMeleeDuel(CondorUnit* unit, s32 index) {
         }
     } else {
         unit->flags = CONDOR_UNIT_USED;
-        unit->owner = CONDOR_NO_UNIT;
+        unit->opponent = CONDOR_NO_UNIT;
         unit->duelStep = CONDOR_DUEL_NONE;
         unit->damage = 0;
         unit->unused2F = 0;

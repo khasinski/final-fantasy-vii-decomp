@@ -4851,7 +4851,7 @@
         "g_HighwayRoadUvEighths": "0x80110078",
         "g_HighwayRoadUvHalves": "0x8010fdc4",
         "g_HighwayScratchpad": "0x80110bb8",
-        "g_HighwaySegmentYaw": "0x801163ec",
+        "g_HighwayTrackTurnAcc": "0x801163ec",
         "g_HighwaySpriteClut": "0x80116690",
         "g_HighwaySpriteTPage": "0x800bd7f0",
         "g_HighwayTexturePage208": "0x800bd590",

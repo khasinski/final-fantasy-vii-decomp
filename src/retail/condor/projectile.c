@@ -125,7 +125,7 @@ s16 CondorUpdateProjectiles(void) {
                     unit->flags = 0;
                     unit->deadTimer = 0;
                     CondorAddExplosion(unit);
-                    owner = &g_CondorUnits[unit->owner];
+                    owner = &g_CondorUnits[unit->opponent];
                     if (owner->flags != 0 && owner->type == CONDOR_WORKER) {
                         owner->pathPos &= 0xFF & ~CONDOR_BOMB_IS_SET;
                     }
