@@ -83,7 +83,7 @@ extern s32 g_PartyLimitsPending;
 extern s16 g_MateriaMenuUnlocked;
 extern u8 g_MateriaInfoMode;
 extern u8 g_MateriaMenuVisible;
-extern u16 g_MenuLockedMask; // locked entries of the main menu, by YamadaFile - 1
+extern u16 g_MenuLockedMask; // locked entries of the main menu, by YamadaOvl - 1
 
 // The drawing functions keep only the low 16 bits of a coordinate and the low 8 of a
 // texture offset or colour; the menus hand them plain ints.
