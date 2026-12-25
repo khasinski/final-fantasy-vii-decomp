@@ -8,6 +8,7 @@
 #define SPELL_LIST_ROWS 3
 
 #define MAGIC_COLUMNS 3
+#define ENEMY_SKILL_COLUMNS 2
 
 typedef enum {
     EQUIP_STATE_SLOT, // choosing what to change
@@ -30,7 +31,7 @@ typedef enum {
     MATERIA_STATE_MAGIC = 5,     // and the spells behind them
     MATERIA_STATE_SUMMON = 6,
     MATERIA_STATE_ENEMY_SKILL = 7,
-    MATERIA_STATE_ARRANGE = 8, // sort, remove all or throw away
+    MATERIA_STATE_ARRANGE = 8, // choosing a MateriaArrangeRow
     MATERIA_STATE_DISCARD = 9, // the materia to throw away
     MATERIA_STATE_DISCARD_CONFIRM = 10,
     MATERIA_STATE_EXCHANGE = 11,  // its cursor is the one of the inventory
@@ -244,6 +245,7 @@ u8 g_MateriaBuffer[32916]; // unused in the original
 #include "../menu_sound.inc"
 #undef PlaySfx
 
+// Unused in the original.
 static void EquipStub(void) { SysMenuNop(); }
 
 #define DrawEmptySlots EquipDrawMateriaSlots
@@ -318,6 +320,7 @@ void EQIPMENU_Init(void) {
                              WRAP_NONE, WRAP_NONE, SCROLL_NONE);
 }
 
+// Unused in the original.
 static void EquipDummy(void) {}
 
 static inline s32 EquipStatColor(s32 current, s32 next) {
@@ -1162,7 +1165,7 @@ static void MateriaDrawEnemySkillList(AttackData* attacks) {
     setRECT(&rect, 0, 5, 364, 219);
     SysMenuSetDrawenv(&g_MenuDrawEnvs[g_MenuRenderBufferIndex], &rect);
     bar.visibleRows = SPELL_LIST_ROWS;
-    bar.totalRows = NUM_ENEMY_SKILLS / 2;
+    bar.totalRows = NUM_ENEMY_SKILLS / ENEMY_SKILL_COLUMNS;
     bar.topRow = g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].rowOffset;
     bar.track.x = g_MateriaCommandWindows[1].x + 238;
     bar.track.y = g_MateriaCommandWindows[1].y + 3;
@@ -1174,12 +1177,12 @@ static void MateriaDrawEnemySkillList(AttackData* attacks) {
     if (g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].scrolling == 0) {
         rows = SPELL_LIST_ROWS;
     }
-    first = g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].rowOffset * 2;
+    first = g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].rowOffset * ENEMY_SKILL_COLUMNS;
     for (i = 0; i < rows; i++) {
-        for (j = 0; j < 2; j++) {
+        for (j = 0; j < ENEMY_SKILL_COLUMNS; j++) {
             x = j * 120 + 24;
             y = i * 16 + 6;
-            id = list[i * 2 + j + first].id;
+            id = list[i * ENEMY_SKILL_COLUMNS + j + first].id;
             if (id != MAGIC_NONE) {
                 SysMenuDrawString(g_MateriaCommandWindows[1].x + x,
                                   g_MateriaCommandWindows[1].y + y +
@@ -1194,8 +1197,8 @@ static void MateriaDrawEnemySkillList(AttackData* attacks) {
     j = g_MateriaCommandWindows[1].x + g_MateriaCommandWindows[1].w;
     MateriaDrawSpellCost(j, i,
                          g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].column +
-                             g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].row * 2 +
-                             g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].rowOffset * 2,
+                             g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].row * ENEMY_SKILL_COLUMNS +
+                             g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].rowOffset * ENEMY_SKILL_COLUMNS,
                          g_MateriaPartySlot, SPELL_ENEMY_SKILL);
     setRECT(&rect, 0, 0, 255, 255);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
@@ -1333,8 +1336,8 @@ static s32 MateriaDrawCursor(s32 frame) {
         }
 #else
         id = chr->enabledMagic[g_MateriaMenuTables[MATERIA_STATE_SUMMON].column +
-                               (s16)(g_MateriaMenuTables[MATERIA_STATE_SUMMON].row * 2 + SUMMON_START) +
-                               g_MateriaMenuTables[MATERIA_STATE_SUMMON].rowOffset * 2]
+                               (s16)(g_MateriaMenuTables[MATERIA_STATE_SUMMON].row * SUMMON_COLUMNS + SUMMON_START) +
+                               g_MateriaMenuTables[MATERIA_STATE_SUMMON].rowOffset * SUMMON_COLUMNS]
                  .id;
 #endif
         if (id != MAGIC_NONE) {
@@ -1350,8 +1353,9 @@ static s32 MateriaDrawCursor(s32 frame) {
         y2 = g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].row * 16 + 8;
         SysMenuDrawCursor(x, g_MateriaCommandWindows[1].y + y2);
         id = chr->enabledMagic[g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].column +
-                               (s16)(g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].row * 2 + ENEMY_SKILL_START) +
-                               g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].rowOffset * 2]
+                               (s16)(g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].row * ENEMY_SKILL_COLUMNS +
+                                     ENEMY_SKILL_START) +
+                               g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].rowOffset * ENEMY_SKILL_COLUMNS]
                  .id;
         if (id != MAGIC_NONE) {
             SysMenuDrawString(16, g_MateriaWindows[MATERIA_WND_DESC].y + 6,
@@ -1890,8 +1894,10 @@ s32 MATERIA_Update(s32 frame) {
                 break;
             case CURSOR_ACTION_ENEMY_SKILL:
                 g_MateriaState = MATERIA_STATE_ENEMY_SKILL;
-                SysMenuSetCursorMovement(&g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL], 0, 0, 2, SPELL_LIST_ROWS, 0,
-                                         0, 2, NUM_ENEMY_SKILLS / 2, 0, 0, WRAP_NEXT, WRAP_NONE, SCROLL_NONE);
+                SysMenuSetCursorMovement(&g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL], 0, 0, ENEMY_SKILL_COLUMNS,
+                                         SPELL_LIST_ROWS, 0, 0, ENEMY_SKILL_COLUMNS,
+                                         NUM_ENEMY_SKILLS / ENEMY_SKILL_COLUMNS, 0, 0, WRAP_NEXT, WRAP_NONE,
+                                         SCROLL_NONE);
                 break;
             }
         } else if (g_Pad0KeysPressed & PAD_CROSS) {
@@ -2004,7 +2010,7 @@ void MATERIA_Exit(void) { g_MateriaMenuOpen = 0; }
 
 static void MateriaIdle(void) {}
 
-// Moves the model with the second controller and turns it.
+// Moves the model with the second controller and turns it. Unused in the original, like MateriaModelLoad.
 static void MateriaModelControl(void) {
     if (g_Pad1Keys & PAD_R1) {
         *g_MateriaModelZ -= 128;
@@ -2066,6 +2072,7 @@ static void MateriaModelLoad(u_long* tmd, MateriaModel* model) {
 
 static void MateriaModelInit() {}
 
+// Four empty functions, unused in the original
 static void MateriaModelDummy1(void) {}
 
 static void MateriaModelDummy2(void) {}
