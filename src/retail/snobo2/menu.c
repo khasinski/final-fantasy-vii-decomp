@@ -134,7 +134,7 @@ static inline void SnowDrawSign(u32 color, u32 xy, u32 uvClut, u32 wh) {
     SnowDrawMode* mode;
 
     SNOW_SET_TAG(sprite, 4);
-    sprite->colorCode = color | 0x66000000;
+    sprite->colorCode = color | SNOW_CODE_SPRITE | SNOW_SEMI_TRANS;
     sprite->xy = xy;
     sprite->uvClut = uvClut;
     sprite->wh = wh;
@@ -346,7 +346,7 @@ void SnowDrawText(u8* text, s32 x, s32 y, s32 color) {
                 x = left + (u8)glyph->wh - 1;
             }
             SNOW_SET_TAG(sprite, 4);
-            sprite->colorCode = color | 0x64000000;
+            sprite->colorCode = color | SNOW_CODE_SPRITE;
             sprite->xy = SNOW_PAIR(left, top);
             sprite->uvClut = glyph->uvClut;
             sprite->wh = glyph->wh;
@@ -375,7 +375,7 @@ void SnowDrawText(u8* text, s32 x, s32 y, s32 color) {
             word = 0x04000000;
             *(u32*)sprite = word;
             glyph = SNOW_GLYPH(code);
-            sprite->colorCode = color | 0x64000000;
+            sprite->colorCode = color | SNOW_CODE_SPRITE;
             word = SNOW_PAIR(x, y);
             sprite->xy = word;
             sprite->uvClut = glyph->uvClut;
