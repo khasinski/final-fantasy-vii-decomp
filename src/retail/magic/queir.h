@@ -4,8 +4,8 @@
 #include "effect.h"
 #include "shards.h"
 
-// The piece of ground that breaks up under the targets.
-#define GROUND_RADIUS 1900
+// The hollow in the ground under the targets, which breaks up if there are several.
+#define GROUND_RADIUS 1900 // of the model, about
 #define SHARD_FADE_START 7
 
 // The renderer's variables, in the scratchpad.

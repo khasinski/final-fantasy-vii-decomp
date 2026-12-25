@@ -14,10 +14,10 @@
 #define PUFF_SIZE 0x400
 #endif
 
-#define GROW_FRAMES 12
 #define LAST_FRAME (BREAK_FRAME + 19)
 
-// The rock rises in a cloud of dust, changes its shape and bursts at BREAK_FRAME.
+// The rock spreads flat on the ground in a cloud of dust, shoots up and changes its shape. From BREAK_FRAME on it falls
+// to pieces.
 void DRAW_ROCK(void) {
     MagicQuake3Effect* effect = CURRENT_EFFECT;
     MagicQuake3Effect* child;
@@ -89,14 +89,14 @@ void DRAW_ROCK(void) {
         for (height = 0; height < PUFFS; height++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
 #ifndef BREAK_ALL
-            size = (s16)(effect->radius >> 1);
+            size = effect->radius >> 1;
 #endif
             child->pos.vx = effect->pos.vx + rand() % (size * 2) - size;
             child->pos.vy = effect->pos.vy - rand() % (size >> 3);
             child->pos.vz = effect->pos.vz + rand() % (size * 2) - size;
             child->radius = ((picture + height) & 3) << 5;
             child->growth = (rand() % 4) * 0x555 + PUFF_SIZE;
-            child->height = child->radius + (s16)((effect->frame << 1) - 0x180);
+            child->height = child->radius - 0x180 + (effect->frame << 1);
             child->rise = rand() % 12 + 12 + effect->frame;
             child->radius += 0x80;
         }

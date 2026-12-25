@@ -41,7 +41,7 @@ void MagicDrawBolt(void) {
     g_MagicBolt.frameIndex = picture;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBolt, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        count = effect->kind == 0 ? 20 : 12;
+        count = effect->kind == 0 ? 20 : 12; // entries of g_MagicBoltOrder[kind]
         if (++effect->step == count) {
             effect->step -= 4;
         }

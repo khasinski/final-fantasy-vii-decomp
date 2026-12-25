@@ -3,7 +3,7 @@
 #define PALETTE_ROW 482
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 960, 0)
+#define TEXTURE_PAGE PAGE(1, 960, 0)
 
 extern s32 g_QuasarRingModel[];
 extern s32 g_QuasarRockModel[];
@@ -132,14 +132,14 @@ static u16 s_BoltOrder0[20] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15
 static u16 s_BoltOrder1[12] = {1, 2, 3, 4, 5, 6, 7, 8, 5, 6, 7, 8};
 u16* g_MagicBoltOrder[2] = {s_BoltOrder0, s_BoltOrder1};
 SpriteRenderDesc g_MagicBall = {(SpriteAnim*)&s_BallAnim, {128, 128, 128, SPRITE_POLY}};
-ModelRenderDesc g_MagicRing = {g_QuasarRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
-ModelRenderDesc g_MagicRock = {0, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicRing = {g_QuasarRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, PAGE(1, 0, 0), 0};
+ModelRenderDesc g_MagicRock = {0, 0, 0, 128, PAGE(1, 0, 0), 0};
 s32* g_MagicRockModels[6] = {
     g_QuasarRockModel, g_QuasarRockModel2, g_QuasarRockModel3, g_QuasarRockModel4, g_QuasarRockModel5,
     g_QuasarRockModel6,
 };
 s16 g_MagicStormLevel = 0;
-ModelRenderDesc g_MagicStorm = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicStorm = {0, 0, 0, 0, PAGE(1, 0, 0), 0};
 s32* g_MagicStormModels[10] = {
     g_QuasarStormModel, g_QuasarStormModel2, g_QuasarStormModel3, g_QuasarStormModel4, g_QuasarStormModel5,
     g_QuasarStormModel6, g_QuasarStormModel7, g_QuasarStormModel8, g_QuasarStormModel9, g_QuasarStormModel10,

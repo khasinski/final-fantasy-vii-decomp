@@ -17199,7 +17199,7 @@
         "size": 64,
         "addresses": {
           ".text": "0x801b1258",
-          "MagicSpawnRocks": "0x801b1174",
+          "MagicSpawnCrater": "0x801b1174",
           "g_MagicTargetMask": "0x801e56c4"
         }
       }
@@ -28559,7 +28559,7 @@
         "addresses": {
           ".text": "0x801b0330",
           "MagicSelectPage": "0x801b0000",
-          "MagicSpawnRocks": "0x801b024c",
+          "MagicSpawnCrater": "0x801b024c",
           "g_MagicPageTask": "0x801d0aec",
           "g_MagicTexture": "0x801b03cc"
         }

@@ -11,7 +11,7 @@ s16 g_MagicSineTable[1025] = {
 #include "../magic/sine_quarter.h"
 };
 BattleSpriteDesc g_MagicDust = {
-    -16, -32, 128, 128, 31, 31, 128, 128, 128, SPRITE_POLY, TPAGE(0, 1, 832, 0), getClut(128, 491),
+    -16, -32, 128, 128, 31, 31, 128, 128, 128, SPRITE_POLY, PAGE(1, 832, 0), PALETTE(11),
 };
 MATRIX g_MagicDustMatrix = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
 s32* g_MagicRayModels[4] = {g_QueigRayModel, g_QueigRayModel2, g_QueigRayModel3, g_QueigRayModel4};

@@ -3,19 +3,19 @@
 #include "effect_data.h"
 #include "effect_prims.h"
 
-// Quake: rays rise from the ground, which cracks and breaks up under the targets.
+// Quake2: rays rise from the ground, which sinks in under the targets. With several targets it then breaks up.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    s16 step; // of a ray: when it starts to fade
-    s16 angle;
-    s16 turn;
+    s16 step;   // what the task that starts the others does next; of the rays: when they start to fade
+    s16 angle;  // of the rays: how far they have turned
+    s16 turn;   // of the rays: where they start
     s16 radius; // of a puff of dust: where its picture is
-    s16 growth; // of a ray: which model it uses, always the first; of a puff: its size
-    s16 height; // of a puff: how fast it rises
-    s16 rise;
-    s16 kind; // of a ray: set, but nothing reads it
+    s16 growth; // of the ground: of its radius; of the rays: which model, always the first; of a puff: its size
+    s16 height; // of the rays: their scale; of a puff: its speed, negative is upwards
+    s16 rise;   // change of `height` in a frame
+    s16 kind;   // of the rays: set, but nothing reads it
     s32 pad1C;
 } MagicQuakeEffect;
 
@@ -30,7 +30,7 @@ extern s32 g_MagicTargets;
 
 void MagicDrawDust(void);
 
-// The cracked ground; it spreads, and at BREAK_FRAME it falls to pieces.
+// The hollow under several targets; it widens, and from BREAK_FRAME on its pieces fly up, the middle ones first.
 void MagicDrawBreakingGround(void) {
     SVECTOR rotation;
     MATRIX matrix;
@@ -98,7 +98,7 @@ void MagicDrawBreakingGround(void) {
     }
 }
 
-// The cracks under a single target; they close again.
+// The hollow under a single target; it closes again, and the target is hit when that starts.
 void MagicDrawGround(void) {
     SVECTOR rotation;
     MATRIX matrix;
@@ -143,7 +143,7 @@ void MagicDrawGround(void) {
     }
 }
 
-// A flash on the ground.
+// A flash on the ground that shrinks to nothing.
 void MagicDrawFlash(void) {
     SVECTOR rotation;
     MATRIX matrix;
@@ -153,7 +153,7 @@ void MagicDrawFlash(void) {
     s32 flag;
     MagicQuakeEffect* effect = CURRENT_EFFECT;
     POLY_FT4* poly;
-    s32 level;
+    s32 size;
     s32 otz;
 
     rotation.vx = 0;
@@ -163,10 +163,10 @@ void MagicDrawFlash(void) {
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
     matrix.t[2] = effect->pos.vz;
-    level = effect->frame > 0 ? 0x1000 - ((effect->frame - 1) << 11) : 0x1000;
-    scale.vx = level;
-    scale.vy = level;
-    scale.vz = level;
+    size = effect->frame > 0 ? 0x1000 - ((effect->frame - 1) << 11) : 0x1000;
+    scale.vx = size;
+    scale.vy = size;
+    scale.vz = size;
     ScaleMatrix(&matrix, &scale);
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
@@ -188,12 +188,12 @@ void MagicDrawFlash(void) {
                       (s32*)&poly->x2, (s32*)&poly->x3, &p, &flag);
     setPolyFT4(poly);
     PRIM_WORD(poly->r0) = FT4_GREY_TRANS;
-    poly->tpage = TPAGE(0, 1, 832, 0);
-    poly->clut = getClut(128, 482);
-    PRIM_HALF(poly->u0) = 0x8000;
-    PRIM_HALF(poly->u1) = 0x8080;
-    PRIM_HALF(poly->u2) = 0xFF00;
-    PRIM_HALF(poly->u3) = 0xFF80;
+    poly->tpage = PAGE(1, 832, 0);
+    poly->clut = PALETTE(2);
+    PRIM_HALF(poly->u0) = UV(0, 128);
+    PRIM_HALF(poly->u1) = UV(128, 128);
+    PRIM_HALF(poly->u2) = UV(0, 255);
+    PRIM_HALF(poly->u3) = UV(128, 255);
     addPrim(&g_cDb->ot[otz >> 2], poly);
     g_MagicPrimBuffer = poly + 1;
     if (effect->frame >= 3) {
@@ -210,7 +210,7 @@ void MagicDrawRays(void) {
     MATRIX matrix;
     VECTOR scale;
     MagicQuakeEffect* effect = CURRENT_EFFECT;
-    s32 level;
+    s32 level; // first the size
     s32 bright;
     s32* model;
     ModelRenderDesc* desc;
@@ -261,10 +261,10 @@ void MagicDrawRays(void) {
     }
 }
 
-#define START_RAYS(life, side, speed, ray, size)                                                                       \
+#define START_RAYS(fadeFrame, side, speed, ray, size)                                                                  \
     effect->step++;                                                                                                    \
     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRays)];                                                 \
-    child->step = life;                                                                                                \
+    child->step = fadeFrame;                                                                                           \
     child->pos = effect->pos;                                                                                          \
     child->angle = 0;                                                                                                  \
     child->turn = side;                                                                                                \
@@ -399,8 +399,8 @@ void MagicBeginAnimation(void) {
         BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
         effect->pos.vy = 0;
         effect->radius = g_BattleModels[target].collisionRadius + 0xE0;
-        if (effect->radius > GROUND_RADIUS) {
-            effect->radius = GROUND_RADIUS;
+        if (effect->radius > MAX_UNIT_RADIUS) {
+            effect->radius = MAX_UNIT_RADIUS;
         }
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), SFX_QUAIRA);
     } else {

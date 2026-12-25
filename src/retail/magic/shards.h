@@ -45,7 +45,7 @@ typedef struct {
     y /= 4;                                                                                                            \
     z /= 4
 
-// The shard is still on the ground; it will turn about X and Z, each by up to seven times the unit a frame.
+// The shard is still in its place; it will turn about X and Z, each by up to seven times the unit a frame.
 #define SET_SPIN(shard, random, unit)                                                                                  \
     if ((random) & 0x800) {                                                                                            \
         (shard).spinX = ((random) & 7) * (unit);                                                                       \
