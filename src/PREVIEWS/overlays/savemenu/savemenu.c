@@ -160,7 +160,7 @@ int SAVEMENU_HandleSave(s32 frame) {
     s32 rows;
     s32 saveId;
 #if defined(MENU_LOCALIZED) || defined(RETAIL_JP_INT)
-    s32 dimension; // window width or cursor y
+    s32 dimension; // width of a window or label, or cursor y
 #endif
 
     if (g_SaveStandalone == 0) {
@@ -663,7 +663,7 @@ static const char SaveSearchCard1[] = "bu00:*";
 static const char SavePathCard2[] = "bu10:%s";
 static const char SavePathCard1[] = "bu00:%s";
 
-// Titles the card manager shows, in Shift-JIS. The save time replaces the digits after the last slash.
+// Titles the card manager shows, in Shift-JIS. The playing time replaces the digits after the last slash.
 #ifdef MENU_LOCALIZED
 #define SAVE_TITLE_TIME 0x16
 #define SAVE_TITLE_PREFIX "ＦＦ７／ＳＡＶＥ"

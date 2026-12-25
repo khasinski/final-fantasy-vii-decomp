@@ -9,7 +9,7 @@ static void MateriaDrawStats(void) {
     s32 line;
     s32 color;
 
-    for (i = 0, line = 0; i < 8; i++) {
+    for (i = 0, line = 0; i < LEN(g_MateriaMenuInfo->statBonus); i++) {
         if (g_MateriaMenuInfo->statBonus[i] != 0) {
             if (MateriaIsNegative(g_MateriaMenuInfo->statBonus[i])) {
                 SysMenuDrawSingleFontLetter(180, line * 11 + MATERIA_DIGIT_Y, FONT_MINUS, TEXT_WHITE);
@@ -61,7 +61,7 @@ extern u8 g_MateriaElements[9][ELEMENT_NAME_SIZE];
 #endif
 
 #ifdef MENU_LOCALIZED
-// The translated PAL menus position the percentage relative to the width of the label.
+// The translated PAL menus put the bonus behind the label, by the width of the label.
 #ifdef MATERIA_FIT_BONUS
 // Keep the label address live across the draw and width calls with this compiler.
 #define DrawMateriaBonus(label, x, digits) {                                                                           \
@@ -161,7 +161,7 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
 #endif
         switch (g_MateriaInfoType) {
         case MATERIA_INFO_MAGIC:
-            for (i = 0, line = 0; i < 5; i++) {
+            for (i = 0, line = 0; i < LEN(g_MateriaMenuInfo->attributes); i++) {
                 if (g_MateriaMenuInfo->attributes[i].abilityId != MAGIC_NONE) {
                     color = g_MateriaMenuInfo->attributes[i].unlockedOrValue ? TEXT_WHITE : TEXT_GREY;
                     SysMenuDrawString(
@@ -179,7 +179,7 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
             break;
         case MATERIA_INFO_COMMAND:
         case MATERIA_INFO_ATTACK_COMMAND:
-            for (i = 0, line = 0; i < 5; i++) {
+            for (i = 0, line = 0; i < LEN(g_MateriaMenuInfo->attributes); i++) {
                 if (g_MateriaMenuInfo->attributes[i].abilityId != CMD_NONE) {
                     color = g_MateriaMenuInfo->attributes[i].unlockedOrValue ? TEXT_WHITE : TEXT_GREY;
                     SysMenuDrawString(
