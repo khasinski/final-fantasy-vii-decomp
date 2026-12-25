@@ -7,20 +7,20 @@
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos;      // pad: speed
-    SVECTOR velocity; // of a thread: its direction, of an arc, vx: its yaw
+    SVECTOR pos;      // pad: of a thread, how far it moves along its direction in a frame
+    SVECTOR velocity; // of a thread: its direction; of an arc, vx: its yaw, 0 or half a turn
     s32 pad14;
-    s16 size;
-    s16 growth; // of arcs and bursts: the grey; of the effect: half the height of the target, "size" is half the width
-    s16 step;
+    s16 size;   // of the attack: half the width of the box around the targets
+    s16 growth; // what size gains in a frame; of arcs and bursts: the grey; of the attack: half the height of the box
+    s16 step;   // of a flash: the number of its scale; of a thread: its frames
     s16 pad1E;
 } MagicSparkEffect;
 
-// How a target shakes.
+// How a target shakes: from side to side, a step a frame.
 typedef struct {
-    s16 phase;
+    s16 phase; // odd: it starts to the other side
     s16 pad2[2];
-    s16 count;
+    s16 count; // of the steps
 } MagicShake;
 
 extern MagicSparkEffect g_BattleEffectSlots[];

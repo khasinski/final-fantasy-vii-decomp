@@ -105,12 +105,12 @@ ModelRenderDesc g_MagicFlash = {
     g_SivaFlashModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 ScaleWork* g_MagicFlashWork = (ScaleWork*)getScratchAddr(0);
-s32 g_MagicSparkleDistance = 0;
+s32 g_MagicSparkleTimer = 0;
 SpriteRenderDesc g_MagicSparkle = {&g_SivaSparkleAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicIceShard = {g_SivaIceShardModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-IceWork* g_MagicIceShardWork = (IceWork*)getScratchAddr(0);
+ModelWork* g_MagicIceShardWork = (ModelWork*)getScratchAddr(0);
 s32 g_MagicIceShardCursor = 0;
-TurnWork* g_MagicReleaseWork = (TurnWork*)getScratchAddr(0);
+VectorWork* g_MagicReleaseWork = (VectorWork*)getScratchAddr(0);
 SVECTOR g_MagicIcePositions[ICE_COUNT] = {{0, 0, 3000}, {2500, 0, 2500}, {-3000, 0, 2000}, {4800, 0, 1200}};
 FaceWork* g_MagicFaceWork = (FaceWork*)getScratchAddr(192);
 // not used
@@ -121,8 +121,8 @@ SpriteRenderDesc g_MagicBurst = {&g_SivaBurstAnim, {128, 128, 128, SPRITE_POLY_T
 ScaleWork* g_MagicBurstWork = (ScaleWork*)getScratchAddr(0);
 s32 g_MagicBurstCursor = 0;
 SVECTOR g_MagicBurstRotation = {-0x200, 0, 0};
-TurnWork* g_MagicBurstsWork = (TurnWork*)getScratchAddr(0);
-SVECTOR g_MagicFingerOffset = {0, 0, -0x400};
+VectorWork* g_MagicBurstsWork = (VectorWork*)getScratchAddr(0);
+SVECTOR g_MagicSwirlAxis = {0, 0, -0x400};
 MATRIX* g_MagicFingerWork = (MATRIX*)getScratchAddr(0);
 // No code of any release reads this word, so the type is a guess.
 s32 g_MagicUnusedFingerWord = 0;

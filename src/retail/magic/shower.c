@@ -2,11 +2,11 @@
 #include "shower.h"
 
 extern SpriteRenderDesc g_MagicDrop;
-extern ModelRenderDesc g_MagicRing;
-extern SVECTOR g_MagicRingRotation;
+extern ModelRenderDesc g_MagicDisc;
+extern SVECTOR g_MagicDiscRotation;
 extern s32 g_MagicOrbFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicOrb;
-extern SpriteRenderDesc g_MagicMoon;
+extern SpriteRenderDesc g_MagicOrbitDrop;
 
 void MagicDrawDrop(void) {
     MagicShowerEffect* effect = CURRENT_EFFECT;
@@ -26,8 +26,8 @@ void MagicDrawDrop(void) {
     }
 }
 
-// A ring turned to the camera that widens around the target while drops leap out of the ground.
-void MagicDrawRing(void) {
+// Always faces the camera. Widens at the target and fades while drops leap out of the ground under it.
+void MagicDrawDisc(void) {
     MATRIX matrix;
     MATRIX turn;
     s32 flag;
@@ -45,13 +45,13 @@ void MagicDrawRing(void) {
     SetTransMatrix(&g_BattleWorldView.m);
     RotTrans(&effect->pos, (VECTOR*)matrix.t, &flag);
     matrix.m[0][0] = matrix.m[1][1] = matrix.m[2][2] = effect->frame * 200 + 0x800;
-    RotMatrixYXZ(&g_MagicRingRotation, &turn);
+    RotMatrixYXZ(&g_MagicDiscRotation, &turn);
     MulMatrix(&matrix, &turn);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
-    g_MagicRing.color = effect->frame * 64;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicDisc.color = effect->frame * 64;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicDisc, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 35) {
             for (i = 0; i < 2; i++) {
@@ -72,7 +72,7 @@ void MagicDrawRing(void) {
     }
 }
 
-// An orb with a smaller one around it.
+// An orb of water with a drop that circles it.
 void MagicDrawOrb(void) {
     SVECTOR pos;
     MagicShowerEffect* effect = CURRENT_EFFECT;
@@ -84,7 +84,7 @@ void MagicDrawOrb(void) {
     pos.vy = effect->pos.vy + ((rsin(effect->angle) * effect->radius) >> 12);
     pos.vz = effect->pos.vz;
     BattleSetBillboardMatrix(&pos, effect->scale, 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMoon, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrbitDrop, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
@@ -96,7 +96,7 @@ void MagicDrawOrb(void) {
     }
 }
 
-// Stays at the caster and sends an orb a frame towards the target; the direction swings from side to side.
+// Stays at the caster and sends an orb a frame towards the target. The direction swings once to each side, aslant.
 void MagicUpdateOrbs(void) {
     MagicShowerEffect* effect = CURRENT_EFFECT;
     MagicShowerEffect* child;

@@ -11,7 +11,7 @@ extern EffectPosSlot g_BattleEffectSlots[];
 extern VECTOR g_MagicShockwaveScale;
 extern ModelRenderDesc g_MagicShockwave;
 
-// A ring on the ground that turns, widens and fades.
+// An open funnel of light that stands on the ground, turns, grows and fades.
 void MagicDrawShockwave(void) {
     SVECTOR rotation;
     MATRIX view;

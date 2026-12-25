@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "seija.h"
 
-extern s16 g_MagicTargets;
+extern s16 g_MagicTargets; // never read, like the center
 extern SVECTOR g_MagicCenter;
 
 void MagicStart(s32 targets, s32 caster) {

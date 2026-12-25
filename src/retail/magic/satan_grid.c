@@ -18,7 +18,7 @@ static void* SortFacesFT3(GroundWork* work, u8* pool, u16* list) {
         z = (work->vertices[0].vz + work->vertices[1].vz + work->vertices[2].vz);
         z /= 3;
         x += GRID_LEFT;
-        z += GRID_BACK;
+        z += GRID_FRONT;
         x /= GRID_SQUARE;
         z /= GRID_SQUARE;
         if (g_MagicGrid[z][x] != GRID_END) {
@@ -51,7 +51,7 @@ static void* SortFacesFT4(GroundWork* work, u8* pool, u16* list) {
         z = (work->vertices[0].vz + work->vertices[1].vz + work->vertices[2].vz + work->vertices[3].vz);
         z /= 4;
         x += GRID_LEFT;
-        z += GRID_BACK;
+        z += GRID_FRONT;
         x /= GRID_SQUARE;
         z /= GRID_SQUARE;
         if (g_MagicGrid[z][x] != GRID_END) {

@@ -1,6 +1,6 @@
 // Included by saikyo_wave.c and tbreath_blast.c.
 
-// A stone that rises and fades.
+// A stone that rises and gets dark.
 void MagicDrawStone(void) {
     STONE_EFFECT* effect = CURRENT_EFFECT;
 

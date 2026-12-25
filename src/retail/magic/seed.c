@@ -105,6 +105,7 @@ void MagicUpdatePath(void) {
     }
     if (effect->frame >= 9 && effect->frame < 28) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
+        // Original bug, also below: g_BattleHitActor instead of the target, wrong if several units are hit
         BattleGetPartPosition(effect->target, FIRST_BONE(g_BattleHitActor), &child->pos);
         child->pos.vx += rand() % 800 - 400;
         child->pos.vy += rand() % 800 - 400;

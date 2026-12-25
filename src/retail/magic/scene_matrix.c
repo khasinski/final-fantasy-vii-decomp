@@ -4,7 +4,7 @@
 
 extern MATRIX g_MagicSceneMatrix;
 
-// The scene is drawn straight in front of the camera: the view plays no part.
+// Place and rotation are in the space of the camera: the view plays no part.
 MATRIX* MagicSetSceneMatrix(SVECTOR* pos, SVECTOR* rotation, s16 size) {
     VECTOR scale;
 

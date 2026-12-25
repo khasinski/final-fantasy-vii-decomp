@@ -4,7 +4,7 @@
 #include <common.h>
 
 // Sine and cosine from a table of the overlay, not from the library.
-extern s16 g_MagicSineTable[]; // a quarter of the circle
+extern s16 g_MagicSineTable[1025]; // a quarter of the circle with both ends
 
 static s32 Sine(s32 angle) {
     s32 value;

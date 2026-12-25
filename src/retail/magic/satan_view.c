@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "satan.h"
 #include "satan_ground.h"
+#include "geometry.h"
 
 // Something that moves. The pad of the way counts the frames that are left; when it
 // is negative, the way has not been cut into steps yet.
@@ -43,7 +44,7 @@ extern SatanView g_MagicView;
 void MagicWaitCameraEnd(void) {
     SatanEffect* slot;
 
-    if (g_BattlePaused == 0) {
+    if (!g_BattlePaused) {
         slot = CURRENT_EFFECT;
         if (g_MagicFlags & SCENE_LEAVE) {
             slot->state = EFFECT_DONE;
@@ -53,6 +54,7 @@ void MagicWaitCameraEnd(void) {
 }
 
 // Not used, like MagicWaitCameraEnd: a camera of its own for the scene, which runs a camera script instead.
+// It would stay in phase 4: nothing leads to 5 and 10, and SCENE_SECOND_PART ends it before the phases look at it.
 void MagicUpdateSatanView(void) {
     SatanEffect* effect;
     SVECTOR angle;
@@ -86,11 +88,13 @@ void MagicUpdateSatanView(void) {
         g_MagicView.pos.way.pad = g_MagicView.target.way.pad = g_MagicView.turn.way.pad = 0;
         g_BattleMenuLocked = 1;
         effect->phase++;
+        // fallthrough
     case 1:
         if (effect->timer < 10) {
             break;
         }
         NEXT_PHASE();
+        // fallthrough
     case 2:
         if (effect->timer == 0) {
             g_MagicView.pos.way.vx = 0;
@@ -104,15 +108,17 @@ void MagicUpdateSatanView(void) {
             break;
         }
         NEXT_PHASE();
+        // fallthrough
     case 3:
         if (effect->timer == 0) {
             g_MagicView.turn.step.vy = 16;
             g_MagicView.turn.way.pad = 80;
         }
-        if (g_MagicView.pos.way.pad != 0) {
+        if (g_MagicView.pos.way.pad != 0) { // at rest since phase 2, so this one takes no time
             break;
         }
         NEXT_PHASE();
+        // fallthrough
     case 4:
         if (effect->timer == 0) {
             g_MagicView.pos.way.vx = 0;
@@ -134,6 +140,7 @@ void MagicUpdateSatanView(void) {
             break;
         }
         NEXT_PHASE();
+        // fallthrough
     case 6:
         if (effect->timer >= 4) {
             g_BattleMenuLocked = 0;
@@ -148,9 +155,9 @@ void MagicUpdateSatanView(void) {
     case 10:
         if (effect->timer == 0) {
             amount = 1600;
-            g_MagicView.pos.way.vx = (g_MagicView.direction.vx * amount) >> 12;
+            g_MagicView.pos.way.vx = FIXED_MUL(g_MagicView.direction.vx, amount);
             g_MagicView.pos.way.vy = 2000;
-            g_MagicView.pos.way.vz = (g_MagicView.direction.vz * amount) >> 12;
+            g_MagicView.pos.way.vz = FIXED_MUL(g_MagicView.direction.vz, amount);
             g_MagicView.pos.way.pad = -40;
             g_MagicView.turn.step.vy = 16;
             g_MagicView.turn.way.pad = 80;

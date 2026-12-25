@@ -8,8 +8,9 @@
 #define GRID_ROWS 14
 #define GRID_COLUMNS 9
 #define GRID_SQUARE 512
+// From the middle to the edges at -X and -Z. The face looks to -Z.
 #define GRID_LEFT 2184
-#define GRID_BACK 3696
+#define GRID_FRONT 3696
 #define GRID_FACES 1042 // 2 * 521 faces of g_MagicSkullModel (440 FT3 + 81 FT4)
 #define GRID_END ((GridFace*)1)
 

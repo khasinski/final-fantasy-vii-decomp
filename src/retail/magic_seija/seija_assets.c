@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_seija/g_MagicTexture.inc"
 };
 
-s32 g_MagicOuterPillar[] = {
-#include "magic_seija/g_MagicOuterPillar.inc"
+s32 g_MagicPillarCone[] = {
+#include "magic_seija/g_MagicPillarCone.inc"
 };
 
 s32 g_MagicPillarFan[] = {

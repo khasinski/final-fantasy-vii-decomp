@@ -2,9 +2,6 @@
 #include "seija.h"
 #include "hit_draw.h"
 
-#define COPY_POSITION(to, from)                                                                                        \
-    (to)->vx = (from)->vx, (to)->vy = (from)->vy, (to)->vz = (from)->vz
-
 extern s16 g_MagicHit;
 extern s16 g_MagicHitDelay;
 extern SVECTOR g_MagicPoint;
@@ -30,13 +27,13 @@ void MagicUpdateSword(void) {
     if (g_MagicHit < HIT_COUNT && effect->frame == g_MagicJumpFrames[g_MagicHit]) {
         g_MagicCaster = effect->caster;
         g_MagicTarget = g_BattleTargetSlots[g_MagicHit];
-        COPY_POSITION(&g_MagicPoint, MODEL_POS(g_MagicTarget));
+        copyVector(&g_MagicPoint, MODEL_POS(g_MagicTarget));
         angle = rand() % 4096;
         radius = g_BattleModels[g_MagicTarget].collisionRadius + 1500;
         g_MagicCasterPos.vx = g_MagicPoint.vx + ((rsin(angle) * radius) >> 12);
         g_MagicCasterPos.vy = 0;
         g_MagicCasterPos.vz = g_MagicPoint.vz + ((rcos(angle) * radius) >> 12);
-        COPY_POSITION(MODEL_POS(effect->caster), &g_MagicCasterPos);
+        copyVector(MODEL_POS(effect->caster), &g_MagicCasterPos);
         setVector(MODEL_ROTATION(effect->caster), 0, angle, 0);
         g_MagicHitDelay = g_MagicHitFrames[g_MagicHit] - g_MagicJumpFrames[g_MagicHit];
         BattleSpawnTrail(

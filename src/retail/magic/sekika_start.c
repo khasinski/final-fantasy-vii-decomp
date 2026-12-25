@@ -14,7 +14,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     direction.vy = effect->velocity.vy - effect->pos.vy;
     direction.vz = effect->velocity.vz - effect->pos.vz;
     BattleMatrixFromDirection(&direction, &g_MagicBeamBasis);
-    BattlePlaySoundAtActor(0x62, caster, 0);
+    BattlePlaySoundAtActor(SFX_LASER, caster, 0);
 }
 
 void MagicStart(s32 targets, s32 caster) {
@@ -25,6 +25,6 @@ void MagicStart(s32 targets, s32 caster) {
     MagicAnimationRegister(targets, caster, 4, MagicAttachTarget);
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleStartStageFade(0x1000, 10);
-    BattlePlaySoundAtActor(0x62, caster, AKAO_PAN_CENTER);
+    BattlePlaySoundAtActor(SFX_LASER, caster, AKAO_PAN_CENTER);
     MagicInitShards();
 }

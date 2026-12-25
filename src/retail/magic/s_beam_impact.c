@@ -26,8 +26,8 @@ void MagicDrawBeamFlash(void) {
     }
 }
 
-// The beam, and where it hits: the core, rings, pieces and a flash on the ground.
-void MagicDrawMainImpact(void) {
+// Starts a beam and, a frame later, what is seen where it hits: the blast, rings, pieces and a flash on the ground.
+void MagicSpawnMainImpact(void) {
     SBeamEffect* effect = CURRENT_EFFECT;
     SBeamEffect* child;
     SVECTOR* vector;

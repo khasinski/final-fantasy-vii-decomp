@@ -1,10 +1,10 @@
-// The body of the two claws of sldfang_claw.c, which defines what differs between them:
-// CLAW_FUNCTION, CLAW_LOOK (of g_MagicSlashLooks), CLAW_SHAPE, CLAW_LONGEST (the points of the trail, when not all),
-// CLAW_SLOW_FRAMES (so long the trail gets one point between two places of the hand, then three), CLAW_FADE_START
-// (from here on the trail gets shorter) and CLAW_FRAMES.
-void CLAW_FUNCTION(void) {
-    MagicSlashEffect* effect = CURRENT_EFFECT;
-    MagicClawWork* work = CLAW_WORK;
+// The body of the two functions of sldfang_ribbon.c, which defines what differs between them:
+// RIBBON_FUNCTION, RIBBON_LOOK (of g_MagicRibbonLooks), RIBBON_SHAPE, RIBBON_LONGEST (the points of the trail, when not
+// all), RIBBON_SLOW_FRAMES (so long the trail gets one point between two places of the head, then three),
+// RIBBON_FADE_START (from here on the trail gets shorter) and RIBBON_LAST_FRAME.
+void RIBBON_FUNCTION(void) {
+    MagicRibbonEffect* effect = CURRENT_EFFECT;
+    MagicRibbonWork* work = RIBBON_WORK;
     MagicTrail* trail = &g_MagicTrails[effect->trail];
     SVECTOR* points = g_MagicTrailPoints[effect->trail];
     SVECTOR* point;
@@ -19,55 +19,55 @@ void CLAW_FUNCTION(void) {
     s32 yaw;
 
     if (!g_BattlePaused) {
-        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[HAND_BONE], &work->newest);
-        work->newest.vy = CLAW_HEIGHT;
+        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[PART_HEAD], &work->newest);
+        work->newest.vy = TRAIL_HEIGHT;
         index = trail->write - 1;
         if (index < 0) {
             index = TRAIL_LENGTH - 1;
         }
-        work->oldest = points[index];
-        if (effect->frame < CLAW_SLOW_FRAMES) {
-            points[trail->write].vx = (work->newest.vx + work->oldest.vx) >> 1;
-            points[trail->write].vy = CLAW_HEIGHT;
-            points[trail->write].vz = (work->newest.vz + work->oldest.vz) >> 1;
+        work->previous = points[index];
+        if (effect->frame < RIBBON_SLOW_FRAMES) {
+            points[trail->write].vx = (work->newest.vx + work->previous.vx) >> 1;
+            points[trail->write].vy = TRAIL_HEIGHT;
+            points[trail->write].vz = (work->newest.vz + work->previous.vz) >> 1;
             MagicTrailPush(trail, &points[trail->write]);
         } else {
-            work->middle.vx = (work->newest.vx + work->oldest.vx) >> 1;
-            work->middle.vy = CLAW_HEIGHT;
-            work->middle.vz = (work->newest.vz + work->oldest.vz) >> 1;
-            points[trail->write].vx = (work->middle.vx + work->oldest.vx) >> 1;
-            points[trail->write].vy = CLAW_HEIGHT;
-            points[trail->write].vz = (work->middle.vz + work->oldest.vz) >> 1;
+            work->middle.vx = (work->newest.vx + work->previous.vx) >> 1;
+            work->middle.vy = TRAIL_HEIGHT;
+            work->middle.vz = (work->newest.vz + work->previous.vz) >> 1;
+            points[trail->write].vx = (work->middle.vx + work->previous.vx) >> 1;
+            points[trail->write].vy = TRAIL_HEIGHT;
+            points[trail->write].vz = (work->middle.vz + work->previous.vz) >> 1;
             MagicTrailPush(trail, &points[trail->write]);
             points[trail->write] = work->middle;
             MagicTrailPush(trail, &points[trail->write]);
             points[trail->write].vx = (work->middle.vx + work->newest.vx) >> 1;
-            points[trail->write].vy = CLAW_HEIGHT;
+            points[trail->write].vy = TRAIL_HEIGHT;
             points[trail->write].vz = (work->middle.vz + work->newest.vz) >> 1;
             MagicTrailPush(trail, &points[trail->write]);
         }
         points[trail->write] = work->newest;
         MagicTrailPush(trail, &points[trail->write]);
     }
-    angle = effect->angle + effect->frame * g_MagicSlashLooks[CLAW_LOOK].turn;
-    twist = g_MagicSlashLooks[CLAW_LOOK].step;
+    angle = effect->angle + effect->frame * g_MagicRibbonLooks[RIBBON_LOOK].spin;
+    twist = g_MagicRibbonLooks[RIBBON_LOOK].twist;
     yaw = g_BattleModels[g_MagicCaster].rootRot.vy;
     work->angles.vx = 0;
     work->angles.vy = yaw;
     work->angles.vz = 0;
     RotMatrixYXZ(&work->angles, &work->turn);
-    ApplyMatrixLV(&work->turn, &g_MagicClawForward, &work->direction);
+    ApplyMatrixLV(&work->turn, &g_MagicBackward, &work->direction);
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
-    SetFarColor(g_MagicSlashLooks[CLAW_LOOK].far.r, g_MagicSlashLooks[CLAW_LOOK].far.g,
-        g_MagicSlashLooks[CLAW_LOOK].far.b);
-    work->color = work->faded = *(s32*)&g_MagicSlashLooks[CLAW_LOOK].color;
+    SetFarColor(g_MagicRibbonLooks[RIBBON_LOOK].far.r, g_MagicRibbonLooks[RIBBON_LOOK].far.g,
+        g_MagicRibbonLooks[RIBBON_LOOK].far.b);
+    work->color = work->faded = PRIM_WORD(g_MagicRibbonLooks[RIBBON_LOOK].color);
     count = trail->count - 1;
     radius = effect->radius;
     reach = effect->reach;
-#ifdef CLAW_LONGEST
-    if (count > CLAW_LONGEST - 1) {
-        count = CLAW_LONGEST - 1;
+#ifdef RIBBON_LONGEST
+    if (count > RIBBON_LONGEST - 1) {
+        count = RIBBON_LONGEST - 1;
     }
 #endif
     index = trail->write - 1;
@@ -89,12 +89,12 @@ void CLAW_FUNCTION(void) {
         }
         angle += twist;
         work->edges[0].vx = 0;
-        work->edges[0].vy = -(CLAW_SHAPE[i].radius + radius);
+        work->edges[0].vy = -(RIBBON_SHAPE[i].radius + radius);
         work->edges[0].vz = reach;
-        work->angles.vz = angle - CLAW_SHAPE[i].width;
+        work->angles.vz = angle - RIBBON_SHAPE[i].width;
         RotMatrixYXZ(&work->angles, &work->turn);
         ApplyMatrixSV(&work->turn, &work->edges[0], &work->edges[1]);
-        work->angles.vz = angle + CLAW_SHAPE[i].width;
+        work->angles.vz = angle + RIBBON_SHAPE[i].width;
         RotMatrixYXZ(&work->angles, &work->turn);
         ApplyMatrixSV(&work->turn, &work->edges[0], &work->edges[0]);
         point = trail->points[next];
@@ -114,11 +114,11 @@ void CLAW_FUNCTION(void) {
         MagicProjectEdge(work, &work->edges[0], &work->edges[1]);
         MagicAddTrailSegment(work, count - i, count);
     }
-    if (effect->frame >= CLAW_FRAMES) {
+    if (effect->frame >= RIBBON_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame >= CLAW_FADE_START) {
+        if (effect->frame >= RIBBON_FADE_START) {
             trail->count -= 2;
         }
         effect->frame++;

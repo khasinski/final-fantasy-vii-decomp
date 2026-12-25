@@ -1,10 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "satan_ground.h"
 #include "spad_stack.h"
-#include "effect_prims.h"
 #include <psxsdk/inline_c.h>
-
-#define SHARD g_MagicShards[faces]
 
 #define MOVE_SHARD()                                                                                                   \
     work->matrix.t[0] = work->middle.vx;                                                                               \
@@ -81,7 +78,7 @@ static void* AddShardsFT3(GroundWork* work, u8* pool, u16* list, s32 frame) {
 }
 
 static void* AddShardsFT4(GroundWork* work, u8* pool, u16* list, s32 frame) {
-    s32 count = *(s32*)list;
+    s32 count = *(s32*)list; // the whole word, needed by the compiler; the upper half is 0
     s32 faces = work->faces;
     s32 shift = 14 - work->otLen;
     ModelFaceFT4* face = (ModelFaceFT4*)(list + 2);

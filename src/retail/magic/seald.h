@@ -3,7 +3,7 @@
 
 #include "dethper.h"
 
-#define FLIGHT_FRAMES 12 // of the pieces, until the seal is whole
+#define FLIGHT_FRAMES 12 // of the pieces, until the shield is whole
 
 void MagicScatterModel(ShatterWork* work);
 void* MagicAddScatteredModel(ShatterWork* work, s32 frame);

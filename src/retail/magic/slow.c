@@ -3,7 +3,7 @@
 
 #define VERTEX_COUNT 274
 
-extern SVECTOR g_MagicVertices[VERTEX_COUNT]; // of the model as it is drawn
+extern SVECTOR g_MagicVertices[VERTEX_COUNT]; // those in g_MagicClock, the model as it is drawn
 extern SVECTOR g_MagicOpenShape[VERTEX_COUNT];
 extern SVECTOR g_MagicFlatShape[VERTEX_COUNT];
 extern SVECTOR g_MagicSpin;
@@ -31,7 +31,7 @@ void MagicStepMorph(SVECTOR* vertices) {
     }
 }
 
-// The clock flies to the targets, turns to the camera and is blown up.
+// The clock flies to a place above the targets, turns to the camera and is blown up.
 void MagicDrawClock(void) {
     MATRIX view;
     MATRIX matrix;

@@ -2,8 +2,8 @@
 #include "effect.h"
 #include "seald.h"
 
-// The pieces of a seal fly together around the target, then the finished seal gives way to a glow that turns
-// and fades out.
+// The spell Shield. The pieces of a pointed crystal fly together around the target, then the whole crystal gives way
+// to a glow of twenty rays that turns and fades out.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -15,18 +15,18 @@ typedef struct {
     s16 angleZ;
     s16 spinZ;
     s16 size;
-    s16 glowSize;
+    s16 glowSize; // of the controller: the size it gives the glow
     s16 pad1C[2];
-} MagicSealEffect;
+} MagicShieldEffect;
 
-extern MagicSealEffect g_BattleEffectSlots[];
+extern MagicShieldEffect g_BattleEffectSlots[];
 extern s32 g_MagicGlowModel[];
-extern s32 g_MagicSealModel[];
+extern s32 g_MagicShieldModel[];
 extern s32 g_MagicTarget;
 
 
 void MagicDrawGlow(void) {
-    MagicSealEffect* effect = CURRENT_EFFECT;
+    MagicShieldEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
@@ -67,8 +67,8 @@ void MagicDrawGlow(void) {
     }
 }
 
-void MagicDrawSeal(void) {
-    MagicSealEffect* effect = CURRENT_EFFECT;
+void MagicDrawShield(void) {
+    MagicShieldEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     SVECTOR front; // unused: left over, MagicDrawDisc in mytyg.c moves its model forward by it
     MATRIX matrix;
@@ -87,7 +87,7 @@ void MagicDrawSeal(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     if (effect->frame >= FLIGHT_FRAMES) {
-        SCRATCH_MODEL->model = g_MagicSealModel;
+        SCRATCH_MODEL->model = g_MagicShieldModel;
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
         SCRATCH_MODEL->color = 0x80;
         SCRATCH_MODEL->uvOffset = 0;
@@ -95,7 +95,7 @@ void MagicDrawSeal(void) {
         SCRATCH_MODEL->clut = 0;
         g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {
-        SHATTER_WORK->model = g_MagicSealModel;
+        SHATTER_WORK->model = g_MagicShieldModel;
         SHATTER_WORK->otLen = 12;
         SHATTER_WORK->ot = g_cDb->ot;
         SHATTER_WORK->prim = g_MagicPrimBuffer;
@@ -109,15 +109,15 @@ void MagicDrawSeal(void) {
     }
 }
 
-void MagicUpdateSeal(void) {
-    MagicSealEffect* effect = CURRENT_EFFECT;
-    MagicSealEffect* child;
+void MagicUpdateShield(void) {
+    MagicShieldEffect* effect = CURRENT_EFFECT;
+    MagicShieldEffect* child;
 
     if (g_BattlePaused) {
         return;
     }
     if (effect->frame == 1) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSeal)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShield)];
         child->pos = effect->pos;
         child->size = effect->size;
     }
@@ -148,12 +148,12 @@ void MagicUpdateSeal(void) {
 }
 
 void MagicBeginAnimation(void) {
-    MagicSealEffect* effect;
+    MagicShieldEffect* effect;
     s32 radius;
 
     effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSeal)];
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateShield)];
     BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &effect->pos);
     radius = g_BattleModels[g_MagicTarget].collisionRadius + 0x120;
     if (radius > MAX_UNIT_RADIUS) {
@@ -162,7 +162,7 @@ void MagicBeginAnimation(void) {
     effect->size = (radius << 12) / 1000;
     radius += 0x240;
     effect->glowSize = (radius << 12) / 425;
-    SHATTER_WORK->model = g_MagicSealModel;
+    SHATTER_WORK->model = g_MagicShieldModel;
     MagicScatterModel(SHATTER_WORK);
 }
 

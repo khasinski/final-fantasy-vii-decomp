@@ -4,6 +4,6 @@
 #include "../magic/work_types.h"
 
 SVECTOR g_MagicHandOffset = {0, 0, -500};
-TurnWork* g_MagicHandWork = (TurnWork*)getScratchAddr(0);
+VectorWork* g_MagicHandWork = (VectorWork*)getScratchAddr(0);
 SVECTOR g_MagicSummonOffset = {0, -3000, 0};
 SVECTOR* g_MagicSummonWork = (SVECTOR*)getScratchAddr(0);

@@ -8,21 +8,22 @@
 
 extern SpriteRenderDesc g_MagicShot;
 extern SpriteAnim g_MagicShotHead;
-extern SpriteAnim g_MagicShotHalo;
-extern SpriteAnim g_MagicShotCore;
-extern SpriteAnim g_MagicShotCoreGlow;
-extern SpriteAnim g_MagicShotTail0;
-extern SpriteAnim g_MagicShotTail1;
-extern SpriteAnim g_MagicShotTail2;
-extern SpriteAnim g_MagicShotTail3;
-extern SpriteAnim g_MagicShotTail4;
-extern SpriteAnim g_MagicShotTail5;
-extern SpriteAnim g_MagicShotTail6;
-extern SpriteAnim g_MagicShotTail7;
-extern SpriteAnim g_MagicShotTail8;
-extern SpriteAnim g_MagicShotTail9;
+extern SpriteAnim g_MagicShotStar;
+extern SpriteAnim g_MagicShotRing;
+extern SpriteAnim g_MagicShotGlow;
+extern SpriteAnim g_MagicShotFlare0;
+extern SpriteAnim g_MagicShotFlare1;
+extern SpriteAnim g_MagicShotFlare2;
+extern SpriteAnim g_MagicShotFlare3;
+extern SpriteAnim g_MagicShotFlare4;
+extern SpriteAnim g_MagicShotFlare5;
+extern SpriteAnim g_MagicShotFlare6;
+extern SpriteAnim g_MagicShotFlare7;
+extern SpriteAnim g_MagicShotFlare8;
+extern SpriteAnim g_MagicShotFlare9;
 
-// The parts of the ball lie on the line through its place and the origin, each a sixth further back.
+// A star with a ring, a glow and the discs and rings of a lens flare. They lie on the line from the place of the shot
+// through the origin, each a sixth of that distance further on: the last four are beyond the origin.
 void MagicDrawShot(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
     SVECTOR pos;
@@ -39,63 +40,63 @@ void MagicDrawShot(void) {
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
             break;
         case 1:
-            g_MagicShot.frames = &g_MagicShotHalo;
+            g_MagicShot.frames = &g_MagicShotStar;
             BattleSetBillboardMatrix(&pos, (s16)(((rsin(effect->frame << 10) << 11) >> 12) + 0x2000), 0);
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
-            g_MagicShot.frames = &g_MagicShotCore;
+            g_MagicShot.frames = &g_MagicShotRing;
             BattleSetBillboardMatrix(&pos, 0x1000, 0);
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
-            g_MagicShot.frames = &g_MagicShotCoreGlow;
+            g_MagicShot.frames = &g_MagicShotGlow;
             BattleSetBillboardMatrix(&pos, 0x1000, 0);
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
             break;
         case 2:
-            g_MagicShot.frames = &g_MagicShotTail0;
+            g_MagicShot.frames = &g_MagicShotFlare0;
             BattleSetBillboardMatrix(&pos, 0x1000, 0);
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
             break;
         case 3:
-            g_MagicShot.frames = &g_MagicShotTail1;
+            g_MagicShot.frames = &g_MagicShotFlare1;
             BattleSetBillboardMatrix(&pos, 0x1000, 0);
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
             break;
         case 4:
-            g_MagicShot.frames = &g_MagicShotTail2;
+            g_MagicShot.frames = &g_MagicShotFlare2;
             BattleSetBillboardMatrix(&pos, 0x1000, 0);
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
             break;
         case 5:
-            g_MagicShot.frames = &g_MagicShotTail3;
+            g_MagicShot.frames = &g_MagicShotFlare3;
             BattleSetBillboardMatrix(&pos, 0x1000, 0);
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
             break;
         case 6:
-            g_MagicShot.frames = &g_MagicShotTail4;
+            g_MagicShot.frames = &g_MagicShotFlare4;
             BattleSetBillboardMatrix(&pos, 0x1000, 0);
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
             break;
         case 7:
-            g_MagicShot.frames = &g_MagicShotTail5;
+            g_MagicShot.frames = &g_MagicShotFlare5;
             BattleSetBillboardMatrix(&pos, 0x1000, 0);
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
             break;
         case 8:
-            g_MagicShot.frames = &g_MagicShotTail6;
+            g_MagicShot.frames = &g_MagicShotFlare6;
             BattleSetBillboardMatrix(&pos, 0x1000, 0);
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
             break;
         case 9:
-            g_MagicShot.frames = &g_MagicShotTail7;
+            g_MagicShot.frames = &g_MagicShotFlare7;
             BattleSetBillboardMatrix(&pos, 0x1000, 0);
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
             break;
         case 10:
-            g_MagicShot.frames = &g_MagicShotTail8;
+            g_MagicShot.frames = &g_MagicShotFlare8;
             BattleSetBillboardMatrix(&pos, 0x1000, 0);
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
             break;
         case 11: // never reached
-            g_MagicShot.frames = &g_MagicShotTail9;
+            g_MagicShot.frames = &g_MagicShotFlare9;
             BattleSetBillboardMatrix(&pos, 0x1000, 0);
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
             break;

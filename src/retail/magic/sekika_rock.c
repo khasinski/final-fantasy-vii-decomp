@@ -3,12 +3,12 @@
 
 extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];
 extern SVECTOR g_MagicShardVelocities[SHARD_COUNT];
-extern SVECTOR g_MagicStatueAngles;
-extern VECTOR g_MagicStatueScale;
-extern ModelRenderDesc g_MagicStatue;
-extern s32* g_MagicStatueModels[8];
+extern SVECTOR g_MagicRockAngles;
+extern VECTOR g_MagicRockScale;
+extern ModelRenderDesc g_MagicRock;
+extern s32* g_MagicRockModels[8];
 
-// Sparks circle down around the target.
+// Starts sparks around the target, from above it downwards.
 void MagicUpdateSparks(void) {
     MagicStoneEffect* effect = CURRENT_EFFECT;
     MagicStoneEffect* spark;
@@ -22,6 +22,7 @@ void MagicUpdateSparks(void) {
             spark->pos.vy = effect->pos.vy;
             spark->pos.vz = effect->pos.vz;
             spark->angle = rand() % 0x1000;
+            // Original bug: the 400, added before the shift, makes next to no difference
             spark->radius = (rsin(effect->frame << 7) * 800 + 400) >> 12;
         }
         effect->frame++;
@@ -32,24 +33,24 @@ void MagicUpdateSparks(void) {
 }
 
 void MagicInitShards(void) {
-    s16 radius;
+    s16 speed;
     s16 angle;
     s16 i;
 
     for (i = 0; i < SHARD_COUNT; i++) {
-        radius = rand() % 180;
+        speed = rand() % 180;
         angle = rand() % 0x1000;
         g_MagicShardOffsets[i].vx = g_MagicShardOffsets[i].vy = g_MagicShardOffsets[i].vz = 0;
-        g_MagicShardVelocities[i].vx = (rcos(angle) * radius) >> 12;
-        g_MagicShardVelocities[i].vz = (rsin(angle) * radius) >> 12;
+        g_MagicShardVelocities[i].vx = (rcos(angle) * speed) >> 12;
+        g_MagicShardVelocities[i].vz = (rsin(angle) * speed) >> 12;
         g_MagicShardVelocities[i].vy = -rand() % 100 - 100;
     }
 }
 
 #include "shards_move.c"
 
-// The target turns to stone, and the stone breaks.
-void MagicDrawStatue(void) {
+// A rock closes around the target from the top down, and breaks.
+void MagicDrawRock(void) {
     MATRIX view;
     MATRIX spin;
     MagicStoneEffect* effect = CURRENT_EFFECT;
@@ -58,8 +59,8 @@ void MagicDrawStatue(void) {
     s16 speed;
     s16 i;
 
-    RotMatrixYXZ(&g_MagicStatueAngles, &view);
-    ScaleMatrix(&view, &g_MagicStatueScale);
+    RotMatrixYXZ(&g_MagicRockAngles, &view);
+    ScaleMatrix(&view, &g_MagicRockScale);
     view.t[0] = effect->pos.vx;
     view.t[1] = effect->pos.vy;
     view.t[2] = effect->pos.vz;
@@ -67,13 +68,13 @@ void MagicDrawStatue(void) {
     if (effect->frame < BREAK_FRAME) {
         SetRotMatrix(&view);
         SetTransMatrix(&view);
-        g_MagicStatue.model = g_MagicStatueModels[effect->frame < 16 ? effect->frame >> 1 : 7];
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStatue, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicRock.model = g_MagicRockModels[effect->frame < 16 ? effect->frame >> 1 : 7];
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRock, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {
-        g_MagicStatue.color = 0x80 - (effect->frame - BREAK_FRAME) * 8;
-        RotMatrixYXZ(&g_MagicStatueAngles, &spin);
+        g_MagicRock.color = 0x80 - (effect->frame - BREAK_FRAME) * 8;
+        RotMatrixYXZ(&g_MagicRockAngles, &spin);
         RotMatrixX((effect->frame - BREAK_FRAME) << 8, &spin);
-        g_MagicPrimBuffer = MagicAddScatteredPrims(&g_MagicStatue, (ScatterBucket*)g_cDb->ot, 12, g_MagicPrimBuffer,
+        g_MagicPrimBuffer = MagicAddScatteredPrims(&g_MagicRock, (ScatterBucket*)g_cDb->ot, 12, g_MagicPrimBuffer,
                                                    g_MagicShardOffsets, &view, &spin);
     }
     if (!g_BattlePaused) {
@@ -91,6 +92,7 @@ void MagicDrawStatue(void) {
             }
         }
         if (effect->frame >= BREAK_FRAME) {
+            // Original bug: the shards are shared, so with several targets they move faster
             MagicMoveShards();
         }
         effect->frame++;

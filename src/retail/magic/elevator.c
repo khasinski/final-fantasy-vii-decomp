@@ -101,7 +101,7 @@ void MagicUpdateSplinters(void) {
             count++;
         }
     }
-    if (count == 0 && g_BattleEffectCount < 3) {
+    if (count == 0 && g_BattleEffectCount < 3) { // only this task and MagicFlipPage are left
         effect->startFrame = EFFECT_DONE;
     }
 }

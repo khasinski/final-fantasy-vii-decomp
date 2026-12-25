@@ -9,7 +9,7 @@ extern s32 g_MagicBeamModel[];
 #define FLASH_START_FRAMES ((SpriteAnim*)&g_MagicBeamModel[0x141])
 #define FLASH_END_FRAMES ((SpriteAnim*)&g_MagicBeamModel[0x173])
 
-// The flash at the end of a beam: one animation after the other.
+// A flash at the end of an inner beam, which leaves one there in every frame: one animation after the other.
 void MagicDrawImpact(void) {
     SpriteAnim* animations[2] = {FLASH_START_FRAMES, FLASH_END_FRAMES};
     MagicSightEffect* effect = CURRENT_EFFECT;
@@ -30,7 +30,7 @@ void MagicDrawImpact(void) {
     }
 }
 
-// The beams of search, but wider and with a larger swing. The odd ones are the wide outer beams.
+// The beams of search, but wider and with twice the swing to the side. The odd ones are the wide outer beams.
 #define BEAM_WIDTH(index) (!((index) & 1) ? 0x3000 : 0x4000)
 #define BEAM_YAW_SHIFT 4
 #define SPARK_START(spark) ((spark)->animation = 0)

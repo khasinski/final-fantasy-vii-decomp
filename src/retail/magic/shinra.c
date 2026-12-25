@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
+// All Creation, a limit break of Yuffie.
+
 #define BEAM_VERTICES 122
 
 typedef struct {
@@ -16,19 +18,19 @@ typedef struct {
 extern MagicBeamEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicRingRotation;
 extern ModelRenderDesc g_MagicRing;
-extern s16 g_MagicBeamFade;
+extern s16 g_MagicBeamFade; // stays 0
 extern VECTOR g_MagicBeamScale;
 extern SVECTOR g_MagicBeamRotation;
 extern ModelRenderDesc g_MagicBeam;
 extern s16 g_MagicFlashRed;
 extern s16 g_MagicFlashLevel;
-extern SVECTOR g_MagicBeamThin[BEAM_VERTICES];
-extern SVECTOR g_MagicBeamWide[BEAM_VERTICES];
-extern SVECTOR g_MagicBeamVertices[BEAM_VERTICES];
+extern SVECTOR g_MagicBeamShort[BEAM_VERTICES]; // a dome, the shape that the model has at first
+extern SVECTOR g_MagicBeamLong[BEAM_VERTICES];
+extern SVECTOR g_MagicBeamVertices[BEAM_VERTICES]; // those of the model
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetPos;
 
-// A ring that shrinks on the ground under the caster.
+// A ring on the ground around the caster that shrinks and gets brighter.
 void MagicDrawRing(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;
@@ -54,7 +56,7 @@ void MagicDrawRing(void) {
     }
 }
 
-// The beam gathers, then widens and shoots out.
+// A dome of light grows in front of the caster. It stretches to a beam, which shoots out and then gets thinner.
 void MagicDrawBeam(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;
@@ -64,8 +66,8 @@ void MagicDrawBeam(void) {
     SVECTOR* from;
     SVECTOR* to;
     SVECTOR* vertex;
-    SVECTOR* thin;
-    SVECTOR* wide;
+    SVECTOR* shortShape;
+    SVECTOR* longShape;
     SVECTOR* vertices;
 
     g_MagicBeamRotation.vy = effect->frame * 64;
@@ -87,13 +89,13 @@ void MagicDrawBeam(void) {
         }
         if (effect->frame >= 45 && effect->frame < 70) {
             step = effect->frame - 45;
-            if (step < 4) {
-                thin = g_MagicBeamThin;
-                wide = g_MagicBeamWide;
+            if (step < 4) { // Original bug: the last step is 3, so the shape stops at three quarters of the way
+                shortShape = g_MagicBeamShort;
+                longShape = g_MagicBeamLong;
                 vertices = g_MagicBeamVertices;
                 for (i = 0; i < BEAM_VERTICES; i++) {
-                    from = thin + i;
-                    to = wide + i;
+                    from = shortShape + i;
+                    to = longShape + i;
                     vertex = vertices + i;
                     vertex->vx = from->vx + (to->vx - from->vx) * step / 4;
                     vertex->vy = from->vy + (to->vy - from->vy) * step / 4;
@@ -115,6 +117,7 @@ void MagicDrawBeam(void) {
     }
 }
 
+// A flash that begins white and dies away through red, then a white one that fades slowly.
 void MagicDrawFlash(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     s16 red;
@@ -143,7 +146,7 @@ void MagicDrawFlash(void) {
     }
 }
 
-void MagicUpdateCannon(void) {
+void MagicUpdateAttack(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicBeamEffect* child;
     SVECTOR rotation; // unused, like the three below: left over, MagicUpdatePath in mizu.c has them for its water
@@ -197,6 +200,6 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_MagicTargets = targets;
     BattleEntityGetCenter(targets, &g_MagicTargetPos);
-    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateCannon)].caster = caster;
+    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)].caster = caster;
     g_BattleMenuLocked = 1;
 }

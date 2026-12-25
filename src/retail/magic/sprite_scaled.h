@@ -2,10 +2,11 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include <battle/battle.h>
-#include "effect_prims.h"
+#include "effect_data.h"
 #include "scaled_quad.h"
 
-// BattleSpriteAnimAdd with another number of world units per pixel (1 << SPRITE_SHIFT).
+// BattleSpriteAnimAdd with 1 << SPRITE_SHIFT units for each pixel (there always 8) and a depth for each quad, not one
+// for all. SPRITE_TRANS is ignored.
 // The original passes `ot`, but the function does not use it.
 void* SPRITE_FUNCTION(SpriteRenderDesc* desc, u_long** ot, s32 otLen, void* prim) {
     SVECTOR* corners = (SVECTOR*)0x1F800300;
@@ -35,23 +36,23 @@ void* SPRITE_FUNCTION(SpriteRenderDesc* desc, u_long** ot, s32 otLen, void* prim
         otz = RotAverage4(&corners[0], &corners[1], &corners[2], &corners[3], (s32*)&poly->x0, (s32*)&poly->x1,
                           (s32*)&poly->x2, (s32*)&poly->x3, &p, &flag);
         if (!(flag & GTE_CLIP_FLAGS)) {
-            *(s32*)poly = PRIM_LENGTH(9);
-            PRIM_WORD(poly->r0) = *(s32*)&desc->color;
+            poly->tag = PRIM_LENGTH(9);
+            PRIM_WORD(poly->r0) = PRIM_WORD(desc->color);
             poly->clut = quad->clut;
             poly->tpage = quad->tpage;
             flag = quad->flags;
-            if (flag & QUAD_TEXTURE_SIZE) {
+            if (flag & SPRITE_TEXEL_SIZE) {
                 uw = quad->w >> 8;
                 vh = quad->h >> 8;
             }
-            if (flag & QUAD_FLIP_X) {
+            if (flag & SPRITE_FLIP_U) {
                 poly->u0 = poly->u2 = uw + quad->u - 1;
                 poly->u1 = poly->u3 = quad->u;
             } else {
                 poly->u0 = poly->u2 = quad->u;
                 poly->u1 = poly->u3 = quad->u + uw;
             }
-            if (flag & QUAD_FLIP_Y) {
+            if (flag & SPRITE_FLIP_V) {
                 poly->v0 = poly->v1 = vh + quad->v - 1;
                 poly->v2 = poly->v3 = quad->v;
             } else {

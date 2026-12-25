@@ -2,8 +2,6 @@
 #ifdef RING_DETACHED
 #include "saikyo.h"
 
-#define RING_KINDS 7
-
 typedef MagicWaveEffect MagicRingEffect;
 
 #define CURRENT_RING CURRENT_DETACHED

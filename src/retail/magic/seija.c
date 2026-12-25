@@ -5,7 +5,7 @@ extern SpriteRenderDesc g_MagicSpark;
 extern ModelRenderDesc g_MagicPillar;
 extern SVECTOR g_MagicPillarRotation;
 extern s32 g_MagicPillarFan[];
-extern s32 g_MagicOuterPillar[];
+extern s32 g_MagicPillarCone[];
 
 void MagicDrawSpark(void) {
     MagicSwordEffect* effect = CURRENT_EFFECT;
@@ -24,7 +24,8 @@ void MagicDrawSpark(void) {
     }
 }
 
-// Two layers that widen as they get lower.
+// A cone that stands on its tip and a fan that lies on the ground around it. They turn, widen and fade out while the
+// cone gets lower.
 void MagicDrawPillar(void) {
     MATRIX matrix;
     MATRIX view;
@@ -46,7 +47,7 @@ void MagicDrawPillar(void) {
     g_MagicPillar.color = effect->frame * 409;
     g_MagicPillar.model = g_MagicPillarFan;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
-    g_MagicPillar.model = g_MagicOuterPillar;
+    g_MagicPillar.model = g_MagicPillarCone;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 10) {

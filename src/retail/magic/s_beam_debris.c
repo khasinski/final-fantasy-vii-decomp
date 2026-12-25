@@ -19,7 +19,7 @@ void MagicDrawBeamDebris(void) {
     s32 frame = effect->frame;
 
     if (frame < 10) {
-        *(u32*)&g_MagicDebrisDesc.color = FT4_GREY;
+        PRIM_WORD(g_MagicDebrisDesc.color) = FT4_GREY;
     } else {
         frame -= 10;
         if (frame < 5) {

@@ -2,7 +2,6 @@
 #include "rising_sparkle.h"
 
 #define SPARKLE_FRAMES 17
-#define STEP_WORK ((VectorWork*)0x1F800000)
 
 extern u8 g_MagicSparkleColumns[];
 extern BattleSpriteDesc g_MagicSparkle;

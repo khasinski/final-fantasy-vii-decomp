@@ -3,6 +3,10 @@
 
 #include "effect.h"
 
+#define STEP_WORK ((VectorWork*)0x1F800000)
+#define SPARKLE_FADE_FRAME 13
+#define SPARKLE_FADE_FRAMES 4
+
 // Rings of sparkles that fly outwards and turn upwards as they slow down (almighty, esna, resist, w_wind).
 typedef struct {
     s16 startFrame;

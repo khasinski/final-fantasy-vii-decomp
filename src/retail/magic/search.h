@@ -7,9 +7,9 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR targetPos; // of a beam: its yaw is in vy
+    SVECTOR targetPos; // of a beam and its sparks: the yaw in vy, which nothing uses
     s16 scale;
-    s16 index;
+    s16 index; // of a beam: 0 and 1 swing to one side, 2 and 3 to the other; the odd ones are wide
     s16 target;
     s16 pad1A;
     s16 length;

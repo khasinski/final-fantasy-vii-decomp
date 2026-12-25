@@ -5,7 +5,7 @@
 void MagicUpdateShower(void) {
     MagicShowerEffect* effect = CURRENT_EFFECT;
     MagicShowerEffect* child;
-    SVECTOR rotation; // unused, like `matrix`: left over, MagicUpdatePath in mizu.c turns its stream by them
+    SVECTOR rotation; // unused, like `matrix`: left over, MagicUpdatePath in mizu.c turns its drops by them
     SVECTOR distance;
     MATRIX matrix;
     s16 angle;
@@ -27,7 +27,7 @@ void MagicUpdateShower(void) {
         BattlePlaySoundAtActor(0x10B, effect->target, 0);
     }
     if (effect->frame == 48) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDisc)];
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = effect->velocity.vy;
         child->pos.vz = effect->velocity.vz;

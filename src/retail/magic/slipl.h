@@ -3,6 +3,10 @@
 
 #include "effect.h"
 
+// When the star is about at the axis of its spiral it hits the target, then it fades.
+#define HIT_FRAME 38
+#define STAR_LAST_FRAME 55
+
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 typedef struct {
@@ -12,8 +16,8 @@ typedef struct {
     s16 spin;
     s16 angle;
     s16 radius; // of the sparks: half the width of the box they appear in
-    s16 radiusStep; // of the sparks: the width of that box, of one spark: its scale sideways
-    s16 rise;       // of one spark: its scale upwards; the sparks task hands it on for both scales
+    s16 radiusStep; // its loss in a frame; of the sparks: the width of that box, of one spark: its scale sideways
+    s16 rise; // of one spark: its scale upwards; the sparks task hands it on for both scales
     s16 size;
     s16 growth;
     s16 target;

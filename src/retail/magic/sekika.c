@@ -8,6 +8,7 @@ extern SpriteRenderDesc g_MagicDust;
 #define SPARK_EFFECT MagicStoneEffect
 #include "orbit_spark.c"
 
+// The dust of the broken rock plays the same animation as the sparks.
 void MagicDrawDust(void) {
     MagicStoneEffect* effect = CURRENT_EFFECT;
 

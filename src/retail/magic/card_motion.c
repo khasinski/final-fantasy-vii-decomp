@@ -159,7 +159,7 @@ void MagicCardStrike(void) {
         if (effect->frame == STRIKE_HIT_FRAME) {
             pan = BattlePositionToStereoPan(&effect->pos);
             if (pan > AKAO_PAN_CENTER) {
-                BattleSpawnKeyframeEffectOnUnit(g_MagicFirstTarget, 0x118);
+                BattleSpawnKeyframeEffectOnUnit(g_MagicFirstTarget, KEYFRAME_MIRROR | 0x18);
             } else {
                 BattleSpawnKeyframeEffectOnUnit(g_MagicFirstTarget, 0x18);
             }

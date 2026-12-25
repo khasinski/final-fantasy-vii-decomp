@@ -7,15 +7,14 @@ extern s32 g_MagicClock[MODEL_SIZE / 4];
 extern s32 g_MagicClosedClock[MODEL_SIZE / 4];
 extern SVECTOR g_MagicCenter;
 
-// It comes from the far corner of the screen, the one across the targets.
+// The clock starts beside the camera, on the side and at the height across from the targets.
 void MagicStart(s32 targets, s32 caster) {
     MagicClockEffect* effect;
     SVECTOR corner;
     SVECTOR direction;
     MATRIX turn;
-    VECTOR screen;
+    VECTOR view; // the center as the camera sees it
     s32 flag;
-    s32 top;
     s32* from;
     s32* to;
     s32 i;
@@ -30,13 +29,13 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicTargets = targets;
     BattleEntityGetCenter(targets, &g_MagicCenter);
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawClock)];
-    RotTrans(&g_MagicCenter, &screen, &flag);
-    if (screen.vx < 0) {
+    RotTrans(&g_MagicCenter, &view, &flag);
+    if (view.vx < 0) {
         corner.vx = 2000;
     } else {
         corner.vx = -2000;
     }
-    if (screen.vy < 0) {
+    if (view.vy < 0) {
         corner.vy = 1000;
     } else {
         corner.vy = -1000;
@@ -47,8 +46,7 @@ void MagicStart(s32 targets, s32 caster) {
     TransposeMatrix(&g_BattleWorldView.m, &turn);
     ApplyMatrixSV(&turn, &corner, &effect->pos);
     direction.vx = effect->velocity.vx = (g_MagicCenter.vx - effect->pos.vx) / FLIGHT_FRAMES;
-    top = effect->pos.vy + 1000;
-    direction.vy = effect->velocity.vy = (g_MagicCenter.vy - top) / FLIGHT_FRAMES;
+    direction.vy = effect->velocity.vy = (g_MagicCenter.vy - 1000 - effect->pos.vy) / FLIGHT_FRAMES;
     direction.vz = effect->velocity.vz = (g_MagicCenter.vz - effect->pos.vz) / FLIGHT_FRAMES;
     BattleMatrixFromDirection(&direction, &g_MagicMatrix);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), SFX_SLOW);

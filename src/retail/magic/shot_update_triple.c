@@ -5,7 +5,7 @@
 void MagicDrawOrb(void);
 void MagicDrawSpark(void);
 
-// Three balls in a row, then the ring and a shower of sparks and smoke from the target.
+// Three stars in a row, then a disc of light and a shower of sparks and coloured orbs from the target.
 void MagicUpdatePath(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
     MagicShotEffect* child;

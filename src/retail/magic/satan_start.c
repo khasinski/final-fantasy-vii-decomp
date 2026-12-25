@@ -16,12 +16,12 @@ void MagicWaitScenePart(void) {
 // MagicSelectPage, but it ends with the scene and not as the last effect.
 void MagicSelectSatanPage(void) {
     g_MagicPrimBuffer = (g_dbIndex == 0) ? g_MagicPages[0] : g_MagicPages[1];
-    if (g_MagicFlags < 0) { // SCENE_DONE
+    if (g_MagicFlags & SCENE_DONE) {
         *g_MagicPageTask = EFFECT_DONE;
     }
 }
 
-// The first part: the ground is prepared and rises as a face, until its eyes light everything up.
+// The first part: the ground is prepared and rises as a face, and its eyes flash.
 void MagicStartSatan(s32 targetMask, s32 casterIndex) {
     g_MagicPageTask = (s32*)&g_BattleDetachedSlots[BattleDetachedRegister(MagicSelectSatanPage)];
     BattleSetLoadTimToVram(g_MagicTimData, 3, 0x80, 0);
@@ -37,7 +37,7 @@ void MagicStartSatan(s32 targetMask, s32 casterIndex) {
 // The second part: goes on where the first one has stopped.
 void MagicStartSatanAlt(s32 targetMask, s32 casterIndex) {
     g_BattleEffectSlots[BattleEffectRegister(MagicWaitScenePart)].phase = SCENE_SECOND_PART;
-    g_MagicFlags &= ~SCENE_FLASHED;
+    g_MagicFlags &= ~SCENE_WAITING;
     if (targetMask == (1 << casterIndex)) {
         g_MagicFlags |= SCENE_ON_CASTER;
     }

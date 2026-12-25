@@ -10,10 +10,10 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    s16 angle;
+    s16 angle; // of the shooting star
     s16 pad0E;
-    s16 size; // or the radius of the target
-    s16 speed;
+    s16 size;  // or a radius: of the target, or of the area where the rings appear
+    s16 speed; // of a ring: how much its size grows in a frame
     s16 pad14[3];
     s16 target; // index into g_BattleTargetSlots
     s16 pad1C[2];
@@ -25,7 +25,7 @@ typedef struct {
     SVECTOR pos;      // pad: the angle of a slowing star
     SVECTOR velocity; // pad: how the fall changes; it goes down by one a frame, so that the fall ends;
                       // for MagicUpdateStars the angle
-    s16 spin;         // or the number of rays
+    s16 spin;         // or the number of pairs of rays
     s16 size;
 } MagicStardustParticle;
 
@@ -34,8 +34,9 @@ typedef struct {
 #define GLOW_COUNT 120
 #define SKY_TILE_COUNT 30
 
-// Grains, stars and glows: how long each one lives, and how long new ones come.
-#define PARTICLE_FRAMES 31
+// Grains, stars and glows: the last frame of each one, counted from 0, and in how many frames new ones come. The tasks
+// end with the last but one frame of the particles that come last.
+#define PARTICLE_LAST_FRAME 31
 #define SPAWN_FRAMES 25
 
 // Work area in the scratchpad.
@@ -44,12 +45,14 @@ typedef struct {
     s32 otz;
     s32 pad0C;
     SVECTOR points[24];
-    SVECTOR center;
+    SVECTOR center; // or the angles of a star
     SVECTOR offset;
     s32 screen[32];
     MATRIX matrix;
     VECTOR scale;
 } MagicStardustWork;
+
+#define STARDUST_WORK ((MagicStardustWork*)0x1F800000)
 
 extern MagicStardustEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicHit;
@@ -149,26 +152,27 @@ void MagicDrawShootingStar(void) {
     }
 }
 
-// A piece of the starry sky, 32 by 32 on the screen, one of two pictures.
-void MagicAddSkyTile(SVECTOR* pos, s32 second, s32 color) {
+// A piece of the starry sky, 32 by 32 on the screen. Picture 0 is the right one of the two in the texture, every other
+// number the left one. Original bug: the last corner has line 0 of the texture instead of 31.
+void MagicAddSkyTile(SVECTOR* pos, s32 picture, s32 color) {
     POLY_FT4* poly = g_MagicPrimBuffer;
 
     poly->x0 = poly->x2 = pos->vx;
     poly->y0 = poly->y1 = pos->vy;
     poly->x1 = poly->x3 = poly->x0 + 32;
     poly->y2 = poly->y3 = poly->y0 + 32;
-    if (second) {
-        *(u_long*)&poly->u0 = getClut(128, 483) << 16;
-        *(u_long*)&poly->u1 = ((BLEND_ADD | 13) << 16) | 0x1F;
-        *(u_long*)&poly->u2 = 0x1F00;
-        *(u_long*)&poly->u3 = 0x1F;
+    if (picture) {
+        PRIM_WORD(poly->u0) = getClut(128, 483) << 16;
+        PRIM_WORD(poly->u1) = ((BLEND_ADD | 13) << 16) | UV(31, 0);
+        PRIM_WORD(poly->u2) = UV(0, 31);
+        PRIM_WORD(poly->u3) = UV(31, 0);
     } else {
-        *(u_long*)&poly->u0 = (getClut(128, 483) << 16) | 0x20;
-        *(u_long*)&poly->u1 = ((BLEND_ADD | 13) << 16) | 0x3F;
-        *(u_long*)&poly->u2 = 0x1F20;
-        *(u_long*)&poly->u3 = 0x3F;
+        PRIM_WORD(poly->u0) = (getClut(128, 483) << 16) | UV(32, 0);
+        PRIM_WORD(poly->u1) = ((BLEND_ADD | 13) << 16) | UV(63, 0);
+        PRIM_WORD(poly->u2) = UV(32, 31);
+        PRIM_WORD(poly->u3) = UV(63, 0);
     }
-    *(u_long*)&poly->r0 = color | (PRIM_POLY_FT4 << 24);
+    PRIM_WORD(poly->r0) = color | (PRIM_POLY_FT4 << 24);
     setlen(poly, 9);
     addPrim(OT_BACK, poly);
     poly++;
@@ -265,7 +269,7 @@ void MagicDrawRing(void) {
     work->offset.component = length > 0 ? length + 70 : length - 70
 
 // Pairs of rays from a grain to both sides, in random directions.
-void MagicAddRays(MagicStardustWork* work, SVECTOR* pos, s32 count, u8 level) {
+void MagicAddRays(MagicStardustWork* work, SVECTOR* pos, s32 pairs, u8 level) {
     LINE_G2* line;
     s32 length;
     s32 color;
@@ -277,7 +281,7 @@ void MagicAddRays(MagicStardustWork* work, SVECTOR* pos, s32 count, u8 level) {
     work->center = *pos;
     work->points[0] = work->center;
     n = 1;
-    for (i = 0; i < count; i++) {
+    for (i = 0; i < pairs; i++) {
         SET_RAY_OFFSET(vx);
         SET_RAY_OFFSET(vy);
         SET_RAY_OFFSET(vz);
@@ -301,7 +305,7 @@ void MagicAddRays(MagicStardustWork* work, SVECTOR* pos, s32 count, u8 level) {
     gte_stsxy(&work->screen[n - 1]);
     line = g_MagicPrimBuffer;
     color = (level << 16) | (level << 8) | level | G2_CODE_TRANS;
-    for (n = 1; n <= count * 2; n++) {
+    for (n = 1; n <= pairs * 2; n++) {
         PRIM_WORD(line->x0) = work->screen[0];
         PRIM_WORD(line->x1) = work->screen[n];
         PRIM_WORD(line->r0) = color;
@@ -316,7 +320,7 @@ void MagicAddRays(MagicStardustWork* work, SVECTOR* pos, s32 count, u8 level) {
 
 // Shining grains that fall slower and slower while they drift outwards.
 void MagicUpdateGrains(void) {
-    MagicStardustWork* work = (MagicStardustWork*)0x1F800000;
+    MagicStardustWork* work = STARDUST_WORK;
     MagicStardustEffect* effect = CURRENT_EFFECT;
     s32 count;
     s32 random;
@@ -344,7 +348,7 @@ void MagicUpdateGrains(void) {
                 } else {
                     g_MagicGrains[i].velocity.pad -= 1;
                 }
-                if (g_MagicGrains[i].pos.vy > 0 || g_MagicGrains[i].frame >= PARTICLE_FRAMES) {
+                if (g_MagicGrains[i].pos.vy > 0 || g_MagicGrains[i].frame >= PARTICLE_LAST_FRAME) {
                     g_MagicGrains[i].active = 0;
                 }
                 g_MagicGrains[i].frame++;
@@ -354,7 +358,7 @@ void MagicUpdateGrains(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame >= SPAWN_FRAMES + PARTICLE_FRAMES - 1) {
+    if (effect->frame >= SPAWN_FRAMES + PARTICLE_LAST_FRAME - 1) {
         effect->startFrame = EFFECT_DONE;
     }
     if (effect->frame < SPAWN_FRAMES) {
@@ -394,7 +398,7 @@ void MagicUpdateGrains(void) {
 
 // Unused: turning stars that fall evenly.
 void MagicUpdateStars(void) {
-    MagicStardustWork* work = (MagicStardustWork*)0x1F800000;
+    MagicStardustWork* work = STARDUST_WORK;
     MagicStardustEffect* effect = CURRENT_EFFECT;
     s32 count;
     s32 random;
@@ -428,7 +432,7 @@ void MagicUpdateStars(void) {
                 g_MagicStars[i].pos.vy += g_MagicStars[i].velocity.vy;
                 g_MagicStars[i].pos.vz += g_MagicStars[i].velocity.vz;
                 g_MagicStars[i].velocity.pad += g_MagicStars[i].spin;
-                if (g_MagicStars[i].pos.vy > 0 || g_MagicStars[i].frame >= PARTICLE_FRAMES) {
+                if (g_MagicStars[i].pos.vy > 0 || g_MagicStars[i].frame >= PARTICLE_LAST_FRAME) {
                     g_MagicStars[i].active = 0;
                 }
                 g_MagicStars[i].frame++;
@@ -438,7 +442,7 @@ void MagicUpdateStars(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame >= SPAWN_FRAMES + PARTICLE_FRAMES - 1) {
+    if (effect->frame >= SPAWN_FRAMES + PARTICLE_LAST_FRAME - 1) {
         effect->startFrame = EFFECT_DONE;
     }
     if (effect->frame < SPAWN_FRAMES) {
@@ -481,7 +485,7 @@ void MagicUpdateStars(void) {
 
 // Turning stars that fall slower and slower.
 void MagicUpdateSlowingStars(void) {
-    MagicStardustWork* work = (MagicStardustWork*)0x1F800000;
+    MagicStardustWork* work = STARDUST_WORK;
     MagicStardustEffect* effect = CURRENT_EFFECT;
     s32 count;
     s32 random;
@@ -521,7 +525,7 @@ void MagicUpdateSlowingStars(void) {
                 } else {
                     g_MagicStars[i].velocity.pad -= 1;
                 }
-                if (g_MagicStars[i].pos.vy > 0 || g_MagicStars[i].frame >= PARTICLE_FRAMES) {
+                if (g_MagicStars[i].pos.vy > 0 || g_MagicStars[i].frame >= PARTICLE_LAST_FRAME) {
                     g_MagicStars[i].active = 0;
                 }
                 g_MagicStars[i].frame++;
@@ -531,7 +535,7 @@ void MagicUpdateSlowingStars(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame >= SPAWN_FRAMES + PARTICLE_FRAMES - 1) {
+    if (effect->frame >= SPAWN_FRAMES + PARTICLE_LAST_FRAME - 1) {
         effect->startFrame = EFFECT_DONE;
     }
     if (effect->frame < SPAWN_FRAMES) {
@@ -594,7 +598,7 @@ void MagicUpdateGlows(void) {
                 g_MagicGlows[i].pos.vx += g_MagicGlows[i].velocity.vx;
                 g_MagicGlows[i].pos.vy += g_MagicGlows[i].velocity.vy;
                 g_MagicGlows[i].pos.vz += g_MagicGlows[i].velocity.vz;
-                if (g_MagicGlows[i].pos.vy > 0 || g_MagicGlows[i].frame >= PARTICLE_FRAMES) {
+                if (g_MagicGlows[i].pos.vy > 0 || g_MagicGlows[i].frame >= PARTICLE_LAST_FRAME) {
                     g_MagicGlows[i].active = 0;
                 }
                 g_MagicGlows[i].frame++;
@@ -604,7 +608,7 @@ void MagicUpdateGlows(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame >= SPAWN_FRAMES + PARTICLE_FRAMES - 1) {
+    if (effect->frame >= SPAWN_FRAMES + PARTICLE_LAST_FRAME - 1) {
         effect->startFrame = EFFECT_DONE;
     }
     if (effect->frame < SPAWN_FRAMES) {
@@ -667,7 +671,7 @@ void MagicUpdateSlowingGlows(void) {
                 } else {
                     g_MagicGlows[i].velocity.pad -= 1;
                 }
-                if (g_MagicGlows[i].pos.vy > 0 || g_MagicGlows[i].frame >= PARTICLE_FRAMES) {
+                if (g_MagicGlows[i].pos.vy > 0 || g_MagicGlows[i].frame >= PARTICLE_LAST_FRAME) {
                     g_MagicGlows[i].active = 0;
                 }
                 g_MagicGlows[i].frame++;
@@ -677,7 +681,7 @@ void MagicUpdateSlowingGlows(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame >= SPAWN_FRAMES + PARTICLE_FRAMES - 1) {
+    if (effect->frame >= SPAWN_FRAMES + PARTICLE_LAST_FRAME - 1) {
         effect->startFrame = EFFECT_DONE;
     }
     if (effect->frame < SPAWN_FRAMES) {
@@ -729,7 +733,7 @@ void MagicAddGradient(s32 step, s32 y, s32 height) {
         y += height;
         PRIM_WORD(poly->x1) = right;
         right += height;
-        if ((y & 0xFFFF0000) > 0xAA0000) {
+        if ((y & 0xFFFF0000) > 170 << 16) {
             color += step;
             continue;
         }
@@ -782,8 +786,8 @@ void MagicUpdateStardust(void) {
     MagicStardustEffect* child;
     BattleEvent* event;
     s32 fade;
-    s32 size; // of the cloud, then of a ring
-    s32 target; // also the speed of a ring: the registers show that the original has both in one variable
+    s32 size; // of the area where the rings appear, then of a ring
+    s32 target; // also a random factor for a ring: the registers show that the original has both in one variable
 
     if (g_BattlePaused) {
         return;
@@ -827,7 +831,7 @@ void MagicUpdateStardust(void) {
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         fade = effect->frame << 9;
     } else if (effect->frame >= 72) {
-        g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
+        g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
         fade = 0x1000 - ((effect->frame - 72) << 9);
     } else {
         g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
@@ -835,7 +839,7 @@ void MagicUpdateStardust(void) {
     }
     if (effect->frame >= 38 && effect->frame % 4 == 0) {
         target = g_BattleTargetSlots[effect->target];
-        if (target != 0xFF) {
+        if (target != TARGET_LIST_END) {
             event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
             event->target = target;
             event->u.hit = effect->target;

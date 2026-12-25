@@ -9,13 +9,12 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;
-    s16 angle;
-    s16 kind;
-    s16 scale;
-    s16 speed;
-    s16 target;
-    s16 pad1E;
+    s16 angle; // of a rock
+    s16 kind;  // which picture of a ring or a stone, which model of a rock
+    s16 pad18[4];
 } MagicWaveEffect;
+
+#define RING_KINDS 7
 
 extern MagicWaveEffect g_BattleEffectSlots[];
 extern MagicWaveEffect g_BattleDetachedSlots[];

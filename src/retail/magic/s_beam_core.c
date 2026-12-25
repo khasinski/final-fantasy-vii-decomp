@@ -10,6 +10,7 @@ typedef struct {
 
 #define CORE_WORK ((MagicCoreWork*)0x1F800000)
 
+// The blast: two domes, one in the other, and a ring of twice their scale around them. They grow and then go out.
 void MagicDrawBeamCore(void) {
     SBeamEffect* effect = CURRENT_EFFECT;
     MATRIX* mat = &CORE_WORK->matrix;

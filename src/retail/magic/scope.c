@@ -62,5 +62,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleMatrixFromDirection(&direction, &g_MagicBeamBasis);
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleStartStageFade(0x400, 10);
-    BattlePlaySoundAtActor(0x62, caster, AKAO_PAN_CENTER);
+    BattlePlaySoundAtActor(SFX_LASER, caster, AKAO_PAN_CENTER);
 }

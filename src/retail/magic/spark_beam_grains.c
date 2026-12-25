@@ -3,7 +3,7 @@
 
 #ifndef SPARK_BRIGHTNESS
 #define SPARK_BRIGHTNESS 16
-#define SPARK_LAST_FRAME 40
+#define SPARK_LAST_FRAME 40 // the first without new grains
 #endif
 
 // The grains circle the axis of the cone while they move along it.
@@ -50,7 +50,7 @@ void MagicDrawSparks(MagicBeamEffect* effect) {
     }
 }
 
-// Eight new grains a frame; ends when the last one is gone.
+// Eight new grains in each frame from the second to the one before SPARK_LAST_FRAME; ends when the last one is gone.
 void MagicUpdateSparks(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicSpark* spark;

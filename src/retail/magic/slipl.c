@@ -5,7 +5,7 @@ extern s32 g_MagicStar[];
 extern BattleSpriteDesc g_MagicSpark;
 extern MATRIX g_MagicSparkMatrix;
 
-// Turns about itself as it spirals in over the target.
+// Turns about itself and grows as it spirals inwards and up.
 void MagicDrawStar(void) {
     MagicSleepEffect* effect = CURRENT_EFFECT;
     ModelRenderDesc* model = SCRATCH_MODEL;
@@ -46,15 +46,15 @@ void MagicDrawStar(void) {
     frame = effect->frame;
     if (frame < 6) {
         SCRATCH_MODEL->color -= (6 - frame) * 21;
-    } else if (frame >= 38) {
-        SCRATCH_MODEL->color -= (frame - 38) * 7;
+    } else if (frame >= HIT_FRAME) {
+        SCRATCH_MODEL->color -= (frame - HIT_FRAME) * 7;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 55) {
+    if (effect->frame >= STAR_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame == 38) {
+        if (effect->frame == HIT_FRAME) {
             BattleQueueTargetImpact(effect->target);
         }
         effect->spin -= 0x100;
@@ -67,11 +67,11 @@ void MagicDrawStar(void) {
             effect->radius = 0;
         }
         effect->pos.vy -= effect->rise;
-        if (effect->frame >= 38) {
+        if (effect->frame >= HIT_FRAME) {
             effect->pos.vy -= effect->rise;
         }
         effect->size += effect->growth;
-        if (effect->frame >= 38) {
+        if (effect->frame >= HIT_FRAME) {
             effect->size += effect->growth >> 1;
         }
         effect->frame++;

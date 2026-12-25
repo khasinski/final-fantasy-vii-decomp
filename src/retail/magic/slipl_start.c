@@ -15,9 +15,9 @@ void MagicSpawnStar(s32 target, s32 caster) {
     if (effect->radius > MAX_UNIT_RADIUS) {
         effect->radius = MAX_UNIT_RADIUS;
     }
-    value = (s16)(effect->radius / 38);
+    value = effect->radius / HIT_FRAME;
     effect->radiusStep = value > 0 ? value : 1;
-    value = -(effect->pos.vy * 3 / 55);
+    value = -(effect->pos.vy * 3 / STAR_LAST_FRAME);
     effect->rise = value < 22 ? 22 : value;
     value = 188;
     effect->size = 0x400;

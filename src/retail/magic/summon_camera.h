@@ -4,15 +4,17 @@
 #include <common.h>
 #include <libgte.h>
 
-// The camera of a summon. The units camera*.c, script*.c, ease*.c and shake*.c exist in variants, of which every
-// overlay has one each.
+// The camera of a summon. The units camera*.c, script*.c, ease*.c and shake*.c exist in variants, of which an
+// overlay has at most one each.
 
-// Starts a script for the camera. "scene" places its positions in the battle, "actor" is the caster.
+// Starts a script for the camera. "scene" places its positions in the battle, "actor" is the one that the
+// script calls actor 0, mostly the caster.
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
+// Reads a duration of the script and moves on (duration.c).
 s32 MagicReadScriptValue(s16** script);
 
-// Bends a linear progress of 0 to 4096. The sign of the strength selects a soft start or a soft end, its high byte how
-// often the curve is applied and its low byte how much of it is mixed in.
+// Bends a linear progress of 0 to 4096. A positive strength makes a soft end, a negative one a soft start. The
+// high byte is how often the curve is applied, the low byte how much of it is mixed in.
 s32 MagicEaseCamera(s32 progress, s32 strength);
 
 // Shakes the view: "rise", "hold" and "fall" are frames.

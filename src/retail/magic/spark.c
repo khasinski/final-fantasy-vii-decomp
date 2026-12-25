@@ -10,13 +10,13 @@ extern SpriteRenderDesc g_MagicBurstSprite;
 extern SVECTOR g_MagicSavedTrans[NUM_BATTLE_ACTOR];
 extern MagicShake g_MagicShakes[NUM_BATTLE_ACTOR];
 
-// A flat beam from the source to the effect. It turns about its own axis to face the camera.
+// A flat beam from the caster through the place of the task. It turns about its own axis to face the camera.
 void MagicDrawBeam(void) {
     MagicSparkEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     SVECTOR nearest;
     MATRIX matrix;
-    MATRIX yaw;
+    MATRIX aim; // first the yaw, then the pitch too
     VECTOR scale;
     VECTOR heading;
     VECTOR direction;
@@ -29,19 +29,21 @@ void MagicDrawBeam(void) {
     heading.vy = 0;
     heading.vz = effect->pos.vz - g_MagicCasterPos.vz;
     distance = VectorNormal(&heading, &heading);
-    MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicBeamFront, &heading, &direction), &yaw, &direction);
+    MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicBeamFront, &heading, &direction), &aim, &direction);
     direction.vx = effect->pos.vx - g_MagicCasterPos.vx;
     direction.vy = effect->pos.vy - g_MagicCasterPos.vy;
     direction.vz = effect->pos.vz - g_MagicCasterPos.vz;
     VectorNormal(&direction, &direction);
     MagicRotateAboutAxis(MagicGetRotationAxis(&heading, &direction, &view), &matrix, &view);
-    MulMatrix2(&matrix, &yaw);
+    MulMatrix2(&matrix, &aim);
     axis.vx = effect->pos.vx - g_MagicCasterPos.vx;
     axis.vy = effect->pos.vy - g_MagicCasterPos.vy;
     axis.vz = effect->pos.vz - g_MagicCasterPos.vz;
     view.vx = g_BattleCameraPos.vx - g_MagicCasterPos.vx;
     view.vy = g_BattleCameraPos.vy - g_MagicCasterPos.vy;
     view.vz = g_BattleCameraPos.vz - g_MagicCasterPos.vz;
+    // The original divides by 4096, not by the length of `axis`: the point is only the nearest to the camera when the
+    // beam is that long.
     value = (axis.vx * view.vx + axis.vy * view.vy + axis.vz * view.vz) >> 12;
     nearest = g_MagicCasterPos;
     nearest.vx += (value * direction.vx) >> 12;
@@ -63,9 +65,9 @@ void MagicDrawBeam(void) {
     matrix.t[0] = g_MagicCasterPos.vx;
     matrix.t[1] = g_MagicCasterPos.vy;
     matrix.t[2] = g_MagicCasterPos.vz;
-    MulMatrix2(&yaw, &matrix);
+    MulMatrix2(&aim, &matrix);
     value = SquareRoot0(distance) * 2;
-    scale.vy = value + value / 3;
+    scale.vy = value + value / 3; // a quarter longer than the way along the ground
     scale.vx = scale.vz = effect->size;
     ScaleMatrix(&matrix, &scale);
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
@@ -75,6 +77,7 @@ void MagicDrawBeam(void) {
         g_MagicBeamStart.frameIndex = effect->frame;
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBeamStart, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {
+        // in frame 8 this is behind the four frames of the animation, where the data happens to hold no quads
         g_MagicBeamEnd.frameIndex = effect->frame - 4;
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBeamEnd, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
@@ -86,6 +89,7 @@ void MagicDrawBeam(void) {
     }
 }
 
+// Always faces the camera; half of them are mirrored by their yaw.
 void MagicDrawArc(void) {
     MagicSparkEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
@@ -127,7 +131,7 @@ void MagicDrawBurst(void) {
     }
 }
 
-// Small arcs around the caster, and half as many bursts.
+// Small arcs around the caster, and half as many bursts: none for a single arc.
 // The original passes `effect`, but the function does not use it.
 void MagicAddDischarge(MagicSparkEffect* effect, s32 count) {
     MagicSparkEffect* child;
@@ -165,6 +169,8 @@ void MagicAddDischarge(MagicSparkEffect* effect, s32 count) {
     }
 }
 
+// Discharges around the caster during the whole attack, thickest in the middle. Then glows at the caster, beams and
+// threads to the targets, which shake under flashes, and the hit when the scene lights up again.
 void MagicUpdate(void) {
     MagicSparkEffect* effect;
     MagicSparkEffect* child;
@@ -175,6 +181,7 @@ void MagicUpdate(void) {
     s32 height;
     s32 scale;
     s32 size;
+    s32 level;
     s32 i;
 
     if (g_BattlePaused) {
@@ -301,11 +308,11 @@ void MagicUpdate(void) {
     }
     if (effect->frame < 8) {
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-        size = effect->frame * 320;
+        level = effect->frame * 320;
     } else if (effect->frame >= 72) {
-        size = 0xA00 - (effect->frame - 72) * 320;
+        level = 0xA00 - (effect->frame - 72) * 320;
     } else {
-        size = 0xA00;
+        level = 0xA00;
     }
     if (effect->frame == 75) {
         HIT_TARGETS();
@@ -316,10 +323,10 @@ void MagicUpdate(void) {
                 g_BattleModels[i].rootTrans = g_MagicSavedTrans[i];
             }
         }
-        size = 0;
+        level = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    g_BattleStageTint.level = size;
+    g_BattleStageTint.level = level;
     effect->frame++;
 }
 

@@ -1,4 +1,6 @@
 // Included by reito_sort.c and nadare.c.
+#include "model_prims.h"
+
 #ifndef SHARDS_SORT_RESULT
 #define SHARDS_SORT_RESULT void
 #endif
@@ -25,7 +27,7 @@ SHARDS_SORT_RESULT MagicSortShards(void) {
         lowest = -0x8000;
         for (j = 0; j < SHARD_COUNT; j++) {
             if (g_MagicShardFalls[j] == 0) {
-                vertex = (SVECTOR*)(vertices + faces.face[j].v0);
+                vertex = MODEL_VERTEX(vertices, faces.face[j].v0);
                 y = vertex->vy;
                 if (y > lowest) {
                     lowest = y;

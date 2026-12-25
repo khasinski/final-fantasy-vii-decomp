@@ -19,7 +19,7 @@ SpriteAnim* g_MagicAnimations[3] = {&g_SeijaSequenceAnim0, &g_SeijaSequenceAnim1
 SpriteRenderDesc g_MagicSpark = {&g_SeijaSparkAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicPillar = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SVECTOR g_MagicPillarRotation = {0, 0, 0};
-// The last one is no jump: it ends the blinking after the one before.
+// The last one is no jump: it ends the trail of the one before.
 s16 g_MagicJumpFrames[HIT_COUNT + 1] = {20, 24, 31, 39, 47, 57, 64, 80, 88, 96, 113, 120, 136, 144, 152, 169};
 s16 g_MagicHitFrames[HIT_COUNT] = {22, 27, 36, 43, 54, 60, 71, 85, 93, 105, 116, 127, 141, 149, 161};
 s16 g_MagicHit = 0;

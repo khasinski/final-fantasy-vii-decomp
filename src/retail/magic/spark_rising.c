@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define SPARK_FRAMES 16
+#define SPARK_LAST_FRAME 16
 #define SPARK_FADE_FRAME 10
 
 typedef struct {
@@ -29,7 +29,7 @@ void MagicDrawSpark(void) {
     g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b = level;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= SPARK_FRAMES) {
+    if (effect->frame >= SPARK_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {

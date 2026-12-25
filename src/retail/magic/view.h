@@ -8,7 +8,7 @@
 
 // Faces the camera (sprite.c)
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
-// Turned, and straight in front of the camera (scene_matrix.c)
+// Placed and turned in the space of the camera (scene_matrix.c)
 MATRIX* MagicSetSceneMatrix(SVECTOR* pos, SVECTOR* rotation, s16 size);
 // Only the translation of the matrix, in the view of the scene (view_position.c)
 MATRIX* MagicSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* m);

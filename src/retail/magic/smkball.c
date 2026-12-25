@@ -43,8 +43,8 @@ void MagicUpdateSmoke(void) {
     if (effect->frame < 30) {
         for (i = 0; i < 7; i++) {
             puff = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
-            puff->x = rand() % 320 - 160;
-            puff->y = rand() % 166 - 120;
+            puff->x = rand() % VIEW_WIDTH - VIEW_WIDTH / 2;
+            puff->y = rand() % VIEW_HEIGHT - 120; // from the top edge: y counts from the middle of the screen
         }
     } else {
         effect->startFrame = EFFECT_DONE;

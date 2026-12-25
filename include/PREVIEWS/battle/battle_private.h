@@ -389,8 +389,6 @@ typedef struct {
     u8 pad[0x1A];
 } BattlePillarStartSlot;
 
-#define KEYFRAME_MIRROR 0x100 // with the number of a keyframe effect: mirrored
-
 typedef struct {
     s16 id;
     u8 pad0[6];

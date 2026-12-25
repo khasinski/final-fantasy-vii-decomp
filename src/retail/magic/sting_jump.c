@@ -2,7 +2,8 @@
 #include "sting.h"
 #include "summon_camera.h"
 
-#define UNITS 0x60        // the two that attack together
+// Ruby WEAPON is the first enemy, its two tentacles are the next ones.
+#define TENTACLES (1 << (START_ENEMY + 1) | 1 << (START_ENEMY + 2))
 #define HIDDEN_DEPTH 5000 // where they start below the ground
 
 extern MATRIX g_MagicScene;
@@ -54,7 +55,8 @@ s32 MagicAddDust(SVECTOR* pos, s32 rate) {
     return rate;
 }
 
-// The unit comes up out of the ground in a cloud of dust.
+// The unit comes up out of the ground in a cloud of dust. Original bug, also in MagicDrawSinking: in the last frame
+// EFFECT_DONE is already in startFrame, so the model in front of g_BattleModels is drawn.
 void MagicDrawEmerging(void) {
     MagicStingEffect* effect = CURRENT_EFFECT;
 
@@ -187,12 +189,12 @@ void MagicUpdateArrival(void) {
             }
         } else if ((frame -= 10) < 28) {
             if (frame == 0) {
-                BattleEffectRegister(MagicDrawSwirl);
+                BattleEffectRegister(MagicDrawRidges);
                 MagicSpawnShake(20, 0, 28, 15);
             }
         } else if ((frame -= 28) < 15) {
             if (frame == 0) {
-                MagicAnimationRegister(UNITS, 0, 0, MagicStartEmerging);
+                MagicAnimationRegister(TENTACLES, 0, 0, MagicStartEmerging);
                 BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x152);
             }
         } else if ((frame -= 15) >= 30) {
@@ -219,7 +221,7 @@ void MagicUpdateDeparture(void) {
             dust = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSecondDust)];
             dust->pos.vx = -2500;
             dust->pos.vz = -3500;
-            MagicAnimationRegister(UNITS, 0, 0, MagicStartSinking);
+            MagicAnimationRegister(TENTACLES, 0, 0, MagicStartSinking);
             BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x278);
         }
         if (effect->frame >= 46) {

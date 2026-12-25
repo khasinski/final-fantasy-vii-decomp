@@ -9,12 +9,13 @@ typedef struct {
     SVECTOR pos;      // the middle of the face; pad: it goes after this frame
     SVECTOR rotation; // pad: how long it has been flying
     s16 spinX;
-    s16 height; // how far it has gone
+    s16 height; // how far it has gone, along Y, in debaria along Z
     s16 spinZ;
     s16 speed;
 } MagicShard;
 
-// These work on x, y, z and vertex, variables of the function.
+// These set x, y, z and vertex and read pool, variables of the function. The offsets are read as u16, here and in
+// SET_VERTEX: needed by the compiler.
 #define FACE_SUM_3(face)                                                                                               \
     vertex = MODEL_VERTEX(pool, (u16)(face)->v0);                                                                      \
     x = vertex->vx;                                                                                                    \
@@ -46,6 +47,7 @@ typedef struct {
     z /= 4
 
 // The shard is still in its place; it will turn about X and Z, each by up to seven times the unit a frame.
+// About Z three of four turn forwards, about X half: rand() can set two of the bits in 0x204080.
 #define SET_SPIN(shard, random, unit)                                                                                  \
     if ((random) & 0x800) {                                                                                            \
         (shard).spinX = ((random) & 7) * (unit);                                                                       \

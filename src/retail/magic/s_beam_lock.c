@@ -49,7 +49,7 @@ typedef struct {
 #define RETICLE_WORK ((ReticleWork*)0x1F800000)
 #define LOCK_WORK ((LockWork*)0x1F800000)
 
-// Two lines that cross at the target and become shorter.
+// Two lines across the screen. The point where they cross moves to the target, then they become shorter.
 void MagicDrawCrosshair(void) {
     SBeamEffect* effect = CURRENT_EFFECT;
     SVECTOR* pos = &CROSSHAIR_WORK->pos;
@@ -92,7 +92,7 @@ void MagicDrawCrosshair(void) {
     RotTransPers(pos, (long*)screen, depth, flag);
     if (!(*flag & GTE_CLIP_FLAGS)) {
         line = g_MagicPrimBuffer;
-        *(s32*)line = PRIM_LENGTH(3);
+        line->tag = PRIM_LENGTH(3);
         PRIM_WORD(line->r0) = PRIM_LINE_F2 << 24 | 0xFFFFFF;
         line->x0 = line->x1 = screen->vx;
         low = screen->vy - size;
@@ -107,7 +107,7 @@ void MagicDrawCrosshair(void) {
         line->y1 = high;
         AddPrim(&g_cDb->otFront[1], line);
         line++;
-        *(s32*)line = PRIM_LENGTH(3);
+        line->tag = PRIM_LENGTH(3);
         PRIM_WORD(line->r0) = PRIM_LINE_F2 << 24 | 0xFFFFFF;
         line->y0 = line->y1 = screen->vy;
         low = screen->vx - size;
@@ -128,7 +128,7 @@ void MagicDrawCrosshair(void) {
     }
 }
 
-// Four corners, each the mirrored first one, that close around the target and blink.
+// Four corners, the first one and its mirror images, that close around the target, blink and stay.
 void MagicDrawCorners(void) {
     SBeamEffect* effect = CURRENT_EFFECT;
     long* depth = &CORNERS_WORK->depth;
@@ -289,7 +289,7 @@ void MagicUpdateLock(void) {
     }
 }
 
-// Darkens the picture and locks on to one target after the other.
+// Takes the blue and half of the green out of the picture, and locks on to one target after the other.
 void MagicLockOnTargets(void) {
     SBeamEffect* effect = CURRENT_EFFECT;
     SBeamEffect* child;

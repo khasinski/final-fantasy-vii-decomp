@@ -2,12 +2,12 @@
 //! JP: PSYQ=3.3 CC1=2.6.3
 #include "siva.h"
 
-// Adds what every force does to a particle this frame to its velocity.
+// Adds to the velocity of a particle what the forces that act on it do in this frame.
 void MagicApplyForces(MagicParticle* particle) {
     SVECTOR* direction = (SVECTOR*)0x1F800000;
     VECTOR* offset = (VECTOR*)0x1F800008;
     VECTOR* strength = (VECTOR*)0x1F800018;
-    s32 length;
+    s32 squared; // distance
     s32 dot;
     s32 i;
 
@@ -25,12 +25,12 @@ void MagicApplyForces(MagicParticle* particle) {
                     offset->vy /= 2;
                     offset->vz /= 2;
                 }
-                length = VectorNormalS(offset, direction);
-                if (length > 0) {
+                squared = VectorNormalS(offset, direction);
+                if (squared > 0) {
                     dot = direction->vx * g_MagicForces[i].strength.vx + direction->vy * g_MagicForces[i].strength.vy +
                           direction->vz * g_MagicForces[i].strength.vz;
                     if (dot > 0) {
-                        dot = (dot >> 8) / SquareRoot0(length);
+                        dot = (dot >> 8) / SquareRoot0(squared);
                         particle->velocity.vx += ((g_MagicForces[i].strength.vx + direction->vx) * dot) >> 10;
                         particle->velocity.vy += ((g_MagicForces[i].strength.vy + direction->vy) * dot) >> 10;
                         particle->velocity.vz += ((g_MagicForces[i].strength.vz + direction->vz) * dot) >> 10;
@@ -69,7 +69,7 @@ void MagicApplyForces(MagicParticle* particle) {
     }
 }
 
-// Draws a particle as a white dot.
+// Draws a particle as a white dot of 2 x 2 pixels. Not called.
 void MagicDrawDot(SVECTOR* pos) {
     s32 p;
     s32 flag;

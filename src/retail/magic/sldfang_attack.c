@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "sldfang_slash.h"
+#include "sldfang_ribbons.h"
 
-#define CLAWS 3
+#define RIBBONS 3
 #define SET_COLOR(color, red, green, blue) (color).r = red, (color).g = green, (color).b = blue
 
 extern s32 g_MagicTargets;
@@ -9,16 +9,16 @@ extern s32 g_MagicTarget;
 extern s32 g_MagicNextSpark;
 extern u_long g_MagicTextures[];
 
-void MagicDrawClaw(void);
-void MagicDrawShortClaw(void);
+void MagicDrawRibbon(void);
+void MagicDrawShortRibbon(void);
 void MagicAddHitSparks(void);
 void MagicAddBigHitSparks(void);
 void MagicClearTrails(void);
 
 void MagicUpdateAttack(void) {
     SVECTOR center;
-    MagicSlashEffect* effect;
-    MagicSlashEffect* added;
+    MagicRibbonEffect* effect;
+    MagicRibbonEffect* added;
     s32 trail;
     s32 i;
 
@@ -26,15 +26,15 @@ void MagicUpdateAttack(void) {
         effect = CURRENT_EFFECT;
         if (effect->frame == 12) {
             trail = effect->trail;
-            for (i = 0; i < CLAWS; i++) {
-                added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawClaw)];
+            for (i = 0; i < RIBBONS; i++) {
+                added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRibbon)];
                 added->trail = trail;
                 added->angle = i * 1360;
                 added->radius = 120;
                 added->reach = -600;
-                BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[HAND_BONE],
+                BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[PART_HEAD],
                     &g_MagicTrailPoints[trail][0]);
-                g_MagicTrailPoints[trail][0].vy = CLAW_HEIGHT;
+                g_MagicTrailPoints[trail][0].vy = TRAIL_HEIGHT;
                 MagicTrailPush(&g_MagicTrails[trail], &g_MagicTrailPoints[trail][0]);
                 trail++;
             }
@@ -54,11 +54,11 @@ void MagicUpdateAttack(void) {
     }
 }
 
-// Two sets of claws, the second one wider and shorter.
+// Two sets of ribbons, the second one wider and shorter.
 void MagicUpdateBigAttack(void) {
     SVECTOR center;
-    MagicSlashEffect* effect;
-    MagicSlashEffect* added;
+    MagicRibbonEffect* effect;
+    MagicRibbonEffect* added;
     s32 trail;
     s32 i;
 
@@ -66,15 +66,15 @@ void MagicUpdateBigAttack(void) {
         effect = CURRENT_EFFECT;
         if (effect->frame == 12) {
             trail = effect->trail;
-            for (i = 0; i < CLAWS; i++) {
-                added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawClaw)];
+            for (i = 0; i < RIBBONS; i++) {
+                added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRibbon)];
                 added->trail = trail;
                 added->angle = i * 1360;
                 added->radius = 120;
                 added->reach = -600;
-                BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[HAND_BONE],
+                BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[PART_HEAD],
                     &g_MagicTrailPoints[trail][0]);
-                g_MagicTrailPoints[trail][0].vy = CLAW_HEIGHT;
+                g_MagicTrailPoints[trail][0].vy = TRAIL_HEIGHT;
                 MagicTrailPush(&g_MagicTrails[trail], &g_MagicTrailPoints[trail][0]);
                 trail++;
             }
@@ -83,15 +83,15 @@ void MagicUpdateBigAttack(void) {
         }
         if (effect->frame == 21) {
             trail = effect->trail;
-            for (i = 0; i < CLAWS; i++) {
-                added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShortClaw)];
+            for (i = 0; i < RIBBONS; i++) {
+                added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShortRibbon)];
                 added->trail = trail;
                 added->angle = i * 1360 + 1000;
                 added->radius = 300;
                 added->reach = -800;
-                BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[HAND_BONE],
+                BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[PART_HEAD],
                     &g_MagicTrailPoints[trail][0]);
-                g_MagicTrailPoints[trail][0].vy = CLAW_HEIGHT;
+                g_MagicTrailPoints[trail][0].vy = TRAIL_HEIGHT;
                 MagicTrailPush(&g_MagicTrails[trail], &g_MagicTrailPoints[trail][0]);
                 trail++;
             }
@@ -116,40 +116,40 @@ void MagicUpdateBigAttack(void) {
 }
 
 void MagicBeginAttack(void) {
-    MagicSlashEffect* effect;
+    MagicRibbonEffect* effect;
 
     effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &effect->pos);
     effect->trail = 0;
-    SET_COLOR(g_MagicSlashLooks[0].far, 0x20, 0x20, 0x88);
-    SET_COLOR(g_MagicSlashLooks[0].color, 0, 0, 8);
-    g_MagicSlashLooks[0].turn = -48;
-    g_MagicSlashLooks[0].step = 64;
-    SET_COLOR(g_MagicSlashLooks[1].far, 0x28, 0x28, 0xA0);
-    SET_COLOR(g_MagicSlashLooks[1].color, 0, 0, 8);
-    g_MagicSlashLooks[1].turn = -144;
-    g_MagicSlashLooks[1].step = 82;
+    SET_COLOR(g_MagicRibbonLooks[0].far, 0x20, 0x20, 0x88);
+    SET_COLOR(g_MagicRibbonLooks[0].color, 0, 0, 8);
+    g_MagicRibbonLooks[0].spin = -48;
+    g_MagicRibbonLooks[0].twist = 64;
+    SET_COLOR(g_MagicRibbonLooks[1].far, 0x28, 0x28, 0xA0);
+    SET_COLOR(g_MagicRibbonLooks[1].color, 0, 0, 8);
+    g_MagicRibbonLooks[1].spin = -144;
+    g_MagicRibbonLooks[1].twist = 82;
     MagicClearTrails();
 }
 
 void MagicBeginBigAttack(void) {
-    MagicSlashEffect* effect;
+    MagicRibbonEffect* effect;
 
     effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBigAttack)];
     BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &effect->pos);
     effect->trail = 0;
-    SET_COLOR(g_MagicSlashLooks[0].far, 0x88, 0x20, 0x20);
-    SET_COLOR(g_MagicSlashLooks[0].color, 8, 0, 0);
-    g_MagicSlashLooks[0].turn = -48;
-    g_MagicSlashLooks[0].step = 64;
-    SET_COLOR(g_MagicSlashLooks[1].far, 0xA0, 0x28, 0x28);
-    SET_COLOR(g_MagicSlashLooks[1].color, 8, 0, 0);
-    g_MagicSlashLooks[1].turn = -144;
-    g_MagicSlashLooks[1].step = 82;
+    SET_COLOR(g_MagicRibbonLooks[0].far, 0x88, 0x20, 0x20);
+    SET_COLOR(g_MagicRibbonLooks[0].color, 8, 0, 0);
+    g_MagicRibbonLooks[0].spin = -48;
+    g_MagicRibbonLooks[0].twist = 64;
+    SET_COLOR(g_MagicRibbonLooks[1].far, 0xA0, 0x28, 0x28);
+    SET_COLOR(g_MagicRibbonLooks[1].color, 8, 0, 0);
+    g_MagicRibbonLooks[1].spin = -144;
+    g_MagicRibbonLooks[1].twist = 82;
     MagicClearTrails();
 }
 
@@ -159,7 +159,7 @@ void MagicStartVariant(s32 targets, s32 caster, s32 big) {
 
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTextures, 0, 0, 0);
-    g_MagicTargets = targets;
+    g_MagicTargets = targets; // not read
     for (i = 0, found = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
             found++;

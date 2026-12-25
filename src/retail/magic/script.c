@@ -1,18 +1,25 @@
 //! PSYQ=3.3 CC1=2.6.3
 
+#include "effect.h"
 #include "camera.h"
-#include <magic/magic_private.h>
+#if !defined(CAM_ARC) && !defined(CAM_NO_RELEASE)
+#include "camera_script.h" // CAM_OP_PROJECTION and CAM_OP_RELEASE
+#endif
 
 // Runs a camera script (camera_script.h): one path for the eye and one for the point it looks at. Choco0UpdateCamera in
 // the Previews demo is an early form of it. Each overlay has its own copy, and the units script_*.c set what differs:
 // - Older scripts end at DETACH (CAM_NO_RELEASE) or have RELEASE as opcode 8 (CAM_NO_PROJECTION). Later ones have the
-//   projection there and RELEASE at 9. KNIGHTS puts two arcs before ATTACH (CAM_ARC), which moves the last four.
+//   projection there and RELEASE at 9. knights puts two arcs before ATTACH (CAM_ARC), which moves the last four. Its
+//   ATTACH counts the knights, so actor 0 does not stand for the caster.
 // - CAM_FIXED_EASE: always the same easing. CAM_REPEAT_EASE: the operand counts the sines. Else MagicEaseCamera.
-// - CAM_LOCAL_*: ATTACH and DETACH convert the position between the scene and the actor, so that the camera does not
-//   jump. In the other overlays the old position then counts from the actor.
+// - CAM_LOCAL_ATTACH, CAM_LOCAL_DETACH: the command converts the position from the scene to the actor or back, so that
+//   the camera does not jump. Without them the numbers stay and count from the new origin.
+// - CAM_LOCAL_ATTACH for the target and CAM_LOCAL_EYE for the eye also add the position to the actor's in the space of
+//   the scene, not in that of the battle.
+// - CAM_DETACHED: satan runs it in the list of BattleDetachedRegister and stops it with a flag of its scene.
 #ifdef CAM_ARC
 #define CAM_OP_ARC_TO 6
-#define CAM_OP_REVERSE_ARC_TO 7
+#define CAM_OP_ARC_TO_COUNTER_EASE 7 // the same arc, but the way to the side is eased the other way round
 #define CAM_ATTACH_OP 8
 #define CAM_DETACH_OP 9
 #define CAM_OP_PROJECTION 10
@@ -20,12 +27,6 @@
 #else
 #define CAM_ATTACH_OP CAM_OP_ATTACH
 #define CAM_DETACH_OP CAM_OP_DETACH
-#ifndef CAM_NO_PROJECTION
-#define CAM_OP_PROJECTION 8
-#define CAM_OP_RELEASE 9
-#elif !defined(CAM_NO_RELEASE)
-#define CAM_OP_RELEASE 8
-#endif
 #endif
 
 typedef struct {
@@ -41,16 +42,16 @@ typedef struct {
             s32 progressStep;
         } ease;
     } u;
-    s16 actorIndex;
-    s16 partIndex;
+    s16 actorIndex; // -1: attached to none
+    s16 partIndex;  // -1: the actor itself
     SVECTOR pos;
-    SVECTOR startPos; // the acceleration for CAM_OP_ACCEL_TO
-    SVECTOR step;     // the whole displacement for CAM_OP_EASE_TO
+    SVECTOR startPos; // the acceleration for CAM_OP_ACCEL_TO, the moving point on the line for CAM_OP_DOLLY_TO
+    SVECTOR step;     // the whole displacement for CAM_OP_EASE_TO and the arcs
 #ifndef CAM_FIXED_EASE
     s16 ease;
 #endif
 #ifdef CAM_ARC
-    s16 bend;
+    s16 bend; // how far an arc goes to the side, 0x1000 is the horizontal length of the way
 #endif
 } MagicCameraPath;
 
@@ -76,7 +77,8 @@ extern MagicCameraPath* g_MagicOther;
 
 #ifdef CAM_DETACHED
 extern MagicCameraEffect g_BattleDetachedSlots[];
-extern s32 g_MagicCameraFlags;
+extern s32 g_MagicFlags;
+#define SCENE_SECOND_PART 0x80 // as in satan.h, whose slots have another type
 #endif
 
 #define CAM_READ_DISPLACEMENT()                                                                                        \
@@ -92,8 +94,8 @@ extern s32 g_MagicCameraFlags;
     }
 
 #ifdef CAM_ARC
-// A half sine adds displacement perpendicular to the horizontal motion.
-// Only its easing changes sign. Forward progress always uses the script value.
+// A half sine adds displacement perpendicular to the horizontal motion. "easing" is for this part only, the forward
+// progress always uses the script value.
 #define CAM_STEP_ARC(easing)                                                                                           \
     {                                                                                                                  \
         t = g_MagicPath->u.ease.progress += g_MagicPath->u.ease.progressStep;                                          \
@@ -112,7 +114,7 @@ void MagicUpdateCamera(void) {
     MagicCameraEffect* effect;
     SVECTOR* delta;
     SVECTOR* otherEnd;
-    VECTOR* worldPos;
+    VECTOR* worldPos; // for CAM_OP_DOLLY_TO the way to the other path
     s32 i;
     u16 command;
     s32 t;
@@ -126,8 +128,8 @@ void MagicUpdateCamera(void) {
     s32 flag;
 
 #ifdef CAM_DETACHED
-    effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
-    if (g_MagicCameraFlags & 0x80) {
+    effect = CURRENT_DETACHED;
+    if (g_MagicFlags & SCENE_SECOND_PART) {
         effect->startFrame = EFFECT_DONE;
         return;
     }
@@ -135,11 +137,11 @@ void MagicUpdateCamera(void) {
     otherEnd = (SVECTOR*)getScratchAddr(2);
     worldPos = (VECTOR*)getScratchAddr(4);
 #ifndef CAM_DETACHED
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
 #endif
     delta = (SVECTOR*)getScratchAddr(0);
 #ifdef CAM_NO_RELEASE
-    // Lamu does not write the view while the battle is paused, just as Odin and Shiva (CAM_RECHECK_PAUSE).
+    // lamu does not write the view while the battle is paused, just as odin1 and siva (CAM_RECHECK_PAUSE).
     if (g_BattlePaused) {
         return;
     }
@@ -233,7 +235,7 @@ void MagicUpdateCamera(void) {
                 break;
 #ifdef CAM_ARC
             case CAM_OP_ARC_TO:
-            case CAM_OP_REVERSE_ARC_TO:
+            case CAM_OP_ARC_TO_COUNTER_EASE:
                 g_MagicPath->framesLeft = MagicReadScriptValue(&effect->script);
                 g_MagicPath->ease = *effect->script++;
                 g_MagicPath->bend = *effect->script++;
@@ -331,7 +333,7 @@ void MagicUpdateCamera(void) {
             case CAM_OP_ARC_TO:
                 CAM_STEP_ARC(g_MagicPath->ease);
                 break;
-            case CAM_OP_REVERSE_ARC_TO:
+            case CAM_OP_ARC_TO_COUNTER_EASE:
                 CAM_STEP_ARC(-g_MagicPath->ease);
                 break;
 #endif
@@ -342,7 +344,7 @@ void MagicUpdateCamera(void) {
         }
     }
 #ifdef CAM_RECHECK_PAUSE
-    // Odin and Shiva sample the pause flag again before writing the view.
+    // odin1 and siva read the pause flag again before they write the view.
     if (g_BattlePaused != 0) {
         return;
     }
