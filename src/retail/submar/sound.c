@@ -4,8 +4,8 @@
 
 #define SUB_BEHIND_COS -2048 // more than 120 degrees from the direction of the player
 
-// How far a sound is at the side, from -2048 to 2048: half the cosine, so one from ahead or behind is in the middle.
-// No function: as an inline it gives other code.
+// How far a sound is at the side, from -2048 to 2048: half the cosine of the angle
+// dot / 4, so one from ahead or behind is in the middle. No function: as an inline it gives other code.
 #define GET_PAN(pan, dot, sideDot)                                                                 \
     if (dot < 0) {                                                                                 \
         dot = -dot;                                                                                \

@@ -181,6 +181,7 @@ void SubSteerTorpedo(SubTorpedo* torpedo) {
     } else if (turn < -SUB_HALF_CIRCLE) {
         turn += SUB_CIRCLE;
     }
+    // A bug: when no turn is left, step is still that of the pitch, and the torpedo turns by it.
     TURN_STEP(step, turn);
     angle += step;
     SUB_WRAP_ANGLE(angle);

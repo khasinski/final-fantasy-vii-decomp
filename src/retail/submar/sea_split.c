@@ -114,6 +114,8 @@ static inline void DrawCorners(SeaWork* work) {
 void SubSeaSplit(void) {
     SeaPoint* whole;
     register SeaPoint* part __asm__("$10");
+    // x, y and z: coordinates, then red, green and blue, then the three words of a corner (LOAD_CORNER).
+    // Before corner 1 x is also a whole colour.
     register s32 x __asm__("$12");
     register s32 y __asm__("$13");
     register s32 z __asm__("$14");

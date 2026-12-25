@@ -81,7 +81,7 @@ void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2) {
             break;
         case 0:
             break;
-        case 7:
+        case 7: // never, see above, but without this and the one below the code differs
             return;
     }
     gte_readopz(side);
@@ -169,7 +169,7 @@ void SubSeaCutTwo(SeaPoint* in, SeaPoint* out0, SeaPoint* out1) {
     s32 whole;
     s32 part;
     s32 z0;
-    s32 x;
+    s32 x; // x, y and z: the place of a cut, then parts of colours; y and z also whole colours, y a place on the screen
     s32 y;
     s32 z;
     u32 color0;

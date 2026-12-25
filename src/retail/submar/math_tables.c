@@ -42,7 +42,7 @@ u16 g_SubInvSqrt[192] = {
     2097, 2093, 2089, 2084, 2080, 2076, 2072, 2068, 2064, 2060, 2056, 2052,
 };
 
-// A quarter of a sine wave: the light fades softly to the edge of its cone.
+// The brightness of the light from the edge of its cone to the middle: a quarter of a sine wave, but not above 4090.
 s16 g_SubLightFalloff[129] = {
     0, 50, 101, 151, 201, 251, 301, 351, 401, 451, 501, 551,
     601, 651, 700, 750, 799, 848, 897, 946, 995, 1044, 1092, 1141,
@@ -57,7 +57,7 @@ s16 g_SubLightFalloff[129] = {
     4076, 4081, 4085, 4088, 4090, 4090, 4090, 4090, 4090,
 };
 
-// The colours of the columns under the mines from the surface down to the ground, as BGR.
+// The colours of the columns by the depth of their mines, from the surface down to the ground, as BGR.
 u32 g_SubColumnColors[SUB_DEPTH_STEPS + 1] = {
     0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF, 0xFFFFFF,
     0xFFFFFF, 0x7070C0, 0x6868C0, 0x6060C0, 0x5858C0, 0x5050C0,

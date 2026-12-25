@@ -9,7 +9,7 @@
 // - cc1 2.7.2 turns the load of a signed halfword at an offset into lh only when it does not know the bits of the
 //   base. Otherwise it is lhu with two shifts. It knows them for a pointer whose only value is 0x1F800000, also
 //   through copies and parameters of inline functions.
-// - The original has both kinds from one register. In SubDrawSeaFloor all is addressed by s0: the last test of x1
+// - The original has both kinds from one register. In SubDrawSeaFloor that is s0: the last test of x1
 //   before the loops is lhu with a shift, the tests of the row and the column in the loops are lh. SubDrawColumns loads
 //   the places in v with lh and all other signed halfwords with lhu and two shifts, everything from t3.
 // - The lhu of the four heights in SubDrawSeaFloor are nearer to C: with plain loads the size is right, and
