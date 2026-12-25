@@ -11,21 +11,21 @@ typedef struct {
     s32 interpolation;
     s32 flag;
     DVECTOR screen;
-    s32 offsetX;
-    s32 offsetY;
+    long offsetX;
+    long offsetY;
 } RayWork;
 
 #define RAY_WORK ((RayWork*)0x1F800000)
 
-// A thin triangle that opens, turns and closes again.
+// A thin triangle, bright at its tip in the middle, that opens and closes again and turns all the while.
 void MagicDrawRay(void) {
     MATRIX* matrix = &RAY_WORK->matrix;
     s32* depth = &RAY_WORK->depth;
     s32* interpolation = &RAY_WORK->interpolation;
     s32* flag = &RAY_WORK->flag;
     DVECTOR* screen = &RAY_WORK->screen;
-    s32* offsetX = &RAY_WORK->offsetX;
-    s32* offsetY = &RAY_WORK->offsetY;
+    long* offsetX = &RAY_WORK->offsetX;
+    long* offsetY = &RAY_WORK->offsetY;
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     POLY_G3* poly;
     s32 frame;
@@ -46,8 +46,8 @@ void MagicDrawRay(void) {
     g_MagicRayPoints[1].vx = width;
     SetRotMatrix(&g_MagicView);
     SetTransMatrix(&g_MagicView);
-    *depth = RotTransPers(&effect->pos, (long*)screen, (long*)interpolation, (long*)flag);
-    ReadGeomOffset((long*)offsetX, (long*)offsetY);
+    *depth = RotTransPers(&effect->pos, (s32*)screen, interpolation, flag);
+    ReadGeomOffset(offsetX, offsetY);
     RotMatrixYXZ(&effect->velocity, matrix);
     matrix->t[0] = (screen->vx - *offsetX) * 8;
     matrix->t[1] = (screen->vy - *offsetY) * 8;

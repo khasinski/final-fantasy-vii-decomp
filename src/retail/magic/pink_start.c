@@ -29,9 +29,9 @@ void MagicUpdateAttack(void) {
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 20;
+        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_FRAMES;
         child->velocity.vy = 0;
-        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 20;
+        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
         child->angle = angle;
         child->growth = 0;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
@@ -42,11 +42,12 @@ void MagicUpdateAttack(void) {
         child->velocity.vy = angle - 0x400;
         distance.vx = effect->velocity.vx - effect->pos.vx;
         distance.vz = effect->velocity.vz - effect->pos.vz;
+        // The beam goes on behind the targets, for a quarter of the way.
         child->length =
             (s16)SquareRoot0(distance.vx * distance.vx + distance.vz * distance.vz) * 0x1500 / 2800;
         child->growth = 0;
     }
-    if (effect->frame == RINGS_FRAME) {
+    if (effect->frame == DISCS_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDisc)];

@@ -6,7 +6,7 @@ extern SpriteAnim* g_MagicDropFrames[2];
 extern ModelRenderDesc g_MagicDisc;
 extern SVECTOR g_MagicDiscRotation;
 
-// Leaps out of a glowing disc, falls back and fades.
+// Leaps out of the ground, falls back and fades.
 void MagicDrawDrop(void) {
     MagicDrop* effect = &g_MagicDrops[g_MagicDropIndex];
 
@@ -26,7 +26,7 @@ void MagicDrawDrop(void) {
     }
 }
 
-// Widens around the target while drops leap out of the ground under it.
+// Always faces the camera. Widens at the target and fades while drops leap out of the ground under it.
 void MagicDrawDisc(void) {
     MATRIX matrix;
     MATRIX turn;
@@ -53,7 +53,7 @@ void MagicDrawDisc(void) {
     g_MagicDisc.color = effect->frame * 100;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicDisc, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame < RING_DROP_FRAMES) {
+        if (effect->frame < DISC_DROP_FRAMES) {
             child = &g_MagicDrops[MagicAddDrop()];
             child->pos.vx = effect->pos.vx;
             child->pos.vy = -rand() % 100;
@@ -64,7 +64,7 @@ void MagicDrawDisc(void) {
             child->velocity.vy = -150 - rand() % 50;
             child->kind = rand() % 2;
         }
-        if (++effect->frame == RING_FRAMES) {
+        if (++effect->frame == DISC_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

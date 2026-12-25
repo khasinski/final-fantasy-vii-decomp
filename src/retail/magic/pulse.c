@@ -15,8 +15,8 @@ extern EffectPosSlot g_BattleEffectSlots[];
 extern SVECTOR g_MagicPulseRotation;
 extern ModelRenderDesc g_MagicPulseModel;
 
-// A model that faces the camera, widens and fades: around a target as the attack reaches it, in cho_kyu around the
-// caster as the energy gathers. The pulse_*.c have other sizes and times.
+// A disc that faces the camera, widens and fades: on a target as the attack reaches it, in cho_kyu where the caster
+// begins to gather the energy. Used by daionpa, jammer, jammer2, sekika and toboe; the pulse_*.c change size or time.
 void MagicDrawPulse(void) {
     MATRIX transform;
     MATRIX rotation;

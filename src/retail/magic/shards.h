@@ -6,7 +6,7 @@
 #include <psxsdk/gtemac.h>
 
 typedef struct {
-    SVECTOR pos;      // the middle of the face; pad: the frame in which it goes
+    SVECTOR pos;      // the middle of the face; pad: it goes after this frame
     SVECTOR rotation; // pad: how long it has been flying
     s16 spinX;
     s16 height; // how far it has gone

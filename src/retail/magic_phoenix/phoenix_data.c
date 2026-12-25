@@ -80,20 +80,20 @@ s16 g_MagicCameraScriptB[] = {
 MATRIX g_MagicSpriteMatrix = {0};
 SpriteRenderDesc g_MagicSparkle = {&g_MagicSparkleFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicBall = {&g_PhoenixBallAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-ModelRenderDesc g_MagicPillar = {g_MagicPillarOutside, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicPillar = {g_MagicPillarOutside, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, PAGE(1, 0, 0), 0};
 SpriteRenderDesc g_MagicEmber = {&g_PhoenixBallAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SVECTOR g_MagicFeatherCorners[4] = {{-100, -1000, 0}, {100, -1000, 0}, {-100, 0, 0}, {100, 0, 0}};
+SVECTOR g_MagicBeamCorners[4] = {{-100, -1000, 0}, {100, -1000, 0}, {-100, 0, 0}, {100, 0, 0}};
 // not used
-CVECTOR g_MagicFeatherColor = {128, 128, 64, PRIM_POLY_F4 | PRIM_TRANS};
-s32 g_MagicFeatherAngle = 0;
+CVECTOR g_MagicBeamColor = {128, 128, 64, PRIM_POLY_F4 | PRIM_TRANS};
+s32 g_MagicBeamAngle = 0;
 ModelRenderDesc g_MagicRainbowRing = {
-    g_PhoenixRainbowRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+    g_PhoenixRainbowRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, PAGE(1, 0, 0), 0,
 };
 ModelRenderDesc g_MagicTunnelInner = {
-    g_PhoenixTunnelInnerModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+    g_PhoenixTunnelInnerModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, PAGE(1, 0, 0), 0,
 };
 ModelRenderDesc g_MagicTunnelOuter = {
-    g_PhoenixTunnelOuterModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+    g_PhoenixTunnelOuterModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, PAGE(1, 0, 0), 0,
 };
 VECTOR g_MagicTunnelScale = {0x4000, 0x4000, 0x6000};
 SVECTOR g_MagicTunnelAngles = {-128, 0, 0};
@@ -103,7 +103,7 @@ s32 g_MagicRayAngle = 0;
 SpriteRenderDesc g_MagicLight = {&g_PhoenixLightAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR g_MagicLightAngles = {-128, 0, 0};
 MagicWork* g_MagicLightWork = (MagicWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicStageModel = {0, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicStageModel = {0, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, PAGE(1, 0, 0), 0};
 MATRIX g_MagicStageMat[2] = {
     {{{0x1000, 0, 0}, {0, 0, -0x1000}, {0, 0x1000, 0}}, {0, 0, 0}},
     {{{-0x1000, 0, 0}, {0, 0, 0x1000}, {0, 0x1000, 0}}, {0, 0, 0}},
@@ -112,12 +112,12 @@ TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE};
 s32 g_MagicGroundBuffer = 0;
 MagicModelWork* g_MagicModelWork = (MagicModelWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicHalo = {
-    g_PhoenixHaloModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+    g_PhoenixHaloModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, PAGE(1, 0, 0), 0,
 };
 MATRIX g_MagicHaloMatrix = {0};
 MagicHaloWork* g_MagicHaloWork = (MagicHaloWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicBurstSprite = {&g_PhoenixBallAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR g_MagicGroundCenter = {0, 0, 0};
 RECT g_MagicGroundRect = {768, 0, 192, 192};
-SVECTOR g_MagicSeat[2] = {{0, 200, 0}, {0, -800, 1500}};
+SVECTOR g_MagicCameraOffsets[2] = {{0, 200, 0}, {0, -800, 1500}};
 MagicWork* g_MagicWork = (MagicWork*)getScratchAddr(0);

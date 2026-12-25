@@ -27888,7 +27888,7 @@
           ".text": "0x801b122c"
         }
       },
-      "phoenix_blaze": {
+      "phoenix_tunnel": {
         "size": 820,
         "addresses": {
           ".text": "0x801b28d0",
@@ -27920,22 +27920,22 @@
           "g_MagicPrimBuffer": "0x80163d6c"
         }
       },
-      "phoenix_feather": {
+      "phoenix_beam": {
         "size": 856,
         "addresses": {
           ".text": "0x801b2138",
-          "g_MagicFeatherCorners": "0x801ec708",
+          "g_MagicBeamCorners": "0x801ec708",
           "g_MagicPrimBuffer": "0x80163d6c",
           "g_MagicView": "0x801ec954"
         }
       },
-      "phoenix_feathers": {
+      "phoenix_beams": {
         "size": 716,
         "addresses": {
           ".text": "0x801b2490",
-          "MagicDrawFeather": "0x801b2138",
-          "g_MagicFeatherAngle": "0x801ec72c",
-          "g_MagicFeatherTaken": "0x801ec8e0"
+          "MagicDrawBeam": "0x801b2138",
+          "g_MagicBeamAngle": "0x801ec72c",
+          "g_MagicBeamTaken": "0x801ec8e0"
         }
       },
       "phoenix_ball": {
@@ -28029,15 +28029,15 @@
         "addresses": {
           ".text": "0x801b3384",
           "MagicAddModelPrims": "0x801b122c",
+          "g_MagicAngles": "0x801ec548",
           "g_MagicClearTile": "0x801ec804",
           "g_MagicDrawArea": "0x801ec934",
           "g_MagicDrawEnv": "0x801ec8f4",
           "g_MagicDrawOffset": "0x801ec940",
           "g_MagicDrawOffsetPos": "0x801ec94c",
-          "g_MagicStageDir": "0x801ec54a",
+          "g_MagicLocal": "0x801ec528",
           "g_MagicStageMat": "0x801ec7c4",
-          "g_MagicStageModel": "0x801ec7b4",
-          "g_MagicStageOrigin": "0x801ec53c"
+          "g_MagicStageModel": "0x801ec7b4"
         }
       },
       "phoenix_sequence": {
@@ -28045,7 +28045,7 @@
         "addresses": {
           ".text": "0x801b41c0",
           "MagicAddEmbers": "0x801b1f80",
-          "MagicAddFeathers": "0x801b2490",
+          "MagicAddBeams": "0x801b2490",
           "MagicAddLights": "0x801b3210",
           "MagicAddRays": "0x801b2f34",
           "MagicBuildGround": "0x801b35f8",
@@ -28063,7 +28063,7 @@
           "g_MagicGroundCenter": "0x801ec85c",
           "g_MagicGroundRect": "0x801ec864",
           "g_MagicLocal": "0x801ec528",
-          "g_MagicSeat": "0x801ec86c",
+          "g_MagicCameraOffsets": "0x801ec86c",
           "g_MagicTargets": "0x801ec974",
           "g_MagicView": "0x801ec954",
           "g_MagicWork": "0x801ec87c"

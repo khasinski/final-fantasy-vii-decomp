@@ -5,7 +5,7 @@
 #define SEGMENTS 8
 #define SEGMENT_HEIGHT 1000
 
-extern SVECTOR g_MagicFeatherCorners[4];
+extern SVECTOR g_MagicBeamCorners[4];
 
 // In the scratchpad
 typedef struct {
@@ -14,16 +14,16 @@ typedef struct {
     long otz;
     long p;
     long flag;
-} MagicFeatherWork;
+} MagicBeamWork;
 
-#define FEATHER_WORK ((MagicFeatherWork*)0x1F800000)
+#define BEAM_WORK ((MagicBeamWork*)0x1F800000)
 
-// A tall strip that opens, then leans over and closes.
-void MagicDrawFeather(void) {
-    MATRIX* matrix = &FEATHER_WORK->matrix;
-    long* otz = &FEATHER_WORK->otz;
-    long* p = &FEATHER_WORK->p;
-    long* flag = &FEATHER_WORK->flag;
+// A tall strip of yellow light that opens, stands, then leans outwards and closes.
+void MagicDrawBeam(void) {
+    MATRIX* matrix = &BEAM_WORK->matrix;
+    long* otz = &BEAM_WORK->otz;
+    long* p = &BEAM_WORK->p;
+    long* flag = &BEAM_WORK->flag;
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     POLY_F4* prim;
     s32 frame;
@@ -49,8 +49,8 @@ void MagicDrawFeather(void) {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    g_MagicFeatherCorners[0].vx = g_MagicFeatherCorners[2].vx = -width;
-    g_MagicFeatherCorners[1].vx = g_MagicFeatherCorners[3].vx = width;
+    g_MagicBeamCorners[0].vx = g_MagicBeamCorners[2].vx = -width;
+    g_MagicBeamCorners[1].vx = g_MagicBeamCorners[3].vx = width;
     RotMatrixYXZ(&effect->velocity, matrix);
     matrix->t[0] = effect->pos.vx;
     matrix->t[1] = effect->pos.vy;
@@ -58,12 +58,12 @@ void MagicDrawFeather(void) {
     CompMatrix(&g_MagicView, matrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_MagicFeatherCorners[0].vy = g_MagicFeatherCorners[1].vy = -SEGMENT_HEIGHT;
-    g_MagicFeatherCorners[2].vy = g_MagicFeatherCorners[3].vy = 0;
+    g_MagicBeamCorners[0].vy = g_MagicBeamCorners[1].vy = -SEGMENT_HEIGHT;
+    g_MagicBeamCorners[2].vy = g_MagicBeamCorners[3].vy = 0;
     prim = g_MagicPrimBuffer;
     for (i = 0; i < SEGMENTS; i++) {
-        *otz = RotAverage4(&g_MagicFeatherCorners[0], &g_MagicFeatherCorners[1], &g_MagicFeatherCorners[2],
-            &g_MagicFeatherCorners[3], (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3,
+        *otz = RotAverage4(&g_MagicBeamCorners[0], &g_MagicBeamCorners[1], &g_MagicBeamCorners[2],
+            &g_MagicBeamCorners[3], (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3,
             p, flag);
         if (!(*flag & GTE_CLIP_FLAGS)) {
             prim->tag = PRIM_LENGTH(5);
@@ -71,10 +71,10 @@ void MagicDrawFeather(void) {
             AddPrim(&g_cDb->ot[*otz >> 2], prim);
             prim++;
         }
-        g_MagicFeatherCorners[0].vy -= SEGMENT_HEIGHT;
-        g_MagicFeatherCorners[1].vy -= SEGMENT_HEIGHT;
-        g_MagicFeatherCorners[2].vy -= SEGMENT_HEIGHT;
-        g_MagicFeatherCorners[3].vy -= SEGMENT_HEIGHT;
+        g_MagicBeamCorners[0].vy -= SEGMENT_HEIGHT;
+        g_MagicBeamCorners[1].vy -= SEGMENT_HEIGHT;
+        g_MagicBeamCorners[2].vy -= SEGMENT_HEIGHT;
+        g_MagicBeamCorners[3].vy -= SEGMENT_HEIGHT;
     }
     g_MagicPrimBuffer = prim;
     if (!g_BattlePaused) {

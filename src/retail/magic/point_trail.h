@@ -5,7 +5,8 @@
 
 #define TRAIL_LENGTH 24
 
-// The latest points of something that moves (wpsi, sldfang).
+// The latest points of something that moves (wpsi, sldfang), in a ring. One place stays free. trail.h has another
+// MagicTrail, whose length is set at run time.
 typedef struct {
     s32 write;
     s32 read;

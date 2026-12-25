@@ -1,5 +1,5 @@
 // The puff of smoke of many effects: twelve pictures of 64 x 64 texels, four in a row, made of quads of 32.
-// Empty quads are left out: two of the last picture and, in PuffAnim, one of the picture before it.
+// The two empty quads of the last picture are left out, and in PuffAnim also the one of the picture before it.
 #ifndef RETAIL_MAGIC_PUFF_ANIM_H
 #define RETAIL_MAGIC_PUFF_ANIM_H
 

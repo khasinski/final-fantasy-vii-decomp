@@ -3,7 +3,7 @@
 #define PALETTE_ROW 483
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 960, 0)
+#define TEXTURE_PAGE PAGE(1, 960, 0)
 
 SPRITE_ANIM(1) g_PhoenixBallAnim = {
     SPRITE_ANIM_MARK, 1, {

@@ -8,7 +8,7 @@
 
 // The bone of the caster the ball comes from, in boneIndices
 #ifndef BALL_PART
-#define BALL_PART 8
+#define BALL_PART PART_MOUTH
 #endif
 
 // A ball that flies from the caster to the target and what it turns into there.

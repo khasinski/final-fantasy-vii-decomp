@@ -4,14 +4,14 @@
 
 extern SpriteRenderDesc g_MagicEmber;
 
-// Rises slower and slower and then fades.
+// Rises slower and slower and fades in the last five frames.
 void MagicDrawEmber(void) {
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
     frame = effect->frame;
     if (frame < 10) {
-        *(u32*)&g_MagicEmber.color = FT4_GREY_TRANS;
+        PRIM_WORD(g_MagicEmber.color) = FT4_GREY_TRANS;
     } else if ((frame -= 10) < 5) {
         g_MagicEmber.color.r = g_MagicEmber.color.g = g_MagicEmber.color.b = -(frame * 128) / 5 + 128;
     } else {
