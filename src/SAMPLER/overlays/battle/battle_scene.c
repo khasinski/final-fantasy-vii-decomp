@@ -4,10 +4,10 @@
 #include <libetc.h>
 #include "disc_files.h"
 
+// modelId in the model file of the first enemy
+#define FIRST_ENEMY_FILE 20
 #define ENEMY_FILE(actor) g_BattleModelFiles[g_BattleEnemyModelFiles.enemies[(actor) - START_ENEMY].modelIndex]
-extern s32 g_BattleStartFlag;
 
-void BattleEnemyPlayInitAnims(void);
 static void BattleResetDisplay(void);
 // Defined further down
 static void BattleLoadSecondEnemy(void);
@@ -213,7 +213,7 @@ void BattleEnemyPlayInitAnims(void) {
     }
 }
 
-static void BattleResetDisplay(void) { BattleInitDisplay(320, 240, 512, 0, 0, 0); }
+static void BattleResetDisplay(void) { BattleInitDisplay(BATTLE_SCREEN_WIDTH, 240, 512, 0, 0, 0); }
 
 void BattleStartMenu(void) {
     g_BattleLoadVsyncMode = 4;
@@ -364,7 +364,7 @@ static void BattleSetupEnemyModelFiles(void) {
     for (i = 0; i < NUM_ENEMY_TYPES; i++) {
         id = g_BattleData.activeEncounter.enemyModelIDs[i];
         if (id != -1) {
-            g_BattleEnemyModelFiles.modelIds[i] = id + 20;
+            g_BattleEnemyModelFiles.modelIds[i] = id + FIRST_ENEMY_FILE;
             g_BattleEnemyModelFiles.count++;
         }
     }
@@ -604,7 +604,7 @@ static void BattleModelStartFades(s32 actor) {
     } while (0);
 }
 
-// Makes a party member glow when their limit break has just become ready.
+// Makes a party member glow when their limit break has just become ready. unused
 static void BattleStartLimitGlow(s16 actor) {
     s32 slot;
 
@@ -1198,9 +1198,9 @@ void BattleQueue1CameraInit(void) {
         g_BattleCameraTargetStates[0].cursor = g_BattleCameraTargetStates[1].cursor =
             g_BattleCameraTargetStates[2].cursor = 0xFF;
     BattleCameraResetCallbacks();
-    if (g_BattleCameraVariant != 3) {
+    if (g_BattleCameraVariant != CAM_STATE_DEFAULT) {
         variant = g_BattleRenderCounter & 3;
-        if (variant != 3) {
+        if (variant != CAM_STATE_DEFAULT) {
             g_BattleCameraVariant = variant;
         }
     }
@@ -1235,10 +1235,13 @@ void BattlePlaySoundCentered(u16 soundId) {
     AkaoExec();
 }
 
+// unused
 static void BattleInitStageBackground(u8 off) { BattleBackdropInit(off == 0, 134, 0x7E14); }
 
+// unused
 static void BattleDrawStageBackground(u8 off) { BattleBackdropDraw(off == 0); }
 
+// Turns the first action of the queue into a Limit if the third party member makes it. unused
 static void BattleOverrideFirstAction(void) {
     if (g_BattleActionQueue[0].actorSlot == 2) {
         g_BattleActionQueue[0].animId = ANIM_LIMITS;
