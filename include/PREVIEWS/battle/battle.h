@@ -534,7 +534,7 @@ typedef struct {
     u16 damageFlags;
     s16 impactSfxId;
     s16 impactEffectId;
-    u16 extraDataIndex;
+    u16 impactIndex;
     u16 targetIndex;
 } BattleTargetEffectSettings;
 
@@ -1021,7 +1021,7 @@ void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 void BattleLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up);
 void BattleSpawnSparkleEffect(SVECTOR* pos, s16 scaleX, s16 scaleY);
 void BattleSpawnFootDust(s32 actor);
-void BattleSpawnGunFire(s32 attacker, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 flags);
+void BattleSpawnGunFire(s32 target, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 flags);
 void BattleSpawnFloatingIcon(s32 actor, s32 iconId);
 void BattleSpawnFloatingIconScaled(s32 actor, s32 iconId, s32 scale);
 void BattleSpawnTrail(BattleModelSub* bone, s32 length, u32 color, s32 fadeFrames, s32 duration);

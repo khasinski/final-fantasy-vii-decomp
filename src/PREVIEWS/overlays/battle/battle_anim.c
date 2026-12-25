@@ -2288,7 +2288,7 @@ u8* data;
                 i = BattleFindTargetIndex(g_BattleHitActor);
                 g_BattleEffectSlots[SCRATCH_S32(1)].impact.damage = g_BattleTargetEffects[i].damage;
                 g_BattleEffectSlots[SCRATCH_S32(1)].impact.damageFlags = g_BattleTargetEffects[i].damageFlags;
-                g_BattleEffectSlots[SCRATCH_S32(1)].impact.extraDataIndex = g_BattleTargetEffects[i].extraDataIndex;
+                g_BattleEffectSlots[SCRATCH_S32(1)].impact.impactIndex = g_BattleTargetEffects[i].impactIndex;
                 g_BattleEffectSlots[SCRATCH_S32(1)].impact.targetIndex = g_BattleTargetEffects[i].targetIndex;
                 g_BattleEffectSlots[SCRATCH_S32(1)].impact.framesLeft = SCRATCH_S32(0);
                 break;
@@ -3099,7 +3099,7 @@ static void BattleImpactDamageTick(void) {
     s32 slot;
 
     if (!g_BattleEffectSlots[g_BattleEffectCursor].impact.framesLeft) {
-        if (g_BattleEffectSlots[g_BattleEffectCursor].impact.extraDataIndex != -1) {
+        if (g_BattleEffectSlots[g_BattleEffectCursor].impact.impactIndex != -1) {
             BattleStartBarrierFlash();
             slot = BattleDetachedRegister(BattleDamagePopupTick);
             g_BattleDetachedSlots[slot].damagePopup.damageFlags =
@@ -3110,7 +3110,7 @@ static void BattleImpactDamageTick(void) {
             g_BattleDetachedSlots[slot].impactCommit.targetIndex =
                 g_BattleEffectSlots[g_BattleEffectCursor].impact.targetIndex;
             g_BattleDetachedSlots[slot].impactCommit.impactIndex =
-                g_BattleEffectSlots[g_BattleEffectCursor].impact.extraDataIndex;
+                g_BattleEffectSlots[g_BattleEffectCursor].impact.impactIndex;
         }
         g_BattleEffectSlots[g_BattleEffectCursor].impact.id = -1;
         return;
@@ -3125,7 +3125,7 @@ void BattleImpactTick(void) {
         if (g_BattleEffectSlots[g_BattleEffectCursor].impact.damageFlags & DAMAGE_CRITICAL) {
             g_BattlePrim = BattleAddScreenFlash(0xFA, 0xFA, 0xFA);
         }
-        if (g_BattleEffectSlots[g_BattleEffectCursor].impact.extraDataIndex != -1 &&
+        if (g_BattleEffectSlots[g_BattleEffectCursor].impact.impactIndex != -1 &&
             g_BattleEffectSlots[g_BattleEffectCursor].impact.noDamage != 1) {
             BattleStartBarrierFlash();
             slot = BattleDetachedRegister(BattleDamagePopupTick);
@@ -3137,7 +3137,7 @@ void BattleImpactTick(void) {
             g_BattleDetachedSlots[slot].impactCommit.targetIndex =
                 g_BattleEffectSlots[g_BattleEffectCursor].impact.targetIndex;
             g_BattleDetachedSlots[slot].impactCommit.impactIndex =
-                g_BattleEffectSlots[g_BattleEffectCursor].impact.extraDataIndex;
+                g_BattleEffectSlots[g_BattleEffectCursor].impact.impactIndex;
         }
         BattleApplyImpactReaction();
         return;

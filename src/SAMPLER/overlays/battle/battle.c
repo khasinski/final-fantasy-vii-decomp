@@ -1083,18 +1083,18 @@ static void BattleActionQueueAdd(s32 actorSlot, s32 type, s32 animId, s32 action
     entry->actorSlot = actorSlot;
     if (type != QUEUE_ENTRY_END) {
         entry->param = 0;
-        entry->actionId = 0;
+        entry->cmdIndex = 0;
         entry->cameraId = cameraId;
         entry->type = type;
         switch (type) {
         case QUEUE_ENTRY_FADE_OUT:
             entry->animId = animId;
             entry->targetIndex = 0;
-            entry->actionId = actionId;
+            entry->cmdIndex = actionId;
             entry->attackEffectId = attackEffectId;
             break;
         case QUEUE_ENTRY_ACTION:
-            entry->actionId = actionId;
+            entry->cmdIndex = actionId;
             entry->attackEffectId = attackEffectId;
             entry->animId = animId;
             entry->targetIndex = g_BattleActionQueueTargIndex;

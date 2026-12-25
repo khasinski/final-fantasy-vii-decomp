@@ -24,7 +24,7 @@ typedef struct {
     s16 targetIndex; // first target, in g_BattleQueueTargets
     s16 param;
     u8 attackEffectId;
-    u8 actionId; // BattleCommand
+    u8 cmdIndex; // BattleCommand
 } BattleActionQueueEntry;
 
 typedef struct {
@@ -361,7 +361,7 @@ typedef struct {
     s16 length;
     s16 duration;
     u8 pad[8];
-} BattleBlinkSlot;
+} BattleTrailSpawnerSlot;
 
 typedef struct {
     s16 id;
@@ -399,7 +399,7 @@ typedef union {
     BattleDamagePopupSlot damagePopup;
     BattleModelShakeSlot modelShake;
     BattleDelayedCleanupSlot delayedCleanup;
-    BattleBlinkSlot blink;
+    BattleTrailSpawnerSlot trailSpawner;
     BattleActorFlashSlot actorFlash;
     BattleGunFireSlot gunFire;
     BattlePillarSlot pillar;
