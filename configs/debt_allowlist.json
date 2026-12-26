@@ -12,89 +12,81 @@
   "byte_cast": {
     "src/PREVIEWS/main/akao.c": {
       "count": 2,
-      "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
+      "reason": "Byte offset in AKAO sequence header and AKAO_MUSIC_SIZE (0x2000) byte shift on 5-byte AkaoDrumKey*."
     },
     "src/PREVIEWS/overlays/battle/battle_anim.c": {
       "count": 2,
-      "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
+      "reason": "Byte offset of limit-break animations relative to model file base (s32* would scale by 4)."
     },
     "src/PREVIEWS/overlays/battle/battle_turn.c": {
       "count": 1,
-      "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
+      "reason": "Byte offset into AI script table from u16* scriptTable."
     },
     "src/PREVIEWS/overlays/field/field_model.c": {
       "count": 6,
-      "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
-    },
-    "src/SAMPLER/overlays/field/field_bg.c": {
-      "count": 3,
-      "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
+      "reason": "BSX binary format stores relative byte offsets in four nested header structs (wrapping all 4 in unions hurts readability)."
     },
     "src/retail/statmenu/element_page.inc": {
       "count": 1,
-      "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
-    },
-    "src/retail/world/world_main.c": {
-      "count": 1,
-      "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
+      "reason": "g_StatStatusNames is an array in most versions and a struct in PAL_ES."
     },
     "src/retail/world/world_model_packets.c": {
       "count": 1,
-      "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
+      "reason": "WorldTextures binary header stores byte offsets to pixel data."
     }
   },
   "do_while_0": {
     "src/SAMPLER/overlays/battle/battle_scene.c": {
       "count": 1,
-      "reason": "Single-pass loop boundary matching original register allocation/branch layout."
+      "reason": "Stripping do-while(0) keeps size (+0 B) but 138 insns differ in register/branch schedule."
     },
     "src/retail/main/psxsdk/libcd/c_004.c": {
       "count": 1,
-      "reason": "Empty do-while(0) matches original Sony libcd macro expansion (verified needed)."
+      "reason": "Removing empty do-while(0) keeps size (+0 B) but 5 insns differ in load scheduling."
     },
     "src/retail/submar/main.c": {
       "count": 1,
-      "reason": "Single-pass loop boundary matching original init block codegen."
+      "reason": "Stripping do-while(0) keeps size (+0 B) on JP but 8 insns differ in init scheduling."
     }
   },
   "empty_stmt": {
     "src/SAMPLER/overlays/brom/brom.c": {
       "count": 3,
-      "reason": "Flat button-dispatch chain with no-op branches; inverting adds two levels of nesting."
+      "reason": "Dropping PADselect empty branch shrinks by -8 B (179 insns shift); inverting matches bytes but adds 2 nesting levels."
     },
     "src/retail/main/psxsdk/libgpu/sys.c": {
       "count": 1,
-      "reason": "Flat display-width threshold chain (w < 281); inverting adds a level of nesting."
+      "reason": "Flat display-width threshold chain (<=280 leaves mode bits 0); inverting matches bytes but adds a level of nesting."
     }
   },
   "goto": {
     "src/PREVIEWS/overlays/eqipmenu/eqipmenu.c": {
       "count": 1,
-      "reason": "Shared draw tail matching original branch layout."
+      "reason": "Duplicating the two SysMenuDrawWindow calls adds +24 B (1,113 insns shift)."
     },
     "src/PREVIEWS/overlays/field/field_event.c": {
       "count": 2,
-      "reason": "Exits nested opcode/entity loops in step mode."
+      "reason": "Replacing goto done with break + outer check adds +124 B (1,001 insns shift)."
     },
     "src/PREVIEWS/overlays/field/field_opcodes.c": {
       "count": 2,
-      "reason": "Matches original early-exit branch layout in party search."
+      "reason": "Replacing goto foundInParty2 with break + j == NUM_PARTY check adds +8 B (5,275 insns shift)."
     },
     "src/SAMPLER/overlays/field/field_event.c": {
       "count": 2,
-      "reason": "Exits nested opcode/entity loops in step mode."
+      "reason": "Replacing goto done with break + outer check adds +124 B (293 insns shift)."
     },
     "src/retail/main/psxsdk/libc2/sprintf.c": {
       "count": 7,
-      "reason": "Matches Sony libc2 sprintf format-loop state transitions."
+      "reason": "Inlining literal differs in 6 insns (+0 B); unifying X/x without goto hex adds +4 B (198 insns shift)."
     },
     "src/retail/snobo/draw.c": {
       "count": 1,
-      "reason": "Shared branch-draw tail matching original control flow."
+      "reason": "Jumps back into tile-draw loop for the branch course; loop rewrite alters register allocation weights."
     },
     "src/retail/snobo/script.c": {
       "count": 3,
-      "reason": "Interpreter dispatch labels matching original pose script loop."
+      "reason": "Plain for/break loop shrinks by -16 B (307 insns differ); flag form adds extra insns not in original."
     }
   },
   "pin": {
@@ -238,7 +230,7 @@
     },
     "src/retail/main/psxsdk/libgpu/sys.c": {
       "count": 19,
-      "reason": "Sony libgpu info-struct volatile field reads matching original load ordering."
+      "reason": "SYS.OBJ mixes 2-insn and 3-insn loads on info.{level,reverse,w,h,version}; stripping casts differs in 23 funcs (-8 B on info.level), volatile struct fields break 36 funcs (2-insn sites)."
     }
   }
 }

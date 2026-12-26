@@ -74,6 +74,7 @@ void SubRotPlayer(SVECTOR* rot, SVECTOR* axes) {
 // docs/submar-exceptions.md.
 void SubRotPlayer(SVECTOR* rot, SVECTOR* axes) {
     register u32 value __asm__("$12");
+    // Pinned to $13/$14; without pins cc1 takes free $6..$11 (>=20 lines differ; docs/submar-exceptions.md).
     register u32 cosine __asm__("$13");
     register u32 sine __asm__("$14");
     value = SUB_SINCOS(rot->vx);

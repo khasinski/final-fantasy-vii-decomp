@@ -34,6 +34,7 @@
 #define gte_ldv_at(reg0, reg1, base, offset)                                                       \
     gte_lwc2(reg0, base, offset);                                                                  \
     gte_lwc2(reg1, base, (offset) + 4)
+// Keeps value in a register; SDK gte_ctc2 uses $zero for 0 (4 lines differ).
 #define gte_ctc2_r(value, reg) __asm__ volatile("ctc2 %0,$" #reg : : "r"(value))
 #define gte_ldbkdir_3(r, g, b)                                                                     \
     gte_ctc2_r(r, 13);                                                                             \
@@ -608,7 +609,8 @@ POLY_F4* SubDrawColumns(void) {
     // docs/submar-exceptions.md.
     {
         POLY_F4* ret;
-        __asm__ volatile("move %0,%1" : "=r"(ret) : "r"(poly));
+        // Plain return poly moves into the second-loop delay slot (+4 B, 3 lines differ; docs/submar-exceptions.md).
+    __asm__ volatile("move %0,%1" : "=r"(ret) : "r"(poly));
         return ret;
     }
 }

@@ -514,7 +514,7 @@ static void FieldEventOpcodeCycle(void) {
                         g_DebugStepCount = 0;
                         g_CurrentEntity++;
                     }
-                    goto done;
+                    goto done; // leaves both loops in step mode
                 }
             }
         }
