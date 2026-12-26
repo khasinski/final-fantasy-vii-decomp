@@ -2159,7 +2159,7 @@ void BattleMenuUpdate(void);
 s32 BattleMenuGetCloudHpRatio(void);
 void BattleMenuUpdateHpMpBars(void);
 void BattleMenuDrawStatus(void);
-void BattleMenuDrawCommands(BattleMenuTables* tables);
+void BattleMenuDrawCommands(MenuTable* tables);
 void BattleMenuDrawItems(void);
 void BattleMenuDrawLimits(void);
 void BattleMenuDrawMagic(void);

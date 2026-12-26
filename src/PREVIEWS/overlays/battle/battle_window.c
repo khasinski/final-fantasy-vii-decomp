@@ -591,7 +591,7 @@ void BattleMenuDrawStatus(void) {
     }
 }
 
-void BattleMenuDrawCommands(BattleMenuTables* tables) {
+void BattleMenuDrawCommands(MenuTable* tables) {
 #ifdef BATTLE_WINDOW_JP
     s32 column;
     s32 row;
@@ -764,7 +764,7 @@ void BattleMenuDrawItems(void) {
     s16 i;
     BattleItemEntry* items = g_BattleItemList;
 
-    table = &g_BattleMenuTables[g_BattleMenuPartySlot].item;
+    table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ITEM];
     if (g_BattleItemMenuRowCount >= 4) {
         bar.visibleRows = 3;
         bar.totalRows = g_BattleItemMenuRowCount * 2;
@@ -828,7 +828,7 @@ void BattleMenuDrawItems(void) {
     s32 j;
     BattleItemEntry* items = g_BattleItemList;
 
-    table = &g_BattleMenuTables[g_BattleMenuPartySlot].item;
+    table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ITEM];
     if (g_BattleItemMenuRowCount >= 4) {
         bar.visibleRows = 3;
         bar.totalRows = g_BattleItemMenuRowCount;
@@ -944,9 +944,9 @@ static void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
     switch (list) {
     case MP_COST_MAGIC:
         spells = &g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic[MAGIC_START];
-        index = g_BattleMenuTables[g_BattleMenuPartySlot].magic.column +
-                g_BattleMenuTables[g_BattleMenuPartySlot].magic.row * 3 +
-                g_BattleMenuTables[g_BattleMenuPartySlot].magic.rowOffset * 3;
+        index = g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_MAGIC].column +
+                g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_MAGIC].row * 3 +
+                g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_MAGIC].rowOffset * 3;
         if (spells[index].id != MAGIC_NONE && spells[index].allAttacksLeft) {
 #ifdef BATTLE_WINDOW_JP
             SysMenuDrawTexturedRect(x + 11, y + 42, 120, 16, 8, 10, 7, 0);
@@ -965,13 +965,13 @@ static void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
     case MP_COST_SUMMON:
         spells = &g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic[SUMMON_START];
 #ifdef BATTLE_WINDOW_LOCALIZED
-        index = g_BattleMenuTables[g_BattleMenuPartySlot].summon.column +
-                g_BattleMenuTables[g_BattleMenuPartySlot].summon.row +
-                g_BattleMenuTables[g_BattleMenuPartySlot].summon.rowOffset;
+        index = g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_SUMMON].column +
+                g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_SUMMON].row +
+                g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_SUMMON].rowOffset;
 #else
-        index = g_BattleMenuTables[g_BattleMenuPartySlot].summon.column +
-                g_BattleMenuTables[g_BattleMenuPartySlot].summon.row * 2 +
-                g_BattleMenuTables[g_BattleMenuPartySlot].summon.rowOffset * 2;
+        index = g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_SUMMON].column +
+                g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_SUMMON].row * 2 +
+                g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_SUMMON].rowOffset * 2;
 #endif
 #ifdef BATTLE_WINDOW_JP
         if (spells[index].id != MAGIC_NONE && spells[index].allAttacksLeft) {
@@ -982,9 +982,9 @@ static void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
         break;
     case MP_COST_ENEMY_SKILL:
         spells = &g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic[ENEMY_SKILL_START];
-        index = g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.column +
-                g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.row * 2 +
-                g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.rowOffset * 2;
+        index = g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL].column +
+                g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL].row * 2 +
+                g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL].rowOffset * 2;
         break;
     }
     if (spells[index].id != MAGIC_NONE) {
@@ -1033,7 +1033,7 @@ void BattleMenuDrawMagic(void) {
     s16 i;
     s32 j;
 
-    table = &g_BattleMenuTables[g_BattleMenuPartySlot].magic;
+    table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_MAGIC];
     bar.visibleRows = 3;
     bar.totalRows = NUM_MAGICS / 3;
     bar.topRow = table->rowOffset;
@@ -1099,7 +1099,7 @@ void BattleMenuDrawSummons(void) {
     s16 rows;
     s16 i;
 
-    table = &g_BattleMenuTables[g_BattleMenuPartySlot].summon;
+    table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_SUMMON];
     bar.visibleRows = 3;
     bar.totalRows = NUM_SUMMONS;
     bar.topRow = table->rowOffset;
@@ -1128,7 +1128,7 @@ void BattleMenuDrawSummons(void) {
     u16 rows;
     s16 i;
 
-    table = &g_BattleMenuTables[g_BattleMenuPartySlot].summon;
+    table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_SUMMON];
     bar.visibleRows = 3;
     bar.totalRows = NUM_SUMMONS / 2;
     bar.topRow = table->rowOffset;
@@ -1175,7 +1175,7 @@ void BattleMenuDrawEnemySkills(void) {
     s32 rows;
     s16 i;
 
-    table = &g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill;
+    table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL];
     bar.visibleRows = 3;
     bar.totalRows = NUM_ENEMY_SKILLS / 2;
     bar.topRow = table->rowOffset;
@@ -1367,7 +1367,7 @@ void BattleMenuDrawManipulate(void) {
     s16 i;
 
     attacks = g_BattleManipulateAttacks[g_BattleManipulatedEnemy];
-    table = &g_BattleMenuTables[0].manipulate;
+    table = &g_BattleMenuTables[0][BATTLE_TABLE_MANIPULATE];
     anim = table->scrollAnimY;
     SysMenuDebugMark(9);
     rows = 3;
@@ -1913,8 +1913,8 @@ void BattleHandicapApply(void) {
     case HANDICAP_NO_COMMAND_MATERIA:
     case HANDICAP_NO_MATERIA:
         BattleMenuStripRestrictedMateria(charId, handicap);
-        g_BattleMenuTables[slot].command.column = 0;
-        g_BattleMenuTables[slot].command.row = 0;
+        g_BattleMenuTables[slot][BATTLE_TABLE_COMMAND].column = 0;
+        g_BattleMenuTables[slot][BATTLE_TABLE_COMMAND].row = 0;
         break;
     case HANDICAP_NO_ACCESSORY:
         Savemap.party[charId].accessory = ACCESSORY_NONE;
@@ -1985,8 +1985,8 @@ void BattleHandicapApply(void) {
     }
     g_BattleShownHp[slot] = g_ActiveCharacters[slot].hp << 8;
     g_BattleShownMp[slot] = g_ActiveCharacters[slot].mp << 8;
-    g_BattleMenuTables[slot].command.column = 0;
-    g_BattleMenuTables[slot].command.row = 0;
+    g_BattleMenuTables[slot][BATTLE_TABLE_COMMAND].column = 0;
+    g_BattleMenuTables[slot][BATTLE_TABLE_COMMAND].row = 0;
 }
 
 #ifdef BATTLE_WINDOW_LOCALIZED

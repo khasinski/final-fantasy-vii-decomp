@@ -3,14 +3,6 @@
 #include "main/main_private.h"
 #include <savevars.h>
 
-typedef struct {
-    u8 type1;
-    u8 type2;
-    u8 unused[6];
-    u8 materiaId1;
-    u8 materiaId2;
-} PairMateriaTypes;
-
 #define MATERIA_ATTR_UNDERWATER 0x0C
 #define MATERIA_ATTR_HP_MP_SWAP 0x62
 #define MP_TURBO_MAX 5
@@ -487,24 +479,25 @@ static void SysAddPairMateriaWithSlotCheck(u8 slot1, u8 slot2, u32 materia1, u32
 }
 
 static void SysAddPairMateriaUnordered(u32 materia1, u32 materia2, u8 unused1, u8 unused2, u8 isArmor) {
-    PairMateriaTypes types;
+    u8 types[2];
+    u8 ids[2];
 
-    types.materiaId1 = materia1;
-    types.type1 = g_MateriaData[types.materiaId1].materiaType & 0xF;
-    types.materiaId2 = materia2;
-    types.type2 = g_MateriaData[types.materiaId2].materiaType & 0xF;
+    ids[0] = materia1;
+    types[0] = g_MateriaData[ids[0]].materiaType & 0xF;
+    ids[1] = materia2;
+    types[1] = g_MateriaData[ids[1]].materiaType & 0xF;
 
-    if (types.materiaId1 == MATERIA_NONE || types.materiaId2 == MATERIA_NONE) {
+    if (ids[0] == MATERIA_NONE || ids[1] == MATERIA_NONE) {
         return;
     }
 
-    if (types.type1 != MATERIA_TYPE_SUPPORT && types.type2 != MATERIA_TYPE_SUPPORT) {
+    if (types[0] != MATERIA_TYPE_SUPPORT && types[1] != MATERIA_TYPE_SUPPORT) {
         return;
     }
-    if (types.type1 == MATERIA_TYPE_SUPPORT && types.type2 == MATERIA_TYPE_SUPPORT) {
+    if (types[0] == MATERIA_TYPE_SUPPORT && types[1] == MATERIA_TYPE_SUPPORT) {
         return;
     }
-    if (types.type1 == MATERIA_TYPE_SUPPORT) {
+    if (types[0] == MATERIA_TYPE_SUPPORT) {
         SysAddPairMateriaOrdered(materia1, materia2, unused2, isArmor);
     } else {
         SysAddPairMateriaOrdered(materia2, materia1, unused1, isArmor);

@@ -152,22 +152,13 @@ static s32 SwapRGB(u16 color) {
 
 // Big-endian RGB to the console's BGR, in place.
 static void RawImageConvert(RawImage* img) {
-    s32 size;
     s32 i;
-    s32 limit;     // a copy of size, a plain loop gives other code
-    s32 unused[2]; // the original reserves this room
     u16 w, h;
 
     w = SWAP16(img->width);
     h = SWAP16(img->height);
-    size = w * h;
-    if (size > 0) {
-        i = 0;
-        limit = size;
-        do {
-            img->pixels[i] = SwapRGB(SWAP16(img->pixels[i]));
-            i++;
-        } while (i < limit);
+    for (i = 0; i < w * h; i++) {
+        img->pixels[i] = SwapRGB(SWAP16(img->pixels[i]));
     }
 }
 

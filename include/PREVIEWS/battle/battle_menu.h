@@ -184,20 +184,20 @@ typedef struct {
     u8* sprites;             // packed, see BattleFrameSpriteKind
 } BattleMenuFrame;
 
-// Cursor and scroll position of every list, kept for each party member
-typedef struct {
-    MenuTable command;
-    MenuTable item;
-    MenuTable magic;
-    MenuTable summon;
-    MenuTable enemySkill;
-    MenuTable limit;
-    MenuTable coin;
-    MenuTable handicap;
-    MenuTable otherPartyPrompt;
-    MenuTable unused[22];
-    MenuTable manipulate;
-} BattleMenuTables;
+// Places in g_BattleMenuTables, the cursor and scroll position of every list
+enum {
+    BATTLE_TABLE_COMMAND,
+    BATTLE_TABLE_ITEM,
+    BATTLE_TABLE_MAGIC,
+    BATTLE_TABLE_SUMMON,
+    BATTLE_TABLE_ENEMY_SKILL,
+    BATTLE_TABLE_LIMIT,
+    BATTLE_TABLE_COIN,
+    BATTLE_TABLE_HANDICAP,
+    BATTLE_TABLE_OTHER_PARTY_PROMPT,
+    BATTLE_TABLE_MANIPULATE = 31,
+    NUM_BATTLE_TABLES,
+};
 
 // The sprites of a frame are packed: a count (s16), then for each sprite its kind, palette row, u and v
 // (bytes), x and y (s16), and for FRAME_SPRITE_ANY also w and h.
@@ -226,7 +226,7 @@ extern void (*g_BattleMenuWidgetInit[NUM_WIDGETS])(void);
 extern void (*g_BattleMenuWidgetUpdate[NUM_WIDGETS])(void);
 extern u8 g_BattleWidgetState[NUM_WIDGETS]; // BattleMenuWidgetState
 extern s16 g_BattleMenuModalWidgetId;
-extern BattleMenuTables g_BattleMenuTables[NUM_PARTY];
+extern MenuTable g_BattleMenuTables[NUM_PARTY][NUM_BATTLE_TABLES];
 extern u8 g_BattleManipulatedEnemy; // enemy slot the manipulate list is for
 extern s32 g_BattleCursorMemory;    // config: lists keep their cursor
 extern u8 g_BattleMenuOpenSoundPlayed;

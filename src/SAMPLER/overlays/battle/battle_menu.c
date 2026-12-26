@@ -590,7 +590,7 @@ SPRT g_TargetCursorRestoreSprts[1];
 u8 g_BattleWidgetLayer;
 DRAWENV g_BattleWidgetDrawEnv;
 u8* g_BattleBannerText;
-BattleMenuTables g_BattleMenuTables[NUM_PARTY];
+MenuTable g_BattleMenuTables[NUM_PARTY][NUM_BATTLE_TABLES];
 u8 g_BattleMenuOpenSoundPlayed;
 s32 g_BattleMenuInputLocked;
 s16 g_BattleTargetCountActive;
@@ -634,18 +634,18 @@ void BattleMenuDrawFadeAndCursor(u_long* ot) {
         if (g_BattleWidgetState[WIDGET_COMMAND] != WIDGET_STATE_OPEN) {
             return;
         }
-        g_BattleHandCursorPos.vx =
-            g_BattleMenuFrames[WIDGET_COMMAND].x + g_BattleMenuTables[g_BattleMenuPartySlot].command.column * 44 - 18;
-        g_BattleHandCursorPos.vy =
-            g_BattleMenuFrames[WIDGET_COMMAND].y + g_BattleMenuTables[g_BattleMenuPartySlot].command.row * 12 + 7;
+        g_BattleHandCursorPos.vx = g_BattleMenuFrames[WIDGET_COMMAND].x +
+                                   g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_COMMAND].column * 44 - 18;
+        g_BattleHandCursorPos.vy = g_BattleMenuFrames[WIDGET_COMMAND].y +
+                                   g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_COMMAND].row * 12 + 7;
         break;
     case WIDGET_LIMIT:
         if (g_BattleWidgetState[WIDGET_LIMIT] != WIDGET_STATE_OPEN || g_BattleLimitCursorHidden) {
             return;
         }
         g_BattleHandCursorPos.vx = g_BattleMenuFrames[WIDGET_LIMIT].x - 18;
-        g_BattleHandCursorPos.vy =
-            g_BattleMenuFrames[WIDGET_LIMIT].y + g_BattleMenuTables[g_BattleMenuLimitSlot].limit.row * 15 + 11;
+        g_BattleHandCursorPos.vy = g_BattleMenuFrames[WIDGET_LIMIT].y +
+                                   g_BattleMenuTables[g_BattleMenuLimitSlot][BATTLE_TABLE_LIMIT].row * 15 + 11;
         break;
     case WIDGET_CHANGE:
     case WIDGET_DEFEND: {
@@ -662,29 +662,29 @@ void BattleMenuDrawFadeAndCursor(u_long* ot) {
         if (g_BattleWidgetState[WIDGET_ITEM] != WIDGET_STATE_OPEN) {
             return;
         }
-        g_BattleHandCursorPos.vx = g_BattleMenuTables[g_BattleMenuPartySlot].item.column ? 155 : 0;
-        g_BattleHandCursorPos.vy = g_BattleMenuTables[g_BattleMenuPartySlot].item.row * 16 + 16;
+        g_BattleHandCursorPos.vx = g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ITEM].column ? 155 : 0;
+        g_BattleHandCursorPos.vy = g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ITEM].row * 16 + 16;
         break;
     case WIDGET_MAGIC:
         if (g_BattleWidgetState[WIDGET_MAGIC] != WIDGET_STATE_OPEN) {
             return;
         }
-        g_BattleHandCursorPos.vx = g_BattleMenuTables[g_BattleMenuPartySlot].magic.column * 78;
-        g_BattleHandCursorPos.vy = g_BattleMenuTables[g_BattleMenuPartySlot].magic.row * 16 + 16;
+        g_BattleHandCursorPos.vx = g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_MAGIC].column * 78;
+        g_BattleHandCursorPos.vy = g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_MAGIC].row * 16 + 16;
         break;
     case WIDGET_SUMMON:
         if (g_BattleWidgetState[WIDGET_SUMMON] != WIDGET_STATE_OPEN) {
             return;
         }
-        g_BattleHandCursorPos.vx = g_BattleMenuTables[g_BattleMenuPartySlot].summon.column ? 120 : 0;
-        g_BattleHandCursorPos.vy = g_BattleMenuTables[g_BattleMenuPartySlot].summon.row * 16 + 16;
+        g_BattleHandCursorPos.vx = g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_SUMMON].column ? 120 : 0;
+        g_BattleHandCursorPos.vy = g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_SUMMON].row * 16 + 16;
         break;
     case WIDGET_ENEMY_SKILL:
         if (g_BattleWidgetState[WIDGET_ENEMY_SKILL] != WIDGET_STATE_OPEN) {
             return;
         }
-        g_BattleHandCursorPos.vx = g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.column ? 96 : 0;
-        g_BattleHandCursorPos.vy = g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.row * 16 + 16;
+        g_BattleHandCursorPos.vx = g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL].column ? 96 : 0;
+        g_BattleHandCursorPos.vy = g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL].row * 16 + 16;
         break;
     case WIDGET_TARGET_COUNT: {
         s32 offset;
@@ -693,7 +693,7 @@ void BattleMenuDrawFadeAndCursor(u_long* ot) {
             return;
         }
         g_BattleHandCursorPos.vx = g_BattleMenuFrames[WIDGET_TARGET_COUNT].x - 18;
-        offset = g_BattleMenuTables[g_BattleMenuPartySlot].targetCount.row * 12 + 7;
+        offset = g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_TARGET_COUNT].row * 12 + 7;
         g_BattleHandCursorPos.vy = g_BattleMenuFrames[WIDGET_TARGET_COUNT].y + offset;
         break;
     }
@@ -701,8 +701,8 @@ void BattleMenuDrawFadeAndCursor(u_long* ot) {
         if (g_BattleWidgetState[WIDGET_MANIPULATE] != WIDGET_STATE_OPEN) {
             return;
         }
-        g_BattleHandCursorPos.vx = g_BattleMenuTables[0].manipulate.column ? 120 : 0;
-        g_BattleHandCursorPos.vy = g_BattleMenuTables[0].manipulate.row * 16 + 16;
+        g_BattleHandCursorPos.vx = g_BattleMenuTables[0][BATTLE_TABLE_MANIPULATE].column ? 120 : 0;
+        g_BattleHandCursorPos.vy = g_BattleMenuTables[0][BATTLE_TABLE_MANIPULATE].row * 16 + 16;
         break;
     case WIDGET_STATUS:
     default:
@@ -1863,10 +1863,11 @@ void BattleBannerUpdate(OT_TYPE* ot) {
     case WIDGET_COMMAND:
         units = g_ActiveCharacters;
         g_BattleBannerText = SysKernGetDescription(
-            STRING_COMMAND, units[g_BattleMenuPartySlot]
-                                .commandMenu[g_BattleMenuTables[g_BattleMenuPartySlot].command.column * 4 +
-                                             g_BattleMenuTables[g_BattleMenuPartySlot].command.row]
-                                .id);
+            STRING_COMMAND,
+            units[g_BattleMenuPartySlot]
+                .commandMenu[g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_COMMAND].column * 4 +
+                             g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_COMMAND].row]
+                .id);
         break;
     // the texts of Change and Guard are in the kernel in the opposite order to their commands
     case WIDGET_CHANGE:
@@ -1883,9 +1884,9 @@ void BattleBannerUpdate(OT_TYPE* ot) {
         break;
     case WIDGET_ITEM:
         if (g_BattleWidgetState[WIDGET_ITEM] == WIDGET_STATE_OPEN) {
-            id = g_BattleItemList[g_BattleMenuTables[g_BattleMenuPartySlot].item.rowOffset * 2 +
-                                  (g_BattleMenuTables[g_BattleMenuPartySlot].item.row * 2 +
-                                   g_BattleMenuTables[g_BattleMenuPartySlot].item.column)]
+            id = g_BattleItemList[g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ITEM].rowOffset * 2 +
+                                  (g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ITEM].row * 2 +
+                                   g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ITEM].column)]
                      .id;
             if (id != ITEM_NONE) {
                 g_BattleBannerText = SysKernGetDescription(STRING_ITEM, id);
@@ -1898,9 +1899,9 @@ void BattleBannerUpdate(OT_TYPE* ot) {
         if (g_BattleWidgetState[WIDGET_MAGIC] == WIDGET_STATE_OPEN) {
             magic = g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic;
             g_BattleBannerText = SysKernGetDescription(
-                STRING_MAGIC, magic[g_BattleMenuTables[g_BattleMenuPartySlot].magic.rowOffset * 3 +
-                                    (g_BattleMenuTables[g_BattleMenuPartySlot].magic.row * 3 +
-                                     g_BattleMenuTables[g_BattleMenuPartySlot].magic.column)]
+                STRING_MAGIC, magic[g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_MAGIC].rowOffset * 3 +
+                                    (g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_MAGIC].row * 3 +
+                                     g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_MAGIC].column)]
                                   .id);
         }
         break;
@@ -1908,38 +1909,39 @@ void BattleBannerUpdate(OT_TYPE* ot) {
         if (g_BattleWidgetState[WIDGET_SUMMON] == WIDGET_STATE_OPEN) {
             magic = &g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic[SUMMON_START];
             g_BattleBannerText = SysKernGetDescription(
-                STRING_SUMMON, magic[g_BattleMenuTables[g_BattleMenuPartySlot].summon.rowOffset * 2 +
-                                     (g_BattleMenuTables[g_BattleMenuPartySlot].summon.row * 2 +
-                                      g_BattleMenuTables[g_BattleMenuPartySlot].summon.column)]
+                STRING_SUMMON, magic[g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_SUMMON].rowOffset * 2 +
+                                     (g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_SUMMON].row * 2 +
+                                      g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_SUMMON].column)]
                                    .id);
         }
         break;
     case WIDGET_LIMIT:
         if (g_BattleWidgetState[WIDGET_LIMIT] == WIDGET_STATE_OPEN) {
             limitIds = g_ActiveCharacters[g_BattleMenuLimitSlot].limits.limitId;
-            g_BattleBannerText =
-                SysKernGetDescription(STRING_LIMIT, limitIds[g_BattleMenuTables[g_BattleMenuLimitSlot].limit.row]);
+            g_BattleBannerText = SysKernGetDescription(
+                STRING_LIMIT, limitIds[g_BattleMenuTables[g_BattleMenuLimitSlot][BATTLE_TABLE_LIMIT].row]);
         }
         break;
     case WIDGET_TARGET_COUNT:
         if (g_BattleWidgetState[WIDGET_TARGET_COUNT] == WIDGET_STATE_OPEN) {
             switch (g_BattleTargetCountKind) {
             case TARGET_COUNT_ALL:
-                g_BattleBannerText = SysKernGetString(STRING_BATTLE_MESSAGE,
-                                                      g_BattleMenuTables[g_BattleMenuPartySlot].targetCount.row == 0
-                                                          ? BATTLE_TEXT_CAST_ONCE_HELP
-                                                          : BATTLE_TEXT_CAST_ALL_HELP);
+                g_BattleBannerText = SysKernGetString(
+                    STRING_BATTLE_MESSAGE, g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_TARGET_COUNT].row == 0
+                                               ? BATTLE_TEXT_CAST_ONCE_HELP
+                                               : BATTLE_TEXT_CAST_ALL_HELP);
                 break;
             case TARGET_COUNT_QUAD:
-                g_BattleBannerText = SysKernGetString(STRING_BATTLE_MESSAGE,
-                                                      g_BattleMenuTables[g_BattleMenuPartySlot].targetCount.row == 0
-                                                          ? BATTLE_TEXT_CAST_ONCE_HELP
-                                                          : BATTLE_TEXT_CAST_QUAD_HELP);
+                g_BattleBannerText = SysKernGetString(
+                    STRING_BATTLE_MESSAGE, g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_TARGET_COUNT].row == 0
+                                               ? BATTLE_TEXT_CAST_ONCE_HELP
+                                               : BATTLE_TEXT_CAST_QUAD_HELP);
                 break;
             case TARGET_COUNT_ALL_QUAD:
-                g_BattleBannerText = SysKernGetString(STRING_BATTLE_MESSAGE,
-                                                      g_BattleMenuTables[g_BattleMenuPartySlot].targetCount.row * 2 +
-                                                          BATTLE_TEXT_CAST_ONCE_HELP);
+                g_BattleBannerText =
+                    SysKernGetString(STRING_BATTLE_MESSAGE,
+                                     g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_TARGET_COUNT].row * 2 +
+                                         BATTLE_TEXT_CAST_ONCE_HELP);
                 break;
             }
         }
@@ -1970,7 +1972,7 @@ static void BattleMenuDrawWidgetContents(OT_TYPE* ot, s16 id) {
         BattleMenuDrawStatus(ot);
         break;
     case WIDGET_COMMAND:
-        BattleMenuDrawCommands(ot, &g_BattleMenuTables[g_BattleMenuPartySlot]);
+        BattleMenuDrawCommands(ot, g_BattleMenuTables[g_BattleMenuPartySlot]);
         break;
     case WIDGET_ITEM:
         BattleMenuDrawItems(ot);
@@ -2273,7 +2275,7 @@ static void BattleMenuInitTarget(void) {
 }
 
 void BattleMenuManipulateInit(void) {
-    MenuTable* table = &g_BattleMenuTables[0].manipulate;
+    MenuTable* table = &g_BattleMenuTables[0][BATTLE_TABLE_MANIPULATE];
 
     table->column = 0;
     table->row = 0;
@@ -2301,7 +2303,7 @@ void BattleMenuManipulateUpdate(void) {
         g_BattleMenuOpenSoundPlayed = 1;
     }
     attacks = g_BattleManipulateAttacks;
-    table = &g_BattleMenuTables[0].manipulate;
+    table = &g_BattleMenuTables[0][BATTLE_TABLE_MANIPULATE];
     if (g_BattleMenuModalWidgetId == WIDGET_MANIPULATE && !g_BattleMenuInputLocked) {
         if (g_Pad0KeysPressed & PAD_TRIANGLE) {
             BattleTurnOrderPass();
@@ -2427,7 +2429,7 @@ void BattleMenuStatusUpdate(void) {
 void BattleMenuStatusClose(void) {}
 
 void BattleMenuTargetCountInit(void) {
-    MenuTable* table = &g_BattleMenuTables[g_BattleMenuPartySlot].targetCount;
+    MenuTable* table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_TARGET_COUNT];
 
     g_BattleMenuFrames[WIDGET_TARGET_COUNT].sprites = g_BattleTargetCountKind == TARGET_COUNT_ALL_QUAD
                                                           ? g_BattleTargetCountSprites[1]
@@ -2462,7 +2464,7 @@ void BattleMenuTargetCountInit(void) {
 }
 
 void BattleMenuTargetCountUpdate(void) {
-    MenuTable* table = &g_BattleMenuTables[g_BattleMenuPartySlot].targetCount;
+    MenuTable* table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_TARGET_COUNT];
     s32 row;
 
     if (g_BattleMenuModalWidgetId == WIDGET_TARGET_COUNT && !g_BattleMenuInputLocked) {
@@ -2525,7 +2527,7 @@ void BattleMenuCommandInit(void) {
 
     g_BattleMenuOpenSoundPlayed = 0;
     columns = g_ActiveCharacters[g_BattleMenuPartySlot].numCommandColumns;
-    table = &g_BattleMenuTables[g_BattleMenuPartySlot].command;
+    table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_COMMAND];
     g_BattleMenuFrames[WIDGET_COMMAND].sprites = g_BattleCommandWindowSprites[columns - 1];
     g_BattleMenuFrames[WIDGET_COMMAND].w = g_BattleCommandWindowWidths[columns - 1];
     g_BattleMenuFrames[WIDGET_COMMAND].boxes[0].right = g_BattleCommandWindowWidths[columns - 1] - 3;
@@ -2561,7 +2563,7 @@ void BattleMenuCommandUpdate(void) {
         BattlePlayMenuSound(MENU_SOUND_OPEN);
         g_BattleMenuOpenSoundPlayed = 1;
     }
-    table = &g_BattleMenuTables[g_BattleMenuPartySlot].command;
+    table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_COMMAND];
     commands = g_ActiveCharacters[g_BattleMenuPartySlot].commandMenu;
     if (g_BattleMenuModalWidgetId == WIDGET_COMMAND && !g_BattleMenuInputLocked) {
         if (g_Pad0KeysPressed & PAD_TRIANGLE) {
@@ -2661,7 +2663,7 @@ void BattleMenuCommandUpdate(void) {
 void BattleMenuCommandClose(void) {}
 
 void BattleMenuItemInit(void) {
-    MenuTable* table = &g_BattleMenuTables[g_BattleMenuPartySlot].item;
+    MenuTable* table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ITEM];
 
     if (!g_BattleCursorMemory) {
         table->column = 0;
@@ -2682,7 +2684,7 @@ void BattleMenuItemInit(void) {
 
 void BattleMenuItemUpdate(void) {
     BattleItemEntry* items = g_BattleItemList;
-    MenuTable* table = &g_BattleMenuTables[g_BattleMenuPartySlot].item;
+    MenuTable* table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ITEM];
     BattleItemEntry* item;
     s16 index;
 
@@ -2726,7 +2728,7 @@ void BattleMenuItemUpdate(void) {
 void BattleMenuItemClose(void) {}
 
 void BattleMenuMagicInit(void) {
-    MenuTable* table = &g_BattleMenuTables[g_BattleMenuPartySlot].magic;
+    MenuTable* table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_MAGIC];
 
     if (!g_BattleCursorMemory) {
         table->column = 0;
@@ -2748,7 +2750,7 @@ void BattleMenuMagicInit(void) {
 void BattleMenuMagicUpdate(void) {
     ActiveCharacterData* units = g_ActiveCharacters;
     MagicRecord* spells = g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic;
-    MenuTable* table = &g_BattleMenuTables[g_BattleMenuPartySlot].magic;
+    MenuTable* table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_MAGIC];
     s32 index;
 
     if (g_BattleMenuModalWidgetId == WIDGET_MAGIC && !g_BattleMenuInputLocked) {
@@ -2846,7 +2848,7 @@ void BattleMenuDefendUpdate(void) {
 void BattleMenuDefendClose(void) {}
 
 void BattleMenuSummonInit(void) {
-    MenuTable* table = &g_BattleMenuTables[g_BattleMenuPartySlot].summon;
+    MenuTable* table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_SUMMON];
 
     if (!g_BattleCursorMemory) {
         table->column = 0;
@@ -2868,7 +2870,7 @@ void BattleMenuSummonInit(void) {
 void BattleMenuSummonUpdate(void) {
     ActiveCharacterData* units = g_ActiveCharacters;
     MagicRecord* summons = &g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic[SUMMON_START];
-    MenuTable* table = &g_BattleMenuTables[g_BattleMenuPartySlot].summon;
+    MenuTable* table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_SUMMON];
     s32 index;
 
     if (g_BattleMenuModalWidgetId == WIDGET_SUMMON && !g_BattleMenuInputLocked) {
@@ -2908,26 +2910,26 @@ void BattleMenuSummonClose(void) {}
 
 void BattleMenuEnemySkillInit(void) {
     if (!g_BattleCursorMemory) {
-        g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.column = 0;
-        g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.row = 0;
-        g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.colOffset = 0;
-        g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.rowOffset = 0;
+        g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL].column = 0;
+        g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL].row = 0;
+        g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL].colOffset = 0;
+        g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL].rowOffset = 0;
     }
-    g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.numColumns = 2;
-    g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.numRowsPerPage = 3;
-    g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.numTotalColumns = 2;
-    g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.numTotalRows = 20;
-    g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.wrapModeX = WRAP_NONE;
-    g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.wrapModeY = WRAP_NONE;
-    g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.scrollAnimX = 0;
-    g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.scrollAnimY = 0;
-    g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.scrolling = SCROLL_NONE;
+    g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL].numColumns = 2;
+    g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL].numRowsPerPage = 3;
+    g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL].numTotalColumns = 2;
+    g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL].numTotalRows = 20;
+    g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL].wrapModeX = WRAP_NONE;
+    g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL].wrapModeY = WRAP_NONE;
+    g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL].scrollAnimX = 0;
+    g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL].scrollAnimY = 0;
+    g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL].scrolling = SCROLL_NONE;
 }
 
 void BattleMenuEnemySkillUpdate(void) {
     if (g_BattleMenuModalWidgetId == WIDGET_ENEMY_SKILL && !g_BattleMenuInputLocked) {
-        SysMenuHandleButtons(&g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill);
-        if (g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.scrolling == SCROLL_NONE) {
+        SysMenuHandleButtons(&g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL]);
+        if (g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ENEMY_SKILL].scrolling == SCROLL_NONE) {
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 g_BattleMenuInputLocked = 1;
                 BattleMenuInitTarget();
@@ -2955,7 +2957,7 @@ void BattleMenuLimitInit(void) {
     g_BattleMenuFrames[WIDGET_LIMIT].sprites = g_BattleLimitWindowSprites[size];
     g_BattleMenuFrames[WIDGET_LIMIT].h = g_BattleLimitWindowHeights[size];
     g_BattleMenuFrames[WIDGET_LIMIT].boxes[0].bottom = g_BattleLimitWindowHeights[size] - 3;
-    table = &g_BattleMenuTables[g_BattleMenuPartySlot].limit;
+    table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_LIMIT];
     if (!g_BattleCursorMemory) {
         table->column = 0;
         table->row = 0;
@@ -2979,7 +2981,7 @@ void BattleMenuLimitInit(void) {
 
 void BattleMenuLimitUpdate(void) {
     BattleLimitData* limits = &g_ActiveCharacters[g_BattleMenuLimitSlot].limits;
-    MenuTable* table = &g_BattleMenuTables[g_BattleMenuLimitSlot].limit;
+    MenuTable* table = &g_BattleMenuTables[g_BattleMenuLimitSlot][BATTLE_TABLE_LIMIT];
 
     if (g_BattleMenuModalWidgetId == WIDGET_LIMIT && !g_BattleMenuInputLocked) {
         SysMenuHandleButtons(table);
@@ -3362,7 +3364,7 @@ void BattleMenuUpdate(void) {
     MenuTable* table;
     s16 i;
 
-    table = &g_BattleMenuTables[g_BattleMenuPartySlot].item;
+    table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ITEM];
     items = g_BattleItemList;
     if (g_Pad0Keys & PAD_SQUARE) {
         g_BattleMenuInputLocked = 1;

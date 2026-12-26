@@ -108,20 +108,8 @@
     }
   },
   "unused_field": {
-    "include/PREVIEWS/battle/battle_menu.h": {
-      "count": 1,
-      "reason": "Binary-layout unused/padding struct field."
-    },
     "include/PREVIEWS/game.h": {
       "count": 11,
-      "reason": "Binary-layout unused/padding struct field."
-    },
-    "include/SAMPLER/battle/battle_menu.h": {
-      "count": 1,
-      "reason": "Binary-layout unused/padding struct field."
-    },
-    "src/PREVIEWS/main/materia.c": {
-      "count": 1,
       "reason": "Binary-layout unused/padding struct field."
     },
     "src/retail/magic/flame.h": {
@@ -179,10 +167,6 @@
       "reason": "Unused local variable required to preserve original stack frame size/layout."
     },
     "src/SAMPLER/overlays/battle/battle_view.c": {
-      "count": 1,
-      "reason": "Unused local variable required to preserve original stack frame size/layout."
-    },
-    "src/SAMPLER/overlays/brom/brom.c": {
       "count": 1,
       "reason": "Unused local variable required to preserve original stack frame size/layout."
     },

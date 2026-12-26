@@ -222,7 +222,7 @@ void BattleMenuDrawStatus(OT_TYPE* ot) {
 #define COMMAND_COLOR(row)                                                                                             \
     ((COMMAND_AT(row).menuOptionFlags & (MENU_OPTION_EMPTY | MENU_OPTION_DISABLED)) ? TEXT_GREY : TEXT_WHITE)
 
-void BattleMenuDrawCommands(OT_TYPE* ot, BattleMenuTables* tables) {
+void BattleMenuDrawCommands(OT_TYPE* ot, MenuTable* tables) {
     s32 column;
     ActiveCharacterData* units = g_ActiveCharacters;
 
@@ -257,7 +257,7 @@ void BattleMenuDrawItems(OT_TYPE* ot) {
     MenuTable* table;
 
     rows = 3;
-    table = &g_BattleMenuTables[g_BattleMenuPartySlot].item;
+    table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ITEM];
     bar.visibleRows = 3;
     bar.totalRows = 256;
     bar.topRow = table->rowOffset;
@@ -327,7 +327,7 @@ void BattleMenuDrawMagic(OT_TYPE* ot) {
     MagicRecord* spells;
 
     units = g_ActiveCharacters;
-    table = &g_BattleMenuTables[g_BattleMenuPartySlot].magic;
+    table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_MAGIC];
     spells = g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic;
     bar.visibleRows = 3;
     bar.totalRows = 21;
@@ -394,7 +394,7 @@ void BattleMenuDrawSummons(OT_TYPE* ot) {
     MagicRecord* summons;
 
     units = g_ActiveCharacters;
-    table = &g_BattleMenuTables[g_BattleMenuPartySlot].summon;
+    table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_SUMMON];
     summons = &g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic[SUMMON_START];
     bar.visibleRows = 3;
     bar.totalRows = 10;
@@ -574,7 +574,7 @@ void BattleMenuDrawManipulate(OT_TYPE* ot) {
     s16 visibleRows;
     s32 rows;
     BattleManipulateAttack* attacks;
-    MenuTable* table = &g_BattleMenuTables[0].manipulate;
+    MenuTable* table = &g_BattleMenuTables[0][BATTLE_TABLE_MANIPULATE];
 
     bar.visibleRows = 3;
     bar.totalRows = 128;

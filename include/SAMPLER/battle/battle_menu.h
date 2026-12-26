@@ -124,18 +124,18 @@ typedef struct {
     u8* sprites;             // see BattleMenuDrawFrameSprites
 } BattleMenuFrame;
 
-// Cursor and scroll position of every list, kept for each party member
-typedef struct {
-    MenuTable command;
-    MenuTable item;
-    MenuTable magic;
-    MenuTable summon;
-    MenuTable enemySkill;
-    MenuTable limit;
-    MenuTable targetCount;
-    MenuTable unused[24];
-    MenuTable manipulate;
-} BattleMenuTables;
+// Places in g_BattleMenuTables, the cursor and scroll position of every list
+enum {
+    BATTLE_TABLE_COMMAND,
+    BATTLE_TABLE_ITEM,
+    BATTLE_TABLE_MAGIC,
+    BATTLE_TABLE_SUMMON,
+    BATTLE_TABLE_ENEMY_SKILL,
+    BATTLE_TABLE_LIMIT,
+    BATTLE_TABLE_TARGET_COUNT,
+    BATTLE_TABLE_MANIPULATE = 31,
+    NUM_BATTLE_TABLES,
+};
 
 // The sprites of a frame are packed: a count (s16), then for each sprite its kind, palette row, u and v
 // (bytes), x and y (s16), and for FRAME_SPRITE_ANY also w and h.
@@ -284,7 +284,7 @@ extern s32 g_BattleAllUsesLeft;
 extern s32 g_BattleQuadUsesLeft;
 extern volatile s32 g_BattleMenuFrameCount;
 extern DRAWENV g_BattleWidgetDrawEnv;
-extern BattleMenuTables g_BattleMenuTables[NUM_PARTY];
+extern MenuTable g_BattleMenuTables[NUM_PARTY][NUM_BATTLE_TABLES];
 extern s16 g_BattleTargetStatusKind;
 extern s16 g_BattleLimitCount;
 extern BattleManipulateAttack g_BattleManipulateAttacks[256];
@@ -295,6 +295,6 @@ void BattleDrawHpMpBar(OT_TYPE* ot, MenuHpMpBar* bar);
 void BattleDrawScrollbar(OT_TYPE* ot, MenuScrollbar* bar);
 
 // battle_window.c
-void BattleMenuDrawCommands(OT_TYPE* ot, BattleMenuTables* tables);
+void BattleMenuDrawCommands(OT_TYPE* ot, MenuTable* tables);
 
 #endif
