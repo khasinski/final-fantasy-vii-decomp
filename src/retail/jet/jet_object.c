@@ -248,7 +248,7 @@ inline void JetObjectCreateUnscheduled(s16 x, s16 y, s16 z, s16 type, s16 modelI
     g_JetSpawnTemplate.state.needsInit = 1;
     g_JetSpawnTemplate.state.modelId = modelId;
     g_JetSpawnTemplate.state.hit = 0;
-    g_JetSpawnTemplate.state.params.common.unused30 = 0;
+    g_JetSpawnTemplate.state.params.common.middleSegment = 0;
     JetObjectAlloc(&g_JetSpawnTemplate, 0);
 }
 
