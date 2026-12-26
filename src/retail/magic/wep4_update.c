@@ -188,10 +188,12 @@ void MagicUpdateAttack(void) {
 }
 
 void MagicBeginAnimation(void) {
-    SVECTOR unused; // the original reserves this space
+    MagicEruptionEffect* effect = CURRENT_EFFECT;
+    MagicEruptionEffect* child;
 
-    CURRENT_EFFECT->startFrame = EFFECT_DONE;
-    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)].index = 0;
+    effect->startFrame = EFFECT_DONE;
+    child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
+    child->index = 0;
     BattleEntityGetCenter(g_MagicTargetMask, &g_MagicTargetPos);
 }
 

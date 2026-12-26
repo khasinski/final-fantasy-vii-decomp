@@ -86,16 +86,18 @@ void MagicDrawBallLightning(void) {
 void MagicUpdatePair(void) {
     MagicBallEffect* effect = CURRENT_EFFECT;
     MagicBallEffect* child;
+    BattleModel* model;
     SVECTOR pos;
-    SVECTOR unused; // the original reserves this space
 
     if (g_BattlePaused) {
         return;
     }
     if (effect->frame == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBall)];
-        BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[BALL_PART], &child->pos);
-        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &pos);
+        model = &g_BattleModels[effect->caster];
+        BattleGetPartPosition(effect->caster, model->boneIndices[BALL_PART], &child->pos);
+        model = &g_BattleModels[effect->target];
+        BattleGetPartPosition(effect->target, model->boneIndices[0], &pos);
         child->velocity.vx = (pos.vx - child->pos.vx) / FLIGHT_FRAMES;
         child->velocity.vy = (pos.vy - child->pos.vy) / FLIGHT_FRAMES;
         child->velocity.vz = (pos.vz - child->pos.vz) / FLIGHT_FRAMES;

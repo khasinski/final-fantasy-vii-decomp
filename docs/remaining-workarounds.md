@@ -22,22 +22,30 @@ across targets), never merely to shrink a counter.
 | Register pins, `pin` (`register ... __asm__("$n")`) | 17 | 17 | 17 | 6 in `field_kawai_char_model.c` (4 hold the registers that `gte_LoadTwoVertices` names; for the 2 of `output` about 400 spellings of the two loops were tried, the nearest differs in 136 lines) and 11 in `submar/{aim.h,player.c,sea_split.c}` (each variable passes over registers that its function never uses, so none can go, see `docs/submar-exceptions.md`); required for `cc1` register allocation. |
 | `(volatile T*)&` casts, `volatile_cast` | 24 | 21 | 5 | 19 in Sony `libgpu/sys.c` (`info` struct loads; clean-room rewrite dropped 2), 1 in `libcd/c_007.c` (`StFreeRing`; `c_011.c` eliminated by typing `reg` as `volatile u_long*`), and 1 in `kernel.c` (interrupt-updated pad wait loop). |
 | Unused struct fields (`unused_field`) | 66 | 63 | — | Fixed binary-layout struct/union fields (`55` in `.h` headers, `8` in `.c` files: `materia.c`, `battle_turn.c`, `field_kawai_char_model.c`, `beata_sparks.c`, `firaga2.c`, `world_tables.c`, 2 in `libspu/spu.c`); not stack-frame locals. The 2 of `garyu_tornado.c` are now padding (`pad08`) of the types that it shares with `tupon_tube.c` (`whirlwind.h`). |
-| Unused local variables (`unused_local`) | 219 | 218 | 219 | Tested all `.c`/`.inc` locals across `USA`/`JP`/`PAL`/`PREVIEWS`/`SAMPLER`: removed 5 unneeded locals in `SAMPLER` (`debug.c` ×2, `field_bg.c`, `field_debug.c`, `field_model.c`). The others are verified-needed stack-frame reservations (see grouped breakdown below). |
+| Unused local variables (`unused_local`) | 219 | 209 | 219 | Tested all `.c`/`.inc` locals across `USA`/`JP`/`PAL`/`PREVIEWS`/`SAMPLER`: removed 5 unneeded locals in `SAMPLER` (`debug.c` ×2, `field_bg.c`, `field_debug.c`, `field_model.c`). The others are verified-needed stack-frame reservations (see grouped breakdown below). |
 
-## Remaining Unused Local Variables (218)
+## Remaining Unused Local Variables (209)
 
 Taking out any one of them changes the code in at least one version, or no longer compiles (`unusedArg` in `jet_object.c`).
 What the empty space was is known in seven functions. 75 effects keep a rotation, a matrix and a scale on the stack, in
 this order; the five drawing functions of effects with 56 empty bytes all call `BattleSetBillboardMatrix`, which has
 taken over that work. `quasar.c` and `kakusan.c` have an empty place where `atomic.c` keeps the scale that is a global
 in them. `matra_missile.c` and `reazer_bolt.c` have one behind each of their three vectors; arrays of two give the same
-code there, but nothing else speaks for them. The 48 empty bytes of eight updating functions fit what
+code there, but nothing else speaks for them. The 48 empty bytes of seven updating functions fit what
 most of the 41 others with 48 bytes in use keep there: a vector, a rotation and a matrix. Nothing else shows it, so they
 stay as they are. For the others only the size is certain, the types are a guess.
 
+`cc1` 2.6.3 and 2.7.2 also leave 8 bytes that no variable explains, always behind the declared arrays and structures: 454
+of 3748 functions have them without any `unused`. One source is a pointer that the function sets more than once, each time
+to read or write a single field; the compiler folds it into the access and keeps its place on the stack. Others are an
+`s16` that is set twice and `x += (k - x) >> n`. This explained eight variables of MAGIC: `MagicBeginAnimation` of six
+files, `MagicBeginDoll` (`confu_start.c`) and `MagicUpdatePair` (`ball_hit.c`). A hole in front of an array or a structure
+that is in use can't come from this. In `graviga1.c` only the same pointer set again to the same value fits, and in
+`dive.c` several such pointers, so both keep their variable.
+
 Grouped by size, stack neighborhood, and module (hypotheses about original source origin are marked as such):
 
-- **A. MAGIC draw/update boilerplate (144; `SVECTOR`/`VECTOR`/`MATRIX` and `SVECTOR[2..7]`/`MATRIX[2]`):** adjacent to live transform locals in `MagicDraw*`/`MagicUpdate*`. Several sites directly show leftover declarations from copy-paste or in-place refactors (e.g. `atomic.c` extra `VECTOR`/`MATRIX`, `gospel_shafts.c` zero-initialized `SVECTOR unused = {0, 0, 0, 0}`, `geometry.c` extra `VECTOR`).
+- **A. MAGIC draw/update boilerplate (135; `SVECTOR`/`VECTOR`/`MATRIX` and `SVECTOR[2..7]`/`MATRIX[2]`):** adjacent to live transform locals in `MagicDraw*`/`MagicUpdate*`. Several sites directly show leftover declarations from copy-paste or in-place refactors (e.g. `atomic.c` extra `VECTOR`/`MATRIX`, `gospel_shafts.c` zero-initialized `SVECTOR unused = {0, 0, 0, 0}`, `geometry.c` extra `VECTOR`).
 - **B. Menu locals (28; `s32[2]`/`RECT` 8 B, `s32[4]` 16 B, `struct DIRENTRY`):** recurring 8 B reservations in `*_Init`/`*_Update` and 16 B in `*_Main`/`Draw*Row` (likely unused `RECT`/`MenuRect` template declarations; one of `eqipmenu.c` only under `MENU_LOCALIZED`); `LoadSaveHeader` and `LoadSaveFile` in `savemenu.c` reserve `struct DIRENTRY` before `char path[32]` (likely copied from `GetSaveFileMask`).
 - **C. 256-byte buffers (`u8[0x100]`, 6):** in `PREVIEWS` `field_loop.c` (absent in the releases after the first), `batini.c`, `ending.c` (2), `magic_choco0`, and `magic/script.c` — likely leftover debug `sprintf`/log buffers stripped by `#ifdef`.
 - **D. Cross-version / cross-module pairs (6):** `BattleSetViewMatrix` of `SAMPLER` (`battle_view.c`, `s32[4]`) and `EndingSetViewMatrix` (`ending/objects.inc`, `VECTOR`) share the same 16 B reservation, absent in `BattleSetViewMatrix` of `PREVIEWS`; `BattleStoreUnitClut` (`battle_model.c`, `s32[2]` next to `TIM_IMAGE`) has one in `SAMPLER`, not in `PREVIEWS`; `FieldLoadMimToVram` reserves `u8[40]` after `RECT rect` in both `PREVIEWS` (`field_loop.c`) and `SAMPLER` (`field_camera.c`, with another `u8[8]`).

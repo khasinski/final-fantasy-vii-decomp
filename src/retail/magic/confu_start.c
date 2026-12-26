@@ -8,7 +8,7 @@ void MagicBeginDoll(void) {
     SVECTOR head;
     SVECTOR rotation;
     MATRIX matrix;
-    SVECTOR unused; // the original reserves this space
+    BattleModel* model;
     s32 count;
     s32 i;
 
@@ -17,14 +17,16 @@ void MagicBeginDoll(void) {
     effect->startFrame = EFFECT_DONE;
     effect = (MagicHopEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDoll)];
     BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &effect->pos);
-    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[PART_HEAD], &head);
+    model = &g_BattleModels[g_MagicCaster];
+    BattleGetPartPosition(g_MagicCaster, model->boneIndices[PART_HEAD], &head);
     effect->pos.vy = head.vy - 0x460;
     effect->angle = g_BattleModels[g_MagicCaster].rootRot.vy;
     effect->radius = 0x460;
     effect->descent = DESCENT_SPEED;
     effect->state = HOP_APPEAR;
     effect->timer = 99; // not hit yet
-    BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[PART_HEAD], &g_MagicTargetHead);
+    model = &g_BattleModels[g_MagicTarget];
+    BattleGetPartPosition(g_MagicTarget, model->boneIndices[PART_HEAD], &g_MagicTargetHead);
     if (g_MagicTargetHead.vy >= 0) {
         g_MagicTargetHead.vy = -100;
     }
