@@ -881,7 +881,7 @@ s32 ITEMMENU_Update(s32 frame) {
             case ITEM_HIGHWIND:
                 if (ch == g_LimitManualOwner[id - ITEM_OMNISLASH]) {
                     if (HasLearnedBaseLimits(ch) != 0) {
-                        PlaySfx(SFX_MENU_SET);
+                        PlaySfx(SFX_LEVEL_UP);
                         Savemap.party[g_LimitManualOwner[id - ITEM_OMNISLASH]].limit_learn |= LIMIT_FINAL;
                         SysMenuRemoveItem(INV_ENTRY(1, id));
                         if (SysMenuSearchItem(id) == INV_EMPTY) {

@@ -85,5 +85,5 @@ static void ThreatAttachToTarget(s32 target, s32 caster) {
 void MAGIC_Threat(s32 targetMask, s32 caster) {
     BattleSetLoadTimToVram(threat_texture, 0, 0, 0);
     MagicAnimationRegister(targetMask, caster, 4, ThreatAttachToTarget);
-    BattlePlaySoundCentered(SFX_CONF_CAST);
+    BattlePlaySoundCentered(SFX_THREAT);
 }

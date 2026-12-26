@@ -106,7 +106,7 @@ void MagicUpdateShot(void) {
         orb->scale = 0x200;
         orb->growth = 720;
         BattleQueueTargetImpact(effect->target);
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(effect->target)), 0x1E);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(effect->target)), SFX_GRAVIDE_2);
         effect->startFrame = EFFECT_DONE;
     }
 }
