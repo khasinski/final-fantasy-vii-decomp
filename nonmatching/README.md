@@ -28,10 +28,11 @@ of `retail/submar/`. **Nothing here is built, and nothing here counts as matched
   polls PS1 SIO MMIO hardware registers, so it is skipped by `verify_nonmatching_equiv.py`.)
 - `field/`: also assembly (`src/retail/{chocobo,highway}/kawai.s` and `src/retail/world/world_model_draw.s` include
   the `PREVIEWS` version and are covered here). `KawaiDrawModel` has a stack frame of 0x3C bytes in both
-  demos, and gcc rounds frames up to a multiple of 8; no other function of either disc has such a frame. It looks
-  like compiler output tuned by hand, and so do its neighbours: constants are split into `ori`, `sll`, `ori` over
-  the wait slots of the GTE. The C of `KawaiDrawModel` differs in those 2 words, that of
-  `KawaiDrawPart` in 28 of 594 for PREVIEWS, and has 695 instructions against 719 for SAMPLER. Verified on
+  demos, and gcc rounds frames up to a multiple of 8; no other function of either disc has such a frame. The file was
+  assembly: compiler output tuned by hand. The C of `KawaiDrawModel` differs in those 2 words. That of
+  `KawaiDrawPart` differs in 28 of 594 for PREVIEWS: 20 of them surround eight loads in delay slots, which gcc never
+  fills with a load, and 8 are in the prologue. For SAMPLER it has 695 instructions against 719; the original has
+  eight `nop`s there that nothing reaches. So neither can match as C. Verified on
   3000 random inputs per function with real PS1 GTE (`RTPS`/`RTPT`/`NCLIP`/`AVSZ3`/`MVMVA`/`GPF`/`GPL`) in
   `tools/scripts/verify_nonmatching_equiv.py` (branch coverage: PREVIEWS 117/122 95.9%, SAMPLER 69/74 93.2%).
   `KawaiBuildBoneMatrices` (PREVIEWS) gives the original bytes, but only with every variable tied to a register, so

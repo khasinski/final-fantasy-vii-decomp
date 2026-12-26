@@ -1,13 +1,15 @@
 # Model renderer of the engine: field models with their bones. Retail WORLD, CHOCOBO and HIGHWAY contain the same code
 # (see src/retail/kawai.inc).
 #
-# The three routines began as compiled C and were then scheduled by hand. The compiler left its multiplication by
-# 0xAAAAAAAB for "/ 3", the rounding of a signed "/ 16" and 72 bytes of unused locals. What no gcc of the time emits:
-# - loads in the delay slots of branches and jumps (KawaiDrawPart),
-# - a stack frame of 60 bytes, not a multiple of 8, and $s6/$s7 for short-lived values while $t0-$t3 stay unused
-#   (KawaiDrawModel),
-# - the trapping "sub", and "ori/sll/ori" spread over ten instructions to load one address (KawaiBuildBoneMatrices),
-# - some GTE commands follow useful instructions, others the two "nop" of the SDK macros, in otherwise equal loops.
+# This was an assembly file: the output of the compiler for three functions, then scheduled by hand. The compiler left
+# its multiplication by 0xAAAAAAAB for "/ 3", the rounding of a signed "/ 16" and 72 bytes of unused locals. Each
+# routine has something that gcc 2.6.3 to 2.8.1 cannot emit (config/mips/mips.md and mips.h of its source), and that
+# none of the C of the American release has in 802,328 instructions:
+# - KawaiDrawModel: a stack frame of 60 bytes. MIPS_STACK_ALIGN makes it a multiple of 8.
+# - KawaiDrawPart: loads in the delay slots of eight branches and jumps. The attribute "dslot" excludes loads.
+# - KawaiBuildBoneMatrices: the trapping "sub". All patterns say "subu". Also, "ori/sll/ori" is spread over ten
+#   instructions to load one address. In SAMPLER this function is still C, in field_model.c.
+# Some GTE commands follow useful instructions, others the two "nop" of the SDK macros, in otherwise equal loops.
 #
 # Scratchpad:
 #   0x1F800000  flags: 1 = the animation moves the bones, 2 = the model has a rotation and a position of its own
