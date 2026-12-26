@@ -6,10 +6,12 @@ extern s32 g_MagicActive; // set, never read
 void MagicUpdateScene(void);
 
 void MagicBeginAnimation(void) {
-    SVECTOR unused; // the original reserves this space
+    MagicPart* effect = CURRENT_EFFECT;
+    MagicPart* child;
 
-    CURRENT_EFFECT->scene.startFrame = EFFECT_DONE;
-    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateScene)].scene.step = SCENE_WIPE;
+    effect->scene.startFrame = EFFECT_DONE;
+    child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateScene)];
+    child->scene.step = SCENE_WIPE;
     BattleEffectRegister(MagicUpdateStars);
     MagicInitPieces();
     MagicClearStars();

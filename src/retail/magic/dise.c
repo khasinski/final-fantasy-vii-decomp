@@ -312,11 +312,13 @@ void MagicUpdateAttack(void) {
 }
 
 void MagicBeginAnimation(void) {
-    SVECTOR unused; // the original reserves this space
+    MagicDiceEffect* effect = CURRENT_EFFECT;
+    MagicDiceEffect* child;
     s32 i;
 
-    CURRENT_EFFECT->startFrame = EFFECT_DONE;
-    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)].state = 0; // not read
+    effect->startFrame = EFFECT_DONE;
+    child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
+    child->state = 0; // not read
     for (i = 0; i < DICE_COUNT; i++) {
         g_MagicDicePos[i].pad = 1;
     }

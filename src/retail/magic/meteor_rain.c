@@ -379,12 +379,14 @@ void MagicUpdateMeteorRain(void) {
 }
 
 void MagicBeginAnimation(void) {
-    SVECTOR unused; // the original reserves this space
+    MagicMeteorEffect* effect = CURRENT_EFFECT;
+    MagicMeteorEffect* child;
 
-    CURRENT_EFFECT->startFrame = EFFECT_DONE;
+    effect->startFrame = EFFECT_DONE;
     BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicSource);
     g_MagicSource.pad = g_BattleModels[g_MagicCaster].collisionRadius;
-    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMeteorRain)].index = 0;
+    child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMeteorRain)];
+    child->index = 0;
     WRAP_WORK->model = g_MagicPillarModel;
     MagicWrapPillar(WRAP_WORK);
 }
