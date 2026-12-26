@@ -1399,13 +1399,14 @@ def verify_battle_models(trials, seed, version="PREVIEWS"):
         ROOT / f"nonmatching/{version}/battle/BattleModelFlipR12R22R32.c",
         ROOT / f"nonmatching/{version}/battle/BattleModelFlipR13R23R33.c",
     ]
-    # 1. BattleModelAddPrims (battle_draw.s)
+    # 1. battle_draw.s (PREVIEWS: BattleModelAddPrims; SAMPLER: BattleSceneModelAddPrims)
+    name = "BattleModelAddPrims" if version == "PREVIEWS" else "BattleSceneModelAddPrims"
     base = 0x800D2E4C if version == "PREVIEWS" else 0x800B4230
     trace = set()
     with tempfile.TemporaryDirectory() as td:
         a_bin, a_sym = assemble_and_link(ROOT / f"src/{version}/overlays/battle/battle_draw.s", td, base_addr=base)
         c_syms = {"g_BattleTrianglesTested": a_sym["g_BattleTrianglesTested"]} if version == "PREVIEWS" else {}
-        c_bin, c_sym = compile_and_link_many([ROOT / f"nonmatching/{version}/battle/BattleModelAddPrims.c"] + flips, td, version=version, base_addr=0x80020000, syms=c_syms)
+        c_bin, c_sym = compile_and_link_many([ROOT / f"nonmatching/{version}/battle/{name}.c"] + flips, td, version=version, base_addr=0x80020000, syms=c_syms)
         for t in range(trials):
             m1, m2 = PSXMemory(), PSXMemory()
             m1.write_bytes(base, a_bin)
@@ -1439,31 +1440,31 @@ def verify_battle_models(trials, seed, version="PREVIEWS"):
                 for m in (m1, m2):
                     m.write_bytes(desc_addr, desc)
                     m.write32(a_sym["g_BattleTrianglesTested"], 0)
-                r1 = call_fn(m1, g1, a_sym["BattleModelAddPrims"], (desc_addr, ot_addr, depth, prim_addr), branch_trace=trace)
-                r2 = call_fn(m2, g2, c_sym["BattleModelAddPrims"], (desc_addr, ot_addr, depth, prim_addr))
+                r1 = call_fn(m1, g1, a_sym[name], (desc_addr, ot_addr, depth, prim_addr), branch_trace=trace)
+                r2 = call_fn(m2, g2, c_sym[name], (desc_addr, ot_addr, depth, prim_addr))
                 assert m1.read32(a_sym["g_BattleTrianglesTested"]) == m2.read32(a_sym["g_BattleTrianglesTested"]), f"PREVIEWS stats mismatch trial {t}"
             else:
                 seen_addr, drawn_addr = 0x80064100, 0x80064104
                 fog = rng.choice([0, rng.randint(1, 0x1000)])
                 clut_add = rng.randint(0, 0xFFFF)
                 args = (model_addr, ot_addr, depth, prim_addr, flags, fog, clut_add, seen_addr, drawn_addr)
-                r1 = call_fn(m1, g1, a_sym["BattleModelAddPrims"], args, branch_trace=trace)
-                r2 = call_fn(m2, g2, c_sym["BattleModelAddPrims"], args)
+                r1 = call_fn(m1, g1, a_sym[name], args, branch_trace=trace)
+                r2 = call_fn(m2, g2, c_sym[name], args)
                 assert m1.read32(seen_addr) == m2.read32(seen_addr) and m1.read32(drawn_addr) == m2.read32(drawn_addr), f"SAMPLER seen/drawn mismatch trial {t}"
-            assert r1 == r2, f"{version}/BattleModelAddPrims ret mismatch trial {t}: 0x{r1:X} vs 0x{r2:X}"
+            assert r1 == r2, f"{version}/{name} ret mismatch trial {t}: 0x{r1:X} vs 0x{r2:X}"
             drawn = r1 - prim_addr
             if drawn > 0:
-                assert m1.read_bytes(prim_addr, drawn) == m2.read_bytes(prim_addr, drawn), f"{version}/BattleModelAddPrims prim mismatch trial {t}"
-                assert m1.read_bytes(ot_addr, 0x1002 * 4) == m2.read_bytes(ot_addr, 0x1002 * 4), f"{version}/BattleModelAddPrims OT mismatch trial {t}"
+                assert m1.read_bytes(prim_addr, drawn) == m2.read_bytes(prim_addr, drawn), f"{version}/{name} prim mismatch trial {t}"
+                assert m1.read_bytes(ot_addr, 0x1002 * 4) == m2.read_bytes(ot_addr, 0x1002 * 4), f"{version}/{name} OT mismatch trial {t}"
         e_addr = a_sym["BattleModelFlipR11R21R31"]
-        res.append(f"{version}/battle/BattleModelAddPrims(+Clip): {trials} trials OK | {summarize_coverage(f'{version}/BattleModelAddPrims', a_bin, base, trace, start_addr=base, end_addr=e_addr)}")
+        res.append(f"{version}/battle/{name}(+Clip): {trials} trials OK | {summarize_coverage(f'{version}/{name}', a_bin, base, trace, start_addr=base, end_addr=e_addr)}")
 
-    # 2. battle_draw2.s (PREVIEWS: BattleModelAddPrimsMoved; SAMPLER: BattleModelAddPrims2 + BattleModelAddPrimsMoved)
+    # 2. battle_draw2.s (PREVIEWS: BattleModelAddPrimsMoved; SAMPLER: BattleModelAddPrims + BattleModelAddPrimsMoved)
     base2 = 0x800D81B4 if version == "PREVIEWS" else 0x800B92D0
     trace2 = set()
     with tempfile.TemporaryDirectory() as td:
         a_bin, a_sym = assemble_and_link(ROOT / f"src/{version}/overlays/battle/battle_draw2.s", td, base_addr=base2)
-        fn_list = [("BattleModelAddPrimsMoved", True)] if version == "PREVIEWS" else [("BattleModelAddPrims2", False), ("BattleModelAddPrimsMoved", True)]
+        fn_list = [("BattleModelAddPrimsMoved", True)] if version == "PREVIEWS" else [("BattleModelAddPrims", False), ("BattleModelAddPrimsMoved", True)]
         for fn, with_offs in fn_list:
             c_bin, c_sym = compile_and_link(ROOT / f"nonmatching/{version}/battle/{fn}.c", td, version=version, base_addr=0x80020000)
             for t in range(trials):
