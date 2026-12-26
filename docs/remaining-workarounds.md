@@ -22,9 +22,9 @@ across targets), never merely to shrink a counter.
 | Register pins, `pin` (`register ... __asm__("$n")`) | 17 | 17 | 17 | 6 in `field_kawai_char_model.c` (4 hold the registers that `gte_LoadTwoVertices` names; for the 2 of `output` about 400 spellings of the two loops were tried, the nearest differs in 136 lines) and 11 in `submar/{aim.h,player.c,sea_split.c}` (each variable passes over registers that its function never uses, so none can go, see `docs/submar-exceptions.md`); required for `cc1` register allocation. |
 | `(volatile T*)&` casts, `volatile_cast` | 24 | 21 | 5 | 19 in Sony `libgpu/sys.c` (`info` struct loads; clean-room rewrite dropped 2), 1 in `libcd/c_007.c` (`StFreeRing`; `c_011.c` eliminated by typing `reg` as `volatile u_long*`), and 1 in `kernel.c` (interrupt-updated pad wait loop). |
 | Unused struct fields (`unused_field`) | 66 | 60 | — | Fixed binary-layout struct/union fields (`53` in `.h` headers, `7` in `.c` files: `battle_turn.c`, `field_kawai_char_model.c`, `beata_sparks.c`, `firaga2.c`, `world_tables.c`, 2 in `libspu/spu.c`); not stack-frame locals. The 2 of `garyu_tornado.c` are now padding (`pad08`) of the types that it shares with `tupon_tube.c` (`whirlwind.h`). The hole of a local structure in `materia.c` was the space between two arrays, and `g_BattleMenuTables` of both demos is an array of 32 lists. |
-| Unused local variables (`unused_local`) | 219 | 208 | 219 | Tested all `.c`/`.inc` locals across `USA`/`JP`/`PAL`/`PREVIEWS`/`SAMPLER`: removed 5 unneeded locals in `SAMPLER` (`debug.c` ×2, `field_bg.c`, `field_debug.c`, `field_model.c`). The others are verified-needed stack-frame reservations (see grouped breakdown below). |
+| Unused local variables (`unused_local`) | 219 | 205 | 219 | Tested all `.c`/`.inc` locals across `USA`/`JP`/`PAL`/`PREVIEWS`/`SAMPLER`: removed 5 unneeded locals in `SAMPLER` (`debug.c` ×2, `field_bg.c`, `field_debug.c`, `field_model.c`). The others are verified-needed stack-frame reservations (see grouped breakdown below). |
 
-## Remaining Unused Local Variables (208)
+## Remaining Unused Local Variables (205)
 
 Taking out any one of them changes the code in at least one version, or no longer compiles (`unusedArg` in `jet_object.c`).
 What the empty space was is known in seven functions. 75 effects keep a rotation, a matrix and a scale on the stack, in
@@ -49,10 +49,25 @@ files, `MagicBeginDoll` (`confu_start.c`) and `MagicUpdatePair` (`ball_hit.c`). 
 that is in use can't come from this. In `graviga1.c` only the same pointer set again to the same value fits, and in
 `dive.c` several such pointers, so both keep their variable.
 
+A product in a variable of its own before a division leaves room too: `time = frame * 0x1000;` and then
+`time / FLASH_FRAMES`. We had `>> 1` there. This explained `MagicDrawFlash` (`deadsef_lights.c`) and `MagicDrawDisc`
+(`gospel_discs.c`).
+
+A number of two bytes of which only the low one counts leaves 16 bytes: the compiler drops the load of the high byte
+again. `SysMenuShow` needed `unused[4]` until it read the visible menus as the main menu does,
+`i = ...LO; i |= ...HI << 8;`, although it only tests a bit of the low byte.
+
+An empty place in front of an array or a structure in use cannot come from the compiler, it is a declared variable.
+That holds for `HighwayCameraUpdate`, `JetObjectsUpdate`, `CondorSpawnInitialAllies` and, among the menus,
+`FORMMENU_Update`, `STATMENU_Main`, `DrawElementPage`, `SysMenuDrawNewLimit` and `EQIPMENU_Update`.
+`CondorSetNavBounds` has 80 empty bytes before and 40 behind the two vectors that it clears: the size of the two
+matrices and the vector in front, and behind them that of `center` and a matrix, as around the same two vectors in
+`CondorDrawRing`. So it probably kept the declarations of a drawing function.
+
 Grouped by size, stack neighborhood, and module (hypotheses about original source origin are marked as such):
 
-- **A. MAGIC draw/update boilerplate (135; `SVECTOR`/`VECTOR`/`MATRIX` and `SVECTOR[2..7]`/`MATRIX[2]`):** adjacent to live transform locals in `MagicDraw*`/`MagicUpdate*`. Several sites directly show leftover declarations from copy-paste or in-place refactors (e.g. `atomic.c` extra `VECTOR`/`MATRIX`, `gospel_shafts.c` zero-initialized `SVECTOR unused = {0, 0, 0, 0}`, `geometry.c` extra `VECTOR`).
-- **B. Menu locals (28; `s32[2]`/`RECT` 8 B, `s32[4]` 16 B, `struct DIRENTRY`):** recurring 8 B reservations in `*_Init`/`*_Update` and 16 B in `*_Main`/`Draw*Row` (likely unused `RECT`/`MenuRect` template declarations; one of `eqipmenu.c` only under `MENU_LOCALIZED`); `LoadSaveHeader` and `LoadSaveFile` in `savemenu.c` reserve `struct DIRENTRY` before `char path[32]` (likely copied from `GetSaveFileMask`).
+- **A. MAGIC draw/update boilerplate (133; `SVECTOR`/`VECTOR`/`MATRIX` and `SVECTOR[2..7]`/`MATRIX[2]`):** adjacent to live transform locals in `MagicDraw*`/`MagicUpdate*`. Several sites directly show leftover declarations from copy-paste or in-place refactors (e.g. `atomic.c` extra `VECTOR`/`MATRIX`, `gospel_shafts.c` zero-initialized `SVECTOR unused = {0, 0, 0, 0}`, `geometry.c` extra `VECTOR`).
+- **B. Menu locals (27; `s32[2]`/`RECT` 8 B, `s32[4]` 16 B, `struct DIRENTRY`):** recurring 8 B reservations in `*_Init`/`*_Update` and 16 B in `*_Main`/`Draw*Row` (likely unused `RECT`/`MenuRect` template declarations; one of `eqipmenu.c` only under `MENU_LOCALIZED`); `LoadSaveHeader` and `LoadSaveFile` in `savemenu.c` reserve `struct DIRENTRY` before `char path[32]` (likely copied from `GetSaveFileMask`).
 - **C. 256-byte buffers (`u8[0x100]`, 6):** in `PREVIEWS` `field_loop.c` (absent in the releases after the first), `batini.c`, `ending.c` (2), `magic_choco0`, and `magic/script.c` — likely leftover debug `sprintf`/log buffers stripped by `#ifdef`.
 - **D. Cross-version / cross-module pairs (6):** `BattleSetViewMatrix` of `SAMPLER` (`battle_view.c`, `s32[4]`) and `EndingSetViewMatrix` (`ending/objects.inc`, `VECTOR`) share the same 16 B reservation, absent in `BattleSetViewMatrix` of `PREVIEWS`; `BattleStoreUnitClut` (`battle_model.c`, `s32[2]` next to `TIM_IMAGE`) has one in `SAMPLER`, not in `PREVIEWS`; `FieldLoadMimToVram` reserves `u8[40]` after `RECT rect` in both `PREVIEWS` (`field_loop.c`) and `SAMPLER` (`field_camera.c`, with another `u8[8]`).
 - **E. Minigames (22; `highway`, `condor`, `jet`, `chocobo`, `snobo`/`snobo2`):** `highway` 6 × `VECTOR` + `s32[10]`/`s32[32]` + written `unusedRot` (`highway_track.c`); `CondorSetNavBounds` in `condor/stage_load.c` (same setup shape as `CondorDrawUnits`); `jet_object.c` (`unusedArg = 0` passed to drawing helpers); `chocobo/load.c` (`s32 unused` visible under `-O0`).
