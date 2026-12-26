@@ -1,3 +1,6 @@
+#ifndef ENDING_SCRIPT_H
+#define ENDING_SCRIPT_H
+
 // The commands of a script, by their place in g_endingOpcodeHandlers
 #define HALT 0
 #define LOAD_FILE(file) 1, file
@@ -42,3 +45,5 @@
 // A letter of "Five hundred years later", the text before the last movie
 #define LETTER(id, entry, frame, x, y) \
     SPRITE(id, ENDING_SPR_ACTIVE, entry, frame, x, y, 0, 0, 0, 0), FADE(id, 32, 128)
+
+#endif

@@ -122,7 +122,7 @@ static void DrawCharacterHeader(void) {
 }
 
 // Keeps the compiler from regrouping a sum.
-static inline s32 add(s32 a, s32 b) { return a + b; }
+static inline s32 Add(s32 a, s32 b) { return a + b; }
 
 // Nothing sets the result; as a void function it compiles to other code.
 s32 MGICMENU_Main(s32 frame) {
@@ -223,26 +223,26 @@ s32 MGICMENU_Main(s32 frame) {
                     break;
                 }
                 if (color != TEXT_GREY) {
-                    DrawSupportLabel(add(g_MagicWindows[WND_SUPPORT].x, n / 4 * 72 + SUPPORT_NAME_X),
-                                     add(g_MagicWindows[WND_SUPPORT].y, (n & 3) * 12 + SUPPORT_NAME_Y),
+                    DrawSupportLabel(Add(g_MagicWindows[WND_SUPPORT].x, n / 4 * 72 + SUPPORT_NAME_X),
+                                     Add(g_MagicWindows[WND_SUPPORT].y, (n & 3) * 12 + SUPPORT_NAME_Y),
                                      g_MagicSupportLabels[i + 1], TEXT_WHITE);
                     if (i == 0) {
                         SysMenuDrawDigitsWithoutLeadingZeroes(
-                            add(g_MagicWindows[WND_SUPPORT].x, n / 4 * 72 + SUPPORT_COUNT_X),
+                            Add(g_MagicWindows[WND_SUPPORT].x, n / 4 * 72 + SUPPORT_COUNT_X),
                             g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12, magic[idx].allAttacksLeft, 3,
                             TEXT_WHITE);
-                        SysMenuDrawTexturedRect(g_MagicWindows[WND_SUPPORT].x + add(n / 4 * 72, SUPPORT_TIMES_X),
+                        SysMenuDrawTexturedRect(g_MagicWindows[WND_SUPPORT].x + Add(n / 4 * 72, SUPPORT_TIMES_X),
                                                 g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12, 120, 8, 8, 8, 7, 0);
                     } else if (i == 1) {
                         SysMenuDrawDigitsWithoutLeadingZeroes(g_MagicWindows[WND_SUPPORT].x +
-                                                                  add(n / 4 * 72, SUPPORT_COUNT_X),
+                                                                  Add(n / 4 * 72, SUPPORT_COUNT_X),
                                                               g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12,
                                                               magic[idx].quadraAttacksLeft, 3, TEXT_WHITE);
                         SysMenuDrawTexturedRect(g_MagicWindows[WND_SUPPORT].x + SUPPORT_TIMES_X + n / 4 * 72,
                                                 g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12, 120, 8, 8, 8, 7, 0);
                     } else if (i == 7) {
                         SysMenuDrawDigitsWithoutLeadingZeroes(g_MagicWindows[WND_SUPPORT].x +
-                                                                  add(n / 4 * 72, SUPPORT_TURBO_X),
+                                                                  Add(n / 4 * 72, SUPPORT_TURBO_X),
                                                               g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12,
                                                               magic[idx].materiaEffectFlags >> 5, 3, TEXT_WHITE);
                     }
@@ -347,19 +347,19 @@ s32 MGICMENU_Main(s32 frame) {
                     break;
                 }
                 if (color != TEXT_GREY && i != 0) {
-                    DrawSupportLabel(add(g_MagicWindows[WND_SUPPORT].x, n / 4 * 72 + SUPPORT_NAME_X),
-                                     add(g_MagicWindows[WND_SUPPORT].y, (n & 3) * 12 + SUPPORT_NAME_Y),
+                    DrawSupportLabel(Add(g_MagicWindows[WND_SUPPORT].x, n / 4 * 72 + SUPPORT_NAME_X),
+                                     Add(g_MagicWindows[WND_SUPPORT].y, (n & 3) * 12 + SUPPORT_NAME_Y),
                                      g_MagicSupportLabels[i + 1], TEXT_WHITE);
                     if (i == 1) {
                         SysMenuDrawDigitsWithoutLeadingZeroes(g_MagicWindows[WND_SUPPORT].x +
-                                                                  add(n / 4 * 72, SUPPORT_COUNT_X),
+                                                                  Add(n / 4 * 72, SUPPORT_COUNT_X),
                                                               g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12,
                                                               magic[idx].quadraAttacksLeft, 3, TEXT_WHITE);
                         SysMenuDrawTexturedRect(g_MagicWindows[WND_SUPPORT].x + SUPPORT_TIMES_X + n / 4 * 72,
                                                 g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12, 120, 8, 8, 8, 7, 0);
                     } else if (i == 7) {
                         SysMenuDrawDigitsWithoutLeadingZeroes(g_MagicWindows[WND_SUPPORT].x +
-                                                                  add(n / 4 * 72, SUPPORT_TURBO_X),
+                                                                  Add(n / 4 * 72, SUPPORT_TURBO_X),
                                                               g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12,
                                                               magic[idx].materiaEffectFlags >> 5, 3, TEXT_WHITE);
                     }
