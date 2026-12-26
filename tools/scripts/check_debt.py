@@ -297,11 +297,26 @@ def main():
     by_kind = collections.Counter(f[0] for f in findings)
     unexp_kind = collections.Counter(f[0] for f in findings if not f[3])
     if args.report:
-        print(f"{'Kind':18s} | {'Total':>6s} | {'Explained':>9s} | {'Unexplained':>11s}")
-        print("-" * 55)
+        allowlist = json.loads(ALLOWLIST_PATH.read_text()) if ALLOWLIST_PATH.exists() else {}
+        inline_kind = collections.Counter(f[0] for f in findings if f[3])
+        allow_kind = collections.Counter()
+        still_unexp_kind = collections.Counter()
+        for kind, rel, ln, explained, text in findings:
+            if explained:
+                continue
+            entry = allowlist.get(kind, {}).get(rel)
+            if entry and entry.get("reason"):
+                allow_kind[kind] += 1
+            else:
+                still_unexp_kind[kind] += 1
+        print(f"{'Kind':18s} | {'Total':>6s} | {'Inline':>6s} | {'Allowlist':>9s} | {'Unexplained':>11s}")
+        print("-" * 64)
         for k in sorted(by_kind):
-            print(f"{k:18s} | {by_kind[k]:6d} | {by_kind[k]-unexp_kind[k]:9d} | {unexp_kind[k]:11d}")
-        print(f"{'TOTAL':18s} | {len(findings):6d} | {len(findings)-sum(unexp_kind.values()):9d} | {sum(unexp_kind.values()):11d}")
+            print(f"{k:18s} | {by_kind[k]:6d} | {inline_kind[k]:6d} | {allow_kind[k]:9d} | {still_unexp_kind[k]:11d}")
+        print(
+            f"{'TOTAL':18s} | {len(findings):6d} | {sum(inline_kind.values()):6d} | "
+            f"{sum(allow_kind.values()):9d} | {sum(still_unexp_kind.values()):11d}"
+        )
         if errors:
             print(f"\nErrors ({len(errors)}), first 40:")
             for e in errors[:40]:

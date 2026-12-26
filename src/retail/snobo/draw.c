@@ -159,7 +159,7 @@ drawBranch:
         // The other branch starts at the half of the split row that is on the left of the rider.
         if (!SnowTransformSegVertsStitch(work, &work->stitchSxy[SNOW_ROW - 1], &work->stitchSz[SNOW_ROW - 1],
                                          &work->stitchColors[SNOW_ROW - 1])) {
-            goto drawBranch;
+            goto drawBranch; // draw the branch course with the same loop
         }
     }
     g_SnowPrim = work->prim;

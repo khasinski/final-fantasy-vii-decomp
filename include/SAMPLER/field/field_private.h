@@ -142,6 +142,8 @@ typedef struct {
 #define FIELD_PACKETS ((u8*)0x80160000)
 #define FIELD_WALKMESH ((FieldWalkmesh*)0x801A0000)
 #define FIELD_TILEMAP ((FieldTilemap*)0x801A4000)
+// The offsets in the tilemap header count bytes from its start.
+#define FIELD_TILEMAP_BYTES ((u8*)0x801A4000)
 #define FIELD_CAMERA ((FieldCamera*)0x801AFF00)
 #define FIELD_SCRIPTS ((FieldScriptHeader*)0x801B0000)
 #define FIELD_FACE_TEXTURES ((u8*)0x801B8000)
