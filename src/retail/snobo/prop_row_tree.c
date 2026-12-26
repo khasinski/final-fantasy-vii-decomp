@@ -1,6 +1,12 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "props.h"
+#include "tmd.h"
 #include <akao.h>
+
+void SnowPropRowTree(SnowProp* prop);
+
+SnowPropInit g_SnowRowTree = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0x40, 0x200, 0x1C0,
+                                       SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropRowTree);
 
 void SnowPropRowTreeFall(SnowProp* prop);
 void SnowPropRowTreeFade(SnowProp* prop);

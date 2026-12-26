@@ -1,6 +1,15 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "props.h"
+#include "tmd.h"
 #include "yaw.h"
+
+void SnowPropCrystal(SnowProp* prop);
+void SnowPropSmallCrystal(SnowProp* prop);
+
+SnowPropInit g_SnowCrystal = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3_GLOW, 0x40, 0x140, 0x100,
+                                    SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowPropCrystal);
+SnowPropInit g_SnowSmallCrystal = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3_GLOW, 0x28, 0x140, 0x100,
+                                         SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowPropSmallCrystal);
 
 // In the scratchpad while a crystal breaks. Bug: it overwrites camera.t of SnowDrawWork, with which SnowUpdateProps
 // still places this crystal and the props after it in that frame.

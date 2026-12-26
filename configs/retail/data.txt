@@ -25,6 +25,7 @@ src/retail/highway/highway_collide.c
 src/retail/highway/highway_track.c
 src/retail/highway/highway_race.c
 src/retail/highway/kawai_tables.c
+src/retail/highway/highway_vsync.c
 src/retail/chocobo/main.c
 src/retail/chocobo/init.c
 src/retail/chocobo/load.c
@@ -44,7 +45,7 @@ src/retail/jet/jet.c
 src/retail/jet/jet_object.c
 src/retail/jet/jet_collide.c
 src/retail/chocobo/palettes.c
-src/retail/chocobo/racer_colors.c
+src/retail/chocobo/racer_palettes.c
 
 # Menu strings, window layouts, jump tables and assets shared with the demo.
 src/retail/eqipmenu/eqipmenu.c
@@ -67,6 +68,7 @@ src/retail/field/field_bg.c
 src/retail/submar/math_tables.c
 src/retail/submar/hud_text.c
 src/retail/submar/hud_data.c
+src/retail/submar/hud_prims.c
 src/retail/submar/system_data.c
 src/retail/submar/battle_data.c
 src/retail/submar/player_data.c
@@ -142,7 +144,6 @@ src/retail/world/world_ui_tables.c
 src/PREVIEWS/overlays/magic_barrier/barrier.c
 src/PREVIEWS/overlays/magic_brizad/brizad.c
 src/PREVIEWS/overlays/magic_brizara/brizara.c
-src/PREVIEWS/overlays/magic_choco0/choco0.c
 src/retail/magic_choco0/choco0.c
 src/PREVIEWS/overlays/magic_faira/faira.c
 src/PREVIEWS/overlays/magic_fire/fire.c
@@ -925,12 +926,20 @@ src/retail/snobo/collision.c
 src/retail/snobo/rider.c
 src/retail/snobo/rider_model.c
 src/retail/snobo/hud.c
-src/retail/snobo/timer.c
+src/retail/snobo/bcd.c
 src/retail/snobo/spray.c
 src/retail/snobo/tmd.c
+src/retail/snobo/prop_jumper.c
+src/retail/snobo/prop_figure.c
+src/retail/snobo/prop_log.c
+src/retail/snobo/prop_igloo.c
+src/retail/snobo/prop_crystal.c
+src/retail/snobo/prop_obstacle.c
 src/retail/snobo/prop_balloon.c
+src/retail/snobo/prop_row_tree.c
 src/retail/snobo/prop_walker.c
 src/retail/snobo/prop_falling.c
+src/retail/snobo/prop_thrown.c
 src/retail/snobo/draw.c
 src/retail/snobo/camera.c
 src/retail/snobo2/track.c
@@ -938,13 +947,14 @@ src/retail/snobo2/debug.c
 src/retail/snobo2/collision.c
 src/retail/snobo2/rider.c
 src/retail/snobo2/rider_model.c
-src/retail/snobo2/timer.c
+src/retail/snobo2/bcd.c
 src/retail/snobo2/spray.c
 src/retail/snobo2/tmd.c
 src/retail/snobo2/prop_balloon.c
 src/retail/snobo2/draw.c
 src/retail/snobo2/camera.c
 src/retail/snobo2/sections_data.c
+src/retail/snobo2/banner_data.c
 src/retail/snobo2/racers.c
 src/retail/snobo2/trees.c
 src/retail/snobo2/cactus.c
@@ -957,9 +967,12 @@ src/retail/snobo2/prop_figure.c
 src/retail/snobo2/prop_jumper.c
 src/retail/snobo2/roller.c
 src/retail/snobo/script_data.c
+src/retail/snobo/script_tables.c
 src/retail/snobo2/script_data.c
+src/retail/snobo2/script_tables.c
 src/retail/snobo2/rider_scripts.c
 src/retail/snobo2/main.c
+src/retail/snobo2/menu_data_jp.c
 src/retail/snobo2/menu.c
 src/retail/snobo/data.c
 src/retail/snobo2/data.c
@@ -975,24 +988,24 @@ src/retail/snobo2/course_data.c
 src/retail/snobo2/course_layout.c
 src/retail/snobo2/poses.c
 src/retail/snobo2/skeletons.c
-src/retail/snobo2/menu_data.c
 src/retail/snobo2/rider_data.c
 
 # Fort Condor.
 src/retail/condor/commands.c
+src/retail/condor/input.c
 src/retail/condor/draw.c
 src/retail/condor/duel.c
 src/retail/condor/explosion.c
 src/retail/condor/frame.c
 src/retail/condor/projectile.c
 src/retail/condor/stage_load.c
-src/retail/condor/sub_modes.c
+src/retail/condor/update_sub_mode.c
 src/retail/condor/text.c
 src/retail/condor/unit_ai.c
 src/retail/condor/unit_move.c
 src/retail/condor/collision.c
 src/retail/condor/files.c
-src/retail/condor/place.c
+src/retail/condor/ring.c
 src/retail/world/world_kawai_tables.c
 src/retail/world/world_messages.c
 src/PREVIEWS/overlays/bginmenu/bginmenu.c
@@ -1012,6 +1025,10 @@ src/retail/main/psxsdk/libspu/s_sca.c
 src/retail/main/psxsdk/libspu/s_svva.c
 src/retail/main/psxsdk/libspu/s_m.c
 src/retail/main/psxsdk/libspu/s_rmp.c
+src/retail/main/psxsdk/libgte/cstbl.c
+src/retail/main/psxsdk/libgte/sqrt.c
+src/retail/main/psxsdk/libgte/isqrt.c
+src/retail/main/psxsdk/libgte/matrix_stack.c USA=0x8004B988 JP=0x8004B750 JP_INT=0x8004B7D8 PAL=0x8004B854 PAL_DE=0x8004B8FC PAL_ES=0x8004B8F0 PAL_FR=0x8004B93C
 src/retail/main/psxsdk/libgte/geo_00.c
 src/retail/main/psxsdk/libgte/ratan.c
 src/retail/main/psxsdk/libcd/event.c
@@ -1032,6 +1049,7 @@ src/retail/main/psxsdk/libcd/c_011.c
 src/retail/main/psxsdk/libcd/c_015.c 0x80051A0C JP=0x800517D4 JP_INT=0x8005185C PAL=0x800518DC PAL_DE=0x80051984 PAL_FR=0x800519C4 PAL_ES=0x80051978
 src/retail/main/psxsdk/libcd/cdread.c
 src/retail/main/psxsdk/libpress/libpress.c
+src/retail/main/psxsdk/libpress/table.c
 src/retail/main/psxsdk/libetc/vsync.c
 src/retail/main/psxsdk/libetc/intr.c
 src/retail/main/psxsdk/libetc/intr_vb.c

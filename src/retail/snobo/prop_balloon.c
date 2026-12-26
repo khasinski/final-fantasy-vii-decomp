@@ -1,6 +1,15 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "snow.h"
 #include "props.h"
+#include "tmd.h"
+
+#ifndef SNOW_SECOND_COURSE
+void SnowPropBalloonBob(SnowProp* prop);
+
+SnowPropInit g_SnowBalloon =
+    SNOW_PROP(SNOW_MODEL_BALLOON, 0, 0, SNOW_DRAW_FT3, 0x80, 0xC0, 0,
+              SNOW_HITS_TOUCH_ONLY, SnowPropBalloonBob);
+#endif
 
 #ifdef SNOW_SECOND_COURSE
 #define SNOW_BALLOON_TIME 60

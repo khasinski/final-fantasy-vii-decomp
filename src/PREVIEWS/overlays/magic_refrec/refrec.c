@@ -144,5 +144,5 @@ static void RefrecMainSetup(s32 targetMask, s32 callbackArg) {
     refrec_base_fade = 0;
     BattleEffectRegister(RefrecDoubleBufferFlip);
     MagicAnimationRegister(targetMask, callbackArg, 0, RefrecAttachToTarget);
-    BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, SFX_POWERUP);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, SFX_REFLECT);
 }

@@ -91,12 +91,19 @@ make diff FUNC=SysMemCopy                          # compare one main function, 
 
 ## Retail Disc 1 comparisons
 
+The [coverage and code quality snapshot](docs/coverage.html) compares both demos and all eight retail profiles
+at `cc1fbfc1`. It uses the linked demo maps and verified retail ranges, with a separate figure excluding functions
+that depend on specific register assignments or assembly workarounds in FIELD and SUBMAR.
+
 The [regional report](docs/regions.html#kod) covers `USA`, `JP`, `JP_INT`, `PAL` (English),
 `PAL_FR`, `PAL_DE`, `PAL_ES` and `PAL_ES_REV1`. The maps cover the EXE and all unpacked modules: 311 in the first
 Japanese release, 317 in each of the others (`retail.py extract` prints the number). All game code in them matches,
 as C or as one of the handwritten modules in `configs/retail/assembly.txt`. All C code of Sony's PsyQ library in the
 EXE (`src/retail/main/psxsdk/`, 82 files) also matches; [their origin](docs/sdk-sources.md) is listed. Only Sony's
 handwritten assembly (`2mbyte.obj`, `libgte` GTE routines, `libpress` VLC, `libcard` and BIOS stubs) remains outside C.
+
+The table below is the earlier count from `39609e32`. Its classification of disc assets and initialized data
+differs from the current verifier. Use the snapshot above for comparisons of code coverage.
 
 | Version | Game C | SDK C | Game ASM | Sony ASM | Data in C | Disc assets |
 |---|---:|---:|---:|---:|---:|---:|
@@ -108,8 +115,8 @@ handwritten assembly (`2mbyte.obj`, `libgte` GTE routines, `libpress` VLC, `libc
 | `PAL_DE` | 3,351,068 B | 62,268 B | 36,208 B | 14,288 B | 1,483,643 B | 23,696,100 B |
 | `PAL_ES` | 3,351,012 B | 62,268 B | 36,208 B | 14,288 B | 1,485,763 B | 23,696,100 B |
 | `PAL_ES_REV1` | 3,351,012 B | 62,268 B | 36,208 B | 14,288 B | 1,485,763 B | 23,696,100 B |
-Every file is compared at its address. `make VERSION=USA link` also links whole modules: the executable and 303 of the
-317 other modules are then byte for byte the file of the game, [see below](#whole-modules). The Spanish releases share an
+Every file is compared at its address. `make VERSION=USA link` also links whole modules: the executable and all
+other modules are then byte for byte the file of the game, [see below](#whole-modules). The Spanish releases share an
 address map and have distinct `INIT/KERNEL.BIN` hashes. See the [disc checklist](docs/disc-wishlist.md).
 
 Some functions of the submarine game match only with inline assembly or fixed registers: `SubDrawColumns` and
@@ -255,13 +262,11 @@ What it still takes from elsewhere:
 - the addresses of variables without contents and of names in other modules, from the map.
 - garbage that Sony's assembler left in the alignment behind short tables, see below, and in the padding between files.
 
-`BATTLE.X` and `BATRES.X` end at their last word that is not zero, so the zeros of the linked module behind the end of
-the file are cut off.
+Some files, like `BATTLE.X`, end before their last zeros. The zeros of the linked module behind the end of the file are
+cut off.
 
-The executable links in all eight releases. Seven modules do not link yet (six in the first Japanese release), mostly
-because some functions are in the wrong file: `chocobo`, `condor`, `highway`, `magic_choco0`, `snobo`, `snobo2` and
-`submar`.
-`tools/scripts/retail_link.py USA condor` lists what is wrong in one of them.
+All modules link in all eight releases. `tools/scripts/retail_link.py USA battle` links one of them and lists what is
+wrong when it does not.
 
 Two exceptions to the 32 bytes: a shorter function counts if both of its neighbours in the object are matched
 with the same placement, and the empty delay slot of the last function of `BATRES.X`, which the file on the disc

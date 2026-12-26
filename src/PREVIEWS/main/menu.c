@@ -1106,7 +1106,7 @@ static void SysMenuUpdateExpResult(void) {
         y = (i * ROW_H + ROW_H) * g_MenuSlidePos / SLIDE_REST;
         if (Savemap.partyID[i] != CHAR_EMPTY && g_BattleRewards.levels[i].level) {
             if (g_ResultSlots[i].level != g_BattleRewards.levels[i].level) {
-                SysMenuSound(SFX_MENU_SET);
+                SysMenuSound(SFX_LEVEL_UP);
                 g_ResultSlots[i].levelTimer = NOTICE_FRAMES;
             }
             if (g_ResultSlots[i].levelTimer) {

@@ -2,37 +2,6 @@
 #include "condor.h"
 #include "line.h"
 
-// Finds the commands for the current unit. No unit gets the commands 1 and 4, which only close the menu.
-void CondorSetupCommands(void) {
-    switch (g_CondorUnits[g_CondorCurUnit].aiType) {
-    case CONDOR_AI_NONE:
-        g_CondorCmdCount = 1;
-        g_CondorCmd0 = CONDOR_COMMAND_REMOVE;
-        break;
-    case CONDOR_AI_ROLL:
-    case CONDOR_AI_LOB:
-        g_CondorCmdCount = 2;
-        g_CondorCmd0 = CONDOR_COMMAND_TURN;
-        g_CondorCmd1 = CONDOR_COMMAND_REMOVE;
-        break;
-    case CONDOR_AI_FIGHT:
-    case CONDOR_AI_SHOOT:
-    case CONDOR_AI_REPAIR:
-        g_CondorCmdCount = 1;
-        g_CondorCmd0 = CONDOR_COMMAND_MOVE;
-        break;
-    case CONDOR_AI_WORK:
-        g_CondorCmdCount = 2;
-        g_CondorCmd0 = CONDOR_COMMAND_MOVE;
-        g_CondorCmd1 = CONDOR_COMMAND_BOMB;
-        break;
-    case CONDOR_AI_ENEMY:
-    default:
-        g_CondorCmdCount = 0;
-        break;
-    }
-}
-
 // The one that the menu points at. An inline function gives other code.
 #define CONDOR_CHOSEN_COMMAND(cmd)                                                                 \
     if (g_CondorCmdCount == 0) {                                                                   \

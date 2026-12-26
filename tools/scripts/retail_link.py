@@ -22,7 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
-from retail import cross, named_addresses
+from retail import address_map, cross, named_addresses
 from retail_data import known_addresses
 from retail_match import effect_externals, module_for
 
@@ -136,8 +136,8 @@ def finish(result, image, alignment):
     """The linked bytes as the file of the game has them, and what was done to them.
 
     Sony's assembler left garbage in the alignment behind a variable, other bytes in each release. retail_data.py
-    finds these places, here they are filled where the linked bytes are zero. And BATRES.X and BATTLE.X end at their
-    last word that is not zero, so zeros behind the end of the file are cut off, but nothing else.
+    finds these places, here they are filled where the linked bytes are zero. And some files, like BATTLE.X, end
+    before their last zeros, so zeros behind the end of the file are cut off, but nothing else.
     """
     result, notes = bytearray(result), []
     garbage = 0
@@ -180,7 +180,7 @@ def main():
 def link_module(version, module):
     folder = Path("build") / version
     matched = json.loads((folder / "matched.json").read_text())
-    plan = json.loads(Path(f"configs/retail/{version}.json").read_text())
+    plan = json.loads(address_map(version).read_text())
     modules = json.loads((folder / "disc.json").read_text())["modules"]
     info = modules[module]
     image = Path(info["path"]).read_bytes()
@@ -230,7 +230,8 @@ def link_module(version, module):
             layout.append(("gap", start))
         elif run["start"] < start:
             problems.append(f"{run['source']} {run['section']} should be at {run['start']:#x}, the files before it end at {position:#x}")
-        if length != run["end"] - run["start"]:
+        # The file of the game can end before the last contents do, if only zeros are missing.
+        if length != run["end"] - run["start"] and not (run is runs[-1] and run["end"] == origin + size):
             problems.append(f"{run['source']} {run['section']} has {length} bytes, {run['end'] - run['start']} are compared")
         layout.append(("file", run["source"], run["section"]))
         position = run["start"] + length

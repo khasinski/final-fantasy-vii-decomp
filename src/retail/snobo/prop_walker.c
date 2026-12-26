@@ -1,14 +1,24 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "props.h"
+#include "tmd.h"
 #include "snow.h"
 
 // param[2] counts the frames of a turn, and is the height of the ground while a walker hops. param[3] counts the frames
 // of the steps, and those up to the next hop.
 
+void SnowPropWalkBounce(SnowProp* prop);
+void SnowPropWalkWait(SnowProp* prop);
+
+SnowPropInit g_SnowWalker = SNOW_PROP(SNOW_MODEL_WALKER, SNOW_MODEL_LEGS_STAND + 1, 0, SNOW_DRAW_G3, 0x50, 0x80, 0,
+                                      SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), SnowPropWalkBounce);
+
 u16 g_SnowWalkFrames[6] = {
     SNOW_MODEL_LEGS_STAND, SNOW_MODEL_LEGS_STAND + 1, SNOW_MODEL_LEGS_STAND + 2,
     SNOW_MODEL_LEGS_STAND, SNOW_MODEL_LEGS_STAND + 3, SNOW_MODEL_LEGS_STAND + 4,
 };
+
+SnowPropInit g_SnowPatrol = SNOW_PROP(SNOW_MODEL_WALKER, SNOW_MODEL_LEGS_STAND, 0, SNOW_DRAW_G3, 0x50, 0x80, 0,
+                                      SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), SnowPropWalkWait);
 
 void SnowPropHitSpinFly(SnowProp* prop);
 void SnowPropWalkerFade(SnowProp* prop);

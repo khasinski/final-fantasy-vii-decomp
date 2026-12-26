@@ -3,13 +3,6 @@
 #include "course_layout.h"
 #include "yaw.h"
 
-// Left over: nothing sets the targets, and only SnowUpdateCameraAngles reads the angles.
-extern s16 g_SnowCameraTargetPitch;
-extern s16 g_SnowCameraPitch;
-extern s16 g_SnowCameraTargetYaw;
-extern s16 g_SnowCameraYaw;
-extern MATRIX g_SnowTrackMatrix; // never read
-
 #if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
 #define SNOW_CRASH_CAMERA SNOW_CAMERA_ALONG_COURSE
 #else
@@ -43,58 +36,6 @@ u8 g_SnowCameraTurns[SNOW_STATE_COUNT] = {
 // For every column of a tile the vertex of its last row on the side towards the middle.
 s16 g_SnowGoalVerts[6] = {43, 44, 45, 45, 46, 47};
 #endif
-
-s32 SnowCalcCourseHeading(SVECTOR* position, SnowTile* tile);
-void SnowCalcCameraTarget(SVECTOR* localPos, SnowTile* tile, SnowWork* work);
-void SnowTurnCamera(SnowWork* work);
-void SnowFollowCamera(SnowWork* work, s32 mode);
-
-// Moves the pitch an eighth and the yaw a quarter of the way to the target.
-void SnowUpdateCameraAngles(void) {
-    s32 delta;
-    s32 step;
-
-    delta = g_SnowCameraTargetPitch - g_SnowCameraPitch;
-    if (delta != 0) {
-        step = (delta < 0 ? -delta : delta) >> 3;
-        if (step == 0) {
-            step = 1;
-        }
-        if (delta < 0) {
-            step = -step;
-        }
-        g_SnowCameraPitch += step;
-    }
-
-    delta = g_SnowCameraTargetYaw - g_SnowCameraYaw;
-    if (delta != 0) {
-        step = (delta < 0 ? -delta : delta) >> 2;
-        if (step == 0) {
-            step = 1;
-        }
-        if (delta < 0) {
-            step = -step;
-        }
-        g_SnowCameraYaw += step;
-    }
-}
-
-// Finds out where the course leads and moves the camera. Mode 0, the only one in use, keeps it behind the rider. Mode 1
-// turns it to the angle of the preset from the course, and any other mode is like 0 at the place of the preset.
-void SnowUpdateCamera(s32 mode) {
-    SnowTile* tile = &g_SnowTiles[g_SnowCourse->tiles[g_SnowSegment]];
-
-    g_SnowTrackYaw = SnowCalcCourseHeading(&g_SnowLocal, tile) & 0xFFF;
-    SnowYawMatrix(g_SnowTrackYaw, &g_SnowTrackMatrix);
-    g_SnowSegYaw = g_SnowCourse->headings[g_SnowSegment];
-    SnowYawMatrix(g_SnowSegYaw, &g_SnowSegmentMatrix);
-    SnowCalcCameraTarget(&g_SnowLocal, tile, SNOW_CAM_WORK);
-    if (mode) {
-        SnowFollowCamera(SNOW_CAM_WORK, mode);
-    } else {
-        SnowTurnCamera(SNOW_CAM_WORK);
-    }
-}
 
 // Sets the point around which the camera turns: the rider, but at the height of the course, or 64 below a rider who is
 // higher up. A point in the middle of the course is worked out as well, which nothing uses.

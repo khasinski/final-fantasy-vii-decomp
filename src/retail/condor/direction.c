@@ -151,14 +151,3 @@ void CondorAngleToVector(s32 angle) {
         break;
     }
 }
-
-// The angle of the way between two points.
-s16 CondorCalcDirAngle(SVECTOR* from, SVECTOR* to) {
-    SVECTOR step;
-
-    CondorStartLine(from->vx, from->vy + CONDOR_NAV_BIAS, to->vx, to->vy + CONDOR_NAV_BIAS);
-    step.vx = g_CondorLineStepX;
-    step.vy = g_CondorLineStepY;
-    step.vz = 0;
-    return CondorDirToAngle(&step);
-}

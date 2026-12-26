@@ -45,7 +45,7 @@
 #define SPU_MAX_TRANSFER 0x7EFF0
 #endif
 
-#define DMA_TIMEOUT 0xF00U
+#define DMA_TIMEOUT 0xF00
 #define DMA_BLOCK_SIZE 64 // in bytes
 
 // DMA control register (DPCR), channel 4 is the SPU
@@ -240,9 +240,11 @@ unsigned _spu_read(unsigned char* addr, unsigned size);
 void _spu_FsetRXX(unsigned offset, unsigned value, unsigned mode);
 unsigned _spu_FsetRXXa(unsigned offset, unsigned unit);
 void _spu_gcSPU(void);
+#ifndef VERSION_SAMPLER
 void _spu_FsetDelayW(void);
 void _spu_FsetDelayR(void);
 void _spu_FwaitFs(void);
+#endif
 int _spu_t(int cmd, ...);
 void _SpuDataCallback(SpuTransferCallbackProc func);
 void _spu_writeByIO(unsigned char* addr, u_long size);

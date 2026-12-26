@@ -3,41 +3,8 @@
 #include "sections_data.h"
 #include "tmd.h"
 
-// The props of the first game: what they are like, where they stand and which function places them.
+// The props of the first game: where they stand and which function places them.
 
-void SnowPropLogHit(SnowProp* prop);
-void SnowPropCrystal(SnowProp* prop);
-void SnowPropSmallCrystal(SnowProp* prop);
-void SnowPropBalloonBob(SnowProp* prop);
-void SnowPropRowTree(SnowProp* prop);
-void SnowPropWalkBounce(SnowProp* prop);
-void SnowPropWalkWait(SnowProp* prop);
-
-SnowPropInit g_SnowJumper = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0x60, 0x100, 0xC0,
-                                      SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), NULL);
-SnowPropInit g_SnowFigure = SNOW_PROP(0, 0, 1, SNOW_DRAW_G3, 0x98, 0x200, 0x1C0,
-                                      SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropFigureIdle);
-SnowPropInit g_SnowLog = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0xA0, 0x40, 0,
-                                    SNOW_HITS(0, 0, SNOW_STATE_CRASH, SNOW_STATE_CRASH), SnowPropLogHit);
-SnowPropInit g_SnowIgloo = SNOW_PROP(SNOW_MODEL_IGLOO, 0, 0, SNOW_DRAW_G3, 0x1A0, 0xE0, 0xC0,
-                                       SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropIgloo);
-SnowPropInit g_SnowCrystal = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3_GLOW, 0x40, 0x140, 0x100,
-                                    SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowPropCrystal);
-SnowPropInit g_SnowSmallCrystal = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3_GLOW, 0x28, 0x140, 0x100,
-                                         SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowPropSmallCrystal);
-SnowPropInit g_SnowRock = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0xD0, 0x80, 0x40,
-                                    SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropObstacle);
-SnowPropInit g_SnowPillar = SNOW_PROP(SNOW_MODEL_ICE_ROCK, 0, 0, SNOW_DRAW_G3, 0xC0, 0x1C0, 0x1A0,
-                                      SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropObstacle);
-SnowPropInit g_SnowBalloon =
-    SNOW_PROP(SNOW_MODEL_BALLOON, 0, 0, SNOW_DRAW_FT3, 0x80, 0xC0, 0,
-              SNOW_HITS_TOUCH_ONLY, SnowPropBalloonBob);
-SnowPropInit g_SnowRowTree = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0x40, 0x200, 0x1C0,
-                                       SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropRowTree);
-SnowPropInit g_SnowWalker = SNOW_PROP(SNOW_MODEL_WALKER, SNOW_MODEL_LEGS_STAND + 1, 0, SNOW_DRAW_G3, 0x50, 0x80, 0,
-                                      SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), SnowPropWalkBounce);
-SnowPropInit g_SnowPatrol = SNOW_PROP(SNOW_MODEL_WALKER, SNOW_MODEL_LEGS_STAND, 0, SNOW_DRAW_G3, 0x50, 0x80, 0,
-                                      SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), SnowPropWalkWait);
 SnowPropInit g_SnowWarningSign = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0, 0, 0x80,
                                     SNOW_HITS_TOUCH_ONLY, NULL);
 s16 g_SnowWarningSignModel = SNOW_MODEL_WARNING_SIGN;

@@ -1,4 +1,5 @@
 //! PSYQ=3.5
+//! SAMPLER: PSYQ=3.3
 #include "common.h"
 #include "psxsdk/types.h"
 #include <libapi.h>
@@ -23,6 +24,13 @@ typedef struct {
     u_long : 32;
 } RootCounter;
 
+#ifdef VERSION_SAMPLER
+// The split SetRCnt, StartRCnt, StopRCnt and ResetRCnt objects also use these.
+volatile u_long* LIBAPI_COUNTER_intc = (u_long*)0x1F801070;
+volatile RootCounter* LIBAPI_COUNTER_timer = (RootCounter*)0x1F801100;
+u_long LIBAPI_COUNTER_rcntmask[] = {0x10, 0x20, 0x40, 0x01};
+#define timer LIBAPI_COUNTER_timer
+#else
 static volatile u_long* intc = (u_long*)0x1F801070; // status and mask of the interrupts
 static volatile RootCounter* timer = (RootCounter*)0x1F801100;
 static u_long rcntmask[] = {0x10, 0x20, 0x40, 0x01};
@@ -54,6 +62,7 @@ long SetRCnt(unsigned long spec, unsigned short target, long flags) {
     timer[i].mode = mode;
     return 1;
 }
+#endif
 
 long GetRCnt(unsigned long spec) {
     int i = spec & 0xFFFF;
@@ -64,6 +73,7 @@ long GetRCnt(unsigned long spec) {
     return timer[i].count;
 }
 
+#ifndef VERSION_SAMPLER
 long StartRCnt(unsigned long spec) {
     int i = spec & 0xFFFF;
 
@@ -87,3 +97,4 @@ long ResetRCnt(unsigned long spec) {
     timer[i].count = 0;
     return 1;
 }
+#endif

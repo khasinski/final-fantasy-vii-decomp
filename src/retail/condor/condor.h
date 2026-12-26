@@ -973,15 +973,17 @@ s16 CondorFindInReach(CondorUnit* self, s16 start, s16 end);
 void CondorCountOverlaps(CondorUnit* self, s16 start, s16 end);
 s16 CondorOverlapAt(CondorUnit* self, s16 index);
 
-// text.c
+// popups.c
 void CondorUpdatePopups(void);
 void CondorInitPopupDigits(s32 slot, s32 value);
+
+// text.c
 void CondorUpdateUnitCounts(void);
 void CondorUploadName(s16 type, s16 index);
 u8 CondorNextDigit(u32 unit);
-void CondorDrawUnitHpText(void);
 void CondorDrawFunds(CondorUnitKind* kind);
 void CondorDrawKindInfo(s16 type);
+void CondorDrawUnitHpText(void);
 
 // panel.c
 void CondorInitPanel(u16 id, u16 w, u16 h, u16 u, u16 v, u16 mode, u16 blend, u16 pageX, u16 pageY, u16 clutX,
@@ -1006,7 +1008,6 @@ void CondorUpdateConfirmMenu(void);
 s16 CondorMoveCursorToUnit(void);
 s16 CondorMoveCursorFromGoal(void);
 s16 CondorUpdateStageIntro(void);
-void CondorUpdateSubMode(void);
 
 // duel.c
 void CondorPlayAttackSound(CondorUnit* unit);
@@ -1018,9 +1019,12 @@ void CondorStepAutoCursor(void);
 void CondorInitLineStep(s32 x0, s32 y0, s32 x1, s32 y1);
 s16 CondorDirToAngle(SVECTOR* vel);
 void CondorAngleToVector(s32 angle);
-s16 CondorCalcDirAngle(SVECTOR* from, SVECTOR* to);
+
+// update_sub_mode.c
+void CondorUpdateSubMode(void);
 
 // nav.c
+s16 CondorCalcDirAngle(SVECTOR* from, SVECTOR* to);
 s16 CondorPointOutsideTri(CondorNavTri* tri, s16 x, s16 y);
 s16 CondorFindNav(CondorUnit* unit);
 s16 CondorFindNeighborNav(CondorUnit* unit);
@@ -1037,9 +1041,9 @@ s32 CondorCheckCursorPlace(void);
 void CondorClearSelection(void);
 void CondorShowPicture(void);
 s32 CondorPollInput(MATRIX* view, MATRIX* map);
+void CondorSetupCommands(void);
 
 // commands.c
-void CondorSetupCommands(void);
 void CondorExecMenuSelection(void);
 void CondorConfirmGoal(void);
 void CondorStartPath(CondorUnit* unit);
@@ -1065,15 +1069,15 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
 void CondorSpawnInitialAllies(void);
 void CondorSpawnNextEnemy(void);
 
-// place.c
+// ring.c
 s16 CondorOpenRing(void);
 s32 CondorSpawnAllyUnit(u8 type);
+void CondorUpdateRing(void);
+
+// place.c
 void CondorUpdatePlaceAim(void);
 void CondorUpdateRotateAim(void);
 void CondorRemoveSelectedUnit(void);
-
-// ring.c
-void CondorUpdateRing(void);
 
 // combat.c
 void CondorApplyDamage(CondorUnit* target);

@@ -24,12 +24,6 @@
 #define SNOW_SPRITE_SIZE(width) SNOW_PAIR(width, SNOW_DIGIT_HEIGHT)
 #endif
 
-#ifdef SNOW_PAL
-#define SNOW_SPEED_X 0x58
-#else
-#define SNOW_SPEED_X 0x5C
-#endif
-
 // Where the words are in the texture: the one before the time, the unit of the speed, the word before it and the sign
 // of a paused run.
 // The German word for speed is long and has a line of its own.
@@ -110,11 +104,6 @@ u16 g_SnowSeparatorX[3] = {0, SNOW_TIME_SHIFT + 51, SNOW_TIME_SHIFT + 72};
 SNOW_TIME_DIGITS;
 #endif
 
-#ifdef SNOW_PAL
-SnowTime SnowTickTimer(SnowTime time, u16 step); // the step is the length of a frame
-#else
-SnowTime SnowTickTimer(SnowTime time);
-#endif
 void SnowDrawTimer(SnowTime time, s32 x, s32 y);
 void SnowDrawSpeed(u16 speed, s32 x, s32 y);
 void SnowDrawPauseSign(void);
@@ -207,25 +196,4 @@ void SnowDrawPauseSign(void) {
     AddPrim(g_SnowOt, prim);
     prim += sizeof(DR_MODE) / sizeof(*prim);
     g_SnowPrim = (u8*)prim;
-}
-
-void SnowUpdateHud(void) {
-#ifdef SNOW_PAL
-    if (g_SnowRunActive && g_SnowTimerRunning) {
-        g_SnowRunTime = SnowTickTimer(g_SnowRunTime, 0x200);
-#else
-    if (g_SnowRunActive) {
-        if (g_SnowTimerRunning) {
-            g_SnowRunTime = SnowTickTimer(g_SnowRunTime);
-        }
-#endif
-        if (g_SnowFrameCounter & 1) {
-            g_SnowSpeedDigits = SnowToBcd((g_SnowRider.speed * 150) / 2048);
-        }
-    }
-    SnowDrawTimer(g_SnowRunTime, -0x98, -0x60);
-    SnowDrawSpeed(g_SnowSpeedDigits, SNOW_SPEED_X, -0x60);
-    if (g_SnowPaused) {
-        SnowDrawPauseSign();
-    }
 }

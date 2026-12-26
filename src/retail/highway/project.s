@@ -2,7 +2,7 @@
 # HighwayProject3Points and HighwayCopyQuadUVs.
 # Conventions, names and shared macros: src/retail/project.inc.
 #
-# The code lies between the initialized data of kawai_tables.c and that of highway.c, not with the rest of the code.
+# The code lies between the initialized data of highway_vsync.c and that of highway.c, not with the rest of the code.
 # Signs of handwritten code, explained in project.inc:
 #
 #   routine                  bytes  trap  $at  GTE  slot
