@@ -278,6 +278,8 @@ typedef struct {
     u32 pad2[2];
 } BattleUnit;
 
+// What the AI scripts can address: variables of the battle, the record of each unit with its HP and abilities, and the
+// own variables of the scripts. BattleWork has what the rules need besides, BattleData what the display reads too.
 typedef struct {
     // AI scripts address global battle data from 0x2000, in bits (byte n = 0x2000 + n * 8)
     u8 lastActionCmdIndex;
@@ -448,6 +450,8 @@ typedef struct {
     s32 displayStatus;
 } BattleActor;
 
+// What the rules share with the display (models, camera, menu and windows): the encounter, how each unit looks and who
+// can be a target. BattleState and BattleWork belong to the rules.
 typedef struct {
     ActiveEncounterData activeEncounter;
     BattleActor actors[NUM_BATTLE_ACTOR];
@@ -839,6 +843,8 @@ typedef struct {
     s32 attackStatusMask;
 } BattleUnitAttackSetup;
 
+// The rest of the rules of the battle: turns and gauges, the queue of actions, escape, and the enemies and attacks of
+// the scene. Scripts cannot address it (see BattleState) and the display does not read it (see BattleData).
 typedef struct {
     BattleTurnWork turn[NUM_BATTLE_ACTOR];
     BattlePartyWork party[NUM_PARTY];

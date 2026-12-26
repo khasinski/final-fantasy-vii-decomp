@@ -217,6 +217,7 @@ u8 g_BattleFormulaModifierFlagsTable[16] = {
     FORMULA_MODIFIER_NONE,
     FORMULA_MODIFIER_NONE,
 };
+// By the number of the damage formula. BattleLowerFunc12 to 17 are empty; their number is the place here, in hex.
 BattleFormula g_BattleDmgFormulaJmpTbl[32] = {
     BattleSetDamageNone, BattleSetDamageAsPhysical, BattleSetDamageAsMagical, BattleSetDamageFromCurrent,
     BattleSetDamageFromMax, BattleSetDamageAsCure, BattleSetDamageAsFixed, BattleSetDamageAsItem,
@@ -5412,6 +5413,7 @@ void BattleUnitInitStatusTimer(s32 unitSlot, s32 statusBit, s32 gained) {
 // The status of each timer, 0xFF if none
 const u8 g_StatusBitTable[16] = {10, 25, 21, 13, 16, 17, 3, 2, 15, 27, 20, 24, 0xFF, 0xFF, 0xFF, 0xFF};
 
+// By the number of the hit formula. BattleUpperFunc03 is empty; its number is its first place here.
 const BattleFormula g_BattleHitFormulaJmpTbl[8] = {
     BattleRollPhysicalHit, BattleRollMagicalHit, BattleRollCriticalHit,   BattleUpperFunc03,
     BattleUpperFunc03,     BattleUpperFunc03,    BattleRollManipulateHit, BattleRollLevelHit,
