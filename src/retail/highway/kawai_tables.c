@@ -1,8 +1,5 @@
 #include "highway_private.h"
 
-// Set by HighwayRecordVSync, which nothing calls.
-s32 g_HighwayLastVSync = 0;
-
 // The packet buffer (0 or 1) and the ordering table of the model renderer. No code reads the parameters and the
 // handlers; the field engine has 14 in the second parameter and the list of its KAWAI commands in the handlers.
 u8 g_KawaiBufferIndex[1] = {0};

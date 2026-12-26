@@ -1,6 +1,5 @@
 //! PSYQ=3.3
-#define CONDOR_PANEL_INLINE inline
-#include "panel.h"
+#include "condor.h"
 
 // Sets up a panel in both buffers: its size in tiles, and where they are in the texture page.
 void CondorInitPanel(u16 id, u16 w, u16 h, u16 u, u16 v, u16 mode, u16 blend, u16 pageX, u16 pageY, u16 clutX,
@@ -43,3 +42,7 @@ void CondorInitPanel(u16 id, u16 w, u16 h, u16 u, u16 v, u16 mode, u16 blend, u1
         }
     }
 }
+
+// The one copy of CondorDrawPanel and CondorSetPanelClut comes after CondorInitPanel.
+#define CONDOR_PANEL_INLINE inline
+#include "panel.h"

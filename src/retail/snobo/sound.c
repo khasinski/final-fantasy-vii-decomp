@@ -32,21 +32,4 @@ void SnowStartFadeOut(void) {
 void SnowStartAmbience(void) {
     SnowPlayAmbience();
 }
-#else
-void SnowUpdateMusicVolume(void) {
-    u8 flag = g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_QUIET;
-
-    if (flag != g_SnowMusicQuiet) {
-        g_SnowMusicQuiet = flag;
-        if (flag != 0) {
-            g_AkaoCmd.params[0] = 0x1E;
-            g_AkaoCmd.params[1] = 1;
-        } else {
-            g_AkaoCmd.params[0] = 8;
-            g_AkaoCmd.params[1] = AKAO_VOL_MAX;
-        }
-        g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
-        AkaoExec();
-    }
-}
 #endif

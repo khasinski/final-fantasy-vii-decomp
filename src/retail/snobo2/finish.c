@@ -193,11 +193,3 @@ void SnowMainLeave(void) {
         g_SnowRunning = 0;
     }
 }
-
-void SnowMainRestart(void) {
-    SnowInitSound();
-    SnowStartAmbience();
-    SnowStartRun(0, 0, SNOW_STATE_READY);
-    SnowFillScreen(0xFFFFFF, g_SnowOt);
-    g_SnowMainState = SnowMainTitle;
-}

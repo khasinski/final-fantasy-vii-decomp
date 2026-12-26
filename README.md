@@ -108,7 +108,7 @@ handwritten assembly (`2mbyte.obj`, `libgte` GTE routines, `libpress` VLC, `libc
 | `PAL_DE` | 3,351,068 B | 62,268 B | 36,208 B | 14,288 B | 1,483,643 B | 23,696,100 B |
 | `PAL_ES` | 3,351,012 B | 62,268 B | 36,208 B | 14,288 B | 1,485,763 B | 23,696,100 B |
 | `PAL_ES_REV1` | 3,351,012 B | 62,268 B | 36,208 B | 14,288 B | 1,485,763 B | 23,696,100 B |
-Every file is compared at its address. `make VERSION=USA link` also links whole modules: the executable and 303 of the
+Every file is compared at its address. `make VERSION=USA link` also links whole modules: the executable and 311 of the
 317 other modules are then byte for byte the file of the game, [see below](#whole-modules). The Spanish releases share an
 address map and have distinct `INIT/KERNEL.BIN` hashes. See the [disc checklist](docs/disc-wishlist.md).
 
@@ -254,10 +254,9 @@ What it still takes from elsewhere:
   header. The tool prints the number for each module.
 - the addresses of variables without contents and of names in other modules, from the map.
 
-The executable links in all eight releases. Fourteen modules do not link yet (eleven in the first Japanese release),
-mostly because some functions are in the wrong file: `batini`, `batres`, `battle`, `chocobo`, `condor`, `eqipmenu`,
-`field`, `highway`, `magic_choco0`, `namemenu`, `snobo`, `snobo2`, `submar` and `world`.
-`tools/scripts/retail_link.py USA condor` lists what is wrong in one of them.
+The executable links in all eight releases. Six modules do not link yet, mostly because some functions are in the
+wrong file: `batini`, `battle`, `eqipmenu`, `field`, `namemenu` and `world`.
+`tools/scripts/retail_link.py USA battle` lists what is wrong in one of them.
 
 Two exceptions to the 32 bytes: a shorter function counts if both of its neighbours in the object are matched
 with the same placement, and the empty delay slot of the last function of `BATRES.X`, which the file on the disc

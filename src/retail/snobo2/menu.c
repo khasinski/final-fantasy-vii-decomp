@@ -3,16 +3,13 @@
 #include "menu_layout.h"
 #include "menu_texts.h"
 
-extern u8 g_SnowRunTimeText[];
-extern u8 g_SnowNoRunTimeText[];
-extern u8 g_SnowBestTimeText[];
-extern u8 g_SnowNoBestTimeText[];
-extern u8 g_SnowSpeedText[];
-extern s16 g_SnowScoreLines[SNOW_SCORE_LINES];
-extern u8 g_SnowRecordTitle[];
-extern u8 g_SnowRecordText[];
-extern u8 g_SnowNoRecordText[];
-extern SnowGlyph g_SnowGlyphs[];
+// The times as text: characters from 0x10 are large digits, and '-' and 0x1F stand for a missing time.
+u8 g_SnowRunTimeText[] = "\x20\x20\x1A\x20\x20\x1B\x20\x20\x20";
+u8 g_SnowNoRunTimeText[] = "\x1F\x1F\x1A\x1F\x1F\x1B\x1F\x1F\x1F";
+u8 g_SnowBestTimeText[] = "  '  \"   ";
+u8 g_SnowNoBestTimeText[] = "--'--\"---";
+// SnowDrawSpeed writes its digits into this.
+u8 g_SnowSpeedText[] = TEXT_SPEED;
 
 #define SNOW_HUD_COLOR 0x808080
 #define SNOW_LARGE_ZERO 0x10 // the first glyph
@@ -172,6 +169,15 @@ void SnowDrawSpeedUpBanner(s32 frame) {
     SnowDrawSign(frame, SNOW_SPEED_UP_XY, SNOW_SPEED_UP_UV, SNOW_SPEED_UP_WH);
 }
 
+#include "rank_pictures.inc"
+
+// The Japanese versions draw the picture in front of the score, the others behind it.
+#ifdef SNOW_JAPAN
+#define SNOW_RANK_LAYER 1
+#else
+#define SNOW_RANK_LAYER 2
+#endif
+
 void SnowDrawRankPicture(s32 rank) {
     SnowPicture* picture;
     SnowSprite* sprite;
@@ -184,18 +190,26 @@ void SnowDrawRankPicture(s32 rank) {
     sprite->xy = picture->xy;
     sprite->uvClut = picture->uvClut;
     sprite->wh = picture->wh;
-    addPrim(&g_SnowOt[2], sprite);
+    addPrim(&g_SnowOt[SNOW_RANK_LAYER], sprite);
     sprite++;
     mode = (SnowDrawMode*)sprite;
     SNOW_SET_TAG(mode, 1);
     mode->mode = picture->mode;
-    addPrim(&g_SnowOt[2], mode);
+    addPrim(&g_SnowOt[SNOW_RANK_LAYER], mode);
     g_SnowPrim = (u8*)(mode + 1);
 }
 
 u8* g_SnowScoreNames[SNOW_SCORE_LINES] = {TEXT_TECHNIQUE, TEXT_TIME, TEXT_BALLOON, TEXT_TOTAL, TEXT_BEST};
 // SnowDrawScore writes the points into these.
 u8* g_SnowScoreTexts[SNOW_SCORE_LINES] = {"  0/30", "  1/30", "  2/40", "  3/#", "  4/#"};
+
+// The Y of the lines of the score.
+s16 g_SnowScoreLines[SNOW_SCORE_LINES] = {-48, -36, -24, -8, 8};
+
+// SnowDrawRecords writes the letter of the course and the times into the first two.
+u8 g_SnowRecordTitle[] = TEXT_RECORD;
+u8 g_SnowRecordText[] = "00'00\"000";
+u8 g_SnowNoRecordText[] = "--'--\"---";
 
 // The points of the run. The lines appear one after the other.
 void SnowDrawScore(SnowPanel* panel, s32 frame, u_long* ot) {
@@ -317,6 +331,132 @@ void SnowDrawRecords(s32 course, s32 newRank, s32 frame) {
         SnowDrawPanel(SNOW_PANEL, i, &g_SnowOt[1]);
     }
 }
+
+#ifndef SNOW_PAL
+// Left from the first release, which draws the records with it.
+u8 g_SnowRecordDigitX[SNOW_TIME_DIGITS] = {60, 52, 44, 30, 22, 8, 0};
+#endif
+
+// The characters from 0x10 on. The European releases have accents from 0x28 on.
+#define GLYPH(u, v, w, h) {UV_CLUT(u, v, SNOW_MENU_CLUT), SNOW_PAIR(w, h)}
+#define NO_GLYPH GLYPH(0, 0, 0, 0)
+SnowGlyph g_SnowGlyphs[] = {
+    GLYPH(0, 0, 8, 11),     // large 0
+    GLYPH(8, 0, 8, 11),     // large 1
+    GLYPH(16, 0, 8, 11),    // large 2
+    GLYPH(24, 0, 8, 11),    // large 3
+    GLYPH(32, 0, 8, 11),    // large 4
+    GLYPH(40, 0, 8, 11),    // large 5
+    GLYPH(48, 0, 8, 11),    // large 6
+    GLYPH(56, 0, 8, 11),    // large 7
+    GLYPH(64, 0, 8, 11),    // large 8
+    GLYPH(72, 0, 8, 11),    // large 9
+    GLYPH(80, 0, 6, 5),     // minutes, for the large digits
+    GLYPH(86, 0, 8, 5),     // seconds, for the large digits
+#if defined(RETAIL_PAL_FR)
+    GLYPH(0, 11, 41, 11),   // the word before the time
+#elif defined(RETAIL_PAL_DE)
+    GLYPH(0, 11, 31, 11),   // the word before the time
+#elif defined(SNOW_SPANISH)
+    GLYPH(0, 11, 45, 11),   // the word before the time
+#else
+    GLYPH(96, 0, 30, 11),   // the word before the time
+#endif
+#if defined(SNOW_TRANSLATED)
+    GLYPH(98, 0, 30, 11),   // the unit of the speed
+#else
+    GLYPH(0, 11, 30, 11),   // the unit of the speed
+#endif
+    GLYPH(96, 11, 30, 9),   // the word before the best time
+#if defined(SNOW_TRANSLATED)
+    GLYPH(88, 40, 8, 7),    // no digit
+#else
+    GLYPH(72, 11, 8, 7),    // no digit
+#endif
+    NO_GLYPH,
+    NO_GLYPH,
+    GLYPH(102, 40, 8, 4),   // "
+    GLYPH(82, 31, 18, 9),   // # is "100"
+#if defined(RETAIL_PAL_FR)
+    GLYPH(42, 11, 53, 11),  // the word before the speed
+#elif defined(RETAIL_PAL_DE)
+    NO_GLYPH,
+#elif defined(SNOW_SPANISH)
+    GLYPH(46, 11, 70, 11),  // the word before the speed
+#elif defined(SNOW_PAL)
+    GLYPH(30, 11, 36, 11),  // the word before the speed
+#else
+    GLYPH(30, 11, 38, 11),  // the word before the speed
+#endif
+    NO_GLYPH,
+    NO_GLYPH,
+    GLYPH(96, 40, 6, 4),    // '
+#if defined(SNOW_PAL)
+    GLYPH(110, 40, 6, 4),   // ( is an acute accent
+    GLYPH(116, 40, 6, 4),   // ) is a grave accent
+    GLYPH(122, 40, 6, 4),   // * is a circumflex
+    GLYPH(110, 44, 6, 4),   // + is an umlaut
+    GLYPH(122, 31, 4, 9),   // ,
+#else
+    NO_GLYPH,
+    NO_GLYPH,
+    NO_GLYPH,
+    NO_GLYPH,
+    NO_GLYPH,
+#endif
+#if defined(SNOW_TRANSLATED)
+    GLYPH(88, 41, 8, 6),    // -
+#elif defined(SNOW_PAL)
+    GLYPH(88, 40, 8, 6),    // -
+#else
+    GLYPH(88, 40, 8, 9),    // -
+#endif
+    GLYPH(108, 31, 4, 9),   // .
+    GLYPH(112, 31, 10, 9),  // /
+    GLYPH(0, 40, 8, 9),     // 0
+    GLYPH(8, 40, 8, 9),     // 1
+    GLYPH(16, 40, 8, 9),    // 2
+    GLYPH(24, 40, 8, 9),    // 3
+    GLYPH(32, 40, 8, 9),    // 4
+    GLYPH(40, 40, 8, 9),    // 5
+    GLYPH(48, 40, 8, 9),    // 6
+    GLYPH(56, 40, 8, 9),    // 7
+    GLYPH(64, 40, 8, 9),    // 8
+    GLYPH(72, 40, 8, 9),    // 9
+    NO_GLYPH,
+    NO_GLYPH,
+    NO_GLYPH,
+    NO_GLYPH,
+    GLYPH(80, 40, 7, 9),    // >
+    GLYPH(100, 31, 8, 9),   // ?
+    GLYPH(120, 31, 8, 0),   // @ is a blank as wide as a digit
+    GLYPH(0, 22, 8, 9),     // A
+    GLYPH(8, 22, 8, 9),     // B
+    GLYPH(16, 22, 8, 9),    // C
+    GLYPH(24, 22, 8, 9),    // D
+    GLYPH(32, 22, 7, 9),    // E
+    GLYPH(39, 22, 7, 9),    // F
+    GLYPH(46, 22, 8, 9),    // G
+    GLYPH(54, 22, 8, 9),    // H
+    GLYPH(62, 22, 6, 9),    // I
+    GLYPH(68, 22, 8, 9),    // J
+    GLYPH(76, 22, 8, 9),    // K
+    GLYPH(84, 22, 7, 9),    // L
+    GLYPH(92, 22, 9, 9),    // M
+    GLYPH(102, 22, 8, 9),   // N
+    GLYPH(110, 22, 8, 9),   // O
+    GLYPH(118, 22, 8, 9),   // P
+    GLYPH(0, 31, 8, 9),     // Q
+    GLYPH(8, 31, 8, 9),     // R
+    GLYPH(16, 31, 8, 9),    // S
+    GLYPH(24, 31, 8, 9),    // T
+    GLYPH(32, 31, 8, 9),    // U
+    GLYPH(40, 31, 8, 9),    // V
+    GLYPH(48, 31, 9, 9),    // W
+    GLYPH(58, 31, 8, 9),    // X
+    GLYPH(66, 31, 8, 9),    // Y
+    GLYPH(74, 31, 8, 9),    // Z
+};
 
 #ifdef SNOW_PAL
 #define SNOW_IS_ACCENT(c) ((c) >= '(' && (c) <= '+')

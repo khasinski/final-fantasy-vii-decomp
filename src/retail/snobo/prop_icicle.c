@@ -2,38 +2,6 @@
 #include "props.h"
 #include "tmd.h"
 
-// The first game keeps the kind of the icicle, the second one only whether it is large.
-#ifdef SNOW_SECOND_COURSE
-#define SNOW_ICICLE_IS_LARGE(prop) ((prop)->init.param[0])
-#define SNOW_LARGE_ICICLE_RADIUS 0x180
-#else
-#include "sections.h"
-#define SNOW_ICICLE_IS_LARGE(prop) ((prop)->init.param[0] & SNOW_ICICLE_LARGE)
-#define SNOW_LARGE_ICICLE_RADIUS 0x60
-#endif
-
-void SnowPropIcicleDrop(SnowProp* prop);
-
-// The icicle drops when the rider comes close.
-void SnowPropIcicleWait(SnowProp* prop) {
-    s32 dx;
-    s32 dz;
-
-    prop->fade = -(prop->section - g_SnowCurSec >= 3);
-    dx = (g_SnowRider.position.vx - prop->init.pos.vx) >> 12;
-    dz = (g_SnowRider.position.vz - prop->init.pos.vz) >> 12;
-    if (SquareRoot0(dx * dx + dz * dz) < g_SnowRider.speed + 0x400) {
-        prop->init.update = SnowPropIcicleDrop;
-        if (SNOW_ICICLE_IS_LARGE(prop)) {
-            prop->init.hitRadius = SNOW_LARGE_ICICLE_RADIUS;
-        } else {
-            prop->init.hitRadius = 0x40;
-        }
-        prop->init.hitAbove = 0x100;
-        prop->init.highFrom = 0x100;
-    }
-}
-
 void SnowPropIcicleDrop(SnowProp* prop) {
 #ifndef SNOW_SECOND_COURSE
     if (prop->timer++ < 8) {

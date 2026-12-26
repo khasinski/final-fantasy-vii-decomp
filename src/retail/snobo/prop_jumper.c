@@ -1,7 +1,13 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "snow.h"
 #include "props.h"
+#include "tmd.h"
 #include <libc.h>
+
+#ifndef SNOW_SECOND_COURSE
+SnowPropInit g_SnowJumper = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0x60, 0x100, 0xC0,
+                                      SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), NULL);
+#endif
 
 void SnowPropFlyAway(SnowProp* prop);
 void SnowPropFallen(SnowProp* prop);

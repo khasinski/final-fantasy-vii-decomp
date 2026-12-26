@@ -5,10 +5,6 @@
 // Where the props of the second game stand, and the functions that place them.
 
 // Has no model: it only keeps "TIME ATTACK!" or "SPEED UP!" on the screen for a while.
-SnowPropInit g_SnowBannerInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0, 0, 0,
-                                           SNOW_HITS_TOUCH_ONLY, NULL);
-
-// The angle and the place in the section, then what the kind of the prop needs.
 SnowKindSpot g_SnowBalloons3[1] = {{0x800, 767, 119, -254, SNOW_BALLOON_TIME_TRIAL}};
 SnowModelSpot g_SnowModels12[1] = {{0x400, 0, 0, 0, SNOW_MODEL_COURSE_A, SNOW_MODEL_BANNER_POLES}};
 SnowKindSpot g_SnowBalloons12[1] = {{0xC00, 0, 0, -768, SNOW_BALLOON_SPEED_UP}};
