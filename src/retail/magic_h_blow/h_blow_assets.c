@@ -14,7 +14,3 @@ s32 g_HBlowBurstModel[] = {
 s32 g_HBlowRingModel[] = {
 #include "magic_h_blow/g_HBlowRingModel.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_h_blow/g_MagicEntryData.inc"
-};

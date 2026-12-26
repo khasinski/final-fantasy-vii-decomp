@@ -90,7 +90,3 @@ s32 g_ModTongueModel3[] = {
 s32 g_ModGlowModel[] = {
 #include "magic_mod/g_ModGlowModel.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_mod/g_MagicEntryData.inc"
-};

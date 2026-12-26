@@ -6,11 +6,3 @@
 u_long g_MagicTexture[] = {
 #include "magic_faiga/g_MagicTexture.inc"
 };
-
-s32 g_MagicInnerModel[] = {
-#include "magic_faiga/g_MagicInnerModel.inc"
-};
-
-s32 g_MagicOuterSphereModel[] = {
-#include "magic_faiga/g_MagicOuterSphereModel.inc"
-};

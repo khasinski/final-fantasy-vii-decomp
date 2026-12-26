@@ -18,7 +18,3 @@ s32 g_CatastroFlareModel[] = {
 s32 g_CatastroGlowModel[] = {
 #include "magic_catastro/g_CatastroGlowModel.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_catastro/g_MagicEntryData.inc"
-};

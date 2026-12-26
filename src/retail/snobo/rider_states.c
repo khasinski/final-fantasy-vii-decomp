@@ -1,5 +1,4 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
-#include "fall.h"
 #include "rider.h"
 #include "script.h"
 #include "poses.h"
@@ -582,8 +581,4 @@ void SnowAlignYawToVel(SnowRider* rider) {
     if (rider->speed >= 0x80) {
         rider->heading = SnowStepAngle(ratan2(rider->velocity.vx, rider->velocity.vz) + 0x800, rider->heading, 0x10);
     }
-}
-
-void SnowStartFall(void) {
-    SnowThrowDown();
 }

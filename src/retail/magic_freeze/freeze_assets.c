@@ -6,23 +6,3 @@
 u_long g_MagicTexture[] = {
 #include "magic_freeze/g_MagicTexture.inc"
 };
-
-s32 g_FreezeIceModel[] = {
-#include "magic_freeze/g_FreezeIceModel.inc"
-};
-
-s32 g_FreezeSpikesModel[] = {
-#include "magic_freeze/g_FreezeSpikesModel.inc"
-};
-
-s32 g_FreezeWaveModel[] = {
-#include "magic_freeze/g_FreezeWaveModel.inc"
-};
-
-s32 g_FreezeRingModel[] = {
-#include "magic_freeze/g_FreezeRingModel.inc"
-};
-
-s32 g_FreezeFlareModel[] = {
-#include "magic_freeze/g_FreezeFlareModel.inc"
-};

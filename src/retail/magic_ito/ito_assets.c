@@ -6,7 +6,3 @@
 u_long g_MagicTexture[] = {
 #include "magic_ito/g_MagicTexture.inc"
 };
-
-u_long g_MagicTexture2[] = {
-#include "magic_ito/g_MagicTexture2.inc"
-};

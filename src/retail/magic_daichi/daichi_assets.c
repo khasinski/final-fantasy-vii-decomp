@@ -6,7 +6,3 @@
 u_long g_MagicTexture[] = {
 #include "magic_daichi/g_MagicTexture.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_daichi/g_MagicEntryData.inc"
-};

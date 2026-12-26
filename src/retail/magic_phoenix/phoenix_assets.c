@@ -30,7 +30,3 @@ s32 g_PhoenixTunnelInnerModel[] = {
 s32 g_PhoenixTunnelOuterModel[] = {
 #include "magic_phoenix/g_PhoenixTunnelOuterModel.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_phoenix/g_MagicEntryData.inc"
-};

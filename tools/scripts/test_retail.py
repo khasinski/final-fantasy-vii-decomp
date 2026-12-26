@@ -1267,7 +1267,7 @@ class RetailAssetTest(unittest.TestCase):
         versions = {}
         for version, move in (("USA", 0), ("JP", 32)):
             overlays[version], versions[version] = self.effect(move)
-        rows, source = describe("magic_test", versions)
+        rows, (source,) = describe("magic_test", versions)
         self.assertEqual(
             rows,
             [
@@ -1282,6 +1282,14 @@ class RetailAssetTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "lead elsewhere"):
             check("magic_test", "USA", overlays["USA"], versions["USA"], rows[:1])
 
+    def test_assets_around_other_data_are_two_files(self):
+        _, assets = self.effect()
+        assets[2].part = 1
+        _, (first, second) = describe("magic_test", {"USA": assets})
+        self.assertIn("g_TestFirst[]", first)
+        self.assertNotIn("g_TestUnusedModel2", first)
+        self.assertIn("g_TestUnusedModel2[]", second)
+
     def test_name_of_a_part_is_not_the_name_of_the_asset(self):
         overlay, assets = self.effect()
         overlay.code["g_MagicPages"] = assets[0].at
@@ -1294,7 +1302,7 @@ class RetailAssetTest(unittest.TestCase):
         rows, _ = describe("magic_test", {"USA": assets})
         last = assets[-1]
         with patch.dict("magic_assets.BUFFERS", {("magic_test", last.name): last.size + 64}):
-            _, source = describe("magic_test", {"USA": assets})
+            _, (source,) = describe("magic_test", {"USA": assets})
             self.assertIn(f"s32 {last.name}[{(last.size + 64) // 4:#x}] = {{", source)
             check("magic_test", "USA", overlay, assets, rows)
         for name, size in ((last.name, last.size + 68), (assets[0].name, assets[0].size + 4)):

@@ -116,6 +116,9 @@ static void SysAddMagicToTemp(u8 id);
 static void SysAddMagicSummonSkillToUnitStructure(u8 id, u8 slot, u8 attack);
 static void SysInitPlayerTempStat(u8 partyId, ActiveCharacterData* chr);
 
+#ifdef RETAIL_GAME
+#include "../../retail/main/menu_files.inc"
+#else
 s32 g_MenuFiles[34] = {
     0, 0,
     51427, 18432,
@@ -152,6 +155,7 @@ s32 g_AvatarFiles[30] = {
     51425, 4096,
     51425, 4096,
 };
+#endif
 // By MateriaData.equipEffect, in the order of StatIndex up to luck, then percent of HP and of MP
 s16 g_EquipEffectTable[21][8] = {
     {0},
@@ -182,7 +186,9 @@ u16 g_ElementIdToBitmask[16] = {
 s32 g_BattleCharIdToCharId[14] = {
     0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 7, 0, 0, 0,
 };
+#ifndef RETAIL_GAME
 u8 g_MateriaDummyText[] = _S("うんこ"); // unused in the original
+#endif
 
 static u8 support_attributes[8]; // of the support materia, by star: a chance in percent or a number of uses
 static u8 g_PreemptiveMastered;

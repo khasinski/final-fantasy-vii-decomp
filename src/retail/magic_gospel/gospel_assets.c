@@ -66,7 +66,3 @@ SVECTOR g_GospelAngelVertices9[] = {
 SVECTOR g_GospelAngelVertices10[] = {
 #include "magic_gospel/g_GospelAngelVertices10.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_gospel/g_MagicEntryData.inc"
-};

@@ -10,7 +10,3 @@ u_long g_MagicTexture[] = {
 s32 g_HakouWaveModel[] = {
 #include "magic_hakou/g_HakouWaveModel.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_hakou/g_MagicEntryData.inc"
-};

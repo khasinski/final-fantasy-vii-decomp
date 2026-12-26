@@ -118,7 +118,3 @@ s32 g_CosmoPillarModel8[] = {
 s32 g_MagicPillarGlowModel[] = {
 #include "magic_cosmo/g_MagicPillarGlowModel.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_cosmo/g_MagicEntryData.inc"
-};

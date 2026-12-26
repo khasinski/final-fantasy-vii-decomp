@@ -58,7 +58,3 @@ s32 g_Vahamut2SkyPlaneModel[] = {
 s32 g_Vahamut2RingModel[] = {
 #include "magic_vahamut2/g_Vahamut2RingModel.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_vahamut2/g_MagicEntryData.inc"
-};

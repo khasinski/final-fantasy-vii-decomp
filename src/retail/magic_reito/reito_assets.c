@@ -38,11 +38,3 @@ s32 g_ReitoIceModel6[] = {
 s32 g_ReitoIceModel7[] = {
 #include "magic_reito/g_ReitoIceModel7.inc"
 };
-
-SVECTOR g_MagicIceVertices[] = {
-#include "magic_reito/g_MagicIceVertices.inc"
-};
-
-s32 g_ReitoWindModel[] = {
-#include "magic_reito/g_ReitoWindModel.inc"
-};

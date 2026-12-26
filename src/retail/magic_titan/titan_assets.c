@@ -26,15 +26,3 @@ s32 g_MagicPlateModel[] = {
 s32 g_MagicHoleModel[] = {
 #include "magic_titan/g_MagicHoleModel.inc"
 };
-
-s32 g_TitanRockModel[] = {
-#include "magic_titan/g_TitanRockModel.inc"
-};
-
-s32 g_TitanUnusedRockModel[] = {
-#include "magic_titan/g_TitanUnusedRockModel.inc"
-};
-
-s32 g_MagicEntryData[] = {
-#include "magic_titan/g_MagicEntryData.inc"
-};

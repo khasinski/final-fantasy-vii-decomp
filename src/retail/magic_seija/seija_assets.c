@@ -14,7 +14,3 @@ s32 g_MagicPillarCone[] = {
 s32 g_MagicPillarFan[] = {
 #include "magic_seija/g_MagicPillarFan.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_seija/g_MagicEntryData.inc"
-};

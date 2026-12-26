@@ -10,7 +10,3 @@ u_long g_MagicTexture[] = {
 s32 g_MagicCardModel[] = {
 #include "magic_dia1/g_MagicCardModel.inc"
 };
-
-s32 g_MagicCoinModel[] = {
-#include "magic_dia1/g_MagicCoinModel.inc"
-};

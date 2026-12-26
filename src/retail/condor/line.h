@@ -50,4 +50,12 @@ static inline void CondorStartLine(s32 x0, s32 y0, s32 x1, s32 y1) {
     }
 }
 
+static inline void CondorSpeedUpCursor(void) {
+    if (g_CondorCursorSpeed < g_CondorCursorMaxSpeed) {
+        g_CondorCursorSpeed++;
+    } else {
+        g_CondorCursorSpeed = g_CondorCursorMaxSpeed;
+    }
+}
+
 #endif

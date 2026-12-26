@@ -525,13 +525,13 @@ extern SVECTOR g_ChocoboTargetGoal;
 extern s32 g_ChocoboEventPending;
 extern ChocoboChaseCamera g_ChocoboChaseCameras[3];
 
-// racer_colors.c
-extern CVECTOR g_ChocoboMarkerColors[NUM_CHOCOBO];
-extern CVECTOR g_ChocoboPlayerMarkerColors[NUM_CHOCOBO_COLORS];
+// racer_palettes.c
 extern u32 g_ChocoboDefaultCluts[NUM_CHOCOBO * CHOCOBO_CLUT_WORDS];
 extern u32 g_ChocoboSpecialCluts[4][CHOCOBO_CLUT_WORDS];
 
 // hud_tables.c
+extern CVECTOR g_ChocoboMarkerColors[NUM_CHOCOBO];
+extern CVECTOR g_ChocoboPlayerMarkerColors[NUM_CHOCOBO_COLORS];
 extern s32 g_ChocoboMoodFrames[NUM_CHOCOBO_ANIMS];
 extern s32 g_ChocoboFinishFrames[NUM_CHOCOBO];
 extern SPRT g_ChocoboTopTwoSprites[2];

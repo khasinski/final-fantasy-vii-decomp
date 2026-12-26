@@ -26,7 +26,3 @@ s32 g_MagicGroundToModel[] = {
 s32 g_MagicGroundModel[] = {
 #include "magic_gaisei/g_MagicGroundModel.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_gaisei/g_MagicEntryData.inc"
-};

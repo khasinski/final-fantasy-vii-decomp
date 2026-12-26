@@ -6,7 +6,3 @@
 u_long g_MagicTexture[] = {
 #include "magic_dejon/g_MagicTexture.inc"
 };
-
-s32 g_DejonPillarModel[] = {
-#include "magic_dejon/g_DejonPillarModel.inc"
-};

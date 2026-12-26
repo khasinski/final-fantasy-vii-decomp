@@ -1,0 +1,80 @@
+//! PSYQ=3.3 CC1=2.6.3
+// The pictures, models and animations of the effect club2, extracted from the disc.
+#include <libgte.h>
+#include "common.h"
+
+s32 g_MagicRingModel[] = {
+#include "magic_club2/g_MagicRingModel.inc"
+};
+
+s32 g_MagicHaloModel[] = {
+#include "magic_club2/g_MagicHaloModel.inc"
+};
+
+s32 g_Club2RockModel1[] = {
+#include "magic_club2/g_Club2RockModel1.inc"
+};
+
+s32 g_Club2RockModel2[] = {
+#include "magic_club2/g_Club2RockModel2.inc"
+};
+
+s32 g_Club2RockModel3[] = {
+#include "magic_club2/g_Club2RockModel3.inc"
+};
+
+s32 g_Club2RockModel4[] = {
+#include "magic_club2/g_Club2RockModel4.inc"
+};
+
+s32 g_Club2RockModel5[] = {
+#include "magic_club2/g_Club2RockModel5.inc"
+};
+
+s32 g_Club2RockModel6[] = {
+#include "magic_club2/g_Club2RockModel6.inc"
+};
+
+s32 g_MagicGlowModel[] = {
+#include "magic_club2/g_MagicGlowModel.inc"
+};
+
+s32 g_Club2SwirlModel1[] = {
+#include "magic_club2/g_Club2SwirlModel1.inc"
+};
+
+s32 g_Club2SwirlModel2[] = {
+#include "magic_club2/g_Club2SwirlModel2.inc"
+};
+
+s32 g_Club2SwirlModel3[] = {
+#include "magic_club2/g_Club2SwirlModel3.inc"
+};
+
+s32 g_Club2SwirlModel4[] = {
+#include "magic_club2/g_Club2SwirlModel4.inc"
+};
+
+s32 g_Club2SwirlModel5[] = {
+#include "magic_club2/g_Club2SwirlModel5.inc"
+};
+
+s32 g_Club2SwirlModel6[] = {
+#include "magic_club2/g_Club2SwirlModel6.inc"
+};
+
+s32 g_Club2SwirlModel7[] = {
+#include "magic_club2/g_Club2SwirlModel7.inc"
+};
+
+s32 g_Club2SwirlModel8[] = {
+#include "magic_club2/g_Club2SwirlModel8.inc"
+};
+
+s32 g_Club2SwirlModel9[] = {
+#include "magic_club2/g_Club2SwirlModel9.inc"
+};
+
+s32 g_Club2SwirlModel10[] = {
+#include "magic_club2/g_Club2SwirlModel10.inc"
+};

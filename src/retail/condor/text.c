@@ -8,61 +8,6 @@
 #define CONDOR_GLYPH_WORD 0x80
 #define CONDOR_GLYPH_EMPTY 0xFF
 
-// The numbers that float up from a unit that was hurt or healed.
-void CondorUpdatePopups(void) {
-    s32 i;
-    s16 timer;
-
-    for (i = 0; i < CONDOR_POPUPS; i++) {
-        if (g_CondorPopups[i].timer != 0) {
-            g_CondorPopups[i].timer++;
-            timer = g_CondorPopups[i].timer & 0xFFFF & ~CONDOR_POPUP_HEAL;
-            if (timer == 2) {
-                if (!(g_CondorPopups[i].timer & CONDOR_POPUP_HEAL)) {
-                    CondorSetPanelClut(i + CONDOR_PANEL_POPUPS, 0);
-                } else {
-                    CondorSetPanelClut(i + CONDOR_PANEL_POPUPS, 4);
-                }
-            }
-            if (timer >= 36) {
-                g_CondorPopups[i].timer = 0;
-            } else {
-                g_CondorPanels[i + CONDOR_PANEL_POPUPS].x = g_CondorPopups[i].x;
-                g_CondorPanels[i + CONDOR_PANEL_POPUPS].y = g_CondorPopups[i].y - (timer >> 1);
-                CondorDrawPanel(i + CONDOR_PANEL_POPUPS, CONDOR_STAY, 0);
-            }
-        }
-    }
-}
-
-// Puts the two digits of a number that floats up from a unit into the picture that is uploaded next.
-void CondorInitPopupDigits(s32 slot, s32 value) {
-    u32* dst;
-    s32 digit;
-    s32 i;
-
-    dst = &g_CondorPopupImage[0][slot * 2];
-    digit = value % 100 / 10;
-    if (digit != 0 || value >= 100) {
-        for (i = 0; i < 8; i++) {
-            *dst = CONDOR_DIGITS[i][digit];
-            dst += 32;
-        }
-    } else {
-        for (i = 0; i < 8; i++) {
-            *dst = 0;
-            dst += 32;
-        }
-    }
-    dst = &g_CondorPopupImage[0][slot * 2];
-    digit = value % 10;
-    for (i = 0; i < 8; i++) {
-        dst[1] = CONDOR_DIGITS[i][digit];
-        dst += 32;
-    }
-    g_CondorUploadPopups++;
-}
-
 static inline void CondorCopyDigit(u8 digit, u8 column, u8 width) {
     s32 row;
 
@@ -194,37 +139,6 @@ inline u8 CondorNextDigit(u32 unit) {
     g_CondorDigitCount++;
     g_CondorNumber = number - digit * unit;
     return digit;
-}
-
-// Uploads the points of the chosen unit, like 120/200, and its name.
-void CondorDrawUnitHpText(void) {
-    u8 digits[10];
-    s32 i;
-
-    digits[0] = CONDOR_GLYPH_EMPTY;
-    digits[1] = CONDOR_GLYPH_EMPTY;
-    digits[2] = CONDOR_GLYPH_EMPTY;
-    g_CondorDigitCount = 0;
-    g_CondorNumber = g_CondorUnits[g_CondorCurUnit].hp;
-    digits[3] = CondorNextDigit(100);
-    digits[4] = CondorNextDigit(10);
-    digits[5] = CondorNextDigit(1);
-    digits[6] = CONDOR_GLYPH_SLASH;
-    g_CondorDigitCount = 0;
-    g_CondorNumber = g_CondorUnits[g_CondorCurUnit].maxHp;
-    digits[7] = CondorNextDigit(100);
-    digits[8] = CondorNextDigit(10);
-    digits[9] = CondorNextDigit(1);
-    for (i = 0; i < 0x200; i++) {
-        g_CondorImage[i] = 0;
-    }
-    for (i = 0; i < 10; i++) {
-        CondorCopyDigit(digits[i], i, 16);
-    }
-    setRECT(&g_CondorUploadRect, CONDOR_PANELS_VRAM_X, 0xD0, 0x20, 0x10);
-    LoadImage(&g_CondorUploadRect, g_CondorImage);
-    DrawSync(0);
-    CondorUploadName(g_CondorUnits[g_CondorCurUnit].type, g_CondorCurUnit);
 }
 
 // Where a glyph is in the picture. The pieces of the word after a sum of money, from CONDOR_GLYPH_WORD on, have a
@@ -407,4 +321,35 @@ void CondorDrawKindInfo(s16 type) {
     LoadImage(&g_CondorUploadRect, g_CondorImage);
     DrawSync(0);
     CondorDrawFunds(kind);
+}
+
+// Uploads the points of the chosen unit, like 120/200, and its name.
+void CondorDrawUnitHpText(void) {
+    u8 digits[10];
+    s32 i;
+
+    digits[0] = CONDOR_GLYPH_EMPTY;
+    digits[1] = CONDOR_GLYPH_EMPTY;
+    digits[2] = CONDOR_GLYPH_EMPTY;
+    g_CondorDigitCount = 0;
+    g_CondorNumber = g_CondorUnits[g_CondorCurUnit].hp;
+    digits[3] = CondorNextDigit(100);
+    digits[4] = CondorNextDigit(10);
+    digits[5] = CondorNextDigit(1);
+    digits[6] = CONDOR_GLYPH_SLASH;
+    g_CondorDigitCount = 0;
+    g_CondorNumber = g_CondorUnits[g_CondorCurUnit].maxHp;
+    digits[7] = CondorNextDigit(100);
+    digits[8] = CondorNextDigit(10);
+    digits[9] = CondorNextDigit(1);
+    for (i = 0; i < 0x200; i++) {
+        g_CondorImage[i] = 0;
+    }
+    for (i = 0; i < 10; i++) {
+        CondorCopyDigit(digits[i], i, 16);
+    }
+    setRECT(&g_CondorUploadRect, CONDOR_PANELS_VRAM_X, 0xD0, 0x20, 0x10);
+    LoadImage(&g_CondorUploadRect, g_CondorImage);
+    DrawSync(0);
+    CondorUploadName(g_CondorUnits[g_CondorCurUnit].type, g_CondorCurUnit);
 }

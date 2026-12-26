@@ -17,4 +17,5 @@ void SnowSpawnIcicle(s16 section, SnowIcicleSpot* spot) {
     }
 }
 
+#include "../snobo/prop_wait.c"
 #include "../snobo/prop_icicle.c"

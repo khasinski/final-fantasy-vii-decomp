@@ -10,11 +10,3 @@ u_long g_MagicTim[] = {
 s32 g_Odin2HorizonModel[] = {
 #include "magic_odin2/g_Odin2HorizonModel.inc"
 };
-
-s32 g_Odin2BladeModel[] = {
-#include "magic_odin2/g_Odin2BladeModel.inc"
-};
-
-s32 g_MagicEntryData[] = {
-#include "magic_odin2/g_MagicEntryData.inc"
-};

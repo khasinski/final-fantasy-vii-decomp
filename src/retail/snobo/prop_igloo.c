@@ -1,7 +1,13 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "props.h"
+#include "tmd.h"
 #include "snow.h"
 #include "run_time.h"
+
+#ifndef SNOW_SECOND_COURSE
+SnowPropInit g_SnowIgloo = SNOW_PROP(SNOW_MODEL_IGLOO, 0, 0, SNOW_DRAW_G3, 0x1A0, 0xE0, 0xC0,
+                                       SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropIgloo);
+#endif
 
 #ifdef SNOW_SECOND_COURSE
 #define SNOW_IGLOO_VEL_X -0x1260

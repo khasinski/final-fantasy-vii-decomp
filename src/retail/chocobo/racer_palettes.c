@@ -1,24 +1,5 @@
 #include "chocobo_retail.h"
 
-// The markers of the racers on the map of the course.
-CVECTOR g_ChocoboMarkerColors[NUM_CHOCOBO] = {
-    {0, 255, 0, 0},
-    {0, 255, 255, 0},
-    {255, 128, 128, 0},
-    {255, 0, 0, 0},
-    {0, 0, 255, 0},
-    {255, 255, 255, 0},
-};
-
-// The marker of the player by the colour of the bird.
-CVECTOR g_ChocoboPlayerMarkerColors[NUM_CHOCOBO_COLORS] = {
-    {255, 255, 0, 0}, // Yellow
-    {0, 255, 0, 0}, // Green
-    {0, 0, 255, 0}, // Blue
-    {128, 128, 128, 0}, // Black
-    {255, 255, 60, 0}, // Gold
-};
-
 // The last seven colours are shared by all the faces.
 #define CLUT_PAIR(lo, hi) ((lo) | ((u32)(hi) << 16))
 #define RACER_CLUT(c1, c2, c3, c4, c5, c6, c7, c8) \

@@ -8,56 +8,7 @@
 #include "finish.h"
 #include "records.h"
 
-#define SNOW_CLOCK_X -152
-#define SNOW_CLOCK_Y -96
-
-// How long a frame lasts, with a decimal digit in every four bits.
-#ifdef SNOW_PAL
-#define SNOW_FRAME_DIGITS 0x200
-#else
-#define SNOW_FRAME_DIGITS 0x167
-#endif
-
 SnowTime SnowTickTimer(SnowTime time, u16 step);
-void SnowDrawTimes(SnowTime time, s16 x, s16 y);
-void SnowDrawSpeed(u16 speed, s16 x, s16 y);
-
-// Moves the clock and the speedometer and draws both.
-void SnowUpdateHud(void) {
-#ifdef SNOW_PAL
-    SnowTime time;
-
-#endif
-    if (g_SnowRunActive) {
-        if (g_SnowTimerRunning) {
-            g_SnowPreviousRunTime = g_SnowRunTime;
-            g_SnowRunTime = SnowTickTimer(g_SnowRunTime, SNOW_FRAME_DIGITS);
-        }
-        if (g_SnowFrameCounter & 1) {
-            g_SnowSpeedDigits = SnowToBcd(g_SnowRider.speed * 150 / 2048);
-        }
-    }
-#ifdef SNOW_PAL
-    time = g_SnowRunTime;
-    // A frame has no thousandths here, so make some up while the clock is running.
-    if (!g_SnowRunEnded) {
-        time.digits.thousandths = time.digits.hundredths;
-    }
-    SnowDrawTimes(time, SNOW_CLOCK_X, SNOW_CLOCK_Y);
-#else
-    SnowDrawTimes(g_SnowRunTime, SNOW_CLOCK_X, SNOW_CLOCK_Y);
-#endif
-    SnowDrawSpeed(g_SnowSpeedDigits, 50, SNOW_CLOCK_Y);
-}
-
-// The faster the rider goes, the faster the music plays.
-void SnowUpdateMusicTempo(void) {
-    if (!(g_SnowFrameCounter & 0xF)) {
-        g_AkaoCmd.opcode = AKAO_SET_TEMPO;
-        g_AkaoCmd.params[0] = g_SnowRider.speed >> 5;
-        AkaoExec();
-    }
-}
 
 s16 g_SnowParTimes[SNOW_COURSES] = {90, 105, 120}; // seconds
 
@@ -90,6 +41,37 @@ void SnowCalcRunScore(void) {
     }
     g_SnowScore[SNOW_SCORE_BALLOONS] = balloons;
     g_SnowScore[SNOW_SCORE_TOTAL] = g_SnowScore[SNOW_SCORE_TECHNIQUE] + score + balloons;
+}
+
+// How long a frame lasts, in ten thousandths of a second.
+#ifdef SNOW_PAL
+#define SNOW_FRAME_TIME 200
+#else
+#define SNOW_FRAME_TIME 167
+#endif
+
+// The rider passes the goal between two frames. Adds only the part of the last frame before it to the time.
+void SnowFinishRunTime(void) {
+    SnowTrackWork* work = SNOW_TRACK_WORK;
+
+    work->courseId = g_SnowCourseId;
+    work->segment = g_SnowSegment;
+    work->course = g_SnowCourse;
+    work->world.vx = g_SnowSavedPosition.vx >> 12;
+    work->world.vz = g_SnowSavedPosition.vz >> 12;
+    SnowEnterSegment(work, work->segment);
+    work->before = work->local.vz;
+
+    work->world.vx = g_SnowRider.position.vx >> 12;
+    work->world.vz = g_SnowRider.position.vz >> 12;
+    SnowEnterSegment(work, work->segment);
+    work->after = work->local.vz;
+    work->moved = abs(work->before - work->after);
+    if (work->moved) {
+        work->before = SnowToBcd(work->before * SNOW_FRAME_TIME / work->moved);
+        g_SnowRunTime = SnowTickTimer(g_SnowPreviousRunTime, work->before);
+    }
+    g_SnowRunTime.digits.tenThousandths = 0;
 }
 
 // The ranks are the numbers of g_SnowRankPictures. Those of a trial come first, one for each limit. Those for the
@@ -173,35 +155,4 @@ s32 SnowGetRank(void) {
         limit++;
     }
     return rank;
-}
-
-// How long a frame lasts, in ten thousandths of a second.
-#ifdef SNOW_PAL
-#define SNOW_FRAME_TIME 200
-#else
-#define SNOW_FRAME_TIME 167
-#endif
-
-// The rider passes the goal between two frames. Adds only the part of the last frame before it to the time.
-void SnowFinishRunTime(void) {
-    SnowTrackWork* work = SNOW_TRACK_WORK;
-
-    work->courseId = g_SnowCourseId;
-    work->segment = g_SnowSegment;
-    work->course = g_SnowCourse;
-    work->world.vx = g_SnowSavedPosition.vx >> 12;
-    work->world.vz = g_SnowSavedPosition.vz >> 12;
-    SnowEnterSegment(work, work->segment);
-    work->before = work->local.vz;
-
-    work->world.vx = g_SnowRider.position.vx >> 12;
-    work->world.vz = g_SnowRider.position.vz >> 12;
-    SnowEnterSegment(work, work->segment);
-    work->after = work->local.vz;
-    work->moved = abs(work->before - work->after);
-    if (work->moved) {
-        work->before = SnowToBcd(work->before * SNOW_FRAME_TIME / work->moved);
-        g_SnowRunTime = SnowTickTimer(g_SnowPreviousRunTime, work->before);
-    }
-    g_SnowRunTime.digits.tenThousandths = 0;
 }

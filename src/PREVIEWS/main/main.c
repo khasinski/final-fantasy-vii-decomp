@@ -22,22 +22,7 @@
 extern s32 g_WorldMapExitAction; // WorldMapExitAction
 
 #ifdef RETAIL_GAME
-extern Yamada yama_sound_instr_all;
-extern Yamada yama_sound_effect;
-extern Yamada yama_sound_instr_dat;
-extern Yamada yama_sound_instr2_all;
-extern Yamada yama_sound_instr2_dat;
-extern Yamada yama_field_field;
-extern Yamada yama_world_world;
-extern Yamada yama_field_ending;
-extern Yamada yama_mini_condor;
-extern Yamada yama_mini_snobo;
-extern Yamada yama_mini_snobo2;
-extern Yamada yama_field_dschange;
-extern Yamada yama_mini_chocobo;
-extern Yamada yama_mini_jet;
-extern Yamada yama_mini_submar;
-extern Yamada yama_mini_highway;
+#include "../../retail/main/module_files.inc"
 #else
 Yamada yama_sound_instr_all = {231, 483232};
 Yamada yama_sound_effect = {467, 51200};

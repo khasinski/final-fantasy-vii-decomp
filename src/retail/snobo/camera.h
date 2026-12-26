@@ -33,6 +33,9 @@ extern u8 g_SnowCameraTurns[];
 
 extern s16 g_SnowSegYaw; // heading of the current segment
 
+void SnowCalcCameraTarget(SVECTOR* localPos, SnowTile* tile, SnowWork* work);
+void SnowTurnCamera(SnowWork* work);
+void SnowFollowCamera(SnowWork* work, s32 mode);
 void SnowCalcCameraFixed(SnowWork* work);
 #ifdef SNOW_SECOND_COURSE
 void SnowCalcFinishCamera(SnowWork* work);

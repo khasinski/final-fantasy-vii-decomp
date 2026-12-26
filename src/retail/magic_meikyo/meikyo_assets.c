@@ -14,7 +14,3 @@ s32 g_MagicWaterSphereModel[] = {
 s32 g_MagicWaterDiscModel[] = {
 #include "magic_meikyo/g_MagicWaterDiscModel.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_meikyo/g_MagicEntryData.inc"
-};

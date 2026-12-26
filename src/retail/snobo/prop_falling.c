@@ -6,11 +6,7 @@
 
 void SnowPropBoulderWait(SnowProp* prop);
 void SnowPropBoulderRoll(SnowProp* prop);
-void SnowPropBallWait(SnowProp* prop);
 
-SnowPropInit g_SnowThrown =
-    SNOW_PROP(SNOW_MODEL_WALKER_EYES_OPEN, SNOW_MODEL_LEGS_JUMP, 0, SNOW_DRAW_G3, 0, 0, 0,
-              SNOW_HITS(0, 0, 0, 0), SnowPropFlyApart);
 SnowPropInit g_SnowIcicle =
     SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0, 0, 0,
               SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH_BACK), SnowPropIcicleWait);
@@ -34,19 +30,6 @@ SnowPos g_SnowBoulderSpeed[4] = {
 s16 g_SnowBoulderAngle[4] = {0x478, -8, 0x378, 0xF8};
 u16 g_SnowBoulderFrames[2] = {128, 152}; // how long a boulder rolls, for each pair of paths
 u16 g_SnowBoulderSpin[4] = {0x48, 0x48, 0x60, 0x60};
-
-void SnowSpawnThrown(s16 section, s32 angle, VECTOR* pos, VECTOR* velocity) {
-    SnowProp* prop;
-
-    g_SnowThrown.rot.vy = angle;
-    g_SnowThrown.pos.vx = pos->vx;
-    g_SnowThrown.pos.vy = pos->vy;
-    g_SnowThrown.pos.vz = pos->vz;
-    prop = SnowSpawnProp(section, &g_SnowThrown);
-    prop->velocity.vx = velocity->vx;
-    prop->velocity.vy = velocity->vy - 0x1000;
-    prop->velocity.vz = velocity->vz;
-}
 
 void SnowSpawnIcicle(s16 section, s32 angle, s16 kind, SnowIciclePos* pos) {
     if (kind & SNOW_ICICLE_FIXED) {
@@ -186,22 +169,4 @@ void SnowPropBoulderRoll(SnowProp* prop) {
     prop->init.pos.vz += prop->velocity.vz;
     prop->init.rot.vx += g_SnowBoulderSpin[prop->init.param[3]];
     prop->init.rot.pad = 0;
-}
-
-void SnowPropBallWait(SnowProp* prop) {
-    if (prop->section - g_SnowCurSec < 4) {
-        if (--prop->timer != -1) {
-            prop->fade = -1;
-            return;
-        }
-        prop->init.hitRadius = 0xA0;
-        prop->fade = 0;
-        prop->velocity.vy = 0x8000;
-        prop->bounces = 0;
-        prop->timer = prop->init.param[3];
-        prop->init.pos.vx = prop->init.param[0];
-        prop->init.pos.vy = ((rand() & 0xF) << 16) + prop->init.param[1];
-        prop->init.pos.vz = prop->init.param[2];
-        prop->init.update = SnowPropBallBounce;
-    }
 }

@@ -54,7 +54,3 @@ s32 g_Bushin2RayBModel[] = {
 s32 g_Bushin2StreakModel[] = {
 #include "magic_bushin2/g_Bushin2StreakModel.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_bushin2/g_MagicEntryData.inc"
-};

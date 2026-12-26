@@ -5,7 +5,7 @@ export FF7D_CROSS := $(CROSS)
 export DISC_BIN
 RETAIL := $(PY) tools/scripts/retail.py
 
-.PHONY: all extract split discover check verify clean report
+.PHONY: all extract split discover check verify link clean report
 all: verify
 extract split:
 	@$(RETAIL) $@ $(VERSION)
@@ -13,6 +13,10 @@ extract split:
 # Make sure bad or unavailable images are reported before requesting a compiler.
 discover check verify: extract tools/str
 	@$(RETAIL) $@ $(VERSION)
+
+# Whole modules, from the objects that verify leaves.
+link: verify
+	@$(PY) tools/scripts/retail_link.py $(VERSION)
 
 report: verify
 	@$(RETAIL) report

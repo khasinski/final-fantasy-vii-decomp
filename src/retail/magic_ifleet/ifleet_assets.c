@@ -66,11 +66,3 @@ s32 g_IfleetChargeModel[] = {
 s32 g_IfleetShockModel[] = {
 #include "magic_ifleet/g_IfleetShockModel.inc"
 };
-
-s32 g_IfleetRingModel[] = {
-#include "magic_ifleet/g_IfleetRingModel.inc"
-};
-
-s32 g_MagicEntryData[] = {
-#include "magic_ifleet/g_MagicEntryData.inc"
-};

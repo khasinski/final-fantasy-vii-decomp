@@ -42,7 +42,3 @@ s32 g_SivaGlowModel[] = {
 s32 g_SivaFlashModel[] = {
 #include "magic_siva/g_SivaFlashModel.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_siva/g_MagicEntryData.inc"
-};
