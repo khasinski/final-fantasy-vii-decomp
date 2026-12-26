@@ -101,6 +101,6 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
         // Not used, like in the original: the builds without optimization compute it and store it in a local variable.
         parts = (FieldModelPart*)(model->modelData + model->partsOffset);
         *(u8*)getScratchAddr(0x80) = 0xFF;
-        ChocoboSetSemiTrans(model, (u8*)getScratchAddr(0x80));
+        KawaiSetModelTransparency(model, (u8*)getScratchAddr(0x80));
     }
 }

@@ -21,7 +21,7 @@ typedef struct {
     s16 growth;
     s16 trail; // of an orb that is drawn
     s16 pad1A;
-    s16 delay; // in frames; of MagicUpdate and MagicUpdateOrb: the trail of the next orb
+    s16 delay; // in frames; of MagicUpdateAttack and MagicUpdateOrb: the trail of the next orb
     s16 growFrames;
 } MagicWeaponEffect;
 
@@ -54,6 +54,6 @@ void MagicDrawSphere(void);
 void MagicDrawSpark(void);
 void MagicUpdateOrb(void);
 void MagicUpdateRays(void);
-void MagicUpdate(void);
+void MagicUpdateAttack(void);
 
 #endif

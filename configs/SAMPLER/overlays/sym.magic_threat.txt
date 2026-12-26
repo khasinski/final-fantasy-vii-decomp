@@ -1,6 +1,6 @@
-ThreatRenderSprite = 0x801A0000; // type:func
-ThreatAnimationUpdate = 0x801A00BC; // type:func
-ThreatAttachToTarget = 0x801A01C0; // type:func
+MagicDrawSprite = 0x801A0000; // type:func
+MagicUpdateThreat = 0x801A00BC; // type:func
+MagicAttachTarget = 0x801A01C0; // type:func
 MAGIC_Threat = 0x801A02F4; // type:func
-threat_texture = 0x801A035C;
-threat_sprite_desc = 0x801A8494;
+g_MagicTexture = 0x801A035C;
+g_MagicSprite = 0x801A8494;

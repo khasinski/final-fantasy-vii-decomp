@@ -92,11 +92,11 @@ typedef union {
 // MagicAnimationRegister. Same 0x20 bytes as the detached slots; only the fields
 // this pair of functions touches are named.
 typedef struct {
-    s16 TargetCursor; // bit index into TargetMask; -1 retires the slot
-    s16 FrameCounter; // counts up to FrameStep
-    s16 TargetMask;
-    s16 CallbackArg; // handed to Callback as its second argument
-    s16 FrameStep;   // 0 fans out to every target in one frame
+    s16 targetCursor; // bit index into TargetMask; -1 retires the slot
+    s16 frameCounter; // counts up to FrameStep
+    s16 targetMask;
+    s16 callbackArg; // handed to Callback as its second argument
+    s16 frameStep;   // 0 fans out to every target in one frame
     s16 pad0;
     void (*Callback)(s32, s32);
     char pad1[0x10]; // untouched by this pair

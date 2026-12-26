@@ -48,7 +48,7 @@ void FieldModelLoadAndInit(void) {
     g_FieldFaceTextureData = FIELD_FACE_TEXTURES;
     for (i = 0; i < g_FieldModelData->modelCount; i++) {
         model = &g_FieldModelData->models[i];
-        packets = FieldModelCreatePktsAndMtrxs(model, packets);
+        packets = KawaiInitModel(model, packets);
         FieldModelLoadBsxTexToVram(model->textures, model->textureCount);
         KawaiLoadEyesMouthTexToVram(i, 0);
     }
@@ -65,24 +65,24 @@ void FieldModelUpdateAndRender(FieldRenderData* renderData) {
     g_KawaiState.renderData = renderData;
     g_KawaiState.bufferIndex = g_RenderBufferIndex;
     for (i = 0; i < g_FieldModelData->modelCount; i++) {
-        g_FieldModelData->models[i].translationX = FROM_FIXED(g_FieldEntity[i].PosX);
-        g_FieldModelData->models[i].translationY = FROM_FIXED(g_FieldEntity[i].PosY);
-        g_FieldModelData->models[i].translationZ = FROM_FIXED(g_FieldEntity[i].PosZ) - 10;
-        pos.vx = FROM_FIXED(g_FieldEntity[i].PosX);
-        pos.vy = FROM_FIXED(g_FieldEntity[i].PosY);
-        pos.vz = FROM_FIXED(g_FieldEntity[i].PosZ) - 10;
+        g_FieldModelData->models[i].translationX = FROM_FIXED(g_FieldEntity[i].posX);
+        g_FieldModelData->models[i].translationY = FROM_FIXED(g_FieldEntity[i].posY);
+        g_FieldModelData->models[i].translationZ = FROM_FIXED(g_FieldEntity[i].posZ) - 10;
+        pos.vx = FROM_FIXED(g_FieldEntity[i].posX);
+        pos.vy = FROM_FIXED(g_FieldEntity[i].posY);
+        pos.vz = FROM_FIXED(g_FieldEntity[i].posZ) - 10;
         if (FieldCalcWorldToScreenPos(&pos, &screenPos) < MAX_MODEL_DEPTH) {
-            g_FieldModelData->models[i].rotationZ = g_FieldEntity[i].Dir + g_FieldEntity[i].MoveDirAdd;
-            FieldModelAnimCalcMtrxs(&g_FieldModelData->models[i], &g_FieldCamera->lookAt, g_FieldEntity[i].activeAnimId,
+            g_FieldModelData->models[i].rotationZ = g_FieldEntity[i].dir + g_FieldEntity[i].moveDirAdd;
+            KawaiBuildBoneMatrices(&g_FieldModelData->models[i], &g_FieldCamera->lookAt, g_FieldEntity[i].activeAnimId,
                                     g_FieldEntity[i].animCurrentFrame);
         }
     }
     for (i = 0; i < g_FieldModelData->modelCount; i++) {
-        pos.vx = FROM_FIXED(g_FieldEntity[i].PosX);
-        pos.vy = FROM_FIXED(g_FieldEntity[i].PosY);
-        pos.vz = FROM_FIXED(g_FieldEntity[i].PosZ) - 10;
+        pos.vx = FROM_FIXED(g_FieldEntity[i].posX);
+        pos.vy = FROM_FIXED(g_FieldEntity[i].posY);
+        pos.vz = FROM_FIXED(g_FieldEntity[i].posZ) - 10;
         if (FieldCalcWorldToScreenPos(&pos, &screenPos) < MAX_MODEL_DEPTH) {
-            FieldModelPrepareRender(&g_FieldModelData->models[i]);
+            KawaiDrawModel(&g_FieldModelData->models[i]);
         }
     }
 }

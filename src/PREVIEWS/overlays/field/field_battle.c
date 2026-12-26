@@ -61,7 +61,7 @@ void FieldBattleCheck(void) {
         return;
     }
 
-    g_EncounterDanger += g_FieldEntity[g_PlayerModelId].MoveSpeed / ENCOUNTER_RATE(encTable->rate);
+    g_EncounterDanger += g_FieldEntity[g_PlayerModelId].moveSpeed / ENCOUNTER_RATE(encTable->rate);
 
     // Do we get a pre-emptive encounter?
     rand = FieldGetRandomU8FromList();

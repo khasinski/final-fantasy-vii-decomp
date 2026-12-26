@@ -16,5 +16,5 @@ g_cDb = 0x80150E0C;
 g_BattleModels = 0x80150F2C;
 g_BattleEffectCount = 0x801616C8;
 g_BattleEffectSlots = 0x80161FBC;
-lv5deth_sprite_desc = 0x801C0E44;
-lv5deth_prim_buffer = 0x801C0E50;
+g_Lv5dethSpriteDesc = 0x801C0E44;
+g_Lv5dethPrimBuffer = 0x801C0E50;

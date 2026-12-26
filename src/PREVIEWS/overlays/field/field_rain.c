@@ -89,16 +89,16 @@ void FieldRainUpdate(void) {
                 g_FieldRain[i].randomIndex++;
                 g_FieldRain[i].framesLeft = 7;
 
-                g_FieldRain[i].p2.vx = FROM_FIXED(g_FieldEntity[player].PosX) +
+                g_FieldRain[i].p2.vx = FROM_FIXED(g_FieldEntity[player].posX) +
                                        g_RandomTable[g_FieldRain[i].randomIndex & 0xFF] * 12 - 1536;
 
                 randomIndexY = g_FieldRain[i].randomIndex * 3;
-                g_FieldRain[i].p2.vy = FROM_FIXED(g_FieldEntity[player].PosY) + g_RandomTable[randomIndexY] * 12 - 1536;
+                g_FieldRain[i].p2.vy = FROM_FIXED(g_FieldEntity[player].posY) + g_RandomTable[randomIndexY] * 12 - 1536;
 
                 g_FieldRain[i].p1.vx = g_FieldRain[i].p2.vx;
                 g_FieldRain[i].p1.vy = g_FieldRain[i].p2.vy;
 
-                g_FieldRain[i].z = FROM_FIXED(g_FieldEntity[player].PosZ) - 768;
+                g_FieldRain[i].z = FROM_FIXED(g_FieldEntity[player].posZ) - 768;
             } else {
                 g_FieldRain[i].framesLeft = 1;
                 g_FieldRain[i].render = 0;

@@ -197,11 +197,11 @@ typedef struct {
 // One effect slot driven by BattleAnimationUpdate, allocated by
 // MagicAnimationRegister.
 typedef struct {
-    s16 TargetCursor; // bit index into TargetMask; -1 retires the slot
-    s16 FrameCounter; // counts up to FrameStep
-    s16 TargetMask;
-    s16 CallbackArg; // handed to Callback as its second argument
-    s16 FrameStep;   // 0 fans out to every target in one frame
+    s16 targetCursor; // bit index into TargetMask; -1 retires the slot
+    s16 frameCounter; // counts up to FrameStep
+    s16 targetMask;
+    s16 callbackArg; // handed to Callback as its second argument
+    s16 frameStep;   // 0 fans out to every target in one frame
     s16 pad0;
     void (*Callback)(s32, s32);
     char pad1[0x10];
@@ -1925,23 +1925,23 @@ s32 BattleRollStatusHit(void);
 void BattleApplyDamageAndChargeLimitGauge(void);
 void BattleAddPendingAbsorb(s32, s32, s32, s32);
 void BattleDmgFormulaRun(void);
-void BattleSetTmpDmgNone(void);
-void BattleSetTmpDmgAsPhysical(void);
-void BattleSetTmpDmgAsMagical(void);
-void BattleSetTmpDmgFromCurrent(void);
-void BattleSetTmpDmgFromMax(void);
-void BattleSetTmpDmgAsCure(void);
-void BattleSetTmpDmgAsFixed(void);
-void BattleSetTmpDmgAsItem(void);
-void BattleSetTmpDmgAsFullCure(void);
-void BattleSetTmpDmgAsThrow(void);
-void BattleSetTmpDmgAsCoin(void);
-void BattleSetTmpDmgAsCurrentHp(void);
-void BattleSetTmpDmgAsMaxHpMinusCurrentHp(void);
-void BattleSetTmpDmgAsDice(void);
-void BattleSetTmpDmgAsTargHpMinusOne(void);
-void BattleSetTmpDmgAsPlayTime(void);
-void BattleSetTmpDmgAsKillCount(void);
+void BattleSetDamageNone(void);
+void BattleSetDamageAsPhysical(void);
+void BattleSetDamageAsMagical(void);
+void BattleSetDamageFromCurrent(void);
+void BattleSetDamageFromMax(void);
+void BattleSetDamageAsCure(void);
+void BattleSetDamageAsFixed(void);
+void BattleSetDamageAsItem(void);
+void BattleSetDamageAsFullCure(void);
+void BattleSetDamageAsThrow(void);
+void BattleSetDamageAsCoin(void);
+void BattleSetDamageAsCurrentHp(void);
+void BattleSetDamageAsMaxHpMinusCurrentHp(void);
+void BattleSetDamageAsDice(void);
+void BattleSetDamageAsTargetHpMinusOne(void);
+void BattleSetDamageAsPlayTime(void);
+void BattleSetDamageAsKillCount(void);
 void BattleCalcAffinityFlags(void);
 s32 BattleProcessStatusChanges(void);
 s32 BattleGetStatusProtectionMask(s32 unitSlot, s32 inAction, s32 isRevive);

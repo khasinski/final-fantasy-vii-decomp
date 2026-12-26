@@ -505,19 +505,19 @@ u8 clutY;
     s16 first = 1;
     s16 i;
     u32 digit;
-    u32 val;
+    u32 rest;
 
     for (i = 1; i < digits; i++) {
         div *= 10;
     }
-    val = value;
-    if (digits == 3 && val > 999) {
-        val = 999;
+    rest = value;
+    if (digits == 3 && rest > 999) {
+        rest = 999;
     }
     for (i = 1; i < digits; i++) {
         setSprt(g_PolyPtr.sprt);
         SetShadeTex(g_PolyPtr.sprt, 1);
-        digit = val / div;
+        digit = rest / div;
         setXY0(g_PolyPtr.sprt, x + (i - 1) * 7, y);
         setUV0(g_PolyPtr.sprt, digit * 8 + 136, 0);
         setWH(g_PolyPtr.sprt, 7, 8);
@@ -527,13 +527,13 @@ u8 clutY;
             AddPrim(g_CurrentOT, g_PolyPtr.sprt);
             g_PolyPtr.sprt++;
         }
-        val %= div;
+        rest %= div;
         div /= 10;
     }
     setSprt(g_PolyPtr.sprt);
     SetShadeTex(g_PolyPtr.sprt, 1);
     setXY0(g_PolyPtr.sprt, x + (digits - 1) * 7, y);
-    setUV0(g_PolyPtr.sprt, val * 8 + 136, 0);
+    setUV0(g_PolyPtr.sprt, rest * 8 + 136, 0);
     setWH(g_PolyPtr.sprt, 7, 8);
     g_PolyPtr.sprt->clut = GetClut(MENU_CLUT_X, clutY + MENU_CLUT_Y);
     AddPrim(g_CurrentOT, g_PolyPtr.sprt);
@@ -550,29 +550,29 @@ u8 clutY;
     u32 div = 1;
     s16 i;
     u32 digit;
-    u32 val;
+    u32 rest;
 
     for (i = 1; i < digits; i++) {
         div *= 10;
     }
-    val = value;
+    rest = value;
     for (i = 1; i < digits; i++) {
         setSprt(g_PolyPtr.sprt);
         SetShadeTex(g_PolyPtr.sprt, 1);
-        digit = val / div;
+        digit = rest / div;
         setXY0(g_PolyPtr.sprt, x + (i - 1) * 7, y);
         setUV0(g_PolyPtr.sprt, digit * 8 + 136, 0);
         setWH(g_PolyPtr.sprt, 7, 8);
         g_PolyPtr.sprt->clut = GetClut(MENU_CLUT_X, clutY + MENU_CLUT_Y);
         AddPrim(g_CurrentOT, g_PolyPtr.sprt);
         g_PolyPtr.sprt++;
-        val %= div;
+        rest %= div;
         div /= 10;
     }
     setSprt(g_PolyPtr.sprt);
     SetShadeTex(g_PolyPtr.sprt, 1);
     setXY0(g_PolyPtr.sprt, x + (digits - 1) * 7, y);
-    setUV0(g_PolyPtr.sprt, val * 8 + 136, 0);
+    setUV0(g_PolyPtr.sprt, rest * 8 + 136, 0);
     setWH(g_PolyPtr.sprt, 7, 8);
     g_PolyPtr.sprt->clut = GetClut(MENU_CLUT_X, clutY + MENU_CLUT_Y);
     AddPrim(g_CurrentOT, g_PolyPtr.sprt);

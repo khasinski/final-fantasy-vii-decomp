@@ -116,33 +116,33 @@ void BattleAnimationUpdate(void) {
     if (g_BattlePaused != 0) {
         return;
     }
-    if (slot->FrameCounter == 0) {
+    if (slot->frameCounter == 0) {
         do {
-            target = slot->TargetCursor;
-            while (((slot->TargetMask >> target) & 1) == 0) {
+            target = slot->targetCursor;
+            while (((slot->targetMask >> target) & 1) == 0) {
                 target = target + 1;
-                slot->TargetCursor = target;
+                slot->targetCursor = target;
             }
-            slot->Callback(slot->TargetCursor, slot->CallbackArg);
-            slot->TargetCursor++;
-            if (slot->TargetMask < (1 << slot->TargetCursor)) {
-                slot->TargetCursor = -1;
+            slot->Callback(slot->targetCursor, slot->callbackArg);
+            slot->targetCursor++;
+            if (slot->targetMask < (1 << slot->targetCursor)) {
+                slot->targetCursor = -1;
                 return;
             }
-        } while (slot->FrameStep == 0); // 0 fans out to every target at once
+        } while (slot->frameStep == 0); // 0 fans out to every target at once
     }
-    slot->FrameCounter++;
-    if (slot->FrameCounter >= slot->FrameStep) {
-        slot->FrameCounter = 0;
+    slot->frameCounter++;
+    if (slot->frameCounter >= slot->frameStep) {
+        slot->frameCounter = 0;
     }
 }
 
 void MagicAnimationRegister(s32 targetMask, s32 callbackArg, s32 frameStep, void (*func)(s32, s32)) {
     MagicAnimationData* slot = &g_BattleEffectSlots[BattleEffectRegister(BattleAnimationUpdate)].magicAnimation;
-    slot->TargetCursor = 0;
-    slot->TargetMask = targetMask;
-    slot->CallbackArg = callbackArg;
-    slot->FrameStep = frameStep;
+    slot->targetCursor = 0;
+    slot->targetMask = targetMask;
+    slot->callbackArg = callbackArg;
+    slot->frameStep = frameStep;
     slot->Callback = func;
 }
 

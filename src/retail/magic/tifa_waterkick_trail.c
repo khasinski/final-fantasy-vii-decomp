@@ -35,16 +35,16 @@ void MagicDrawWaterkickTrail(void) {
         VectorNormal(&direction, &direction);
         ctx->outer.vx += (direction.vx * 300) >> 12;
         ctx->outer.vz += (direction.vz * 300) >> 12;
-        MagicPushArc2(middle, middlePoints, &ctx->outer, &ctx->origin, 0x80);
+        MagicPushWaterkickArc(middle, middlePoints, &ctx->outer, &ctx->origin, 0x80);
         ctx->center.vx = 0;
         ctx->center.vy = 0;
         ctx->center.vz = 0;
         MagicGetBonePoint(&g_BattleModels[g_MagicCaster].bones[TIFA_KICKING_FOOT].m, &ctx->center,
                             &ctx->outer);
         ctx->outer.vy = -60;
-        MagicPushArc2(left, leftPoints, &ctx->outer, &ctx->origin, 0x80);
+        MagicPushWaterkickArc(left, leftPoints, &ctx->outer, &ctx->origin, 0x80);
         ctx->outer.vy = -10;
-        MagicPushArc2(right, rightPoints, &ctx->outer, &ctx->origin, 0x80);
+        MagicPushWaterkickArc(right, rightPoints, &ctx->outer, &ctx->origin, 0x80);
     }
     if (effect->frame == 0) {
         effect->frame++;

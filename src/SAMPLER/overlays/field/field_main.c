@@ -90,7 +90,7 @@ char g_DebugText[32];
 SVECTOR* g_WalkmeshTriangles;
 char g_DebugMessageBuffer[32];
 
-void FieldMain(void) {
+void FIELD_Main(void) {
     SetDefDrawEnv(&g_DrawEnvs[0], 0, 8, 320, 224);
     SetDefDrawEnv(&g_DrawEnvs[1], 0, 240, 320, 224);
     SetDefDispEnv(&g_DispEnvs[0], 0, 232, 320, 240);
@@ -133,7 +133,7 @@ void FieldMain(void) {
                              FIELD_FILE_SIZE(g_FieldFileSet, FILE_TILEMAP), FIELD_TILEMAP, NULL);
         if (g_PrevGameState != GAMESTATE_BATTLE) {
             FieldEventInit(&g_FieldState, g_FieldEntity, FIELD_SCRIPTS);
-            g_FieldEntity[g_PlayerModelId].Dir = g_FieldState.pcDirection;
+            g_FieldEntity[g_PlayerModelId].dir = g_FieldState.pcDirection;
         } else {
             g_FieldState.eventCmdState = EVTCMDST_DONE;
         }

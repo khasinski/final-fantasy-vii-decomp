@@ -1,6 +1,6 @@
-KyogiriRenderBurst = 0x801A0000; // type:func
-KyogiriRenderStroke = 0x801A0168; // type:func
-KyogiriAnimationUpdate = 0x801A0348; // type:func
-KyogiriAttachToTarget = 0x801A0560; // type:func
+MagicDrawFlash = 0x801A0000; // type:func
+MagicDrawCut = 0x801A0168; // type:func
+MagicUpdateCuts = 0x801A0348; // type:func
+MagicSpawnCuts = 0x801A0560; // type:func
 MAGIC_Kyogiri = 0x801A0600; // type:func
-kyogiri_texture = 0x801A0660;
+g_MagicTexture = 0x801A0660;

@@ -11,7 +11,7 @@ static u8 s_ShellCasingMesh[] = {
     21, 11, 0, 0, 0, 0, 0, 0,
 };
 static u8 s_MuzzleFlashMesh[] = {
-#include "battle/MuzzleFlashMesh.inc"
+#include "battle/s_MuzzleFlashMesh.inc"
 };
 ModelRenderDesc g_BattleShellCasingModel = {s_ShellCasingMesh, MODEL_DEPTH_CUE, 0, 0, 32, 0};
 SVECTOR g_BattleGroundGlowVertex0 = {-1000, 0, -1000, 0};

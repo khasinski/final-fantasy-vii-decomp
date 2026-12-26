@@ -38,8 +38,8 @@ MenuRect g_SaveConfirmWindow = {82, 86, 201, 47};
 MenuRect g_SaveConfirmWindow = {104, 86, 156, 47};
 #endif
 u8 g_SaveFlags[4] = {0, 0, 0, 0}; // unused in the original
-u8 buster_tim[] = {
-#include "savemenu/buster_tim.inc"
+u8 g_BusterTim[] = {
+#include "savemenu/g_BusterTim.inc"
 };
 #if defined(RETAIL_PAL_FR)
 u8 g_SaveTitle[20] = _S("Enregistrer");
@@ -61,7 +61,7 @@ MenuRect g_SaveTitleWindow = {278, 5, 86, 24};
 u8 g_SaveSjisStar[] = "＊"; // unused in the original
 // The Shift-JIS character for each character code of the game, two bytes each. Only the digits are used.
 #ifdef MENU_LOCALIZED
-u8 shiftJis_table[] = "　！”＃＄％＆’（）＊＋，－．／０１２３４５６７８９：；＜＝＞？"
+u8 g_ShiftJisTable[] = "　！”＃＄％＆’（）＊＋，－．／０１２３４５６７８９：；＜＝＞？"
                       "＠ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ［￥］＾＿"
                       "※ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ｛｜｝～※"
                       "※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※"
@@ -70,7 +70,7 @@ u8 shiftJis_table[] = "　！”＃＄％＆’（）＊＋，－．／０１２
                       "※※※※※※※※※…※※※※※※※※※※※※※※※…※※※※※※"
                       "※※※※※※\x85\xAB※※…※※※※※※※※※※※※※※※…※※※※※※";
 #else
-u8 shiftJis_table[] = "バばビびブぶベべボぼガがギぎグぐゲげゴごザざジじズずゼぜゾぞダだヂぢヅづデでドどヴパ"
+u8 g_ShiftJisTable[] = "バばビびブぶベべボぼガがギぎグぐゲげゴごザざジじズずゼぜゾぞダだヂぢヅづデでドどヴパ"
                       "ぱピぴプぷペぺポぽ０１２３４５６７８９、。　ハはヒひフふヘへホほカかキきクくケけコこ"
                       "サさシしスすセせソそタたチちツつテてトとウうアあイいエえオおナなニにヌぬネねノのマま"
                       "ミみムむメめモもラらリりルるレれロろヤやユゆヨよワわンんヲをッっャゃュゅョょァぁィぃ"
@@ -98,8 +98,8 @@ u8 shiftJis_table[] = "バばビびブぶベべボぼガがギぎグぐゲげゴ
     ;
 #endif
 // The memory card icons, a TIM for each save file
-u8 save_icon_tims[] = {
-#include "savemenu/save_icon_tims.inc"
+u8 g_SaveIconTims[] = {
+#include "savemenu/g_SaveIconTims.inc"
 };
 s32 g_TitleResult;
 u8 g_SaveWork[4]; // unused in the original
@@ -237,9 +237,9 @@ int SAVEMENU_HandleSave(s32 frame) {
         } else {
             SysMenuSavePoly();
             if (g_SaveStandalone == 0) {
-                SysMenuSetPoly(buster_tim + g_MenuRenderBufferIndex * SAVE_POLY_BUFFER_SIZE);
+                SysMenuSetPoly(g_BusterTim + g_MenuRenderBufferIndex * SAVE_POLY_BUFFER_SIZE);
             } else {
-                SysMenuSetPoly(buster_tim + g_SaveBufferIndex * SAVE_POLY_BUFFER_SIZE);
+                SysMenuSetPoly(g_BusterTim + g_SaveBufferIndex * SAVE_POLY_BUFFER_SIZE);
             }
             if (g_SaveState != SAVE_STATE_CONFIRM || (frame & 2)) {
 #ifdef RETAIL_JP_INT
@@ -658,10 +658,10 @@ s32 g_SaveNameLength = 0; // limit of CopyName
 
 // "bu10:" is memory card slot 2, "bu00:" slot 1; the wildcard lists every
 // file on the card.
-static const char SaveSearchCard2[] = "bu10:*";
-static const char SaveSearchCard1[] = "bu00:*";
-static const char SavePathCard2[] = "bu10:%s";
-static const char SavePathCard1[] = "bu00:%s";
+static const char s_SaveSearchCard2[] = "bu10:*";
+static const char s_SaveSearchCard1[] = "bu00:*";
+static const char s_SavePathCard2[] = "bu10:%s";
+static const char s_SavePathCard1[] = "bu00:%s";
 
 // Titles the card manager shows, in Shift-JIS. The playing time replaces the digits after the last slash.
 #ifdef MENU_LOCALIZED
@@ -703,9 +703,9 @@ u16 GetSaveFileMask(s32 cardSlot) {
     slotMask = 0;
     for (i = 0; i < 100; i++) {
         if (cardSlot) {
-            entry = firstfile(SaveSearchCard2, &dirEntry);
+            entry = firstfile(s_SaveSearchCard2, &dirEntry);
         } else {
-            entry = firstfile(SaveSearchCard1, &dirEntry);
+            entry = firstfile(s_SaveSearchCard1, &dirEntry);
         }
         if (entry) {
             break;
@@ -740,15 +740,15 @@ SaveHeader* SaveGetHeader(s32 file) { return &g_SaveHeaders[file]; }
 static inline void FormatLoadPath(char* path, s32 saveId, u8 kind) {
     if (saveId & CARD_PORT_STRIDE) {
         if (kind == SAVE_ORIGINAL) {
-            sprintf(path, SavePathCard2, g_SaveFileNames[saveId & 15]);
+            sprintf(path, s_SavePathCard2, g_SaveFileNames[saveId & 15]);
         } else {
-            sprintf(path, SavePathCard2, g_InternationalFileNames[saveId & 15]);
+            sprintf(path, s_SavePathCard2, g_InternationalFileNames[saveId & 15]);
         }
     } else {
         if (kind == SAVE_ORIGINAL) {
-            sprintf(path, SavePathCard1, g_SaveFileNames[saveId & 15]);
+            sprintf(path, s_SavePathCard1, g_SaveFileNames[saveId & 15]);
         } else {
-            sprintf(path, SavePathCard1, g_InternationalFileNames[saveId & 15]);
+            sprintf(path, s_SavePathCard1, g_InternationalFileNames[saveId & 15]);
         }
     }
 }
@@ -774,9 +774,9 @@ s32 LoadSaveHeader(s32 saveId) {
     FormatLoadPath(path, saveId, kind);
 #else
     if (saveId & CARD_PORT_STRIDE) {
-        sprintf(path, SavePathCard2, g_SaveFileNames[saveId & 15]);
+        sprintf(path, s_SavePathCard2, g_SaveFileNames[saveId & 15]);
     } else {
-        sprintf(path, SavePathCard1, g_SaveFileNames[saveId & 15]);
+        sprintf(path, s_SavePathCard1, g_SaveFileNames[saveId & 15]);
     }
 #endif
     fd = open(path, O_RDONLY);
@@ -831,9 +831,9 @@ s16 LoadSaveFile(s32 saveId) {
 #else
     if (readCount & CARD_PORT_STRIDE) {
         file = readCount;
-        sprintf(path, SavePathCard2, g_SaveFileNames[file & 15]);
+        sprintf(path, s_SavePathCard2, g_SaveFileNames[file & 15]);
     } else {
-        sprintf(path, SavePathCard1, g_SaveFileNames[readCount & 15]);
+        sprintf(path, s_SavePathCard1, g_SaveFileNames[readCount & 15]);
     }
 #endif
     file = open(path, O_RDONLY);
@@ -996,18 +996,18 @@ static s16 WriteSaveFile(s8* path, u8* title) {
 #endif
     hour = SysGetHoursFromSeconds(Savemap.header.time);
     digit = hour / 10 * 2 + SHIFT_JIS_DIGITS;
-    g_SaveFileHeader.title[SAVE_TITLE_TIME] = shiftJis_table[digit];
-    g_SaveFileHeader.title[SAVE_TITLE_TIME + 1] = shiftJis_table[digit + 1];
+    g_SaveFileHeader.title[SAVE_TITLE_TIME] = g_ShiftJisTable[digit];
+    g_SaveFileHeader.title[SAVE_TITLE_TIME + 1] = g_ShiftJisTable[digit + 1];
     digit = ((hour % 10) * 2) + SHIFT_JIS_DIGITS;
-    g_SaveFileHeader.title[SAVE_TITLE_TIME + 2] = shiftJis_table[digit];
-    g_SaveFileHeader.title[SAVE_TITLE_TIME + 3] = shiftJis_table[digit + 1];
+    g_SaveFileHeader.title[SAVE_TITLE_TIME + 2] = g_ShiftJisTable[digit];
+    g_SaveFileHeader.title[SAVE_TITLE_TIME + 3] = g_ShiftJisTable[digit + 1];
     minute = SysGetMinutesFromSeconds(Savemap.header.time);
     digit = ((minute / 10) * 2) + SHIFT_JIS_DIGITS;
-    g_SaveFileHeader.title[SAVE_TITLE_TIME + 6] = shiftJis_table[digit];
-    g_SaveFileHeader.title[SAVE_TITLE_TIME + 7] = shiftJis_table[digit + 1];
+    g_SaveFileHeader.title[SAVE_TITLE_TIME + 6] = g_ShiftJisTable[digit];
+    g_SaveFileHeader.title[SAVE_TITLE_TIME + 7] = g_ShiftJisTable[digit + 1];
     digit = ((minute % 10) * 2) + SHIFT_JIS_DIGITS;
-    g_SaveFileHeader.title[SAVE_TITLE_TIME + 8] = shiftJis_table[digit];
-    g_SaveFileHeader.title[SAVE_TITLE_TIME + 9] = shiftJis_table[digit + 1];
+    g_SaveFileHeader.title[SAVE_TITLE_TIME + 8] = g_ShiftJisTable[digit];
+    g_SaveFileHeader.title[SAVE_TITLE_TIME + 9] = g_ShiftJisTable[digit + 1];
     memcpy(g_SaveFileHeader.iconPalette, &g_SaveIcons[g_SaveFileIndex * SAVE_ICON_SIZE],
            sizeof(g_SaveFileHeader.iconPalette));
     memcpy(g_SaveFileHeader.iconFrame[0], &g_SaveIcons[(g_SaveFileIndex * SAVE_ICON_SIZE) + SAVE_ICON_BITMAP],
@@ -1069,11 +1069,11 @@ static s16 SaveGameToCard(s32 saveId) {
     s32 file;
 
     if (saveId & CARD_PORT_STRIDE) {
-        sprintf(originalPath, SavePathCard2, g_SaveFileNames[saveId & 15]);
-        sprintf(path, SavePathCard2, g_InternationalFileNames[saveId & 15]);
+        sprintf(originalPath, s_SavePathCard2, g_SaveFileNames[saveId & 15]);
+        sprintf(path, s_SavePathCard2, g_InternationalFileNames[saveId & 15]);
     } else {
-        sprintf(originalPath, SavePathCard1, g_SaveFileNames[saveId & 15]);
-        sprintf(path, SavePathCard1, g_InternationalFileNames[saveId & 15]);
+        sprintf(originalPath, s_SavePathCard1, g_SaveFileNames[saveId & 15]);
+        sprintf(path, s_SavePathCard1, g_InternationalFileNames[saveId & 15]);
     }
     file = saveId & 15;
     g_SaveFileIndex = file;
@@ -1084,9 +1084,9 @@ static s16 SaveGameToCard(s32 saveId) {
     s32 file;
 
     if (saveId & CARD_PORT_STRIDE) {
-        sprintf(path, SavePathCard2, g_SaveFileNames[saveId & 15]);
+        sprintf(path, s_SavePathCard2, g_SaveFileNames[saveId & 15]);
     } else {
-        sprintf(path, SavePathCard1, g_SaveFileNames[saveId & 15]);
+        sprintf(path, s_SavePathCard1, g_SaveFileNames[saveId & 15]);
     }
     file = saveId & 15;
     g_SaveFileIndex = file;

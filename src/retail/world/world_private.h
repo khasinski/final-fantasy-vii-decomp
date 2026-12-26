@@ -68,7 +68,8 @@ enum {
 #define NUM_MAP_MODELS 32 // those before the members; the masks of the models have a bit for each of them
 #define NUM_WORLD_MODELS 43
 #define MODEL_MEMBERS NUM_MAP_MODELS // the members of the party, then two chocobos
-// Parameters of the effects of the model engine, and what WmCalculateBoneMatrixes applies: KAWAI_MOVE_BONES and so on
+// Parameters of the effects of the model engine, and what KawaiBuildBoneMatrices applies: KAWAI_MOVE_BONES and
+// so on
 #define PACKET ((u8*)0x1F800000)
 #define PACKET_BONES (*(s32*)0x1F800000)
 // g_WorldControlMode
@@ -248,7 +249,7 @@ typedef struct {
     /* 0x4070 */ POLY_GT3* triangles;
 } WorldBuffer; // size: 0x4074
 
-// WmSetFadeIn and WmSetFadeOut fade the screen
+// WorldSetFadeIn and WorldSetFadeOut fade the screen
 enum { FADE_SCREEN, FADE_SNOW1, FADE_SNOW2, NUM_FADES };
 #define FADE_BLACK 1 // others fade to white
 
@@ -269,32 +270,32 @@ extern s32 g_WorldUiMode;
 extern s32 g_WorldUiModeSaved;
 extern s32 g_WorldUiScale; // 8 for the small map, 24 for the large one
 
-s32 WmAddMutexPriority(s16 priority);
-s32 WmRandom(void);
-s32 WmIsPcEntityMoving(void);
-s32 WmGetCurrRenderBufferId(void);
-s32 WmGetWmId(void);
-s32 WmGetPcEntityTerrainId(void);
-s32 WmGetCameraView(void);
-s32 WmGetModelIdFromPcEntity(void);
-void WmSetPcEntityAsActiveEntity(void);
-s32 WmSetActiveEntityWithModelId(s32 model);
-void WmGetPosFromActiveEntity(VECTOR* position);
-void WmGetPosFromPcEntity(VECTOR* position);
-void WmDebugError(s32 code);
-void WmExtractLoopCoordsTopBottomParts(VECTOR* position, SVECTOR* inChunk, s16* chunkX, s16* chunkZ);
+s32 WorldAddMutexPriority(s16 priority);
+s32 WorldRandom(void);
+s32 WorldIsPcEntityMoving(void);
+s32 WorldGetCurrRenderBufferId(void);
+s32 WorldGetMapId(void);
+s32 WorldGetPcEntityTerrainId(void);
+s32 WorldGetCameraView(void);
+s32 WorldGetModelIdFromPcEntity(void);
+void WorldSetPcEntityAsActiveEntity(void);
+s32 WorldSetActiveEntityWithModelId(s32 model);
+void WorldGetPosFromActiveEntity(VECTOR* position);
+void WorldGetPosFromPcEntity(VECTOR* position);
+void WorldDebugError(s32 code);
+void WorldExtractLoopCoordsTopBottomParts(VECTOR* position, SVECTOR* inChunk, s16* chunkX, s16* chunkZ);
 void WorldSetInputOn(s32 on, s32 reason);
 s32 WorldGetControlMode(void);
 s32 WorldIsHighwindRefitted(void);
 void WorldResumeMapLoading(void);
-s32 WmGetModelIdFromActiveEntity(void);
-s16 WmGetRotFromVector(s32 x, s32 z);
-s32 WmIsModelIdInMask(s32 mask, u8 model);
-s32 WmIsPcEntityModelInMask(s32 mask);
+s32 WorldGetModelIdFromActiveEntity(void);
+s16 WorldGetRotFromVector(s32 x, s32 z);
+s32 WorldIsModelIdInMask(s32 mask, u8 model);
+s32 WorldIsPcEntityModelInMask(s32 mask);
 s32 WorldPlayerIsFlying(void);
-void WmRotateVectorByYAngle(SVECTOR* vector, s16 angle);
-void WmSetFadeOut(s32 speed, s32 kind);
-void WmSubmarineFloatToPlanet(void);
+void WorldRotateVectorByYAngle(SVECTOR* vector, s16 angle);
+void WorldSetFadeOut(s32 speed, s32 kind);
+void WorldSubmarineFloatToPlanet(void);
 s32 WorldGetFogDistance(void);
 s32 WorldGetCameraRoll(void);
 void WorldGetCameraTarget(VECTOR* position);
@@ -396,21 +397,21 @@ extern s32 g_WorldScreenTargetShift;
 extern s32 g_WorldSkyVisible;
 extern s32 g_WorldTiltInput;
 
-WorldActor* WmInsertInEntityStructList(void);
-s32 WmGetDistanceBetweenPoints(VECTOR* a, VECTOR* b);
-s32 WmGetPcCharModelIdFromParty(void);
-s32 WmScriptPopStack(void);
+WorldActor* WorldInsertInEntityStructList(void);
+s32 WorldGetDistanceBetweenPoints(VECTOR* a, VECTOR* b);
+s32 WorldGetPcCharModelIdFromParty(void);
+s32 WorldScriptPopStack(void);
 s32 WorldPlayerIsReady(void);
 void PlayMusicTrack(s32 track);
 void ToggleAmbientSound(s32 sound);
-void WmInitActiveEntityStruct(s32 model);
-void WmSetActiveEntityAsPcEntity(void);
-void WmSetActiveEntityDirectionAndRot(s16 direction);
-void WmSetActiveEntityPos(VECTOR* position);
-void WmSetCamRot(s32 angle);
-void WmSetCamView(s32 view);
-void WmSetMusicVolume(u32 volume);
-void WmSetPcEntityPosAndAltPos(VECTOR* position);
+void WorldInitActiveEntityStruct(s32 model);
+void WorldSetActiveEntityAsPcEntity(void);
+void WorldSetActiveEntityDirectionAndRot(s16 direction);
+void WorldSetActiveEntityPos(VECTOR* position);
+void WorldSetCamRot(s32 angle);
+void WorldSetCamView(s32 view);
+void WorldSetMusicVolume(u32 volume);
+void WorldSetPcEntityPosAndAltPos(VECTOR* position);
 void WorldActorStartScript(s32 model, s32 function);
 void WorldActorStepBack(void);
 void WorldLightSelect(u32 index, s32 on);
@@ -420,13 +421,13 @@ void WorldPlayerSetFlying(s32 flies);
 void WorldTrackRequestRestart(void);
 void WorldStartEvent(s32 event);
 
-FieldModel* WmGetModelDataByModelId(s16 model);
+FieldModel* WorldGetModelDataByModelId(s16 model);
 s16 WorldGetDirectionToLight(VECTOR* position);
-void WmUiMapSetMode(s16 mode);
+void WorldUiMapSetMode(s16 mode);
 void WorldSetEncounters(s32 on);
 void WorldSetMusicForced(s32 on);
 
-s16 WmUiMapGetMode(void);
+s16 WorldUiMapGetMode(void);
 s32 WorldBridgeIsBlocked(void);
 s32 WorldModelIsChocobo(u8 model);
 void WorldSetPlayerDirection(s16 direction);
@@ -440,7 +441,7 @@ extern s32 g_WorldInputReason;
 extern s32 g_WorldScreenDistance;
 extern s32 g_WorldShaking;
 
-void WmSetGteColourSettings(void);
+void WorldSetGteColourSettings(void);
 void WorldCameraFollow(VECTOR* position, s32 mode);
 
 extern s32 g_WorldMapLoadingOn;
@@ -517,33 +518,33 @@ extern WorldBlock* g_WorldWaitingBlockRequests;
 extern WorldBlock* g_WorldWaitingBlocks;
 extern s32 g_WorldWaitingFrames;
 
-void WmAbortMapLoading(void);
-void WmApplyModelLightingById(s16 id, s16 color);
-WorldBlock* WmAssignRegionToNode(WorldBlock* request);
-void WmCreateSkyboxOverlayRenderBuffers(void);
-s16 WmDialogGetAskResult(void);
-s32 WmFadeIsStopped(void);
-s16 WmGetActiveEntityTotalRot(void);
-s32 WmGetCurrentMusicTrack(void);
-s32 WmGetHorizonCurveDrop(s32 x, s32 z);
-s32 WmGetPcEntityOriginalY(void);
-s32 WmGetPcEntityWalkmeshKind(void);
-s32 WmGetPcEntityWalkmeshRegion(void);
-void WmGetPos2FromPcEntity(VECTOR* position);
-s32 WmGetRealCamRot(void);
-s16 WmGetRotBetweenPoints(VECTOR* from, VECTOR* to);
-s32 WmIsActiveEntitySeparateFromPcEntity(void);
-void WmLoadTexturesToVram(WorldTextures* file);
-void WmMoveActiveEntity(s32 dx, s32 dz);
-void WmPrepareForRender(void);
-void WmRemoveMutexPriority(s16 priority);
-void WmScriptInitVariables(WorldScripts* scripts);
-void WmSetActiveEntityDirection(s16 angle);
-void WmSetFadeIn(s32 speed, s32 kind);
-void WmSetPcEntityY(s32 y);
-void WmSetTranslationVectorInViewSpace(SVECTOR* point);
+void WorldAbortMapLoading(void);
+void WorldApplyModelLightingById(s16 id, s16 color);
+WorldBlock* WorldAssignRegionToNode(WorldBlock* request);
+void WorldCreateSkyboxOverlayRenderBuffers(void);
+s16 WorldDialogGetAnswer(void);
+s32 WorldFadeIsStopped(void);
+s16 WorldGetActiveEntityTotalRot(void);
+s32 WorldGetCurrentMusicTrack(void);
+s32 WorldGetHorizonCurveDrop(s32 x, s32 z);
+s32 WorldGetPcEntityOriginalY(void);
+s32 WorldGetPcEntityWalkmeshKind(void);
+s32 WorldGetPcEntityWalkmeshRegion(void);
+void WorldGetPos2FromPcEntity(VECTOR* position);
+s32 WorldGetRealCamRot(void);
+s16 WorldGetRotBetweenPoints(VECTOR* from, VECTOR* to);
+s32 WorldIsActiveEntitySeparateFromPcEntity(void);
+void WorldLoadTexturesToVram(WorldTextures* file);
+void WorldMoveActiveEntity(s32 dx, s32 dz);
+void WorldPrepareForRender(void);
+void WorldRemoveMutexPriority(s16 priority);
+void WorldScriptInitVariables(WorldScripts* scripts);
+void WorldSetActiveEntityDirection(s16 angle);
+void WorldSetFadeIn(s32 speed, s32 kind);
+void WorldSetPcEntityY(s32 y);
+void WorldSetTranslationVectorInViewSpace(SVECTOR* point);
 void WorldActiveActorFree(void);
-void WmUnlinkEntityFromAll(WorldActor* actor);
+void WorldUnlinkEntityFromAll(WorldActor* actor);
 s32 WorldGetBoarding(void);
 s32 WorldIsInputOn(void);
 void WorldPlayerSetTilt(s16 tilt, s16 turn, s16 roll);

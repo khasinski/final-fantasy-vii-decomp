@@ -212,7 +212,7 @@ static void BattleInitATBTimers(void) {
     s32 timer[NUM_BATTLE_ACTOR];
     s32 presentMask;
     s32 max;
-    s32 val;
+    s32 time;
     s32 t;
     s32 i;
 
@@ -220,14 +220,14 @@ static void BattleInitATBTimers(void) {
     max = 0;
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         g_BattleWork.turn[i].atbGauge = 0;
-        val = 0;
+        time = 0;
         if ((presentMask >> i) & 1) {
-            val = BattleGetRndU16() >> 1;
-            if (max < val) {
-                max = val;
+            time = BattleGetRndU16() >> 1;
+            if (max < time) {
+                max = time;
             }
         }
-        timer[i] = val;
+        timer[i] = time;
     }
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((presentMask >> i) & 1) {
@@ -672,12 +672,12 @@ static void BattleInitApplyAccStatus(s32 unitSlot, s32 accessory) {
 }
 
 // By bit of g_BattleStartFXFlags, START_FX_SMALL to START_FX_FROG. The lowest bit is never set.
-static const s32 battle_start_statuses[4] = {0, STATUS_SMALL, STATUS_POISON, STATUS_FROG};
+static const s32 s_BattleStartStatuses[4] = {0, STATUS_SMALL, STATUS_POISON, STATUS_FROG};
 // The attacks whose effects are shown; 39 is Bio. BUG: Small has the effect of Toad, Mini is attack 9.
-static const s32 battle_start_attacks[4] = {0, ATTACK_ID_TOAD, 39, ATTACK_ID_TOAD};
+static const s32 s_BattleStartAttacks[4] = {0, ATTACK_ID_TOAD, 39, ATTACK_ID_TOAD};
 
 // Applies the handicaps in g_BattleStartFXFlags to a party member: START_FX_RESTORE_HP gives back half of the max HP,
-// the bits of battle_start_statuses inflict their status unless the member is protected against it. Returns nonzero if
+// the bits of s_BattleStartStatuses inflict their status unless the member is protected against it. Returns nonzero if
 // any of these bits is set. Death Sentence is taken away first, even the one that the accessory has just given.
 static s32 BattleInitApplyStartFX(s32 unitSlot) {
     s32 mask;
@@ -697,10 +697,10 @@ static s32 BattleInitApplyStartFX(s32 unitSlot) {
         }
         BattleQueueEvent(EVENT_QUEUE_MAIN, unitSlot, MAIN_EVENT_ATTACK_EFFECT, 0);
     }
-    for (i = 0; i < LEN(battle_start_statuses); i++) {
+    for (i = 0; i < LEN(s_BattleStartStatuses); i++) {
         if ((g_BattleStartFXFlags >> i) & 1) {
-            g_BattleState.combatant[unitSlot].status |= battle_start_statuses[i] & ~mask;
-            BattleQueueEvent(EVENT_QUEUE_MAIN, unitSlot, MAIN_EVENT_ATTACK_EFFECT, battle_start_attacks[i]);
+            g_BattleState.combatant[unitSlot].status |= s_BattleStartStatuses[i] & ~mask;
+            BattleQueueEvent(EVENT_QUEUE_MAIN, unitSlot, MAIN_EVENT_ATTACK_EFFECT, s_BattleStartAttacks[i]);
             ret = 1;
         }
     }
@@ -730,7 +730,7 @@ static void BattleInitCharStats(ActiveCharacterData* character, BattlePartyWork*
     }
 }
 
-static const u8 battle_intro_messages[] = {
+static const u8 s_BattleIntroMessages[] = {
     0xFF, BATTLE_TEXT_PREEMPTIVE_ATTACK, BATTLE_TEXT_BACK_ATTACK, BATTLE_TEXT_SIDE_ATTACK, BATTLE_TEXT_PINCER_ATTACK,
     0xFF,
 #if !defined(RETAIL) && !defined(RETAIL_JP)
@@ -762,7 +762,7 @@ static void BattleInitFormation(void) {
     if (g_BattleData.activeEncounter.setup.type == SETUP_SIDE_ATTACK_4) {
         sideMask = ~5;
     }
-    message = battle_intro_messages[g_BattleWork.encounterType];
+    message = s_BattleIntroMessages[g_BattleWork.encounterType];
 #ifdef RETAIL
     if (message != 0xFF && g_BattleState.sceneID != SCENE_RUBY_WEAPON) {
 #else

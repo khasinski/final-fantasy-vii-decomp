@@ -157,9 +157,9 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
     SetGeomScreen(g_FieldCamera->zoom);
     if (!g_FieldMoviePlaying) {
         if (!g_CameraScrollEnabled) {
-            pos.vx = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosX);
-            pos.vy = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosY);
-            pos.vz = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosZ) + 90;
+            pos.vx = FROM_FIXED(g_FieldEntity[g_PlayerModelId].posX);
+            pos.vy = FROM_FIXED(g_FieldEntity[g_PlayerModelId].posY);
+            pos.vz = FROM_FIXED(g_FieldEntity[g_PlayerModelId].posZ) + 90;
             g_PlayerScreenDepth = FieldCalcWorldToScreenPos(&pos, &screenPos);
             if (screenPos.vx > g_FieldMapInfo[g_FieldCurrentMap].cameraRange.right - HALF_W) {
                 screenPos.vx = g_FieldMapInfo[g_FieldCurrentMap].cameraRange.right - HALF_W;
@@ -217,8 +217,8 @@ void FieldBackgroundInitPackets(SPRT_16* sprite16, FieldBgAnimEntry* anim, DR_MO
     g_FieldBgSpriteToDrawModeOffset = 0;
     // The offsets are read through a pointer, the fields do not match
     offset = &FIELD_TILEMAP->layer1Offset;
-    layer1 = (FieldBgTile16*)((u8*)FIELD_TILEMAP + *offset++);
-    texturePages = (u16*)((u8*)FIELD_TILEMAP + *offset);
+    layer1 = (FieldBgTile16*)(FIELD_TILEMAP_BYTES + *offset++);
+    texturePages = (u16*)(FIELD_TILEMAP_BYTES + *offset);
     record = FIELD_TILEMAP->data;
     for (;; record += 3) {
         s32 type = record[0];
@@ -245,7 +245,7 @@ void FieldBackgroundInitPackets(SPRT_16* sprite16, FieldBgAnimEntry* anim, DR_MO
     g_FieldBgSpriteToDrawModeOffset = g_FieldBgSpriteToDrawModeOffset - spriteCount;
 
     offset = &FIELD_TILEMAP->layer2Offset;
-    layer2 = (FieldBgAnimatedTile16*)((u8*)FIELD_TILEMAP + *offset);
+    layer2 = (FieldBgAnimatedTile16*)(FIELD_TILEMAP_BYTES + *offset);
     for (;; record += 3) {
         s32 type = record[0];
         if (type == BG_RECORD_END) {

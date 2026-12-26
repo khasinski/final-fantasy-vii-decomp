@@ -17,7 +17,7 @@ DVECTOR g_MenuGridStep = {1, 1};
 
 u8 g_MenuColors[NUM_MENU_COLOR] = {0, 88, 176, 0, 0, 128, 0, 0, 80, 0, 0, 32};
 s32 s_TimerDivisors[4] = {600, 60, 10, 1}; // tens and units of minutes and seconds
-s32 digit_splitter[8] = {10000000, 1000000, 100000, 10000, 1000, 100, 10, 1};
+s32 g_DigitDivisors[8] = {10000000, 1000000, 100000, 10000, 1000, 100, 10, 1};
 s16 s_DialogColor = TEXT_WHITE;
 s16 s_DialogBlink = 0;
 s16 s_DialogRainbow = 0;
@@ -655,7 +655,7 @@ s32 len;
     s32 uv;
 
     for (i = 0; i < 8; i++) {
-        uv = n / digit_splitter[i];
+        uv = n / g_DigitDivisors[i];
         setSprt(g_PolyPtr.sprt);
         SetShadeTex(g_PolyPtr.sprt, 1);
         g_PolyPtr.sprt->x0 = x;
@@ -669,7 +669,7 @@ s32 len;
             x += 16;
             AddPrim(g_CurrentOT, g_PolyPtr.sprt++);
         }
-        n %= digit_splitter[i];
+        n %= g_DigitDivisors[i];
     }
     rect.x = 0;
     rect.y = 0;

@@ -171,7 +171,7 @@ void MagicAddDischarge(MagicSparkEffect* effect, s32 count) {
 
 // Discharges around the caster during the whole attack, thickest in the middle. Then glows at the caster, beams and
 // threads to the targets, which shake under flashes, and the hit when the scene lights up again.
-void MagicUpdate(void) {
+void MagicUpdateAttack(void) {
     MagicSparkEffect* effect;
     MagicSparkEffect* child;
     VECTOR direction;
@@ -338,7 +338,7 @@ void MagicBeginAnimation(void) {
     effect->startFrame = EFFECT_DONE;
     BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicCasterPos);
     g_MagicCasterPos.pad = g_BattleModels[g_MagicCaster].collisionRadius;
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)];
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     BattleEntityGetCenter(g_MagicTargets, &effect->pos);
     effect->pos.vy = -864;
     effect->size = 0xD80;

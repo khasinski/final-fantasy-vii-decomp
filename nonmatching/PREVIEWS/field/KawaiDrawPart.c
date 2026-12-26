@@ -3,10 +3,10 @@
 
 // NON-MATCHING: 28 of 594 words differ. The demo has a load in 8 branch delay
 // slots, which this gcc never emits. Same behaviour in emulation.
-// Previews field FieldModelAddToRender - projects the vertices of one model
+// Previews field KawaiDrawPart - projects the vertices of one model
 // part to the scratchpad (0x1F800008: {sxy, sz} each) and links the packets of
 // its visible polygons into the ordering table.
-// Newer version of the Sampler's FieldModelAddToRender.
+// Newer version of the Sampler's KawaiDrawPart.
 // Every GTE macro is one instruction, as in PsyQ's inline_c.h.
 #define FMAdd_mtc2(v, n) __asm__ volatile("mtc2 %0,$" #n : : "r"(v))
 #define FMAdd_mfc2(v, n) __asm__ volatile("mfc2 %0,$" #n : "=r"(v))
@@ -41,8 +41,8 @@ typedef struct {
     u8* packets;
 } FMAdd_Part;
 extern u32* FMAdd_render __asm__("g_FieldCurrentRenderData");
-extern u8 FMAdd_buf __asm__("g_FieldPrimitiveBufferIndex");
-void FMAdd_c(FMAdd_Part* a_part) __asm__("FieldModelAddToRender");
+extern u8 FMAdd_buf __asm__("g_KawaiBufferIndex");
+void FMAdd_c(FMAdd_Part* a_part) __asm__("KawaiDrawPart");
 #define FMAdd_AT(o) ((FMAdd_SXYZ*)((u32)base + (o)))
 void FMAdd_c(FMAdd_Part* a_part) {
     s32 unused[18];

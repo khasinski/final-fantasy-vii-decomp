@@ -251,7 +251,7 @@ void MagicUpdateSweep(void) {
     }
 }
 
-void MagicUpdate(void) {
+void MagicUpdateAttack(void) {
     MATRIX rotation; // unused, like the two below: for children that fly off in all directions
     SVECTOR angles; // the original reserves this space
     SVECTOR velocity; // the original reserves this space
@@ -285,7 +285,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     g_MagicTargets = targets;
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)];
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     effect->caster = caster; // never read
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[15], &g_MagicOrigin);
     BattleEntityGetCenter(targets, &effect->pos);

@@ -86,7 +86,7 @@ void MagicDrawBlast(void) {
 }
 
 // Bursts with lightning at random places, then the ball and the blast together.
-void MagicUpdate(void) {
+void MagicUpdateAttack(void) {
     MATRIX rotation; // unused, like the two below: for children that fly off in all directions
     SVECTOR angles; // the original reserves this space
     SVECTOR velocity; // the original reserves this space
@@ -141,8 +141,8 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_MagicTargets = targets;
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)];
-    // MagicUpdate reads neither of the two places.
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
+    // MagicUpdateAttack reads neither of the two places.
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &effect->pos);
     BattleEntityGetCenter(targets, &effect->angles);
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;

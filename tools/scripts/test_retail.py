@@ -61,6 +61,7 @@ from retail_match import (
     check_sprite_animation,
     compile_unit,
     constant_pointers,
+    demo_asset_modules,
     disc_size,
     effect_addresses,
     effect_assets,
@@ -213,9 +214,9 @@ class RetailTests(unittest.TestCase):
 
     def test_effect_assets_follow_the_version(self):
         listing = [
-            "magic_choco0 0x801B2094 u_long 32952 choco0_texture",
-            "magic_choco0 0x801D269C u_long 19510 choco0_model",
-            "magic_fire 0x801B039C u_long 16424 fire_texture",
+            "magic_choco0 0x801B2094 u_long 32952 g_Choco0Texture",
+            "magic_choco0 0x801D269C u_long 19510 g_Choco0Model",
+            "magic_fire 0x801B039C u_long 16424 g_FireTexture",
         ]
         for version, texture, model in (
             ("JP", 0x801B2094, 0x801D269C),
@@ -1109,6 +1110,15 @@ class DataSymbolTest(unittest.TestCase):
 
 
 class RetailAssetTest(unittest.TestCase):
+    def test_demo_assets_of_a_retail_source(self):
+        """src/retail/itemmenu/itemmenu.c includes the source of the demo, which includes a texture."""
+        sources = [
+            "src/retail/itemmenu/itemmenu.c",
+            "src/PREVIEWS/overlays/savemenu/savemenu.c",
+            "src/retail/world/world.c",
+        ]
+        self.assertEqual(demo_asset_modules(sources), {"itemmenu", "savemenu"})
+
     BASE = 0x800A0000
 
     def place(self, lines, data, symbols=None, version="USA"):

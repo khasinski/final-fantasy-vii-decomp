@@ -16,5 +16,5 @@ g_cDb = 0x80150E0C;
 g_BattleModels = 0x80150F2C;
 g_BattleEffectCount = 0x801616C8;
 g_BattleEffectSlots = 0x80161FBC;
-fire_sprite_desc = 0x801C05F8;
-fire_prim_buffer = 0x801C0604;
+g_FireSpriteDesc = 0x801C05F8;
+g_FirePrimBuffer = 0x801C0604;

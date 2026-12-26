@@ -86,7 +86,7 @@ void RegisterChunk(WorldChunk* chunk) {
         return;
     }
     if (g_WorldTrackChunksEnd >= &g_WorldTrackChunks[LEN(g_WorldTrackChunks)]) {
-        WmDebugError(71);
+        WorldDebugError(71);
     }
     slot = g_WorldTrackChunksEnd;
     g_WorldTrackChunksEnd = slot + 1;
@@ -201,7 +201,7 @@ s32 WorldTrackPrefersFirstEdge(u8 a, u8 b, u8 c) {
         return EDGE_DISTANCE(a, b, vx, x) + EDGE_DISTANCE(a, b, vz, z) <
                EDGE_DISTANCE(b, c, vx, x) + EDGE_DISTANCE(b, c, vz, z);
     }
-    WmGetPosFromPcEntity(&position);
+    WorldGetPosFromPcEntity(&position);
     return EDGE_DISTANCE(a, b, vx, x) + EDGE_DISTANCE(a, b, vz, z) >
            EDGE_DISTANCE(b, c, vx, x) + EDGE_DISTANCE(b, c, vz, z);
 }
@@ -338,14 +338,14 @@ void WorldTrackEnterChunk(WorldChunk* chunk) {
                     break;
                 }
                 if (!edge) {
-                    WmDebugError(72);
+                    WorldDebugError(72);
                 }
                 g_WorldTrackCurrent->chunk = chunk;
                 g_WorldTrackCurrent->triangle = triangle;
                 g_WorldTrackCurrent->tried = edge;
                 g_WorldTrackBorder = BORDER_NONE;
             } else {
-                WmDebugError(73);
+                WorldDebugError(73);
             }
         } else {
             g_WorldTrackBorder = BORDER_BLOCKED;
@@ -358,7 +358,7 @@ void WorldTrackEnterChunk(WorldChunk* chunk) {
 #define GET_ANGLE_TO_EDGE(angle, a, b)                                                                                 \
     edge.vx = (vertices[triangle->vertices[a]].vx + vertices[triangle->vertices[b]].vx) >> 1;                          \
     edge.vz = (vertices[triangle->vertices[a]].vz + vertices[triangle->vertices[b]].vz) >> 1;                          \
-    angle = (WmGetRotBetweenPoints(&center, &edge) - direction) & (FULL_TURN - 1);                                \
+    angle = (WorldGetRotBetweenPoints(&center, &edge) - direction) & (FULL_TURN - 1);                                \
     if (angle >= HALF_TURN) {                                                                                          \
         angle = FULL_TURN - angle;                                                                                     \
     }
@@ -383,7 +383,7 @@ void WorldTrackFind(WorldChunk* chunk, WorldTriangle* triangle) {
     }
     g_WorldTrackLastTriangle = NULL;
     g_WorldTrackState = TRACK_SEARCHING;
-    WmGetPosFromPcEntity(&position);
+    WorldGetPosFromPcEntity(&position);
     g_WorldTrackAroundCrater =
         position.vx >= 0x36000 && position.vx < 0x40000 && position.vz >= 0x1C000 && position.vz < 0x26000;
 }
@@ -404,7 +404,7 @@ s32 WorldTrackGetBestEdge(WorldTrackPoint* point) {
     vertices = point->chunk->vertices;
     triangle = point->triangle;
     result = EDGE_01;
-    WmGetRealCamRot();
+    WorldGetRealCamRot();
     center.vx = SUM_OF_VERTICES(vx) / 3;
     center.vz = SUM_OF_VERTICES(vz) / 3;
     if (g_WorldTrackAroundCrater) {
@@ -412,9 +412,9 @@ s32 WorldTrackGetBestEdge(WorldTrackPoint* point) {
         position.vz = (point->chunk->z << CHUNK_SHIFT) + center.vz;
         edge.vx = CRATER_X;
         edge.vz = CRATER_Z;
-        direction = WmGetRotBetweenPoints(&position, &edge);
+        direction = WorldGetRotBetweenPoints(&position, &edge);
     } else {
-        direction = WmGetRealCamRot();
+        direction = WorldGetRealCamRot();
     }
     GET_ANGLE_TO_EDGE(best, 0, 1);
     GET_ANGLE_TO_EDGE(angle, 1, 2);
@@ -451,26 +451,26 @@ void WorldTrackStart(s32 event) {
     if (g_WorldTrackState != TRACK_READY) {
         return;
     }
-    model = WmGetModelIdFromActiveEntity();
+    model = WorldGetModelIdFromActiveEntity();
     index = model == MODEL_FIRST_CHOCOBO ? 1 : (model == MODEL_SECOND_CHOCOBO) * 2;
     switch (event) {
     case TRACK_EVENT_ARRIVES:
         g_WorldTrackPositions[index] = g_WorldTrackEnd;
         g_WorldTrackMoves[index] = MOVE_PLACE | MOVE_NEXT;
         GetTriangleCenter(g_WorldTrackPositions[index], &position);
-        WmSetActiveEntityPos(&position);
+        WorldSetActiveEntityPos(&position);
         break;
     case TRACK_EVENT_LEAVES:
         g_WorldTrackPositions[index] = &g_WorldTrack[2] < g_WorldTrackEnd ? &g_WorldTrack[2] : g_WorldTrackEnd;
         g_WorldTrackMoves[index] = MOVE_PLACE | MOVE_FORWARD | MOVE_NEXT;
         GetTriangleCenter(g_WorldTrackPositions[index], &position);
-        WmSetActiveEntityPos(&position);
+        WorldSetActiveEntityPos(&position);
         break;
     case TRACK_EVENT_CHOCOBO:
         g_WorldTrackPositions[index] = g_WorldTrack < g_WorldTrackEnd ? g_WorldTrack : g_WorldTrackEnd;
-        WmSetActiveEntityWithModelId(MODEL_WILD_CHOCOBO);
+        WorldSetActiveEntityWithModelId(MODEL_WILD_CHOCOBO);
         GetTriangleCenter(g_WorldTrackPositions[index], &position);
-        WmSetActiveEntityPos(&position);
+        WorldSetActiveEntityPos(&position);
         g_WorldTrackMoves[index] = MOVE_PLACE | MOVE_FORWARD | MOVE_NEXT;
         break;
     }
@@ -485,7 +485,7 @@ void WorldTrackStart(s32 event) {
                                               : MODEL_MEMBERS + CHAR_CAITSITH)
 
 void WorldTrackArrive(s32 index) {
-    WmSetActiveEntityWithModelId(GET_TRACK_MODEL(index));
+    WorldSetActiveEntityWithModelId(GET_TRACK_MODEL(index));
     switch (g_WorldTrackEvent) {
     case TRACK_EVENT_CHOCOBO:
         WorldActiveActorFree();
@@ -493,10 +493,10 @@ void WorldTrackArrive(s32 index) {
         break;
     case TRACK_EVENT_ARRIVES:
         if (WorldActorHasRider()) {
-            WmSetActiveEntityAsPcEntity();
+            WorldSetActiveEntityAsPcEntity();
             WorldPlayerStartLeaving();
         } else {
-            WorldActorStartScript(WmGetModelIdFromActiveEntity(), FUNCTION_LEFT);
+            WorldActorStartScript(WorldGetModelIdFromActiveEntity(), FUNCTION_LEFT);
         }
         break;
     case TRACK_EVENT_LEAVES:
@@ -518,12 +518,12 @@ void WorldTrackMoveActors(void) {
         if (!g_WorldTrackMoves[i]) {
             continue;
         }
-        WmSetActiveEntityWithModelId(GET_TRACK_MODEL(i));
-        WmGetPosFromActiveEntity(&position);
+        WorldSetActiveEntityWithModelId(GET_TRACK_MODEL(i));
+        WorldGetPosFromActiveEntity(&position);
         if (g_WorldTrackMoves[i] & MOVE_PLACE) {
             if (position.vx == 0 && position.vz == 0) {
                 GetTriangleCenter(g_WorldTrackPositions[i], &position);
-                WmSetActiveEntityPos(&position);
+                WorldSetActiveEntityPos(&position);
             } else {
                 g_WorldTrackMoves[i] += MOVE_WALK - MOVE_PLACE;
             }
@@ -537,14 +537,14 @@ void WorldTrackMoveActors(void) {
                     g_WorldTrackTargets[i].vx = (next.vx + g_WorldTrackTargets[i].vx) >> 1;
                     g_WorldTrackTargets[i].vz = (next.vz + g_WorldTrackTargets[i].vz) >> 1;
                 }
-                g_WorldTrackDirections[i] = WmGetRotBetweenPoints(&position, &g_WorldTrackTargets[i]);
+                g_WorldTrackDirections[i] = WorldGetRotBetweenPoints(&position, &g_WorldTrackTargets[i]);
                 g_WorldTrackDistances[i] = 0x7FFF;
             }
             step.vx = step.vy = 0;
             step.vz = WALK_SPEED;
-            WmSetActiveEntityDirectionAndRot(g_WorldTrackDirections[i]);
-            WmRotateVectorByYAngle(&step, g_WorldTrackDirections[i]);
-            WmMoveActiveEntity(step.vx, step.vz);
+            WorldSetActiveEntityDirectionAndRot(g_WorldTrackDirections[i]);
+            WorldRotateVectorByYAngle(&step, g_WorldTrackDirections[i]);
+            WorldMoveActiveEntity(step.vx, step.vz);
             distance =
                 DISTANCE(position.vx, g_WorldTrackTargets[i].vx) + DISTANCE(position.vz, g_WorldTrackTargets[i].vz);
             if (g_WorldTrackDistances[i] < distance) {
@@ -561,7 +561,7 @@ void WorldTrackMoveActors(void) {
             if (!g_WorldTrackMoves[i]) {
                 WorldTrackArrive(i);
                 if (g_WorldTrackEvent == TRACK_EVENT_LEAVES &&
-                    (i == 2 || (i == 1 && !WmSetActiveEntityWithModelId(MODEL_SECOND_CHOCOBO)))) {
+                    (i == 2 || (i == 1 && !WorldSetActiveEntityWithModelId(MODEL_SECOND_CHOCOBO)))) {
                     WorldSetControlMode(CONTROL_PLAYER);
                     WorldSetInputOn(1, INPUT_OFF_TRACK);
                 }

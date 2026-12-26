@@ -12,5 +12,5 @@ g_cDb = 0x80150E0C;
 g_BattleModels = 0x80150F2C;
 g_BattleEffectCount = 0x801616C8;
 g_BattleEffectSlots = 0x80161FBC;
-refrec_ring_desc = 0x801B0C00;
-refrec_base_fade = 0x801B0C14;
+g_RefrecRingDesc = 0x801B0C00;
+g_RefrecBaseFade = 0x801B0C14;

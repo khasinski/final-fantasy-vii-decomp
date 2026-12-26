@@ -71,8 +71,8 @@ Textures, models and animations are not in the repository. `configs/<VERSION>/as
 extracts them to `assets/`, and the C has
 
 ```c
-u_long fire_texture[] = {
-#include "magic_fire/fire_texture.inc"
+u_long g_FireTexture[] = {
+#include "magic_fire/g_FireTexture.inc"
 };
 ```
 
@@ -335,7 +335,7 @@ on the SSH host named in `PERMUTE_HOST`. Each run has a private temporary direct
 
 The game has its own character set. `_S("ポーション")` is a string in it, with the `0xFF` at the end; `_SL(n,
 "…")` fills up to `n` bytes with zeros and `_SF(n, "…")` with `0xFF`. `tools/str.c` replaces them before the compiler
-sees the file, and has the character table: `shiftJis_table` in the `savemenu` overlay lists the characters of
+sees the file, and has the character table: `g_ShiftJisTable` in the `savemenu` overlay lists the characters of
 the font in order. Other Japanese strings are plain Shift-JIS for the compiler; the sources are UTF-8.
 
 ## Compiler

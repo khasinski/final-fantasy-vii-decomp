@@ -34,7 +34,7 @@ typedef struct WorldChunk {
 
 #define CHUNK_POSITION(chunk) (*(s32*)&(chunk)->x) // x and z in one word, also of a WorldStoredTriangle
 
-s32 WmIsTerrainPassableByModel(s32 ground, u8 model);
+s32 WorldIsTerrainPassableByModel(s32 ground, u8 model);
 s32 WorldFindTriangle(WorldChunk* chunk, SVECTOR* position, WorldStoredTriangle* last, s16* height,
                       WorldTriangle** triangle, s16* ground, u8 model);
 

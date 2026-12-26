@@ -9,62 +9,62 @@
 // Choco/Mog (チョコモグ), the chocobo-and-moogle summon.
 
 typedef struct {
-    s16 StartFrame;
-    s16 AnimationFrame;
-    SVECTOR Pos;
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
     union {
-        SVECTOR Velocity; // dust, smoke
+        SVECTOR velocity; // dust, smoke
         struct {
             s16 pad0;
-            s16 Angle;
+            s16 angle;
         } stars;
         struct {
-            s16* Script;
-            MATRIX* SceneMatrix;
+            s16* script;
+            MATRIX* sceneMatrix;
         } camera;
     } u;
-    s16 Scale; // the camera effect keeps the caster index here
+    s16 scale; // the camera effect keeps the caster index here
     char pad1[0xA];
 } Choco0Data;
 
 typedef struct {
-    s16 Opcode;
-    s16 FramesLeft;
+    s16 opcode;
+    s16 framesLeft;
     union {
         struct {
-            s32 Distance; // to the other path
-            s32 DistanceStep;
+            s32 distance; // to the other path
+            s32 distanceStep;
         } dolly;
         struct {
-            s32 Progress; // 0 to 0x1000
-            s32 ProgressStep;
+            s32 progress; // 0 to 0x1000
+            s32 progressStep;
         } ease;
     } u;
-    s16 ActorIndex;
-    s16 PartIndex;
-    SVECTOR Pos;
-    SVECTOR StartPos; // the acceleration for CAM_OP_ACCEL_TO
-    SVECTOR Step;     // the whole displacement for CAM_OP_EASE_TO
+    s16 actorIndex;
+    s16 partIndex;
+    SVECTOR pos;
+    SVECTOR startPos; // the acceleration for CAM_OP_ACCEL_TO
+    SVECTOR step;     // the whole displacement for CAM_OP_EASE_TO
 } Choco0CameraPath;
 
 extern Choco0Data g_BattleEffectSlots[];
 extern SVECTOR g_BattleCameraTarget;
 
-extern Choco0CameraPath choco0_camera_eye_path;
-extern Choco0CameraPath choco0_camera_target_path;
-extern Choco0CameraPath* choco0_camera_path_cur;
-extern Choco0CameraPath* choco0_camera_path_other;
-extern MATRIX choco0_scene_matrix;
-extern MATRIX choco0_view_matrix;
-extern s32 choco0_target_mask;
-extern s16 choco0_camera_script_vars[2];
+extern Choco0CameraPath g_Choco0CameraEyePath;
+extern Choco0CameraPath g_Choco0CameraTargetPath;
+extern Choco0CameraPath* g_Choco0CameraPathCur;
+extern Choco0CameraPath* g_Choco0CameraPathOther;
+extern MATRIX g_Choco0SceneMatrix;
+extern MATRIX g_Choco0ViewMatrix;
+extern s32 g_Choco0TargetMask;
+extern s16 g_Choco0CameraScriptVars[2];
 
 static void Choco0MainSetup(s32 targetMask, s32 callbackArg);
 
-u_long choco0_texture[] = {
-#include "magic_choco0/choco0_texture.inc"
+u_long g_Choco0Texture[] = {
+#include "magic_choco0/g_Choco0Texture.inc"
 };
-u_long choco0_puff_anims[17][8] = {
+u_long g_Choco0PuffAnims[17][8] = {
     {0x2023, 1, 0x00010000, 0x00000200, 0xFFE0FFE0, 0x00000000, 0x7808002C, 0x3F403F40},
     {0x2023, 1, 0x00010000, 0x00000200, 0xFFE0FFE0, 0x00000040, 0x7848002C, 0x3F403F40},
     {0x2023, 1, 0x00010000, 0x00000200, 0xFFE0FFE0, 0x00000080, 0x7888002C, 0x3F403F40},
@@ -83,18 +83,18 @@ u_long choco0_puff_anims[17][8] = {
     {0x2023, 1, 0x00010000, 0x00000200, 0xFFE0FFE0, 0x00C000C0, 0x7BC8002C, 0x3E3F3F40},
     {0x2023, 1, 0x00010000, 0x00000200, 0xFFF0FFF0, 0x00C00000, 0x7C08002D, 0x1F201F20},
 };
-SpriteAnim* choco0_puff_frames[16] = {
-    (SpriteAnim*)choco0_puff_anims[0], (SpriteAnim*)choco0_puff_anims[1],
-    (SpriteAnim*)choco0_puff_anims[2], (SpriteAnim*)choco0_puff_anims[3],
-    (SpriteAnim*)choco0_puff_anims[4], (SpriteAnim*)choco0_puff_anims[5],
-    (SpriteAnim*)choco0_puff_anims[6], (SpriteAnim*)choco0_puff_anims[7],
-    (SpriteAnim*)choco0_puff_anims[8], (SpriteAnim*)choco0_puff_anims[9],
-    (SpriteAnim*)choco0_puff_anims[10], (SpriteAnim*)choco0_puff_anims[11],
-    (SpriteAnim*)choco0_puff_anims[12], (SpriteAnim*)choco0_puff_anims[13],
-    (SpriteAnim*)choco0_puff_anims[14], (SpriteAnim*)choco0_puff_anims[15],
+SpriteAnim* g_Choco0PuffFrames[16] = {
+    (SpriteAnim*)g_Choco0PuffAnims[0], (SpriteAnim*)g_Choco0PuffAnims[1],
+    (SpriteAnim*)g_Choco0PuffAnims[2], (SpriteAnim*)g_Choco0PuffAnims[3],
+    (SpriteAnim*)g_Choco0PuffAnims[4], (SpriteAnim*)g_Choco0PuffAnims[5],
+    (SpriteAnim*)g_Choco0PuffAnims[6], (SpriteAnim*)g_Choco0PuffAnims[7],
+    (SpriteAnim*)g_Choco0PuffAnims[8], (SpriteAnim*)g_Choco0PuffAnims[9],
+    (SpriteAnim*)g_Choco0PuffAnims[10], (SpriteAnim*)g_Choco0PuffAnims[11],
+    (SpriteAnim*)g_Choco0PuffAnims[12], (SpriteAnim*)g_Choco0PuffAnims[13],
+    (SpriteAnim*)g_Choco0PuffAnims[14], (SpriteAnim*)g_Choco0PuffAnims[15],
 };
-// 8-frame swirl eye animation (reached via &choco0_puff_frames[16] below).
-u_long choco0_swirl_eye_anim[50] = {
+// 8-frame swirl eye animation (reached via &g_Choco0PuffFrames[16] below).
+u_long g_Choco0SwirlEyeAnim[50] = {
     0x2023, 8,
     0x00010000, 0x00000000, 0xFFE0FFE0, 0x00800000, 0x7D48002F, 0x40404040,
     0x00010000, 0x00000000, 0xFFE0FFE0, 0x00800040, 0x7D48002F, 0x40404040,
@@ -105,12 +105,12 @@ u_long choco0_swirl_eye_anim[50] = {
     0x00010000, 0x00000200, 0xFFE0FFE0, 0x00C00080, 0x7D48002F, 0x3F404040,
     0x00010000, 0x00000200, 0xFFE0FFE0, 0x00C000C0, 0x7D48002F, 0x3F403F40,
 };
-u_long choco0_model[] = {
-#include "magic_choco0/choco0_model.inc"
+u_long g_Choco0Model[] = {
+#include "magic_choco0/g_Choco0Model.inc"
 };
-SVECTOR choco0_scene_rot = {0, 0, 0, 0};
-SVECTOR choco0_model_pos = {0, 0, -15000, 0};
-s16 choco0_camera_script_a[80] = {
+SVECTOR g_Choco0SceneRot = {0, 0, 0, 0};
+SVECTOR g_Choco0ModelPos = {0, 0, -15000, 0};
+s16 g_Choco0CameraScriptA[80] = {
     CAM_SET_POS(CAM_TARGET, 0, 0, -15000),
     CAM_SET_POS(CAM_EYE, 0, -500, 5000),
     CAM_HOLD(CAM_TARGET, 24),
@@ -140,7 +140,7 @@ s16 choco0_camera_script_a[80] = {
     CAM_END,
     0,
 };
-s16 choco0_camera_script_b[74] = {
+s16 g_Choco0CameraScriptB[74] = {
     CAM_SET_POS(CAM_TARGET, 0, 0, -15000),
     CAM_SET_POS(CAM_EYE, 0, -1000, 5000),
     CAM_HOLD(CAM_TARGET, 24),
@@ -168,15 +168,15 @@ s16 choco0_camera_script_b[74] = {
     CAM_HOLD(CAM_EYE, 15),
     CAM_END,
 };
-MATRIX choco0_sprite_matrix = {
+MATRIX g_Choco0SpriteMatrix = {
     {
         {0},
     },
     {0},
 };
-SpriteRenderDesc choco0_dust_desc = {0, {128, 128, 128, 46}, 0, 0};
-BattleSpriteDesc choco0_screen_quad = {-128, -96, 0, 0, 255, 191, 128, 128, 128, 44, 141, 16368};
-MATRIX choco0_screen_matrix = {
+SpriteRenderDesc g_Choco0DustDesc = {0, {128, 128, 128, 46}, 0, 0};
+BattleSpriteDesc g_Choco0ScreenQuad = {-128, -96, 0, 0, 255, 191, 128, 128, 128, 44, 141, 16368};
+MATRIX g_Choco0ScreenMatrix = {
     {
         {4096},
         {0, 4096},
@@ -184,13 +184,13 @@ MATRIX choco0_screen_matrix = {
     },
     {0},
 };
-VECTOR* choco0_scratch_vec = (void*)0x1F800000;
-SpriteRenderDesc choco0_star_desc = {&choco0_texture[33080], {128, 128, 128, 44}, 0, 0};
-SVECTOR* choco0_scratch_svec = (void*)0x1F800000;
-SpriteRenderDesc choco0_smoke_desc = {0, {128, 128, 128, 46}, 0, 0};
-SVECTOR choco0_left_eye_offset = {-50, 80, -90, 0};
-SVECTOR choco0_right_eye_offset = {50, 80, -90, 0};
-MATRIX choco0_left_eye_matrix = {
+VECTOR* g_Choco0ScratchVec = (void*)0x1F800000;
+SpriteRenderDesc g_Choco0StarDesc = {&g_Choco0Texture[33080], {128, 128, 128, 44}, 0, 0};
+SVECTOR* g_Choco0ScratchSvec = (void*)0x1F800000;
+SpriteRenderDesc g_Choco0SmokeDesc = {0, {128, 128, 128, 46}, 0, 0};
+SVECTOR g_Choco0LeftEyeOffset = {-50, 80, -90, 0};
+SVECTOR g_Choco0RightEyeOffset = {50, 80, -90, 0};
+MATRIX g_Choco0LeftEyeMatrix = {
     {
         {512},
         {0, 512},
@@ -198,7 +198,7 @@ MATRIX choco0_left_eye_matrix = {
     },
     {0},
 };
-MATRIX choco0_right_eye_matrix = {
+MATRIX g_Choco0RightEyeMatrix = {
     {
         {512},
         {0, 512},
@@ -206,13 +206,13 @@ MATRIX choco0_right_eye_matrix = {
     },
     {0},
 };
-// &choco0_puff_frames[16] is choco0_swirl_eye_anim; keeping this expression preserves the relocation symbol.
-SpriteRenderDesc choco0_swirl_eye_desc = {&choco0_puff_frames[16], {128, 128, 128, 44}, 0, 0};
-RECT choco0_clear_rect = {960, 0, 32, 64};
+// &g_Choco0PuffFrames[16] is g_Choco0SwirlEyeAnim; keeping this expression preserves the relocation symbol.
+SpriteRenderDesc g_Choco0SwirlEyeDesc = {&g_Choco0PuffFrames[16], {128, 128, 128, 44}, 0, 0};
+RECT g_Choco0ClearRect = {960, 0, 32, 64};
 
 EffectModel* MAGIC_Choco0(s32 targetMask, s32 callbackArg) {
     Choco0MainSetup(targetMask, callbackArg);
-    return (EffectModel*)choco0_model;
+    return (EffectModel*)g_Choco0Model;
 }
 
 static s32 Choco0ReadScriptValue(s16** script) {
@@ -223,7 +223,7 @@ static s32 Choco0ReadScriptValue(s16** script) {
     *script = cursor + 1;
     word = *cursor;
     if (word < 0) {
-        word = choco0_camera_script_vars[-word - 1];
+        word = g_Choco0CameraScriptVars[-word - 1];
     }
     return word;
 }
@@ -244,211 +244,211 @@ static void Choco0UpdateCamera(void) {
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     delta = (SVECTOR*)getScratchAddr(0);
     if (g_BattlePaused == 0) {
-        if (effect->AnimationFrame == 0) {
-            choco0_camera_eye_path.ActorIndex = -1;
-            choco0_camera_target_path.ActorIndex = -1;
-            choco0_camera_eye_path.FramesLeft = 0;
-            choco0_camera_target_path.FramesLeft = 0;
-            effect->AnimationFrame = 1;
+        if (effect->frame == 0) {
+            g_Choco0CameraEyePath.actorIndex = -1;
+            g_Choco0CameraTargetPath.actorIndex = -1;
+            g_Choco0CameraEyePath.framesLeft = 0;
+            g_Choco0CameraTargetPath.framesLeft = 0;
+            effect->frame = 1;
         }
-        while (choco0_camera_eye_path.FramesLeft == 0 || choco0_camera_target_path.FramesLeft == 0) {
-            command = *effect->u.camera.Script++;
+        while (g_Choco0CameraEyePath.framesLeft == 0 || g_Choco0CameraTargetPath.framesLeft == 0) {
+            command = *effect->u.camera.script++;
             if (command & CAM_EYE) {
-                choco0_camera_path_cur = &choco0_camera_eye_path;
-                choco0_camera_path_other = &choco0_camera_target_path;
+                g_Choco0CameraPathCur = &g_Choco0CameraEyePath;
+                g_Choco0CameraPathOther = &g_Choco0CameraTargetPath;
             } else {
-                choco0_camera_path_cur = &choco0_camera_target_path;
-                choco0_camera_path_other = &choco0_camera_eye_path;
+                g_Choco0CameraPathCur = &g_Choco0CameraTargetPath;
+                g_Choco0CameraPathOther = &g_Choco0CameraEyePath;
             }
-            choco0_camera_path_cur->Opcode = command & ~(CAM_EYE | CAM_TARGET);
-            switch (choco0_camera_path_cur->Opcode) {
+            g_Choco0CameraPathCur->opcode = command & ~(CAM_EYE | CAM_TARGET);
+            switch (g_Choco0CameraPathCur->opcode) {
             case CAM_OP_HOLD:
-                choco0_camera_path_cur->FramesLeft = Choco0ReadScriptValue(&effect->u.camera.Script);
+                g_Choco0CameraPathCur->framesLeft = Choco0ReadScriptValue(&effect->u.camera.script);
                 break;
             case CAM_OP_SET_POS:
-                choco0_camera_path_cur->Pos.vx = *effect->u.camera.Script++;
-                choco0_camera_path_cur->Pos.vy = *effect->u.camera.Script++;
-                choco0_camera_path_cur->Pos.vz = *effect->u.camera.Script++;
+                g_Choco0CameraPathCur->pos.vx = *effect->u.camera.script++;
+                g_Choco0CameraPathCur->pos.vy = *effect->u.camera.script++;
+                g_Choco0CameraPathCur->pos.vz = *effect->u.camera.script++;
                 break;
             case CAM_OP_MOVE_TO:
-                choco0_camera_path_cur->FramesLeft = Choco0ReadScriptValue(&effect->u.camera.Script);
-                choco0_camera_path_cur->Step.vx =
-                    (*effect->u.camera.Script++ - choco0_camera_path_cur->Pos.vx) / choco0_camera_path_cur->FramesLeft;
-                choco0_camera_path_cur->Step.vy =
-                    (*effect->u.camera.Script++ - choco0_camera_path_cur->Pos.vy) / choco0_camera_path_cur->FramesLeft;
-                choco0_camera_path_cur->Step.vz =
-                    (*effect->u.camera.Script++ - choco0_camera_path_cur->Pos.vz) / choco0_camera_path_cur->FramesLeft;
+                g_Choco0CameraPathCur->framesLeft = Choco0ReadScriptValue(&effect->u.camera.script);
+                g_Choco0CameraPathCur->step.vx =
+                    (*effect->u.camera.script++ - g_Choco0CameraPathCur->pos.vx) / g_Choco0CameraPathCur->framesLeft;
+                g_Choco0CameraPathCur->step.vy =
+                    (*effect->u.camera.script++ - g_Choco0CameraPathCur->pos.vy) / g_Choco0CameraPathCur->framesLeft;
+                g_Choco0CameraPathCur->step.vz =
+                    (*effect->u.camera.script++ - g_Choco0CameraPathCur->pos.vz) / g_Choco0CameraPathCur->framesLeft;
                 break;
             case CAM_OP_DOLLY_TO:
-                delta->vx = choco0_camera_path_other->Pos.vx - choco0_camera_path_cur->Pos.vx;
-                delta->vy = choco0_camera_path_other->Pos.vy - choco0_camera_path_cur->Pos.vy;
-                delta->vz = choco0_camera_path_other->Pos.vz - choco0_camera_path_cur->Pos.vz;
-                choco0_camera_path_cur->u.dolly.Distance =
+                delta->vx = g_Choco0CameraPathOther->pos.vx - g_Choco0CameraPathCur->pos.vx;
+                delta->vy = g_Choco0CameraPathOther->pos.vy - g_Choco0CameraPathCur->pos.vy;
+                delta->vz = g_Choco0CameraPathOther->pos.vz - g_Choco0CameraPathCur->pos.vz;
+                g_Choco0CameraPathCur->u.dolly.distance =
                     SquareRoot0(delta->vx * delta->vx + delta->vy * delta->vy + delta->vz * delta->vz);
-                choco0_camera_path_cur->StartPos = choco0_camera_path_cur->Pos;
-                choco0_camera_path_cur->FramesLeft = Choco0ReadScriptValue(&effect->u.camera.Script);
-                delta->vx = *effect->u.camera.Script++;
-                delta->vy = *effect->u.camera.Script++;
-                delta->vz = *effect->u.camera.Script++;
-                choco0_camera_path_cur->Step.vx =
-                    (delta->vx - choco0_camera_path_cur->Pos.vx) / choco0_camera_path_cur->FramesLeft;
-                choco0_camera_path_cur->Step.vy =
-                    (delta->vy - choco0_camera_path_cur->Pos.vy) / choco0_camera_path_cur->FramesLeft;
-                choco0_camera_path_cur->Step.vz =
-                    (delta->vz - choco0_camera_path_cur->Pos.vz) / choco0_camera_path_cur->FramesLeft;
-                if (choco0_camera_path_other->Opcode == CAM_OP_MOVE_TO) {
-                    otherEnd->vx = choco0_camera_path_other->Pos.vx +
-                                   choco0_camera_path_other->Step.vx * choco0_camera_path_other->FramesLeft;
-                    otherEnd->vy = choco0_camera_path_other->Pos.vy +
-                                   choco0_camera_path_other->Step.vy * choco0_camera_path_other->FramesLeft;
-                    otherEnd->vz = choco0_camera_path_other->Pos.vz +
-                                   choco0_camera_path_other->Step.vz * choco0_camera_path_other->FramesLeft;
+                g_Choco0CameraPathCur->startPos = g_Choco0CameraPathCur->pos;
+                g_Choco0CameraPathCur->framesLeft = Choco0ReadScriptValue(&effect->u.camera.script);
+                delta->vx = *effect->u.camera.script++;
+                delta->vy = *effect->u.camera.script++;
+                delta->vz = *effect->u.camera.script++;
+                g_Choco0CameraPathCur->step.vx =
+                    (delta->vx - g_Choco0CameraPathCur->pos.vx) / g_Choco0CameraPathCur->framesLeft;
+                g_Choco0CameraPathCur->step.vy =
+                    (delta->vy - g_Choco0CameraPathCur->pos.vy) / g_Choco0CameraPathCur->framesLeft;
+                g_Choco0CameraPathCur->step.vz =
+                    (delta->vz - g_Choco0CameraPathCur->pos.vz) / g_Choco0CameraPathCur->framesLeft;
+                if (g_Choco0CameraPathOther->opcode == CAM_OP_MOVE_TO) {
+                    otherEnd->vx = g_Choco0CameraPathOther->pos.vx +
+                                   g_Choco0CameraPathOther->step.vx * g_Choco0CameraPathOther->framesLeft;
+                    otherEnd->vy = g_Choco0CameraPathOther->pos.vy +
+                                   g_Choco0CameraPathOther->step.vy * g_Choco0CameraPathOther->framesLeft;
+                    otherEnd->vz = g_Choco0CameraPathOther->pos.vz +
+                                   g_Choco0CameraPathOther->step.vz * g_Choco0CameraPathOther->framesLeft;
                 } else {
-                    otherEnd->vx = choco0_camera_path_other->Pos.vx;
-                    otherEnd->vy = choco0_camera_path_other->Pos.vy;
-                    otherEnd->vz = choco0_camera_path_other->Pos.vz;
+                    otherEnd->vx = g_Choco0CameraPathOther->pos.vx;
+                    otherEnd->vy = g_Choco0CameraPathOther->pos.vy;
+                    otherEnd->vz = g_Choco0CameraPathOther->pos.vz;
                 }
                 delta->vx -= otherEnd->vx;
                 delta->vy -= otherEnd->vy;
                 delta->vz -= otherEnd->vz;
-                choco0_camera_path_cur->u.dolly.DistanceStep =
+                g_Choco0CameraPathCur->u.dolly.distanceStep =
                     (SquareRoot0(delta->vx * delta->vx + delta->vy * delta->vy + delta->vz * delta->vz) -
-                     choco0_camera_path_cur->u.dolly.Distance) /
-                    choco0_camera_path_cur->FramesLeft;
+                     g_Choco0CameraPathCur->u.dolly.distance) /
+                    g_Choco0CameraPathCur->framesLeft;
                 break;
             case CAM_OP_ACCEL_TO:
-                choco0_camera_path_cur->FramesLeft = Choco0ReadScriptValue(&effect->u.camera.Script);
-                delta->vx = *effect->u.camera.Script++ - choco0_camera_path_cur->Pos.vx;
-                delta->vy = *effect->u.camera.Script++ - choco0_camera_path_cur->Pos.vy;
-                delta->vz = *effect->u.camera.Script++ - choco0_camera_path_cur->Pos.vz;
-                choco0_camera_path_cur->StartPos.vx =
-                    ((delta->vx - choco0_camera_path_cur->Step.vx * choco0_camera_path_cur->FramesLeft) * 2) /
-                    (choco0_camera_path_cur->FramesLeft * choco0_camera_path_cur->FramesLeft);
-                choco0_camera_path_cur->StartPos.vy =
-                    ((delta->vy - choco0_camera_path_cur->Step.vy * choco0_camera_path_cur->FramesLeft) * 2) /
-                    (choco0_camera_path_cur->FramesLeft * choco0_camera_path_cur->FramesLeft);
-                choco0_camera_path_cur->StartPos.vz =
-                    ((delta->vz - choco0_camera_path_cur->Step.vz * choco0_camera_path_cur->FramesLeft) * 2) /
-                    (choco0_camera_path_cur->FramesLeft * choco0_camera_path_cur->FramesLeft);
+                g_Choco0CameraPathCur->framesLeft = Choco0ReadScriptValue(&effect->u.camera.script);
+                delta->vx = *effect->u.camera.script++ - g_Choco0CameraPathCur->pos.vx;
+                delta->vy = *effect->u.camera.script++ - g_Choco0CameraPathCur->pos.vy;
+                delta->vz = *effect->u.camera.script++ - g_Choco0CameraPathCur->pos.vz;
+                g_Choco0CameraPathCur->startPos.vx =
+                    ((delta->vx - g_Choco0CameraPathCur->step.vx * g_Choco0CameraPathCur->framesLeft) * 2) /
+                    (g_Choco0CameraPathCur->framesLeft * g_Choco0CameraPathCur->framesLeft);
+                g_Choco0CameraPathCur->startPos.vy =
+                    ((delta->vy - g_Choco0CameraPathCur->step.vy * g_Choco0CameraPathCur->framesLeft) * 2) /
+                    (g_Choco0CameraPathCur->framesLeft * g_Choco0CameraPathCur->framesLeft);
+                g_Choco0CameraPathCur->startPos.vz =
+                    ((delta->vz - g_Choco0CameraPathCur->step.vz * g_Choco0CameraPathCur->framesLeft) * 2) /
+                    (g_Choco0CameraPathCur->framesLeft * g_Choco0CameraPathCur->framesLeft);
                 break;
             case CAM_OP_EASE_TO:
-                choco0_camera_path_cur->FramesLeft = Choco0ReadScriptValue(&effect->u.camera.Script);
-                choco0_camera_path_cur->u.ease.Progress = 0;
-                choco0_camera_path_cur->StartPos.vx = choco0_camera_path_cur->Pos.vx;
-                choco0_camera_path_cur->StartPos.vy = choco0_camera_path_cur->Pos.vy;
-                choco0_camera_path_cur->StartPos.vz = choco0_camera_path_cur->Pos.vz;
-                choco0_camera_path_cur->u.ease.ProgressStep = 0x1000 / choco0_camera_path_cur->FramesLeft;
-                choco0_camera_path_cur->Step.vx = *effect->u.camera.Script++ - choco0_camera_path_cur->Pos.vx;
-                choco0_camera_path_cur->Step.vy = *effect->u.camera.Script++ - choco0_camera_path_cur->Pos.vy;
-                choco0_camera_path_cur->Step.vz = *effect->u.camera.Script++ - choco0_camera_path_cur->Pos.vz;
+                g_Choco0CameraPathCur->framesLeft = Choco0ReadScriptValue(&effect->u.camera.script);
+                g_Choco0CameraPathCur->u.ease.progress = 0;
+                g_Choco0CameraPathCur->startPos.vx = g_Choco0CameraPathCur->pos.vx;
+                g_Choco0CameraPathCur->startPos.vy = g_Choco0CameraPathCur->pos.vy;
+                g_Choco0CameraPathCur->startPos.vz = g_Choco0CameraPathCur->pos.vz;
+                g_Choco0CameraPathCur->u.ease.progressStep = 0x1000 / g_Choco0CameraPathCur->framesLeft;
+                g_Choco0CameraPathCur->step.vx = *effect->u.camera.script++ - g_Choco0CameraPathCur->pos.vx;
+                g_Choco0CameraPathCur->step.vy = *effect->u.camera.script++ - g_Choco0CameraPathCur->pos.vy;
+                g_Choco0CameraPathCur->step.vz = *effect->u.camera.script++ - g_Choco0CameraPathCur->pos.vz;
                 break;
             case CAM_OP_ATTACH:
-                choco0_camera_path_cur->ActorIndex = *effect->u.camera.Script++;
-                if (choco0_camera_path_cur->ActorIndex == 0) {
-                    choco0_camera_path_cur->ActorIndex = effect->Scale;
+                g_Choco0CameraPathCur->actorIndex = *effect->u.camera.script++;
+                if (g_Choco0CameraPathCur->actorIndex == 0) {
+                    g_Choco0CameraPathCur->actorIndex = effect->scale;
                 }
-                choco0_camera_path_cur->PartIndex = *effect->u.camera.Script++;
+                g_Choco0CameraPathCur->partIndex = *effect->u.camera.script++;
                 break;
             case CAM_OP_DETACH:
-                choco0_camera_path_cur->ActorIndex = -1;
+                g_Choco0CameraPathCur->actorIndex = -1;
                 break;
             default:
-                effect->StartFrame = EFFECT_DONE;
+                effect->startFrame = EFFECT_DONE;
                 return;
             }
         }
-        choco0_camera_path_cur = &choco0_camera_eye_path;
-        choco0_camera_path_other = &choco0_camera_target_path;
+        g_Choco0CameraPathCur = &g_Choco0CameraEyePath;
+        g_Choco0CameraPathOther = &g_Choco0CameraTargetPath;
         for (i = 0; i < 2; i++) {
-            switch (choco0_camera_path_cur->Opcode) {
+            switch (g_Choco0CameraPathCur->opcode) {
             case CAM_OP_HOLD:
             case CAM_OP_SET_POS:
                 break;
             case CAM_OP_ACCEL_TO:
-                choco0_camera_path_cur->Step.vx += choco0_camera_path_cur->StartPos.vx;
-                choco0_camera_path_cur->Step.vy += choco0_camera_path_cur->StartPos.vy;
-                choco0_camera_path_cur->Step.vz += choco0_camera_path_cur->StartPos.vz;
+                g_Choco0CameraPathCur->step.vx += g_Choco0CameraPathCur->startPos.vx;
+                g_Choco0CameraPathCur->step.vy += g_Choco0CameraPathCur->startPos.vy;
+                g_Choco0CameraPathCur->step.vz += g_Choco0CameraPathCur->startPos.vz;
             case CAM_OP_MOVE_TO:
-                choco0_camera_path_cur->Pos.vx += choco0_camera_path_cur->Step.vx;
-                choco0_camera_path_cur->Pos.vy += choco0_camera_path_cur->Step.vy;
-                choco0_camera_path_cur->Pos.vz += choco0_camera_path_cur->Step.vz;
+                g_Choco0CameraPathCur->pos.vx += g_Choco0CameraPathCur->step.vx;
+                g_Choco0CameraPathCur->pos.vy += g_Choco0CameraPathCur->step.vy;
+                g_Choco0CameraPathCur->pos.vz += g_Choco0CameraPathCur->step.vz;
                 break;
             case CAM_OP_DOLLY_TO:
-                choco0_camera_path_cur->StartPos.vx += choco0_camera_path_cur->Step.vx;
-                choco0_camera_path_cur->StartPos.vy += choco0_camera_path_cur->Step.vy;
-                choco0_camera_path_cur->StartPos.vz += choco0_camera_path_cur->Step.vz;
-                choco0_camera_path_cur->u.dolly.Distance += choco0_camera_path_cur->u.dolly.DistanceStep;
-                worldPos->vx = choco0_camera_path_other->Pos.vx - choco0_camera_path_cur->StartPos.vx;
-                worldPos->vy = choco0_camera_path_other->Pos.vy - choco0_camera_path_cur->StartPos.vy;
-                worldPos->vz = choco0_camera_path_other->Pos.vz - choco0_camera_path_cur->StartPos.vz;
+                g_Choco0CameraPathCur->startPos.vx += g_Choco0CameraPathCur->step.vx;
+                g_Choco0CameraPathCur->startPos.vy += g_Choco0CameraPathCur->step.vy;
+                g_Choco0CameraPathCur->startPos.vz += g_Choco0CameraPathCur->step.vz;
+                g_Choco0CameraPathCur->u.dolly.distance += g_Choco0CameraPathCur->u.dolly.distanceStep;
+                worldPos->vx = g_Choco0CameraPathOther->pos.vx - g_Choco0CameraPathCur->startPos.vx;
+                worldPos->vy = g_Choco0CameraPathOther->pos.vy - g_Choco0CameraPathCur->startPos.vy;
+                worldPos->vz = g_Choco0CameraPathOther->pos.vz - g_Choco0CameraPathCur->startPos.vz;
                 VectorNormalS(worldPos, delta);
-                choco0_camera_path_cur->Pos.vx =
-                    choco0_camera_path_other->Pos.vx - ((delta->vx * choco0_camera_path_cur->u.dolly.Distance) >> 12);
-                choco0_camera_path_cur->Pos.vy =
-                    choco0_camera_path_other->Pos.vy - ((delta->vy * choco0_camera_path_cur->u.dolly.Distance) >> 12);
-                choco0_camera_path_cur->Pos.vz =
-                    choco0_camera_path_other->Pos.vz - ((delta->vz * choco0_camera_path_cur->u.dolly.Distance) >> 12);
+                g_Choco0CameraPathCur->pos.vx =
+                    g_Choco0CameraPathOther->pos.vx - ((delta->vx * g_Choco0CameraPathCur->u.dolly.distance) >> 12);
+                g_Choco0CameraPathCur->pos.vy =
+                    g_Choco0CameraPathOther->pos.vy - ((delta->vy * g_Choco0CameraPathCur->u.dolly.distance) >> 12);
+                g_Choco0CameraPathCur->pos.vz =
+                    g_Choco0CameraPathOther->pos.vz - ((delta->vz * g_Choco0CameraPathCur->u.dolly.distance) >> 12);
                 break;
             case CAM_OP_EASE_TO:
-                t = choco0_camera_path_cur->u.ease.Progress += choco0_camera_path_cur->u.ease.ProgressStep;
+                t = g_Choco0CameraPathCur->u.ease.progress += g_Choco0CameraPathCur->u.ease.progressStep;
                 t = rsin(rsin(t / 4) / 4);
-                choco0_camera_path_cur->Pos.vx =
-                    choco0_camera_path_cur->StartPos.vx + ((choco0_camera_path_cur->Step.vx * t) >> 12);
-                choco0_camera_path_cur->Pos.vy =
-                    choco0_camera_path_cur->StartPos.vy + ((choco0_camera_path_cur->Step.vy * t) >> 12);
-                choco0_camera_path_cur->Pos.vz =
-                    choco0_camera_path_cur->StartPos.vz + ((choco0_camera_path_cur->Step.vz * t) >> 12);
+                g_Choco0CameraPathCur->pos.vx =
+                    g_Choco0CameraPathCur->startPos.vx + ((g_Choco0CameraPathCur->step.vx * t) >> 12);
+                g_Choco0CameraPathCur->pos.vy =
+                    g_Choco0CameraPathCur->startPos.vy + ((g_Choco0CameraPathCur->step.vy * t) >> 12);
+                g_Choco0CameraPathCur->pos.vz =
+                    g_Choco0CameraPathCur->startPos.vz + ((g_Choco0CameraPathCur->step.vz * t) >> 12);
                 break;
             }
-            choco0_camera_path_cur->FramesLeft--;
-            choco0_camera_path_cur = &choco0_camera_target_path;
-            choco0_camera_path_other = &choco0_camera_eye_path;
+            g_Choco0CameraPathCur->framesLeft--;
+            g_Choco0CameraPathCur = &g_Choco0CameraTargetPath;
+            g_Choco0CameraPathOther = &g_Choco0CameraEyePath;
         }
     }
-    if (effect->u.camera.SceneMatrix) {
-        SetRotMatrix(effect->u.camera.SceneMatrix);
-        SetTransMatrix(effect->u.camera.SceneMatrix);
-        if (choco0_camera_eye_path.ActorIndex == -1) {
-            RotTrans(&choco0_camera_eye_path.Pos, worldPos, &flag);
+    if (effect->u.camera.sceneMatrix) {
+        SetRotMatrix(effect->u.camera.sceneMatrix);
+        SetTransMatrix(effect->u.camera.sceneMatrix);
+        if (g_Choco0CameraEyePath.actorIndex == -1) {
+            RotTrans(&g_Choco0CameraEyePath.pos, worldPos, &flag);
             g_BattleCameraPos.vx = worldPos->vx;
             g_BattleCameraPos.vy = worldPos->vy;
             g_BattleCameraPos.vz = worldPos->vz;
         } else {
-            ApplyRotMatrix(&choco0_camera_eye_path.Pos, worldPos);
-            if (choco0_camera_eye_path.PartIndex != -1) {
-                BattleGetPartPosition(choco0_camera_eye_path.ActorIndex, choco0_camera_eye_path.PartIndex, delta);
+            ApplyRotMatrix(&g_Choco0CameraEyePath.pos, worldPos);
+            if (g_Choco0CameraEyePath.partIndex != -1) {
+                BattleGetPartPosition(g_Choco0CameraEyePath.actorIndex, g_Choco0CameraEyePath.partIndex, delta);
             } else {
-                delta->vx = g_BattleModels[choco0_camera_eye_path.ActorIndex].rootTrans.vx;
-                delta->vy = g_BattleModels[choco0_camera_eye_path.ActorIndex].rootTrans.vy;
-                delta->vz = g_BattleModels[choco0_camera_eye_path.ActorIndex].rootTrans.vz;
+                delta->vx = g_BattleModels[g_Choco0CameraEyePath.actorIndex].rootTrans.vx;
+                delta->vy = g_BattleModels[g_Choco0CameraEyePath.actorIndex].rootTrans.vy;
+                delta->vz = g_BattleModels[g_Choco0CameraEyePath.actorIndex].rootTrans.vz;
             }
             g_BattleCameraPos.vx = worldPos->vx + delta->vx;
             g_BattleCameraPos.vy = worldPos->vy + delta->vy;
             g_BattleCameraPos.vz = worldPos->vz + delta->vz;
-            SetRotMatrix(effect->u.camera.SceneMatrix);
-            SetTransMatrix(effect->u.camera.SceneMatrix);
+            SetRotMatrix(effect->u.camera.sceneMatrix);
+            SetTransMatrix(effect->u.camera.sceneMatrix);
         }
-        if (choco0_camera_target_path.ActorIndex == -1) {
-            RotTrans(&choco0_camera_target_path.Pos, worldPos, &flag);
+        if (g_Choco0CameraTargetPath.actorIndex == -1) {
+            RotTrans(&g_Choco0CameraTargetPath.pos, worldPos, &flag);
             g_BattleCameraTarget.vx = worldPos->vx;
             g_BattleCameraTarget.vy = worldPos->vy;
             g_BattleCameraTarget.vz = worldPos->vz;
         } else {
-            ApplyRotMatrix(&choco0_camera_target_path.Pos, worldPos);
-            if (choco0_camera_target_path.PartIndex != -1) {
-                BattleGetPartPosition(choco0_camera_target_path.ActorIndex, choco0_camera_target_path.PartIndex, delta);
+            ApplyRotMatrix(&g_Choco0CameraTargetPath.pos, worldPos);
+            if (g_Choco0CameraTargetPath.partIndex != -1) {
+                BattleGetPartPosition(g_Choco0CameraTargetPath.actorIndex, g_Choco0CameraTargetPath.partIndex, delta);
             } else {
-                delta->vx = g_BattleModels[choco0_camera_target_path.ActorIndex].rootTrans.vx;
-                delta->vy = g_BattleModels[choco0_camera_target_path.ActorIndex].rootTrans.vy;
-                delta->vz = g_BattleModels[choco0_camera_target_path.ActorIndex].rootTrans.vz;
+                delta->vx = g_BattleModels[g_Choco0CameraTargetPath.actorIndex].rootTrans.vx;
+                delta->vy = g_BattleModels[g_Choco0CameraTargetPath.actorIndex].rootTrans.vy;
+                delta->vz = g_BattleModels[g_Choco0CameraTargetPath.actorIndex].rootTrans.vz;
             }
             g_BattleCameraTarget.vx = worldPos->vx + delta->vx;
             g_BattleCameraTarget.vy = worldPos->vy + delta->vy;
             g_BattleCameraTarget.vz = worldPos->vz + delta->vz;
         }
     } else {
-        g_BattleCameraPos = choco0_camera_eye_path.Pos;
-        g_BattleCameraTarget = choco0_camera_target_path.Pos;
+        g_BattleCameraPos = g_Choco0CameraEyePath.pos;
+        g_BattleCameraTarget = g_Choco0CameraTargetPath.pos;
     }
 }
 
@@ -456,46 +456,46 @@ static void Choco0SpawnCamera(s16* script, MATRIX* sceneMatrix, s32 callbackArg)
     Choco0Data* effect;
 
     effect = &g_BattleEffectSlots[BattleEffectRegister(Choco0UpdateCamera)];
-    effect->u.camera.Script = script;
-    effect->u.camera.SceneMatrix = sceneMatrix;
-    effect->Scale = callbackArg;
+    effect->u.camera.script = script;
+    effect->u.camera.sceneMatrix = sceneMatrix;
+    effect->scale = callbackArg;
 }
 
 static MATRIX* Choco0SetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias) {
     VECTOR dir;
     s32 flag;
 
-    choco0_sprite_matrix.m[0][0] = choco0_sprite_matrix.m[1][1] = choco0_sprite_matrix.m[2][2] = scale;
-    SetRotMatrix(&choco0_view_matrix);
-    SetTransMatrix(&choco0_view_matrix);
-    RotTrans(pos, (VECTOR*)choco0_sprite_matrix.t, &flag);
+    g_Choco0SpriteMatrix.m[0][0] = g_Choco0SpriteMatrix.m[1][1] = g_Choco0SpriteMatrix.m[2][2] = scale;
+    SetRotMatrix(&g_Choco0ViewMatrix);
+    SetTransMatrix(&g_Choco0ViewMatrix);
+    RotTrans(pos, (VECTOR*)g_Choco0SpriteMatrix.t, &flag);
     if (depthBias) {
-        VectorNormal((VECTOR*)choco0_sprite_matrix.t, &dir);
-        choco0_sprite_matrix.t[0] += (depthBias * dir.vx) >> 12;
-        choco0_sprite_matrix.t[1] += (depthBias * dir.vy) >> 12;
-        choco0_sprite_matrix.t[2] += (depthBias * dir.vz) >> 12;
+        VectorNormal((VECTOR*)g_Choco0SpriteMatrix.t, &dir);
+        g_Choco0SpriteMatrix.t[0] += (depthBias * dir.vx) >> 12;
+        g_Choco0SpriteMatrix.t[1] += (depthBias * dir.vy) >> 12;
+        g_Choco0SpriteMatrix.t[2] += (depthBias * dir.vz) >> 12;
     }
-    SetRotMatrix(&choco0_sprite_matrix);
-    SetTransMatrix(&choco0_sprite_matrix);
-    return &choco0_sprite_matrix;
+    SetRotMatrix(&g_Choco0SpriteMatrix);
+    SetTransMatrix(&g_Choco0SpriteMatrix);
+    return &g_Choco0SpriteMatrix;
 }
 
 static void Choco0RenderDust(void) {
     Choco0Data* effect;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    Choco0SetSpriteMatrix(&effect->Pos, effect->Scale, 0);
-    choco0_dust_desc.frames = choco0_puff_frames[effect->AnimationFrame];
-    g_BattlePrim = BattleSpriteAnimAdd(&choco0_dust_desc, g_cDb->ot, 12, g_BattlePrim);
+    Choco0SetSpriteMatrix(&effect->pos, effect->scale, 0);
+    g_Choco0DustDesc.frames = g_Choco0PuffFrames[effect->frame];
+    g_BattlePrim = BattleSpriteAnimAdd(&g_Choco0DustDesc, g_cDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
-        if (++effect->AnimationFrame >= 16) {
-            effect->StartFrame = EFFECT_DONE;
+        if (++effect->frame >= 16) {
+            effect->startFrame = EFFECT_DONE;
         } else {
-            effect->Pos.vx += effect->u.Velocity.vx;
-            effect->Pos.vy += effect->u.Velocity.vy;
-            effect->Pos.vz += effect->u.Velocity.vz;
-            effect->u.Velocity.vx = (effect->u.Velocity.vx * 7) >> 3;
-            effect->u.Velocity.vz = (effect->u.Velocity.vz * 7) >> 3;
+            effect->pos.vx += effect->u.velocity.vx;
+            effect->pos.vy += effect->u.velocity.vy;
+            effect->pos.vz += effect->u.velocity.vz;
+            effect->u.velocity.vx = (effect->u.velocity.vx * 7) >> 3;
+            effect->u.velocity.vz = (effect->u.velocity.vz * 7) >> 3;
         }
     }
 }
@@ -513,18 +513,18 @@ static void Choco0SpawnDust(void) {
     }
     for (i = 0; i < 3; i++) {
         child = &g_BattleEffectSlots[BattleEffectRegister(Choco0RenderDust)];
-        child->Pos.vx = choco0_model_pos.vx;
-        child->Pos.vy = choco0_model_pos.vy;
-        child->Pos.vz = choco0_model_pos.vz;
+        child->pos.vx = g_Choco0ModelPos.vx;
+        child->pos.vy = g_Choco0ModelPos.vy;
+        child->pos.vz = g_Choco0ModelPos.vz;
         speed = rand() % 100 + 100;
         angle = rand() & 0x7FF;
-        child->u.Velocity.vx = (rcos(angle) * speed) >> 12;
-        child->u.Velocity.vy = -(rand() % 30 + 20);
-        child->u.Velocity.vz = (-rsin(angle) * speed) >> 12;
-        child->Scale = rand() % 0x800 + 0x1000;
+        child->u.velocity.vx = (rcos(angle) * speed) >> 12;
+        child->u.velocity.vy = -(rand() % 30 + 20);
+        child->u.velocity.vz = (-rsin(angle) * speed) >> 12;
+        child->scale = rand() % 0x800 + 0x1000;
     }
-    if (++effect->AnimationFrame >= 60) {
-        effect->StartFrame = EFFECT_DONE;
+    if (++effect->frame >= 60) {
+        effect->startFrame = EFFECT_DONE;
     }
 }
 
@@ -534,24 +534,24 @@ static void Choco0RenderBoom(void) {
     s16 scale;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    phase = effect->AnimationFrame % 7;
+    phase = effect->frame % 7;
     if (phase < 3) {
         scale = (phase << 12) / 3 + 0x1000;
-        choco0_screen_matrix.m[1][1] = scale;
-        choco0_screen_matrix.m[0][0] = scale;
+        g_Choco0ScreenMatrix.m[1][1] = scale;
+        g_Choco0ScreenMatrix.m[0][0] = scale;
     } else {
         phase -= 3;
         scale = -(phase << 12) / 4 + 0x2000;
-        choco0_screen_matrix.m[1][1] = scale;
-        choco0_screen_matrix.m[0][0] = scale;
+        g_Choco0ScreenMatrix.m[1][1] = scale;
+        g_Choco0ScreenMatrix.m[0][0] = scale;
     }
-    choco0_screen_matrix.t[2] = ReadGeomScreen() * 8;
-    SetRotMatrix(&choco0_screen_matrix);
-    SetTransMatrix(&choco0_screen_matrix);
-    g_BattlePrim = BattleEffectSpriteAdd(&choco0_screen_quad, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_Choco0ScreenMatrix.t[2] = ReadGeomScreen() * 8;
+    SetRotMatrix(&g_Choco0ScreenMatrix);
+    SetTransMatrix(&g_Choco0ScreenMatrix);
+    g_BattlePrim = BattleEffectSpriteAdd(&g_Choco0ScreenQuad, &g_cDb->otFront[1], 0, g_BattlePrim);
     if (g_BattlePaused == 0) {
-        if (++effect->AnimationFrame >= 20) {
-            effect->StartFrame = EFFECT_DONE;
+        if (++effect->frame >= 20) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -564,26 +564,26 @@ static void Choco0MoveModel(void) {
     if (g_BattlePaused) {
         return;
     }
-    frame = effect->AnimationFrame;
+    frame = effect->frame;
     if (frame < 60) {
-        choco0_model_pos.vz = frame * 250 - 15000;
+        g_Choco0ModelPos.vz = frame * 250 - 15000;
     } else if ((frame -= 60) < 20) {
         if (frame == 19) {
-            choco0_model_pos.vz = -5000;
-            choco0_model_pos.vx = -750;
+            g_Choco0ModelPos.vz = -5000;
+            g_Choco0ModelPos.vx = -750;
             g_BattleModels[EFFECT_MODEL_SLOT].rootRot.vy += 0x400;
         }
     } else if ((frame -= 20) >= 50) {
-        effect->StartFrame = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
         return;
     }
-    SetRotMatrix(&choco0_scene_matrix);
-    SetTransMatrix(&choco0_scene_matrix);
-    RotTrans(&choco0_model_pos, choco0_scratch_vec, (s32*)(choco0_scratch_vec + 1));
-    g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vx = choco0_scratch_vec->vx;
-    g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy = choco0_scratch_vec->vy;
-    g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz = choco0_scratch_vec->vz;
-    effect->AnimationFrame++;
+    SetRotMatrix(&g_Choco0SceneMatrix);
+    SetTransMatrix(&g_Choco0SceneMatrix);
+    RotTrans(&g_Choco0ModelPos, g_Choco0ScratchVec, (s32*)(g_Choco0ScratchVec + 1));
+    g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vx = g_Choco0ScratchVec->vx;
+    g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy = g_Choco0ScratchVec->vy;
+    g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz = g_Choco0ScratchVec->vz;
+    effect->frame++;
 }
 
 static void Choco0RenderStars(void) {
@@ -592,20 +592,20 @@ static void Choco0RenderStars(void) {
     s32 angle;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    angle = effect->u.stars.Angle;
+    angle = effect->u.stars.angle;
     for (i = 0; i < 4; i++) {
-        choco0_scratch_svec->vx = effect->Pos.vx + ((rsin(angle) * 150) >> 12);
-        choco0_scratch_svec->vy = effect->Pos.vy;
-        choco0_scratch_svec->vz = effect->Pos.vz + ((rcos(angle) * 150) >> 12);
+        g_Choco0ScratchSvec->vx = effect->pos.vx + ((rsin(angle) * 150) >> 12);
+        g_Choco0ScratchSvec->vy = effect->pos.vy;
+        g_Choco0ScratchSvec->vz = effect->pos.vz + ((rcos(angle) * 150) >> 12);
         angle += 0x400;
-        Choco0SetSpriteMatrix(choco0_scratch_svec, 0x500, 0);
-        g_BattlePrim = BattleSpriteAnimAdd(&choco0_star_desc, g_cDb->ot, 12, g_BattlePrim);
+        Choco0SetSpriteMatrix(g_Choco0ScratchSvec, 0x500, 0);
+        g_BattlePrim = BattleSpriteAnimAdd(&g_Choco0StarDesc, g_cDb->ot, 12, g_BattlePrim);
     }
     if (g_BattlePaused == 0) {
-        if (++effect->AnimationFrame >= 35) {
-            effect->StartFrame = EFFECT_DONE;
+        if (++effect->frame >= 35) {
+            effect->startFrame = EFFECT_DONE;
         } else {
-            effect->u.stars.Angle += 0x40;
+            effect->u.stars.angle += 0x40;
         }
     }
 }
@@ -614,14 +614,14 @@ static void Choco0RenderSmoke(void) {
     Choco0Data* effect;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    Choco0SetSpriteMatrix(&effect->Pos, effect->Scale, 0);
-    choco0_smoke_desc.frames = choco0_puff_frames[effect->AnimationFrame];
-    g_BattlePrim = BattleSpriteAnimAdd(&choco0_smoke_desc, g_cDb->ot, 12, g_BattlePrim);
+    Choco0SetSpriteMatrix(&effect->pos, effect->scale, 0);
+    g_Choco0SmokeDesc.frames = g_Choco0PuffFrames[effect->frame];
+    g_BattlePrim = BattleSpriteAnimAdd(&g_Choco0SmokeDesc, g_cDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
-        if (++effect->AnimationFrame >= 16) {
-            effect->StartFrame = EFFECT_DONE;
+        if (++effect->frame >= 16) {
+            effect->startFrame = EFFECT_DONE;
         } else {
-            effect->Pos.vy += effect->u.Velocity.vy;
+            effect->pos.vy += effect->u.velocity.vy;
         }
     }
 }
@@ -637,16 +637,16 @@ static void Choco0SpawnSmoke(void) {
     }
     for (i = 0; i < 3; i++) {
         child = &g_BattleEffectSlots[BattleEffectRegister(Choco0RenderSmoke)];
-        child->Pos.vx = rand() % 4000 - 2000;
-        child->Pos.vy = 0;
-        child->Pos.vz = rand() % 3000 - 3000;
-        child->u.Velocity.vx = 0;
-        child->u.Velocity.vy = -(rand() % 30 + 20);
-        child->u.Velocity.vz = 0;
-        child->Scale = rand() % 0x2000 + 0x1000;
+        child->pos.vx = rand() % 4000 - 2000;
+        child->pos.vy = 0;
+        child->pos.vz = rand() % 3000 - 3000;
+        child->u.velocity.vx = 0;
+        child->u.velocity.vy = -(rand() % 30 + 20);
+        child->u.velocity.vz = 0;
+        child->scale = rand() % 0x2000 + 0x1000;
     }
-    if (++effect->AnimationFrame >= 50) {
-        effect->StartFrame = EFFECT_DONE;
+    if (++effect->frame >= 50) {
+        effect->startFrame = EFFECT_DONE;
     }
 }
 
@@ -657,18 +657,18 @@ static void Choco0RenderSwirlEyes(void) {
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     SetRotMatrix(&g_BattleModels[EFFECT_MODEL_SLOT].bones[13].m);
     SetTransMatrix(&g_BattleModels[EFFECT_MODEL_SLOT].bones[13].m);
-    RotTrans(&choco0_left_eye_offset, (VECTOR*)choco0_left_eye_matrix.t, &flag);
-    RotTrans(&choco0_right_eye_offset, (VECTOR*)choco0_right_eye_matrix.t, &flag);
-    choco0_swirl_eye_desc.frameIndex = effect->AnimationFrame & 7;
-    SetRotMatrix(&choco0_left_eye_matrix);
-    SetTransMatrix(&choco0_left_eye_matrix);
-    g_BattlePrim = BattleSpriteAnimAdd(&choco0_swirl_eye_desc, &g_cDb->otFront[1], 0, g_BattlePrim);
-    SetRotMatrix(&choco0_right_eye_matrix);
-    SetTransMatrix(&choco0_right_eye_matrix);
-    g_BattlePrim = BattleSpriteAnimAdd(&choco0_swirl_eye_desc, &g_cDb->otFront[1], 0, g_BattlePrim);
+    RotTrans(&g_Choco0LeftEyeOffset, (VECTOR*)g_Choco0LeftEyeMatrix.t, &flag);
+    RotTrans(&g_Choco0RightEyeOffset, (VECTOR*)g_Choco0RightEyeMatrix.t, &flag);
+    g_Choco0SwirlEyeDesc.frameIndex = effect->frame & 7;
+    SetRotMatrix(&g_Choco0LeftEyeMatrix);
+    SetTransMatrix(&g_Choco0LeftEyeMatrix);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_Choco0SwirlEyeDesc, &g_cDb->otFront[1], 0, g_BattlePrim);
+    SetRotMatrix(&g_Choco0RightEyeMatrix);
+    SetTransMatrix(&g_Choco0RightEyeMatrix);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_Choco0SwirlEyeDesc, &g_cDb->otFront[1], 0, g_BattlePrim);
     if (g_BattlePaused == 0) {
-        if (++effect->AnimationFrame >= 50) {
-            effect->StartFrame = EFFECT_DONE;
+        if (++effect->frame >= 50) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -681,18 +681,18 @@ static void Choco0AnimationUpdate(void) {
     s32 i;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    CompMatrix(&g_BattleWorldView.m, &choco0_scene_matrix, &choco0_view_matrix);
+    CompMatrix(&g_BattleWorldView.m, &g_Choco0SceneMatrix, &g_Choco0ViewMatrix);
     if (g_BattlePaused) {
         return;
     }
-    frame = effect->AnimationFrame;
+    frame = effect->frame;
     if (frame < 5) {
         if (frame == 4) {
             event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
             event->pos.vx = 0;
             event->pos.vy = 0;
-            event->pos.vz = choco0_scene_matrix.t[2] - 15000;
-            event->u.rotY = choco0_scene_rot.vy + 0x800;
+            event->pos.vz = g_Choco0SceneMatrix.t[2] - 15000;
+            event->u.rotY = g_Choco0SceneRot.vy + 0x800;
         }
     } else if ((frame -= 5) < 20) {
         if (frame == 0) {
@@ -711,7 +711,7 @@ static void Choco0AnimationUpdate(void) {
             BattleEffectRegister(Choco0SpawnSmoke);
         }
         if (frame == 19) {
-            BattleEnqueueClearImage(&choco0_clear_rect, 0, 0, 0);
+            BattleEnqueueClearImage(&g_Choco0ClearRect, 0, 0, 0);
         }
         if (frame == 0) {
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, SFX_CHOCO0_BOOM_1, SFX_CHOCO0_BOOM_2,
@@ -720,9 +720,9 @@ static void Choco0AnimationUpdate(void) {
     } else if ((frame -= 20) < 25) {
         if (frame == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(Choco0RenderStars)];
-            child->Pos.vx = 50;
-            child->Pos.vy = -500;
-            child->Pos.vz = -5000;
+            child->pos.vx = 50;
+            child->pos.vy = -500;
+            child->pos.vz = -5000;
             BattleEffectRegister(Choco0RenderSwirlEyes);
         }
     } else if ((frame -= 25) < 5) {
@@ -734,33 +734,33 @@ static void Choco0AnimationUpdate(void) {
     } else if ((frame -= 20) < 15) {
         if (frame == 0) {
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                if ((choco0_target_mask >> i) & 1) {
+                if ((g_Choco0TargetMask >> i) & 1) {
                     BattleQueueTargetImpact(i);
                 }
             }
         }
     } else {
-        effect->StartFrame = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
-    effect->AnimationFrame++;
+    effect->frame++;
 }
 
 static void Choco0MainSetup(s32 targetMask, s32 callbackArg) {
     SVECTOR center;
 
-    BattleSetLoadTimToVram(choco0_texture, 0, 0, 0);
-    choco0_target_mask = targetMask;
+    BattleSetLoadTimToVram(g_Choco0Texture, 0, 0, 0);
+    g_Choco0TargetMask = targetMask;
     BattleEntityGetCenter(targetMask, &center);
-    choco0_scene_matrix.t[0] = choco0_scene_matrix.t[1] = 0;
-    choco0_scene_matrix.t[2] = center.vz;
+    g_Choco0SceneMatrix.t[0] = g_Choco0SceneMatrix.t[1] = 0;
+    g_Choco0SceneMatrix.t[2] = center.vz;
     if (center.vz < g_BattleModels[callbackArg].rootTrans.vz) {
-        choco0_scene_rot.vy = 0x800;
+        g_Choco0SceneRot.vy = 0x800;
     }
-    RotMatrixYXZ(&choco0_scene_rot, &choco0_scene_matrix);
+    RotMatrixYXZ(&g_Choco0SceneRot, &g_Choco0SceneMatrix);
     BattleEffectRegister(Choco0AnimationUpdate);
     if (rand() & 0x100) {
-        Choco0SpawnCamera(choco0_camera_script_a, &choco0_scene_matrix, callbackArg);
+        Choco0SpawnCamera(g_Choco0CameraScriptA, &g_Choco0SceneMatrix, callbackArg);
     } else {
-        Choco0SpawnCamera(choco0_camera_script_b, &choco0_scene_matrix, callbackArg);
+        Choco0SpawnCamera(g_Choco0CameraScriptB, &g_Choco0SceneMatrix, callbackArg);
     }
 }

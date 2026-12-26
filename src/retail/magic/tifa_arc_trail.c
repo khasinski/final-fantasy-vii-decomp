@@ -2,9 +2,9 @@
 #include "tifa.h"
 
 // The Somersault and the Waterkick have a copy each.
-#define PUSH_ARC MagicPushArc
+#define PUSH_ARC MagicPushSomersaultArc
 #include "tifa_push_arc.h"
 #undef PUSH_ARC
 
-#define PUSH_ARC MagicPushArc2
+#define PUSH_ARC MagicPushWaterkickArc
 #include "tifa_push_arc.h"

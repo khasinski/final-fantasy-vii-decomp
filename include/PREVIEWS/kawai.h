@@ -1,7 +1,7 @@
 #ifndef KAWAI_H
 #define KAWAI_H
 
-// Effects of the KAWAI opcode, in the order of kawai_ops.
+// Effects of the KAWAI opcode, in the order of g_KawaiHandlers.
 typedef enum {
     KAWAI_NONE = -1,
     KAWAI_EYES_MOUTH,

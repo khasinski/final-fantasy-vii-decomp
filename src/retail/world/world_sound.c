@@ -11,7 +11,7 @@ extern s32 g_WorldMusicForced; // without it PlayMusicTrack only stores the trac
 extern s32 g_WorldMusicTrack;
 extern s32 g_WorldAmbientSound;
 
-void WmInitMusicData(WorldDataHeader* file) {
+void WorldInitMusicData(WorldDataHeader* file) {
     u32* music;
     s32 i;
 
@@ -45,9 +45,9 @@ void PlayMusicTrack(s32 track) {
     g_WorldPreviousMusic = previous;
 }
 
-void WmPlayCurrentMusicTrack(void) { PlayMusicTrack(g_WorldMusicTrack); }
+void WorldPlayCurrentMusicTrack(void) { PlayMusicTrack(g_WorldMusicTrack); }
 
-s32 WmGetCurrentMusicTrack(void) { return g_WorldMusicTrack; }
+s32 WorldGetCurrentMusicTrack(void) { return g_WorldMusicTrack; }
 
 void WorldPlaySound(u32 sound) {
     g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
@@ -68,7 +68,7 @@ void WorldStopSounds(void) {
     AkaoExec();
 }
 
-void WmSetMusicVolume(u32 volume) {
+void WorldSetMusicVolume(u32 volume) {
     g_AkaoCmd.opcode = AKAO_VOLUME_SET;
     g_AkaoCmd.params[0] = volume;
     AkaoExec();

@@ -1,11 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The model engine of the field with names of the world map.
+// The model engine of the field. Here it draws into an ordering table instead of the render data of the field.
 #define KAWAI_PART KAWAI_PART_CLIP
-#define KawaiClipByPlane WmClipModelByPlane
-#define KawaiRenderClippedPart WmUpdatePacketForModelPartWithMatrixes
-#define clipped_verts g_WorldKawaiClippedVertices
-#define kawai_work g_WorldKawaiWork
-#define normal_table g_WorldKawaiNormals
-#define g_FieldCurrentRenderData g_WorldKawaiOt
-#define g_FieldPrimitiveBufferIndex g_WorldKawaiBufferIndex
+#define g_FieldCurrentRenderData g_KawaiOt
 #include "../../PREVIEWS/overlays/field/field_kawai_char_model.c"

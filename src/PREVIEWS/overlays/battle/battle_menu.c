@@ -42,7 +42,7 @@ u8 g_BattleItemListDirty;
 u8 g_BattleMenuPartySlot;
 u8 g_BattleMenuLocked;
 u8 g_BattleBannerFrame280[] = {
-#include "battle/BattleBannerFrame280.inc"
+#include "battle/g_BattleBannerFrame280.inc"
 };
 u8 g_BattleBannerFrame120[220] = {
     20, 0,   0,   0, 0,  232, 0,  0, 0,  0,   0,  0, 8,  232, 120, 0, 0,  0,   0,   0, 16, 224, 0,  0, 16, 0,   0,   0,
@@ -55,7 +55,7 @@ u8 g_BattleBannerFrame120[220] = {
     16, 0,   16,  0, 8,  0,   0,  0, 0,  248, 0,  0, 8,  0,   0,   0, 24, 248, 120, 0, 8,  0,   0,  0,
 };
 u8 g_BattleBannerFrame312[] = {
-#include "battle/BattleBannerFrame312.inc"
+#include "battle/g_BattleBannerFrame312.inc"
 };
 u8 g_BattleBannerFrameNone[3] = {0, 0, 0};
 u8 g_BattleBannerActive = 0;

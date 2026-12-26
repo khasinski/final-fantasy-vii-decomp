@@ -15,19 +15,19 @@
 #define FADE_PER_FRAME (4096 / (BRIZAD_LIFETIME - 1))
 
 typedef struct {
-    s16 StartFrame;
-    s16 AnimationFrame;
-    s16 TargetIndex;
+    s16 startFrame;
+    s16 frame;
+    s16 target;
     s16 pad0;
-    SVECTOR Rot;
-    SVECTOR Pos;
+    SVECTOR rot;
+    SVECTOR pos;
     char pad1[8];
 } BrizadData;
 
 extern BrizadData g_BattleEffectSlots[];
 
-s32 brizad_ice_model[] = {
-#include "magic_brizad/brizad_ice_model.inc"
+s32 g_BrizadIceModel[] = {
+#include "magic_brizad/g_BrizadIceModel.inc"
 };
 
 static void BrizadRenderIce(void) {
@@ -37,27 +37,27 @@ static void BrizadRenderIce(void) {
     s32 fade;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    scale.vx = scale.vy = scale.vz = effect->AnimationFrame * GROWTH_PER_FRAME;
-    if (effect->AnimationFrame < 0) {
+    scale.vx = scale.vy = scale.vz = effect->frame * GROWTH_PER_FRAME;
+    if (effect->frame < 0) {
         fade = 0;
     } else {
-        fade = effect->AnimationFrame * FADE_PER_FRAME;
+        fade = effect->frame * FADE_PER_FRAME;
     }
-    RotMatrixYXZ(&effect->Rot, &matrix);
+    RotMatrixYXZ(&effect->rot, &matrix);
     ScaleMatrix(&matrix, &scale);
-    matrix.t[0] = effect->Pos.vx;
-    matrix.t[1] = effect->Pos.vy;
-    matrix.t[2] = effect->Pos.vz;
+    matrix.t[0] = effect->pos.vx;
+    matrix.t[1] = effect->pos.vy;
+    matrix.t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
     g_BattlePrim =
-        BattleModelAddPrims(brizad_ice_model, g_cDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, fade, 0, NULL, NULL);
+        BattleSceneModelAddPrims(g_BrizadIceModel, g_cDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, fade, 0, NULL, NULL);
     if (g_BattlePaused == 0) {
-        effect->AnimationFrame++;
-        if (effect->AnimationFrame >= BRIZAD_LIFETIME) {
-            effect->StartFrame = EFFECT_DONE;
+        effect->frame++;
+        if (effect->frame >= BRIZAD_LIFETIME) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -68,26 +68,26 @@ static void BrizadSpawnIce(void) {
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     if (g_BattlePaused == 0) {
-        if (effect->AnimationFrame == 0) {
+        if (effect->frame == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(BrizadRenderIce)];
-            BattleGetPartPosition(effect->TargetIndex, g_BattleModels[effect->TargetIndex].boneIndices[0], &child->Pos);
-            child->Rot.vx = child->Rot.vy = child->Rot.vz = 0;
-            *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = effect->TargetIndex;
-            if (effect->AnimationFrame == 0) {
-                effect->StartFrame = EFFECT_DONE;
+            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            child->rot.vx = child->rot.vy = child->rot.vz = 0;
+            *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = effect->target;
+            if (effect->frame == 0) {
+                effect->startFrame = EFFECT_DONE;
             }
         }
-        effect->AnimationFrame++;
+        effect->frame++;
     }
 }
 
 // Same as BrizadAttachToTarget; never registered.
 static void BrizadAttachToTargetUnused(s32 target, s32 callbackArg) {
-    g_BattleEffectSlots[BattleEffectRegister(BrizadSpawnIce)].TargetIndex = target;
+    g_BattleEffectSlots[BattleEffectRegister(BrizadSpawnIce)].target = target;
 }
 
 static void BrizadAttachToTarget(s32 target, s32 callbackArg) {
-    g_BattleEffectSlots[BattleEffectRegister(BrizadSpawnIce)].TargetIndex = target;
+    g_BattleEffectSlots[BattleEffectRegister(BrizadSpawnIce)].target = target;
 }
 
 void MAGIC_Brizad(s32 targetMask, s32 callbackArg) {

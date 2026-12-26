@@ -71,7 +71,7 @@ void WorldSpriteCreate(s16 offsetAngle, s16 speedAngle, s16 kind, u8 gravity) {
     }
 }
 
-void WmApplyViewMatrix(void);
+void WorldApplyViewMatrix(void);
 
 // Draws a rectangle around a position. A flat one lies on the ground
 void WorldSpriteDraw(POLY_FT4* prim, WorldSpriteFrame* frame, SVECTOR* position, s16 flat) {
@@ -132,7 +132,7 @@ void WorldSpriteDraw(POLY_FT4* prim, WorldSpriteFrame* frame, SVECTOR* position,
     prim->clut = frame->clut;
     setTPage(prim, 0, frame->flags, 640, 256);
     setSemiTrans(prim, 1);
-    WmApplyViewMatrix();
+    WorldApplyViewMatrix();
     gte_ldv0(position);
     gte_rt();
     gte_stlvnl(&out);
@@ -178,7 +178,7 @@ void WorldSpritesDraw(void) {
     s32 dz;
 
     rotation.vx = 0;
-    rotation.vy = -WmGetRealCamRot();
+    rotation.vy = -WorldGetRealCamRot();
     rotation.vz = 0;
     RotMatrixYXZ(&rotation, &turned);
     rotation.vx = -WorldGetViewPitch();
@@ -190,7 +190,7 @@ void WorldSpritesDraw(void) {
         dz = sprite->position.vz - camera.vz;
         if (dx > -DRAW_DISTANCE && dx < DRAW_DISTANCE && dz > -DRAW_DISTANCE && dz < DRAW_DISTANCE) {
             position.vx = dx;
-            position.vy = dy - WmGetHorizonCurveDrop(dx, dz);
+            position.vy = dy - WorldGetHorizonCurveDrop(dx, dz);
             position.vz = dz;
             if (sprite->flat) {
                 rotation.vx = rotation.vz = 0;
@@ -200,7 +200,8 @@ void WorldSpritesDraw(void) {
             } else {
                 SetRotMatrix(&facing);
             }
-            WorldSpriteDraw(&sprite->prims[WmGetCurrRenderBufferId()], &g_WorldSpriteFrames[sprite->frame], &position,
+            WorldSpriteDraw(&sprite->prims[WorldGetCurrRenderBufferId()], &g_WorldSpriteFrames[sprite->frame],
+                            &position,
                             sprite->flat);
         }
     }
@@ -217,7 +218,7 @@ void WorldSpritesUpdate(void) {
     previous = NULL;
     sprite = g_WorldSprites;
     while (sprite) {
-        prim = &sprite->prims[WmGetCurrRenderBufferId()];
+        prim = &sprite->prims[WorldGetCurrRenderBufferId()];
         sprite->position.vx += sprite->speedX;
         sprite->position.vy += sprite->speedY;
         sprite->position.vz += sprite->speedZ;

@@ -23,7 +23,7 @@ u_long s_HitSpriteAnim2[50] = {
     256, 0xFFF0FFF0, 0x4000E0, 0x7D87003C, 0x20001F,
 };
 u_long s_HitSpriteAnim3[] = {
-#include "battle/HitSpriteAnim3.inc"
+#include "battle/s_HitSpriteAnim3.inc"
 };
 u_long s_HitSpriteAnim4[55] = {
     8227, 8, 0x20000, 256, 0x8FF60, 0xA00000, 0x7CC7003C, 0x200020, 256, 0xFFF0FFF0, 0xA00000, 0x7CC7003C, 0x200020,
@@ -33,7 +33,7 @@ u_long s_HitSpriteAnim4[55] = {
     0xA000C0, 0x7CC7003C, 0x200020, 0x10000, 256, 0xFFF0FFF0, 0xA000E0, 0x7CC7003C, 0x20001F,
 };
 u_long s_HitSpriteAnim5[] = {
-#include "battle/HitSpriteAnim5.inc"
+#include "battle/s_HitSpriteAnim5.inc"
 };
 SpriteAnim* g_BattleHitSpriteAnims[6] = {s_HitSpriteAnim0, s_HitSpriteAnim1, s_HitSpriteAnim2, s_HitSpriteAnim3, s_HitSpriteAnim4, s_HitSpriteAnim5};
 

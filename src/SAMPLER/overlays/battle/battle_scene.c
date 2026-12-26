@@ -1001,36 +1001,36 @@ static void BattleDrawStage(void) {
     RotMatrixYXZ(&g_BattleStageBones[0].rot, &g_BattleStageBones[0].m);
     BattleUpdateMatrixWithSelfAndParentAndSetToGte(g_BattleStageBones);
     if (g_BattleStageType == STAGE_TYPE_MOVING) {
-        g_BattlePrim = BattleModelAddPrims(STAGE_MODEL(1), g_cDb->otStage, 0, g_BattlePrim, MODEL_CUE_TEXTURED,
+        g_BattlePrim = BattleSceneModelAddPrims(STAGE_MODEL(1), g_cDb->otStage, 0, g_BattlePrim, MODEL_CUE_TEXTURED,
                                            g_BattleStageTint.level, 0, &g_BattleTrianglesTested,
                                            &g_BattleTrianglesDrawn);
         for (i = 2; i < g_BattleStage.header.numOffsets - 1; i++) {
             g_BattlePrim =
-                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_CUE_TEXTURED,
+                BattleSceneModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_CUE_TEXTURED,
                                     g_BattleStageTint.level, 0, &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
         }
     }
     if (g_BattleStageType == STAGE_TYPE_NORMAL) {
         for (i = 0; i < 17; i++) {
             g_BattlePrim =
-                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->otStage, 0, g_BattlePrim, MODEL_CUE_TEXTURED,
+                BattleSceneModelAddPrims(STAGE_MODEL(i), g_cDb->otStage, 0, g_BattlePrim, MODEL_CUE_TEXTURED,
                                     g_BattleStageTint.level, 0, &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
         }
         for (i = 17; i < g_BattleStage.header.numOffsets - 1; i++) {
             g_BattlePrim =
-                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_CUE_TEXTURED,
+                BattleSceneModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_CUE_TEXTURED,
                                     g_BattleStageTint.level, 0, &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
         }
     }
     if (g_BattleStageType == STAGE_TYPE_ELEVATOR) {
         for (i = 0; i < 10; i++) {
             g_BattlePrim =
-                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->otStage, 0, g_BattlePrim, MODEL_CUE_TEXTURED,
+                BattleSceneModelAddPrims(STAGE_MODEL(i), g_cDb->otStage, 0, g_BattlePrim, MODEL_CUE_TEXTURED,
                                     g_BattleStageTint.level, 0, &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
         }
         for (i = 10; i < g_BattleStage.header.numOffsets - 1; i++) {
             g_BattlePrim =
-                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_CUE_TEXTURED,
+                BattleSceneModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_CUE_TEXTURED,
                                     g_BattleStageTint.level, 0, &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
         }
     }
@@ -1089,7 +1089,7 @@ void BattleDrawModel(s16 actor) {
     for (i = 0; i < g_BattleModels[actor].numBones; i++) {
         BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleModels[actor].bones[i]);
         if (g_BattleModels[actor].boneModels[i] != NULL) {
-            g_BattlePrim = BattleModelAddPrims(g_BattleModels[actor].boneModels[i], g_cDb->ot, 12, g_BattlePrim,
+            g_BattlePrim = BattleSceneModelAddPrims(g_BattleModels[actor].boneModels[i], g_cDb->ot, 12, g_BattlePrim,
                                                g_BattleModels[actor].boneFlags[i], g_BattleModels[actor].blendAlpha,
                                                g_BattleModels[actor].clutOffset, &g_BattleTrianglesTested,
                                                &g_BattleTrianglesDrawn);
@@ -1125,7 +1125,7 @@ void BattleDrawModel(s16 actor) {
     SetRotMatrix(&bone->m);
     SetTransMatrix(&bone->m);
     g_BattlePrim =
-        BattleModelAddPrims(g_BattleShadowModel, &g_cDb->otStage[1], 0, g_BattlePrim, 0,
+        BattleSceneModelAddPrims(g_BattleShadowModel, &g_cDb->otStage[1], 0, g_BattlePrim, 0,
                             g_BattleModels[actor].blendAlpha, 0, &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
     memcpy(bone, &saved[0], sizeof(BattleModelSub));
     memcpy(MODEL_ROOT(g_BattleModels[actor]), &saved[1], sizeof(BattleModelSub));
@@ -1157,7 +1157,7 @@ static void BattleDrawWeapon(s16 actor) {
         if (g_BattleWeaponModels[actor].boneModels[i] == NULL) {
             continue;
         }
-        g_BattlePrim = BattleModelAddPrims(g_BattleWeaponModels[actor].boneModels[i], g_cDb->ot, 12, g_BattlePrim,
+        g_BattlePrim = BattleSceneModelAddPrims(g_BattleWeaponModels[actor].boneModels[i], g_cDb->ot, 12, g_BattlePrim,
                                            g_BattleWeaponModels[actor].boneFlags[i], g_BattleModels[actor].blendAlpha,
                                            g_BattleModels[actor].clutOffset, &g_BattleTrianglesTested,
                                            &g_BattleTrianglesDrawn);

@@ -70,9 +70,9 @@ void FieldMainLoop(void) {
             return;
         }
         if (g_FieldState.eventCmd == EVTCMD_ENTERING_BATTLE) {
-            g_FieldState.pcPosX = g_FieldEntity[g_PlayerModelId].PosX / 4096;
-            g_FieldState.pcPosY = g_FieldEntity[g_PlayerModelId].PosY / 4096;
-            g_FieldState.pcPosI = g_FieldEntity[g_PlayerModelId].PosI;
+            g_FieldState.pcPosX = g_FieldEntity[g_PlayerModelId].posX / 4096;
+            g_FieldState.pcPosY = g_FieldEntity[g_PlayerModelId].posY / 4096;
+            g_FieldState.pcPosI = g_FieldEntity[g_PlayerModelId].posI;
             while (DrawSync(1)) {
             }
             return;

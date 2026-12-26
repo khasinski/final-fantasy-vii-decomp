@@ -1,5 +1,5 @@
 /* Names only the C of this module uses (linker addresses). */
-kernel_maps = 0x80010118;
+s_KernelMaps = 0x80010118;
 SysExpandBattleString = 0x80014D1C;
 SysDecompKernStringWithF9 = 0x80014F90;
 g_LzsSrc = 0x80034AAC;
@@ -28,7 +28,7 @@ cplext = 0x80048C64;
 cpdist = 0x80048CA4;
 cpdext = 0x80048CE0;
 mask_bits = 0x80048D1C;
-digit_splitter = 0x80049384;
+g_DigitDivisors = 0x80049384;
 g_AkaoOpcodeLength = 0x800497B4;
 g_AkaoOpcodeHandler = 0x80049914;
 g_SwirlRect = 0x80062BB0;

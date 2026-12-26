@@ -9,7 +9,7 @@ extern SVECTOR g_MagicBurstPos; // the middle of the spheres
 #define END_FRAME 130
 
 // Emerald WEAPON charges with rising balls of light, spheres and rays, then fires an orb in every second frame.
-void MagicUpdate(void) {
+void MagicUpdateAttack(void) {
     MagicWeaponEffect* effect;
     MagicWeaponEffect* child;
     s32 angle; // also a random factor of a size
@@ -143,7 +143,7 @@ void MagicBeginAnimation(void) {
     SVECTOR unused; // the original reserves this space
 
     CURRENT_EFFECT->startFrame = EFFECT_DONE;
-    g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)].delay = 0;
+    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)].delay = 0;
     BattleEntityGetCenter(g_MagicTargets, &g_MagicTargetPos);
 }
 

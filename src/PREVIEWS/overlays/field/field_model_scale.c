@@ -3,10 +3,10 @@
 #include <libetc.h>
 #include <psxsdk/inline_c.h>
 
-static void FieldModelScalePartVrtxs(FieldModelPart* part, s16 scale, s32 force);
-static void FieldModelScaleAnimTranslat(FieldModelAnimation* animation, s16 scale, s32 force);
+static void KawaiScaleVertices(FieldModelPart* part, s16 scale, s32 force);
+static void KawaiScaleAnimationTranslations(FieldModelAnimation* animation, s16 scale, s32 force);
 
-void FieldModelScaleModel(FieldModel* model, s16 scale, s32 force) {
+void KawaiScaleModel(FieldModel* model, s16 scale, s32 force) {
     MATRIX* scaleMatrix = (MATRIX*)getScratchAddr(0);
     SVECTOR* input = (SVECTOR*)getScratchAddr(8);
     VECTOR* output = (VECTOR*)getScratchAddr(10);
@@ -19,7 +19,7 @@ void FieldModelScaleModel(FieldModel* model, s16 scale, s32 force) {
     parts = (FieldModelPart*)(model->modelData + model->partsOffset);
     count = model->partCount;
     for (i = 0; i < count; i++) {
-        FieldModelScalePartVrtxs(&parts[i], scale, force);
+        KawaiScaleVertices(&parts[i], scale, force);
     }
     scaleMatrix->m[0][0] = scale;
     scaleMatrix->m[1][1] = scale;
@@ -51,11 +51,11 @@ void FieldModelScaleModel(FieldModel* model, s16 scale, s32 force) {
     animations = GET_ANIMATIONS(model);
     count = model->animationCount;
     for (i = 0; i < count; i++) {
-        FieldModelScaleAnimTranslat(&animations[i], scale, force);
+        KawaiScaleAnimationTranslations(&animations[i], scale, force);
     }
 }
 
-static void FieldModelScalePartVrtxs(FieldModelPart* part, s16 scale, s32 force) {
+static void KawaiScaleVertices(FieldModelPart* part, s16 scale, s32 force) {
     MATRIX* scaleMatrix = (MATRIX*)getScratchAddr(0);
     VECTOR* output = (VECTOR*)getScratchAddr(8);
     SVECTOR* vertices;
@@ -84,7 +84,7 @@ static void FieldModelScalePartVrtxs(FieldModelPart* part, s16 scale, s32 force)
     }
 }
 
-static void FieldModelScaleAnimTranslat(FieldModelAnimation* animation, s16 scale, s32 force) {
+static void KawaiScaleAnimationTranslations(FieldModelAnimation* animation, s16 scale, s32 force) {
     MATRIX* scaleMatrix = (MATRIX*)getScratchAddr(0);
     // The matrix can be overwritten after it has been loaded into the GTE.
     SVECTOR* input = (SVECTOR*)getScratchAddr(0);

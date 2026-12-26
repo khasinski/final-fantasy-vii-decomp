@@ -4,21 +4,17 @@
 #include <psxsdk/inline_o.h>
 
 extern SVECTOR g_WorldModelColors[];
-extern u8 g_WorldKawaiBufferIndex[1];
 
 void MulRotMatrix0(MATRIX* m0, MATRIX* m1); // in no header of the library
-s32 WmAddColorToModel(FieldModel* model, u8* packet);
 
 // Water, forests and the marsh: what is below the ground is not drawn
 #define TERRAINS_HIDING_FEET 0x060400FA
 
-void WmSetModelTransformMatrix(FieldModel* model, SVECTOR* rotation, MATRIX* m, s32 isPlayer);
-void WmCalculateBoneMatrixes(FieldModel* model, MATRIX* m, s16 animation, s16 frame);
-void WmClipModelByPlane(FieldModel* model, u8* packet);
-void WmUpdateModelLighting(FieldModel* model, u8* packet);
-void WmUpdateModelPacket2(FieldModel* model);
+void WorldSetModelTransformMatrix(FieldModel* model, SVECTOR* rotation, MATRIX* m, s32 isPlayer);
+void KawaiClipByPlane(FieldModel* model, u8* packet);
+void KawaiSetCustomLightToModelPkts(FieldModel* model, u8* packet);
 
-void WmCreateShadowPacket(POLY_FT4* shadow, RECT* rect) {
+void WorldCreateShadowPacket(POLY_FT4* shadow, RECT* rect) {
     s32 i;
 
     if (shadow != NULL && rect != NULL) {
@@ -37,7 +33,7 @@ void WmCreateShadowPacket(POLY_FT4* shadow, RECT* rect) {
     }
 }
 
-void WmDrawGroundQuad(s16 halfX, s16 halfZ, s16 y, s16 angle, POLY_FT4* prim, s32 offsetY) {
+void WorldDrawGroundQuad(s16 halfX, s16 halfZ, s16 y, s16 angle, POLY_FT4* prim, s32 offsetY) {
     SVECTOR v[4];
     SVECTOR rotation;
     SVECTOR position;
@@ -52,7 +48,7 @@ void WmDrawGroundQuad(s16 halfX, s16 halfZ, s16 y, s16 angle, POLY_FT4* prim, s3
     position.vx = GROUND_X(prim);
     position.vy = -g_WorldCameraTargetHeight;
     position.vz = GROUND_Z(prim);
-    WmSetTranslationVectorInViewSpace(&position);
+    WorldSetTranslationVectorInViewSpace(&position);
     v[1].vx = v[3].vx = halfX;
     v[2].vz = v[3].vz = halfZ;
     v[0].vx = v[2].vx = -halfX;
@@ -103,7 +99,7 @@ void WorldActorDrawShadow(WorldActor* actor) {
     if (size < 0) {
         size = 0;
     }
-    shadow = &actor->shadow[WmGetCurrRenderBufferId()];
+    shadow = &actor->shadow[WorldGetCurrRenderBufferId()];
     shadow->r0 = shadow->g0 = shadow->b0 = size;
     size = 100 - ((actor->pos.vy - actor->drawnGround) >> 6);
     switch (actor->model) {
@@ -126,11 +122,11 @@ void WorldActorDrawShadow(WorldActor* actor) {
         width = size;
         break;
     }
-    WmDrawGroundQuad(width, size, actor->drawnGround,
+    WorldDrawGroundQuad(width, size, actor->drawnGround,
                      actor->angle + (actor->turn + HALF_TURN) + WorldGetCameraRoll() * 4, shadow, 0);
 }
 
-void WmShowAllModelParts(FieldModel* model) {
+void WorldShowAllModelParts(FieldModel* model) {
     FieldModelPart* part;
     s32 i;
 
@@ -168,7 +164,8 @@ void WmShowAllModelParts(FieldModel* model) {
         target[7] = source[7];                                                                                         \
     }
 
-void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 animation, s16 frame, SVECTOR* rotation) {
+void WorldUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 animation, s16 frame,
+                                      SVECTOR* rotation) {
     MATRIX m;
     MATRIX identity;
     u8* packet;
@@ -181,16 +178,16 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
     if (actor != NULL) {
         id = actor->model;
     }
-    WmSetModelTransformMatrix(model, rotation, &m, id == WmGetModelIdFromPcEntity());
+    WorldSetModelTransformMatrix(model, rotation, &m, id == WorldGetModelIdFromPcEntity());
     terrain = actor != NULL ? TERRAIN(actor->walkmesh) : 0;
     model->kawaiType = KAWAI_NONE;
-    if (((TERRAINS_HIDING_FEET >> terrain) & 1 && WmGetWmId() != WORLD_MAP_UNDERWATER && id != MODEL_HIGHWIND &&
+    if (((TERRAINS_HIDING_FEET >> terrain) & 1 && WorldGetMapId() != WORLD_MAP_UNDERWATER && id != MODEL_HIGHWIND &&
          id != MODEL_NEVER_SINKS) ||
         IS_ALWAYS_CLIPPED(id)) {
         model->kawaiType = KAWAI_CLIP_PLANE;
     }
     if (actor != NULL && actor->kawaiType == KAWAI_CLIP_PLANE && model->kawaiType <= 0) {
-        WmShowAllModelParts(model);
+        WorldShowAllModelParts(model);
     }
     if (actor != NULL) {
         actor->kawaiType = model->kawaiType;
@@ -205,15 +202,15 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
             identity.m[0][1] = identity.m[0][2] = identity.m[1][0] = identity.m[1][2] = identity.m[2][0] =
                 identity.m[2][1] = 0;
             PACKET_BONES = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
-            WmCalculateBoneMatrixes(model, &identity, animation, frame);
+            KawaiBuildBoneMatrices(model, &identity, animation, frame);
             COPY_MATRIX(model->partMatrices, &m);
         } else {
             PACKET_BONES = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
-            WmCalculateBoneMatrixes(model, &m, animation, frame);
+            KawaiBuildBoneMatrices(model, &m, animation, frame);
         }
     } else {
         PACKET_BONES = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
-        WmCalculateBoneMatrixes(model, &m, animation, frame);
+        KawaiBuildBoneMatrices(model, &m, animation, frame);
     }
     if (actor != NULL && model->kawaiType == KAWAI_CLIP_PLANE) {
         // KAWAI_START in the first slot: the normal of the plane, which is the ground, and its distance
@@ -223,7 +220,7 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
         KAWAI_WRITE_S16(packet, 4, 1);
         KAWAI_WRITE_S16(packet, 6, 0);
         KAWAI_WRITE_S16(packet, 8, -((actor->pos.vy - actor->ground + actor->offsetY) >> 2));
-        WmClipModelByPlane(model, packet);
+        KawaiClipByPlane(model, packet);
         // KAWAI_RUN
         packet[0] = 1;
         packet[1] = 0;
@@ -235,7 +232,7 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
         packet[7] = 0;
         packet[8] = 0;
         packet[9] = 0;
-        WmClipModelByPlane(model, packet);
+        KawaiClipByPlane(model, packet);
     }
     if (id == 17 || id == 18 || id == 26 || id == 27 || id == 28 || IS_LATER_SUNKEN(id)) {
         // Under water: darker far away, lit from above
@@ -266,31 +263,31 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
         KAWAI_WRITE_S16(packet, 24, 0);
         KAWAI_WRITE_S16(packet, 26, 0);
         KAWAI_WRITE_S16(packet, 28, 0);
-        WmUpdateModelLighting(model, packet);
-        WmSetGteColourSettings();
+        KawaiSetCustomLightToModelPkts(model, packet);
+        WorldSetGteColourSettings();
     }
-    WmUpdateModelPacket2(model);
+    KawaiDrawModel(model);
 }
 
-void WmApplyModelLightingById(s16 id, s16 color) {
+void WorldApplyModelLightingById(s16 id, s16 color) {
     FieldModel* model;
     SVECTOR* rgb;
     u8* packet;
     u8* buffer;
     s32 i;
 
-    model = WmGetModelDataByModelId(id);
+    model = WorldGetModelDataByModelId(id);
     if (model == NULL) {
         return;
     }
     packet = PACKET;
     model->kawaiType = KAWAI_COLOR;
-    for (i = 0, rgb = &g_WorldModelColors[color], buffer = g_WorldKawaiBufferIndex; i < 2; i++) {
+    for (i = 0, rgb = &g_WorldModelColors[color], buffer = g_KawaiBufferIndex; i < 2; i++) {
         KAWAI_WRITE_S16(packet, 0, rgb->vx);
         KAWAI_WRITE_S16(packet, 2, rgb->vy);
         KAWAI_WRITE_S16(packet, 4, rgb->vz);
         packet[6] = KAWAI_COLOR_ALL;
-        WmAddColorToModel(model, packet);
+        KawaiAddColorToModel(model, packet);
         *buffer = *buffer == 0;
     }
 }

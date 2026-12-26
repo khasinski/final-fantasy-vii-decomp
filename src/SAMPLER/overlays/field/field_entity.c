@@ -8,10 +8,10 @@
 
 // One frame on a ladder, towards its start or its end. Past the last step the entity gets off.
 #define LADDER_STEP_BACK(entity)                                                                                       \
-    if ((entity).MoveStep == 0) {                                                                                      \
-        (entity).ActionState = ACTION_DONE;                                                                            \
+    if ((entity).moveStep == 0) {                                                                                      \
+        (entity).actionState = ACTION_DONE;                                                                            \
     } else {                                                                                                           \
-        (entity).MoveStep--;                                                                                           \
+        (entity).moveStep--;                                                                                           \
         (entity).animCurrentFrame -= (entity).animSpeed;                                                               \
         if ((entity).animCurrentFrame < 0) {                                                                           \
             (entity).animCurrentFrame = (entity).animLastFrame;                                                        \
@@ -19,11 +19,11 @@
     }
 
 #define LADDER_STEP_FORWARD(entity)                                                                                    \
-    if ((entity).MoveStep == (entity).MoveSteps) {                                                                     \
-        (entity).ActionState = ACTION_DONE;                                                                            \
-        (entity).PosI = (entity).MoveEndI;                                                                             \
+    if ((entity).moveStep == (entity).moveSteps) {                                                                     \
+        (entity).actionState = ACTION_DONE;                                                                            \
+        (entity).posI = (entity).moveEndI;                                                                             \
     } else {                                                                                                           \
-        (entity).MoveStep++;                                                                                           \
+        (entity).moveStep++;                                                                                           \
         (entity).animCurrentFrame += (entity).animSpeed;                                                               \
         if ((entity).animCurrentFrame > (entity).animLastFrame) {                                                      \
             (entity).animCurrentFrame = 0;                                                                             \
@@ -76,28 +76,28 @@ void FieldEntityInitPos(void) {
 
     g_WalkmeshTriangles = FIELD_WALKMESH->triangles;
     g_PlayerModelId = g_FieldState.pcModelId;
-    g_FieldEntity[g_PlayerModelId].PosX = TO_FIXED(g_FieldState.pcPosX);
+    g_FieldEntity[g_PlayerModelId].posX = TO_FIXED(g_FieldState.pcPosX);
     g_WalkmeshAccesses = (FieldWalkmeshAccess*)(g_WalkmeshTriangles + FIELD_WALKMESH->triangleCount * 3);
-    g_FieldEntity[g_PlayerModelId].PosY = TO_FIXED(g_FieldState.pcPosY);
-    g_FieldEntity[g_PlayerModelId].PosI = g_FieldState.pcPosI;
-    FieldEntityVectorSub(&edge1, &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3 + 1],
-                         &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3]);
-    FieldEntityVectorSub(&edge2, &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3 + 2],
-                         &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3 + 1]);
+    g_FieldEntity[g_PlayerModelId].posY = TO_FIXED(g_FieldState.pcPosY);
+    g_FieldEntity[g_PlayerModelId].posI = g_FieldState.pcPosI;
+    FieldEntityVectorSub(&edge1, &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].posI * 3 + 1],
+                         &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].posI * 3]);
+    FieldEntityVectorSub(&edge2, &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].posI * 3 + 2],
+                         &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].posI * 3 + 1]);
     point.vx = g_FieldState.pcPosX;
     point.vy = g_FieldState.pcPosY;
-    g_FieldEntity[g_PlayerModelId].PosZ =
+    g_FieldEntity[g_PlayerModelId].posZ =
         TO_FIXED(FieldEntityCalculateZ(&edge1, &edge2, &point,
-                                       &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3]));
+                                       &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].posI * 3]));
     g_FieldEntity[g_PlayerModelId].scriptedMoveMode = SMODE_NONE;
-    g_FieldEntity[g_PlayerModelId].ActionArg = 0;
-    g_FieldEntity[g_PlayerModelId].ActionState = ACTION_START;
-    g_FieldEntity[g_PlayerModelId].MoveDirAdd = g_FieldMapInfo[g_FieldCurrentMap].controlDirection;
-    g_FieldEntity[g_PlayerModelId].SolidRange = 48;
-    g_FieldEntity[g_PlayerModelId].MoveSpeed = 1024;
+    g_FieldEntity[g_PlayerModelId].actionArg = 0;
+    g_FieldEntity[g_PlayerModelId].actionState = ACTION_START;
+    g_FieldEntity[g_PlayerModelId].moveDirAdd = g_FieldMapInfo[g_FieldCurrentMap].controlDirection;
+    g_FieldEntity[g_PlayerModelId].solidRange = 48;
+    g_FieldEntity[g_PlayerModelId].moveSpeed = 1024;
     g_FieldEntity[g_PlayerModelId].animSpeed = 1;
     for (i = 1; i < g_FieldModelData->modelCount; i++) {
-        g_FieldEntity[i].MoveDirAdd = g_FieldMapInfo[g_FieldCurrentMap].controlDirection;
+        g_FieldEntity[i].moveDirAdd = g_FieldMapInfo[g_FieldCurrentMap].controlDirection;
     }
 }
 
@@ -111,8 +111,8 @@ static s32 FieldEntityAutoMove(FieldEntity* entity, s16 range) {
     s32 dx;
     s32 distance;
 
-    dx = (entity->MoveEndX - entity->PosX) / 4096;
-    dy = (entity->MoveEndY - entity->PosY) / 4096;
+    dx = (entity->moveEndX - entity->posX) / 4096;
+    dy = (entity->moveEndY - entity->posY) / 4096;
     if (dx * dx + dy * dy < range * range) {
         return 0;
     }
@@ -148,19 +148,19 @@ static s32 FieldEntityAutoMove(FieldEntity* entity, s16 range) {
             }
         }
     }
-    entity->MoveDir = angle - (u8)(entity->MoveDirAdd + 192);
+    entity->moveDir = angle - (u8)(entity->moveDirAdd + 192);
     return 1;
 }
 
 static void FieldEntityAddRotate(u32 activeKeys, s16 modelId) {
     if (activeKeys & PAD_R1) {
-        g_FieldEntity[modelId].MoveDirAdd -= 4;
+        g_FieldEntity[modelId].moveDirAdd -= 4;
     }
     if (activeKeys & PAD_L1) {
-        g_FieldEntity[modelId].MoveDirAdd += 4;
+        g_FieldEntity[modelId].moveDirAdd += 4;
     }
     if (!(activeKeys & (PAD_UP | PAD_RIGHT | PAD_DOWN | PAD_LEFT))) {
-        g_FieldEntity[modelId].MoveDirAdd = g_FieldMapInfo[g_FieldCurrentMap].controlDirection;
+        g_FieldEntity[modelId].moveDirAdd = g_FieldMapInfo[g_FieldCurrentMap].controlDirection;
     }
 }
 
@@ -200,107 +200,107 @@ void FieldEntityMovementUpdate(u32 activeKeys, s32 id) {
             g_FieldEntity[modelId].activeAnimId = ANIM_STAND;
             FieldEntityAddRotate(activeKeys, g_PlayerModelId);
             if (activeKeys & PAD_CROSS) {
-                g_FieldEntity[g_PlayerModelId].MoveSpeed = 4096;
+                g_FieldEntity[g_PlayerModelId].moveSpeed = 4096;
             } else {
-                g_FieldEntity[g_PlayerModelId].MoveSpeed = 1024;
+                g_FieldEntity[g_PlayerModelId].moveSpeed = 1024;
             }
             if (activeKeys & (PAD_UP | PAD_RIGHT | PAD_DOWN | PAD_LEFT)) {
                 if (activeKeys & PAD_UP) {
-                    g_FieldEntity[modelId].MoveDir = 0;
+                    g_FieldEntity[modelId].moveDir = 0;
                     if (activeKeys & PAD_LEFT) {
-                        g_FieldEntity[modelId].MoveDir = 32;
+                        g_FieldEntity[modelId].moveDir = 32;
                     }
                     if (activeKeys & PAD_RIGHT) {
-                        g_FieldEntity[modelId].MoveDir = 224;
+                        g_FieldEntity[modelId].moveDir = 224;
                     }
                 } else if (activeKeys & PAD_DOWN) {
-                    g_FieldEntity[modelId].MoveDir = 128;
+                    g_FieldEntity[modelId].moveDir = 128;
                     if (activeKeys & PAD_LEFT) {
-                        g_FieldEntity[modelId].MoveDir = 96;
+                        g_FieldEntity[modelId].moveDir = 96;
                     }
                     if (activeKeys & PAD_RIGHT) {
-                        g_FieldEntity[modelId].MoveDir = 160;
+                        g_FieldEntity[modelId].moveDir = 160;
                     }
                 } else {
                     if (activeKeys & PAD_RIGHT) {
-                        g_FieldEntity[modelId].MoveDir = 192;
+                        g_FieldEntity[modelId].moveDir = 192;
                     }
                     if (activeKeys & PAD_LEFT) {
-                        g_FieldEntity[modelId].MoveDir = 64;
+                        g_FieldEntity[modelId].moveDir = 64;
                     }
                 }
                 FieldEntityMove(modelId);
-                g_FieldEntity[modelId].Dir = g_FieldEntity[modelId].MoveDir;
+                g_FieldEntity[modelId].dir = g_FieldEntity[modelId].moveDir;
             }
         }
         FieldEntityAnimationUpdate(modelId);
         break;
     case SMODE_WALK:
         if (g_FieldState.suspendWalkAndAnim != 1) {
-            if (!FieldEntityAutoMove(&g_FieldEntity[modelId], g_FieldEntity[modelId].ActionArg)) {
-                g_FieldEntity[modelId].ActionState = ACTION_DONE;
+            if (!FieldEntityAutoMove(&g_FieldEntity[modelId], g_FieldEntity[modelId].actionArg)) {
+                g_FieldEntity[modelId].actionState = ACTION_DONE;
             } else {
-                g_FieldEntity[modelId].ActionState = ACTION_RUNNING;
+                g_FieldEntity[modelId].actionState = ACTION_RUNNING;
                 FieldEntityMove(modelId);
-                g_FieldEntity[modelId].Dir = g_FieldEntity[modelId].MoveDir;
+                g_FieldEntity[modelId].dir = g_FieldEntity[modelId].moveDir;
             }
             FieldEntityAnimationUpdate(modelId);
         }
         break;
     case SMODE_JUMP:
-        if (g_FieldEntity[modelId].ActionState == ACTION_START) {
-            g_FieldEntity[modelId].MoveStartX = g_FieldEntity[modelId].PosX;
-            g_FieldEntity[modelId].MoveStartY = g_FieldEntity[modelId].PosY;
-            g_FieldEntity[modelId].MoveStartZ = g_FieldEntity[modelId].PosZ;
-            FieldEntityVectorSub(&edge1, &g_WalkmeshTriangles[g_FieldEntity[modelId].MoveEndI * 3 + 1],
-                                 &g_WalkmeshTriangles[g_FieldEntity[modelId].MoveEndI * 3]);
-            FieldEntityVectorSub(&edge2, &g_WalkmeshTriangles[g_FieldEntity[modelId].MoveEndI * 3 + 2],
-                                 &g_WalkmeshTriangles[g_FieldEntity[modelId].MoveEndI * 3 + 1]);
-            point.vx = g_FieldEntity[modelId].MoveEndX / 4096;
-            point.vy = g_FieldEntity[modelId].MoveEndY / 4096;
-            g_FieldEntity[modelId].MoveEndZ =
+        if (g_FieldEntity[modelId].actionState == ACTION_START) {
+            g_FieldEntity[modelId].moveStartX = g_FieldEntity[modelId].posX;
+            g_FieldEntity[modelId].moveStartY = g_FieldEntity[modelId].posY;
+            g_FieldEntity[modelId].moveStartZ = g_FieldEntity[modelId].posZ;
+            FieldEntityVectorSub(&edge1, &g_WalkmeshTriangles[g_FieldEntity[modelId].moveEndI * 3 + 1],
+                                 &g_WalkmeshTriangles[g_FieldEntity[modelId].moveEndI * 3]);
+            FieldEntityVectorSub(&edge2, &g_WalkmeshTriangles[g_FieldEntity[modelId].moveEndI * 3 + 2],
+                                 &g_WalkmeshTriangles[g_FieldEntity[modelId].moveEndI * 3 + 1]);
+            point.vx = g_FieldEntity[modelId].moveEndX / 4096;
+            point.vy = g_FieldEntity[modelId].moveEndY / 4096;
+            g_FieldEntity[modelId].moveEndZ =
                 TO_FIXED(FieldEntityCalculateZ(&edge1, &edge2, &point,
-                                               &g_WalkmeshTriangles[g_FieldEntity[modelId].MoveEndI * 3]));
-            g_FieldEntity[modelId].jumpSpeed = (g_FieldEntity[modelId].MoveEndZ - g_FieldEntity[modelId].MoveStartZ) /
-                                               g_FieldEntity[modelId].MoveSteps -
-                                           JUMP_GRAVITY * g_FieldEntity[modelId].MoveSteps / 2;
-            g_FieldEntity[modelId].MoveStep = 0;
-            g_FieldEntity[modelId].ActionState = ACTION_RUNNING;
-        } else if (g_FieldEntity[modelId].MoveSteps == g_FieldEntity[modelId].MoveStep) {
-            g_FieldEntity[modelId].PosI = g_FieldEntity[modelId].MoveEndI;
-            g_FieldEntity[modelId].ActionState = ACTION_DONE;
+                                               &g_WalkmeshTriangles[g_FieldEntity[modelId].moveEndI * 3]));
+            g_FieldEntity[modelId].jumpSpeed = (g_FieldEntity[modelId].moveEndZ - g_FieldEntity[modelId].moveStartZ) /
+                                               g_FieldEntity[modelId].moveSteps -
+                                           JUMP_GRAVITY * g_FieldEntity[modelId].moveSteps / 2;
+            g_FieldEntity[modelId].moveStep = 0;
+            g_FieldEntity[modelId].actionState = ACTION_RUNNING;
+        } else if (g_FieldEntity[modelId].moveSteps == g_FieldEntity[modelId].moveStep) {
+            g_FieldEntity[modelId].posI = g_FieldEntity[modelId].moveEndI;
+            g_FieldEntity[modelId].actionState = ACTION_DONE;
         } else {
-            g_FieldEntity[modelId].MoveStep++;
-            g_FieldEntity[modelId].PosX =
-                FieldCalcLinearStep(g_FieldEntity[modelId].MoveStartX, g_FieldEntity[modelId].MoveEndX,
-                                    g_FieldEntity[modelId].MoveSteps, g_FieldEntity[modelId].MoveStep);
-            g_FieldEntity[modelId].PosY =
-                FieldCalcLinearStep(g_FieldEntity[modelId].MoveStartY, g_FieldEntity[modelId].MoveEndY,
-                                    g_FieldEntity[modelId].MoveSteps, g_FieldEntity[modelId].MoveStep);
-            g_FieldEntity[modelId].PosZ =
-                g_FieldEntity[modelId].MoveStep * g_FieldEntity[modelId].jumpSpeed +
-                g_FieldEntity[modelId].MoveStep * JUMP_GRAVITY * g_FieldEntity[modelId].MoveStep / 2 +
-                g_FieldEntity[modelId].MoveStartZ;
+            g_FieldEntity[modelId].moveStep++;
+            g_FieldEntity[modelId].posX =
+                FieldCalcLinearStep(g_FieldEntity[modelId].moveStartX, g_FieldEntity[modelId].moveEndX,
+                                    g_FieldEntity[modelId].moveSteps, g_FieldEntity[modelId].moveStep);
+            g_FieldEntity[modelId].posY =
+                FieldCalcLinearStep(g_FieldEntity[modelId].moveStartY, g_FieldEntity[modelId].moveEndY,
+                                    g_FieldEntity[modelId].moveSteps, g_FieldEntity[modelId].moveStep);
+            g_FieldEntity[modelId].posZ =
+                g_FieldEntity[modelId].moveStep * g_FieldEntity[modelId].jumpSpeed +
+                g_FieldEntity[modelId].moveStep * JUMP_GRAVITY * g_FieldEntity[modelId].moveStep / 2 +
+                g_FieldEntity[modelId].moveStartZ;
         }
         FieldEntityAnimationUpdate(modelId);
         break;
     case SMODE_LADDER_V:
-        if (g_FieldEntity[modelId].ActionState == ACTION_START) {
-            g_FieldEntity[modelId].MoveStartX = g_FieldEntity[modelId].PosX;
-            g_FieldEntity[modelId].MoveStartY = g_FieldEntity[modelId].PosY;
-            g_FieldEntity[modelId].MoveStartZ = g_FieldEntity[modelId].PosZ;
-            edge1.vx = (g_FieldEntity[modelId].MoveEndX - g_FieldEntity[modelId].MoveStartX) / 4096;
-            edge1.vy = (g_FieldEntity[modelId].MoveEndY - g_FieldEntity[modelId].MoveStartY) / 4096;
-            edge1.vz = (g_FieldEntity[modelId].MoveEndZ - g_FieldEntity[modelId].MoveStartZ) / 4096;
-            g_FieldEntity[modelId].MoveSteps =
+        if (g_FieldEntity[modelId].actionState == ACTION_START) {
+            g_FieldEntity[modelId].moveStartX = g_FieldEntity[modelId].posX;
+            g_FieldEntity[modelId].moveStartY = g_FieldEntity[modelId].posY;
+            g_FieldEntity[modelId].moveStartZ = g_FieldEntity[modelId].posZ;
+            edge1.vx = (g_FieldEntity[modelId].moveEndX - g_FieldEntity[modelId].moveStartX) / 4096;
+            edge1.vy = (g_FieldEntity[modelId].moveEndY - g_FieldEntity[modelId].moveStartY) / 4096;
+            edge1.vz = (g_FieldEntity[modelId].moveEndZ - g_FieldEntity[modelId].moveStartZ) / 4096;
+            g_FieldEntity[modelId].moveSteps =
                 SquareRoot0(edge1.vx * edge1.vx + edge1.vy * edge1.vy + edge1.vz * edge1.vz) / 4;
-            g_FieldEntity[modelId].MoveStep = 0;
-            g_FieldEntity[modelId].ActionState = ACTION_RUNNING;
+            g_FieldEntity[modelId].moveStep = 0;
+            g_FieldEntity[modelId].actionState = ACTION_RUNNING;
             g_FieldEntity[modelId].animLastFrame =
                 g_FieldModelData->models[modelId].animations[g_FieldEntity[modelId].activeAnimId].frameCount - 1;
         } else {
             if (modelId == g_PlayerModelId && g_FieldState.characterLock == 0) {
-                if (g_FieldEntity[modelId].ActionArg == 0) {
+                if (g_FieldEntity[modelId].actionArg == 0) {
                     if (activeKeys & PAD_UP) {
                         LADDER_STEP_BACK(g_FieldEntity[modelId]);
                     }
@@ -318,15 +318,15 @@ void FieldEntityMovementUpdate(u32 activeKeys, s32 id) {
             } else {
                 LADDER_STEP_FORWARD(g_FieldEntity[modelId]);
             }
-            g_FieldEntity[modelId].PosX =
-                FieldCalcLinearStep(g_FieldEntity[modelId].MoveStartX, g_FieldEntity[modelId].MoveEndX,
-                                    g_FieldEntity[modelId].MoveSteps, g_FieldEntity[modelId].MoveStep);
-            g_FieldEntity[modelId].PosY =
-                FieldCalcLinearStep(g_FieldEntity[modelId].MoveStartY, g_FieldEntity[modelId].MoveEndY,
-                                    g_FieldEntity[modelId].MoveSteps, g_FieldEntity[modelId].MoveStep);
-            g_FieldEntity[modelId].PosZ =
-                FieldCalcLinearStep(g_FieldEntity[modelId].MoveStartZ, g_FieldEntity[modelId].MoveEndZ,
-                                    g_FieldEntity[modelId].MoveSteps, g_FieldEntity[modelId].MoveStep);
+            g_FieldEntity[modelId].posX =
+                FieldCalcLinearStep(g_FieldEntity[modelId].moveStartX, g_FieldEntity[modelId].moveEndX,
+                                    g_FieldEntity[modelId].moveSteps, g_FieldEntity[modelId].moveStep);
+            g_FieldEntity[modelId].posY =
+                FieldCalcLinearStep(g_FieldEntity[modelId].moveStartY, g_FieldEntity[modelId].moveEndY,
+                                    g_FieldEntity[modelId].moveSteps, g_FieldEntity[modelId].moveStep);
+            g_FieldEntity[modelId].posZ =
+                FieldCalcLinearStep(g_FieldEntity[modelId].moveStartZ, g_FieldEntity[modelId].moveEndZ,
+                                    g_FieldEntity[modelId].moveSteps, g_FieldEntity[modelId].moveStep);
         }
         break;
     }
@@ -349,7 +349,7 @@ static void FieldEntityMove(s16 modelId) {
     s32 length;
     u32 i;
 
-    tri = g_FieldEntity[modelId].PosI;
+    tri = g_FieldEntity[modelId].posI;
     edge1.vx = g_WalkmeshTriangles[tri * 3 + 1].vx - g_WalkmeshTriangles[tri * 3].vx;
     edge1.vy = g_WalkmeshTriangles[tri * 3 + 1].vy - g_WalkmeshTriangles[tri * 3].vy;
     edge1.vz = g_WalkmeshTriangles[tri * 3 + 1].vz - g_WalkmeshTriangles[tri * 3].vz;
@@ -396,39 +396,39 @@ static void FieldEntityMove(s16 modelId) {
             break;
         }
         step.vx =
-            FieldEntityGetDirVectorX(g_FieldEntity[modelId].MoveDir + g_FieldEntity[modelId].MoveDirAdd) * absNx / 4096;
+            FieldEntityGetDirVectorX(g_FieldEntity[modelId].moveDir + g_FieldEntity[modelId].moveDirAdd) * absNx / 4096;
         step.vy =
-            -(FieldEntityGetDirVectorY(g_FieldEntity[modelId].MoveDir + g_FieldEntity[modelId].MoveDirAdd) * absNy) /
+            -(FieldEntityGetDirVectorY(g_FieldEntity[modelId].moveDir + g_FieldEntity[modelId].moveDirAdd) * absNy) /
             4096;
-        step.vx = g_FieldEntity[modelId].MoveSpeed * step.vx / 256;
-        step.vy = g_FieldEntity[modelId].MoveSpeed * step.vy / 256;
-        pos.vx = g_FieldEntity[modelId].PosX + step.vx;
-        pos.vy = g_FieldEntity[modelId].PosY + step.vy;
+        step.vx = g_FieldEntity[modelId].moveSpeed * step.vx / 256;
+        step.vy = g_FieldEntity[modelId].moveSpeed * step.vy / 256;
+        pos.vx = g_FieldEntity[modelId].posX + step.vx;
+        pos.vy = g_FieldEntity[modelId].posY + step.vy;
 
-        probe.vx = FieldEntityGetDirVectorX(g_FieldEntity[modelId].MoveDir + g_FieldEntity[modelId].MoveDirAdd + 32) *
-                   g_FieldEntity[modelId].SolidRange;
-        probe.vy = -FieldEntityGetDirVectorY(g_FieldEntity[modelId].MoveDir + g_FieldEntity[modelId].MoveDirAdd + 32) *
-                   g_FieldEntity[modelId].SolidRange;
+        probe.vx = FieldEntityGetDirVectorX(g_FieldEntity[modelId].moveDir + g_FieldEntity[modelId].moveDirAdd + 32) *
+                   g_FieldEntity[modelId].solidRange;
+        probe.vy = -FieldEntityGetDirVectorY(g_FieldEntity[modelId].moveDir + g_FieldEntity[modelId].moveDirAdd + 32) *
+                   g_FieldEntity[modelId].solidRange;
         point.vx = pos.vx + probe.vx;
         point.vy = pos.vy + probe.vy;
         point.vz = 0;
         left = FieldEntityWalkmeshCross(&tri, &point, &probe, &leftEdge);
-        tri = g_FieldEntity[modelId].PosI;
+        tri = g_FieldEntity[modelId].posI;
 
-        probe.vx = FieldEntityGetDirVectorX(g_FieldEntity[modelId].MoveDir + g_FieldEntity[modelId].MoveDirAdd - 32) *
-                   g_FieldEntity[modelId].SolidRange;
-        probe.vy = -FieldEntityGetDirVectorY(g_FieldEntity[modelId].MoveDir + g_FieldEntity[modelId].MoveDirAdd - 32) *
-                   g_FieldEntity[modelId].SolidRange;
+        probe.vx = FieldEntityGetDirVectorX(g_FieldEntity[modelId].moveDir + g_FieldEntity[modelId].moveDirAdd - 32) *
+                   g_FieldEntity[modelId].solidRange;
+        probe.vy = -FieldEntityGetDirVectorY(g_FieldEntity[modelId].moveDir + g_FieldEntity[modelId].moveDirAdd - 32) *
+                   g_FieldEntity[modelId].solidRange;
         point.vx = pos.vx + probe.vx;
         point.vy = pos.vy + probe.vy;
         point.vz = 0;
         right = FieldEntityWalkmeshCross(&tri, &point, &probe, &rightEdge);
-        tri = g_FieldEntity[modelId].PosI;
+        tri = g_FieldEntity[modelId].posI;
 
-        probe.vx = FieldEntityGetDirVectorX(g_FieldEntity[modelId].MoveDir + g_FieldEntity[modelId].MoveDirAdd) *
-                   g_FieldEntity[modelId].SolidRange;
-        probe.vy = -FieldEntityGetDirVectorY(g_FieldEntity[modelId].MoveDir + g_FieldEntity[modelId].MoveDirAdd) *
-                   g_FieldEntity[modelId].SolidRange;
+        probe.vx = FieldEntityGetDirVectorX(g_FieldEntity[modelId].moveDir + g_FieldEntity[modelId].moveDirAdd) *
+                   g_FieldEntity[modelId].solidRange;
+        probe.vy = -FieldEntityGetDirVectorY(g_FieldEntity[modelId].moveDir + g_FieldEntity[modelId].moveDirAdd) *
+                   g_FieldEntity[modelId].solidRange;
         point.vx = pos.vx + probe.vx;
         point.vy = pos.vy + probe.vy;
         point.vz = 0;
@@ -437,25 +437,25 @@ static void FieldEntityMove(s16 modelId) {
             break;
         }
         if (head && !left && !right) {
-            g_FieldEntity[modelId].MoveDir -= head;
+            g_FieldEntity[modelId].moveDir -= head;
         }
         if (left && right) {
             break;
         }
         if (left) {
-            g_FieldEntity[modelId].MoveDir += 248;
+            g_FieldEntity[modelId].moveDir += 248;
         } else if (right) {
             // Nothing uses the normalized edge
             length = SquareRoot0(rightEdge.vx * rightEdge.vx + rightEdge.vy * rightEdge.vy);
             rightEdge.vx = (rightEdge.vx << 12) / length;
             rightEdge.vy = (rightEdge.vy << 12) / length;
-            g_FieldEntity[modelId].MoveDir += 8;
+            g_FieldEntity[modelId].moveDir += 8;
         }
     }
-    if (!head && !left && !right && !FieldEntityWalkmeshCross(&g_FieldEntity[modelId].PosI, &pos, &probe, &headEdge)) {
-        g_FieldEntity[modelId].PosX = pos.vx;
-        g_FieldEntity[modelId].PosY = pos.vy;
-        g_FieldEntity[modelId].PosZ = TO_FIXED(pos.vz);
+    if (!head && !left && !right && !FieldEntityWalkmeshCross(&g_FieldEntity[modelId].posI, &pos, &probe, &headEdge)) {
+        g_FieldEntity[modelId].posX = pos.vx;
+        g_FieldEntity[modelId].posY = pos.vy;
+        g_FieldEntity[modelId].posZ = TO_FIXED(pos.vz);
         if (g_FieldEntity[modelId].scriptedMoveMode == SMODE_NONE && modelId == g_PlayerModelId) {
             u8 animId;
             if (g_FieldKeyState & PAD_CROSS) {

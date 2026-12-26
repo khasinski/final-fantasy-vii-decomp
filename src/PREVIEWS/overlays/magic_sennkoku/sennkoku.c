@@ -24,15 +24,15 @@
 
 #define SENNKOKU_PAGE_SIZE 0xC000
 
-// sennkoku_mode
+// g_SennkokuMode
 #define MODE_DEATH_SENTENCE 0
 #define MODE_ROULETTE 1
 
 typedef struct {
-    s16 StartFrame;
-    s16 AnimationFrame;
-    SVECTOR Pos;
-    u16 RotY;
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    u16 rotY;
     char pad[0x12];
 } SennkokuData;
 
@@ -53,55 +53,55 @@ extern SennkokuData g_BattleEffectSlots[];
 static void SennkokuMainSetup(s32 targetMask);
 
 // TIM uploaded on setup
-u_long sennkoku_image[] = {
-#include "magic_sennkoku/sennkoku_image.inc"
+u_long g_SennkokuImage[] = {
+#include "magic_sennkoku/g_SennkokuImage.inc"
 };
-u_long sennkoku_effect_model[] = {
-#include "magic_sennkoku/sennkoku_effect_model.inc"
+u_long g_SennkokuEffectModel[] = {
+#include "magic_sennkoku/g_SennkokuEffectModel.inc"
 };
 // frames per cursor step; slows towards the end
-s32 sennkoku_spin_delay_table[48] = {
+s32 g_SennkokuSpinDelayTable[48] = {
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
     1, 1, 2, 2, 3, 3, 4, 4, 6, 6,
 };
-u8 sennkoku_prim_buffer[2][SENNKOKU_PAGE_SIZE];
-void* sennkoku_buffer_ptr;
-SennkokuData* sennkoku_flip_effect; // slot running SennkokuDoubleBufferFlip
-s32 sennkoku_candidate_mask;
-s32 sennkoku_target_mask;
-s32 sennkoku_target_unit; // first set bit of the target mask
-s32 sennkoku_mode;
-s32 sennkoku_candidate_units[NUM_BATTLE_ACTOR];
-s32 sennkoku_cursor;
-s32 sennkoku_candidate_count;
-s32 sennkoku_step;
-s32 sennkoku_step_delay;
-s32 sennkoku_phase;
+u8 g_SennkokuPrimBuffer[2][SENNKOKU_PAGE_SIZE];
+void* g_SennkokuBufferPtr;
+SennkokuData* g_SennkokuFlipEffect; // slot running SennkokuDoubleBufferFlip
+s32 g_SennkokuCandidateMask;
+s32 g_SennkokuTargetMask;
+s32 g_SennkokuTargetUnit; // first set bit of the target mask
+s32 g_SennkokuMode;
+s32 g_SennkokuCandidateUnits[NUM_BATTLE_ACTOR];
+s32 g_SennkokuCursor;
+s32 g_SennkokuCandidateCount;
+s32 g_SennkokuStep;
+s32 g_SennkokuStepDelay;
+s32 g_SennkokuPhase;
 
 // Never registered: the effect draws into the battle's own primitive buffer.
 static void SennkokuDoubleBufferFlip(void) {
     u8* buf;
 
-    buf = sennkoku_prim_buffer[1];
+    buf = g_SennkokuPrimBuffer[1];
     if (g_dbIndex == 0) {
-        buf = sennkoku_prim_buffer[0];
+        buf = g_SennkokuPrimBuffer[0];
     }
-    sennkoku_buffer_ptr = buf;
+    g_SennkokuBufferPtr = buf;
     if (g_BattleEffectCount < 2) {
-        *(s32*)sennkoku_flip_effect = EFFECT_DONE;
+        *(s32*)g_SennkokuFlipEffect = EFFECT_DONE;
     }
 }
 
 EffectModel* MAGIC_DeathSentence(s32 targetMask, s32 callbackArg) {
-    sennkoku_mode = MODE_DEATH_SENTENCE;
+    g_SennkokuMode = MODE_DEATH_SENTENCE;
     SennkokuMainSetup(targetMask);
-    return (EffectModel*)sennkoku_effect_model;
+    return (EffectModel*)g_SennkokuEffectModel;
 }
 
 EffectModel* MAGIC_Roulette(s32 targetMask, s32 callbackArg) {
-    sennkoku_mode = MODE_ROULETTE;
+    g_SennkokuMode = MODE_ROULETTE;
     SennkokuMainSetup(targetMask);
-    return (EffectModel*)sennkoku_effect_model;
+    return (EffectModel*)g_SennkokuEffectModel;
 }
 
 static void SennkokuHitTimeline(void) {
@@ -109,24 +109,24 @@ static void SennkokuHitTimeline(void) {
     BattleEvent* event;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    if (effect->AnimationFrame == START_EVENT_FRAME) {
+    if (effect->frame == START_EVENT_FRAME) {
         event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-        event->pos = effect->Pos;
-        event->u.rotY = effect->RotY;
-    } else if (effect->AnimationFrame == SOUND_FRAME) {
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->Pos), SFX_1A4);
-    } else if (effect->AnimationFrame == END_EVENT_FRAME) {
+        event->pos = effect->pos;
+        event->u.rotY = effect->rotY;
+    } else if (effect->frame == SOUND_FRAME) {
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), SFX_1A4);
+    } else if (effect->frame == END_EVENT_FRAME) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
     }
 
-    if (effect->AnimationFrame >= TIMELINE_LENGTH) {
-        effect->StartFrame = EFFECT_DONE;
+    if (effect->frame >= TIMELINE_LENGTH) {
+        effect->startFrame = EFFECT_DONE;
     }
     if (g_BattlePaused == 0) {
-        if (effect->AnimationFrame == APPLY_FRAME) {
-            BattleQueueTargetImpact(sennkoku_target_unit);
+        if (effect->frame == APPLY_FRAME) {
+            BattleQueueTargetImpact(g_SennkokuTargetUnit);
         }
-        effect->AnimationFrame++;
+        effect->frame++;
     }
 }
 
@@ -139,31 +139,31 @@ static void SennkokuRouletteSpinTick(void) {
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     scratch = (SennkokuScratch*)getScratchAddr(0);
-    if (sennkoku_phase == 0 && g_BattlePaused == 0) {
-        sennkoku_step_delay--;
-        if (sennkoku_step_delay <= 0) {
-            sennkoku_cursor++;
-            if (sennkoku_cursor >= sennkoku_candidate_count) {
-                sennkoku_cursor = 0;
+    if (g_SennkokuPhase == 0 && g_BattlePaused == 0) {
+        g_SennkokuStepDelay--;
+        if (g_SennkokuStepDelay <= 0) {
+            g_SennkokuCursor++;
+            if (g_SennkokuCursor >= g_SennkokuCandidateCount) {
+                g_SennkokuCursor = 0;
             }
-            sennkoku_step++;
-            if (sennkoku_step >= SPIN_STEPS) {
-                if (sennkoku_target_unit == sennkoku_candidate_units[sennkoku_cursor]) {
-                    sennkoku_phase = 1;
+            g_SennkokuStep++;
+            if (g_SennkokuStep >= SPIN_STEPS) {
+                if (g_SennkokuTargetUnit == g_SennkokuCandidateUnits[g_SennkokuCursor]) {
+                    g_SennkokuPhase = 1;
                 }
-                sennkoku_step_delay = sennkoku_spin_delay_table[SPIN_STEPS - 1];
+                g_SennkokuStepDelay = g_SennkokuSpinDelayTable[SPIN_STEPS - 1];
             } else {
-                sennkoku_step_delay = sennkoku_spin_delay_table[sennkoku_step];
+                g_SennkokuStepDelay = g_SennkokuSpinDelayTable[g_SennkokuStep];
             }
-            unit = sennkoku_candidate_units[sennkoku_cursor];
+            unit = g_SennkokuCandidateUnits[g_SennkokuCursor];
             BattleGetPartPosition(unit, g_BattleModels[unit].boneIndices[0], &scratch->pos);
             BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&scratch->pos), SFX_1E3);
         }
     }
 
-    unit = sennkoku_candidate_units[sennkoku_cursor];
-    g_BattleTrianglesTested = sennkoku_target_mask;
-    g_BattleTrianglesDrawn = sennkoku_candidate_mask;
+    unit = g_SennkokuCandidateUnits[g_SennkokuCursor];
+    g_BattleTrianglesTested = g_SennkokuTargetMask;
+    g_BattleTrianglesDrawn = g_SennkokuCandidateMask;
     BattleGetPartPosition(unit, g_BattleModels[unit].boneIndices[0], &scratch->pos);
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
@@ -201,19 +201,19 @@ static void SennkokuRouletteSpinTick(void) {
     prim++;
     g_BattlePrim = prim;
 
-    if (sennkoku_phase != 0) {
-        if (sennkoku_phase == PHASE_HIT_EVENT) {
+    if (g_SennkokuPhase != 0) {
+        if (g_SennkokuPhase == PHASE_HIT_EVENT) {
             hit = &g_BattleEffectSlots[BattleEffectRegister(SennkokuHitTimeline)];
-            hit->Pos = effect->Pos;
-            hit->RotY = effect->RotY;
+            hit->pos = effect->pos;
+            hit->rotY = effect->rotY;
         }
-        if (sennkoku_phase >= PHASE_END) {
-            effect->StartFrame = EFFECT_DONE;
+        if (g_SennkokuPhase >= PHASE_END) {
+            effect->startFrame = EFFECT_DONE;
         }
-        sennkoku_phase++;
+        g_SennkokuPhase++;
     }
     if (g_BattlePaused == 0) {
-        effect->AnimationFrame++;
+        effect->frame++;
     }
 }
 
@@ -224,31 +224,31 @@ static void SennkokuStartTask(void) {
     s32 count;
     s32 i;
 
-    g_BattleEffectSlots[g_BattleEffectCursor].StartFrame = EFFECT_DONE;
+    g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     slots = g_BattleEffectSlots;
-    if (sennkoku_mode != MODE_DEATH_SENTENCE) {
+    if (g_SennkokuMode != MODE_DEATH_SENTENCE) {
         spin = &slots[BattleEffectRegister(SennkokuRouletteSpinTick)];
-        BattleGetPartPosition(sennkoku_target_unit, g_BattleModels[sennkoku_target_unit].boneIndices[10], &spin->Pos);
-        spin->RotY = g_BattleModels[sennkoku_target_unit].rootRot.vy;
+        BattleGetPartPosition(g_SennkokuTargetUnit, g_BattleModels[g_SennkokuTargetUnit].boneIndices[10], &spin->pos);
+        spin->rotY = g_BattleModels[g_SennkokuTargetUnit].rootRot.vy;
 
         // every unit in the battle that is not downed
         candidates = g_BattleData.targetableMask & ~g_BattleData.downedActors;
-        sennkoku_candidate_mask = candidates;
+        g_SennkokuCandidateMask = candidates;
         count = 0;
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if (candidates & (1 << i)) {
-                sennkoku_candidate_units[count++] = i;
+                g_SennkokuCandidateUnits[count++] = i;
             }
         }
-        sennkoku_candidate_count = count;
-        sennkoku_cursor = rand() % count;
-        sennkoku_step = 0;
-        sennkoku_phase = 0;
-        sennkoku_step_delay = sennkoku_spin_delay_table[0];
+        g_SennkokuCandidateCount = count;
+        g_SennkokuCursor = rand() % count;
+        g_SennkokuStep = 0;
+        g_SennkokuPhase = 0;
+        g_SennkokuStepDelay = g_SennkokuSpinDelayTable[0];
     } else {
         spin = &slots[BattleEffectRegister(SennkokuHitTimeline)];
-        BattleGetPartPosition(sennkoku_target_unit, g_BattleModels[sennkoku_target_unit].boneIndices[10], &spin->Pos);
-        spin->RotY = g_BattleModels[sennkoku_target_unit].rootRot.vy;
+        BattleGetPartPosition(g_SennkokuTargetUnit, g_BattleModels[g_SennkokuTargetUnit].boneIndices[10], &spin->pos);
+        spin->rotY = g_BattleModels[g_SennkokuTargetUnit].rootRot.vy;
     }
 }
 
@@ -256,15 +256,15 @@ static void SennkokuMainSetup(s32 targetMask) {
     s32 i;
     s32 count;
 
-    BattleSetLoadTimToVram(sennkoku_image, 0, 0, 0);
-    sennkoku_target_mask = targetMask;
+    BattleSetLoadTimToVram(g_SennkokuImage, 0, 0, 0);
+    g_SennkokuTargetMask = targetMask;
     i = 0;
     count = 0;
     for (; i < NUM_BATTLE_ACTOR; i++) {
         if ((targetMask >> i) & 1) {
             count++;
             if (count == 1) {
-                sennkoku_target_unit = i;
+                g_SennkokuTargetUnit = i;
             }
         }
     }

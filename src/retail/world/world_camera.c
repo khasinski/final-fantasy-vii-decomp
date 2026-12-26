@@ -32,7 +32,7 @@ void WorldUpdateCameraAndFog(void) {
 s32 WorldGetFogDistance(void) { return g_WorldFogDistance; }
 
 // Moves the vehicle and the camera while it takes off or lands. Returns the pitch of the camera
-s16 WmUpdateCameraTransition(void) {
+s16 WorldUpdateCameraTransition(void) {
     VECTOR position;
     VECTOR previous;
     s32 step;
@@ -48,9 +48,9 @@ s16 WmUpdateCameraTransition(void) {
     if (g_WorldBoarding != 0) {
         if (g_WorldRiseSpeed == 0) {
             if (g_WorldBoarding > 0) {
-                WmSetCamView(VIEW_AIRSHIP);
+                WorldSetCamView(VIEW_AIRSHIP);
                 g_WorldFlightCeiling =
-                    WmGetModelIdFromPcEntity() == MODEL_HIGHWIND ? HIGHWIND_CEILING : OVERWORLD_CEILING;
+                    WorldGetModelIdFromPcEntity() == MODEL_HIGHWIND ? HIGHWIND_CEILING : OVERWORLD_CEILING;
             }
             g_WorldBoardingAngle = g_WorldCameraTargetAngle;
             if (g_WorldCameraTargetAngle >= HALF_TURN) {
@@ -72,9 +72,9 @@ s16 WmUpdateCameraTransition(void) {
                 g_WorldRise = RISE_MAX;
             }
             WorldUpdateCameraAndFog();
-            WmGetPosFromPcEntity(&position);
-            WmGetPos2FromPcEntity(&previous);
-            ground = WmGetPcEntityOriginalY();
+            WorldGetPosFromPcEntity(&position);
+            WorldGetPos2FromPcEntity(&previous);
+            ground = WorldGetPcEntityOriginalY();
             if (g_WorldBoarding > 0) {
                 target = g_WorldFlightCeiling;
             } else {
@@ -87,7 +87,7 @@ s16 WmUpdateCameraTransition(void) {
             }
         } else {
             if (g_WorldBoarding < 0) {
-                WmSetCamView(g_WorldCameraPreviousView);
+                WorldSetCamView(g_WorldCameraPreviousView);
                 WorldSetInputOn(0, INPUT_OFF_BOARDING);
             }
             g_WorldBoarding = 0;
@@ -128,7 +128,7 @@ s32 WorldGetBoarding(void) { return g_WorldBoarding; }
 
 // Makes the matrix of a model from its position and rotation. The player is drawn twice as near for
 // g_WorldSkippedBattleFrames
-void WmSetModelTransformMatrix(FieldModel* model, SVECTOR* rotation, MATRIX* m, s32 isPlayer) {
+void WorldSetModelTransformMatrix(FieldModel* model, SVECTOR* rotation, MATRIX* m, s32 isPlayer) {
     MATRIX local;
     VECTOR trans;
     SVECTOR v;

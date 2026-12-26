@@ -5,5 +5,5 @@ EndingInsertNode = 0x800A1E48; // type:func
 EndingPauseNode = 0x800A1FC0; // type:func
 EndingResumeNode = 0x800A1FCC; // type:func
 EndingKillNode = 0x800A1FD8; // type:func
-g_endingUnused = 0x800A48D0;
-g_endingMovieBuffer = 0x800A4920;
+g_EndingUnused = 0x800A48D0;
+g_EndingMovieBuffer = 0x800A4920;

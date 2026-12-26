@@ -27,14 +27,14 @@ of `retail/submar/`. **Nothing here is built, and nothing here counts as matched
   in the order of instructions in the prologue. The rewriter was tuned on these three files. (`34CB8.c` / `libsio`
   polls PS1 SIO MMIO hardware registers, so it is skipped by `verify_nonmatching_equiv.py`.)
 - `field/`: also assembly (`src/retail/{chocobo,highway}/kawai.s` and `src/retail/world/world_model_draw.s` include
-  the `PREVIEWS` version and are covered here). `FieldModelPrepareRender` has a stack frame of 0x3C bytes in both
+  the `PREVIEWS` version and are covered here). `KawaiDrawModel` has a stack frame of 0x3C bytes in both
   demos, and gcc rounds frames up to a multiple of 8; no other function of either disc has such a frame. It looks
   like compiler output tuned by hand, and so do its neighbours: constants are split into `ori`, `sll`, `ori` over
-  the wait slots of the GTE. The C of `FieldModelPrepareRender` differs in those 2 words, that of
-  `FieldModelAddToRender` in 28 of 594 for PREVIEWS, and has 695 instructions against 719 for SAMPLER. Verified on
+  the wait slots of the GTE. The C of `KawaiDrawModel` differs in those 2 words, that of
+  `KawaiDrawPart` in 28 of 594 for PREVIEWS, and has 695 instructions against 719 for SAMPLER. Verified on
   3000 random inputs per function with real PS1 GTE (`RTPS`/`RTPT`/`NCLIP`/`AVSZ3`/`MVMVA`/`GPF`/`GPL`) in
   `tools/scripts/verify_nonmatching_equiv.py` (branch coverage: PREVIEWS 117/122 95.9%, SAMPLER 69/74 93.2%).
-  `FieldModelAnimCalcMtrxs` (PREVIEWS) gives the original bytes, but only with every variable tied to a register, so
+  `KawaiBuildBoneMatrices` (PREVIEWS) gives the original bytes, but only with every variable tied to a register, so
   it is not what anybody wrote. In SAMPLER the same function is ordinary C (`src/SAMPLER/overlays/field/field_model.c`).
 - `retail/submar/`: exception-free C drafts for four functions (`SubDrawColumns` in `floor.c`, `SubDrawMines` in
   `mines_draw.c`, `SubDrawSeaFloor` in `sea_draw.c`, and `SubSeaSplit` in `sea_split.c`). All four are now matched

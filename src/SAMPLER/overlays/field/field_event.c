@@ -82,7 +82,7 @@ void FieldEventInit(FieldState* fieldState, FieldEntity* fieldEntities, FieldScr
     } else if (fieldScripts->eventVersion < EVENT_VERSION) {
         FieldEventDebugError("old Event version!");
     } else {
-        FieldWindowResetAll();
+        DialogResetAll();
         FieldDebugScriptsStub(fieldScripts);
         InitFieldDebugPages();
         g_pFieldState->eventCmd = EVTCMD_NONE;
@@ -147,25 +147,25 @@ static void FieldInitDefaultValues(void) {
     }
     for (i = 0; i < g_FieldScripts->numModels; i++) {
         g_pFieldEntity[i].charId = 0;
-        g_pFieldEntity[i].PosX = 0;
-        g_pFieldEntity[i].PosY = 0;
-        g_pFieldEntity[i].PosZ = 0;
-        g_pFieldEntity[i].PosI = 0;
-        g_pFieldEntity[i].MoveEndI = 0;
-        g_pFieldEntity[i].MoveDir = 0;
-        g_pFieldEntity[i].Dir = 0;
+        g_pFieldEntity[i].posX = 0;
+        g_pFieldEntity[i].posY = 0;
+        g_pFieldEntity[i].posZ = 0;
+        g_pFieldEntity[i].posI = 0;
+        g_pFieldEntity[i].moveEndI = 0;
+        g_pFieldEntity[i].moveDir = 0;
+        g_pFieldEntity[i].dir = 0;
         g_pFieldEntity[i].activeAnimId = ANIM_STAND;
         g_pFieldEntity[i].animSpeed = 1;
-        g_pFieldEntity[i].MoveEndX = 0;
-        g_pFieldEntity[i].MoveEndY = 0;
-        g_pFieldEntity[i].MoveEndZ = 0;
+        g_pFieldEntity[i].moveEndX = 0;
+        g_pFieldEntity[i].moveEndY = 0;
+        g_pFieldEntity[i].moveEndZ = 0;
         g_pFieldEntity[i].animCurrentFrame = 0;
         g_pFieldEntity[i].animLastFrame = 0;
         g_pFieldEntity[i].visible = 0;
-        g_pFieldEntity[i].MoveSpeed = 1024;
+        g_pFieldEntity[i].moveSpeed = 1024;
         g_pFieldEntity[i].scriptedMoveMode = SMODE_NONE;
-        g_pFieldEntity[i].ActionArg = 0;
-        g_pFieldEntity[i].ActionState = ACTION_START;
+        g_pFieldEntity[i].actionArg = 0;
+        g_pFieldEntity[i].actionState = ACTION_START;
     }
     for (i = 0; i < NUM_BG_GROUPS; i++) {
         g_pFieldState->backgroundGroupStates[i] = 0;
@@ -242,7 +242,7 @@ static void FieldEventOpcodeCycle(void) {
                     g_DebugStepCount = 0;
                     g_CurrentEntity++;
                 }
-                goto done;
+                goto done; // leaves both loops in step mode
             }
         }
         g_CurrentEntity++;

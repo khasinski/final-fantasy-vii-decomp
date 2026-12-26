@@ -1,8 +1,8 @@
 FairaRenderModel = 0x801A0000; // type:func
 FairaAttachToTarget = 0x801A01EC; // type:func
 MAGIC_Faira = 0x801A02DC; // type:func
-faira_texture = 0x801A0344;
-faira_model = 0x801AD384;
-faira_rotation = 0x801AD758;
-faira_uv_offsets = 0x801AD760;
-faira_matrix = 0x801AD768;
+g_FairaTexture = 0x801A0344;
+g_FairaModel = 0x801AD384;
+g_FairaRotation = 0x801AD758;
+g_FairaUvOffsets = 0x801AD760;
+g_FairaMatrix = 0x801AD768;

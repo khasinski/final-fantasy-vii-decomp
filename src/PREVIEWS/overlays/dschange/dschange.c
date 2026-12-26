@@ -53,7 +53,7 @@
 #endif
 
 // sector and size of each
-s32 diskchange_pics[(NUM_DISKS + NUM_HINTS) * 2] = {
+s32 g_DsChangePictures[(NUM_DISKS + NUM_HINTS) * 2] = {
     DSCHANGE_FILE(MOVIE_DISK1),
     DSCHANGE_FILE(MOVIE_DISK2),
     DSCHANGE_FILE(MOVIE_DISK3),
@@ -67,20 +67,20 @@ s32 diskchange_pics[(NUM_DISKS + NUM_HINTS) * 2] = {
     DSCHANGE_FILE(MOVIE_CHANGE7),
     DSCHANGE_FILE(MOVIE_CHANGE8),
 };
-s32 db_index;
-DRAWENV db_drawenv[2];
-DISPENV db_dispenv[2];
-DISPENV* cdb_dispenv; // only written, like the next one
-DRAWENV* cdb_drawenv;
-u32 pad0_released;
-u32 pad1_released;
-u32 pad0_raw;
-u32 pad1_raw; // only written
-u32 pad0_pressed;
-u32 pad1_pressed; // only written
-OT_TYPE db_ot[2];
-TILE db_fadeTile[2];
-DR_MODE db_drMode[2];
+s32 g_DsChangeBuffer;
+DRAWENV g_DsChangeDrawEnvs[2];
+DISPENV g_DsChangeDispEnvs[2];
+DISPENV* g_DsChangeCurDispEnv; // only written, like the next one
+DRAWENV* g_DsChangeCurDrawEnv;
+u32 g_DsChangePad0Released;
+u32 g_DsChangePad1Released;
+u32 g_DsChangePad0Raw;
+u32 g_DsChangePad1Raw; // only written
+u32 g_DsChangePad0Pressed;
+u32 g_DsChangePad1Pressed; // only written
+OT_TYPE g_DsChangeOt[2];
+TILE g_DsChangeFadeTiles[2];
+DR_MODE g_DsChangeDrModes[2];
 
 static inline s32 DsChangeStartFrame(void) {
     u32 pad0;
@@ -90,25 +90,25 @@ static inline s32 DsChangeStartFrame(void) {
 
     DrawSync(0);
     VSync(0);
-    db_index = db_index == 0;
-    PutDispEnv(&db_dispenv[db_index]);
-    PutDrawEnv(&db_drawenv[db_index]);
-    cdb_dispenv = &db_dispenv[db_index];
-    cdb_drawenv = &db_drawenv[db_index];
+    g_DsChangeBuffer = g_DsChangeBuffer == 0;
+    PutDispEnv(&g_DsChangeDispEnvs[g_DsChangeBuffer]);
+    PutDrawEnv(&g_DsChangeDrawEnvs[g_DsChangeBuffer]);
+    g_DsChangeCurDispEnv = &g_DsChangeDispEnvs[g_DsChangeBuffer];
+    g_DsChangeCurDrawEnv = &g_DsChangeDrawEnvs[g_DsChangeBuffer];
 
     pad0 = InputReadPadsRaw();
-    old0 = pad0_released;
-    old1 = pad1_released;
+    old0 = g_DsChangePad0Released;
+    old1 = g_DsChangePad1Released;
     pad1 = pad0 >> 16;
 
-    pad0_raw = pad0;
-    pad1_raw = pad1;
-    pad0_released = ~pad0;
-    pad1_released = ~pad1;
-    pad0_pressed = old0 & pad0;
-    pad1_pressed = old1 & pad1;
+    g_DsChangePad0Raw = pad0;
+    g_DsChangePad1Raw = pad1;
+    g_DsChangePad0Released = ~pad0;
+    g_DsChangePad1Released = ~pad1;
+    g_DsChangePad0Pressed = old0 & pad0;
+    g_DsChangePad1Pressed = old1 & pad1;
 
-    return db_index;
+    return g_DsChangeBuffer;
 }
 
 static inline void DsChangeInitGraph(s32 h) {
@@ -125,31 +125,31 @@ static inline void DsChangeInitGraph(s32 h) {
         }
     }
     ResetGraph(1);
-    SetDefDrawEnv(&db_drawenv[0], 0, 0, SCREEN_WIDTH, h);
-    SetDefDispEnv(&db_dispenv[0], 0, y, SCREEN_WIDTH, h);
-    SetDefDrawEnv(&db_drawenv[1], 0, y, SCREEN_WIDTH, h);
-    SetDefDispEnv(&db_dispenv[1], 0, 0, SCREEN_WIDTH, h);
-    db_dispenv[1].isrgb24 = 0;
-    db_dispenv[0].isrgb24 = 0;
-    db_dispenv[0].isinter = db_dispenv[1].isinter = 1;
+    SetDefDrawEnv(&g_DsChangeDrawEnvs[0], 0, 0, SCREEN_WIDTH, h);
+    SetDefDispEnv(&g_DsChangeDispEnvs[0], 0, y, SCREEN_WIDTH, h);
+    SetDefDrawEnv(&g_DsChangeDrawEnvs[1], 0, y, SCREEN_WIDTH, h);
+    SetDefDispEnv(&g_DsChangeDispEnvs[1], 0, 0, SCREEN_WIDTH, h);
+    g_DsChangeDispEnvs[1].isrgb24 = 0;
+    g_DsChangeDispEnvs[0].isrgb24 = 0;
+    g_DsChangeDispEnvs[0].isinter = g_DsChangeDispEnvs[1].isinter = 1;
 #ifdef DSCHANGE_PAL
-    db_dispenv[0].screen.y = db_dispenv[1].screen.y = 24;
+    g_DsChangeDispEnvs[0].screen.y = g_DsChangeDispEnvs[1].screen.y = 24;
 #endif
-    db_drawenv[1].isbg = 0;
-    db_drawenv[0].isbg = 0;
-    db_drawenv[1].dfe = 0;
-    db_drawenv[0].dfe = 0;
-    db_drawenv[1].dtd = 0;
-    db_drawenv[0].dtd = 0;
-    db_drawenv[1].tpage = 0;
-    db_drawenv[0].tpage = 0;
-    db_drawenv[0].r0 = 0;
-    db_drawenv[0].g0 = 0;
-    db_drawenv[0].b0 = 0;
-    db_drawenv[1].r0 = 0;
-    db_drawenv[1].g0 = 0;
-    db_drawenv[1].b0 = 0;
-    db_index = 0;
+    g_DsChangeDrawEnvs[1].isbg = 0;
+    g_DsChangeDrawEnvs[0].isbg = 0;
+    g_DsChangeDrawEnvs[1].dfe = 0;
+    g_DsChangeDrawEnvs[0].dfe = 0;
+    g_DsChangeDrawEnvs[1].dtd = 0;
+    g_DsChangeDrawEnvs[0].dtd = 0;
+    g_DsChangeDrawEnvs[1].tpage = 0;
+    g_DsChangeDrawEnvs[0].tpage = 0;
+    g_DsChangeDrawEnvs[0].r0 = 0;
+    g_DsChangeDrawEnvs[0].g0 = 0;
+    g_DsChangeDrawEnvs[0].b0 = 0;
+    g_DsChangeDrawEnvs[1].r0 = 0;
+    g_DsChangeDrawEnvs[1].g0 = 0;
+    g_DsChangeDrawEnvs[1].b0 = 0;
+    g_DsChangeBuffer = 0;
 }
 
 // Sends the lines of one field from top to bottom. initialY is overwritten at once; for the French and Spanish disk
@@ -178,9 +178,9 @@ s32 DSCHANGE_WaitDiskLoop(s32 diskNo) {
     u8* src;
 
     i = (diskNo - 1) * 2;
-    SysCdromLoadLzs(diskchange_pics[i], diskchange_pics[i + 1], (u_long*)IMAGE_BUFFER, NULL);
+    SysCdromLoadLzs(g_DsChangePictures[i], g_DsChangePictures[i + 1], (u_long*)IMAGE_BUFFER, NULL);
     i = VSync(-1) % NUM_HINTS * 2 + NUM_DISKS * 2;
-    SysCdromStartLoadLzs(diskchange_pics[i], diskchange_pics[i + 1], (u_long*)HINT_BUFFER, NULL);
+    SysCdromStartLoadLzs(g_DsChangePictures[i], g_DsChangePictures[i + 1], (u_long*)HINT_BUFFER, NULL);
 
     SetDispMask(0);
     DsChangeInitGraph(SCREEN_HEIGHT);
@@ -206,38 +206,38 @@ s32 DSCHANGE_WaitDiskLoop(s32 diskNo) {
             LOAD_FIELD(IMAGE_BUFFER, PIC_X, DISK_Y, PIC_WIDTH, DISK_Y, DISK_END_Y);
             LOAD_FIELD(HINT_BUFFER, PIC_X, HINT_Y, PIC_WIDTH, HINT_Y, HINT_END_Y);
 #endif
-            ClearOTagR(&db_ot[buf], 1);
-            SetTile(&db_fadeTile[buf]);
-            SetSemiTrans(&db_fadeTile[buf], 1);
-            setRGB0(&db_fadeTile[buf], fade, fade, fade);
-            setXY0(&db_fadeTile[buf], PIC_X, HINT_Y);
-            setWH(&db_fadeTile[buf], PIC_WIDTH, SCREEN_HEIGHT - HINT_Y);
-            AddPrim(&db_ot[buf], &db_fadeTile[buf]);
-            SetDrawMode(&db_drMode[buf], 0, 0, GetTPage(2, 2, 0, 0), NULL);
-            AddPrim(&db_ot[buf], &db_drMode[buf]);
-            DrawOTag(&db_ot[buf]);
+            ClearOTagR(&g_DsChangeOt[buf], 1);
+            SetTile(&g_DsChangeFadeTiles[buf]);
+            SetSemiTrans(&g_DsChangeFadeTiles[buf], 1);
+            setRGB0(&g_DsChangeFadeTiles[buf], fade, fade, fade);
+            setXY0(&g_DsChangeFadeTiles[buf], PIC_X, HINT_Y);
+            setWH(&g_DsChangeFadeTiles[buf], PIC_WIDTH, SCREEN_HEIGHT - HINT_Y);
+            AddPrim(&g_DsChangeOt[buf], &g_DsChangeFadeTiles[buf]);
+            SetDrawMode(&g_DsChangeDrModes[buf], 0, 0, GetTPage(2, 2, 0, 0), NULL);
+            AddPrim(&g_DsChangeOt[buf], &g_DsChangeDrModes[buf]);
+            DrawOTag(&g_DsChangeOt[buf]);
         }
 
         skip = 0;
         SysCdromStop();
         while (1) {
             DsChangeStartFrame();
-            if (pad0_raw == SOFT_RESET_BUTTONS) {
+            if (g_DsChangePad0Raw == SOFT_RESET_BUTTONS) {
                 skip = 1;
                 break;
             }
-            if (pad0_pressed & PAD_ANY_BUTTON) {
+            if (g_DsChangePad0Pressed & PAD_ANY_BUTTON) {
                 break;
             }
             CdControlB(CdlNop, NULL, cdResult);
             if (cdResult[0] & CdlStatShellOpen) {
                 do {
                     DsChangeStartFrame();
-                    if (pad0_raw == SOFT_RESET_BUTTONS) {
+                    if (g_DsChangePad0Raw == SOFT_RESET_BUTTONS) {
                         skip = 1;
                         break;
                     }
-                    if (pad0_pressed & PAD_ANY_BUTTON) {
+                    if (g_DsChangePad0Pressed & PAD_ANY_BUTTON) {
                         break;
                     }
                     CdControlB(CdlNop, NULL, cdResult);
@@ -247,16 +247,16 @@ s32 DSCHANGE_WaitDiskLoop(s32 diskNo) {
         }
         for (n = FADE_OUT_FRAMES; n != 0; n--) {
             buf = DsChangeStartFrame();
-            ClearOTagR(&db_ot[buf], 1);
-            SetTile(&db_fadeTile[buf]);
-            SetSemiTrans(&db_fadeTile[buf], 1);
-            setRGB0(&db_fadeTile[buf], 8, 8, 8);
-            setXY0(&db_fadeTile[buf], 0, 0);
-            setWH(&db_fadeTile[buf], SCREEN_WIDTH, SCREEN_HEIGHT);
-            AddPrim(&db_ot[buf], &db_fadeTile[buf]);
-            SetDrawMode(&db_drMode[buf], 0, 0, GetTPage(2, 2, 0, 0), NULL);
-            AddPrim(&db_ot[buf], &db_drMode[buf]);
-            DrawOTag(&db_ot[buf]);
+            ClearOTagR(&g_DsChangeOt[buf], 1);
+            SetTile(&g_DsChangeFadeTiles[buf]);
+            SetSemiTrans(&g_DsChangeFadeTiles[buf], 1);
+            setRGB0(&g_DsChangeFadeTiles[buf], 8, 8, 8);
+            setXY0(&g_DsChangeFadeTiles[buf], 0, 0);
+            setWH(&g_DsChangeFadeTiles[buf], SCREEN_WIDTH, SCREEN_HEIGHT);
+            AddPrim(&g_DsChangeOt[buf], &g_DsChangeFadeTiles[buf]);
+            SetDrawMode(&g_DsChangeDrModes[buf], 0, 0, GetTPage(2, 2, 0, 0), NULL);
+            AddPrim(&g_DsChangeOt[buf], &g_DsChangeDrModes[buf]);
+            DrawOTag(&g_DsChangeOt[buf]);
         }
 
         if (SysCdromRecover() != 0) {
@@ -299,21 +299,21 @@ void DSCHANGE_GameOver(void) {
         buf = DsChangeStartFrame();
         field = GetODE() ^ 1;
         LOAD_FIELD(IMAGE_BUFFER, GAMEOVER_X, GAMEOVER_RECT_Y, GAMEOVER_WIDTH, GAMEOVER_Y, GAMEOVER_END_Y);
-        ClearOTagR(&db_ot[buf], 1);
-        SetTile(&db_fadeTile[buf]);
-        SetSemiTrans(&db_fadeTile[buf], 1);
-        setRGB0(&db_fadeTile[buf], fade, fade, fade);
-        setXY0(&db_fadeTile[buf], GAMEOVER_X, GAMEOVER_Y);
-        setWH(&db_fadeTile[buf], GAMEOVER_WIDTH, GAMEOVER_FADE_HEIGHT);
-        AddPrim(&db_ot[buf], &db_fadeTile[buf]);
-        SetDrawMode(&db_drMode[buf], 0, 0, GetTPage(2, 2, 0, 0), NULL);
-        AddPrim(&db_ot[buf], &db_drMode[buf]);
-        DrawOTag(&db_ot[buf]);
-        if (pad0_pressed & (PAD_ANY_BUTTON | PAD_SELECT | PAD_START)) {
+        ClearOTagR(&g_DsChangeOt[buf], 1);
+        SetTile(&g_DsChangeFadeTiles[buf]);
+        SetSemiTrans(&g_DsChangeFadeTiles[buf], 1);
+        setRGB0(&g_DsChangeFadeTiles[buf], fade, fade, fade);
+        setXY0(&g_DsChangeFadeTiles[buf], GAMEOVER_X, GAMEOVER_Y);
+        setWH(&g_DsChangeFadeTiles[buf], GAMEOVER_WIDTH, GAMEOVER_FADE_HEIGHT);
+        AddPrim(&g_DsChangeOt[buf], &g_DsChangeFadeTiles[buf]);
+        SetDrawMode(&g_DsChangeDrModes[buf], 0, 0, GetTPage(2, 2, 0, 0), NULL);
+        AddPrim(&g_DsChangeOt[buf], &g_DsChangeDrModes[buf]);
+        DrawOTag(&g_DsChangeOt[buf]);
+        if (g_DsChangePad0Pressed & (PAD_ANY_BUTTON | PAD_SELECT | PAD_START)) {
             break;
         }
     }
-    while (!(pad0_pressed & (PAD_ANY_BUTTON | PAD_SELECT | PAD_START))) {
+    while (!(g_DsChangePad0Pressed & (PAD_ANY_BUTTON | PAD_SELECT | PAD_START))) {
         DsChangeStartFrame();
     }
 
@@ -323,15 +323,15 @@ void DSCHANGE_GameOver(void) {
     AkaoExec();
     for (fade = FADE_OUT_FRAMES; fade != 0; fade--) {
         buf = DsChangeStartFrame();
-        ClearOTagR(&db_ot[buf], 1);
-        SetTile(&db_fadeTile[buf]);
-        SetSemiTrans(&db_fadeTile[buf], 1);
-        setRGB0(&db_fadeTile[buf], 8, 8, 8);
-        setXY0(&db_fadeTile[buf], 0, 0);
-        setWH(&db_fadeTile[buf], SCREEN_WIDTH, SCREEN_HEIGHT);
-        AddPrim(&db_ot[buf], &db_fadeTile[buf]);
-        SetDrawMode(&db_drMode[buf], 0, 0, GetTPage(2, 2, 0, 0), NULL);
-        AddPrim(&db_ot[buf], &db_drMode[buf]);
-        DrawOTag(&db_ot[buf]);
+        ClearOTagR(&g_DsChangeOt[buf], 1);
+        SetTile(&g_DsChangeFadeTiles[buf]);
+        SetSemiTrans(&g_DsChangeFadeTiles[buf], 1);
+        setRGB0(&g_DsChangeFadeTiles[buf], 8, 8, 8);
+        setXY0(&g_DsChangeFadeTiles[buf], 0, 0);
+        setWH(&g_DsChangeFadeTiles[buf], SCREEN_WIDTH, SCREEN_HEIGHT);
+        AddPrim(&g_DsChangeOt[buf], &g_DsChangeFadeTiles[buf]);
+        SetDrawMode(&g_DsChangeDrModes[buf], 0, 0, GetTPage(2, 2, 0, 0), NULL);
+        AddPrim(&g_DsChangeOt[buf], &g_DsChangeDrModes[buf]);
+        DrawOTag(&g_DsChangeOt[buf]);
     }
 }

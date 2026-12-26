@@ -16,5 +16,5 @@ g_cDb = 0x80150E0C;
 g_BattleModels = 0x80150F2C;
 g_BattleEffectCount = 0x801616C8;
 g_BattleEffectSlots = 0x80161FBC;
-thundera_impact_desc = 0x801C90BC;
-thundera_spark_matrix = 0x801C90C8;
+g_ThunderaImpactDesc = 0x801C90BC;
+g_ThunderaSparkMatrix = 0x801C90C8;

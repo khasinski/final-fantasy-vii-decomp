@@ -26,26 +26,26 @@ static void ScenePickerMain(void);
 static void RawImageConvert(RawImage* img);
 static u16 RawImageLoad(RawImage* img, s32 x, s32 y);
 
-RECT text_box = {112, 410, 96, 32};
+RECT g_BromTextBox = {112, 410, 96, 32};
 
-DRAWENV draw_env;
-DISPENV disp_env;
-s32 done; // written, but never read
+DRAWENV g_BromDrawEnv;
+DISPENV g_BromDispEnv;
+s32 g_BromDone; // written, but never read
 
 static void ScenePickerInit(void) {
     ResetGraph(0);
     SetGraphDebug(0);
     SetDispMask(1);
-    SetDefDispEnv(&disp_env, 0, SCREEN_Y, SCREEN_WIDTH, SCREEN_HEIGHT);
-    SetDefDrawEnv(&draw_env, 0, 240, SCREEN_WIDTH, 224);
-    disp_env.isrgb24 = 0;
-    draw_env.dfe = 1;
-    draw_env.dtd = 0;
-    draw_env.isbg = 0;
-    draw_env.tpage = 0;
+    SetDefDispEnv(&g_BromDispEnv, 0, SCREEN_Y, SCREEN_WIDTH, SCREEN_HEIGHT);
+    SetDefDrawEnv(&g_BromDrawEnv, 0, 240, SCREEN_WIDTH, 224);
+    g_BromDispEnv.isrgb24 = 0;
+    g_BromDrawEnv.dfe = 1;
+    g_BromDrawEnv.dtd = 0;
+    g_BromDrawEnv.isbg = 0;
+    g_BromDrawEnv.tpage = 0;
     VSync(0);
-    PutDispEnv(&disp_env);
-    PutDrawEnv(&draw_env);
+    PutDispEnv(&g_BromDispEnv);
+    PutDrawEnv(&g_BromDrawEnv);
 }
 
 void BROM_Main(void) {
@@ -109,7 +109,7 @@ static void ScenePickerMain(void) {
             if (pressed & PADselect) {
             } else if (pressed & PADstart) {
                 quit = 1;
-                done = quit;
+                g_BromDone = quit;
                 break;
             } else if (pressed & PADRright) {
             } else if (pressed & PADRup) {
@@ -131,7 +131,7 @@ static void ScenePickerMain(void) {
             } else if (sceneId > SCENE_ID_MAX) {
                 sceneId = SCENE_ID_MAX;
             }
-            ClearImage(&text_box, 255, 255, 255);
+            ClearImage(&g_BromTextBox, 255, 255, 255);
             DebugSetTextPos(120, 178);
             sprintf(text, "SCENE  %3d\n", sceneId);
             DebugDrawString(text, 0);

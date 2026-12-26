@@ -709,7 +709,7 @@ void ChocoboFollowRacer(s32 id);
 void ChocoboFollowRacerFrom(s32 id, s32 speed, s32 seg);
 
 // semi_trans.c
-s32 ChocoboSetSemiTrans(FieldModel* model, u8* params);
+s32 KawaiSetModelTransparency(FieldModel* model, u8* params);
 
 // track.c
 void ChocoboDrawBackdrop(void);
