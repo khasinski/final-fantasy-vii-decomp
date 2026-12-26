@@ -114,6 +114,7 @@ typedef enum {
     BATTLE_END_DEFEAT = 0x2,
 } BattleEndFlags;
 
+// The units with their HP and abilities, and their actions that wait. BattleData has what the display reads.
 typedef struct {
     BattleUnit units[NUM_UNIT_SLOTS];
     u16 pad;
@@ -248,6 +249,7 @@ typedef struct {
     u16 backRow;
 } BattleActor;
 
+// What the rules share with the display: the encounter, how the party looks, who can be a target and the descriptions.
 typedef struct {
     BattleActor actors[NUM_PARTY];
     u8 pad0[6];
