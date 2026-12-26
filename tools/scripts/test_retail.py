@@ -61,6 +61,7 @@ from retail_match import (
     check_sprite_animation,
     compile_unit,
     constant_pointers,
+    demo_asset_modules,
     disc_size,
     effect_addresses,
     effect_assets,
@@ -1109,6 +1110,15 @@ class DataSymbolTest(unittest.TestCase):
 
 
 class RetailAssetTest(unittest.TestCase):
+    def test_demo_assets_of_a_retail_source(self):
+        """src/retail/itemmenu/itemmenu.c includes the source of the demo, which includes a texture."""
+        sources = [
+            "src/retail/itemmenu/itemmenu.c",
+            "src/PREVIEWS/overlays/savemenu/savemenu.c",
+            "src/retail/world/world.c",
+        ]
+        self.assertEqual(demo_asset_modules(sources), {"itemmenu", "savemenu"})
+
     BASE = 0x800A0000
 
     def place(self, lines, data, symbols=None, version="USA"):
