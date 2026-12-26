@@ -9,6 +9,7 @@
 
 #define KAWAI_PART_MODEL 1
 #define KAWAI_PART_LIGHT 2
+#define KAWAI_PART_CLIP 3
 
 typedef struct {
     u8 modelCount; // only written
@@ -1929,7 +1930,7 @@ static s32 KawaiSetPartAttribute(FieldModel* model, u8* params) {
 }
 
 #endif
-#if !defined(KAWAI_PART) || KAWAI_PART == KAWAI_PART_MODEL
+#if !defined(KAWAI_PART) || KAWAI_PART == KAWAI_PART_CLIP
 static s32 KawaiClipByPlane(FieldModel* model, u8* params) {
     KawaiClipPlane* plane;
     MATRIX* partMatrices;

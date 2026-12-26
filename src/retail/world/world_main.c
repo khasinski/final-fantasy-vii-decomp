@@ -3,6 +3,10 @@
 #include <libetc.h>
 
 #define FIRST_FRAME (-15) // the scripts and the camera settle before the picture is shown
+#define TILT_ON 0x80 // of the average, which reaches 249 when the input stays 1
+#define TILT_DELAY 15 // frames
+#define TILT_STEP 5
+#define TILT_MAX 350
 
 #ifdef RETAIL_JP
 #define STORY_STAGE() WorldGetDataFile()
@@ -22,6 +26,12 @@ extern DR_MODE g_WorldWaitDrawModes[2];
 extern SPRT g_WorldWaitSprites[2];
 extern s32 g_WorldWaitState;
 extern s32 g_WorldWaitTime;
+extern s32 g_WorldTiltOn;
+extern s32 g_WorldTiltMoving;
+extern s32 g_WorldTiltWasOn;
+extern s32 g_WorldTiltAverage;
+extern s32 g_WorldTiltDelay;
+extern s32 g_WorldTiltFrames;
 
 s32 WorldGetSavedMap(void);
 s32 WorldGetDataFile(void);
@@ -55,7 +65,6 @@ void WmUpdateLightingFromPoints(VECTOR* position);
 void WmCalcViewMatrix(s16 angle);
 void WmUpdateStreamingAndPlayer(s16 angle, s32 isDrawn);
 void WorldUpdateGroundEvent(void);
-void WorldCameraUpdateTilt(void);
 void WmDialogUpdate(void);
 void WorldBridgesUpdate(void);
 void WmUpdateSkyboxOverlayVertexes(s16 angle);
@@ -78,6 +87,35 @@ void WorldStopDrawing(void);
 void WorldUpdateParty(void);
 void WorldSetBattleToLoad(s32 scene);
 void WorldExitToTitle(void);
+
+// Tilts the camera when the ground hides the player for a while, and back when it does not. WorldDrawTriangles sets the
+// input for a near triangle around the point 160, 160 of the screen
+void WorldCameraUpdateTilt(void) {
+    if (g_WorldState == WORLD_STATE_RUNNING && g_WorldMapId != WORLD_MAP_UNDERWATER) {
+        g_WorldTiltAverage = (g_WorldTiltAverage * 7 + (g_WorldTiltInput << 8)) >> 3;
+        g_WorldTiltOn = g_WorldTiltAverage > TILT_ON;
+        g_WorldTiltFrames = g_WorldTiltOn ? g_WorldTiltFrames + 1 : 0;
+        if (g_WorldTiltWasOn != g_WorldTiltOn) {
+            g_WorldTiltMoving = 0;
+            g_WorldTiltDelay = TILT_DELAY;
+        }
+        if (WmIsPcEntityMoving() || g_WorldTiltFrames >= TILT_DELAY) {
+            if (g_WorldTiltDelay-- < 0) {
+                g_WorldTiltMoving = 1;
+            }
+        }
+        if (g_WorldTiltMoving) {
+            if (g_WorldTiltOn) {
+                if (g_WorldCameraTilt > -TILT_MAX) {
+                    g_WorldCameraTilt -= TILT_STEP;
+                }
+            } else if (g_WorldCameraTilt < 0) {
+                g_WorldCameraTilt += TILT_STEP;
+            }
+        }
+        g_WorldTiltWasOn = g_WorldTiltOn;
+    }
+}
 
 void WmSubmarineFloatToPlanet(void) {
     g_WorldState = WORLD_STATE_SURFACING;

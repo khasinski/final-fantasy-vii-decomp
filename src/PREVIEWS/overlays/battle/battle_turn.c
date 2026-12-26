@@ -157,8 +157,8 @@ void (*g_BattleActionHandlers[31])() = {
     BattleActionFlash, BattleSetupThrowAction, BattleActionManipulate, BattleActionDeathblow, BattleActionMorph,
     BattleSetupCoinThrowAction, BattleActionSetWeaponTargets,
 };
-// See BattleResolveCaitSithSlotsResult, which never reads the last row. 1 is the Bar
-u8 g_BattleCaitSithSlotCombos[8][3] = {
+// See BattleResolveCaitSithSlotsResult. 1 is the Bar
+u8 g_BattleCaitSithSlotCombos[][3] = {
     {1, 1, 1},
     {0},
     {0, 0, 1},
@@ -166,12 +166,18 @@ u8 g_BattleCaitSithSlotCombos[8][3] = {
     {3, 3, 3},
     {4, 4, 4},
     {5, 5, 5},
-    {31, 3},
+#if !defined(RETAIL) && !defined(RETAIL_JP)
+    {31, 3}, // left behind the table by the assembler, other bytes in every release
+#endif
 };
-u8 g_BattleMultiTargetAnims[8][2] = {
+#define NUM_MULTI_TARGET_ANIMS 7
+u8 g_BattleMultiTargetAnims[][2] = {
     {ANIM_ATTACK, ANIM_ATTACK + 1},       {ANIM_STEAL, ANIM_STEAL + 1}, {ANIM_MUG, ANIM_MUG + 1},
     {ANIM_SENSE, ANIM_SENSE + 1},         {ANIM_MORPH, ANIM_MORPH + 1}, {ANIM_DEATHBLOW, ANIM_DEATHBLOW + 1},
-    {ANIM_MANIPULATE, ANIM_MANIPULATE + 1}, {67, 0}, // the last one is never read
+    {ANIM_MANIPULATE, ANIM_MANIPULATE + 1},
+#if !defined(RETAIL) && !defined(RETAIL_JP)
+    {67, 0}, // left behind the table too
+#endif
 };
 // The scripts of the 16 hit formulas, indexes into g_BattleHitFormulaJmpTbl
 u8 g_BattleHitFormulaOpcodeStream[30] = {
@@ -3586,7 +3592,7 @@ void BattleQueueCurrentAction(s32 targetMask) {
     // Remap animId from single to multi when hitting multiple targets
     if (g_CurrentAction->actorSlot < NUM_PARTY &&
         (g_CurrentAction->targetCount >= 2 || (g_CurrentAction->actionFlags & ACTION_MULTI_TARGET_ANIM))) {
-        for (i = 0; i < LEN(g_BattleMultiTargetAnims) - 1; i++) { // Only the first 7 entries are read
+        for (i = 0; i < NUM_MULTI_TARGET_ANIMS; i++) {
             if (entry->animId == g_BattleMultiTargetAnims[i][0]) {
                 entry->animId = g_BattleMultiTargetAnims[i][1];
                 break;

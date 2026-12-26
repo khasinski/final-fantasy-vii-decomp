@@ -9,9 +9,12 @@ volatile s32 g_BattleMenuFrameCount = 0;
 s32 g_BattleEventLogCount = 0;
 u8 g_BattleMenuFlags[4] = {0, 0, 0, 0}; // unused
 u8 g_BattleVsyncMode = 2;
-u8 g_BattleMenuColorR = 255; // these three are unused
+#if !defined(RETAIL) && !defined(RETAIL_JP)
+// Not used, probably what the assembler left behind g_BattleVsyncMode: other bytes in the retail releases
+u8 g_BattleMenuColorR = 255;
 u8 g_BattleMenuColorG = 255;
 u8 g_BattleMenuColorB = 255;
+#endif
 OT_TYPE g_BattleWidgetOt[2][64];
 OT_TYPE g_TargetCursorOt[2][4];
 DR_ENV g_BattleWidgetDrEnv;

@@ -129,7 +129,9 @@ static void FieldEventSplitJoinSetTurn(s16 entityId, u8 startDirection, u8 endDi
 static s32 FieldEventSplitJoinEndTurn(s16 entityId);
 static void FieldEventSplitJoinSetMove(s16 entityId, s16 x, s16 y, s16 numSteps, s16 copyPcPos);
 
+#ifndef NO_EVENT_DEBUGGER
 char g_FieldDebugWordLabel[8] = "Word:";
+#endif
 u8 g_RandomTable[256] = {
     177, 202, 238, 108, 90,  113, 46,  85,  214, 0,   204, 153, 144, 107, 125, 235, 79,  160, 7,   172, 223, 138,
     86,  158, 241, 154, 99,  117, 17,  145, 163, 184, 148, 115, 247, 84,  217, 110, 114, 192, 244, 128, 222, 185,
@@ -146,12 +148,16 @@ u8 g_RandomTable[256] = {
 };
 
 u8 g_WindowReplaceBank[NUM_WINDOWS][NUM_WINDOW_PARAMS];
+#ifndef NO_EVENT_DEBUGGER
 char g_DebugText[32];
 char g_DebugMessageBuffer[288];
+#endif
 u16 g_SplitJoinOrigMoveSpeed[24]; // by model
 u8 g_EntityForSplitJoin;
 u8 g_FieldSavedScriptIds[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES];
+#ifndef NO_EVENT_DEBUGGER
 u8 g_DebugActorTraced[MAX_ENTITIES];
+#endif
 s16 g_LockedMovieFrame;
 
 // The event debugger, up to FieldDebugPrintValue

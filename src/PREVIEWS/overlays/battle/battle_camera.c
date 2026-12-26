@@ -337,7 +337,12 @@ u8* g_BattleOpeningTargetScripts[103] = {
     s_OpeningTarget102,
 };
 u8 g_BattleIdleCameraScript[4] = {CAM_POS_END, 0, 0, 0};
-u8 g_BattleIdleTargetScript[4] = {CAM_TARGET_END, 68, 68, 68};
+u8 g_BattleIdleTargetScript[] = {
+    CAM_TARGET_END,
+#if !defined(RETAIL) && !defined(RETAIL_JP)
+    68, 68, 68, // left behind the script by the assembler, other bytes in every release
+#endif
+};
 u8 g_BattleCameraTargetOnGround;
 BattleCameraSlot g_BattleCameraSlots[16];
 s16 g_BattleCameraCursor;

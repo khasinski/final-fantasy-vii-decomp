@@ -1,12 +1,8 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
-// The contents of the windows of the battle menu, the reels, and the choice of a target. The retail units include this
-// file for their parts: BATTLE_WINDOW_LOCALIZED (translations), BATTLE_WINDOW_JP and BATTLE_HANDICAP_ONLY.
+// The contents of the windows of the battle menu, the reels, and the choice of a target. The file of the
+// same name in src/retail chooses the windows of the translations (BATTLE_WINDOW_LOCALIZED) or of Japan
+// (BATTLE_WINDOW_JP).
 #include "battle/battle_private.h"
-
-#if defined(BATTLE_WINDOW_LOCALIZED) || defined(BATTLE_WINDOW_JP) || defined(BATTLE_HANDICAP_ONLY)
-#define BW_LOCAL
-#else
-#define BW_LOCAL static
 
 static void BattleMenuDrawItemIcon(/* s16 x, s16 y, s32 itemId, s32 semiTrans */);
 static s32 BattleAbsS32(s32 value);
@@ -17,6 +13,9 @@ u16 g_BattleTargetMask;
 u8 g_HandicapRound;
 s32 g_BattleTimerDivisors[4] = {600, 60, 10, 1};
 u8 g_BattleTimerDigits[8] = {0, 0, 0, 0, 0, 0, 0, 0}; // not used
+#ifdef BATTLE_LONG_STATUS_NAMES
+#include "../../../retail/battle/battle_status_names.inc"
+#else
 u8 g_BattleStatusNames[32][5] = {
     _S("うんこ"),
     _S("うんこ"),
@@ -51,6 +50,7 @@ u8 g_BattleStatusNames[32][5] = {
     _S("うんこ"),
     _S("うんこ"),
 };
+#endif
 s16 g_AtbBarPulseColor = 0;
 s16 g_AtbBarPulseStep = 4;
 s16 g_ActiveCharsHPMPInited = 0;
@@ -58,10 +58,14 @@ LimitGaugeColor g_BattleLimitBarColors[8] = {LIMIT_GAUGE_COLORS};
 s32 g_BattleShownStatus[NUM_PARTY] = {0, 0, 0};
 u8 g_BattleLimitTintHeights[4] = {25, 41, 57, 0};
 u8 g_BattleLimitLevelDigitU[4] = {64, 72, 80, 88};
+#ifdef BATTLE_WINDOW_LOCALIZED
+#include "../../../retail/battle/battle_coin_text.inc"
+#else
 u8 g_BattleCoinTitleText[16] = _S("いかほど、くめんしやすか？");
 u8 g_BattleCoinAmountText[4] = _S("ギル");
 u8 g_BattleCoinRemainingText[8] = _S("ぜになげご");
 u8 g_BattleCoinHeldText[8] = _S("てもちギル");
+#endif
 u8 g_CaitSithReels[NUM_CAIT_SITH_REELS][16] = {
     {2, 5, 4, 3, 1, 2, 4, 0, 1, 3, 5, 2, 4, 0, 5, 1},
     {1, 2, 4, 0, 2, 1, 3, 5, 4, 0, 2, 1, 5, 4, 2, 3},
@@ -116,6 +120,9 @@ u8 g_HandicapSymbolCluts[24] = {
     2, 3, 4, 5, 6, 7, 9, 8, 9, 9, 8, 0, 13, 10, 11, 9, 0, 0, 0, 0, 0, 0, 1, 12,
 };
 s8 g_HandicapInputFlag = 0; // only cleared
+#ifdef BATTLE_WINDOW_LOCALIZED
+#include "../../../retail/battle/battle_handicap_text.inc"
+#else
 u8 g_HandicapTitleText[16] = _S("つづけて、チャレンジしますね？");
 u8 g_HandicapOptionsText[16] = _S("もちろん！　　　もうやめます");
 u8 g_HandicapPointsText[16] = _S("げんざいのバトルポイント");
@@ -151,13 +158,18 @@ u8 g_HandicapNames[25][17] = {
     _S("「ラッキー！　ハンデなし！！」"),
     _S("「ＨＰかいふく」"),
 };
+#endif
 s16 g_HandicapReelPositions[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 u8 g_HandicapReelStopped[12] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+#ifdef BATTLE_WINDOW_LOCALIZED
+#include "../../../retail/battle/battle_prompt_text.inc"
+#else
 u8 g_OtherPartyPromptText[3][20] = {
     _S("ほかのパーティーが、きになりますか？"),
     _S("はい"),
     _S("いいえ"),
 };
+#endif
 u8 g_BattleTargetMemory[4] = {255, 255, 255, 255}; // not used
 s16 g_BattleTargetReturnWidget = -1;
 s16 g_BattleMenuModalWidgetId = -1;
@@ -174,8 +186,11 @@ u8 g_BattleTargetMode = 0;
 u8 g_BattleTargetUnit = 0;
 u8 g_BattleTargetBlinkUnit = 0;
 u8 g_BattleTargetCursorUnit = 0;
-u8 g_BattleTargetBlink = 0;      // not used
-u8 g_BattleTargetBlinkTime = 12; // not used
+#if !defined(BATTLE_WINDOW_LOCALIZED) && !defined(BATTLE_WINDOW_JP)
+// Not used, probably what the assembler left behind the others: other bytes in the retail releases
+u8 g_BattleTargetBlink = 0;
+u8 g_BattleTargetBlinkTime = 12;
+#endif
 TILE g_BattleLimitTintTiles[2];
 u8 g_BattleReelInputDelay;
 u8 g_BattleReelSpeed;
@@ -404,11 +419,9 @@ void BattleMenuUpdateHpMpBars(void) {
         }
     }
 }
-#endif // !BATTLE_WINDOW_LOCALIZED && !BATTLE_WINDOW_JP && !BATTLE_HANDICAP_ONLY
 
-#if !defined(BATTLE_WINDOW_JP) && !defined(BATTLE_HANDICAP_ONLY)
-BW_LOCAL void BattleMenuDrawStatusName(s32 y, s32 status) {
-#ifdef BATTLE_WINDOW_LOCALIZED
+static void BattleMenuDrawStatusName(s32 y, s32 status) {
+#ifdef BATTLE_LONG_STATUS_NAMES
     SysMenuDraw8widthFont(176, y, g_BattleLongStatusNames[status], TEXT_PURPLE);
 #else
     SysMenuDraw8widthFont(176, y, g_BattleStatusNames[status], TEXT_PURPLE);
@@ -577,9 +590,7 @@ void BattleMenuDrawStatus(void) {
         SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
     }
 }
-#endif // !BATTLE_WINDOW_JP && !BATTLE_HANDICAP_ONLY
 
-#ifndef BATTLE_HANDICAP_ONLY
 void BattleMenuDrawCommands(BattleMenuTables* tables) {
 #ifdef BATTLE_WINDOW_JP
     s32 column;
@@ -737,9 +748,7 @@ void BattleMenuDrawCommands(BattleMenuTables* tables) {
     }
 #endif // BATTLE_WINDOW_JP
 }
-#endif // !BATTLE_HANDICAP_ONLY
 
-#if !defined(BATTLE_WINDOW_JP) && !defined(BATTLE_HANDICAP_ONLY)
 void BattleMenuDrawItems(void) {
     MenuScrollbar bar;
     MenuTable* table;
@@ -915,9 +924,7 @@ void BattleMenuDrawLimits(void) {
     setRECT(&texWindow, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &texWindow);
 }
-#endif // !BATTLE_WINDOW_JP && !BATTLE_HANDICAP_ONLY
 
-#ifndef BATTLE_HANDICAP_ONLY
 // Words that are kept in unused places among the names of the commands
 enum {
     COMMAND_NAME_LEFT = 0,    // "Left": uses that are left
@@ -926,7 +933,7 @@ enum {
 };
 
 // What the spell under the cursor costs, and how often it can still be cast on all targets or four times.
-BW_LOCAL void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
+static void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
 #ifndef BATTLE_WINDOW_JP
     RECT texWindow;
 #endif
@@ -1014,9 +1021,7 @@ BW_LOCAL void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
     SysMenuDrawDigitsWithoutLeadingZeroes(x + 25, y + 18, g_ActiveCharacters[g_BattleMenuPartySlot].mp, 3, TEXT_WHITE);
     SysMenuDrawTexturedRect(x + 21, y + 18, 216, 0, 4, 8, 1, 0);
 }
-#endif // !BATTLE_HANDICAP_ONLY
 
-#if !defined(BATTLE_WINDOW_JP) && !defined(BATTLE_HANDICAP_ONLY)
 void BattleMenuDrawMagic(void) {
     MenuScrollbar bar;
     s16 scrollY;
@@ -1327,7 +1332,7 @@ void BattleMenuDrawTargetStatus(void) {
                     }
                 }
                 if (g_BattlePartyShownStatusMasks[i] != 0) {
-#ifdef BATTLE_WINDOW_LOCALIZED
+#ifdef BATTLE_LONG_STATUS_NAMES
                     SysMenuDrawString(TARGET_CONDITION_X, i * 16 + 8, g_BattleLongStatusNames[g_BattleShownStatus[i]],
                                       TEXT_PURPLE);
 #else
@@ -1664,9 +1669,6 @@ void BattleTifaSlotsStoreResult(void) {
     }
 }
 
-#endif // !BATTLE_WINDOW_JP && !BATTLE_HANDICAP_ONLY
-
-#ifndef BATTLE_WINDOW_JP
 void BattleHandicapResetInput(void) {
     g_HandicapInputFlag = 0;
     g_BattleReelInputDelay = 10;
@@ -1684,10 +1686,8 @@ void BattleHandicapLoadReel(void) {
 
 s32 BattleHandicapIsReelStopped(void) { return g_HandicapReelStopped[g_HandicapRound]; }
 
-BW_LOCAL s32 BattleAbsS32(s32 value) { return value < 0 ? -value : value; }
-#endif // !BATTLE_WINDOW_JP
+static s32 BattleAbsS32(s32 value) { return value < 0 ? -value : value; }
 
-#if !defined(BATTLE_WINDOW_JP) && !defined(BATTLE_HANDICAP_ONLY)
 // Symbol of a handicap reel, `row` symbols below the top of the window
 #define HANDICAP_SYMBOL(round, row)                                                                                    \
     g_HandicapReels[(round) * 3 + BattleAbsS32(((row) - g_HandicapReelPositions[round] / 8) % 3)]
@@ -1805,7 +1805,7 @@ void BattleMenuDrawHandicap(void) {
 }
 
 // BUG: no value with an empty party
-BW_LOCAL s32 BattleMenuGetLastActivePartyId(void) {
+static s32 BattleMenuGetLastActivePartyId(void) {
     s32 i;
     s32 id;
 
@@ -1818,7 +1818,7 @@ BW_LOCAL s32 BattleMenuGetLastActivePartyId(void) {
 }
 
 // BUG: no value with an empty party
-BW_LOCAL s32 BattleMenuGetLastActivePartyIndex(void) {
+static s32 BattleMenuGetLastActivePartyIndex(void) {
     s32 i;
     s32 slot;
 
@@ -1830,7 +1830,7 @@ BW_LOCAL s32 BattleMenuGetLastActivePartyIndex(void) {
     return slot;
 }
 
-BW_LOCAL s32 BattleMenuIsMateriaColorBanned(u32 handicap, s32 color) {
+static s32 BattleMenuIsMateriaColorBanned(u32 handicap, s32 color) {
     s32 banned = 0;
 
     switch (handicap) {
@@ -1866,7 +1866,7 @@ BW_LOCAL s32 BattleMenuIsMateriaColorBanned(u32 handicap, s32 color) {
     return banned;
 }
 
-BW_LOCAL void BattleMenuStripRestrictedMateria(s32 charId, s32 handicap) {
+static void BattleMenuStripRestrictedMateria(s32 charId, s32 handicap) {
     s32 i;
 
     for (i = 0; i < NUM_MATERIA_ROW; i++) {
@@ -2005,6 +2005,7 @@ void BattleMenuDrawOtherPartyPrompt(void) {
     SysMenuDrawString(111, 28, g_OtherPartyPromptText[1], TEXT_WHITE);
     SysMenuDrawString(163, 28, g_OtherPartyPromptText[2], TEXT_WHITE);
 }
+#endif
 
 void BattleMenuSetTargetMask(void) {
     switch (g_BattleTargetMaskType) {
@@ -2519,5 +2520,3 @@ void BattleMenuUpdateTarget(void) {
         }
     }
 }
-#endif // !BATTLE_WINDOW_LOCALIZED
-#endif // !BATTLE_WINDOW_JP && !BATTLE_HANDICAP_ONLY

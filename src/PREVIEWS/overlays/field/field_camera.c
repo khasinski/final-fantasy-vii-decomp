@@ -9,7 +9,13 @@
 #ifndef RETAIL_FIELD
 #include "disc_files.h"
 #endif
-const u32 g_FieldModelLoadOptions = 0x01750600; // only the first byte is read; 0 = the file is in memory already
+const u8 g_FieldModelLoadOptions[] = {
+    0, // the file is in memory already
+#ifndef RETAIL_FIELD
+    // left behind the byte by the assembler, other bytes in every release
+    6, 117, 1,
+#endif
+};
 
 #define MAX_MODEL_DEPTH 3840 // models farther away are not drawn
 
@@ -40,7 +46,7 @@ void FieldModelLoadAndInit(void) {
     g_FieldModelDataEnd =
         FieldModelLoadGlobalModels(g_FieldModelLoaderHeader, g_FieldModelData, g_FieldModelDataEnd, 1);
     g_FieldModelDataEnd = LoadLocalFieldModelAndInitAll(g_FieldModelLoaderHeader, g_FieldModelData,
-                                                        &g_FieldModelLoadOptions, FIELD_LOAD_BUFFER);
+                                                        g_FieldModelLoadOptions, FIELD_LOAD_BUFFER);
 
     for (i = 1; i < g_FieldModelData->modelCount; i++) {
         g_FieldModelData->models[i].visible = 0;

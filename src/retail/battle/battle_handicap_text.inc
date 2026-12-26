@@ -1,83 +1,5 @@
-//! PSYQ=3.3 CC1=2.6.3 COMM=true
-// The words of the battle windows after the first Japanese release. Statuses that are never shown have
-// placeholder names.
-#include "battle/battle.h"
-#include "battle_text.h"
-
-#if defined(RETAIL_JP_INT)
-u8 g_BattleLongStatusNames[][STATUS_NAME_SIZE] = {
-    _S("うんこ"),
-    _S("うんこ"),
-    _S("すいみん"),
-    _S("どく"),
-    _S("かなしい"),
-    _S("いかり"),
-    _S("こんらん"),
-    _S("ちんもく"),
-    _S("ヘイスト"),
-    _S("スロウ"),
-    _S("ストップ"),
-    _S("うんこ"),
-    _S("うんこ"),
-    _S("うんこ"),
-    _S("せきか"),
-    _S("リジェネ"),
-    _S("うんこ"),
-    _S("うんこ"),
-    _S("リフレク"),
-    _S("リフアブ"),
-    _S("シールド"),
-    _S("うんこ"),
-    _S("うんこ"),
-    _S("バーサク"),
-    _S("むてき"),
-    _S("まひ"),
-    _S("くらやみ"),
-    _S("うんこ"),
-    _S("うんこ"),
-    _S("うんこ"),
-    _S("うんこ"),
-    _S("うんこ"),
-};
-#elif defined(RETAIL_PAL_DE)
-u8 g_BattleLongStatusNames[][STATUS_NAME_SIZE] = {
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("Schlaf"),
-    _S("Gift"),
-    _S("Traurigkeit"),
-    _S("Zorn"),
-    _S("Verwirrung"),
-    _S("Stummheit"),
-    _S("Schnell"),
-    _S("Langsam"),
-    _S("Stop"),
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("Versteinerung"),
-    _S("regen"),
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("Reflektieren"),
-    _S("Doppel"),
-    _S("Schild"),
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("Toll"),
-    _S("Einzigartig"),
-    _S("Lähmung"),
-    _S("Dunkelheit"),
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("Ñ"),
-};
-u8 g_BattleCoinTitleText[28] = _S("Wieviel willst du ausgeben?");
-u8 g_BattleCoinAmountText[4] = _S("Gil");
-u8 g_BattleCoinRemainingText[8] = _S("Nach");
-u8 g_BattleCoinHeldText[20] = _S("Gil auf der Hand");
+// The words of the handicap reels of the Battle Square
+#if defined(RETAIL_PAL_DE)
 u8 g_HandicapTitleText[8] = _S("Weiter?");
 u8 g_HandicapOptionsText[12] = _S("Ja     Nein");
 // the points, the start, the intro and a title that is never shown
@@ -114,50 +36,7 @@ u8 g_HandicapLongNames[25][HANDICAP_NAME_SIZE] = {
     _S("“Jaa! Keine Behinderung!!”"),
     _S("“HP wiederhergestellt.”"),
 };
-u8 g_OtherPartyPromptTexts[3][OTHER_PARTY_PROMPT_SIZE] = {
-    _S("Besorgt um die anderen Mitglieder?"),
-    _S("Ja, ein bißchen"),
-    _S("Eigentlich nicht"),
-};
 #elif defined(RETAIL_PAL_FR)
-u8 g_BattleLongStatusNames[][STATUS_NAME_SIZE] = {
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("Sommeil"),
-    _S("Poison"),
-    _S("Tristesse"),
-    _S("Fureur"),
-    _S("Confusion"),
-    _S("Silence"),
-    _S("Hâte"),
-    _S("Ralentir"),
-    _S("Arrêter"),
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("Pétrifier"),
-    _S("regen"),
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("reflet"),
-    _S("Double"),
-    _S("Bouclier"),
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("Folie"),
-    _S("Sans pareil"),
-    _S("Paralyser"),
-    _S("Obscurité"),
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("Ñ"),
-};
-u8 g_BattleCoinTitleText[24] = _S("Combien vas-tu faire ?");
-u8 g_BattleCoinAmountText[4] = _S("Gil");
-u8 g_BattleCoinRemainingText[8] = _S("Après");
-u8 g_BattleCoinHeldText[16] = _S("Gils en main");
 u8 g_HandicapTitleText[12] = _S("Continuer ?");
 u8 g_HandicapOptionsText[32] = _S("Bien sûr !    Sûrement pas !");
 // the points, the start, the intro and a title that is never shown
@@ -194,45 +73,7 @@ u8 g_HandicapLongNames[25][HANDICAP_NAME_SIZE] = {
     _S("“Oui ! Aucune !!”"),
     _S("“HP restaurés.”"),
 };
-u8 g_OtherPartyPromptTexts[3][OTHER_PARTY_PROMPT_SIZE] = {
-    _S("Inquiet pour les autres membres ?"),
-    _S("Ouais, un peu"),
-    _S("Pas vraiment"),
-};
 #elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
-u8 g_BattleLongStatusNames[][STATUS_NAME_SIZE] = {
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("dormir"),
-    _S("veneno"),
-    _S("tristeza"),
-    _S("furia"),
-    _S("confusión"),
-    _S("silencio"),
-    _S("prisa"),
-    _S("despacio"),
-    _S("parar"),
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("petrificar"),
-    _S("regenerar"),
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("reflejar"),
-    _S("doble"),
-    _S("escudo"),
-    _S("Ñ"),
-    _S("Ñ"),
-    _S("loco"),
-    _S("sin igual"),
-    _S("paralizar"),
-    _S("oscuridad"),
-};
-u8 g_BattleCoinTitleText[24] = _S("¿Cuánto vas a aumentar?");
-u8 g_BattleCoinAmountText[4] = _S("Gil");
-u8 g_BattleCoinRemainingText[8] = _S("Después");
-u8 g_BattleCoinHeldText[16] = _S("Gil al contado");
 u8 g_HandicapTitleText[8] = _S("¿Sigo?");
 u8 g_HandicapOptionsText[32] = _S("¡Por supuesto!  ¡Claro que no!");
 // the points, the start, the intro and a title that is never shown
@@ -269,50 +110,7 @@ u8 g_HandicapLongNames[25][HANDICAP_NAME_SIZE] = {
     _S("“¡Sííí! ¡No válidos!“!"),
     _S("“PG restaurado.”"),
 };
-u8 g_OtherPartyPromptTexts[3][OTHER_PARTY_PROMPT_SIZE] = {
-    _S("¿Preocupado por los demás miembros?"),
-    _S("Sí, un poco "),
-    _S("Realmente no "),
-};
 #elif defined(RETAIL_USA) || defined(RETAIL_PAL)
-u8 g_BattleLongStatusNames[][STATUS_NAME_SIZE] = {
-    _S(""),
-    _S(""),
-    _S("Sleep"),
-    _S("Poison"),
-    _S("Sadness"),
-    _S("Fury"),
-    _S("Confusion"),
-    _S("Silence"),
-    _S("Haste"),
-    _S("Slow"),
-    _S("Stop"),
-    _S(""),
-    _S(""),
-    _S(""),
-    _S("Petrify"),
-    _S("Regen"),
-    _S(""),
-    _S(""),
-    _S("Reflect"),
-    _S("Dual"),
-    _S("Shield"),
-    _S(""),
-    _S(""),
-    _S("Berserk"),
-    _S("Peerless"),
-    _S("Paralyze"),
-    _S("Darkness"),
-    _S(""),
-    _S(""),
-    _S(""),
-    _S(""),
-    _S(""),
-};
-u8 g_BattleCoinTitleText[28] = _S("How much will you raise?");
-u8 g_BattleCoinAmountText[4] = _S("Gil");
-u8 g_BattleCoinRemainingText[8] = _S("After");
-u8 g_BattleCoinHeldText[12] = _S("Gil on hand");
 u8 g_HandicapTitleText[12] = _S("Keep goin'?");
 u8 g_HandicapOptionsText[24] = _S("Off course!    No, way!");
 // the points, the start, the intro and a title that is never shown
@@ -348,10 +146,5 @@ u8 g_HandicapLongNames[25][HANDICAP_NAME_SIZE] = {
     _S("Zero MP."),
     _S("Yesss! No handicapp!"),
     _S("HP restored."),
-};
-u8 g_OtherPartyPromptTexts[3][OTHER_PARTY_PROMPT_SIZE] = {
-    _S("Worried about the other members?"),
-    _S("Yeah, a little"),
-    _S("Not really"),
 };
 #endif

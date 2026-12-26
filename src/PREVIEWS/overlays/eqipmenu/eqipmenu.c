@@ -195,16 +195,15 @@ s32 g_ExchangeTop = 0;
 s32 g_ExchangeScroll = 0;
 s32 g_ExchangeScrolling = 0;
 s32 g_ExchangePicked = 0;
-extern u16 g_MateriaModelAngle[6];
-extern s32 g_MateriaModelZ[3];
+s32 g_ExchangeUnused[2] = {0, 0}; // never read
 #else
     {148, 22, 64, 44},
     {88, 17, 172, 51},
     {0, 0, 0, 0},
 };
+#endif
 u16 g_MateriaModelAngle[6] = {0, 0, 0, 0, 0, 0};
 s32 g_MateriaModelZ[3] = {1024, 0, 4096};
-#endif
 u8 g_EquipItemList[424];        // what the character can wear, from 0 for each kind
 MenuTable g_EquipMenuTables[4]; // by EquipState
 s32 g_EquipPartySlot;

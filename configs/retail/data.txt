@@ -1,10 +1,8 @@
 # Files whose initialized data is compared, in order of preference. Reported apart from the C code.
 # An address after the name is the place of a section that no name in the matched code leads to.
-src/retail/batini/batini_tables.c 0x801B003C
 src/retail/batini/batini.c
 src/retail/battle/battle_anim.c
 src/retail/battle/battle_camera.c
-src/retail/battle/battle_files.c
 src/retail/battle/battle_menu.c
 src/retail/battle/battle_model.c
 src/retail/battle/battle_popup.c
@@ -14,16 +12,14 @@ src/retail/battle/battle_jp.c
 src/retail/battle/battle_queue_jp.c
 src/retail/battle/battle_scene.c
 src/retail/battle/battle_sys.c
-src/retail/battle/battle_tables.c
-src/retail/battle/battle_text.c
 src/retail/battle/battle_turn_jp.c
 src/retail/battle/battle_window.c
 src/PREVIEWS/overlays/battle/battle_event.c
-src/PREVIEWS/overlays/battle/battle_flash.c
+src/retail/battle/battle_flash.c
 src/PREVIEWS/overlays/battle/battle_hit.c
+src/PREVIEWS/overlays/battle/battle_keyframe.c
 src/PREVIEWS/overlays/battle/battle_matrix.c
 src/PREVIEWS/overlays/battle/battle_vram.c
-src/PREVIEWS/overlays/battle/battle_window.c
 src/retail/highway/highway.c
 src/retail/highway/highway_collide.c
 src/retail/highway/highway_track.c
@@ -52,7 +48,6 @@ src/retail/chocobo/racer_colors.c
 
 # Menu strings, window layouts, jump tables and assets shared with the demo.
 src/retail/eqipmenu/eqipmenu.c
-src/PREVIEWS/overlays/eqipmenu/eqipmenu.c
 src/retail/formmenu/formmenu.c
 src/PREVIEWS/overlays/formmenu/formmenu.c
 src/retail/limtmenu/limtmenu.c
@@ -62,7 +57,7 @@ src/retail/shopmenu/shopmenu.c
 src/PREVIEWS/overlays/shopmenu/shopmenu.c
 src/retail/cnfgmenu/cnfgmenu.c
 src/PREVIEWS/overlays/cnfgmenu/cnfgmenu.c
-src/retail/namemenu/keyboard.c
+src/retail/namemenu/namemenu.c
 src/retail/savemenu/savemenu.c
 src/retail/savemenu/title.c
 src/PREVIEWS/overlays/savemenu/savemenu.c
@@ -1009,7 +1004,6 @@ src/retail/magic_queik/queik_assets.c
 src/retail/magic_sailess/sailess_assets.c
 src/retail/magic_seald/seald_assets.c
 src/retail/magic_trainn/trainn_assets.c
-src/retail/namemenu/namemenu.c
 src/retail/world/world_state.c
 src/retail/main/psxsdk/libspu/s_ini.c
 src/retail/main/psxsdk/libspu/spu.c

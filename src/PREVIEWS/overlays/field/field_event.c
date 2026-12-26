@@ -22,11 +22,13 @@ static void DrawPositionCursor(OT_TYPE* ot);
 
 #define OPCODES_PER_UPDATE 8 // that an entity runs at most before it is the turn of the next one
 
+#ifndef NO_EVENT_DEBUGGER
 // upper and lower case hex digits
 char g_FieldDebugDigits[32] = {
     '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F',
     '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f',
 };
+#endif
 s32 (*g_FieldOpcodes[256])(void) = {
     /* 0x00 */ OpcodeFuncRet,    OpcodeFuncReq,          OpcodeFuncReqsw,     OpcodeFuncReqew,
     /* 0x04 */ OpcodeFuncPreq,   OpcodeFuncPrqsw,        OpcodeFuncPrqew,     OpcodeFuncRetto,
@@ -93,7 +95,9 @@ s32 (*g_FieldOpcodes[256])(void) = {
     /* 0xF8 */ OpcodeFuncPmvie,  OpcodeFuncMovie,        OpcodeFuncMvief,     OpcodeFuncMvcam,
     /* 0xFC */ OpcodeFuncFmusc,  OpcodeFuncCmusc,        OpcodeFuncChmst,     OpcodeFuncGmovr,
 };
+#ifndef NO_EVENT_DEBUGGER
 char g_FieldDebugActorLabel[8] = "Actor:";
+#endif
 
 POLY_FT4 g_PosCursorPrims[2];
 s16 g_PosCursorX;

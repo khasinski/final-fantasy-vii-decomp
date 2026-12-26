@@ -57,8 +57,11 @@ MATRIX g_BattlePillarShrinkMatrix = {
 };
 MATRIX* g_BattlePillarShrinkViewMatrix = SCRATCH_MATRIX;
 SpriteRenderDesc g_BattleSparkSprite = {&g_BattlePillarModel[51], {128, 128, 128, 46}, 32768, 0};
-s16 g_BattleSparkPalettes[6] = {
-    2 * CLUT_ROW, 7 * CLUT_ROW, 9 * CLUT_ROW, 13 * CLUT_ROW, 14 * CLUT_ROW, -1,
+s16 g_BattleSparkPalettes[] = {
+    2 * CLUT_ROW, 7 * CLUT_ROW, 9 * CLUT_ROW, 13 * CLUT_ROW, 14 * CLUT_ROW,
+#if !defined(RETAIL) && !defined(RETAIL_JP)
+    -1, // left behind the table by the assembler, other bytes in every release
+#endif
 };
 
 // `fade`: 0 shows the model as it is, FP12_ONE makes it black, which adds nothing to the picture.

@@ -12,12 +12,12 @@ src/PREVIEWS/main/unzip.c
 src/PREVIEWS/overlays/battle/battle_anim_read.c
 src/PREVIEWS/overlays/battle/battle_callback.c
 src/PREVIEWS/overlays/battle/battle_event.c
-src/PREVIEWS/overlays/battle/battle_flash.c
+src/retail/battle/battle_flash.c
 src/PREVIEWS/overlays/battle/battle_hit.c
+src/PREVIEWS/overlays/battle/battle_keyframe.c
 src/PREVIEWS/overlays/battle/battle_matrix.c
 src/PREVIEWS/overlays/battle/battle_view.c
 src/PREVIEWS/overlays/battle/battle_vram.c
-src/PREVIEWS/overlays/battle/battle_window.c
 src/PREVIEWS/overlays/bginmenu/bginmenu.c
 src/retail/brom/brom.c
 src/retail/brom/brom_jp.c
@@ -25,7 +25,6 @@ src/retail/battle/battle.c
 src/PREVIEWS/overlays/chngmenu/chngmenu.c
 src/PREVIEWS/overlays/cnfgmenu/cnfgmenu.c
 src/retail/ending/ending_logo.c
-src/PREVIEWS/overlays/eqipmenu/eqipmenu.c
 src/retail/field/field_dialog.c
 src/retail/field/field_arrow.c
 src/retail/field/field_event.c
@@ -56,7 +55,7 @@ src/PREVIEWS/overlays/magic_sennkoku/sennkoku.c
 src/PREVIEWS/overlays/magic_thunder/thunder.c
 src/PREVIEWS/overlays/magic_thundera/thundera.c
 src/PREVIEWS/overlays/mgicmenu/mgicmenu.c
-src/retail/namemenu/keyboard.c
+src/retail/namemenu/namemenu.c
 src/PREVIEWS/overlays/patymenu/patymenu.c
 src/PREVIEWS/overlays/savemenu/savemenu.c
 src/retail/savemenu/title.c
@@ -77,8 +76,6 @@ src/retail/battle/battle_scene.c
 src/retail/battle/battle_sys.c
 src/retail/battle/battle_turn_jp.c
 src/retail/battle/battle_window.c
-src/retail/battle/battle_handicap_jp.c
-src/retail/battle/battle_window_jp.c
 src/retail/dschange/retail.c
 src/retail/ending/ending.c
 src/retail/itemmenu/itemmenu.c
@@ -172,7 +169,7 @@ src/retail/limtmenu/limtmenu.c
 src/retail/shopmenu/shopmenu.c
 src/retail/statmenu/statmenu.c
 src/retail/mgicmenu/mgicmenu.c
-src/retail/namemenu/namemenu.c
+src/retail/namemenu/join_party.c
 src/retail/savemenu/savemenu.c
 src/retail/snobo/main.c
 src/retail/snobo/timer.c
@@ -311,6 +308,7 @@ src/retail/world/world_windows.c
 src/retail/world/world_model_packets.c
 src/retail/world/world_model_scale.c
 src/retail/world/world_model_light.c
+src/retail/world/world_model_clip.c
 src/retail/world/world_model_custom_light.c
 src/retail/world/world_block_load.c
 src/retail/world/world_script_run.c

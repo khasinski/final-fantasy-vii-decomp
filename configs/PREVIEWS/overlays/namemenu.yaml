@@ -61,6 +61,7 @@ segments:
     subsegments:
       - [0x0, .rodata, namemenu]
       - [0x34, c, namemenu]
+      - [0x14B0, c, join_party]
       - [0x1E6C, .data, namemenu]
       - { type: .bss, vram: 0x801D9718, name: namemenu }
 

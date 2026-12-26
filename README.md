@@ -253,10 +253,14 @@ What it still takes from elsewhere:
 - bytes without a source from the disc: in the executable 103,996 for `USA`, which are Sony's assembly and tables and the
   header. The tool prints the number for each module.
 - the addresses of variables without contents and of names in other modules, from the map.
+- garbage that Sony's assembler left in the alignment behind short tables, see below, and in the padding between files.
 
-The executable links in all eight releases. Fourteen modules do not link yet (eleven in the first Japanese release),
-mostly because some functions are in the wrong file: `batini`, `batres`, `battle`, `chocobo`, `condor`, `eqipmenu`,
-`field`, `highway`, `magic_choco0`, `namemenu`, `snobo`, `snobo2`, `submar` and `world`.
+`BATTLE.X` and `BATRES.X` end at their last word that is not zero, so the zeros of the linked module behind the end of
+the file are cut off.
+
+The executable links in all eight releases. Seven modules do not link yet (six in the first Japanese release), mostly
+because some functions are in the wrong file: `chocobo`, `condor`, `highway`, `magic_choco0`, `snobo`, `snobo2` and
+`submar`.
 `tools/scripts/retail_link.py USA condor` lists what is wrong in one of them.
 
 Two exceptions to the 32 bytes: a shorter function counts if both of its neighbours in the object are matched
@@ -271,8 +275,9 @@ does not have, is compared as zero and not counted.
 - `configs/retail/assembly.txt` lists handwritten `.s` modules. The assembler gets `RETAIL_<VERSION>` as a symbol.
 - `configs/retail/data.txt` lists C files whose `.data`, `.rodata` and `.sdata` are compared, in order of
   preference. A variable is looked for where the matched code uses it, or next to its neighbours in the file. Names of
-  other listed files help too, so a table that differs in retail can go to a file of its own. Pointers must agree with
-  the addresses of the code, and lead to matched variables if they stay in the file. A pointer to a name that no
+  other listed files help too. A table that differs in retail stays in its place in the file, in a condition or as an
+  `.inc` file, because the whole module only links in the order of the disc. Pointers must agree with the
+  addresses of the code, and lead to matched variables if they stay in the file. A pointer to a name that no
   matched code uses takes its address from the disc, which proves nothing about the name. Zeros only count where the
   code uses them or next to other matched contents. If no name leads to a section, its address can follow the file
   name. `JP=0x801C5724` behind it is the address in the first Japanese release, where the code in front of the data has

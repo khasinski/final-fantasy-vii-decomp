@@ -1066,7 +1066,7 @@ extern MATRIX g_BattleMuzzleFlashMatrix;
 extern ModelRenderDesc g_BattleMuzzleFlashModel;
 extern MATRIX g_BattlePillarGrowMatrix;
 extern SpriteRenderDesc g_BattleSparkSprite;
-extern s16 g_BattleSparkPalettes[6];
+extern s16 g_BattleSparkPalettes[];
 extern MATRIX* g_BattlePillarGrowViewMatrix;
 extern MATRIX g_BattleBurstMatrix;
 extern MATRIX* g_BattleBurstViewMatrix;
@@ -2119,6 +2119,8 @@ void BattleMuzzleFlashTick(void);
 void BattleGunFireTick(void);
 void BattleSpawnGunFireAtMuzzle1(s32 target, s32 actor, s32 delay, s32 flags);
 void BattleSpawnGunFireAtMuzzle2(s32 target, s32 actor, s32 delay, s32 flags);
+
+// battle_keyframe.c
 void BattleKeyframeParticleTick(void);
 void BattleSpawnKeyframeEffect(SVECTOR* pos, s32 scriptAndFlags, s32 scale, s32 depthBias);
 

@@ -2,7 +2,9 @@
 // The interpreter of the scripts that move and animate the units. Before it stand the tables that say which file and
 // which function of MAGIC belong to an action.
 #include "battle/battle_private.h"
-#ifndef RETAIL
+#if defined(RETAIL) || defined(RETAIL_JP)
+#include "../../../retail/battle/battle_files.h"
+#else
 #include "disc_files.h"
 #endif
 #include <libetc.h>
@@ -158,7 +160,6 @@ BattleModel g_BattleModels[NUM_BATTLE_ACTOR];
 u8 g_BattleActingSlot;
 u8 g_BattleCameraHeld;
 BattleEffectSlot g_BattleEffectSlots[100];
-#ifndef RETAIL
 s32 g_BattleTransformFiles[14] = {
     DISC_FILE_SECTORS(ENEMY6_GALL_LZS),
     DISC_FILE_SECTORS(ENEMY6_DEATHGIG_LZS),
@@ -168,7 +169,6 @@ s32 g_BattleTransformFiles[14] = {
     DISC_FILE_SECTORS(ENEMY6_VINSENT2_LZS),
     DISC_FILE_SECTORS(ENEMY6_VINSENT3_LZS),
 };
-#endif
 s16 g_BattleGunMuzzleDepths[16] = {
     200, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320, 320,
 };
@@ -228,7 +228,9 @@ short g_BattleHopHeights[9][8] = {
     {-200, -200, -200, -100, 100, 200, 200, 200},
     {-1000, -2000, 2000, 1000},
 };
-#ifndef RETAIL
+#if defined(RETAIL) || defined(RETAIL_JP)
+#include "../../../retail/battle/battle_magic_files.inc"
+#else
 Yamada g_BattleMagicFiles[312] = {
     {DISC_FILE_SECTORS(MAGIC_CAREL_BIN)},
     {DISC_FILE_SECTORS(MAGIC_FIRE_BIN)},

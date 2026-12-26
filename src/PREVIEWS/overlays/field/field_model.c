@@ -90,7 +90,7 @@ FieldFaceTextureHeader* g_FieldFaceTextureData;
 FieldSplashEntry* g_FieldKawaiSplashEntries;
 u8* g_FieldModelLoadCursor;
 
-u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData* models, const u32* options,
+u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData* models, const u8* options,
                                   void* data) {
     MATRIX identity;
     RECT rect;
@@ -128,7 +128,7 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
     fileInfo = FIELD_MODEL_SCRATCH->globalModels;
     file = data;
     // The first byte: read the file named in the scratchpad; 0 = data is that file already
-    if (*(u8*)options) {
+    if (*options) {
         SysCdromStartLoadLzs(fileInfo->loc, fileInfo->len, (u_long*)file, NULL);
         while (SystemCdromReadChain()) {
         }

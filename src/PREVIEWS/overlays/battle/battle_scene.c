@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 #include "battle/battle_private.h"
 #if defined(RETAIL) || defined(RETAIL_JP)
-#include "retail_files.h"
+#include "../../../retail/battle/battle_files.h"
 #define LBA_ENEMY6_SEFFECT LBA_ENEMY6_SEFFECT_LZS
 #define SIZE_ENEMY6_SEFFECT SIZE_ENEMY6_SEFFECT_LZS
 #define LBA_ENEMY6_FAN2 LBA_ENEMY6_FAN2_SND
@@ -87,7 +87,9 @@ MATRIX g_BattleIconMatrix = {
     },
     {0},
 };
-#if !defined(RETAIL) && !defined(RETAIL_JP) // see battle_files.c
+#if defined(RETAIL) || defined(RETAIL_JP)
+#include "../../../retail/battle/battle_scene_files.inc"
+#else
 s32 g_BattleCameraFiles[18] = {
     DISC_FILE_SECTORS(STAGE1_CAMDAT0_LZS), DISC_FILE_SECTORS(STAGE1_CAMDAT0_LZS), DISC_FILE_SECTORS(STAGE1_CAMDAT1_LZS),
     DISC_FILE_SECTORS(STAGE1_CAMDAT2_LZS), DISC_FILE_SECTORS(STAGE1_CAMDAT2_LZS), DISC_FILE_SECTORS(STAGE1_CAMDAT2_LZS),

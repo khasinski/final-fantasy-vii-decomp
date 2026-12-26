@@ -35,7 +35,7 @@
 #define ARRANGE_WIDTH 64
 #endif
 
-#if defined(MENU_LOCALIZED) || defined(RETAIL_JP_INT)
+#ifndef RETAIL_JP // the first release has the menu of the demo
 #define MENU_EXCHANGE
-#include "../../PREVIEWS/overlays/eqipmenu/eqipmenu.c"
 #endif
+#include "../../PREVIEWS/overlays/eqipmenu/eqipmenu.c"

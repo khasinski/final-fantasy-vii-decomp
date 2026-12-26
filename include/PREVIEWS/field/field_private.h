@@ -564,7 +564,7 @@ extern s16 g_PrevEncounterId;
 // field_model.c
 u8* FieldModelStructInit(FieldModelLoaderHeader* header, FieldModelData* modelData);
 u8* FieldModelLoadGlobalModels(FieldModelLoaderHeader* header, FieldModelData* modelData, u8* buffer, s32 loadTextures);
-u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData* models, const u32* options,
+u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData* models, const u8* options,
                                   void* data);
 
 // field_model_draw.s

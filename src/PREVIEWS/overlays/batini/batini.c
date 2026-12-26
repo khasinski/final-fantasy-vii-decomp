@@ -730,12 +730,14 @@ static void BattleInitCharStats(ActiveCharacterData* character, BattlePartyWork*
     }
 }
 
-static const u8 battle_intro_messages[8] = {
+static const u8 battle_intro_messages[] = {
     0xFF, BATTLE_TEXT_PREEMPTIVE_ATTACK, BATTLE_TEXT_BACK_ATTACK, BATTLE_TEXT_SIDE_ATTACK, BATTLE_TEXT_PINCER_ATTACK,
     0xFF,
+#if !defined(RETAIL) && !defined(RETAIL_JP)
     // Not part of the table, which has the six types of g_BattleTypeMap: garbage that the assembler left behind it.
-    // It differs between the releases, see src/retail/batini/batini_tables.c.
+    // Every retail release has other bytes there, see the notes on alignment in README.md.
     13, 0,
+#endif
 }; // by g_BattleWork.encounterType, 0xFF = none
 
 // Shows the message of the battle type, for example "Back attack!", and decides which zones the party and the enemies
@@ -1065,7 +1067,6 @@ static void BattleInitEnemyAI(void) {
 
 // g_BattleWork.encounterType for each type of the scene file. The rules of the battle go by it, and four types are the
 // same side attack to them; the models, the camera and the menus go by the type of the file.
-// src/retail/batini/batini_tables.c repeats it for the retail releases, where other garbage follows.
 const u8 g_BattleTypeMap[NUM_SETUP] = {
     SETUP_DEFAULT,
     SETUP_PREEMPTIVE,
