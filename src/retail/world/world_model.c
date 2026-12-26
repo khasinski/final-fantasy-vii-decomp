@@ -4,19 +4,15 @@
 #include <psxsdk/inline_o.h>
 
 extern SVECTOR g_WorldModelColors[];
-extern u8 g_KawaiBufferIndex[1];
 
 void MulRotMatrix0(MATRIX* m0, MATRIX* m1); // in no header of the library
-s32 KawaiAddColorToModel(FieldModel* model, u8* packet);
 
 // Water, forests and the marsh: what is below the ground is not drawn
 #define TERRAINS_HIDING_FEET 0x060400FA
 
 void WorldSetModelTransformMatrix(FieldModel* model, SVECTOR* rotation, MATRIX* m, s32 isPlayer);
-void KawaiBuildBoneMatrices(FieldModel* model, MATRIX* m, s16 animation, s16 frame);
 void KawaiClipByPlane(FieldModel* model, u8* packet);
 void KawaiSetCustomLightToModelPkts(FieldModel* model, u8* packet);
-void KawaiDrawModel(FieldModel* model);
 
 void WorldCreateShadowPacket(POLY_FT4* shadow, RECT* rect) {
     s32 i;

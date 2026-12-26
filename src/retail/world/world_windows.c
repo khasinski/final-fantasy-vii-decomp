@@ -8,13 +8,6 @@ extern s16 g_WorldQuestionFirst; // lines which can be chosen
 extern s16 g_WorldQuestionLast;
 extern s16 g_WorldQuestionAnswer;
 
-void DialogResetAll(void);
-s32 DialogUpdateAsk(u8 window, u8 message, u8 first, u8 last, s16* answer);
-s32 DialogUpdateMessage(u8 window, u8 message);
-void DialogSetStyleAndFlags(s16 window, s16 mode, s16 permanent); // the mode is u8 there, but the call differs
-void DialogSetPosAndSize(s16 window, s16 x, s16 y, s16 width, s16 height);
-s32 DialogClose(s16 window);
-
 void WorldDialogInit(FieldScriptHeader* scripts) {
     g_WindowToEntity[0] = NO_ENTITY;
     g_CurrentEntity = NO_ENTITY;

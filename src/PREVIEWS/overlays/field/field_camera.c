@@ -76,7 +76,7 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
     u32* matrixSrc;
     u32* matrixDst;
 
-    g_KawaiBufferIndex = g_RenderBufferIndex;
+    g_KawaiBufferIndex[0] = g_RenderBufferIndex;
     g_FieldCurrentRenderData = renderData;
     models = (FieldModelLoaderData*)(g_FieldModelLoaderHeader + 1);
 

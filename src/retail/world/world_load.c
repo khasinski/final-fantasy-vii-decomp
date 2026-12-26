@@ -35,15 +35,11 @@ extern s32 g_WorldModelsUnused; // only cleared
 extern s32 g_WorldMapDelay;     // until the blocks of the map take the memory again
 extern s32 g_WorldCharacterReady;
 extern s32 g_WorldCharacterModel;
-extern u8 g_KawaiBufferIndex[1];
 extern void* g_KawaiClippedVertices;
 extern u8 g_WorldClippedVertices[];
 
-s32 KawaiAddColorToModel(FieldModel* model, u8* packet);
-void KawaiBuildBoneMatrices(FieldModel* model, MATRIX* m, s16 animation, s16 frame);
 void KawaiLightingApplyToModel(FieldModel* model, u8* packet);
 s32 WorldGetModelTotalRenderPacketSize(FieldModel* model);
-u8* KawaiInitModel(FieldModel* model, u8* packets, s32 index);
 void WorldLoadPcCharModelFile(s16 model);
 void WorldPackModelLoadFileCallback(void);
 void WorldPcCharModelLoadFileCallback(void);

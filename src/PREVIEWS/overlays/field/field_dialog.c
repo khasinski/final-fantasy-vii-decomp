@@ -139,7 +139,7 @@ s32 DialogClose(s16 window) {
     return 1;
 }
 
-void DialogSetStyleAndFlags(s16 window, u8 style, s16 flags) {
+void DialogSetStyleAndFlags(s16 window, s16 style, s16 flags) {
     g_WindowData[window].style = style;
     g_WindowData[window].flags = flags;
 }

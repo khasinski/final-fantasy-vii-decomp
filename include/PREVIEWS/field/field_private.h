@@ -365,7 +365,7 @@ extern s16 g_CameraScrollEnabled;
 extern s16 g_FieldSinCosTable[256][2]; // sine and cosine of a direction
 extern u8 g_RandomTable[256];
 extern u8 g_RainForce;
-extern u8 g_KawaiBufferIndex;
+extern u8 g_KawaiBufferIndex[1];
 extern FieldWalkmesh** g_FieldWalkmeshP;
 extern FieldRenderData* g_FieldCurrentRenderData;
 extern u32 g_FieldKeyState;
@@ -494,7 +494,7 @@ void FieldEventDebugError(const char* errmsg);
 void DialogResetAll(void);
 void DialogReset(s16 window);
 s32 DialogClose(s16 window);
-void DialogSetStyleAndFlags(s16 window, u8 style, s16 flags);
+void DialogSetStyleAndFlags(s16 window, s16 style, s16 flags);
 void DialogResetTextAll(void);
 void DialogSetPosAndSize(s16 window, s16 x, s16 y, s16 width, s16 height);
 void DialogMove(s16 window, s16 dx, s16 dy);

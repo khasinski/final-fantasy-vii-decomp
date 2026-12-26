@@ -92,7 +92,7 @@ void KawaiAddColorToPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
 
     packets = part->packets;
     polygons = part->data + part->polygonsOffset;
-    if (g_KawaiBufferIndex) {
+    if (g_KawaiBufferIndex[0]) {
         packets += part->packetBufferSize;
     }
     gte_lddp(16);

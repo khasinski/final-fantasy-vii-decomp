@@ -85,7 +85,7 @@ static void FieldModelLoadBsxTexToVram(FieldBsxTextures* textures);
 static void FieldModelBsxTdbModify(u8* data);
 static u8* FieldModelLoadBcx(FieldModelLoaderHeader* header, FieldModelData* models, u8* nextFree, u32 modelIndex);
 
-u8 g_KawaiBufferIndex;
+u8 g_KawaiBufferIndex[1];
 FieldFaceTextureHeader* g_FieldFaceTextureData;
 FieldSplashEntry* g_FieldKawaiSplashEntries;
 u8* g_FieldModelLoadCursor;
@@ -275,7 +275,7 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
             KAWAI_WRITE_S16(params, 4, 0);
             params[6] = KAWAI_COLOR_ALL;
             KawaiAddColorToModel(&models->models[modelId], params);
-            bufferIndex = &g_KawaiBufferIndex;
+            bufferIndex = &g_KawaiBufferIndex[0];
             *bufferIndex ^= 1;
             KAWAI_WRITE_S16(params, 0, 0);
             KAWAI_WRITE_S16(params, 2, 0);
