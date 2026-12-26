@@ -1,3 +1,6 @@
+#ifndef MAIN_PRIVATE_H
+#define MAIN_PRIVATE_H
+
 #include <game.h>
 #include "unzip.h"
 
@@ -74,3 +77,5 @@ typedef struct {
 
 extern KernelBattleText g_KernelBattleText;
 extern u8 g_ItemNames[][10];
+
+#endif
