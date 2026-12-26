@@ -113,11 +113,13 @@ static inline void DrawCorners(SeaWork* work) {
 // The corners of the four go one after the other behind those of the triangle, so the array is a stack.
 void SubSeaSplit(void) {
     SeaPoint* whole;
+    // Pinned to $10; without pin moves to $5 (>=42 lines differ; docs/submar-exceptions.md).
     register SeaPoint* part __asm__("$10");
     // x, y and z: coordinates, then red, green and blue, then the three words of a corner (LOAD_CORNER).
     // Before corner 1 x is also a whole colour.
     register s32 x __asm__("$12");
     register s32 y __asm__("$13");
+    // Pinned to $14/$15; without pins takes free $11 (>=42 lines differ; docs/submar-exceptions.md).
     register s32 z __asm__("$14");
     register s32 color __asm__("$15");
     s32 flag;

@@ -217,8 +217,8 @@ void FieldBackgroundInitPackets(SPRT_16* sprite16, FieldBgAnimEntry* anim, DR_MO
     g_FieldBgSpriteToDrawModeOffset = 0;
     // The offsets are read through a pointer, the fields do not match
     offset = &FIELD_TILEMAP->layer1Offset;
-    layer1 = (FieldBgTile16*)((u8*)FIELD_TILEMAP + *offset++);
-    texturePages = (u16*)((u8*)FIELD_TILEMAP + *offset);
+    layer1 = (FieldBgTile16*)(FIELD_TILEMAP_BYTES + *offset++);
+    texturePages = (u16*)(FIELD_TILEMAP_BYTES + *offset);
     record = FIELD_TILEMAP->data;
     for (;; record += 3) {
         s32 type = record[0];
@@ -245,7 +245,7 @@ void FieldBackgroundInitPackets(SPRT_16* sprite16, FieldBgAnimEntry* anim, DR_MO
     g_FieldBgSpriteToDrawModeOffset = g_FieldBgSpriteToDrawModeOffset - spriteCount;
 
     offset = &FIELD_TILEMAP->layer2Offset;
-    layer2 = (FieldBgAnimatedTile16*)((u8*)FIELD_TILEMAP + *offset);
+    layer2 = (FieldBgAnimatedTile16*)(FIELD_TILEMAP_BYTES + *offset);
     for (;; record += 3) {
         s32 type = record[0];
         if (type == BG_RECORD_END) {

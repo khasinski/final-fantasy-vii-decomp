@@ -21,7 +21,12 @@
 
 extern FieldScriptHeader g_WorldMessages[];
 extern u32 g_WorldScript[];
-extern s16 g_WorldMessageFile[]; // the number of the messages and their offsets
+typedef union {
+    s16 offsets[1];
+    u8 bytes[1];
+} WorldMessageTable;
+
+extern WorldMessageTable g_WorldMessageFile; // the number of the messages and their offsets
 extern DR_MODE g_WorldWaitDrawModes[2];
 extern SPRT g_WorldWaitSprites[2];
 extern s32 g_WorldWaitState;
@@ -197,10 +202,10 @@ u8* WorldGetAreaName(s16 area) {
     if (area < 0) {
         return NULL;
     }
-    if (area >= g_WorldMessageFile[0]) {
+    if (area >= g_WorldMessageFile.offsets[0]) {
         return NULL;
     }
-    return (u8*)g_WorldMessageFile + g_WorldMessageFile[area + 1];
+    return &g_WorldMessageFile.bytes[g_WorldMessageFile.offsets[area + 1]];
 }
 
 // The sign which blinks while the blocks are read

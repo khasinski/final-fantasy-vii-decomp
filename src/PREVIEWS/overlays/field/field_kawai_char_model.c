@@ -786,6 +786,7 @@ static s32 KawaiSetColorToPktsBelowLvl(FieldModel* model, u8* params) {
 // The next vertex is read while the GTE turns the current one.
 #define gte_FetchVertex(vertex, xy, z)                                                                                 \
     __asm__ volatile("lw $12, " #xy "(%0);lw $14, " #z "(%0)" : : "r"(vertex) : "$12", "$14")
+// Loads values kept in $12/$14 by gte_FetchVertex (docs/remaining-workarounds.md).
 #define gte_LoadFetchedVertex() __asm__ volatile("mtc2 $12, $0;mtc2 $14, $1")
 
 // Adds the offsets to a colour: IR = the colour, MAC = the offsets, the sum goes into the colour FIFO.
@@ -1265,6 +1266,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
                 indices = *(u32*)polygons;
                 code = packets[7];
                 if (flags & LEVEL_PER_VERTEX) {
+                    // Pinned to $9; ~400 loop rewrites still differ in >=136 lines (docs/remaining-workarounds.md).
                     register u8* output __asm__("$9");
                     u8* source;
 
@@ -2501,6 +2503,7 @@ static void KawaiGradientColor(FieldModelPart* part) {
     // The registers which gte_LoadTwoVertices names in its text
     register u32 w0 __asm__("$12");
     register u32 w1 __asm__("$13");
+    // Pinned to $14/$15 for gte_LoadTwoVertices (docs/remaining-workarounds.md).
     register u32 w2 __asm__("$14");
     register u32 w3 __asm__("$15");
     u32* data;
