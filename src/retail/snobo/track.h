@@ -22,8 +22,9 @@ typedef struct {
     /* 0x60 */ union {
         u8 vertices[4]; // and the surface, as in SnowTilePolys
         u32 word;
-    } triangle;            // below the rider
-                           // For the time of the run, in the segment of the goal.
+    } triangle; // below the rider
+
+    // For the time of the run, in the segment of the goal.
     /* 0x64 */ s32 before; // Z before the last move, then the part of the frame up to the goal
     /* 0x68 */ s32 after;  // Z after it
     /* 0x6C */ s32 moved;

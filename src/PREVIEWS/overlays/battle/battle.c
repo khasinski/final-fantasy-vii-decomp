@@ -455,6 +455,7 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
         BattleSetEnabledMagicIndex(unitSlot);
 
         cmdMenu = g_ActiveCharacters[unitSlot].commandMenu;
+        // clang-format off
 #ifdef RETAIL
         // A mimed command has nothing to pay
         if (!(g_CurrentAction->actionFlags & ACTION_MIMED))
@@ -467,11 +468,12 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
 #ifdef RETAIL
                 if (g_BattleWork.currentAction.priority >= PRIORITY_LIMIT) {
 #else
-            if (g_BattleWork.currentAction.priority >= PRIORITY_LIMIT &&
-                !(g_CurrentAction->actionFlags & ACTION_MIMED)) {
+                if (g_BattleWork.currentAction.priority >= PRIORITY_LIMIT &&
+                    !(g_CurrentAction->actionFlags & ACTION_MIMED)) {
 #endif
                     g_CurrentAction->materiaEffects = cmdMenu[i].materiaEffectFlags;
                 }
+                // clang-format on
 
                 switch (g_CurrentAction->queuedCmdIndex) {
                 case CMD_STEAL:

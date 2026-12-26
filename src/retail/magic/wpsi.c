@@ -175,7 +175,12 @@ void MagicUpdatePiercingThrow(void) {
 }
 
 void MagicBeginAnimation(void) {
-    BEGIN_THROW(THROW_VARIANT(0, MagicUpdateArcThrow) THROW_VARIANT(1, MagicUpdateThrow)
-                    THROW_VARIANT(2, MagicUpdatePiercingThrow));
+    // clang-format off
+    BEGIN_THROW(
+        THROW_VARIANT(0, MagicUpdateArcThrow)
+        THROW_VARIANT(1, MagicUpdateThrow)
+        THROW_VARIANT(2, MagicUpdatePiercingThrow)
+    );
+    // clang-format on
     MagicClearTrails();
 }

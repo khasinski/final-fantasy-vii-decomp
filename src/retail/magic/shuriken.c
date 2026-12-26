@@ -363,6 +363,12 @@ void MagicUpdateCoins(void) {
 }
 
 void MagicBeginAnimation(void) {
-    BEGIN_THROW(THROW_VARIANT(0, MagicUpdateThrow) THROW_VARIANT(1, MagicUpdateReturn)
-                    THROW_VARIANT(2, MagicUpdateShower) THROW_VARIANT(3, MagicUpdateCoins));
+    // clang-format off
+    BEGIN_THROW(
+        THROW_VARIANT(0, MagicUpdateThrow)
+        THROW_VARIANT(1, MagicUpdateReturn)
+        THROW_VARIANT(2, MagicUpdateShower)
+        THROW_VARIANT(3, MagicUpdateCoins)
+    );
+    // clang-format on
 }
