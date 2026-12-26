@@ -6,7 +6,7 @@ s32 g_BattleShellCasingModel[33] = {
     1048600, 0, 818473983, 5419, 1161198, 524312, 16, 818473983, 2837, 5419, 24, 8, 818473983, 1161198, 2837, 0,
 };
 s32 g_BattleMuzzleFlashModel[] = {
-#include "battle/BattleMuzzleFlashModel.inc"
+#include "battle/g_BattleMuzzleFlashModel.inc"
 };
 SVECTOR g_BattleGroundGlowVertex0 = {-1000, 0, -1000, 0};
 SVECTOR g_BattleGroundGlowVertex1 = {1000, 0, -1000, 0};

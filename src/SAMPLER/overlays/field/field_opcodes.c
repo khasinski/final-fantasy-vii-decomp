@@ -1751,7 +1751,7 @@ s32 OpcodeFuncMes(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("mes", 2);
     }
-    if (FieldDialogMessageUpdateStates(GET_PARAM_U8(1), GET_PARAM_U8(2))) {
+    if (DialogUpdateMessage(GET_PARAM_U8(1), GET_PARAM_U8(2))) {
         PC_INC(3);
         return 0;
     }
@@ -1771,7 +1771,7 @@ s32 OpcodeFuncWsize(void) {
     y = PARAM_16(4);
     width = PARAM_16(6);
     height = PARAM_16(8);
-    FieldDialogSetPosAndSize(GET_PARAM_U8(1), x, y, width, height);
+    DialogSetPosAndSize(GET_PARAM_U8(1), x, y, width, height);
     PC_INC(10);
     return 0;
 }
@@ -1780,7 +1780,7 @@ s32 OpcodeFuncWrow(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("wrow", 2);
     }
-    FieldDialogSetWindowHeight(GET_PARAM_U8(1), GET_PARAM_U8(2) * ROW_HEIGHT + WINDOW_BORDER);
+    DialogSetHeight(GET_PARAM_U8(1), GET_PARAM_U8(2) * ROW_HEIGHT + WINDOW_BORDER);
     PC_INC(3);
     return 0;
 }
@@ -1789,7 +1789,7 @@ s32 OpcodeFuncWmove(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("wmove", 8);
     }
-    FieldDialogMove(GET_PARAM_U8(1), PARAM_16(2), PARAM_16(4));
+    DialogMove(GET_PARAM_U8(1), PARAM_16(2), PARAM_16(4));
     PC_INC(6);
     return 0;
 }
@@ -1798,7 +1798,7 @@ s32 OpcodeFuncWrest(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("wrest", 1);
     }
-    FieldWindowReset(GET_PARAM_U8(1));
+    DialogReset(GET_PARAM_U8(1));
     PC_INC(2);
     return 0;
 }
@@ -1807,7 +1807,7 @@ s32 OpcodeFuncWclse(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("wclse", 1);
     }
-    FieldWindowSetStateToClose(GET_PARAM_U8(1));
+    DialogClose(GET_PARAM_U8(1));
     PC_INC(2);
     return 0;
 }
@@ -1816,7 +1816,7 @@ s32 OpcodeFuncWmode(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("wmode", 3);
     }
-    FieldDialogSetStyleAndFlags(GET_PARAM_U8(1), GET_PARAM_U8(2), GET_PARAM_U8(3));
+    DialogSetStyleAndFlags(GET_PARAM_U8(1), GET_PARAM_U8(2), GET_PARAM_U8(3));
     PC_INC(4);
     return 0;
 }
@@ -1840,16 +1840,16 @@ s32 OpcodeFuncWvset(void) {
     offset = GET_PARAM_U8(4);
     switch (bank) {
     case BANK1_16:
-        FieldDialogSetValue(window, index, &g_FieldMemoryBank1[offset]);
+        DialogSetValue(window, index, &g_FieldMemoryBank1[offset]);
         break;
     case BANK2_16:
-        FieldDialogSetValue(window, index, &g_FieldMemoryBank2[offset]);
+        DialogSetValue(window, index, &g_FieldMemoryBank2[offset]);
         break;
     case BANK_MAP_16:
-        FieldDialogSetValue(window, index, &g_FieldMapVars[offset]);
+        DialogSetValue(window, index, &g_FieldMapVars[offset]);
         break;
     case BANK_TEMP_16:
-        FieldDialogSetValue(window, index, &g_FieldTempVars[offset]);
+        DialogSetValue(window, index, &g_FieldTempVars[offset]);
         break;
     default:
         if (g_FieldDebugValueFlags & DEBUG_ANY) {

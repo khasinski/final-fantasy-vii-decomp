@@ -37,7 +37,7 @@ extern RefrecData g_BattleEffectSlots[];
 static void RefrecMainSetup(s32 targetMask, s32 callbackArg);
 
 u8 g_RefrecRingModel[] = {
-#include "magic_refrec/refrec_ring_model.inc"
+#include "magic_refrec/g_RefrecRingModel.inc"
 };
 ModelRenderDesc g_RefrecRingDesc = {g_RefrecRingModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 32, 0};
 

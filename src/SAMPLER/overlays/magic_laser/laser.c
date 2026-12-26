@@ -24,7 +24,7 @@ typedef struct {
 extern MagicLaserEffect g_BattleEffectSlots[];
 
 u_long g_MagicTexture[] = {
-#include "magic_laser/laser_texture.inc"
+#include "magic_laser/g_MagicTexture.inc"
 };
 // the frames of both sprites lie behind the picture
 SpriteRenderDesc g_MagicMuzzle = {&g_MagicTexture[24600], {128, 128, 128, 46}, 0, 0};

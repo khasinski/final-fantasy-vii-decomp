@@ -22,7 +22,7 @@ typedef struct {
 extern MagicThreatEffect g_BattleEffectSlots[];
 
 u_long g_MagicTexture[] = {
-#include "magic_threat/threat_texture.inc"
+#include "magic_threat/g_MagicTexture.inc"
 };
 u_long g_MagicSpriteFrames[62] = {
     8227, 10, 0x10000, 256, 0xFFE0FFE0, 0, 0x7808002C, 0x400040, 0x10000, 256, 0xFFE0FFE0, 64, 0x7808002C, 0x400040,

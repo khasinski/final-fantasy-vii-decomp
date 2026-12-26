@@ -39,7 +39,7 @@ MenuRect g_SaveConfirmWindow = {104, 86, 156, 47};
 #endif
 u8 g_SaveFlags[4] = {0, 0, 0, 0}; // unused in the original
 u8 g_BusterTim[] = {
-#include "savemenu/buster_tim.inc"
+#include "savemenu/g_BusterTim.inc"
 };
 #if defined(RETAIL_PAL_FR)
 u8 g_SaveTitle[20] = _S("Enregistrer");
@@ -99,7 +99,7 @@ u8 g_ShiftJisTable[] = "バばビびブぶベべボぼガがギぎグぐゲげ�
 #endif
 // The memory card icons, a TIM for each save file
 u8 g_SaveIconTims[] = {
-#include "savemenu/save_icon_tims.inc"
+#include "savemenu/g_SaveIconTims.inc"
 };
 s32 g_TitleResult;
 u8 g_SaveWork[4]; // unused in the original

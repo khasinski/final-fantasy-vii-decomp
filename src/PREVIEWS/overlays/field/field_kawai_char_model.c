@@ -209,7 +209,7 @@ static FieldKawaiHandler s_KawaiHandlers[14] = {
     KawaiClipByPlane,
     KawaiAnimatedPointLight,
 };
-u8 g_FieldPrimitiveBufferIndex = 0;
+u8 g_KawaiBufferIndex = 0;
 // Not used
 u8 g_KawaiParam0 = 12;
 u8 g_KawaiParam1 = 14;
@@ -420,7 +420,7 @@ s32 KawaiExecute(FieldModel* model, u8* params, s32 slot, MATRIX* matrix) {
                 parts[i].visible = 1;
                 gte_SetRotMatrix(&partMatrices[parts[i].boneIndex]);
                 gte_SetTransMatrix(&partMatrices[parts[i].boneIndex]);
-                FieldModelAddToRender(&parts[i]);
+                KawaiDrawPart(&parts[i]);
             }
             return 0;
         }
@@ -494,7 +494,7 @@ static void KawaiSetVertexColorFromLighting(FieldModelPart* part) {
     normalTable = g_KawaiNormals;
     packets = part->packets;
     polygons = part->data + part->polygonsOffset;
-    if (g_FieldPrimitiveBufferIndex) {
+    if (g_KawaiBufferIndex) {
         packets += part->packetBufferSize;
     }
     // The numbers of the polygons are bytes and read four at a time, here and in the other effects.
@@ -881,7 +881,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
     }
     packets = part->packets;
     polygons = part->data + part->polygonsOffset;
-    if (g_FieldPrimitiveBufferIndex) {
+    if (g_KawaiBufferIndex) {
         packets += part->packetBufferSize;
     }
     gte_lddp(16);
@@ -1572,7 +1572,7 @@ static void KawaiSetLightingToPartPkts(FieldModelPart* part, s16* light) {
     gte_SetTransMatrix((MATRIX*)getScratchAddr(0));
     packets = part->packets;
     polygons = part->data + part->polygonsOffset;
-    if (g_FieldPrimitiveBufferIndex) {
+    if (g_KawaiBufferIndex) {
         packets += part->packetBufferSize;
     }
     counts = *(u32*)&part->polyGT4Count;
@@ -1770,7 +1770,7 @@ static s32 KawaiSetSplashToPktsBelowLvl(FieldModel* model, u8* params) {
             last = model->boneCount;
             bones = (FieldModelBone*)model->modelData;
             m.m[0][0] = m.m[1][1] = m.m[2][2] = 4096;
-            buffer = g_FieldPrimitiveBufferIndex;
+            buffer = g_KawaiBufferIndex;
             entries = &g_FieldKawaiSplashEntries[slot * FIELD_SPLASH_SLOTS];
             m.t[0] = m.t[1] = m.t[2] = 0;
             m.m[0][1] = m.m[0][2] = m.m[1][0] = m.m[1][2] = m.m[2][0] = m.m[2][1] = 0;
@@ -2112,7 +2112,7 @@ static void KawaiRenderClippedPart(FieldModelPart* part, SVECTOR* normal, MATRIX
         gte_stsz(&vertices[i].depth);
     }
     packets = part->packets;
-    if (g_FieldPrimitiveBufferIndex) {
+    if (g_KawaiBufferIndex) {
         packets += part->packetBufferSize;
     }
     counts = *(u32*)&part->polyGT4Count;
@@ -2558,7 +2558,7 @@ static void KawaiGradientColor(FieldModelPart* part) {
 
     packets = part->packets;
     polygons = part->data + part->polygonsOffset;
-    if (g_FieldPrimitiveBufferIndex) {
+    if (g_KawaiBufferIndex) {
         packets += part->packetBufferSize;
     }
     gte_lddp(16);
@@ -2895,7 +2895,7 @@ static s32 KawaiAnimatedPointLight(FieldModel* model, u8* params) {
             for (i = 0; i < model->partCount; i++) {
                 gte_SetRotMatrix(&partMatrices[parts[i].boneIndex]);
                 gte_SetTransMatrix(&partMatrices[parts[i].boneIndex]);
-                FieldModelAddToRender(&parts[i]);
+                KawaiDrawPart(&parts[i]);
             }
             position = (SVECTOR*)getScratchAddr(128);
             transformed = (SVECTOR*)getScratchAddr(130);

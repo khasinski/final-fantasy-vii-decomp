@@ -155,7 +155,7 @@ u16 g_ItemNameSortKeys[320] = {
 #endif
 u8 g_MateriaPriority[92] = {MATERIA_RANKS};
 u8 g_CoinTextureTim[] = {
-#include "itemmenu/CoinTextureTim.inc"
+#include "itemmenu/g_CoinTextureTim.inc"
 };
 #ifdef ITEM_ONE_COLUMN
 #include "../../../retail/itemmenu/labels.inc"

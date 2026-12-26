@@ -2164,7 +2164,7 @@ s32 OpcodeFuncBatle(void) {
 
     switch (g_pFieldState->eventCmd) {
     case EVTCMD_NONE:
-        FieldWindowResetTextAll();
+        DialogResetTextAll();
         g_pFieldState->eventCmd = EVTCMD_ENTERING_BATTLE;
         g_pFieldState->eventCmdParam = FieldEventReadMemoryS16(2, 2);
         g_pFieldState->eventCmdState = EVTCMDST_IDLE;
@@ -3699,7 +3699,7 @@ s32 OpcodeFuncMes(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("mes", 2);
     }
-    if (FieldDialogMessageUpdateStates(GET_PARAM_U8(1), GET_PARAM_U8(2))) {
+    if (DialogUpdateMessage(GET_PARAM_U8(1), GET_PARAM_U8(2))) {
         PC_INC(3);
         return 0;
     }
@@ -3722,7 +3722,7 @@ s32 OpcodeFuncAsk(void) {
         DebugPrintOpcode("ask", 6);
     }
     selectedLine = FieldEventReadMemoryU8(2, 6);
-    if (FieldDialogAskUpdateStates(GET_PARAM_U8(2), GET_PARAM_U8(3), GET_PARAM_U8(4), GET_PARAM_U8(5), &selectedLine)) {
+    if (DialogUpdateAsk(GET_PARAM_U8(2), GET_PARAM_U8(3), GET_PARAM_U8(4), GET_PARAM_U8(5), &selectedLine)) {
         FieldEventWriteMemoryU8(2, 6, selectedLine);
         g_pFieldState->characterLock = g_CharacterLock;
         PC_INC(7);
@@ -3744,8 +3744,8 @@ s32 OpcodeFuncWclsEx(void) {
         PC_INC(2);
         return 0;
     }
-    FieldWindowSetStateToClose(window);
-    FieldDialogMessageUpdateStates(window, 0);
+    DialogClose(window);
+    DialogUpdateMessage(window, 0);
     return 1;
 }
 
@@ -3762,8 +3762,8 @@ s32 OpcodeFuncWsizw(void) {
         return OpcodeFuncWsize();
     }
     if (entityId == g_CurrentEntity) {
-        FieldWindowSetStateToClose(window);
-        FieldDialogMessageUpdateStates(window, 0);
+        DialogClose(window);
+        DialogUpdateMessage(window, 0);
     }
     return 1;
 }
@@ -3781,7 +3781,7 @@ s32 OpcodeFuncWsize(void) {
     y = PARAM_16(4);
     width = PARAM_16(6);
     height = PARAM_16(8);
-    FieldDialogSetPosAndSize(GET_PARAM_U8(1), x, y, width, height);
+    DialogSetPosAndSize(GET_PARAM_U8(1), x, y, width, height);
     PC_INC(10);
     return 0;
 }
@@ -3790,7 +3790,7 @@ s32 OpcodeFuncWrow(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("wrow", 2);
     }
-    FieldDialogSetWindowHeight(GET_PARAM_U8(1), (GET_PARAM_U8(2) * DIALOG_LINE_HEIGHT) | WINDOW_BORDER);
+    DialogSetHeight(GET_PARAM_U8(1), (GET_PARAM_U8(2) * DIALOG_LINE_HEIGHT) | WINDOW_BORDER);
     PC_INC(3);
     return 0;
 }
@@ -3799,7 +3799,7 @@ s32 OpcodeFuncWmove(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("wmove", 8);
     }
-    FieldDialogMove(GET_PARAM_U8(1), PARAM_16(2), PARAM_16(4));
+    DialogMove(GET_PARAM_U8(1), PARAM_16(2), PARAM_16(4));
     PC_INC(6);
     return 0;
 }
@@ -3808,7 +3808,7 @@ s32 OpcodeFuncWrest(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("wrest", 1);
     }
-    FieldWindowReset(GET_PARAM_U8(1));
+    DialogReset(GET_PARAM_U8(1));
     PC_INC(2);
     return 0;
 }
@@ -3817,7 +3817,7 @@ s32 OpcodeFuncWclse(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("wclse", 1);
     }
-    if (FieldWindowSetStateToClose(GET_PARAM_U8(1)) != 0) {
+    if (DialogClose(GET_PARAM_U8(1)) != 0) {
         PC_INC(2);
         return 0;
     }
@@ -3828,7 +3828,7 @@ s32 OpcodeFuncWmode(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("wmode", 3);
     }
-    FieldDialogSetStyleAndFlags(GET_PARAM_U8(1), GET_PARAM_U8(2), GET_PARAM_U8(3));
+    DialogSetStyleAndFlags(GET_PARAM_U8(1), GET_PARAM_U8(2), GET_PARAM_U8(3));
     PC_INC(4);
     return 0;
 }

@@ -38,10 +38,10 @@ static void Lv5DeathMainSetup(s32 targetMask, s32 callbackArg);
 
 // 8bpp TIM + 256-colour CLUT, uploaded on setup
 u_long g_Lv5dethTexture[] = {
-#include "magic_lv5deth/lv5deth_texture.inc"
+#include "magic_lv5deth/g_Lv5dethTexture.inc"
 };
 s32 g_Lv5dethRingModel[] = {
-#include "magic_lv5deth/lv5deth_ring_model.inc"
+#include "magic_lv5deth/g_Lv5dethRingModel.inc"
 };
 SpriteRenderDesc g_Lv5dethSpriteDesc = {&g_Lv5dethTexture[16456], {128, 128, 128, 46}, 0, 0};
 u8 g_Lv5dethPrimBuffer[2][LV5DETH_PAGE_SIZE];

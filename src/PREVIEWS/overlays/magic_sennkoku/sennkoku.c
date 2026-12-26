@@ -54,10 +54,10 @@ static void SennkokuMainSetup(s32 targetMask);
 
 // TIM uploaded on setup
 u_long g_SennkokuImage[] = {
-#include "magic_sennkoku/sennkoku_image.inc"
+#include "magic_sennkoku/g_SennkokuImage.inc"
 };
 u_long g_SennkokuEffectModel[] = {
-#include "magic_sennkoku/sennkoku_effect_model.inc"
+#include "magic_sennkoku/g_SennkokuEffectModel.inc"
 };
 // frames per cursor step; slows towards the end
 s32 g_SennkokuSpinDelayTable[48] = {

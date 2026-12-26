@@ -124,7 +124,7 @@ void FieldEventInit(FieldState* fieldState, FieldEntity* fieldEntities, FieldScr
     if (fieldScripts->eventVersion < EVENT_VERSION) {
         SystemError('K', ERROR_EVENT_TOO_OLD);
     }
-    FieldWindowResetAll();
+    DialogResetAll();
     FieldInitDefaultValues();
     FieldEventRunInit();
     if (!g_FieldMusicLock) {
@@ -136,7 +136,7 @@ void FieldEventInit(FieldState* fieldState, FieldEntity* fieldEntities, FieldScr
 
 void FieldEventUpdate(OT_TYPE* ot) {
     if (g_FieldEventReinit) {
-        FieldWindowResetTextAll();
+        DialogResetTextAll();
         ResetPositionCursorPrimitives();
 #ifndef NO_EVENT_DEBUGGER
         FieldDebugInitBuffers();

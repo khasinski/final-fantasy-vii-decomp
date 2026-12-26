@@ -35,23 +35,23 @@ extern s32 g_WorldModelsUnused; // only cleared
 extern s32 g_WorldMapDelay;     // until the blocks of the map take the memory again
 extern s32 g_WorldCharacterReady;
 extern s32 g_WorldCharacterModel;
-extern u8 g_WorldKawaiBufferIndex[1];
-extern void* g_WorldKawaiClippedVertices;
+extern u8 g_KawaiBufferIndex[1];
+extern void* g_KawaiClippedVertices;
 extern u8 g_WorldClippedVertices[];
 
-s32 WmAddColorToModel(FieldModel* model, u8* packet);
-void WmCalculateBoneMatrixes(FieldModel* model, MATRIX* m, s16 animation, s16 frame);
-void WmCalculateModelLighting(FieldModel* model, u8* packet);
-s32 WmGetModelTotalRenderPacketSize(FieldModel* model);
-u8* WmLoadModelPacketAndScale(FieldModel* model, u8* packets, s32 index);
-void WmLoadPcCharModelFile(s16 model);
-void WmPackModelLoadFileCallback(void);
-void WmPcCharModelLoadFileCallback(void);
-u8* WmReserveMapBuffer(s16 slot);
-void WmUpdatePartTransparency(FieldModelPart* part, s32 on);
+s32 KawaiAddColorToModel(FieldModel* model, u8* packet);
+void KawaiBuildBoneMatrices(FieldModel* model, MATRIX* m, s16 animation, s16 frame);
+void KawaiLightingApplyToModel(FieldModel* model, u8* packet);
+s32 WorldGetModelTotalRenderPacketSize(FieldModel* model);
+u8* KawaiInitModel(FieldModel* model, u8* packets, s32 index);
+void WorldLoadPcCharModelFile(s16 model);
+void WorldPackModelLoadFileCallback(void);
+void WorldPcCharModelLoadFileCallback(void);
+u8* WorldReserveMapBuffer(s16 slot);
+void WorldUpdatePartTransparency(FieldModelPart* part, s32 on);
 s32 WorldHasMembers(void);
 
-void WmInitModelVariablesAndArray(void) {
+void WorldInitModelVariablesAndArray(void) {
     s32 i;
 
     for (i = 0; i < NUM_WORLD_MODELS; i++) {
@@ -69,10 +69,10 @@ void WmInitModelVariablesAndArray(void) {
     g_WorldCharacterLoading = 0;
     g_WorldModelSet = 0;
     g_WorldHighwindRefitted = 0;
-    g_WorldKawaiClippedVertices = g_WorldClippedVertices;
+    g_KawaiClippedVertices = g_WorldClippedVertices;
 }
 
-void WmCalculateBonesAndLighting(FieldModel* model) {
+void WorldCalculateBonesAndLighting(FieldModel* model) {
     MATRIX m;
     u8* packet;
     u8* buffer;
@@ -82,7 +82,7 @@ void WmCalculateBonesAndLighting(FieldModel* model) {
     m.t[0] = m.t[1] = m.t[2] = 0;
     m.m[0][1] = m.m[0][2] = m.m[1][0] = m.m[1][2] = m.m[2][0] = m.m[2][1] = 0;
     PACKET_BONES = KAWAI_MOVE_BONES;
-    WmCalculateBoneMatrixes(model, &m, 0, 0);
+    KawaiBuildBoneMatrices(model, &m, 0, 0);
     // The background, the colours of three lights, then their directions
     packet[0] = 64;
     packet[1] = 64;
@@ -106,50 +106,50 @@ void WmCalculateBonesAndLighting(FieldModel* model) {
     KAWAI_WRITE_S16(packet, 26, -1474);
     KAWAI_WRITE_S16(packet, 28, -2484);
     packet[KAWAI_LIGHT_FORCE] = 0;
-    WmCalculateModelLighting(model, packet);
+    KawaiLightingApplyToModel(model, packet);
     CLEAR_LIGHT();
-    WmAddColorToModel(model, packet);
-    buffer = g_WorldKawaiBufferIndex;
+    KawaiAddColorToModel(model, packet);
+    buffer = g_KawaiBufferIndex;
     CLEAR_LIGHT();
     *buffer ^= 1;
-    WmAddColorToModel(model, packet);
+    KawaiAddColorToModel(model, packet);
     *buffer ^= 1;
-    WmSetGteColourSettings();
+    WorldSetGteColourSettings();
 }
 
-void WmLoadPcCharModelFile(s16 model) {
-    if (!g_WorldCharacterLoading && WmAddMutexPriority(LOADS_MODEL)) {
+void WorldLoadPcCharModelFile(s16 model) {
+    if (!g_WorldCharacterLoading && WorldAddMutexPriority(LOADS_MODEL)) {
         g_WorldCharacterReady = 0;
         SysCdromStartLoadLzs(g_WorldCharacterFiles[model * 2 + FILE_SECTOR],
                              g_WorldCharacterFiles[model * 2 + FILE_SIZE], WORLD_CHARACTER_FILE,
-                             WmPcCharModelLoadFileCallback);
+                             WorldPcCharModelLoadFileCallback);
         SystemCdromReadChain();
         g_WorldCharacterLoading = 1;
     }
     g_WorldCharacterModel = model;
 }
 
-void WmLoadPcCharModelIntoMemory(void) {
+void WorldLoadPcCharModelIntoMemory(void) {
     FieldModel* model;
 
-    WmLoadTexturesToVram((WorldTextures*)SECTION(&CHARACTER_FILE->models, CHARACTER_FILE->textures));
+    WorldLoadTexturesToVram((WorldTextures*)SECTION(&CHARACTER_FILE->models, CHARACTER_FILE->textures));
     model = CHARACTER_FILE->header.models;
-    WmLoadModelPacketAndScale(model, WORLD_CHARACTER_PACKETS, 0);
-    WmCalculateBonesAndLighting(model);
+    KawaiInitModel(model, WORLD_CHARACTER_PACKETS, 0);
+    WorldCalculateBonesAndLighting(model);
     g_WorldCharacterReady = 1;
     g_WorldModelIndexes[MODEL_CLOUD] = g_WorldModelIndexes[MODEL_TIFA] = g_WorldModelIndexes[MODEL_CID] = NOT_LOADED;
     g_WorldModelIndexes[g_WorldCharacterModel] = 0;
 }
 
-void WmPcCharModelLoadFileCallback(void) {
+void WorldPcCharModelLoadFileCallback(void) {
     if (g_WorldCharacterLoading) {
         g_WorldCharacterLoading = 0;
-        WmRemoveMutexPriority(LOADS_MODEL);
-        WmLoadPcCharModelIntoMemory();
+        WorldRemoveMutexPriority(LOADS_MODEL);
+        WorldLoadPcCharModelIntoMemory();
     }
 }
 
-void WmLoadModelPacketsForSet(s16 set) {
+void WorldLoadModelPacketsForSet(s16 set) {
     u8* packets;
     s32 i;
     s32 j;
@@ -159,7 +159,7 @@ void WmLoadModelPacketsForSet(s16 set) {
 
     packets = (u8*)WORLD_MODEL_PACKETS;
     for (i = 0; i < MODEL_FILE->count; i++) {
-        packets = WmLoadModelPacketAndScale(&MODEL_FILE->models[i], packets, i);
+        packets = KawaiInitModel(&MODEL_FILE->models[i], packets, i);
     }
     for (i = MODEL_HIGHWIND; i < NUM_MAP_MODELS; i++) {
         index = g_WorldModelNumbers[g_WorldModelSet][i];
@@ -168,7 +168,7 @@ void WmLoadModelPacketsForSet(s16 set) {
             model = &MODEL_FILE->models[g_WorldModelIndexes[MODEL_TRANSPARENT] - 1];
             parts = (FieldModelPart*)(model->partsOffset + model->modelData);
             for (j = 0; j < model->partCount; j++) {
-                WmUpdatePartTransparency(&parts[j], 1);
+                WorldUpdatePartTransparency(&parts[j], 1);
             }
         }
     }
@@ -180,19 +180,19 @@ void WorldMembersLoad(void) {
     if (g_WorldCharacterLoading) {
         return;
     }
-    WmAbortMapLoading();
-    g_WorldMemberModels = (WorldModelPack*)WmReserveMapBuffer(2);
-    if (WmAddMutexPriority(LOADS_MODEL)) {
+    WorldAbortMapLoading();
+    g_WorldMemberModels = (WorldModelPack*)WorldReserveMapBuffer(2);
+    if (WorldAddMutexPriority(LOADS_MODEL)) {
         g_WorldCharacterLoading = 1;
         g_WorldMembersReady = 0;
         SysCdromStartLoadLzs(g_WorldCharacterFiles[MEMBERS_FILE * 2 + FILE_SECTOR],
                              g_WorldCharacterFiles[MEMBERS_FILE * 2 + FILE_SIZE], (u_long*)g_WorldMemberModels,
-                             WmPackModelLoadFileCallback);
+                             WorldPackModelLoadFileCallback);
         SystemCdromReadChain();
     }
 }
 
-void WmLoadPackModelsIntoMemory(void) {
+void WorldLoadPackModelsIntoMemory(void) {
     WorldModelPack* pack = g_WorldMemberModels;
     s32 i;
     s32 offset;
@@ -204,16 +204,16 @@ void WmLoadPackModelsIntoMemory(void) {
     for (i = MODEL_MEMBERS; i < NUM_WORLD_MODELS; i++) {
         g_WorldModelIndexes[i] = i - MODEL_MEMBERS + FIRST_MEMBER;
         if (g_WorldModelIndexes[i] >= 0 && i >= MODEL_FIRST_CHOCOBO && i < NUM_WORLD_MODELS) {
-            WmApplyModelLightingById(i, 0);
+            WorldApplyModelLightingById(i, 0);
         }
     }
 }
 
-void WmPackModelLoadFileCallback(void) {
+void WorldPackModelLoadFileCallback(void) {
     if (g_WorldCharacterLoading) {
         g_WorldCharacterLoading = 0;
-        WmRemoveMutexPriority(LOADS_MODEL);
-        WmLoadPackModelsIntoMemory();
+        WorldRemoveMutexPriority(LOADS_MODEL);
+        WorldLoadPackModelsIntoMemory();
     }
 }
 
@@ -244,7 +244,7 @@ void WorldUpdateLoading(void) {
     }
 }
 
-FieldModel* WmGetModelDataByModelId(s16 id) {
+FieldModel* WorldGetModelDataByModelId(s16 id) {
     FieldModel* model;
     s32 index;
 
@@ -253,7 +253,7 @@ FieldModel* WmGetModelDataByModelId(s16 id) {
     }
     if (g_WorldModelIndexes[id] < 0) {
         if (id < MODEL_HIGHWIND) {
-            WmLoadPcCharModelFile(id);
+            WorldLoadPcCharModelFile(id);
         } else if (id < NUM_MAP_MODELS) {
             return NULL;
         }
@@ -268,12 +268,12 @@ FieldModel* WmGetModelDataByModelId(s16 id) {
         index = g_WorldModelIndexes[id] - FIRST_MEMBER;
         if (!g_WorldModelsUnpacked[id]) {
             model = &g_WorldMemberModels->header.models[index];
-            if (WmGetModelTotalRenderPacketSize(model) + g_WorldMemberPackets > WORLD_PACKETS_END) {
-                WmDebugError(8);
+            if (WorldGetModelTotalRenderPacketSize(model) + g_WorldMemberPackets > WORLD_PACKETS_END) {
+                WorldDebugError(8);
             }
-            g_WorldMemberPackets = WmLoadModelPacketAndScale(model, g_WorldMemberPackets, index);
+            g_WorldMemberPackets = KawaiInitModel(model, g_WorldMemberPackets, index);
             if (id < MODEL_FIRST_CHOCOBO) {
-                WmCalculateBonesAndLighting(model);
+                WorldCalculateBonesAndLighting(model);
             }
             g_WorldModelsUnpacked[id] = 1;
         }
@@ -284,5 +284,5 @@ FieldModel* WmGetModelDataByModelId(s16 id) {
 
 void WorldModelsLoad(s16 set) {
     g_WorldModelSet = set;
-    WmLoadModelPacketsForSet(set);
+    WorldLoadModelPacketsForSet(set);
 }

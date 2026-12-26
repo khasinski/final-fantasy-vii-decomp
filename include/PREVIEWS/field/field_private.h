@@ -365,7 +365,7 @@ extern s16 g_CameraScrollEnabled;
 extern s16 g_FieldSinCosTable[256][2]; // sine and cosine of a direction
 extern u8 g_RandomTable[256];
 extern u8 g_RainForce;
-extern u8 g_FieldPrimitiveBufferIndex;
+extern u8 g_KawaiBufferIndex;
 extern FieldWalkmesh** g_FieldWalkmeshP;
 extern FieldRenderData* g_FieldCurrentRenderData;
 extern u32 g_FieldKeyState;
@@ -491,16 +491,16 @@ void FieldEventClearAkaoStruct(void);
 // field_dialog.c
 void DebugPrintToFieldWindow(const char* str);
 void FieldEventDebugError(const char* errmsg);
-void FieldWindowResetAll(void);
-void FieldWindowReset(s16 window);
-s32 FieldWindowSetStateToClose(s16 window);
-void FieldDialogSetStyleAndFlags(s16 window, u8 style, s16 flags);
-void FieldWindowResetTextAll(void);
-void FieldDialogSetPosAndSize(s16 window, s16 x, s16 y, s16 width, s16 height);
-void FieldDialogMove(s16 window, s16 dx, s16 dy);
-void FieldDialogSetWindowHeight(s16 window, s16 height);
-s32 FieldDialogMessageUpdateStates(u8 window, u8 message);
-s32 FieldDialogAskUpdateStates(u8 window, u8 message, u8 first, u8 last, s16* selectedLine);
+void DialogResetAll(void);
+void DialogReset(s16 window);
+s32 DialogClose(s16 window);
+void DialogSetStyleAndFlags(s16 window, u8 style, s16 flags);
+void DialogResetTextAll(void);
+void DialogSetPosAndSize(s16 window, s16 x, s16 y, s16 width, s16 height);
+void DialogMove(s16 window, s16 dx, s16 dy);
+void DialogSetHeight(s16 window, s16 height);
+s32 DialogUpdateMessage(u8 window, u8 message);
+s32 DialogUpdateAsk(u8 window, u8 message, u8 first, u8 last, s16* selectedLine);
 s32 CopyDialogToMapName(s16 stringId);
 void CopyDialogToCharName(s16 battleCharId, s16 stringId);
 
@@ -568,12 +568,12 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
                                   void* data);
 
 // field_model_draw.s
-void FieldModelAnimCalcMtrxs(FieldModel* model, MATRIX* camera, s32 animationId, s32 frame);
-void FieldModelPrepareRender(FieldModel* model);
-void FieldModelAddToRender(FieldModelPart* part);
+void KawaiBuildBoneMatrices(FieldModel* model, MATRIX* camera, s32 animationId, s32 frame);
+void KawaiDrawModel(FieldModel* model);
+void KawaiDrawPart(FieldModelPart* part);
 
 // field_model_scale.c
-void FieldModelScaleModel(FieldModel* model, s16 scale, s32 force);
+void KawaiScaleModel(FieldModel* model, s16 scale, s32 force);
 
 #if defined(RETAIL_JP_INT) && !defined(WORLD_DIALOG)
 // The field of the International version was compiled without the event debugger

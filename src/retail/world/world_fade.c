@@ -15,9 +15,9 @@ extern s32 g_WorldFadeLevels[NUM_FADES];
 extern s32 g_WorldFadeMaxima[NUM_FADES]; // the highest levels; the way back ends at 0
 extern s32 g_WorldFadeTimers[NUM_FADES]; // frames until a layer of snow fades out
 
-void WmFadeOutSnow(s32 layer);
+void WorldFadeOutSnow(s32 layer);
 
-void WmFadeInit(void) {
+void WorldFadeInit(void) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
@@ -53,11 +53,11 @@ void WmFadeInit(void) {
     g_WorldFadeMaxima[FADE_SNOW1] = g_WorldFadeMaxima[FADE_SNOW2] = 128;
 }
 
-void WmFadeRender(void) {
+void WorldFadeRender(void) {
     s32 buffer;
     s32 i;
 
-    buffer = WmGetCurrRenderBufferId();
+    buffer = WorldGetCurrRenderBufferId();
     for (i = 0; i < NUM_FADES; i++) {
         g_WorldFadePrims[buffer][i].tile.r0 = g_WorldFadePrims[buffer][i].tile.g0 =
             g_WorldFadePrims[buffer][i].tile.b0 = g_WorldFadeLevels[i];
@@ -79,7 +79,7 @@ void WmFadeRender(void) {
             addPrim(g_WorldOt, &g_WorldFadeModes[buffer][i]);
         }
         if (g_WorldFadeTimers[i] && !--g_WorldFadeTimers[i]) {
-            WmFadeOutSnow(i);
+            WorldFadeOutSnow(i);
         }
     }
     g_WorldFadePrims[buffer][FADE_SNOW1].sprt.u0 = rsin((VSync(-1) * 16) & 0xFF0) >> 3;
@@ -88,7 +88,7 @@ void WmFadeRender(void) {
     g_WorldFadePrims[buffer][FADE_SNOW2].sprt.v0 = g_WorldFadeTimers[FADE_SNOW2] << 2;
 }
 
-void WmSetFadeIn(s32 speed, s32 kind) {
+void WorldSetFadeIn(s32 speed, s32 kind) {
     s32 i;
 
     if (g_WorldFadeLevels[FADE_SCREEN] > 0) {
@@ -102,7 +102,7 @@ void WmSetFadeIn(s32 speed, s32 kind) {
     }
 }
 
-void WmSetFadeOut(s32 speed, s32 kind) {
+void WorldSetFadeOut(s32 speed, s32 kind) {
     s32 i;
 
     if (g_WorldFadeLevels[FADE_SCREEN] < g_WorldFadeMaxima[FADE_SCREEN]) {
@@ -116,6 +116,8 @@ void WmSetFadeOut(s32 speed, s32 kind) {
     }
 }
 
-void WmFadeInSnow(s32 layer) { g_WorldFadeSteps[layer] = (g_WorldFadeLevels[layer] < g_WorldFadeMaxima[layer]) << 4; }
+void WorldFadeInSnow(s32 layer) {
+    g_WorldFadeSteps[layer] = (g_WorldFadeLevels[layer] < g_WorldFadeMaxima[layer]) << 4;
+}
 
-void WmFadeOutSnow(s32 layer) { g_WorldFadeSteps[layer] = g_WorldFadeLevels[layer] > 0 ? -16 : 0; }
+void WorldFadeOutSnow(s32 layer) { g_WorldFadeSteps[layer] = g_WorldFadeLevels[layer] > 0 ? -16 : 0; }

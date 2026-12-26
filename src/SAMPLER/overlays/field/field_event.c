@@ -82,7 +82,7 @@ void FieldEventInit(FieldState* fieldState, FieldEntity* fieldEntities, FieldScr
     } else if (fieldScripts->eventVersion < EVENT_VERSION) {
         FieldEventDebugError("old Event version!");
     } else {
-        FieldWindowResetAll();
+        DialogResetAll();
         FieldDebugScriptsStub(fieldScripts);
         InitFieldDebugPages();
         g_pFieldState->eventCmd = EVTCMD_NONE;

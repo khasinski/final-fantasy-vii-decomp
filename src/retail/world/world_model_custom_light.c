@@ -1,14 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The model engine of the field with names of the world map.
+// The model engine of the field. Here it draws into an ordering table instead of the render data of the field.
 #define KAWAI_PART KAWAI_PART_LIGHT
-#define KawaiSetCustomLightToModelPkts WmUpdateModelLighting
-#define KawaiSetVertexColorFromLighting WmUpdatePartLighting
-#define g_KawaiNormals g_WorldKawaiNormals
-#define g_FieldCurrentRenderData g_WorldKawaiOt
-#define g_FieldPrimitiveBufferIndex g_WorldKawaiBufferIndex
+#define g_FieldCurrentRenderData g_KawaiOt
 #include "../../PREVIEWS/overlays/field/field_kawai_char_model.c"
 
-s32 WmGetModelTotalRenderPacketSize(FieldModel* model) {
+s32 WorldGetModelTotalRenderPacketSize(FieldModel* model) {
     FieldModelPart* part;
     s32 size;
     u32 i;

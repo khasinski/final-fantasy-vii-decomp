@@ -36,7 +36,7 @@ extern void* g_MabariaBufferPtr;
 static void MabariaMainSetup(s32 targetMask, s32 callbackArg);
 
 u8 g_MabariaModel[] = {
-#include "magic_mabaria/mabaria_model.inc"
+#include "magic_mabaria/g_MabariaModel.inc"
 };
 ModelRenderDesc g_MabariaModelDesc = {g_MabariaModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 32, 0};
 

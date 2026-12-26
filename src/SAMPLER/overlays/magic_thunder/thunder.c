@@ -49,11 +49,11 @@ u_long g_ThunderSparkFrames[50] = {
     0xFFF0FFF0, 192, 0x7888002D, 0x200020, 0x10000, 320, 0xFFF0FFF0, 224, 0x7888002D, 0x20001F,
 };
 u_long g_ThunderModel[] = {
-#include "magic_thunder/thunder_model.inc"
+#include "magic_thunder/g_ThunderModel.inc"
 };
 // 4bpp TIM + three 16-colour CLUTs, uploaded on setup
 u_long g_ThunderTexture[] = {
-#include "magic_thunder/thunder_texture.inc"
+#include "magic_thunder/g_ThunderTexture.inc"
 };
 MATRIX g_ThunderModelMatrix = {
     {

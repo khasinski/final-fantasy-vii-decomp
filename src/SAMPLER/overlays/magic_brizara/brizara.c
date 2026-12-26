@@ -28,7 +28,7 @@ typedef struct {
 extern BrizaraData g_BattleEffectSlots[];
 
 s32 g_BrizaraIceModel[] = {
-#include "magic_brizara/brizara_ice_model.inc"
+#include "magic_brizara/g_BrizaraIceModel.inc"
 };
 
 static void BrizaraRenderIce(void) {

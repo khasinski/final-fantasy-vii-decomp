@@ -3,19 +3,19 @@
 #
 # The three routines began as compiled C and were then scheduled by hand. The compiler left its multiplication by
 # 0xAAAAAAAB for "/ 3", the rounding of a signed "/ 16" and 72 bytes of unused locals. What no gcc of the time emits:
-# - loads in the delay slots of branches and jumps (FieldModelAddToRender),
+# - loads in the delay slots of branches and jumps (KawaiDrawPart),
 # - a stack frame of 60 bytes, not a multiple of 8, and $s6/$s7 for short-lived values while $t0-$t3 stay unused
-#   (FieldModelPrepareRender),
-# - the trapping "sub", and "ori/sll/ori" spread over ten instructions to load one address (FieldModelAnimCalcMtrxs),
+#   (KawaiDrawModel),
+# - the trapping "sub", and "ori/sll/ori" spread over ten instructions to load one address (KawaiBuildBoneMatrices),
 # - some GTE commands follow useful instructions, others the two "nop" of the SDK macros, in otherwise equal loops.
 #
 # Scratchpad:
 #   0x1F800000  flags: 1 = the animation moves the bones, 2 = the model has a rotation and a position of its own
-#   0x1F800000  FieldModelPrepareRender: product of the model and the bone matrix
-#   0x1F800008  FieldModelAddToRender: screen position (x | y << 16) and depth of each vertex, 8 bytes per vertex
-#   0x1F80000C  FieldModelAnimCalcMtrxs: address of the animated translations of this frame,
+#   0x1F800000  KawaiDrawModel: product of the model and the bone matrix
+#   0x1F800008  KawaiDrawPart: screen position (x | y << 16) and depth of each vertex, 8 bytes per vertex
+#   0x1F80000C  KawaiBuildBoneMatrices: address of the animated translations of this frame,
 #               then (0x1F800010) of the fixed ones
-#   0x1F800020  FieldModelAnimCalcMtrxs: matrix of the model, followed by one matrix per bone
+#   0x1F800020  KawaiBuildBoneMatrices: matrix of the model, followed by one matrix per bone
 #
 # GTE data registers: 0-5 = V0-V2, 7 = OTZ, 8-11 = IR0-IR3, 12-14 = SXY0-2, 17-19 = SZ1-3, 24-27 = MAC0-3.
 # GTE control registers: 0-4 = rotation matrix, 5-7 = translation.
@@ -76,11 +76,11 @@
     mfc2       \z, $11
 .endm
 
-# void FieldModelPrepareRender(FieldModel* model)
+# void KawaiDrawModel(FieldModel* model)
 # Loads the matrix of each visible part and draws the part.
 # $s2 = model, $s5 = its first word (visible, kawaiType, boneCount, partCount), $s1 = partMatrices, $s0 = part,
 # $s6 = first word of the part (flags, boneIndex, ...), $s3 = part number, $s4 = scratchpad
-glabel FieldModelPrepareRender
+glabel KawaiDrawModel
     addiu      $sp, $sp, -60
     sw         $s2, 32($sp)
     addu       $s2, $a0, $zero
@@ -159,7 +159,7 @@ glabel FieldModelPrepareRender
     SetRotMatrix $v0
     SetTransMatrix $v0
 .LPrepareDraw:
-    jal        FieldModelAddToRender
+    jal        KawaiDrawPart
      addu      $a0, $s0, $zero
 .LPrepareNextPart:
     srl        $v0, $s5, 24
@@ -180,7 +180,7 @@ glabel FieldModelPrepareRender
     addiu      $sp, $sp, 60
     jr         $ra
      nop
-endlabel FieldModelPrepareRender
+endlabel KawaiDrawModel
 
 # Frame of the other two routines. The 72 bytes below the saved registers are never used.
 .macro SaveRegistersButS7
@@ -358,11 +358,11 @@ endlabel FieldModelPrepareRender
      addiu     $a2, $a2, \size
 .endm
 
-# void FieldModelAddToRender(FieldModelPart* part)
+# void KawaiDrawPart(FieldModelPart* part)
 # Projects the vertices of the part, then adds its polygons to the ordering table, one type after the other.
 # $s7 = part, $s0 = projected vertices, $t0 = data of the model, $a2 = packet, $s2 = ordering table, $a3 = counter,
 # $s1 = number of polygons, $fp = four such numbers, $s6 = mask of the packet length, $s3 = mask of the address
-glabel FieldModelAddToRender
+glabel KawaiDrawPart
     addiu      $sp, $sp, -112
     sw         $s7, 100($sp)
     addu       $s7, $a0, $zero
@@ -430,8 +430,8 @@ glabel FieldModelAddToRender
 
 # There are two sets of packets, one for each frame buffer.
 .LProjectDone:
-    lui        $v0, %hi(g_FieldPrimitiveBufferIndex)
-    lbu        $v0, %lo(g_FieldPrimitiveBufferIndex)($v0)
+    lui        $v0, %hi(g_KawaiBufferIndex)
+    lbu        $v0, %lo(g_KawaiBufferIndex)($v0)
     lw         $a2, 28($s7)                 # packets
     beqz       $v0, .LDrawPolygons
      addu      $a3, $zero, $zero
@@ -490,9 +490,9 @@ glabel FieldModelAddToRender
     DrawQuads  G4, 36, 20, 16, 24, 32
 .LDrawG4Done:
     RestoreRegistersAndReturn
-endlabel FieldModelAddToRender
+endlabel KawaiDrawPart
 
-# void FieldModelAnimCalcMtrxs(FieldModel* model, MATRIX* matrix, s32 animationId, s32 frame)
+# void KawaiBuildBoneMatrices(FieldModel* model, MATRIX* matrix, s32 animationId, s32 frame)
 # Builds the bone matrices of one animation frame in the scratchpad and copies those of the bones that carry a part
 # to model->partMatrices.
 #
@@ -506,7 +506,7 @@ endlabel FieldModelAddToRender
 # $t8 = angles of this frame, $s5 = entry of the bone in the animation (8 bytes): flags, angles x/y/z,
 # translation x/y/z. A flag 1/2/4 turns an angle, 0x10/0x20/0x40 a translation into the number of an animated track
 # with one value per frame.
-glabel FieldModelAnimCalcMtrxs
+glabel KawaiBuildBoneMatrices
     addiu      $sp, $sp, -112
     sw         $s7, 100($sp)
     addu       $s7, $a0, $zero
@@ -1073,4 +1073,4 @@ glabel FieldModelAnimCalcMtrxs
      addiu     $s5, $s5, 8
 .LMatricesReturn:
     RestoreRegistersAndReturn
-endlabel FieldModelAnimCalcMtrxs
+endlabel KawaiBuildBoneMatrices

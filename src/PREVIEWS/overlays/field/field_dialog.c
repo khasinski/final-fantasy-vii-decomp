@@ -22,15 +22,15 @@
 #define WINDOW_BUFFER_LENGTH 16
 #endif
 
-static void PlayWindowPointerClickSound(void);
-static s32 FieldDialogWindowInit(s16 window, s16 stringId);
-static void FieldDialogWindowGrowth(s16 window);
-static void FieldDialogCopyTextFromField(s16 window);
+static void DialogPlayPointerSound(void);
+static s32 DialogInitWindow(s16 window, s16 stringId);
+static void DialogGrowWindow(s16 window);
+static void DialogCopyText(s16 window);
 static void DialogScrollText(s16 window);
 static void DialogScrollTextDuringOk(s16 window);
-static void FieldDialogWindowInitNext(s16 window);
-static s32 FieldDialogWindowDecrease(s16 window);
-static u16 FieldDialogGetVariableFromBank(s16 window);
+static void DialogStartNextPage(s16 window);
+static s32 DialogShrinkWindow(s16 window);
+static u16 DialogGetVariableFromBank(s16 window);
 static void ConvertNumToString(u16 value, u8* dst);
 static void ConvertNumToStrWithSpace(u16 value, u8* dst);
 static void ConvertHexToString(u16 value, u8* dst);
@@ -75,12 +75,12 @@ void FieldEventDebugError(const char* errmsg) {
 }
 #endif
 
-void FieldWindowResetAll(void) {
+void DialogResetAll(void) {
     s32 i;
 
     g_WindowCount = 0;
     for (i = 0; i < NUM_WINDOWS; i++) {
-        FieldWindowReset(i);
+        DialogReset(i);
     }
     if (g_FieldScripts->stringOffset != 0) {
         g_FieldText = FIELD_SCRIPT_BYTES + g_FieldScripts->stringOffset;
@@ -89,7 +89,7 @@ void FieldWindowResetAll(void) {
     }
 }
 
-void FieldWindowReset(s16 window) {
+void DialogReset(s16 window) {
     s32 i;
 
     if (window == 1) {
@@ -124,7 +124,7 @@ void FieldWindowReset(s16 window) {
     }
 }
 
-s32 FieldWindowSetStateToClose(s16 window) {
+s32 DialogClose(s16 window) {
     switch (g_WindowData[window].state) {
     case WSTATE_SHOW:
         return 0;
@@ -139,12 +139,12 @@ s32 FieldWindowSetStateToClose(s16 window) {
     return 1;
 }
 
-void FieldDialogSetStyleAndFlags(s16 window, u8 style, s16 flags) {
+void DialogSetStyleAndFlags(s16 window, u8 style, s16 flags) {
     g_WindowData[window].style = style;
     g_WindowData[window].flags = flags;
 }
 
-void FieldWindowResetTextAll(void) {
+void DialogResetTextAll(void) {
     s32 i;
 
     for (i = 0; i < NUM_WINDOWS; i++) {
@@ -156,7 +156,7 @@ void FieldWindowResetTextAll(void) {
     g_WindowCount = 0;
 }
 
-void FieldDialogSetPosAndSize(s16 window, s16 x, s16 y, s16 width, s16 height) {
+void DialogSetPosAndSize(s16 window, s16 x, s16 y, s16 width, s16 height) {
     if (x < WINDOW_MIN_POS) {
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("win limit x=", x, 2);
@@ -188,25 +188,25 @@ void FieldDialogSetPosAndSize(s16 window, s16 x, s16 y, s16 width, s16 height) {
     g_WindowData[window].height = height;
 }
 
-void FieldDialogMove(s16 window, s16 dx, s16 dy) {
+void DialogMove(s16 window, s16 dx, s16 dy) {
     g_WindowData[window].x += dx;
     g_WindowData[window].y += dy;
 }
 
-void FieldDialogSetWindowHeight(s16 window, s16 height) { g_WindowData[window].height = height; }
+void DialogSetHeight(s16 window, s16 height) { g_WindowData[window].height = height; }
 
-s32 FieldDialogMessageUpdateStates(u8 window, u8 message) {
+s32 DialogUpdateMessage(u8 window, u8 message) {
     switch (g_WindowData[window].state) {
     case WSTATE_INIT:
-        if (FieldDialogWindowInit(window, message)) {
+        if (DialogInitWindow(window, message)) {
             return 1;
         }
         break;
     case WSTATE_SHOW:
-        FieldDialogWindowGrowth(window);
+        DialogGrowWindow(window);
         break;
     case WSTATE_TXT:
-        FieldDialogCopyTextFromField(window);
+        DialogCopyText(window);
         break;
     case WSTATE_SCROLL_ROW:
         DialogScrollText(window);
@@ -239,12 +239,12 @@ s32 FieldDialogMessageUpdateStates(u8 window, u8 message) {
     case WSTATE_TXT_DONE:
         if (!(g_WindowData[window].flags & WINDOW_KEEP_OPEN) && (g_pFieldState->pressedKeys & PAD_CIRCLE)) {
             g_WindowData[window].state = WSTATE_CLOSING;
-            FieldDialogWindowDecrease(window);
+            DialogShrinkWindow(window);
         }
         break;
     case WSTATE_WAIT_NEXT_WINDOW:
         if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
-            FieldDialogWindowInitNext(window);
+            DialogStartNextPage(window);
         }
         break;
     case WSTATE_PAUSE_TXT_SCROLL_UNTIL_OK:
@@ -255,11 +255,11 @@ s32 FieldDialogMessageUpdateStates(u8 window, u8 message) {
         }
         break;
     case WSTATE_INIT_NEXT:
-        FieldDialogWindowInitNext(window);
+        DialogStartNextPage(window);
         break;
     case WSTATE_CLOSE:
     case WSTATE_CLOSING:
-        if (FieldDialogWindowDecrease(window)) {
+        if (DialogShrinkWindow(window)) {
             return 1;
         }
         break;
@@ -268,26 +268,26 @@ s32 FieldDialogMessageUpdateStates(u8 window, u8 message) {
     return 0;
 }
 
-s32 FieldDialogAskUpdateStates(u8 window, u8 message, u8 first, u8 last, s16* selectedLine) {
+s32 DialogUpdateAsk(u8 window, u8 message, u8 first, u8 last, s16* selectedLine) {
     switch (g_WindowData[window].state) {
     // Clears window, sets width/height to 1/4 of what was previously set
-    // with FieldDialogSetPosAndSize, and sets state = WSTATE_SHOW.
+    // with DialogSetPosAndSize, and sets state = WSTATE_SHOW.
     case WSTATE_INIT:
-        if (FieldDialogWindowInit(window, message)) {
+        if (DialogInitWindow(window, message)) {
             return 1;
         }
         break;
 
     // Increases window to full size and sets state WSTATE_TXT.
     case WSTATE_SHOW:
-        FieldDialogWindowGrowth(window);
+        DialogGrowWindow(window);
         break;
 
     // Renders text gradually. Can transition to other states to pause or scroll
     // text or open new window. Sets state = WSTATE_TXT_DONE when all text is
     // displayed.
     case WSTATE_TXT:
-        FieldDialogCopyTextFromField(window);
+        DialogCopyText(window);
         break;
     case WSTATE_SCROLL_ROW:
         DialogScrollText(window);
@@ -325,13 +325,13 @@ s32 FieldDialogAskUpdateStates(u8 window, u8 message, u8 first, u8 last, s16* se
 
             if (g_pFieldState->pressedKeysRaw & PAD_UP) {
                 if (first < *selectedLine) {
-                    PlayWindowPointerClickSound();
+                    DialogPlayPointerSound();
                 }
                 (*selectedLine)--;
             }
             if (g_pFieldState->pressedKeysRaw & PAD_DOWN) {
                 if (*selectedLine < last) {
-                    PlayWindowPointerClickSound();
+                    DialogPlayPointerSound();
                 }
                 (*selectedLine)++;
             }
@@ -347,15 +347,15 @@ s32 FieldDialogAskUpdateStates(u8 window, u8 message, u8 first, u8 last, s16* se
 
             // User has pressed OK to choose an option.
             if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
-                PlayWindowPointerClickSound();
+                DialogPlayPointerSound();
                 g_WindowData[window].state = WSTATE_CLOSING;
-                FieldDialogWindowDecrease(window);
+                DialogShrinkWindow(window);
             }
         }
         break;
     case WSTATE_WAIT_NEXT_WINDOW:
         if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
-            FieldDialogWindowInitNext(window);
+            DialogStartNextPage(window);
         }
         break;
     case WSTATE_PAUSE_TXT_SCROLL_UNTIL_OK:
@@ -366,11 +366,11 @@ s32 FieldDialogAskUpdateStates(u8 window, u8 message, u8 first, u8 last, s16* se
         }
         break;
     case WSTATE_INIT_NEXT:
-        FieldDialogWindowInitNext(window);
+        DialogStartNextPage(window);
         break;
     case WSTATE_CLOSE:
     case WSTATE_CLOSING:
-        if (FieldDialogWindowDecrease(window)) {
+        if (DialogShrinkWindow(window)) {
             g_WindowData[window].pointerEnabled = 0;
             return 1;
         }
@@ -382,7 +382,7 @@ s32 FieldDialogAskUpdateStates(u8 window, u8 message, u8 first, u8 last, s16* se
     return 0;
 }
 
-static void PlayWindowPointerClickSound(void) {
+static void DialogPlayPointerSound(void) {
 #ifndef WORLD_DIALOG
     FieldEventClearAkaoStruct();
 #endif
@@ -392,7 +392,7 @@ static void PlayWindowPointerClickSound(void) {
     AkaoExec();
 }
 
-static s32 FieldDialogWindowInit(s16 window, s16 stringId) {
+static s32 DialogInitWindow(s16 window, s16 stringId) {
     if (g_FieldText == NULL) {
         FieldEventDebugError("No mes data!");
         return 1;
@@ -434,7 +434,7 @@ static s32 FieldDialogWindowInit(s16 window, s16 stringId) {
     return 0;
 }
 
-static void FieldDialogWindowGrowth(s16 window) {
+static void DialogGrowWindow(s16 window) {
     if (g_WindowToEntity[window] != g_CurrentEntity) {
         PRINT_WINDOW_BUSY();
         return;
@@ -462,7 +462,7 @@ static void FieldDialogWindowGrowth(s16 window) {
     }
 }
 
-static void FieldDialogCopyTextFromField(s16 window) {
+static void DialogCopyText(s16 window) {
     u8 opcode;
     u16 len;
     s16 i;
@@ -694,7 +694,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
                 g_WindowStringPtr[window]--;
                 if (g_WindowBufferPos[window] == -1) {
                     // First iteration. Fetch and convert the value.
-                    value = FieldDialogGetVariableFromBank(window);
+                    value = DialogGetVariableFromBank(window);
                     if (g_DebugLevel & DEBUG_ANY) {
                         FieldDebugPrintValue("mpara=", value, 4);
                     }
@@ -870,7 +870,7 @@ static void DialogScrollTextDuringOk(s16 window) {
     }
 }
 
-static void FieldDialogWindowInitNext(s16 window) {
+static void DialogStartNextPage(s16 window) {
     if (g_WindowToEntity[window] != g_CurrentEntity) {
         PRINT_WINDOW_BUSY();
         return;
@@ -886,7 +886,7 @@ static void FieldDialogWindowInitNext(s16 window) {
     g_WindowFastForwardLevel[window] = 1;
 }
 
-static s32 FieldDialogWindowDecrease(s16 window) {
+static s32 DialogShrinkWindow(s16 window) {
     if (g_WindowToEntity[window] != g_CurrentEntity) {
         PRINT_WINDOW_BUSY();
 #ifdef WORLD_DIALOG
@@ -920,7 +920,7 @@ static s32 FieldDialogWindowDecrease(s16 window) {
 }
 
 // The banks of the savemap follow each other, 0x100 bytes each: all are reached from the first.
-static u16 FieldDialogGetVariableFromBank(s16 window) {
+static u16 DialogGetVariableFromBank(s16 window) {
     u16 value;
     u16 offset;
 

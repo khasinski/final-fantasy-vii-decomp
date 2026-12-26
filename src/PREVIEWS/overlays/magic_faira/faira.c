@@ -30,10 +30,10 @@ extern MATRIX g_FairaMatrix;
 static void FairaMainSetup(s32 targetMask, s32 callbackArg);
 
 u_long g_FairaTexture[] = {
-#include "magic_faira/faira_texture.inc"
+#include "magic_faira/g_FairaTexture.inc"
 };
 s32 g_FairaModel[] = {
-#include "magic_faira/faira_model.inc"
+#include "magic_faira/g_FairaModel.inc"
 };
 SVECTOR g_FairaRotation = {1024, 1024, 1024, 0};
 u16 g_FairaUvOffsets[4] = {0, 127, 26624, 26751};

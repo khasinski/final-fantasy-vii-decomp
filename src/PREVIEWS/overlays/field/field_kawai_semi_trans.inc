@@ -9,7 +9,7 @@
     }
 
 // Makes the packets of a model semi-transparent, with textures that ignore the light, or normal when params[0] is 0.
-// Both buffers are changed, in the order in which FieldModelCreatePktsForPart lays out the primitives.
+// Both buffers are changed, in the order in which KawaiCreatePartPackets lays out the primitives.
 s32 KawaiSetModelTransparency(FieldModel* model, u8* params) {
     FieldModelPart* parts;
     FieldModelPart* part;

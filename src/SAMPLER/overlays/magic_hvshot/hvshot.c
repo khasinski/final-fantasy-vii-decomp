@@ -40,10 +40,10 @@ typedef struct {
 extern MagicHeavyShotEffect g_BattleEffectSlots[];
 
 u_long g_MagicTexture[] = {
-#include "magic_hvshot/hvshot_texture.inc"
+#include "magic_hvshot/g_MagicTexture.inc"
 };
 s32 g_HvshotChargeModel[] = {
-#include "magic_hvshot/hvshot_charge_model.inc"
+#include "magic_hvshot/g_HvshotChargeModel.inc"
 };
 MATRIX g_MagicChargeMatrix = {
     {

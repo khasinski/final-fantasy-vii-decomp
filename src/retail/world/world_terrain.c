@@ -12,21 +12,21 @@
 
 extern s32 g_WorldChocoboTerrains[5]; // for each kind
 
-s32 WmGetChocoboKind(void);
+s32 WorldGetChocoboKind(void);
 
 extern s16 g_WorldViewPitch;
 
-s16 WmUpdateCameraTransition(void);
+s16 WorldUpdateCameraTransition(void);
 
 // Can a model stand on this kind of ground?
-s32 WmIsTerrainPassableByModel(s32 ground, u8 model) {
+s32 WorldIsTerrainPassableByModel(s32 ground, u8 model) {
     s32 isFree;
     s32 isOnBridge;
 
     isFree = SCRIPT(ground) != SCRIPT_BLOCKED;
     isOnBridge = 0;
-    if ((WmGetPcEntityTerrainId() == TERRAIN_BRIDGE || WmGetPcEntityTerrainId() == TERRAIN_ROPE_BRIDGE) &&
-        WmGetModelIdFromPcEntity() == model) {
+    if ((WorldGetPcEntityTerrainId() == TERRAIN_BRIDGE || WorldGetPcEntityTerrainId() == TERRAIN_ROPE_BRIDGE) &&
+        WorldGetModelIdFromPcEntity() == model) {
         isOnBridge = 1;
     }
     switch (model) {
@@ -43,7 +43,7 @@ s32 WmIsTerrainPassableByModel(s32 ground, u8 model) {
         if (WorldGetEnterState() == ENTER_LEAVES) {
             return IS_ONE_OF(ground, isOnBridge ? TERRAINS_BRIDGE : TERRAINS_CHOCOBO) && isFree;
         }
-        return IS_ONE_OF(ground, !isOnBridge ? g_WorldChocoboTerrains[WmGetChocoboKind()] : TERRAINS_BRIDGE);
+        return IS_ONE_OF(ground, !isOnBridge ? g_WorldChocoboTerrains[WorldGetChocoboKind()] : TERRAINS_BRIDGE);
     case MODEL_HIGHWIND:
         if (WorldGetEnterState() == ENTER_LEAVES) {
             return IS_ONE_OF(ground, TERRAINS_LANDING) && isFree;
@@ -120,7 +120,7 @@ s32 WorldFindTriangle(WorldChunk* chunk, SVECTOR* position, WorldStoredTriangle*
                 result = -1;
                 foundHeight = triangleHeight;
                 foundGround = GROUND(stored->tri);
-                if (WmIsTerrainPassableByModel(foundGround, model)) {
+                if (WorldIsTerrainPassableByModel(foundGround, model)) {
                     found = stored->tri;
                     result = 1;
                 }
@@ -154,7 +154,7 @@ s32 WorldFindTriangle(WorldChunk* chunk, SVECTOR* position, WorldStoredTriangle*
                 last->x = chunk->x;
                 last->z = chunk->z;
             }
-            if (!WmIsTerrainPassableByModel(foundGround, model)) {
+            if (!WorldIsTerrainPassableByModel(foundGround, model)) {
                 found = NULL;
                 result = 0;
             }
@@ -172,13 +172,13 @@ s32 WorldFindTriangle(WorldChunk* chunk, SVECTOR* position, WorldStoredTriangle*
     return result > 0;
 }
 
-s32 WmGetCameraView(void) { return g_WorldCameraView; }
+s32 WorldGetCameraView(void) { return g_WorldCameraView; }
 
-s32 WmGetRealCamRot(void) { return g_WorldCameraAngle & (FULL_TURN - 1); }
+s32 WorldGetRealCamRot(void) { return g_WorldCameraAngle & (FULL_TURN - 1); }
 
-void WmSetDesiredCamRot(s32 angle) { g_WorldCameraTargetAngle = angle & (FULL_TURN - 1); }
+void WorldSetDesiredCamRot(s32 angle) { g_WorldCameraTargetAngle = angle & (FULL_TURN - 1); }
 
-void WmSetCamRot(s32 angle) { g_WorldCameraAngle = g_WorldCameraTargetAngle = angle & (FULL_TURN - 1); }
+void WorldSetCamRot(s32 angle) { g_WorldCameraAngle = g_WorldCameraTargetAngle = angle & (FULL_TURN - 1); }
 
 void WorldSetControlMode(s32 mode) {
     g_WorldControlMode = mode;
@@ -194,11 +194,11 @@ s32 WorldGetCameraRoll(void) { return g_WorldCameraRoll; }
 
 void WorldSetCameraRoll(s32 roll) { g_WorldCameraRoll = roll; }
 
-s32 WmGetWmId(void) { return g_WorldMapId; }
+s32 WorldGetMapId(void) { return g_WorldMapId; }
 
 // Makes the matrices of the view, which looks from the angle at the target of the camera, g_WorldCameraDistance away.
 // The higher the target, the steeper the view
-void WmCalcViewMatrix(s16 angle) {
+void WorldCalcViewMatrix(s16 angle) {
     SVECTOR rotation;
     VECTOR offset;
     VECTOR out;
@@ -206,7 +206,7 @@ void WmCalcViewMatrix(s16 angle) {
     MATRIX roll;
     s32 value;
 
-    rotation.vx = WmUpdateCameraTransition();
+    rotation.vx = WorldUpdateCameraTransition();
     rotation.vz = 0;
     rotation.vy = 0;
     RotMatrix(&rotation, &view);
@@ -243,7 +243,7 @@ void WmCalcViewMatrix(s16 angle) {
 }
 
 // Moves the origin to a point given relative to the target of the camera. The height of the point is not used
-void WmSetTranslationVectorInViewSpace(SVECTOR* point) {
+void WorldSetTranslationVectorInViewSpace(SVECTOR* point) {
     MATRIX matrix;
     SVECTOR ground;
     VECTOR out;
@@ -258,14 +258,14 @@ void WmSetTranslationVectorInViewSpace(SVECTOR* point) {
     SetTransMatrix(&matrix);
 }
 
-void WmApplyViewMatrix(void) {
+void WorldApplyViewMatrix(void) {
     SetRotMatrix(&g_WorldViewRotation);
     SetTransMatrix(&g_WorldViewOffset);
 }
 
 s16 WorldGetViewPitch(void) { return g_WorldViewPitch; }
 
-void WmSetCamView(s32 view) {
+void WorldSetCamView(s32 view) {
     s32 previous;
 
     previous = g_WorldCameraView;

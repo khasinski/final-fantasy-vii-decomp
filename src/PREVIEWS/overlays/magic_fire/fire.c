@@ -27,10 +27,10 @@ extern void* g_FireBufferPtr;
 
 // 4bpp TIM + four 16-colour CLUTs, uploaded on setup
 u_long g_FireTexture[] = {
-#include "magic_fire/fire_texture.inc"
+#include "magic_fire/g_FireTexture.inc"
 };
 u_long g_FireSpriteFrames[] = {
-#include "magic_fire/fire_sprite_frames.inc"
+#include "magic_fire/g_FireSpriteFrames.inc"
 };
 SpriteRenderDesc g_FireSpriteDesc = {g_FireSpriteFrames, {128, 128, 128, 44}, 0, 0};
 

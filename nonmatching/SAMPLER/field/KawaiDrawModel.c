@@ -2,9 +2,9 @@
 
 // NON-MATCHING: 2 of 174 words differ (frame size 0x38 here, 0x3C in the demo).
 // Same behaviour in emulation.
-// Sampler field FieldModelPrepareRender: the demo's FieldModelPrepareRender - loads the
+// Sampler field KawaiDrawModel: the demo's KawaiDrawModel - loads the
 // GTE matrix of every model part (composed with the parent model's matrix when
-// there is one) and queues the part's packets with FieldModelAddToRender.
+// there is one) and queues the part's packets with KawaiDrawPart.
 // The macros are PsyQ inline_c.h style, one GTE step each.
 #define func_800A6880_CLOB "$13", "$14", "$15", "memory"
 #define func_800A6880_SetMatrix(m) { \
@@ -64,8 +64,8 @@ typedef struct {
     func_800A6880_Part* parts;
     func_800A6880_Matrix* matrices;
 } func_800A6880_Model;
-extern void func_800A6880_AddToRender(func_800A6880_Part* part) __asm__("FieldModelAddToRender");
-void func_800A6880_c(func_800A6880_Model* model) __asm__("FieldModelPrepareRender");
+extern void func_800A6880_AddToRender(func_800A6880_Part* part) __asm__("KawaiDrawPart");
+void func_800A6880_c(func_800A6880_Model* model) __asm__("KawaiDrawModel");
 void func_800A6880_c(func_800A6880_Model* model) {
     func_800A6880_Matrix* scr = (func_800A6880_Matrix*)0x1F800000;
     u32 i;

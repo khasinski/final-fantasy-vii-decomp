@@ -42,34 +42,34 @@ void JoinParty(SavePartyMember* member);
 
 s32 g_NameFadeLevel = 255;
 u8 s_CloudTim[] = {
-#include "namemenu/CloudTim.inc"
+#include "namemenu/s_CloudTim.inc"
 };
 u8 s_BarretTim[] = {
-#include "namemenu/BarretTim.inc"
+#include "namemenu/s_BarretTim.inc"
 };
 u8 s_TifaTim[] = {
-#include "namemenu/TifaTim.inc"
+#include "namemenu/s_TifaTim.inc"
 };
 u8 s_AerithTim[] = {
-#include "namemenu/AerithTim.inc"
+#include "namemenu/s_AerithTim.inc"
 };
 u8 s_RedXiiiTim[] = {
-#include "namemenu/RedXiiiTim.inc"
+#include "namemenu/s_RedXiiiTim.inc"
 };
 u8 s_YuffieTim[] = {
-#include "namemenu/YuffieTim.inc"
+#include "namemenu/s_YuffieTim.inc"
 };
 u8 s_CaitSithTim[] = {
-#include "namemenu/CaitSithTim.inc"
+#include "namemenu/s_CaitSithTim.inc"
 };
 u8 s_VincentTim[] = {
-#include "namemenu/VincentTim.inc"
+#include "namemenu/s_VincentTim.inc"
 };
 u8 s_CidTim[] = {
-#include "namemenu/CidTim.inc"
+#include "namemenu/s_CidTim.inc"
 };
 u8 s_ChocoboTim[] = {
-#include "namemenu/ChocoboTim.inc"
+#include "namemenu/s_ChocoboTim.inc"
 };
 // TIM files
 u8* g_NamePortraits[10] = {

@@ -33,7 +33,7 @@ extern u8 g_BrizadPrimBuffer[2][MAGIC_PAGE_SIZE];
 extern void* g_BrizadBufferPtr;
 
 u8 g_BrizadIceModel[] = {
-#include "magic_brizad/brizad_ice_model.inc"
+#include "magic_brizad/g_BrizadIceModel.inc"
 };
 ModelRenderDesc g_BrizadIceDesc = {g_BrizadIceModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 32, 0};
 

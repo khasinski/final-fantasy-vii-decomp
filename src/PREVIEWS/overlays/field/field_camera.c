@@ -76,7 +76,7 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
     u32* matrixSrc;
     u32* matrixDst;
 
-    g_FieldPrimitiveBufferIndex = g_RenderBufferIndex;
+    g_KawaiBufferIndex = g_RenderBufferIndex;
     g_FieldCurrentRenderData = renderData;
     models = (FieldModelLoaderData*)(g_FieldModelLoaderHeader + 1);
 
@@ -103,7 +103,7 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
             identity.m[0][1] = identity.m[0][2] = identity.m[1][0] = identity.m[1][2] = identity.m[2][0] =
                 identity.m[2][1] = identity.t[0] = identity.t[1] = identity.t[2] = 0;
             *getScratchAddr(0) = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
-            FieldModelAnimCalcMtrxs(&g_FieldModelData->models[models[i].modelEntryIndex], &identity,
+            KawaiBuildBoneMatrices(&g_FieldModelData->models[models[i].modelEntryIndex], &identity,
                                     g_FieldEntity[i].activeAnimId,
                                     g_FieldEntity[i].animCurrentFrame >> ANIM_FRAME_SHIFT);
             // A copy of the struct does not match
@@ -119,7 +119,7 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
             matrixDst[7] = matrixSrc[7];
         } else {
             *getScratchAddr(0) = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
-            FieldModelAnimCalcMtrxs(&g_FieldModelData->models[models[i].modelEntryIndex], &g_FieldCamera->lookAt,
+            KawaiBuildBoneMatrices(&g_FieldModelData->models[models[i].modelEntryIndex], &g_FieldCamera->lookAt,
                                     g_FieldEntity[i].activeAnimId,
                                     g_FieldEntity[i].animCurrentFrame >> ANIM_FRAME_SHIFT);
         }
@@ -140,10 +140,10 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
         kawaiType = g_FieldModelData->models[models[i].modelEntryIndex].kawaiType;
         if (kawaiType == KAWAI_COLOR_BELOW_LEVEL || kawaiType == KAWAI_COLOR_FADE_BELOW_LEVEL ||
             kawaiType == KAWAI_SPLASH || kawaiType == KAWAI_COLOR_GRADIENT || kawaiType == KAWAI_CLIP_PLANE) {
-            FieldModelPrepareRender(&g_FieldModelData->models[models[i].modelEntryIndex]);
+            KawaiDrawModel(&g_FieldModelData->models[models[i].modelEntryIndex]);
         } else {
             g_FieldModelData->models[models[i].modelEntryIndex].kawaiType = KAWAI_NONE;
-            FieldModelPrepareRender(&g_FieldModelData->models[models[i].modelEntryIndex]);
+            KawaiDrawModel(&g_FieldModelData->models[models[i].modelEntryIndex]);
             g_FieldModelData->models[models[i].modelEntryIndex].kawaiType = kawaiType;
         }
     }

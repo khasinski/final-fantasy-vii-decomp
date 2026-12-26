@@ -10,7 +10,7 @@ static void BattleUpdateEffectModelAnim(void);
 static void BattleLoadEffectModel(void);
 
 s32 g_BattleShadowModel[] = {
-#include "battle/BattleShadowModel.inc"
+#include "battle/g_BattleShadowModel.inc"
 };
 s32 g_BattleCursorModel[33] = {
     32, -63569920, 0, -77660160, 65384, -77594755, 76, -77660029, 76, 0, 0, 4, 1048584, 24, 805371903, 30875, 55551,
@@ -19,7 +19,7 @@ s32 g_BattleCursorModel[33] = {
 };
 s16 g_BattleEffectModelCamera[12] = {0, -1000, -3500, 0, 0, 0, 0, -1000, 5000, 0, 0, 0};
 s32 g_BattleFrogModel[] = {
-#include "battle/BattleFrogModel.inc"
+#include "battle/g_BattleFrogModel.inc"
 };
 RECT g_BattleCaitSithClutRect;
 RECT g_BattleModelClutRect;

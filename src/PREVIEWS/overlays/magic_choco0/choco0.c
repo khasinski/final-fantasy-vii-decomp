@@ -62,7 +62,7 @@ extern s16 g_Choco0CameraScriptVars[2];
 static void Choco0MainSetup(s32 targetMask, s32 callbackArg);
 
 u_long g_Choco0Texture[] = {
-#include "magic_choco0/choco0_texture.inc"
+#include "magic_choco0/g_Choco0Texture.inc"
 };
 u_long g_Choco0PuffAnims[17][8] = {
     {0x2023, 1, 0x00010000, 0x00000200, 0xFFE0FFE0, 0x00000000, 0x7808002C, 0x3F403F40},
@@ -106,7 +106,7 @@ u_long g_Choco0SwirlEyeAnim[50] = {
     0x00010000, 0x00000200, 0xFFE0FFE0, 0x00C000C0, 0x7D48002F, 0x3F403F40,
 };
 u_long g_Choco0Model[] = {
-#include "magic_choco0/choco0_model.inc"
+#include "magic_choco0/g_Choco0Model.inc"
 };
 SVECTOR g_Choco0SceneRot = {0, 0, 0, 0};
 SVECTOR g_Choco0ModelPos = {0, 0, -15000, 0};

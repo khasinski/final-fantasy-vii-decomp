@@ -35,7 +35,7 @@ extern s32 g_WorldPlayerTerrain; // of the last frame
 extern s32 g_WorldPlayerModel;
 
 s32 IsChunkLoaded(s16 x, s16 z);
-void WmDrawGroundQuad(s16 halfX, s16 halfZ, s16 y, s16 angle, POLY_FT4* prim, s32 offsetY);
+void WorldDrawGroundQuad(s16 halfX, s16 halfZ, s16 y, s16 angle, POLY_FT4* prim, s32 offsetY);
 
 // The first segment is the end of the tail, the last one is the head. Four pictures for the tail
 // and four for the head; the segments between them all have the first one of the head
@@ -70,7 +70,7 @@ void WorldZolomReset(void) {
     VECTOR position;
     WorldZolomPoint* point;
 
-    WmGetPosFromPcEntity(&position);
+    WorldGetPosFromPcEntity(&position);
     if (position.vz <= MARSH_MIDDLE_Z) {
         for (point = g_WorldZolomTrail; point < &g_WorldZolomTrail[TRAIL_SIZE]; point++) {
             point->x = 8200;
@@ -100,7 +100,7 @@ void WorldZolomStart(void) {
 s32 WorldZolomIsNear(void) {
     VECTOR position;
 
-    WmGetPosFromPcEntity(&position);
+    WorldGetPosFromPcEntity(&position);
     return g_WorldZolomActive != 0 && position.vx - 0x30000 < 0x10000U && position.vz - 0x1C000 < 0x10000U;
 }
 
@@ -117,7 +117,7 @@ void WorldZolomMove(void) {
 
     step.vx = step.vy = 0;
     step.vz = STEP;
-    WmRotateVectorByYAngle(&step, g_WorldZolomAngle);
+    WorldRotateVectorByYAngle(&step, g_WorldZolomAngle);
     next = g_WorldZolomHead + 1;
     if (next >= &g_WorldZolomTrail[TRAIL_SIZE]) {
         next = g_WorldZolomTrail;
@@ -125,9 +125,9 @@ void WorldZolomMove(void) {
     next->x = g_WorldZolomHead->x + step.vx;
     next->z = g_WorldZolomHead->z + step.vz;
     next->angle = g_WorldZolomAngle;
-    if ((WmIsPcEntityModelInMask(CHARACTER_MASK) || WorldIsPlayerOnChocobo()) &&
-        WmGetPcEntityTerrainId() == TERRAIN_MARSH) {
-        WmGetPosFromPcEntity(&player);
+    if ((WorldIsPcEntityModelInMask(CHARACTER_MASK) || WorldIsPlayerOnChocobo()) &&
+        WorldGetPcEntityTerrainId() == TERRAIN_MARSH) {
+        WorldGetPosFromPcEntity(&player);
         player.vx -= MAP_X;
         player.vz -= MAP_Z;
         distance = DISTANCE(next->x, player.vx) + DISTANCE(next->z, player.vz);
@@ -135,7 +135,7 @@ void WorldZolomMove(void) {
 
         step.vx = step.vy = 0;
         step.vz = STEP;
-        WmRotateVectorByYAngle(&step, turn + g_WorldZolomAngle);
+        WorldRotateVectorByYAngle(&step, turn + g_WorldZolomAngle);
         other = DISTANCE(g_WorldZolomHead->x + step.vx, player.vx) + DISTANCE(g_WorldZolomHead->z + step.vz, player.vz);
         if (other < distance) {
             next->x = g_WorldZolomHead->x + step.vx;
@@ -145,7 +145,7 @@ void WorldZolomMove(void) {
 
         step.vx = step.vy = 0;
         step.vz = STEP;
-        WmRotateVectorByYAngle(&step, g_WorldZolomAngle - turn);
+        WorldRotateVectorByYAngle(&step, g_WorldZolomAngle - turn);
         other = DISTANCE(g_WorldZolomHead->x + step.vx, player.vx) + DISTANCE(g_WorldZolomHead->z + step.vz, player.vz);
         if (other < distance) {
             next->x = g_WorldZolomHead->x + step.vx;
@@ -154,8 +154,8 @@ void WorldZolomMove(void) {
         }
         g_WorldZolomAngle = next->angle;
     } else if (g_WorldZolomTurnFrames-- <= 0) {
-        g_WorldZolomTurnFrames = (WmRandom() + 64) >> 2;
-        g_WorldZolomTurn = (WmRandom() - 128) >> 2;
+        g_WorldZolomTurnFrames = (WorldRandom() + 64) >> 2;
+        g_WorldZolomTurn = (WorldRandom() - 128) >> 2;
     }
     g_WorldZolomHead = next;
     g_WorldZolomAngle += g_WorldZolomTurn;
@@ -166,7 +166,7 @@ void WorldZolomMove(void) {
     }
 }
 
-void WmDrawZolomSegments(void) {
+void WorldDrawZolomSegments(void) {
     s32 buffer;
     VECTOR camera;
     WorldZolomPoint* point;
@@ -174,7 +174,7 @@ void WmDrawZolomSegments(void) {
     s32 origin;
     s32 distance;
 
-    buffer = WmGetCurrRenderBufferId();
+    buffer = WorldGetCurrRenderBufferId();
     WorldGetCameraTarget(&camera);
     point = g_WorldZolomHead - 1;
     if (point < g_WorldZolomTrail) {
@@ -195,8 +195,8 @@ void WmDrawZolomSegments(void) {
                 distance = point->z - origin;
                 if (distance >= -DRAW_DISTANCE && distance <= DRAW_DISTANCE) {
                     GROUND_Z(prim) = distance;
-                    WmDrawGroundQuad(300, 300,
-                                     point->height - WmGetHorizonCurveDrop(GROUND_X(prim), GROUND_Z(prim)) * 4,
+                    WorldDrawGroundQuad(300, 300,
+                                     point->height - WorldGetHorizonCurveDrop(GROUND_X(prim), GROUND_Z(prim)) * 4,
                                      point->angle + HALF_TURN, prim, 0);
                 }
             }
@@ -216,7 +216,7 @@ void UpdateZolomGroundHeight(WorldChunk* chunk) {
     }
     position.vx = g_WorldZolomHead->x + MAP_X;
     position.vz = g_WorldZolomHead->z + MAP_Z;
-    WmExtractLoopCoordsTopBottomParts(&position, &inChunk, &chunkX, &chunkZ);
+    WorldExtractLoopCoordsTopBottomParts(&position, &inChunk, &chunkX, &chunkZ);
     if (chunkX == chunk->x && chunkZ == chunk->z) {
         hit = WorldFindTriangle(chunk, &inChunk, g_WorldZolomTriangles, &g_WorldZolomHead->height, NULL, NULL,
                                 MODEL_ZOLOM);
@@ -227,12 +227,12 @@ void UpdateZolomGroundHeight(WorldChunk* chunk) {
     }
 }
 
-void WmUpdateZolom(void) {
+void WorldUpdateZolom(void) {
     VECTOR position;
     s32 terrain;
     s32 model;
 
-    WmGetPosFromPcEntity(&position);
+    WorldGetPosFromPcEntity(&position);
     if (WorldZolomIsNear()) {
         if (g_WorldZolomHit == 0) { // outside the marsh, it goes back
             g_WorldZolomHead->x = (g_WorldZolomHead->x * 63 + 10000) >> 6;
@@ -242,16 +242,16 @@ void WmUpdateZolom(void) {
         g_WorldZolomHit = 0;
         if (DISTANCE(position.vx - g_WorldZolomHead->x, MAP_X) + DISTANCE(position.vz - g_WorldZolomHead->z, MAP_Z) >
                 200 ||
-            (!WmIsPcEntityModelInMask(CHARACTER_MASK) && !WorldIsPlayerOnChocobo())) {
+            (!WorldIsPcEntityModelInMask(CHARACTER_MASK) && !WorldIsPlayerOnChocobo())) {
             WorldZolomMove();
         } else {
             WorldStartEvent(EVENT_ZOLOM_BITES);
             g_WorldZolomActive = 0;
         }
-        WmDrawZolomSegments();
+        WorldDrawZolomSegments();
     }
-    terrain = TERRAIN(WmGetPcEntityTerrainId());
-    model = WmGetModelIdFromPcEntity();
+    terrain = TERRAIN(WorldGetPcEntityTerrainId());
+    model = WorldGetModelIdFromPcEntity();
     if (model != g_WorldPlayerModel) {
         terrain = g_WorldPlayerTerrain;
     }

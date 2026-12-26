@@ -61,7 +61,7 @@ extracts them to `assets/`, and the C has
 
 ```c
 u_long g_FireTexture[] = {
-#include "magic_fire/fire_texture.inc"
+#include "magic_fire/g_FireTexture.inc"
 };
 ```
 

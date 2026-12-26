@@ -14,20 +14,20 @@ extern WorldActor g_WorldPropellers; // of the Highwind
 extern s32 g_WorldHeightFrames;
 extern s32 g_WorldFloatDepth; // of a chocobo in the water, 0 or less
 
-void WmCleanEntityStruct(WorldActor* actor);
-void WmCreateShadowPacket(POLY_FT4* shadow, RECT* rect);
-void WmLoopCoordsAroundWorld(VECTOR* position);
-void WmRestoreEntityPosAndDirFromSavemap(WorldActor* actor);
-void WmShowAllModelParts(FieldModel* model);
+void WorldCleanEntityStruct(WorldActor* actor);
+void WorldCreateShadowPacket(POLY_FT4* shadow, RECT* rect);
+void WorldLoopCoordsAroundWorld(VECTOR* position);
+void WorldRestoreEntityPosAndDirFromSavemap(WorldActor* actor);
+void WorldShowAllModelParts(FieldModel* model);
 
 // Forgets the loaded blocks from slot on and all that wait, and returns the memory from slot on
-u8* WmReserveMapBuffer(s16 slot) {
+u8* WorldReserveMapBuffer(s16 slot) {
     WorldBlock* block;
     WorldBlock* last;
     WorldBlock* previous;
 
     if (g_WorldMapLoadingOn != 0) {
-        WmDebugError(14);
+        WorldDebugError(14);
     }
     last = NULL;
     for (block = g_WorldWaitingBlockRequests; block != NULL; block = block->next) {
@@ -77,7 +77,7 @@ void WorldPlayerStepForward(s32 distance) {
     g_WorldPlayerStepDistance = distance;
 }
 
-void WmSetWorldProgress(s32 progress) { g_WorldProgress = progress; }
+void WorldSetProgress(s32 progress) { g_WorldProgress = progress; }
 
 void WorldGetGroundNormal(VECTOR* normal) {
     u8* vertices;
@@ -97,7 +97,7 @@ void WorldGetGroundNormal(VECTOR* normal) {
     normal->vz = a->vz + b->vz + c->vz;
 }
 
-void WmInitAllEntityStructs(WorldSavedActor* saved) {
+void WorldInitAllEntityStructs(WorldSavedActor* saved) {
     s32 i;
 
     for (i = 0; i < NUM_ACTORS - 1; i++) {
@@ -107,8 +107,8 @@ void WmInitAllEntityStructs(WorldSavedActor* saved) {
     g_WorldFreeActors = g_WorldActorPool;
     g_WorldActors = g_WorldActiveActor = g_WorldPlayer = NULL;
 
-    WmCleanEntityStruct(&g_WorldSystemActor);
-    WmCleanEntityStruct(&g_WorldPropellers);
+    WorldCleanEntityStruct(&g_WorldSystemActor);
+    WorldCleanEntityStruct(&g_WorldPropellers);
     g_WorldPropellers.model = MODEL_PROPELLERS;
     g_WorldSystemActor.next = NULL;
     g_WorldPropellers.next = NULL;
@@ -118,14 +118,14 @@ void WmInitAllEntityStructs(WorldSavedActor* saved) {
     g_WorldHeightStep = g_WorldHeightFrames = g_WorldFloatDepth = 0;
 }
 
-WorldActor* WmInsertInEntityStructList(void) {
+WorldActor* WorldInsertInEntityStructList(void) {
     WorldActor* actor;
     WorldActor* first;
     WorldActor* next;
 
     actor = g_WorldFreeActors;
     if (actor == NULL) {
-        WmDebugError(50);
+        WorldDebugError(50);
     }
     next = actor->next;
     first = g_WorldActors;
@@ -133,7 +133,7 @@ WorldActor* WmInsertInEntityStructList(void) {
     g_WorldActors = actor;
     g_WorldFreeActors = next;
     actor->next = first;
-    WmCleanEntityStruct(actor);
+    WorldCleanEntityStruct(actor);
     return actor;
 }
 
@@ -145,7 +145,7 @@ void WorldActorsResetKawai(void) {
     }
 }
 
-void WmCleanEntityStruct(WorldActor* actor) {
+void WorldCleanEntityStruct(WorldActor* actor) {
     WorldActor** word;
 
     actor->kawaiType = KAWAI_NONE; // lost: the loop sets it to 0
@@ -158,13 +158,13 @@ void WmCleanEntityStruct(WorldActor* actor) {
 void WorldActorFree(WorldActor* actor) {
     WorldActor* first;
 
-    WmUnlinkEntityFromAll(actor);
+    WorldUnlinkEntityFromAll(actor);
     first = g_WorldFreeActors;
     g_WorldFreeActors = actor;
     actor->next = first;
 }
 
-void WmUnlinkEntityFromAll(WorldActor* actor) {
+void WorldUnlinkEntityFromAll(WorldActor* actor) {
     WorldActor* other;
     WorldActor* previous;
     FieldModel* model;
@@ -200,14 +200,14 @@ void WmUnlinkEntityFromAll(WorldActor* actor) {
     if (other != NULL) {
         other->next = NULL;
     }
-    model = WmGetModelDataByModelId(actor->model);
+    model = WorldGetModelDataByModelId(actor->model);
     if (model != NULL && model->kawaiType == KAWAI_CLIP_PLANE) {
-        WmShowAllModelParts(model);
+        WorldShowAllModelParts(model);
         actor->kawaiType = KAWAI_NONE;
     }
 }
 
-void WmInsertStructInEntityStructList(WorldActor* actor) {
+void WorldInsertStructInEntityStructList(WorldActor* actor) {
     WorldActor* first;
 
     if ((actor != NULL) && (actor->next == NULL)) {
@@ -226,12 +226,12 @@ s32 WorldHasMembers(void) {
     return actor != NULL;
 }
 
-void WmLinkPcToActiveEntity(void) {
+void WorldLinkPcToActiveEntity(void) {
     WorldActor* player;
 
     player = g_WorldPlayer;
     if ((player != NULL) && (g_WorldActiveActor != NULL) && (g_WorldActiveActor->rider == NULL)) {
-        WmUnlinkEntityFromAll(player);
+        WorldUnlinkEntityFromAll(player);
         g_WorldActiveActor->rider = player;
         g_WorldPlayer = g_WorldActiveActor;
     }
@@ -248,7 +248,7 @@ static inline void WorldPutDownRider(WorldActor** current) {
     }
     rider = (*current)->rider;
     if (rider != NULL) {
-        WmInsertStructInEntityStructList(rider);
+        WorldInsertStructInEntityStructList(rider);
         rider->collide = *current;
         rider->pos = (*current)->pos;
         rider->previous = (*current)->previous;
@@ -320,13 +320,13 @@ void WorldActorsForgetChunk(s16 x, s16 z) {
     }
 }
 
-void WmSetPcEntityAsActiveEntity(void) {
+void WorldSetPcEntityAsActiveEntity(void) {
     if (g_WorldPlayer != NULL) {
         g_WorldActiveActor = g_WorldPlayer;
     }
 }
 
-void WmSetActiveEntityAsPcEntity(void) {
+void WorldSetActiveEntityAsPcEntity(void) {
     if (g_WorldActiveActor != NULL) {
         g_WorldPlayer = g_WorldActiveActor;
     }
@@ -334,25 +334,25 @@ void WmSetActiveEntityAsPcEntity(void) {
 
 WorldStoredTriangle* WorldPlayerGetTriangles(void) { return g_WorldPlayer != NULL ? g_WorldPlayer->triangles : NULL; }
 
-s32 WmGetModelIdFromActiveEntity(void) { return g_WorldActiveActor != NULL ? g_WorldActiveActor->model : 0; }
+s32 WorldGetModelIdFromActiveEntity(void) { return g_WorldActiveActor != NULL ? g_WorldActiveActor->model : 0; }
 
-s32 WmGetModelIdFromPcEntity(void) { return g_WorldPlayer != NULL ? g_WorldPlayer->model : 0; }
+s32 WorldGetModelIdFromPcEntity(void) { return g_WorldPlayer != NULL ? g_WorldPlayer->model : 0; }
 
 // The model is not used: the only caller has made its actor the active one
-WorldActor* WmGetActiveEntity(s32 model) { return g_WorldActiveActor; }
+WorldActor* WorldGetActiveEntity(s32 model) { return g_WorldActiveActor; }
 
-s32 WmIsPcEntityModelInMask(s32 mask) {
+s32 WorldIsPcEntityModelInMask(s32 mask) {
     return g_WorldPlayer != NULL && g_WorldPlayer->model < NUM_MAP_MODELS ? (mask >> g_WorldPlayer->model) & 1 : 0;
 }
 
 // Never called
-s32 WmIsActiveEntityModelInMask(s32 mask) {
+s32 WorldIsActiveEntityModelInMask(s32 mask) {
     return g_WorldActiveActor != NULL && g_WorldActiveActor->model < NUM_MAP_MODELS
                ? (mask >> g_WorldActiveActor->model) & 1
                : 0;
 }
 
-s32 WmIsModelIdInMask(s32 mask, u8 model) { return model >= NUM_MAP_MODELS ? 0 : (mask >> model) & 1; }
+s32 WorldIsModelIdInMask(s32 mask, u8 model) { return model >= NUM_MAP_MODELS ? 0 : (mask >> model) & 1; }
 
 static inline s32 WorldIsChocobo(WorldActor* actor) {
     s32 isChocobo;
@@ -378,7 +378,7 @@ s32 WorldActorIsChocobo(void) {
 
 s32 WorldModelIsChocobo(u8 model) { return IS_CHOCOBO(model); }
 
-void WmInitActiveEntityStruct(s32 model) {
+void WorldInitActiveEntityStruct(s32 model) {
     RECT rect;
 
     if (g_WorldActiveActor != NULL) {
@@ -413,7 +413,7 @@ void WmInitActiveEntityStruct(s32 model) {
             g_WorldActiveActor->frameDuration = DEFAULT_FRAME_DURATION;
             break;
         case MODEL_WILD_CHOCOBO:
-            WmApplyModelLightingById(MODEL_WILD_CHOCOBO, 0);
+            WorldApplyModelLightingById(MODEL_WILD_CHOCOBO, 0);
             // fallthrough
         default:
             rect.x = 24;
@@ -422,12 +422,12 @@ void WmInitActiveEntityStruct(s32 model) {
             rect.h = 15;
             g_WorldActiveActor->frameDuration = DEFAULT_FRAME_DURATION;
         }
-        WmCreateShadowPacket(g_WorldActiveActor->shadow, &rect);
-        WmRestoreEntityPosAndDirFromSavemap(g_WorldActiveActor);
+        WorldCreateShadowPacket(g_WorldActiveActor->shadow, &rect);
+        WorldRestoreEntityPosAndDirFromSavemap(g_WorldActiveActor);
     }
 }
 
-void WmSetActiveEntityDirectionAndRot(s16 angle) {
+void WorldSetActiveEntityDirectionAndRot(s16 angle) {
     if (g_WorldActiveActor != NULL) {
         g_WorldActiveActor->direction = angle;
         g_WorldActiveActor->walkDirection = angle;
@@ -444,7 +444,7 @@ void WorldPlayerSetDirectionAndTurn(s16 angle) {
     }
 }
 
-void WmSetActiveEntityDirection(s16 angle) {
+void WorldSetActiveEntityDirection(s16 angle) {
     if (g_WorldActiveActor != NULL) {
         g_WorldActiveActor->direction = angle;
         g_WorldActiveActor->walkDirection = angle;
@@ -528,13 +528,13 @@ void WorldActorBlendTurn(s16 turn) {
     actor->turn = blend;
 }
 
-s16 WmGetActiveEntityTotalRot(void) {
+s16 WorldGetActiveEntityTotalRot(void) {
     return g_WorldActiveActor == NULL ? 0 : g_WorldActiveActor->angle + g_WorldActiveActor->turn;
 }
 
-s16 WmGetPcEntityTotalRot(void) { return g_WorldPlayer == NULL ? 0 : g_WorldPlayer->angle + g_WorldPlayer->turn; }
+s16 WorldGetPcEntityTotalRot(void) { return g_WorldPlayer == NULL ? 0 : g_WorldPlayer->angle + g_WorldPlayer->turn; }
 
-void WmAddToActiveEntityY(s32 distance) {
+void WorldAddToActiveEntityY(s32 distance) {
     if (g_WorldActiveActor != NULL) {
         g_WorldActiveActor->pos.vy += distance;
     }
@@ -542,7 +542,7 @@ void WmAddToActiveEntityY(s32 distance) {
 
 s32 WorldActorIsMoving(void) { return g_WorldActiveActor == NULL ? 0 : g_WorldActiveActor->flags & ACTOR_MOVED; }
 
-s32 WmIsPcEntityMoving(void) { return g_WorldPlayer == NULL ? 0 : g_WorldPlayer->flags & ACTOR_MOVED; }
+s32 WorldIsPcEntityMoving(void) { return g_WorldPlayer == NULL ? 0 : g_WorldPlayer->flags & ACTOR_MOVED; }
 
 void WorldPlayerSetFlying(s32 flies) {
     u8 flags;
@@ -562,9 +562,9 @@ void WorldPlayerSetFlying(s32 flies) {
 
 s32 WorldPlayerIsFlying(void) { return g_WorldPlayer == NULL ? 0 : (g_WorldPlayer->flags & ACTOR_FLIES) != 0; }
 
-s32 WmGetPcEntityOriginalY(void) { return g_WorldPlayer == NULL ? 0 : g_WorldPlayer->ground; }
+s32 WorldGetPcEntityOriginalY(void) { return g_WorldPlayer == NULL ? 0 : g_WorldPlayer->ground; }
 
-s32 WmSetActiveEntityWithModelId(s32 model) {
+s32 WorldSetActiveEntityWithModelId(s32 model) {
     WorldActor* actor;
 
     for (actor = g_WorldActors; actor != NULL && actor->model != model; actor = actor->next)
@@ -575,38 +575,38 @@ s32 WmSetActiveEntityWithModelId(s32 model) {
     return actor != NULL;
 }
 
-void WmSetCollidingActorAsActiveEntity(void) {
+void WorldSetCollidingActorAsActiveEntity(void) {
     if (g_WorldPlayer != NULL && g_WorldPlayer->collide != NULL) {
         g_WorldActiveActor = g_WorldPlayer->collide;
     }
 }
 
-s32 WmIsActiveEntitySeparateFromPcEntity(void) {
+s32 WorldIsActiveEntitySeparateFromPcEntity(void) {
     return g_WorldPlayer != NULL && g_WorldActiveActor != NULL && g_WorldPlayer != g_WorldActiveActor &&
            !(g_WorldActiveActor->flags & ACTOR_IGNORED);
 }
 
-void WmSetPcEntityModelId(s8 model) {
+void WorldSetPcEntityModelId(s8 model) {
     if (g_WorldPlayer) {
         g_WorldPlayer->model = model;
     }
 }
 
-void WmSetPcEntityTerrainData(s16 walkmesh) {
+void WorldSetPcEntityTerrainData(s16 walkmesh) {
     if (g_WorldPlayer) {
         g_WorldPlayer->walkmesh = walkmesh;
     }
 }
 
-s32 WmGetPcEntityTerrainId(void) { return g_WorldPlayer == NULL ? 0 : TERRAIN(g_WorldPlayer->walkmesh); }
+s32 WorldGetPcEntityTerrainId(void) { return g_WorldPlayer == NULL ? 0 : TERRAIN(g_WorldPlayer->walkmesh); }
 
-s32 WmGetPcEntityWalkmeshRegion(void) { return g_WorldPlayer == NULL ? 0 : (g_WorldPlayer->walkmesh >> 9) & 0x1F; }
+s32 WorldGetPcEntityWalkmeshRegion(void) { return g_WorldPlayer == NULL ? 0 : (g_WorldPlayer->walkmesh >> 9) & 0x1F; }
 
-u32 WmGetPcEntityWalkmeshFlag(void) { return g_WorldPlayer == NULL ? 0 : (u16)g_WorldPlayer->walkmesh >> 0xF; }
+u32 WorldGetPcEntityWalkmeshFlag(void) { return g_WorldPlayer == NULL ? 0 : (u16)g_WorldPlayer->walkmesh >> 0xF; }
 
-s32 WmGetPcEntityWalkmeshKind(void) { return g_WorldPlayer == NULL ? 0 : (g_WorldPlayer->walkmesh >> 5) & 7; }
+s32 WorldGetPcEntityWalkmeshKind(void) { return g_WorldPlayer == NULL ? 0 : (g_WorldPlayer->walkmesh >> 5) & 7; }
 
-s32 WmGetModelYOffset(s32 walkmesh, s32 model) {
+s32 WorldGetModelYOffset(s32 walkmesh, s32 model) {
     s32 id = model & 0xFF;
     s32 terrain = TERRAIN(walkmesh);
     s32 target;
@@ -650,15 +650,15 @@ s32 WmGetModelYOffset(s32 walkmesh, s32 model) {
     return -192;
 }
 
-void WmSetActorPos(WorldActor* actor, VECTOR* position) {
+void WorldSetActorPos(WorldActor* actor, VECTOR* position) {
     if (position != NULL && actor != NULL) {
-        WmLoopCoordsAroundWorld(position);
+        WorldLoopCoordsAroundWorld(position);
         if (actor->flags & ACTOR_FLIES) {
             actor->pos.vx = position->vx;
             actor->pos.vz = position->vz;
         } else {
             actor->pos = *position;
-            actor->pos.vy += WmGetModelYOffset(actor->walkmesh, actor->model);
+            actor->pos.vy += WorldGetModelYOffset(actor->walkmesh, actor->model);
         }
         actor->ground = position->vy;
         actor->flags = actor->pos.vx != actor->previous.vx || actor->pos.vz != actor->previous.vz
@@ -667,12 +667,12 @@ void WmSetActorPos(WorldActor* actor, VECTOR* position) {
     }
 }
 
-void WmSetActiveEntityPos(VECTOR* position) { WmSetActorPos(g_WorldActiveActor, position); }
+void WorldSetActiveEntityPos(VECTOR* position) { WorldSetActorPos(g_WorldActiveActor, position); }
 
-void WmSetPcEntityPos(VECTOR* position) { WmSetActorPos(g_WorldPlayer, position); }
+void WorldSetPcEntityPos(VECTOR* position) { WorldSetActorPos(g_WorldPlayer, position); }
 
-void WmSetPcEntityPosAndAltPos(VECTOR* position) {
-    WmSetActorPos(g_WorldPlayer, position);
+void WorldSetPcEntityPosAndAltPos(VECTOR* position) {
+    WorldSetActorPos(g_WorldPlayer, position);
     if (g_WorldPlayer != NULL) {
         g_WorldPlayer->previous = g_WorldPlayer->pos;
     }
@@ -686,8 +686,8 @@ void WorldPlayerSetPosition(VECTOR* position) {
     s32 isHigher;
     s32 isNotHigher;
 
-    terrain = WmGetPcEntityTerrainId();
-    WmSetActorPos(g_WorldPlayer, position);
+    terrain = WorldGetPcEntityTerrainId();
+    WorldSetActorPos(g_WorldPlayer, position);
     if (terrain == TERRAIN_FOREST || terrain == TERRAIN_JUNGLE) {
         g_WorldHeightFrames = HEIGHT_FRAMES;
     } else if (terrain == 2 || terrain == 12) {
@@ -734,7 +734,7 @@ void WorldPlayerSetPosition(VECTOR* position) {
     }
 }
 
-void WmSetPcEntityY(s32 y) {
+void WorldSetPcEntityY(s32 y) {
     if (g_WorldPlayer) {
         g_WorldPlayer->pos.vy = y;
     }
@@ -754,25 +754,25 @@ void WorldPlayerSetUnused4E(s16 value) {
     }
 }
 
-void WmGetPosFromActiveEntity(VECTOR* position) {
+void WorldGetPosFromActiveEntity(VECTOR* position) {
     if (position != NULL && g_WorldActiveActor != NULL) {
         *position = g_WorldActiveActor->pos;
     }
 }
 
-void WmGetPosFromPcEntity(VECTOR* position) {
+void WorldGetPosFromPcEntity(VECTOR* position) {
     if (position != NULL && g_WorldPlayer != NULL) {
         *position = g_WorldPlayer->pos;
     }
 }
 
-void WmGetPos2FromActiveEntity(VECTOR* position) {
+void WorldGetPos2FromActiveEntity(VECTOR* position) {
     if (position != NULL && g_WorldActiveActor != NULL) {
         *position = g_WorldActiveActor->previous;
     }
 }
 
-void WmGetPos2FromPcEntity(VECTOR* position) {
+void WorldGetPos2FromPcEntity(VECTOR* position) {
     if (position != NULL && g_WorldPlayer != NULL) {
         *position = g_WorldPlayer->previous;
     }
@@ -804,7 +804,7 @@ void WorldPlayerHide(void) {
     }
 }
 
-void WmSetActiveEntityAnimId(s8 animation) {
+void WorldSetActiveEntityAnimId(s8 animation) {
     if (g_WorldActiveActor) {
         g_WorldActiveActor->animation = animation;
     }

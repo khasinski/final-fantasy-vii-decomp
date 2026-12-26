@@ -6,7 +6,7 @@
 #define CAMERA_ANGLE_MASK 0xFFF
 #define FIRST_CHECKED_BYTE 0x380 // of the memory banks: the part of the world map
 #define NUM_CHECKED_BYTES 0x80
-#define FIELD_AFTER_BATTLE 0x2100 // for WmSetFieldToLoad
+#define FIELD_AFTER_BATTLE 0x2100 // for WorldSetFieldToLoad
 
 enum { MODEL_HIGHWIND_WITH_CHOCOBO = 43 };
 // From PROGRESS_HIGHWIND on the Highwind is on the map, its own music only comes with PROGRESS_HIGHWIND_MUSIC
@@ -43,23 +43,23 @@ extern s32 g_WorldExitBattle;
 extern s32 g_WorldCountdownOn;
 
 void SystemCdromAbortLoading(void);
-void WmInitAllEntityStructs(WorldSavedActor* saved);
-void WmBuildPartyChangeLists(u32 before, u32 after);
-s32 WmScriptIsDataInStoreStack(void);
-void WmScriptSetFirstToStoreStack(u8 model);
-void WmSetPcEntityModelId(s8 model);
-void WmSyncPartyMembers(u8* slots, u8* next, s32 notify);
-void WmRandomInit(s32 seed);
+void WorldInitAllEntityStructs(WorldSavedActor* saved);
+void WorldBuildPartyChangeLists(u32 before, u32 after);
+s32 WorldScriptIsDataInStoreStack(void);
+void WorldScriptSetFirstToStoreStack(u8 model);
+void WorldSetPcEntityModelId(s8 model);
+void WorldSyncPartyMembers(u8* slots, u8* next, s32 notify);
+void WorldRandomInit(s32 seed);
 void WorldBridgesRestore(u32 state);
 s32 WorldBridgesSave(void);
 void WorldBridgeSetBlocked(s32 frames);
-void WmSnowReset(s16 flag);
-s16 WmSnowGetNextFlag(void);
-u8 WmScriptGetTopFromStoreStack(void);
+void WorldSnowReset(s16 flag);
+s16 WorldSnowGetNextFlag(void);
+u8 WorldScriptGetTopFromStoreStack(void);
 void WorldActorsSave(void);
 void WorldCountdownReset(void);
 
-void WmAbortModelLoading(void) {
+void WorldAbortModelLoading(void) {
     SystemCdromAbortLoading();
     g_WorldCharacterLoading = 0;
 }
@@ -116,7 +116,7 @@ s32 WorldIsBeforeHighwindMusic(void) {
 
 s32 WorldGetSavedMap(void) { return SAVED_MAP; }
 
-void WmReadSavemap(s32* exit, s32* field, s32 isNotSnow) {
+void WorldReadSavemap(s32* exit, s32* field, s32 isNotSnow) {
     VECTOR position;
     WorldFlag* flag;
     s32* slot;
@@ -129,7 +129,7 @@ void WmReadSavemap(s32* exit, s32* field, s32 isNotSnow) {
         sum += Savemap.memory_bank_1[i];
     }
     if (sum & 0xFF) {
-        WmDebugError(2);
+        WorldDebugError(2);
     }
     if (exit != NULL) {
         g_WorldExit = *exit;
@@ -142,33 +142,33 @@ void WmReadSavemap(s32* exit, s32* field, s32 isNotSnow) {
         g_WorldExitField = 0;
     }
     view = (SAVED_CAMERA >> 12) & 3;
-    WmSetCamView(view < VIEW_AIRSHIP ? view : VIEW_HIGH);
+    WorldSetCamView(view < VIEW_AIRSHIP ? view : VIEW_HIGH);
     if ((g_WorldExit == WORLD_EXIT_FIELD && g_WorldExitField == 0) || (u32)(g_WorldExit - WORLD_EXIT_BATTLE) < 2) {
-        WmSetCamRot(SAVED_CAMERA & CAMERA_ANGLE_MASK);
+        WorldSetCamRot(SAVED_CAMERA & CAMERA_ANGLE_MASK);
     }
-    WmUiMapSetMode(SAVED_CAMERA >> 14);
-    WmSyncPartyMembers(MAP_PARTY, Savemap.partyID, 0);
+    WorldUiMapSetMode(SAVED_CAMERA >> 14);
+    WorldSyncPartyMembers(MAP_PARTY, Savemap.partyID, 0);
 #ifdef RETAIL_JP
-    WmRandomInit(Savemap.game_timer_fraction);
+    WorldRandomInit(Savemap.game_timer_fraction);
 #else
-    WmRandomInit(Savemap.time);
+    WorldRandomInit(Savemap.time);
 #endif
     WorldBridgesRestore(SAVED_BRIDGES);
     WorldBridgeSetBlocked(SAVED_BRIDGE_BLOCKED);
-    WmInitAllEntityStructs(SAVED_ACTORS);
+    WorldInitAllEntityStructs(SAVED_ACTORS);
     if (isNotSnow) {
         MENU_LOCKED &= ~MENU_PHS_AND_SAVE;
     } else {
-        WmSnowReset(SAVED_NEXT_FLAG);
+        WorldSnowReset(SAVED_NEXT_FLAG);
         if (g_WorldExit == WORLD_EXIT_BATTLE) {
             for (i = 0, flag = (WorldFlag*)SAVED_FLAGS; i < NUM_SNOW_FLAGS; i++) {
                 if (*(s32*)flag != 0) { // x and z are both 0 when there is no flag
-                    WmInsertInEntityStructList();
-                    WmInitActiveEntityStruct(i + MODEL_FLAG);
+                    WorldInsertInEntityStructList();
+                    WorldInitActiveEntityStruct(i + MODEL_FLAG);
                     position.vx = flag->x;
                     position.vy = 0;
                     position.vz = flag->z;
-                    WmSetActiveEntityPos(&position);
+                    WorldSetActiveEntityPos(&position);
                 }
                 flag++;
             }
@@ -183,30 +183,31 @@ void WmReadSavemap(s32* exit, s32* field, s32 isNotSnow) {
 #endif
 }
 
-void WmWriteSavemap(void) {
+void WorldWriteSavemap(void) {
     VECTOR position;
     s32* flag;
     s32 i;
     s32 sum;
 
-    if (WmGetCameraView() == VIEW_HIGH && WmGetWmId() != WORLD_MAP_SNOW) {
-        WmSetCamRot(0);
+    if (WorldGetCameraView() == VIEW_HIGH && WorldGetMapId() != WORLD_MAP_SNOW) {
+        WorldSetCamRot(0);
     }
     SAVED_CAMERA =
-        (WmGetRealCamRot() & CAMERA_ANGLE_MASK) | ((WmGetCameraView() << 12) & 0x3000) | (WmUiMapGetMode() << 14);
-    SAVED_MODEL = WmGetModelIdFromPcEntity();
-    if (SAVED_MODEL == MODEL_HIGHWIND && WorldModelIsChocobo(WmScriptGetTopFromStoreStack())) {
+        (WorldGetRealCamRot() & CAMERA_ANGLE_MASK) | ((WorldGetCameraView() << 12) & 0x3000) |
+        (WorldUiMapGetMode() << 14);
+    SAVED_MODEL = WorldGetModelIdFromPcEntity();
+    if (SAVED_MODEL == MODEL_HIGHWIND && WorldModelIsChocobo(WorldScriptGetTopFromStoreStack())) {
         SAVED_MODEL = MODEL_HIGHWIND_WITH_CHOCOBO;
     }
     WorldActorsSave();
-    SAVED_MAP = WmGetWmId();
+    SAVED_MAP = WorldGetMapId();
     SAVED_BRIDGES = WorldBridgesSave();
     SAVED_BRIDGE_BLOCKED = WorldBridgeIsBlocked();
     if (SAVED_MAP == WORLD_MAP_SNOW) {
-        SAVED_NEXT_FLAG = WmSnowGetNextFlag();
+        SAVED_NEXT_FLAG = WorldSnowGetNextFlag();
         for (i = 0, flag = SAVED_FLAGS; i < NUM_SNOW_FLAGS; i++, flag++) {
-            if (WmSetActiveEntityWithModelId(i + MODEL_FLAG)) {
-                WmGetPosFromActiveEntity(&position);
+            if (WorldSetActiveEntityWithModelId(i + MODEL_FLAG)) {
+                WorldGetPosFromActiveEntity(&position);
                 *flag = (u16)position.vx | (position.vz << 16);
             } else {
                 *flag = 0;
@@ -241,7 +242,7 @@ void WorldGetExit(s32* exit, s32* field, s32* battle) {
 #endif
     }
     MENU_LOCKED |= MENU_PHS_AND_SAVE;
-    WmWriteSavemap();
+    WorldWriteSavemap();
 }
 
 // Puts the player back into the vehicle in which the map was left
@@ -251,19 +252,19 @@ void WorldRestoreVehicle(void) {
     model = SAVED_MODEL;
     if (model >= MODEL_HIGHWIND) {
         if (model >= MODEL_HIGHWIND_WITH_CHOCOBO) {
-            WmSetActiveEntityWithModelId(MODEL_CHOCOBO);
+            WorldSetActiveEntityWithModelId(MODEL_CHOCOBO);
             WorldPlayerBoard();
             model = MODEL_HIGHWIND;
         }
-        WmSetActiveEntityWithModelId(model);
+        WorldSetActiveEntityWithModelId(model);
         WorldPlayerBoard();
-        WorldSetPlayerDirection(WmGetActiveEntityTotalRot());
+        WorldSetPlayerDirection(WorldGetActiveEntityTotalRot());
     }
 }
 
 // The high byte is the number of the entrance, from 1, and bit 0 tells which of its two places is taken.
 // Bug: a number below 0x100, as for diving, reads behind the table. No field is loaded then, the map starts again
-void WmSetFieldToLoad(s32 field) {
+void WorldSetFieldToLoad(s32 field) {
     WorldEntrance* entrance;
 
     entrance = &g_WorldEntrances[((((field >> 8) - 1) << 1) & 0x1FE) | (field & 1)];
@@ -278,7 +279,7 @@ void WmSetFieldToLoad(s32 field) {
 
 void WorldSetBattleToLoad(s32 battle) {
     if (battle & WORLD_BATTLE_YUFFIE) {
-        WmSetFieldToLoad(FIELD_AFTER_BATTLE);
+        WorldSetFieldToLoad(FIELD_AFTER_BATTLE);
     }
     g_WorldExit = WORLD_EXIT_BATTLE;
     g_WorldExitBattle = battle;
@@ -309,7 +310,7 @@ s32 WorldGetExitKind(void) { return g_WorldExit; }
 
 s32 WorldGetExitField(void) { return g_WorldExitField; }
 
-void WmSyncPartyMembers(u8* slots, u8* next, s32 notify) {
+void WorldSyncPartyMembers(u8* slots, u8* next, s32 notify) {
     s32 before;
     s32 after;
     s32 changed;
@@ -320,7 +321,7 @@ void WmSyncPartyMembers(u8* slots, u8* next, s32 notify) {
     before = (1 << slots[0]) | (1 << slots[1]) | (1 << slots[2]);
     after = (1 << next[0]) | (1 << next[1]) | (1 << next[2]);
     if (notify) {
-        WmBuildPartyChangeLists(before, after);
+        WorldBuildPartyChangeLists(before, after);
     }
     changed = before & ~after;
     for (i = 0; i < NUM_PARTY; i++) {
@@ -346,7 +347,7 @@ void WmSyncPartyMembers(u8* slots, u8* next, s32 notify) {
     }
 }
 
-s32 WmGetPcCharModelIdFromParty(void) {
+s32 WorldGetPcCharModelIdFromParty(void) {
     if (!IS_IN_PARTY(CHAR_CLOUD)) {
         if (!IS_IN_PARTY(CHAR_TIFA)) {
             return IS_IN_PARTY(CHAR_CID) ? MODEL_CID : MODEL_CLOUD;
@@ -356,14 +357,14 @@ s32 WmGetPcCharModelIdFromParty(void) {
     return MODEL_CLOUD;
 }
 
-void WmSyncPartyAndPcModel(void) {
+void WorldSyncPartyAndPcModel(void) {
     void (*setModel)();
     s32 model;
 
-    WmSyncPartyMembers(MAP_PARTY, Savemap.partyID, WmGetWmId() != WORLD_MAP_UNDERWATER);
-    if (WmGetWmId() != WORLD_MAP_UNDERWATER) {
-        model = WmGetPcCharModelIdFromParty() & 0xFF;
-        setModel = WmScriptIsDataInStoreStack() ? WmScriptSetFirstToStoreStack : WmSetPcEntityModelId;
+    WorldSyncPartyMembers(MAP_PARTY, Savemap.partyID, WorldGetMapId() != WORLD_MAP_UNDERWATER);
+    if (WorldGetMapId() != WORLD_MAP_UNDERWATER) {
+        model = WorldGetPcCharModelIdFromParty() & 0xFF;
+        setModel = WorldScriptIsDataInStoreStack() ? WorldScriptSetFirstToStoreStack : WorldSetPcEntityModelId;
         setModel(model);
     }
 }

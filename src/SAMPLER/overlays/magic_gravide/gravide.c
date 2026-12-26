@@ -28,7 +28,7 @@ typedef struct {
 extern MagicGravityEffect g_BattleEffectSlots[];
 
 u_long g_MagicTexture[] = {
-#include "magic_gravide/gravide_texture.inc"
+#include "magic_gravide/g_MagicTexture.inc"
 };
 SpriteRenderDesc g_MagicOrb = {&g_MagicTexture[32816], {128, 128, 128, 46}, 0, 0};
 SpriteRenderDesc g_MagicSphere = {&g_MagicTexture[32848], {128, 128, 128, 44}, 1, 0};

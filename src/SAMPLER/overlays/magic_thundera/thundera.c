@@ -57,10 +57,10 @@ u_long g_ThunderaImpactFrames[50] = {
     0x7848002D, 0x40003F,
 };
 s32 g_ThunderaShockwaveModel[] = {
-#include "magic_thundera/thundera_shockwave_model.inc"
+#include "magic_thundera/g_ThunderaShockwaveModel.inc"
 };
 u_long g_ThunderaTexture[] = {
-#include "magic_thundera/thundera_texture.inc"
+#include "magic_thundera/g_ThunderaTexture.inc"
 };
 SpriteRenderDesc g_ThunderaImpactDesc = {g_ThunderaImpactFrames, {128, 128, 128, 44}, 0, 0};
 u8 g_ThunderaUnused[4];

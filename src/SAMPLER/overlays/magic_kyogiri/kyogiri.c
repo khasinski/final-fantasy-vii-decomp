@@ -27,7 +27,7 @@ typedef struct {
 extern MagicSlashEffect g_BattleEffectSlots[];
 
 u_long g_MagicTexture[] = {
-#include "magic_kyogiri/kyogiri_texture.inc"
+#include "magic_kyogiri/g_MagicTexture.inc"
 };
 u_long g_MagicFirstCut[8] = {8227, 1, 0x10000, 256, 0xFFE8FFE1, 0x80001, 0x7808002C, 0x37000F};
 u_long g_MagicSecondCut[23] = {

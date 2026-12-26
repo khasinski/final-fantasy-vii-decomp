@@ -3,8 +3,8 @@
 #include <libetc.h>
 
 void CopyAreaName(s16 area);
-void WmSyncPartyAndPcModel(void);
-void WmWriteSavemap(void);
+void WorldSyncPartyAndPcModel(void);
+void WorldWriteSavemap(void);
 void SysMenuLoadParty(void);
 void SysMenuLoadPartyLimits(void);
 s32 SysMenuShow(u8* tutorial);
@@ -36,7 +36,7 @@ void WorldStopDrawing(void) {
 
 // Shows the picture after the first frames, opens the menu, dives and leaves the map. The movement of the camera in
 // WORLD_STATE_STARTING never runs, because the count from FIRST_FRAME goes on to WORLD_STATE_RUNNING at once
-void WmUpdateWorldState(void) {
+void WorldUpdateState(void) {
     VECTOR position;
 
     switch (g_WorldState) {
@@ -68,28 +68,28 @@ void WmUpdateWorldState(void) {
         }
         break;
     case WORLD_STATE_MENU:
-        if (WmFadeIsStopped() != 0) {
-            CopyAreaName(WmGetPcEntityWalkmeshRegion());
-            WmWriteSavemap();
-            WmAddMutexPriority(LOADS_PARTY);
+        if (WorldFadeIsStopped() != 0) {
+            CopyAreaName(WorldGetPcEntityWalkmeshRegion());
+            WorldWriteSavemap();
+            WorldAddMutexPriority(LOADS_PARTY);
             WorldUpdateParty();
             WorldStopDrawing();
             SysMenuShow(NULL);
-            WmRemoveMutexPriority(LOADS_PARTY);
+            WorldRemoveMutexPriority(LOADS_PARTY);
             WorldSetInputOn(1, INPUT_OFF_MENU);
-            WmSyncPartyAndPcModel();
+            WorldSyncPartyAndPcModel();
             WorldPrimitivesInit();
-            WmPrepareForRender();
-            WmSetFadeIn(16, FADE_BLACK);
+            WorldPrepareForRender();
+            WorldSetFadeIn(16, FADE_BLACK);
             g_WorldState = WORLD_STATE_RUNNING;
         }
         break;
     case WORLD_STATE_SINKING:
     case WORLD_STATE_SURFACING:
-        WmGetPosFromPcEntity(&position);
-        WmSetPcEntityY(position.vy + g_WorldDiveSpeed);
+        WorldGetPosFromPcEntity(&position);
+        WorldSetPcEntityY(position.vy + g_WorldDiveSpeed);
         g_WorldDiveSpeed += g_WorldDiveSpeed >> 2;
-        if (WmFadeIsStopped() != 0) {
+        if (WorldFadeIsStopped() != 0) {
             g_WorldState = g_WorldState == WORLD_STATE_SINKING ? WORLD_STATE_UNDERWATER : WORLD_STATE_SURFACE;
         }
         break;
@@ -105,7 +105,7 @@ void WmUpdateWorldState(void) {
                     g_WorldSkyVisible = 1;
                 }
                 g_WorldState = WORLD_STATE_RUNNING;
-                WmSetFadeIn(16, FADE_BLACK);
+                WorldSetFadeIn(16, FADE_BLACK);
             }
         }
         break;

@@ -31,7 +31,7 @@ static u8 s_ParticleAnim2[] = {
     240, 255, 240, 255, 224, 0, 64, 0, 60, 0, 7, 120, 32, 31, 32, 31,
 };
 static u8 s_ParticleAnim3[] = {
-#include "battle/ParticleAnim3.inc"
+#include "battle/s_ParticleAnim3.inc"
 };
 static u8 s_ParticleAnim4[] = {
     35, 32, 0, 0, 8, 0, 0, 0, 0, 0, 1, 0, 0, 3, 0, 0, 240, 255, 240, 255, 0, 0, 160, 0, 60, 0, 7, 120, 32, 32, 32,
@@ -52,7 +52,7 @@ static u8 s_ParticleAnim5[] = {
     0, 0, 1, 0, 0, 1, 0, 0, 218, 255, 22, 0, 120, 0, 192, 0, 60, 0, 7, 120, 16, 16, 16, 16,
 };
 static u8 s_ParticleAnim6[] = {
-#include "battle/ParticleAnim6.inc"
+#include "battle/s_ParticleAnim6.inc"
 };
 static u8 s_ParticleAnim7[] = {
     35, 32, 0, 0, 8, 0, 0, 0, 0, 0, 1, 0, 0, 3, 0, 0, 240, 255, 240, 255, 64, 0, 224, 0, 60, 0, 7, 120, 32, 32, 32,

@@ -79,25 +79,25 @@ static BattleModel* s_MagicCasterModel;
 static BattleModel* s_MagicSummonModel;
 
 u_long g_MagicEntryData[] = {
-#include "magic_riva/riva_monster_model.inc"
+#include "magic_riva/g_MagicEntryData.inc"
 };
 u_long g_MagicTexture[] = {
-#include "magic_riva/riva_texture.inc"
+#include "magic_riva/g_MagicTexture.inc"
 };
 s32 g_MagicSphereModel[] = {
-#include "magic_riva/riva_sphere_model.inc"
+#include "magic_riva/g_MagicSphereModel.inc"
 };
 s32 g_RivaWaveModel[] = {
-#include "magic_riva/riva_wave_roll_model.inc"
+#include "magic_riva/g_RivaWaveModel.inc"
 };
 s32 g_RivaUnusedWaveModel[] = {
-#include "magic_riva/riva_wave_model.inc"
+#include "magic_riva/g_RivaUnusedWaveModel.inc"
 };
 s32 g_RivaSeaModel[] = {
-#include "magic_riva/riva_sea_model.inc"
+#include "magic_riva/g_RivaSeaModel.inc"
 };
 s32 g_RivaTidalWaveModel[] = {
-#include "magic_riva/riva_tidal_model.inc"
+#include "magic_riva/g_RivaTidalWaveModel.inc"
 };
 SVECTOR g_RivaTidalShape1[TIDAL_VERTEX_COUNT] = {
     {-11262, -84, -108, 0},

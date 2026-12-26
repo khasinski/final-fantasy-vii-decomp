@@ -32,7 +32,7 @@ extern MagicBraverEffect g_BattleEffectSlots[];
 s32 g_MagicTrailIndex = 0;
 s32 g_MagicUnusedIndex = 0;
 u_long g_MagicTexture[] = {
-#include "magic_blaver/blaver_texture.inc"
+#include "magic_blaver/g_MagicTexture.inc"
 };
 u_long g_MagicFlashFrames[50] = {
     8227, 8, 0x10000, 256, 0xFFF0FFF0, 0, 0x7848002D, 0x200020, 0x10000, 256, 0xFFF0FFF0, 32, 0x7848002D, 0x200020,

@@ -23,21 +23,21 @@ extern s32 g_WorldEnterHeld; // frames for which the button is held
 
 void WorldSetBoarding(s32 boarding);
 void WorldEffectStartGrowing(void);
-s16 WmGetPcEntityTotalRot(void);
+s16 WorldGetPcEntityTotalRot(void);
 void WorldPlayerFree(void);
 void WorldPlayerRemoveRider(void);
-void WmSetCollidingActorAsActiveEntity(void);
+void WorldSetCollidingActorAsActiveEntity(void);
 s32 WorldIsBeforeHighwindMusic(void);
-void WmGetPos2FromActiveEntity(VECTOR* position);
+void WorldGetPos2FromActiveEntity(VECTOR* position);
 void WorldEncounterDelay(void);
-void WmScriptDisableForPcEntity(s32 disabled);
+void WorldScriptDisableForPcEntity(s32 disabled);
 void WorldSetCameraRoll(s32 roll);
 s32 WorldActorIsChocobo(void);
 void WorldActorPutDownRider(void);
-void WmSetActiveEntityAnimId(s8 animation);
+void WorldSetActiveEntityAnimId(s8 animation);
 void WorldStoreChocoboPosition(VECTOR* position);
-void WmLinkPcToActiveEntity(void);
-void WmUiMapRestoreMode(void);
+void WorldLinkPcToActiveEntity(void);
+void WorldUiMapRestoreMode(void);
 
 #define IS_BUTTON_HELD(buttons)                                                                                        \
     (!WorldIsPlayerOnChocobo() ? (buttons) & PAD_CROSS : (buttons) & (PAD_ARROWS | PAD_CROSS))
@@ -52,69 +52,69 @@ void WorldPlayerEnterInit(void) {
 
 // Moves the player away from the vehicle: 300 to the side, or forward from the Tiny Bronco and the submarine.
 // Only these use the distance, 0 is a usual one
-void WmMovePcEntityByDistance(s32 distance) {
+void WorldMovePcEntityByDistance(s32 distance) {
     SVECTOR step;
     s32 model;
 
     WorldPlayerStepBack();
-    WmSetPcEntityAsActiveEntity();
+    WorldSetPcEntityAsActiveEntity();
     step.vx = step.vy = 0;
-    model = WmGetModelIdFromPcEntity();
+    model = WorldGetModelIdFromPcEntity();
     if (model == MODEL_TINY_BRONCO || model == MODEL_SUBMARINE) {
         step.vz = distance != 0 ? distance : WorldPlayerIsFlying() ? 100 : 800;
-        WmRotateVectorByYAngle(&step, WmGetPcEntityTotalRot());
+        WorldRotateVectorByYAngle(&step, WorldGetPcEntityTotalRot());
     } else {
         step.vz = 300;
-        WmRotateVectorByYAngle(&step, WmGetPcEntityTotalRot() + FULL_TURN / 4);
+        WorldRotateVectorByYAngle(&step, WorldGetPcEntityTotalRot() + FULL_TURN / 4);
     }
-    WmMoveActiveEntity(step.vx, step.vz);
+    WorldMoveActiveEntity(step.vx, step.vz);
 }
 
-void WmScriptPushToStoreStack(u8 model) {
+void WorldScriptPushToStoreStack(u8 model) {
     if (g_WorldStoredModelsEnd < &g_WorldStoredModels[NUM_STORED_MODELS]) {
         *g_WorldStoredModelsEnd++ = model;
     }
 }
 
-u8 WmScriptPopFromStoreStack(void) {
+u8 WorldScriptPopFromStoreStack(void) {
     return g_WorldStoredModels < g_WorldStoredModelsEnd ? *--g_WorldStoredModelsEnd : 0;
 }
 
-u8 WmScriptGetTopFromStoreStack(void) {
+u8 WorldScriptGetTopFromStoreStack(void) {
     return g_WorldStoredModels < g_WorldStoredModelsEnd ? g_WorldStoredModelsEnd[-1] : 0;
 }
 
-void WmScriptSetFirstToStoreStack(u8 model) { g_WorldStoredModels[0] = model; }
+void WorldScriptSetFirstToStoreStack(u8 model) { g_WorldStoredModels[0] = model; }
 
-s32 WmScriptIsDataInStoreStack(void) { return g_WorldStoredModels < g_WorldStoredModelsEnd; }
+s32 WorldScriptIsDataInStoreStack(void) { return g_WorldStoredModels < g_WorldStoredModelsEnd; }
 
 // Gets on the active actor, or takes off with the Tiny Bronco
 void WorldPlayerBoard(void) {
     VECTOR position;
 
-    if (WmGetModelIdFromPcEntity() == MODEL_TINY_BRONCO && g_WorldBroncoFlies) {
+    if (WorldGetModelIdFromPcEntity() == MODEL_TINY_BRONCO && g_WorldBroncoFlies) {
         WorldPlayerSetFlying(1);
         WorldSetBoarding(1);
         return;
     }
-    if (WmIsActiveEntitySeparateFromPcEntity()) {
-        WmGetPosFromActiveEntity(&position);
-        WorldCameraFollow(&position, WmGetModelIdFromActiveEntity() == MODEL_HIGHWIND ? -1 : 1);
-        WmScriptPushToStoreStack(WmGetModelIdFromPcEntity());
+    if (WorldIsActiveEntitySeparateFromPcEntity()) {
+        WorldGetPosFromActiveEntity(&position);
+        WorldCameraFollow(&position, WorldGetModelIdFromActiveEntity() == MODEL_HIGHWIND ? -1 : 1);
+        WorldScriptPushToStoreStack(WorldGetModelIdFromPcEntity());
         if (WorldActorIsChocobo()) {
-            WmLinkPcToActiveEntity();
+            WorldLinkPcToActiveEntity();
             PlayMusicTrack(MUSIC_CHOCOBO);
             return;
         }
         WorldPlayerRemoveRider();
         WorldPlayerFree();
-        WmSetActiveEntityAsPcEntity();
-        switch (WmGetModelIdFromPcEntity()) {
+        WorldSetActiveEntityAsPcEntity();
+        switch (WorldGetModelIdFromPcEntity()) {
         case MODEL_HIGHWIND:
             WorldPlayerSetFlying(1);
             WorldSetBoarding(1);
             WorldEffectStartGrowing();
-            if (WmGetCurrentMusicTrack() < FIRST_LATE_TRACK) {
+            if (WorldGetCurrentMusicTrack() < FIRST_LATE_TRACK) {
                 PlayMusicTrack(WorldIsBeforeHighwindMusic() ? MUSIC_OVERWORLD : MUSIC_HIGHWIND);
             }
             break;
@@ -126,12 +126,12 @@ void WorldPlayerBoard(void) {
 }
 
 s32 WorldPlayerCanGetOff(void) {
-    s32 terrain = WmGetPcEntityTerrainId();
+    s32 terrain = WorldGetPcEntityTerrainId();
 
     if (WorldIsPlayerOnChocobo()) {
         return (TERRAINS_CHOCOBO_STOPS >> terrain) & 1;
     }
-    switch (WmGetModelIdFromPcEntity()) {
+    switch (WorldGetModelIdFromPcEntity()) {
     case MODEL_HIGHWIND:
         return terrain == TERRAIN_GRASS;
     case MODEL_TINY_BRONCO:
@@ -145,7 +145,7 @@ s32 WorldPlayerCanGetOff(void) {
 }
 
 void WorldPlayerGetOff(void) {
-    s32 model = WmGetModelIdFromPcEntity();
+    s32 model = WorldGetModelIdFromPcEntity();
 
     if (g_WorldEnterState == ENTER_NONE) {
         if (WorldPlayerCanGetOff()) {
@@ -156,10 +156,10 @@ void WorldPlayerGetOff(void) {
             }
             g_WorldEnterState = ENTER_REQUESTED;
             if (model == MODEL_HIGHWIND || model == MODEL_WILD_CHOCOBO) {
-                WmScriptDisableForPcEntity(1);
+                WorldScriptDisableForPcEntity(1);
             }
         }
-        if (WmGetPcEntityTerrainId() == TERRAIN_CRATER) {
+        if (WorldGetPcEntityTerrainId() == TERRAIN_CRATER) {
             WorldStartEvent(EVENT_ENTER_CRATER);
         }
     }
@@ -177,37 +177,37 @@ void WorldPlayerEnter(s32 active) {
     s32 fromHighwind;
     s32 buttons;
 
-    fromHighwind = WmGetModelIdFromPcEntity() == MODEL_HIGHWIND;
+    fromHighwind = WorldGetModelIdFromPcEntity() == MODEL_HIGHWIND;
     if (g_WorldEnterDelay != 0) {
         g_WorldEnterDelay--;
         return;
     }
-    if (WorldGetBoarding() == 0 && WmGetWmId() != WORLD_MAP_SNOW) {
+    if (WorldGetBoarding() == 0 && WorldGetMapId() != WORLD_MAP_SNOW) {
         buttons = InputReadPads();
         if (g_WorldEnterState == ENTER_NONE && active == 1) {
 #ifdef RETAIL_JP
-            WmSetCollidingActorAsActiveEntity();
+            WorldSetCollidingActorAsActiveEntity();
 #endif
             WorldPlayerBoard();
         } else if (WorldIsInputOn() && !IS_BUTTON_HELD(buttons) && g_WorldEnterHeld > 0 &&
                    g_WorldEnterHeld < SHORT_PRESS &&
-                   (!WmIsPcEntityModelInMask(MODEL_SUBMARINE_MASK) ||
-                    WmGetPcEntityTerrainId() == TERRAIN_INLET)) {
+                   (!WorldIsPcEntityModelInMask(MODEL_SUBMARINE_MASK) ||
+                    WorldGetPcEntityTerrainId() == TERRAIN_INLET)) {
             WorldPlayerGetOff();
         } else if (g_WorldEnterState == ENTER_REQUESTED) {
             g_WorldEnterState = ENTER_LEAVES;
         } else if (g_WorldEnterState == ENTER_LEAVES) {
             g_WorldEnterState = ENTER_NONE;
-            WmSetPcEntityAsActiveEntity();
-            model = WmGetModelIdFromActiveEntity();
-            WmGetPosFromActiveEntity(&position);
-            WmGetPos2FromActiveEntity(&previous);
+            WorldSetPcEntityAsActiveEntity();
+            model = WorldGetModelIdFromActiveEntity();
+            WorldGetPosFromActiveEntity(&position);
+            WorldGetPos2FromActiveEntity(&previous);
             WorldSetInputOn(1, INPUT_OFF_BOARDING);
             if (position.vx != previous.vx || position.vz != previous.vz) {
                 WorldEncounterDelay();
                 if (fromHighwind) {
                     WorldPlayerSetFlying(0);
-                    WmScriptDisableForPcEntity(0);
+                    WorldScriptDisableForPcEntity(0);
                 }
                 WorldActorStepBack();
                 WorldSetCameraRoll(0);
@@ -215,48 +215,48 @@ void WorldPlayerEnter(s32 active) {
                     WorldPlayerSetFlying(0);
                 } else {
                     if (model == MODEL_WILD_CHOCOBO) {
-                        WmScriptDisableForPcEntity(0);
+                        WorldScriptDisableForPcEntity(0);
                     }
                     WorldActorStartScript(model, FUNCTION_LEFT);
                     if (model == MODEL_WILD_CHOCOBO) {
-                        WmScriptDisableForPcEntity(1);
+                        WorldScriptDisableForPcEntity(1);
                     }
                     if (WorldActorIsChocobo()) {
-                        direction = WmGetRotBetweenPoints(&previous, &position) - FULL_TURN / 4;
-                        WmSetActiveEntityDirectionAndRot(direction);
-                        WmScriptPopFromStoreStack();
+                        direction = WorldGetRotBetweenPoints(&previous, &position) - FULL_TURN / 4;
+                        WorldSetActiveEntityDirectionAndRot(direction);
+                        WorldScriptPopFromStoreStack();
                         WorldActorPutDownRider();
                         if (model < MODEL_FIRST_CHOCOBO) {
-                            WmSetActiveEntityAsPcEntity();
+                            WorldSetActiveEntityAsPcEntity();
                         }
-                        WmSetActiveEntityAnimId(ANIMATION_ON_CHOCOBO);
-                        WmSetActiveEntityDirectionAndRot(direction);
+                        WorldSetActiveEntityAnimId(ANIMATION_ON_CHOCOBO);
+                        WorldSetActiveEntityDirectionAndRot(direction);
                         PlayMusicTrack(MUSIC_OVERWORLD);
                         WorldSetInputOn(0, INPUT_OFF_CHOCOBO);
                         if (model == MODEL_WILD_CHOCOBO) {
                             WorldTrackRequestRestart();
                         } else if (model >= MODEL_FIRST_CHOCOBO) {
-                            WmSetActiveEntityWithModelId(WmGetPcCharModelIdFromParty());
-                            WmSetActiveEntityAsPcEntity();
+                            WorldSetActiveEntityWithModelId(WorldGetPcCharModelIdFromParty());
+                            WorldSetActiveEntityAsPcEntity();
                         }
                         WorldStoreChocoboPosition(&position);
                     } else {
-                        WmInsertInEntityStructList();
-                        rider = WmScriptPopFromStoreStack();
+                        WorldInsertInEntityStructList();
+                        rider = WorldScriptPopFromStoreStack();
                         if (WorldModelIsChocobo(rider)) {
-                            WmInitActiveEntityStruct(WmScriptGetTopFromStoreStack());
-                            WmSetActiveEntityAsPcEntity();
-                            WmInsertInEntityStructList();
-                            WmInitActiveEntityStruct(rider);
-                            WmLinkPcToActiveEntity();
+                            WorldInitActiveEntityStruct(WorldScriptGetTopFromStoreStack());
+                            WorldSetActiveEntityAsPcEntity();
+                            WorldInsertInEntityStructList();
+                            WorldInitActiveEntityStruct(rider);
+                            WorldLinkPcToActiveEntity();
                         } else {
-                            WmInitActiveEntityStruct(rider);
-                            WmSetActiveEntityAsPcEntity();
+                            WorldInitActiveEntityStruct(rider);
+                            WorldSetActiveEntityAsPcEntity();
                             if (fromHighwind) {
-                                WmUiMapRestoreMode();
+                                WorldUiMapRestoreMode();
                             }
                         }
-                        WmSetPcEntityPosAndAltPos(&position);
+                        WorldSetPcEntityPosAndAltPos(&position);
                         if (WorldIsPlayerOnChocobo()) {
                             PlayMusicTrack(MUSIC_CHOCOBO);
                         } else {
@@ -271,10 +271,11 @@ void WorldPlayerEnter(s32 active) {
                     }
                 }
             } else {
-                if (WmGetModelIdFromPcEntity() == MODEL_HIGHWIND || WmGetModelIdFromPcEntity() == MODEL_WILD_CHOCOBO) {
-                    WmScriptDisableForPcEntity(0);
+                if (WorldGetModelIdFromPcEntity() == MODEL_HIGHWIND ||
+                    WorldGetModelIdFromPcEntity() == MODEL_WILD_CHOCOBO) {
+                    WorldScriptDisableForPcEntity(0);
                 }
-                if (fromHighwind || (WmGetModelIdFromPcEntity() == MODEL_TINY_BRONCO && WorldPlayerIsFlying())) {
+                if (fromHighwind || (WorldGetModelIdFromPcEntity() == MODEL_TINY_BRONCO && WorldPlayerIsFlying())) {
                     WorldSetBoarding(1);
                 }
             }

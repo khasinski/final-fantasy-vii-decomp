@@ -25,7 +25,7 @@ extern void* g_BrizaraBufferPtr;
 
 // 4bpp TIM + four 16-colour CLUTs, uploaded on setup
 u_long g_BrizaraTexture[] = {
-#include "magic_brizara/brizara_texture.inc"
+#include "magic_brizara/g_BrizaraTexture.inc"
 };
 ModelRenderDesc g_BrizaraSpinningIceDesc = {&g_BrizaraTexture[8232], MODEL_SEMI_TRANS, 0, 128, 32, 0};
 ModelRenderDesc g_BrizaraGrowingIceDesc = {&g_BrizaraTexture[8232], MODEL_SEMI_TRANS, 0, 128, 32, 0};

@@ -8,7 +8,7 @@
         (distance) += (size);                                                                                          \
     }
 
-s32 WmGetModelYOffset(s32 walkmesh, s32 model);
+s32 WorldGetModelYOffset(s32 walkmesh, s32 model);
 void UpdateZolomGroundHeight(WorldChunk* chunk);
 void WorldTrackEnterChunk(WorldChunk* chunk);
 
@@ -66,7 +66,7 @@ WorldActor* FindCollidingActor(WorldActor* actor) {
     result = 0;
     other = NULL;
     if (g_WorldActiveActor != NULL) {
-        if (g_WorldActiveActor->model != MODEL_SUBMARINE || WmGetWmId() != WORLD_MAP_OVERWORLD) {
+        if (g_WorldActiveActor->model != MODEL_SUBMARINE || WorldGetMapId() != WORLD_MAP_OVERWORLD) {
             other = g_WorldActors;
             while (other != NULL) {
                 result = WorldActorsCollide(g_WorldActiveActor, other);
@@ -94,7 +94,7 @@ WorldActor* WorldActorCollide(void) {
 }
 
 // Never called
-WorldActor* WmGetActiveEntityCollidingActor(void) {
+WorldActor* WorldGetActiveEntityCollidingActor(void) {
     return g_WorldActiveActor != NULL ? g_WorldActiveActor->collide : NULL;
 }
 
@@ -112,11 +112,11 @@ void WorldActorsUpdateInChunk(WorldChunk* chunk) {
 
     for (actor = g_WorldActors; actor != NULL; actor = actor->next) {
         if (actor != g_WorldPlayer) {
-            WmExtractLoopCoordsTopBottomParts(&actor->pos, &inChunk, &chunkX, &chunkZ);
+            WorldExtractLoopCoordsTopBottomParts(&actor->pos, &inChunk, &chunkX, &chunkZ);
             if ((chunkX == chunk->x) && (chunkZ == chunk->z)) {
                 WorldFindTriangle(chunk, &inChunk, actor->triangles, &actor->ground, 0, &actor->walkmesh, actor->model);
                 if (!(actor->flags & ACTOR_FLIES)) {
-                    actor->pos.vy = actor->ground + WmGetModelYOffset(actor->walkmesh, actor->model);
+                    actor->pos.vy = actor->ground + WorldGetModelYOffset(actor->walkmesh, actor->model);
                 }
                 actor->flags |= ACTOR_VISIBLE;
             }

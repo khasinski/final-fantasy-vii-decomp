@@ -17,14 +17,14 @@ extern s32 g_WorldPaletteOffsets[];
 extern s32 g_WorldFadeSteps[];
 extern s32 g_WorldFadeTimers[];
 
-void WmFadeInSnow(s32 layer);
+void WorldFadeInSnow(s32 layer);
 
-void WmFadeStartSnow(s32 layer) {
-    WmFadeInSnow(layer);
+void WorldFadeStartSnow(s32 layer) {
+    WorldFadeInSnow(layer);
     g_WorldFadeTimers[layer] = SNOW_FRAMES;
 }
 
-s32 WmFadeIsStopped(void) { return !g_WorldFadeSteps[FADE_SCREEN]; }
+s32 WorldFadeIsStopped(void) { return !g_WorldFadeSteps[FADE_SCREEN]; }
 
 void WorldPaletteInit(void) {
     RECT rect;
@@ -48,7 +48,7 @@ void WorldPaletteInit(void) {
         color->vz = *pixel++ & 0x7C00;
     }
     for (i = 0, noise = g_WorldPaletteNoise; i < PALETTE_SIZE; i++) {
-        *noise++ = WmRandom() * 4;
+        *noise++ = WorldRandom() * 4;
     }
 }
 

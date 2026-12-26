@@ -35,54 +35,54 @@ extern s32 g_WorldTiltFrames;
 
 s32 WorldGetSavedMap(void);
 s32 WorldGetDataFile(void);
-void WmLoadTxzDataAndInit(s32 file);
+void WorldLoadTxzDataAndInit(s32 file);
 void WorldStopSounds(void);
 void WorldSetHighwindRefitted(s32 on);
-void WmUiMapCreate(void);
-void WmUiMapUpdate(s16 angle);
+void WorldUiMapCreate(void);
+void WorldUiMapUpdate(s16 angle);
 void WorldMapLoadingInit(void);
-void WmReadSavemap(s32* exit, s32* field, s32 isNotSnow);
+void WorldReadSavemap(s32* exit, s32* field, s32 isNotSnow);
 void WorldUpdateCameraAndFog(void);
 void WorldMutexInit(void);
 void WorldLightInit(void);
-void WmFadeInit(void);
+void WorldFadeInit(void);
 void WorldTrackInit(void);
 void WorldEncounterInit(void);
-void WmDialogsInit(FieldScriptHeader* messages);
+void WorldDialogInit(FieldScriptHeader* messages);
 void WorldZolomInit(void);
-void WmInitOverlayTexturePrims(void);
+void WorldInitOverlayTexturePrims(void);
 void InitEffectPool(void);
 void WorldActorsResetKawai(void);
 void WorldPlayerEnterInit(void);
-void WmScriptRunAll(void);
+void WorldScriptRunAll(void);
 void WorldRestoreVehicle(void);
 void WorldPlayerStepForward(s32 distance);
 void WorldLoadFirstBlocks(void);
-void WmPlayCurrentMusicTrack(void);
-void WmHandleButtons(void);
-void WmPrepareEntities(void);
-void WmUpdateLightingFromPoints(VECTOR* position);
-void WmCalcViewMatrix(s16 angle);
-void WmUpdateStreamingAndPlayer(s16 angle, s32 isDrawn);
+void WorldPlayCurrentMusicTrack(void);
+void WorldHandleButtons(void);
+void WorldPrepareEntities(void);
+void WorldUpdateLightingFromPoints(VECTOR* position);
+void WorldCalcViewMatrix(s16 angle);
+void WorldUpdateStreamingAndPlayer(s16 angle, s32 isDrawn);
 void WorldUpdateGroundEvent(void);
-void WmDialogUpdate(void);
+void WorldDialogUpdate(void);
 void WorldBridgesUpdate(void);
-void WmUpdateSkyboxOverlayVertexes(s16 angle);
+void WorldUpdateSkyboxOverlayVertexes(s16 angle);
 void WorldHorizonDraw(s16 angle);
-void WmFadeRender(void);
+void WorldFadeRender(void);
 void WorldTrackRun(void);
 void WorldDrawActors(void);
-void WmUpdateEffects(void);
-void WmUpdateZolom(void);
+void WorldUpdateEffects(void);
+void WorldUpdateZolom(void);
 void WorldUpdateLoading(void);
 void WorldUpdateEncounter(void);
-void WmRenderAll(s16 frames);
-s32 WmScriptIsAnyScriptRuns(void);
-void WmAbortMapLoadingWrapper(void);
+void WorldRenderAll(s16 frames);
+s32 WorldScriptIsAnyScriptRuns(void);
+void WorldAbortMapLoadingWrapper(void);
 void WorldGetExit(s32* exit, s32* field, s32* battle);
 
-void WmSetFieldToLoad(s32 field);
-void WmUpdateWorldState(void);
+void WorldSetFieldToLoad(s32 field);
+void WorldUpdateState(void);
 void WorldStopDrawing(void);
 void WorldUpdateParty(void);
 void WorldSetBattleToLoad(s32 scene);
@@ -99,7 +99,7 @@ void WorldCameraUpdateTilt(void) {
             g_WorldTiltMoving = 0;
             g_WorldTiltDelay = TILT_DELAY;
         }
-        if (WmIsPcEntityMoving() || g_WorldTiltFrames >= TILT_DELAY) {
+        if (WorldIsPcEntityMoving() || g_WorldTiltFrames >= TILT_DELAY) {
             if (g_WorldTiltDelay-- < 0) {
                 g_WorldTiltMoving = 1;
             }
@@ -117,25 +117,25 @@ void WorldCameraUpdateTilt(void) {
     }
 }
 
-void WmSubmarineFloatToPlanet(void) {
+void WorldSubmarineFloatToPlanet(void) {
     g_WorldState = WORLD_STATE_SURFACING;
     g_WorldDiveSpeed = DIVE_SPEED;
-    WmSetFieldToLoad(0);
+    WorldSetFieldToLoad(0);
     WorldSetInputOn(0, INPUT_OFF_LEAVING);
-    WmSetFadeOut(16, FADE_BLACK);
+    WorldSetFadeOut(16, FADE_BLACK);
 }
 
-void WmSubmarineSubmergeUnderwater(void) {
+void WorldSubmarineSubmergeUnderwater(void) {
     g_WorldState = WORLD_STATE_SINKING;
     g_WorldDiveSpeed = -DIVE_SPEED;
-    WmSetFieldToLoad(0);
+    WorldSetFieldToLoad(0);
     WorldSetInputOn(0, INPUT_OFF_LEAVING);
-    WmSetFadeOut(16, FADE_BLACK);
+    WorldSetFadeOut(16, FADE_BLACK);
 }
 
 // Starts the map again, as if the player came from this field
 void WorldRestartFromField(s32 field) {
-    WmSetFieldToLoad(field);
+    WorldSetFieldToLoad(field);
     g_WorldState = WORLD_STATE_FIELD;
 }
 
@@ -149,7 +149,7 @@ void WorldEnterField(s32 field) {
     if (g_WorldState == WORLD_STATE_RUNNING) {
         g_WorldState = WORLD_STATE_ENDING;
         WorldSetInputOn(0, INPUT_OFF_LEAVING);
-        WmSetFieldToLoad(field);
+        WorldSetFieldToLoad(field);
     }
 }
 
@@ -172,7 +172,7 @@ void WorldStartBattle(s32 scene) {
     }
 }
 
-void WmResetGame(void) {
+void WorldResetGame(void) {
     if (g_WorldState <= WORLD_STATE_STARTING) {
         g_WorldCameraTransitionPitch = 0;
         g_WorldCameraTransitionDistance = 0;
@@ -186,11 +186,11 @@ void WmResetGame(void) {
     }
 }
 
-s32 WmGetCamViewAndMode(void) { return (g_WorldCameraView & 3) | ((WmUiMapGetMode() << 2) & 0xC); }
+s32 WorldGetCamViewAndMode(void) { return (g_WorldCameraView & 3) | ((WorldUiMapGetMode() << 2) & 0xC); }
 
-void WmSetCamViewAndMode(s32 view) {
-    WmSetCamView(view & 3);
-    WmUiMapSetMode((view >> 2) & 3);
+void WorldSetCamViewAndMode(s32 view) {
+    WorldSetCamView(view & 3);
+    WorldUiMapSetMode((view >> 2) & 3);
 }
 
 u8* WorldGetAreaName(s16 area) {
@@ -218,11 +218,11 @@ void WorldWaitForBlocks(s32 state) {
     switch (state) {
     case WAIT_START:
         WorldSetInputOn(0, INPUT_OFF_LOADING);
-        WmSetFadeOut(4, FADE_BLACK);
+        WorldSetFadeOut(4, FADE_BLACK);
         break;
     case WAIT_END:
         WorldSetInputOn(1, INPUT_OFF_LOADING);
-        WmSetFadeIn(16, FADE_BLACK);
+        WorldSetFadeIn(16, FADE_BLACK);
         state = WAIT_OFF;
         break;
     }
@@ -233,10 +233,10 @@ void WorldDrawWaitSign(void) {
     s32 slot;
     s32 vsync;
 
-    slot = WmGetCurrRenderBufferId();
+    slot = WorldGetCurrRenderBufferId();
     switch (g_WorldWaitState) {
     case WAIT_START:
-        if (WmFadeIsStopped() != 0) {
+        if (WorldFadeIsStopped() != 0) {
             g_WorldWaitState = WAIT_BLINKING;
         }
         break;
@@ -295,7 +295,7 @@ void WorldSetCameraTransitionPitch(s32 pitch) { g_WorldCameraTransitionPitch = p
 
 void WorldSetChocoboKind(s32 kind) { g_WorldChocoboKind = kind; }
 
-s32 WmGetChocoboKind(void) { return g_WorldChocoboKind; }
+s32 WorldGetChocoboKind(void) { return g_WorldChocoboKind; }
 
 // Never called
 void WorldUnusedCallback(void) {}
@@ -334,42 +334,42 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* battle, s32 preloadedTextures) {
         stage = WorldGetDataFile();
 #endif
         if (*source == WORLD_EXIT_FIELD && (u32)(*entrance - 36) < 4) {
-            WmLoadTxzDataAndInit(STORY_STAGE() > 0 ? 10 : 9);
+            WorldLoadTxzDataAndInit(STORY_STAGE() > 0 ? 10 : 9);
         } else {
             file = g_WorldMapId == WORLD_MAP_OVERWORLD ? STORY_STAGE() : (u16)g_WorldMapId + 9;
             file <<= 16;
-            WmLoadTxzDataAndInit(file >> 16);
+            WorldLoadTxzDataAndInit(file >> 16);
         }
         WorldStopSounds();
         WorldSetHighwindRefitted(IS_REFITTED_STAGE());
         g_WorldCameraView = VIEW_HIGH;
-        WmUiMapCreate();
+        WorldUiMapCreate();
         WorldMapLoadingInit();
-        WmReadSavemap(source, entrance, g_WorldMapId != WORLD_MAP_SNOW);
+        WorldReadSavemap(source, entrance, g_WorldMapId != WORLD_MAP_SNOW);
         if (g_WorldMapId == WORLD_MAP_UNDERWATER) {
-            WmSetCamView(VIEW_BEHIND);
+            WorldSetCamView(VIEW_BEHIND);
         }
         g_WorldCameraRotation = 0;
         WorldUpdateCameraAndFog();
         WorldPrimitivesInit();
         WorldMutexInit();
         WorldLightInit();
-        WmFadeInit();
+        WorldFadeInit();
         WorldTrackInit();
         WorldEncounterInit();
         WorldSetEncounters(1);
         WorldInitWaitSign();
-        WmDialogsInit(g_WorldMessages);
+        WorldDialogInit(g_WorldMessages);
         WorldZolomInit();
-        WmInitOverlayTexturePrims();
+        WorldInitOverlayTexturePrims();
         InitEffectPool();
         WorldActorsResetKawai();
         WorldPlayerEnterInit();
-        WmSetMusicVolume(127);
-        WmScriptInitVariables((WorldScripts*)g_WorldScript);
+        WorldSetMusicVolume(127);
+        WorldScriptInitVariables((WorldScripts*)g_WorldScript);
         WorldStartEvent(FUNCTION_START);
-        WmScriptRunAll();
-        g_WorldFlightCeiling = WmGetModelIdFromPcEntity() == MODEL_HIGHWIND ? HIGHWIND_CEILING : OVERWORLD_CEILING;
+        WorldScriptRunAll();
+        g_WorldFlightCeiling = WorldGetModelIdFromPcEntity() == MODEL_HIGHWIND ? HIGHWIND_CEILING : OVERWORLD_CEILING;
         if (*source == WORLD_EXIT_BATTLE || *source == WORLD_EXIT_TITLE || g_WorldState == WORLD_STATE_UNDERWATER ||
             g_WorldState == WORLD_STATE_SURFACE) {
             WorldRestoreVehicle();
@@ -383,28 +383,28 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* battle, s32 preloadedTextures) {
         }
         if (g_WorldMapId == WORLD_MAP_UNDERWATER) {
             WorldPlayerSetFlying(1);
-            WmSetPcEntityY(SEA_LEVEL);
+            WorldSetPcEntityY(SEA_LEVEL);
         }
         WorldLoadFirstBlocks();
-        WmGetModelDataByModelId(WmGetPcCharModelIdFromParty());
-        if (WmGetCurrentMusicTrack() < FIRST_LATE_TRACK) {
+        WorldGetModelDataByModelId(WorldGetPcCharModelIdFromParty());
+        if (WorldGetCurrentMusicTrack() < FIRST_LATE_TRACK) {
             WorldSetMusicForced(1);
         }
-        if (WmGetCurrentMusicTrack() != 0) {
-            WmPlayCurrentMusicTrack();
+        if (WorldGetCurrentMusicTrack() != 0) {
+            WorldPlayCurrentMusicTrack();
         } else {
             PlayMusicTrack(MUSIC_OVERWORLD);
         }
-        WmHandleButtons();
+        WorldHandleButtons();
         g_WorldState = FIRST_FRAME;
         while (g_WorldState < WORLD_STATE_UNDERWATER) {
-            WmPrepareForRender();
+            WorldPrepareForRender();
             g_WorldTiltInput = 0;
-            WmPrepareEntities();
-            WmGetPosFromPcEntity(&position);
+            WorldPrepareEntities();
+            WorldGetPosFromPcEntity(&position);
             difference = DISTANCE(position.vy, g_WorldCameraTargetHeight);
             if (g_WorldControlMode != CONTROL_CAMERA_FIXED) {
-                if (WmIsPcEntityMoving() || difference > 200) {
+                if (WorldIsPcEntityMoving() || difference > 200) {
                     target = (g_WorldCameraTargetHeight * 7 + position.vy) >> 3;
                 } else if (difference > 50) {
                     target = position.vy <= g_WorldCameraTargetHeight ? g_WorldCameraTargetHeight - 50
@@ -415,42 +415,42 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* battle, s32 preloadedTextures) {
                 value = target;
                 g_WorldCameraTargetHeight = value;
             }
-            WmHandleButtons();
+            WorldHandleButtons();
             WorldCameraUpdateTransition();
-            WmGetPosFromPcEntity(&position);
-            WmUpdateLightingFromPoints(&position);
-            WmScriptRunAll();
-            WmCalcViewMatrix(g_WorldCameraAngle);
-            WmUpdateStreamingAndPlayer(g_WorldCameraAngle, 1);
+            WorldGetPosFromPcEntity(&position);
+            WorldUpdateLightingFromPoints(&position);
+            WorldScriptRunAll();
+            WorldCalcViewMatrix(g_WorldCameraAngle);
+            WorldUpdateStreamingAndPlayer(g_WorldCameraAngle, 1);
             WorldUpdateGroundEvent();
             WorldCameraUpdateTilt();
-            WmUpdateWorldState();
+            WorldUpdateState();
             if (g_WorldState < WORLD_STATE_LEAVING) {
-                WmDialogUpdate();
+                WorldDialogUpdate();
             }
             WorldBridgesUpdate();
             if ((g_WorldCameraView == VIEW_AIRSHIP && g_WorldBoarding == 0) ||
                 (g_WorldMapId == WORLD_MAP_UNDERWATER && WorldPlayerIsReady())) {
-                WmGetPosFromPcEntity(&position);
-                height = WmGetPcEntityOriginalY();
+                WorldGetPosFromPcEntity(&position);
+                height = WorldGetPcEntityOriginalY();
                 ground = height + 200;
                 g_WorldCanRise = ground < position.vy;
                 if (!g_WorldCanRise && !g_WorldBoarding) {
-                    if (WmIsPcEntityModelInMask(MODEL_SUBMARINE_MASK)) {
-                        WmSetPcEntityY(ground > SEA_LEVEL ? SEA_LEVEL : ground);
-                    } else if (WmGetModelIdFromPcEntity() == MODEL_HIGHWIND || height < OVERWORLD_CEILING) {
-                        WmSetPcEntityY(ground);
+                    if (WorldIsPcEntityModelInMask(MODEL_SUBMARINE_MASK)) {
+                        WorldSetPcEntityY(ground > SEA_LEVEL ? SEA_LEVEL : ground);
+                    } else if (WorldGetModelIdFromPcEntity() == MODEL_HIGHWIND || height < OVERWORLD_CEILING) {
+                        WorldSetPcEntityY(ground);
                     } else {
                         WorldPlayerStepBack();
                     }
                 }
             }
-            WmUpdateSkyboxOverlayVertexes(g_WorldCameraAngle);
+            WorldUpdateSkyboxOverlayVertexes(g_WorldCameraAngle);
             WorldHorizonDraw(g_WorldCameraAngle);
             WorldDrawWaitSign();
-            WmFadeRender();
+            WorldFadeRender();
             if (g_WorldState < WORLD_STATE_LEAVING && g_WorldMapId != WORLD_MAP_SNOW) {
-                WmUiMapUpdate(g_WorldCameraAngle);
+                WorldUiMapUpdate(g_WorldCameraAngle);
             }
             WorldPlayerEnter(0);
             WorldTrackRun();
@@ -458,25 +458,25 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* battle, s32 preloadedTextures) {
             if (g_WorldState >= 0) {
                 WorldDrawActors();
             }
-            WmUpdateEffects();
-            WmUpdateZolom();
+            WorldUpdateEffects();
+            WorldUpdateZolom();
             WorldUpdateLoading();
             if (g_WorldState == WORLD_STATE_RUNNING) {
                 WorldUpdateEncounter();
             }
-            WmRenderAll(g_WorldFrameSteps == 1 ? g_WorldFrameSteps - 1 : g_WorldFrameSteps);
+            WorldRenderAll(g_WorldFrameSteps == 1 ? g_WorldFrameSteps - 1 : g_WorldFrameSteps);
             if ((InputReadPadsRaw() & SOFT_RESET_BUTTONS) == SOFT_RESET_BUTTONS) {
-                WmResetGame();
+                WorldResetGame();
             }
         }
         WorldStartEvent(FUNCTION_END);
-        while (WmScriptIsAnyScriptRuns()) {
-            WmScriptRunAll();
+        while (WorldScriptIsAnyScriptRuns()) {
+            WorldScriptRunAll();
         }
-        WmAbortMapLoadingWrapper();
+        WorldAbortMapLoadingWrapper();
         WorldGetExit(source, entrance, battle);
         if (*source == WORLD_EXIT_BATTLE) {
-            WmAddMutexPriority(LOADS_PARTY);
+            WorldAddMutexPriority(LOADS_PARTY);
             WorldUpdateParty();
         }
         WorldStopSounds();
@@ -484,5 +484,5 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* battle, s32 preloadedTextures) {
         }
         WorldStopDrawing();
     }
-    return WmGetCurrRenderBufferId();
+    return WorldGetCurrRenderBufferId();
 }

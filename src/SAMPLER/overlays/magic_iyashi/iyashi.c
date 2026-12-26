@@ -57,7 +57,7 @@ typedef struct {
 extern MagicHealEffect g_BattleEffectSlots[];
 
 u_long g_MagicTexture[] = {
-#include "magic_iyashi/iyashi_texture.inc"
+#include "magic_iyashi/g_MagicTexture.inc"
 };
 u_long g_MagicSparkleFrames1[44] = {
     8227, 7, 0x10000, 256, 0xFFE0FFE0, 0, 0x7808002C, 0x400040, 0x10000, 256, 0xFFE0FFE0, 64, 0x7808002C, 0x400040,
@@ -73,7 +73,7 @@ u_long g_MagicSparkleFrames2[55] = {
     0x10000, 256, 0xFFF0FFF0, 0x200060, 0x7808002D, 0x200020,
 };
 s32 g_IyashiGlowModel[] = {
-#include "magic_iyashi/iyashi_glow_model.inc"
+#include "magic_iyashi/g_IyashiGlowModel.inc"
 };
 SpriteRenderDesc g_MagicSparkle = {g_MagicSparkleFrames1, {128, 128, 128, 46}, 0, 0};
 SVECTOR g_MagicSparkleRotation = {0, 0, 0, 0};
