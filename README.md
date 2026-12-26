@@ -27,9 +27,10 @@ Nearly all of the game is C. Still assembly in the demos:
 - 18 functions of each demo and the LZSS extractor (`main/lzss.s`): the GTE render loops of battle and field,
   the small helpers next to them, a memory copy, the lookup of a sprite frame in `PREVIEWS`, a run of `nop`s that
   empties the instruction cache. Most were certainly written in assembly: they use instructions the compiler never
-  emits, keep variables among the code, or leave wait slots empty that it would fill. The field model functions
-  may have been C; what we have for them comes close but is not identical. They are modules
-  of their own, the `.s` files next to the C.
+  emits, keep variables among the code, or leave wait slots empty that it would fill. The field model functions began
+  as compiler output and were then changed by hand: between them they have a stack frame of 60 bytes, loads in the
+  delay slots of jumps and a trapping `sub`, which the compiler of the game cannot emit and none of its compiled code
+  has. All of these are modules of their own, the `.s` files next to the C.
 - Sony's assembly in its library, split from the executable at build time. The C files of the library are the ones of
   the releases, `src/retail/main/psxsdk/`. The library of `SAMPLER` is older: some files have parts for
   `VERSION_SAMPLER`, and the files that differ too much are still split from the executable.

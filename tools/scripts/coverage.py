@@ -152,7 +152,8 @@ and neither are discs 2 and 3.
   {len(EXCEPTIONS)}, two in the field module and seven in the submarine battle, see
   [submar-exceptions.md](submar-exceptions.md) and [remaining-workarounds.md](remaining-workarounds.md). The whole
   function counts, also when it is about one instruction.
-- **Game, assembly**: the `.s` files of `src/`, most of which were certainly written in assembly.
+- **Game, assembly**: the `.s` files of `src/`. Most were certainly written in assembly, the field model functions are
+  compiler output that was changed by hand.
 - **C** and **C without exceptions**: the share in the code of the game, C and assembly together. Sony's library is in
   neither part of these fractions.
 - **Sony, C**: functions of the PsyQ library that are compiled from C, see [sdk-sources.md](sdk-sources.md).
