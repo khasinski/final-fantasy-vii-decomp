@@ -48,7 +48,6 @@ typedef struct {
 } Choco0CameraPath;
 
 extern Choco0Data g_BattleEffectSlots[];
-extern SVECTOR g_BattleCameraTarget;
 
 extern Choco0CameraPath g_Choco0CameraEyePath;
 extern Choco0CameraPath g_Choco0CameraTargetPath;

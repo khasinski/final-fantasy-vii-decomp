@@ -14,7 +14,6 @@ extern SVECTOR g_RivaTidalShape4[];
 extern SVECTOR g_RivaTidalShape5[];
 extern SVECTOR g_RivaTidalShape6[];
 extern SVECTOR g_RivaTidalShape7[];
-extern u_long g_MagicTexture[];
 
 SVECTOR* g_MagicTidalShapes[7] = {
     g_RivaTidalShape, g_RivaTidalShape2, g_RivaTidalShape3, g_RivaTidalShape4, g_RivaTidalShape5, g_RivaTidalShape6,

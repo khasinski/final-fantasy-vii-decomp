@@ -317,7 +317,7 @@ static POLY_FT4* BattleCreateStatusDigitsPackets(OT_TYPE** ot, SVECTOR* pos, u8 
     for (i = 0; i < 2; i++) {
         SetPolyFT4(polys[i]);
         polys[i]->tpage = MENU_TPAGE(1);
-        polys[i]->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + 7);
+        polys[i]->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + TEXT_WHITE);
         setRGB0(polys[i], 128, 128, 128);
     }
     RotTrans(pos, (VECTOR*)g_BattleIconMatrix.t, &SCRATCH_S32(2));
@@ -381,9 +381,9 @@ static SPRT* BattleAddPopupSprite(OT_TYPE* ot, s16 x, s32 y, s32 u, u16 v, u16 w
     SetDrawMode(drMode, 1, 0, MENU_TPAGE(0), NULL);
     SetSprt(sprt);
     if (!(flags & DAMAGE_HEAL)) {
-        sprt->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + 7);
+        sprt->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + TEXT_WHITE);
     } else {
-        sprt->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + 4);
+        sprt->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + TEXT_GREEN);
     }
     setRGB0(sprt, 128, 128, 128);
     setUV0(sprt, u, v);

@@ -17,7 +17,6 @@ extern SVECTOR g_AlexPitVertices7[];
 extern SVECTOR g_AlexPitVertices8[];
 extern SVECTOR g_AlexPitVertices9[];
 extern SVECTOR g_AlexPitVertices10[];
-extern SpriteAnim g_MagicSmokeAnim;
 extern s32 g_AlexDebrisModel1[];
 extern s32 g_AlexDebrisModel2[];
 extern s32 g_AlexDebrisModel3[];

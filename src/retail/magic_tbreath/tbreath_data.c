@@ -5,7 +5,6 @@
 #include "../magic/tbreath.h"
 
 extern u8 g_TbreathPage[];
-extern u_long g_MagicTexture[];
 extern s32 g_TbreathBallModel[];
 extern s32 g_TbreathBallModel2[];
 extern s32 g_TbreathBallModel3[];
