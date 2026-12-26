@@ -91,8 +91,7 @@ make lint                                          # rules for names, types and 
 make format FILE=src/...                           # clang-format; without FILE all sources, format-check only lists them
 ```
 
-`make format` leaves the layout of tables alone. Compare the bytes again after it: the line numbers of the sources can
-matter to old gcc.
+`make format` leaves the layout of tables alone. Compare the bytes again after it.
 
 ## Retail Disc 1 comparisons
 
