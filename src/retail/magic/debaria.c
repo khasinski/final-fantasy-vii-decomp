@@ -67,7 +67,7 @@ void MagicDrawBarrier(void) {
 void MagicDrawFlash(void) {
     MagicBarrierEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
-    SVECTOR facing; // unused, like `turn`: left over, MagicDrawGem in sailess.c moves its model by them
+    SVECTOR facing; // unused, like `turn`: left over, MagicDrawDisc in sailess.c moves its model by them
     SVECTOR pos;
     MATRIX matrix;
     MATRIX turn;

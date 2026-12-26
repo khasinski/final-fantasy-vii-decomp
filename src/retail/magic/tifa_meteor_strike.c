@@ -23,7 +23,7 @@ void MagicTifaMeteorStrike(void) {
         spawned->target.target = effect->target;
     }
     if (effect->frame == 9) {
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0x15);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTifaChargePos), SFX_ITEM_THROW);
     } else if (effect->frame == 31) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0x21);
     }
