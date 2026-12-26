@@ -91,12 +91,19 @@ make diff FUNC=SysMemCopy                          # compare one main function, 
 
 ## Retail Disc 1 comparisons
 
+The [coverage and code quality snapshot](docs/coverage.html) compares both demos and all eight retail profiles
+at `cc1fbfc1`. It uses the linked demo maps and verified retail ranges, with a separate figure excluding functions
+that depend on specific register assignments or assembly workarounds in FIELD and SUBMAR.
+
 The [regional report](docs/regions.html#kod) covers `USA`, `JP`, `JP_INT`, `PAL` (English),
 `PAL_FR`, `PAL_DE`, `PAL_ES` and `PAL_ES_REV1`. The maps cover the EXE and all unpacked modules: 311 in the first
 Japanese release, 317 in each of the others (`retail.py extract` prints the number). All game code in them matches,
 as C or as one of the handwritten modules in `configs/retail/assembly.txt`. All C code of Sony's PsyQ library in the
 EXE (`src/retail/main/psxsdk/`, 82 files) also matches; [their origin](docs/sdk-sources.md) is listed. Only Sony's
 handwritten assembly (`2mbyte.obj`, `libgte` GTE routines, `libpress` VLC, `libcard` and BIOS stubs) remains outside C.
+
+The table below is the earlier count from `39609e32`. Its classification of disc assets and initialized data
+differs from the current verifier. Use the snapshot above for comparisons of code coverage.
 
 | Version | Game C | SDK C | Game ASM | Sony ASM | Data in C | Disc assets |
 |---|---:|---:|---:|---:|---:|---:|

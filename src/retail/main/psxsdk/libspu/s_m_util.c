@@ -1,12 +1,15 @@
 //! PSYQ=3.5
+//! SAMPLER: PSYQ=3.3
 #include "libspu_private.h"
 
 int _SpuIsInAllocateArea(unsigned addr) {
     int i;
 
+#ifndef VERSION_SAMPLER
     if (_spu_memList == NULL) {
         return 0;
     }
+#endif
     for (i = 0;; i++) {
         if (_spu_memList[i].addr & 0x80000000) {
             continue;
@@ -28,9 +31,11 @@ int _SpuIsInAllocateArea_(unsigned addr) {
     int i;
 
     addr <<= _spu_mem_mode_plus;
+#ifndef VERSION_SAMPLER
     if (_spu_memList == NULL) {
         return 0;
     }
+#endif
     for (i = 0;; i++) {
         if (_spu_memList[i].addr & 0x80000000) {
             continue;

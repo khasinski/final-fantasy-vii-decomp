@@ -78226,6 +78226,70 @@
         "symbols": {}
       }
     ],
+    "src/retail/main/psxsdk/libgte/cstbl.c": [
+      {
+        "section": ".data",
+        "address": "0x8004bc0c",
+        "objects": [
+          [
+            0,
+            16384
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libgte/sqrt.c": [
+      {
+        "section": ".data",
+        "address": "0x8004b5dc",
+        "objects": [
+          [
+            0,
+            384
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libgte/isqrt.c": [
+      {
+        "section": ".data",
+        "address": "0x8004b770",
+        "objects": [
+          [
+            0,
+            384
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libgte/matrix_stack.c": [
+      {
+        "section": ".data",
+        "address": "0x8004b8fc",
+        "objects": [
+          [
+            0,
+            12
+          ],
+          [
+            12,
+            4
+          ],
+          [
+            16,
+            640
+          ],
+          [
+            656,
+            128
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
     "src/retail/main/psxsdk/libgte/geo_00.c": [
       {
         "section": ".data",
@@ -79139,6 +79203,31 @@
           [
             320,
             4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libpress/table.c": [
+      {
+        "section": ".data",
+        "address": "0x80051b08",
+        "objects": [
+          [
+            0,
+            1024
+          ],
+          [
+            1024,
+            1024
+          ],
+          [
+            2048,
+            65536
+          ],
+          [
+            67584,
+            2048
           ]
         ],
         "symbols": {}

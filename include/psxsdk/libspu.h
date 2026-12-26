@@ -119,6 +119,7 @@ typedef struct {
     long feedback;      // Feedback    (ECHO only)
 } SpuReverbAttr;
 
+extern void SpuQuit(void);
 extern long SpuSetTransferMode(long mode);
 extern unsigned long SpuSetTransferStartAddr(unsigned long addr);
 extern unsigned long SpuWrite(unsigned char* addr, unsigned long size);

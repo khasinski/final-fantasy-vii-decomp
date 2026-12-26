@@ -67,19 +67,60 @@ Paths are below `src/retail/main/psxsdk/`. Assembly of Sony, not in C: the calls
 Every streaming object of `libcd` (`CDROM.OBJ`, `C_002.OBJ` to `C_015.OBJ`) has its own copy of the four pointers to the
 registers of the drive, used or not; `cd_registers.h` defines them.
 
-Two tables are not in C and are not listed as matched: the one that the variable length decoder of `libpress` reads
-(`TABLE.OBJ`, 69,632 bytes) and the ones that the assembly of `libgte` reads (`CSTBL.OBJ`, 16,384 bytes, and smaller
-ones, 1,602 bytes).
+## Tables used by assembly
+
+The following data were reconstructed here from the demo executables and the instructions that read them.
+Both demos and all eight retail profiles have the same five blocks. Only the data are counted here.
+
+| Source under `src/retail/main/psxsdk/` | Bytes | Contents |
+|---|---:|---|
+| `libpress/table.c` | 69,632 | Two DC tables and two AC tables used by `DecDCTvlc` |
+| `libgte/cstbl.c` | 16,384 | 4,096 pairs of signed sine and cosine samples |
+| `libgte/sqrt.c` | 384 | Square roots for mantissas 64 through 255 |
+| `libgte/isqrt.c` | 384 | Inverse square roots for the same mantissas |
+| `libgte/matrix_stack.c` | 784 | Save area, stack offset, 20 matrices and diagnostics |
+| **Total per executable** | **87,568** | |
+
+The video decoder looks up an eight-bit prefix for DC and a thirteen-bit prefix for AC. An AC entry holds the
+total number of bits consumed and up to three run/level pairs. The first 32 entries have no result. For those
+prefixes the decoder drops eight zero bits and indexes a second table with nine bits. The escape marker
+(`0x7C1F`) and end of block (`0xFE00`) end a group even when more bits are available.
+
+In `CSTBL.OBJ` the cosine column is a reversed copy of the 1,024 sine samples in the first quadrant.
+The next three quadrants exchange the columns and change signs. The boundary pair occurs twice. Evaluating
+sine and cosine separately at all 4,096 angles would change 3,888 of the 8,192 halfwords.
+
+The first 656 bytes of the matrix block are zero on disk. The addresses in `configs/retail/data.txt` follow
+`PushMatrix` and `PopMatrix`. Both routines save the return address at byte 0, read the stack offset at byte 12,
+and index matrices from byte 16. The limit is `0x280` bytes. Their error paths point to bytes 656 and 705.
+In the USA executable the block begins at `0x8004B988` and the routines at `0x8003AE38` and `0x8003AED8`.
 
 ## The demos
 
 `PREVIEWS` and `SAMPLER` link the same files; `configs/<VERSION>/main.yaml` lists them.
 
 - `PREVIEWS` has the library of the releases: every C file above that it contains matches without a change.
+  It also links `src/PREVIEWS/main/psxsdk/libspu/s_quit.c`, recovered from the demo. `SpuQuit` clears the
+  transfer and IRQ callbacks and unregisters the DMA callback. The executable calls `CloseEvent` before
+  `DisableEvent` on the same handle.
 - `SAMPLER` has an older one. The version string in its `intr.c` is `1.71 1995/08/29`; the other demo and the releases
   have `1.73 1995/11/10`. Real differences are under `VERSION_SAMPLER` in `intr.c`, `pad.c`, `cdread.c`, `s_sav.c`,
-  `s_sca.c`, `s_srmp.c` and `libspu_private.h`. `SPU.OBJ`, `S_INI.OBJ`, `SPRINTF.OBJ`, `COUNTER.OBJ` and some other
-  parts of `libspu` differ more and are still split from the executable.
+  `s_sca.c`, `s_srmp.c`, `s_ini.c`, `s_m_util.c`, `s_sk.c`, `s_stsa.c`, `spu.c`, `libspu_private.h` and
+  `libapi/counter.c`. The shared counter file supplies `GetRCnt`, the pointers to the interrupt controller
+  and root counters, and the four interrupt masks. The other four counter routines still come from the executable.
+- In `SAMPLER` the entire `SPU.OBJ` text at `0x80024208..0x80025577` and its data and strings build from
+  `spu.c`. The delay loops are inline. Cold initialization passes a 32-byte record to a separate voice setup
+  routine. It has a different layout and mask from the public `SpuVoiceAttr`. The names `_spu_stopTransfer`
+  and `_spu_initVoices` describe the observed behavior. The names of those two entry points are unconfirmed.
+  In `s_ini.c` the 24 center notes precede the key and event state. The word at `0x800385C0` has no known use.
+- `src/SAMPLER/main/psxsdk/libspu/s_sva.c` was recovered from the demo. The public entry point sets up
+  voices 0 through 23. The internal entry accepts a range and can skip the final register delay.
+  With a zero mask the driver also applies the volume and envelope modes.
+- `src/SAMPLER/main/psxsdk/libspu/s_n2p.c` was recovered from the demo. All 193 entries of the pitch table
+  at `0x8003837C` match `floor(4096 * 2^(i / 192))`. The last entry is the octave endpoint.
+  The reverse conversion in `s_p2n.c` uses linear interpolation within each octave.
+- `src/SAMPLER/main/psxsdk/libspu/s_it.c` was recovered from the demo. This version of `SpuIsTransferCompleted`
+  polls the DMA event in wait mode and records completion in `_spu_inTransfer`.
 - `src/SAMPLER/main/psxsdk/libgte/matrix.c` (`EigenMatrix`, `MatrixNormal_2` and others) is compiled C, not assembly
   written as C: it has no inline assembly and cc1 2.6.3 gives its bytes from plain loops and structures. Only this demo
   links it, so it has no counterpart in `src/retail`.

@@ -1,7 +1,22 @@
 //! PSYQ=3.5
+//! SAMPLER: PSYQ=3.3
 #include "libspu_private.h"
 
 void SpuSetKey(long on_off, u_long voice_bit) {
+#ifdef VERSION_SAMPLER
+    switch (on_off) {
+    case SPU_ON:
+        SPUW(key_on[0], voice_bit);
+        SPUW(key_on[1], (voice_bit >> 16) & 0xFF);
+        _spu_keystat |= voice_bit;
+        break;
+    case SPU_OFF:
+        SPUW(key_off[0], voice_bit);
+        SPUW(key_off[1], (voice_bit >> 16) & 0xFF);
+        _spu_keystat &= ~voice_bit;
+        break;
+    }
+#else
     u_short lo_bits;
     u_short hi_bits;
 
@@ -47,4 +62,5 @@ void SpuSetKey(long on_off, u_long voice_bit) {
         }
         break;
     }
+#endif
 }
