@@ -16,6 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TABLE = re.compile(r"[^\s#/].*?=\s*(?=\{)")
+# In a function, of several lines.
+LOCAL_TABLE = re.compile(r"\s+[A-Za-z_][^=(]*=\s*\{[^}]*$")
 MACRO_LIST = re.compile(r"[A-Z]\w*\([^;]*\);.*;$")
 # The head of a function with the types of its parameters below it, as in old C.
 OLD_HEAD = re.compile(r"[A-Za-z_][\w* ]*\([\w, ]+\)$")
@@ -35,7 +37,7 @@ def kept_lines(lines):
         if macro or macro_start:
             kept.add(number)
             macro = line.endswith("\\")
-        elif depth or TABLE.match(code):
+        elif depth or TABLE.match(code) or LOCAL_TABLE.match(code.rstrip()):
             kept.update(range(start if line.startswith("}") and not depth else number, number + 1))
             entries = code if depth else TABLE.sub("", code, count=1)
             depth += entries.count("{") - entries.count("}")

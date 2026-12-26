@@ -19,6 +19,10 @@ void F(void) {
 }"""
         self.assertEqual(ranges(text.split("\n")), [[1, 1], [9, 11]])
 
+    def test_a_table_in_a_function(self):
+        text = ["void F(void) {", "    s16 a[] = {1, 2};", "    s16 b[] = {", "        1, 2,", "        3, 4,", "    };", "}"]
+        self.assertEqual(ranges(text), [[1, 2], [7, 7]])
+
     def test_a_table_of_an_unnamed_struct(self):
         self.assertEqual(ranges(["static struct {", "    s32 a;", "} s_A = {", "    1,", "};", "u8 g_B;"]), [[6, 6]])
 
