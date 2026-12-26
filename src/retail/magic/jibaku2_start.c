@@ -60,7 +60,7 @@ void MagicUpdateAttack(void) {
                 SetTransMatrix(&matrix);
                 RotTransSV(&offset, &child->velocity, &flag);
             }
-            BattlePlaySoundAtActor(0x98, effect->caster, 0);
+            BattlePlaySoundAtActor(SFX_DETONANTE_ECHO, effect->caster, 0);
         }
         if (effect->frame >= EXPLODE_FRAME && effect->frame < SHOCKWAVES_END && effect->frame % 4 == 0) {
             step = (effect->frame - EXPLODE_FRAME) >> 2; // a turn has three

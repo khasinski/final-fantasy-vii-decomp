@@ -46,7 +46,7 @@ void MagicDrawDebris(void) {
         debris->velocity.vz = ((debris->velocity.vz * 31) >> 5) + debris->acceleration.vz;
         t = MagicEaseCamera((debris->frame << 12) / 30, -0x2E0);
         debris->tumble->rotation.vx += (t * 786) >> 12;
-        debris->tumble->rotation.vy += 0;
+        debris->tumble->rotation.vy += 0; // no-op in the original; kept for the matching load/store
         debris->tumble->rotation.vz += (t * 37) >> 12;
         debris->frame++;
     }
@@ -60,7 +60,7 @@ void MagicSpawnDebris(void) {
     s32 i;
 
     if (!g_BattlePaused) {
-        for (i = 0; i < 1; i++) {
+        for (i = 0; i < 1; i++) { // single-iteration loop in the original; kept for matching codegen
             debris = (Vahamut2Debris*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawDebris)];
             debris->shape = rand() % 3;
             debris->pos.vx = rand() % 6000 - 3000;

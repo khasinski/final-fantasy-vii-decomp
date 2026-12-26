@@ -98,7 +98,7 @@ void MagicUpdateFade(void) {
         g_BattleStageTint.color.b = 255;
         g_BattleStageTint.level = -level;
     }
-    if (!g_BattlePaused) {
+    if (!g_BattlePaused) { // redundant after the early return above; kept to match the original check
         effect->frame++;
     }
 }
