@@ -1815,6 +1815,7 @@ s32 SysMenuShow(u8* tutorial) {
         TutorialInit(tutorial);
         g_TutorialActive = 1;
     }
+    // one bit per menu; the one tested here is in the low byte
     i = Savemap.memory_bank_1[BANK1_MENU_VISIBLE_LO];
     i |= Savemap.memory_bank_1[BANK1_MENU_VISIBLE_HI] << 8;
     if (i & (1 << (YAMA_EQIPMENU_MATERIA - 1))) {
