@@ -77,13 +77,13 @@ static void BattleLoadGameOverMusic(void);
 static void BattlePlayLoadedMusic(void);
 
 SVECTOR g_BattleOrigin = {0, 0, 0, 0};
-VECTOR g_BattleCameraUp = {0, -4096, 0, 0};
-VECTOR g_BattleWorldScale = {4096, 4096, 4096, 0};
+VECTOR g_BattleCameraUp = {0, -FP12_ONE, 0, 0};
+VECTOR g_BattleWorldScale = {FP12_ONE, FP12_ONE, FP12_ONE, 0};
 MATRIX g_BattleIconMatrix = {
     {
-        {4096},
-        {0, 4096},
-        {0, 0, 4096},
+        {FP12_ONE},
+        {0, FP12_ONE},
+        {0, 0, FP12_ONE},
     },
     {0},
 };
@@ -987,7 +987,6 @@ void BattlePlayerInitModelWithSettings(u8 actorArg) {
     BattleModelSettings* settings;
     s32 i;
     s32 index;
-    u16 height;
 
     actor = actorArg;
     if (g_BattleData.actors[actor].charId != -1) {

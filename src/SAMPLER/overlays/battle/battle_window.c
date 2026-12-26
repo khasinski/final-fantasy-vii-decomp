@@ -598,4 +598,5 @@ void BattleMenuDrawManipulate(OT_TYPE* ot) {
     BattleMenuSetListClip(ot, WIDGET_MANIPULATE);
 }
 
+// unused
 static void BattleMenuDrawNoop(void) {}
