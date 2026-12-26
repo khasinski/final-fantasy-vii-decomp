@@ -45,7 +45,7 @@ void MagicDrawStar(void) {
     } else if (frame >= HIT_FRAME) {
         SCRATCH_MODEL->color -= (frame - HIT_FRAME) * 7;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(model, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= STAR_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -83,7 +83,7 @@ void MagicDrawSpark(void) {
     BattleSetMatrixPosition(&effect->pos, -(effect->radiusStep >> 4), &g_MagicSparkMatrix);
     SetRotMatrix(&g_MagicSparkMatrix);
     SetTransMatrix(&g_MagicSparkMatrix);
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= 7) {
             effect->startFrame = EFFECT_DONE;

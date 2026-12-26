@@ -58,7 +58,7 @@ void MagicDrawTuponSpiral(void) {
     SetRotMatrix(&g_MagicSpiralWork->matrix);
     SetTransMatrix(&g_MagicSpiralWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicSpiralModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicSpiralModel, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vy += effect->velocity.vy;

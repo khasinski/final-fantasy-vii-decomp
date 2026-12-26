@@ -83,7 +83,7 @@ static void SennkokuDoubleBufferFlip(void) {
     u8* buf;
 
     buf = g_SennkokuPrimBuffer[1];
-    if (g_dbIndex == 0) {
+    if (g_DbIndex == 0) {
         buf = g_SennkokuPrimBuffer[0];
     }
     g_SennkokuBufferPtr = buf;
@@ -197,7 +197,7 @@ static void SennkokuRouletteSpinTick(void) {
     setlen(prim, 9);
     *(u32*)&prim->r0 = 0x808080;
     prim->code = 0x2E; // POLY_FT4, semi-transparent
-    addPrim(&g_cDb->ot[3], prim);
+    addPrim(&g_CurrentDb->ot[3], prim);
     prim++;
     g_BattlePrim = prim;
 

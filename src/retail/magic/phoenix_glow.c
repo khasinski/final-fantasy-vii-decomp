@@ -20,7 +20,7 @@ void MagicDrawRainbowRing(void) {
         return;
     }
     MagicSetSpriteMatrix(&effect->pos, effect->frame * 768 / 15 + 2048, -1000);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRainbowRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRainbowRing, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }

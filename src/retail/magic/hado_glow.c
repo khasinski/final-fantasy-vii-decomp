@@ -21,7 +21,7 @@ void MagicDrawGlow(void) {
 
     BattleSetBillboardMatrix(&effect->pos, scale, GLOW_DEPTH);
     g_MagicGlow.frameIndex = effect->frame % 2;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == GLOW_FRAMES) {
             effect->startFrame = EFFECT_DONE;

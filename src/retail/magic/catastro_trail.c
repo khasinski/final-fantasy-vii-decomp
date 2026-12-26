@@ -18,7 +18,7 @@ void MagicDrawPuff(void) {
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicPuff.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         // The frames of the smoke; the animation of the puff has as many.

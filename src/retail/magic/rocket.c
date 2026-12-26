@@ -54,10 +54,10 @@ void MagicDrawMissile(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMissile, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMissile, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicFlame.frameIndex = effect->frame % 3;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlame, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlame, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         puff = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
         puff->pos.vx = effect->pos.vx;

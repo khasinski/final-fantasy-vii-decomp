@@ -92,8 +92,8 @@ void MagicUpdateHalves(void) {
             g_MagicHalfSpeed = (g_MagicHalfSpeed * 0xFF0) >> 12;
             MagicMoveHalf(g_MagicUpperOffset, g_MagicCutSlope, g_MagicHalvesFrame, 0);
             MagicMoveHalf(g_MagicLowerOffset, g_MagicCutSlope, g_MagicHalvesFrame, 1);
-            AddPrim(&g_cDb->ot[effect->pos.vz >> 2], &g_MagicHalves[g_MagicHalvesFrame][0]);
-            AddPrim(&g_cDb->ot[effect->pos.vz >> 2], &g_MagicHalves[g_MagicHalvesFrame][1]);
+            AddPrim(&g_CurrentDb->ot[effect->pos.vz >> 2], &g_MagicHalves[g_MagicHalvesFrame][0]);
+            AddPrim(&g_CurrentDb->ot[effect->pos.vz >> 2], &g_MagicHalves[g_MagicHalvesFrame][1]);
             g_MagicHalvesFrame ^= 1;
         } else {
             frame -= 6;
@@ -104,8 +104,8 @@ void MagicUpdateHalves(void) {
                 g_MagicHalfColor -= g_MagicHalfFade;
                 MagicMoveHalf(g_MagicUpperOffset, g_MagicCutSlope, g_MagicHalvesFrame, 0);
                 MagicMoveHalf(g_MagicLowerOffset, g_MagicCutSlope, g_MagicHalvesFrame, 1);
-                AddPrim(&g_cDb->ot[effect->pos.vz >> 2], &g_MagicHalves[g_MagicHalvesFrame][0]);
-                AddPrim(&g_cDb->ot[effect->pos.vz >> 2], &g_MagicHalves[g_MagicHalvesFrame][1]);
+                AddPrim(&g_CurrentDb->ot[effect->pos.vz >> 2], &g_MagicHalves[g_MagicHalvesFrame][0]);
+                AddPrim(&g_CurrentDb->ot[effect->pos.vz >> 2], &g_MagicHalves[g_MagicHalvesFrame][1]);
                 g_MagicHalvesFrame ^= 1;
             } else {
                 effect->startFrame = EFFECT_DONE;

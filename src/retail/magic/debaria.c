@@ -35,7 +35,7 @@ void MagicDrawBarrier(void) {
     SetFarColor(0, 0, 0);
     SHARD_WORK->model = g_MagicBarrierModel;
     SHARD_WORK->otLen = 12;
-    SHARD_WORK->ot = g_cDb->ot;
+    SHARD_WORK->ot = g_CurrentDb->ot;
     SHARD_WORK->prim = g_MagicPrimBuffer;
     SHARD_WORK->barrier = effect->barrier;
     rotation.vx = 0;
@@ -99,7 +99,7 @@ void MagicDrawFlash(void) {
     }
     BattleSetBillboardMatrix(&pos, size, 0);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicFlashModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= FLASH_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }

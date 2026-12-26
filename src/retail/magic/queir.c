@@ -59,11 +59,11 @@ void MagicDrawBreakingGround(void) {
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
         SET_MODEL_DESC(SCRATCH_MODEL, g_MagicGroundModel, 0, 0x80, 0, 0);
-        g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     } else {
         GROUND_WORK->model = g_MagicGroundModel;
         GROUND_WORK->otLen = 12;
-        GROUND_WORK->ot = g_cDb->ot;
+        GROUND_WORK->ot = g_CurrentDb->ot;
         GROUND_WORK->prim = g_MagicPrimBuffer;
         GROUND_WORK->view = g_BattleWorldView.m;
         GROUND_WORK->pos = effect->pos;
@@ -122,7 +122,7 @@ void MagicDrawGround(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicGroundModel, 0, 0x80, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 24) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -185,7 +185,7 @@ void MagicDrawFlash(void) {
     PRIM_HALF(poly->u1) = UV(128, 128);
     PRIM_HALF(poly->u2) = UV(0, 255);
     PRIM_HALF(poly->u3) = UV(128, 255);
-    addPrim(&g_cDb->ot[otz >> 2], poly);
+    addPrim(&g_CurrentDb->ot[otz >> 2], poly);
     g_MagicPrimBuffer = poly + 1;
     if (effect->frame >= 3) {
         effect->startFrame = EFFECT_DONE;
@@ -235,7 +235,7 @@ void MagicDrawRays(void) {
         }
         desc->color = bright - level;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->step + 8) {
         effect->startFrame = EFFECT_DONE;
     }

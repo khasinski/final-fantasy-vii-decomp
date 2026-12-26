@@ -32,7 +32,7 @@ void MagicDrawIcicle(void) {
     SetTransMatrix(&matrix);
     g_MagicIcicle.model = g_MagicIcicleModels[effect->picture];
     g_MagicIcicle.color = effect->frame <= ICICLE_FRAMES - 9 ? 0x80 : (ICICLE_FRAMES - effect->frame) << 4;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicIcicle, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicIcicle, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->pos.vy < 100) {
             effect->velocity.vy += 50;
@@ -60,7 +60,7 @@ void MagicDrawBurst(void) {
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
     g_MagicBurst.color = effect->frame * (0x1000 / BURST_FRAMES);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == BURST_FRAMES) {
             effect->startFrame = EFFECT_DONE;

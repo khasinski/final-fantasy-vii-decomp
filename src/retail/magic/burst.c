@@ -31,7 +31,7 @@ void MagicDrawBurst(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicBurstModel.color = effect->frame * 256;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurstModel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurstModel, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused && ++effect->frame == MAGIC_LIFETIME) {
         effect->startFrame = EFFECT_DONE;
     }

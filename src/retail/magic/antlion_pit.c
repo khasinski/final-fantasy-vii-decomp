@@ -134,7 +134,7 @@ void MagicDrawPit(MATRIX* view) {
                 PRIM_WORD(g_MagicPitMesh->colors[ring]);
             PRIM_WORD(quad->groundPrims[g_MagicPitBuffer].r2) = PRIM_WORD(quad->groundPrims[g_MagicPitBuffer].r3) =
                 PRIM_WORD(g_MagicPitMesh->colors[ring + 1]);
-            AddPrim(&g_cDb->otShadow, &quad->groundPrims[g_MagicPitBuffer]);
+            AddPrim(&g_CurrentDb->otShadow, &quad->groundPrims[g_MagicPitBuffer]);
         }
     }
     g_MagicPitBuffer ^= 1;

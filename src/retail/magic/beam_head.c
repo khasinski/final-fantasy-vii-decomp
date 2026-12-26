@@ -44,15 +44,15 @@ void MagicDrawBeamHead(void) {
     SetTransMatrix(&view);
     g_MagicHead.color = g_MagicHeadLevel << 4;
     g_MagicHead.model = g_MagicHeadModel1;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHead, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHead, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicHead.model = g_MagicHeadModel2;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHead, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHead, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicHead.model = g_MagicHeadModel3;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHead, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHead, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&g_MagicHeadPos, 0x3000, 0);
     g_MagicHeadGlow.color.r = g_MagicHeadGlow.color.g = g_MagicHeadGlow.color.b = g_MagicHeadLevel * 20;
     g_MagicHeadGlow.frameIndex = effect->frame % 2;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHeadGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHeadGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame >= HEAD_FADE_START) {
             g_MagicHeadLevel--;

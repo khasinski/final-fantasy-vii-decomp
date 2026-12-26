@@ -39,7 +39,7 @@ static void MagicDrawSprite(void) {
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicSprite.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSprite, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSprite, g_CurrentDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
         if (++effect->frame >= FRAME_COUNT(g_MagicSpriteFrames)) {
             effect->startFrame = EFFECT_DONE;

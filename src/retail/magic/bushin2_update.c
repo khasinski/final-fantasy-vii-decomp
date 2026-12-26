@@ -49,7 +49,7 @@ void MagicDrawBurst(void) {
     BattleSetBillboardMatrix(&pos, effect->scale, 200);
     SetFarColor(0, 0, 0);
     g_MagicBurst.color = g_MagicBurstFade;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (g_BattlePaused) {
         return;
     }

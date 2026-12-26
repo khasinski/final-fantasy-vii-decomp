@@ -43,8 +43,8 @@ static void MagicDrawOrb(void) {
     depth = BattleSetBillboardMatrix(&effect->pos, 0x800, 0)->t[2];
     if (depth > 0) {
         // Takes the content of the bucket for its address, a bug of the original.
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], 0x20);
-        g_BattlePrim = BattleSpriteAnimAdd(&g_MagicOrb, g_cDb->ot, 12, g_BattlePrim);
+        BattleAddDrawModePrim((u_long*)g_CurrentDb->ot[depth >> 4], 0x20);
+        g_BattlePrim = BattleSpriteAnimAdd(&g_MagicOrb, g_CurrentDb->ot, 12, g_BattlePrim);
     }
     if (g_BattlePaused == 0) {
         effect->frame += STEPS_PER_FRAME;
@@ -62,8 +62,8 @@ static void MagicDrawSphere(void) {
     depth = BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 4))->t[2];
     if (depth > 0) {
         // Takes the content of the bucket for its address, a bug of the original.
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], 0x20);
-        g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSphere, g_cDb->ot, 12, g_BattlePrim);
+        BattleAddDrawModePrim((u_long*)g_CurrentDb->ot[depth >> 4], 0x20);
+        g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSphere, g_CurrentDb->ot, 12, g_BattlePrim);
     }
     if (g_BattlePaused == 0) {
         effect->scale += effect->scaleStep;
@@ -81,7 +81,7 @@ static void MagicDrawLightning(void) {
 
     g_MagicLightning.frameIndex = effect->frame % LIGHTNING_FRAME_COUNT;
     BattleSetBillboardMatrix(&effect->pos, 0x1000, -200);
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicLightning, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicLightning, g_CurrentDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
         effect->frame++;
         if (effect->frame >= HIT_LIFETIME) {

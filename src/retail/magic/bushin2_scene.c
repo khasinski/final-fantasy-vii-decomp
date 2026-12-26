@@ -49,7 +49,7 @@ void MagicDrawDrop(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStreakModel, g_cDb->otStage, 1, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStreakModel, g_CurrentDb->otStage, 1, g_MagicPrimBuffer);
 #ifndef RETAIL_JP
     SetGeomOffset(offsetX, offsetY);
 #endif
@@ -78,11 +78,11 @@ void MagicDrawTunnel(void) {
     rotation.vz = -effect->frame * 0x20;
     MagicSetSceneMatrix(&effect->pos, &rotation, 0x4000);
     g_MagicTunnel.color.r = g_MagicTunnel.color.g = g_MagicTunnel.color.b = g_MagicTunnelLevel * 8;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicTunnel, g_cDb->otStage, 1, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicTunnel, g_CurrentDb->otStage, 1, g_MagicPrimBuffer);
     rotation.vz = effect->frame * 0x20;
     MagicSetSceneMatrix(&effect->pos, &rotation, 0x3000);
     g_MagicTunnel.color.r = g_MagicTunnel.color.g = g_MagicTunnel.color.b = g_MagicTunnelLevel * 8;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicTunnel, g_cDb->otStage, 1, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicTunnel, g_CurrentDb->otStage, 1, g_MagicPrimBuffer);
     if (g_BattlePaused) {
         return;
     }
@@ -123,7 +123,7 @@ void MagicDrawOrb(void) {
     pos.vy -= 700;
     BattleSetBillboardMatrix(&pos, effect->scale, 200);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicOrb, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (g_BattlePaused) {
         return;
     }

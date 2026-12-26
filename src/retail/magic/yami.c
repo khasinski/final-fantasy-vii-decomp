@@ -54,7 +54,7 @@ void MagicDrawMissile(void) {
     }
     g_MagicMissile.model = g_MagicMissileModels[index];
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMissile, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMissile, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
 
     rotation.vy = effect->angle;
     rotation.vx = rotation.vz = 0;
@@ -69,7 +69,7 @@ void MagicDrawMissile(void) {
     RotTransSV(&pos, &pos, &flag);
     BattleSetBillboardMatrix(&pos, 0x2000, 0);
     g_MagicFlame.frameIndex = effect->frame % g_MagicFlameFrameCount;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlame, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlame, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
 
     if (effect->frame >= LAUNCH_FRAMES) {
         spot.vx = pos.vx;
@@ -80,7 +80,7 @@ void MagicDrawMissile(void) {
         for (i = 0; i < EXHAUST_PUFFS; i++) {
             BattleSetBillboardMatrix(&spot, 0x2000, 0);
             g_MagicExhaust.frameIndex = i >> 1;
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicExhaust, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicExhaust, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
             spot.vx += step.vx;
             spot.vz += step.vz;
         }
@@ -98,7 +98,7 @@ void MagicDrawMissile(void) {
             otz = RotTransPers(&spot, (s32*)&spark->x0, &p, &flag);
             if (otz > 0) {
                 setRGB0(spark, 0x80, 0x40, 0x20);
-                AddPrim(&g_cDb->ot[otz >> 2], spark);
+                AddPrim(&g_CurrentDb->ot[otz >> 2], spark);
                 g_MagicPrimBuffer = spark + 1;
             }
         }

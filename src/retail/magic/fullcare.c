@@ -79,7 +79,7 @@ void MagicDrawRing(void) {
     SetRotMatrix(g_MagicRingWork);
     SetTransMatrix(g_MagicRingWork);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -115,7 +115,7 @@ void MagicUpdateRisingSpark(MagicParticle* spark) {
         return;
     }
     BattleSetBillboardMatrix(&spark->pos, spark->size, 0);
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicRisingSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicRisingSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         spark->frame++;
         spark->pos.vy += spark->angles.vy;
@@ -172,7 +172,7 @@ void MagicUpdateCirclingSpark(MagicParticle* spark) {
     g_MagicSparkWork->vector.vy += spark->pos.vy;
     g_MagicSparkWork->vector.vz += spark->pos.vz;
     BattleSetBillboardMatrix(&g_MagicSparkWork->vector, spark->size, 0);
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicCirclingSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicCirclingSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         spark->frame++;
         spark->pos.vy += spark->speed;
@@ -240,7 +240,7 @@ void MagicDrawPillar(void) {
     SetRotMatrix(g_MagicPillarWork);
     SetTransMatrix(g_MagicPillarWork);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         BattleEnqueueLoadImage(&g_MagicPalette, g_MagicPalettes[effect->frame & (COLORS - 1)]);

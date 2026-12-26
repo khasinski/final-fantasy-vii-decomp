@@ -43,11 +43,11 @@ void MagicDrawWhirl(void) {
     g_MagicWhirl.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicWhirl.model = g_MagicWhirlModel;
     g_MagicWhirl.color = g_MagicWhirlLevel << 3;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWhirl, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWhirl, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicWhirl.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicWhirl.model = g_MagicWhirlGlowModel;
     g_MagicWhirl.color = 0x1000 - g_MagicWhirlLevel * 512;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWhirl, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWhirl, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
 
     rotation.vy = -effect->frame * 64;
     rotation.vx = rotation.vz = 0;
@@ -63,7 +63,7 @@ void MagicDrawWhirl(void) {
     g_MagicWhirl.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicWhirl.model = g_MagicWhirlModel;
     g_MagicWhirl.color = g_MagicWhirlLevel << 3;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWhirl, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWhirl, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 22) {
             radius = effect->frame * 80;

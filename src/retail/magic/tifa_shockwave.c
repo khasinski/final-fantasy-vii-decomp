@@ -58,7 +58,7 @@ void MagicDrawShockwave(void) {
         SCRATCH_MODEL->color = FADE_PROGRESS(effect, 0x1000);
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -84,7 +84,7 @@ void MagicDrawShockwaveDamped(void) {
         SCRATCH_MODEL->color = FADE_PROGRESS(effect, 0x1000);
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;
     }

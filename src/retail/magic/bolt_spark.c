@@ -15,7 +15,7 @@ void MagicDrawBoltSpark(void) {
 
     g_MagicBoltSpark.frameIndex = effect->frame >> 8;
     BattleSetBillboardMatrix(&effect->pos, SPARK_SCALE, 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBoltSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBoltSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame += 256;
         if (effect->frame >> 8 >= g_MagicBoltSparkFrames) {

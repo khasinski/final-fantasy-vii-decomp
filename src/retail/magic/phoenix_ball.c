@@ -12,7 +12,7 @@ void MagicDrawBall(void) {
     s32 rate;
 
     MagicSetSpriteMatrix(&effect->pos, 0x400, 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         for (rate = WITH_FRACTION(192, effect->frame); rate >= ONE_PIECE; rate -= ONE_PIECE) {
             spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];

@@ -14,7 +14,7 @@ void MagicDrawSparkle(void) {
 
     g_MagicSparkle.u = g_MagicSparkleColumns[effect->frame];
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSparkle, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSparkle, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= SPARKLE_FRAMES) {
             effect->startFrame = EFFECT_DONE;

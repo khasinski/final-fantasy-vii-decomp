@@ -63,7 +63,7 @@ void MagicDrawBarrier(void) {
     }
     PLACE_WALL();
     g_MagicBarrier.color = fade;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBarrier, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBarrier, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= 32) {
             effect->startFrame = EFFECT_DONE;
@@ -93,7 +93,7 @@ void MagicDrawEcho(void) {
     }
     PLACE_WALL();
     g_MagicEcho.color = fade;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicEcho, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicEcho, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= 16) {
             effect->startFrame = EFFECT_DONE;

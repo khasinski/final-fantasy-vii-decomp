@@ -58,11 +58,11 @@ void MagicDrawDome(void) {
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFire, g_cDb->ot, 12, g_MagicPrimBuffer);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFireShade, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFire, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFireShade, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     ScaleMatrix(matrix, &g_MagicGroundGlowScale);
     SetRotMatrix(matrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicGroundGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicGroundGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->velocity.vy -= 0x40;
@@ -92,7 +92,7 @@ void MagicDrawBlastWave(void) {
     CompMatrix(&g_BattleWorldView.m, &g_MagicBlastWaveMatrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlastWave, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlastWave, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -129,7 +129,7 @@ void MagicDrawSplinter(void) {
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     g_MagicSplinter.frameIndex = effect->startFrame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSplinter, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSplinter, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vx += effect->velocity.vx;
@@ -187,7 +187,7 @@ void MagicDrawSmoke(void) {
     SMOKE_POS->vz = effect->pos.vz + ((effect->velocity.vz * g_MagicDomeScale) >> 12);
     BattleSetBillboardMatrix(SMOKE_POS, effect->scale, 0);
     g_MagicSmoke.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= g_MagicSmokeFrames[0]) {
             effect->startFrame = EFFECT_DONE;
@@ -232,7 +232,7 @@ void MagicDrawShockwave(void) {
     SetRotMatrix(SCRATCH_MATRIX);
     SetTransMatrix(SCRATCH_MATRIX);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShockwave, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShockwave, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= SHOCKWAVE_FRAMES) {
             effect->startFrame = EFFECT_DONE;

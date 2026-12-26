@@ -46,7 +46,7 @@ void MagicDrawShard(void) {
     SetTransMatrix(&view);
     g_MagicShardModel.color = 128 - effect->frame * SHARD_FADE;
     g_MagicShardModel.model = g_MagicShardModels[effect->kind];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShardModel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShardModel, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy -= SHARD_RISE;
         effect->angle += 256;

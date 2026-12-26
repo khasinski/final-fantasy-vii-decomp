@@ -14,7 +14,7 @@ void MagicDrawCircle(void) {
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicCircle.color.r = g_MagicCircle.color.g = g_MagicCircle.color.b = g_MagicCircleLevel * 8;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCircle, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCircle, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->scale += 0x800;
         g_MagicCircleLevel--;
@@ -35,7 +35,7 @@ void MagicDrawOrb(void) {
     BattleSetBillboardMatrix(&effect->pos, (s16)(((rsin(effect->frame * 0x300) * 0x800) >> 12) + 0x3000), 0);
     g_MagicOrb.frameIndex = g_MagicOrbFrame;
     g_MagicOrb.color.r = g_MagicOrb.color.g = g_MagicOrb.color.b = g_MagicOrbLevel * 8;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 15) {
             effect->pos.vy -= 100;

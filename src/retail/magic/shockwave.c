@@ -32,7 +32,7 @@ void MagicDrawShockwave(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicShockwave.color = 0x80 - effect->frame * 4;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShockwave, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShockwave, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == SHOCKWAVE_FRAMES) {
             effect->startFrame = EFFECT_DONE;

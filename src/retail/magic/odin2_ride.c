@@ -79,7 +79,7 @@ void MagicDrawEdge(void) {
         PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = color | G4_CODE_TRANS;
         DpqColor(&g_MagicEdgeColor, fadeTo, (CVECTOR*)&color);
         PRIM_WORD(prim->r2) = PRIM_WORD(prim->r3) = color;
-        AddPrim(&g_cDb->ot[otz >> 2], prim);
+        AddPrim(&g_CurrentDb->ot[otz >> 2], prim);
         g_BattlePrim = prim + 1;
     }
     if (!g_BattlePaused) {
@@ -175,7 +175,7 @@ void MagicUpdateRide(void) {
         SetRotMatrix(&g_BattleModels[EFFECT_MODEL_SLOT].bones[ODIN_SWORD_BONE].m);
         SetTransMatrix(&g_BattleModels[EFFECT_MODEL_SLOT].bones[ODIN_SWORD_BONE].m);
         SetFarColor(0, 0, 0);
-        g_BattlePrim = MagicAddGlowPrims(&g_MagicSword, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = MagicAddGlowPrims(&g_MagicSword, g_CurrentDb->ot, 12, g_BattlePrim);
     }
     if (g_BattlePaused) {
         return;
@@ -287,7 +287,7 @@ void MagicUpdateRide(void) {
             CompMatrix(&g_MagicView, &g_MagicShadowMatrix, &g_MagicRideWork->matrix);
             SetRotMatrix(&g_MagicRideWork->matrix);
             SetTransMatrix(&g_MagicRideWork->matrix);
-            g_BattlePrim = BattleModelAddPrims(&g_MagicShadow, g_cDb->otShadow, 0, g_BattlePrim);
+            g_BattlePrim = BattleModelAddPrims(&g_MagicShadow, g_CurrentDb->otShadow, 0, g_BattlePrim);
         }
         if (frame == LEAVE_LENGTH - 1) {
             BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);

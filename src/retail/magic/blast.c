@@ -27,7 +27,7 @@ void MagicDrawBlast(void) {
     SetFarColor(0, 0, 0);
 #endif
     g_MagicBlast.color = effect->frame * 256;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 15) {
             effect->startFrame = EFFECT_DONE;

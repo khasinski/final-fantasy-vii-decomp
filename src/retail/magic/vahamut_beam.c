@@ -56,7 +56,7 @@ void MagicDrawPillar(void) {
     SetTransMatrix(SCRATCH_MATRIX);
     SetFarColor(0, 0, 0);
     g_MagicPillar.color = fade;
-    g_BattlePrim = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicPillar, g_CurrentDb->ot, 12, g_BattlePrim);
     MulMatrix0(&g_MagicView, &g_MagicStormMatrix, SCRATCH_MATRIX);
     SetRotMatrix(SCRATCH_MATRIX);
     if (g_MagicStormFlicker) {
@@ -65,7 +65,7 @@ void MagicDrawPillar(void) {
         g_MagicStorm.color = fade + ((0x1000 - fade) * 256 >> 12);
     }
     g_MagicStormFlicker ^= 1;
-    g_BattlePrim = BattleModelAddPrims(&g_MagicStorm, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicStorm, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame >= 55) {
             effect->startFrame = EFFECT_DONE;
@@ -98,7 +98,7 @@ void MagicDrawHalo(void) {
     SetRotMatrix(&g_MagicHaloWork->matrix);
     SetTransMatrix(&g_MagicHaloWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicHalo, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicHalo, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -159,7 +159,7 @@ void MagicDrawBeam(void) {
     SetRotMatrix(&g_MagicBeamHeadPlace); // not the matrix that was scaled: the head faces the camera in full size
     SetTransMatrix(&g_MagicBeamWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicBeamHead, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicBeamHead, g_CurrentDb->ot, 12, g_BattlePrim);
     RotMatrixYXZ(&effect->rot, &g_MagicBeamWork->matrix);
     g_MagicBeamWork->matrix.t[0] = 0;
     g_MagicBeamWork->matrix.t[1] = 0;
@@ -170,7 +170,7 @@ void MagicDrawBeam(void) {
     ScaleMatrix(&g_MagicBeamWork->matrix, &g_MagicBeamScale);
     SetRotMatrix(&g_MagicBeamWork->matrix);
     SetTransMatrix(&g_MagicBeamWork->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicBeam, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->rot.vz += 128;

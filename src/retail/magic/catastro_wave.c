@@ -90,7 +90,7 @@ void MagicDrawWave(SVECTOR* pos) {
                 gte_ldv0(g_MagicWaveTiles[i][j].corners[3]);
                 gte_rtps();
                 gte_stsxy(&g_MagicWaveTiles[i][j].prims[g_MagicWaveBuffer].x3);
-                addPrim(g_cDb->otShadow, &g_MagicWaveTiles[i][j].prims[g_MagicWaveBuffer]);
+                addPrim(g_CurrentDb->otShadow, &g_MagicWaveTiles[i][j].prims[g_MagicWaveBuffer]);
             }
         }
     }

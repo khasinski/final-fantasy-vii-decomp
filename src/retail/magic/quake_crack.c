@@ -30,7 +30,7 @@ void MagicDrawSpike(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicSpike.color = 96 - effect->frame * 24;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSpike, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSpike, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 4) {
             effect->startFrame = EFFECT_DONE;

@@ -23,7 +23,7 @@ void MagicDrawDrop(void) {
     }
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicDrop.u = ((effect->frame + effect->startFrame) & 7) * 32;
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDrop, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDrop, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vy += effect->velocity.vy;

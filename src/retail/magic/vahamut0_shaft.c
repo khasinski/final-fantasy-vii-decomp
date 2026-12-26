@@ -38,7 +38,7 @@ void MagicDrawBeamShaft(void) {
         CompMatrix(&VAHAMUT0_MOUTH_MATRIX, &g_MagicShaftWork->local, &g_MagicShaftWork->mat);
         SetRotMatrix(&g_MagicShaftWork->mat);
         SetTransMatrix(&g_MagicShaftWork->mat);
-        g_BattlePrim = BattleModelAddPrims(&g_MagicShaftModel, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = BattleModelAddPrims(&g_MagicShaftModel, g_CurrentDb->ot, 12, g_BattlePrim);
     } else {
         RotMatrixYXZ(&g_MagicShaftRot, &g_MagicShaftWork->local);
         g_MagicShaftWork->local.t[0] = 0;
@@ -50,7 +50,7 @@ void MagicDrawBeamShaft(void) {
         CompMatrix(&g_MagicView, &g_MagicShaftWork->local, &g_MagicShaftWork->mat);
         SetRotMatrix(&g_MagicShaftWork->mat);
         SetTransMatrix(&g_MagicShaftWork->mat);
-        g_BattlePrim = BattleModelAddPrims(&g_MagicShaftModel, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = BattleModelAddPrims(&g_MagicShaftModel, g_CurrentDb->ot, 12, g_BattlePrim);
         if (effect->frame < 30) {
             RotMatrixYXZ(&g_MagicShaftRot, &g_MagicShaftWork->local);
             g_MagicShaftEndMat.t[2] = 637 - length;
@@ -58,7 +58,7 @@ void MagicDrawBeamShaft(void) {
             CompMatrix(&g_MagicView, &g_MagicShaftWork->mat, &g_MagicShaftWork->mat);
             SetRotMatrix(&g_MagicShaftWork->mat);
             SetTransMatrix(&g_MagicShaftWork->mat);
-            g_BattlePrim = BattleModelAddPrims(&g_MagicTipModel, g_cDb->ot, 12, g_BattlePrim);
+            g_BattlePrim = BattleModelAddPrims(&g_MagicTipModel, g_CurrentDb->ot, 12, g_BattlePrim);
         } else {
             frame = effect->frame - 30;
             scale = MagicEaseCamera((frame << 12) / 40, 0x2FF);
@@ -77,7 +77,7 @@ void MagicDrawBeamShaft(void) {
             RotTrans(&g_MagicShaftWork->point, (VECTOR*)g_MagicShaftWork->mat.t, &g_MagicShaftWork->flag);
             SetRotMatrix(&g_MagicShaftWork->mat);
             SetTransMatrix(&g_MagicShaftWork->mat);
-            g_BattlePrim = BattleModelAddPrims(&g_MagicBallModel, g_cDb->ot, 12, g_BattlePrim);
+            g_BattlePrim = BattleModelAddPrims(&g_MagicBallModel, g_CurrentDb->ot, 12, g_BattlePrim);
         }
     }
     if (!g_BattlePaused) {

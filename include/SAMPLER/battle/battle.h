@@ -450,7 +450,7 @@ extern KernelData g_KernelData;
 extern u16 g_UnitBits[]; // 1 << n
 
 extern BattleModelSub g_BattleWorldView;
-extern DB* g_cDb;
+extern DB* g_CurrentDb;
 extern short g_BattleEffectCursor;
 extern BattleModel g_BattleModels[NUM_BATTLE_ACTOR];
 

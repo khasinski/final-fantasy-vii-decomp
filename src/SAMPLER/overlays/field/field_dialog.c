@@ -122,7 +122,7 @@ s32 DialogUpdateMessage(s16 window, s16 message) {
         if (g_WindowData[window].textScrollY & 0xF) {
             g_WindowData[window].textScrollY -= 2;
             if (DialogIsMidRow(window)) {
-                if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
+                if (g_FieldStatePtr->pressedKeys & PAD_CIRCLE) {
                     while (DialogIsMidRow(window)) {
                         g_WindowData[window].stringLength++;
                     }
@@ -145,7 +145,7 @@ s32 DialogUpdateMessage(s16 window, s16 message) {
         } else if (g_WindowData[window].isFull ||
                    g_WindowData[window].text[g_WindowData[window].stringLength] == TEXT_END) {
             g_WindowData[window].state = WSTATE_WAIT_ROW;
-        } else if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
+        } else if (g_FieldStatePtr->pressedKeys & PAD_CIRCLE) {
             while (DialogIsMidRow(window)) {
                 g_WindowData[window].stringLength++;
             }
@@ -162,7 +162,7 @@ s32 DialogUpdateMessage(s16 window, s16 message) {
             while (g_WindowData[window].text[g_WindowData[window].stringLength] != TEXT_END) {
                 g_WindowData[window].stringLength++;
             }
-        } else if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
+        } else if (g_FieldStatePtr->pressedKeys & PAD_CIRCLE) {
             if (g_WindowData[window].isFull) {
                 g_WindowData[window].state = WSTATE_SCROLL_ROW;
                 g_WindowData[window].textScrollY -= 2;

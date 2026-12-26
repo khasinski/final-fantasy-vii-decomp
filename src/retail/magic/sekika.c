@@ -14,7 +14,7 @@ void MagicDrawDust(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x3000, 0);
     g_MagicDust.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

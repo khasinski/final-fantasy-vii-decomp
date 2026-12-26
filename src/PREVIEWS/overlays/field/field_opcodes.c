@@ -405,7 +405,7 @@ void DebugUpdateActor(s16 pageId, s16 entityId) {
         FieldDebugStringCopy(g_DebugText, "SF");
         FieldDebugStringHex4(Savemap.memory_bank_1[0] | (Savemap.memory_bank_1[1] << 8), g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_pFieldState->characterLock) {
+        if (g_FieldStatePtr->characterLock) {
             if (g_CharacterLock) {
                 FieldDebugStringConcat(g_DebugText, ".");
             } else {
@@ -423,7 +423,7 @@ void DebugUpdateActor(s16 pageId, s16 entityId) {
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringHex1(Savemap.partyID[2], g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_pFieldState->battlesDisabled) {
+        if (g_FieldStatePtr->battlesDisabled) {
             FieldDebugStringConcat(g_DebugText, ">");
         } else {
             FieldDebugStringConcat(g_DebugText, "*");
@@ -1687,9 +1687,9 @@ s32 OpcodeFuncKeyEx(void) {
         DebugPrintOpcode("key!", 3);
     }
     if (GET_PARAM_U8(2) & KEY_MAPPED) {
-        return KeyCheck(g_pFieldState->activeKeys);
+        return KeyCheck(g_FieldStatePtr->activeKeys);
     }
-    return KeyCheck(g_pFieldState->activeKeysRaw);
+    return KeyCheck(g_FieldStatePtr->activeKeysRaw);
 }
 
 /*
@@ -1702,9 +1702,9 @@ s32 OpcodeFuncKeyon(void) {
         DebugPrintOpcode("keyon", 3);
     }
     if (GET_PARAM_U8(2) & KEY_MAPPED) {
-        return KeyCheck(g_pFieldState->pressedKeys);
+        return KeyCheck(g_FieldStatePtr->pressedKeys);
     }
-    return KeyCheck(g_pFieldState->pressedKeysRaw);
+    return KeyCheck(g_FieldStatePtr->pressedKeysRaw);
 }
 
 /*
@@ -1717,9 +1717,9 @@ s32 OpcodeFuncKeyof(void) {
         DebugPrintOpcode("keyof", 3);
     }
     if (GET_PARAM_U8(2) & KEY_MAPPED) {
-        return KeyCheck(g_pFieldState->releasedKeys);
+        return KeyCheck(g_FieldStatePtr->releasedKeys);
     }
-    return KeyCheck(g_pFieldState->releasedKeysRaw);
+    return KeyCheck(g_FieldStatePtr->releasedKeysRaw);
 }
 
 static s32 KeyCheck(u16 keys) {
@@ -2085,25 +2085,25 @@ s32 OpcodeFuncMjump(void) {
         DebugPrintOpcode("mjump", 8);
     }
 
-    switch (g_pFieldState->eventCmd) {
+    switch (g_FieldStatePtr->eventCmd) {
     case EVTCMD_NONE:
-        g_pFieldState->eventCmd = EVTCMD_FIELD_MAP_CHANGE;
-        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
-        GET_PARAM_16(g_pFieldState->eventCmdParam, 1);
-        GET_PARAM_16(g_pFieldState->pcPosX, 3);
-        GET_PARAM_16(g_pFieldState->pcPosY, 5);
-        GET_PARAM_16(g_pFieldState->pcPosI, 7);
-        g_pFieldState->pcDirection = GET_PARAM_U8(9);
+        g_FieldStatePtr->eventCmd = EVTCMD_FIELD_MAP_CHANGE;
+        g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
+        GET_PARAM_16(g_FieldStatePtr->eventCmdParam, 1);
+        GET_PARAM_16(g_FieldStatePtr->pcPosX, 3);
+        GET_PARAM_16(g_FieldStatePtr->pcPosY, 5);
+        GET_PARAM_16(g_FieldStatePtr->pcPosI, 7);
+        g_FieldStatePtr->pcDirection = GET_PARAM_U8(9);
         return 1;
     case EVTCMD_FIELD_MAP_CHANGE:
-        if (g_pFieldState->eventCmdState == EVTCMDST_DONE) {
+        if (g_FieldStatePtr->eventCmdState == EVTCMDST_DONE) {
             PC_INC(10);
-            g_pFieldState->eventCmd = EVTCMD_NONE;
+            g_FieldStatePtr->eventCmd = EVTCMD_NONE;
             return 0;
         }
     }
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugPrintValue("evt cmd=", g_pFieldState->eventCmd, 2);
+        FieldDebugPrintValue("evt cmd=", g_FieldStatePtr->eventCmd, 2);
     }
     return 1;
 }
@@ -2133,22 +2133,22 @@ s32 OpcodeFuncMgame(void) {
         DebugPrintOpcode("mgame", 8);
     }
 
-    switch (g_pFieldState->eventCmd) {
+    switch (g_FieldStatePtr->eventCmd) {
     case EVTCMD_NONE:
-        g_pFieldState->eventCmd = EVTCMD_LOAD_MINIGAME;
-        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+        g_FieldStatePtr->eventCmd = EVTCMD_LOAD_MINIGAME;
+        g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
         // Set field map and PC position the minigame will exit to once it's done
-        GET_PARAM_16(g_pFieldState->eventCmdParam, 1);
-        GET_PARAM_16(g_pFieldState->pcPosX, 3);
-        GET_PARAM_16(g_pFieldState->pcPosY, 5);
-        GET_PARAM_16(g_pFieldState->pcPosI, 7);
-        g_pFieldState->pcDirection = GET_PARAM_U8(9);
-        FIELD_MINIGAME(*g_pFieldState) = GET_PARAM_U8(10);
+        GET_PARAM_16(g_FieldStatePtr->eventCmdParam, 1);
+        GET_PARAM_16(g_FieldStatePtr->pcPosX, 3);
+        GET_PARAM_16(g_FieldStatePtr->pcPosY, 5);
+        GET_PARAM_16(g_FieldStatePtr->pcPosI, 7);
+        g_FieldStatePtr->pcDirection = GET_PARAM_U8(9);
+        FIELD_MINIGAME(*g_FieldStatePtr) = GET_PARAM_U8(10);
         return 1;
     case EVTCMD_LOAD_MINIGAME:
-        if (g_pFieldState->eventCmdState == EVTCMDST_DONE) {
+        if (g_FieldStatePtr->eventCmdState == EVTCMDST_DONE) {
             PC_INC(11);
-            g_pFieldState->eventCmd = EVTCMD_NONE;
+            g_FieldStatePtr->eventCmd = EVTCMD_NONE;
             return 0;
         }
         break;
@@ -2161,19 +2161,19 @@ s32 OpcodeFuncBatle(void) {
         DebugPrintOpcode("batle", 3);
     }
 
-    switch (g_pFieldState->eventCmd) {
+    switch (g_FieldStatePtr->eventCmd) {
     case EVTCMD_NONE:
         DialogResetTextAll();
-        g_pFieldState->eventCmd = EVTCMD_ENTERING_BATTLE;
-        g_pFieldState->eventCmdParam = FieldEventReadMemoryS16(2, 2);
-        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+        g_FieldStatePtr->eventCmd = EVTCMD_ENTERING_BATTLE;
+        g_FieldStatePtr->eventCmdParam = FieldEventReadMemoryS16(2, 2);
+        g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
         g_FieldEventReinit = 1;
         return 1;
     case EVTCMD_ENTERING_BATTLE:
-        if (g_pFieldState->eventCmdState == EVTCMDST_DONE) {
+        if (g_FieldStatePtr->eventCmdState == EVTCMDST_DONE) {
             PC_INC(4);
-            g_pFieldState->eventCmd = EVTCMD_NONE;
-            g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+            g_FieldStatePtr->eventCmd = EVTCMD_NONE;
+            g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
             return 0;
         }
         break;
@@ -2291,7 +2291,7 @@ static s32 SetAndApplyAkao(void) {
             FieldDebugPrintValue("music=", akaoId, 2);
         }
         g_AkaoCmd.params[0] = (u_long)(FIELD_SCRIPT_BYTES + GetExtraBlockOffset(akaoId));
-        g_pFieldState->nextFieldMusic = (u8*)g_AkaoCmd.params[0];
+        g_FieldStatePtr->nextFieldMusic = (u8*)g_AkaoCmd.params[0];
         AkaoExec();
     }
     PC_INC(2);
@@ -2321,9 +2321,9 @@ s32 OpcodeFuncBmusc(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("bmusic=", akaoId, 2);
         }
-        g_pFieldState->nextBattleMusic = FIELD_SCRIPT_BYTES + GetExtraBlockOffset(akaoId);
+        g_FieldStatePtr->nextBattleMusic = FIELD_SCRIPT_BYTES + GetExtraBlockOffset(akaoId);
     } else {
-        g_pFieldState->nextBattleMusic = NULL;
+        g_FieldStatePtr->nextBattleMusic = NULL;
     }
     PC_INC(2);
     return 0;
@@ -2340,9 +2340,9 @@ s32 OpcodeFuncFmusc(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("bmusic=", akaoId, 2); // bug: the text is that of BMUSC
         }
-        g_pFieldState->nextFieldMusic = FIELD_SCRIPT_BYTES + GetExtraBlockOffset(akaoId);
+        g_FieldStatePtr->nextFieldMusic = FIELD_SCRIPT_BYTES + GetExtraBlockOffset(akaoId);
     } else {
-        g_pFieldState->nextFieldMusic = NULL;
+        g_FieldStatePtr->nextFieldMusic = NULL;
     }
     PC_INC(2);
     return 0;
@@ -2355,10 +2355,10 @@ s32 OpcodeFuncTutor(void) {
         DebugPrintOpcode("tutor", 1);
     }
 
-    if (g_pFieldState->eventCmd == EVTCMD_NONE) {
-        g_pFieldState->eventCmd = EVTCMD_PARTY_MENU;
-        g_pFieldState->eventCmdParam = 1; // Tells party menu module to start tutorial.
-        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+    if (g_FieldStatePtr->eventCmd == EVTCMD_NONE) {
+        g_FieldStatePtr->eventCmd = EVTCMD_PARTY_MENU;
+        g_FieldStatePtr->eventCmdParam = 1; // Tells party menu module to start tutorial.
+        g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
         g_FieldEventReinit = 1;
         tutorialId = GET_PARAM_U8(1);
         if (g_DebugLevel & DEBUG_ANY) {
@@ -2368,13 +2368,13 @@ s32 OpcodeFuncTutor(void) {
         return 1;
     }
 
-    if (g_pFieldState->eventCmd == EVTCMD_PARTY_MENU) {
+    if (g_FieldStatePtr->eventCmd == EVTCMD_PARTY_MENU) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugPrintValue("evt result=", g_pFieldState->eventCmdState, 2);
+            FieldDebugPrintValue("evt result=", g_FieldStatePtr->eventCmdState, 2);
         }
-        if (g_pFieldState->eventCmdState == EVTCMDST_DONE) {
-            g_pFieldState->eventCmd = EVTCMD_NONE;
-            g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+        if (g_FieldStatePtr->eventCmdState == EVTCMDST_DONE) {
+            g_FieldStatePtr->eventCmd = EVTCMD_NONE;
+            g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
             PC_INC(2);
             return 0;
         }
@@ -2402,7 +2402,7 @@ s32 OpcodeFuncBgmovie(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgmovie", 1);
     }
-    g_pFieldState->backgroundMovieEnabled = GET_PARAM_U8(1);
+    g_FieldStatePtr->backgroundMovieEnabled = GET_PARAM_U8(1);
     PC_INC(2);
     return 0;
 }
@@ -2411,7 +2411,7 @@ s32 OpcodeFuncScrlo(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("scrlo", 1);
     }
-    g_pFieldState->scrloSet = GET_PARAM_U8(1);
+    g_FieldStatePtr->scrloSet = GET_PARAM_U8(1);
     PC_INC(2);
     return 0;
 }
@@ -2428,14 +2428,14 @@ s32 OpcodeFuncDskcg(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("dskcg", 1);
     }
-    switch (g_pFieldState->eventCmd) {
+    switch (g_FieldStatePtr->eventCmd) {
     case EVTCMD_NONE:
-        g_pFieldState->eventCmd = EVTCMD_CD_CHANGE;
+        g_FieldStatePtr->eventCmd = EVTCMD_CD_CHANGE;
         Savemap.memory_bank_4[BANK4_DISC_NUMBER] = GET_PARAM_U8(1);
         return 1;
     case EVTCMD_CD_CHANGE:
-        if (g_pFieldState->eventCmdState == EVTCMDST_DONE) {
-            g_pFieldState->eventCmd = EVTCMD_NONE;
+        if (g_FieldStatePtr->eventCmdState == EVTCMDST_DONE) {
+            g_FieldStatePtr->eventCmd = EVTCMD_NONE;
             PC_INC(2);
             return 0;
         }
@@ -2455,9 +2455,9 @@ s32 OpcodeFuncUc(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("uc", 1);
     }
-    g_CharacterLock = g_pFieldState->characterLock = GET_PARAM_U8(1);
+    g_CharacterLock = g_FieldStatePtr->characterLock = GET_PARAM_U8(1);
     if (g_CharacterLock == 0) {
-        g_FieldModelAnimStatus[g_pFieldState->pcModelId] = ANIMSTATUS_DEFAULT_LOOP;
+        g_FieldModelAnimStatus[g_FieldStatePtr->pcModelId] = ANIMSTATUS_DEFAULT_LOOP;
     }
     PC_INC(2);
     return 0;
@@ -2467,7 +2467,7 @@ s32 OpcodeFuncBtlon(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("btlon", 1);
     }
-    g_pFieldState->battlesDisabled = GET_PARAM_U8(1);
+    g_FieldStatePtr->battlesDisabled = GET_PARAM_U8(1);
     PC_INC(2);
     return 0;
 }
@@ -2476,7 +2476,7 @@ s32 OpcodeFuncMpdsp(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("mpdsp", 1);
     }
-    g_pFieldState->mapDisplayDisabled = GET_PARAM_U8(1);
+    g_FieldStatePtr->mapDisplayDisabled = GET_PARAM_U8(1);
     PC_INC(2);
     return 0;
 }
@@ -2485,7 +2485,7 @@ s32 OpcodeFuncMvcam(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("mvcam", 1);
     }
-    g_pFieldState->movieCamDisabled = GET_PARAM_U8(1);
+    g_FieldStatePtr->movieCamDisabled = GET_PARAM_U8(1);
     PC_INC(2);
     return 0;
 }
@@ -2494,8 +2494,8 @@ s32 OpcodeFuncGmovr(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("gmovr", 0);
     }
-    g_pFieldState->eventCmd = EVTCMD_GAME_OVER;
-    g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+    g_FieldStatePtr->eventCmd = EVTCMD_GAME_OVER;
+    g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
     return 1;
 }
 
@@ -2513,7 +2513,7 @@ s32 OpcodeFuncCc(void) {
     }
     entityId = GET_PARAM_U8(1);
     if (g_EntityToModel[entityId] != NO_MODEL) {
-        g_pFieldState->pcModelId = g_EntityToModel[entityId];
+        g_FieldStatePtr->pcModelId = g_EntityToModel[entityId];
     }
     PC_INC(2);
     return 0;
@@ -2575,13 +2575,13 @@ s32 OpcodeFuncCcanm(void) {
     }
     switch (GET_PARAM_U8(3)) {
     case CCANM_IDLE:
-        g_pFieldState->idleAnimId = GET_PARAM_U8(1);
+        g_FieldStatePtr->idleAnimId = GET_PARAM_U8(1);
         break;
     case CCANM_WALK:
-        g_pFieldState->walkAnimId = GET_PARAM_U8(1);
+        g_FieldStatePtr->walkAnimId = GET_PARAM_U8(1);
         break;
     case CCANM_RUN:
-        g_pFieldState->runAnimId = GET_PARAM_U8(1);
+        g_FieldStatePtr->runAnimId = GET_PARAM_U8(1);
         break;
     }
     PC_INC(4);
@@ -2825,13 +2825,13 @@ s32 OpcodeFuncAnimb(void) {
     entryId = g_FieldModelLoaderData[modelId].modelEntryIndex;                                                         \
     model = &g_FieldModelData->models[entryId];                                                                        \
     anims = GET_ANIMATIONS(model);                                                                                     \
-    g_pFieldEntity[modelId].animLastFrame = anims[g_FieldEntity[modelId].activeAnimId].frameCount - 1
+    g_FieldEntityPtr[modelId].animLastFrame = anims[g_FieldEntity[modelId].activeAnimId].frameCount - 1
 
 // Starts walking or running: the animation from its first frame, at normal speed.
 #define START_ANIM(entity, modelId, animId)                                                                            \
     (entity).activeAnimId = animId;                                                                                    \
-    g_pFieldEntity[modelId].animSpeed = ANIM_SPEED_ONE;                                                                \
-    g_pFieldEntity[modelId].animCurrentFrame = 0;                                                                      \
+    g_FieldEntityPtr[modelId].animSpeed = ANIM_SPEED_ONE;                                                                \
+    g_FieldEntityPtr[modelId].animCurrentFrame = 0;                                                                      \
     SET_LAST_FRAME(modelId)
 
 s32 OpcodeFuncMove(void) {
@@ -2854,7 +2854,7 @@ s32 OpcodeFuncMove(void) {
     THIS_MODEL.moveEndX = TO_FIXED(FieldEventReadMemoryS16(1, 2));
     THIS_MODEL.moveEndY = TO_FIXED(FieldEventReadMemoryS16(2, 4));
     entity = &THIS_MODEL;
-    if (g_pFieldState->currentFieldScale * 3 < entity->moveSpeed) {
+    if (g_FieldStatePtr->currentFieldScale * 3 < entity->moveSpeed) {
         if (entity->activeAnimId != ANIM_RUN) {
             START_ANIM(*entity, THIS_MODEL_ID, ANIM_RUN);
         }
@@ -3001,14 +3001,14 @@ s32 OpcodeFuncLader(void) {
         return 0;
     }
 
-    switch (g_pFieldEntity[modelId].scriptedMoveMode) {
+    switch (g_FieldEntityPtr[modelId].scriptedMoveMode) {
     case SMODE_LADDER_V:
     case SMODE_LADDER_H:
-        switch (g_pFieldEntity[modelId].actionState) {
+        switch (g_FieldEntityPtr[modelId].actionState) {
         case ACTION_RUNNING:
             return 1;
         case ACTION_DONE:
-            g_pFieldEntity[modelId].scriptedMoveMode = SMODE_NONE;
+            g_FieldEntityPtr[modelId].scriptedMoveMode = SMODE_NONE;
             THIS_MODEL.actionState = ACTION_START;
             PC_INC(15);
             return 0;
@@ -3082,7 +3082,7 @@ static s32 FieldMoveToEntityUpdate(u8 entityId) {
         return 0;
     }
 
-    THIS_MODEL.actionArg = g_pFieldEntity[targetModelId].solidRange;
+    THIS_MODEL.actionArg = g_FieldEntityPtr[targetModelId].solidRange;
     THIS_MODEL.dirLock = 0;
     THIS_MODEL.moveEndX = ENTITY_MODEL(entityId).posX;
     THIS_MODEL.moveEndY = ENTITY_MODEL(entityId).posY;
@@ -3090,7 +3090,7 @@ static s32 FieldMoveToEntityUpdate(u8 entityId) {
     if (THIS_MODEL.scriptedMoveMode == SMODE_WALK) {
         switch (THIS_MODEL.actionState) {
         case ACTION_RUNNING:
-            if (g_pFieldState->currentFieldScale * 3 < THIS_MODEL.moveSpeed) {
+            if (g_FieldStatePtr->currentFieldScale * 3 < THIS_MODEL.moveSpeed) {
                 if (THIS_MODEL.activeAnimId != ANIM_RUN) {
                     THIS_MODEL.activeAnimId = ANIM_RUN;
                     THIS_MODEL.animSpeed = ANIM_SPEED_ONE;
@@ -3452,7 +3452,7 @@ s32 OpcodeFuncSlidr(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("slidR", 2);
         }
-        THIS_MODEL.solidRange = FieldEventReadMemoryU8(2, 2) * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
+        THIS_MODEL.solidRange = FieldEventReadMemoryU8(2, 2) * g_FieldStatePtr->currentFieldScale / FIELD_SCALE_ONE;
     }
     PC_INC(3);
     return 0;
@@ -3463,7 +3463,7 @@ s32 OpcodeFuncSldr2(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("sldR2", 3);
         }
-        THIS_MODEL.solidRange = FieldEventReadMemoryS16(2, 2) * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
+        THIS_MODEL.solidRange = FieldEventReadMemoryS16(2, 2) * g_FieldStatePtr->currentFieldScale / FIELD_SCALE_ONE;
     }
     PC_INC(4);
     return 0;
@@ -3474,7 +3474,7 @@ s32 OpcodeFuncTalkr(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("talkR", 2);
         }
-        THIS_MODEL.talkRange = FieldEventReadMemoryU8(2, 2) * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
+        THIS_MODEL.talkRange = FieldEventReadMemoryU8(2, 2) * g_FieldStatePtr->currentFieldScale / FIELD_SCALE_ONE;
     }
     PC_INC(3);
     return 0;
@@ -3485,7 +3485,7 @@ s32 OpcodeFuncTlkr2(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("tlkR2", 3);
         }
-        THIS_MODEL.talkRange = FieldEventReadMemoryS16(2, 2) * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
+        THIS_MODEL.talkRange = FieldEventReadMemoryS16(2, 2) * g_FieldStatePtr->currentFieldScale / FIELD_SCALE_ONE;
     }
     PC_INC(4);
     return 0;
@@ -3496,7 +3496,7 @@ s32 OpcodeFuncMsped(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("msped", 3);
         }
-        THIS_MODEL.moveSpeed = FieldEventReadMemoryS16(2, 2) * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
+        THIS_MODEL.moveSpeed = FieldEventReadMemoryS16(2, 2) * g_FieldStatePtr->currentFieldScale / FIELD_SCALE_ONE;
     }
     PC_INC(4);
     return 0;
@@ -3512,7 +3512,7 @@ s32 OpcodeFuncAsped(void) {
         }
         speed = FieldEventReadMemoryS16(2, 2);
         modelId = THIS_MODEL_ID;
-        g_pFieldEntity[modelId].animSpeed = speed;
+        g_FieldEntityPtr[modelId].animSpeed = speed;
         g_FieldModelBaseAnimSpeed[modelId] = speed;
     }
     PC_INC(4);
@@ -3631,7 +3631,7 @@ s32 OpcodeFuncVisi(void) {
     }
     modelId = THIS_MODEL_ID;
     if (modelId != NO_MODEL) {
-        g_pFieldEntity[modelId].visible = GET_PARAM_U8(1);
+        g_FieldEntityPtr[modelId].visible = GET_PARAM_U8(1);
     }
     PC_INC(2);
     return 0;
@@ -3648,7 +3648,7 @@ s32 OpcodeFuncTlkon(void) {
     }
     modelId = THIS_MODEL_ID;
     if (modelId != NO_MODEL) {
-        g_pFieldEntity[modelId].talkOff = GET_PARAM_U8(1);
+        g_FieldEntityPtr[modelId].talkOff = GET_PARAM_U8(1);
     }
     PC_INC(2);
     return 0;
@@ -3723,12 +3723,12 @@ s32 OpcodeFuncAsk(void) {
     selectedLine = FieldEventReadMemoryU8(2, 6);
     if (DialogUpdateAsk(GET_PARAM_U8(2), GET_PARAM_U8(3), GET_PARAM_U8(4), GET_PARAM_U8(5), &selectedLine)) {
         FieldEventWriteMemoryU8(2, 6, selectedLine);
-        g_pFieldState->characterLock = g_CharacterLock;
+        g_FieldStatePtr->characterLock = g_CharacterLock;
         PC_INC(7);
         return 0;
     }
     FieldEventWriteMemoryU8(2, 6, selectedLine);
-    g_pFieldState->characterLock = 1;
+    g_FieldStatePtr->characterLock = 1;
     return 1;
 }
 
@@ -4265,7 +4265,7 @@ s32 OpcodeFuncBgon(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgon", 3);
     }
-    g_pFieldState->backgroundGroupStates[FieldEventReadMemoryU8(1, 2)] |= 1 << FieldEventReadMemoryU8(2, 3);
+    g_FieldStatePtr->backgroundGroupStates[FieldEventReadMemoryU8(1, 2)] |= 1 << FieldEventReadMemoryU8(2, 3);
     PC_INC(4);
     return 0;
 }
@@ -4274,7 +4274,7 @@ s32 OpcodeFuncBgoff(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgoff", 3);
     }
-    g_pFieldState->backgroundGroupStates[FieldEventReadMemoryU8(1, 2)] &= ~(1 << FieldEventReadMemoryU8(2, 3));
+    g_FieldStatePtr->backgroundGroupStates[FieldEventReadMemoryU8(1, 2)] &= ~(1 << FieldEventReadMemoryU8(2, 3));
     PC_INC(4);
     return 0;
 }
@@ -4283,7 +4283,7 @@ s32 OpcodeFuncBgclr(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgclr", 3);
     }
-    g_pFieldState->backgroundGroupStates[FieldEventReadMemoryU8(2, 2)] = 0;
+    g_FieldStatePtr->backgroundGroupStates[FieldEventReadMemoryU8(2, 2)] = 0;
     PC_INC(3);
     return 0;
 }
@@ -4293,7 +4293,7 @@ s32 OpcodeFuncBgrol(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgrol", 3);
     }
-    g_pFieldState->backgroundGroupStates[FieldEventReadMemoryU8(2, 2)] <<= 1;
+    g_FieldStatePtr->backgroundGroupStates[FieldEventReadMemoryU8(2, 2)] <<= 1;
     PC_INC(3);
     return 0;
 }
@@ -4302,7 +4302,7 @@ s32 OpcodeFuncBgrol2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgrol", 3);
     }
-    g_pFieldState->backgroundGroupStates[FieldEventReadMemoryU8(2, 2)] >>= 1;
+    g_FieldStatePtr->backgroundGroupStates[FieldEventReadMemoryU8(2, 2)] >>= 1;
     PC_INC(3);
     return 0;
 }
@@ -4315,22 +4315,22 @@ s32 OpcodeFuncPmvie(void) {
         PC_INC(2);
         return 0;
     }
-    switch (g_pFieldState->eventCmd) {
+    switch (g_FieldStatePtr->eventCmd) {
     case EVTCMD_LOAD_MOVIE:
-        switch (g_pFieldState->eventCmdState) {
+        switch (g_FieldStatePtr->eventCmdState) {
         case EVTCMDST_ACTIVE:
             break;
         case EVTCMDST_DONE:
-            g_pFieldState->eventCmd = EVTCMD_NONE;
-            g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+            g_FieldStatePtr->eventCmd = EVTCMD_NONE;
+            g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
             PC_INC(2);
             return 0;
         }
         break;
     case EVTCMD_NONE:
-        g_pFieldState->eventCmd = EVTCMD_LOAD_MOVIE;
-        g_pFieldState->eventCmdParam = GET_PARAM_U8(1);
-        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+        g_FieldStatePtr->eventCmd = EVTCMD_LOAD_MOVIE;
+        g_FieldStatePtr->eventCmdParam = GET_PARAM_U8(1);
+        g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
         break;
     }
     return 1;
@@ -4346,14 +4346,14 @@ s32 OpcodeFuncMovie(void) {
         PC_INC(1);
         return 0;
     }
-    switch (g_pFieldState->eventCmd) {
+    switch (g_FieldStatePtr->eventCmd) {
     case EVTCMD_PLAY_MOVIE:
-        switch (g_pFieldState->eventCmdState) {
+        switch (g_FieldStatePtr->eventCmdState) {
         case EVTCMDST_ACTIVE:
             return 1;
         case EVTCMDST_DONE:
-            g_pFieldState->eventCmd = EVTCMD_NONE;
-            g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+            g_FieldStatePtr->eventCmd = EVTCMD_NONE;
+            g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
             PC_INC(1);
             return 0;
         }
@@ -4362,8 +4362,8 @@ s32 OpcodeFuncMovie(void) {
         PC_INC(1);
         return 0;
     case EVTCMD_NONE:
-        g_pFieldState->eventCmd = EVTCMD_PLAY_MOVIE;
-        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+        g_FieldStatePtr->eventCmd = EVTCMD_PLAY_MOVIE;
+        g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
         break;
     }
     return 1;
@@ -4379,7 +4379,7 @@ s32 OpcodeFuncMvief(void) {
         PC_INC(3);
         return 0;
     }
-    FieldEventWriteMemoryS16(2, 2, g_pFieldState->currentMovieFrame);
+    FieldEventWriteMemoryS16(2, 2, g_FieldStatePtr->currentMovieFrame);
     PC_INC(3);
     return 0;
 }
@@ -4388,7 +4388,7 @@ s32 OpcodeFuncMpjpo(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("mpjpo", 0);
     }
-    g_pFieldState->mapJumpDisabled = GET_PARAM_U8(1);
+    g_FieldStatePtr->mapJumpDisabled = GET_PARAM_U8(1);
     PC_INC(2);
     return 0;
 }
@@ -4397,10 +4397,10 @@ s32 OpcodeFuncScr2d(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("scr2d", 5);
     }
-    g_pFieldState->cameraScrollMode = SCRL_TO_COORDS_INSTANT;
-    g_pFieldState->cameraScrollTargetX = FieldEventReadMemoryS16(1, 2);
-    g_pFieldState->cameraScrollTargetY = FieldEventReadMemoryS16(2, 4);
-    g_pFieldState->cameraScrollState = SCRLST_INIT;
+    g_FieldStatePtr->cameraScrollMode = SCRL_TO_COORDS_INSTANT;
+    g_FieldStatePtr->cameraScrollTargetX = FieldEventReadMemoryS16(1, 2);
+    g_FieldStatePtr->cameraScrollTargetY = FieldEventReadMemoryS16(2, 4);
+    g_FieldStatePtr->cameraScrollState = SCRLST_INIT;
     PC_INC(6);
     return 0;
 }
@@ -4409,10 +4409,10 @@ s32 OpcodeFuncScrlc(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("scrlc", 0);
     }
-    g_pFieldState->cameraScrollMode = GET_PARAM_U8(4);
-    g_pFieldState->cameraScrollTargetId = g_pFieldState->pcModelId;
-    g_pFieldState->cameraScrollNumSteps = FieldEventReadMemoryS16(2, 2);
-    g_pFieldState->cameraScrollState = SCRLST_INIT;
+    g_FieldStatePtr->cameraScrollMode = GET_PARAM_U8(4);
+    g_FieldStatePtr->cameraScrollTargetId = g_FieldStatePtr->pcModelId;
+    g_FieldStatePtr->cameraScrollNumSteps = FieldEventReadMemoryS16(2, 2);
+    g_FieldStatePtr->cameraScrollState = SCRLST_INIT;
     PC_INC(5);
     return 0;
 }
@@ -4425,10 +4425,10 @@ s32 OpcodeFuncScrla(void) {
     }
     entityId = GET_PARAM_U8(4);
     if (g_EntityToModel[entityId] != NO_MODEL) {
-        g_pFieldState->cameraScrollMode = GET_PARAM_U8(5);
-        g_pFieldState->cameraScrollTargetId = g_EntityToModel[entityId];
-        g_pFieldState->cameraScrollNumSteps = FieldEventReadMemoryS16(2, 2);
-        g_pFieldState->cameraScrollState = SCRLST_INIT;
+        g_FieldStatePtr->cameraScrollMode = GET_PARAM_U8(5);
+        g_FieldStatePtr->cameraScrollTargetId = g_EntityToModel[entityId];
+        g_FieldStatePtr->cameraScrollNumSteps = FieldEventReadMemoryS16(2, 2);
+        g_FieldStatePtr->cameraScrollState = SCRLST_INIT;
     }
     PC_INC(6);
     return 0;
@@ -4445,10 +4445,10 @@ s32 OpcodeFuncScrlp(void) {
     GET_CHAR_ENTITY(entityId, charId);
     // Bug: NO_ENTITY is not tested, it reads behind the end of the table.
     if (g_EntityToModel[entityId] != NO_MODEL) {
-        g_pFieldState->cameraScrollMode = GET_PARAM_U8(5);
-        g_pFieldState->cameraScrollTargetId = g_EntityToModel[entityId];
-        g_pFieldState->cameraScrollNumSteps = FieldEventReadMemoryS16(2, 2);
-        g_pFieldState->cameraScrollState = SCRLST_INIT;
+        g_FieldStatePtr->cameraScrollMode = GET_PARAM_U8(5);
+        g_FieldStatePtr->cameraScrollTargetId = g_EntityToModel[entityId];
+        g_FieldStatePtr->cameraScrollNumSteps = FieldEventReadMemoryS16(2, 2);
+        g_FieldStatePtr->cameraScrollState = SCRLST_INIT;
     }
     PC_INC(6);
     return 0;
@@ -4458,9 +4458,9 @@ s32 OpcodeFuncScrcc(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("scrcc", 0);
     }
-    g_pFieldState->cameraScrollMode = SCRL_OFF;
-    g_pFieldState->cameraScrollTargetId = g_pFieldState->pcModelId;
-    g_pFieldState->cameraScrollState = SCRLST_INIT;
+    g_FieldStatePtr->cameraScrollMode = SCRL_OFF;
+    g_FieldStatePtr->cameraScrollTargetId = g_FieldStatePtr->pcModelId;
+    g_FieldStatePtr->cameraScrollState = SCRLST_INIT;
     PC_INC(1);
     return 0;
 }
@@ -4469,11 +4469,11 @@ s32 OpcodeFuncScr2dc(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("scr2dc", 8);
     }
-    g_pFieldState->cameraScrollMode = SCRL_TO_COORDS_SMOOTH;
-    g_pFieldState->cameraScrollTargetX = FieldEventReadMemoryS16(1, 3);
-    g_pFieldState->cameraScrollTargetY = FieldEventReadMemoryS16(2, 5);
-    g_pFieldState->cameraScrollNumSteps = FieldEventReadMemoryS16(4, 7);
-    g_pFieldState->cameraScrollState = SCRLST_INIT;
+    g_FieldStatePtr->cameraScrollMode = SCRL_TO_COORDS_SMOOTH;
+    g_FieldStatePtr->cameraScrollTargetX = FieldEventReadMemoryS16(1, 3);
+    g_FieldStatePtr->cameraScrollTargetY = FieldEventReadMemoryS16(2, 5);
+    g_FieldStatePtr->cameraScrollNumSteps = FieldEventReadMemoryS16(4, 7);
+    g_FieldStatePtr->cameraScrollState = SCRLST_INIT;
     PC_INC(9);
     return 0;
 }
@@ -4482,11 +4482,11 @@ s32 OpcodeFuncScr2dl(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("scr2dl", 8);
     }
-    g_pFieldState->cameraScrollMode = SCRL_TO_COORDS_LINEAR;
-    g_pFieldState->cameraScrollTargetX = FieldEventReadMemoryS16(1, 3);
-    g_pFieldState->cameraScrollTargetY = FieldEventReadMemoryS16(2, 5);
-    g_pFieldState->cameraScrollNumSteps = FieldEventReadMemoryS16(4, 7);
-    g_pFieldState->cameraScrollState = SCRLST_INIT;
+    g_FieldStatePtr->cameraScrollMode = SCRL_TO_COORDS_LINEAR;
+    g_FieldStatePtr->cameraScrollTargetX = FieldEventReadMemoryS16(1, 3);
+    g_FieldStatePtr->cameraScrollTargetY = FieldEventReadMemoryS16(2, 5);
+    g_FieldStatePtr->cameraScrollNumSteps = FieldEventReadMemoryS16(4, 7);
+    g_FieldStatePtr->cameraScrollState = SCRLST_INIT;
     PC_INC(9);
     return 0;
 }
@@ -4495,19 +4495,19 @@ s32 OpcodeFuncScrlw(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("scrlw", 0);
     }
-    if (g_pFieldState->cameraScrollState == SCRLST_DONE) {
-        switch (g_pFieldState->cameraScrollMode) {
+    if (g_FieldStatePtr->cameraScrollState == SCRLST_DONE) {
+        switch (g_FieldStatePtr->cameraScrollMode) {
         case SCRL_TO_ENTITY_INSTANT:
         case SCRL_TO_ENTITY_LINEAR:
         case SCRL_TO_ENTITY_SMOOTH:
-            g_pFieldState->cameraScrollMode = SCRL_TO_ENTITY_INSTANT;
+            g_FieldStatePtr->cameraScrollMode = SCRL_TO_ENTITY_INSTANT;
             break;
         case SCRL_TO_COORDS_LINEAR:
         case SCRL_TO_COORDS_SMOOTH:
-            g_pFieldState->cameraScrollMode = SCRL_TO_COORDS_INSTANT;
+            g_FieldStatePtr->cameraScrollMode = SCRL_TO_COORDS_INSTANT;
             break;
         }
-        g_pFieldState->cameraScrollState = SCRLST_INIT;
+        g_FieldStatePtr->cameraScrollState = SCRLST_INIT;
         PC_INC(1);
         return 0;
     }
@@ -4843,7 +4843,7 @@ s32 OpcodeFuncMppal2(void) {
 static void SetPcModel(void) {
     if (FIELD_PARTY(0) != CHAR_EMPTY && g_CharIdToEntity[FIELD_PARTY(0)] != NO_ENTITY &&
         g_EntityToModel[g_CharIdToEntity[FIELD_PARTY(0)]] != NO_MODEL) {
-        g_pFieldState->pcModelId = g_EntityToModel[g_CharIdToEntity[FIELD_PARTY(0)]];
+        g_FieldStatePtr->pcModelId = g_EntityToModel[g_CharIdToEntity[FIELD_PARTY(0)]];
     }
 }
 
@@ -4865,7 +4865,7 @@ s32 OpcodeFuncPc(void) {
                 THIS_MODEL.solidOff = 1;
                 THIS_MODEL.talkOff = 1;
             } else {
-                g_pFieldState->pcModelId = THIS_MODEL_ID;
+                g_FieldStatePtr->pcModelId = THIS_MODEL_ID;
             }
 
             PC_INC(2);
@@ -5235,20 +5235,20 @@ s32 OpcodeFuncVwoft(void) {
         DebugPrintOpcode("vwoft", 6);
     }
     if (GET_PARAM_U8(6) == OMODE_INSTANT) {
-        g_pFieldState->viewOffset = FieldEventReadMemoryS16(1, 2);
-        g_pFieldState->viewOffsetNumSteps = 0;
-        g_pFieldState->viewOffsetCurrentStep = 0;
-        g_pFieldState->viewOffsetMode = OMODE_INSTANT;
-        g_pFieldState->viewOffsetStart = 0;
-        g_pFieldState->viewOffsetTarget = 0;
+        g_FieldStatePtr->viewOffset = FieldEventReadMemoryS16(1, 2);
+        g_FieldStatePtr->viewOffsetNumSteps = 0;
+        g_FieldStatePtr->viewOffsetCurrentStep = 0;
+        g_FieldStatePtr->viewOffsetMode = OMODE_INSTANT;
+        g_FieldStatePtr->viewOffsetStart = 0;
+        g_FieldStatePtr->viewOffsetTarget = 0;
         PC_INC(7);
         return 0;
     }
-    g_pFieldState->viewOffsetStart = g_pFieldState->viewOffset;
-    g_pFieldState->viewOffsetTarget = FieldEventReadMemoryS16(1, 2);
-    g_pFieldState->viewOffsetNumSteps = FieldEventReadMemoryS16(2, 4);
-    g_pFieldState->viewOffsetMode = GET_PARAM_U8(6);
-    g_pFieldState->viewOffsetCurrentStep = 0;
+    g_FieldStatePtr->viewOffsetStart = g_FieldStatePtr->viewOffset;
+    g_FieldStatePtr->viewOffsetTarget = FieldEventReadMemoryS16(1, 2);
+    g_FieldStatePtr->viewOffsetNumSteps = FieldEventReadMemoryS16(2, 4);
+    g_FieldStatePtr->viewOffsetMode = GET_PARAM_U8(6);
+    g_FieldStatePtr->viewOffsetCurrentStep = 0;
     PC_INC(7);
     return 0;
 }
@@ -5286,16 +5286,16 @@ s32 OpcodeFuncJoin(void) {
             // Bug: NO_ENTITY is not tested, it writes behind the end of the table.
             g_EntitySplitJoinState[g_CharIdToEntity[charId]] = SPLIT_JOIN_NONE;
             if (i == 0 && g_CharIdToEntity[charId] != NO_ENTITY) {
-                g_pFieldEntity[g_EntityToModel[g_CharIdToEntity[charId]]].solidOff = 0;
+                g_FieldEntityPtr[g_EntityToModel[g_CharIdToEntity[charId]]].solidOff = 0;
             }
         }
-        g_pFieldState->characterLock = g_CharacterLock;
+        g_FieldStatePtr->characterLock = g_CharacterLock;
         g_EntityForSplitJoin = NO_ENTITY;
         PC_INC(2);
         return 0;
     }
 
-    g_pFieldState->characterLock = 1;
+    g_FieldStatePtr->characterLock = 1;
     if (FIELD_PARTY(0) != CHAR_EMPTY) {
         pcEntity = g_CharIdToEntity[FIELD_PARTY(0)];
         if (pcEntity != NO_ENTITY) {
@@ -5343,16 +5343,16 @@ s32 OpcodeFuncSplit(void) {
             }
             g_EntitySplitJoinState[g_CharIdToEntity[charId]] = SPLIT_JOIN_NONE;
             if (i == 0 && g_CharIdToEntity[charId] != NO_ENTITY) {
-                g_pFieldEntity[g_EntityToModel[g_CharIdToEntity[charId]]].solidOff = 0;
+                g_FieldEntityPtr[g_EntityToModel[g_CharIdToEntity[charId]]].solidOff = 0;
             }
         }
-        g_pFieldState->characterLock = g_CharacterLock;
+        g_FieldStatePtr->characterLock = g_CharacterLock;
         g_EntityForSplitJoin = NO_ENTITY;
         PC_INC(15);
         return 0;
     }
 
-    g_pFieldState->characterLock = 1;
+    g_FieldStatePtr->characterLock = 1;
     if (FIELD_PARTY(0) != CHAR_EMPTY) {
         pcEntity = g_CharIdToEntity[FIELD_PARTY(0)];
         if (pcEntity != NO_ENTITY) {
@@ -5574,27 +5574,27 @@ s32 OpcodeFuncFade(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("fade", 8);
     }
-    g_pFieldState->fadeType = GET_PARAM_U8(7);
-    switch (g_pFieldState->fadeType) {
+    g_FieldStatePtr->fadeType = GET_PARAM_U8(7);
+    switch (g_FieldStatePtr->fadeType) {
     case FFT_INSTANT:
         break;
     case FFT_INV4_TO_FIELD_SUB:
     case FFT_STANDARD_TO_FIELD_ADD:
     case FFT_INSTANT_INV1_SUB_HOLD_FIELD:
     case FFT_INSTANT_STANDARD_ADD_HOLD_FIELD:
-        g_pFieldState->fadeAdjust = GET_PARAM_U8(8) + 1;
+        g_FieldStatePtr->fadeAdjust = GET_PARAM_U8(8) + 1;
         break;
     case FFT_FIELD_TO_INV4_SUB:
     case FFT_FIELD_TO_STANDARD_ADD:
     case FFT_INSTANT_INV1_SUB_HOLD_COLOR:
     case FFT_INSTANT_STANDARD_ADD_HOLD_COLOR:
-        g_pFieldState->fadeAdjust = GET_PARAM_U8(8);
+        g_FieldStatePtr->fadeAdjust = GET_PARAM_U8(8);
         break;
     }
-    g_pFieldState->fadeSpeed = GET_PARAM_U8(6);
-    g_pFieldState->fadeRed = FieldEventReadMemoryU8(1, 3);
-    g_pFieldState->fadeGreen = FieldEventReadMemoryU8(2, 4);
-    g_pFieldState->fadeBlue = FieldEventReadMemoryU8(4, 5);
+    g_FieldStatePtr->fadeSpeed = GET_PARAM_U8(6);
+    g_FieldStatePtr->fadeRed = FieldEventReadMemoryU8(1, 3);
+    g_FieldStatePtr->fadeGreen = FieldEventReadMemoryU8(2, 4);
+    g_FieldStatePtr->fadeBlue = FieldEventReadMemoryU8(4, 5);
     PC_INC(9);
     return 0;
 }
@@ -5603,12 +5603,12 @@ s32 OpcodeFuncNfade(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("nfade", 8);
     }
-    g_pFieldState->fadeType = GET_PARAM_U8(3);
-    g_pFieldState->nFadeRedTarget = FieldEventReadMemoryU8(1, 4);
-    g_pFieldState->nFadeGreenTarget = FieldEventReadMemoryU8(2, 5);
-    g_pFieldState->nFadeBlueTarget = FieldEventReadMemoryU8(3, 6);
-    g_pFieldState->fadeAdjust = 0;
-    g_pFieldState->fadeSpeed = FieldEventReadMemoryS16(4, 7);
+    g_FieldStatePtr->fadeType = GET_PARAM_U8(3);
+    g_FieldStatePtr->nFadeRedTarget = FieldEventReadMemoryU8(1, 4);
+    g_FieldStatePtr->nFadeGreenTarget = FieldEventReadMemoryU8(2, 5);
+    g_FieldStatePtr->nFadeBlueTarget = FieldEventReadMemoryU8(3, 6);
+    g_FieldStatePtr->fadeAdjust = 0;
+    g_FieldStatePtr->fadeSpeed = FieldEventReadMemoryS16(4, 7);
     PC_INC(9);
     return 0;
 }
@@ -5617,7 +5617,7 @@ s32 OpcodeFuncFadew(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("fadew", 0);
     }
-    switch (g_pFieldState->fadeType) {
+    switch (g_FieldStatePtr->fadeType) {
     case FFT_INSTANT:
     case FFT_INSTANT_BLACK:
         PC_INC(1);
@@ -5626,7 +5626,7 @@ s32 OpcodeFuncFadew(void) {
     case FFT_STANDARD_TO_FIELD_ADD:
     case FFT_INSTANT_INV1_SUB_HOLD_FIELD:
     case FFT_INSTANT_STANDARD_ADD_HOLD_FIELD:
-        if (g_pFieldState->fadeAdjust == 0) {
+        if (g_FieldStatePtr->fadeAdjust == 0) {
             PC_INC(1);
             return 0;
         }
@@ -5635,14 +5635,14 @@ s32 OpcodeFuncFadew(void) {
     case FFT_FIELD_TO_STANDARD_ADD:
     case FFT_INSTANT_INV1_SUB_HOLD_COLOR:
     case FFT_INSTANT_STANDARD_ADD_HOLD_COLOR:
-        if (g_pFieldState->fadeAdjust >= 255) {
+        if (g_FieldStatePtr->fadeAdjust >= 255) {
             PC_INC(1);
             return 0;
         }
         return 1;
     }
 
-    if (g_pFieldState->fadeAdjust == g_pFieldState->fadeSpeed) {
+    if (g_FieldStatePtr->fadeAdjust == g_FieldStatePtr->fadeSpeed) {
         PC_INC(1);
         return 0;
     }
@@ -5661,9 +5661,9 @@ s32 OpcodeFuncIdlck(void) {
     byteIndex = triangleId / 8;
     bitIndex = triangleId % 8;
     if (GET_PARAM_U8(3)) {
-        g_pFieldState->blockedAccesses[byteIndex] |= 1 << bitIndex;
+        g_FieldStatePtr->blockedAccesses[byteIndex] |= 1 << bitIndex;
     } else {
-        g_pFieldState->blockedAccesses[byteIndex] &= ~(1 << bitIndex);
+        g_FieldStatePtr->blockedAccesses[byteIndex] &= ~(1 << bitIndex);
     }
     PC_INC(4);
     return 0;
@@ -5703,7 +5703,7 @@ s32 OpcodeFuncLstmp(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("lstmp", 2);
     }
-    FieldEventWriteMemoryS16(2, 2, g_pFieldState->prevFieldId);
+    FieldEventWriteMemoryS16(2, 2, g_FieldStatePtr->prevFieldId);
     PC_INC(3);
     return 0;
 }
@@ -5716,18 +5716,18 @@ s32 OpcodeFuncShake(void) {
     }
     axisMask = GET_PARAM_U8(3);
     if (axisMask & SHAKE_X) {
-        g_pFieldState->shakeX.enabled = 1;
-        g_pFieldState->shakeX.amplitude = FieldEventReadMemoryU8(1, 4);
-        g_pFieldState->shakeX.numStepsPerSegment = FieldEventReadMemoryU8(2, 5);
+        g_FieldStatePtr->shakeX.enabled = 1;
+        g_FieldStatePtr->shakeX.amplitude = FieldEventReadMemoryU8(1, 4);
+        g_FieldStatePtr->shakeX.numStepsPerSegment = FieldEventReadMemoryU8(2, 5);
     } else {
-        g_pFieldState->shakeX.enabled = 0;
+        g_FieldStatePtr->shakeX.enabled = 0;
     }
     if (axisMask & SHAKE_Y) {
-        g_pFieldState->shakeY.enabled = 1;
-        g_pFieldState->shakeY.amplitude = FieldEventReadMemoryU8(3, 6);
-        g_pFieldState->shakeY.numStepsPerSegment = FieldEventReadMemoryU8(4, 7);
+        g_FieldStatePtr->shakeY.enabled = 1;
+        g_FieldStatePtr->shakeY.amplitude = FieldEventReadMemoryU8(3, 6);
+        g_FieldStatePtr->shakeY.numStepsPerSegment = FieldEventReadMemoryU8(4, 7);
     } else {
-        g_pFieldState->shakeY.enabled = 0;
+        g_FieldStatePtr->shakeY.enabled = 0;
     }
     PC_INC(8);
     return 0;
@@ -5917,12 +5917,12 @@ s32 OpcodeFuncBgscr(void) {
     }
     switch (GET_PARAM_U8(2)) {
     case 2:
-        g_pFieldState->layer2ScrollXSpeed = FieldEventReadMemoryS16(1, 3);
-        g_pFieldState->layer2ScrollYSpeed = FieldEventReadMemoryS16(2, 5);
+        g_FieldStatePtr->layer2ScrollXSpeed = FieldEventReadMemoryS16(1, 3);
+        g_FieldStatePtr->layer2ScrollYSpeed = FieldEventReadMemoryS16(2, 5);
         break;
     case 3:
-        g_pFieldState->layer3ScrollXSpeed = FieldEventReadMemoryS16(1, 3);
-        g_pFieldState->layer3ScrollYSpeed = FieldEventReadMemoryS16(2, 5);
+        g_FieldStatePtr->layer3ScrollXSpeed = FieldEventReadMemoryS16(1, 3);
+        g_FieldStatePtr->layer3ScrollYSpeed = FieldEventReadMemoryS16(2, 5);
         break;
     default:
         break;
@@ -5938,10 +5938,10 @@ s32 OpcodeFuncBgdph(void) {
     }
     switch (GET_PARAM_U8(2)) {
     case 2:
-        g_pFieldState->layer2Depth = FieldEventReadMemoryS16(1, 3);
+        g_FieldStatePtr->layer2Depth = FieldEventReadMemoryS16(1, 3);
         break;
     case 3:
-        g_pFieldState->layer3Depth = FieldEventReadMemoryS16(1, 3);
+        g_FieldStatePtr->layer3Depth = FieldEventReadMemoryS16(1, 3);
         break;
     default:
         break;
@@ -6008,35 +6008,35 @@ s32 OpcodeFuncMenu(void) {
         DebugPrintOpcode("menu", 3);
     }
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugPrintValue("evt cmd=", g_pFieldState->eventCmd, 2);
+        FieldDebugPrintValue("evt cmd=", g_FieldStatePtr->eventCmd, 2);
     }
 
     wait = 1; // the script stays here until the menu is closed. The code of JP_INT needs the variable.
-    if (g_pFieldState->eventCmd == EVTCMD_NONE) {
-        g_pFieldState->eventCmd = GET_PARAM_U8(2);
-        g_pFieldState->eventCmdParam = FieldEventReadMemoryU8(2, 3);
-        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+    if (g_FieldStatePtr->eventCmd == EVTCMD_NONE) {
+        g_FieldStatePtr->eventCmd = GET_PARAM_U8(2);
+        g_FieldStatePtr->eventCmdParam = FieldEventReadMemoryU8(2, 3);
+        g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
         g_FieldEventReinit = 1;
-        if (g_pFieldState->eventCmd == EVTCMD_PARTY_MENU && g_pFieldState->eventCmdParam == 0) {
+        if (g_FieldStatePtr->eventCmd == EVTCMD_PARTY_MENU && g_FieldStatePtr->eventCmdParam == 0) {
             PC_INC(4);
         }
         return wait;
     }
 
-    if (g_pFieldState->eventCmd == GET_PARAM_U8(2)) {
+    if (g_FieldStatePtr->eventCmd == GET_PARAM_U8(2)) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugPrintValue("evt result=", g_pFieldState->eventCmdState, 1);
+            FieldDebugPrintValue("evt result=", g_FieldStatePtr->eventCmdState, 1);
         }
-        if (g_pFieldState->eventCmdState == EVTCMDST_DONE) {
+        if (g_FieldStatePtr->eventCmdState == EVTCMDST_DONE) {
             PC_INC(4);
-            g_pFieldState->eventCmd = EVTCMD_NONE;
-            g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+            g_FieldStatePtr->eventCmd = EVTCMD_NONE;
+            g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
             PartyFromSaveToBank2();
             return 0;
         }
-    } else if (GET_PARAM_U8(2) == EVTCMD_ABORT_MOVIE && g_pFieldState->eventCmd == EVTCMD_PLAY_MOVIE) {
-        g_pFieldState->eventCmd = GET_PARAM_U8(2);
-        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+    } else if (GET_PARAM_U8(2) == EVTCMD_ABORT_MOVIE && g_FieldStatePtr->eventCmd == EVTCMD_PLAY_MOVIE) {
+        g_FieldStatePtr->eventCmd = GET_PARAM_U8(2);
+        g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
     }
     return wait;
 }
@@ -6045,7 +6045,7 @@ s32 OpcodeFuncMenu2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("menu", 1);
     }
-    g_pFieldState->menuDisabled = GET_PARAM_U8(1);
+    g_FieldStatePtr->menuDisabled = GET_PARAM_U8(1);
     PC_INC(2);
     return 0;
 }
@@ -6406,8 +6406,8 @@ s32 OpcodeFuncBtlmd(void) {
         DebugPrintOpcode("btlmd", 2);
     }
 
-    g_pFieldState->battleParamsMode = GET_PARAM_U8(1);
-    g_pFieldState->defeatAllowed = GET_PARAM_U8(2);
+    g_FieldStatePtr->battleParamsMode = GET_PARAM_U8(1);
+    g_FieldStatePtr->defeatAllowed = GET_PARAM_U8(2);
 
     PC_INC(3);
     return 0;
@@ -6418,8 +6418,8 @@ s32 OpcodeFuncBtmd2(void) {
         DebugPrintOpcode("btmd2", 2);
     }
 
-    GET_PARAM_16(g_pFieldState->battleParamsMode, 1);
-    GET_PARAM_16(g_pFieldState->defeatAllowed, 3); // the high byte is lost: the field has only 8 bits
+    GET_PARAM_16(g_FieldStatePtr->battleParamsMode, 1);
+    GET_PARAM_16(g_FieldStatePtr->defeatAllowed, 3); // the high byte is lost: the field has only 8 bits
 
     PC_INC(5);
     return 0;
@@ -6441,7 +6441,7 @@ s32 OpcodeFuncBtltb(void) {
         DebugPrintOpcode("btltb", 1);
     }
 
-    g_pFieldState->encounterTableId = GET_PARAM_U8(1);
+    g_FieldStatePtr->encounterTableId = GET_PARAM_U8(1);
 
     PC_INC(2);
     return 0;
@@ -6456,7 +6456,7 @@ s32 OpcodeFuncBlink(void) {
 
     modelId = THIS_MODEL_ID;
     if (modelId != NO_MODEL) {
-        g_pFieldEntity[modelId].blinkOff = GET_PARAM_U8(1);
+        g_FieldEntityPtr[modelId].blinkOff = GET_PARAM_U8(1);
     }
 
     PC_INC(2);

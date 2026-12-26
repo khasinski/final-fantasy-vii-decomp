@@ -44,7 +44,7 @@ extern SVECTOR g_MagicWaterRotation;
 void MagicDrawBall(MagicParticle* ball) {
     BattleSetBillboardMatrix(&ball->pos, 0x800, 0);
     g_MagicBall.color.r = g_MagicBall.color.g = g_MagicBall.color.b = 128 - ball->frame * 8;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         ball->pos.vx += ball->motion.vx;
         ball->pos.vy += ball->motion.vy;
@@ -88,7 +88,7 @@ void MagicDrawRay(MagicParticle* ray) {
         line->r1 = 0;
         line->g1 = line->b1 = 128;
         RotTransPers(&to, (s32*)&line->x1, &p, &flag);
-        AddPrim(&g_cDb->ot[z >> 2], line);
+        AddPrim(&g_CurrentDb->ot[z >> 2], line);
         g_MagicPrimBuffer = line + 1;
     }
     if (!g_BattlePaused) {
@@ -157,11 +157,11 @@ void MagicDrawWaterSphere(void) {
     SetFarColor(0, 0, 0);
     g_MagicWater.color = effect->frame * 100;
     g_MagicWater.model = g_MagicWaterSphereModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWater, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWater, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
 
     SET_WATER_MATRIX();
     g_MagicWater.model = g_MagicWaterDiscModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWater, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWater, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < SPHERE_RAY_FRAMES) {
             for (i = 0; i < (SPHERE_RAY_FRAMES - effect->frame) / 4 + 1; i++) {

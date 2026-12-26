@@ -103,7 +103,7 @@ static void ThunderRenderModel(void) {
     CompMatrix(&g_BattleWorldView.m, &g_ThunderModelMatrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_ThunderBufferPtr = BattleModelAddPrims(&g_ThunderModelDesc, g_cDb->ot, 12, g_ThunderBufferPtr);
+    g_ThunderBufferPtr = BattleModelAddPrims(&g_ThunderModelDesc, g_CurrentDb->ot, 12, g_ThunderBufferPtr);
     if (g_BattlePaused == 0) {
         effect->frame++;
         effect->scale += effect->scaleStep;
@@ -116,7 +116,7 @@ static void ThunderRenderImpact(void) {
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     BattleSetBillboardMatrix(&effect->pos, 0x2000, effect->depthBias);
     g_ThunderImpactDesc.frameIndex = effect->frame >> 1;
-    g_ThunderBufferPtr = BattleSpriteAnimAdd(&g_ThunderImpactDesc, g_cDb->ot, 12, g_ThunderBufferPtr);
+    g_ThunderBufferPtr = BattleSpriteAnimAdd(&g_ThunderImpactDesc, g_CurrentDb->ot, 12, g_ThunderBufferPtr);
     if (g_BattlePaused == 0) {
         effect->frame++;
         if (effect->frame == IMPACT_LIFETIME) {
@@ -140,7 +140,7 @@ static void ThunderRenderSpark(void) {
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     g_ThunderSparkDesc.frameIndex = effect->frame;
-    g_ThunderBufferPtr = BattleSpriteAnimAdd(&g_ThunderSparkDesc, g_cDb->ot, 12, g_ThunderBufferPtr);
+    g_ThunderBufferPtr = BattleSpriteAnimAdd(&g_ThunderSparkDesc, g_CurrentDb->ot, 12, g_ThunderBufferPtr);
     if (g_BattlePaused == 0) {
         effect->frame++;
         if (effect->frame == SPARK_LIFETIME) {

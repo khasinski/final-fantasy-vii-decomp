@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-#define ADD_STAR_TILE(tile, depth) (g_BattlePrim = MagicAddSpriteTile(tile, &g_cDb->ot[depth], g_BattlePrim))
+#define ADD_STAR_TILE(tile, depth) (g_BattlePrim = MagicAddSpriteTile(tile, &g_CurrentDb->ot[depth], g_BattlePrim))
 #define WRAP(value, range) (((value) % (range) + (range)) % (range))
 
 // Scrolls the starry sky with the direction of the camera: six tiles of stars that repeat

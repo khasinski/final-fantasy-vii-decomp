@@ -27,7 +27,7 @@ void MagicDrawCloud(void) {
     }
     MagicSetSpriteMatrix(g_MagicCloudPos, effect->scale, 0);
     g_MagicCloudSprite.frames = g_MagicCloudFrames[index];
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicCloudSprite, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicCloudSprite, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }

@@ -50,7 +50,7 @@ void* MagicAddProjectedSprite(SpriteRenderDesc* desc, u_long* ot, s32 shift, POL
             v = quad->v;
             prim->v0 = prim->v1 = v;
             prim->v2 = prim->v3 = vSize + v;
-            addPrim(&g_cDb->ot[otz >> (14 - shift)], prim);
+            addPrim(&g_CurrentDb->ot[otz >> (14 - shift)], prim);
             prim++;
         }
     }

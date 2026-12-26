@@ -66,14 +66,14 @@ void MagicDrawCharge(void) {
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
         g_MagicCharge.flags = 0;
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCharge, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCharge, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         RotMatrixYXZ(&g_MagicChargeRotation2, &g_MagicChargeMatrix);
         ScaleMatrix(&g_MagicChargeMatrix, &scale);
         CompMatrix(&g_BattleWeaponModels[effect->caster].bones[0].m, &g_MagicChargeMatrix, &matrix);
         ScaleMatrix(&matrix, &g_MagicChargeScale);
         SetRotMatrix(&matrix);
         g_MagicCharge.flags = MODEL_SEMI_TRANS;
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCharge, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCharge, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         if (frame == CHARGE_FRAMES - 1) {
             BattleScreenFlashIn(1);
             effect->startFrame = EFFECT_DONE;
@@ -107,7 +107,7 @@ void MagicDrawSpark(void) {
         }
     }
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSparks[effect->startFrame], g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSparks[effect->startFrame], g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vx += effect->velocity.vx;
@@ -146,7 +146,7 @@ void MagicDrawDebris(void) {
     RotTrans(&effect->pos, (VECTOR*)matrix.t, &flag);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDebris[effect->startFrame], g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDebris[effect->startFrame], g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vx += effect->velocity.vx;
@@ -180,7 +180,7 @@ void MagicDrawHitSpark(void) {
             g_MagicHitSparks[effect->startFrame].b = -(frame * 128) / PARTICLE_FADE_FRAMES + 128;
     }
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicHitSparks[effect->startFrame], g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicHitSparks[effect->startFrame], g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vx += effect->velocity.vx;

@@ -40,7 +40,7 @@ void MagicDrawHalo(void) {
     g_MagicHaloMatrix.t[2] = (g_MagicHaloWork->direction.vz * 1000 >> 12) + g_MagicHaloWork->view.vz;
     SetRotMatrix(&g_MagicHaloMatrix);
     SetTransMatrix(&g_MagicHaloMatrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHalo, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHalo, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }

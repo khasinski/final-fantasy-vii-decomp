@@ -43,7 +43,7 @@ void MagicUpdateSwirls(void) {
         if (swirls[i].active) {
             g_MagicSwirlSprite.frameIndex = swirls[i].frame;
             BattleSetBillboardMatrix(&swirls[i].pos, swirls[i].size, -(swirls[i].size >> 3));
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSwirlSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSwirlSprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
             if (!g_BattlePaused) {
                 swirls[i].pos.vx += swirls[i].velocity.vx;
                 swirls[i].pos.vy += swirls[i].velocity.vy;
@@ -105,7 +105,7 @@ void MagicDrawMote(void) {
     }
     g_MagicMote.color.r = g_MagicMote.color.g = g_MagicMote.color.b = grey;
     BattleSetBillboardMatrix(&effect->pos, effect->target, -(effect->target >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMote, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMote, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= SWIRL_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -145,7 +145,7 @@ void MagicDrawInnerFunnel(void) {
     } else if (effect->frame >= FUNNEL_FADE_FRAME) {
         SCRATCH_MODEL->color = 0x80 - (effect->frame - FUNNEL_FADE_FRAME) * 16;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(model, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= FUNNEL_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -180,7 +180,7 @@ void MagicDrawOuterFunnel(void) {
     } else if (effect->frame >= FUNNEL_FADE_FRAME) {
         SCRATCH_MODEL->color = 0x80 - (effect->frame - FUNNEL_FADE_FRAME) * 16;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(model, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= FUNNEL_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }

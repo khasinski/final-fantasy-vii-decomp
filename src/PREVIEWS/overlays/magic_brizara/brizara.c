@@ -60,7 +60,7 @@ static void BrizaraRenderSpinningIce(void) {
     CompMatrix(&g_BattleWorldView.m, matrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_BrizaraBufferPtr = BattleModelAddPrims(&g_BrizaraSpinningIceDesc, g_cDb->ot, 12, g_BrizaraBufferPtr);
+    g_BrizaraBufferPtr = BattleModelAddPrims(&g_BrizaraSpinningIceDesc, g_CurrentDb->ot, 12, g_BrizaraBufferPtr);
     if (g_BattlePaused == 0) {
         effect->frame++;
         effect->rot.vx += 0x100;
@@ -111,7 +111,7 @@ static void BrizaraRenderGrowingIce(void) {
     CompMatrix(&g_BattleWorldView.m, matrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_BrizaraBufferPtr = BattleModelAddPrims(&g_BrizaraGrowingIceDesc, g_cDb->ot, 12, g_BrizaraBufferPtr);
+    g_BrizaraBufferPtr = BattleModelAddPrims(&g_BrizaraGrowingIceDesc, g_CurrentDb->ot, 12, g_BrizaraBufferPtr);
     if (g_BattlePaused == 0) {
         effect->frame++;
     }

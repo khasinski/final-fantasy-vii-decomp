@@ -28,10 +28,10 @@ void MagicDrawIce(void) {
         SetRotMatrix(&view);
         SetTransMatrix(&view);
         g_MagicIce.model = g_MagicIceModels[effect->frame < 16 ? effect->frame >> 1 : 7];
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicIce, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicIce, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     } else {
         RotMatrixYXZ(&g_MagicIceAngles, &local);
-        g_MagicPrimBuffer = MagicAddScatteredPrims(&g_MagicIce, (ScatterBucket*)g_cDb->ot, 12, g_MagicPrimBuffer,
+        g_MagicPrimBuffer = MagicAddScatteredPrims(&g_MagicIce, (ScatterBucket*)g_CurrentDb->ot, 12, g_MagicPrimBuffer,
                                                    g_MagicShardOffsets, &view, &local);
     }
     if (!g_BattlePaused) {
@@ -86,7 +86,7 @@ void MagicDrawWind(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWind, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWind, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     angles.vx = angles.vz = 0;
     angles.vy = -effect->frame << 8;
     RotMatrixYXZ(&angles, &matrix);
@@ -98,7 +98,7 @@ void MagicDrawWind(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWind, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWind, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy += 190;
         for (i = 0; i < 3; i++) {

@@ -119,7 +119,7 @@ u16 g_BattlePresentMaskCopy;
 u16 g_BattleLimitReadyMaskCopy;
 u8 g_BattleRenderCounter;
 ShortVectorXYZ g_BattleEffectModelStartPos;
-DB* g_cDb;
+DB* g_CurrentDb;
 u8 g_BattleCdromBusy;
 BattleModel g_BattleModels[NUM_BATTLE_ACTOR];
 s32 g_BattleFrameScanlines;
@@ -137,9 +137,9 @@ u8 g_BattleLoadStep;
 void BattleNormalStartSeq(void) {
     s32 i;
 
-    g_cDb = &g_db;
+    g_CurrentDb = &g_Db;
     g_BattleStartFlag = 0;
-    g_dbIndex = 0;
+    g_DbIndex = 0;
     BattleLoadStage();
     BattleInitStage();
     BattleResetDisplay();
@@ -787,13 +787,13 @@ void BattleUpdateRender(void) {
     g_BattleTrianglesTested = 0;
     g_BattleTrianglesDrawn = 0;
     g_BattleCdromBusy = SystemCdromReadChain();
-    ClearOTagR((u_long*)g_cDb->otStage, 1);
-    ClearOTagR((u_long*)&g_cDb->otStage[1], 1);
-    ClearOTagR((u_long*)g_cDb->ot, LEN(g_cDb->ot));
-    ClearOTagR((u_long*)g_cDb->otFront, LEN(g_cDb->otFront));
-    ClearOTagR((u_long*)g_cDb->otBanner, LEN(g_cDb->otBanner));
-    ClearOTagR((u_long*)g_cDb->otScreen, LEN(g_cDb->otScreen));
-    g_BattlePrim = g_dbIndex == 0 ? (DR_MODE*)BATTLE_PRIMS_0 : (DR_MODE*)BATTLE_PRIMS_1;
+    ClearOTagR((u_long*)g_CurrentDb->otStage, 1);
+    ClearOTagR((u_long*)&g_CurrentDb->otStage[1], 1);
+    ClearOTagR((u_long*)g_CurrentDb->ot, LEN(g_CurrentDb->ot));
+    ClearOTagR((u_long*)g_CurrentDb->otFront, LEN(g_CurrentDb->otFront));
+    ClearOTagR((u_long*)g_CurrentDb->otBanner, LEN(g_CurrentDb->otBanner));
+    ClearOTagR((u_long*)g_CurrentDb->otScreen, LEN(g_CurrentDb->otScreen));
+    g_BattlePrim = g_DbIndex == 0 ? (DR_MODE*)BATTLE_PRIMS_0 : (DR_MODE*)BATTLE_PRIMS_1;
     BattleAddSemiTransMode(1);
     BattleUpdateScene();
     for (i = 0; i < NUM_BATTLE_UNIT; i++) {
@@ -810,7 +810,7 @@ void BattleUpdateRender(void) {
     BattleUpdateUnits();
     BattleUpdateIdleAnims();
     BattleAddSemiTransMode(2);
-    BattleBannerUpdate((OT_TYPE*)g_cDb->otBanner);
+    BattleBannerUpdate((OT_TYPE*)g_CurrentDb->otBanner);
     if (!g_BattleGraphReset) {
         ResetGraph(1);
         g_BattleGraphReset = 1;
@@ -850,7 +850,7 @@ static void BattleAddSemiTransMode(s32 abr) {
     SetDrawMode(g_BattlePrim, 1, 1, (abr & 3) << 5, NULL);
     drMode = g_BattlePrim;
     g_BattlePrim = drMode + 1;
-    AddPrim(&g_cDb->otStage[1], drMode);
+    AddPrim(&g_CurrentDb->otStage[1], drMode);
 }
 
 static void BattleUpdateScene(void) {
@@ -1000,36 +1000,36 @@ static void BattleDrawStage(void) {
     RotMatrixYXZ(&g_BattleStageBones[0].rot, &g_BattleStageBones[0].m);
     BattleUpdateMatrixWithSelfAndParentAndSetToGte(g_BattleStageBones);
     if (g_BattleStageType == STAGE_TYPE_MOVING) {
-        g_BattlePrim = BattleSceneModelAddPrims(STAGE_MODEL(1), g_cDb->otStage, 0, g_BattlePrim, MODEL_CUE_TEXTURED,
+        g_BattlePrim = BattleSceneModelAddPrims(STAGE_MODEL(1), g_CurrentDb->otStage, 0, g_BattlePrim, MODEL_CUE_TEXTURED,
                                            g_BattleStageTint.level, 0, &g_BattleTrianglesTested,
                                            &g_BattleTrianglesDrawn);
         for (i = 2; i < g_BattleStage.header.numOffsets - 1; i++) {
             g_BattlePrim =
-                BattleSceneModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_CUE_TEXTURED,
+                BattleSceneModelAddPrims(STAGE_MODEL(i), g_CurrentDb->ot, 12, g_BattlePrim, MODEL_CUE_TEXTURED,
                                     g_BattleStageTint.level, 0, &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
         }
     }
     if (g_BattleStageType == STAGE_TYPE_NORMAL) {
         for (i = 0; i < 17; i++) {
             g_BattlePrim =
-                BattleSceneModelAddPrims(STAGE_MODEL(i), g_cDb->otStage, 0, g_BattlePrim, MODEL_CUE_TEXTURED,
+                BattleSceneModelAddPrims(STAGE_MODEL(i), g_CurrentDb->otStage, 0, g_BattlePrim, MODEL_CUE_TEXTURED,
                                     g_BattleStageTint.level, 0, &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
         }
         for (i = 17; i < g_BattleStage.header.numOffsets - 1; i++) {
             g_BattlePrim =
-                BattleSceneModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_CUE_TEXTURED,
+                BattleSceneModelAddPrims(STAGE_MODEL(i), g_CurrentDb->ot, 12, g_BattlePrim, MODEL_CUE_TEXTURED,
                                     g_BattleStageTint.level, 0, &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
         }
     }
     if (g_BattleStageType == STAGE_TYPE_ELEVATOR) {
         for (i = 0; i < 10; i++) {
             g_BattlePrim =
-                BattleSceneModelAddPrims(STAGE_MODEL(i), g_cDb->otStage, 0, g_BattlePrim, MODEL_CUE_TEXTURED,
+                BattleSceneModelAddPrims(STAGE_MODEL(i), g_CurrentDb->otStage, 0, g_BattlePrim, MODEL_CUE_TEXTURED,
                                     g_BattleStageTint.level, 0, &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
         }
         for (i = 10; i < g_BattleStage.header.numOffsets - 1; i++) {
             g_BattlePrim =
-                BattleSceneModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_CUE_TEXTURED,
+                BattleSceneModelAddPrims(STAGE_MODEL(i), g_CurrentDb->ot, 12, g_BattlePrim, MODEL_CUE_TEXTURED,
                                     g_BattleStageTint.level, 0, &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
         }
     }
@@ -1088,7 +1088,7 @@ void BattleDrawModel(s16 actor) {
     for (i = 0; i < g_BattleModels[actor].numBones; i++) {
         BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleModels[actor].bones[i]);
         if (g_BattleModels[actor].boneModels[i] != NULL) {
-            g_BattlePrim = BattleSceneModelAddPrims(g_BattleModels[actor].boneModels[i], g_cDb->ot, 12, g_BattlePrim,
+            g_BattlePrim = BattleSceneModelAddPrims(g_BattleModels[actor].boneModels[i], g_CurrentDb->ot, 12, g_BattlePrim,
                                                g_BattleModels[actor].boneFlags[i], g_BattleModels[actor].blendAlpha,
                                                g_BattleModels[actor].clutOffset, &g_BattleTrianglesTested,
                                                &g_BattleTrianglesDrawn);
@@ -1124,7 +1124,7 @@ void BattleDrawModel(s16 actor) {
     SetRotMatrix(&bone->m);
     SetTransMatrix(&bone->m);
     g_BattlePrim =
-        BattleSceneModelAddPrims(g_BattleShadowModel, &g_cDb->otStage[1], 0, g_BattlePrim, 0,
+        BattleSceneModelAddPrims(g_BattleShadowModel, &g_CurrentDb->otStage[1], 0, g_BattlePrim, 0,
                             g_BattleModels[actor].blendAlpha, 0, &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
     memcpy(bone, &saved[0], sizeof(BattleModelSub));
     memcpy(MODEL_ROOT(g_BattleModels[actor]), &saved[1], sizeof(BattleModelSub));
@@ -1156,7 +1156,7 @@ static void BattleDrawWeapon(s16 actor) {
         if (g_BattleWeaponModels[actor].boneModels[i] == NULL) {
             continue;
         }
-        g_BattlePrim = BattleSceneModelAddPrims(g_BattleWeaponModels[actor].boneModels[i], g_cDb->ot, 12, g_BattlePrim,
+        g_BattlePrim = BattleSceneModelAddPrims(g_BattleWeaponModels[actor].boneModels[i], g_CurrentDb->ot, 12, g_BattlePrim,
                                            g_BattleWeaponModels[actor].boneFlags[i], g_BattleModels[actor].blendAlpha,
                                            g_BattleModels[actor].clutOffset, &g_BattleTrianglesTested,
                                            &g_BattleTrianglesDrawn);
@@ -1251,7 +1251,7 @@ static void BattleOverrideFirstAction(void) {
 }
 
 static void BattleCheckPrimOverflow(void) {
-    if (g_dbIndex == 0) {
+    if (g_DbIndex == 0) {
         g_BattlePrimEnd0 = g_BattlePrim;
         if ((u32)g_BattlePrim > BATTLE_PRIMS_1) {
             PadStop();

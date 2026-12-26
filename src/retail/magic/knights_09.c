@@ -45,7 +45,7 @@ void MagicDrawRock(void) {
     CompMatrix(&g_MagicView, &g_MagicRockWork->mat, &g_MagicRockWork->mat);
     SetRotMatrix(&g_MagicRockWork->mat);
     SetTransMatrix(&g_MagicRockWork->mat);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicRock, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicRock, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++rock->frame >= 30) {
             rock->startFrame = EFFECT_DONE;
@@ -106,7 +106,7 @@ void MagicDrawBurst(void) {
         return;
     }
     MagicSetSpriteMatrix(&burst->pos, scale, -500);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicBurst, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         burst->frame++;
     }

@@ -353,7 +353,7 @@ void BattleTrailTick(void) {
             quad->tag = 0x08000000; // the length of a POLY_G4 in words
             *(s32*)&quad->r0 = *(s32*)&quad->r1 = slot->color;
             *(s32*)&quad->r2 = *(s32*)&quad->r3 = next->color;
-            AddPrim(&g_cDb->ot[otz >> 2], quad);
+            AddPrim(&g_CurrentDb->ot[otz >> 2], quad);
             g_BattlePrim = quad + 1;
         }
     }

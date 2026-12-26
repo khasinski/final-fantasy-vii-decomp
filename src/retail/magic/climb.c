@@ -37,7 +37,7 @@ void MagicDrawTrail(void) {
         PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = color | G4_CODE_TRANS;
         DpqColor(&g_MagicTrailColor, newerLevel, (CVECTOR*)&color);
         PRIM_WORD(prim->r2) = PRIM_WORD(prim->r3) = color;
-        AddPrim(&g_cDb->ot[otz >> 2], prim);
+        AddPrim(&g_CurrentDb->ot[otz >> 2], prim);
         g_MagicPrimBuffer = prim + 1;
     }
     if (!g_BattlePaused) {
@@ -121,7 +121,7 @@ void MagicDrawFlash(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x1800, effect->depthBias);
     g_MagicFlash.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= (u8)g_MagicFlashFrames.frameCount) {
             effect->startFrame = EFFECT_DONE;

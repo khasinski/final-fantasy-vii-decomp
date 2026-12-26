@@ -45,9 +45,9 @@ void MagicDrawArthurBeams(void) {
     RotTrans(&g_MagicArthurBeamPosB, (VECTOR*)g_MagicArthurBeamWork->mats[1].t, &g_MagicArthurBeamWork->flag);
     SetRotMatrix(&g_MagicArthurBeamScale);
     SetTransMatrix(&g_MagicArthurBeamWork->mats[0]);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicArthurBeam, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicArthurBeam, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     SetTransMatrix(&g_MagicArthurBeamWork->mats[1]);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicArthurBeam, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicArthurBeam, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }

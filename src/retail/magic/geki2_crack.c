@@ -16,7 +16,7 @@ void MagicDrawTube(void) {
     SetTransMatrix(&view);
     g_MagicTube.color = 128 - effect->frame * 6;
     g_MagicTube.model = g_MagicTubeModels[effect->frame % 4];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTube, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTube, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 15) {
             effect->startFrame = EFFECT_DONE;

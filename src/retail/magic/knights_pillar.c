@@ -41,7 +41,7 @@ void MagicUpdatePillar(void) {
         CompMatrix(&g_MagicPillarWork->turned, &g_MagicPillarScale, &g_MagicPillarWork->mat);
         SetRotMatrix(&g_MagicPillarWork->mat);
         SetTransMatrix(&g_MagicPillarWork->mat);
-        g_BattlePrim = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = BattleModelAddPrims(&g_MagicPillar, g_CurrentDb->ot, 12, g_BattlePrim);
     } else if ((frame -= GROW_FRAMES) < FLOW_FRAMES) {
         g_MagicPillarWork->rot.vx = g_MagicPillarWork->rot.vz = 0;
         g_MagicPillarWork->rot.vy = effect->frame * 32;

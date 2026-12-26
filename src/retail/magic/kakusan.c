@@ -74,7 +74,7 @@ void MagicDrawGlow(void) {
     SetTransMatrix(&transform);
     g_MagicGlow.color.r = g_MagicGlow.color.g = g_MagicGlow.color.b = g_MagicGlowLevel << 4;
     g_MagicGlow.frameIndex = effect->frame % 3;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame >= FADE_START) {
             g_MagicGlowLevel--;
@@ -111,7 +111,7 @@ void MagicDrawRay(void) {
     g_MagicRay.frames = effect->kind == RAY_SHORT_DASHES ? &g_MagicShortDashes : &g_MagicLongDashes;
     g_MagicRay.frameIndex = g_MagicRaySteps[effect->kind][effect->step];
     g_MagicRay.color.r = g_MagicRay.color.g = g_MagicRay.color.b = level * 16;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicRay, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicRay, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         steps = effect->kind == RAY_SHORT_DASHES ? SHORT_DASH_STEPS : LONG_DASH_STEPS;
         if (++effect->step == steps) {
@@ -138,11 +138,11 @@ void MagicDrawMuzzle(void) {
     SetTransMatrix(&view);
     g_MagicMuzzle.color = g_MagicMuzzleLevel << 4;
     g_MagicMuzzle.model = g_MagicMuzzleModels[effect->frame % 4];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMuzzle, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMuzzle, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicFlare.color.r = g_MagicFlare.color.g = g_MagicFlare.color.b = g_MagicMuzzleLevel << 4;
     g_MagicFlare.frameIndex = effect->frame % 2;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlare, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlare, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame >= FADE_START) {
             g_MagicMuzzleLevel--;
@@ -172,7 +172,7 @@ void MagicDrawLine(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicLine.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicLine, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicLine, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame == g_MagicLineFrameCount) {
             effect->startFrame = EFFECT_DONE;

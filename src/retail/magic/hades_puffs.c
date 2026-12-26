@@ -47,7 +47,7 @@ void PUFF_UPDATE(void) {
             CompMatrix(&g_MagicWorldMat, &PUFF_MATRIX, &mat);
             SetRotMatrix(&PUFF_MATRIX);
             SetTransMatrix(&mat);
-            g_BattlePrim = BattleSpriteAnimAdd(&PUFF_SPRITE, g_cDb->ot, 12, g_BattlePrim);
+            g_BattlePrim = BattleSpriteAnimAdd(&PUFF_SPRITE, g_CurrentDb->ot, 12, g_BattlePrim);
             if (!g_BattlePaused) {
                 puff->x += puff->vx;
                 puff->z += puff->vz;

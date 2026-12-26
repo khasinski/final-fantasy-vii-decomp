@@ -43,7 +43,7 @@ void MagicDrawGlow(void) {
         SCRATCH_MODEL->color = (effect->frame - 12) * 0x155;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(model, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 24) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -68,11 +68,11 @@ void MagicDrawShield(void) {
     PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);
     if (effect->frame >= FLIGHT_FRAMES) {
         SET_MODEL_DESC(SCRATCH_MODEL, g_MagicShieldModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
-        g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     } else {
         SHATTER_WORK->model = g_MagicShieldModel;
         SHATTER_WORK->otLen = 12;
-        SHATTER_WORK->ot = g_cDb->ot;
+        SHATTER_WORK->ot = g_CurrentDb->ot;
         SHATTER_WORK->prim = g_MagicPrimBuffer;
         g_MagicPrimBuffer = MagicAddScatteredModel(SHATTER_WORK, effect->frame);
     }

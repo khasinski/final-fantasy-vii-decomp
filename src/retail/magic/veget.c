@@ -94,12 +94,12 @@ void MagicDrawItem(void) {
     SetRotMatrix(&g_MagicScratch->matrix);
     SetTransMatrix(&g_MagicScratch->matrix);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicItem, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicItem, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicShadowMatrix.t[1] = 0;
     CompMatrix(&g_BattleWorldView.m, &g_MagicShadowMatrix, &g_MagicScratch->matrix);
     SetRotMatrix(&g_MagicScratch->matrix);
     SetTransMatrix(&g_MagicScratch->matrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShadow, g_cDb->otShadow, 0, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShadow, g_CurrentDb->otShadow, 0, g_MagicPrimBuffer);
     if (g_BattlePaused) {
         return;
     }

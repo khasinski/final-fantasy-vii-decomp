@@ -41,9 +41,9 @@ void MagicRenderGround(RECT* source, RECT* area) {
     scale.vz = 0x1000 / stepY;
     ScaleMatrix(&matrix, &scale);
 
-    SetDrawEnv(&g_MagicStageEnv, &g_db[g_dbIndex ^ 1].draw);
-    AddPrim(&g_cDb->otFront[1], &g_MagicStageEnv);
-    AddPrim(&g_cDb->otFront[1], &g_MagicStageMask);
+    SetDrawEnv(&g_MagicStageEnv, &g_Db[g_DbIndex ^ 1].draw);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicStageEnv);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicStageMask);
     ReadGeomOffset(&x, &y);
     SetGeomOffset(area->w / 2, area->h / 2);
     SetRotMatrix(&matrix);
@@ -52,15 +52,15 @@ void MagicRenderGround(RECT* source, RECT* area) {
     TIFA_CTX->otShift = 0;
     TIFA_CTX->flags = DRAW_BOTH_SIDES;
     TIFA_CTX->prim = g_MagicPrimBuffer;
-    TIFA_CTX->ot = &g_cDb->otFront[1];
+    TIFA_CTX->ot = &g_CurrentDb->otFront[1];
     SetFarColor(g_BattleStageTint.color.r, g_BattleStageTint.color.g, g_BattleStageTint.color.b);
     g_MagicPrimBuffer = MagicDrawTexturedModel(TIFA_CTX, 0x100);
     SetGeomOffset(x, y);
-    AddPrim(&g_cDb->otFront[1], &g_MagicStageClear);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicStageClear);
     SetDrawArea(&g_MagicStageArea, area);
-    AddPrim(&g_cDb->otFront[1], &g_MagicStageArea);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicStageArea);
     g_MagicOffset[0] = area->x;
     g_MagicOffset[1] = area->y;
     SetDrawOffset(&g_MagicStageOffset, g_MagicOffset);
-    AddPrim(&g_cDb->otFront[1], &g_MagicStageOffset);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicStageOffset);
 }

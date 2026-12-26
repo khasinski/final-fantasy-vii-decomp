@@ -136,7 +136,7 @@ void MagicDrawSpark(void) {
             prim->b0 = 0;
             prim->w = 2;
             prim->h = 2;
-            AddPrim(&g_cDb->ot[otz >> 2], prim);
+            AddPrim(&g_CurrentDb->ot[otz >> 2], prim);
             g_BattlePrim = prim + 1;
         }
         if (g_BattlePaused) {
@@ -181,7 +181,7 @@ void MagicDrawGroundBurst(void) {
     CompMatrix(&g_BattleWorldView.m, scratch, scratch);
     SetRotMatrix(scratch);
     SetTransMatrix(scratch);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicGroundBurst, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicGroundBurst, g_CurrentDb->ot, 12, g_BattlePrim);
     g_BattlePrim = BattleModelAddPrims(&g_MagicGroundBurstShadow, OT_BACK, 0, g_BattlePrim);
     BattleAddDrawModePrim(OT_BACK, BLEND_SUBTRACT);
     if (!g_BattlePaused) {
@@ -236,7 +236,7 @@ void MagicDrawPillar(void) {
     SetRotMatrix(scratch);
     SetTransMatrix(scratch);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicPillarModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicPillarModel, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -286,7 +286,7 @@ void MagicDrawShells(void) {
     CompMatrix(&g_MagicView, scratch, scratch);
     SetRotMatrix(scratch);
     SetTransMatrix(scratch);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicShell, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicShell, g_CurrentDb->ot, 12, g_BattlePrim);
     g_MagicShellAngles.vy = effect->frame * 0x40;
     RotMatrixYXZ(&g_MagicShellAngles, scratch);
     ScaleMatrixL(scratch, outer);
@@ -296,7 +296,7 @@ void MagicDrawShells(void) {
     CompMatrix(&g_MagicView, scratch, scratch);
     SetRotMatrix(scratch);
     SetTransMatrix(scratch);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicShell, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicShell, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -329,7 +329,7 @@ void MagicDrawShockwave(void) {
     SetRotMatrix(scratch);
     SetTransMatrix(scratch);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicShockModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicShockModel, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -359,7 +359,7 @@ void MagicDrawCharge(void) {
     CompMatrix(&g_BattleWorldView.m, placeMatrix, &CHARGE_WORK->view);
     SetRotMatrix(&CHARGE_WORK->view);
     SetTransMatrix(&CHARGE_WORK->view);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicCharge, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicCharge, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (effect->frame % 2 == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShockwave)];
@@ -404,7 +404,7 @@ void MagicDrawFlame(void) {
     SetRotMatrix(SCRATCH_MATRIX);
     SetTransMatrix(SCRATCH_MATRIX);
     g_MagicFlameDesc.frames = g_MagicFlameAnims[effect->frame % FLAME_FRAMES];
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlameDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlameDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= FLAME_FRAMES) {
@@ -527,19 +527,19 @@ void MagicDrawHeat(void) {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    SET_MOVE_PRIM(&g_MagicScreenMoves[g_dbIndex][0]);
-    g_MagicScreenMoves[g_dbIndex][0].fromX = 0;
-    g_MagicScreenMoves[g_dbIndex][0].fromY = (g_dbIndex ^ 1) * 240;
-    AddPrim(&g_cDb->otFront[1], &g_MagicScreenMoves[g_dbIndex][0]);
-    SET_MOVE_PRIM(&g_MagicScreenMoves[g_dbIndex][1]);
-    g_MagicScreenMoves[g_dbIndex][1].fromY = (g_dbIndex ^ 1) * 240;
-    AddPrim(&g_cDb->otFront[1], &g_MagicScreenMoves[g_dbIndex][1]);
-    SET_MOVE_PRIM(&g_MagicScreenMoves[g_dbIndex][2]);
-    g_MagicScreenMoves[g_dbIndex][2].fromY = (g_dbIndex ^ 1) * 240 + TOP_HEIGHT;
-    AddPrim(&g_cDb->otFront[1], &g_MagicScreenMoves[g_dbIndex][2]);
-    AddPrim(&g_cDb->otFront[1], &g_MagicHeatVeil[g_dbIndex]);
+    SET_MOVE_PRIM(&g_MagicScreenMoves[g_DbIndex][0]);
+    g_MagicScreenMoves[g_DbIndex][0].fromX = 0;
+    g_MagicScreenMoves[g_DbIndex][0].fromY = (g_DbIndex ^ 1) * 240;
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicScreenMoves[g_DbIndex][0]);
+    SET_MOVE_PRIM(&g_MagicScreenMoves[g_DbIndex][1]);
+    g_MagicScreenMoves[g_DbIndex][1].fromY = (g_DbIndex ^ 1) * 240;
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicScreenMoves[g_DbIndex][1]);
+    SET_MOVE_PRIM(&g_MagicScreenMoves[g_DbIndex][2]);
+    g_MagicScreenMoves[g_DbIndex][2].fromY = (g_DbIndex ^ 1) * 240 + TOP_HEIGHT;
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicScreenMoves[g_DbIndex][2]);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicHeatVeil[g_DbIndex]);
     if (effect->frame != 0) {
-        g_MagicStrip = &g_MagicStripBuffer[g_dbIndex * STRIP_COUNT];
+        g_MagicStrip = &g_MagicStripBuffer[g_DbIndex * STRIP_COUNT];
         for (i = 0; i < LEFT_STRIPS; i++) {
             top = i * STRIP_HEIGHT;
             bottom = i < LEFT_STRIPS - 1 ? (i + 1) * STRIP_HEIGHT : VIEW_HEIGHT;
@@ -550,7 +550,7 @@ void MagicDrawHeat(void) {
             x = (rsin((bottom + effect->frame * 8) << 6) + 0x200) >> 10;
             g_MagicStrip->x2 = x;
             g_MagicStrip->x3 = x + LEFT_WIDTH;
-            AddPrim(&g_cDb->otFront[1], g_MagicStrip);
+            AddPrim(&g_CurrentDb->otFront[1], g_MagicStrip);
             g_MagicStrip++;
         }
         for (i = 0; i < RIGHT_TOP_STRIPS; i++) {
@@ -563,7 +563,7 @@ void MagicDrawHeat(void) {
             x = (rsin((bottom + effect->frame * 8) << 6) + 0x200) >> 10;
             g_MagicStrip->x2 = x + LEFT_WIDTH;
             g_MagicStrip->x3 = x + VIEW_WIDTH;
-            AddPrim(&g_cDb->otFront[1], g_MagicStrip);
+            AddPrim(&g_CurrentDb->otFront[1], g_MagicStrip);
             g_MagicStrip++;
         }
         for (i = 0; i < RIGHT_BOTTOM_STRIPS; i++) {
@@ -576,7 +576,7 @@ void MagicDrawHeat(void) {
             x = (rsin((bottom + effect->frame * 8) << 6) + 0x200) >> 10;
             g_MagicStrip->x2 = x + LEFT_WIDTH;
             g_MagicStrip->x3 = x + VIEW_WIDTH;
-            AddPrim(&g_cDb->otFront[1], g_MagicStrip);
+            AddPrim(&g_CurrentDb->otFront[1], g_MagicStrip);
             g_MagicStrip++;
         }
     }
@@ -660,7 +660,7 @@ void MagicDrawFireball(void) {
     SetTransMatrix(g_MagicFireballView);
     SetFarColor(0, 0, 0);
     g_MagicFireball.color = fade;
-    g_BattlePrim = BattleModelAddPrims(&g_MagicFireball, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicFireball, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         g_MagicFireballAngles.vz += effect->frame * 0x30 / DIVE_LENGTH + 0x10;
@@ -699,7 +699,7 @@ void MagicDrawRing(void) {
     SetRotMatrix(&g_MagicRingWork->matrix);
     SetTransMatrix(&g_MagicRingWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicRingModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicRingModel, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->velocity.vy += 0x80;
@@ -712,7 +712,7 @@ void MagicDrawBreath(void) {
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicBreath.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBreath, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBreath, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= 16) {

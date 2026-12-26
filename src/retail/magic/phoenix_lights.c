@@ -21,7 +21,7 @@ void MagicDrawLight(void) {
     g_MagicLightWork->point.vy = g_MagicLightWork->world.vy;
     g_MagicLightWork->point.vz = g_MagicLightWork->world.vz;
     MagicSetSpriteMatrix(&g_MagicLightWork->point, effect->scale, 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLight, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLight, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= 30) {

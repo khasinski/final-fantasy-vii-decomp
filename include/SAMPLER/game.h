@@ -550,12 +550,12 @@ extern AkaoCmd* g_AkaoCmdPtr;
 #define g_AkaoCmd (*g_AkaoCmdPtr)
 extern u8 g_FieldCurrentOpcode;
 
-extern FieldEntity* g_pFieldEntity; // points to g_FieldEntity
+extern FieldEntity* g_FieldEntityPtr; // points to g_FieldEntity
 extern u8 g_FieldModelCount;       // number of allocated field models
 extern FieldScriptHeader* g_FieldScripts;
 // The offsets in the file count bytes from its start
 #define FIELD_SCRIPT_BYTES ((u8*)g_FieldScripts)
-extern FieldState* g_pFieldState; // points to g_FieldState
+extern FieldState* g_FieldStatePtr; // points to g_FieldState
 extern u8 g_DebugLevel;           // field debug related
 extern u8 g_FieldDebugRedraw;
 

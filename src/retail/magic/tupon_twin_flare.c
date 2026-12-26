@@ -27,9 +27,9 @@ void MagicDrawTwinFlare(void) {
     }
     SetFarColor(0, 0, 0);
     MagicSetSpriteMatrix(&effect->pos, scale, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicFlareModel, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicFlareModel, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     MagicSetSpriteMatrix(&effect->velocity, scale, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicFlareModel, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicFlareModel, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }

@@ -13,7 +13,7 @@ void MagicDrawSpark(void) {
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicSpark.frameIndex = effect->kind;
     g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b = 128 - effect->frame * 16;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSpark, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
@@ -46,9 +46,9 @@ void MagicDrawPillar(void) {
     SetFarColor(0, 0, 0);
     g_MagicPillar.color = effect->frame * 409;
     g_MagicPillar.model = g_MagicPillarFan;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicPillar.model = g_MagicPillarCone;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 10) {
             effect->startFrame = EFFECT_DONE;

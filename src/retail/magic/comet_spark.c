@@ -18,7 +18,7 @@ void MagicDrawSpark(void) {
         tile->r0 = 255;
         tile->g0 = rand();
         tile->b0 = 0;
-        AddPrim(&g_cDb->ot[otz >> 2], tile);
+        AddPrim(&g_CurrentDb->ot[otz >> 2], tile);
         g_MagicPrimBuffer = tile + 1;
     }
     if (!g_BattlePaused) {

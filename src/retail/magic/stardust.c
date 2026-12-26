@@ -80,7 +80,7 @@ void MagicDrawHit(void) {
 
     g_MagicHit.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 4));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHit, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHit, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 3) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -136,7 +136,7 @@ void MagicDrawShootingStar(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicShootingStarModel, MODEL_DEPTH_CUE, 0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, &g_cDb->ot[0xFFE], 0, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, &g_CurrentDb->ot[0xFFE], 0, g_MagicPrimBuffer);
     if (effect->frame >= 20) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -235,7 +235,7 @@ void MagicDrawRing(void) {
         SCRATCH_MODEL->color = (effect->frame - 4) * 0x200;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 12) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -294,7 +294,7 @@ void MagicAddRays(MagicStardustWork* work, SVECTOR* pos, s32 pairs, u8 level) {
         PRIM_WORD(line->r0) = color;
         PRIM_WORD(line->r1) = 0;
         setlen(line, 4);
-        addPrim(&g_cDb->ot[work->otz], line);
+        addPrim(&g_CurrentDb->ot[work->otz], line);
         g_BattleTrianglesDrawn++; // left from debugging: counts the lines with the triangles
         line++;
     }
@@ -319,7 +319,7 @@ void MagicUpdateGrains(void) {
             g_MagicGrain.color.r = g_MagicGrain.color.g = g_MagicGrain.color.b = level;
             work->otz = BattleSetBillboardMatrix(&g_MagicGrains[i].pos, g_MagicGrains[i].size,
                                                  -(g_MagicGrains[i].size >> 3))->t[2] >> 4;
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGrain, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGrain, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
             MagicAddRays(work, &g_MagicGrains[i].pos, g_MagicGrains[i].spin, g_MagicGrain.color.r);
             if (!g_BattlePaused) {
                 g_MagicGrains[i].pos.vx += g_MagicGrains[i].velocity.vx;
@@ -409,7 +409,7 @@ void MagicUpdateStars(void) {
             BattleSetMatrixPosition(&g_MagicStars[i].pos, -(g_MagicStars[i].size >> 3), &work->matrix);
             SetRotMatrix(&work->matrix);
             SetTransMatrix(&work->matrix);
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStar, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStar, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
             if (!g_BattlePaused) {
                 g_MagicStars[i].pos.vx += g_MagicStars[i].velocity.vx;
                 g_MagicStars[i].pos.vy += g_MagicStars[i].velocity.vy;
@@ -496,7 +496,7 @@ void MagicUpdateSlowingStars(void) {
             BattleSetMatrixPosition(&g_MagicStars[i].pos, -(g_MagicStars[i].size >> 3), &work->matrix);
             SetRotMatrix(&work->matrix);
             SetTransMatrix(&work->matrix);
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSlowingStar, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSlowingStar, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
             if (!g_BattlePaused) {
                 g_MagicStars[i].pos.vx += g_MagicStars[i].velocity.vx;
                 g_MagicStars[i].pos.vy += g_MagicStars[i].velocity.vy;
@@ -576,7 +576,7 @@ void MagicUpdateGlows(void) {
             level = 128 - (u8)g_MagicGlows[i].frame * 4;
             g_MagicGlow.color.r = g_MagicGlow.color.g = g_MagicGlow.color.b = level;
             BattleSetBillboardMatrix(&g_MagicGlows[i].pos, g_MagicGlows[i].size, -(g_MagicGlows[i].size >> 3));
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
             if (!g_BattlePaused) {
                 g_MagicGlows[i].pos.vx += g_MagicGlows[i].velocity.vx;
                 g_MagicGlows[i].pos.vy += g_MagicGlows[i].velocity.vy;
@@ -643,7 +643,7 @@ void MagicUpdateSlowingGlows(void) {
             level = 128 - (u8)g_MagicGlows[i].frame * 4;
             g_MagicSlowingGlow.color.r = g_MagicSlowingGlow.color.g = g_MagicSlowingGlow.color.b = level;
             BattleSetBillboardMatrix(&g_MagicGlows[i].pos, g_MagicGlows[i].size, -(g_MagicGlows[i].size >> 3));
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSlowingGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSlowingGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
             if (!g_BattlePaused) {
                 g_MagicGlows[i].pos.vx += g_MagicGlows[i].velocity.vx;
                 g_MagicGlows[i].pos.vy += g_MagicGlows[i].velocity.vy;

@@ -28,7 +28,7 @@ void MagicDrawBurst(void) {
     BattleSetBillboardMatrix(&effect->pos, effect->kind == BURST_EXPLOSION ? 0x3000 : 0x2000, 0);
     g_MagicBurst.frames = g_MagicBurstFrames[effect->kind];
     g_MagicBurst.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->kind == BURST_EXPLOSION) {
             effect->pos.vx += effect->velocity.vx;

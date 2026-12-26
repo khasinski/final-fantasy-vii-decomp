@@ -42,7 +42,7 @@ void MagicDrawHitGlow(void) {
     work = (HadesGlowWork*)HADES_SCRATCHPAD;
     work->glow.model = g_MagicHitModel;
     work->glow.shift = 12;
-    work->glow.ot = g_cDb->ot;
+    work->glow.ot = g_CurrentDb->ot;
     work->glow.prim = g_BattlePrim;
     if (slot->frame < GLOW_FADE) {
         next = slot->color + 1;

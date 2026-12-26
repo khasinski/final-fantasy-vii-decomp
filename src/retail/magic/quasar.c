@@ -39,7 +39,7 @@ void MagicDrawBolt(void) {
     picture = g_MagicBoltOrder[effect->kind][effect->step];
     g_MagicBolt.color.r = g_MagicBolt.color.g = g_MagicBolt.color.b = level * 16;
     g_MagicBolt.frameIndex = picture;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBolt, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBolt, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         count = effect->kind == 0 ? 20 : 12; // entries of g_MagicBoltOrder[kind]
         if (++effect->step == count) {
@@ -57,7 +57,7 @@ void MagicDrawBall(void) {
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicBall.color.r = g_MagicBall.color.g = g_MagicBall.color.b = level << 4;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
@@ -87,7 +87,7 @@ void MagicDrawRing(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicRing.color = 128 - effect->frame * 6;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 20) {
             effect->startFrame = EFFECT_DONE;
@@ -118,7 +118,7 @@ void MagicDrawRock(void) {
     SetTransMatrix(&view);
     g_MagicRock.model = g_MagicRockModels[effect->kind];
     g_MagicRock.color = level << 4;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRock, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRock, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

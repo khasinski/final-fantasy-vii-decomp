@@ -24,7 +24,7 @@ void MagicDrawRing(void) {
     SetTransMatrix(&matrix);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicRingModel, MODEL_NO_CULL | MODEL_SEMI_TRANS,
                    128 - effect->frame * 12, BLEND_ADD, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 10) {
         effect->startFrame = EFFECT_DONE;
     }

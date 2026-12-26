@@ -18,7 +18,7 @@ void BattleGlitterParticleTick(void) {
     sprite->tpage = 0x3A;
     sprite->clut = slot->clut;
     *(u32*)&sprite->r = 0x2E808080;
-    g_BattlePrim = BattleEffectSpriteAdd((BattleSpriteDesc*)getScratchAddr(0), g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleEffectSpriteAdd((BattleSpriteDesc*)getScratchAddr(0), g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (slot->frame++ >= 8) {
             slot->id = -1;

@@ -9,7 +9,7 @@ void MagicDrawBlast(void) {
 
     g_MagicBlast.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlast, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 11) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -254,7 +254,7 @@ void MagicAddTube(MagicTubeWork* work, s32 step, s32 steps, s32 reverse) {
         PRIM_WORD(poly->r3) = far;
         setlen(poly, 8);
         poly->code = PRIM_POLY_G4 | PRIM_TRANS;
-        addPrim(&g_cDb->ot[otz], poly);
+        addPrim(&g_CurrentDb->ot[otz], poly);
         poly++;
     }
     g_MagicPrimBuffer = poly;
@@ -279,5 +279,5 @@ void MagicDrawMissile(MagicTubeWork* work) {
     gte_SetRotMatrix(&work->view);
     gte_SetTransMatrix(&work->view);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicMissileModel, MODEL_DEPTH_CUE, 0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
 }

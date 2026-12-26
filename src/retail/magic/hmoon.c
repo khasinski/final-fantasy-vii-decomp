@@ -34,7 +34,7 @@ void MagicDrawDust(void) {
     }
     g_MagicDust.color.r = g_MagicDust.color.g = g_MagicDust.color.b = grey;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 15) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -129,7 +129,7 @@ void MagicAddMoonLines(MagicMoonWork* work) {
         } else {
             setcode(poly, PRIM_POLY_FT4);
         }
-        addPrim(&g_cDb->ot[work->otz >> 2], poly);
+        addPrim(&g_CurrentDb->ot[work->otz >> 2], poly);
     }
     g_MagicPrimBuffer = poly;
 }

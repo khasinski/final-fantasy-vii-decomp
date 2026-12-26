@@ -263,7 +263,7 @@ extern u8 g_WCommandFirstTargetZone;
 
 // Drawing. The menu is redrawn on every VSync into the buffer on screen, so it has its own double buffer.
 extern s32 g_BattleMenuDbIndex;
-extern s32 g_BattleMenuLastDbIndex; // g_dbIndex the last time
+extern s32 g_BattleMenuLastDbIndex; // g_DbIndex the last time
 extern volatile s32 g_BattleMenuFrameCount;
 extern s32 g_BattleMenuBufferFlipped;
 extern u8 g_BattleSkipScreenClear;

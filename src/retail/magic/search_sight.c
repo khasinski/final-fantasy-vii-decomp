@@ -45,7 +45,7 @@ s32 MagicDrawSight(void) {
     SetFarColor(0, 0, 0);
     g_MagicBeam.model = !(effect->index & 1) ? g_MagicBeamModel : g_MagicBeamOddModel;
     g_MagicBeam.color = !(effect->index & 1) ? 0x1000 - g_MagicBeamLevel * 32 : 0x1000 - g_MagicBeamLevel * 24;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (!(effect->index & 1)) {
             spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];

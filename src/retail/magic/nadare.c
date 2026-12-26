@@ -61,7 +61,7 @@ void MagicDrawIceMist(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicIceMist.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicIceMist, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicIceMist, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy += 80;
         effect->frame++;
@@ -89,7 +89,7 @@ void MagicDrawIce(void) {
     RotMatrixYXZ(&g_MagicIceAngles, &spin);
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = MagicAddScatteredPrims(
-        &g_MagicIce, (ScatterBucket*)g_cDb->ot, 12, g_MagicPrimBuffer, g_MagicShardOffsets, &view, &spin);
+        &g_MagicIce, (ScatterBucket*)g_CurrentDb->ot, 12, g_MagicPrimBuffer, g_MagicShardOffsets, &view, &spin);
     if (!g_BattlePaused) {
         if (effect->frame >= FALL_FRAME && effect->frame < FALL_FRAME + SHARD_COUNT / FALLS_PER_FRAME) {
             frame = effect->frame - FALL_FRAME;
@@ -111,7 +111,7 @@ void MagicDrawSnow(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x3000, 0);
     g_MagicSnow.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSnow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSnow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy -= 100;
         effect->pos.vz += g_MagicSide * 900;

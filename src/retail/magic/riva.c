@@ -86,7 +86,7 @@ void MagicDrawDroplet(void) {
     MagicSetMatrixPosition(&pos, 0, &g_MagicDropletMatrix);
     SetRotMatrix(&g_MagicDropletMatrix);
     SetTransMatrix(&g_MagicDropletMatrix);
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDroplet, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDroplet, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
 }
 
 // A drop of the burst sphere; it falls until it reaches the ground. A bug of the original: the speed also changes while
@@ -109,7 +109,7 @@ void MagicUpdateSplash(MagicSplash* splash) {
     MagicSetMatrixPosition(&splash->pos, 0, &g_MagicSplashMatrix);
     SetRotMatrix(&g_MagicSplashMatrix);
     SetTransMatrix(&g_MagicSplashMatrix);
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSplash, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSplash, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
 }
 
 void MagicUpdateSplashes(void) {
@@ -142,7 +142,7 @@ void MagicDrawSea(void) {
     if (effect->frame - SEA_FRONT_FRAMES < 0) {
         g_MagicSea.flags = 0;
         g_MagicSea.color = 128;
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSea, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSea, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     } else {
         if (effect->frame - SEA_LIFETIME < 0) {
             g_MagicSea.flags = 0;
@@ -185,13 +185,13 @@ void MagicDrawWave(void) {
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     depth = RotTransPers(&g_MagicWaveOrigin, &p, &p, &p) >> 2;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, &g_cDb->ot[depth + 1], 0, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, &g_CurrentDb->ot[depth + 1], 0, g_MagicPrimBuffer);
     RotMatrixYXZ(&g_MagicWaveRotation2, local);
     local->t[1] -= effect->frame * 100 / RISE_LENGTH;
     CompMatrix(&g_MagicView, local, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWaveBack, &g_cDb->ot[depth], 0, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWaveBack, &g_CurrentDb->ot[depth], 0, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         g_MagicWaveRotation1.vx -= 0x40;
         effect->pos.vz += effect->velocity.vz;
@@ -256,7 +256,7 @@ void MagicDrawTidalWave(void) {
     }
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTidalWave, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTidalWave, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vz += effect->velocity.vz;
         effect->frame++;
@@ -271,7 +271,7 @@ void MagicDrawSpray(void) {
 
     g_MagicSpray.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, 0x2000, -500);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpray, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpray, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= g_MagicSprayFrames) {
             effect->startFrame = EFFECT_DONE;

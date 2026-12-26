@@ -39,7 +39,7 @@ void MagicDrawKnightSpark(void) {
         PRIM_WORD(line->r1) = 0x808080;
         PRIM_WORD(line->r2) = 0;
 
-        addPrim(&g_cDb->ot[g_MagicSparkWork->otz >> 2], line);
+        addPrim(&g_CurrentDb->ot[g_MagicSparkWork->otz >> 2], line);
         g_BattlePrim = line + 1;
     }
     if (!g_BattlePaused) {

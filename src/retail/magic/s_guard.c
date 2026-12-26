@@ -75,7 +75,7 @@ void MagicDrawParticles(void) {
             SetTransMatrix(matrix);
             g_MagicParticleSprite.color.r = g_MagicParticleSprite.color.g = g_MagicParticleSprite.color.b =
                 particle->life * 16;
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicParticleSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicParticleSprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
             particle->life -= 2;
             count++;
         }
@@ -167,7 +167,7 @@ void MagicDrawStar(void) {
     ScaleMatrix(matrix, scale);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStar, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vx += effect->velocity.vx;

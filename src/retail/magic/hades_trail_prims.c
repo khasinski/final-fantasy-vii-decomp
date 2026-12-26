@@ -41,7 +41,7 @@ void MagicAddWaveSegment(HadesDrawCtx* ctx, s32 step, s32 count) {
     if (depth > 0) {
         SET_SEGMENT(prim, ctx->sxy[0], ctx->sxy[1], ctx->prevSxy[0], ctx->prevSxy[1], color, color2, lastColor,
                     lastColor2);
-        addPrim(&g_cDb->ot[depth], prim);
+        addPrim(&g_CurrentDb->ot[depth], prim);
         prim++;
     }
     g_BattlePrim = prim;
@@ -69,7 +69,7 @@ void MagicAddTubeSegment(HadesDrawCtx* ctx, s32 step, s32 count, s32 sides) {
         if (depth > 0) {
             SET_SEGMENT(prim, g_MagicCircleSxy[i], g_MagicCircleSxy[next], g_MagicPrevCircleSxy[i],
                         g_MagicPrevCircleSxy[next], color, color, lastColor, lastColor);
-            addPrim(&g_cDb->ot[depth], prim);
+            addPrim(&g_CurrentDb->ot[depth], prim);
             prim++;
         }
     }
@@ -97,11 +97,11 @@ void MagicAddCrestSegment(HadesDrawCtx* ctx, s32 step, s32 count) {
     if (depth > 0) {
         SET_SEGMENT(prim, ctx->sxy[0], ctx->sxy[2], ctx->prevSxy[0], ctx->prevSxy[2], color, color2, lastColor,
                     lastColor2);
-        addPrim(&g_cDb->ot[depth], prim);
+        addPrim(&g_CurrentDb->ot[depth], prim);
         prim++;
         SET_SEGMENT(prim, ctx->sxy[2], ctx->sxy[1], ctx->prevSxy[2], ctx->prevSxy[1], color2, color, lastColor2,
                     lastColor);
-        addPrim(&g_cDb->ot[depth], prim);
+        addPrim(&g_CurrentDb->ot[depth], prim);
         prim++;
     }
     g_BattlePrim = prim;
@@ -123,7 +123,7 @@ void MagicAddRibbonSegment(HadesDrawCtx* ctx, s32 step, s32 count) {
     if (depth > 0) {
         SET_SEGMENT(prim, ctx->sxy[0], ctx->sxy[1], ctx->prevSxy[0], ctx->prevSxy[1], color, color, lastColor,
                     lastColor);
-        addPrim(&g_cDb->ot[depth], prim);
+        addPrim(&g_CurrentDb->ot[depth], prim);
         prim++;
     }
     g_BattlePrim = prim;
@@ -142,7 +142,7 @@ void MagicAddLine(SVECTOR* from, SVECTOR* to, s32 color) {
     PRIM_WORD(prim->r1) = color;
     setLineG2(prim);
     setSemiTrans(prim, 1);
-    addPrim(&g_cDb->ot[depth >> 2], prim);
+    addPrim(&g_CurrentDb->ot[depth >> 2], prim);
     prim++;
     g_BattlePrim = prim;
 }

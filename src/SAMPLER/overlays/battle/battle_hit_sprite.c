@@ -45,7 +45,7 @@ void BattleHitSpriteTick(void) {
     sprite->frameIndex = slot->frame;
     *(u32*)&sprite->color = 0x2C808080;
     BattleSetBillboardMatrix(&slot->pos, slot->scale, slot->depthBias);
-    g_BattlePrim = BattleSpriteAnimAdd(sprite, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(sprite, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++slot->frame >= slot->anim->frameCount) {
             slot->id = -1;

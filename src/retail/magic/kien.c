@@ -44,7 +44,7 @@ s32 MagicDrawBlade(void) {
     SetFarColor(0, 0, 0);
     g_MagicBlade.color = g_MagicBladeLevel * 600;
     g_MagicBlade.flags = g_MagicBladeLevel != 0 ? (MODEL_DEPTH_CUE | MODEL_SEMI_TRANS) : MODEL_DEPTH_CUE;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlade, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlade, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

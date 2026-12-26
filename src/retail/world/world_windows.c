@@ -14,7 +14,7 @@ void WorldDialogInit(FieldScriptHeader* scripts) {
     g_FieldScripts = scripts;
     scripts->stringOffset = 8; // the messages follow the two words of g_WorldMessages
     DialogResetAll();
-    g_pFieldState = &g_FieldState;
+    g_FieldStatePtr = &g_FieldState;
 }
 
 void WorldDialogShowMessage(s16 message) {
@@ -54,12 +54,12 @@ void WorldDialogUpdate(void) {
     }
     // Unlike in the field the raw keys follow the configuration of the buttons too
     buttons = InputReadPads();
-    field = g_pFieldState;
+    field = g_FieldStatePtr;
     lastRaw = field->activeKeysRaw;
     field->activeKeysRaw = buttons;
     field->pressedKeysRaw = buttons & ~lastRaw;
     buttons = InputReadPads();
-    field = g_pFieldState;
+    field = g_FieldStatePtr;
     last = field->activeKeys;
     field->activeKeys = buttons;
     field->pressedKeys = buttons & ~last;

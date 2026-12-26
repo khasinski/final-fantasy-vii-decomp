@@ -43,7 +43,7 @@ void MagicDrawParticle(MagicFlameParticle* particle) {
     g_MagicFlamePos->vz = particle->pos.vz + ((particle->reach.vz * way) >> 12);
     g_MagicFlame.frameIndex = particle->frame * 10 / particle->lifetime;
     BattleSetBillboardMatrix(g_MagicFlamePos, 0x1800, -0x180);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlame, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlame, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++particle->frame >= particle->lifetime) {
             particle->startFrame = EFFECT_DONE;

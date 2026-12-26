@@ -44,13 +44,13 @@ void MagicDrawClockHands(void) {
     mat->t[2] = ReadGeomScreen() * 4;
     SetRotMatrix(mat);
     SetTransMatrix(mat);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHandDesc, &g_cDb->otFront[1], 0, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHandDesc, &g_CurrentDb->otFront[1], 0, g_MagicPrimBuffer);
 
     rot->vz = rot->vz / 12;
     RotMatrixYXZ(rot, mat);
     ScaleMatrix(mat, &g_MagicHandScale1);
     SetRotMatrix(mat);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHandDesc, &g_cDb->otFront[1], 0, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHandDesc, &g_CurrentDb->otFront[1], 0, g_MagicPrimBuffer);
 
     if (!g_BattlePaused) {
         effect->frame++;

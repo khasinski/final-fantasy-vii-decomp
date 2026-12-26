@@ -27,7 +27,7 @@ void MagicDrawSparkle(void) {
         }
     }
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
-    SPARKLE_BUFFER = BattleEffectSpriteAdd(&sprite, g_cDb->ot, 12, SPARKLE_BUFFER);
+    SPARKLE_BUFFER = BattleEffectSpriteAdd(&sprite, g_CurrentDb->ot, 12, SPARKLE_BUFFER);
     if (!g_BattlePaused) {
         effect->frame++;
         step->vx = effect->speed;

@@ -21,7 +21,7 @@ void MagicDrawMuzzle(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     g_MagicMuzzle.frameIndex = effect->frame % g_MagicMuzzleFrames;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMuzzle, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMuzzle, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame == 20) {

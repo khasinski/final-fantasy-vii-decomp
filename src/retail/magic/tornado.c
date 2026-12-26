@@ -88,7 +88,7 @@ void MagicDrawSpark(MagicOrbitLight* trail) {
         {
             g_MagicSparkSprite.r = g_MagicSparkSprite.g = g_MagicSparkSprite.b =
                 (u32)(i * 128 / 5 * g_MagicLevel) >> 12;
-            g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSparkSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSparkSprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         }
         index = (index + 1) & (TRAIL_POINTS - 1);
     }
@@ -158,7 +158,7 @@ void MagicDrawRibbon(MagicOrbitLight* trail) {
                 color += (level << 16) | (level << 8) | level;
             }
             PRIM_WORD(prim->r2) = PRIM_WORD(prim->r3) = color;
-            AddPrim(&g_cDb->ot[otz >> 2], prim);
+            AddPrim(&g_CurrentDb->ot[otz >> 2], prim);
             g_MagicPrimBuffer = prim + 1;
         }
         index = next;
@@ -253,9 +253,9 @@ void MagicDrawFunnel(void) {
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     g_MagicFunnel.model = g_MagicFunnelTopModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFunnel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFunnel, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicFunnel.model = g_MagicFunnelBottomModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFunnel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFunnel, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         g_MagicFunnelRotation.vy += 0x80;
         effect->frame++;

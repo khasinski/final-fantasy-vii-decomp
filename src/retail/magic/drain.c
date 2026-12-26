@@ -39,7 +39,7 @@ void MagicDrawBall(void) {
     pos.vz = effect->pos.vz;
     BattleSetBillboardMatrix(&pos, (s16)(effect->scale * 5 / effect->target), 0);
     g_MagicBall.frameIndex = effect->frame % g_MagicBallAnimation.frameCount;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < BALL_GROW_FRAMES) {
             effect->scale += 0xC0;
@@ -93,7 +93,7 @@ void MagicDrawCap(void) {
     SetTransMatrix(&view);
     desc.color = g_MagicCapColor;
     desc.clut = effect->frame % 5 * 0xC0;
-    g_MagicPrimBuffer = BattleModelAddPrims(&desc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&desc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < CAP_FLIGHT_FRAMES) {
             effect->pos.vx += effect->velocity.vx;

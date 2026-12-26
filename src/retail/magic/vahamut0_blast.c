@@ -38,7 +38,7 @@ void MagicDrawHitFlash(void) {
     t = (effect->frame << 12) / 15;
     MagicSetSpriteMatrix(&g_MagicHitFlashPos, t, 0);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicHitFlashModel, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicHitFlashModel, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -65,11 +65,11 @@ void MagicDrawDome(void) {
     CompMatrix(&g_MagicView, &mat, &g_MagicDomeWork->matrix);
     SetRotMatrix(&g_MagicDomeWork->matrix);
     SetTransMatrix(&g_MagicDomeWork->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicDomeModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicDomeModel, g_CurrentDb->ot, 12, g_BattlePrim);
     g_MagicDomeWork->scale.vx = g_MagicDomeWork->scale.vy = g_MagicDomeWork->scale.vz = 0xF00;
     ScaleMatrix(&g_MagicDomeWork->matrix, &g_MagicDomeWork->scale);
     SetRotMatrix(&g_MagicDomeWork->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicDomeModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicDomeModel, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -109,7 +109,7 @@ void MagicUpdateWaveRing(void) {
     SetRotMatrix(&g_MagicWaveRingWork->matrix);
     SetTransMatrix(&g_MagicWaveRingWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicWaveRingModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicWaveRingModel, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -170,7 +170,7 @@ void MagicUpdateRay(Vahamut0Ray* ray) {
     SetRotMatrix(g_MagicRayWork);
     SetTransMatrix(g_MagicRayWork);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicRayModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicRayModel, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         ray->frame++;
         ray->distance += ray->speed;
@@ -206,7 +206,7 @@ void MagicSpawnRays(void) {
 void MagicUpdateSmoke(Vahamut0Effect* smoke) {
     MagicSetSpriteMatrix(&smoke->pos, smoke->scale, 0);
     g_MagicSmokeSprite.frameIndex = smoke->frame;
-    g_BattlePrim = MagicAddProjectedSprite(&g_MagicSmokeSprite, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = MagicAddProjectedSprite(&g_MagicSmokeSprite, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         smoke->frame++;
         if (smoke->frame >= (u8)g_MagicSmokeAnim.frameCount) {
@@ -274,9 +274,9 @@ void MagicDrawColumn(void) {
     RotTrans(&effect->pos, (VECTOR*)g_MagicColumnMat.t, &g_MagicColumnWork->flag);
     SetRotMatrix(&g_MagicColumnMat);
     SetTransMatrix(&g_MagicColumnMat);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicColumnModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicColumnModel, g_CurrentDb->ot, 12, g_BattlePrim);
     SetRotMatrix(&g_MagicColumnGlowMat);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicColumnGlowModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicColumnGlowModel, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }

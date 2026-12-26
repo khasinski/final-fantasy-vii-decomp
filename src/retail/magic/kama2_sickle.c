@@ -39,7 +39,7 @@ void MagicDrawSickle(void) {
 #ifdef SICKLE_DEPTH_CUE
     SetFarColor(0, 0, 0);
 #endif
-    g_MagicPrimBuffer = BattleModelAddPrims(&desc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&desc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->phase += effect->phaseStep;
         if (++effect->frame == SICKLE_FRAMES) {

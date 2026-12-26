@@ -21,7 +21,7 @@ void MagicDrawSpark(void) {
 
     MagicSetSpriteMatrix(&slot->pos, slot->scale, -1000);
     g_MagicSparkDesc.frameIndex = slot->frame | SPRITE_CLUT_BIAS;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSparkDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSparkDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->frame++;
         if (slot->frame >= (u8)g_MagicSparkFrames.frameCount) {
@@ -72,7 +72,7 @@ void MagicDrawLightningNodes(void) {
                 PRIM_WORD(poly->u1) = g_MagicLightningUv[frame].uv1 | (PAGE(1, 768, 0) << 16);
                 PRIM_HALF(poly->u2) = g_MagicLightningUv[frame].uv2;
                 PRIM_HALF(poly->u3) = g_MagicLightningUv[frame].uv3;
-                AddPrim(&g_cDb->ot[g_MagicLightningQuad->otz >> 2], poly);
+                AddPrim(&g_CurrentDb->ot[g_MagicLightningQuad->otz >> 2], poly);
                 poly++;
             }
         }

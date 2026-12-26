@@ -29,7 +29,7 @@ void MagicDrawDust(void) {
 
     g_MagicDust.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= DUST_FRAMES - 1) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -93,7 +93,7 @@ void MagicDrawStar(void) {
         level <<= 1;
     }
     g_MagicStar.color.r = g_MagicStar.color.g = g_MagicStar.color.b = level;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStar, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 20) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -379,7 +379,7 @@ void MagicDrawOrbitStar(void) {
         level = 104;
     }
     g_MagicOrbitStar.color.r = g_MagicOrbitStar.color.g = g_MagicOrbitStar.color.b = level;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrbitStar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrbitStar, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 29) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -410,7 +410,7 @@ void MagicDrawFallingStar(void) {
         level = 104;
     }
     g_MagicFallingStar.color.r = g_MagicFallingStar.color.g = g_MagicFallingStar.color.b = level;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFallingStar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFallingStar, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 29) {
         effect->startFrame = EFFECT_DONE;
     }

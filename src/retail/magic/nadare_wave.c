@@ -27,7 +27,7 @@ void MagicDrawWave(void) {
     SetTransMatrix(&matrix);
     g_MagicWave.color = effect->frame >= 42 ? (WAVE_FRAMES - effect->frame) << 4 : 0x80;
     g_MagicWave.flags = g_MagicWave.color != 0x80 ? MODEL_SEMI_TRANS : 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         g_MagicWaveScale.vx += 300;
         g_MagicWaveScale.vy += 400;

@@ -101,7 +101,7 @@ void MagicDrawHitRay(void) {
         PRIM_WORD(prim->r2) = PRIM_WORD(prim->r1) = 0x40404;
         setlen(prim, 6);
         setcode(prim, PRIM_POLY_G3 | PRIM_TRANS);
-        addPrim(&g_cDb->ot[otz >> 2], prim);
+        addPrim(&g_CurrentDb->ot[otz >> 2], prim);
         prim++;
     }
     g_MagicPrimBuffer = prim;

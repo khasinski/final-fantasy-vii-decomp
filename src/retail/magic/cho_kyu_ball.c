@@ -19,7 +19,7 @@ void MagicDrawBall(void) {
     scale = (rsin(effect->frame * 51) * 2048 >> 16) * 128 + 0x1000;
     BattleSetBillboardMatrix(&effect->pos, (s16)scale, 0); // the cast is needed by the compiler
     g_MagicCore.frameIndex = effect->frame % 2;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCore, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCore, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicLayerScale.vx = g_MagicLayerScale.vy = g_MagicLayerScale.vz = scale;
     g_MagicLayerRotation.vz = effect->frame * 256;
     RotMatrixYXZ(&g_MagicLayerRotation, &matrix);
@@ -33,7 +33,7 @@ void MagicDrawBall(void) {
     SetTransMatrix(&view);
     g_MagicLayer.model = g_MagicInnerLayer;
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicLayer, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicLayer, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicLayerRotation.vz = -effect->frame * 256;
     RotMatrixYXZ(&g_MagicLayerRotation, &matrix);
     MulMatrix0(&g_MagicBurstBasis, &matrix, &matrix);
@@ -45,7 +45,7 @@ void MagicDrawBall(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicLayer.model = g_MagicOuterLayer;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicLayer, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicLayer, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 40) {
             effect->startFrame = EFFECT_DONE;

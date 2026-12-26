@@ -29,7 +29,7 @@ void MagicDrawBolt(void) {
     BattleSetMatrixPosition(&effect->pos, effect->depthBias, &g_MagicBoltMatrix);
     SetRotMatrix(&g_MagicBoltMatrix);
     SetTransMatrix(&g_MagicBoltMatrix);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&bolt, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&bolt, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }

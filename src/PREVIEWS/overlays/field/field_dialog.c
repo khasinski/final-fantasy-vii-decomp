@@ -215,7 +215,7 @@ s32 DialogUpdateMessage(u8 window, u8 message) {
         DialogScrollTextDuringOk(window);
         break;
     case WSTATE_PAUSE_TXT_UNTIL_OK:
-        if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
+        if (g_FieldStatePtr->pressedKeys & PAD_CIRCLE) {
             g_WindowData[window].state = WSTATE_TXT;
         }
         break;
@@ -227,7 +227,7 @@ s32 DialogUpdateMessage(u8 window, u8 message) {
         }
         break;
     case WSTATE_WAIT_ROW:
-        if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
+        if (g_FieldStatePtr->pressedKeys & PAD_CIRCLE) {
             if (g_WindowData[window].currentRow ==
                 (g_WindowData[window].height - WINDOW_BORDER) / DIALOG_LINE_HEIGHT - 1 + g_WindowExtraRows[window]) {
                 g_WindowData[window].state = WSTATE_SCROLL_ROW;
@@ -237,18 +237,18 @@ s32 DialogUpdateMessage(u8 window, u8 message) {
         }
         break;
     case WSTATE_TXT_DONE:
-        if (!(g_WindowData[window].flags & WINDOW_KEEP_OPEN) && (g_pFieldState->pressedKeys & PAD_CIRCLE)) {
+        if (!(g_WindowData[window].flags & WINDOW_KEEP_OPEN) && (g_FieldStatePtr->pressedKeys & PAD_CIRCLE)) {
             g_WindowData[window].state = WSTATE_CLOSING;
             DialogShrinkWindow(window);
         }
         break;
     case WSTATE_WAIT_NEXT_WINDOW:
-        if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
+        if (g_FieldStatePtr->pressedKeys & PAD_CIRCLE) {
             DialogStartNextPage(window);
         }
         break;
     case WSTATE_PAUSE_TXT_SCROLL_UNTIL_OK:
-        if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
+        if (g_FieldStatePtr->pressedKeys & PAD_CIRCLE) {
             g_WindowData[window].state = WSTATE_SCROLL_TXT_WHILE_OK;
             g_WindowTotalRowsHeight[window] = g_WindowData[window].currentRow * DIALOG_LINE_HEIGHT + 17;
             g_WindowData[window].textScrollY -= 2;
@@ -296,7 +296,7 @@ s32 DialogUpdateAsk(u8 window, u8 message, u8 first, u8 last, s16* selectedLine)
         DialogScrollTextDuringOk(window);
         break;
     case WSTATE_PAUSE_TXT_UNTIL_OK:
-        if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
+        if (g_FieldStatePtr->pressedKeys & PAD_CIRCLE) {
             g_WindowData[window].state = WSTATE_TXT;
         }
         break;
@@ -308,7 +308,7 @@ s32 DialogUpdateAsk(u8 window, u8 message, u8 first, u8 last, s16* selectedLine)
         }
         break;
     case WSTATE_WAIT_ROW:
-        if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
+        if (g_FieldStatePtr->pressedKeys & PAD_CIRCLE) {
             if (g_WindowData[window].currentRow ==
                 (g_WindowData[window].height - WINDOW_BORDER) / DIALOG_LINE_HEIGHT - 1 + g_WindowExtraRows[window]) {
                 g_WindowData[window].state = WSTATE_SCROLL_ROW;
@@ -323,13 +323,13 @@ s32 DialogUpdateAsk(u8 window, u8 message, u8 first, u8 last, s16* selectedLine)
         if (!(g_WindowData[window].flags & WINDOW_KEEP_OPEN)) {
             g_WindowData[window].pointerEnabled = 1;
 
-            if (g_pFieldState->pressedKeysRaw & PAD_UP) {
+            if (g_FieldStatePtr->pressedKeysRaw & PAD_UP) {
                 if (first < *selectedLine) {
                     DialogPlayPointerSound();
                 }
                 (*selectedLine)--;
             }
-            if (g_pFieldState->pressedKeysRaw & PAD_DOWN) {
+            if (g_FieldStatePtr->pressedKeysRaw & PAD_DOWN) {
                 if (*selectedLine < last) {
                     DialogPlayPointerSound();
                 }
@@ -346,7 +346,7 @@ s32 DialogUpdateAsk(u8 window, u8 message, u8 first, u8 last, s16* selectedLine)
             g_WindowData[window].pointerY = *selectedLine * DIALOG_LINE_HEIGHT + 6;
 
             // User has pressed OK to choose an option.
-            if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
+            if (g_FieldStatePtr->pressedKeys & PAD_CIRCLE) {
                 DialogPlayPointerSound();
                 g_WindowData[window].state = WSTATE_CLOSING;
                 DialogShrinkWindow(window);
@@ -354,12 +354,12 @@ s32 DialogUpdateAsk(u8 window, u8 message, u8 first, u8 last, s16* selectedLine)
         }
         break;
     case WSTATE_WAIT_NEXT_WINDOW:
-        if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
+        if (g_FieldStatePtr->pressedKeys & PAD_CIRCLE) {
             DialogStartNextPage(window);
         }
         break;
     case WSTATE_PAUSE_TXT_SCROLL_UNTIL_OK:
-        if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
+        if (g_FieldStatePtr->pressedKeys & PAD_CIRCLE) {
             g_WindowData[window].state = WSTATE_SCROLL_TXT_WHILE_OK;
             g_WindowTotalRowsHeight[window] = g_WindowData[window].currentRow * DIALOG_LINE_HEIGHT + 17;
             g_WindowData[window].textScrollY -= 2;
@@ -500,7 +500,7 @@ static void DialogCopyText(s16 window) {
         SaveWork* save;
 
         // Holding OK down increases text and scrolling speed.
-        if (g_pFieldState->activeKeys & PAD_CIRCLE) {
+        if (g_FieldStatePtr->activeKeys & PAD_CIRCLE) {
             g_WindowFastForwardLevel[window]++;
             if (g_WindowFastForwardLevel[window] > 128) {
                 g_WindowFastForwardLevel[window] = 128;
@@ -854,7 +854,7 @@ static void DialogScrollTextDuringOk(s16 window) {
 
     if (g_WindowData[window].textScrollY + g_WindowTotalRowsHeight[window] > 0) {
         g_WindowData[window].textScrollY -= g_WindowFastForwardLevel[window] >> 2;
-        if (g_pFieldState->activeKeys & PAD_CIRCLE) {
+        if (g_FieldStatePtr->activeKeys & PAD_CIRCLE) {
             g_WindowFastForwardLevel[window]++;
             if (g_WindowFastForwardLevel[window] > 128) {
                 g_WindowFastForwardLevel[window] = 128;

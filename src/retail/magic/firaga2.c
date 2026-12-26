@@ -52,7 +52,7 @@ void MagicDrawDome(void) {
     }
     MODEL_CUE_WORK->model = g_MagicDomeModel;
     MODEL_CUE_WORK->otLen = 12;
-    MODEL_CUE_WORK->ot = g_cDb->ot;
+    MODEL_CUE_WORK->ot = g_CurrentDb->ot;
     MODEL_CUE_WORK->prim = g_MagicPrimBuffer;
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = MagicAddCuedModel(MODEL_CUE_WORK, depth);
@@ -99,7 +99,7 @@ void MagicDrawGlowDisc(void) {
         SCRATCH_MODEL->color = 0x200;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(model, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= BURST_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -163,7 +163,7 @@ void MagicDrawBall(void) {
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicBallModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= BALL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -209,7 +209,7 @@ void MagicDrawSpark(void) {
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicBallModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
     SCRATCH_MODEL->color = effect->frame * 682;
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= SPARK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }

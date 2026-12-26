@@ -26,7 +26,7 @@ void MagicDrawJet(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicJet, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicJet, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 4) {
             g_MagicJetFrame++;

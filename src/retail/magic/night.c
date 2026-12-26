@@ -110,7 +110,7 @@ void MagicDrawSoul(void) {
         level = 112;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     size = 0x1C20;
     g_MagicSoul.color.r = g_MagicSoul.color.g = g_MagicSoul.color.b = level;
     n = trail->read;
@@ -121,7 +121,7 @@ void MagicDrawSoul(void) {
         g_MagicSoul.frameIndex = i * 2;
         BattleSetBillboardMatrix(trail->points[n], (s16)size, -(size >> 4)); // the compiler needs the cast
         n++;
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSoul, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSoul, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (effect->frame >= SOUL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
@@ -168,7 +168,7 @@ void MagicDrawRing(void) {
     SetTransMatrix(&matrix);
     work = NIGHT_GLOW;
     work->model = g_MagicRingModel;
-    work->ot = (u_long*)g_cDb->ot;
+    work->ot = (u_long*)g_CurrentDb->ot;
     work->shift = 12;
     work->prim = g_MagicPrimBuffer;
     third = effect->duration / 3;
@@ -204,7 +204,7 @@ void MagicDrawSwirl(void) {
     g_MagicSwirl.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
     g_MagicSwirl.clutBias = effect->growth;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 4));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSwirl, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSwirl, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 8) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -236,7 +236,7 @@ void MagicDrawPillar(void) {
     if (effect->frame >= PILLAR_FADE_FRAME) {
         SCRATCH_MODEL->color -= (effect->frame - PILLAR_FADE_FRAME) * 10;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= PILLAR_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }

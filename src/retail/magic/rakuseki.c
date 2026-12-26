@@ -13,7 +13,7 @@ void MagicDrawPebble(void) {
     rotation.vz = effect->frame << 8;
     MagicSetView(&effect->pos, &rotation, 0x1800);
     g_MagicPebble.frameIndex = effect->kind;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPebble, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPebble, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->velocity.vy += 40;
         effect->pos.vx += effect->velocity.vx;

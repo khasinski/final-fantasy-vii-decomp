@@ -25,7 +25,7 @@ void MagicDrawFlareGlow(void) {
     }
     g_MagicFlareGlow.color.r = g_MagicFlareGlow.color.g = g_MagicFlareGlow.color.b = level;
     g_MagicFlareGlow.frameIndex = 0;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlareGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlareGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= FLARE_FADE_FRAME + FLARE_FADE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -43,7 +43,7 @@ void MagicDrawFlareGlint(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x1800, 0);
     g_MagicGlint.frameIndex = g_MagicGlintFrames[effect->frame];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlint, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlint, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 11) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -75,7 +75,7 @@ void MagicDrawFlareSpark(void) {
         g_MagicSpark.frameIndex = time;
     }
     BattleSetBillboardMatrix(&effect->pos, size, effect->depthBias);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= lastFrame) {
         effect->startFrame = EFFECT_DONE;
     }

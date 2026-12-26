@@ -76,7 +76,7 @@ void MagicDrawEmerging(void) {
         }
         effect->frame++;
     }
-    g_BattlePrim = MagicAddGroundedActor(effect->startFrame, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = MagicAddGroundedActor(effect->startFrame, g_CurrentDb->ot, 12, g_BattlePrim);
 }
 
 // The unit sinks into the ground again.
@@ -99,7 +99,7 @@ void MagicDrawSinking(void) {
         }
         effect->frame++;
     }
-    g_BattlePrim = MagicAddGroundedActor(effect->startFrame, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = MagicAddGroundedActor(effect->startFrame, g_CurrentDb->ot, 12, g_BattlePrim);
 }
 
 void MagicStartEmerging(s32 target, s32 caster) {

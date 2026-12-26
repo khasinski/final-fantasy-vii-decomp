@@ -49,7 +49,7 @@ void MagicDrawBurst(void) {
 
     g_MagicBurst.u = effect->frame * 32;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= BURST_FRAMES - 1) {
         effect->startFrame = EFFECT_DONE;
     }

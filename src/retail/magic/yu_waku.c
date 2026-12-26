@@ -37,7 +37,7 @@ void MagicDrawBubble(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x1000, 0);
     g_MagicBubble.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBubble, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBubble, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
@@ -57,7 +57,7 @@ void MagicDrawStar(void) {
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicStar.frameIndex = effect->frame % g_MagicStarFrames[effect->angle]->frameCount;
     g_MagicStar.frames = g_MagicStarFrames[effect->angle];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStar, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->swing++;
         effect->pos.vy += (rsin(effect->swing << 9) * 50) >> 12;
@@ -73,7 +73,7 @@ void MagicDrawFallingStar(void) {
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicFallingStar.frameIndex = effect->frame;
     g_MagicFallingStar.frames = g_MagicFallingStarFrames[effect->angle];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFallingStar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFallingStar, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy += 180;
         if (++effect->frame == g_MagicFallingStarFrames[effect->angle]->frameCount) {
@@ -109,12 +109,12 @@ void MagicDrawHeart(void) {
     SetFarColor(0, 0, 0);
     g_MagicHeart.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     g_MagicHeart.model = g_MagicHeartGlowSphere;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHeart, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHeart, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     scale.vx = scale.vy = scale.vz = effect->scale;
     SET_HEART_TRANSFORM();
     g_MagicHeart.flags = MODEL_DEPTH_CUE;
     g_MagicHeart.model = g_MagicHeartModels[effect->frame % HEART_MODEL_COUNT];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHeart, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHeart, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (g_BattlePaused) {
         return;
     }

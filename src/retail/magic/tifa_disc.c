@@ -31,7 +31,7 @@ void MagicDrawDiscFan(TifaDrawCtx* ctx, s32 count, u32 centerColor, u32 edgeColo
         PRIM_WORD(prim->r0) = centerColor;
         PRIM_WORD(prim->r1) = PRIM_WORD(prim->r2) = edgeColor;
         setcode(prim, PRIM_POLY_G3 | PRIM_TRANS);
-        addPrim(&g_cDb->ot[ctx->otz >> 2], prim);
+        addPrim(&g_CurrentDb->ot[ctx->otz >> 2], prim);
         prim++;
     }
     g_MagicPrimBuffer = prim;
@@ -70,7 +70,7 @@ void MagicDrawRingQuad(TifaDrawCtx* ctx, s32 count, u32 outerColor, u32 innerCol
         PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = outerColor;
         PRIM_WORD(prim->r2) = PRIM_WORD(prim->r3) = innerColor;
         setcode(prim, PRIM_POLY_G4 | PRIM_TRANS);
-        addPrim(&g_cDb->ot[ctx->otz >> 2], prim);
+        addPrim(&g_CurrentDb->ot[ctx->otz >> 2], prim);
         prim++;
     }
     g_MagicPrimBuffer = prim;

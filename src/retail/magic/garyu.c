@@ -37,7 +37,7 @@ void MagicDrawSmoke(void) {
         if (g_MagicSmoke[i].active) {
             g_MagicSmokeSprite.frameIndex = g_MagicSmoke[i].frame << 1;
             BattleSetBillboardMatrix(&g_MagicSmoke[i].pos, g_MagicSmoke[i].size, -(g_MagicSmoke[i].size >> 3));
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmokeSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmokeSprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
             if (!g_BattlePaused) {
                 g_MagicSmoke[i].pos.vx += g_MagicSmoke[i].velocity.vx;
                 g_MagicSmoke[i].pos.vz += g_MagicSmoke[i].velocity.vz;
@@ -99,7 +99,7 @@ void MagicDrawBurst(void) {
         if (particles[i].active) {
             g_MagicBurstSprite.frameIndex = particles[i].frame;
             BattleSetBillboardMatrix(&particles[i].pos, particles[i].size, -(particles[i].size >> 3));
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurstSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurstSprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
             if (!g_BattlePaused) {
                 particles[i].pos.vx += particles[i].velocity.vx;
                 particles[i].pos.vz += particles[i].velocity.vz;
@@ -271,7 +271,7 @@ void MagicDrawDust(void) {
     }
     g_MagicDustSprite.color.r = g_MagicDustSprite.color.g = g_MagicDustSprite.color.b = level;
     BattleSetBillboardMatrix(&effect->pos, effect->value, -(effect->value >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDustSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDustSprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 15) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -300,7 +300,7 @@ void MagicDrawFlash(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicFlashModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= FLASH_FRAMES - 1) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -331,7 +331,7 @@ void MagicDrawCharge(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicChargeModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 12) {
         effect->startFrame = EFFECT_DONE;
     }

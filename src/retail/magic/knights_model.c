@@ -64,7 +64,7 @@ void MagicDrawKnight(KnightModel* knight) {
         if (g_MagicKnightRender.model != NULL) {
             SetRotMatrix(&knight->bones[i].m);
             SetTransMatrix(&knight->bones[i].m);
-            g_BattlePrim = BattleModelAddPrims(&g_MagicKnightRender, g_cDb->ot, 12, g_BattlePrim);
+            g_BattlePrim = BattleModelAddPrims(&g_MagicKnightRender, g_CurrentDb->ot, 12, g_BattlePrim);
         }
     }
     if (!g_BattlePaused && knight->fade != 0) {

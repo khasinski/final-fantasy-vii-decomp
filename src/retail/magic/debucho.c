@@ -92,7 +92,7 @@ void MagicDrawShadow(void) {
     SetRotMatrix(g_MagicShadowView);
     SetTransMatrix(g_MagicShadowView);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicShadow, g_cDb->otShadow, 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicShadow, g_CurrentDb->otShadow, 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -132,7 +132,7 @@ void MagicDrawDust(void) {
 
     MagicSetSpriteMatrix(&effect->pos, effect->size, 0);
     g_MagicDust.frames = g_MagicDustFrames[effect->frame];
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDust, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame >= DUST_FRAMES) {
             effect->startFrame = EFFECT_DONE;

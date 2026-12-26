@@ -239,7 +239,7 @@ void MagicDrawDie(void) {
         SCRATCH_MODEL->color = 0;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= DIE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }

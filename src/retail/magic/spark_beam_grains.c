@@ -44,7 +44,7 @@ void MagicDrawSparks(MagicBeamEffect* effect) {
             level = g_MagicSparks[i].frame >= SPARK_FRAMES - SPARK_FADE_FRAMES ? SPARK_FRAMES - g_MagicSparks[i].frame
                                                                                : SPARK_FADE_FRAMES;
             setRGB0(tile, level * SPARK_BRIGHTNESS, level * SPARK_BRIGHTNESS, 0);
-            AddPrim(&g_cDb->ot[otz >> 2], tile);
+            AddPrim(&g_CurrentDb->ot[otz >> 2], tile);
             g_MagicPrimBuffer = tile + 1;
         }
     }

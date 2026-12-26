@@ -22,7 +22,7 @@ void MagicDrawFlash(void) {
     BattleSetBillboardMatrix(&effect->pos, (s16)(FLASH_START_SCALE - effect->frame * FLASH_SCALE_STEP), 0);
     g_MagicFlash.frameIndex = effect->frame % 2;
     g_MagicFlash.color.r = g_MagicFlash.color.g = g_MagicFlash.color.b = level << 5;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == FLASH_FRAMES) {
             effect->startFrame = EFFECT_DONE;

@@ -25,7 +25,7 @@ void MagicDrawHalo(void) {
         SetTransMatrix(&view);
         g_MagicHalo.color = effect->frame * 200;
         SetFarColor(0, 0, 0);
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHalo, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHalo, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         if (++effect->frame == 20) {

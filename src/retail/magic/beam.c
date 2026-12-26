@@ -68,7 +68,7 @@ void MagicDrawBurst(void) {
     }
     g_MagicBurst.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->velocity.vx, -(effect->velocity.vx >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= BURST_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -152,7 +152,7 @@ void MagicDrawBeam(void) {
         SCRATCH_MODEL->color = (effect->frame - BEAM_FADE_FRAME) * LEVEL_STEP;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= BEAM_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -182,7 +182,7 @@ void MagicDrawGlow(void) {
         SCRATCH_MODEL->color = (effect->frame - GLOW_FADE_FRAME) * LEVEL_STEP;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= GLOW_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }

@@ -42,7 +42,7 @@ void MagicUpdateFlame(void) {
         MagicSpawnSmoke(&slot->pos);
     }
     MagicSetSpriteMatrix(&slot->pos, 0x2800, 0);
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlame, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlame, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->frame++;
     }

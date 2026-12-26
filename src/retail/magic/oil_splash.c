@@ -19,8 +19,8 @@ void MagicDrawSplash(void) {
     g_MagicSplash.frames = g_MagicSplashFrames[effect->picture];
     if (view->t[2] > 0) {
         // The author passes what the entry holds, not its address: the mode comes behind the prim added last.
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[view->t[2] >> 4], BLEND_ADD);
-        g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSplash, g_cDb->ot, 12, g_BattlePrim);
+        BattleAddDrawModePrim((u_long*)g_CurrentDb->ot[view->t[2] >> 4], BLEND_ADD);
+        g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSplash, g_CurrentDb->ot, 12, g_BattlePrim);
     }
     if (!g_BattlePaused) {
         if (++effect->frame == g_MagicSplashFrames[effect->picture]->frameCount) {

@@ -27,7 +27,7 @@ void MagicDrawExplosion(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x1800, 0);
     g_MagicExplosion.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicExplosion, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicExplosion, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vy -= 20;
         effect->frame++;
@@ -65,7 +65,7 @@ void MagicDrawBlast(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicBlast.color = 0x80 - effect->frame * 6;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame == BLAST_FRAMES) {
@@ -92,7 +92,7 @@ void MagicDrawShards(void) {
     angles.vy = angles.vz = 0;
     RotMatrixYXZ(&angles, &spin);
     g_MagicShards.color = effect->frame * 200;
-    g_MagicPrimBuffer = MagicAddScatteredPrims(&g_MagicShards, (ScatterBucket*)g_cDb->ot, 12, g_MagicPrimBuffer,
+    g_MagicPrimBuffer = MagicAddScatteredPrims(&g_MagicShards, (ScatterBucket*)g_CurrentDb->ot, 12, g_MagicPrimBuffer,
                                                g_MagicShardOffsets, &view, &spin);
     if (!g_BattlePaused) {
         MagicMoveShards();
@@ -131,7 +131,7 @@ void MagicDrawLetter(void) {
     g_MagicLetter.model = g_MagicLetterModels[effect->letter];
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicLetter, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicLetter, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < FLIGHT_FRAMES) {
             effect->pos.vx += effect->velocity.vx;

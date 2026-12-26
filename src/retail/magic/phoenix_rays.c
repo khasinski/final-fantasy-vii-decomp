@@ -66,7 +66,7 @@ void MagicDrawRay(void) {
         poly->tag = PRIM_LENGTH(6);
         PRIM_WORD(poly->r0) = PRIM_WORD(poly->r1) = G3_CODE_TRANS | 0x1010;
         PRIM_WORD(poly->r2) = G3_CODE_TRANS | 0xFFFFFF;
-        AddPrim(&g_cDb->ot[*depth >> 2], poly);
+        AddPrim(&g_CurrentDb->ot[*depth >> 2], poly);
         g_MagicPrimBuffer = poly + 1;
     }
     if (!g_BattlePaused) {

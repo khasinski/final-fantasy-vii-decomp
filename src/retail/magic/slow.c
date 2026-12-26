@@ -141,7 +141,7 @@ void MagicDrawClock(void) {
     SetFarColor(0, 0, 0);
     g_MagicShell.flags = flags | MODEL_DEPTH_CUE;
     g_MagicShell.color = color;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShell, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShell, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     rotation.vx = rotation.vy = 0;
     rotation.vz = -(effect->frame << 8);
     RotMatrixYXZ(&rotation, &matrix);
@@ -152,7 +152,7 @@ void MagicDrawClock(void) {
     SetFarColor(0, 0, 0);
     g_MagicHand.flags = flags | MODEL_DEPTH_CUE;
     g_MagicHand.color = color;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHand, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHand, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }

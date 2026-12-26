@@ -74,7 +74,7 @@ void MagicDrawSummonInFront(void) {
             g_BattlePrim = BattleModelAddPrims(&g_MagicBoneDesc, (u_long**)ot, 12, g_BattlePrim);
         }
     }
-    AddPrims(&g_cDb->otFront[1], &ot[OT_LENGTH - 1], ot);
+    AddPrims(&g_CurrentDb->otFront[1], &ot[OT_LENGTH - 1], ot);
     g_MagicBoneOtFlip ^= 1;
 }
 
@@ -145,9 +145,9 @@ void MagicBlackenSky(void) {
         progress = (effect->frame << 12) / 20;
         SetFarColor(255, 255, 255);
         DpqColor(&g_MagicSkyColor, progress, (CVECTOR*)&g_MagicSkyTiles[g_MagicSkyFlip].r0);
-        BattleAddDrawModePrim((u_long*)g_cDb->otBackground, BLEND_ADD);
-        AddPrim(g_cDb->otBackground, &g_MagicSkyTiles[g_MagicSkyFlip]);
-        BattleAddDrawModePrim((u_long*)g_cDb->otBackground, BLEND_SUBTRACT);
+        BattleAddDrawModePrim((u_long*)g_CurrentDb->otBackground, BLEND_ADD);
+        AddPrim(g_CurrentDb->otBackground, &g_MagicSkyTiles[g_MagicSkyFlip]);
+        BattleAddDrawModePrim((u_long*)g_CurrentDb->otBackground, BLEND_SUBTRACT);
         g_MagicSkyFlip ^= 1;
     } else {
         effect->startFrame = EFFECT_DONE;

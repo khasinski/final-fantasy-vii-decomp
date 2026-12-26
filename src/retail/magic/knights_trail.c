@@ -126,7 +126,7 @@ void MagicDrawSwordTrail(void) {
                     (PRIM_WORD(g_MagicTrailWork->color) & 0xFFFFFF) | G4_CODE_TRANS;
                 DpqColor(&desc->color, 0x1000 - t, &g_MagicTrailWork->color);
                 PRIM_WORD(poly->r2) = PRIM_WORD(poly->r3) = PRIM_WORD(g_MagicTrailWork->color);
-                AddPrim(&g_cDb->ot[g_MagicTrailWork->otz >> 2], poly);
+                AddPrim(&g_CurrentDb->ot[g_MagicTrailWork->otz >> 2], poly);
                 poly++;
             }
             lastT = t;

@@ -31,7 +31,7 @@ void MagicDrawArthurFlash(void) {
     }
     SetRotMatrix(&g_MagicArthurFlashScale);
     SetTransMatrix(&g_MagicArthurFlashScale);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicArthurFlash, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicArthurFlash, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }

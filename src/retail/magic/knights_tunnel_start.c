@@ -80,7 +80,7 @@ void MagicDrawTunnelGlow(void) {
     SetRotMatrix(&g_MagicTunnelGlowWork->matrix);
     SetTransMatrix(&g_MagicTunnelGlowWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicTunnelGlow, &g_cDb->ot[0xFFE], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicTunnelGlow, &g_CurrentDb->ot[0xFFE], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -119,7 +119,7 @@ void MagicDrawTunnelCore(void) {
     SetRotMatrix(&g_MagicTunnelCoreWork->matrix);
     SetTransMatrix(&g_MagicTunnelCoreWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(g_MagicTunnelCore, &g_cDb->ot[0xFFE], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(g_MagicTunnelCore, &g_CurrentDb->ot[0xFFE], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         core->rot.vx += core->spin.vx;
         core->rot.vy += core->spin.vy;
@@ -174,13 +174,13 @@ void MagicDrawTunnelPulse(void) {
     SetTransMatrix(&g_MagicPulseWork->matrix);
     SetFarColor(0, 0, 0);
     g_MagicPulse.model = g_MagicPulseSpikes;
-    g_BattlePrim = BattleModelAddPrims(&g_MagicPulse, &g_cDb->ot[0xFFD], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicPulse, &g_CurrentDb->ot[0xFFD], 0, g_BattlePrim);
     g_MagicPulseWork->rotation.vx = g_MagicPulseWork->rotation.vy = g_MagicPulseWork->rotation.vz = 0;
     RotMatrixYXZ(&g_MagicPulseWork->rotation, &g_MagicPulseWork->matrix);
     ScaleMatrix(&g_MagicPulseWork->matrix, &g_MagicPulseWork->scale);
     SetRotMatrix(&g_MagicPulseWork->matrix);
     g_MagicPulse.model = g_MagicPulseHalo;
-    g_BattlePrim = BattleModelAddPrims(&g_MagicPulse, &g_cDb->ot[0xFFC], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicPulse, &g_CurrentDb->ot[0xFFC], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }

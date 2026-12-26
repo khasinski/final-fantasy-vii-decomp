@@ -68,7 +68,7 @@ void MagicDrawGlint(void) {
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicGlint.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicGlint, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicGlint, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         // The cast is needed by the compiler.
         if (++effect->frame >= (u8)g_MagicGlintFrames.frameCount) {
@@ -112,7 +112,7 @@ void MagicDrawGhost(void) {
     SetRotMatrix(g_MagicGhostView);
     SetTransMatrix(g_MagicGhostView);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicGhost, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicGhost, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }

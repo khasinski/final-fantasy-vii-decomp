@@ -68,7 +68,7 @@ extern MATRIX g_MagicFacing; // towards the camera
             level = 128;                                                                                               \
         }                                                                                                              \
         ray.color.r = ray.color.g = ray.color.b = level;                                                               \
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&ray, g_cDb->ot, 12, g_MagicPrimBuffer);                               \
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&ray, g_CurrentDb->ot, 12, g_MagicPrimBuffer);                               \
         if (effect->frame >= 48) {                                                                                     \
             effect->startFrame = EFFECT_DONE;                                                                          \
         }                                                                                                              \
@@ -85,7 +85,7 @@ void MagicDrawSpark(void) {
 
     g_MagicSpark.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 4));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 3) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -119,7 +119,7 @@ void MagicDrawGlow(void) {
         SCRATCH_MODEL->color = 0;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(model, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= LIGHT_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -154,7 +154,7 @@ void MagicDrawSwirl(void) {
     } else {
         SCRATCH_MODEL->color = 192;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(model, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= LIGHT_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -185,7 +185,7 @@ void MagicDrawHalo(void) {
     } else {
         SCRATCH_MODEL->color = 128 - (frame - 3) * 42;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(model, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= LIGHT_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }

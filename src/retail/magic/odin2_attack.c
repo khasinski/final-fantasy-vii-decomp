@@ -64,7 +64,7 @@ void MagicDrawFlash(void) {
         g_MagicPaletteMove.to.h = 8;
         g_MagicPaletteMove.fromX = 0x300;
         g_MagicPaletteMove.fromY = 8;
-        AddPrim(&g_cDb->otFront[1], &g_MagicPaletteMove);
+        AddPrim(&g_CurrentDb->otFront[1], &g_MagicPaletteMove);
     } else if (effect->frame == 6) {
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         g_BattleStageTint.level = 0x800;
@@ -75,7 +75,7 @@ void MagicDrawFlash(void) {
         g_MagicPaletteMove.to.h = 8;
         g_MagicPaletteMove.fromX = 0x300;
         g_MagicPaletteMove.fromY = 0;
-        AddPrim(&g_cDb->otFront[1], &g_MagicPaletteMove);
+        AddPrim(&g_CurrentDb->otFront[1], &g_MagicPaletteMove);
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

@@ -19,7 +19,7 @@ void MagicDrawImpactCrown(void) {
     if (effect->frame >= effect->fadeStart) {
         SCRATCH_MODEL->color = 0x80 - FADE_PROGRESS(effect, 0x80);
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -54,7 +54,7 @@ void MagicDrawImpactDome(void) {
     if (effect->frame >= effect->fadeStart) {
         SCRATCH_MODEL->color = 0x80 - FADE_PROGRESS(effect, 0x80);
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;
     }

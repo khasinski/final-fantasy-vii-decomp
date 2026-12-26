@@ -107,7 +107,7 @@ void MagicDrawTunnel(void) {
     ApplyRotMatrix(point, step);
     for (i = 0; i < 1; i++) {
         SetTransMatrix(matrix);
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTunnel, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTunnel, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         matrix->t[0] += step->vx;
         matrix->t[1] += step->vy;
         matrix->t[2] += step->vz;
@@ -122,7 +122,7 @@ void MagicAddSpark(SVECTOR* pos, CVECTOR* color, s32 depth) {
     g_MagicSpark.r = color->r;
     g_MagicSpark.g = color->g;
     g_MagicSpark.b = color->b;
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
 }
 
 void MagicDrawSuckedSpark(void) {
@@ -300,14 +300,14 @@ void MagicDrawSphere(void) {
     ScaleMatrix(scaled, &g_MagicLightningScale);
     SetRotMatrix(scaled);
     g_MagicLightning.frameIndex = effect->frame % g_MagicLightningFrames[0];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLightning, &g_cDb->ot[-1], 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLightning, &g_CurrentDb->ot[-1], 12, g_MagicPrimBuffer);
     *scaled = *matrix;
     ScaleMatrix(scaled, &g_MagicLightningTurned);
     SetRotMatrix(scaled);
     g_MagicLightning.frameIndex = (effect->frame + 5) % g_MagicLightningFrames[0];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLightning, &g_cDb->ot[-1], 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLightning, &g_CurrentDb->ot[-1], 12, g_MagicPrimBuffer);
     SetRotMatrix(matrix);
-    g_MagicPrimBuffer = MagicAddDarkModel(&g_MagicSphere, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = MagicAddDarkModel(&g_MagicSphere, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -338,7 +338,7 @@ void MagicDrawShockwave(void) {
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = MagicAddDarkModel(&g_MagicShockwave, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = MagicAddDarkModel(&g_MagicShockwave, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }

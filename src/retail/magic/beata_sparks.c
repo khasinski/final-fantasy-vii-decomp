@@ -200,7 +200,7 @@ void MagicUpdateSparks(void) {
     s32 i;
 
     SPARK_WORK->otShift = 2;
-    SPARK_WORK->ot = g_cDb->ot;
+    SPARK_WORK->ot = g_CurrentDb->ot;
     SPARK_WORK->prims = g_MagicPrimBuffer;
     SPARK_WORK->view = g_BattleWorldView.m; // never read
     effect = CURRENT_EFFECT;

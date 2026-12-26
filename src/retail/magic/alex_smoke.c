@@ -10,7 +10,7 @@
 void MagicDrawAlexSmoke(SVECTOR* pos, s32 frame, s16 scale) {
     MagicSetSpriteMatrix(pos, scale, 0);
     g_MagicSmokeDesc.frameIndex = frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDesc, g_CurrentDb->ot, 12, g_BattlePrim);
 }
 
 // Rises while it goes round the middle; vel.vx is the angle of a step. It is drawn once more after its last picture
@@ -109,7 +109,7 @@ void MagicUpdateDebris(void) {
     PLACE_PIECE(g_MagicDebrisWork);
     g_MagicDebrisModelDesc.model = g_MagicDebrisModels[effect->state];
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicDebrisModelDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicDebrisModelDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused) {
         return;
     }

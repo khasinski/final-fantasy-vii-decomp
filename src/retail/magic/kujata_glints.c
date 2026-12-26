@@ -20,7 +20,7 @@ void MagicGatherGlints(void) {
     g_MagicGlintWork->rot.vz = 0;
     RotMatrixYXZ(&g_MagicGlintWork->rot, &g_MagicGlintWork->rotMat);
     g_BattlePrim =
-        MagicAddGatheringGlints(&g_MagicCrystalModel, g_cDb->ot, 12, g_BattlePrim, g_MagicShardBurst, t,
+        MagicAddGatheringGlints(&g_MagicCrystalModel, g_CurrentDb->ot, 12, g_BattlePrim, g_MagicShardBurst, t,
                                 &g_MagicGlintWork->view, &g_MagicGlintWork->rotMat, &g_MagicGatheringGlint);
     if (!g_BattlePaused) {
         slot->frame++;

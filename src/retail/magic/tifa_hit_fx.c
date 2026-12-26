@@ -30,7 +30,7 @@ void MagicDrawHitBurstA(void) {
     g_MagicHitBurstA.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
     g_MagicHitBurstA.clutBias = effect->palette << 6;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHitBurstA, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHitBurstA, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 7) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -45,7 +45,7 @@ void MagicDrawHitBurstB(void) {
     g_MagicHitBurstB.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
     g_MagicHitBurstB.clutBias = effect->palette << 6;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHitBurstB, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHitBurstB, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 7) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -61,7 +61,7 @@ void MagicDrawBlast(void) {
     g_MagicBlast.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
     g_MagicBlast.clutBias = effect->palette << 6;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlast, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -77,7 +77,7 @@ void MagicDrawFlash(void) {
 
     BattleSetBillboardMatrix(&effect->pos, (s16)size, -(size >> 4));
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicFlashModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 4) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -93,7 +93,7 @@ void MagicDrawGlint(void) {
 
     BattleSetBillboardMatrix(&effect->pos, (s16)size, -(size >> 4));
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicFlashModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 2) {
         effect->startFrame = EFFECT_DONE;
     }

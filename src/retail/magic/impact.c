@@ -41,7 +41,7 @@ void MagicDrawImpact(void) {
 
     BattleSetBillboardMatrix(&effect->pos, IMPACT_SCALE, 0);
     g_MagicImpact.frameIndex = effect->frame;
-    IMPACT_BUFFER = BattleSpriteAnimAdd(&g_MagicImpact, g_cDb->ot, 12, IMPACT_BUFFER);
+    IMPACT_BUFFER = BattleSpriteAnimAdd(&g_MagicImpact, g_CurrentDb->ot, 12, IMPACT_BUFFER);
     if (!g_BattlePaused) {
         effect->frame++;
 #ifdef IMPACT_EXACT_END

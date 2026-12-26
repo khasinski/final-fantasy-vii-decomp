@@ -20,8 +20,8 @@ void MagicRenderStage(SVECTOR* pos, RECT* rect) {
     g_MagicStageMat.t[1] = -pos->vx / 4;
     g_MagicStageMat.t[2] = pos->vy;
 
-    SetDrawEnv(&g_MagicDrawEnv, &g_db[g_dbIndex ^ 1].draw);
-    AddPrim(&g_cDb->otFront[1], &g_MagicDrawEnv);
+    SetDrawEnv(&g_MagicDrawEnv, &g_Db[g_DbIndex ^ 1].draw);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicDrawEnv);
 
     ReadGeomOffset(&ox, &oy);
     SetGeomOffset(rect->w / 2, rect->h / 2);
@@ -31,19 +31,19 @@ void MagicRenderStage(SVECTOR* pos, RECT* rect) {
     g_MagicStageModel.model = g_BattleStageFirstPart;
     g_MagicStageModel.color = g_BattleStageTint.level;
     SetFarColor(g_BattleStageTint.color.r, g_BattleStageTint.color.g, g_BattleStageTint.color.b);
-    g_BattlePrim = MagicAddModelPrims(&g_MagicStageModel, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = MagicAddModelPrims(&g_MagicStageModel, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
 
     SetGeomOffset(ox, oy);
 
     g_MagicClearTile.w = rect->w;
     g_MagicClearTile.h = rect->h;
-    AddPrim(&g_cDb->otFront[1], &g_MagicClearTile);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicClearTile);
 
     SetDrawArea(&g_MagicDrawArea, rect);
-    AddPrim(&g_cDb->otFront[1], &g_MagicDrawArea);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicDrawArea);
 
     g_MagicDrawOffsetPos[0] = rect->x;
     g_MagicDrawOffsetPos[1] = rect->y;
     SetDrawOffset(&g_MagicDrawOffset, g_MagicDrawOffsetPos);
-    AddPrim(&g_cDb->otFront[1], &g_MagicDrawOffset);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicDrawOffset);
 }

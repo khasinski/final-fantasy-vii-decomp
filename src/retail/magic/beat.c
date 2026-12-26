@@ -62,7 +62,7 @@ void MagicDrawPillar(void) {
     }
     BattleSetBillboardMatrix(&effect->pos, 0x800, effect->depth);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -98,7 +98,7 @@ void MagicDrawSpark(void) {
     BattleSetMatrixPosition(&effect->pos, effect->depth, &g_MagicSparkWork->matrix);
     SetRotMatrix(&g_MagicSparkWork->matrix);
     SetTransMatrix(&g_MagicSparkWork->matrix);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < SPARK_FALL_FRAMES) {
             effect->pos.vy += 75;
@@ -138,7 +138,7 @@ void MagicDrawGlint(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x1000, -0x100);
     g_MagicGlint.frameIndex = effect->frame / 2;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlint, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlint, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame / 2 >= g_MagicGlintFrameCount) {
@@ -160,7 +160,7 @@ void MagicDrawBurst(void) {
     BattleSetBillboardMatrix(&effect->pos, effect->size, effect->depth);
     g_MagicBurst.frames = effect->startFrame == 0 ? &g_MagicBurstA : &g_MagicBurstB;
     g_MagicBurst.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         // The number of frames is read as a byte, as in g_MagicGlintFrameCount.
         if (++effect->frame >= (u8)g_MagicBurst.frames->frameCount) {

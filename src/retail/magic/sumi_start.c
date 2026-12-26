@@ -18,8 +18,8 @@ void MagicDrawInk(void) {
 
     if (depth > 0) {
         // Takes the content of the bucket for its address, a mistake of the original.
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], BLEND_ADD);
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicInk, g_cDb->ot, 12, g_MagicPrimBuffer);
+        BattleAddDrawModePrim((u_long*)g_CurrentDb->ot[depth >> 4], BLEND_ADD);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicInk, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;

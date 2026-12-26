@@ -89,7 +89,7 @@ void MagicDrawSpirit(void) {
         light = 64;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicTrailSprite.color.r = g_MagicTrailSprite.color.g = g_MagicTrailSprite.color.b = light;
     item = trail->tail;
     size = 8000;
@@ -100,7 +100,7 @@ void MagicDrawSpirit(void) {
         g_MagicTrailSprite.frameIndex = i * 2;
         BattleSetBillboardMatrix(trail->items[item], size, -(size >> 4));
         item++;
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicTrailSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicTrailSprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (effect->frame >= 55) {
         effect->state = EFFECT_DONE;
@@ -218,10 +218,10 @@ void MagicDrawGlows(void) {
     // The original copies the whole vector, pad included, and so runs into the scale.
     *(VECTOR*)m.t = left;
     SetTransMatrix(&m);
-    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     *(VECTOR*)m.t = right;
     SetTransMatrix(&m);
-    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 12) {
         effect->state = EFFECT_DONE;
     }
@@ -266,9 +266,9 @@ void MagicRenderGround(RECT* rect) {
     scale.vy = 1;
     scale.vz = 0x1000 / scaleZ;
     ScaleMatrix(&m, &scale);
-    SetDrawEnv(&g_MagicDrawEnv, &g_db[g_dbIndex ^ 1].draw);
-    AddPrim(&g_cDb->otFront[1], &g_MagicDrawEnv);
-    AddPrim(&g_cDb->otFront[1], &g_MagicGroundMask);
+    SetDrawEnv(&g_MagicDrawEnv, &g_Db[g_DbIndex ^ 1].draw);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicDrawEnv);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicGroundMask);
     ReadGeomOffset(&ox, &oy);
     SetGeomOffset(rect->w / 2, rect->h / 2);
     SetRotMatrix(&m);
@@ -278,15 +278,15 @@ void MagicRenderGround(RECT* rect) {
     work->otLen = 0;
     work->flags = GROUND_BOTH_SIDES;
     work->prim = g_MagicPrimBuffer;
-    work->ot = &g_cDb->otFront[1];
+    work->ot = &g_CurrentDb->otFront[1];
     SetFarColor(g_BattleStageTint.color.r, g_BattleStageTint.color.g, g_BattleStageTint.color.b);
     g_MagicPrimBuffer = MagicAddGround(work, 0x200);
     SetGeomOffset(ox, oy);
-    AddPrim(&g_cDb->otFront[1], &g_MagicGroundClear);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicGroundClear);
     SetDrawArea(&g_MagicDrawArea, rect);
-    AddPrim(&g_cDb->otFront[1], &g_MagicDrawArea);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicDrawArea);
     g_MagicDrawOffsetPos[0] = rect->x;
     g_MagicDrawOffsetPos[1] = rect->y;
     SetDrawOffset(&g_MagicDrawOffset, g_MagicDrawOffsetPos);
-    AddPrim(&g_cDb->otFront[1], &g_MagicDrawOffset);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicDrawOffset);
 }

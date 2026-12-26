@@ -143,8 +143,8 @@ void MagicDrawArc(void) {
         gte_strgb(&work->inner);
         PRIM_WORD(prim->r3) = PRIM_WORD(work->inner);
         PRIM_WORD(lower->r1) = PRIM_WORD(work->inner);
-        addPrim(&g_cDb->ot[work->otz >> 2], prim);
-        addPrim(&g_cDb->ot[work->otz >> 2], lower);
+        addPrim(&g_CurrentDb->ot[work->otz >> 2], prim);
+        addPrim(&g_CurrentDb->ot[work->otz >> 2], lower);
 #ifdef ARC_COUNTS_TRIANGLES
         g_BattleTrianglesTested += 2;
         g_BattleTrianglesDrawn += 2;

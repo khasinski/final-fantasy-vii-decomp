@@ -26,14 +26,14 @@ void MagicUpdateBands(void) {
     if (effect->frame < FLASH_FRAMES) {
         BAND_WORK->height = 6;
         BAND_WORK->count = BANDS;
-        BAND_WORK->ot = g_cDb->ot;
+        BAND_WORK->ot = g_CurrentDb->ot;
         BAND_WORK->prim = g_MagicPrimBuffer;
         BAND_WORK->color = effect->u.bands.color;
         g_MagicPrimBuffer = MagicAddFlashBands(BAND_WORK, effect->frame);
     } else {
         BAND_WORK->height = 3;
         BAND_WORK->count = BANDS;
-        BAND_WORK->ot = g_cDb->ot;
+        BAND_WORK->ot = g_CurrentDb->ot;
         BAND_WORK->prim = g_MagicPrimBuffer;
         BAND_WORK->color = effect->u.bands.colorStep;
         g_MagicPrimBuffer = MagicAddHorizonBands(BAND_WORK, effect->frame - FLASH_FRAMES);

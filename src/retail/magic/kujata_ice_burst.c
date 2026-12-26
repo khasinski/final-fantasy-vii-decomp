@@ -28,7 +28,7 @@ void MagicDrawIceBurst(void) {
     SetFarColor(0, 0, 0);
     g_MagicIceBurstModel.color = fade;
     MagicSetSpriteMatrix(&slot->pos, scale, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicIceBurstModel, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicIceBurstModel, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
 
     if (!g_BattlePaused) {
         slot->frame++;

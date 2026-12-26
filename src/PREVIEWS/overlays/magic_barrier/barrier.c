@@ -98,7 +98,7 @@ static void BarrierRenderBorder(void) {
 
     g_BarrierBorderDesc.flags = faceFlags | MODEL_DEPTH_CUE;
     g_BarrierBorderDesc.color = fade;
-    g_BarrierBufferPtr = BattleModelAddPrims(&g_BarrierBorderDesc, g_cDb->ot, 12, g_BarrierBufferPtr);
+    g_BarrierBufferPtr = BattleModelAddPrims(&g_BarrierBorderDesc, g_CurrentDb->ot, 12, g_BarrierBufferPtr);
 
     if (g_BattlePaused == 0) {
         effect->frame++;
@@ -157,7 +157,7 @@ static void BarrierRenderShield(void) {
 
     g_BarrierShieldDesc.flags = faceFlags | MODEL_DEPTH_CUE;
     g_BarrierShieldDesc.color = fade;
-    g_BarrierBufferPtr = BattleModelAddPrims(&g_BarrierShieldDesc, g_cDb->ot, 12, g_BarrierBufferPtr);
+    g_BarrierBufferPtr = BattleModelAddPrims(&g_BarrierShieldDesc, g_CurrentDb->ot, 12, g_BarrierBufferPtr);
 
     if (g_BattlePaused == 0) {
         effect->frame++;

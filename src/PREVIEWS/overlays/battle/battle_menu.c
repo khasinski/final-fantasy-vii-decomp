@@ -596,7 +596,7 @@ u8 g_WCommandFirstTargetZone;
 s32 g_BattleCursorMemory;
 u8 g_HandicapState;
 DRAWENV g_BattleWidgetDrawEnv;
-volatile s32 g_dbIndex;
+volatile s32 g_DbIndex;
 BattleMenuTables g_BattleMenuTables[NUM_PARTY];
 u8 g_BattleMenuOpenSoundPlayed;
 s32 g_BattleMenuInputLocked;
@@ -633,7 +633,7 @@ static void BattleMenuDrawFadeAndCursor(OT_TYPE* ot) {
         g_PolyPtr.tile->g0 = g_BattleScreenFadeG;
         g_PolyPtr.tile->b0 = g_BattleScreenFadeB;
         AddPrim(&ot[OT_OVERLAY], g_PolyPtr.tile++);
-        SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, BATTLE_MENU_Y(g_dbIndex), BATTLE_SCREEN_WIDTH, BATTLE_MENU_HEIGHT);
+        SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, BATTLE_MENU_Y(g_DbIndex), BATTLE_SCREEN_WIDTH, BATTLE_MENU_HEIGHT);
         g_BattleWidgetDrawEnv.dfe = 1;
         g_BattleWidgetDrawEnv.isbg = 0;
         g_BattleWidgetDrawEnv.tpage = MENU_TPAGE(2);
@@ -797,7 +797,7 @@ static void BattleMenuDrawFadeAndCursor(OT_TYPE* ot) {
         g_PolyPtr.sprt->h = TARGET_CURSOR_HEIGHT;
         AddPrim(&ot[OT_OVERLAY], g_PolyPtr.sprt);
         g_PolyPtr.sprt++;
-        SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, BATTLE_MENU_Y(g_dbIndex), BATTLE_SCREEN_WIDTH, BATTLE_MENU_HEIGHT);
+        SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, BATTLE_MENU_Y(g_DbIndex), BATTLE_SCREEN_WIDTH, BATTLE_MENU_HEIGHT);
         g_BattleWidgetDrawEnv.dfe = 1;
         g_BattleWidgetDrawEnv.isbg = 0;
         g_BattleWidgetDrawEnv.tpage = MENU_TPAGE(2);
@@ -812,7 +812,7 @@ void BattleMenuSetListClip(s16 id) {
     s32 offsetY;
     s32 y;
 
-    SetDefDrawEnv(&g_BattleWidgetDrawEnv, g_BattleMenuFrames[id].x, g_BattleMenuFrames[id].y + BATTLE_MENU_Y(g_dbIndex),
+    SetDefDrawEnv(&g_BattleWidgetDrawEnv, g_BattleMenuFrames[id].x, g_BattleMenuFrames[id].y + BATTLE_MENU_Y(g_DbIndex),
                   g_BattleMenuFrames[id].w, g_BattleMenuFrames[id].h);
     g_BattleWidgetDrawEnv.isbg = 0;
     g_BattleWidgetDrawEnv.dfe = 1;
@@ -820,7 +820,7 @@ void BattleMenuSetListClip(s16 id) {
     offsetY = g_BattleMenuFrames[id].offsetY;
     y = g_BattleMenuFrames[id].y;
     g_BattleWidgetDrawEnv.clip.y =
-        g_dbIndex == 0 ? y + offsetY + BATTLE_MENU_Y(0) + 3 : offsetY + y + BATTLE_MENU_Y(1) + 3;
+        g_DbIndex == 0 ? y + offsetY + BATTLE_MENU_Y(0) + 3 : offsetY + y + BATTLE_MENU_Y(1) + 3;
     g_BattleWidgetDrawEnv.clip.w = g_BattleMenuFrames[id].curW;
     g_BattleWidgetDrawEnv.clip.h = g_BattleMenuFrames[id].curH - 6;
     g_BattleWidgetDrawEnv.tpage = MENU_TPAGE(2);
@@ -877,7 +877,7 @@ static void BattleTargetCursorQueueSprite(OT_TYPE* ot, s16 x, s16 y) {
     g_TargetCursorSprts[g_BattleMenuDbIndex].w = TARGET_CURSOR_WIDTH;
     g_TargetCursorSprts[g_BattleMenuDbIndex].h = TARGET_CURSOR_HEIGHT;
     addPrim(ot, &g_TargetCursorSprts[g_BattleMenuDbIndex]);
-    SetDefDrawEnv(&g_TargetCursorDrawEnvs[g_BattleMenuDbIndex], 0, g_dbIndex ? 0 : 240, BATTLE_SCREEN_WIDTH,
+    SetDefDrawEnv(&g_TargetCursorDrawEnvs[g_BattleMenuDbIndex], 0, g_DbIndex ? 0 : 240, BATTLE_SCREEN_WIDTH,
                   BATTLE_VIEW_HEIGHT);
     g_TargetCursorDrawEnvs[g_BattleMenuDbIndex].clip.y += 8;
     g_TargetCursorDrawEnvs[g_BattleMenuDbIndex].clip.h -= 8;
@@ -894,7 +894,7 @@ static void BattleTargetCursorSaveBackground(OT_TYPE* ot, s16 x, s16 y) {
     s16 pageX;
     s16 pageY;
 
-    if (g_dbIndex != 0) {
+    if (g_DbIndex != 0) {
         if (x > 256 - TARGET_CURSOR_WIDTH && x < 256) {
             setSprt(&g_TargetCursorSaveSprts[g_BattleMenuDbIndex][0]);
             SetShadeTex(&g_TargetCursorSaveSprts[g_BattleMenuDbIndex][0], 1);
@@ -936,13 +936,13 @@ static void BattleTargetCursorSaveBackground(OT_TYPE* ot, s16 x, s16 y) {
             addPrim(ot, &g_TargetCursorSaveWrapDrEnvs[g_BattleMenuDbIndex]);
         } else {
             pageX = x & 0x100;
-            pageY = (g_dbIndex == 0) << 8;
+            pageY = (g_DbIndex == 0) << 8;
             setSprt(&g_TargetCursorSaveSprts[g_BattleMenuDbIndex][0]);
             SetShadeTex(&g_TargetCursorSaveSprts[g_BattleMenuDbIndex][0], 1);
             g_TargetCursorSaveSprts[g_BattleMenuDbIndex][0].x0 = 0;
             g_TargetCursorSaveSprts[g_BattleMenuDbIndex][0].y0 = 0;
             g_TargetCursorSaveSprts[g_BattleMenuDbIndex][0].u0 = x;
-            g_TargetCursorSaveSprts[g_BattleMenuDbIndex][0].v0 = y - (g_dbIndex == 0 ? 16 : 0);
+            g_TargetCursorSaveSprts[g_BattleMenuDbIndex][0].v0 = y - (g_DbIndex == 0 ? 16 : 0);
             g_TargetCursorSaveSprts[g_BattleMenuDbIndex][0].w = TARGET_CURSOR_WIDTH;
             g_TargetCursorSaveSprts[g_BattleMenuDbIndex][0].h = TARGET_CURSOR_HEIGHT;
             addPrim(ot, &g_TargetCursorSaveSprts[g_BattleMenuDbIndex][0]);
@@ -952,7 +952,7 @@ static void BattleTargetCursorSaveBackground(OT_TYPE* ot, s16 x, s16 y) {
             setRGB0(&g_TargetCursorTiles[g_BattleMenuDbIndex][1], 0, 0, 0);
             AddPrim(ot, &g_TargetCursorTiles[g_BattleMenuDbIndex][1]);
             SetDefDrawEnv(&g_TargetCursorDrawEnvs[g_BattleMenuDbIndex], 2,
-                          g_dbIndex != 0 ? 240 + BATTLE_VIEW_HEIGHT : BATTLE_VIEW_HEIGHT, TARGET_CURSOR_WIDTH,
+                          g_DbIndex != 0 ? 240 + BATTLE_VIEW_HEIGHT : BATTLE_VIEW_HEIGHT, TARGET_CURSOR_WIDTH,
                           TARGET_CURSOR_HEIGHT);
             g_TargetCursorDrawEnvs[g_BattleMenuDbIndex].isbg = 0;
             g_TargetCursorDrawEnvs[g_BattleMenuDbIndex].dfe = 1;
@@ -1043,7 +1043,7 @@ s16 y;
     g_TargetCursorRestoreSprts[g_BattleMenuDbIndex].x0 = 0;
     g_TargetCursorRestoreSprts[g_BattleMenuDbIndex].y0 = 0;
     g_TargetCursorRestoreSprts[g_BattleMenuDbIndex].u0 = 2;
-    g_TargetCursorRestoreSprts[g_BattleMenuDbIndex].v0 = g_dbIndex != 0 ? BATTLE_VIEW_HEIGHT - 16 : BATTLE_VIEW_HEIGHT;
+    g_TargetCursorRestoreSprts[g_BattleMenuDbIndex].v0 = g_DbIndex != 0 ? BATTLE_VIEW_HEIGHT - 16 : BATTLE_VIEW_HEIGHT;
     g_TargetCursorRestoreSprts[g_BattleMenuDbIndex].w = TARGET_CURSOR_WIDTH;
     g_TargetCursorRestoreSprts[g_BattleMenuDbIndex].h = TARGET_CURSOR_HEIGHT;
     addPrim(ot, &g_TargetCursorRestoreSprts[g_BattleMenuDbIndex]);
@@ -1052,11 +1052,11 @@ s16 y;
     setWH(&g_TargetCursorTiles[g_BattleMenuDbIndex][5], TARGET_CURSOR_WIDTH, TARGET_CURSOR_HEIGHT);
     setRGB0(&g_TargetCursorTiles[g_BattleMenuDbIndex][5], 0, 0, 0);
     AddPrim(ot, &g_TargetCursorTiles[g_BattleMenuDbIndex][5]);
-    SetDefDrawEnv(&g_TargetCursorDrawEnvs[g_BattleMenuDbIndex], x, y + (g_dbIndex == 0 ? 240 : 0), TARGET_CURSOR_WIDTH,
+    SetDefDrawEnv(&g_TargetCursorDrawEnvs[g_BattleMenuDbIndex], x, y + (g_DbIndex == 0 ? 240 : 0), TARGET_CURSOR_WIDTH,
                   TARGET_CURSOR_HEIGHT);
     g_TargetCursorDrawEnvs[g_BattleMenuDbIndex].isbg = 0;
     g_TargetCursorDrawEnvs[g_BattleMenuDbIndex].dfe = 1;
-    g_TargetCursorDrawEnvs[g_BattleMenuDbIndex].tpage = GetTPage(2, 0, 0, g_dbIndex != 0 ? 256 : 0);
+    g_TargetCursorDrawEnvs[g_BattleMenuDbIndex].tpage = GetTPage(2, 0, 0, g_DbIndex != 0 ? 256 : 0);
     SetDrawEnv(&g_TargetCursorRestoreDrEnvs[g_BattleMenuDbIndex], &g_TargetCursorDrawEnvs[g_BattleMenuDbIndex]);
     addPrim(ot, &g_TargetCursorRestoreDrEnvs[g_BattleMenuDbIndex]);
 }
@@ -1688,14 +1688,14 @@ static void BattleMenuSetWidgetClip(OT_TYPE* ot, s16 id) {
     s32 offsetY;
     s32 y;
 
-    SetDefDrawEnv(&g_BattleWidgetDrawEnv, g_BattleMenuFrames[id].x, g_BattleMenuFrames[id].y + BATTLE_MENU_Y(g_dbIndex),
+    SetDefDrawEnv(&g_BattleWidgetDrawEnv, g_BattleMenuFrames[id].x, g_BattleMenuFrames[id].y + BATTLE_MENU_Y(g_DbIndex),
                   g_BattleMenuFrames[id].w, g_BattleMenuFrames[id].h);
     g_BattleWidgetDrawEnv.isbg = 0;
     g_BattleWidgetDrawEnv.dfe = 1;
     g_BattleWidgetDrawEnv.clip.x = g_BattleMenuFrames[id].offsetX + g_BattleMenuFrames[id].x;
     offsetY = g_BattleMenuFrames[id].offsetY;
     y = g_BattleMenuFrames[id].y;
-    g_BattleWidgetDrawEnv.clip.y = g_dbIndex == 0 ? y + offsetY + BATTLE_MENU_Y(0) : offsetY + y + BATTLE_MENU_Y(1);
+    g_BattleWidgetDrawEnv.clip.y = g_DbIndex == 0 ? y + offsetY + BATTLE_MENU_Y(0) : offsetY + y + BATTLE_MENU_Y(1);
     g_BattleWidgetDrawEnv.clip.w = g_BattleMenuFrames[id].curW;
     if (id != WIDGET_STATUS || (g_Pad0Keys & PAD_SQUARE)) {
         g_BattleWidgetDrawEnv.clip.h = g_BattleMenuFrames[id].curH;
@@ -1797,7 +1797,7 @@ void BattleDrawPauseOverlay(OT_TYPE* ot) {
     s32 half;
 
     SysMenuSetOtag(ot);
-    SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, BATTLE_MENU_Y(g_dbIndex), BATTLE_SCREEN_WIDTH, BATTLE_MENU_HEIGHT);
+    SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, BATTLE_MENU_Y(g_DbIndex), BATTLE_SCREEN_WIDTH, BATTLE_MENU_HEIGHT);
     g_BattleWidgetDrawEnv.isbg = 0;
     g_BattleWidgetDrawEnv.dfe = 1;
     SetDrawEnv(g_PolyPtr.dr_env, &g_BattleWidgetDrawEnv);
@@ -1808,7 +1808,7 @@ void BattleDrawPauseOverlay(OT_TYPE* ot) {
     SysMenuDrawString(162 - half, 89, g_BattlePauseText, (g_BattleMenuFrameCount & 0x20) ? TEXT_WHITE : TEXT_GREY);
     SysMenuSetWindowRect(&window, 156 - half, 83, width + 10, 24);
     SysMenuDrawWindow(&window);
-    SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, g_dbIndex == 0 ? 240 : 0, BATTLE_SCREEN_WIDTH, BATTLE_VIEW_HEIGHT);
+    SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, g_DbIndex == 0 ? 240 : 0, BATTLE_SCREEN_WIDTH, BATTLE_VIEW_HEIGHT);
     g_BattleWidgetDrawEnv.isbg = 0;
     g_BattleWidgetDrawEnv.dfe = 1;
     SetDrawEnv(g_PolyPtr.dr_env, &g_BattleWidgetDrawEnv);

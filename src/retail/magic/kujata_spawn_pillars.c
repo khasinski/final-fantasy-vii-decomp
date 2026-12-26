@@ -51,7 +51,7 @@ void MagicUpdatePillar(void) {
     SetRotMatrix(&g_MagicPillarWork->matrix);
     SetTransMatrix(&g_MagicPillarWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicPillarModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicPillarModel, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->rot.vy += 0x50;
         slot->frame++;

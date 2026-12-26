@@ -27,9 +27,9 @@ void MagicDrawDebrisRock(void) {
     PLACE_MODEL(rot, mat, scale, effect->pos, effect->scale);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicDebrisModels[effect->model], MODEL_DEPTH_CUE, 0, BLEND_ADD, 0);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
 
-    if (g_dbIndex == 0) {
+    if (g_DbIndex == 0) {
         limit = PHYSICAL_PRIMS_0;
     } else {
         limit = PHYSICAL_PRIMS_1;
@@ -57,7 +57,7 @@ void MagicDrawDebrisRock(void) {
         SetTransMatrix(&shadowMat);
         SET_MODEL_DESC(SCRATCH_MODEL, g_MagicDebrisModels[effect->model], MODEL_DEPTH_CUE, 0x1000, BLEND_ADD, 0);
         SetFarColor(0, 0, 0);
-        g_BattlePrim = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_BattlePrim);
     }
     if (effect->pos.vy > 0) {
         effect->startFrame = EFFECT_DONE;

@@ -29,7 +29,7 @@ void MagicDrawRock(void) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
         SCRATCH_MODEL->color = 0x80 - (effect->frame - 14) * 21;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 20) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -132,7 +132,7 @@ void MagicDrawTornado(s32 angle, s32 level) {
                 &g_MagicTornadoWork->flag);
             if (!(g_MagicTornadoWork->flag & GTE_CLIP_FLAGS)) {
                 PRIM_WORD(prim->r0) = color;
-                AddPrim(&g_cDb->ot[g_MagicTornadoWork->otz >> 2], prim);
+                AddPrim(&g_CurrentDb->ot[g_MagicTornadoWork->otz >> 2], prim);
             }
         }
     }

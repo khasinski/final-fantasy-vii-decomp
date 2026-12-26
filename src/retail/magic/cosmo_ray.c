@@ -38,7 +38,7 @@ void MagicDrawShockwave(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicShockwave.color = effect->frame * 256;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShockwave, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShockwave, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == SHOCKWAVE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -68,9 +68,9 @@ void MagicDrawBeam(void) {
     SetFarColor(0, 0, 0);
     g_MagicBeam.color = 0x1000 - g_MagicBeamLevel * 256;
     g_MagicBeam.model = g_MagicBeamModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicBeam.model = g_MagicBeamGlowModels[effect->frame % 8];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame >= BEAM_FRAMES - 8) {
             g_MagicBeamLevel--;
@@ -105,9 +105,9 @@ void MagicDrawPillar(void) {
     SetFarColor(0, 0, 0);
     g_MagicPillar.color = effect->frame * 68;
     g_MagicPillar.model = g_MagicPillarModels[effect->frame % 8];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicPillar.model = g_MagicPillarGlowModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         radius = effect->frame * 70 + 400;
         if (effect->frame < PILLAR_FRAMES - 10) {
@@ -152,7 +152,7 @@ void MagicDrawStreak(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStreak, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStreak, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

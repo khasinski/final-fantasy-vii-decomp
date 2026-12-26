@@ -485,7 +485,7 @@ static void Choco0RenderDust(void) {
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     Choco0SetSpriteMatrix(&effect->pos, effect->scale, 0);
     g_Choco0DustDesc.frames = g_Choco0PuffFrames[effect->frame];
-    g_BattlePrim = BattleSpriteAnimAdd(&g_Choco0DustDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_Choco0DustDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
         if (++effect->frame >= 16) {
             effect->startFrame = EFFECT_DONE;
@@ -547,7 +547,7 @@ static void Choco0RenderBoom(void) {
     g_Choco0ScreenMatrix.t[2] = ReadGeomScreen() * 8;
     SetRotMatrix(&g_Choco0ScreenMatrix);
     SetTransMatrix(&g_Choco0ScreenMatrix);
-    g_BattlePrim = BattleEffectSpriteAdd(&g_Choco0ScreenQuad, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleEffectSpriteAdd(&g_Choco0ScreenQuad, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     if (g_BattlePaused == 0) {
         if (++effect->frame >= 20) {
             effect->startFrame = EFFECT_DONE;
@@ -598,7 +598,7 @@ static void Choco0RenderStars(void) {
         g_Choco0ScratchSvec->vz = effect->pos.vz + ((rcos(angle) * 150) >> 12);
         angle += 0x400;
         Choco0SetSpriteMatrix(g_Choco0ScratchSvec, 0x500, 0);
-        g_BattlePrim = BattleSpriteAnimAdd(&g_Choco0StarDesc, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = BattleSpriteAnimAdd(&g_Choco0StarDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     }
     if (g_BattlePaused == 0) {
         if (++effect->frame >= 35) {
@@ -615,7 +615,7 @@ static void Choco0RenderSmoke(void) {
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     Choco0SetSpriteMatrix(&effect->pos, effect->scale, 0);
     g_Choco0SmokeDesc.frames = g_Choco0PuffFrames[effect->frame];
-    g_BattlePrim = BattleSpriteAnimAdd(&g_Choco0SmokeDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_Choco0SmokeDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
         if (++effect->frame >= 16) {
             effect->startFrame = EFFECT_DONE;
@@ -661,10 +661,10 @@ static void Choco0RenderSwirlEyes(void) {
     g_Choco0SwirlEyeDesc.frameIndex = effect->frame & 7;
     SetRotMatrix(&g_Choco0LeftEyeMatrix);
     SetTransMatrix(&g_Choco0LeftEyeMatrix);
-    g_BattlePrim = BattleSpriteAnimAdd(&g_Choco0SwirlEyeDesc, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_Choco0SwirlEyeDesc, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     SetRotMatrix(&g_Choco0RightEyeMatrix);
     SetTransMatrix(&g_Choco0RightEyeMatrix);
-    g_BattlePrim = BattleSpriteAnimAdd(&g_Choco0SwirlEyeDesc, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_Choco0SwirlEyeDesc, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     if (g_BattlePaused == 0) {
         if (++effect->frame >= 50) {
             effect->startFrame = EFFECT_DONE;

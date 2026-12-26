@@ -26,7 +26,7 @@ void MagicDrawBurst(void) {
     BattleSetBillboardMatrix(&effect->pos, g_MagicBurstScales[effect->kind], 0);
     g_MagicBurst.frames = g_MagicBurstFrames[effect->kind];
     g_MagicBurst.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->kind == 0) {
             effect->pos.vx += effect->velocity.vx;
@@ -55,9 +55,9 @@ void MagicDrawShot(void) {
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
     g_MagicShot.model = g_MagicShotCore;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShot, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicShot.model = g_MagicShotGlow;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShot, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

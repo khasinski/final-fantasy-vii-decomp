@@ -30,7 +30,7 @@ void MagicUpdateDisc(void) {
 
     ctx->model = g_MagicDiscModel;
     ctx->otShift = 12;
-    ctx->ot = g_cDb->ot;
+    ctx->ot = g_CurrentDb->ot;
     ctx->prim = g_BattlePrim;
     g_BattlePrim = MagicDrawDiscModel(ctx, slot->reach);
 

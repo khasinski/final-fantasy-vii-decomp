@@ -80,7 +80,7 @@ static void MagicDrawBeam(void) {
         prim->clut = MAGIC_CLUT(0);
         prim->v1 = prim->v3 = v;
         // Bug: this passes what the entry holds, not its address, so the beam follows the last prim of the entry.
-        AddPrim(g_cDb->ot[otz >> 2], prim);
+        AddPrim(g_CurrentDb->ot[otz >> 2], prim);
     }
     if (g_BattlePaused == 0) {
         if (++effect->frame == LASER_LIFETIME) {
@@ -94,7 +94,7 @@ static void MagicDrawMuzzle(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x1000, -200);
     g_MagicMuzzle.frameIndex = effect->frame % MUZZLE_FRAME_COUNT;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicMuzzle, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicMuzzle, g_CurrentDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
         if (++effect->frame == LASER_LIFETIME) {
             effect->startFrame = EFFECT_DONE;
@@ -107,7 +107,7 @@ static void MagicDrawHit(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x1000, -200);
     g_MagicHit.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicHit, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicHit, g_CurrentDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
         if (++effect->frame == LASER_LIFETIME) {
             effect->startFrame = EFFECT_DONE;

@@ -39,7 +39,7 @@ void MagicDrawCharge(void) {
     }
     MagicSetSpriteMatrix(&g_MagicMouth, scale, 0);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicCharge, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicCharge, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -76,7 +76,7 @@ void MagicDrawChargeLine(void) {
         line->tag = PRIM_LENGTH(4);
         PRIM_WORD(line->r0) = G2_CODE_TRANS | 0xFFFF;
         PRIM_WORD(line->r1) = 0x02008080; // the 2 does nothing: it is outside the colour
-        AddPrim(&g_cDb->ot[g_MagicLineWork->otz >> 2], line);
+        AddPrim(&g_CurrentDb->ot[g_MagicLineWork->otz >> 2], line);
         g_BattlePrim = line + 1;
     }
     if (!g_BattlePaused) {

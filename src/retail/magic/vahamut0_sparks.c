@@ -47,7 +47,7 @@ void MagicUpdateSpark(void) {
     PRIM_WORD(prim->r2) = 0x802020;
     depth = g_MagicSparkWork->otz >> 2;
     if (depth > 0) {
-        AddPrim(&g_cDb->ot[depth], prim);
+        AddPrim(&g_CurrentDb->ot[depth], prim);
     }
     if (!g_BattlePaused) {
         effect->frame++;

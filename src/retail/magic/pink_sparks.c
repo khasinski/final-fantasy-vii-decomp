@@ -33,7 +33,7 @@ void MagicDrawSparks(MagicBeamEffect* effect) {
                                                                                : SPARK_FADE_FRAMES;
             BattleSetBillboardMatrix(&pos, (s16)(g_MagicSparks[i].frame * 0x40 + 0x800), 0);
             g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b = level << 4;
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         }
     }
 }

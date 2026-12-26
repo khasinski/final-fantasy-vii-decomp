@@ -59,7 +59,7 @@ void* SPRITE_FUNCTION(SpriteRenderDesc* desc, u_long** ot, s32 otLen, void* prim
                 poly->v0 = poly->v1 = quad->v;
                 poly->v2 = poly->v3 = quad->v + vh;
             }
-            addPrim(&g_cDb->ot[otz >> (14 - otLen)], poly);
+            addPrim(&g_CurrentDb->ot[otz >> (14 - otLen)], poly);
             poly++;
         }
     }

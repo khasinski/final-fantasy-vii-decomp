@@ -68,7 +68,7 @@ void MagicDrawBeam(void) {
         if (!(*flag & GTE_CLIP_FLAGS)) {
             prim->tag = PRIM_LENGTH(5);
             PRIM_WORD(prim->r0) = F4_CODE_TRANS | 0x408080;
-            AddPrim(&g_cDb->ot[*otz >> 2], prim);
+            AddPrim(&g_CurrentDb->ot[*otz >> 2], prim);
             prim++;
         }
         g_MagicBeamCorners[0].vy -= SEGMENT_HEIGHT;

@@ -57,7 +57,7 @@ void MagicDrawCylinder(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicCylinder.color = 0x1000 - g_MagicCylinderLevel * 512;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCylinder, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCylinder, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < DOME_SWELL_FRAMES) {
             g_MagicDomeScale += 600;
@@ -94,7 +94,7 @@ void MagicDrawRing(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicRing.color = 0x1000 - g_MagicRingLevel * 256;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < FADE_IN_FRAMES) {
             g_MagicRingLevel += 2;
@@ -140,7 +140,7 @@ void MagicDrawRay(void) {
         line->r0 = line->g0 = line->b0 = 0;
         line->r1 = line->g1 = line->b1 = 128;
         RotTransPers(&end, (s32*)&line->x1, &depth, &flag);
-        AddPrim(&g_cDb->ot[z >> 2], line);
+        AddPrim(&g_CurrentDb->ot[z >> 2], line);
         g_MagicPrimBuffer = line + 1;
     }
     if (!g_BattlePaused) {

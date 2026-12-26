@@ -35,7 +35,7 @@ void MagicDrawSpinSphere(void) {
     SetRotMatrix(&g_MagicSpinSphereWork->baseMat);
     SetTransMatrix(&g_MagicSpinSphereWork->baseMat);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicSpinSphere, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicSpinSphere, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }

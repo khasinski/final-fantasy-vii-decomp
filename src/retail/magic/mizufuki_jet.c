@@ -38,7 +38,7 @@ void MagicDrawSpray(void) {
     otz = RotTransPers(&effect->pos, (s32*)&prim->x0, &p, &flag);
     if (otz > 0) {
         prim->r0 = prim->g0 = prim->b0 = 0x80;
-        AddPrim(&g_cDb->ot[otz >> 2], prim);
+        AddPrim(&g_CurrentDb->ot[otz >> 2], prim);
         g_BattlePrim = prim + 1;
     }
     if (!g_BattlePaused) {
@@ -61,7 +61,7 @@ void MagicDrawStream(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicStream.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStream, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStream, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
@@ -83,7 +83,7 @@ void MagicDrawFoam(void) {
     pos.vy = effect->pos.vy;
     BattleSetBillboardMatrix(&pos, 0x1000, 0);
     g_MagicFoam.frames = g_MagicFoamAnims[effect->type];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFoam, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFoam, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy -= 200;
         effect->angle += 0x100;
@@ -108,7 +108,7 @@ void MagicDrawDrop(void) {
     }
     BattleSetBillboardMatrix(&effect->pos, 0x800, 0);
     g_MagicDrop.color.r = g_MagicDrop.color.g = g_MagicDrop.color.b = level << 4;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDrop, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDrop, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
@@ -142,7 +142,7 @@ void MagicDrawFountain(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicFountain.color = g_MagicFountainLevel << 3;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFountain, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFountain, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 37) {
             for (i = 0; i < 2; i++) {
@@ -200,7 +200,7 @@ void MagicDrawJet(void) {
 
     // the cast is needed by the compiler
     BattleSetBillboardMatrix(&effect->pos, (s16)(effect->type * 200 + 0x1000), 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicJet, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicJet, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

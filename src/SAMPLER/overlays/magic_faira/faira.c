@@ -68,7 +68,7 @@ static void FairaRenderModel(void) {
 
     desc->tpage = ((effect->frame >> 3) & 1) | 0x20;
     desc->clut = 0;
-    g_BattlePrim = BattleModelAddPrims(desc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
         effect->frame++;
     }

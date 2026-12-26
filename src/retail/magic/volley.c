@@ -46,16 +46,16 @@ void MagicDrawVolley(void) {
     SetTransMatrix(&view);
     g_MagicVolleyModel.color = g_MagicVolleyFade << 4;
     g_MagicVolleyModel.model = g_MagicVolleyShell;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicVolleyModel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicVolleyModel, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicVolleyModel.model = g_MagicVolleyFlame;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicVolleyModel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicVolleyModel, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicVolleyModel.model = g_MagicVolleyCore;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicVolleyModel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicVolleyModel, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
 
     BattleSetBillboardMatrix(&effect->pos, 0x4000, 0);
     g_MagicVolleyGlow.color.r = g_MagicVolleyGlow.color.g = g_MagicVolleyGlow.color.b = g_MagicVolleyFade * 20;
     g_MagicVolleyGlow.frameIndex = effect->frame % 2;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicVolleyGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicVolleyGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
 
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;

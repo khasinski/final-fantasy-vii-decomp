@@ -58,7 +58,7 @@ void MagicDrawBolt(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     g_MagicBolt.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBolt, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBolt, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame == g_MagicBoltFrameCount) {
             effect->startFrame = EFFECT_DONE;
@@ -80,7 +80,7 @@ void MagicDrawCharge(void) {
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -400);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCharge, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCharge, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < CHARGED_FRAME - SPARK_FRAMES) {
             for (i = 0; i < 2; i++) {
@@ -140,7 +140,7 @@ void MagicDrawSmoke(void) {
     pos.vy = effect->pos.vy;
     BattleSetBillboardMatrix(&pos, effect->smokeSize, 0);
     g_MagicSmoke.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy += effect->velocity.vy;
         effect->angle -= 64;
@@ -157,7 +157,7 @@ void MagicDrawDust(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicDust.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
@@ -187,7 +187,7 @@ void MagicDrawStarburst(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStarburst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStarburst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == STARBURST_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -232,7 +232,7 @@ void MagicDrawBeam(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 15) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnDust)];
@@ -263,7 +263,7 @@ void MagicDrawTunnel(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTunnel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTunnel, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vz += 698;
         if (++effect->frame == TUNNEL_FRAMES) {

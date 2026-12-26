@@ -40,11 +40,11 @@ void MagicDrawBurst(void) {
     SetTransMatrix(&view);
     g_MagicBurst.color = g_MagicBurstLevel * 0x80 / 8;
     g_MagicBurst.model = g_MagicBurstDomeModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicBurst.model = g_MagicBurstRingModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, (s16)(effect->frame % 2 * 0x400 + 0x1000), 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurstGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurstGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame == BURST_FRAMES) {
@@ -60,7 +60,7 @@ void MagicDrawSpark(void) {
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicSpark.frameIndex = g_MagicSparkPictures[effect->frame];
     g_MagicSpark.frames = g_MagicSparkAnims[effect->kind];
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSpark, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame == BURST_FRAMES) {
@@ -91,14 +91,14 @@ void MagicDrawBall(void) {
     g_MagicBall.model = g_MagicBallShade;
     g_MagicBall.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicBall.color = 0x1000 - g_MagicBallLevel * 0x1000 / 32;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicBall.model = g_MagicBallModels[effect->frame % 8];
     g_MagicBall.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicBall.color = g_MagicBallLevel * 0x100 / 32;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicBallGlow.color.r = g_MagicBallGlow.color.g = g_MagicBallGlow.color.b = g_MagicBallLevel * 0x100 / 32;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBallGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBallGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 12) {
             bolt = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawBolt)];

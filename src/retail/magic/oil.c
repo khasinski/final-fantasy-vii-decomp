@@ -33,7 +33,7 @@ void MagicDrawFlame(void) {
     g_MagicFlame.color = g_MagicFlameShade * 12;
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFlame, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFlame, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 8) {
             g_MagicFlameShade++;

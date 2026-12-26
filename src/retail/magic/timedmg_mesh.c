@@ -44,32 +44,32 @@ void MagicDrawRippleMesh(s32 x, s32 y) {
 
     for (i = 0; i < RINGS; i++) {
         for (j = 0; j < SEGMENTS; j++) {
-            g_MagicCells[i][j].prims[g_dbIndex].x0 = g_MagicCells[i][j].corners[0]->vx + x;
-            g_MagicCells[i][j].prims[g_dbIndex].y0 = g_MagicCells[i][j].corners[0]->vy + y;
-            g_MagicCells[i][j].prims[g_dbIndex].x1 = g_MagicCells[i][j].corners[1]->vx + x;
-            g_MagicCells[i][j].prims[g_dbIndex].y1 = g_MagicCells[i][j].corners[1]->vy + y;
-            g_MagicCells[i][j].prims[g_dbIndex].x2 = g_MagicCells[i][j].corners[2]->vx + x;
-            g_MagicCells[i][j].prims[g_dbIndex].y2 = g_MagicCells[i][j].corners[2]->vy + y;
-            g_MagicCells[i][j].prims[g_dbIndex].x3 = g_MagicCells[i][j].corners[3]->vx + x;
-            g_MagicCells[i][j].prims[g_dbIndex].y3 = g_MagicCells[i][j].corners[3]->vy + y;
+            g_MagicCells[i][j].prims[g_DbIndex].x0 = g_MagicCells[i][j].corners[0]->vx + x;
+            g_MagicCells[i][j].prims[g_DbIndex].y0 = g_MagicCells[i][j].corners[0]->vy + y;
+            g_MagicCells[i][j].prims[g_DbIndex].x1 = g_MagicCells[i][j].corners[1]->vx + x;
+            g_MagicCells[i][j].prims[g_DbIndex].y1 = g_MagicCells[i][j].corners[1]->vy + y;
+            g_MagicCells[i][j].prims[g_DbIndex].x2 = g_MagicCells[i][j].corners[2]->vx + x;
+            g_MagicCells[i][j].prims[g_DbIndex].y2 = g_MagicCells[i][j].corners[2]->vy + y;
+            g_MagicCells[i][j].prims[g_DbIndex].x3 = g_MagicCells[i][j].corners[3]->vx + x;
+            g_MagicCells[i][j].prims[g_DbIndex].y3 = g_MagicCells[i][j].corners[3]->vy + y;
         }
     }
     // Original bug: the angle comes from j, which stays SEGMENTS, so all triangles of the mask are the first one.
     for (i = 0; i < SEGMENTS; i++) {
-        g_MagicMask[g_dbIndex][i].x0 = x;
-        g_MagicMask[g_dbIndex][i].y0 = y;
-        g_MagicMask[g_dbIndex][i].x1 = ((rsin(j * SEGMENT_ANGLE) * g_MagicRippleRadius) >> 12) + x;
-        g_MagicMask[g_dbIndex][i].y1 = ((rcos(j * SEGMENT_ANGLE) * g_MagicRippleRadius) >> 12) + y;
-        g_MagicMask[g_dbIndex][i].x2 = ((rsin((j + 1) * SEGMENT_ANGLE) * g_MagicRippleRadius) >> 12) + x;
-        g_MagicMask[g_dbIndex][i].y2 = ((rcos((j + 1) * SEGMENT_ANGLE) * g_MagicRippleRadius) >> 12) + y;
+        g_MagicMask[g_DbIndex][i].x0 = x;
+        g_MagicMask[g_DbIndex][i].y0 = y;
+        g_MagicMask[g_DbIndex][i].x1 = ((rsin(j * SEGMENT_ANGLE) * g_MagicRippleRadius) >> 12) + x;
+        g_MagicMask[g_DbIndex][i].y1 = ((rcos(j * SEGMENT_ANGLE) * g_MagicRippleRadius) >> 12) + y;
+        g_MagicMask[g_DbIndex][i].x2 = ((rsin((j + 1) * SEGMENT_ANGLE) * g_MagicRippleRadius) >> 12) + x;
+        g_MagicMask[g_DbIndex][i].y2 = ((rcos((j + 1) * SEGMENT_ANGLE) * g_MagicRippleRadius) >> 12) + y;
     }
-    AddPrims(&g_cDb->otFront[2], &g_MagicCells[0][0].prims[g_dbIndex],
-             &g_MagicCells[RINGS - 1][SEGMENTS - 1].prims[g_dbIndex]);
-    AddPrims(&g_cDb->otFront[2], &g_MagicMask[g_dbIndex][0], &g_MagicMask[g_dbIndex][SEGMENTS - 1]);
-    SET_MOVE_PRIM(&g_MagicScreenCopy[g_dbIndex]);
-    g_MagicScreenCopy[g_dbIndex].fromX = x - g_MagicRippleRadius;
-    g_MagicScreenCopy[g_dbIndex].fromY = y - g_MagicRippleRadius + (g_dbIndex ^ 1) * 240;
-    AddPrim(&g_cDb->otFront[2], &g_MagicScreenCopy[g_dbIndex]);
+    AddPrims(&g_CurrentDb->otFront[2], &g_MagicCells[0][0].prims[g_DbIndex],
+             &g_MagicCells[RINGS - 1][SEGMENTS - 1].prims[g_DbIndex]);
+    AddPrims(&g_CurrentDb->otFront[2], &g_MagicMask[g_DbIndex][0], &g_MagicMask[g_DbIndex][SEGMENTS - 1]);
+    SET_MOVE_PRIM(&g_MagicScreenCopy[g_DbIndex]);
+    g_MagicScreenCopy[g_DbIndex].fromX = x - g_MagicRippleRadius;
+    g_MagicScreenCopy[g_DbIndex].fromY = y - g_MagicRippleRadius + (g_DbIndex ^ 1) * 240;
+    AddPrim(&g_CurrentDb->otFront[2], &g_MagicScreenCopy[g_DbIndex]);
 }
 
 // Projects the points of the disc, all but its edge, which stays in place. "depthScale" is how deep its

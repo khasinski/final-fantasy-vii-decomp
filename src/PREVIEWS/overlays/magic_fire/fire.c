@@ -40,7 +40,7 @@ static void FireRenderSprite(void) {
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     BattleSetBillboardMatrix(&effect->pos, 0x1000, effect->depthBias);
     g_FireSpriteDesc.frameIndex = effect->frame;
-    g_FireBufferPtr = BattleSpriteAnimAdd(&g_FireSpriteDesc, g_cDb->ot, 12, g_FireBufferPtr);
+    g_FireBufferPtr = BattleSpriteAnimAdd(&g_FireSpriteDesc, g_CurrentDb->ot, 12, g_FireBufferPtr);
     if (g_BattlePaused == 0) {
         effect->frame++;
         if (effect->frame >= 14) {
@@ -87,7 +87,7 @@ static void FireDoubleBufferFlip(void) {
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     buf = g_FirePrimBuffer[1];
-    if (g_dbIndex != 0) {
+    if (g_DbIndex != 0) {
         buf = g_FirePrimBuffer[0];
     }
     g_FireBufferPtr = buf;

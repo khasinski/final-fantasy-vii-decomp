@@ -32,7 +32,7 @@ void MagicDrawBeam(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicBeam.color = g_MagicBeamLevel << 4;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->growth += BEAM_GROWTH;
         if (effect->frame < BEAM_FADE_FRAMES) {

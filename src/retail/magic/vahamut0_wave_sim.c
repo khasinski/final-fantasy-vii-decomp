@@ -167,7 +167,7 @@ void MagicDrawWave(void) {
                     PRIM_WORD(g_MagicWaveGrid->colors[i]);
                 PRIM_WORD(cell->prims[g_MagicWaveBuffer].r2) = PRIM_WORD(cell->prims[g_MagicWaveBuffer].r3) =
                     PRIM_WORD(g_MagicWaveGrid->colors[i + 1]);
-                AddPrim(&g_cDb->ot[g_MagicWaveWork->otz >> 2], &cell->prims[g_MagicWaveBuffer]);
+                AddPrim(&g_CurrentDb->ot[g_MagicWaveWork->otz >> 2], &cell->prims[g_MagicWaveBuffer]);
             }
         }
     }

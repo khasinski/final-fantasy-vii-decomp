@@ -38,7 +38,7 @@ void MagicDrawBlast(void) {
     SetFarColor(0, 0, 0);
     g_MagicBlast.color = 0x80 - effect->frame * 6;
     g_MagicBlast.model = g_MagicBlastUpperRing;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     RotMatrix(&g_MagicBlastAngles, &world);
     g_MagicBlastScale.vx = g_MagicBlastScale.vy = g_MagicBlastScale.vz = effect->frame * 800;
     ScaleMatrix(&world, &g_MagicBlastScale);
@@ -50,7 +50,7 @@ void MagicDrawBlast(void) {
     SetTransMatrix(&view);
     g_MagicBlast.color = 0x80 - effect->frame * 6;
     g_MagicBlast.model = g_MagicBlastRing;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         radius = effect->frame * 240;
         // Only one stone: the loop places the same one twice.

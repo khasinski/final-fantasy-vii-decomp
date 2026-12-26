@@ -45,7 +45,7 @@ void MagicDrawCircle(void) {
     BattleSetMatrixPosition(&effect->pos, -(effect->scale >> 2), &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCircle, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCircle, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= DISC_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -79,7 +79,7 @@ void MagicDrawDisc(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicDisc, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= DISC_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -113,7 +113,7 @@ void MagicDrawClosingRing(void) {
         SCRATCH_MODEL->color = 0x1000 - (frame << 9);
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= RING_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -149,7 +149,7 @@ void MagicDrawOpeningRing(void) {
         }
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(model, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= RING_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }

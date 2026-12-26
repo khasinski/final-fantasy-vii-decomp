@@ -83,7 +83,7 @@ void MagicDrawDot(SVECTOR* pos) {
         PRIM_WORD(poly->x1) = PRIM_WORD(poly->x0) + 2;
         PRIM_WORD(poly->x2) = PRIM_WORD(poly->x0) + 0x20000;
         PRIM_WORD(poly->x3) = PRIM_WORD(poly->x0) + 0x20002;
-        AddPrim(&g_cDb->ot[otz >> 2], poly++);
+        AddPrim(&g_CurrentDb->ot[otz >> 2], poly++);
     }
     g_BattlePrim = poly;
 }

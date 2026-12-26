@@ -33,7 +33,7 @@ void MagicDrawStarCircle(void) {
         }
         if (m->t[2] > 0 && m->t[2] < 0x8000) {
             SetTransMatrix(m);
-            g_BattlePrim = BattleSpriteAnimAdd(&g_MagicStar, g_cDb->ot, 12, g_BattlePrim);
+            g_BattlePrim = BattleSpriteAnimAdd(&g_MagicStar, g_CurrentDb->ot, 12, g_BattlePrim);
         }
     }
     if (!g_BattlePaused) {

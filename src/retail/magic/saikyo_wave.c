@@ -35,7 +35,7 @@ void MagicDrawWave(void) {
     SetFarColor(0, 0, 0);
     g_MagicWave.color = 128 - effect->frame * 6;
     g_MagicWave.model = g_MagicWaveModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     RotMatrix(&g_MagicWaveRotation, &matrix);
     g_MagicWaveScale.vx = g_MagicWaveScale.vy = g_MagicWaveScale.vz = effect->frame * 800;
     ScaleMatrix(&matrix, &g_MagicWaveScale);
@@ -47,7 +47,7 @@ void MagicDrawWave(void) {
     SetTransMatrix(&view);
     g_MagicWave.color = 128 - effect->frame * 6;
     g_MagicWave.model = g_MagicWaveGroundModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         radius = effect->frame * 240;
         // Only one stone: the loop places the same one twice.

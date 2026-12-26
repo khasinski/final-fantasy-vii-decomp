@@ -149,11 +149,11 @@ void MagicUpdateDeathGroup(void) {
     if (matrix->t[2] > 0) {                                                                                            \
         mode = g_MagicPrimBuffer;                                                                                      \
         SetDrawMode(mode, 0, 1, BLEND_ADD, NULL);                                                                      \
-        addPrim(&g_cDb->ot[matrix->t[2] >> 4], mode);                                                                  \
+        addPrim(&g_CurrentDb->ot[matrix->t[2] >> 4], mode);                                                                  \
         mode++;                                                                                                        \
         g_MagicPrimBuffer = mode;                                                                                      \
     }                                                                                                                  \
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&desc, g_cDb->ot, 12, g_MagicPrimBuffer)
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&desc, g_CurrentDb->ot, 12, g_MagicPrimBuffer)
 
 // Four puffs of one frame, which fly from or to a point, slower the closer they are.
 #define DRAW_PUFFS(function, desc, from, to, shift)                                                                    \

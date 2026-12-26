@@ -27,7 +27,7 @@ void MagicDrawCharge(void) {
     }
     g_MagicCharge.frameIndex = effect->frame % 12;
     BattleSetBillboardMatrix(&effect->pos, 0x1000, effect->depthBias);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCharge, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCharge, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }

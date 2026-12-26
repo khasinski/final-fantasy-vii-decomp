@@ -102,7 +102,7 @@ void MagicDrawWave(void) {
                 }
                 poly->tpage = tpage;
                 poly->clut = clut;
-                addPrim(&g_cDb->ot[otz >> 2], poly);
+                addPrim(&g_CurrentDb->ot[otz >> 2], poly);
                 poly++;
             }
         }

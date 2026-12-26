@@ -12,7 +12,7 @@ void MagicDrawSmoke(void) {
     BattleSetBillboardMatrix(&effect->pos, 0x2400, 0);
     g_MagicSmoke.frames = smoke.anims[effect->kind];
     g_MagicSmoke.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= smoke.anims[effect->kind]->frameCount) {
             if (effect->kind == 0) {

@@ -204,7 +204,7 @@ void MagicUpdateGround(void) {
     ScaleMatrix(&m, &scale);
     work->model = g_MagicSkullModel;
     work->otLen = 12;
-    work->ot = g_cDb->ot;
+    work->ot = g_CurrentDb->ot;
     work->prim = g_MagicPrimBuffer;
     if (effect->phase < GROUND_BREAK) {
         CompMatrix(&g_BattleWorldView.m, &m, &m);

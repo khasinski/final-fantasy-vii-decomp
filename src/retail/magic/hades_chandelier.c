@@ -45,10 +45,10 @@ void MagicDrawChandelier(void) {
         desc->color = 0x1000 - slot->frame * (0x1000 / CHANDELIER_FADE_IN);
     }
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(desc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_BattlePrim);
     desc->model = g_MagicChainModel;
     desc->flags = MODEL_DEPTH_CUE | MODEL_NO_CULL;
-    g_BattlePrim = BattleModelAddPrims(desc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_BattlePrim);
     if (g_MagicFinished < 0) {
         slot->startFrame = EFFECT_DONE;
     }

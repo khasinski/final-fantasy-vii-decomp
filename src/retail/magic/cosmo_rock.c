@@ -12,7 +12,7 @@ void MagicDrawGlint(void) {
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicGlint.frameIndex = effect->frame == 0 ? 0 : 1;
     g_MagicGlint.color.r = g_MagicGlint.color.g = g_MagicGlint.color.b = 128 - effect->frame * 16;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicGlint, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicGlint, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame == 8) {
             effect->startFrame = EFFECT_DONE;
@@ -40,7 +40,7 @@ void MagicDrawRock(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicRock.model = g_MagicRockModels[effect->kind];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRock, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRock, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy -= 400;
         effect->angle += 256;

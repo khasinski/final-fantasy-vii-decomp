@@ -42,7 +42,7 @@ void MagicDrawRings(void) {
     SetTransMatrix(&matrix);
     g_MagicRing.color = g_MagicRingLevel * RING_COLOR_STEP;
     g_MagicRing.model = g_MagicRingModels[effect->frame % 4];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     angles.vy = -effect->frame << 6;
     angles.vx = angles.vz = 0;
     RotMatrix(&angles, &matrix);
@@ -57,7 +57,7 @@ void MagicDrawRings(void) {
 #ifndef RETAIL_JP
     g_MagicRing.model = g_MagicRingModels[(effect->frame + 2) % 4];
 #endif
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 8) {
             g_MagicRingLevel++;
@@ -79,7 +79,7 @@ void MagicDrawFlash(void) {
 
     BattleSetBillboardMatrix(&effect->pos, (s16)(rsin(effect->frame * 102) * 4), 0);
     g_MagicFlash.frameIndex = effect->frame % 2;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 12) {
             bolt = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawBolt)];

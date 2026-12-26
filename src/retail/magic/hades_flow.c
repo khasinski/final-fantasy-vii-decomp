@@ -126,7 +126,7 @@ void MagicUpdateFlow(HadesFlowParticle* particles, HadesFlowWork* work) {
             work->screen.t[2] += work->world.t[2];
             SetRotMatrix(&work->mat);
             SetTransMatrix(&work->screen);
-            g_BattlePrim = BattleSpriteAnimAdd(&work->desc, g_cDb->ot, 12, g_BattlePrim);
+            g_BattlePrim = BattleSpriteAnimAdd(&work->desc, g_CurrentDb->ot, 12, g_BattlePrim);
         }
     }
 }
@@ -206,7 +206,7 @@ void MagicUpdateBlast(void) {
             CompMatrix(&g_MagicCauldronWorldMat, &g_MagicBlastMat, &screen);
             SetRotMatrix(&g_MagicBlastMat);
             SetTransMatrix(&screen);
-            g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBlastDesc, g_cDb->ot, 12, g_BattlePrim);
+            g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBlastDesc, g_CurrentDb->ot, 12, g_BattlePrim);
             if (!g_BattlePaused) {
                 p->x += p->vx;
                 p->y += p->vy;

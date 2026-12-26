@@ -49,7 +49,7 @@ void MagicDrawClockHand(void) {
     SetTransMatrix(&view);
     desc = SCRATCH_MODEL;
     SET_MODEL_DESC(desc, g_MagicClockHandModel, MODEL_DEPTH_CUE | MODEL_NO_CULL, 0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     desc->flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
     for (i = 0; i < HAND_IMAGES; i++) {
         angle = g_MagicClockTrailAngles[i] + (effect->frame - HAND_DELAY) * 256;
@@ -67,7 +67,7 @@ void MagicDrawClockHand(void) {
             SetTransMatrix(&view);
             SetFarColor(0, 0, 0);
             desc->color = g_MagicClockTrailFades[i];
-            g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         }
     }
     if (effect->frame >= CLOCK_FRAMES) {

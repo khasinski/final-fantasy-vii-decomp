@@ -58,7 +58,7 @@ void MagicDrawFuse(SVECTOR* pos, SVECTOR* rotation, s16 heading) {
             line->g1 = 0x40;
             line->r1 = 0x80;
             RotTransPers(&tip, (s32*)&line->x1, &p, &flag);
-            AddPrim(&g_cDb->ot[otz >> 2], line);
+            AddPrim(&g_CurrentDb->ot[otz >> 2], line);
             g_MagicPrimBuffer = line + 1;
         }
         angles.vx = rand() % 4096;
@@ -79,7 +79,7 @@ void MagicDrawFuse(SVECTOR* pos, SVECTOR* rotation, s16 heading) {
             dot->r0 = 0x80;
             dot->g0 = 0x40;
             dot->b0 = 0;
-            AddPrim(&g_cDb->ot[otz >> 2], dot);
+            AddPrim(&g_CurrentDb->ot[otz >> 2], dot);
             g_MagicPrimBuffer = dot + 1;
         }
     }
@@ -103,7 +103,7 @@ void MagicDrawStick(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStick, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStick, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     MagicDrawFuse(&effect->pos, &g_MagicStickRotation, 0);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
@@ -156,7 +156,7 @@ void MagicDrawHeldStick(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHeldStick, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHeldStick, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= LIGHT_FRAME) {
         SVECTOR unused2[2]; // the original reserves this space
 

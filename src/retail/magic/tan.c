@@ -25,7 +25,7 @@ void MagicDrawShot(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, g_MagicShotScales[effect->index], 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

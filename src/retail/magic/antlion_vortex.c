@@ -18,7 +18,7 @@ void MagicDrawVortexLayer(MATRIX* view, s32 fade) {
     ScaleMatrix(&g_MagicVortexWork->mat, &g_MagicVortexWork->scale);
     SetRotMatrix(&g_MagicVortexWork->mat);
     SetTransMatrix(&g_MagicVortexWork->mat);
-    BattleAddDrawModePrim(&g_cDb->otShadow, BLEND_SUBTRACT);
+    BattleAddDrawModePrim(&g_CurrentDb->otShadow, BLEND_SUBTRACT);
     for (ring = 0; ring < PIT_RINGS; ring++) {
         for (segment = 0; segment < PIT_SEGMENTS; segment++) {
             quad = &g_MagicPitMesh->quads[ring][segment];
@@ -37,7 +37,7 @@ void MagicDrawVortexLayer(MATRIX* view, s32 fade) {
             DpqColor(&g_MagicPitMesh->colors[ring + 1], fade, &g_MagicVortexWork->color);
             PRIM_WORD(quad->sandPrims[g_MagicVortexBuffer].r2) = PRIM_WORD(quad->sandPrims[g_MagicVortexBuffer].r3) =
                 PRIM_WORD(g_MagicVortexWork->color);
-            AddPrim(&g_cDb->otShadow, &quad->sandPrims[g_MagicVortexBuffer]);
+            AddPrim(&g_CurrentDb->otShadow, &quad->sandPrims[g_MagicVortexBuffer]);
         }
     }
     g_MagicVortexBuffer = (g_MagicVortexBuffer + 1) & 3;

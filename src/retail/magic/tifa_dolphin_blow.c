@@ -40,7 +40,7 @@ void MagicDrawRiseDrop(void) {
     color->g = shade;
     color->r = shade;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicRiseDrop, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicRiseDrop, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -70,7 +70,7 @@ void MagicDrawSplashColumn(void) {
     if (effect->frame >= effect->fadeStart) {
         SCRATCH_MODEL->color = 0x80 - FADE_PROGRESS(effect, 0x80);
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -105,7 +105,7 @@ void MagicDrawSplashCrown(void) {
     if (effect->frame >= effect->fadeStart) {
         SCRATCH_MODEL->color = 0x80 - FADE_PROGRESS(effect, 0x80);
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -146,7 +146,7 @@ void MagicDrawDolphin(void) {
     ctx = TIFA_CTX;
     ctx->vertices = g_MagicDolphinFrames[frameIdx];
     ctx->model = g_MagicDolphinModel;
-    ctx->ot = g_cDb->ot;
+    ctx->ot = g_CurrentDb->ot;
     ctx->otShift = 12;
     ctx->prim = g_MagicPrimBuffer;
     if (effect->frame >= effect->fadeStart) {

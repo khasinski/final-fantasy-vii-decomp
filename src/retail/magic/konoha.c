@@ -59,7 +59,7 @@ void MagicDrawLeaf(void) {
     g_MagicLeaf.flags = g_MagicLeafLevel != FULL_LEVEL ? MODEL_SEMI_TRANS : 0;
     g_MagicLeaf.color = g_MagicLeafLevel << 4;
     g_MagicLeaf.model = g_MagicLeafModels[effect->kind];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicLeaf, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicLeaf, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame >= LEAVE_FRAME && effect->frame < ARRIVE_FRAME) {
             effect->pos.vx += effect->velocity.vx;

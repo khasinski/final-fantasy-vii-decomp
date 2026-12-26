@@ -35,7 +35,7 @@ void MagicDrawDrift(void) {
 
     BattleSetBillboardMatrix(&effect->pos, DRIFT_SCALE, 0);
     g_MagicDrift.frameIndex = effect->frame;
-    DRIFT_BUFFER = BattleSpriteAnimAdd(&g_MagicDrift, g_cDb->ot, 12, DRIFT_BUFFER);
+    DRIFT_BUFFER = BattleSpriteAnimAdd(&g_MagicDrift, g_CurrentDb->ot, 12, DRIFT_BUFFER);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

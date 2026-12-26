@@ -26,7 +26,7 @@ void MagicDrawBushinRingA(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicRingModelA.color = effect->frame * (4096 / RING_A_FRAMES);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRingModelA, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRingModelA, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->fade += (100 - effect->fade) / effect->duration;
         if (++effect->frame == RING_A_FRAMES) {
@@ -55,7 +55,7 @@ void MagicDrawBushinRingB(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicRingModelB.color = effect->frame * (4096 / RING_B_FRAMES);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicRingModelB, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicRingModelB, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->fade += (150 - effect->fade) / effect->duration;
         if (++effect->frame == RING_B_FRAMES) {
@@ -80,7 +80,7 @@ void MagicDrawBushinBeam(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeamModel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeamModel, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->vel.vx;
         effect->pos.vy += effect->vel.vy;

@@ -50,9 +50,9 @@ void MagicDrawBurst(void) {
     g_MagicBurst.color = 128 - effect->frame * 6;
     g_MagicBurst.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicBurst.model = g_MagicBurstModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicBurst.model = g_MagicBurstGlowModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 20) {
             effect->startFrame = EFFECT_DONE;
@@ -79,7 +79,7 @@ void MagicDrawFallingLight(void) {
     scale = ((rsin(effect->frame * 0x300) << 11) >> 12) + 0x1000;
     BattleSetBillboardMatrix(&pos, scale, 0);
     g_MagicFallingLight.color.r = g_MagicFallingLight.color.g = g_MagicFallingLight.color.b = level * 16;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFallingLight, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFallingLight, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vy += FALL_HEIGHT / FALL_FRAMES;
         effect->angle += 64 - effect->kind * 128;
@@ -117,7 +117,7 @@ void MagicDrawStar(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStar, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy += FALL_HEIGHT / FALL_FRAMES;
         effect->angle += 64 - effect->kind * 128;

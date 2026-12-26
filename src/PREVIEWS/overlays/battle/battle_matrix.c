@@ -50,7 +50,7 @@ void BattleSparkleTick(void) {
     BattleSetMatrixPosition(&slot->pos, -slot->scaleX >> 4, &g_BattleSparkleMatrix);
     SetRotMatrix(&g_BattleSparkleMatrix);
     SetTransMatrix(&g_BattleSparkleMatrix);
-    g_BattlePrim = BattleEffectSpriteAdd(&g_BattleSparkleSprite, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleEffectSpriteAdd(&g_BattleSparkleSprite, g_CurrentDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
         if (slot->frame++ >= 7) {
             slot->id = -1;
@@ -73,7 +73,7 @@ void BattleEffectSingleDustCloud(void) {
     m.m[1][1] = slot->scaleY + ((slot->scaleY * slot->frame) >> 3);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    g_BattlePrim = BattleEffectSpriteAdd(&g_BattleDustSprite, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleEffectSpriteAdd(&g_BattleDustSprite, g_CurrentDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
         if (slot->frame++ >= 7) {
             slot->id = -1;

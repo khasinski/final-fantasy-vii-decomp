@@ -36,7 +36,7 @@ void MagicDrawDebris(void) {
     PLACE_SCENE_MODEL(g_MagicDebrisWork, debris->pos.vx, debris->pos.vy, debris->pos.vz, debris->tumble->scale);
     SetFarColor(0, 0, 0);
     g_MagicDebrisDesc.model = g_MagicRockModels[debris->shape];
-    g_BattlePrim = BattleModelAddPrims(&g_MagicDebrisDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicDebrisDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         debris->pos.vx += debris->velocity.vx;
         debris->pos.vy += debris->velocity.vy;

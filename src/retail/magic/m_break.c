@@ -46,14 +46,14 @@ void MagicDrawBall(void) {
         SetRotMatrix(&view);
         SetTransMatrix(&view);
         g_MagicBall.flags = 0;
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         RotMatrixYXZ(&g_MagicHaloRotation, &g_MagicBallMatrix);
         ScaleMatrix(&g_MagicBallMatrix, &scale);
         CompMatrix(&g_BattleWeaponModels[effect->caster].bones[0].m, &g_MagicBallMatrix, &view);
         ScaleMatrix(&view, &g_MagicHaloScale);
         SetRotMatrix(&view);
         g_MagicBall.flags = MODEL_SEMI_TRANS;
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_cDb->ot - 4, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_CurrentDb->ot - 4, 12, g_MagicPrimBuffer);
         if (frame == CHARGE_FRAMES - 1) {
             BattleScreenFlashIn(1);
             effect->startFrame = EFFECT_DONE;
@@ -81,7 +81,7 @@ void MagicDrawSpark(void) {
     }
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicSpark.frameIndex = effect->startFrame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vx += effect->velocity.vx;
@@ -105,7 +105,7 @@ void MagicDrawBurst(void) {
     }
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicBurst.frameIndex = effect->startFrame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vx += effect->velocity.vx;

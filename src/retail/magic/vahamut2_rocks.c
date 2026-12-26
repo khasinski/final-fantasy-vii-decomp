@@ -37,7 +37,7 @@ void MagicDrawRock(void) {
     PLACE_SCENE_MODEL(g_MagicRockWork, effect->pos.vx, effect->pos.vy, effect->pos.vz, effect->scale);
     SetFarColor(0, 0, 0);
     g_MagicRockDesc.model = g_MagicRockModels[effect->startFrame];
-    g_BattlePrim = BattleModelAddPrims(&g_MagicRockDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicRockDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vx += effect->velocity.vx;

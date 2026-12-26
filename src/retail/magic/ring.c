@@ -28,7 +28,7 @@ void MagicDrawRing(void) {
         SetTransMatrix(&view);
         SetFarColor(0, 0, 0);
         g_MagicRingModel.color = effect->frame * 200;
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRingModel, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRingModel, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused && ++effect->frame == 20) {
         effect->startFrame = EFFECT_DONE;

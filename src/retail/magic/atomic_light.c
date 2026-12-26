@@ -35,7 +35,7 @@ void MagicDrawOrb(void) {
     RotTransSV(&offset, &offset, &flag);
     BattleSetBillboardMatrix(&offset, effect->scale, 0);
     g_MagicOrb.color.r = g_MagicOrb.color.g = g_MagicOrb.color.b = level << 4;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->angle += 0x100;
         if (++effect->frame == ORB_FRAMES) {
@@ -51,7 +51,7 @@ void MagicDrawLight(void) {
 
     BattleSetBillboardMatrix(&effect->pos, (s16)(flicker * 1024 + (effect->kind == 0 ? 0x1000 : 0x2000)), -800);
     g_MagicLight.frames = g_MagicLightFrames[effect->kind];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLight, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLight, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == LIGHT_FRAMES) {
             effect->startFrame = EFFECT_DONE;

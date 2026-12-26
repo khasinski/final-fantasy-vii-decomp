@@ -57,7 +57,7 @@ void MagicDrawMark(void) {
     SetTransMatrix(&matrix);
     MODEL_FLAT_WORK->model = g_MagicMarkModel;
     MODEL_FLAT_WORK->otLen = 12;
-    MODEL_FLAT_WORK->ot = g_cDb->ot;
+    MODEL_FLAT_WORK->ot = g_CurrentDb->ot;
     MODEL_FLAT_WORK->prim = g_MagicPrimBuffer;
     g_MagicPrimBuffer = MagicAddFlatModel(MODEL_FLAT_WORK);
     if (effect->frame >= MARK_FRAMES) {
@@ -82,7 +82,7 @@ void MagicDrawDust(void) {
 
     g_MagicDust.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= DUST_FRAMES - 1) {
         effect->startFrame = EFFECT_DONE;
     }

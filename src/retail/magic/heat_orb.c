@@ -33,14 +33,14 @@ void MagicDrawOrb(void) {
     g_MagicOrb.model = g_MagicOrbCoreModel;
     g_MagicOrb.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicOrb.color = 0x1000 - g_MagicOrbLevel * 128;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicOrb, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicOrb.model = g_MagicOrbModels[effect->frame % 10];
     g_MagicOrb.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicOrb.color = g_MagicOrbLevel * 8;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicOrb, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicOrbGlow.color.r = g_MagicOrbGlow.color.g = g_MagicOrbGlow.color.b = g_MagicOrbLevel * 8;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrbGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrbGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         g_BattleCameraTarget.vy += 32 - effect->frame % 2 * 64;
         if (effect->frame >= ORB_FADE) {

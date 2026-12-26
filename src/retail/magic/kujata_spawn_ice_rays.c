@@ -35,7 +35,7 @@ void MagicDrawIceRay(void) {
     SetRotMatrix(&g_MagicIceRayWork->matrix);
     SetTransMatrix(&g_MagicIceRayWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicIceRayModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicIceRayModel, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->frame++;
     }

@@ -42,7 +42,7 @@ void MagicDrawSmoke(void) {
             SetRotMatrix(&g_MagicSmokeWork->mat);
             SetTransMatrix(&g_MagicSmokeWork->mat);
             g_MagicSmokeWork->sprite.frames = g_MagicSmokeFrames[smoke->frame];
-            g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeWork->sprite, g_cDb->ot, 12, g_BattlePrim);
+            g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeWork->sprite, g_CurrentDb->ot, 12, g_BattlePrim);
             if (!g_BattlePaused) {
                 smoke->frame++;
                 if (smoke->frame >= KUJATA_SMOKE_FRAMES) {

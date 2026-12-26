@@ -19,7 +19,7 @@ void MagicDrawSkull(void) {
     ModelRenderDesc* desc = SCRATCH_MODEL;
 
     SET_MODEL_DESC(desc, g_MagicSkullModel, MODEL_DEPTH_CUE, 0, BLEND_ADD, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
 }
 
 // Not used either. "depth" is how far the colours go to the far colour.
@@ -27,7 +27,7 @@ void MagicDrawSkullFaded(GroundWork* work, s32 depth) {
     work->model = g_MagicSkullModel;
     work->otLen = 12;
     work->flags = 0;
-    work->ot = g_cDb->ot;
+    work->ot = g_CurrentDb->ot;
     work->prim = g_MagicPrimBuffer;
     g_MagicPrimBuffer = MagicAddGround(work, depth);
 }

@@ -215,7 +215,7 @@ void BattleKeyframeParticleTick(void) {
     m->t[1] += p->offsetY;
     SetRotMatrix(m);
     SetTransMatrix(m);
-    g_BattlePrim = BattleSpriteAnimAdd(desc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(desc, g_CurrentDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
         if (++p->frame >= desc->frames->frameCount) {
             p->animAndFlags = -1;

@@ -43,7 +43,7 @@ extern s32 g_MagicTargets;
             SCRATCH_MODEL->color = 0;                                                                                  \
         }                                                                                                              \
     }                                                                                                                  \
-    g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer)
+    g_MagicPrimBuffer = BattleModelAddPrims(model, g_CurrentDb->ot, 12, g_MagicPrimBuffer)
 
 #define TURN_PYRAMID()                                                                                                 \
     effect->angleX += effect->spinX;                                                                                   \

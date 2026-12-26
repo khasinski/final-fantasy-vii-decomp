@@ -25,7 +25,7 @@ void MagicDrawCrescent(void) {
 
     SetRotMatrix(mat);
     SetTransMatrix(mat);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicCrescentModel, &g_cDb->ot[0xFFC], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicCrescentModel, &g_CurrentDb->ot[0xFFC], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -55,7 +55,7 @@ void MagicDrawSunGlow(void) {
 
     SetRotMatrix(mat);
     SetTransMatrix(mat);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicSunGlowModel, &g_cDb->ot[0xFFC], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicSunGlowModel, &g_CurrentDb->ot[0xFFC], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -103,7 +103,7 @@ void MagicDrawLensFlares(void) {
         g_MagicLensFlareWork->t[1] = offset;
         SetTransMatrix(g_MagicLensFlareWork);
         g_MagicLensFlareSprite.frames = g_MagicLensFlareAnims[g_MagicLensFlares[i].anim - 1];
-        g_BattlePrim = BattleSpriteAnimAdd(&g_MagicLensFlareSprite, &g_cDb->otFront[1], 0, g_BattlePrim);
+        g_BattlePrim = BattleSpriteAnimAdd(&g_MagicLensFlareSprite, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     }
     if (!g_BattlePaused) {
         effect->frame++;

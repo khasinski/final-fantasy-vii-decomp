@@ -28,7 +28,7 @@ void MagicDrawSplash(MagicParticle* splash) {
     SetRotMatrix(g_MagicSplashMatrix);
     SetTransMatrix(g_MagicSplashMatrix);
     g_MagicSplash.frameIndex = splash->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSplash, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSplash, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         splash->frame++;
         if (splash->frame >= (u8)g_MagicSplashFrames.frameCount) {
@@ -63,7 +63,7 @@ void MagicDrawDrop(MagicParticle* drop) {
         prim->tag = PRIM_LENGTH(4);
         PRIM_WORD(prim->r0) = G2_CODE_TRANS | 0x202020;
         PRIM_WORD(prim->r1) = 0x606060;
-        AddPrim(&g_cDb->ot[g_MagicDropWork->otz >> 2], prim);
+        AddPrim(&g_CurrentDb->ot[g_MagicDropWork->otz >> 2], prim);
         g_MagicPrimBuffer = prim + 1;
     }
     if (!g_BattlePaused) {

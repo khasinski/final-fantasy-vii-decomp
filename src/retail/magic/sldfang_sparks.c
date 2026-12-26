@@ -35,7 +35,7 @@ void MagicDrawDust(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 7) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -64,7 +64,7 @@ void MagicDrawSparks(void) {
     for (i = 0; i < effect->velocity.vx; i++) {
         BattleSetBillboardMatrix(&g_MagicSparks[index].pos, g_MagicSparks[index].size,
             -(g_MagicSparks[index].size >> 3));
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSparkSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSparkSprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         if (!g_BattlePaused) {
             g_MagicSparks[index].pos.vx += g_MagicSparks[index].velocity.vx;
             g_MagicSparks[index].pos.vy += g_MagicSparks[index].velocity.vy;
@@ -110,7 +110,7 @@ void MagicDrawDots(void) {
                 PRIM_WORD(prim->r0) = 0x686868;
                 setTile1(prim);
                 setSemiTrans(prim, 1);
-                addPrim(&g_cDb->ot[otz >> 2], prim);
+                addPrim(&g_CurrentDb->ot[otz >> 2], prim);
                 prim++;
                 if (!g_BattlePaused) {
                     g_MagicSparks[index].pos.vx += g_MagicSparks[index].velocity.vx;

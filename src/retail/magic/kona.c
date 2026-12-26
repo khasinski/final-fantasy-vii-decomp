@@ -44,7 +44,7 @@ void MagicDrawSparkle(void) {
     BattleSetBillboardMatrix(&effect->pos, effect->kind == 0 ? 0x3000 : 0x2000, 0);
     g_MagicSparkle.frameIndex = effect->frame;
     g_MagicSparkle.frames = g_MagicSparkleFrames[effect->kind];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSparkle, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSparkle, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->kind == 0) {
             effect->pos.vy += 20;
@@ -81,7 +81,7 @@ void MagicDrawGlowDisc(void) {
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
     g_MagicGlowDisc.color = effect->frame * 128;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicGlowDisc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicGlowDisc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < DISC_SPAWN_FRAMES) {
             for (i = 0; i < 2; i++) {
@@ -108,13 +108,13 @@ void MagicDrawOrb(void) {
 
     BattleSetBillboardMatrix(&orb->pos, 0x2000, 0);
     g_MagicOrb.frameIndex = orb->picture;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     pos.vx = orb->pos.vx + ((rcos(orb->angle) * orb->radius) >> 12);
     pos.vy = orb->pos.vy + ((rsin(orb->angle) * orb->radius) >> 12);
     pos.vz = orb->pos.vz;
     BattleSetBillboardMatrix(&pos, orb->scale, 0);
     g_MagicMoon.frameIndex = orb->frame % g_MagicMoonFrameCount;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMoon, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMoon, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         orb->pos.vx += orb->velocity.vx;
         orb->pos.vy += orb->velocity.vy;

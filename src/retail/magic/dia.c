@@ -67,7 +67,7 @@ void MagicDrawPulseRing(void) {
     MagicSetViewTransform(&effect->pos, &g_MagicStarAngles, rsin(effect->frame * 51) * 6, -1000);
     SetFarColor(0, 0, 0);
     g_MagicStar.color = rsin(effect->frame * 51);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStar, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 20) {
             effect->startFrame = EFFECT_DONE;
@@ -81,7 +81,7 @@ void MagicDrawHalo(void) {
     BattleSetBillboardMatrix(&effect->pos, (s16)(rsin(effect->frame * 12) * 6), -1000);
     SetFarColor(0, 0, 0);
     g_MagicHalo.color = 0x1000 - ((rsin(effect->frame * 25) * 0x1000) >> 12);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHalo, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHalo, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 80) {
             effect->startFrame = EFFECT_DONE;
@@ -94,7 +94,7 @@ void MagicDrawDisc(void) {
 
     MagicSetViewTransform(&effect->pos, &g_MagicRayAngles, rsin(effect->frame * 68) >> 1, -1000);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRay, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRay, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
@@ -130,7 +130,7 @@ void MagicDrawStreak(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicIcicle.color = rcos(effect->frame * 68);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicIcicle, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicIcicle, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->distance -= ICICLE_DISTANCE / ICICLE_FRAMES;
         if (++effect->frame == ICICLE_FRAMES) {
@@ -146,7 +146,7 @@ void MagicDrawMist(void) {
     g_MagicMist.frames = g_MagicMistFrames[effect->variant];
     g_MagicMist.frameIndex = effect->frame >> 1;
     g_MagicMist.color.r = g_MagicMist.color.g = g_MagicMist.color.b = effect->level * 10;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMist, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMist, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->velocity.vx -= effect->velocity.vx / 8;
         effect->velocity.vy -= effect->velocity.vy / 8;
@@ -198,7 +198,7 @@ void MagicDrawShard(void) {
     SetFarColor(0, 0, 0);
     for (i = 0; i < SHARD_PARTS; i++) {
         g_MagicShard.model = g_MagicShardModels[effect->variant * SHARD_PARTS + i];
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShard, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShard, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
@@ -219,7 +219,7 @@ void MagicDrawBurst(void) {
         g_MagicBurst.frameIndex |= SPRITE_CLUT_BIAS;
         g_MagicBurst.clutBias = 0x40; // the palette below
     }
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBurst, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->velocity.vx -= effect->velocity.vx / 8;
         effect->velocity.vy -= effect->velocity.vy / 8;
@@ -252,7 +252,7 @@ void MagicDrawRing(void) {
         SetTransMatrix(&view);
         SetFarColor(0, 0, 0);
         g_MagicRing.color = rsin(effect->frame * 51);
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         if (++effect->frame == 20) {
@@ -281,9 +281,9 @@ void MagicDrawBeam(void) {
     SetFarColor(0, 0, 0);
     g_MagicCone.color = (rsin(effect->frame * 51) * 2048) >> 12;
     g_MagicCone.model = g_MagicBeamModelA;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCone, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCone, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicCone.model = g_MagicBeamModelB;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCone, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCone, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 20) {
             effect->startFrame = EFFECT_DONE;
@@ -310,15 +310,15 @@ void MagicDrawWave(void) {
     SetTransMatrix(&view);
     g_MagicWave.color = (rcos(effect->frame * 51) * 128) >> 12;
     g_MagicWave.model = g_MagicWaveModelA;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicWave.model = g_MagicWaveModelB;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicWave.model = g_MagicWaveModelC;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, 0x4000, 0);
     g_MagicWaveGlow.color.r = g_MagicWaveGlow.color.g = g_MagicWaveGlow.color.b = rsin(effect->frame * 51) >> 5;
     g_MagicWaveGlow.frameIndex = effect->frame % 2;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicWaveGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicWaveGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

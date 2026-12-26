@@ -35,14 +35,14 @@ void MagicDrawStorm(void) {
     g_MagicStorm.flags = MODEL_SEMI_TRANS;
     g_MagicStorm.color = g_MagicStormLevel << 4;
     g_MagicStorm.model = g_MagicStormModels[effect->frame % 10];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStorm, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStorm, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     rotation.vx = 0;
     rotation.vy = effect->frame << 9;
     rotation.vz = effect->frame << 8;
     SET_STORM_VIEW();
     g_MagicStorm.model = g_MagicStormGlowModel;
     g_MagicStorm.color = (rand() % 64 + 64) * g_MagicStormLevel / 8;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStorm, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStorm, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     rotation.vx = 0;
     rotation.vy = effect->frame << 6;
     rotation.vz = effect->frame << 6;
@@ -51,7 +51,7 @@ void MagicDrawStorm(void) {
     g_MagicStorm.color = 0x1000 - g_MagicStormLevel * 0x200;
     g_MagicStorm.flags = MODEL_DEPTH_CUE;
     g_MagicStorm.model = g_MagicStormStarModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStorm, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStorm, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 8) {
             g_MagicStormLevel++;

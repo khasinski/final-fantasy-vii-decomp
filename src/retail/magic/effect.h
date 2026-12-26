@@ -19,7 +19,7 @@ extern u_long g_MagicTexture[]; // the pictures the effect loads into VRAM
 #define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 
 // The end of the list of the scene that is drawn first: behind everything
-#define OT_BACK (&g_cDb->ot[0xFFF])
+#define OT_BACK (&g_CurrentDb->ot[0xFFF])
 
 // The part of the screen above the menu
 #define VIEW_WIDTH 320

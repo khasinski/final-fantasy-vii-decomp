@@ -44,7 +44,7 @@ void MagicDrawBolt(void) {
     SetTransMatrix(&transform);
     g_MagicBolt.frameIndex = effect->frame;
     g_MagicBolt.frames = g_MagicBoltAnims[effect->type];
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBolt, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBolt, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame == g_MagicBoltAnims[effect->type]->frameCount) {

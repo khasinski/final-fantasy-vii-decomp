@@ -29,7 +29,7 @@ void MagicDrawCrater(void) {
     rotation.vz = 0;
     PLACE_MODEL(rotation, matrix, scale, effect->pos, (effect->radius << 12) / CRATER_RADIUS);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicCraterModel, 0, 0x80, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 22) {
         effect->startFrame = EFFECT_DONE;
     }

@@ -8,7 +8,7 @@ void MagicDrawSplash(void) {
     g_MagicSplash.frameIndex = effect->frame;
     g_MagicSplash.color.r = g_MagicSplash.color.g = g_MagicSplash.color.b = 0x60;
     g_MagicSplash.frames = g_MagicSplashFrames[effect->picture];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSplash, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSplash, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == g_MagicSplashFrames[effect->picture]->frameCount) {
             effect->startFrame = EFFECT_DONE;
@@ -35,7 +35,7 @@ void MagicDrawDrop(void) {
     depth = RotTransPers(&effect->pos, (s32*)&drop->x0, &p, &flag);
     if (depth > 0) {
         drop->r0 = drop->g0 = drop->b0 = 0x80;
-        AddPrim(&g_cDb->ot[depth >> 2], drop);
+        AddPrim(&g_CurrentDb->ot[depth >> 2], drop);
         g_MagicPrimBuffer = drop + 1;
     }
     if (!g_BattlePaused) {

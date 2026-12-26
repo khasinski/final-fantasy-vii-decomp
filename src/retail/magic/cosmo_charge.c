@@ -47,12 +47,12 @@ void MagicDrawCharge(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicOrb.model = g_MagicOrbModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicOrb, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicOrb.model = g_MagicOrbGlowModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicOrb, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, g_MagicOrbScale, 0);
     g_MagicOrbHalo.frameIndex = effect->frame % 2;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrbHalo, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrbHalo, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame >= STREAK_START && effect->frame < STREAK_END) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStreak)];
@@ -117,7 +117,7 @@ void MagicDrawSparks(void) {
             SetTransMatrix(&matrix);
             RotTransSV(&pos, &pos, &flag);
             BattleSetBillboardMatrix(&pos, 0x1000, 0);
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         }
     }
     if (!g_BattlePaused) {
@@ -181,7 +181,7 @@ void MagicDrawRings(void) {
         CompMatrix(&g_BattleWorldView.m, &matrix, &view);
         SetRotMatrix(&view);
         SetTransMatrix(&view);
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         if (effect->frame < 16) {

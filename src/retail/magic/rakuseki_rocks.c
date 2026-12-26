@@ -24,7 +24,7 @@ void MagicDrawHalf(void) {
     rotation.vz = effect->angle;
     SET_MODEL_TRANSFORM(g_MagicHalfScale);
     g_MagicHalf.model = g_MagicHalfModels[effect->kind];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHalf, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHalf, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->velocity.vy += 10;
         effect->pos.vx += effect->velocity.vx;
@@ -60,7 +60,7 @@ void MagicDrawBoulder(void) {
 
     rotation.vx = rotation.vy = rotation.vz = 0;
     SET_MODEL_TRANSFORM(g_MagicBoulderScale);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBoulder, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBoulder, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->velocity.vy += 30;
         effect->pos.vy += effect->velocity.vy;

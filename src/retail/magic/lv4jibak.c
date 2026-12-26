@@ -24,7 +24,7 @@ void MagicDrawPuff(void) {
 
     g_MagicPuff.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->radius, -(effect->radius >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= PUFF_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -151,7 +151,7 @@ void MagicDrawFuseSparks(FuseWork* work, MagicFuse* fuse) {
         PRIM_WORD(prim->r2) = 0x0E0E24;
         setPolyG3(prim);
         setSemiTrans(prim, 1);
-        addPrim(&g_cDb->ot[work->otz >> 2], prim);
+        addPrim(&g_CurrentDb->ot[work->otz >> 2], prim);
         prim++;
     }
     g_MagicPrimBuffer = prim;
@@ -188,7 +188,7 @@ void MagicDrawFusePiece(FuseWork* work, FuseNode* node, s32 color) {
     }
     mode = g_MagicPrimBuffer;
     SetDrawMode(mode, 0, 1, BLEND_ADD, NULL);
-    addPrim(&g_cDb->ot[otz], mode);
+    addPrim(&g_CurrentDb->ot[otz], mode);
     mode++;
     prim = (POLY_F4*)mode;
     for (i = 0; i < 4; i = next, prim++) {
@@ -200,11 +200,11 @@ void MagicDrawFusePiece(FuseWork* work, FuseNode* node, s32 color) {
         PRIM_WORD(prim->r0) = color;
         setPolyF4(prim);
         setSemiTrans(prim, 1);
-        addPrim(&g_cDb->ot[otz], prim);
+        addPrim(&g_CurrentDb->ot[otz], prim);
     }
     mode = (DR_MODE*)prim;
     SetDrawMode(mode, 0, 1, BLEND_SUBTRACT, NULL);
-    addPrim(&g_cDb->ot[otz], mode);
+    addPrim(&g_CurrentDb->ot[otz], mode);
     mode++;
     g_MagicPrimBuffer = mode;
 }

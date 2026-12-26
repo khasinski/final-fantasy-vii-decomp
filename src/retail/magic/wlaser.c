@@ -47,7 +47,7 @@ void MagicDrawBeam(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicBeam.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBeam, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBeam, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame == g_MagicBeamFrameCount) {

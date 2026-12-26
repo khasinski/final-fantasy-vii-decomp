@@ -36,7 +36,7 @@ void MagicDrawBoltGround(void) {
     CompMatrix(&g_BattleWorldView.m, &g_MagicBoltGroundMatrix, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBoltGround, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBoltGround, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }

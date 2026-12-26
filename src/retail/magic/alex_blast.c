@@ -46,7 +46,7 @@ void MagicDrawBlastDisc(void) {
     t = (effect->frame << 12) / DISC_GROW_FRAMES;
     MagicSetSpriteMatrix(&effect->pos, ((t * 0x5B00) >> 12) + 0x500, 0);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicBlastDiscModel, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicBlastDiscModel, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -81,7 +81,7 @@ void MagicDrawSpike(void) {
     SetRotMatrix(&g_MagicSpikeWork->matrix);
     SetTransMatrix(&g_MagicSpikeWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicSpikeModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicSpikeModel, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -144,7 +144,7 @@ void MagicDrawPillar(void) {
     SetRotMatrix(g_MagicPillarWork);
     SetTransMatrix(g_MagicPillarWork);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicPillarModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicPillarModel, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -162,7 +162,7 @@ void MagicDrawWhiteout(void) {
     SetRotMatrix(&g_MagicWhiteoutMatrix);
     SetTransMatrix(&g_MagicWhiteoutMatrix);
     g_MagicWhiteout.frames = g_MagicWhiteoutFrames[frame];
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicWhiteout, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicWhiteout, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }

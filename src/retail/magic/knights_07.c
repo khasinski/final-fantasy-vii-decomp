@@ -27,7 +27,7 @@ void MagicDrawCastFlash(void) {
         return;
     }
     MagicSetSpriteMatrix(&g_MagicCastFlashPos, scale, -1000);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicCastFlash, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicCastFlash, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -59,7 +59,7 @@ void MagicDrawCastBurst(void) {
     SetRotMatrix(&g_MagicCastBurstWork->matrix);
     SetTransMatrix(&g_MagicCastBurstWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicCastBurst, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicCastBurst, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         applyVector(&effect->rot, 0, 0, 0, +=); // no spin
         effect->frame++;

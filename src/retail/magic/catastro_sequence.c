@@ -80,7 +80,7 @@ void MagicUpdateBeam(void) {
     }
     SetRotMatrix(&g_MagicBeamView);
     SetTransMatrix(&g_MagicBeamView);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicBeam, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame < CHARGE_FRAMES + BEAM_FRAMES - LINE_FRAMES) {

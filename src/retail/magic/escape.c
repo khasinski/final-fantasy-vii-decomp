@@ -50,9 +50,9 @@ void MagicCopyScreen(void) {
     RECT left;
     RECT right;
 
-    left.x = g_cDb->disp.disp.x;
+    left.x = g_CurrentDb->disp.disp.x;
     right.x = left.x + SCREEN_WIDTH / 2;
-    left.y = right.y = g_cDb->disp.disp.y;
+    left.y = right.y = g_CurrentDb->disp.disp.y;
     left.w = right.w = SCREEN_WIDTH / 2;
     left.h = right.h = SCREEN_HEIGHT;
 
@@ -235,7 +235,7 @@ void MagicUpdateEscape(void) {
         effect->frame++;
         return;
     }
-    AddPrims(&g_cDb->otFront[1], &g_MagicEscapeTiles[0].poly[g_MagicEscapeBuffer],
+    AddPrims(&g_CurrentDb->otFront[1], &g_MagicEscapeTiles[0].poly[g_MagicEscapeBuffer],
              &g_MagicEscapeTiles[TILE_COUNT - 1].poly[g_MagicEscapeBuffer]);
     g_MagicEscapeBuffer ^= 1;
     effect->frame++;

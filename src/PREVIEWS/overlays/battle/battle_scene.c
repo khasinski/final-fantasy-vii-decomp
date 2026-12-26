@@ -314,7 +314,7 @@ ModelScreenPos g_BattleModelScreenPos[NUM_BATTLE_ACTOR];
 ShortVectorXYZ g_BattleEffectModelStartPos;
 s16 g_BattleHitTargetMask;
 u8 g_BattleEffectOnlyAction;
-DB* g_cDb;
+DB* g_CurrentDb;
 u8 g_BattleTargetSlots[78];
 u8 g_BattleCdromBusy;
 s32 g_BattleVsyncCount;
@@ -347,9 +347,9 @@ BattleWorldView g_BattleWorldView;
 void BattleNormalStartSeq(void) {
     s32 i;
 
-    g_cDb = g_db;
+    g_CurrentDb = g_Db;
     g_BattleStartFlag = 0;
-    g_dbIndex = 0;
+    g_DbIndex = 0;
     g_BattleProjection = 512;
     BattleLoadStage();
     BattleInitStageTransforms();
@@ -1604,14 +1604,14 @@ static void BattleUpdateRender(void) {
     s32 i;
 
     BattleCdromReadChain();
-    ClearOTagR(g_cDb->otBackground, LEN(g_cDb->otBackground));
-    ClearOTag(g_cDb->otStage, LEN(g_cDb->otStage));
-    ClearOTag(g_cDb->otShadow, LEN(g_cDb->otShadow));
-    ClearOTagR(g_cDb->ot, LEN(g_cDb->ot));
-    ClearOTagR(g_cDb->otFront, LEN(g_cDb->otFront));
-    ClearOTag(g_cDb->otBanner, LEN(g_cDb->otBanner));
-    ClearOTag(g_cDb->otScreen, LEN(g_cDb->otScreen));
-    g_BattlePrim = g_dbIndex == 0 ? (DR_MODE*)BATTLE_PRIMS_0 : (DR_MODE*)BATTLE_PRIMS_1;
+    ClearOTagR(g_CurrentDb->otBackground, LEN(g_CurrentDb->otBackground));
+    ClearOTag(g_CurrentDb->otStage, LEN(g_CurrentDb->otStage));
+    ClearOTag(g_CurrentDb->otShadow, LEN(g_CurrentDb->otShadow));
+    ClearOTagR(g_CurrentDb->ot, LEN(g_CurrentDb->ot));
+    ClearOTagR(g_CurrentDb->otFront, LEN(g_CurrentDb->otFront));
+    ClearOTag(g_CurrentDb->otBanner, LEN(g_CurrentDb->otBanner));
+    ClearOTag(g_CurrentDb->otScreen, LEN(g_CurrentDb->otScreen));
+    g_BattlePrim = g_DbIndex == 0 ? (DR_MODE*)BATTLE_PRIMS_0 : (DR_MODE*)BATTLE_PRIMS_1;
     BattleAddSemiTransMode(1);
     BattleUpdateMessages();
     BattleUpdateScene();
@@ -1628,13 +1628,13 @@ static void BattleUpdateRender(void) {
     }
     BattleFrameUpdate();
     BattleAddSemiTransMode(2);
-    BattleBannerUpdate(g_cDb->otBanner);
+    BattleBannerUpdate(g_CurrentDb->otBanner);
     if (g_BattleGraphReset == 0) {
         ResetGraph(1);
         g_BattleGraphReset = 1;
     }
     if (g_BattleData.flags & EVENT_BATTLE_COUNTDOWN) {
-        BattleDrawCountdownTimer(g_cDb->otBanner, 16, 16, Savemap.countdown_timer_seconds);
+        BattleDrawCountdownTimer(g_CurrentDb->otBanner, 16, 16, Savemap.countdown_timer_seconds);
     }
     g_BattleFrameScanlines = VSync(1);
     BattleFlushImageQueue();
@@ -1674,7 +1674,7 @@ static void BattleAddSemiTransMode(s32 abr) {
     SetDrawMode(g_BattlePrim, 1, 1, (abr & 3) << 5, 0);
     drMode = g_BattlePrim;
     g_BattlePrim = drMode + 1;
-    AddPrim(g_cDb->otShadow, drMode);
+    AddPrim(g_CurrentDb->otShadow, drMode);
 }
 
 static void BattleDrawUnits() {
@@ -2000,20 +2000,20 @@ static void BattleDrawStage(void) {
     case STAGE_TYPE_MOVING:
         if (!(g_BattleStageHideFlags & STAGE_HIDE_GROUND)) {
             BattleUpdateStageJolt();
-            BattleDrawStagePart(1, g_cDb->ot, 12, 0);
-            BattleDrawStagePart(5, g_cDb->ot, 12, 0);
-            BattleDrawStagePart(6, g_cDb->ot, 12, 0);
-            BattleDrawStagePart(7, g_cDb->ot, 12, 0);
-            BattleDrawStagePart(11, g_cDb->ot, 12, 0);
+            BattleDrawStagePart(1, g_CurrentDb->ot, 12, 0);
+            BattleDrawStagePart(5, g_CurrentDb->ot, 12, 0);
+            BattleDrawStagePart(6, g_CurrentDb->ot, 12, 0);
+            BattleDrawStagePart(7, g_CurrentDb->ot, 12, 0);
+            BattleDrawStagePart(11, g_CurrentDb->ot, 12, 0);
         }
         g_BattleStageFirstPart = STAGE_MODEL(1);
         if (!(g_BattleStageHideFlags & STAGE_HIDE_PARTS)) {
             if (!(g_BattleStageHideFlags & STAGE_HIDE_BACKGROUND)) {
                 RotMatrixYXZ(&g_BattleStageBones[1].rot, &g_BattleStageBones[1].m);
                 BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleStageBones[1]);
-                BattleDrawStagePart(4, g_cDb->otBackground, 4, 0);
-                BattleDrawStagePart(3, g_cDb->otBackground, 4, 0);
-                BattleDrawStagePart(2, g_cDb->otBackground, 4, 0);
+                BattleDrawStagePart(4, g_CurrentDb->otBackground, 4, 0);
+                BattleDrawStagePart(3, g_CurrentDb->otBackground, 4, 0);
+                BattleDrawStagePart(2, g_CurrentDb->otBackground, 4, 0);
             }
             BattleDrawScrollingStagePart(2, 1000, 30000, -25536);
             BattleDrawScrollingStagePart(3, 1000, 20000, 30000);
@@ -2027,57 +2027,57 @@ static void BattleDrawStage(void) {
         break;
     case STAGE_TYPE_TURNING:
         if (!(g_BattleStageHideFlags & STAGE_HIDE_GROUND)) {
-            BattleDrawStagePart(1, g_cDb->otStage, 0, 0);
+            BattleDrawStagePart(1, g_CurrentDb->otStage, 0, 0);
         }
         if (!(g_BattleStageHideFlags & STAGE_HIDE_PARTS)) {
             if (!(g_BattleStageHideFlags & STAGE_HIDE_BACKGROUND)) {
-                BattleDrawStagePart(2, g_cDb->otBackground, 4, 0);
-                BattleDrawStagePart(3, g_cDb->otBackground, 4, 0);
-                BattleDrawStagePart(4, g_cDb->otBackground, 4, 0);
+                BattleDrawStagePart(2, g_CurrentDb->otBackground, 4, 0);
+                BattleDrawStagePart(3, g_CurrentDb->otBackground, 4, 0);
+                BattleDrawStagePart(4, g_CurrentDb->otBackground, 4, 0);
             }
             g_BattleStageBones[1].rot.vy++;
             RotMatrixYXZ(&g_BattleStageBones[1].rot, &g_BattleStageBones[1].m);
             BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleStageBones[1]);
-            BattleDrawStagePart(5, g_cDb->ot, 12, 0);
+            BattleDrawStagePart(5, g_CurrentDb->ot, 12, 0);
             g_BattleStageBones[2].rot.vy += 2;
             RotMatrixYXZ(&g_BattleStageBones[2].rot, &g_BattleStageBones[2].m);
             BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleStageBones[2]);
-            BattleDrawStagePart(6, g_cDb->ot, 12, 0);
+            BattleDrawStagePart(6, g_CurrentDb->ot, 12, 0);
             g_BattleStageBones[3].rot.vy += 4;
             RotMatrixYXZ(&g_BattleStageBones[3].rot, &g_BattleStageBones[3].m);
             BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleStageBones[3]);
-            BattleDrawStagePart(7, g_cDb->ot, 12, 0);
+            BattleDrawStagePart(7, g_CurrentDb->ot, 12, 0);
         }
         g_BattleStageFirstPart = STAGE_MODEL(1);
         break;
     case STAGE_TYPE_NORMAL:
         if (!(g_BattleStageHideFlags & STAGE_HIDE_GROUND)) {
-            BattleDrawStagePart(1, g_cDb->otStage, 0, 0);
+            BattleDrawStagePart(1, g_CurrentDb->otStage, 0, 0);
             for (i = 5; i < layout->firstPart; i++) {
-                BattleDrawStagePart(i, g_cDb->otStage, 0, 0);
+                BattleDrawStagePart(i, g_CurrentDb->otStage, 0, 0);
             }
         }
         g_BattleStageFirstPart = STAGE_MODEL(1);
         if (!(g_BattleStageHideFlags & STAGE_HIDE_PARTS)) {
             if (!(g_BattleStageHideFlags & STAGE_HIDE_BACKGROUND)) {
-                BattleDrawStagePart(2, g_cDb->otBackground, 4, 0);
-                BattleDrawStagePart(3, g_cDb->otBackground, 4, 0);
-                BattleDrawStagePart(4, g_cDb->otBackground, 4, 0);
+                BattleDrawStagePart(2, g_CurrentDb->otBackground, 4, 0);
+                BattleDrawStagePart(3, g_CurrentDb->otBackground, 4, 0);
+                BattleDrawStagePart(4, g_CurrentDb->otBackground, 4, 0);
             }
             for (i = layout->firstPart; i < g_BattleStage.header.numOffsets - 1; i++) {
-                BattleDrawStagePart(i, g_cDb->ot, 12, 0);
+                BattleDrawStagePart(i, g_CurrentDb->ot, 12, 0);
             }
         }
         break;
     case STAGE_TYPE_ELEVATOR:
         g_BattleStageFirstPart = STAGE_MODEL(1);
         if (!(g_BattleStageHideFlags & STAGE_HIDE_PARTS)) {
-            BattleDrawStagePart(1, g_cDb->ot, 12, 0);
-            BattleDrawStagePart(7, g_cDb->ot, 12, 0);
+            BattleDrawStagePart(1, g_CurrentDb->ot, 12, 0);
+            BattleDrawStagePart(7, g_CurrentDb->ot, 12, 0);
             RotMatrixYXZ(&g_BattleStageBones[1].rot, &g_BattleStageBones[1].m);
             BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleStageBones[1]);
-            BattleDrawStagePart(2, g_cDb->ot, 12, 0);
-            BattleDrawStagePart(8, g_cDb->ot, 12, 0);
+            BattleDrawStagePart(2, g_CurrentDb->ot, 12, 0);
+            BattleDrawStagePart(8, g_CurrentDb->ot, 12, 0);
             RotMatrixYXZ(&g_BattleStageBones[2].rot, &g_BattleStageBones[2].m);
             BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleStageBones[2]);
             if (g_BattleStageBones[2].trans.vy == -12500) {
@@ -2085,10 +2085,10 @@ static void BattleDrawStage(void) {
             }
             g_BattleStageBones[2].trans.vy -= 100;
             for (i = 3; i < 6; i++) {
-                BattleDrawStagePart(i, g_cDb->ot, 12, 0);
+                BattleDrawStagePart(i, g_CurrentDb->ot, 12, 0);
             }
             for (i = 9; i < 11; i++) {
-                BattleDrawStagePart(i, g_cDb->ot, 12, 0);
+                BattleDrawStagePart(i, g_CurrentDb->ot, 12, 0);
             }
             RotMatrixYXZ(&g_BattleStageBones[4].rot, &g_BattleStageBones[4].m);
             BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleStageBones[4]);
@@ -2097,65 +2097,65 @@ static void BattleDrawStage(void) {
             }
             g_BattleStageBones[4].trans.vy -= 100;
             for (i = 3; i < 6; i++) {
-                BattleDrawStagePart(i, g_cDb->ot, 12, 0);
+                BattleDrawStagePart(i, g_CurrentDb->ot, 12, 0);
             }
             for (i = 9; i < 11; i++) {
-                BattleDrawStagePart(i, g_cDb->ot, 12, 0);
+                BattleDrawStagePart(i, g_CurrentDb->ot, 12, 0);
             }
             RotMatrixYXZ(&g_BattleStageBones[3].rot, &g_BattleStageBones[3].m);
             BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleStageBones[3]);
-            BattleDrawStagePart(6, g_cDb->ot, 12, 0);
+            BattleDrawStagePart(6, g_CurrentDb->ot, 12, 0);
             BattleUpdateStageBob(0);
             BattleUpdateStageBob(1);
         }
         break;
     case STAGE_TYPE_SPINNING:
         if (!(g_BattleStageHideFlags & STAGE_HIDE_GROUND)) {
-            BattleDrawStagePart(1, g_cDb->otBackground, 3, 0);
-            BattleDrawStagePart(5, g_cDb->otBackground, 3, 0);
+            BattleDrawStagePart(1, g_CurrentDb->otBackground, 3, 0);
+            BattleDrawStagePart(5, g_CurrentDb->otBackground, 3, 0);
         }
         g_BattleStageFirstPart = STAGE_MODEL(1);
         if (!(g_BattleStageHideFlags & STAGE_HIDE_PARTS)) {
             if (!(g_BattleStageHideFlags & STAGE_HIDE_BACKGROUND)) {
-                BattleDrawStagePart(2, g_cDb->otBackground, 4, 0);
+                BattleDrawStagePart(2, g_CurrentDb->otBackground, 4, 0);
                 RotMatrixYXZ(&g_BattleStageBones[4].rot, &g_BattleStageBones[4].m);
                 BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleStageBones[4]);
-                BattleDrawStagePart(3, g_cDb->otBackground, 4, 0);
-                BattleDrawStagePart(4, g_cDb->otBackground, 4, 0);
+                BattleDrawStagePart(3, g_CurrentDb->otBackground, 4, 0);
+                BattleDrawStagePart(4, g_CurrentDb->otBackground, 4, 0);
             }
             g_BattleStageBones[1].rot.vz += 8;
             g_BattleStageBones[1].trans.vy = -2500;
             RotMatrixYXZ(&g_BattleStageBones[1].rot, &g_BattleStageBones[1].m);
             BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleStageBones[1]);
-            BattleDrawStagePart(6, g_cDb->otStage, 0, 0);
+            BattleDrawStagePart(6, g_CurrentDb->otStage, 0, 0);
             g_BattleStageBones[2].rot.vz += 6;
             g_BattleStageBones[2].trans.vy = -2500;
             RotMatrixYXZ(&g_BattleStageBones[2].rot, &g_BattleStageBones[2].m);
             BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleStageBones[2]);
-            BattleDrawStagePart(7, g_cDb->otStage, 0, 0);
+            BattleDrawStagePart(7, g_CurrentDb->otStage, 0, 0);
             g_BattleStageBones[3].rot.vz += 4;
             g_BattleStageBones[3].trans.vy = -2500;
             RotMatrixYXZ(&g_BattleStageBones[3].rot, &g_BattleStageBones[3].m);
             BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleStageBones[3]);
-            BattleDrawStagePart(8, g_cDb->otStage, 0, 0);
+            BattleDrawStagePart(8, g_CurrentDb->otStage, 0, 0);
         }
         break;
     case STAGE_TYPE_NORMAL_SORTED:
         if (!(g_BattleStageHideFlags & STAGE_HIDE_GROUND)) {
-            BattleDrawStagePart(1, g_cDb->ot, 12, 0);
+            BattleDrawStagePart(1, g_CurrentDb->ot, 12, 0);
             for (i = 5; i < layout->firstPart; i++) {
-                BattleDrawStagePart(i, g_cDb->ot, 12, 0);
+                BattleDrawStagePart(i, g_CurrentDb->ot, 12, 0);
             }
         }
         g_BattleStageFirstPart = STAGE_MODEL(1);
         if (!(g_BattleStageHideFlags & STAGE_HIDE_PARTS)) {
             if (!(g_BattleStageHideFlags & STAGE_HIDE_BACKGROUND)) {
-                BattleDrawStagePart(2, g_cDb->otBackground, 4, 0);
-                BattleDrawStagePart(3, g_cDb->otBackground, 4, 0);
-                BattleDrawStagePart(4, g_cDb->otBackground, 4, 0);
+                BattleDrawStagePart(2, g_CurrentDb->otBackground, 4, 0);
+                BattleDrawStagePart(3, g_CurrentDb->otBackground, 4, 0);
+                BattleDrawStagePart(4, g_CurrentDb->otBackground, 4, 0);
             }
             for (i = layout->firstPart; i < g_BattleStage.header.numOffsets - 1; i++) {
-                BattleDrawStagePart(i, g_cDb->ot, 12, 0);
+                BattleDrawStagePart(i, g_CurrentDb->ot, 12, 0);
             }
         }
         break;
@@ -2169,9 +2169,9 @@ static void BattleDrawScrollingStagePart(u8 bone, s32 step, s16 initial, s16 res
         g_BattleStageBones[bone].trans.vz = initial;
     }
     g_BattleStageBones[bone].trans.vz = step + (u16)g_BattleStageBones[bone].trans.vz;
-    BattleDrawStagePart(8, g_cDb->ot, 12, 0);
-    BattleDrawStagePart(9, g_cDb->ot, 12, 0);
-    BattleDrawStagePart(10, g_cDb->ot, 12, 0);
+    BattleDrawStagePart(8, g_CurrentDb->ot, 12, 0);
+    BattleDrawStagePart(9, g_CurrentDb->ot, 12, 0);
+    BattleDrawStagePart(10, g_CurrentDb->ot, 12, 0);
 }
 
 // The train jolts: a little every 4 frames, three times as much every 32.
@@ -2291,7 +2291,7 @@ void BattleDrawModel(s16 actor) {
         desc->tpage = 0x20;
         desc->clut = g_BattleModels[actor].clutOffset;
         if (!(g_BattleModels[actor].specialFlags & BATTLE_MODEL_HIDDEN)) {
-            g_BattlePrim = BattleModelAddPrims(desc, g_cDb->ot, 12, g_BattlePrim);
+            g_BattlePrim = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_BattlePrim);
         }
     }
     if (g_BattleModels[actor].specialFlags & BATTLE_MODEL_HIDDEN) {
@@ -2337,7 +2337,7 @@ void BattleDrawModel(s16 actor) {
     desc->uvOffset = 0;
     desc->color = g_BattleModels[actor].blendAlpha;
     desc->tpage = 0x20;
-    g_BattlePrim = BattleModelAddPrims(desc, g_cDb->otShadow, 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(desc, g_CurrentDb->otShadow, 0, g_BattlePrim);
     SysMemCopy(MODEL_ROOT(g_BattleModels[actor]), shadow + 1, sizeof(BattleModelSub));
 }
 
@@ -2413,7 +2413,7 @@ static void BattleDrawWeapon(s16 actor) {
         desc->tpage = 0x20;
         desc->clut = g_BattleModels[actor].clutOffset;
         if (!(g_BattleModels[actor].specialFlags & BATTLE_MODEL_HIDDEN)) {
-            g_BattlePrim = BattleModelAddPrims(desc, g_cDb->ot, 12, g_BattlePrim);
+            g_BattlePrim = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_BattlePrim);
         }
     }
 }
@@ -2702,7 +2702,7 @@ void BattleDebugFillQueue(void) {
 
 // unused
 static void BattleCheckPrimOverflow(void) {
-    if (g_dbIndex == 0) {
+    if (g_DbIndex == 0) {
         g_BattlePrimEnd0 = g_BattlePrim;
         if ((u32)g_BattlePrim > BATTLE_PRIMS_1) {
             PadStop();

@@ -761,7 +761,7 @@ static void BattleActionNameTick(void) {
         g_BattleEffectSlots[g_BattleEffectCursor].base.id = -1;
         return;
     }
-    BattleBannerDraw(g_cDb->otFront, WIDGET_ACTION_NAME, g_BattleModels[g_BattleActingSlot].currentActionId,
+    BattleBannerDraw(g_CurrentDb->otFront, WIDGET_ACTION_NAME, g_BattleModels[g_BattleActingSlot].currentActionId,
                      g_BattleModels[g_BattleActingSlot].attackEffectId, 1);
     g_BattleEffectSlots[g_BattleEffectCursor].base.framesLeft--;
 }

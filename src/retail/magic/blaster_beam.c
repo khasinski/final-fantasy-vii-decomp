@@ -26,7 +26,7 @@ void MagicDrawBeam(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicBeam.color = 0x1000 - g_MagicBeamLevel * 128;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     RotMatrixYXZ(&g_MagicBeamRotation, &matrix);
     MulMatrix0(&g_MagicBurstBasis, &matrix, &matrix);
     scale.vx = scale.vz = 0x2000 - (frame << 9);
@@ -38,7 +38,7 @@ void MagicDrawBeam(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame >= BEAM_FADE_FRAME) {
             g_MagicBeamLevel -= 2;

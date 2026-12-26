@@ -27,7 +27,7 @@ void MagicDrawMeteorSpark(void) {
         tile->r0 = 255;
         tile->g0 = rand();
         tile->b0 = 0;
-        AddPrim(&g_cDb->ot[otz >> 2], tile);
+        AddPrim(&g_CurrentDb->ot[otz >> 2], tile);
         g_MagicPrimBuffer = tile + 1;
     }
     if (!g_BattlePaused) {
@@ -67,17 +67,17 @@ void MagicDrawMeteor(void) {
     CompMatrix(&g_BattleWorldView.m, &WORK->world, &WORK->view);
     SetRotMatrix(&WORK->view);
     SetTransMatrix(&WORK->view);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMeteorFlame, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMeteorFlame, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     RotMatrixYXZ(&g_MagicRockRotation, &WORK->rock);
     CompMatrix(&WORK->view, &WORK->rock, &WORK->rock);
     SetRotMatrix(&WORK->rock);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMeteorRock, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMeteorRock, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicShadowMatrix.t[0] = effect->pos.vx;
     g_MagicShadowMatrix.t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &g_MagicShadowMatrix, &WORK->view);
     SetRotMatrix(&WORK->view);
     SetTransMatrix(&WORK->view);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMeteorShadow, g_cDb->otShadow, 1, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMeteorShadow, g_CurrentDb->otShadow, 1, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         SetRotMatrix(&WORK->world);
         SetTransMatrix(&WORK->world);

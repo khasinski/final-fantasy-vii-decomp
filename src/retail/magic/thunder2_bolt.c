@@ -36,7 +36,7 @@ void MagicDrawBolt(void) {
     SetTransMatrix(&view);
     g_MagicBolt.color.r = g_MagicBolt.color.g = g_MagicBolt.color.b = 0x80 - effect->frame * 32;
     g_MagicBolt.frameIndex = effect->type;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBolt, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBolt, g_CurrentDb->ot, 12, g_BattlePrim);
     offset.vx = effect->velocity.vx - g_MagicPathStart.vx;
     offset.vy = 0;
     offset.vz = effect->velocity.vz - g_MagicPathStart.vz;
@@ -52,7 +52,7 @@ void MagicDrawBolt(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicFoot.color = 0x60 - effect->frame * 24;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFoot, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFoot, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 4) {
             effect->startFrame = EFFECT_DONE;

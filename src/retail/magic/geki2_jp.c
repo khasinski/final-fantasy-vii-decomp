@@ -31,13 +31,13 @@ void MagicDrawDome(void) {
     g_MagicDome.model = g_MagicDomeModels[effect->frame % 4];
     g_MagicDome.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicDome.color = 0x80 - effect->frame * 8;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicDome, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicDome, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicDome.model = g_MagicDomeModels[(effect->frame + 1) % 4];
     g_MagicDome.color = 0x40 - effect->frame * 4;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicDome, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicDome, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicDomeGlow.color.r = g_MagicDomeGlow.color.g = g_MagicDomeGlow.color.b = 0x40 - effect->frame * 4;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDomeGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDomeGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 15) {
             effect->startFrame = EFFECT_DONE;
@@ -51,7 +51,7 @@ void MagicDrawDome(void) {
                                                                                                                        \
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);                                                                 \
     sprite.frameIndex = effect->frame;                                                                                 \
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_cDb->ot, 12, g_MagicPrimBuffer);                                \
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);                                \
     if (!g_BattlePaused) {                                                                                             \
         if (++effect->frame == frameCount) {                                                                           \
             effect->startFrame = EFFECT_DONE;                                                                          \
@@ -83,7 +83,7 @@ void MagicDrawRing(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicRing.color = 0x80 - effect->frame * 8;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 15) {
             effect->startFrame = EFFECT_DONE;
@@ -110,7 +110,7 @@ void MagicDrawFocus(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicFocus.color = effect->frame * 0x199;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFocus, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFocus, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 10) {
             effect->startFrame = EFFECT_DONE;
@@ -140,7 +140,7 @@ void MagicDrawRock(void) {
     SetTransMatrix(&view);
     g_MagicRock.color = 0x80 - effect->frame * 8;
     g_MagicRock.model = g_MagicRockModels[effect->kind];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRock, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRock, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy -= 100;
         effect->angle += 0x100;
@@ -157,7 +157,7 @@ void MagicDrawStone(void) {
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicStone.frameIndex = effect->kind;
     g_MagicStone.color.r = g_MagicStone.color.g = g_MagicStone.color.b = 0x80 - effect->frame * 8;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicStone, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicStone, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vy -= 300;
         if (++effect->frame == 15) {

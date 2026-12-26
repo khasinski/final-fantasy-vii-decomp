@@ -26,7 +26,7 @@ extern SpriteRenderDesc g_MagicBurst;
         if (effect->frame >= (fadeFrame)) {                                                                            \
             SCRATCH_MODEL->color -= (effect->frame - (fadeFrame)) * (128 / FLARE_FADE_FRAMES);                         \
         }                                                                                                              \
-        g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);                      \
+        g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);                      \
         if (effect->frame >= (fadeFrame) + FLARE_FADE_FRAMES) {                                                        \
             effect->startFrame = EFFECT_DONE;                                                                          \
         }                                                                                                              \
@@ -60,7 +60,7 @@ void MagicDrawFlareBurst(void) {
     }
     g_MagicBurst.color.r = g_MagicBurst.color.g = g_MagicBurst.color.b = level;
     g_MagicBurst.frameIndex = effect->frameIndex;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= FLARE_FADE_FRAME + FLARE_FADE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }

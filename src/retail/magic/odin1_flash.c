@@ -43,7 +43,7 @@ void MagicDrawRing(void) {
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicRing, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->rotation.vy += 128;
@@ -75,7 +75,7 @@ void MagicDrawShockwave(void) {
     CompMatrix(&g_MagicView, &g_MagicShockwaveMatrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicShockwave, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicShockwave, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -100,7 +100,7 @@ void MagicDrawGlare(void) {
         }
     }
     BattleSetBillboardMatrix(&effect->pos, (s16)scale, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicGlare, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicGlare, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -136,7 +136,7 @@ void MagicDrawPortal(void) {
     SetRotMatrix(g_MagicPortalView);
     SetTransMatrix(g_MagicPortalView);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = MagicAddPortalPrims(&g_MagicPortal, (u_long*)g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = MagicAddPortalPrims(&g_MagicPortal, (u_long*)g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }

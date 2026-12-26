@@ -10,7 +10,7 @@ void MagicDrawBlot(void) {
     BattleSetBillboardMatrix(&effect->pos, (s16)(effect->size * 200), 0);
     g_MagicBlot.frameIndex = effect->frame;
     g_MagicBlot.frames = g_MagicBlotFrames[effect->kind];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlot, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlot, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == g_MagicBlotFrames[effect->kind]->frameCount) {
             effect->startFrame = EFFECT_DONE;
@@ -34,8 +34,8 @@ void MagicDrawSplash(void) {
     depth = BattleSetBillboardMatrix(&effect->pos, (s16)(effect->size * 400), 0)->t[2];
     if (depth > 0) {
         // Takes the content of the bucket for its address, a mistake of the original.
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], BLEND_ADD);
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSplash, g_cDb->ot, 12, g_MagicPrimBuffer);
+        BattleAddDrawModePrim((u_long*)g_CurrentDb->ot[depth >> 4], BLEND_ADD);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSplash, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         if (effect->frame < 10) {

@@ -31,8 +31,8 @@ void MagicRenderStageToRect(MATRIX* mat, RECT* rect) {
     POLY_FT3* poly;
     s32 i;
 
-    SetDrawEnv(&g_MagicDrawEnv, &g_db[g_dbIndex ^ 1].draw);
-    AddPrim(&g_cDb->otFront[1], &g_MagicDrawEnv);
+    SetDrawEnv(&g_MagicDrawEnv, &g_Db[g_DbIndex ^ 1].draw);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicDrawEnv);
 
     ReadGeomOffset(&ox, &oy);
     SetGeomOffset(rect->w / 2, rect->h / 2);
@@ -58,30 +58,30 @@ void MagicRenderStageToRect(MATRIX* mat, RECT* rect) {
         PRIM_WORD(poly->r0) = FT3_CODE_TRANS;
         *(s16*)&poly->u0 = *(s16*)&poly->u1 = *(s16*)&poly->u2 = MASK_UV;
         poly->tpage = TPAGE(2, 1, 0, 256);
-        AddPrim(&g_cDb->otFront[1], poly);
+        AddPrim(&g_CurrentDb->otFront[1], poly);
         poly++;
     }
     g_BattlePrim = poly;
-    BattleAddDrawModePrim(&g_cDb->otFront[1], BLEND_ADD);
-    g_BattlePrim = MagicAddModelPrims(&g_MagicShadowModel, &g_cDb->otFront[1], 0, g_BattlePrim);
-    BattleAddDrawModePrim(&g_cDb->otFront[1], BLEND_SUBTRACT);
+    BattleAddDrawModePrim(&g_CurrentDb->otFront[1], BLEND_ADD);
+    g_BattlePrim = MagicAddModelPrims(&g_MagicShadowModel, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
+    BattleAddDrawModePrim(&g_CurrentDb->otFront[1], BLEND_SUBTRACT);
 
     SetRotMatrix(mat);
     SetTransMatrix(mat);
     g_MagicStageModel.model = g_BattleStageFirstPart;
-    g_BattlePrim = MagicAddModelPrims(&g_MagicStageModel, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = MagicAddModelPrims(&g_MagicStageModel, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
 
     SetGeomOffset(ox, oy);
 
     g_MagicClearTile.w = rect->w;
     g_MagicClearTile.h = rect->h;
-    AddPrim(&g_cDb->otFront[1], &g_MagicClearTile);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicClearTile);
 
     SetDrawArea(&g_MagicDrawArea, rect);
-    AddPrim(&g_cDb->otFront[1], &g_MagicDrawArea);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicDrawArea);
 
     g_MagicDrawOffsetPos[0] = rect->x;
     g_MagicDrawOffsetPos[1] = rect->y;
     SetDrawOffset(&g_MagicDrawOffset, g_MagicDrawOffsetPos);
-    AddPrim(&g_cDb->otFront[1], &g_MagicDrawOffset);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicDrawOffset);
 }

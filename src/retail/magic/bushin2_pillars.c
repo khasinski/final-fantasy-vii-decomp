@@ -61,7 +61,7 @@ void MagicDrawBushinWaveA(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicWaveModelA.color = (rsin(effect->frame << 7) * 0x80) >> 12;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWaveModelA, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWaveModelA, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         MagicSpawnBushinDust(&effect->pos, 600, -100, 1);
         if (++effect->frame == WAVE_FRAMES) {
@@ -88,7 +88,7 @@ void MagicDrawBushinWaveB(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicWaveModelB.color = effect->frame * 256;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWaveModelB, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWaveModelB, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == WAVE_FRAMES) {
             effect->startFrame = EFFECT_DONE;

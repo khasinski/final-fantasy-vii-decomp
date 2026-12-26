@@ -36,7 +36,7 @@ void MagicDrawTrail(MagicTrailPiece* trail) {
         prim->tag = PRIM_LENGTH(8);
         PRIM_WORD(prim->r0) = PRIM_WORD(prim->r2) = color - 0x101010;
         PRIM_WORD(prim->r1) = PRIM_WORD(prim->r3) = color;
-        AddPrim(&g_cDb->ot[otz >> 2], prim);
+        AddPrim(&g_CurrentDb->ot[otz >> 2], prim);
         g_MagicPrimBuffer = prim + 1;
     }
     if (!g_BattlePaused) {

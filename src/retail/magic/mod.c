@@ -29,7 +29,7 @@ void MagicDrawSparkle(void) {
     BattleSetBillboardMatrix(&effect->pos, 0x3000, 0);
     g_MagicSparkle.frameIndex = effect->frame;
     g_MagicSparkle.frames = g_MagicSparkleAnims[effect->type];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSparkle, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSparkle, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->type == 2) {
             effect->pos.vy -= 100;
@@ -87,13 +87,13 @@ void MagicDrawSerpent(void) {
             if (segment == 0) {
                 for (i = 0; i < 4; i++) {
                     g_MagicSegment.model = g_MagicHeadModels[i];
-                    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSegment, g_cDb->ot, 12, g_MagicPrimBuffer);
+                    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSegment, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
                 }
                 g_MagicSegment.model = g_MagicTongues[effect->frame % 3];
-                g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSegment, g_cDb->ot, 12, g_MagicPrimBuffer);
+                g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSegment, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
             } else {
                 g_MagicSegment.model = g_MagicSegmentModels[segment];
-                g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSegment, g_cDb->ot, 12, g_MagicPrimBuffer);
+                g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSegment, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
             }
         }
     }
@@ -155,7 +155,7 @@ void MagicDrawGlow(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->step++; // original dead update (copied from MagicDrawStreak)
         if (effect->frame < 16) {
@@ -183,7 +183,7 @@ void MagicDrawStreak(void) {
     g_MagicStreak.frameIndex = effect->step % 4;
     g_MagicStreak.frames = g_MagicStreakAnims[effect->type];
     g_MagicStreak.color.r = g_MagicStreak.color.g = g_MagicStreak.color.b = effect->radius;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStreak, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStreak, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->step++;
         if (effect->frame < 16) {

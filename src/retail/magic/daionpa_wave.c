@@ -42,7 +42,7 @@ void MagicDrawScreenWave(void) {
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
     g_MagicWave.color = 0x1000 - g_MagicWaveLevel * WAVE_FADE;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
 #ifndef RETAIL_JP
     SetGeomOffset(g_MagicOffsetX, g_MagicOffsetY);
 #endif

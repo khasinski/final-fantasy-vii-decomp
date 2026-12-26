@@ -36,7 +36,7 @@ void MagicDrawSkyPlane(void) {
     SetRotMatrix(&g_MagicSkyPlaneWork->matrix);
     SetTransMatrix(&g_MagicSkyPlaneWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicSkyPlaneDesc, &g_cDb->ot[0xFFD], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicSkyPlaneDesc, &g_CurrentDb->ot[0xFFD], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -101,7 +101,7 @@ void MagicDrawFlares(void) {
     PLACE_SCENE_MODEL(g_MagicFlareWork, -effect->pos.vx, effect->pos.vy, effect->pos.vz, 0x2000);
     DRAW_FLARE(g_MagicFlareOuterDesc, 0);
 
-    AddPrims(&g_cDb->ot[0xFFE], &g_MagicFlareOt[g_MagicFlarePage][FLARE_OT_LEN - 1], g_MagicFlareOt[g_MagicFlarePage]);
+    AddPrims(&g_CurrentDb->ot[0xFFE], &g_MagicFlareOt[g_MagicFlarePage][FLARE_OT_LEN - 1], g_MagicFlareOt[g_MagicFlarePage]);
     AddPrim(OT_BACK, &g_MagicFlareTiles[g_MagicFlarePage]);
     g_MagicFlarePage ^= 1;
     if (!g_BattlePaused) {
@@ -132,9 +132,9 @@ void MagicDrawFlareOverlay(void) {
 
     SetRotMatrix(&g_MagicOverlayMat);
     SetTransMatrix(&g_MagicOverlayMat);
-    BattleAddDrawModePrim((u_long*)&g_cDb->otFront[1], BLEND_ADD);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicOverlayModel, &g_cDb->otFront[1], 0, g_BattlePrim);
-    BattleAddDrawModePrim((u_long*)&g_cDb->otFront[1], BLEND_SUBTRACT);
+    BattleAddDrawModePrim((u_long*)&g_CurrentDb->otFront[1], BLEND_ADD);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicOverlayModel, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
+    BattleAddDrawModePrim((u_long*)&g_CurrentDb->otFront[1], BLEND_SUBTRACT);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -175,7 +175,7 @@ void MagicDrawShaft(void) {
     SetRotMatrix(&g_MagicShaftWork->matrix);
     SetTransMatrix(&g_MagicShaftWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicShaftDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicShaftDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame + effect->startFrame >= 70) {

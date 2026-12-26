@@ -38,7 +38,7 @@ void MagicUpdateRubble(void) {
     PLACE_PIECE(g_MagicRubbleWork);
     g_MagicRubbleModel.model = g_MagicRubbleModels[effect->state];
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicRubbleModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicRubbleModel, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vy += effect->rise - 30;

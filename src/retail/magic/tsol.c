@@ -55,7 +55,7 @@ void MagicDrawSparks(void) {
         CompMatrix(&g_MagicView, &g_MagicSparkMatrix, &matrix);
         SetRotMatrix(&g_MagicSparkMatrix);
         SetTransMatrix(&matrix);
-        g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         if (!g_BattlePaused) {
             g_MagicSparkStates[i]++;
         }

@@ -14,8 +14,8 @@ void MagicDrawPuff(void) {
     g_MagicPuff.frameIndex = effect->shape;
     if (view->t[2] > 0) {
         // Takes the content of the bucket for its address, a mistake of the original.
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[view->t[2] >> 4], BLEND_ADD);
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+        BattleAddDrawModePrim((u_long*)g_CurrentDb->ot[view->t[2] >> 4], BLEND_ADD);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;

@@ -15,10 +15,10 @@ void MagicDrawBall(void) {
 
     if (depth > 0) {
 #ifdef BALL_DARK
-        BattleAddDrawModePrim(&g_cDb->ot[depth >> 4], BLEND_ADD);
+        BattleAddDrawModePrim(&g_CurrentDb->ot[depth >> 4], BLEND_ADD);
 #endif
         g_MagicBall.frameIndex = effect->frame;
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         if (++effect->frame >= 5) {

@@ -32,7 +32,7 @@ void MagicDrawDust(void) {
     if (effect->frame >= 4) {
         PRIM_WORD(g_MagicDust.r) = FT4_GREY_TRANS - (effect->frame - 4) * 0x202020;
     }
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDust, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy += effect->speed;
         effect->speed += effect->brake;

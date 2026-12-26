@@ -27,7 +27,7 @@ void MagicDrawEnergyOrb(void) {
     }
 
     MagicSetSpriteMatrix(&effect->pos, effect->scale, 0);
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicOrbDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicOrbDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vx += effect->velocity.vx;
@@ -96,7 +96,7 @@ void MagicDrawChargeBall(void) {
         }
     }
     MagicSetSpriteMatrix(&g_MagicChargePos, scale, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicBallDesc, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicBallDesc, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }

@@ -34,9 +34,9 @@ void MagicDrawPlume(void) {
     SetFarColor(0, 0, 0);
     g_MagicPlumeModel.color = 4096 - g_MagicPlumeFade * 256;
     g_MagicPlumeModel.model = g_MagicPlumeOuter;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPlumeModel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPlumeModel, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicPlumeModel.model = g_MagicPlumeInner;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPlumeModel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPlumeModel, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame >= 13) {
             g_MagicPlumeFade--;

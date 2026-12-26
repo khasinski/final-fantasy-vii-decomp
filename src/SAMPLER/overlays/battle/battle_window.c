@@ -305,12 +305,12 @@ void BattleMenuDrawLimits(OT_TYPE* ot) {
     }
     BattleDrawTexturedRect(ot, 5, 3, 56, 32, 38, 5, 1);
     BattleDrawTexturedRect(ot, 46, 3, 128, 120, 40, 5, 1);
-    SetTile(&g_BattleLimitTintTiles[g_dbIndex]);
-    SetSemiTrans(&g_BattleLimitTintTiles[g_dbIndex], 1);
-    setXY0(&g_BattleLimitTintTiles[g_dbIndex], 3, 3);
-    setWH(&g_BattleLimitTintTiles[g_dbIndex], 114, g_BattleLimitTintHeights[g_BattleLimitCount - 1] - 6);
-    setRGB0(&g_BattleLimitTintTiles[g_dbIndex], 144, 0, 0);
-    AddPrim(ot, &g_BattleLimitTintTiles[g_dbIndex]);
+    SetTile(&g_BattleLimitTintTiles[g_DbIndex]);
+    SetSemiTrans(&g_BattleLimitTintTiles[g_DbIndex], 1);
+    setXY0(&g_BattleLimitTintTiles[g_DbIndex], 3, 3);
+    setWH(&g_BattleLimitTintTiles[g_DbIndex], 114, g_BattleLimitTintHeights[g_BattleLimitCount - 1] - 6);
+    setRGB0(&g_BattleLimitTintTiles[g_DbIndex], 144, 0, 0);
+    AddPrim(ot, &g_BattleLimitTintTiles[g_DbIndex]);
     setRECT(&texWindow, 0, 0, 256, 256);
     BattleSetDrawMode(ot, 0, 1, MENU_TPAGE(1), &texWindow);
 }

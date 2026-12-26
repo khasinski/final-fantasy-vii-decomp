@@ -72,7 +72,7 @@ void MagicDrawDebris(void) {
     // Translucent as soon as it fades
     g_MagicDebris.color.cd = brightness == 8 ? PRIM_POLY_FT4 : PRIM_POLY_FT4 | PRIM_TRANS;
     g_MagicDebris.color.r = g_MagicDebris.color.g = g_MagicDebris.color.b = brightness << 4;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDebris, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDebris, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

@@ -176,7 +176,7 @@ void MagicWaitForFlag(void) {
 
 // MagicSelectPage, but it ends with the tornado and not as the last effect.
 void MagicSelectTornadoPage(void) {
-    g_MagicPrimBuffer = !g_dbIndex ? g_MagicPages : g_MagicPages + PAGE_SIZE;
+    g_MagicPrimBuffer = !g_DbIndex ? g_MagicPages : g_MagicPages + PAGE_SIZE;
     if (g_MagicTornadoFlags & TORNADO_DONE) {
         *g_MagicPageTask = EFFECT_DONE;
     }

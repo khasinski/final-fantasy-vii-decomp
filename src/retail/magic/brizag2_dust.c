@@ -15,7 +15,7 @@ void MagicDrawDust(void) {
     i = effect->step;
     for (j = 0; j < 20; j++) {
         BattleSetBillboardMatrix(&g_MagicPuffs[i].pos, g_MagicPuffs[i].pos.pad, -(g_MagicPuffs[i].pos.pad >> 4));
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         if (!g_BattlePaused) {
             g_MagicPuffs[i].pos.vx += g_MagicPuffs[i].velocity[0];
             g_MagicPuffs[i].pos.vy += g_MagicPuffs[i].velocity[1];

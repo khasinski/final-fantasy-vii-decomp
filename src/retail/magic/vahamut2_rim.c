@@ -18,9 +18,9 @@ void MagicDrawBolt(void) {
     if (depth > 0) {
         // Takes the content of the bucket for its address, a mistake of the original: the mode comes behind the prim
         // that was added last.
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], BLEND_ADD);
+        BattleAddDrawModePrim((u_long*)g_CurrentDb->ot[depth >> 4], BLEND_ADD);
         g_MagicBoltSprite.frameIndex = effect->frame;
-        g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBoltSprite, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBoltSprite, g_CurrentDb->ot, 12, g_BattlePrim);
     }
     if (!g_BattlePaused) {
         if (++effect->frame >= (u8)g_MagicBoltAnim.frameCount || effect->frame + effect->startFrame >= 45) {
@@ -85,7 +85,7 @@ void MagicDrawDust(void) {
 
     MagicSetSpriteMatrix(&effect->pos, effect->scale, 0);
     g_MagicDustSprite.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDustSprite, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDustSprite, g_CurrentDb->ot, 12, g_BattlePrim);
     if (++effect->frame >= (u8)g_MagicDustAnim.frameCount) {
         effect->startFrame = EFFECT_DONE;
     }

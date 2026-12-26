@@ -124,7 +124,7 @@ void MagicDrawGlint(void) {
     effect->pos.vy = g_MagicSource->vy;
     g_MagicGlint.u = effect->frame * 32;
     BattleSetBillboardMatrix(&effect->pos, 0x4000, -128);
-    g_BattlePrim = BattleEffectSpriteAdd(&g_MagicGlint, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleEffectSpriteAdd(&g_MagicGlint, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame >= 8) {
             effect->startFrame = EFFECT_DONE;
@@ -146,7 +146,7 @@ void MagicDrawArc(void) {
     SetRotMatrix(&WORK->matrix);
     SetTransMatrix(&WORK->matrix);
     g_MagicArc.frameIndex = 3 - (effect->frame & 3);
-    g_BattlePrim = MagicAddArc(&g_MagicArc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = MagicAddArc(&g_MagicArc, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (--effect->frame == 0) {
             effect->startFrame = EFFECT_DONE;
@@ -222,7 +222,7 @@ void MagicDrawStone(void) {
     CompMatrix(&g_BattleWorldView.m, matrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicStone, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicStone, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vx += effect->velocity.vx;
@@ -239,7 +239,7 @@ void MagicDrawDust(void) {
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -1000);
     g_MagicDust.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDust, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= (u8)g_MagicDustFrames.frameCount) {
@@ -284,7 +284,7 @@ void MagicUpdateGround(void) {
     CompMatrix(&g_BattleWorldView.m, &WORK->matrix, &WORK->matrix);
     SetRotMatrix(&WORK->matrix);
     SetTransMatrix(&WORK->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicGround, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicGround, g_CurrentDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused) {
         return;
     }
@@ -366,7 +366,7 @@ void MagicAddDisc(s32 color) {
         pos->vy = (rcos(angle) * DISC_RADIUS) >> 12;
         RotTransPers(pos, edge, &p, &flag);
         PRIM_WORD(poly->x2) = *edge;
-        AddPrim(&g_cDb->otFront[1], poly);
+        AddPrim(&g_CurrentDb->otFront[1], poly);
     }
     g_BattlePrim = poly;
 }
@@ -386,7 +386,7 @@ void MagicDrawSpark(void) {
     BattleSetBillboardMatrix(&effect->pos, (s16)size, 0);
     g_MagicSpark.frameIndex = effect->frame % (u8)g_MagicSparkFrames.frameCount;
     // The original passes otFront, but the function puts the picture into the first list of ot.
-    g_BattlePrim = MagicAddSpark(&g_MagicSpark, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = MagicAddSpark(&g_MagicSpark, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -460,14 +460,14 @@ void MagicDrawBolt(void) {
         g_MagicBolt.frames = &g_MagicBoltFramesB;
         g_MagicBolt.frameIndex -= 4;
     }
-    g_BattlePrim = MagicAddArc(&g_MagicBolt, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = MagicAddArc(&g_MagicBolt, g_CurrentDb->ot, 12, g_BattlePrim);
     pos->vx = 0;
     pos->vy = -0x7C0; // 248 texels of MagicAddArc: the end of the pictures
     pos->vz = 0;
     RotTrans(pos, (VECTOR*)g_MagicHaloMatrix.t, &flag);
     SetRotMatrix(&g_MagicHaloMatrix);
     SetTransMatrix(&g_MagicHaloMatrix);
-    g_BattlePrim = BattleEffectSpriteAdd(&g_MagicHalo, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleEffectSpriteAdd(&g_MagicHalo, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->velocity.vy += 80;
         effect->frame++;
@@ -507,7 +507,7 @@ void MagicDrawHit(void) {
     }
     BattleSetBillboardMatrix(&effect->pos, 0x4000, -500);
     g_MagicHit.frameIndex = effect->frame % (u8)g_MagicSparkFrames.frameCount;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicHit, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicHit, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -523,7 +523,7 @@ void MagicDrawFlash(void) {
     SetRotMatrix(&g_MagicFlashMatrix);
     SetTransMatrix(&g_MagicFlashMatrix);
     g_MagicFlash.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlash, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlash, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= (u8)g_MagicFlashFrames.frameCount) {

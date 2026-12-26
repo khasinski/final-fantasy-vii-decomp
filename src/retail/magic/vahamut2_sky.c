@@ -72,14 +72,14 @@ void MagicDrawTerrainPatch(void) {
     SetRotMatrix(&g_MagicTerrainWork->matrix);
     SetTransMatrix(&g_MagicTerrainWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicTerrainPatchDesc, &g_cDb->ot[0xFFE], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicTerrainPatchDesc, &g_CurrentDb->ot[0xFFE], 0, g_BattlePrim);
 
     CompMatrix(&g_MagicView, &g_MagicShadowMatrix, &g_MagicTerrainWork->matrix);
     SetRotMatrix(&g_MagicTerrainWork->matrix);
     SetTransMatrix(&g_MagicTerrainWork->matrix);
-    BattleAddDrawModePrim(&g_cDb->ot[0xFFD], BLEND_ADD);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicShadowDesc, &g_cDb->ot[0xFFD], 0, g_BattlePrim);
-    BattleAddDrawModePrim(&g_cDb->ot[0xFFD], BLEND_SUBTRACT);
+    BattleAddDrawModePrim(&g_CurrentDb->ot[0xFFD], BLEND_ADD);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicShadowDesc, &g_CurrentDb->ot[0xFFD], 0, g_BattlePrim);
+    BattleAddDrawModePrim(&g_CurrentDb->ot[0xFFD], BLEND_SUBTRACT);
 
     if (!g_BattlePaused) {
         effect->frame++;
@@ -142,8 +142,8 @@ void MagicDrawSky(void) {
     g_MagicSkyUpper[g_MagicSkyPage].y2 = g_MagicSkyUpper[g_MagicSkyPage].y3 = g_MagicSkyWork->xy[0].vy;
     g_MagicSkyLower[g_MagicSkyPage].y0 = g_MagicSkyLower[g_MagicSkyPage].y1 = g_MagicSkyWork->xy[0].vy;
     g_MagicSkyLower[g_MagicSkyPage].y2 = g_MagicSkyLower[g_MagicSkyPage].y3 = g_MagicSkyWork->xy[2].vy;
-    AddPrim(&g_cDb->ot[0xFFC], &g_MagicSkyUpper[g_MagicSkyPage]);
-    AddPrim(&g_cDb->ot[0xFFC], &g_MagicSkyLower[g_MagicSkyPage]);
+    AddPrim(&g_CurrentDb->ot[0xFFC], &g_MagicSkyUpper[g_MagicSkyPage]);
+    AddPrim(&g_CurrentDb->ot[0xFFC], &g_MagicSkyLower[g_MagicSkyPage]);
     g_MagicSkyPage ^= 1;
     if (!g_BattlePaused) {
         effect->frame++;

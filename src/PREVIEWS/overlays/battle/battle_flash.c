@@ -70,18 +70,18 @@ static void BattleDrawMirroredQuadrants(s32* model, s16 fade) {
     g_BattleBarrierDesc.color = fade;
     SetFarColor(0, 0, 0);
     PushMatrix();
-    g_BattlePrim = BattleModelAddPrims(&g_BattleBarrierDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_BattleBarrierDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     PopMatrix();
     PushMatrix();
     g_BattleBarrierDesc.flags |= MODEL_MIRROR_X;
-    g_BattlePrim = BattleModelAddPrims(&g_BattleBarrierDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_BattleBarrierDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     PopMatrix();
     PushMatrix();
     g_BattleBarrierDesc.flags |= MODEL_MIRROR_Y;
-    g_BattlePrim = BattleModelAddPrims(&g_BattleBarrierDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_BattleBarrierDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     PopMatrix();
     g_BattleBarrierDesc.flags &= ~MODEL_MIRROR_X;
-    g_BattlePrim = BattleModelAddPrims(&g_BattleBarrierDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_BattleBarrierDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     g_BattleBarrierDesc.flags &= ~MODEL_MIRROR_Y;
 }
 
@@ -151,16 +151,16 @@ void BattleDrawPillar(MATRIX* m) {
     SetRotMatrix(m);
     SetTransMatrix(m);
     g_BattlePillarDesc.flags &= ~(MODEL_MIRROR_X | MODEL_MIRROR_Z);
-    g_BattlePrim = BattleModelAddPrims(&g_BattlePillarDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_BattlePillarDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     SetRotMatrix(m);
     g_BattlePillarDesc.flags |= MODEL_MIRROR_X;
-    g_BattlePrim = BattleModelAddPrims(&g_BattlePillarDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_BattlePillarDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     SetRotMatrix(m);
     g_BattlePillarDesc.flags |= MODEL_MIRROR_Z;
-    g_BattlePrim = BattleModelAddPrims(&g_BattlePillarDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_BattlePillarDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     SetRotMatrix(m);
     g_BattlePillarDesc.flags &= ~MODEL_MIRROR_X;
-    g_BattlePrim = BattleModelAddPrims(&g_BattlePillarDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_BattlePillarDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     g_BattlePillarDesc.uvOffset = 0;
     g_BattlePillarDesc.clut = 0;
 }
@@ -259,7 +259,7 @@ void BattleSparkTick(void) {
     m->t[1] += ((spark->dirY * remaining) >> 12) + ((spark->perpY * arc) >> 11);
     SetTransMatrix(m);
     g_BattleSparkSprite.clutBias = g_BattleSparkPalettes[spark->palette];
-    g_BattlePrim = BattleSpriteAnimAdd(&g_BattleSparkSprite, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_BattleSparkSprite, g_CurrentDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
         if (++spark->frame >= 8) {
             spark->palette = -1;

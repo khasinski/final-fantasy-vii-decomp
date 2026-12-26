@@ -18,7 +18,7 @@ void MagicDrawHit(void) {
     MagicAngermaxEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x800, effect->depthBias);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHit, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHit, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -30,7 +30,7 @@ void MagicDrawExplosion(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, effect->depthBias);
     g_MagicExplosion.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicExplosion, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicExplosion, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= (u8)g_MagicExplosionFrames.frameCount) {
             effect->startFrame = EFFECT_DONE;
@@ -52,7 +52,7 @@ void MagicDrawSpark(void) {
         SetFarColor(0, 0, 0);
         DpqColor(&effect->color, (effect->frame << 12) / SPARK_FRAMES, (CVECTOR*)&tile->r0);
         PRIM_WORD(tile->w) = 0x20002; // two by two pixels
-        AddPrim(&g_cDb->ot[g_MagicProjectWork->otz >> 2], tile);
+        AddPrim(&g_CurrentDb->ot[g_MagicProjectWork->otz >> 2], tile);
         g_MagicPrimBuffer = tile + 1;
     }
     if (!g_BattlePaused) {
@@ -157,7 +157,7 @@ void MagicDrawGroundLight(void) {
         *(s16*)&prim->u1 = 0xC03F;
         *(s16*)&prim->u2 = 0xFF00;
         *(s16*)&prim->u3 = 0xFF3F;
-        AddPrim(&g_cDb->ot[otz >> 2], prim);
+        AddPrim(&g_CurrentDb->ot[otz >> 2], prim);
         g_BattlePrim = prim + 1;
     }
     effect->startFrame = EFFECT_DONE;
@@ -170,11 +170,11 @@ void MagicDrawMuzzleFlash(void) {
     CompMatrix(&g_BattleWeaponModels[g_MagicCaster].bones[0].m, &g_MagicMuzzleMatrix, g_MagicMuzzleWork);
     SetRotMatrix(g_MagicMuzzleWork);
     SetTransMatrix(g_MagicMuzzleWork);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMuzzle, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMuzzle, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     CompMatrix(&g_BattleWeaponModels[g_MagicCaster].bones[0].m, &g_MagicMuzzleTipMatrix, g_MagicMuzzleWork);
     SetRotMatrix(g_MagicMuzzleWork);
     SetTransMatrix(g_MagicMuzzleWork);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMuzzleTip, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMuzzleTip, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     effect->startFrame = EFFECT_DONE;
 }
 

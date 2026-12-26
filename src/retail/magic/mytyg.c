@@ -59,7 +59,7 @@ void MagicDrawDisc(void) {
         SCRATCH_MODEL->color -= (frame - 8) * 16;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 16) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -87,7 +87,7 @@ void MagicDrawStarburst(void) {
         SCRATCH_MODEL->color = (frame - 2) << 9;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 10) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -105,7 +105,7 @@ void MagicDrawSpark(void) {
 
     g_MagicSpark.u = effect->frame * 32;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 4));
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 7) {
         effect->startFrame = EFFECT_DONE;
     }

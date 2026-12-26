@@ -16,7 +16,7 @@ void MagicDrawDust(void) {
     BattleSetBillboardMatrix(&effect->pos, (s16)(effect->frame * 0xC0 + 0x2000), 0);
     g_MagicDust.frameIndex = picture;
     g_MagicDust.color.r = g_MagicDust.color.g = g_MagicDust.color.b = 0x60 - effect->frame * 4;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame == 24) {

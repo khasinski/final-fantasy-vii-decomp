@@ -23,7 +23,7 @@ void MagicDrawSummonShadow(void) {
     CompMatrix(&g_MagicView, &g_MagicSummonShadowMat, g_MagicSummonShadowWork);
     SetRotMatrix(g_MagicSummonShadowWork);
     SetTransMatrix(g_MagicSummonShadowWork);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicSummonShadowModel, g_cDb->otShadow, 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicSummonShadowModel, g_CurrentDb->otShadow, 0, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->frame++;
         if (slot->frame >= 105) {

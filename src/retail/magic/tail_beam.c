@@ -54,7 +54,7 @@ void MagicDrawBeam(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicBeam.color = effect->frame * 0x1000 / BEAM_FRAMES;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame == BEAM_FRAMES) {
@@ -95,7 +95,7 @@ void MagicDrawFunnel(void) {
 #else
     g_MagicFunnel.color = (rcos(effect->frame * 34) * 0x80) >> 12;
 #endif
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFunnel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFunnel, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame == FUNNEL_FRAMES) {
@@ -197,10 +197,10 @@ void MagicUpdateSweep(void) {
 
     BattleSetBillboardMatrix(&g_MagicOrigin, 0x3000, 0);
     g_MagicMuzzle.frameIndex = effect->frame % g_MagicMuzzleFrames;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMuzzle, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMuzzle, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&g_MagicOrigin, 0x1000, 0);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMuzzleGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMuzzleGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
         child->velocity.vx = effect->pos.vx;

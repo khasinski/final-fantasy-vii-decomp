@@ -41,7 +41,7 @@ void MagicDrawSpray(void) {
             g_MagicSpraySprite.color.r = g_MagicSpraySprite.color.g = g_MagicSpraySprite.color.b =
                 0x80 - (u8)sprays[k].frame * 8;
             BattleSetBillboardMatrix(&sprays[k].pos, sprays[k].size, -(sprays[k].size >> 3));
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpraySprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpraySprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
             if (!g_BattlePaused) {
                 sprays[k].pos.vx += sprays[k].velocity.vx;
                 sprays[k].pos.vy += sprays[k].velocity.vy;
@@ -121,7 +121,7 @@ void MagicDrawRay(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     g_MagicRaySprite.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicRaySprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicRaySprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= RAY_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -146,7 +146,7 @@ void MagicDrawVortex(void) {
     rotation.vz = 0;
     PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->u.ring.size);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicVortexModel, MODEL_NO_CULL | MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= RING_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -177,7 +177,7 @@ void MagicDrawRock(void) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
         SCRATCH_MODEL->color = 0x80 - (effect->frame - ROCK_FADE_FRAME) * 21;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= ROCK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }

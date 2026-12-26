@@ -50,7 +50,7 @@ void MagicDrawBeam(void) {
     if (!(g_MagicBeamWork->flag & GTE_CLIP_FLAGS)) {
         poly->tag = PRIM_LENGTH(8);
         PRIM_WORD(poly->r0) = PRIM_WORD(poly->r1) = G4_CODE_TRANS;
-        AddPrim(&g_cDb->otFront[1], poly);
+        AddPrim(&g_CurrentDb->otFront[1], poly);
         g_BattlePrim = poly + 1;
     }
     if (!g_BattlePaused) {
@@ -103,7 +103,7 @@ void MagicDrawRay(void) {
         poly->tag = PRIM_LENGTH(6);
         poly->code = PRIM_POLY_G3 | PRIM_TRANS;
         PRIM_WORD(poly->r2) = PRIM_WORD(poly->r1) = G3_CODE_TRANS;
-        AddPrim(&g_cDb->otFront[1], poly);
+        AddPrim(&g_CurrentDb->otFront[1], poly);
         g_BattlePrim = poly + 1;
     }
     if (!g_BattlePaused) {

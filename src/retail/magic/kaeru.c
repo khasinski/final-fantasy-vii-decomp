@@ -26,7 +26,7 @@ void MagicDrawPuffs(void) {
     index = effect->firstPuff;
     for (i = 0; i < PUFFS_PER_FRAME; i++) {
         BattleSetBillboardMatrix(&g_MagicPuffs[index], g_MagicPuffs[index].pad, -(g_MagicPuffs[index].pad >> 2));
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         index++;
         if (index >= PUFF_COUNT) {
             index = 0;
@@ -104,7 +104,7 @@ void MagicDrawNote(void) {
         g_MagicNote.color.r = g_MagicNote.color.g = g_MagicNote.color.b = 0x80 - (frame - NOTE_FADE) * 32;
     }
     BattleSetBillboardMatrix(&pos, effect->scale, -(effect->scale >> 2));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicNote, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicNote, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= NOTE_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }

@@ -70,15 +70,15 @@ void MagicDrawTunnelSegments(MATRIX* view, s32 scroll, s32 startZ, s32 segments,
     for (i = 0; i < segments; i++) {
         if (style < 2) {
             if (g_MagicTunnelDrawn >= 2) {
-                g_BattlePrim = BattleModelAddPrimsMoved(desc, &g_cDb->ot[0xFFE], 0, g_BattlePrim);
+                g_BattlePrim = BattleModelAddPrimsMoved(desc, &g_CurrentDb->ot[0xFFE], 0, g_BattlePrim);
             } else {
-                g_MagicTunnelPrim = BattleModelAddPrimsMoved(desc, &g_cDb->ot[0xFFE], 0, g_MagicTunnelPrim);
+                g_MagicTunnelPrim = BattleModelAddPrimsMoved(desc, &g_CurrentDb->ot[0xFFE], 0, g_MagicTunnelPrim);
             }
         } else {
             if (g_MagicTunnelDrawn >= 2) {
-                g_BattlePrim = MagicAddShiftedModel(desc, &g_cDb->ot[0xFFE], 0, g_BattlePrim);
+                g_BattlePrim = MagicAddShiftedModel(desc, &g_CurrentDb->ot[0xFFE], 0, g_BattlePrim);
             } else {
-                g_MagicTunnelPrim = MagicAddShiftedModel(desc, &g_cDb->ot[0xFFE], 0, g_MagicTunnelPrim);
+                g_MagicTunnelPrim = MagicAddShiftedModel(desc, &g_CurrentDb->ot[0xFFE], 0, g_MagicTunnelPrim);
             }
         }
         z += TUNNEL_LENGTH;
@@ -157,7 +157,7 @@ void MagicDrawInwardRay(void) {
     ScaleMatrix(&g_MagicInwardRayWork->matrix, &g_MagicInwardRayWork->scale);
     SetRotMatrix(&g_MagicInwardRayWork->matrix);
     SetTransMatrix(&g_MagicInwardRayWork->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicInwardRay, &g_cDb->ot[0xFFD], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicInwardRay, &g_CurrentDb->ot[0xFFD], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame >= 10) {
             effect->startFrame = EFFECT_DONE;
@@ -217,7 +217,7 @@ void MagicDrawOutwardRay(void) {
     ScaleMatrix(&g_MagicOutwardRayWork->matrix, &g_MagicOutwardRayWork->scale);
     SetRotMatrix(&g_MagicOutwardRayWork->matrix);
     SetTransMatrix(&g_MagicOutwardRayWork->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicOutwardRay, &g_cDb->ot[0xFFD], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicOutwardRay, &g_CurrentDb->ot[0xFFD], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame >= 10) {
             effect->startFrame = EFFECT_DONE;

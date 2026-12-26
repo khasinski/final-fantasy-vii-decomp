@@ -157,7 +157,7 @@ void MagicUpdatePortal(void) {
                         g_MagicPortalMesh->colors[i];
                     PRIM_WORD(quad->prims[g_MagicPortalPage].r2) = PRIM_WORD(quad->prims[g_MagicPortalPage].r3) =
                         g_MagicPortalMesh->colors[i + 1];
-                    AddPrim(&g_cDb->otShadow, &quad->prims[g_MagicPortalPage]);
+                    AddPrim(&g_CurrentDb->otShadow, &quad->prims[g_MagicPortalPage]);
                 }
             }
         }
@@ -180,7 +180,7 @@ void MagicUpdatePortal(void) {
             if (!(g_MagicPortalWork->flag & GTE_CLIP_FLAGS)) {
                 fill->tag = PRIM_LENGTH(4);
                 PRIM_WORD(fill->r0) = PRIM_POLY_F3 << 24;
-                AddPrim(&g_cDb->otShadow, fill);
+                AddPrim(&g_CurrentDb->otShadow, fill);
                 fill++;
             }
         }

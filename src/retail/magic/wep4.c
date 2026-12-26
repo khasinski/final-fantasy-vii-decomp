@@ -99,7 +99,7 @@ void MagicDrawRock(void) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
         SCRATCH_MODEL->color = 0x80 - (effect->frame - effect->fadeFrame) * 21;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->index) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -147,7 +147,7 @@ void MagicDrawGeyser(void) {
     if (effect->frame >= 12) {
         SCRATCH_MODEL->color = 0x80 - (effect->frame - 12) * 16;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 20) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -190,10 +190,10 @@ void MagicDrawGeyser(void) {
         PRIM_WORD(upper->x3) = PRIM_WORD(lower->x1);                                                                   \
         setlen(lower, 8);                                                                                              \
         setcode(lower, PRIM_POLY_G4 | PRIM_TRANS);                                                                     \
-        addPrim(&g_cDb->ot[otz], lower);                                                                               \
+        addPrim(&g_CurrentDb->ot[otz], lower);                                                                               \
         setlen(upper, 8);                                                                                              \
         setcode(upper, PRIM_POLY_G4 | PRIM_TRANS);                                                                     \
-        addPrim(&g_cDb->ot[otz], upper);                                                                               \
+        addPrim(&g_CurrentDb->ot[otz], upper);                                                                               \
         upper++;                                                                                                       \
     }                                                                                                                  \
     g_MagicPrimBuffer = upper

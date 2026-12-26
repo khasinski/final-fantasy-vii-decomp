@@ -55,7 +55,7 @@ void MagicDrawWhirl(void) {
     SetRotMatrix(&g_MagicWhirlWork->matrix);
     SetTransMatrix(&g_MagicWhirlWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicWhirlModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicWhirlModel, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->rot.vy += 0x50;
         slot->frame++;

@@ -34,14 +34,14 @@ void MagicDrawBlast(void) {
     g_MagicBlast.model = g_MagicBlastShell;
     g_MagicBlast.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicBlast.color = 0x1000 - g_MagicBlastLevel * 128;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicBlast.model = g_MagicBlastModels[effect->frame % 8];
     g_MagicBlast.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicBlast.color = g_MagicBlastLevel * 8;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicBlastGlow.color.r = g_MagicBlastGlow.color.g = g_MagicBlastGlow.color.b = g_MagicBlastLevel * 8;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlastGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlastGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 12) {
             for (i = 0; i < 4; i++) {

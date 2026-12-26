@@ -40,7 +40,7 @@ void MagicDrawAngel(void) {
     CompMatrix(&g_MagicView, &g_MagicAngelWork->matrix, &g_MagicAngelWork->matrix);
     SetRotMatrix(&g_MagicAngelWork->matrix);
     SetTransMatrix(&g_MagicAngelWork->matrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicAngel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicAngel, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= ANGEL_FRAMES) {
@@ -80,7 +80,7 @@ void MagicDrawShaft(void) {
     SetRotMatrix(&g_MagicShaftWork->matrix);
     SetTransMatrix(&g_MagicShaftWork->matrix);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShaft, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShaft, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -140,7 +140,7 @@ void MagicDrawFlare(void) {
     SetRotMatrix(&g_MagicFlareMatrix);
     SetTransMatrix(&g_MagicFlareMatrix);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFlare, &g_cDb->otFront[1], 0, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFlare, &g_CurrentDb->otFront[1], 0, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -176,7 +176,7 @@ void MagicDrawColumn(void) {
     SetRotMatrix(&g_MagicColumnWork->matrix);
     SetTransMatrix(&g_MagicColumnWork->matrix);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicColumn, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicColumn, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }

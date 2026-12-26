@@ -89,7 +89,7 @@ void MagicDrawMotes(MagicBreathEffect* effect) {
             tile->r0 = level * 16;
             tile->g0 = level * 16;
             tile->b0 = level * 16;
-            AddPrim(&g_cDb->ot[depth >> 2], tile);
+            AddPrim(&g_CurrentDb->ot[depth >> 2], tile);
             g_MagicPrimBuffer = tile + 1;
         }
     }
@@ -148,7 +148,7 @@ void MagicDrawTube(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicTube.color = g_MagicTubeShade * 16;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTube, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTube, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < TUBE_FADE_FRAMES) {
             g_MagicTubeShade++;
@@ -179,7 +179,7 @@ void MagicDrawCrystal(void) {
     SetTransMatrix(&view);
     g_MagicCrystal.color = g_MagicCrystalShade * 0x200;
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCrystal, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCrystal, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy += 40;
         effect->pos.vx += effect->velocity.vx;

@@ -26,7 +26,7 @@ void MagicUpdateStreak(void) {
     CompMatrix(&g_MagicView, &g_MagicStreakWork->matrix, &g_MagicStreakWork->matrix);
     SetRotMatrix(&g_MagicStreakWork->matrix);
     SetTransMatrix(&g_MagicStreakWork->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicStreakModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicStreakModel, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= 10) {
@@ -89,7 +89,7 @@ void MagicDrawFlareRing(void) {
     scale = (MagicEaseCamera((effect->frame << 12) / 45, 0) * 5) >> 3;
     MagicSetSpriteMatrix(&g_MagicFlarePos, scale, 0);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicFlareModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicFlareModel, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }

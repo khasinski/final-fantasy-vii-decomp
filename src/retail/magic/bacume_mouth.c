@@ -25,7 +25,7 @@ void MagicDrawMouth(void) {
     SetTransMatrix(&view);
     g_MagicMouth.clut = effect->frame % 5 * 192;
     g_MagicMouth.color = g_MagicMouthLevel * 112 / FADE_FRAMES;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMouth, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMouth, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < FADE_FRAMES) {
             g_MagicMouthLevel++;

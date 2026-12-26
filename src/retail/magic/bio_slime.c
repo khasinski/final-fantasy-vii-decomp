@@ -27,7 +27,7 @@ void MagicDrawSlime(void) {
     }
     g_MagicSlime.frameIndex = effect->frame % 7;
     BattleSetBillboardMatrix(&effect->pos, effect->size, 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSlime, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSlime, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vy -= effect->speed;

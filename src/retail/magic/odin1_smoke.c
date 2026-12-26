@@ -46,7 +46,7 @@ void MagicDrawSwirl(MagicParticle* particle) {
     SetTransMatrix(&g_MagicView);
     RotTrans(&particle->pos, (VECTOR*)g_MagicSwirlMatrix.t, &flag);
     if (g_MagicSwirlMatrix.t[2] > 0) {
-        BattleAddDrawModePrim((u_long*)&g_cDb->ot[g_MagicSwirlMatrix.t[2] >> 4], BLEND_ADD);
+        BattleAddDrawModePrim((u_long*)&g_CurrentDb->ot[g_MagicSwirlMatrix.t[2] >> 4], BLEND_ADD);
     }
     SetRotMatrix(&g_MagicSwirlMatrix);
     SetTransMatrix(&g_MagicSwirlMatrix);
@@ -59,7 +59,7 @@ void MagicDrawSwirl(MagicParticle* particle) {
         PRIM_WORD(g_MagicSwirl.color) = FT4_CODE_TRANS | 0x202020;
     }
     g_MagicSwirl.frameIndex = particle->frame * (u8)g_MagicSmokeFrames.frameCount / SWIRL_PARTICLE_FRAMES;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSwirl, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSwirl, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++particle->frame >= SWIRL_PARTICLE_FRAMES ||
             particle->frame + particle->startFrame >= SWIRL_FRAMES + SWIRL_FADE_FRAMES) {
@@ -131,12 +131,12 @@ void MagicDrawMist(MagicParticle* particle) {
     SetTransMatrix(&g_MagicView);
     RotTrans(&particle->pos, (VECTOR*)g_MagicMistMatrix.t, &flag);
     if (g_MagicMistMatrix.t[2] > 0) {
-        BattleAddDrawModePrim((u_long*)&g_cDb->ot[g_MagicMistMatrix.t[2] >> 4], BLEND_ADD);
+        BattleAddDrawModePrim((u_long*)&g_CurrentDb->ot[g_MagicMistMatrix.t[2] >> 4], BLEND_ADD);
     }
     SetRotMatrix(&g_MagicMistMatrix);
     SetTransMatrix(&g_MagicMistMatrix);
     g_MagicMist.frameIndex = particle->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicMist, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicMist, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++particle->frame >= (u8)g_MagicSmokeFrames.frameCount) {
             particle->startFrame = EFFECT_DONE;
@@ -182,12 +182,12 @@ void MagicDrawDust(MagicParticle* particle) {
     SetTransMatrix(&g_MagicView);
     RotTrans(&particle->pos, (VECTOR*)g_MagicDustMatrix.t, &flag);
     if (g_MagicDustMatrix.t[2] > 0) {
-        BattleAddDrawModePrim((u_long*)&g_cDb->ot[g_MagicDustMatrix.t[2] >> 4], BLEND_ADD);
+        BattleAddDrawModePrim((u_long*)&g_CurrentDb->ot[g_MagicDustMatrix.t[2] >> 4], BLEND_ADD);
     }
     SetRotMatrix(&g_MagicDustMatrix);
     SetTransMatrix(&g_MagicDustMatrix);
     g_MagicDust.frameIndex = particle->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDust, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++particle->frame >= (u8)g_MagicSmokeFrames.frameCount) {
             particle->startFrame = EFFECT_DONE;

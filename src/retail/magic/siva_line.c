@@ -15,7 +15,7 @@ void MagicDrawParticleLine(SVECTOR* pos, SVECTOR* lastPos, s32 life) {
         setRGB0(line, 255, 255, 255);
         setRGB1(line, 128, 128, 128);
         setSemiTrans(line, 1);
-        AddPrim(&g_cDb->ot[otz >> 2], line);
+        AddPrim(&g_CurrentDb->ot[otz >> 2], line);
         line++;
     }
     g_BattlePrim = line;

@@ -41,7 +41,7 @@ void MagicDrawQuestion(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicQuestionModel, MODEL_DEPTH_CUE, 0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= QUESTION_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -76,7 +76,7 @@ void MagicDrawRock(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicRockModels[effect->model], 0, 0x80, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= ROCK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -108,7 +108,7 @@ void MagicDrawStarfield(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicStarfieldModel, MODEL_SEMI_TRANS, 0x30, BLEND_ADD, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= STARFIELD_FRAMES) {
         effect->startFrame = EFFECT_DONE;
         if (g_MagicBreakPending != 0) {
@@ -142,7 +142,7 @@ void MagicDrawWipeFan(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicWipeFanModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= WIPE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }

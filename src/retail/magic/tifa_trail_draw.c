@@ -34,7 +34,7 @@ void MagicAddBladeSegment(TifaDrawCtx* ctx, s32 step, s32 count) {
     PRIM_WORD(prim->r3) = prevMiddle;
     setlen(prim, 8);
     setcode(prim, PRIM_POLY_G4 | PRIM_TRANS);
-    addPrim(&g_cDb->ot[depth], prim);
+    addPrim(&g_CurrentDb->ot[depth], prim);
     prim++;
     PRIM_WORD(prim->x0) = ctx->sxy2;
     PRIM_WORD(prim->x1) = ctx->sxy1;
@@ -46,7 +46,7 @@ void MagicAddBladeSegment(TifaDrawCtx* ctx, s32 step, s32 count) {
     PRIM_WORD(prim->r3) = prevEdge;
     setlen(prim, 8);
     setcode(prim, PRIM_POLY_G4 | PRIM_TRANS);
-    addPrim(&g_cDb->ot[depth], prim);
+    addPrim(&g_CurrentDb->ot[depth], prim);
     prim++;
     g_MagicPrimBuffer = prim;
 }
@@ -76,7 +76,7 @@ void MagicAddRibbonSegment(TifaDrawCtx* ctx, s32 step, s32 count) {
     PRIM_WORD(prim->r3) = prevColor;
     setlen(prim, 8);
     setcode(prim, PRIM_POLY_G4 | PRIM_TRANS);
-    addPrim(&g_cDb->ot[depth], prim);
+    addPrim(&g_CurrentDb->ot[depth], prim);
     prim++;
     g_MagicPrimBuffer = prim;
 }

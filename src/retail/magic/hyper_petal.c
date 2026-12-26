@@ -19,7 +19,7 @@ void MagicDrawPuff(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicPuff.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicPuff, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->angles.vx;
         effect->pos.vy += effect->angles.vy;
@@ -49,7 +49,7 @@ void MagicDrawRing(void) {
     SetFarColor(0, 0, 0);
     g_MagicRing.color = effect->frame * 200;
     g_MagicRing.model = g_MagicRingModels[effect->type];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame == RING_FRAMES) {
@@ -79,7 +79,7 @@ void MagicDrawPetal(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPetal, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPetal, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < PETAL_GROW_FRAMES) {
             effect->height += 120;
@@ -108,7 +108,7 @@ void MagicDrawShards(void) {
     RotMatrixX(effect->frame << 8, &spin);
     SetFarColor(0, 0, 0);
     g_MagicShards.color = 0x80 - effect->frame * 6;
-    g_MagicPrimBuffer = MagicAddScatteredPrims(&g_MagicShards, (ScatterBucket*)g_cDb->ot, 12, g_MagicPrimBuffer,
+    g_MagicPrimBuffer = MagicAddScatteredPrims(&g_MagicShards, (ScatterBucket*)g_CurrentDb->ot, 12, g_MagicPrimBuffer,
                                                g_MagicShardOffsets, &view, &spin);
     if (!g_BattlePaused) {
         MagicMoveShards();

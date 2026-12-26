@@ -39,7 +39,7 @@ void MagicDrawSandParticle(void) {
         poly->x1 = poly->x3 = x + 2;
         poly->y1 = y;
         poly->y2 = poly->y3 = y + 2;
-        AddPrim(&g_cDb->ot[g_MagicSandWork->otz >> 2], poly);
+        AddPrim(&g_CurrentDb->ot[g_MagicSandWork->otz >> 2], poly);
         g_BattlePrim = poly + 1;
     }
     if (!g_BattlePaused) {

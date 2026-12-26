@@ -26,9 +26,9 @@ void MagicDrawBallGlow(void) {
     depth = BattleSetBillboardMatrix(&effect->pos, scale, effect->depthBias)->t[2];
     if (depth > 0) {
 #ifdef BALL_DARK
-        BattleAddDrawModePrim(&g_cDb->ot[depth >> 4], BLEND_ADD);
+        BattleAddDrawModePrim(&g_CurrentDb->ot[depth >> 4], BLEND_ADD);
 #endif
-        g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicBallGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicBallGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         effect->frame++;

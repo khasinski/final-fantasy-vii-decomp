@@ -38,7 +38,7 @@ extern SVECTOR g_MagicSparkles[SPARKLE_COUNT]; // .pad is the size
     for (i = 0; i < (count); i++) {                                                                                    \
         BattleSetBillboardMatrix(                                                                                      \
             &g_MagicSparkles[sparkle], g_MagicSparkles[sparkle].pad, -(g_MagicSparkles[sparkle].pad >> 3));            \
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_cDb->ot, 12, g_MagicPrimBuffer);                            \
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);                            \
         if (++sparkle >= SPARKLE_COUNT) {                                                                              \
             sparkle = 0;                                                                                               \
         }                                                                                                              \
@@ -87,7 +87,7 @@ void MagicDrawCoin(void) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
         SCRATCH_MODEL->color = 0x80 - (effect->frame - GEM_FADE_FRAME) * 21;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= GEM_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }

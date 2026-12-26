@@ -64,8 +64,8 @@ void MagicDrawGlow(void) {
     }
     depth = BattleSetBillboardMatrix(&effect->pos, size, effect->depth)->t[2];
     if (depth > 0) {
-        BattleAddDrawModePrim(&g_cDb->ot[depth >> 4], BLEND_ADD);
-        g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+        BattleAddDrawModePrim(&g_CurrentDb->ot[depth >> 4], BLEND_ADD);
+        g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         effect->frame++;
@@ -108,7 +108,7 @@ void MagicDrawCircle(void) {
         point.vy += effect->pos.vy;
         point.vz += effect->pos.vz;
         BattleSetBillboardMatrix(&point, 0x900, 0);
-        g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         effect->velocity.vx += 0x50;
@@ -142,7 +142,7 @@ void MagicDrawLightning(void) {
     matrix->t[0] += effect->velocity.vx;
     matrix->t[1] += effect->velocity.vy;
     SetTransMatrix(matrix);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLightning, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLightning, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -188,7 +188,7 @@ void MagicDrawStreak(MagicStreak* streak) {
         prim->y0 = prim->y2 + streak->cornerA.vy;
         prim->x3 = prim->x2 + streak->cornerB.vx;
         prim->y3 = prim->y2 + streak->cornerB.vy;
-        AddPrim(&g_cDb->ot[otz >> 2], prim);
+        AddPrim(&g_CurrentDb->ot[otz >> 2], prim);
         g_MagicPrimBuffer = prim + 1;
     }
     if (!g_BattlePaused) {
@@ -257,11 +257,11 @@ void MagicUpdateStreaks(void) {
     }
     matrix = BattleSetBillboardMatrix(&effect->pos, 0x1000, 0);
     // What is added last is drawn first: the streaks are subtracted, then the mode is set back.
-    BattleAddDrawModePrim(&g_cDb->ot[matrix->t[2] >> 4], BLEND_ADD);
+    BattleAddDrawModePrim(&g_CurrentDb->ot[matrix->t[2] >> 4], BLEND_ADD);
     if (MagicDrawStreaks() == 0) {
         effect->startFrame = EFFECT_DONE;
     }
-    BattleAddDrawModePrim(&g_cDb->ot[matrix->t[2] >> 4], BLEND_SUBTRACT);
+    BattleAddDrawModePrim(&g_CurrentDb->ot[matrix->t[2] >> 4], BLEND_SUBTRACT);
 }
 
 // The course of the attack on one target.

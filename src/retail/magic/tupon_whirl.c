@@ -53,7 +53,7 @@ void MagicDrawTuponWhirl(void) {
     CompMatrix(&g_MagicView, &g_MagicWhirlWork->matrix, &g_MagicWhirlWork->matrix);
     SetRotMatrix(&g_MagicWhirlWork->matrix);
     SetTransMatrix(&g_MagicWhirlWork->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicWhirlModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicWhirlModel, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->velocity.vy += 0x40;

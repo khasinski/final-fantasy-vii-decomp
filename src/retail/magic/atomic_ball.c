@@ -58,15 +58,15 @@ void MagicDrawBlast(void) {
     g_MagicBlast.flags = MODEL_SEMI_TRANS;
     g_MagicBlast.color = g_MagicBlastLevel * 16;
     g_MagicBlast.model = g_MagicBlastModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicBlast.model = g_MagicBlastRingModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicBlast.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     g_MagicBlast.color = 0x1000 - g_MagicBlastLevel * 512;
     g_MagicBlast.model = g_MagicBlastDiscModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, (s16)(effect->frame % 2 * 1024 + 0x1000), 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlastLight, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlastLight, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == BLAST_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -81,7 +81,7 @@ void MagicDrawLightning(void) {
     BattleSetBillboardMatrix(&effect->pos, 0x1800, 0);
     g_MagicLightning.frameIndex = g_MagicLightningOrder[effect->frame];
     g_MagicLightning.frames = g_MagicLightningFrames[effect->kind];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLightning, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLightning, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == LIGHTNING_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -109,7 +109,7 @@ void MagicDrawPillar(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicPillar.color = 128 - effect->frame * 4;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == PILLAR_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -136,13 +136,13 @@ void MagicDrawBall(void) {
     SetTransMatrix(&view);
     g_MagicBallShell.color = (FADE_STEPS - g_MagicBallLevel) << 4;
     g_MagicBallShell.model = g_MagicBallShellModels[g_MagicBallShellOrder[g_MagicBallStep]];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBallShell, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBallShell, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     SetFarColor(0, 0, 0);
     g_MagicBall.color = g_MagicBallLevel * 512;
     g_MagicBall.model = g_MagicBallModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicBall.model = g_MagicBallCoreModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     rotation.vx = 0;
     rotation.vy = rotation.vz = effect->frame * 64;
     RotMatrixYXZ(&rotation, &matrix);
@@ -154,7 +154,7 @@ void MagicDrawBall(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicBall.model = g_MagicBallStarModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->velocity.vy < 0) {
             effect->pos.vy += effect->velocity.vy;
@@ -190,7 +190,7 @@ void MagicDrawFloor(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicFloor.color = g_MagicFloorLevel * 512;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFloor, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFloor, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame >= FLOOR_FRAMES - FADE_STEPS + 1) {
             g_MagicFloorLevel++;

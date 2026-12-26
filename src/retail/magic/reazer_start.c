@@ -100,7 +100,7 @@ void MagicBeginAnimation(void) {
 void MagicSelectReazerPage(void) {
     s32 i;
 
-    g_MagicPrimBuffer = g_dbIndex == 0 ? g_MagicPages[0] : g_MagicPages[1];
+    g_MagicPrimBuffer = g_DbIndex == 0 ? g_MagicPages[0] : g_MagicPages[1];
     if (g_BattleEffectCount < 2) {
         *g_MagicPageTask = EFFECT_DONE;
     }

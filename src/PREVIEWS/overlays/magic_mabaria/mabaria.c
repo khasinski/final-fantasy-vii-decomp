@@ -68,7 +68,7 @@ static void MabariaRenderShell(void) {
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
     g_MabariaModelDesc.color = fade;
-    g_MabariaBufferPtr = BattleModelAddPrims(&g_MabariaModelDesc, g_cDb->ot, 12, g_MabariaBufferPtr);
+    g_MabariaBufferPtr = BattleModelAddPrims(&g_MabariaModelDesc, g_CurrentDb->ot, 12, g_MabariaBufferPtr);
     if (g_BattlePaused == 0) {
         effect->frame++;
         if (effect->frame >= MABARIA_LIFETIME) {

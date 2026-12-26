@@ -31,8 +31,8 @@ void MagicDrawOrb(void) {
     depth = BattleSetBillboardMatrix(&effect->pos, 0x800, 0)->t[2];
     if (depth > 0) {
         // Takes the content of the bucket for its address, a mistake of the original.
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], BLEND_ADD);
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
+        BattleAddDrawModePrim((u_long*)g_CurrentDb->ot[depth >> 4], BLEND_ADD);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         effect->frame += 3;
@@ -48,8 +48,8 @@ void MagicDrawSphere(void) {
 
     if (depth > 0) {
         // The same mistake as in MagicDrawOrb.
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], BLEND_ADD);
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSphere, g_cDb->ot, 12, g_MagicPrimBuffer);
+        BattleAddDrawModePrim((u_long*)g_CurrentDb->ot[depth >> 4], BLEND_ADD);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSphere, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         effect->scale += effect->growth;
@@ -65,7 +65,7 @@ void MagicDrawLightning(void) {
 
     g_MagicLightning.frameIndex = effect->frame % 12;
     BattleSetBillboardMatrix(&effect->pos, 0x1000, -200);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLightning, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLightning, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= SPHERE_FRAMES) {
             effect->startFrame = EFFECT_DONE;

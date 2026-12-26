@@ -15,7 +15,7 @@ void MagicDrawBushinHit(void) {
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     SetFarColor(0, 0, 0);
     g_MagicHitModel.color = effect->fade;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHitModel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHitModel, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 2) {
             effect->scale += 0x2000;
@@ -34,7 +34,7 @@ void MagicDrawBushinDust(void) {
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicDustDesc.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDustDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDustDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->vel.vx;
         effect->pos.vy += effect->vel.vy;
@@ -73,7 +73,7 @@ void MagicDrawImpact(void) {
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicImpact.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicImpact, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicImpact, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame == g_MagicImpactFrameCount) {

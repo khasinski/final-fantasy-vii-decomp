@@ -7,7 +7,7 @@ void MagicDrawBubbles(void) {
 
     g_MagicBubbles.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBubbles, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBubbles, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= 6) {
             effect->startFrame = EFFECT_DONE;

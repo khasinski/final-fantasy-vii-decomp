@@ -30,7 +30,7 @@ void MagicAddFlare(SVECTOR* from, SVECTOR* to, u8 level) {
         // the cast is needed by the compiler
         BattleSetBillboardMatrix(&pos, (s16)part, -(part >> 4));
         g_MagicPrimBuffer =
-            BattleEffectSpriteAdd(&g_MagicFlareSprites[g_MagicFlareParts[i]], g_cDb->ot, 12, g_MagicPrimBuffer);
+            BattleEffectSpriteAdd(&g_MagicFlareSprites[g_MagicFlareParts[i]], g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
 }
 

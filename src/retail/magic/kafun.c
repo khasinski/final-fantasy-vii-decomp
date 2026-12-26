@@ -18,7 +18,7 @@ void MagicDrawMist(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     g_MagicMist.color.r = g_MagicMist.color.g = g_MagicMist.color.b = effect->look * 12;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMist, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMist, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->angle; // 2D drift step
         effect->pos.vy += effect->angle;

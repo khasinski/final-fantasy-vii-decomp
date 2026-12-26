@@ -49,9 +49,9 @@ static inline void* AddScrolledModel(ModelRenderDesc* desc, ModelPrimPtr prim, s
         gte_ldv3(&g_MagicScrollCorners[0], &g_MagicScrollCorners[1], &g_MagicScrollCorners[2]);
         gte_rtpt();
         if (g_MagicScrollCorners[0].vy > 0 || g_MagicScrollCorners[1].vy > 0 || g_MagicScrollCorners[2].vy > 0) {
-            ot = &g_cDb->otShadow;
+            ot = &g_CurrentDb->otShadow;
         } else {
-            ot = &g_cDb->otFront[1];
+            ot = &g_CurrentDb->otFront[1];
         }
         v0 = MODEL_VERTEX(pool, face.ft4[1].v0);
         v1 = MODEL_VERTEX(pool, face.ft4[1].v1);

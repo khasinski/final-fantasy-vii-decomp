@@ -69,7 +69,7 @@ static void RefrecRenderRing(void) {
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
     g_RefrecRingDesc.color = fade;
-    g_RefrecBufferPtr = BattleModelAddPrims(&g_RefrecRingDesc, g_cDb->ot, 12, g_RefrecBufferPtr);
+    g_RefrecBufferPtr = BattleModelAddPrims(&g_RefrecRingDesc, g_CurrentDb->ot, 12, g_RefrecBufferPtr);
     if (g_BattlePaused == 0) {
         effect->frame++;
         if (effect->frame >= RING_LIFETIME) {

@@ -15,7 +15,7 @@ void MagicDrawImpact(void) {
     BattleSetBillboardMatrix(&effect->pos, 0x2400, 0);
     g_MagicBeamImpact.frames = table.anims[effect->type];
     g_MagicBeamImpact.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBeamImpact, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBeamImpact, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= table.anims[effect->type]->frameCount) {
             if (effect->type == 0) {

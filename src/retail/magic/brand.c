@@ -45,7 +45,7 @@ void MagicDrawBolt(void) {
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     g_MagicBolt.frameIndex = effect->startFrame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBolt, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBolt, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -57,7 +57,7 @@ void MagicDrawSpark(void) {
     g_MagicSpark.frames = effect->startFrame == 0 ? &g_MagicSparkA : &g_MagicSparkB;
     g_MagicSpark.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, 0x1800, effect->depth);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy += effect->velocity.vy;
         if (++effect->frame >= g_MagicSparkFrameCount) {
@@ -79,7 +79,7 @@ void MagicDrawRing(void) {
     SetRotMatrix(SCRATCH_MATRIX);
     SetTransMatrix(SCRATCH_MATRIX);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= RING_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -132,7 +132,7 @@ void MagicDrawWave(void) {
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }

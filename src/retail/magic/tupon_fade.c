@@ -27,7 +27,7 @@ void MagicDrawWhiteFade(void) {
     c = (effect->level & 0xFF00) >> 8;
     g_MagicFadeTiles[g_MagicFadeFlip].r0 = g_MagicFadeTiles[g_MagicFadeFlip].g0 = g_MagicFadeTiles[g_MagicFadeFlip].b0 =
         c;
-    AddPrim(&g_cDb->otFront[2], &g_MagicFadeTiles[g_MagicFadeFlip]);
+    AddPrim(&g_CurrentDb->otFront[2], &g_MagicFadeTiles[g_MagicFadeFlip]);
     g_MagicFadeFlip ^= 1;
 }
 

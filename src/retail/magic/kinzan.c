@@ -66,7 +66,7 @@ void MagicDrawCoin(void) {
     g_MagicCoin.frameIndex = effect->picture;
     g_MagicCoin.color.r = g_MagicCoin.color.g = g_MagicCoin.color.b = level << 4;
     g_MagicCoin.color.cd = level == 8 ? PRIM_POLY_FT4 : PRIM_POLY_FT4 | PRIM_TRANS;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCoin, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCoin, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

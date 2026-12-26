@@ -29,7 +29,7 @@ void MagicDrawPuff(void) {
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -128);
     g_MagicPuff.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicPuff, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= (u8)g_MagicPuffFrames.frameCount) {
@@ -89,10 +89,10 @@ void MagicBreakGround(void) {
     if (frame < WHOLE_FRAMES) {
         SetRotMatrix(matrix);
         SetTransMatrix(matrix);
-        g_BattlePrim = BattleModelAddPrims(&g_MagicGround, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = BattleModelAddPrims(&g_MagicGround, g_CurrentDb->ot, 12, g_BattlePrim);
     } else if ((frame -= WHOLE_FRAMES) < 60) {
         SetFarColor(0, 0, 0);
-        g_BattlePrim = MagicAddLandingShards(&g_MagicGround, g_cDb->ot, 12, g_BattlePrim, matrix, g_MagicStones);
+        g_BattlePrim = MagicAddLandingShards(&g_MagicGround, g_CurrentDb->ot, 12, g_BattlePrim, matrix, g_MagicStones);
         SetRotMatrix(matrix);
         SetTransMatrix(matrix);
         g_BattlePrim = BattleModelAddPrims(&g_MagicPit, OT_BACK, 0, g_BattlePrim);

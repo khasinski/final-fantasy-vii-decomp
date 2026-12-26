@@ -138,7 +138,7 @@ void MagicDrawIce(void) {
         ScaleMatrix(&g_MagicIceWork->matrix, &g_MagicIceWork->scale);
         SetRotMatrix(&g_MagicIceWork->matrix);
         SetTransMatrix(&g_MagicIceWork->matrix);
-        g_BattlePrim = MagicAddIce(&g_MagicIce, (u_long**)g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = MagicAddIce(&g_MagicIce, (u_long**)g_CurrentDb->ot, 12, g_BattlePrim);
     } else if ((frame -= ICE_STAND_LENGTH) < ICE_BREAK_LENGTH) {
         progress = (frame << 12) / ICE_BREAK_LENGTH;
         if (frame == 0) {
@@ -157,7 +157,7 @@ void MagicDrawIce(void) {
                         &g_MagicIceWork->parent);
         SetFarColor(0, 0, 0);
         g_MagicIce.color = progress;
-        g_BattlePrim = MagicAddShards(&g_MagicIce, (u_long**)g_cDb->ot, 12, g_BattlePrim,
+        g_BattlePrim = MagicAddShards(&g_MagicIce, (u_long**)g_CurrentDb->ot, 12, g_BattlePrim,
                                       &g_MagicShardMatrices[effect->shard]);
     } else {
         effect->startFrame = EFFECT_DONE;
@@ -205,7 +205,7 @@ void MagicDrawBurst(void) {
     SetRotMatrix(&g_MagicBurstWork->matrix);
     SetTransMatrix(&g_MagicBurstWork->matrix);
     g_MagicBurst.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBurst, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame >= g_MagicBurstFrames[0]) {
             effect->startFrame = EFFECT_DONE;

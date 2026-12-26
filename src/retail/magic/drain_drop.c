@@ -17,7 +17,7 @@ void MagicDrawDrop(void) {
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicDrop.frameIndex = effect->frame % g_MagicDropAnimations[effect->angle]->frameCount;
     g_MagicDrop.frames = g_MagicDropAnimations[effect->angle];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDrop, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDrop, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy += 100;
         if (++effect->frame == DROP_FRAMES) {
@@ -36,7 +36,7 @@ void MagicDrawSwirl(void) {
     pos.vy = effect->pos.vy + effect->height;
     BattleSetBillboardMatrix(&pos, 0x2000, 0);
     g_MagicSwirl.frameIndex = effect->frame % g_MagicSwirlAnimation.frameCount;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSwirl, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSwirl, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->height -= 50;
         effect->angle += 0x80;

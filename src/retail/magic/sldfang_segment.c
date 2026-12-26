@@ -24,7 +24,7 @@ void MagicAddTrailSegment(MagicRibbonWork* work, s32 step, s32 count) {
     PRIM_WORD(prim->r3) = lastColor;
     setPolyG4(prim);
     setSemiTrans(prim, 1);
-    addPrim(&g_cDb->ot[depth], prim);
+    addPrim(&g_CurrentDb->ot[depth], prim);
     prim++;
     g_MagicPrimBuffer = prim;
 }

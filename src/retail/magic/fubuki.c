@@ -65,7 +65,7 @@ void MagicDrawFog(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     g_MagicFog.color.r = g_MagicFog.color.g = g_MagicFog.color.b = g_MagicFogLevel * 16;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFog, g_cDb->otStage, 1, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFog, g_CurrentDb->otStage, 1, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vx += 4;
         effect->pos.vy += 4;
@@ -96,7 +96,7 @@ void MagicAddFlakes(s16 level) {
         tile->r0 = grey * 16;
         tile->g0 = grey * 16;
         tile->b0 = grey * 16;
-        addPrim(&g_cDb->ot[depth], tile);
+        addPrim(&g_CurrentDb->ot[depth], tile);
         g_BattlePrim = tile + 1;
     }
 }
@@ -143,7 +143,7 @@ void MagicDrawCone(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicCone.color = effect->frame * 6;
-    g_BattlePrim = BattleModelAddPrims(&g_MagicCone, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicCone, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame == CONE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -173,7 +173,7 @@ void MagicDrawCrystal(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicCrystal.color = 0x1000 - level * 0x200;
-    g_BattlePrim = BattleModelAddPrims(&g_MagicCrystal, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicCrystal, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vy += 40;
         effect->pos.vx += effect->velocity.vx;

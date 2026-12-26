@@ -78,11 +78,11 @@ void MagicDrawCrystal(void) {
         if (effect->frame < FADE_FRAMES) {
             SCRATCH_MODEL->color = level - (FADE_FRAMES - effect->frame) * 16;
         }
-        g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     } else {
         SHATTER_WORK->model = g_MagicCrystalModel;
         SHATTER_WORK->otLen = 12;
-        SHATTER_WORK->ot = g_cDb->ot;
+        SHATTER_WORK->ot = g_CurrentDb->ot;
         SHATTER_WORK->prim = g_MagicPrimBuffer;
         SHATTER_WORK->emblem = effect->emblem;
         g_MagicPrimBuffer = MagicAddShards(SHATTER_WORK, effect->frame - BREAK_FRAME);
@@ -140,7 +140,7 @@ void MagicDrawLight(void) {
         desc->color = 0x1000;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= LIGHT_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -193,7 +193,7 @@ void MagicDrawCorner(void) {
     } else if (effect->frame >= effect->frames - FADE_FRAMES) {
         desc->color = level - (effect->frame - (effect->frames - FADE_FRAMES)) * 16;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->frames) {
         effect->startFrame = EFFECT_DONE;
     }

@@ -20,7 +20,7 @@ OT_TYPE g_TargetCursorOt[2][4];
 DR_ENV g_BattleWidgetDrEnv;
 TILE g_BattleWidgetClearTiles[2];
 s32 g_BattleEventLog[128];
-DB g_db[2];
+DB g_Db[2];
 
 void BattleMenuNop(void) {}
 
@@ -46,8 +46,8 @@ int BattleFlipDoubleBuffer(void) {
 
     DrawSync(0);
     ret = VSync(g_BattleVsyncMode);
-    g_cDb = (g_cDb == &g_db[0]) ? &g_db[1] : &g_db[0];
-    g_dbIndex ^= 1;
+    g_CurrentDb = (g_CurrentDb == &g_Db[0]) ? &g_Db[1] : &g_Db[0];
+    g_DbIndex ^= 1;
     return ret;
 }
 
@@ -66,16 +66,16 @@ void BattleEndPause(void) {
     g_SavemapBusy = 0;
 }
 
-#define FINISHED_DB (g_dbIndex == 0 ? &g_db[1] : &g_db[0])
+#define FINISHED_DB (g_DbIndex == 0 ? &g_Db[1] : &g_Db[0])
 
 // Joins the ordering tables of the finished frame into one list, back to front.
 static void BattleLinkFrameOts(void) {
-    g_db[g_dbIndex == 0].otBackground[0] = (u_long)&FINISHED_DB->otStage[0] & 0xFFFFFF;
-    g_db[g_dbIndex == 0].otStage[1] = (u_long)&FINISHED_DB->otShadow[0] & 0xFFFFFF;
-    g_db[g_dbIndex == 0].otShadow[1] = (u_long)&FINISHED_DB->ot[LEN(g_db[0].ot) - 1] & 0xFFFFFF;
-    g_db[g_dbIndex == 0].ot[0] = (u_long)&FINISHED_DB->otFront[LEN(g_db[0].otFront) - 1] & 0xFFFFFF;
-    g_db[g_dbIndex == 0].otFront[0] = (u_long)&FINISHED_DB->otBanner[0] & 0xFFFFFF;
-    g_db[g_dbIndex == 0].otBanner[1] = (u_long)&FINISHED_DB->otScreen[0] & 0xFFFFFF;
+    g_Db[g_DbIndex == 0].otBackground[0] = (u_long)&FINISHED_DB->otStage[0] & 0xFFFFFF;
+    g_Db[g_DbIndex == 0].otStage[1] = (u_long)&FINISHED_DB->otShadow[0] & 0xFFFFFF;
+    g_Db[g_DbIndex == 0].otShadow[1] = (u_long)&FINISHED_DB->ot[LEN(g_Db[0].ot) - 1] & 0xFFFFFF;
+    g_Db[g_DbIndex == 0].ot[0] = (u_long)&FINISHED_DB->otFront[LEN(g_Db[0].otFront) - 1] & 0xFFFFFF;
+    g_Db[g_DbIndex == 0].otFront[0] = (u_long)&FINISHED_DB->otBanner[0] & 0xFFFFFF;
+    g_Db[g_DbIndex == 0].otBanner[1] = (u_long)&FINISHED_DB->otScreen[0] & 0xFFFFFF;
 }
 
 // Called on every VSync. When the battle has finished a frame, starts drawing it and shows the one before. The
@@ -84,15 +84,15 @@ s32 BattleMenuVsyncUpdate(void) {
     s32 brk;
 
     g_BattleMenuBufferFlipped = 0;
-    if (g_BattleMenuLastDbIndex != g_dbIndex) {
+    if (g_BattleMenuLastDbIndex != g_DbIndex) {
         g_BattleMenuBufferFlipped = 1;
-        PutDispEnv(&g_cDb->disp);
-        PutDrawEnv(&g_cDb->draw);
+        PutDispEnv(&g_CurrentDb->disp);
+        PutDrawEnv(&g_CurrentDb->draw);
         if (!g_BattleSkipScreenClear) {
-            ClearImage(&g_cDb->draw.clip, g_cDb->draw.r0, g_cDb->draw.g0, g_cDb->draw.b0);
+            ClearImage(&g_CurrentDb->draw.clip, g_CurrentDb->draw.r0, g_CurrentDb->draw.g0, g_CurrentDb->draw.b0);
         }
         BattleLinkFrameOts();
-        DrawOTag(&FINISHED_DB->otBackground[LEN(g_db[0].otBackground) - 1]);
+        DrawOTag(&FINISHED_DB->otBackground[LEN(g_Db[0].otBackground) - 1]);
         g_BattleMenuLimitReadyMask = g_BattleData.limitReadyMask;
         BattleTargetCursorReset();
         g_BattleEventLogCount = 0;
@@ -113,7 +113,7 @@ s32 BattleMenuVsyncUpdate(void) {
     setWH(&g_BattleWidgetClearTiles[g_BattleMenuDbIndex], BATTLE_SCREEN_WIDTH, BATTLE_MENU_HEIGHT);
     setRGB0(&g_BattleWidgetClearTiles[g_BattleMenuDbIndex], 0, 0, 0);
     AddPrim(g_BattleWidgetOt[g_BattleMenuDbIndex], &g_BattleWidgetClearTiles[g_BattleMenuDbIndex]);
-    SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, BATTLE_MENU_Y(g_dbIndex), BATTLE_SCREEN_WIDTH, BATTLE_MENU_HEIGHT);
+    SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, BATTLE_MENU_Y(g_DbIndex), BATTLE_SCREEN_WIDTH, BATTLE_MENU_HEIGHT);
     g_BattleWidgetDrawEnv.isbg = 0;
     g_BattleWidgetDrawEnv.dfe = 1;
     SetDrawEnv(&g_BattleWidgetDrEnv, &g_BattleWidgetDrawEnv);
@@ -126,8 +126,8 @@ s32 BattleMenuVsyncUpdate(void) {
         ContinueDraw(g_BattleWidgetOt[g_BattleMenuDbIndex], brk);
     }
     InputUpdateKeyStates();
-    if (g_BattleMenuLastDbIndex != g_dbIndex) {
-        g_BattleMenuLastDbIndex = g_dbIndex;
+    if (g_BattleMenuLastDbIndex != g_DbIndex) {
+        g_BattleMenuLastDbIndex = g_DbIndex;
         InputUpdateBattleKeyStates();
         g_BattlePaused = g_SavemapBusy;
     }
@@ -153,33 +153,33 @@ void BattleInitDisplay(s32 w, s32 h, s32 screenZ, u8 r, u8 g, u8 b) {
     InitGeom();
     SetGeomOffset(w / 2, h / 2);
     SetGeomScreen(screenZ);
-    SetDefDrawEnv(&g_db[0].draw, 0, 0, BATTLE_SCREEN_WIDTH, 472);
-    g_db[0].draw.isbg = 1;
-    g_db[0].draw.dfe = 1;
-    PutDrawEnv(&g_db[0].draw);
+    SetDefDrawEnv(&g_Db[0].draw, 0, 0, BATTLE_SCREEN_WIDTH, 472);
+    g_Db[0].draw.isbg = 1;
+    g_Db[0].draw.dfe = 1;
+    PutDrawEnv(&g_Db[0].draw);
     VSync(0);
-    SetDefDrawEnv(&g_db[0].draw, 0, 0, w, h - BATTLE_MENU_HEIGHT);
-    SetDefDrawEnv(&g_db[1].draw, 0, 240, w, h - BATTLE_MENU_HEIGHT);
-    SetDefDispEnv(&g_db[0].disp, 0, 240, w, h);
-    SetDefDispEnv(&g_db[1].disp, 0, 0, w, h);
+    SetDefDrawEnv(&g_Db[0].draw, 0, 0, w, h - BATTLE_MENU_HEIGHT);
+    SetDefDrawEnv(&g_Db[1].draw, 0, 240, w, h - BATTLE_MENU_HEIGHT);
+    SetDefDispEnv(&g_Db[0].disp, 0, 240, w, h);
+    SetDefDispEnv(&g_Db[1].disp, 0, 0, w, h);
 #if defined(RETAIL_PAL) || defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) ||               \
     defined(RETAIL_PAL_ES_REV1)
     // the picture has 240 of the 288 lines of a PAL screen
-    g_db[0].disp.screen.y = g_db[1].disp.screen.y = 24;
+    g_Db[0].disp.screen.y = g_Db[1].disp.screen.y = 24;
 #endif
-    g_db[0].draw.clip.y += 8;
-    g_db[0].draw.clip.h -= 8;
-    g_db[1].draw.clip.y += 8;
-    g_db[1].draw.clip.h -= 8;
-    g_db[0].draw.isbg = g_db[1].draw.isbg = 0;
-    g_db[0].draw.dfe = g_db[1].draw.dfe = 0;
-    g_db[0].draw.dtd = g_db[1].draw.dtd = 1;
-    g_db[0].draw.r0 = r;
-    g_db[1].draw.r0 = r;
-    g_db[0].draw.g0 = g;
-    g_db[0].draw.b0 = b;
-    g_db[1].draw.g0 = g;
-    g_db[1].draw.b0 = b;
+    g_Db[0].draw.clip.y += 8;
+    g_Db[0].draw.clip.h -= 8;
+    g_Db[1].draw.clip.y += 8;
+    g_Db[1].draw.clip.h -= 8;
+    g_Db[0].draw.isbg = g_Db[1].draw.isbg = 0;
+    g_Db[0].draw.dfe = g_Db[1].draw.dfe = 0;
+    g_Db[0].draw.dtd = g_Db[1].draw.dtd = 1;
+    g_Db[0].draw.r0 = r;
+    g_Db[1].draw.r0 = r;
+    g_Db[0].draw.g0 = g;
+    g_Db[0].draw.b0 = b;
+    g_Db[1].draw.g0 = g;
+    g_Db[1].draw.b0 = b;
 }
 
 void BattleInitDisplayNoop(void) {}

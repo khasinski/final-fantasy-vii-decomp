@@ -51,7 +51,7 @@ void MagicDrawFist(void) {
     g_MagicFist.flags |= effect->frame != 0 ? MODEL_SEMI_TRANS : 0;
     g_MagicFist.color = effect->frame * 0x300;
     g_MagicFist.model = g_MagicFistModels[effect->hand];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFist, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFist, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == PICTURE_FRAMES) {
             effect->startFrame = EFFECT_DONE;

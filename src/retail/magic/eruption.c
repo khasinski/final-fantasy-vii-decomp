@@ -38,7 +38,7 @@ void MagicDrawEruption(void) {
             g_MagicParticle.color.r = g_MagicParticle.color.g = g_MagicParticle.color.b =
                 0x80 - g_MagicParticles[i].frame * 8;
             BattleSetBillboardMatrix(&g_MagicParticles[i].pos, g_MagicParticles[i].scale, 0);
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicParticle, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicParticle, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         }
     }
     if (!g_BattlePaused) {

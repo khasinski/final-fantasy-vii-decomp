@@ -11,7 +11,7 @@ void MagicDrawSpit(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x3000, 0);
     g_MagicSpit.frameIndex = effect->frame % g_MagicSpitFrameCount;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpit, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpit, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == SPIT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -25,7 +25,7 @@ void MagicDrawWeb(void) {
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicWeb.frameIndex = effect->frame;
     g_MagicWeb.frames = g_MagicWebFrames[effect->kind];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicWeb, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicWeb, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == g_MagicWebFrames[effect->kind]->frameCount) {
             effect->startFrame = EFFECT_DONE;
@@ -64,7 +64,7 @@ void MagicDrawLines(u32 level) {
             otz = RotTransPers(&g_MagicLines[i].to, (long*)&line->x1, &p, &flag);
             if (otz > 0) {
                 line->r0 = line->g0 = line->b0 = level >> 1;
-                AddPrim(&g_cDb->ot[otz >> 2], line);
+                AddPrim(&g_CurrentDb->ot[otz >> 2], line);
                 g_MagicPrimBuffer = line + 1;
             }
         }

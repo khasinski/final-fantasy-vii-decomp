@@ -34,7 +34,7 @@ void MagicDrawBand(void) {
         setcode(prim, PRIM_POLY_FT4 | PRIM_TRANS);
         start += 1 << 16;
         end += 1 << 16;
-        addPrim(&g_cDb->ot[4], prim);
+        addPrim(&g_CurrentDb->ot[4], prim);
         prim++;
     }
     g_MagicPrimBuffer = prim;

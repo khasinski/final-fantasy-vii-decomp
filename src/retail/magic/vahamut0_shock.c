@@ -32,7 +32,7 @@ void MagicDrawShock(void) {
     SetRotMatrix(&g_MagicShockWork->matrix);
     SetTransMatrix(&g_MagicShockWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicShockModel, &g_cDb->ot[0xFF9], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicShockModel, &g_CurrentDb->ot[0xFF9], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -53,9 +53,9 @@ void MagicDrawDarkDisc(void) {
     SetRotMatrix(&g_MagicDarkDiscWork->matrix);
     SetTransMatrix(&g_MagicDarkDiscWork->matrix);
     SetFarColor(0, 0, 0);
-    BattleAddDrawModePrim(&g_cDb->ot[0xFFA], BLEND_ADD);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicDarkDiscModel, &g_cDb->ot[0xFFA], 0, g_BattlePrim);
-    BattleAddDrawModePrim(&g_cDb->ot[0xFFA], BLEND_SUBTRACT);
+    BattleAddDrawModePrim(&g_CurrentDb->ot[0xFFA], BLEND_ADD);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicDarkDiscModel, &g_CurrentDb->ot[0xFFA], 0, g_BattlePrim);
+    BattleAddDrawModePrim(&g_CurrentDb->ot[0xFFA], BLEND_SUBTRACT);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= 40) {

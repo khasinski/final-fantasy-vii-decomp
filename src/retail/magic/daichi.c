@@ -63,7 +63,7 @@ void MagicDrawSparkle(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x1000, 0);
     g_MagicSparkle.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSparkle, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSparkle, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= (u8)g_MagicSparkles.frameCount) {
@@ -126,7 +126,7 @@ void MagicDrawRibbon(MagicRibbon* ribbon, s32 level) {
             }
             poly->clut = PALETTE(1);
             poly->tpage = RIBBON_TPAGE;
-            AddPrim(&g_cDb->ot[g_MagicRibbonWork->otz >> 2], poly);
+            AddPrim(&g_CurrentDb->ot[g_MagicRibbonWork->otz >> 2], poly);
             poly++;
         }
         index = next;

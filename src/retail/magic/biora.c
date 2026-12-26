@@ -41,7 +41,7 @@ void MagicDrawBlob(void) {
     SetRotMatrix(&g_MagicBlobMatrix);
     SetTransMatrix(&g_MagicBlobMatrix);
     g_MagicBlob.model = g_MagicBlobModels[effect->startFrame];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlob, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlob, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }

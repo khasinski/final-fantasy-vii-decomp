@@ -29,7 +29,7 @@ void MagicDrawSpike(void) {
     SetRotMatrix(&transform);
     SetTransMatrix(&transform);
     g_MagicSpike.color.r = g_MagicSpike.color.g = g_MagicSpike.color.b = 0x80 - effect->frame * 16;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSpike, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSpike, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

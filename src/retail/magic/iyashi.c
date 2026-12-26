@@ -107,7 +107,7 @@ void MagicDrawGlow(void) {
         }
     }
     BattleSetBillboardMatrix(&effect->pos, scale, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -119,7 +119,7 @@ void MagicDrawSparkle(void) {
     g_MagicSparkle.frames = effect->frames;
     g_MagicSparkle.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSparkle, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSparkle, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= effect->frames->frameCount) {
             effect->startFrame = EFFECT_DONE;
@@ -165,7 +165,7 @@ void MagicDrawShine(void) {
 
     g_MagicShine.u = effect->frame * 32 + 128;
     BattleSetBillboardMatrix(&effect->pos, 0x1000, -128);
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicShine, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicShine, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= SHINE_LIFETIME) {
             effect->startFrame = EFFECT_DONE;
@@ -223,7 +223,7 @@ void MagicDrawRibbon(MagicRibbon* ribbon) {
             color += 0x101010;
             prim->tag = PRIM_LENGTH(8);
             PRIM_WORD(prim->r2) = PRIM_WORD(prim->r3) = color;
-            AddPrim(&g_cDb->ot[otz >> 2], prim);
+            AddPrim(&g_CurrentDb->ot[otz >> 2], prim);
             g_MagicPrimBuffer = prim + 1;
         }
     }

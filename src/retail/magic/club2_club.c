@@ -15,7 +15,7 @@ void MagicDrawRock(void) {
     rotation.vz = effect->roll;
     PLACE_MODEL(rotation, matrix, scale, effect->pos, effect->size);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicRockModels[effect->velocity.pad], 0, 128, BLEND_ADD, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->pos.pad + 4 || effect->pos.vy >= -120) {
         ring = &CLUB_EFFECTS[BattleEffectRegister(MagicDrawRing)];
         ring->pos = effect->pos;

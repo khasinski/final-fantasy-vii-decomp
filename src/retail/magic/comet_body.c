@@ -36,17 +36,17 @@ void MagicDrawComet(void) {
     CompMatrix(&g_BattleWorldView.m, &WORK->world, &WORK->view);
     SetRotMatrix(&WORK->view);
     SetTransMatrix(&WORK->view);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCometTail, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCometTail, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     RotMatrixYXZ(&g_MagicCometRotation, &WORK->rock);
     CompMatrix(&WORK->view, &WORK->rock, &WORK->rock);
     SetRotMatrix(&WORK->rock);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCometCore, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCometCore, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicCometShadowMatrix.t[0] = effect->pos.vx;
     g_MagicCometShadowMatrix.t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &g_MagicCometShadowMatrix, &WORK->view);
     SetRotMatrix(&WORK->view);
     SetTransMatrix(&WORK->view);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCometShadow, g_cDb->otShadow, 1, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCometShadow, g_CurrentDb->otShadow, 1, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         SetRotMatrix(&WORK->world);
         SetTransMatrix(&WORK->world);

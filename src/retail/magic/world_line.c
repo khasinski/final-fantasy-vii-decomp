@@ -17,7 +17,7 @@ void MagicAddLine(SVECTOR* from, SVECTOR* to, s32 color) {
     PRIM_WORD(prim->r1) = color;
     setLineG2(prim);
     setSemiTrans(prim, 1);
-    addPrim(&g_cDb->ot[depth >> 2], prim);
+    addPrim(&g_CurrentDb->ot[depth >> 2], prim);
     prim++;
     g_MagicPrimBuffer = prim;
 }

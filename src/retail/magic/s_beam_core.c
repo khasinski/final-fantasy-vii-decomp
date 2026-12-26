@@ -42,10 +42,10 @@ void MagicDrawBeamCore(void) {
     SetFarColor(0, 0, 0);
 
     g_MagicCoreModel.model = g_MagicCoreMesh0;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCoreModel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCoreModel, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
 
     g_MagicCoreModel.model = g_MagicCoreMesh1;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCoreModel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCoreModel, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
 
     RotMatrixYXZ(&g_MagicCoreRot, mat);
     scale->vx = scale->vy = scale->vz = scale->vx * 2;
@@ -54,7 +54,7 @@ void MagicDrawBeamCore(void) {
     SetRotMatrix(out);
 
     g_MagicCoreModel.model = g_MagicCoreMesh2;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCoreModel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCoreModel, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
 
     if (!g_BattlePaused) {
         effect->frame++;

@@ -14,7 +14,7 @@ void MagicDrawSplash(void) {
 
     MagicSetSpriteMatrix(&effect->pos, effect->scale, -(effect->scale * 16) >> 9);
     g_MagicSplash.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSplash, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSplash, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame >= (u8)g_MagicSplashFrames.frameCount) {
             effect->startFrame = EFFECT_DONE;
@@ -46,7 +46,7 @@ void MagicDrawLightning(void) {
     if (g_MagicFlashLevel != 0) {
         g_MagicFlashTiles[g_MagicFlashBuffer].r0 = g_MagicFlashTiles[g_MagicFlashBuffer].g0 =
             g_MagicFlashTiles[g_MagicFlashBuffer].b0 = g_MagicFlashLevel >> 8;
-        AddPrim(&g_cDb->otFront[1], &g_MagicFlashTiles[g_MagicFlashBuffer]);
+        AddPrim(&g_CurrentDb->otFront[1], &g_MagicFlashTiles[g_MagicFlashBuffer]);
         g_MagicFlashBuffer ^= 1;
         g_MagicFlashLevel -= 0x8000;
         if (g_MagicFlashLevel < 0) {

@@ -45,7 +45,7 @@ void MagicDrawRock(void) {
     SetTransMatrix(&view);
     g_MagicRock.color = 0x80 - effect->frame * 8;
     g_MagicRock.model = g_MagicRockModels[effect->shape];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRock, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRock, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy -= 100;
         effect->angle += 0x100;
@@ -62,7 +62,7 @@ void MagicDrawStone(void) {
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicStone.frameIndex = effect->shape;
     g_MagicStone.color.r = g_MagicStone.color.g = g_MagicStone.color.b = 0x80 - effect->frame * 8;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStone, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStone, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy -= 300;
         if (++effect->frame == DEBRIS_FRAMES) {
@@ -99,7 +99,7 @@ void MagicDrawWave(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicWave.color = 0x80 - effect->frame * 6;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
 
     rotation.vz = rotation.vy = 0;
     rotation.vx = 0x400;
@@ -113,7 +113,7 @@ void MagicDrawWave(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicWaveShadow.color.r = g_MagicWaveShadow.color.g = g_MagicWaveShadow.color.b = 0x80 - effect->frame * 6;
-    WAVE_SHADOW_BUFFER = BattleSpriteAnimAdd(&g_MagicWaveShadow, g_cDb->ot, 12, WAVE_SHADOW_BUFFER);
+    WAVE_SHADOW_BUFFER = BattleSpriteAnimAdd(&g_MagicWaveShadow, g_CurrentDb->ot, 12, WAVE_SHADOW_BUFFER);
     if (!g_BattlePaused) {
         radius = effect->frame * WAVE_SPEED;
 #ifdef HEAT_WAVE_BLUE

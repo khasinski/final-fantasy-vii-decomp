@@ -24,7 +24,7 @@ void MagicDrawPuff(void) {
     SetRotMatrix(&g_MagicScreenMatrix);
     SetTransMatrix(&g_MagicScreenMatrix);
     g_MagicPuff.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, &g_cDb->otFront[1], 0, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, &g_CurrentDb->otFront[1], 0, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= (u8)g_MagicPuffFrames.frameCount) {
             effect->startFrame = EFFECT_DONE;

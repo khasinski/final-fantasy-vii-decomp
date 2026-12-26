@@ -68,11 +68,11 @@ void MagicUpdateMorph(void) {
     CompMatrix(&g_MagicView, &g_MagicUpperCloudsMatrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicUpperClouds, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicUpperClouds, g_CurrentDb->ot, 12, g_BattlePrim);
     CompMatrix(&g_MagicView, &g_MagicLowerCloudsMatrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicLowerClouds, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicLowerClouds, g_CurrentDb->ot, 12, g_BattlePrim);
     g_MagicSkyColor.cd = PRIM_TILE;
     PRIM_WORD(g_MagicSky[g_MagicSkyIndex].r0) = PRIM_WORD(g_MagicSkyColor);
     AddPrim(OT_BACK, &g_MagicSky[g_MagicSkyIndex]);

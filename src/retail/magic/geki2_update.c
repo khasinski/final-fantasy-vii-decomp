@@ -27,7 +27,7 @@ void MagicDrawStone(void) {
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicStone.frameIndex = effect->kind;
     g_MagicStone.color.r = g_MagicStone.color.g = g_MagicStone.color.b = (rcos(effect->frame << 6) * 128) >> 12;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicStone, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicStone, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vy -= 300;
         if (++effect->frame == 16) {
@@ -52,7 +52,7 @@ void MagicDrawShock(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicShock.color = (rcos(effect->frame * 68) * 128) >> 12;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShock, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShock, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 15) {
             effect->startFrame = EFFECT_DONE;

@@ -36,11 +36,11 @@ void MagicDrawTriangle(void) {
         SetFarColor(0, 0, 0);
         g_MagicTriangle.color = g_MagicTriangleLevel;
         g_MagicTriangle.model = g_MagicTriangleModels[effect->frame % 6];
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTriangle, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTriangle, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         g_MagicTriangleShade.color = 0x1000 - (g_MagicTriangleLevel << 5);
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTriangleShade, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTriangleShade, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         g_MagicCorner.color = 0x1000 - (g_MagicTriangleLevel << 5);
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCorner, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCorner, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         angles.vx = effect->angle;
         angles.vy = effect->angle + 0x800;
         angles.vz = 0;
@@ -59,7 +59,7 @@ void MagicDrawTriangle(void) {
             SetRotMatrix(&world);
             SetTransMatrix(&world);
             g_MagicCorner.color = 0x1000 - (g_MagicTriangleLevel << 5);
-            g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCorner, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCorner, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         }
     }
     if (!g_BattlePaused) {

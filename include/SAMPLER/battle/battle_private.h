@@ -667,7 +667,7 @@ extern u8 g_BattleLoadStep;   // which file is read: enemy 1 to 3, later the thr
 
 extern s32 g_TargetCursorSavedX;
 extern s32 g_TargetCursorSavedY;
-extern DB g_db[2];
+extern DB g_Db[2];
 
 typedef struct {
     s16 parent;
@@ -1025,7 +1025,7 @@ extern BattleItemEntry g_BattleItemList[MAX_INVENTORY_COUNT];
 
 // battle_menu.c
 extern ActiveCharacterData g_ActiveCharacters[3];
-extern volatile s32 g_dbIndex;
+extern volatile s32 g_DbIndex;
 
 // battle_anim.c
 extern s16 g_BattleCurrentTargetMask;

@@ -20,7 +20,7 @@ void MagicDrawBushinRayA(void) {
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRayModelA, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRayModelA, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == RAY_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -47,7 +47,7 @@ void MagicDrawBushinRayB(void) {
     SetTransMatrix(&mat);
     SetFarColor(0, 0, 0);
     g_MagicRayModelB.color = 0x1000 - ((rsin(effect->frame << 8) * 0x1000) >> 12);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRayModelB, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRayModelB, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->duration += 0x60;
         if (++effect->frame == RAY_FRAMES) {

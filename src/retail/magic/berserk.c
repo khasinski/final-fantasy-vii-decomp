@@ -46,7 +46,7 @@ void MagicDrawFlame(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFlame, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFlame, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= FLAME_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -67,7 +67,7 @@ void MagicDrawCracks(void) {
             0x80 - ((effect->frame - FADE_FRAME) << 7) / (CRACKS_FRAMES - FADE_FRAME);
     }
     BattleSetBillboardMatrix(&effect->pos, 0x2500, effect->depth);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= CRACKS_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -82,7 +82,7 @@ void MagicDrawSteam(void) {
 
     sprite.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, 0x1500, 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

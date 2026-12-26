@@ -46,10 +46,10 @@ void MagicDrawCrater(void) {
     SetRotMatrix(view);
     SetTransMatrix(view);
     g_MagicCrater.model = g_MagicCraterDomeModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCrater, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCrater, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicCrater.model = g_MagicCraterBlastModel;
     g_MagicCrater.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCrater, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCrater, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }

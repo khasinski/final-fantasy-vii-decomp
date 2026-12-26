@@ -47,7 +47,7 @@ void MagicDrawDisc(void) {
         angle = (i + 1) * 0x1000 / DISC_SIDES;
         prim->x2 = effect->pos.vx + (radius * rsin(angle) >> 12);
         prim->y2 = effect->pos.vy + (radius * rcos(angle) >> 12);
-        AddPrim(&g_cDb->otFront[1], prim++);
+        AddPrim(&g_CurrentDb->otFront[1], prim++);
     }
     g_MagicPrimBuffer = prim;
     if (!g_BattlePaused) {

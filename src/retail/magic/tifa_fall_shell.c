@@ -40,7 +40,7 @@ void MagicDrawFallShell(void) {
     SetTransMatrix(&mat);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicFallShellModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD,
                    (effect->frame & 1) * CLUT_ROW);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;
     }

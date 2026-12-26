@@ -26,11 +26,11 @@ void MagicCopyScreen(s32 otz) {
     prim[2].code[1] = GP0_COPY;
     prim[3].code[1] = GP0_COPY;
 
-    dispX = g_cDb->disp.disp.x;
+    dispX = g_CurrentDb->disp.disp.x;
     prim[0].fromX = dispX;
     prim[1].fromX = prim[2].fromX = prim[3].fromX = dispX + 240;
 
-    dispY = g_cDb->disp.disp.y;
+    dispY = g_CurrentDb->disp.disp.y;
     prim[0].to.w = 240;
     prim[1].to.w = prim[2].to.w = prim[3].to.w = 80;
     prim[1].fromY = dispY;
@@ -50,10 +50,10 @@ void MagicCopyScreen(s32 otz) {
     prim[1].to.y = prim[2].to.y = prim[3].to.y = 168;
     prim[0].to.y = 0;
 
-    addPrim(&g_cDb->ot[otz], &prim[0]);
-    addPrim(&g_cDb->ot[otz], &prim[1]);
-    addPrim(&g_cDb->ot[otz], &prim[2]);
-    addPrim(&g_cDb->ot[otz], &prim[3]);
+    addPrim(&g_CurrentDb->ot[otz], &prim[0]);
+    addPrim(&g_CurrentDb->ot[otz], &prim[1]);
+    addPrim(&g_CurrentDb->ot[otz], &prim[2]);
+    addPrim(&g_CurrentDb->ot[otz], &prim[3]);
     g_MagicPrimBuffer = &prim[4];
 }
 
@@ -171,7 +171,7 @@ void MagicAddPieces(MagicSceneWork* work) {
                 gte_stsxy(&poly->x3);
                 setlen(poly, 9);
                 setcode(poly, PRIM_POLY_FT4);
-                addPrim(&g_cDb->ot[4], poly);
+                addPrim(&g_CurrentDb->ot[4], poly);
                 poly++;
             }
         }

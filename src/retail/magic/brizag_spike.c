@@ -45,7 +45,7 @@ void MagicDrawSpike(void) {
 
     PLACE_SPIKE();
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicSpikeModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -72,7 +72,7 @@ void MagicDrawFadingSpike(void) {
     if (effect->frame >= effect->duration) {
         SCRATCH_MODEL->color = level - (effect->frame - effect->duration) * 21;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration + SPIKE_FADE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }

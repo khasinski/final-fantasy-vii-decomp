@@ -53,11 +53,11 @@ void MagicDrawShell(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicShell.model = g_MagicShellInner;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShell, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShell, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicShell.model = g_MagicShellOuter;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShell, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShell, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicShell.model = g_MagicShellCore;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShell, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShell, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         frame = effect->frame;
         MORPH_MODEL(g_MagicShellInner, g_MagicInnerFrom, g_MagicInnerTo);

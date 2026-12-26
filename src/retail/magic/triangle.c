@@ -11,7 +11,7 @@ void MagicDrawBurst(void) {
     g_MagicBurst.frameIndex = effect->frame;
     g_MagicBurst.color.r = g_MagicBurst.color.g = g_MagicBurst.color.b = effect->type == BURST_SPARKS ? 0x40 : 0x60;
     g_MagicBurst.frames = g_MagicBurstAnims[effect->type];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame == g_MagicBurstAnims[effect->type]->frameCount) {

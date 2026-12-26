@@ -146,7 +146,7 @@ void MagicDrawShards(void) {
     for (i = 0; i < actor->numBones; i++) {
         g_MagicActorDesc.model = actor->boneModels[i];
         if (g_MagicActorDesc.model != NULL) {
-            g_BattlePrim = MagicAddShardPrims(&g_MagicActorDesc, g_cDb->ot, 12, g_BattlePrim, &shards, &places, &fades);
+            g_BattlePrim = MagicAddShardPrims(&g_MagicActorDesc, g_CurrentDb->ot, 12, g_BattlePrim, &shards, &places, &fades);
         }
     }
     if (!g_BattlePaused) {

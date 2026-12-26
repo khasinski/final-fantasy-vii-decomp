@@ -41,7 +41,7 @@ void MagicDrawPuff(void) {
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, effect->depth);
     g_MagicPuff.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= g_MagicPuffFrameCount) {
             effect->startFrame = EFFECT_DONE;
@@ -74,7 +74,7 @@ void MagicDrawDebris(void) {
 
     MagicSetTurnedMatrix(&effect->pos, effect->scale, effect->angle);
     g_MagicDebris.frameIndex = effect->picture;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDebris, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDebris, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->angle += 0x80;
         effect->velocity.vy += 32;
@@ -112,7 +112,7 @@ void MagicDrawNeedle(void) {
         desc.color = (NEEDLE_FRAMES - effect->frame) << 4;
         desc.flags = MODEL_SEMI_TRANS;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(&desc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&desc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame == FLIGHT_FRAMES) {
             // Original bug: MagicRandomOffset overwrites this velocity.

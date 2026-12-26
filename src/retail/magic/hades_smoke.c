@@ -37,7 +37,7 @@ void MagicUpdateSmoke(void) {
             CompMatrix(&g_MagicCauldronWorldMat, &g_MagicSmokeMat, &screen);
             SetRotMatrix(&g_MagicSmokeMat);
             SetTransMatrix(&screen);
-            g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDesc, g_cDb->ot, 12, g_BattlePrim);
+            g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDesc, g_CurrentDb->ot, 12, g_BattlePrim);
             if (!g_BattlePaused) {
                 p->x += p->vx;
                 p->y += p->vy;
@@ -159,7 +159,7 @@ void MagicDrawBurst(void) {
     if (slot->frame >= BURST_FADE) {
         desc->color -= (slot->frame - BURST_FADE) * 21;
     }
-    g_BattlePrim = BattleModelAddPrims(desc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_BattlePrim);
     if (slot->frame >= BURST_LAST_FRAME) {
         slot->startFrame = EFFECT_DONE;
     }

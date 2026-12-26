@@ -88,13 +88,13 @@ void FIRE_UPDATE(void) {
     view.t[1] = (direction.vy * value >> 12) + mat.t[1];
     view.t[2] = (direction.vz * value >> 12) + mat.t[2];
     SetTransMatrix(&view);
-    g_BattlePrim = BattleSpriteAnimAdd(&FIRE_SPRITE, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&FIRE_SPRITE, g_CurrentDb->ot, 12, g_BattlePrim);
     FIRE_SPRITE.frameIndex = (FIRE_SPRITE.frameIndex + FIRE_CYCLE / 2) % FIRE_CYCLE;
     rot.vy = slot->sideB * 2048;
     RotMatrixYXZ(&rot, &mat);
     ScaleMatrix(&mat, &scale);
     SetRotMatrix(&mat);
-    g_BattlePrim = BattleSpriteAnimAdd(&FIRE_SPRITE, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&FIRE_SPRITE, g_CurrentDb->ot, 12, g_BattlePrim);
 
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicGlowModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS,
                    0x1000 - (level << FIRE_GLOW_SHIFT), 0, 0);
@@ -126,7 +126,7 @@ void FIRE_UPDATE(void) {
     view.t[1] += FIRE_GLOW_Y;
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_BattlePrim);
     if (g_MagicFinished < 0) {
         slot->startFrame = EFFECT_DONE;
     }

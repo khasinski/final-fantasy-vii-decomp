@@ -31,7 +31,7 @@ void MagicAddTube(MagicTubeWork* work, s32 step, s32 steps, s32 reverse) {
         PRIM_WORD(poly->r3) = far;
         setlen(poly, 8);
         poly->code = PRIM_POLY_G4 | PRIM_TRANS;
-        addPrim(&g_cDb->ot[otz], poly);
+        addPrim(&g_CurrentDb->ot[otz], poly);
         poly++;
     }
     g_MagicPrimBuffer = poly;
@@ -91,7 +91,7 @@ void MagicDrawTubeEnd(MagicTubeWork* work, s16 radius) {
     PRIM_WORD(poly->r3) = 0x686868;
     setlen(poly, 8);
     poly->code = PRIM_POLY_G4 | PRIM_TRANS;
-    addPrim(&g_cDb->ot[work->otz >> 2], poly);
+    addPrim(&g_CurrentDb->ot[work->otz >> 2], poly);
     poly++;
     g_MagicPrimBuffer = poly;
 }

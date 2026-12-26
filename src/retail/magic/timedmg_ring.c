@@ -63,7 +63,7 @@ void MagicDrawClockRing(void) {
         view->t[2] = rotation->t[2];
         SetRotMatrix(&g_MagicRingMat);
         SetTransMatrix(view);
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicRingDesc, &g_cDb->otFront[2], 0, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicRingDesc, &g_CurrentDb->otFront[2], 0, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         if (effect->frame < CLOCK_OPEN_FRAMES + CLOCK_RUN_FRAMES) {

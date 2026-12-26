@@ -29,7 +29,7 @@ void MagicDrawPuff(void) {
     BattleSetBillboardMatrix(&effect->pos, effect->kind == PUFF_SPARK ? 0x4000 : 0x5000, 0);
     g_MagicPuff.frameIndex = effect->frame;
     g_MagicPuff.frames = g_MagicPuffFrames[effect->kind];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->kind == PUFF_SPARK) {
             effect->pos.vx += effect->velocity.vx;
@@ -58,7 +58,7 @@ void MagicDrawRing(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicRing.color = effect->frame * 6;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == RING_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -88,7 +88,7 @@ void MagicDrawCore(void) {
     g_MagicCore.color = 0x1000 - g_MagicCoreLevel * 512;
     g_MagicCore.model = g_MagicCoreModel;
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCore, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCore, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     rotation.vx = effect->frame << 8;
     rotation.vy = effect->frame << 9;
     rotation.vz = 0;
@@ -102,11 +102,11 @@ void MagicDrawCore(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicCore.model = g_MagicCoreGlowModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCore, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCore, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicCoreLight.color.r = g_MagicCoreLight.color.g = g_MagicCoreLight.color.b = g_MagicCoreLevel * 16;
     g_MagicCoreLight.frameIndex = effect->frame % 2;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCoreLight, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCoreLight, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 9) {
             g_MagicCoreLevel++;
@@ -134,10 +134,10 @@ void MagicDrawHit(void) {
         BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
         SetFarColor(0, 0, 0);
         g_MagicHit.model = g_MagicHitModel;
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHit, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHit, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         // the original draws the same model again
         g_MagicHit.model = g_MagicHitModel;
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHit, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHit, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (effect->frame == 3) {
         g_BattlePrim = BattleAddScreenFlash(128, 128, 128);
@@ -166,7 +166,7 @@ void MagicDrawSmoke(void) {
         SetTransMatrix(&view);
         SetFarColor(0, 0, 0);
         g_MagicSmoke.color = effect->frame * 400;
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSmoke, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         if (++effect->frame == SMOKE_FRAMES) {

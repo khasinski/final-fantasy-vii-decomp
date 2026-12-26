@@ -14,7 +14,7 @@ void MagicDrawDrop(void) {
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicDrop.color.r = g_MagicDrop.color.g = g_MagicDrop.color.b =
         effect->frame >= 22 ? (30 - effect->frame) << 4 : 128;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDrop, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDrop, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
@@ -51,7 +51,7 @@ void MagicDrawDisc(void) {
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
     g_MagicDisc.color = effect->frame * 64;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicDisc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicDisc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 35) {
             for (i = 0; i < 2; i++) {
@@ -79,12 +79,12 @@ void MagicDrawOrb(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicOrb.frameIndex = effect->picture;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     pos.vx = effect->pos.vx + ((rcos(effect->angle) * effect->radius) >> 12);
     pos.vy = effect->pos.vy + ((rsin(effect->angle) * effect->radius) >> 12);
     pos.vz = effect->pos.vz;
     BattleSetBillboardMatrix(&pos, effect->scale, 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrbitDrop, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrbitDrop, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

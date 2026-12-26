@@ -44,7 +44,7 @@ void MagicDrawClockDial(void) {
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicClockDialModel, MODEL_NO_CULL | MODEL_SEMI_TRANS, 128, BLEND_ADD, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= CLOCK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }

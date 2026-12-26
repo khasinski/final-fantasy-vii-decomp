@@ -44,7 +44,7 @@ void MagicDrawGirl(void) {
         g_MagicPicture.quads[i].translucent = (g_MagicPicture.quads[i].translucent & ~1) | translucent;
     }
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGirl, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGirl, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= GIRL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -107,7 +107,7 @@ void MagicDrawFlyingHeart(void) {
     CompMatrix(&base, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlyingHeart, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlyingHeart, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (trail->count >= 2) {
         n = trail->count - 1;
         i = trail->previous;
@@ -130,7 +130,7 @@ void MagicDrawFlyingHeart(void) {
             i--;
             level = level / 3 * 2;
             g_MagicFlyingHeart.color.r = g_MagicFlyingHeart.color.g = g_MagicFlyingHeart.color.b = level;
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlyingHeart, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlyingHeart, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         }
     }
     if (effect->frame >= 20) {
@@ -162,7 +162,7 @@ void MagicDrawHeart(void) {
     }
     g_MagicHeart.color.r = g_MagicHeart.color.g = g_MagicHeart.color.b = level;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHeart, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHeart, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 12) {
         effect->startFrame = EFFECT_DONE;
     }

@@ -24,7 +24,7 @@ extern MagicIceEffect g_BattleEffectSlots[];
 
 #define DRAW_WHOLE_ICE(level)                                                                                          \
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicIce, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, level, BLEND_ADD, 0);                \
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer)
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer)
 
 // Comes apart from the top down: the pieces rise and fade.
 void MagicDrawRisingIce(void) {
@@ -51,7 +51,7 @@ void MagicDrawRisingIce(void) {
         ICE_WORK->model = g_MagicIce;
         ICE_WORK->otLen = 12;
         ICE_WORK->age = 3;
-        ICE_WORK->ot = g_cDb->ot;
+        ICE_WORK->ot = g_CurrentDb->ot;
         ICE_WORK->prim = g_MagicPrimBuffer;
         ICE_WORK->view = g_BattleWorldView.m;
         ICE_WORK->scale.vx = ICE_WORK->scale.vy = ICE_WORK->scale.vz = effect->scale;
@@ -103,7 +103,7 @@ void MagicDrawBurstingIce(void) {
     } else {
         ICE_WORK->model = g_MagicIce;
         ICE_WORK->otLen = 12;
-        ICE_WORK->ot = g_cDb->ot;
+        ICE_WORK->ot = g_CurrentDb->ot;
         ICE_WORK->prim = g_MagicPrimBuffer;
         ICE_WORK->view = g_BattleWorldView.m;
         ICE_WORK->scale.vx = ICE_WORK->scale.vy = ICE_WORK->scale.vz = effect->scale;

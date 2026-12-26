@@ -15,7 +15,7 @@ void MagicWaitScenePart(void) {
 
 // MagicSelectPage, but it ends with the scene and not as the last effect.
 void MagicSelectSatanPage(void) {
-    g_MagicPrimBuffer = (g_dbIndex == 0) ? g_MagicPages[0] : g_MagicPages[1];
+    g_MagicPrimBuffer = (g_DbIndex == 0) ? g_MagicPages[0] : g_MagicPages[1];
     if (g_MagicFlags & SCENE_DONE) {
         *g_MagicPageTask = EFFECT_DONE;
     }

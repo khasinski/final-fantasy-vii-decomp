@@ -38,7 +38,7 @@ void MagicDrawBoltSphere(void) {
     CompMatrix(&g_BattleWorldView.m, &m, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBoltSphere, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBoltSphere, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->rotation.vx += SPHERE_SPIN;
         effect->rotation.vy += SPHERE_SPIN;

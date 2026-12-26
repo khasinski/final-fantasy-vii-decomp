@@ -70,7 +70,7 @@ void MagicDrawBurst(void) {
     SetRotMatrix(&g_MagicBurstWork->matrix);
     SetTransMatrix(&g_MagicBurstWork->matrix);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->rotation.vz += 32;
@@ -108,7 +108,7 @@ void MagicDrawRing(void) {
     SetRotMatrix(&g_MagicRingWork->matrix);
     SetTransMatrix(&g_MagicRingWork->matrix);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -153,7 +153,7 @@ void MagicDrawFlame(void) {
     SetRotMatrix(&g_MagicFlameWork->matrix);
     SetTransMatrix(&g_MagicFlameWork->matrix);
     g_MagicFlame.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlame, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlame, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= (u8)g_MagicFlameFrames.frameCount) {
             effect->startFrame = EFFECT_DONE;
@@ -227,7 +227,7 @@ void MagicUpdateThrown(void) {
     CompMatrix(&g_BattleWorldView.m, &g_MagicShadowMatrix, &g_MagicThrownWork->matrix);
     SetRotMatrix(&g_MagicThrownWork->matrix);
     SetTransMatrix(&g_MagicThrownWork->matrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShadow, g_cDb->otShadow, 0, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShadow, g_CurrentDb->otShadow, 0, g_MagicPrimBuffer);
 }
 
 // Starts the parts of the blow, and throws the target away if it is dead.

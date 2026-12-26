@@ -52,7 +52,7 @@ void MagicDrawPuffs(void) {
             g_MagicPuffs[index].vz += (speed * direction.vz) >> 12;
         }
         BattleSetBillboardMatrix(&g_MagicPuffs[index], g_MagicPuffs[index].pad, -(g_MagicPuffs[index].pad >> 3));
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         index++;
         if (index >= PUFF_COUNT) {
             index = 0;

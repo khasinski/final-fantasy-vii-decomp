@@ -146,7 +146,7 @@ void MagicDrawGround(void) {
         SetRotMatrix(&g_MagicGroundWork->matrix);
         SetTransMatrix(&g_MagicGroundWork->matrix);
         SetFarColor(g_BattleStageTint.color.r, g_BattleStageTint.color.g, g_BattleStageTint.color.b);
-        g_BattlePrim = BattleModelAddPrims(&g_MagicGroundDesc, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = BattleModelAddPrims(&g_MagicGroundDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     } else {
         frame -= FLIGHT_FRAMES;
         if (frame < 75) {
@@ -173,7 +173,7 @@ void MagicDrawGround(void) {
             }
             MagicMoveGroundPieces(&g_MagicGroundWork->matrix);
             g_BattlePrim =
-                MagicAddGroundFaces(&g_MagicGroundDesc, g_cDb->ot, 12, g_BattlePrim, g_MagicGroundPieceMatrices);
+                MagicAddGroundFaces(&g_MagicGroundDesc, g_CurrentDb->ot, 12, g_BattlePrim, g_MagicGroundPieceMatrices);
         } else {
             effect->startFrame = EFFECT_DONE;
             return;

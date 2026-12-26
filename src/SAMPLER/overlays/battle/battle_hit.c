@@ -46,7 +46,7 @@ void BattleShellCasingTick(void) {
     CompMatrix(&g_BattleWorldView.m, &m, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    g_BattlePrim = BattleSceneModelAddPrims(g_BattleShellCasingModel, g_cDb->ot, 12, g_BattlePrim, 0, 0, 0, NULL, NULL);
+    g_BattlePrim = BattleSceneModelAddPrims(g_BattleShellCasingModel, g_CurrentDb->ot, 12, g_BattlePrim, 0, 0, 0, NULL, NULL);
     if (g_BattlePaused == 0) {
         p->pos.vx += p->velocity.vx;
         p->pos.vy += p->velocity.vy;
@@ -99,7 +99,7 @@ void BattleGroundGlowTick(void) {
         *(s16*)&quad->u1 = 0xC03F;
         *(s16*)&quad->u2 = 0xFF00;
         *(s16*)&quad->u3 = 0xFF3F;
-        AddPrim(&g_cDb->ot[otz >> 2], quad);
+        AddPrim(&g_CurrentDb->ot[otz >> 2], quad);
         g_BattlePrim = quad + 1;
     }
     slot->dark = -1;
@@ -128,7 +128,7 @@ void BattleMuzzleFlashTick(void) {
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     g_BattlePrim =
-        BattleSceneModelAddPrims(g_BattleMuzzleFlashModel, g_cDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, 0, 0, NULL,
+        BattleSceneModelAddPrims(g_BattleMuzzleFlashModel, g_CurrentDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, 0, 0, NULL,
                                  NULL);
     if (g_BattlePaused == 0) {
         groundGlow = &g_BattleDetachedSlots[BattleDetachedRegister(BattleGroundGlowTick)].groundGlow;

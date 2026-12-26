@@ -59,7 +59,7 @@ void MagicUpdateDampedSubSmoke(MagicParticle* slot) {
     MagicSetSpriteMatrix(&slot->pos, slot->scale, 0);
     g_MagicSmokeDesc2.frameIndex =
         ((slot->frame * (u8)g_MagicSmokeAnim.frameCount) / JET_SMOKE_FRAMES) | SPRITE_CLUT_BIAS;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDesc2, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDesc2, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->frame++;
         if (slot->frame >= JET_SMOKE_FRAMES) {

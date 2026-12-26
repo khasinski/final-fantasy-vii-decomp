@@ -84,7 +84,7 @@ void MagicDrawBeam(void) {
         PRIM_WORD(poly->r1) = color;
         PRIM_WORD(poly->r2) = atFrom;
         poly->tag = PRIM_LENGTH(6);
-        AddPrim(&g_cDb->ot[g_MagicBeamWork->otz >> 2], poly);
+        AddPrim(&g_CurrentDb->ot[g_MagicBeamWork->otz >> 2], poly);
         g_BattlePrim = g_MagicBeamPoly + 1;
     }
     if (!g_BattlePaused) {

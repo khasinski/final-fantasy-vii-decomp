@@ -23,7 +23,7 @@ extern SVECTOR g_MagicRidgeDeltas[RIDGE_VERTICES];
 void MagicAddDustSprite(SVECTOR* pos, s32 frame, s16 scale) {
     MagicSetSpriteMatrix(pos, scale, -1000);
     g_MagicDust.frameIndex = frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDust, g_CurrentDb->ot, 12, g_BattlePrim);
 }
 
 void MagicDrawDust(void) {
@@ -128,7 +128,7 @@ void MagicDrawRidges(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     g_MagicRidge.flags |= MODEL_MIRROR_X;
-    g_BattlePrim = BattleModelAddPrims(&g_MagicRidge, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicRidge, g_CurrentDb->ot, 12, g_BattlePrim);
     g_MagicRidgeAngles.vy = -0x80;
     RotMatrixYXZ(&g_MagicRidgeAngles, &matrix);
     ScaleMatrix(&matrix, &g_MagicRidgeScale);
@@ -139,5 +139,5 @@ void MagicDrawRidges(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     g_MagicRidge.flags &= ~MODEL_MIRROR_X;
-    g_BattlePrim = MagicAddMirroredPrims(&g_MagicRidge, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = MagicAddMirroredPrims(&g_MagicRidge, g_CurrentDb->ot, 12, g_BattlePrim);
 }

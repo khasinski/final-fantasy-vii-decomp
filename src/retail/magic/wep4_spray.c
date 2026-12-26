@@ -59,7 +59,7 @@ void MagicSprayLeft(void) {
             BattleSetMatrixPosition(&particles[i].pos, -(particles[i].size >> 3), &matrix);
             SetRotMatrix(&matrix);
             SetTransMatrix(&matrix);
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLeftDischarge, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLeftDischarge, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
             if (!g_BattlePaused) {
                 particles[i].pos.vx += particles[i].velocity.vx;
                 particles[i].pos.vy += particles[i].velocity.vy;
@@ -136,7 +136,7 @@ void MagicSprayRight(void) {
                 particles[i].pos.vz = g_MagicCasterPos.vz - offset;
             }
             BattleSetBillboardMatrix(&particles[i].pos, particles[i].size, -(particles[i].size >> 3));
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicRightDischarge, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicRightDischarge, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
             if (!g_BattlePaused) {
                 particles[i].pos.vx += particles[i].velocity.vx;
                 particles[i].pos.vy += particles[i].velocity.vy;
@@ -202,7 +202,7 @@ void MagicSprayGround(void) {
         if (particles[i].active) {
             g_MagicGroundDust.frameIndex = particles[i].frame;
             BattleSetBillboardMatrix(&particles[i].pos, particles[i].size, -(particles[i].size >> 3));
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGroundDust, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGroundDust, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
             if (!g_BattlePaused) {
                 particles[i].pos.vx += particles[i].velocity.vx;
                 particles[i].pos.vy += particles[i].velocity.vy;
@@ -264,7 +264,7 @@ void MagicDrawFlyingDust(void) {
 
     g_MagicFlyingDust.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlyingDust, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlyingDust, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 15) {
         effect->startFrame = EFFECT_DONE;
     }

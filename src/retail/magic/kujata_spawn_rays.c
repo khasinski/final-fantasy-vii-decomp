@@ -34,7 +34,7 @@ void MagicDrawRay(void) {
     SetRotMatrix(&g_MagicRayWork->matrix);
     SetTransMatrix(&g_MagicRayWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicRayModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicRayModel, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->frame++;
     }

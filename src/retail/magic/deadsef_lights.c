@@ -53,7 +53,7 @@ void MagicUpdateFlicker(void) {
 void MagicAddRayPrims(s32 fade) {
     SetFarColor(0, 0, 0);
     g_MagicRayDesc.color = fade;
-    g_BattlePrim = BattleModelAddPrims(&g_MagicRayDesc, &g_cDb->ot[2], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicRayDesc, &g_CurrentDb->ot[2], 0, g_BattlePrim);
 }
 
 void MagicDrawRay(void) {
@@ -123,7 +123,7 @@ void MagicDrawFlash(void) {
         return;
     }
     BattleSetBillboardMatrix(&effect->pos, (s16)size, 0); // the compiler needs the cast
-    g_BattlePrim = BattleModelAddPrims(&g_MagicFlashDesc, &g_cDb->ot[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicFlashDesc, &g_CurrentDb->ot[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }

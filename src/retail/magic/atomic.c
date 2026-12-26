@@ -38,7 +38,7 @@ void MagicDrawBurst(void) {
     BattleSetBillboardMatrix(&effect->pos, effect->kind == LARGE_BURST ? 0x4000 : 0x2000, 0);
     g_MagicBurst.frameIndex = effect->frame;
     g_MagicBurst.frames = g_MagicBurstFrames[effect->kind];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == g_MagicBurstFrames[effect->kind]->frameCount) {
             effect->startFrame = EFFECT_DONE;
@@ -67,7 +67,7 @@ void MagicDrawBolt(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicBolt.frameIndex = g_MagicBoltOrder[effect->frame];
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBolt, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBolt, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame == BOLT_FRAMES) {
             effect->startFrame = EFFECT_DONE;

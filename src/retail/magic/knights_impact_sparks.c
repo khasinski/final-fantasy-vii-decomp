@@ -10,7 +10,7 @@ void MagicDrawEmber(void) {
 
     MagicSetSpriteMatrix(&effect->pos, 0x6000, 0);
     g_MagicEmber.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicEmber, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicEmber, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= (u8)g_MagicEmberFrames.frameCount) {

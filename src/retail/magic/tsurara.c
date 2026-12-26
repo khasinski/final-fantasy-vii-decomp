@@ -36,7 +36,7 @@ void MagicDrawFlake(void) {
     g_MagicFlake.frames = g_MagicFlakeFrames[effect->picture];
     g_MagicFlake.color.r = g_MagicFlake.color.g = g_MagicFlake.color.b =
         effect->frame >= FLAKE_FRAMES - 8 ? (FLAKE_FRAMES - effect->frame) << 4 : 0x80;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlake, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlake, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->velocity.vy += 40;
         effect->pos.vx += effect->velocity.vx;

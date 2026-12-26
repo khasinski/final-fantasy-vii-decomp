@@ -996,9 +996,9 @@ extern ColorFade g_BattleStageTint;
 extern BattleWork g_BattleWork;
 extern BattleState g_BattleState;
 extern BatresShared g_BatresShared;
-extern DB* g_cDb;
-extern DB g_db[2];
-extern volatile s32 g_dbIndex; // frame buffer being drawn; the menu reads it from the VSync interrupt
+extern DB* g_CurrentDb;
+extern DB g_Db[2];
+extern volatile s32 g_DbIndex; // frame buffer being drawn; the menu reads it from the VSync interrupt
 extern s16 g_BattleCurrentTargetMask;
 extern u8 g_BattleHitActor;      // the unit that is hit, CAM_FOCUS_ALL_TARGETS if there are several
 extern u8 g_BattleTargetSlots[]; // the units that are hit in the order of the hits, 0xFF ends the list

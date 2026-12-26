@@ -22,7 +22,7 @@ extern ModelWork* g_MagicIceShardWork; // the rotation is not used
 // The drawing functions of the particles share their parameters; `lastPos` and `life` are not needed here.
 void MagicDrawSnow(SVECTOR* pos, SVECTOR* lastPos, s32 life) {
     MagicSetSpriteMatrix(pos, 0x1000, 0);
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSnow, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSnow, g_CurrentDb->ot, 12, g_BattlePrim);
 }
 
 // `lastPos` is not needed here.
@@ -42,7 +42,7 @@ void MagicDrawFrost(SVECTOR* pos, SVECTOR* lastPos, s32 life) {
         tile->tag = PRIM_LENGTH(3);
         PRIM_WORD(tile->r0) = level | ((PRIM_TILE | PRIM_TRANS) << 24);
         PRIM_WORD(tile->w) = 0x20002;
-        AddPrim(&g_cDb->ot[otz >> 2], tile);
+        AddPrim(&g_CurrentDb->ot[otz >> 2], tile);
         g_BattlePrim = tile + 1;
     }
 }
@@ -94,7 +94,7 @@ void MagicDrawVeil(void) {
     }
     MagicSetSpriteMatrix(&effect->pos, 0x3000, 500);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicVeil, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicVeil, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -122,7 +122,7 @@ void MagicDrawGlow(void) {
     }
     MagicSetSpriteMatrix(&g_MagicHandPos, scale, -500);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicGlow, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicGlow, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -153,7 +153,7 @@ void MagicDrawFlash(void) {
     SetRotMatrix(&g_MagicFlashWork->matrix);
     SetTransMatrix(&g_MagicFlashWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicFlash, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicFlash, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -188,7 +188,7 @@ void MagicUpdateGather(void) {
 void MagicDrawSparkle(MagicPuff* puff) {
     MagicSetSpriteMatrix(&puff->pos, 0x2000, 0);
     g_MagicSparkle.frameIndex = puff->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSparkle, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSparkle, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++puff->frame >= g_MagicSparkleFrames[0]) {
             puff->startFrame = EFFECT_DONE;
@@ -209,7 +209,7 @@ void MagicDrawIceShard(void) {
     ScaleMatrix(&g_MagicIceShardWork->matrix, &g_MagicIceShardWork->scale);
     SetRotMatrix(&g_MagicIceShardWork->matrix);
     SetTransMatrix(&g_MagicIceShardWork->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicIceShard, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicIceShard, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame >= 15) {
             effect->startFrame = EFFECT_DONE;

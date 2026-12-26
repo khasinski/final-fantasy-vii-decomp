@@ -29,7 +29,7 @@ void MagicDrawGlow(void) {
         SCRATCH_MODEL->color = (effect->frame - 1) * (0x1000 / 5);
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 6) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -55,7 +55,7 @@ void MagicDrawBlast(void) {
     }
     g_MagicBlast.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlast, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 15) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -80,7 +80,7 @@ void MagicDrawOrb(void) {
         }
         // The cast is needed by the compiler: without it, or with an s16, the code differs.
         BattleSetBillboardMatrix(trail->points[index], (s16)size, -(size >> 4));
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         index++;
         size += size / 3;
     }
@@ -121,7 +121,7 @@ void MagicDrawWave(void) {
         SCRATCH_MODEL->color = (effect->frame - WAVE_FADE_FRAME) * (0x1000 / 6);
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 10) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -151,7 +151,7 @@ void MagicDrawRay(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicRay, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicRay, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 10) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -195,7 +195,7 @@ void MagicDrawSphere(void) {
     if (effect->frame >= SPHERE_FADE_FRAME) {
         SCRATCH_MODEL->color = 0x80 - (effect->frame - SPHERE_FADE_FRAME) * 16;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 44) {
         effect->startFrame = EFFECT_DONE;
     }

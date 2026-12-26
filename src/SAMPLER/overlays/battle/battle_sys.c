@@ -3,7 +3,7 @@
 
 void BattleInitDisplayNoop(void);
 
-DB g_db[2];
+DB g_Db[2];
 volatile u8 g_BattlePaused = 0;
 volatile u8 g_SavemapBusy = 0;
 u16 g_BattleMenuLimitReadyMask = 0;
@@ -50,8 +50,8 @@ void BattleFlipDoubleBuffer(void) {
     DrawSync(0);
     VSync(g_BattleVsyncMode);
     // flip to the other of the two DB buffers
-    g_cDb = (g_cDb == &g_db[0]) ? &g_db[1] : &g_db[0];
-    g_dbIndex ^= 1;
+    g_CurrentDb = (g_CurrentDb == &g_Db[0]) ? &g_Db[1] : &g_Db[0];
+    g_DbIndex ^= 1;
 }
 
 static void BattleTriggerSoundCommand(u16 command) {
@@ -69,22 +69,22 @@ void BattleEndPause(void) {
     g_SavemapBusy = 0;
 }
 
-#define FINISHED_DB (g_dbIndex == 0 ? &g_db[1] : &g_db[0])
+#define FINISHED_DB (g_DbIndex == 0 ? &g_Db[1] : &g_Db[0])
 
 // Called on every VSync. When the battle has finished a frame, starts drawing it and shows the one before. The
 // menu is redrawn every time: BreakDraw stops the GPU so the menu can go ahead of the scene.
 s32 BattleMenuVsyncUpdate(void) {
     s32 brk;
 
-    if (g_BattleMenuLastDbIndex != g_dbIndex) {
-        PutDispEnv(&g_cDb->disp);
-        PutDrawEnv(&g_cDb->draw);
-        ClearImage(&g_cDb->draw.clip, g_cDb->draw.r0, g_cDb->draw.g0, g_cDb->draw.b0);
+    if (g_BattleMenuLastDbIndex != g_DbIndex) {
+        PutDispEnv(&g_CurrentDb->disp);
+        PutDrawEnv(&g_CurrentDb->draw);
+        ClearImage(&g_CurrentDb->draw.clip, g_CurrentDb->draw.r0, g_CurrentDb->draw.g0, g_CurrentDb->draw.b0);
         DrawOTag((OT_TYPE*)&FINISHED_DB->otStage[0]); // drawn twice
         DrawOTag((OT_TYPE*)&FINISHED_DB->otStage[0]);
         DrawOTag((OT_TYPE*)&FINISHED_DB->otStage[1]);
-        DrawOTag((OT_TYPE*)&FINISHED_DB->ot[LEN(g_db[0].ot) - 1]);
-        DrawOTag((OT_TYPE*)&FINISHED_DB->otFront[LEN(g_db[0].otFront) - 1]);
+        DrawOTag((OT_TYPE*)&FINISHED_DB->ot[LEN(g_Db[0].ot) - 1]);
+        DrawOTag((OT_TYPE*)&FINISHED_DB->otFront[LEN(g_Db[0].otFront) - 1]);
         DrawOTag((OT_TYPE*)&FINISHED_DB->otBanner[0]);
         DrawOTag((OT_TYPE*)&FINISHED_DB->otScreen[0]);
         DebugTextDraw();
@@ -95,8 +95,8 @@ s32 BattleMenuVsyncUpdate(void) {
     }
     g_BattleMenuDbIndex ^= 1;
     BattleMenuResetPrimBuffer();
-    SetDrawEnv(&g_BattleSceneDrEnvs[g_BattleMenuDbIndex][0], &g_db[g_dbIndex].draw);
-    SetDrawEnv(&g_BattleSceneDrEnvs[g_BattleMenuDbIndex][1], &g_db[g_dbIndex].draw);
+    SetDrawEnv(&g_BattleSceneDrEnvs[g_BattleMenuDbIndex][0], &g_Db[g_DbIndex].draw);
+    SetDrawEnv(&g_BattleSceneDrEnvs[g_BattleMenuDbIndex][1], &g_Db[g_DbIndex].draw);
     ClearOTag(g_TargetCursorOt[g_BattleMenuDbIndex], LEN(g_TargetCursorOt[0]));
     ClearOTag(g_BattleWidgetOt[g_BattleMenuDbIndex], LEN(g_BattleWidgetOt[0]));
     brk = BreakDraw();
@@ -106,7 +106,7 @@ s32 BattleMenuVsyncUpdate(void) {
         }
         ContinueDraw(g_TargetCursorOt[g_BattleMenuDbIndex], brk);
     }
-    SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, BATTLE_MENU_Y(g_dbIndex), BATTLE_SCREEN_WIDTH, BATTLE_MENU_HEIGHT);
+    SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, BATTLE_MENU_Y(g_DbIndex), BATTLE_SCREEN_WIDTH, BATTLE_MENU_HEIGHT);
     g_BattleWidgetDrawEnv.dfe = 1;
     g_BattleWidgetDrawEnv.isbg = 1;
     SetDrawEnv(&g_BattleWidgetDrEnv, &g_BattleWidgetDrawEnv);
@@ -119,8 +119,8 @@ s32 BattleMenuVsyncUpdate(void) {
         ContinueDraw(g_BattleWidgetOt[g_BattleMenuDbIndex], brk);
     }
     InputUpdateKeyStates();
-    if (g_BattleMenuLastDbIndex != g_dbIndex) {
-        g_BattleMenuLastDbIndex = g_dbIndex;
+    if (g_BattleMenuLastDbIndex != g_DbIndex) {
+        g_BattleMenuLastDbIndex = g_DbIndex;
         InputUpdateBattleKeyStates();
         // Circle on the second pad steps a paused battle
         if (g_BattlePaused && g_SavemapBusy &&
@@ -142,28 +142,28 @@ void BattleInitDisplay(s32 w, s32 h, s32 screenZ, u8 r, u8 g, u8 b) {
     InitGeom();
     SetGeomOffset(w / 2, h / 2);
     SetGeomScreen(screenZ);
-    SetDefDrawEnv(&g_db[0].draw, 0, 0, BATTLE_SCREEN_WIDTH, 472);
-    g_db[0].draw.isbg = 1;
-    g_db[0].draw.dfe = 1;
-    PutDrawEnv(&g_db[0].draw);
+    SetDefDrawEnv(&g_Db[0].draw, 0, 0, BATTLE_SCREEN_WIDTH, 472);
+    g_Db[0].draw.isbg = 1;
+    g_Db[0].draw.dfe = 1;
+    PutDrawEnv(&g_Db[0].draw);
     VSync(0);
-    SetDefDrawEnv(&g_db[0].draw, 0, 0, w, h - BATTLE_MENU_HEIGHT);
-    SetDefDrawEnv(&g_db[1].draw, 0, 240, w, h - BATTLE_MENU_HEIGHT);
-    SetDefDispEnv(&g_db[0].disp, 0, 240, w, h);
-    SetDefDispEnv(&g_db[1].disp, 0, 0, w, h);
-    g_db[0].draw.clip.y += 8;
-    g_db[0].draw.clip.h -= 8;
-    g_db[1].draw.clip.y += 8;
-    g_db[1].draw.clip.h -= 8;
-    g_db[0].draw.isbg = g_db[1].draw.isbg = 0;
-    g_db[0].draw.dfe = g_db[1].draw.dfe = 0;
-    g_db[0].draw.dtd = g_db[1].draw.dtd = 1;
-    g_db[0].draw.r0 = r;
-    g_db[1].draw.r0 = r;
-    g_db[0].draw.g0 = g;
-    g_db[0].draw.b0 = b;
-    g_db[1].draw.g0 = g;
-    g_db[1].draw.b0 = b;
+    SetDefDrawEnv(&g_Db[0].draw, 0, 0, w, h - BATTLE_MENU_HEIGHT);
+    SetDefDrawEnv(&g_Db[1].draw, 0, 240, w, h - BATTLE_MENU_HEIGHT);
+    SetDefDispEnv(&g_Db[0].disp, 0, 240, w, h);
+    SetDefDispEnv(&g_Db[1].disp, 0, 0, w, h);
+    g_Db[0].draw.clip.y += 8;
+    g_Db[0].draw.clip.h -= 8;
+    g_Db[1].draw.clip.y += 8;
+    g_Db[1].draw.clip.h -= 8;
+    g_Db[0].draw.isbg = g_Db[1].draw.isbg = 0;
+    g_Db[0].draw.dfe = g_Db[1].draw.dfe = 0;
+    g_Db[0].draw.dtd = g_Db[1].draw.dtd = 1;
+    g_Db[0].draw.r0 = r;
+    g_Db[1].draw.r0 = r;
+    g_Db[0].draw.g0 = g;
+    g_Db[0].draw.b0 = b;
+    g_Db[1].draw.g0 = g;
+    g_Db[1].draw.b0 = b;
 }
 
 void BattleInitDisplayNoop(void) {}

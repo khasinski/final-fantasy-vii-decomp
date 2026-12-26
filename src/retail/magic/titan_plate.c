@@ -65,7 +65,7 @@ void MagicDrawDust(void) {
     SetRotMatrix(&DUST_WORK->matrix);
     SetTransMatrix(&DUST_WORK->matrix);
     g_MagicDust.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDust, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= (u8)g_MagicDustFrames.frameCount) { // the code reads a byte
@@ -176,7 +176,7 @@ void MagicDrawRock(void) {
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicRock, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicRock, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -290,11 +290,11 @@ void MagicTurnGround(void) {
     if (frame < BREAK_START) {
         SetRotMatrix(matrix);
         SetTransMatrix(matrix);
-        g_BattlePrim = BattleModelAddPrims(&g_MagicPlate, &g_cDb->ot[16], 12, g_BattlePrim);
+        g_BattlePrim = BattleModelAddPrims(&g_MagicPlate, &g_CurrentDb->ot[16], 12, g_BattlePrim);
         g_MagicHole.color = 0;
     } else if ((frame -= BREAK_START) < BREAK_FRAMES) {
         SetFarColor(0, 0, 0);
-        g_BattlePrim = MagicAddShards(&g_MagicPlate, g_cDb->ot, 12, g_BattlePrim, matrix, g_MagicPieces);
+        g_BattlePrim = MagicAddShards(&g_MagicPlate, g_CurrentDb->ot, 12, g_BattlePrim, matrix, g_MagicPieces);
         g_MagicHole.color = frame * 0x1000 / BREAK_FRAMES;
     } else {
         effect->startFrame = EFFECT_DONE;

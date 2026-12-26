@@ -60,7 +60,7 @@ void MagicDrawBubble(s16 width, s16 phase, s16 step, s16 level) {
             prim->v2 = prim->v3 = BUBBLE_Y(i + 1);
             prim->tpage = tpage;
             prim->clut = clut;
-            addPrim(&g_cDb->ot[otz >> 2], prim);
+            addPrim(&g_CurrentDb->ot[otz >> 2], prim);
             prim++;
         }
     }

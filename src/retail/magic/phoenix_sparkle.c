@@ -10,7 +10,7 @@ void MagicDrawSparkle(void) {
 
     MagicSetSpriteMatrix(&effect->pos, effect->scale, 0);
     g_MagicSparkle.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSparkle, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSparkle, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= (u8)g_MagicSparkleFrames.frameCount) {

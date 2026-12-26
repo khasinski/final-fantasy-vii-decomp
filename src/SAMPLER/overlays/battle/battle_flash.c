@@ -35,15 +35,15 @@ MATRIX g_BattlePillarGrowMatrix = {
 void BattleDrawPillar(MATRIX* m, s32* model, s32 flags, s32 fade) {
     SetRotMatrix(m);
     SetTransMatrix(m);
-    g_BattlePrim = BattleSceneModelAddPrims(model, g_cDb->ot, 12, g_BattlePrim, flags, fade, 0, NULL, NULL);
+    g_BattlePrim = BattleSceneModelAddPrims(model, g_CurrentDb->ot, 12, g_BattlePrim, flags, fade, 0, NULL, NULL);
     SetRotMatrix(m);
-    g_BattlePrim = BattleSceneModelAddPrims(model, g_cDb->ot, 12, g_BattlePrim, flags | MODEL_MIRROR_X, fade, 0, NULL,
+    g_BattlePrim = BattleSceneModelAddPrims(model, g_CurrentDb->ot, 12, g_BattlePrim, flags | MODEL_MIRROR_X, fade, 0, NULL,
                                             NULL);
     SetRotMatrix(m);
-    g_BattlePrim = BattleSceneModelAddPrims(model, g_cDb->ot, 12, g_BattlePrim, flags | MODEL_MIRROR_Z, fade, 0, NULL,
+    g_BattlePrim = BattleSceneModelAddPrims(model, g_CurrentDb->ot, 12, g_BattlePrim, flags | MODEL_MIRROR_Z, fade, 0, NULL,
                                             NULL);
     SetRotMatrix(m);
-    g_BattlePrim = BattleSceneModelAddPrims(model, g_cDb->ot, 12, g_BattlePrim, flags | MODEL_MIRROR_X | MODEL_MIRROR_Z,
+    g_BattlePrim = BattleSceneModelAddPrims(model, g_CurrentDb->ot, 12, g_BattlePrim, flags | MODEL_MIRROR_X | MODEL_MIRROR_Z,
                                        fade, 0, NULL, NULL);
 }
 

@@ -27,7 +27,7 @@ void MagicDrawPlume(void) {
     SetRotMatrix(PLUME_MATRIX);
     SetTransMatrix(PLUME_MATRIX);
     g_MagicPlume.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPlume, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPlume, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 7) {
         effect->startFrame = EFFECT_DONE;
     }

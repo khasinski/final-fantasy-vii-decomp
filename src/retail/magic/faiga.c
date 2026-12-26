@@ -60,7 +60,7 @@ extern s32 g_MagicTargets;
         } else if (effect->frame >= fadeFrame) {                                                                       \
             SCRATCH_MODEL->color = level - (effect->frame - fadeFrame) * fadeStep;                                     \
         }                                                                                                              \
-        g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);                              \
+        g_MagicPrimBuffer = BattleModelAddPrims(model, g_CurrentDb->ot, 12, g_MagicPrimBuffer);                              \
         if (effect->frame >= frames) {                                                                                 \
             effect->startFrame = EFFECT_DONE;                                                                          \
         }                                                                                                              \
@@ -141,7 +141,7 @@ void MagicDrawBall(void) {
     MagicFireEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -effect->spin);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= BALL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -182,7 +182,7 @@ void MagicDrawFlame(void) {
 
     g_MagicFlame.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 2));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlame, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlame, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= FLAME_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }

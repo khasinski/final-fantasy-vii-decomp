@@ -40,7 +40,7 @@ void MagicDrawCloud(void) {
     g_MagicCloud->color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
     g_MagicCloud->frameIndex = 0;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
-    g_BattlePrim = BattleSpriteAnimAdd(g_MagicCloud, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(g_MagicCloud, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -142,7 +142,7 @@ void MagicDrawSky(void) {
     SetRotMatrix(view);
     SetTransMatrix(view);
     g_MagicSky.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    g_BattlePrim = BattleModelAddPrims(&g_MagicSky, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicSky, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         frame = effect->frame;
         if (frame >= 35 && (frame -= 35) < 30) {
@@ -175,7 +175,7 @@ void MagicDrawGlow(void) {
     }
     MagicSetSpriteMatrix(&effect->pos, scale * effect->scale >> 12, 0);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicGlow, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicGlow, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -218,7 +218,7 @@ void MagicDrawRing(void) {
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicRing, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->scale += effect->growth;
         effect->growth = effect->growth * 15 >> 4;
@@ -251,7 +251,7 @@ void MagicDrawBurstSphere(void) {
     CompMatrix(&g_MagicView, &g_MagicBurstSphereWork->matrix, &g_MagicBurstSphereWork->matrix);
     SetRotMatrix(&g_MagicBurstSphereWork->matrix);
     SetTransMatrix(&g_MagicBurstSphereWork->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicBurstSphere, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicBurstSphere, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->scale += effect->growth;
         effect->growth = effect->growth * 15 >> 4;
@@ -265,7 +265,7 @@ void MagicDrawBlast(void) {
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -256);
     g_MagicBlast.frames = g_MagicBlastFrames[effect->frame];
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBlast, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBlast, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame >= 16) {
             effect->startFrame = EFFECT_DONE;

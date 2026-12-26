@@ -36,7 +36,7 @@ void MagicDrawBlast(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicBlast.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlast, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == g_MagicBlastFrames) {
             effect->startFrame = EFFECT_DONE;
@@ -74,7 +74,7 @@ void MagicDrawShard(void) {
     g_MagicShard.frameIndex = effect->picture % 3;
     g_MagicShard.frames = g_MagicShardAnimations[effect->picture / 3];
     g_MagicShard.color.r = g_MagicShard.color.g = g_MagicShard.color.b = level << 4;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicShard, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicShard, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
@@ -112,7 +112,7 @@ void MagicDrawArc(void) {
     SetFarColor(0, 0, 0);
 #endif
     g_MagicArc.color = effect->frame * 200;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicArc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicArc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->width += 0x200;
         effect->angle += 0x80;
@@ -149,7 +149,7 @@ void MagicDrawBurst(void) {
     g_MagicBurst.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicBurst.model = g_MagicBurstDomeModel;
     g_MagicBurst.color = 128 - effect->frame * 6;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     RotMatrixYXZ(&rotation, &world);
     scale.vx = scale.vy = scale.vz = effect->frame * 320 + 0x800;
     ScaleMatrix(&world, &scale);
@@ -165,7 +165,7 @@ void MagicDrawBurst(void) {
     g_MagicBurst.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicBurst.model = g_MagicBurstRingModel;
     g_MagicBurst.color = 128 - effect->frame * 6;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
 #ifndef MORTAR_SINGLE
     RotMatrixYXZ(&rotation, &world);
 #endif
@@ -180,11 +180,11 @@ void MagicDrawBurst(void) {
     g_MagicBurst.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicBurst.model = g_MagicBurstDomeGlowModel;
     g_MagicBurst.color = effect->frame * 48 + 0xC00;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicBurst.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicBurst.model = g_MagicBurstGroundGlowModel;
     g_MagicBurst.color = effect->frame * 96;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 20) {
             effect->startFrame = EFFECT_DONE;

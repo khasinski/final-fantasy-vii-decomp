@@ -29,7 +29,7 @@ void MagicDrawCrystal(void) {
         RotMatrixYXZ(&g_MagicCrystalWork->rot, &g_MagicCrystalWork->rotMat);
         g_MagicCrystalWork->scale.vx = g_MagicCrystalWork->scale.vy = g_MagicCrystalWork->scale.vz = 0x1000;
         ScaleMatrix(&g_MagicCrystalWork->rotMat, &g_MagicCrystalWork->scale);
-        g_BattlePrim = MagicAddBurstingShards(&g_MagicCrystalModel, g_cDb->ot, 12, g_BattlePrim, g_MagicShardPlaces,
+        g_BattlePrim = MagicAddBurstingShards(&g_MagicCrystalModel, g_CurrentDb->ot, 12, g_BattlePrim, g_MagicShardPlaces,
                                               g_MagicShardUvs, eased, fade, &g_MagicCrystalWork->view,
                                               &g_MagicCrystalWork->rotMat);
     } else {
@@ -37,7 +37,7 @@ void MagicDrawCrystal(void) {
         if (frame < 20) {
             SetRotMatrix(&g_MagicCrystalWork->view);
             SetTransMatrix(&g_MagicCrystalWork->view);
-            g_BattlePrim = BattleModelAddPrims(&g_MagicCrystalModel, g_cDb->ot, 12, g_BattlePrim);
+            g_BattlePrim = BattleModelAddPrims(&g_MagicCrystalModel, g_CurrentDb->ot, 12, g_BattlePrim);
         } else {
             frame -= 20;
             if (frame < 20) {
@@ -55,7 +55,7 @@ void MagicDrawCrystal(void) {
                 g_MagicCrystalWork->scale.vx = g_MagicCrystalWork->scale.vy = g_MagicCrystalWork->scale.vz =
                     0x1000 + ((fade * -0x800) >> 12);
                 ScaleMatrix(&g_MagicCrystalWork->rotMat, &g_MagicCrystalWork->scale);
-                g_BattlePrim = MagicAddGlintingShards(&g_MagicCrystalModel, g_cDb->ot, 12, g_BattlePrim,
+                g_BattlePrim = MagicAddGlintingShards(&g_MagicCrystalModel, g_CurrentDb->ot, 12, g_BattlePrim,
                                                       g_MagicShardBurst, eased, fade, &g_MagicCrystalWork->view,
                                                       &g_MagicCrystalWork->rotMat);
             } else {

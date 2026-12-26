@@ -44,7 +44,7 @@ void MagicDrawRing(void) {
     level = effect->frame >= RING_FRAMES - 8 ? RING_FRAMES - effect->frame : 8;
     g_MagicRing.frames = g_MagicRingFrames[effect->kind];
     g_MagicRing.color.r = g_MagicRing.color.g = g_MagicRing.color.b = level << 4;
-    RING_PRIM = BattleSpriteAnimAdd(&g_MagicRing, g_cDb->ot, 12, RING_PRIM);
+    RING_PRIM = BattleSpriteAnimAdd(&g_MagicRing, g_CurrentDb->ot, 12, RING_PRIM);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

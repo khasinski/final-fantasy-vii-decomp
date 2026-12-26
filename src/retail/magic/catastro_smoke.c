@@ -17,7 +17,7 @@ void MagicDrawFlash(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x5000, 0);
     g_MagicFlash.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlash, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlash, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= (u8)g_MagicFlashFrames.frameCount) {
@@ -36,8 +36,8 @@ void MagicDrawSmoke(void) {
     g_MagicSmoke.frameIndex = effect->frame;
     depth = matrix->t[2];
     if (depth > 0) {
-        BattleAddDrawModePrim(&g_cDb->ot[depth >> 4], BLEND_ADD);
-        g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_BattlePrim);
+        BattleAddDrawModePrim(&g_CurrentDb->ot[depth >> 4], BLEND_ADD);
+        g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmoke, g_CurrentDb->ot, 12, g_BattlePrim);
     }
     if (!g_BattlePaused) {
         effect->frame++;
@@ -62,7 +62,7 @@ void MagicDrawGlow(void) {
     SetRotMatrix(&g_MagicGlowWork->matrix);
     SetTransMatrix(&g_MagicGlowWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicGlow, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicGlow, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= GLOW_FRAMES) {

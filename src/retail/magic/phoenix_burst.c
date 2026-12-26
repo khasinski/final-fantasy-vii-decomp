@@ -31,7 +31,7 @@ void MagicDrawBurst(void) {
     }
     for (i = 0; i < BURST_SPARKS; i++) {
         MagicSetSpriteMatrix(&g_MagicBurst[i].pos, scale * g_MagicBurst[i].scale >> 12, 0);
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurstSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurstSprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         if (!g_BattlePaused) {
             g_MagicBurst[i].pos.vx += g_MagicBurst[i].velocity.vx;
             g_MagicBurst[i].pos.vy += g_MagicBurst[i].velocity.vy;

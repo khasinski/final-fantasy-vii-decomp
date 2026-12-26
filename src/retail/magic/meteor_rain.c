@@ -39,7 +39,7 @@ void MagicUpdateBlasts(void) {
         if (blasts[i].active) {
             g_MagicBlastSprite.frameIndex = blasts[i].frame;
             BattleSetBillboardMatrix(&blasts[i].pos, blasts[i].size, -(blasts[i].size >> 3));
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlastSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlastSprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
             if (!g_BattlePaused) {
                 if (blasts[i].frame >= 7) {
                     blasts[i].active = 0;
@@ -92,7 +92,7 @@ void MagicUpdateBlasts(void) {
         if (effect->frame >= 8) {                                                                                      \
             SCRATCH_MODEL->color = 128 - (effect->frame - 8) * 16;                                                     \
         }                                                                                                              \
-        g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);                      \
+        g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);                      \
         if (effect->frame >= 16) {                                                                                     \
             effect->startFrame = EFFECT_DONE;                                                                          \
         }                                                                                                              \
@@ -123,7 +123,7 @@ void MagicDrawShock(void) {
         SCRATCH_MODEL->color = (effect->frame - 4) * 512;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 12) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -152,7 +152,7 @@ void MagicDrawGather(void) {
         SCRATCH_MODEL->color = 0;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(model, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 27) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -194,7 +194,7 @@ void MagicDrawPillar(void) {
     if (effect->frame >= 12) {
         SCRATCH_MODEL->color = level - (effect->frame - 12) * 16;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 20) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -214,7 +214,7 @@ void MagicDrawGlint(void) {
 
     g_MagicGlint.u = effect->frame * 32;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicGlint, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicGlint, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 7) {
         effect->startFrame = EFFECT_DONE;
     }

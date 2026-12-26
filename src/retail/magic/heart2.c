@@ -47,8 +47,8 @@ void MagicDrawGround(void) {
     CompMatrix(&g_BattleWorldView.m, &g_MagicGroundMatrix, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGroundGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGround, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGroundGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGround, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     BattleEnqueueLoadImage(&g_MagicPaletteRect, g_MagicPalettes[effect->frame % 15]);
     if (!g_BattlePaused) {
         effect->frame++;
@@ -76,7 +76,7 @@ void MagicDrawSparkle(void) {
     pos.vy = effect->pos.vy - ((rsin(SPARKLE_ANGLE(effect->frame)) * 1000) >> 12);
     pos.vz = effect->pos.vz;
     BattleSetBillboardMatrix(&pos, effect->scale, 0);
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSparkle, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSparkle, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vx += effect->velocity.vx;
@@ -119,7 +119,7 @@ void MagicDrawPillar(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }

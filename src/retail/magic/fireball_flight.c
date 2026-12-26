@@ -29,9 +29,9 @@ void MagicDrawFireball(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicFireball.model = g_MagicFireballModels[effect->frame % FLIGHT_FRAMES];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFireball, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFireball, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, 0x1000, 0);
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFireballGlow, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFireballGlow, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

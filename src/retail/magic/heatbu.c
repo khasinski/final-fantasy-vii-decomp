@@ -61,7 +61,7 @@ void MagicDrawPuff(void) {
     }
     g_MagicPuff.color.r = g_MagicPuff.color.g = g_MagicPuff.color.b = level;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 2));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame > FLIGHT_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }

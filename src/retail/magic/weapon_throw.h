@@ -72,7 +72,7 @@ extern VECTOR g_MagicThrowDirection;
 
 #define ADD_THROW_MODEL(desc)                                                                                          \
     SetFarColor(0, 0, 0);                                                                                              \
-    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer)
+    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_MagicPrimBuffer)
 
 // Draws the weapon, which fades from the frame "start" on, and ends it.
 #define DRAW_THROW_MODEL(effect, start, rate)                                                                          \

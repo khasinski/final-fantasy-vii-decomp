@@ -38,7 +38,7 @@ void MagicDrawBlast(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicBlast.color = effect->frame * 120;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == BLAST_FRAMES) {
             effect->startFrame = EFFECT_DONE;

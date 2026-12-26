@@ -76,7 +76,7 @@ void MagicDrawDebris(void) {
         poly->v0 = poly->v1 = v = effect->v;
         poly->v2 = poly->v3 = v + size;
         poly->tpage = DEBRIS_TPAGE;
-        AddPrim(&g_cDb->ot[g_MagicDebrisWork->otz >> 2], poly);
+        AddPrim(&g_CurrentDb->ot[g_MagicDebrisWork->otz >> 2], poly);
         g_BattlePrim = poly + 1;
     }
 

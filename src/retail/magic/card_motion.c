@@ -52,7 +52,7 @@ void MagicCardDraw(void) {
     SetTransMatrix(&transform);
     desc = SCRATCH_MODEL;
     DESCRIBE_CARD(desc);
-    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= DRAW_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -93,7 +93,7 @@ void MagicCardTurn(void) {
     SetTransMatrix(&transform);
     desc = SCRATCH_MODEL;
     DESCRIBE_CARD(desc);
-    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= TURN_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -139,7 +139,7 @@ void MagicCardStrike(void) {
         desc->flags = MODEL_SEMI_TRANS;
         desc->color = 128 - (effect->frame - STRIKE_FADE_FRAME) * 16;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= STRIKE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }

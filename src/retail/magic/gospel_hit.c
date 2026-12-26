@@ -23,7 +23,7 @@ void MagicDrawBurst(void) {
     DpqColor(&g_MagicBurstColor, fade, &g_MagicBurst.color);
     g_MagicBurst.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -500);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= (u8)g_MagicBurstFrames.frameCount) {

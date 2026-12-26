@@ -50,7 +50,7 @@ void MagicDrawFlareDisc(void) {
     PRIM_HALF(poly->u1) = 0x8080;
     PRIM_HALF(poly->u2) = 0xFF00;
     PRIM_HALF(poly->u3) = 0xFF80;
-    addPrim(&g_cDb->ot[otz >> 2], poly);
+    addPrim(&g_CurrentDb->ot[otz >> 2], poly);
     poly++;
     g_MagicPrimBuffer = poly;
     if (effect->frame >= FLARE_FADE_FRAME + FLARE_FADE_FRAMES) {

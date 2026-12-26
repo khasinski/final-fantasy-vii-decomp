@@ -31,7 +31,7 @@ void MagicDrawBurst(void) {
 
     MagicSetTurnedMatrix(&effect->pos, effect->velocity, BURST_SCALE);
     g_MagicBurst.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= g_MagicBurstFrameCount) {
             effect->startFrame = EFFECT_DONE;

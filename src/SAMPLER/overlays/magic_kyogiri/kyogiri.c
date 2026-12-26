@@ -61,7 +61,7 @@ static void MagicDrawFlash(void) {
     BattleSetMatrixPosition(&effect->pos, effect->depthBias, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_BattlePrim = BattleSpriteAnimAdd(&desc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&desc, g_CurrentDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
         effect->frame++;
         if (effect->frame >= AFTERIMAGE_LIFETIME) {
@@ -91,14 +91,14 @@ static void MagicDrawCut(void) {
         desc.color.cd = 0x2E;
         BattleSetBillboardMatrix(&effect->pos, (s16)(-(effect->frame * 0x3000) / STROKE_ZOOM_FRAMES + 0x4000),
                                  effect->depthBias);
-        g_BattlePrim = BattleSpriteAnimAdd(&desc, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = BattleSpriteAnimAdd(&desc, g_CurrentDb->ot, 12, g_BattlePrim);
     } else {
         burst = frame + effect->startFrame;
         if (burst < BURST_FRAME) {
             desc.color.r = desc.color.g = desc.color.b = 128;
             desc.color.cd = 0x2E;
             BattleSetBillboardMatrix(&effect->pos, 0x1000, effect->depthBias);
-            g_BattlePrim = BattleSpriteAnimAdd(&desc, g_cDb->ot, 12, g_BattlePrim);
+            g_BattlePrim = BattleSpriteAnimAdd(&desc, g_CurrentDb->ot, 12, g_BattlePrim);
         } else {
             burst -= BURST_FRAME;
             if (burst < BURST_FRAMES) {

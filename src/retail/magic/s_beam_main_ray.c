@@ -43,7 +43,7 @@ void RAY_DRAW(void) {
     mat->t[2] -= (effect->depthBias * scale->vz) >> 12;
     SetRotMatrix(mat);
     SetTransMatrix(mat);
-    g_MagicPrimBuffer = BattleModelAddPrims(&RAY_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&RAY_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }

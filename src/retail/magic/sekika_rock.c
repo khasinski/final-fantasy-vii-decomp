@@ -69,12 +69,12 @@ void MagicDrawRock(void) {
         SetRotMatrix(&view);
         SetTransMatrix(&view);
         g_MagicRock.model = g_MagicRockModels[effect->frame < 16 ? effect->frame >> 1 : 7];
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRock, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRock, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     } else {
         g_MagicRock.color = 0x80 - (effect->frame - BREAK_FRAME) * 8;
         RotMatrixYXZ(&g_MagicRockAngles, &spin);
         RotMatrixX((effect->frame - BREAK_FRAME) << 8, &spin);
-        g_MagicPrimBuffer = MagicAddScatteredPrims(&g_MagicRock, (ScatterBucket*)g_cDb->ot, 12, g_MagicPrimBuffer,
+        g_MagicPrimBuffer = MagicAddScatteredPrims(&g_MagicRock, (ScatterBucket*)g_CurrentDb->ot, 12, g_MagicPrimBuffer,
                                                    g_MagicShardOffsets, &view, &spin);
     }
     if (!g_BattlePaused) {

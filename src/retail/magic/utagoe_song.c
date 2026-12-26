@@ -19,7 +19,7 @@ void MagicDrawNote(void) {
     }
     g_MagicNote.color.r = g_MagicNote.color.g = g_MagicNote.color.b = level;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 2));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicNote, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicNote, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 22) {
         effect->startFrame = EFFECT_DONE;
     }

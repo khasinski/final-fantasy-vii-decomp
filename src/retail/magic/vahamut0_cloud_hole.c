@@ -135,7 +135,7 @@ void MagicDrawGleam(void) {
     ScaleMatrix(&g_MagicGleamWork->matrix, &g_MagicGleamWork->scale);
     SetRotMatrix(&g_MagicGleamWork->matrix);
     SetTransMatrix(&g_MagicGleamWork->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicGleamModel, &g_cDb->ot[0xFFE], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicGleamModel, &g_CurrentDb->ot[0xFFE], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -158,7 +158,7 @@ void MagicDrawHoleGlow(void) {
 
     SetRotMatrix(&g_MagicHoleGlowMat);
     SetTransMatrix(&g_MagicHoleGlowMat);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicHoleGlowModel, &g_cDb->ot[0xFFE], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicHoleGlowModel, &g_CurrentDb->ot[0xFFE], 0, g_BattlePrim);
 
     if (!g_BattlePaused) {
         effect->frame++;

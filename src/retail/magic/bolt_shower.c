@@ -39,7 +39,7 @@ void MagicDrawBolt(void) {
     BattleSetMatrixPosition(&effect->pos, -500, &g_MagicBoltMatrix);
     SetRotMatrix(&g_MagicBoltMatrix);
     SetTransMatrix(&g_MagicBoltMatrix);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&bolt, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&bolt, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         for (i = 0; i < 3; i++) {
             pos.vx = effect->pos.vx + rand() % 1600 - 800;
@@ -91,7 +91,7 @@ void MagicDrawScreenBolt(void) {
     g_MagicScreenBoltMatrix.t[2] = ReadGeomScreen() * 8;
     SetRotMatrix(&g_MagicScreenBoltMatrix);
     SetTransMatrix(&g_MagicScreenBoltMatrix);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicScreenBolt, &g_cDb->otFront[1], 3, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicScreenBolt, &g_CurrentDb->otFront[1], 3, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }

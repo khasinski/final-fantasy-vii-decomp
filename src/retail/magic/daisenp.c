@@ -72,7 +72,7 @@ void MagicDrawPuff(void) {
     pos.vy += effect->pos.vy;
     pos.vz += effect->pos.vz;
     BattleSetBillboardMatrix(&pos, effect->size, -(effect->size >> 2));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= PUFF_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -107,7 +107,7 @@ void MagicDrawDust(void) {
             g_MagicDust[dust].vz += (distance * direction.vz) >> 12;
         }
         BattleSetBillboardMatrix(&g_MagicDust[dust], g_MagicDust[dust].pad, -(g_MagicDust[dust].pad >> 2));
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDustSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDustSprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         if (++dust >= DUST_COUNT) {
             dust = 0;
         }

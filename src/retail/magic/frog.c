@@ -50,7 +50,7 @@ s32 MagicDrawBeam(void) {
     SetFarColor(0, 0, 0);
     g_MagicBeam.model = !(effect->kind & 1) ? g_MagicBeamOuter : g_MagicBeamInner;
     g_MagicBeam.color = !(effect->kind & 1) ? 0x1000 - g_MagicBeamLevel * 96 : 0x1000 - g_MagicBeamLevel * 32;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (!(effect->kind & 1)) {
             smoke = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];

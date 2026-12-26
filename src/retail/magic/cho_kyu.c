@@ -59,15 +59,15 @@ void MagicDrawShot(void) {
     SetTransMatrix(&view);
     g_MagicShot.color = g_MagicShotLevel << 4;
     g_MagicShot.model = g_MagicShotModel1;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShot, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicShot.model = g_MagicShotModel2;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShot, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicShot.model = g_MagicShotModel3;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShot, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, 0x4000, 0);
     g_MagicShotGlow.color.r = g_MagicShotGlow.color.g = g_MagicShotGlow.color.b = g_MagicShotLevel * 20;
     g_MagicShotGlow.frameIndex = effect->frame % 2;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShotGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShotGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
@@ -130,7 +130,7 @@ void MagicDrawSpark(void) {
     RotTransSV(&effect->velocity, &pos, &flag);
     BattleSetBillboardMatrix(&pos, 0x2000, 0);
     g_MagicSpark.frameIndex = effect->frame % 2;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->velocity.vx += -effect->velocity.vx / 4;
         effect->velocity.vy += -effect->velocity.vy / 4;

@@ -10,7 +10,7 @@ void MagicDrawSplash(void) {
     BattleSetBillboardMatrix(&effect->pos, 0x3000, 0);
     g_MagicSplash.frameIndex = effect->frame;
     g_MagicSplash.frames = g_MagicSplashAnims[effect->type];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSplash, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSplash, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame == g_MagicSplashAnims[effect->type]->frameCount) {

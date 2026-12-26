@@ -11,7 +11,7 @@ void MagicDrawPuff(void) {
     BattleSetBillboardMatrix(&effect->pos, g_MagicPuffSizes[effect->type], 0);
     g_MagicPuff.frameIndex = effect->frame;
     g_MagicPuff.frames = g_MagicPuffAnims[effect->type];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (PUFF_DRIFTS(effect->type)) {
             effect->pos.vx += effect->velocity.vx;
@@ -31,7 +31,7 @@ void MagicDrawDust(void) {
     BattleSetBillboardMatrix(&effect->pos, 0x1800, 0);
     g_MagicDust.frameIndex = effect->frame;
     g_MagicDust.color.r = g_MagicDust.color.g = g_MagicDust.color.b = 0x40 - effect->frame * 4;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDust, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= g_MagicDustFrames) {

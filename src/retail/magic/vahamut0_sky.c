@@ -39,7 +39,7 @@ void MagicDrawPlanet(void) {
     SetRotMatrix(&g_MagicPlanetWork->matrix);
     SetTransMatrix(&g_MagicPlanetWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicPlanetModel, &g_cDb->ot[0xFFC], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicPlanetModel, &g_CurrentDb->ot[0xFFC], 0, g_BattlePrim);
 
     RotMatrixYXZ(&effect->cloudRot, &g_MagicPlanetWork->matrix);
     g_MagicPlanetWork->matrix.t[0] = g_MagicPlanetWork->matrix.t[1] = g_MagicPlanetWork->matrix.t[2] = 0;
@@ -47,7 +47,7 @@ void MagicDrawPlanet(void) {
     CompMatrix(&g_MagicView, &g_MagicPlanetWork->matrix, &g_MagicPlanetWork->matrix);
     SetRotMatrix(&g_MagicPlanetWork->matrix);
     SetTransMatrix(&g_MagicPlanetWork->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicCloudModel, &g_cDb->ot[0xFFB], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicCloudModel, &g_CurrentDb->ot[0xFFB], 0, g_BattlePrim);
 
     if (!g_BattlePaused) {
         effect->frame++;

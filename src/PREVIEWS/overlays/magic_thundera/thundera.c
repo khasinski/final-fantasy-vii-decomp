@@ -118,7 +118,7 @@ static void ThunderaRenderShockwave(void) {
     desc->color = grey;
     desc->tpage = 0x20;
     desc->clut = 0;
-    g_ThunderaBufferPtr = BattleModelAddPrims(desc, g_cDb->ot, 12, g_ThunderaBufferPtr);
+    g_ThunderaBufferPtr = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_ThunderaBufferPtr);
     if (g_BattlePaused == 0) {
         effect->scale += effect->scaleStep;
         effect->scaleStep -= effect->scaleStep >> 2;
@@ -144,7 +144,7 @@ static void ThunderaRenderFlash(void) {
     desc->color.cd = 0x2C; // POLY_FT4
     desc->color.r = desc->color.g = desc->color.b = shade;
     BattleSetBillboardMatrix(&effect->pos, 0x2000, effect->depthBias);
-    g_ThunderaBufferPtr = BattleSpriteAnimAdd(desc, g_cDb->ot, 12, g_ThunderaBufferPtr);
+    g_ThunderaBufferPtr = BattleSpriteAnimAdd(desc, g_CurrentDb->ot, 12, g_ThunderaBufferPtr);
     if (g_BattlePaused == 0) {
         effect->frame++;
         if (effect->frame == FLASH_LIFETIME) {
@@ -159,7 +159,7 @@ static void ThunderaRenderImpact(void) {
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     BattleSetBillboardMatrix(&effect->pos, 0x3000, effect->depthBias);
     g_ThunderaImpactDesc.frameIndex = effect->frame >> 1;
-    g_ThunderaBufferPtr = BattleSpriteAnimAdd(&g_ThunderaImpactDesc, g_cDb->ot, 12, g_ThunderaBufferPtr);
+    g_ThunderaBufferPtr = BattleSpriteAnimAdd(&g_ThunderaImpactDesc, g_CurrentDb->ot, 12, g_ThunderaBufferPtr);
     if (g_BattlePaused == 0) {
         effect->frame++;
         if (effect->frame == IMPACT_LIFETIME) {
@@ -198,7 +198,7 @@ static void ThunderaRenderSpark(void) {
     }
     *(u32*)&desc->color = 0x2C808080; // POLY_FT4 at full brightness
     desc->frameIndex = effect->frame;
-    g_ThunderaBufferPtr = BattleSpriteAnimAdd(desc, g_cDb->ot, 12, g_ThunderaBufferPtr);
+    g_ThunderaBufferPtr = BattleSpriteAnimAdd(desc, g_CurrentDb->ot, 12, g_ThunderaBufferPtr);
     if (g_BattlePaused == 0) {
         effect->frame++;
         if (effect->frame == SPARK_LIFETIME) {

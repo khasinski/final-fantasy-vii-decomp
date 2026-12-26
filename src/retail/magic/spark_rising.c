@@ -28,7 +28,7 @@ void MagicDrawSpark(void) {
     }
     g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b = level;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= SPARK_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }

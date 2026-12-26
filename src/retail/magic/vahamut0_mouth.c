@@ -27,7 +27,7 @@ void MagicUpdateRing(void) {
     SetRotMatrix(g_MagicRingWork);
     SetTransMatrix(g_MagicRingWork);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicRingModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicRingModel, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -95,7 +95,7 @@ void MagicDrawMouthGlow(void) {
     g_MagicGlowMat.t[2] += (GLOW_DEPTH_BIAS * dir.vz) >> 12;
     SetRotMatrix(&g_MagicGlowMat);
     SetTransMatrix(&g_MagicGlowMat);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicGlowModel, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicGlowModel, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }

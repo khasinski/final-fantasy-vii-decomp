@@ -45,7 +45,7 @@ static void BattleDrawUnitCursor(s32 actorArg) {
     g_BattleModels[actor].bones[CURSOR_BONE].rot.vy += 128;
     RotMatrixYXZ(&bone->rot, &bone->m);
     BattleUpdateMatrixWithSelfAndParentAndSetToGte(bone);
-    g_BattlePrim = BattleSceneModelAddPrims(g_BattleCursorModel, g_cDb->ot, 12, g_BattlePrim, 0, 0, 0,
+    g_BattlePrim = BattleSceneModelAddPrims(g_BattleCursorModel, g_CurrentDb->ot, 12, g_BattlePrim, 0, 0, 0,
                                        &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
 }
 
@@ -186,16 +186,16 @@ static void BattleDrawDamagePopup(s16 x, s16 y, s16 damage, s16 height, s16 flag
     offset = SCRATCH_S32(2) * 4;
     if (damage == -1) {
         g_BattlePrim =
-            BattleAddPopupSprite(g_cDb->otFront, slot->screenX - 16, slot->screenY, 112, 144, 8, 8, 0, flags);
+            BattleAddPopupSprite(g_CurrentDb->otFront, slot->screenX - 16, slot->screenY, 112, 144, 8, 8, 0, flags);
         g_BattlePrim =
-            BattleAddPopupSprite(g_cDb->otFront, slot->screenX - 8, slot->screenY, 120, 144, 8, 8, 0, flags);
+            BattleAddPopupSprite(g_CurrentDb->otFront, slot->screenX - 8, slot->screenY, 120, 144, 8, 8, 0, flags);
         g_BattlePrim =
-            BattleAddPopupSprite(g_cDb->otFront, slot->screenX, slot->screenY, 128, 144, 8, 8, 0, flags);
+            BattleAddPopupSprite(g_CurrentDb->otFront, slot->screenX, slot->screenY, 128, 144, 8, 8, 0, flags);
         g_BattlePrim =
-            BattleAddPopupSprite(g_cDb->otFront, slot->screenX + 8, slot->screenY, 136, 144, 8, 8, 0, flags);
+            BattleAddPopupSprite(g_CurrentDb->otFront, slot->screenX + 8, slot->screenY, 136, 144, 8, 8, 0, flags);
     } else {
         for (i = 0; i < SCRATCH_S32(2); i++) {
-            g_BattlePrim = BattleAddPopupSprite(g_cDb->otFront, slot->screenX + offset, slot->screenY,
+            g_BattlePrim = BattleAddPopupSprite(g_CurrentDb->otFront, slot->screenX + offset, slot->screenY,
                                                 g_BattlePopupDigits[3 - i], 144, 8, 8, 0, flags);
             offset -= 8;
         }
@@ -407,17 +407,17 @@ static POLY_G4* BattleAddGradientBand(s16 x, s16 y, s16 w, s16 h, u8* colors) {
     setRGB2(poly, colors[1], colors[1], colors[1]);
     setRGB3(poly, colors[1], colors[1], colors[1]);
     setXY4(poly, x, y, x + w, y, x, y + h, x + w, y + h);
-    addPrim(g_cDb->otFront, dr1);
-    addPrim(g_cDb->otFront, poly);
-    addPrim(g_cDb->otFront, dr0);
+    addPrim(g_CurrentDb->otFront, dr1);
+    addPrim(g_CurrentDb->otFront, poly);
+    addPrim(g_CurrentDb->otFront, dr0);
     poly++;
     return poly;
 }
 
-u_long* BattleAddScreenFlash(u8 r, u8 g, u8 b) { return BattleAddScreenFill(r, g, b, 1, g_cDb->otFront); }
+u_long* BattleAddScreenFlash(u8 r, u8 g, u8 b) { return BattleAddScreenFill(r, g, b, 1, g_CurrentDb->otFront); }
 
 static u_long* BattleAddScreenDarken(u8 r, u8 g, u8 b) {
-    return BattleAddScreenFill(r, g, b, 2, g_cDb->otScreen);
+    return BattleAddScreenFill(r, g, b, 2, g_CurrentDb->otScreen);
 }
 
 static u_long* BattleAddScreenFill(u8 r, u8 g, u8 b, s32 abr, OT_TYPE* ot) {

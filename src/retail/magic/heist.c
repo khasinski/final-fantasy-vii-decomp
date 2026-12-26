@@ -155,14 +155,14 @@ void MagicDrawClock(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicClockModel, MODEL_DEPTH_CUE, 0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     CompMatrix(&g_BattleWorldView.m, &hand, &view);
     view.t[2] -= effect->frame * 2;
     ScaleMatrix(&view, &scale);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SCRATCH_MODEL->model = g_MagicHandModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= CLOCK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }

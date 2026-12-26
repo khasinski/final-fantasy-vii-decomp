@@ -30,7 +30,7 @@ void MagicDrawSpark(void) {
     SetTransMatrix(&view);
     g_MagicSpark.color = 128 - effect->frame * 32;
     g_MagicSpark.model = g_MagicSparkModels[effect->picture];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == SPARK_FRAMES) {
             effect->startFrame = EFFECT_DONE;

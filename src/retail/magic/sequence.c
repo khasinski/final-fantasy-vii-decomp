@@ -53,7 +53,7 @@ void MagicDrawSequence(void) {
     g_MagicSequence.frameIndex = effect->frame;
     g_MagicSequence.frames = g_MagicAnimations[effect->index];
 #endif
-    SEQUENCE_BUFFER = BattleSpriteAnimAdd(&g_MagicSequence, g_cDb->ot, 12, SEQUENCE_BUFFER);
+    SEQUENCE_BUFFER = BattleSpriteAnimAdd(&g_MagicSequence, g_CurrentDb->ot, 12, SEQUENCE_BUFFER);
     if (!g_BattlePaused) {
         effect->frame++;
 #ifdef SEQUENCE_EXACT_END

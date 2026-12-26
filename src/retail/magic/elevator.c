@@ -75,7 +75,7 @@ void MagicDrawSplinter(MagicSplinter* splinter) {
         gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
         PRIM_WORD(poly->r0) = color;
         poly->tag = PRIM_LENGTH(4);
-        AddPrim(&g_cDb->ot[*otz >> 2], poly);
+        AddPrim(&g_CurrentDb->ot[*otz >> 2], poly);
         g_MagicPrimBuffer = poly + 1;
     }
     splinter->pos.vx += splinter->velocity.vx;
@@ -124,7 +124,7 @@ void MagicDrawFlash(void) {
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale << 5) >> 12);
     g_MagicFlash.frameIndex = (effect->frame + FLASH_FRAMES) | SPRITE_CLUT_BIAS;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     effect->pos.vy += FLASH_SPEED;
     if (++effect->frame >= FLASH_FRAMES) {
         effect->startFrame = EFFECT_DONE;
@@ -172,7 +172,7 @@ void MagicDrawBurst(SVECTOR* pos) {
         PRIM_WORD(poly->r0) = G3_CODE_TRANS;
         PRIM_WORD(poly->r1) = PRIM_POLY_G3 << 24;
         PRIM_WORD(poly->r2) = (PRIM_POLY_G3 << 24) | 0x808080;
-        AddPrim(&g_cDb->ot[otz >> 2], poly);
+        AddPrim(&g_CurrentDb->ot[otz >> 2], poly);
         poly++;
     }
     g_MagicPrimBuffer = poly;

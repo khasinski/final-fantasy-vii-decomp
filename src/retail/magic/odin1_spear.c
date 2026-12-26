@@ -132,8 +132,8 @@ void MagicDrawSpear(void) {
     }
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicSpear, g_cDb->ot, 12, g_BattlePrim);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicSpearShine, &g_cDb->ot[-16], 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicSpear, g_CurrentDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicSpearShine, &g_CurrentDb->ot[-16], 12, g_BattlePrim);
     BattleComputeRelativeMatrix(&g_MagicView, matrix, &g_MagicSpearWork->matrix);
     SetRotMatrix(&g_MagicSpearWork->matrix);
     SetTransMatrix(&g_MagicSpearWork->matrix);
@@ -159,7 +159,7 @@ void MagicDrawSpear(void) {
             poly->tag = PRIM_LENGTH(8);
             PRIM_WORD(poly->r0) = PRIM_WORD(poly->r1) = G4_CODE_TRANS;
             PRIM_WORD(poly->r2) = PRIM_WORD(poly->r3) = G4_CODE_TRANS | 0x400080;
-            AddPrim(&g_cDb->ot[g_MagicSpearWork->depth >> 2], poly);
+            AddPrim(&g_CurrentDb->ot[g_MagicSpearWork->depth >> 2], poly);
             g_BattlePrim = poly + 1;
         }
     }

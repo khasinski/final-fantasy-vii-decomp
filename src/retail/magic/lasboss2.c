@@ -72,7 +72,7 @@ void MagicDrawBackdrop(void) {
     MagicSetSceneMatrix(&effect->pos, &g_MagicBackdropRotation, 0x1000);
     g_MagicBackdrop.color.r = g_MagicBackdrop.color.g = g_MagicBackdrop.color.b = effect->level << 3;
     g_MagicBackdrop.frames = g_MagicBackdropFrames[effect->kind];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBackdrop, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBackdrop, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 16) {
             effect->level++;
@@ -89,7 +89,7 @@ void MagicDrawBlast(void) {
     MagicSetSceneMatrix(&effect->pos, &g_MagicBlastRotation, effect->frame * 1000);
     SetFarColor(0, 0, 0);
     g_MagicBlast.color = effect->frame * 273;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 15) {
             effect->startFrame = EFFECT_DONE;
@@ -102,7 +102,7 @@ void MagicDrawCore(void) {
 
     MagicSetSceneMatrix(&effect->pos, &g_MagicCoreRotation, rsin(effect->frame * 34) * 0x4000 >> 16);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCore, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCore, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 60) {
             effect->startFrame = EFFECT_DONE;
@@ -115,7 +115,7 @@ void MagicDrawGlow(void) {
 
     MagicSetSceneMatrix(&effect->pos, &g_MagicGlowRotation, 0x800 - effect->frame * 136);
     g_MagicGlow.frames = g_MagicGlowFrames[effect->kind];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 15) {
             effect->startFrame = EFFECT_DONE;
@@ -129,7 +129,7 @@ void MagicDrawBubble(void) {
     MagicSetSceneMatrix(&effect->pos, &g_MagicBubbleRotation, effect->scale);
     SetFarColor(0, 0, 0);
     g_MagicBubble.color = effect->level * 512;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBubble, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBubble, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 8) {
             effect->scale += 128;
@@ -148,7 +148,7 @@ void MagicDrawBurst(void) {
 
     MagicSetSceneMatrix(&effect->pos, &g_MagicBurstRotation, effect->scale);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 8) {
             effect->scale += 256;
@@ -165,7 +165,7 @@ void MagicDrawFlash(void) {
 
     MagicSetSceneMatrix(&effect->pos, &g_MagicFlashRotation, effect->scale);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFlash, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     level = effect->scale / 65;
     g_BattlePrim = BattleAddScreenFlash(level, level, level);
     if (!g_BattlePaused) {
@@ -187,7 +187,7 @@ void MagicDrawSwirl(void) {
     g_MagicSwirlRotation.vz = effect->frame * effect->kind + effect->kind * 768;
     MagicSetSceneMatrix(&effect->pos, &g_MagicSwirlRotation, 0x2000);
     g_MagicSwirl.color.r = g_MagicSwirl.color.g = g_MagicSwirl.color.b = effect->level * 4;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSwirl, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSwirl, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 16) {
             effect->level++;
@@ -203,7 +203,7 @@ void MagicDrawSky(void) {
 
     MagicSetSceneMatrix(&effect->pos, &g_MagicSkyRotation, 0x2000);
     g_MagicSky.color.r = g_MagicSky.color.g = g_MagicSky.color.b = effect->level;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSky, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSky, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame >= FLIGHT_FADE_FRAME) {
             effect->level -= 2;
@@ -220,7 +220,7 @@ void MagicDrawGalaxy(void) {
     g_MagicGalaxyRotation.vz = -effect->frame * 6;
     MagicSetSceneMatrix(&effect->pos, &g_MagicGalaxyRotation, 0x3000);
     g_MagicGalaxy.color.r = g_MagicGalaxy.color.g = g_MagicGalaxy.color.b = effect->level;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGalaxy, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGalaxy, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame >= FLIGHT_FADE_FRAME) {
             effect->level -= 2;
@@ -236,7 +236,7 @@ void MagicDrawPlanet(void) {
 
     MagicSetSceneMatrix(&effect->pos, &g_MagicPlanetRotation, 0x1800);
     g_MagicPlanet.color.r = g_MagicPlanet.color.g = g_MagicPlanet.color.b = effect->level;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPlanet, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPlanet, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame >= FLIGHT_FADE_FRAME) {
             effect->level -= 4;
@@ -295,7 +295,7 @@ void MagicDrawStars(void) {
                 SetTile1(tile);
                 SetSemiTrans(tile, 1);
                 tile->r0 = tile->g0 = tile->b0 = effect->level;
-                AddPrim(&g_cDb->ot[otz >> 2], tile);
+                AddPrim(&g_CurrentDb->ot[otz >> 2], tile);
                 g_MagicPrimBuffer = tile + 1;
             }
         }

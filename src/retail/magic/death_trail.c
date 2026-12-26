@@ -26,7 +26,7 @@ void MagicAddDeathRibbon(MagicDeathTrail* trail, s32 color, s32 lastColor) {
         PRIM_WORD(prim->r3) = lastColor;
         setPolyG4(prim);
         setSemiTrans(prim, 1);
-        addPrim(&g_cDb->ot[depth], prim);
+        addPrim(&g_CurrentDb->ot[depth], prim);
         i = next;
     }
     g_MagicPrimBuffer = prim;
@@ -73,7 +73,7 @@ void MagicAddDeathQuad(MagicDeathTrail* trail, s32 color, s32 lastColor) {
     PRIM_WORD(prim->r3) = lastColor;
     setPolyG4(prim);
     setSemiTrans(prim, 1);
-    addPrim(&g_cDb->ot[depth], prim);
+    addPrim(&g_CurrentDb->ot[depth], prim);
     prim++;
     g_MagicPrimBuffer = prim;
 }
@@ -100,7 +100,7 @@ void MagicDrawDeathTrail(MagicDeathTrail* trail, s32 step, s32 count) {
     PRIM_WORD(prim->r3) = lastColor;
     setPolyG4(prim);
     setSemiTrans(prim, 1);
-    addPrim(&g_cDb->ot[depth], prim);
+    addPrim(&g_CurrentDb->ot[depth], prim);
     prim++;
     g_MagicPrimBuffer = prim;
 }

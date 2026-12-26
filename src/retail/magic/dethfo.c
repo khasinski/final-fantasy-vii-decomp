@@ -32,7 +32,7 @@ void MagicDrawSpark(void) {
 
     g_MagicSpark.u = effect->frame * 32;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 4));
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 7) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -67,7 +67,7 @@ void MagicDrawStarburst(void) {
         SCRATCH_MODEL->color = (frame - 16) << 9;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(model, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 24) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -139,10 +139,10 @@ void MagicDrawWave(s32 amplitude, s32 step, s32 angle, s32 grey) {
         PRIM_WORD(line->w) = size;
         setlen(line, 4);
         setcode(line, PRIM_SPRT | PRIM_TRANS);
-        addPrim(&g_cDb->ot[4], line);
+        addPrim(&g_CurrentDb->ot[4], line);
     }
     SetDrawMode((DR_MODE*)line, 0, 1, PAGE_256(1, 768, 0), 0);
-    addPrim(&g_cDb->ot[4], line);
+    addPrim(&g_CurrentDb->ot[4], line);
     g_MagicPrimBuffer = (DR_MODE*)line + 1;
 }
 

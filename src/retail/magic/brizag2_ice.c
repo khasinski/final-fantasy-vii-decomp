@@ -27,7 +27,7 @@ void MagicDrawBasin(void) {
     ScaleMatrix(&matrix, &scale);
     ICE_WORK->model = g_MagicIceBasin;
     ICE_WORK->otLen = 12;
-    ICE_WORK->ot = g_cDb->ot;
+    ICE_WORK->ot = g_CurrentDb->ot;
     ICE_WORK->prim = g_MagicPrimBuffer;
     ICE_WORK->depthCue = 0;
     SetFarColor(0, 0, 0);
@@ -70,7 +70,7 @@ void MagicDrawRock(void) {
     ScaleMatrix(&matrix, &scale);
     ICE_WORK->model = g_MagicRock;
     ICE_WORK->otLen = 12;
-    ICE_WORK->ot = g_cDb->ot;
+    ICE_WORK->ot = g_CurrentDb->ot;
     ICE_WORK->prim = g_MagicPrimBuffer;
     ICE_WORK->depthCue = 0;
     SetFarColor(0, 0, 0);

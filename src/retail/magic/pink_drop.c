@@ -14,7 +14,7 @@ void MagicDrawDrop(void) {
     g_MagicDropSprite.frames = g_MagicDropFrames[effect->kind];
     g_MagicDropSprite.color.r = g_MagicDropSprite.color.g = g_MagicDropSprite.color.b =
         effect->frame >= DROP_FRAMES - DROP_FADE_FRAMES ? (DROP_FRAMES - effect->frame) << 4 : 128;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDropSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDropSprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
@@ -51,7 +51,7 @@ void MagicDrawDisc(void) {
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
     g_MagicDisc.color = effect->frame * 100;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicDisc, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicDisc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < DISC_DROP_FRAMES) {
             child = &g_MagicDrops[MagicAddDrop()];

@@ -41,7 +41,7 @@ void MagicDrawBurst(void) {
     BattleSetBillboardMatrix(&effect->pos, g_MagicBurstSizes[effect->kind], 0);
     g_MagicBurst.frameIndex = effect->frame;
     g_MagicBurst.frames = g_MagicBurstFrames[effect->kind];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == g_MagicBurstFrames[effect->kind]->frameCount) {
             effect->startFrame = EFFECT_DONE;
@@ -99,7 +99,7 @@ void MagicAddWisp(s16 width, s16 phase, s16 step, s16 grey) {
             poly->v2 = poly->v3 = (i + 1) * 16;
             poly->tpage = tpage;
             poly->clut = clut;
-            addPrim(&g_cDb->ot[otz >> 2], poly);
+            addPrim(&g_CurrentDb->ot[otz >> 2], poly);
             poly++;
         }
     }
@@ -130,7 +130,7 @@ void MagicDrawPuff(void) {
 
     BattleSetBillboardMatrix(&effect->pos, (s16)(g_MagicPuffSizes[effect->size] * 3 >> 1), 0);
     g_MagicPuff.color.r = g_MagicPuff.color.g = g_MagicPuff.color.b = 0x80 - effect->frame * 4;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

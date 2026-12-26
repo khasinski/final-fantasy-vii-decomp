@@ -38,7 +38,7 @@ void MagicDrawRay(void) {
         }
     }
     PROJECT_RAY(g_MagicRayWork, ray, prim, G3_CODE_TRANS | 0x808080, G3_CODE_TRANS | 0x808040);
-    AddPrim(&g_cDb->ot[(g_MagicRayWork->otz >> 2) - 32], prim);
+    AddPrim(&g_CurrentDb->ot[(g_MagicRayWork->otz >> 2) - 32], prim);
     if (!g_BattlePaused) {
         ray->frame++;
         ray->rotation.vz += ray->turn;
@@ -97,7 +97,7 @@ void MagicDrawBeamRing(void) {
     SetRotMatrix(&g_MagicRingWork->matrix);
     SetTransMatrix(&g_MagicRingWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicRingDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicRingDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->velocity.vz += 0x80;
@@ -141,12 +141,12 @@ void MagicDrawBeam(void) {
             }
         }
         otLen = 12;
-        ot = g_cDb->ot;
+        ot = g_CurrentDb->ot;
     } else {
         frame -= 4;
         if (frame < 35) {
             otLen = 12;
-            ot = g_cDb->ot;
+            ot = g_CurrentDb->ot;
         } else {
             frame -= 35;
             if (frame < 40) {
@@ -155,12 +155,12 @@ void MagicDrawBeam(void) {
                 g_MagicBeamShape.m[1][1] = size;
                 g_MagicBeamShape.m[0][0] = -size;
                 otLen = 0;
-                ot = &g_cDb->ot[2];
+                ot = &g_CurrentDb->ot[2];
             } else {
                 frame -= 40;
                 if (frame < 30) {
                     otLen = 0;
-                    ot = &g_cDb->ot[2];
+                    ot = &g_CurrentDb->ot[2];
                 } else {
                     effect->startFrame = EFFECT_DONE;
                     return;

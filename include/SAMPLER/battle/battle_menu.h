@@ -224,7 +224,7 @@ extern s16 g_BattleTargetInvalid;
 // Drawing
 extern u8 g_BattleWidgetLayer; // widgets drawn so far, each has five OT entries
 extern s32 g_BattleMenuDbIndex;
-extern s32 g_BattleMenuLastDbIndex; // g_dbIndex the last time
+extern s32 g_BattleMenuLastDbIndex; // g_DbIndex the last time
 extern OT_TYPE g_BattleWidgetOt[][64];
 extern OT_TYPE g_TargetCursorOt[][2];
 extern DR_ENV g_BattleSceneDrEnvs[][4]; // drawing area of the scene, set but not used

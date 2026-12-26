@@ -33,7 +33,7 @@ void MagicDrawVeil(void) {
 
     MagicSetSceneMatrix(&effect->pos, &effect->velocity, 0x1000);
     g_MagicVeil.color.r = g_MagicVeil.color.g = g_MagicVeil.color.b = g_MagicVeilLevel * 6;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicVeil, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicVeil, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->velocity.vz += 16;
         if (effect->frame < VEIL_FADE_FRAMES) {
@@ -95,7 +95,7 @@ void MagicDrawCloud(s16 amplitude, s16 phase, s16 step, s16 level) {
             prim->v2 = prim->v3 = (i + 1) * 127 / CLOUD_STRIPS;
             prim->tpage = tpage;
             prim->clut = clut;
-            addPrim(&g_cDb->ot[otz >> 2], prim);
+            addPrim(&g_CurrentDb->ot[otz >> 2], prim);
             prim++;
         }
     }
@@ -110,13 +110,13 @@ void MagicDrawShot(void) {
 
     if (view->t[2] > 0) {
         // The author passes what the entry holds, not its address: the mode comes behind the prim added last.
-        BattleAddDrawModePrim(g_cDb->ot[view->t[2] >> 4], BLEND_ADD);
+        BattleAddDrawModePrim(g_CurrentDb->ot[view->t[2] >> 4], BLEND_ADD);
         MagicDrawCloud(8, effect->phase, 800, level * 4);
     }
     BattleSetBillboardMatrix(&effect->pos, 0x1800, 0);
     g_MagicShot.frameIndex = effect->frame % g_MagicShotFrameCount;
     g_MagicShot.color.r = g_MagicShot.color.g = g_MagicShot.color.b = level * 12;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShot, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     effect->phase += 0x100;
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
@@ -155,7 +155,7 @@ void MagicDrawTunnel(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     g_MagicTunnel.color = g_MagicTunnelLevel * 16;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTunnel, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTunnel, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
 #ifndef RETAIL_JP
     SetGeomOffset(x, y);
 #endif

@@ -73,7 +73,7 @@ void MagicDrawStar(void) {
         size = effect->size;
     }
     BattleSetBillboardMatrix(&effect->pos, size, 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStar, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame > 0) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -120,7 +120,7 @@ void MagicDrawSparks(void) {
         setlen(prim, 4);
         PRIM_WORD(prim->r0) = PRIM_WORD(work->fadedHead);
         PRIM_WORD(prim->r1) = PRIM_WORD(work->fadedTail);
-        addPrim(&g_cDb->ot[work->otz >> 2], prim);
+        addPrim(&g_CurrentDb->ot[work->otz >> 2], prim);
         if (!g_BattlePaused) {
             g_MagicSparks[index].pos.vx += g_MagicSparks[index].velocity.vx;
             g_MagicSparks[index].pos.vy += g_MagicSparks[index].velocity.vy;
@@ -145,7 +145,7 @@ void MagicDrawHit(void) {
 
     g_MagicHit.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 2));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHit, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHit, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= HIT_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }

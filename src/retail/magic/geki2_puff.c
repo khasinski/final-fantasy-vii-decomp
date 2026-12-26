@@ -23,7 +23,7 @@ void MagicDrawPuff(void) {
     RotTransSV(&g_MagicPuffOffset, &g_MagicPuffPos, &flag);
     BattleSetBillboardMatrix(&g_MagicPuffPos, 0x1200, 0);
     g_MagicPuff.frameIndex = effect->frame >> 1;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->velocity.vx += effect->angle;
         effect->angle -= effect->angle / 4;

@@ -18,7 +18,7 @@ static inline void DrawWhirl(MagicBetaEffect* effect, s32* model) {
     if (effect->frame >= WHIRL_FADE_FRAME) {
         SCRATCH_MODEL->color = level - (effect->frame - WHIRL_FADE_FRAME) * 16;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= WHIRL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }

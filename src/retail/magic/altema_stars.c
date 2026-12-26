@@ -26,7 +26,7 @@ void MagicDrawStar(void) {
     g_MagicStarMatrix.t[2] = effect->u.star.pos.vz;
     SetRotMatrix(&g_MagicStarMatrix);
     SetTransMatrix(&g_MagicStarMatrix);
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicStarSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicStarSprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= STAR_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -63,7 +63,7 @@ void MagicDrawTube(void) {
     if (effect->frame >= TUBE_FADE_FRAME) {
         SCRATCH_MODEL->color = level - (effect->frame - TUBE_FADE_FRAME) * 10;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= TUBE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -106,7 +106,7 @@ void MagicDrawGlow(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicGlowModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= FLASH_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }

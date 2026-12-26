@@ -52,7 +52,7 @@ void MagicDrawSpark(MagicParticle* spark) {
     }
     BattleSetBillboardMatrix(&spark->pos, spark->size, 0);
     g_MagicSpark.frameIndex = spark->startFrame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     spark->frame++;
     spark->pos.vx += spark->velocity.vx;
     spark->pos.vy += spark->velocity.vy;
@@ -82,7 +82,7 @@ void MagicDrawStreak(MagicParticle* streak) {
     ScaleMatrix(matrix, scale);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStreak, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStreak, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     streak->frame++;
     streak->pos.vx += streak->velocity.vx;
     streak->pos.vy += streak->velocity.vy;

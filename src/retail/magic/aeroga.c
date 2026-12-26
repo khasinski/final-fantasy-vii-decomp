@@ -46,7 +46,7 @@ void MagicDrawStrip(MagicStrip* strip) {
         poly->tag = PRIM_LENGTH(8);
         PRIM_WORD(poly->r0) = PRIM_WORD(poly->r2) = head.r | code | (head.g << 8) | (head.b << 16);
         PRIM_WORD(poly->r1) = PRIM_WORD(poly->r3) = tail.r | code | (tail.g << 8) | (tail.b << 16);
-        AddPrim(&g_cDb->ot[depth >> 2], poly);
+        AddPrim(&g_CurrentDb->ot[depth >> 2], poly);
         g_MagicPrimBuffer = poly + 1;
     }
     if (!g_BattlePaused) {

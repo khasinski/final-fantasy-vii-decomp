@@ -34,25 +34,25 @@ void MagicRenderGround(SVECTOR* pos, RECT* area) {
         g_MagicTurnedTopView.t[2] = pos->vy;
         view = &g_MagicTurnedTopView;
     }
-    SetDrawEnv(&g_MagicDrawEnv, &g_db[g_dbIndex ^ 1].draw);
-    AddPrim(&g_cDb->otFront[1], &g_MagicDrawEnv);
-    AddPrim(&g_cDb->otFront[1], &g_MagicMaskPoly);
+    SetDrawEnv(&g_MagicDrawEnv, &g_Db[g_DbIndex ^ 1].draw);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicDrawEnv);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicMaskPoly);
     ReadGeomOffset(&ox, &oy);
     SetGeomOffset(area->w / 2, area->h / 2);
     SetRotMatrix(view);
     SetTransMatrix(view);
     g_MagicStageModel.model = g_BattleStageFirstPart;
-    g_BattlePrim = MagicAddModelPrims(&g_MagicStageModel, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = MagicAddModelPrims(&g_MagicStageModel, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     SetGeomOffset(ox, oy);
     g_MagicClearTile.w = area->w;
     g_MagicClearTile.h = area->h;
-    AddPrim(&g_cDb->otFront[1], &g_MagicClearTile);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicClearTile);
     SetDrawArea(&g_MagicDrawArea, area);
-    AddPrim(&g_cDb->otFront[1], &g_MagicDrawArea);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicDrawArea);
     g_MagicDrawOffsetPos[0] = area->x;
     g_MagicDrawOffsetPos[1] = area->y;
     SetDrawOffset(&g_MagicDrawOffset, g_MagicDrawOffsetPos);
-    AddPrim(&g_cDb->otFront[1], &g_MagicDrawOffset);
+    AddPrim(&g_CurrentDb->otFront[1], &g_MagicDrawOffset);
 }
 
 // Shows a page of the video memory in the upper left corner of the screen. No part of the effect starts it.
@@ -65,7 +65,7 @@ void MagicDrawPage(void) {
     setXY4(prim, 0, 0, 0x60, 0, 0, 0x80, 0x60, 0x80);
     setUV4(prim, 0, 0, 0xC0, 0, 0, 0xFF, 0xC0, 0xFF);
     prim->tpage = TPAGE(2, 0, 768, 0);
-    AddPrim(&g_cDb->otFront[1], prim);
+    AddPrim(&g_CurrentDb->otFront[1], prim);
     g_BattlePrim = prim + 1;
     effect->frame++;
 }

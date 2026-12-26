@@ -911,16 +911,16 @@ void BattleMenuDrawLimits(void) {
     SysMenuDrawTexturedRect(34, 4, 200, 24, 26, 6, 1, 0);
     charId = g_BattleCharIdToCharId[Savemap.partyID[g_BattleMenuLimitSlot]];
     SysMenuDrawTexturedRect(60, 2, g_BattleLimitLevelDigitU[Savemap.party[charId].limit_level - 1], 16, 8, 8, 1, 0);
-    SetTile(&g_BattleLimitTintTiles[g_dbIndex]);
-    SetSemiTrans(&g_BattleLimitTintTiles[g_dbIndex], 1);
-    setXY0(&g_BattleLimitTintTiles[g_dbIndex], 3, 3);
+    SetTile(&g_BattleLimitTintTiles[g_DbIndex]);
+    SetSemiTrans(&g_BattleLimitTintTiles[g_DbIndex], 1);
+    setXY0(&g_BattleLimitTintTiles[g_DbIndex], 3, 3);
 #ifdef BATTLE_WINDOW_LOCALIZED
-    setWH(&g_BattleLimitTintTiles[g_dbIndex], 130, g_BattleLimitTintHeights[g_BattleLimitCount - 1] - 6);
+    setWH(&g_BattleLimitTintTiles[g_DbIndex], 130, g_BattleLimitTintHeights[g_BattleLimitCount - 1] - 6);
 #else
-    setWH(&g_BattleLimitTintTiles[g_dbIndex], 101, g_BattleLimitTintHeights[g_BattleLimitCount - 1] - 6);
+    setWH(&g_BattleLimitTintTiles[g_DbIndex], 101, g_BattleLimitTintHeights[g_BattleLimitCount - 1] - 6);
 #endif
-    setRGB0(&g_BattleLimitTintTiles[g_dbIndex], 144, 0, 0);
-    AddPrim(g_CurrentOT, &g_BattleLimitTintTiles[g_dbIndex]);
+    setRGB0(&g_BattleLimitTintTiles[g_DbIndex], 144, 0, 0);
+    AddPrim(g_CurrentOT, &g_BattleLimitTintTiles[g_DbIndex]);
     setRECT(&texWindow, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &texWindow);
 }

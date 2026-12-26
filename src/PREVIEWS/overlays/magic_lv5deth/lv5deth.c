@@ -53,7 +53,7 @@ static void Lv5DeathDoubleBufferFlip(void) {
     u8* buf;
 
     buf = g_Lv5dethPrimBuffer[1];
-    if (g_dbIndex == 0) {
+    if (g_DbIndex == 0) {
         buf = g_Lv5dethPrimBuffer[0];
     }
     g_Lv5dethBufferPtr = buf;
@@ -95,7 +95,7 @@ static void Lv5DeathRenderRing(void) {
     }
 
     SetFarColor(0, 0, 0);
-    g_Lv5dethBufferPtr = BattleModelAddPrims(desc, g_cDb->ot, 12, g_Lv5dethBufferPtr);
+    g_Lv5dethBufferPtr = BattleModelAddPrims(desc, g_CurrentDb->ot, 12, g_Lv5dethBufferPtr);
 
     if (effect->frame >= TARGET_LIFETIME) {
         effect->startFrame = EFFECT_DONE;
@@ -126,7 +126,7 @@ static void Lv5DeathRenderTargetSprite(void) {
 
     scale = effect->scale;
     BattleSetBillboardMatrix(&effect->pos, scale, -(scale >> 2));
-    g_Lv5dethBufferPtr = BattleSpriteAnimAdd(&g_Lv5dethSpriteDesc, g_cDb->ot, 12, g_Lv5dethBufferPtr);
+    g_Lv5dethBufferPtr = BattleSpriteAnimAdd(&g_Lv5dethSpriteDesc, g_CurrentDb->ot, 12, g_Lv5dethBufferPtr);
 
     if (effect->frame >= TARGET_LIFETIME) {
         effect->startFrame = EFFECT_DONE;

@@ -157,7 +157,7 @@ void DebugUpdateActor(s16 pageId, s16 entityId) {
         FieldDebugStringHex2(g_EntityToModel[entityId], g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, " dir=");
-        FieldDebugStringHex2(g_pFieldEntity[g_EntityToModel[entityId]].dir, g_DebugMessageBuffer);
+        FieldDebugStringHex2(g_FieldEntityPtr[g_EntityToModel[entityId]].dir, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
     }
     if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
@@ -169,10 +169,10 @@ void DebugUpdateActor(s16 pageId, s16 entityId) {
 
     if (g_EntityToModel[entityId] != NO_MODEL) {
         FieldDebugStringCopy(g_DebugText, "X=");
-        FieldDebugStringHex4(FROM_FIXED(g_pFieldEntity[g_EntityToModel[entityId]].posX), g_DebugMessageBuffer);
+        FieldDebugStringHex4(FROM_FIXED(g_FieldEntityPtr[g_EntityToModel[entityId]].posX), g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, " Y=");
-        FieldDebugStringHex4(FROM_FIXED(g_pFieldEntity[g_EntityToModel[entityId]].posY), g_DebugMessageBuffer);
+        FieldDebugStringHex4(FROM_FIXED(g_FieldEntityPtr[g_EntityToModel[entityId]].posY), g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
             SetStrToDebugRow(pageId, 3, g_DebugText);
@@ -181,10 +181,10 @@ void DebugUpdateActor(s16 pageId, s16 entityId) {
             DebugPrintToFieldWindow(g_DebugText);
         }
         FieldDebugStringCopy(g_DebugText, "Z=");
-        FieldDebugStringHex4(FROM_FIXED(g_pFieldEntity[g_EntityToModel[entityId]].posZ), g_DebugMessageBuffer);
+        FieldDebugStringHex4(FROM_FIXED(g_FieldEntityPtr[g_EntityToModel[entityId]].posZ), g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, " I=");
-        FieldDebugStringHex4(g_pFieldEntity[g_EntityToModel[entityId]].posI, g_DebugMessageBuffer);
+        FieldDebugStringHex4(g_FieldEntityPtr[g_EntityToModel[entityId]].posI, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
             SetStrToDebugRow(pageId, 4, g_DebugText);
@@ -193,13 +193,13 @@ void DebugUpdateActor(s16 pageId, s16 entityId) {
             DebugPrintToFieldWindow(g_DebugText);
         }
         FieldDebugStringCopy(g_DebugText, "anm=");
-        FieldDebugStringHex2(g_pFieldEntity[g_EntityToModel[entityId]].activeAnimId, g_DebugMessageBuffer);
+        FieldDebugStringHex2(g_FieldEntityPtr[g_EntityToModel[entityId]].activeAnimId, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, ".");
-        FieldDebugStringHex2(g_pFieldEntity[g_EntityToModel[entityId]].animCurrentFrame, g_DebugMessageBuffer);
+        FieldDebugStringHex2(g_FieldEntityPtr[g_EntityToModel[entityId]].animCurrentFrame, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, ".");
-        FieldDebugStringHex2(g_pFieldEntity[g_EntityToModel[entityId]].animLastFrame, g_DebugMessageBuffer);
+        FieldDebugStringHex2(g_FieldEntityPtr[g_EntityToModel[entityId]].animLastFrame, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
             SetStrToDebugRow(pageId, 5, g_DebugText);
@@ -758,19 +758,19 @@ s32 OpcodeFuncKey(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("key!", 3);
         }
-        keys = g_pFieldState->activeKeys;
+        keys = g_FieldStatePtr->activeKeys;
         break;
     case OPCODE_KEYON:
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("key+", 3);
         }
-        keys = g_pFieldState->pressedKeys;
+        keys = g_FieldStatePtr->pressedKeys;
         break;
     case OPCODE_KEYOF:
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("key-", 3);
         }
-        keys = g_pFieldState->releasedKeys;
+        keys = g_FieldStatePtr->releasedKeys;
         break;
     }
 
@@ -1024,20 +1024,20 @@ s32 OpcodeFuncMjump(void) {
         DebugPrintOpcode("mjump", 8);
     }
 
-    switch (g_pFieldState->eventCmd) {
+    switch (g_FieldStatePtr->eventCmd) {
     case EVTCMD_NONE:
-        g_pFieldState->eventCmd = EVTCMD_FIELD_MAP_CHANGE;
-        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
-        GET_PARAM_16(g_pFieldState->eventCmdParam, 1);
-        GET_PARAM_16(g_pFieldState->pcPosX, 3);
-        GET_PARAM_16(g_pFieldState->pcPosY, 5);
-        GET_PARAM_16(g_pFieldState->pcPosI, 7);
-        g_pFieldState->pcDirection = GET_PARAM_U8(9);
+        g_FieldStatePtr->eventCmd = EVTCMD_FIELD_MAP_CHANGE;
+        g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
+        GET_PARAM_16(g_FieldStatePtr->eventCmdParam, 1);
+        GET_PARAM_16(g_FieldStatePtr->pcPosX, 3);
+        GET_PARAM_16(g_FieldStatePtr->pcPosY, 5);
+        GET_PARAM_16(g_FieldStatePtr->pcPosI, 7);
+        g_FieldStatePtr->pcDirection = GET_PARAM_U8(9);
         return 1;
     case EVTCMD_FIELD_MAP_CHANGE:
-        if (g_pFieldState->eventCmdState == EVTCMDST_DONE) {
+        if (g_FieldStatePtr->eventCmdState == EVTCMDST_DONE) {
             PC_INC(10);
-            g_pFieldState->eventCmd = EVTCMD_NONE;
+            g_FieldStatePtr->eventCmd = EVTCMD_NONE;
             return 0;
         }
     }
@@ -1049,20 +1049,20 @@ s32 OpcodeFuncBatle(void) {
         DebugPrintOpcode("batle", 3);
     }
 
-    if (g_pFieldState->eventCmd != EVTCMD_NONE && g_pFieldState->eventCmd != EVTCMD_ENTERING_BATTLE) {
+    if (g_FieldStatePtr->eventCmd != EVTCMD_NONE && g_FieldStatePtr->eventCmd != EVTCMD_ENTERING_BATTLE) {
         return 1;
     }
-    if (g_pFieldState->eventCmd == EVTCMD_NONE) {
-        g_pFieldState->eventCmd = EVTCMD_ENTERING_BATTLE;
-        g_pFieldState->eventCmdParam = FieldEventReadMemoryS16(2, 2);
-        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+    if (g_FieldStatePtr->eventCmd == EVTCMD_NONE) {
+        g_FieldStatePtr->eventCmd = EVTCMD_ENTERING_BATTLE;
+        g_FieldStatePtr->eventCmdParam = FieldEventReadMemoryS16(2, 2);
+        g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
         g_FieldEventReinit = 1;
         return 1;
     }
-    if (g_pFieldState->eventCmd == EVTCMD_ENTERING_BATTLE && g_pFieldState->eventCmdState == EVTCMDST_DONE) {
+    if (g_FieldStatePtr->eventCmd == EVTCMD_ENTERING_BATTLE && g_FieldStatePtr->eventCmdState == EVTCMDST_DONE) {
         PC_INC(4);
-        g_pFieldState->eventCmd = EVTCMD_NONE;
-        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+        g_FieldStatePtr->eventCmd = EVTCMD_NONE;
+        g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
         return 0;
     }
     return 1;
@@ -1164,7 +1164,7 @@ s32 OpcodeFuncScrlo(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("scrlo", 1);
     }
-    g_pFieldState->scrloSet = GET_PARAM_U8(1);
+    g_FieldStatePtr->scrloSet = GET_PARAM_U8(1);
     PC_INC(2);
     return 0;
 }
@@ -1178,7 +1178,7 @@ s32 OpcodeFuncUc(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("uc", 1);
     }
-    g_pFieldState->characterLock = GET_PARAM_U8(1);
+    g_FieldStatePtr->characterLock = GET_PARAM_U8(1);
     PC_INC(2);
     return 0;
 }
@@ -1187,7 +1187,7 @@ s32 OpcodeFuncMpdsp(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("mpdsp", 1);
     }
-    g_pFieldState->mapDisplayDisabled = GET_PARAM_U8(1);
+    g_FieldStatePtr->mapDisplayDisabled = GET_PARAM_U8(1);
     PC_INC(2);
     return 0;
 }
@@ -1196,7 +1196,7 @@ s32 OpcodeFuncMvcam(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("mvcam", 1);
     }
-    g_pFieldState->movieCamDisabled = GET_PARAM_U8(1);
+    g_FieldStatePtr->movieCamDisabled = GET_PARAM_U8(1);
     PC_INC(2);
     return 0;
 }
@@ -1205,8 +1205,8 @@ s32 OpcodeFuncGmovr(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("gmovr", 0);
     }
-    g_pFieldState->eventCmd = EVTCMD_GAME_OVER;
-    g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+    g_FieldStatePtr->eventCmd = EVTCMD_GAME_OVER;
+    g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
     return 1;
 }
 
@@ -1224,7 +1224,7 @@ s32 OpcodeFuncCc(void) {
     }
     entityId = GET_PARAM_U8(1);
     if (g_EntityToModel[entityId] != NO_MODEL) {
-        g_pFieldState->pcModelId = g_EntityToModel[entityId];
+        g_FieldStatePtr->pcModelId = g_EntityToModel[entityId];
     }
     PC_INC(2);
     return 0;
@@ -1242,10 +1242,10 @@ s32 OpcodeFuncChar(void) {
         DebugPrintOpcode("char", 1);
     }
     g_EntityToModel[g_CurrentEntity] = g_FieldModelCount++;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].charId = GET_PARAM_U8(1);
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].visible = 1;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId = ANIM_STAND;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].entityId = g_CurrentEntity;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].charId = GET_PARAM_U8(1);
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].visible = 1;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].activeAnimId = ANIM_STAND;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].entityId = g_CurrentEntity;
     PC_INC(2);
     return 0;
 }
@@ -1289,9 +1289,9 @@ s32 OpcodeFuncAnime(void) {
     case ANIMSTATUS_DEFAULT_HOLD:
     case ANIMSTATUS_HOLD_FRAME:
     case ANIMSTATUS_PLAY_RANGE_SYNC:
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId = GET_PARAM_U8(1);
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = 0;
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].animLastFrame = ANIM_FRAME_MAX;
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].activeAnimId = GET_PARAM_U8(1);
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = 0;
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].animLastFrame = ANIM_FRAME_MAX;
         g_FieldModelAnimStatus[g_CurrentEntity] = ANIMSTATUS_PLAY_ONCE_SYNC;
         break;
     case ANIMSTATUS_PLAY_ONCE_SYNC_DONE:
@@ -1316,9 +1316,9 @@ s32 OpcodeFuncAnimEx(void) {
     case ANIMSTATUS_DEFAULT_HOLD:
     case ANIMSTATUS_HOLD_FRAME:
     case ANIMSTATUS_PLAY_RANGE_SYNC:
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId = GET_PARAM_U8(1);
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = 0;
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].animLastFrame = ANIM_FRAME_MAX;
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].activeAnimId = GET_PARAM_U8(1);
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = 0;
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].animLastFrame = ANIM_FRAME_MAX;
         g_FieldModelAnimStatus[g_CurrentEntity] = ANIMSTATUS_PLAY_ONCE_SYNC;
         break;
     case ANIMSTATUS_PLAY_ONCE_SYNC_DONE:
@@ -1345,8 +1345,8 @@ s32 OpcodeFuncCanim(void) {
     case ANIMSTATUS_SCRIPTED_LOOP:
     case ANIMSTATUS_PLAY_ONCE_SYNC:
     case ANIMSTATUS_HOLD_FRAME:
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId = GET_PARAM_U8(1);
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = GET_PARAM_U8(2);
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].activeAnimId = GET_PARAM_U8(1);
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = GET_PARAM_U8(2);
         g_FieldModelAnimEndFrame[g_CurrentEntity] = GET_PARAM_U8(3);
         g_FieldModelAnimStatus[g_CurrentEntity] = ANIMSTATUS_PLAY_RANGE_SYNC;
         break;
@@ -1373,8 +1373,8 @@ s32 OpcodeFuncCanmEx(void) {
     case ANIMSTATUS_SCRIPTED_LOOP:
     case ANIMSTATUS_PLAY_ONCE_SYNC:
     case ANIMSTATUS_HOLD_FRAME:
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId = GET_PARAM_U8(1);
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = GET_PARAM_U8(2);
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].activeAnimId = GET_PARAM_U8(1);
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = GET_PARAM_U8(2);
         g_FieldModelAnimEndFrame[g_CurrentEntity] = GET_PARAM_U8(3);
         g_FieldModelAnimStatus[g_CurrentEntity] = ANIMSTATUS_PLAY_RANGE_SYNC;
         break;
@@ -1396,27 +1396,27 @@ s32 OpcodeFuncMove(void) {
         return 0;
     }
 
-    if (g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode == SMODE_WALK) {
-        switch (g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionState) {
+    if (g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode == SMODE_WALK) {
+        switch (g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionState) {
         case ACTION_RUNNING:
             return 1;
         case ACTION_DONE:
-            g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_NONE;
-            g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
+            g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_NONE;
+            g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
             g_FieldModelAnimStatus[g_CurrentEntity] = ANIMSTATUS_DEFAULT_LOOP;
             PC_INC(6);
             return 0;
         }
     }
 
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_WALK;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionArg = WALK_END_RANGE;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveEndX = TO_FIXED(FieldEventReadMemoryS16(1, 2));
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveEndY = TO_FIXED(FieldEventReadMemoryS16(2, 4));
-    if (g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId != ANIM_WALK) {
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId = ANIM_WALK;
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = 0;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_WALK;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionArg = WALK_END_RANGE;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndX = TO_FIXED(FieldEventReadMemoryS16(1, 2));
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndY = TO_FIXED(FieldEventReadMemoryS16(2, 4));
+    if (g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].activeAnimId != ANIM_WALK) {
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].activeAnimId = ANIM_WALK;
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = 0;
     }
     g_FieldModelAnimStatus[g_CurrentEntity] = ANIMSTATUS_SCRIPTED_LOOP;
     return 1;
@@ -1432,23 +1432,23 @@ s32 OpcodeFuncFmove(void) {
         return 0;
     }
 
-    if (g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode == SMODE_WALK) {
-        switch (g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionState) {
+    if (g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode == SMODE_WALK) {
+        switch (g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionState) {
         case ACTION_RUNNING:
             return 1;
         case ACTION_DONE:
-            g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_NONE;
-            g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
+            g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_NONE;
+            g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
             PC_INC(6);
             return 0;
         }
     }
 
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_WALK;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionArg = WALK_END_RANGE;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveEndX = TO_FIXED(FieldEventReadMemoryS16(1, 2));
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveEndY = TO_FIXED(FieldEventReadMemoryS16(2, 4));
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_WALK;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionArg = WALK_END_RANGE;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndX = TO_FIXED(FieldEventReadMemoryS16(1, 2));
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndY = TO_FIXED(FieldEventReadMemoryS16(2, 4));
     return 1;
 }
 
@@ -1462,25 +1462,25 @@ s32 OpcodeFuncJump(void) {
         return 0;
     }
 
-    if (g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode == SMODE_JUMP) {
-        switch (g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionState) {
+    if (g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode == SMODE_JUMP) {
+        switch (g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionState) {
         case ACTION_RUNNING:
             return 1;
         case ACTION_DONE:
-            g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_NONE;
-            g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
+            g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_NONE;
+            g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
             PC_INC(11);
             return 0;
         }
     }
 
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_JUMP;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionArg = 64; // not used by a jump
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveEndX = TO_FIXED(FieldEventReadMemoryS16(1, 3));
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveEndY = TO_FIXED(FieldEventReadMemoryS16(2, 5));
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveEndI = FieldEventReadMemoryS16(3, 7);
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveSteps = FieldEventReadMemoryS16(4, 9);
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_JUMP;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionArg = 64; // not used by a jump
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndX = TO_FIXED(FieldEventReadMemoryS16(1, 3));
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndY = TO_FIXED(FieldEventReadMemoryS16(2, 5));
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndI = FieldEventReadMemoryS16(3, 7);
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveSteps = FieldEventReadMemoryS16(4, 9);
     return 1;
 }
 
@@ -1497,14 +1497,14 @@ s32 OpcodeFuncLader(void) {
         return 0;
     }
 
-    switch (g_pFieldEntity[modelId].scriptedMoveMode) {
+    switch (g_FieldEntityPtr[modelId].scriptedMoveMode) {
     case SMODE_LADDER_V:
-        switch (g_pFieldEntity[modelId].actionState) {
+        switch (g_FieldEntityPtr[modelId].actionState) {
         case ACTION_RUNNING:
             return 1;
         case ACTION_DONE:
-            g_pFieldEntity[modelId].scriptedMoveMode = SMODE_NONE;
-            g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
+            g_FieldEntityPtr[modelId].scriptedMoveMode = SMODE_NONE;
+            g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
             PC_INC(14);
             return 0;
         }
@@ -1513,32 +1513,32 @@ s32 OpcodeFuncLader(void) {
 
     switch (GET_PARAM_U8(11)) {
     case LADDER_VERTICAL:
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_LADDER_V;
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionArg = 0;
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_LADDER_V;
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionArg = 0;
         break;
     case LADDER_VERTICAL_FLIPPED:
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_LADDER_V;
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionArg = 1;
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_LADDER_V;
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionArg = 1;
         break;
     //! @bug nothing handles SMODE_LADDER_H, neither above nor in FieldEntityMovementUpdate: the opcode never ends
     case LADDER_HORIZONTAL:
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_LADDER_H;
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionArg = 0;
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_LADDER_H;
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionArg = 0;
         break;
     case LADDER_HORIZONTAL_FLIPPED:
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_LADDER_H;
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionArg = 1;
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_LADDER_H;
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionArg = 1;
         break;
     }
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveEndX = TO_FIXED(FieldEventReadMemoryS16(1, 3));
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveEndY = TO_FIXED(FieldEventReadMemoryS16(2, 5));
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveEndZ = TO_FIXED(FieldEventReadMemoryS16(3, 7));
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveEndI = FieldEventReadMemoryS16(4, 9);
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId = GET_PARAM_U8(12);
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = 0;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndX = TO_FIXED(FieldEventReadMemoryS16(1, 3));
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndY = TO_FIXED(FieldEventReadMemoryS16(2, 5));
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndZ = TO_FIXED(FieldEventReadMemoryS16(3, 7));
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndI = FieldEventReadMemoryS16(4, 9);
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].activeAnimId = GET_PARAM_U8(12);
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = 0;
     g_FieldModelAnimStatus[g_CurrentEntity] = ANIMSTATUS_DEFAULT_LOOP;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].dir = GET_PARAM_U8(13);
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].dir = GET_PARAM_U8(13);
     return 1;
 }
 
@@ -1554,28 +1554,28 @@ s32 OpcodeFuncMova(void) {
         return 0;
     }
 
-    if (g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode == SMODE_WALK) {
-        switch (g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionState) {
+    if (g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode == SMODE_WALK) {
+        switch (g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionState) {
         case ACTION_RUNNING:
-            g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveEndX = g_pFieldEntity[g_EntityToModel[entityId]].posX;
-            g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveEndY = g_pFieldEntity[g_EntityToModel[entityId]].posY;
+            g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndX = g_FieldEntityPtr[g_EntityToModel[entityId]].posX;
+            g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndY = g_FieldEntityPtr[g_EntityToModel[entityId]].posY;
             return 1;
         case ACTION_DONE:
-            g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_NONE;
+            g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_NONE;
             g_FieldModelAnimStatus[g_CurrentEntity] = ANIMSTATUS_DEFAULT_LOOP;
             PC_INC(2);
             return 0;
         }
     }
 
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_WALK;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionArg = WALK_END_RANGE;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveEndX = g_pFieldEntity[g_EntityToModel[entityId]].posX;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveEndY = g_pFieldEntity[g_EntityToModel[entityId]].posY;
-    if (g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId != ANIM_WALK) {
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId = ANIM_WALK;
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = 0;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_WALK;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionArg = WALK_END_RANGE;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndX = g_FieldEntityPtr[g_EntityToModel[entityId]].posX;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndY = g_FieldEntityPtr[g_EntityToModel[entityId]].posY;
+    if (g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].activeAnimId != ANIM_WALK) {
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].activeAnimId = ANIM_WALK;
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = 0;
     }
     g_FieldModelAnimStatus[g_CurrentEntity] = ANIMSTATUS_SCRIPTED_LOOP;
     return 1;
@@ -1594,24 +1594,24 @@ s32 OpcodeFuncTura(void) {
         return 0;
     }
 
-    if (g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode == SMODE_WALK) {
-        switch (g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionState) {
+    if (g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode == SMODE_WALK) {
+        switch (g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionState) {
         case ACTION_RUNNING:
         case ACTION_DONE:
-            g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_NONE;
-            g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveSpeed = 1024;
-            g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
+            g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_NONE;
+            g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveSpeed = 1024;
+            g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
             PC_INC(2);
             return 0;
         }
     }
 
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_WALK;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionArg = 1;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveSpeed = 0;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveEndX = g_pFieldEntity[g_EntityToModel[entityId]].posX;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveEndY = g_pFieldEntity[g_EntityToModel[entityId]].posY;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_WALK;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionArg = 1;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveSpeed = 0;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionState = ACTION_START;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndX = g_FieldEntityPtr[g_EntityToModel[entityId]].posX;
+    g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndY = g_FieldEntityPtr[g_EntityToModel[entityId]].posY;
     return 1;
 }
 
@@ -1620,7 +1620,7 @@ s32 OpcodeFuncDir(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("dir", 2);
         }
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].dir = FieldEventReadMemoryU8(1, 2);
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].dir = FieldEventReadMemoryU8(1, 2);
         PC_INC(3);
         return 1;
     }
@@ -1633,7 +1633,7 @@ s32 OpcodeFuncMsped(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("msped", 3);
         }
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].moveSpeed = FieldEventReadMemoryS16(2, 2);
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveSpeed = FieldEventReadMemoryS16(2, 2);
     }
     PC_INC(4);
     return 0;
@@ -1644,7 +1644,7 @@ s32 OpcodeFuncAsped(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("asped", 3);
         }
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].animSpeed = FieldEventReadMemoryS16(2, 2);
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].animSpeed = FieldEventReadMemoryS16(2, 2);
     }
     PC_INC(4);
     return 0;
@@ -1657,7 +1657,7 @@ s32 OpcodeFuncGetai(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("getai", 3);
         }
-        FieldEventWriteMemoryS16(2, 3, g_pFieldEntity[g_EntityToModel[entityId]].posI);
+        FieldEventWriteMemoryS16(2, 3, g_FieldEntityPtr[g_EntityToModel[entityId]].posI);
     }
     PC_INC(4);
     return 0;
@@ -1670,8 +1670,8 @@ s32 OpcodeFuncGetaxy(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("getaxy", 4);
         }
-        FieldEventWriteMemoryS16(1, 3, FROM_FIXED(g_pFieldEntity[g_EntityToModel[entityId]].posX));
-        FieldEventWriteMemoryS16(2, 4, FROM_FIXED(g_pFieldEntity[g_EntityToModel[entityId]].posY));
+        FieldEventWriteMemoryS16(1, 3, FROM_FIXED(g_FieldEntityPtr[g_EntityToModel[entityId]].posX));
+        FieldEventWriteMemoryS16(2, 4, FROM_FIXED(g_FieldEntityPtr[g_EntityToModel[entityId]].posY));
     }
     PC_INC(5);
     return 0;
@@ -1684,10 +1684,10 @@ s32 OpcodeFuncAxyzi(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("axyzi", 7);
         }
-        FieldEventWriteMemoryS16(1, 4, FROM_FIXED(g_pFieldEntity[g_EntityToModel[entityId]].posX));
-        FieldEventWriteMemoryS16(2, 5, FROM_FIXED(g_pFieldEntity[g_EntityToModel[entityId]].posY));
-        FieldEventWriteMemoryS16(3, 6, FROM_FIXED(g_pFieldEntity[g_EntityToModel[entityId]].posZ));
-        FieldEventWriteMemoryS16(4, 7, g_pFieldEntity[g_EntityToModel[entityId]].posI);
+        FieldEventWriteMemoryS16(1, 4, FROM_FIXED(g_FieldEntityPtr[g_EntityToModel[entityId]].posX));
+        FieldEventWriteMemoryS16(2, 5, FROM_FIXED(g_FieldEntityPtr[g_EntityToModel[entityId]].posY));
+        FieldEventWriteMemoryS16(3, 6, FROM_FIXED(g_FieldEntityPtr[g_EntityToModel[entityId]].posZ));
+        FieldEventWriteMemoryS16(4, 7, g_FieldEntityPtr[g_EntityToModel[entityId]].posI);
     }
     PC_INC(8);
     return 0;
@@ -1701,7 +1701,7 @@ s32 OpcodeFuncVisi(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("show", 1);
         }
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].visible = GET_PARAM_U8(1);
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].visible = GET_PARAM_U8(1);
     }
     PC_INC(2);
     return 0;
@@ -1712,10 +1712,10 @@ s32 OpcodeFuncXyzi(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("xyzi", 8);
         }
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].posX = TO_FIXED(FieldEventReadMemoryS16(1, 3));
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].posY = TO_FIXED(FieldEventReadMemoryS16(2, 5));
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].posZ = TO_FIXED(FieldEventReadMemoryS16(3, 7));
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].posI = FieldEventReadMemoryS16(4, 9);
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].posX = TO_FIXED(FieldEventReadMemoryS16(1, 3));
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].posY = TO_FIXED(FieldEventReadMemoryS16(2, 5));
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].posZ = TO_FIXED(FieldEventReadMemoryS16(3, 7));
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].posI = FieldEventReadMemoryS16(4, 9);
     }
     PC_INC(11);
     return 1;
@@ -1726,9 +1726,9 @@ s32 OpcodeFuncXyz(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("xyz", 8);
         }
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].posX = TO_FIXED(FieldEventReadMemoryS16(1, 3));
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].posY = TO_FIXED(FieldEventReadMemoryS16(2, 5));
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].posZ = TO_FIXED(FieldEventReadMemoryS16(3, 7));
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].posX = TO_FIXED(FieldEventReadMemoryS16(1, 3));
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].posY = TO_FIXED(FieldEventReadMemoryS16(2, 5));
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].posZ = TO_FIXED(FieldEventReadMemoryS16(3, 7));
     }
     PC_INC(9);
     return 1;
@@ -1739,9 +1739,9 @@ s32 OpcodeFuncXyi(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("xyi", 8);
         }
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].posX = TO_FIXED(FieldEventReadMemoryS16(1, 3));
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].posY = TO_FIXED(FieldEventReadMemoryS16(2, 5));
-        g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].posI = FieldEventReadMemoryS16(3, 7);
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].posX = TO_FIXED(FieldEventReadMemoryS16(1, 3));
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].posY = TO_FIXED(FieldEventReadMemoryS16(2, 5));
+        g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].posI = FieldEventReadMemoryS16(3, 7);
     }
     PC_INC(9);
     return 1;
@@ -2130,7 +2130,7 @@ s32 OpcodeFuncBgon(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgon", 3);
     }
-    g_pFieldState->backgroundGroupStates[FieldEventReadMemoryU8(1, 2)] |= 1 << FieldEventReadMemoryU8(2, 3);
+    g_FieldStatePtr->backgroundGroupStates[FieldEventReadMemoryU8(1, 2)] |= 1 << FieldEventReadMemoryU8(2, 3);
     PC_INC(4);
     return 0;
 }
@@ -2139,7 +2139,7 @@ s32 OpcodeFuncBgoff(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgoff", 3);
     }
-    g_pFieldState->backgroundGroupStates[FieldEventReadMemoryU8(1, 2)] &= ~(1 << FieldEventReadMemoryU8(2, 3));
+    g_FieldStatePtr->backgroundGroupStates[FieldEventReadMemoryU8(1, 2)] &= ~(1 << FieldEventReadMemoryU8(2, 3));
     PC_INC(4);
     return 0;
 }
@@ -2148,7 +2148,7 @@ s32 OpcodeFuncBgclr(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgclr", 3);
     }
-    g_pFieldState->backgroundGroupStates[FieldEventReadMemoryU8(2, 2)] = 0;
+    g_FieldStatePtr->backgroundGroupStates[FieldEventReadMemoryU8(2, 2)] = 0;
     PC_INC(3);
     return 0;
 }
@@ -2157,7 +2157,7 @@ s32 OpcodeFuncBgrol(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgrol", 3);
     }
-    g_pFieldState->backgroundGroupStates[FieldEventReadMemoryU8(2, 2)] <<= 1;
+    g_FieldStatePtr->backgroundGroupStates[FieldEventReadMemoryU8(2, 2)] <<= 1;
     PC_INC(3);
     return 0;
 }
@@ -2166,7 +2166,7 @@ s32 OpcodeFuncBgrol2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgrol", 3);
     }
-    g_pFieldState->backgroundGroupStates[FieldEventReadMemoryU8(2, 2)] >>= 1;
+    g_FieldStatePtr->backgroundGroupStates[FieldEventReadMemoryU8(2, 2)] >>= 1;
     PC_INC(3);
     return 0;
 }
@@ -2175,22 +2175,22 @@ s32 OpcodeFuncPmvie(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("pmvie", 1);
     }
-    switch (g_pFieldState->eventCmd) {
+    switch (g_FieldStatePtr->eventCmd) {
     case EVTCMD_LOAD_MOVIE:
-        switch (g_pFieldState->eventCmdState) {
+        switch (g_FieldStatePtr->eventCmdState) {
         case EVTCMDST_ACTIVE:
             break;
         case EVTCMDST_DONE:
-            g_pFieldState->eventCmd = EVTCMD_NONE;
-            g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+            g_FieldStatePtr->eventCmd = EVTCMD_NONE;
+            g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
             PC_INC(2);
             return 0;
         }
         break;
     case EVTCMD_NONE:
-        g_pFieldState->eventCmd = EVTCMD_LOAD_MOVIE;
-        g_pFieldState->eventCmdParam = GET_PARAM_U8(1);
-        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+        g_FieldStatePtr->eventCmd = EVTCMD_LOAD_MOVIE;
+        g_FieldStatePtr->eventCmdParam = GET_PARAM_U8(1);
+        g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
         break;
     }
     return 1;
@@ -2200,21 +2200,21 @@ s32 OpcodeFuncMovie(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("movie", 0);
     }
-    switch (g_pFieldState->eventCmd) {
+    switch (g_FieldStatePtr->eventCmd) {
     case EVTCMD_PLAY_MOVIE:
-        switch (g_pFieldState->eventCmdState) {
+        switch (g_FieldStatePtr->eventCmdState) {
         case EVTCMDST_ACTIVE:
             return 1;
         case EVTCMDST_DONE:
-            g_pFieldState->eventCmd = EVTCMD_NONE;
-            g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+            g_FieldStatePtr->eventCmd = EVTCMD_NONE;
+            g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
             PC_INC(1);
             return 0;
         }
         break;
     case EVTCMD_NONE:
-        g_pFieldState->eventCmd = EVTCMD_PLAY_MOVIE;
-        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+        g_FieldStatePtr->eventCmd = EVTCMD_PLAY_MOVIE;
+        g_FieldStatePtr->eventCmdState = EVTCMDST_IDLE;
         break;
     }
     return 1;
@@ -2224,7 +2224,7 @@ s32 OpcodeFuncMvief(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("mvief", 2);
     }
-    FieldEventWriteMemoryS16(2, 2, g_pFieldState->currentMovieFrame);
+    FieldEventWriteMemoryS16(2, 2, g_FieldStatePtr->currentMovieFrame);
     PC_INC(3);
     return 0;
 }
@@ -2233,10 +2233,10 @@ s32 OpcodeFuncScr2d(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("scr2d", 5);
     }
-    g_pFieldState->cameraScrollMode = SCRL_TO_COORDS_INSTANT;
-    g_pFieldState->cameraScrollTargetX = FieldEventReadMemoryS16(1, 2);
-    g_pFieldState->cameraScrollTargetY = FieldEventReadMemoryS16(2, 4);
-    g_pFieldState->cameraScrollState = SCRLST_INIT;
+    g_FieldStatePtr->cameraScrollMode = SCRL_TO_COORDS_INSTANT;
+    g_FieldStatePtr->cameraScrollTargetX = FieldEventReadMemoryS16(1, 2);
+    g_FieldStatePtr->cameraScrollTargetY = FieldEventReadMemoryS16(2, 4);
+    g_FieldStatePtr->cameraScrollState = SCRLST_INIT;
     PC_INC(6);
     return 0;
 }
@@ -2245,9 +2245,9 @@ s32 OpcodeFuncScrcc(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("scrcc", 0);
     }
-    g_pFieldState->cameraScrollMode = SCRL_OFF;
-    g_pFieldState->cameraScrollTargetId = g_pFieldState->pcModelId;
-    g_pFieldState->cameraScrollState = SCRLST_INIT;
+    g_FieldStatePtr->cameraScrollMode = SCRL_OFF;
+    g_FieldStatePtr->cameraScrollTargetId = g_FieldStatePtr->pcModelId;
+    g_FieldStatePtr->cameraScrollState = SCRLST_INIT;
     PC_INC(1);
     return 0;
 }
@@ -2256,11 +2256,11 @@ s32 OpcodeFuncScr2dc(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("scr2dc", 8);
     }
-    g_pFieldState->cameraScrollMode = SCRL_TO_COORDS_SMOOTH;
-    g_pFieldState->cameraScrollTargetX = FieldEventReadMemoryS16(1, 3);
-    g_pFieldState->cameraScrollTargetY = FieldEventReadMemoryS16(2, 5);
-    g_pFieldState->cameraScrollNumSteps = FieldEventReadMemoryS16(4, 7);
-    g_pFieldState->cameraScrollState = SCRLST_INIT;
+    g_FieldStatePtr->cameraScrollMode = SCRL_TO_COORDS_SMOOTH;
+    g_FieldStatePtr->cameraScrollTargetX = FieldEventReadMemoryS16(1, 3);
+    g_FieldStatePtr->cameraScrollTargetY = FieldEventReadMemoryS16(2, 5);
+    g_FieldStatePtr->cameraScrollNumSteps = FieldEventReadMemoryS16(4, 7);
+    g_FieldStatePtr->cameraScrollState = SCRLST_INIT;
     PC_INC(9);
     return 0;
 }
@@ -2269,11 +2269,11 @@ s32 OpcodeFuncScr2dl(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("scr2dl", 8);
     }
-    g_pFieldState->cameraScrollMode = SCRL_TO_COORDS_LINEAR;
-    g_pFieldState->cameraScrollTargetX = FieldEventReadMemoryS16(1, 3);
-    g_pFieldState->cameraScrollTargetY = FieldEventReadMemoryS16(2, 5);
-    g_pFieldState->cameraScrollNumSteps = FieldEventReadMemoryS16(4, 7);
-    g_pFieldState->cameraScrollState = SCRLST_INIT;
+    g_FieldStatePtr->cameraScrollMode = SCRL_TO_COORDS_LINEAR;
+    g_FieldStatePtr->cameraScrollTargetX = FieldEventReadMemoryS16(1, 3);
+    g_FieldStatePtr->cameraScrollTargetY = FieldEventReadMemoryS16(2, 5);
+    g_FieldStatePtr->cameraScrollNumSteps = FieldEventReadMemoryS16(4, 7);
+    g_FieldStatePtr->cameraScrollState = SCRLST_INIT;
     PC_INC(9);
     return 0;
 }
@@ -2282,8 +2282,8 @@ s32 OpcodeFuncScrlw(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("scrlw", 0);
     }
-    if (g_pFieldState->cameraScrollState == SCRLST_DONE) {
-        g_pFieldState->cameraScrollState = SCRLST_INIT;
+    if (g_FieldStatePtr->cameraScrollState == SCRLST_DONE) {
+        g_FieldStatePtr->cameraScrollState = SCRLST_INIT;
         PC_INC(1);
         return 0;
     }

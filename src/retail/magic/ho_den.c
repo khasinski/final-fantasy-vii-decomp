@@ -27,7 +27,7 @@ void MagicDrawFlash(void) {
     BattleSetBillboardMatrix(&effect->pos, (s16)(effect->frame * 200 + 0x2000), 0);
     g_MagicFlash.frameIndex = effect->frame % 2;
     g_MagicFlash.color.r = g_MagicFlash.color.g = g_MagicFlash.color.b = level << 4;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == FLASH_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -55,7 +55,7 @@ void MagicDrawBall(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicBall.color = effect->frame * 6;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     rotation.vx = effect->frame << 6;
     rotation.vy = -effect->frame << 7;
     rotation.vz = 0;
@@ -68,7 +68,7 @@ void MagicDrawBall(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == BALL_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -94,7 +94,7 @@ void MagicDrawBolt(void) {
     SetTransMatrix(&view);
     g_MagicBolt.color = g_MagicBoltLevel * 16;
     g_MagicBolt.model = g_MagicBoltModels[effect->frame % BOLT_MODELS];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBolt, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBolt, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame >= BOLT_FLIGHT - 1) {
             g_MagicBoltLevel--;

@@ -47,21 +47,21 @@ void MagicDrawDome(void) {
     g_MagicDomeModel.color = fade;
     SetRotMatrix(&g_MagicDomeWork->matrix);
     SetTransMatrix(&g_MagicDomeWork->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicDomeModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicDomeModel, g_CurrentDb->ot, 12, g_BattlePrim);
 
     CompMatrix(&g_MagicView, &g_MagicDomeMatB, &g_MagicDomeWork->matrix);
     ScaleMatrix(&g_MagicDomeWork->matrix, &g_MagicDomeWork->scale);
     g_MagicDomeModel.color = fade / 2 + 0x800;
     SetRotMatrix(&g_MagicDomeWork->matrix);
     SetTransMatrix(&g_MagicDomeWork->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicDomeModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicDomeModel, g_CurrentDb->ot, 12, g_BattlePrim);
 
     CompMatrix(&g_MagicView, &g_MagicDomeRingMat, &g_MagicDomeWork->matrix);
     ScaleMatrix(&g_MagicDomeWork->matrix, &g_MagicDomeWork->scale);
     g_MagicDomeRingModel.color = fade;
     SetRotMatrix(&g_MagicDomeWork->matrix);
     SetTransMatrix(&g_MagicDomeWork->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicDomeRingModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicDomeRingModel, g_CurrentDb->ot, 12, g_BattlePrim);
 
     if (!g_BattlePaused) {
         RotMatrixY(0x40, &g_MagicDomeMatA);

@@ -28,7 +28,7 @@ typedef char FieldEntityName[ENTITY_NAME_SIZE];
 #define NO_ENTITY 0xFF
 
 // The model of an entity that has one
-#define ENTITY_MODEL(entity) g_pFieldEntity[g_EntityToModel[entity]]
+#define ENTITY_MODEL(entity) g_FieldEntityPtr[g_EntityToModel[entity]]
 
 // Scripts of an entity. MAX_ENTITIES and NUM_SCRIPT_PRIORITIES are in game.h.
 #define SCRIPTS_PER_ENTITY 32

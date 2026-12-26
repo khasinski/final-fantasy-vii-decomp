@@ -122,7 +122,7 @@ void MagicDrawGround(void) {
                         (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &depth, &flag);
         }
     }
-    AddPrims(g_cDb->otShadow, &g_MagicGroundTiles[0][0].prims[g_MagicGroundBuffer],
+    AddPrims(g_CurrentDb->otShadow, &g_MagicGroundTiles[0][0].prims[g_MagicGroundBuffer],
              &g_MagicGroundTiles[GROUND_RINGS - 1][GROUND_SIDES - 1].prims[g_MagicGroundBuffer]);
     g_MagicGroundBuffer ^= 1;
     if (!g_BattlePaused) {

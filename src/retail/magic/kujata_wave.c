@@ -127,7 +127,7 @@ void MagicUpdateWave(void) {
                                 &g_MagicWaveWork->p, &g_MagicWaveWork->flag);
                 if (!(g_MagicWaveWork->flag & GTE_CLIP_FLAGS)) {
                     PRIM_WORD(quad->prims[g_MagicWaveQuadPage].r0) = PRIM_WORD(color);
-                    AddPrim(&g_cDb->ot[g_MagicWaveWork->otz >> 2], &quad->prims[g_MagicWaveQuadPage]);
+                    AddPrim(&g_CurrentDb->ot[g_MagicWaveWork->otz >> 2], &quad->prims[g_MagicWaveQuadPage]);
                 }
             }
         }

@@ -56,7 +56,7 @@ void MagicDrawLaserTrails(void) {
                 poly->r0 = poly->r1 = poly->r2 = poly->r3 = 0;
                 poly->g0 = poly->g1 = poly->g2 = poly->g3 = level >> 1;
                 poly->b0 = poly->b1 = poly->b2 = poly->b3 = level;
-                AddPrim(&g_cDb->ot[otz >> 2], poly);
+                AddPrim(&g_CurrentDb->ot[otz >> 2], poly);
                 g_MagicPrimBuffer = poly + 1;
             }
         }

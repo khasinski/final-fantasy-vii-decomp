@@ -41,7 +41,7 @@ void MagicDrawSlashRing(void) {
     SetTransMatrix(&g_MagicRingWork->mat);
     g_MagicRingRender.model = desc->model;
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicRingRender, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicRingRender, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame >= desc->duration) {
             effect->startFrame = EFFECT_DONE;

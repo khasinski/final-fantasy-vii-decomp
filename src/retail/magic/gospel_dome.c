@@ -57,7 +57,7 @@ void MagicDrawDome(s32 color, s32 scale) {
         g_MagicDomeWork->outer[i].vy = 0;
         g_MagicDomeWork->outer[i].vz = rsin(angle) * 1000 >> 12;
     }
-    ot = &g_cDb->ot[1];
+    ot = &g_CurrentDb->ot[1];
     BattleAddDrawModePrim(ot, BLEND_ADD);
     wall = g_MagicPrimBuffer;
     for (i = 0; i < DOME_SIDES / 2; i++) {
@@ -66,7 +66,7 @@ void MagicDrawDome(s32 color, s32 scale) {
                         &g_MagicDomeWork->inner[i + 1], (long*)&wall->x0, (long*)&wall->x1, (long*)&wall->x2,
                         (long*)&wall->x3, &g_MagicDomeWork->p, &g_MagicDomeWork->flag);
         if (!(g_MagicDomeWork->flag & GTE_CLIP_FLAGS)) {
-            depthOt = &g_cDb->ot[depth >> 2];
+            depthOt = &g_CurrentDb->ot[depth >> 2];
             BattleAddDrawModePrim(depthOt, BLEND_ADD);
             wall->tag = PRIM_LENGTH(8);
             PRIM_WORD(wall->r0) = PRIM_WORD(wall->r1) = color | G4_CODE_TRANS;

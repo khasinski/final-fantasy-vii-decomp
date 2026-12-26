@@ -46,7 +46,7 @@ void MagicDrawFlare(void) {
         return;
     }
     BattleSetBillboardMatrix(&effect->pos, scale, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicFlare, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicFlare, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }

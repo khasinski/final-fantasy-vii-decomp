@@ -42,7 +42,7 @@ void MagicDrawBallRing(void) {
         pos.vy += effect->pos.vy;
         pos.vz += effect->pos.vz;
         BattleSetBillboardMatrix(&pos, 0x600, effect->depthBias);
-        g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicBallRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicBallRing, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         effect->velocity.vx += 0x50;
@@ -76,7 +76,7 @@ void MagicDrawBallLightning(void) {
     }
     g_MagicBallLightning.frameIndex = effect->frame % 12;
     BattleSetBillboardMatrix(&effect->pos, 0x2000, effect->depthBias);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBallLightning, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBallLightning, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }

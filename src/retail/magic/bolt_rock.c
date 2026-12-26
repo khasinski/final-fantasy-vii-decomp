@@ -37,7 +37,7 @@ void MagicDrawRock(void) {
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRock, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRock, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicShadowMatrix.t[0] = effect->pos.vx;
     g_MagicShadowMatrix.t[1] = 0;
     g_MagicShadowMatrix.t[2] = effect->pos.vz;
@@ -45,7 +45,7 @@ void MagicDrawRock(void) {
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     g_MagicRockShadow.color = g_MagicRock.color;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRockShadow, g_cDb->otShadow, 1, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRockShadow, g_CurrentDb->otShadow, 1, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->bounces > 0) {
             if (++effect->frame >= 0x1000 / ROCK_FADE_STEP) {

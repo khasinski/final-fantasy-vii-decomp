@@ -22,7 +22,7 @@ void MagicDrawSpark(void) {
     RotTransSV(&pos, &pos, &flag);
     BattleSetBillboardMatrix(&pos, 0x2000, 0);
     g_MagicSpark.frameIndex = effect->frame % 2;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->offset.vx += -effect->offset.vx / 4;
         effect->offset.vy += -effect->offset.vy / 4;

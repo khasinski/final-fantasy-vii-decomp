@@ -75,11 +75,11 @@ void MagicDrawBeam(void) {
     SetTransMatrix(&matrix);
     if (effect->frame < 4) {
         g_MagicBeamStart.frameIndex = effect->frame;
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBeamStart, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBeamStart, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     } else {
         // in frame 8 this is behind the four frames of the animation, where the data happens to hold no quads
         g_MagicBeamEnd.frameIndex = effect->frame - 4;
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBeamEnd, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBeamEnd, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (effect->frame >= 8) {
         effect->startFrame = EFFECT_DONE;
@@ -107,7 +107,7 @@ void MagicDrawArc(void) {
     BattleSetMatrixPosition(&effect->pos, -(effect->size >> 1), &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicArcSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicArcSprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 3) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -122,7 +122,7 @@ void MagicDrawBurst(void) {
     g_MagicBurstSprite.frameIndex = effect->frame;
     g_MagicBurstSprite.color.r = g_MagicBurstSprite.color.g = g_MagicBurstSprite.color.b = effect->growth;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 2));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurstSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurstSprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 7) {
         effect->startFrame = EFFECT_DONE;
     }

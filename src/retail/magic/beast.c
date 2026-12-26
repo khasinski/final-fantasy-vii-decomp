@@ -149,7 +149,7 @@ void MagicDrawSpark(void) {
     size = effect->size * g_MagicSparkSizes[effect->frame];
     BattleSetBillboardMatrix(&effect->pos, (s16)(size >> 12), -(size >> 14));
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicSparkModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 4) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -205,7 +205,7 @@ void MagicDrawSphere(void) {
     work = SPHERE_WORK;
     work->model = g_MagicSphereModel;
     SPHERE_WORK->otLen = 12;
-    SPHERE_WORK->ot = g_cDb->ot;
+    SPHERE_WORK->ot = g_CurrentDb->ot;
     SPHERE_WORK->prim = g_MagicPrimBuffer;
     if (effect->frame >= SPHERE_GROW_FRAME) {
         SPHERE_WORK->color.r = SPHERE_WORK->color.g = SPHERE_WORK->color.b = 0x80;

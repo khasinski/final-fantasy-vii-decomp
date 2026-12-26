@@ -227,7 +227,7 @@ void MagicDrawShatter(void) {
                                       g_MagicShardMats, g_MagicShardColors);
     BattleAddDrawModePrim(&g_MagicShardOt[g_MagicShardPage][0xFFE], BLEND_SUBTRACT);
     AddPrim(&g_MagicShardOt[g_MagicShardPage][0xFFE], &g_MagicShardTiles[g_MagicShardPage]);
-    AddPrims(&g_cDb->ot[1], &g_MagicShardOt[g_MagicShardPage][0xFFF], g_MagicShardOt[g_MagicShardPage]);
+    AddPrims(&g_CurrentDb->ot[1], &g_MagicShardOt[g_MagicShardPage][0xFFF], g_MagicShardOt[g_MagicShardPage]);
     g_MagicShardPage ^= 1;
     if (!g_BattlePaused) {
         effect->frame++;

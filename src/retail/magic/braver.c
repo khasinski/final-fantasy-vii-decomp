@@ -47,7 +47,7 @@ void MagicDrawFlash(void) {
     RotTrans(&g_MagicFlashOffset, (VECTOR*)g_MagicFlashMatrix.t, &flag);
     SetRotMatrix(&g_MagicFlashMatrix);
     SetTransMatrix(&g_MagicFlashMatrix);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame += 0x100;
     }
@@ -94,7 +94,7 @@ void MagicDrawTrail(void) {
                 prim->clut = PALETTE(2);
                 PRIM_WORD(prim->r0) = FT4_GREY_TRANS;
                 prim->tpage = PAGE(1, 832, 0);
-                AddPrim(&g_cDb->ot[otz >> 2], prim);
+                AddPrim(&g_CurrentDb->ot[otz >> 2], prim);
                 g_MagicPrimBuffer = prim + 1;
             }
         }
@@ -119,7 +119,7 @@ void MagicDrawHit(void) {
         return;
     }
     BattleSetBillboardMatrix(&effect->pos, 0x1000, effect->depthBias);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHit, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHit, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame += 0x100;
     }

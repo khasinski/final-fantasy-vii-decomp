@@ -29,9 +29,9 @@ void MagicDrawBeam(void) {
     SetFarColor(0, 0, 0);
     g_MagicBeam.color = 0x1000 - g_MagicBeamLevel * 256;
     g_MagicBeam.model = g_MagicBeamModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicBeam.model = g_MagicBeamGlowModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame >= 7) {
             g_MagicBeamLevel -= 2;

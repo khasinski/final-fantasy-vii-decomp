@@ -24,7 +24,7 @@ extern SVECTOR g_MagicHoles[MAX_HOLES][HOLE_CORNERS];
 s32 MagicDrawSubSmokeA(MagicParticle* effect) {
     MagicSetSpriteMatrix(&effect->pos, effect->scale, -1000);
     g_MagicSmokeDescA.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDescA, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDescA, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= (u8)g_MagicSmokeAnim.frameCount) {
@@ -36,7 +36,7 @@ s32 MagicDrawSubSmokeA(MagicParticle* effect) {
 s32 MagicDrawSubSmokeB(MagicParticle* effect) {
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -1000);
     g_MagicSmokeDescB.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDescB, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDescB, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= (u8)g_MagicSmokeAnim.frameCount) {
@@ -140,7 +140,7 @@ void MagicUpdateGrain(MagicParticle* effect) {
         PRIM_HALF(poly->u2) = effect->uvOffset + 0x100;
         PRIM_HALF(poly->u3) = effect->uvOffset + 1; // Original bug: should be + 0x101
         poly->tpage = TPAGE(2, 1, 896, 0);
-        AddPrim(&g_cDb->ot[g_MagicGrainWork->otz >> 2], poly);
+        AddPrim(&g_CurrentDb->ot[g_MagicGrainWork->otz >> 2], poly);
         g_BattlePrim = poly + 1;
     }
     if (!g_BattlePaused) {

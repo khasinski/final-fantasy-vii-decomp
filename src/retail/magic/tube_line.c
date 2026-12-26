@@ -17,7 +17,7 @@ void MagicAddWorldLine(MagicTubeWork* work, SVECTOR* from, SVECTOR* to, s32 colo
     PRIM_WORD(line->r1) = color;
     setlen(line, 4);
     line->code = PRIM_LINE_G2 | PRIM_TRANS;
-    addPrim(&g_cDb->ot[work->otz >> 2], line);
+    addPrim(&g_CurrentDb->ot[work->otz >> 2], line);
     line++;
     g_MagicPrimBuffer = line;
 }

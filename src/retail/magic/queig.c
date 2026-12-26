@@ -62,7 +62,7 @@ void MagicDrawFlash(void) {
     PRIM_HALF(poly->u1) = UV(128, 128);
     PRIM_HALF(poly->u2) = UV(0, 255);
     PRIM_HALF(poly->u3) = UV(128, 255);
-    addPrim(&g_cDb->ot[otz >> 2], poly);
+    addPrim(&g_CurrentDb->ot[otz >> 2], poly);
     g_MagicPrimBuffer = ++poly;
     effect->startFrame = EFFECT_DONE;
 }
@@ -98,7 +98,7 @@ void MagicDrawRay(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SET_MODEL_DESC(SCRATCH_MODEL, g_MagicRayModels[effect->growth], MODEL_SEMI_TRANS, 0x80, BLEND_ADD, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 16) {
         effect->startFrame = EFFECT_DONE;
     }

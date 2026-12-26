@@ -61,7 +61,7 @@ void MagicDrawSmoke(void) {
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicSmoke.frames = SMOKE_ANIMS[effect->type];
     g_MagicSmoke.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
 #ifdef RETAIL_JP
         effect->pos.vy += effect->velocity.vy;
@@ -154,7 +154,7 @@ void MagicDrawBlast(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicBlast.color = effect->frame * 0x100;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame == BLAST_FRAMES) {
@@ -180,7 +180,7 @@ void MagicDrawGlow(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicGlow.color = effect->frame * 0x100;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicGlow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame == BLAST_FRAMES) {
@@ -310,7 +310,7 @@ void MagicDrawSplash(void) {
         g_MagicSplash.color = (SPLASH_FRAMES - effect->frame) * 12;
         g_MagicSplash.flags = MODEL_SEMI_TRANS;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSplash, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSplash, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 8) {
             for (i = 0; i < 8; i++) {
@@ -368,7 +368,7 @@ void MagicDrawGround(void) {
     if (effect->frame < SWELL_FRAMES) {
         SetRotMatrix(&view);
         SetTransMatrix(&view);
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicGround, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicGround, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     } else {
         g_MagicGround.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
         // Over 0xFF in the first five frames: that runs over into the command, whose lowest bit draws the texture raw.
@@ -376,7 +376,7 @@ void MagicDrawGround(void) {
         RotMatrixYXZ(&g_MagicGroundAngles, &spin);
         RotMatrixX((effect->frame - SWELL_FRAMES) * 400, &spin);
         RotMatrixZ((effect->frame - SWELL_FRAMES) * 200, &spin);
-        g_MagicPrimBuffer = MagicAddScatteredPrims(&g_MagicGround, (ScatterBucket*)g_cDb->ot, 12, g_MagicPrimBuffer,
+        g_MagicPrimBuffer = MagicAddScatteredPrims(&g_MagicGround, (ScatterBucket*)g_CurrentDb->ot, 12, g_MagicPrimBuffer,
                                                    g_MagicShardOffsets, &view, &spin);
     }
     if (!g_BattlePaused) {

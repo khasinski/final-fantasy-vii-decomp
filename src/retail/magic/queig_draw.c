@@ -51,12 +51,12 @@ void DRAW_ROCK(void) {
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
         SET_MODEL_DESC(SCRATCH_MODEL, g_MagicRockModel, 0, 0x80, 0, 0);
-        g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     } else {
         ROCK_WORK->model = g_MagicRockModel;
         ROCK_WORK->otLen = 12;
         ROCK_WORK->life = 3;
-        ROCK_WORK->ot = g_cDb->ot;
+        ROCK_WORK->ot = g_CurrentDb->ot;
         ROCK_WORK->prim = g_MagicPrimBuffer;
         ROCK_WORK->view = g_BattleWorldView.m;
         ROCK_WORK->scale.vx = ROCK_WORK->scale.vy = ROCK_WORK->scale.vz = size;

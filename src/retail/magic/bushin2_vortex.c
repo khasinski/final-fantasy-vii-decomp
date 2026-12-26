@@ -50,7 +50,7 @@ void MagicDrawVortex(s16 level) {
             prim->v2 = prim->v3 = 0xFF;
             prim->tpage = tpage;
             prim->clut = clut;
-            addPrim(&g_cDb->ot[otz >> 2], prim);
+            addPrim(&g_CurrentDb->ot[otz >> 2], prim);
             prim++;
         }
     }

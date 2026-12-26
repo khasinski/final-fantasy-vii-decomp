@@ -53,7 +53,7 @@ void MagicDrawBubbles(void) {
     for (i = 0; i < BUBBLES_PER_FRAME; i++) {
         BattleSetBillboardMatrix(&g_MagicBubbles[bubble].pos, g_MagicBubbles[bubble].scale,
                                  -(g_MagicBubbles[bubble].scale >> 2));
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBubble, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBubble, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         if (!g_BattlePaused) {
             if (effect->frame < BUBBLE_GROW_FRAMES) {
                 g_MagicBubbles[bubble].scale += g_MagicBubbles[bubble].growth;

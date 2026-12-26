@@ -53,10 +53,10 @@ void MagicDrawSkull(void) {
     if (view->t[2] > 0) {
         mode = g_MagicPrimBuffer;
         SetDrawMode(mode, 0, 1, BLEND_ADD, 0);
-        addPrim(&g_cDb->ot[view->t[2] >> 4], mode);
+        addPrim(&g_CurrentDb->ot[view->t[2] >> 4], mode);
         mode++;
     }
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSkull, g_cDb->ot, 12, mode);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSkull, g_CurrentDb->ot, 12, mode);
     if (effect->frame >= SKULL_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -70,7 +70,7 @@ void MagicDrawPuff(void) {
 
     g_MagicPuff.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 2));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= PUFF_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }

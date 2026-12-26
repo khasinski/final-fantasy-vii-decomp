@@ -52,7 +52,7 @@ void MagicDrawBlob(void) {
     SetRotMatrix(&g_MagicBlobMatrix);
     SetTransMatrix(&g_MagicBlobMatrix);
     g_MagicBlob.model = g_MagicBlobModels[effect->startFrame];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlob, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlob, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -101,7 +101,7 @@ void MagicDrawSphere(void) {
     ScaleMatrix(matrix, scale);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSphere, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSphere, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         // The shade of this frame, there and back; nothing uses it.
         shade = effect->frame * 4 % (SHADE_COUNT * 2);

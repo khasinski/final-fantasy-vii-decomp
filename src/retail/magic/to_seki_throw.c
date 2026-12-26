@@ -13,7 +13,7 @@ void MagicDrawDust(void) {
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicDust.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->velocity.vx = effect->velocity.vx * 0xC0 / 0x100;
         effect->velocity.vy = effect->velocity.vy * 0xC0 / 0x100;
@@ -46,7 +46,7 @@ void MagicDrawStone(void) {
         CompMatrix(&g_BattleWorldView.m, &world, &view);
         SetRotMatrix(&view);
         SetTransMatrix(&view);
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStone, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStone, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     } else {
         frame = effect->frame - FLIGHT_FRAMES;
         g_MagicStone.flags = MODEL_SEMI_TRANS;
@@ -59,7 +59,7 @@ void MagicDrawStone(void) {
         CompMatrix(&g_BattleWorldView.m, &world, &view);
         g_MagicShardAngles.vx = frame * 0x100;
         RotMatrixYXZ(&g_MagicShardAngles, &spin);
-        g_MagicPrimBuffer = MagicAddScatteredPrims(&g_MagicStone, (ScatterBucket*)g_cDb->ot, 12, g_MagicPrimBuffer,
+        g_MagicPrimBuffer = MagicAddScatteredPrims(&g_MagicStone, (ScatterBucket*)g_CurrentDb->ot, 12, g_MagicPrimBuffer,
                                                    g_MagicShardOffsets, &view, &spin);
     }
     if (!g_BattlePaused) {

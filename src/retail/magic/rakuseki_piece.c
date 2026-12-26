@@ -29,7 +29,7 @@ void MagicDrawPiece(void) {
     g_MagicPiece.flags = level != 8 ? MODEL_SEMI_TRANS : 0;
     g_MagicPiece.color = level << 4;
     g_MagicPiece.model = g_MagicPieceModels[effect->kind];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPiece, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPiece, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     strength = 0x80 - (-effect->pos.vy >> 4);
     if (strength > 0) {
         rotation.vx = 0x400;
@@ -40,9 +40,9 @@ void MagicDrawPiece(void) {
         depth = MagicSetView(&ground, &rotation, 0x2000)->t[2];
         if (depth > 0) {
             // Takes the content of the bucket for its address, a mistake of the original.
-            BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], BLEND_ADD);
+            BattleAddDrawModePrim((u_long*)g_CurrentDb->ot[depth >> 4], BLEND_ADD);
             g_MagicShadow.color.r = g_MagicShadow.color.g = g_MagicShadow.color.b = (u32)(strength * level) >> 3;
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShadow, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShadow, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         }
     }
     if (!g_BattlePaused) {

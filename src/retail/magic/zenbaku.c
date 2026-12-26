@@ -35,7 +35,7 @@ extern SVECTOR g_MagicPuffs[PUFF_COUNT]; // pad: scale
         index = effect->firstPuff;                                                                                     \
         for (i = 0; i < 1; i++) {                                                                                      \
             BattleSetBillboardMatrix(&g_MagicPuffs[index], g_MagicPuffs[index].pad, -(g_MagicPuffs[index].pad >> 4));  \
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&desc, g_cDb->ot, 12, g_MagicPrimBuffer);                          \
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&desc, g_CurrentDb->ot, 12, g_MagicPrimBuffer);                          \
             index++;                                                                                                   \
             if (index >= PUFF_COUNT) {                                                                                 \
                 index = 0;                                                                                             \

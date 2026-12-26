@@ -62,13 +62,13 @@ void MagicDrawTunnel(void) {
     SetTransMatrix(matrix);
     ApplyRotMatrix(&g_MagicTunnelStep, step);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTunnelInner, &g_cDb->ot[682], 0, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTunnelInner, &g_CurrentDb->ot[682], 0, g_MagicPrimBuffer);
     for (i = 1; i < 4; i++) {
         matrix->t[0] += step->vx;
         matrix->t[1] += step->vy;
         matrix->t[2] += step->vz;
         SetTransMatrix(matrix);
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTunnelInner, &g_cDb->ot[682], 0, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTunnelInner, &g_CurrentDb->ot[682], 0, g_MagicPrimBuffer);
     }
     angle = effect->frame;
     rotation->vz = angle << 5;
@@ -80,7 +80,7 @@ void MagicDrawTunnel(void) {
     CompMatrix(tunnel, local, local);
     SetRotMatrix(local);
     SetTransMatrix(local);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTunnelOuter, &g_cDb->ot[682], 0, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTunnelOuter, &g_CurrentDb->ot[682], 0, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }

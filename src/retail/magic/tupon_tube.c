@@ -120,7 +120,7 @@ void MagicDrawTuponTube(s32 angle, s32 level) {
                             &g_MagicTubeDrawWork->p, &g_MagicTubeDrawWork->flag);
             if (!(g_MagicTubeDrawWork->flag & GTE_CLIP_FLAGS)) {
                 PRIM_WORD(prim->r0) = color;
-                AddPrim(&g_cDb->ot[g_MagicTubeDrawWork->otz >> 2], prim);
+                AddPrim(&g_CurrentDb->ot[g_MagicTubeDrawWork->otz >> 2], prim);
             }
         }
     }

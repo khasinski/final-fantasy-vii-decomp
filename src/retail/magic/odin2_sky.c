@@ -47,13 +47,13 @@ void MagicDrawClouds(void) {
     matrix = MagicSetSpriteMatrix(&effect->pos, 0x2000, 0);
     matrix->t[0] += g_MagicCloudShift;
     SetTransMatrix(matrix);
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicClouds, &g_cDb->ot[0xFFE], 0, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicClouds, &g_CurrentDb->ot[0xFFE], 0, g_BattlePrim);
     matrix->t[0] -= 0x1000;
     SetTransMatrix(matrix);
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicClouds, &g_cDb->ot[0xFFE], 0, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicClouds, &g_CurrentDb->ot[0xFFE], 0, g_BattlePrim);
     matrix->t[0] += 0x2000;
     SetTransMatrix(matrix);
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicClouds, &g_cDb->ot[0xFFE], 0, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicClouds, &g_CurrentDb->ot[0xFFE], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         g_MagicCloudShift -= 16;
@@ -90,7 +90,7 @@ void MagicDrawHorizon(void) {
     CompMatrix(&g_MagicView, &g_MagicHorizonMatrix, g_MagicHorizonView);
     SetRotMatrix(g_MagicHorizonView);
     SetTransMatrix(g_MagicHorizonView);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicHorizon, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicHorizon, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame >= LOAD_LENGTH) {
             effect->startFrame = EFFECT_DONE;
@@ -127,13 +127,13 @@ void MagicDrawFog(void) {
     SetRotMatrix(&g_MagicFogMatrix);
     g_MagicFogMatrix.t[0] += g_MagicFogShift;
     SetTransMatrix(&g_MagicFogMatrix);
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFog, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFog, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     g_MagicFogMatrix.t[0] += 0x800;
     SetTransMatrix(&g_MagicFogMatrix);
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFog, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFog, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     g_MagicFogMatrix.t[0] += 0x800;
     SetTransMatrix(&g_MagicFogMatrix);
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFog, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFog, &g_CurrentDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         g_MagicFogShift += 8;

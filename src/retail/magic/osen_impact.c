@@ -10,9 +10,9 @@ void MagicDrawImpact(void) {
 
     if (view->t[2] > 0) {
         // The author passes what the entry holds, not its address: the mode comes behind the prim added last.
-        BattleAddDrawModePrim(g_cDb->ot[view->t[2] >> 4], BLEND_ADD);
+        BattleAddDrawModePrim(g_CurrentDb->ot[view->t[2] >> 4], BLEND_ADD);
         g_MagicImpact.frameIndex = effect->frame;
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicImpact, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicImpact, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         if (++effect->frame == g_MagicImpactFrameCount) {

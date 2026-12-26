@@ -26,9 +26,9 @@ void MagicDrawBall(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicBall.model = g_MagicBallModels[effect->frame % BALL_FRAMES];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, 0x1000, 0);
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicGlow, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicGlow, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

@@ -18,7 +18,7 @@ void MagicDrawSparkle(void) {
     SCRATCH_SPRITE->tpage = effect->tpage;
     PRIM_WORD(SCRATCH_SPRITE->r) = FT4_GREY_TRANS;
     SCRATCH_SPRITE->clut = effect->clut;
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(SCRATCH_SPRITE, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(SCRATCH_SPRITE, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         frame = ++effect->frame;
         if (effect->row == 0x80 ? frame >= 8 : frame >= 9) {

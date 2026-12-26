@@ -22,7 +22,7 @@ void MagicDrawColumn(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicColumn.color = (rcos(effect->frame * 68) * 128) >> 12;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicColumn, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicColumn, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 15) {
             effect->startFrame = EFFECT_DONE;
@@ -46,7 +46,7 @@ void MagicDrawRing(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicRing.color = rsin(effect->frame * 51);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->speed -= effect->speed / 16;
         effect->scale += effect->speed;

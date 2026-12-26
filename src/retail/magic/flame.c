@@ -61,7 +61,7 @@ void MagicDrawFlame(MagicFlame* flame) {
     g_MagicFire.frameIndex = flame->frame * 10 / flame->lifetime | SPRITE_CLUT_BIAS;
     g_MagicFire.clutBias = flame->clut;
     BattleSetBillboardMatrix(g_MagicFirePos, 0x1800, -0x180);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFire, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFire, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++flame->frame >= flame->lifetime) {
             flame->startFrame = EFFECT_DONE;

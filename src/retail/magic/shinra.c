@@ -48,7 +48,7 @@ void MagicDrawRing(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicRing.color = 0x1000 - effect->frame * 200;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 20) {
             effect->startFrame = EFFECT_DONE;
@@ -82,7 +82,7 @@ void MagicDrawBeam(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicBeam.color = g_MagicBeamFade;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 40) {
             g_MagicBeamScale.vx = g_MagicBeamScale.vy = g_MagicBeamScale.vz = (rsin(effect->frame * 25) * 3600) >> 12;

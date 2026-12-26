@@ -9,7 +9,7 @@ void MagicDrawDebrisModel(MATRIX* mat, s32 index, u16 uvOffset) {
     g_MagicDebrisModel.uvOffset = uvOffset;
     SetRotMatrix(mat);
     SetTransMatrix(mat);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicDebrisModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicDebrisModel, g_CurrentDb->ot, 12, g_BattlePrim);
 }
 
 // A piece of the ground that is torn up and turns as it rises, for 15 frames.

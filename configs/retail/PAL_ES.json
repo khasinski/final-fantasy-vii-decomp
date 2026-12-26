@@ -630,7 +630,7 @@
         "g_BattleTargetSlots": "0x801518e8",
         "g_BattleTrailHistory": "0x800f4f64",
         "g_BattleWorldView": "0x800fa734",
-        "g_cDb": "0x801518b8"
+        "g_CurrentDb": "0x801518b8"
       }
     },
     "src/PREVIEWS/overlays/battle/battle_matrix.c": {
@@ -659,7 +659,7 @@
         "g_BattlePaused": "0x80062d00",
         "g_BattlePrim": "0x80163d6c",
         "g_BattleWorldView": "0x800fa734",
-        "g_cDb": "0x801518b8"
+        "g_CurrentDb": "0x801518b8"
       }
     },
     "src/PREVIEWS/overlays/battle/battle_view.c": {
@@ -894,7 +894,7 @@
         "g_WindowToEntity": "0x80083340",
         "g_WindowTotalRowsHeight": "0x800e4264",
         "g_WindowWaitTime": "0x80114474",
-        "g_pFieldState": "0x8009c7a8"
+        "g_FieldStatePtr": "0x8009c7a8"
       }
     },
     "src/retail/field/field_arrow.c": {
@@ -1285,8 +1285,8 @@
         "g_WindowReplaceBank": "0x800e422c",
         "g_WindowReplaceBankAddr": "0x800e4d60",
         "g_WindowToEntity": "0x80083340",
-        "g_pFieldEntity": "0x8009c60c",
-        "g_pFieldState": "0x8009c7a8",
+        "g_FieldEntityPtr": "0x8009c60c",
+        "g_FieldStatePtr": "0x8009c7a8",
         "rcos": "0x800399f0",
         "rsin": "0x80039924"
       }
@@ -1496,8 +1496,8 @@
         "g_SavedFieldScriptPC": "0x80071828",
         "g_WindowCount": "0x80071f0c",
         "g_WindowData": "0x80083344",
-        "g_pFieldEntity": "0x8009c60c",
-        "g_pFieldState": "0x8009c7a8"
+        "g_FieldEntityPtr": "0x8009c60c",
+        "g_FieldStatePtr": "0x8009c7a8"
       }
     },
     "src/PREVIEWS/overlays/field/field_kawai_char_model.c": {
@@ -1572,7 +1572,7 @@
         "g_BattleModels": "0x801519dc",
         "g_BattlePaused": "0x80062d00",
         "g_BattleWorldView": "0x800fa734",
-        "g_cDb": "0x801518b8",
+        "g_CurrentDb": "0x801518b8",
         "rcos": "0x800399f0",
         "rsin": "0x80039924"
       }
@@ -1605,7 +1605,7 @@
         "g_BattleModels": "0x801519dc",
         "g_BattlePaused": "0x80062d00",
         "g_BattleWorldView": "0x800fa734",
-        "g_cDb": "0x801518b8"
+        "g_CurrentDb": "0x801518b8"
       }
     },
     "src/PREVIEWS/overlays/magic_brizara/brizara.c": {
@@ -1635,7 +1635,7 @@
         "g_BattleModels": "0x801519dc",
         "g_BattlePaused": "0x80062d00",
         "g_BattleWorldView": "0x800fa734",
-        "g_cDb": "0x801518b8"
+        "g_CurrentDb": "0x801518b8"
       }
     },
     "src/PREVIEWS/overlays/magic_faira/faira.c": {
@@ -1666,7 +1666,7 @@
         "g_BattleModels": "0x801519dc",
         "g_BattlePaused": "0x80062d00",
         "g_BattleWorldView": "0x800fa734",
-        "g_cDb": "0x801518b8"
+        "g_CurrentDb": "0x801518b8"
       }
     },
     "src/PREVIEWS/overlays/magic_fire/fire.c": {
@@ -1692,8 +1692,8 @@
         "g_BattleEffectSlots": "0x80162a70",
         "g_BattleModels": "0x801519dc",
         "g_BattlePaused": "0x80062d00",
-        "g_cDb": "0x801518b8",
-        "g_dbIndex": "0x800f8460",
+        "g_CurrentDb": "0x801518b8",
+        "g_DbIndex": "0x800f8460",
         "rand": "0x80042c80"
       }
     },
@@ -1720,8 +1720,8 @@
         "g_BattleModels": "0x801519dc",
         "g_BattlePaused": "0x80062d00",
         "g_BattleStageTint": "0x800f5c68",
-        "g_cDb": "0x801518b8",
-        "g_dbIndex": "0x800f8460"
+        "g_CurrentDb": "0x801518b8",
+        "g_DbIndex": "0x800f8460"
       }
     },
     "src/PREVIEWS/overlays/magic_mabaria/mabaria.c": {
@@ -1747,7 +1747,7 @@
         "g_BattleModels": "0x801519dc",
         "g_BattlePaused": "0x80062d00",
         "g_BattleWorldView": "0x800fa734",
-        "g_cDb": "0x801518b8",
+        "g_CurrentDb": "0x801518b8",
         "g_MabariaBaseFade": "0x801b0ca4",
         "g_MabariaBaseScale": "0x801b0ca0",
         "g_MabariaBufferPtr": "0x801d0ca8",
@@ -1779,7 +1779,7 @@
         "g_BattleModels": "0x801519dc",
         "g_BattlePaused": "0x80062d00",
         "g_BattleWorldView": "0x800fa734",
-        "g_cDb": "0x801518b8",
+        "g_CurrentDb": "0x801518b8",
         "rcos": "0x800399f0",
         "g_RefrecBaseFade": "0x801b0c14",
         "g_RefrecBaseScale": "0x801b0c10",
@@ -1814,8 +1814,8 @@
         "g_BattleTrianglesDrawn": "0x800d3546",
         "g_BattleTrianglesTested": "0x800d3544",
         "g_BattleWorldView": "0x800fa734",
-        "g_cDb": "0x801518b8",
-        "g_dbIndex": "0x800f8460",
+        "g_CurrentDb": "0x801518b8",
+        "g_DbIndex": "0x800f8460",
         "rand": "0x80042c80"
       }
     },
@@ -1843,7 +1843,7 @@
         "g_BattleModels": "0x801519dc",
         "g_BattlePaused": "0x80062d00",
         "g_BattleWorldView": "0x800fa734",
-        "g_cDb": "0x801518b8",
+        "g_CurrentDb": "0x801518b8",
         "rand": "0x80042c80",
         "g_ThunderBufferPtr": "0x801e0e78",
         "g_ThunderPrimBuffer": "0x801c0e78"
@@ -1874,7 +1874,7 @@
         "g_BattleModels": "0x801519dc",
         "g_BattlePaused": "0x80062d00",
         "g_BattleWorldView": "0x800fa734",
-        "g_cDb": "0x801518b8",
+        "g_CurrentDb": "0x801518b8",
         "rand": "0x80042c80",
         "g_ThunderaBufferPtr": "0x801e90ec",
         "g_ThunderaPrimBuffer": "0x801c90ec"
@@ -2311,7 +2311,7 @@
         "g_WCommandFirstTargetUnit": "0x800f5730",
         "g_WCommandFirstTargetZone": "0x800f5734",
         "g_WCommandStep": "0x800f399c",
-        "g_dbIndex": "0x800f8460"
+        "g_DbIndex": "0x800f8460"
       }
     },
     "src/retail/battle/battle_model.c": {
@@ -2473,7 +2473,7 @@
         "g_BattleStatusIconPos": "0x800f4bfc",
         "g_BattleWaitFlags": "0x800f9e9c",
         "g_BattleWorldView": "0x800fa734",
-        "g_cDb": "0x801518b8"
+        "g_CurrentDb": "0x801518b8"
       }
     },
     "src/retail/battle/battle_queue.c": {
@@ -2666,9 +2666,9 @@
         "g_Pad0KeysPressed": "0x80062ce4",
         "g_SavemapBusy": "0x80062d01",
         "g_TargetCursorOt": "0x800f5184",
-        "g_cDb": "0x801518b8",
-        "g_db": "0x800fb0ec",
-        "g_dbIndex": "0x800f8460"
+        "g_CurrentDb": "0x801518b8",
+        "g_Db": "0x800fb0ec",
+        "g_DbIndex": "0x800f8460"
       }
     },
     "src/retail/battle/battle_window.c": {
@@ -2754,7 +2754,7 @@
         "g_SavemapBusy": "0x80062d01",
         "g_TifaReelCount": "0x800f586c",
         "g_TifaReelIds": "0x80163c68",
-        "g_dbIndex": "0x800f8460"
+        "g_DbIndex": "0x800f8460"
       }
     },
     "src/retail/dschange/retail.c": {
@@ -5182,7 +5182,7 @@
         "g_BattlePaused": "0x80062d00",
         "g_BattlePrim": "0x80163d6c",
         "g_BattleWorldView": "0x800fa734",
-        "g_cDb": "0x801518b8",
+        "g_CurrentDb": "0x801518b8",
         "rand": "0x80042c80",
         "rcos": "0x800399f0",
         "rsin": "0x80039924"
@@ -9329,7 +9329,7 @@
         "g_WorldQuestionAnswer": "0x80116254",
         "g_WorldQuestionFirst": "0x8011624c",
         "g_WorldQuestionLast": "0x80116250",
-        "g_pFieldState": "0x8009c7a8"
+        "g_FieldStatePtr": "0x8009c7a8"
       }
     },
     "src/retail/world/world_model_scale.c": {
@@ -9571,7 +9571,7 @@
         "g_WindowTextBudget": "0x80116264",
         "g_WindowTotalRowsHeight": "0x8011626c",
         "g_WindowWaitTime": "0x80116394",
-        "g_pFieldState": "0x8009c7a8"
+        "g_FieldStatePtr": "0x8009c7a8"
       }
     },
     "src/retail/world/world_load.c": {
@@ -11023,7 +11023,7 @@
         "g_BattlePaused": "0x80062d00",
         "g_BattlePrim": "0x80163d6c",
         "g_BattleWorldView": "0x800fa734",
-        "g_cDb": "0x801518b8",
+        "g_CurrentDb": "0x801518b8",
         "rand": "0x80042c80"
       }
     },
@@ -11351,9 +11351,9 @@
         "g_BattleWorldView": "0x800fa734",
         "g_SavemapBusy": "0x80062d01",
         "g_VSyncRenderMode": "0x80095ea4",
-        "g_cDb": "0x801518b8",
-        "g_db": "0x800fb0ec",
-        "g_dbIndex": "0x800f8460"
+        "g_CurrentDb": "0x801518b8",
+        "g_Db": "0x800fb0ec",
+        "g_DbIndex": "0x800f8460"
       }
     },
     "src/retail/condor/commands.c": {
@@ -11994,7 +11994,7 @@
         "g_BattlePaused": "0x80062d00",
         "g_BattlePrim": "0x80163d6c",
         "g_BattleWorldView": "0x800fa734",
-        "g_cDb": "0x801518b8",
+        "g_CurrentDb": "0x801518b8",
         "rand": "0x80042c80",
         "rcos": "0x800399f0",
         "rsin": "0x80039924"
@@ -12017,7 +12017,7 @@
         "g_BattleModels": "0x801519dc",
         "g_BattlePaused": "0x80062d00",
         "g_BattlePrim": "0x80163d6c",
-        "g_cDb": "0x801518b8"
+        "g_CurrentDb": "0x801518b8"
       }
     },
     "src/retail/namemenu/join_party.c": {

@@ -51,14 +51,14 @@ void MagicDrawExplosion(void) {
     g_MagicExplosion.flags = EXPLOSION_BODY_FLAGS;
     g_MagicExplosion.model = g_MagicExplosionModel;
     g_MagicExplosion.color = g_MagicExplosionLevel << 4;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicExplosion, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicExplosion, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicExplosion.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicExplosion.model = g_MagicExplosionCrownModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicExplosion, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicExplosion, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     g_MagicExplosion.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicExplosion.model = g_MagicExplosionDiscModel;
     g_MagicExplosion.color = 0x1000 - g_MagicExplosionLevel * 0x200;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicExplosion, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicExplosion, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         from = g_MagicExplosionFrom;
         to = g_MagicExplosionTo;

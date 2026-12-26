@@ -39,7 +39,7 @@ static void FireRenderSprite(void) {
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     BattleSetBillboardMatrix(&effect->pos, 0x1000, effect->depthBias);
     g_FireSpriteDesc.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_FireSpriteDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_FireSpriteDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
         effect->frame++;
         if (effect->frame >= SPRITE_LIFETIME) {

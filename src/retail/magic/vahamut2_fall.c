@@ -28,7 +28,7 @@ void MagicDrawImpact(void) {
     scale = ((MagicEaseCamera((effect->frame << 12) / 30, -0x210) * 0x4B00) >> 12) + 0x500;
     MagicSetSpriteMatrix(&g_MagicImpactPos, scale, 0);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicImpactDesc, &g_cDb->ot[0xFFC], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicImpactDesc, &g_CurrentDb->ot[0xFFC], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -50,7 +50,7 @@ void MagicDrawFallingRock(void) {
     PLACE_SCENE_MODEL(g_MagicFallingRockWork, effect->pos.vx + MagicFallOffsetX(effect->pos.vy), effect->pos.vy,
                 effect->pos.vz, effect->scale);
     g_MagicFallingRockDesc.model = g_MagicRockModels[effect->startFrame];
-    g_BattlePrim = BattleModelAddPrims(&g_MagicFallingRockDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicFallingRockDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vy += effect->velocity.vy;
         if (effect->pos.vy >= 0) {
@@ -167,7 +167,7 @@ void MagicDrawFallRay(void) {
         }
     }
     PROJECT_RAY(g_MagicFallRayWork, ray, prim, G3_CODE_TRANS | 0x808080, G3_CODE_TRANS | 0x208080);
-    AddPrim(&g_cDb->ot[0xFFD], prim);
+    AddPrim(&g_CurrentDb->ot[0xFFD], prim);
     if (!g_BattlePaused) {
         ray->frame++;
         if (ray->frame + ray->startFrame >= 40) {

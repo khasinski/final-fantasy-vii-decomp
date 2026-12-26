@@ -25,7 +25,7 @@ void MagicDrawFlash(void) {
     BattleSetMatrixPosition(&effect->pos, effect->depth, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= FLASH_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -51,14 +51,14 @@ void MagicDrawCut(void) {
         sprite.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
         // the cast is needed by the compiler
         BattleSetBillboardMatrix(&effect->pos, (s16)(-(effect->frame * 0x3000) / 4 + 0x4000), effect->depth);
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     } else {
         frame = effect->frame + effect->startFrame;
         if (frame < CUT_FRAMES) {
             sprite.color.r = sprite.color.g = sprite.color.b = 0x80;
             sprite.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
             BattleSetBillboardMatrix(&effect->pos, 0x1000, effect->depth);
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         } else {
             frame -= CUT_FRAMES;
             if (frame < FLASH_COUNT) {

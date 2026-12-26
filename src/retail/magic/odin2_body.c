@@ -62,7 +62,7 @@ void MagicDrawUnitPicture(s32 actor, RECT* rect, SVECTOR* place) {
     SetGeomOffset(rect->w / 2 - (place->vx - offsetX), rect->h / 2 - (place->vy - offsetY));
     g_BattlePrim = MagicAddUnitPrims(actor, g_MagicPictureOt, 12, g_BattlePrim);
     SetGeomOffset(offsetX, offsetY);
-    SetDrawEnv(&g_MagicPictureEnv, &g_db[g_dbIndex ^ 1].draw);
+    SetDrawEnv(&g_MagicPictureEnv, &g_Db[g_DbIndex ^ 1].draw);
     AddPrim(&g_MagicPictureOt[1], &g_MagicPictureEnv);
-    AddPrims(&g_cDb->otFront[1], &g_MagicPictureOt[PICTURE_OT_SIZE - 1], g_MagicPictureOt);
+    AddPrims(&g_CurrentDb->otFront[1], &g_MagicPictureOt[PICTURE_OT_SIZE - 1], g_MagicPictureOt);
 }
