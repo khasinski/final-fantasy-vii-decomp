@@ -132,6 +132,29 @@ def names_of(plan, module):
     return values
 
 
+def finish(result, image, alignment):
+    """The linked bytes as the file of the game has them, and what was done to them.
+
+    Sony's assembler left garbage in the alignment behind a variable, other bytes in each release. retail_data.py
+    finds these places, here they are filled where the linked bytes are zero. And BATRES.X and BATTLE.X end at their
+    last word that is not zero, so zeros behind the end of the file are cut off, but nothing else.
+    """
+    result, notes = bytearray(result), []
+    garbage = 0
+    for row in alignment:
+        start = int(row["offset"], 16)
+        end = start + row["bytes"]
+        if end <= len(result) and not any(result[start:end]) and any(image[start:end]):
+            result[start:end] = image[start:end]
+            garbage += row["bytes"]
+    if garbage:
+        notes.append(f"{garbage} bytes of garbage behind variables are from the disc too")
+    if len(result) > len(image) and not any(result[len(image):]):
+        notes.append(f"the file ends before the last {len(result) - len(image)} bytes, which are zeros")
+        del result[len(image):]
+    return bytes(result), notes
+
+
 def link_all(version, jobs):
     modules = json.loads((Path("build") / version / "disc.json").read_text())["modules"]
     command = [sys.executable, __file__, version]
@@ -316,7 +339,11 @@ def link_module(version, module):
     if done.returncode:
         return 1
     subprocess.run([cross() + "objcopy", "-O", "binary", "-j", ".image", elf, binary], check=True)
-    result = binary.read_bytes()
+    alignment = [row for row in matched["alignment"] if row["module"] == module]
+    result, notes = finish(binary.read_bytes(), image, alignment)
+    binary.write_bytes(result)
+    for note in notes:
+        print(note)
     if hashlib.sha1(result).hexdigest() == info["sha1"]:
         print(f"{info['sha1']}  OK")
         return 0

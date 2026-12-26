@@ -52,6 +52,7 @@ from retail_data import (
     split_assets,
     unique_position,
 )
+from retail_link import finish
 from retail_match import (
     add_constant_pointers,
     check_effect_symbols,
@@ -946,6 +947,17 @@ table: .word first, second
         self.assertEqual(gaps([(0, 8), (12, 16)], {8}, b"x" * 16), [])
         self.assertEqual(gaps([(0, 5), (7, 16)], {5}, target), [])
         self.assertEqual(gaps([(0, 8)], set(), target[:12]), [])
+
+    def test_linked_file(self):
+        row = {"offset": "0x5", "bytes": 3}
+        image = b"abcde\x99\x98\x97" + b"code"
+        self.assertEqual(finish(b"abcde\0\0\0code", image, [row])[0], image)
+        # Only a place that is listed, and only where the source has nothing
+        self.assertEqual(finish(b"abcde\0\0\0code", image, []), (b"abcde\0\0\0code", []))
+        self.assertEqual(finish(b"abcde\0\1\0code", image, [row]), (b"abcde\0\1\0code", []))
+        # Zeros behind the end of the file, but no other bytes
+        self.assertEqual(finish(b"code" + bytes(20), b"code", [])[0], b"code")
+        self.assertEqual(finish(b"code" + bytes(3) + b"\1", b"code", [])[0], b"code" + bytes(3) + b"\1")
 
     def test_reordered_local_call(self):
         cross = os.environ.get("FF7D_CROSS", "mipsel-linux-gnu-")
