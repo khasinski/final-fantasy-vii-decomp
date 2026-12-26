@@ -292,5 +292,6 @@ lint:
 	@$(PY) tools/scripts/lint.py
 	@$(PY) tools/scripts/check_debt.py
 	@$(PY) tools/scripts/check_unused.py
+	@$(PY) tools/scripts/check_docs.py
 
 -include local.mk

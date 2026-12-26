@@ -28,6 +28,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ALLOWLIST_PATH = ROOT / "configs" / "debt_allowlist.json"
 
+KINDS = (
+    "pin", "asm", "goto", "do_while_0", "empty_stmt", "const_if", "dead_div", "volatile_cast", "byte_cast",
+    "unused_field", "unused_local", "placeholder_name",
+)  # fmt: skip
+
 ASM_HEADER_EXEMPT = (
     "include/psxsdk/",
     "gte.h",
