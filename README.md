@@ -108,7 +108,8 @@ handwritten assembly (`2mbyte.obj`, `libgte` GTE routines, `libpress` VLC, `libc
 | `PAL_DE` | 3,351,068 B | 62,268 B | 36,208 B | 14,288 B | 1,483,643 B | 23,696,100 B |
 | `PAL_ES` | 3,351,012 B | 62,268 B | 36,208 B | 14,288 B | 1,485,763 B | 23,696,100 B |
 | `PAL_ES_REV1` | 3,351,012 B | 62,268 B | 36,208 B | 14,288 B | 1,485,763 B | 23,696,100 B |
-Every file is compared at its address; no complete executable or overlay is linked. The Spanish releases share an
+Every file is compared at its address. `make VERSION=USA link` also links whole modules: the executable and 303 of the
+317 other modules are then byte for byte the file of the game, [see below](#whole-modules). The Spanish releases share an
 address map and have distinct `INIT/KERNEL.BIN` hashes. See the [disc checklist](docs/disc-wishlist.md).
 
 Some functions of the submarine game match only with inline assembly or fixed registers: `SubDrawColumns` and
@@ -241,7 +242,22 @@ MIPS call relocations within an object. Whole sections keep the original relativ
 layout. Partial groups can move callees independently, with aligned in-module
 addresses that must agree across groups and with any selected definition in that
 object. Other symbols may still require different placements across groups.
-There is no common link layout for a whole module yet.
+
+#### Whole modules
+
+`make VERSION=USA link` runs `tools/scripts/retail_link.py` after `verify`. The linker gets the files of a module in
+their order and works out the addresses of all code and data itself, then the SHA-1 of the result is compared. A file of
+a wrong size, a function in the wrong file or a variable defined twice shows here, not in the comparison file by file.
+What it still takes from elsewhere:
+
+- bytes without a source from the disc: in the executable 103,996 for `USA`, which are Sony's assembly and tables and the
+  header. The tool prints the number for each module.
+- the addresses of variables without contents and of names in other modules, from the map.
+
+The executable links in all eight releases. Fourteen modules do not link yet (eleven in the first Japanese release),
+mostly because some functions are in the wrong file: `batini`, `batres`, `battle`, `chocobo`, `condor`, `eqipmenu`,
+`field`, `highway`, `magic_choco0`, `namemenu`, `snobo`, `snobo2`, `submar` and `world`.
+`tools/scripts/retail_link.py USA condor` lists what is wrong in one of them.
 
 Two exceptions to the 32 bytes: a shorter function counts if both of its neighbours in the object are matched
 with the same placement, and the empty delay slot of the last function of `BATRES.X`, which the file on the disc
@@ -284,7 +300,7 @@ the output, also for the files shared with the demos, and are in no figure of co
 reads as structs, like the links between the bones in `snobo/skeletons.c`, are written in C and count as data.
 
 The rows of the battle effects, below the last heading of the list, and `src/retail/magic_<effect>/<effect>_assets.c`
-are generated: `tools/scripts/magic_assets.py build/maps --write` reads one map per release (`build/maps/USA.json` and so
+(with `_assets2.c` and so on where the data of another file lie between them) are generated: `tools/scripts/magic_assets.py build/maps --write` reads one map per release (`build/maps/USA.json` and so
 on, copies of the `candidate.json` that `discover` writes). It recognizes the content by its own header where no matched
 code or data lies, and names it after the variable of the code. Run it again after such a variable got another name.
 Some pictures lie at the start of a larger buffer that the code fills later. There the C gives the size, and the zeros
