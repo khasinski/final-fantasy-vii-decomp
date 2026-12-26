@@ -10,14 +10,14 @@ void MagicUpdateFlame(void) {
 
     if (!g_BattlePaused) {
         s32 step = slot->frame % 12;
-        SVECTOR unused; // of the original stack frame
 
         if (step == 0) {
             if (slot->state >= 3) {
                 slot->state = EFFECT_DONE;
                 return;
             }
-            t = slot->state << 11;
+            t = slot->state * 0x1000;
+            t /= 2; // straight to the goal at the third jump
             g_MagicFlameWork->toCenter.vx = -slot->pos.vx;
             g_MagicFlameWork->toCenter.vy = 0;
             g_MagicFlameWork->toCenter.vz = KUJATA_SUMMON_Z - slot->pos.vz;
