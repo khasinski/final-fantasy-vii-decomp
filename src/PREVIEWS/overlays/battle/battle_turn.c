@@ -1163,7 +1163,7 @@ static s32 BattleRefreshMagicMenu(s32 unitSlot, u32 status, s32 start, s32 count
     for (i = 0; i < count; i++) {
         s32 optionFlags = MENU_OPTION_DISABLED;
 
-        if (magic[i].id != 0xFF) {
+        if (magic[i].id != MAGIC_NONE) {
             s32 id = magic[i].id + start;
             s32 targetFlags = g_AttackTable[id].targetFlags;
             s32 blocked = 0;
@@ -2372,7 +2372,7 @@ void BattleActionLoadAttack(void) {
                              MENU_LIST_DIRTY_MAGIC | MENU_LIST_DIRTY_SUMMON);
         } else if (g_CurrentAction->cmdIndex == CMD_SUMMON) {
             if (magicRecord->allAttacksLeft) {
-                if (magicRecord->allAttacksLeft != 0xFF) {
+                if (magicRecord->allAttacksLeft != SPELL_COUNT_INFINITE) {
                     magicRecord->allAttacksLeft--;
 
                     BattleQueueEvent(EVENT_QUEUE_MAIN, g_CurrentAction->actorSlot, MAIN_EVENT_MENU_LIST_FLAGS,
@@ -2383,7 +2383,7 @@ void BattleActionLoadAttack(void) {
             }
         } else if (g_CurrentAction->actionFlags & ACTION_MULTI_TARGET) {
             if (magicRecord->allAttacksLeft) {
-                if (magicRecord->allAttacksLeft != 0xFF) {
+                if (magicRecord->allAttacksLeft != SPELL_COUNT_INFINITE) {
                     magicRecord->allAttacksLeft--;
 
                     BattleQueueEvent(EVENT_QUEUE_MAIN, g_CurrentAction->actorSlot, MAIN_EVENT_MENU_LIST_FLAGS,
@@ -3395,8 +3395,8 @@ static void BattleApplyCaitSithTransform(void) {
     for (i = 0; i < LEN(stats); i++) {
         stats[i] /= playerCount;
         stats[i] += stats[i] * statBonusPercent[i] / 100;
-        if (stats[i] > 255) {
-            stats[i] = 255;
+        if (stats[i] > STAT_MAX) {
+            stats[i] = STAT_MAX;
         }
     }
 

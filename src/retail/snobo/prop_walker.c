@@ -104,8 +104,6 @@ void SnowPropWalkWait(SnowProp* prop) {
 }
 
 void SnowPropWalkPatrol(SnowProp* prop) {
-    s32 dx;
-
     SnowCheckWalkerHit(prop);
     prop->init.pos.vx += prop->velocity.vx;
     prop->init.pos.vz += prop->velocity.vz;

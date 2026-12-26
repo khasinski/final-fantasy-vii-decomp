@@ -1283,7 +1283,6 @@ s32 OpcodeFuncGetx(void) {
 s32 OpcodeFuncSrchx(void) {
     s16 end;
     s16 start;
-    s16 where;
     u8 bank;
     u8 value;
     s16 i;
