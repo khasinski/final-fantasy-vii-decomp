@@ -1541,10 +1541,10 @@ class MergeMapsTest(unittest.TestCase):
     def test_files_that_are_gone(self):
         gone = "src/retail/test/gone.c"
         effects = {"magic_x": {"gone_unit": {}}}
-        plan = {"units": {gone: {}, "reference/a.c": {}}, "data": {gone: []}, "effects": effects}
+        plan = {"units": {gone: {}, "other": {}}, "data": {gone: []}, "effects": effects}
         with patch("builtins.print"):
             drop_missing(plan, "USA")
-        self.assertEqual(plan, {"units": {"reference/a.c": {}}, "data": {}, "effects": {"magic_x": {}}})
+        self.assertEqual(plan, {"units": {"other": {}}, "data": {}, "effects": {"magic_x": {}}})
 
     def test_conflicting_map_is_not_staged(self):
         """A map with a contradiction stays unmerged in git, so that nobody commits one side of it."""

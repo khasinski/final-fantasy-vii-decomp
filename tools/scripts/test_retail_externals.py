@@ -11,7 +11,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from retail import BOOT, address_map
-from retail_match import CONFIG, REFERENCE, effect_externals, link
+from retail_match import CONFIG, effect_externals, link
+
+SYMBOLS = Path("reference/ff7-decomp/config/symbols.main.us.txt")
 
 # The command sequence distinguishes similar GTE entry points. In particular
 # RotAverage3 returns OTZ from AVSZ3, whereas RotAverageNclip3 also runs NCLIP.
@@ -71,7 +73,7 @@ class RetailExternals(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.approved = json.loads((CONFIG / "externals.json").read_text())
-        cls.names = symbols(REFERENCE / "config/symbols.main.us.txt")
+        cls.names = symbols(SYMBOLS)
 
     def test_sdk(self):
         us, origin = image("USA", "main")

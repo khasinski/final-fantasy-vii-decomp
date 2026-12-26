@@ -84,7 +84,7 @@ Needs Python 3, a C compiler, a GNU `cpp` and `mipsel-linux-gnu` binutils (Homeb
 `objcopy`, `objdump` and `nm` still come from cross binutils).
 
 ```sh
-make setup   # .venv with splat, gcc 2.7.2 and 2.6.3, maspsx, objdiff-cli, tools/str
+make setup   # .venv with splat, gcc 2.7.2 and 2.6.3, maspsx, tools/str
 ```
 
 Put the disc images (bin/cue) under `disc/`, named as in the table, e.g.
@@ -139,10 +139,11 @@ make VERSION=PREVIEWS verify                      # some shared sources take tex
 make VERSION=USA extract                          # disc -> assets/USA, original/USA, build/USA/disc.json
 make VERSION=USA verify                           # build and compare at the addresses of configs/retail/USA.json
 make VERSION=USA link                             # verify, then link whole modules and compare them
+make VERSION=USA split                            # raw disassembly of every module in asm/USA, to read
 make VERSION=USA discover                         # search for the addresses again, see "Extending a map"
 make -j4 verify-retail                            # verify all eight releases and write the HTML report
 make coverage                                     # write docs/coverage.md, after verify-all and verify-retail
-.venv/bin/python tools/scripts/test_retail.py     # tests of these tools, no disc needed
+.venv/bin/python tools/scripts/test_retail.py     # tests of these tools, no disc needed; also test_format.py, test_docs.py
 .venv/bin/python tools/scripts/region_visuals.py
 .venv/bin/python tools/scripts/spain_revision.py
 ```

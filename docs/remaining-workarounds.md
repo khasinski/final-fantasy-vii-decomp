@@ -2,7 +2,8 @@
 
 Every workaround in `src/` and `include/` is tracked by `tools/scripts/check_debt.py` (run as part of
 `tools/scripts/test_retail.py`). Each occurrence must either carry an explanatory comment next to the code or match an
-exact per-file count in `configs/debt_allowlist.json`; any new unexplained workaround fails the test suite.
+exact per-file count in `configs/debt_allowlist.json`; any new unexplained workaround fails the test suite. With
+`--report` it prints the totals below.
 
 Rewrites are kept only when the resulting C is **cleaner and more readable** (and compiles byte-for-byte identically
 across targets), never merely to shrink a counter.

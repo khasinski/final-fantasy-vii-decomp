@@ -8,10 +8,8 @@ Usage:
 import argparse
 import os
 import random
-import shutil
 import struct
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 

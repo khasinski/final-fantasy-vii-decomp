@@ -36,7 +36,6 @@ def drop_missing(plan, name):
     """A branch may still map a file which the other one renamed or removed."""
     for part in ("units", "assembly", "data"):
         for source in list(plan.get(part, {})):
-            # The reference checkout is not part of the repository
             if source.startswith("src/") and not Path(source).exists():
                 print(f"{name}: dropped {source}, run discover to map its successor")
                 del plan[part][source]

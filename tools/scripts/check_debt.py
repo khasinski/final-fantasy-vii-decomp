@@ -257,7 +257,7 @@ def scan_all():
     return all_findings
 
 
-def check(strict=True):
+def check():
     findings = scan_all()
     allowlist = json.loads(ALLOWLIST_PATH.read_text()) if ALLOWLIST_PATH.exists() else {}
     # Allowlist structure: { kind: { rel_path: { "count": int, "reason": str } } }
@@ -300,7 +300,6 @@ def main():
     args = ap.parse_args()
     findings, errors = check()
     by_kind = collections.Counter(f[0] for f in findings)
-    unexp_kind = collections.Counter(f[0] for f in findings if not f[3])
     if args.report:
         allowlist = json.loads(ALLOWLIST_PATH.read_text()) if ALLOWLIST_PATH.exists() else {}
         inline_kind = collections.Counter(f[0] for f in findings if f[3])

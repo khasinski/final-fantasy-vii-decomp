@@ -26,18 +26,12 @@ from retail import BOOT, address_map, cross, effect_units, layout, named_address
 from retail_data import contradictions, listed, match_extra
 
 CONFIG = Path("configs/retail")
-REFERENCE = Path("reference/ff7-decomp")
 JR_RA = struct.pack("<I", 0x03E00008)
 MIN_FIXED = 24  # bytes besides the addresses that a search needs
 
 
 def module_for(src):
-    """Some retail objects are grouped by subsystem instead of by overlay."""
-    if src.is_relative_to(REFERENCE):
-        if src.parent.name == "menu":
-            return "savemenu" if src.stem == "title" else src.stem
-        if src.stem in ("batini", "batres"):
-            return src.stem
+    """The folder of a source is named after its module. Sony's library belongs to the executable."""
     if "psxsdk" in src.parts:
         return "main"
     return src.parent.name
@@ -313,7 +307,7 @@ def tools_key():
 def headers_by_name(version):
     """All files that an #include can find, by name."""
     names = {}
-    for top in ("include", "src", f"assets/{version}", REFERENCE / "include", REFERENCE / "src"):
+    for top in ("include", "src", f"assets/{version}"):
         for folder, _, files in os.walk(top):
             for name in files:
                 names.setdefault(name, []).append(f"{folder}/{name}")
@@ -460,15 +454,7 @@ def cache_enabled():
 def compile_unit(src, version, folder, info, target, plan=None, refresh=False):
     """Compile a source. The plan tells where its assets are, without one the reviewed map does."""
     cpp = f"-Iassets/{version}"
-    if src.is_relative_to(REFERENCE):
-        # Skip the upstream assembly stubs. Only locally compiled C is eligible.
-        if not src.is_file():
-            raise RuntimeError(
-                f"Missing {src}. See README for the pinned reference checkout."
-            )
-        folder = folder / "reference"
-        cpp = f"-DSKIP_ASM=1 -I{REFERENCE}/include -I{REFERENCE}/include/psxsdk"
-    elif src.parts[1] == "retail":
+    if src.parts[1] == "retail":
         folder = folder / "retail"
         cpp += f" -DRETAIL_{version}"
     if not src.is_file():

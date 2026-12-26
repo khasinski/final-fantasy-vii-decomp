@@ -16,13 +16,6 @@ curl -fsSL -o "$tmp/cc1.tar.gz" "$REL/$ASSET"
 tar xzf "$tmp/cc1.tar.gz" -C "$tmp"
 cc1_bin="$(find "$tmp" -name cc1 -type f | head -1)"
 chmod +x "$cc1_bin"
-# The same release also ships gcc 2.7.2's cpp; install it if present
-# (cc.sh preprocesses with FF7D_MODERN_CPP instead).
-cpp_bin="$(find "$tmp" -name cpp -type f | head -1)"
-if [[ -n "$cpp_bin" ]]; then
-    chmod +x "$cpp_bin"
-    mv -f "$cpp_bin" "$ROOT/tools/old-gcc/cpp"
-fi
 # Publish only complete files; an executing compiler keeps its old inode.
 mv -f "$cc1_bin" "$ROOT/tools/old-gcc/cc1"
-echo "stock cc1 (and cpp) installed at tools/old-gcc/"
+echo "stock cc1 installed at tools/old-gcc/"

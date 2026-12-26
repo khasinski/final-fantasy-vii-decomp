@@ -47,7 +47,7 @@ def data_names(plan):
 def code_names(plan):
     """Yield module, name and address of everything that the matched code of src/retail refers to.
 
-    The other sources, of the demos and of the reference, have names of their own for many functions.
+    The sources of the demos have names of their own for many functions.
     """
     retail = [source for source in plan["units"] if Path(source).is_relative_to("src/retail")]
     units = [(module_for(Path(source)), plan["units"][source]) for source in retail]

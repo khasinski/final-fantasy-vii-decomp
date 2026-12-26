@@ -89,5 +89,5 @@ the enum `IfOps` in `field_opcodes.c` with one name a line, and the scripts in t
 Always verify byte-for-byte matching after any formatting change.
 
 `make lint` checks the names of files, functions and types, the header guards, the integer types and, with
-`check_debt.py`, the workarounds. `check_unused.py` looks for declarations that nothing uses, and `check_docs.py` for
+`check_debt.py`, the workarounds. `check_unused.py` looks for declarations that nothing uses (`--stats` counts the constants as well), and `check_docs.py` for
 names, files, links and counts in these texts that no longer agree with the sources.

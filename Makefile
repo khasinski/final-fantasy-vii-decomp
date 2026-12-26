@@ -79,19 +79,18 @@ ASSET_LIST       := configs/$(VERSION)/assets.txt
 .DELETE_ON_ERROR:
 
 .PHONY: all setup extract split split-if-needed build check verify verify-all \
-        check-file clean distclean diff permute objdiff-config
+        check-file clean distclean diff
 
 all: verify
 
-# One-time local toolchain: stock old-gcc cc1 2.7.2 and 2.6.3, maspsx,
-# objdiff-cli, and the string preprocessor (tools/str).
+# One-time local toolchain: stock old-gcc cc1 2.7.2 and 2.6.3, maspsx
+# and the string preprocessor (tools/str).
 setup:
 	python3 -m venv .venv
 	.venv/bin/pip install -r requirements.txt
 	tools/scripts/setup_stock_cc1.sh
 	tools/scripts/setup_cc1_263.sh
 	tools/scripts/setup_maspsx.sh
-	tools/scripts/setup_objdiff.sh
 	$(MAKE) --no-print-directory tools/str
 
 tools/str: tools/str.c
@@ -172,9 +171,6 @@ verify-all:
 diff:
 	@test -n "$(FUNC)" || { echo "usage: make diff FUNC=<name> [VERSION=...]"; exit 1; }
 	@VERSION=$(VERSION) .venv/bin/asm-differ -mw --no-pager $(FUNC)
-
-permute:
-	@$(PY) tools/decomp-permuter/permuter.py $(FUNC)
 
 # ---------------------------------------------------------------------------
 # Overlays (configs/$(VERSION)/overlays.txt). Each is split and linked on its
