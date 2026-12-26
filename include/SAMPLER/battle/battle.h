@@ -195,8 +195,8 @@ typedef struct {
     u8 mpCost;
     u8 flags;                              // AttackRecordFlags
     u16 cameraIDs[NUM_BATTLE_ATK_CAMERAS]; // Use BattleAttackCameraIndex
-    u8 menuPos;                            // row << 5 | column in the magic menu
-    u8 unused[9];
+    u16 menuPos;                           // row << 5 | column in the magic menu, 0xFFFF if none
+    u8 unused[8];
     u16 damageFormula; // DamageFormula
     s16 conditionSubmenu;
     u16 accuracy; // ACCURACY_ALWAYS never misses
@@ -208,9 +208,9 @@ typedef struct {
 
 // Kernel item record
 typedef struct {
-    u8 targetFlags; // TargetFlags
-    u8 unused0;
-    u8 flags; // AttackRecordFlags
+    u8 targetFlags;    // TargetFlags
+    u8 attackEffectID; // not read here: the effect has the number of the item, as in these records
+    u8 flags;          // AttackRecordFlags
     u8 unused1[3];
     u16 cameraID;
     u16 damageFormula; // DamageFormula

@@ -297,7 +297,7 @@ typedef struct {
     /* 0x60 */ char pad60[0x18];
     /* 0x78 */ s32 riderIndex; // of HIGHWAY_OBJECT_TRAIL; nothing sets it
     /* 0x7C */ char pad7C[0x2C];
-    /* 0xA8 */ s32 unusedA8; // only cleared
+    /* 0xA8 */ s32 middleSegment; // only cleared; the objects of JET have it in the same place
     /* 0xAC */ char padAC[0x28];
     /* 0xD4 */ RideNode* node;
     /* 0xD8 */ s16 index; // -1 when free
