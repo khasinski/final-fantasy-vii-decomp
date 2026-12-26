@@ -152,7 +152,7 @@ static void GravideAttachToTarget(s32 target, s32 caster) {
     effect->Velocity.vx = (effect->Velocity.vx - effect->Pos.vx) / FLIGHT_STEPS;
     effect->Velocity.vy = (effect->Velocity.vy - effect->Pos.vy) / FLIGHT_STEPS;
     effect->Velocity.vz = (effect->Velocity.vz - effect->Pos.vz) / FLIGHT_STEPS;
-    BattlePlaySoundCentered(SFX_LEVIATHAN_LOW_CHAN);
+    BattlePlaySoundCentered(SFX_GRAVIDE_2);
 }
 
 void MAGIC_Gravide(s32 targetMask, s32 caster) {
