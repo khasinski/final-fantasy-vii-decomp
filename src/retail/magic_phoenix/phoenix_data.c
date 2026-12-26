@@ -4,15 +4,13 @@
 #include "../magic/camera_script.h"
 #include "../magic/effect_prims.h"
 #include "../magic/work_types.h"
+#include "../magic/phoenix.h"
 
 typedef struct MagicBurstSpark MagicBurstSpark;
 typedef struct MagicHaloWork MagicHaloWork;
 typedef struct MagicWork MagicWork;
 
-extern u_long g_MagicTextures[];
-extern SpriteAnim g_MagicSparkleFrames;
 extern SpriteAnim g_PhoenixBallAnim;
-extern s32 g_MagicPillarOutside[];
 extern s32 g_PhoenixRainbowRingModel[];
 extern s32 g_PhoenixTunnelInnerModel[];
 extern s32 g_PhoenixTunnelOuterModel[];

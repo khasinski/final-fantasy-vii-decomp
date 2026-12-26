@@ -83,7 +83,7 @@ void MagicDeformPitMesh(s32 depth, s32 innerGrey, s32 outerGrey) {
         ease = (ring << 12) / (PIT_RINGS - 1);
         ease = MagicEaseCamera(ease, -1023);
         for (i = 0; i < PIT_SEGMENTS; i++) {
-            g_MagicPitMesh->verts[ring][i].vy = (depth * (0x1000 - ease)) >> 12;
+            g_MagicPitMesh->verts[ring][i].vy = (depth * (FP12_ONE - ease)) >> 12;
         }
         grey = innerGrey + (((outerGrey - innerGrey) * ((ratio * ease) >> 12)) >> 12);
         // the grey for all three channels, with the code of the primitive on top

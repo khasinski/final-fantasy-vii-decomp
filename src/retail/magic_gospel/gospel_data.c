@@ -7,7 +7,6 @@
 typedef struct MagicDomeWork MagicDomeWork; // of gospel_dome.c
 typedef struct MagicDropWork MagicDropWork; // of gospel_rain.c
 
-extern SpriteAnim g_MagicSplashFrames;
 extern s32 g_GospelPuddlesModel[];
 extern s32 g_GospelSkyModel[];
 extern s32 g_GospelAngelModel[];
@@ -23,7 +22,6 @@ extern SVECTOR g_GospelAngelVertices9[];
 extern SVECTOR g_GospelAngelVertices10[];
 extern s32 g_GospelShaftModel[];
 extern s32 g_GospelFlareModel[];
-extern SpriteAnim g_MagicBurstFrames;
 
 MATRIX g_MagicScene = {0};
 SVECTOR g_MagicSceneAngles = {0, 0, 0};

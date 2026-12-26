@@ -23,7 +23,6 @@ typedef struct {
 } MagicFlake;
 
 #define FLAKE_COUNT 400
-#define SCREEN_WIDTH 320
 #define SCREEN_HEIGHT 160
 #define FADE_FRAMES 8 // of the fog and the snow, to come. They go in one less, so their levels end at 1
 #define FOG_FRAME 8
@@ -110,7 +109,7 @@ void MagicDrawSnow(void) {
     if (!g_BattlePaused) {
         for (i = 0; i < FLAKE_COUNT; i++) {
             speed = i % 2 * 2 + 2;
-            g_MagicFlakes[i].x = (g_MagicFlakes[i].x + speed) % SCREEN_WIDTH;
+            g_MagicFlakes[i].x = (g_MagicFlakes[i].x + speed) % VIEW_WIDTH;
             g_MagicFlakes[i].y = (g_MagicFlakes[i].y + speed) % SCREEN_HEIGHT;
         }
         if (effect->frame < FADE_FRAMES) {
@@ -252,7 +251,7 @@ void MagicSpawnBlizzard(s32 target, s32 caster) {
     BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
     for (i = 0; i < FLAKE_COUNT; i++) {
-        g_MagicFlakes[i].x = rand() % SCREEN_WIDTH;
+        g_MagicFlakes[i].x = rand() % VIEW_WIDTH;
         g_MagicFlakes[i].y = rand() % SCREEN_HEIGHT;
     }
 }

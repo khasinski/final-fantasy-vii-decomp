@@ -30,7 +30,7 @@ void MagicDrawRay(void) {
             frame -= 5;
             if (frame < 5) {
                 t = (frame << 12) / 5;
-                g_MagicRayWork->scale.vx = (ray->width * (0x1000 - t)) >> 12;
+                g_MagicRayWork->scale.vx = (ray->width * (FP12_ONE - t)) >> 12;
             } else {
                 ray->startFrame = EFFECT_DONE;
                 return;

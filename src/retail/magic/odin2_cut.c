@@ -6,7 +6,6 @@
 extern VectorWork* g_MagicCutWork;
 extern SVECTOR g_MagicCutTarget;
 extern SVECTOR g_MagicCutEye;
-extern SpriteAnim g_MagicGlintFrames;
 extern SpriteRenderDesc g_MagicGlint;
 extern s16 g_MagicGlintBones[6];
 extern ModelRenderDesc g_MagicGhost;

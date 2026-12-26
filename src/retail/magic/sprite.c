@@ -4,7 +4,6 @@
 #include <libgte.h>
 #include "view.h"
 
-extern MATRIX g_MagicView;
 extern MATRIX g_MagicSpriteMatrix;
 
 // Sets the GTE for a sprite that faces the camera, `depthBias` further away, in the view of the scene. The battle has

@@ -7,12 +7,9 @@
 #include "bolt.h"
 
 extern MATRIX g_MagicBoltMatrix;
-extern SpriteAnim g_MagicScreenBoltFrames;
 extern SpriteAnim g_MagicScreenBoltOtherFrames;
 extern SpriteRenderDesc g_MagicScreenBolt;
 extern MATRIX g_MagicScreenBoltMatrix;
-extern s32 g_MagicTargets;
-extern SVECTOR g_MagicTargetCenter;
 
 // One bolt of many. It is seen for five frames, gets darker from the third on and throws up sparkles in each.
 void MagicDrawBolt(void) {

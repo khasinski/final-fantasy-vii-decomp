@@ -5,7 +5,6 @@
 extern MATRIX g_MagicSplashPlace;
 extern MATRIX* g_MagicSplashMatrix;
 extern SpriteRenderDesc g_MagicSplash;
-extern SpriteAnim g_MagicSplashFrames;
 
 #define RAIN_RATE (16 * ONE_PIECE) // drops a frame
 #define GROW_FRAMES 22
@@ -98,7 +97,7 @@ void MagicAddRain(void) {
             }
             shift = 1;
             frame = frame * 0x1000 / STOP_FRAMES;
-            rate = (0x1000 - frame) * RAIN_RATE >> 12;
+            rate = (FP12_ONE - frame) * RAIN_RATE >> 12;
         }
         for (ADD_FRACTION(rate, effect->frame); rate >= ONE_PIECE;) {
             rate -= ONE_PIECE;

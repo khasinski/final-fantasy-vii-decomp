@@ -23,7 +23,6 @@ extern MATRIX g_MagicWavePlace;
 extern MagicWaveWork* g_MagicWaveWork; // in the scratchpad
 extern s32 g_MagicWaveBuffer;
 extern SVECTOR g_MagicWavePos;
-extern MATRIX g_MagicScene; // t[2] is the z of the centre of the targets
 extern SVECTOR g_MagicWavePoints[WAVE_COLUMNS + 1][WAVE_ROWS + 1];
 extern MagicTileGT4 g_MagicWaveTiles[WAVE_COLUMNS][WAVE_ROWS];
 

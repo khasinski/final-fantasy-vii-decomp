@@ -68,7 +68,6 @@ typedef void (*MagicParticleTask)(MagicParticle*);
 
 extern AlexEffect g_BattleEffectSlots[];
 
-extern MATRIX g_MagicView;
 extern MATRIX g_MagicPlace; // in front of the targets, on the side of the caster, and turned to them
 extern SVECTOR g_MagicPlaceAngle;
 extern s32 g_MagicTargets;
@@ -119,6 +118,9 @@ void MagicDrawCracks(void);
 void MagicRaiseAlexander(void);
 #define WHITEOUT_FRAMES 12
 extern SpriteAnim* g_MagicWhiteoutFrames[WHITEOUT_FRAMES];
+extern s32 g_AlexDebrisModel1[];
+extern s32 g_AlexDebrisModel2[];
+extern s32 g_AlexDebrisModel3[];
 
 void MagicUpdateAlexander(void);
 

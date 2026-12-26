@@ -1,8 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 #include "launch.h"
-
-extern s32 g_MagicTargetMask;
+#include "attack_target.h"
 
 // The card is The World: it stops the target, with the clock and the sound of the effect stop.
 void MagicCardResolve(s32 target, s32 caster) {

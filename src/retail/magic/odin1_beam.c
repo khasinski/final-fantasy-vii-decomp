@@ -4,7 +4,6 @@
 
 extern SVECTOR g_MagicBeamCorners[4];
 extern ScaledProjectWork* g_MagicBeamWork; // in the scratchpad
-extern s32 g_MagicBeamTilt;
 extern SVECTOR g_MagicRayCorners[3];
 extern ScaledProjectWork* g_MagicRayWork; // in the scratchpad
 

@@ -5,8 +5,6 @@
 #include "../magic/effect_prims.h"
 #include "../magic/vahamut2.h"
 
-extern SpriteAnim g_MagicBoltAnim;
-extern SpriteAnim g_MagicDustAnim;
 extern s32 g_Vahamut2SkyPlaneModel[];
 extern s32 g_Vahamut2FlareTubeModel[];
 extern s32 g_Vahamut2OverlayModel[];

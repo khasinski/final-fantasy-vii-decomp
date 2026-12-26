@@ -7,7 +7,6 @@
 #define COLOR_WORD(r, g, b, code) ((code) << 24 | (b) << 16 | (g) << 8 | (r))
 
 extern SpriteAnim g_HadesFireAnim;
-extern SpriteAnim g_MagicFlowFrames;
 
 MATRIX g_MagicStageMat = {0};
 MATRIX g_MagicDiscMat = {0};

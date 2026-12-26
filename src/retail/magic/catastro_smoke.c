@@ -2,7 +2,6 @@
 #include "catastro.h"
 
 extern SpriteRenderDesc g_MagicFlash;
-extern SpriteAnim g_MagicFlashFrames;
 
 #define GLOW_FRAMES 10
 

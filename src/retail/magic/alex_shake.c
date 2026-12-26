@@ -29,7 +29,7 @@ void MagicShakeCamera(void) {
         } else {
             frame -= TO_FRO_FRAMES;
             if (frame < FADE_FRAMES) {
-                g_MagicShakeY = ((0x1000 - (frame << 12) / FADE_FRAMES) * SHAKE_SIZE) >> 12;
+                g_MagicShakeY = ((FP12_ONE - (frame << 12) / FADE_FRAMES) * SHAKE_SIZE) >> 12;
             } else {
                 effect->state = EFFECT_DONE;
                 return;

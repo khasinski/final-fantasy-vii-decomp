@@ -7,5 +7,6 @@
 // caster; those declare it themselves.
 extern s32 g_MagicCaster;
 extern s32 g_MagicFirstTarget;
+extern s32 g_MagicTargetMask; // a bit for each target
 
 #endif

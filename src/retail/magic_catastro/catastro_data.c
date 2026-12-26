@@ -3,12 +3,11 @@
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
 #include "../magic/work_types.h"
+#include "../magic/catastro.h"
 
 typedef struct MagicWaveWork MagicWaveWork; // of catastro_wave.c
 
 extern s32 g_CatastroFlareModel[];
-extern SpriteAnim g_MagicFlashFrames;
-extern SpriteAnim g_MagicSmokeFrames;
 extern s32 g_CatastroGlowModel[];
 extern s32 g_CatastroBeamModel[];
 extern SpriteAnim g_CatastroPuffAnim;

@@ -2,7 +2,6 @@
 #include "phoenix.h"
 
 extern SpriteRenderDesc g_MagicSparkle;
-extern SpriteAnim g_MagicSparkleFrames;
 
 // One of the sparks that the falling ball leaves behind.
 void MagicDrawSparkle(void) {

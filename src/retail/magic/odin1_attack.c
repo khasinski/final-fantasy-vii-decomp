@@ -4,11 +4,8 @@
 
 #define ODIN_CLOUDS_FILE 2 // the pictures of the two layers of clouds
 
-extern MATRIX g_MagicStageMatrix;
 extern s32 g_MagicVictim;
 extern u_long g_MagicTim[];
-extern s32 g_MagicMorphLevel;
-extern s32 g_MagicBeamTilt;
 extern s32 g_MagicBeamAngle;
 extern SVECTOR g_MagicRingPos[4];
 extern s16 g_MagicRingScales[4];
@@ -30,11 +27,6 @@ void MagicDrawShockwave(void);
 void MagicDrawGlare(void);
 void MagicDrawSplash(void);
 
-extern SVECTOR g_MagicStageRotation;
-extern SVECTOR g_MagicUpperCloudsShape[];
-extern SVECTOR g_MagicLowerCloudsShape[];
-extern SVECTOR g_MagicUpperCloudsDeltas[];
-extern SVECTOR g_MagicLowerCloudsDeltas[];
 extern s16 g_MagicCameraScriptB[];
 extern s16 g_MagicCameraScriptA[];
 

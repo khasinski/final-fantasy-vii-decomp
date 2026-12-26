@@ -2,7 +2,6 @@
 #include "knights_attack.h"
 
 extern SpriteRenderDesc g_MagicEmber;
-extern SpriteAnim g_MagicEmberFrames;
 
 // A spark that flies away from an impact: it slows down on its way.
 void MagicDrawEmber(void) {

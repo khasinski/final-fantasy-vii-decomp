@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Descriptors and settings of the effect slow.
 #include "../magic/effect_data.h"
+#include "../magic/slow.h"
 
-extern s32 g_MagicClock[];
 extern s32 g_SlowHandModel[];
 
 SVECTOR g_MagicSpin = {0, 0, 0};

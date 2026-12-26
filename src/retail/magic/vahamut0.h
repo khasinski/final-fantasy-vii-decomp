@@ -78,7 +78,6 @@ extern MagicParticle* g_MagicParticles;
 extern MagicParticleTask g_MagicParticleTasks[PARTICLE_COUNT];
 extern SVECTOR* g_MagicMorphWork; // the four blended vertices of a face
 extern QuadWork* g_MagicSpriteWork;
-extern MATRIX g_MagicView;
 extern ModelRenderDesc g_MagicPlanetModel;
 extern ModelRenderDesc g_MagicCloudModel;
 extern VECTOR g_MagicPlanetScale;

@@ -114,7 +114,7 @@ void MagicDrawGleam(void) {
         if (frame < 5) {
             frame = (frame << 12) / 5;
             g_MagicGleamWork->scale.vx = g_MagicGleamWork->scale.vy = g_MagicGleamWork->scale.vz =
-                ((0x1000 - frame) * 0x400) >> 12;
+                ((FP12_ONE - frame) * 0x400) >> 12;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;

@@ -36,6 +36,8 @@ extern ScaleWork* g_MagicColumnWork;
 
 #define ANGEL_SHAPES 10
 extern SVECTOR* g_MagicAngelShapes[ANGEL_SHAPES];
+extern SpriteAnim g_MagicBurstFrames;
+extern SpriteAnim g_MagicSplashFrames;
 
 MagicParticle* MagicAddParticle(MagicParticleTask task);
 

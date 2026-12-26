@@ -1,8 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "camera.h"
-
-extern s16 g_MagicCameraVars[];
+#include "summon_camera.h"
 
 // Reads a duration of a camera script: the number of frames, or CAM_VAR(n) for a variable that holds it.
 s32 MagicReadScriptValue(s16** script) {

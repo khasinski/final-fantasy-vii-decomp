@@ -5,7 +5,6 @@
 #define GROUND_VERTICES 101
 
 extern SpriteRenderDesc g_MagicPuff;
-extern SpriteAnim g_MagicPuffFrames;
 extern SVECTOR g_MagicFlatVertices[GROUND_VERTICES];
 extern MATRIX g_MagicGroundMatrix;
 extern ModelRenderDesc g_MagicGround;

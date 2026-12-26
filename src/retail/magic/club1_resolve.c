@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
-
-extern s32 g_MagicTargetMask;
+#include "attack_target.h"
 
 void MagicSpawnCrater(s32 target, s32 caster);
 

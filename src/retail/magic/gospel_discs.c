@@ -31,7 +31,7 @@ void MagicDrawDisc(void) {
             return;
         }
         amount = frame * 0x1000 >> 1;
-        radius = effect->size * (0x1000 - amount) >> 12;
+        radius = effect->size * (FP12_ONE - amount) >> 12;
     }
     prim = g_MagicPrimBuffer;
     for (i = 0; i < DISC_SIDES; i++) {

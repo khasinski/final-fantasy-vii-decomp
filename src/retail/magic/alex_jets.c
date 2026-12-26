@@ -21,7 +21,7 @@ void MagicJoltCamera(void) {
 
     if (!g_BattlePaused) {
         offset = (effect->frame << 12) / JOLT_FRAMES;
-        offset = ((0x1000 - offset) * JOLT_HEIGHT) >> 12;
+        offset = ((FP12_ONE - offset) * JOLT_HEIGHT) >> 12;
         if (effect->frame & 1) {
             g_BattleCameraPos.vy += offset;
             g_BattleCameraTarget.vy += offset;

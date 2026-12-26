@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 #include "hit_draw.h"
+#include "boost.h"
 
 typedef struct {
     s16 startFrame;
@@ -13,7 +14,6 @@ typedef struct {
 } MagicAttackEffect;
 
 extern MagicAttackEffect g_BattleEffectSlots[];
-extern SpriteAnim g_MagicDustFrames;
 extern SpriteRenderDesc g_MagicDust;
 
 void MagicDrawDust(void) {

@@ -18,7 +18,7 @@ void MagicDrawTwinFlare(void) {
         frame -= 3;
         if (frame < 12) {
             t = (frame << 12) / 12;
-            scale = ((0x1000 - t) * 0x800) >> 12;
+            scale = ((FP12_ONE - t) * 0x800) >> 12;
             g_MagicFlareModel.color = t;
         } else {
             effect->startFrame = EFFECT_DONE;

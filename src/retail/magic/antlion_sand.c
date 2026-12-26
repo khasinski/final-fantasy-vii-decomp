@@ -81,7 +81,7 @@ void MagicSpawnSandParticles(void) {
             frame -= PIT_STAY_FRAMES;
             if (frame < PIT_CLOSE_FRAMES) {
                 time = (frame << 12) / PIT_CLOSE_FRAMES;
-                rate = ((0x1000 - time) * GRAIN_RATE) >> 12;
+                rate = ((FP12_ONE - time) * GRAIN_RATE) >> 12;
             } else {
                 effect->startFrame = EFFECT_DONE;
                 return;

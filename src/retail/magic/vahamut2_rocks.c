@@ -27,7 +27,7 @@ void MagicDrawRock(void) {
     }
     if (effect->fade) {
         t = 0x1000 - g_MagicRockDesc.color;
-        g_MagicRockDesc.color = 0x1000 - ((t * (0x1000 - effect->fade)) >> 12);
+        g_MagicRockDesc.color = FP12_ONE - ((t * (FP12_ONE - effect->fade)) >> 12);
     }
     // Not shifted as for the rocks that fall back later: the turn jumps back after 1/16 of a circle.
     g_MagicRockWork->rotation.vx = effect->spin.x;
@@ -97,7 +97,7 @@ void MagicSpawnRocks(void) {
             // From here on it is the distance from the middle, and the direction of the flight.
             angle = rand() & 0xFFF;
             child->pos.vx = (g_MagicRockSpot->vx * angle) >> 12;
-            child->pos.vy = height + (((0x1000 - angle) * 4000) >> 12);
+            child->pos.vy = height + (((FP12_ONE - angle) * 4000) >> 12);
             child->pos.vz = (g_MagicRockSpot->vz * angle) >> 12;
             speed = rand() % 100;
             child->velocity.vx = (speed * rsin(angle)) >> 12;

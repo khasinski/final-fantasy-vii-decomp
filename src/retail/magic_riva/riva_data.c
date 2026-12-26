@@ -4,7 +4,6 @@
 #include "../magic/camera_script.h"
 #include "../magic/riva.h"
 
-extern s32 g_MagicSphereModel[];
 extern s32 g_RivaSeaModel[];
 extern s32 g_RivaWaveModel[];
 extern s32 g_RivaWaveBackModel[];

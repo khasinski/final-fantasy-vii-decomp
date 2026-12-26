@@ -67,9 +67,9 @@ void MagicDrawCrosshair(void) {
     if (frame < 5) {
         blend = (frame << 12) / 5;
         size = 320;
-        effect->pos.vx = pos->vx = (u32)(effect->rot.vx * blend + effect->pos.vx * (0x1000 - blend)) >> 12;
-        effect->pos.vy = pos->vy = (u32)(effect->rot.vy * blend + effect->pos.vy * (0x1000 - blend)) >> 12;
-        effect->pos.vz = pos->vz = (u32)(effect->rot.vz * blend + effect->pos.vz * (0x1000 - blend)) >> 12;
+        effect->pos.vx = pos->vx = (u32)(effect->rot.vx * blend + effect->pos.vx * (FP12_ONE - blend)) >> 12;
+        effect->pos.vy = pos->vy = (u32)(effect->rot.vy * blend + effect->pos.vy * (FP12_ONE - blend)) >> 12;
+        effect->pos.vz = pos->vz = (u32)(effect->rot.vz * blend + effect->pos.vz * (FP12_ONE - blend)) >> 12;
     } else {
         step = frame - 5;
         if (step < 5) {

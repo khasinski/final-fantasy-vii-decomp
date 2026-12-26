@@ -15,7 +15,6 @@
 
 extern MATRIX g_MagicChargePlace;
 extern MATRIX g_MagicBeamPlace;
-extern MATRIX g_MagicBeamView;
 extern VECTOR g_MagicBeamScale;
 extern ModelRenderDesc g_MagicBeam;
 

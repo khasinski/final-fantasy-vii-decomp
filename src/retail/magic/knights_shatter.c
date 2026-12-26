@@ -26,7 +26,6 @@ typedef struct {
 } KnightShardBuffer;
 
 extern EffectSlot g_BattleEffectSlots[];
-extern s32 g_MagicShatterDomeModel[];
 extern KnightShardBuffer g_MagicShardBuffer;
 extern KnightPiece* g_MagicShards;
 extern MATRIX* g_MagicShardMats;
@@ -216,7 +215,7 @@ void MagicDrawShatter(void) {
         t = (frame << 12) / 45;
         MagicFlyShards(&g_MagicShatterWork->matrix, frame, 0x1000);
         g_MagicShardTiles[g_MagicShardPage].r0 = g_MagicShardTiles[g_MagicShardPage].g0 =
-            g_MagicShardTiles[g_MagicShardPage].b0 = ((0x1000 - t) * 0x80) >> 12;
+            g_MagicShardTiles[g_MagicShardPage].b0 = ((FP12_ONE - t) * 0x80) >> 12;
         if (frame == 44) {
             effect->startFrame = EFFECT_DONE;
         }

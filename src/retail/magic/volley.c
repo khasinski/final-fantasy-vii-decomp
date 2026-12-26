@@ -15,7 +15,6 @@ typedef struct {
 
 extern MagicVolleyEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicVolleyRotation;
-extern MATRIX g_MagicBurstBasis;
 extern VECTOR g_MagicVolleyScale;
 extern ModelRenderDesc g_MagicVolleyModel;
 extern s32 g_MagicVolleyShell[];

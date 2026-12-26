@@ -8,12 +8,9 @@
 typedef struct KnightTunnelWork KnightTunnelWork; // of knights_tunnel.c
 
 extern s32 g_KnightsTunnelAModel[];
-extern SVECTOR g_MagicTunnelOffsets[];
 extern s32 g_KnightsRayModel[];
 extern s32 g_KnightsTunnelGlowModel[];
 extern s32 g_KnightsTunnelCoreBModel[];
-extern s32 g_MagicPulseSpikes[];
-extern s32 g_MagicShatterDomeModel[];
 
 MATRIX g_MagicTunnelPlace = {IDENTITY_ROTATION, {0, 0, 0}};
 MovedModelRenderDesc g_MagicTunnelA = {

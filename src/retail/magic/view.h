@@ -6,6 +6,8 @@
 
 // What a model or a sprite needs in the GTE. A depth bias moves the point along the line of sight.
 
+extern MATRIX g_MagicView; // the scene as the camera sees it
+
 // Faces the camera (sprite.c)
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s16 scale, s32 depthBias);
 // Placed and turned in the space of the camera (scene_matrix.c)

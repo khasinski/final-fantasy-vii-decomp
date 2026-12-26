@@ -51,10 +51,10 @@ typedef struct {
 } MagicSplash;
 
 extern MagicRivaEffect g_BattleEffectSlots[];
-extern MATRIX g_MagicView;                          // of the scene, not the battlefield
 extern SVECTOR g_MagicFaceOffsets[SPHERE_FACE_MAX]; // how far each face of the burst has flown
 extern SVECTOR g_MagicFaceVelocities[SPHERE_FACE_MAX];
 extern s32 g_MagicFaceCount;
+extern s32 g_MagicSphereModel[];
 
 void MagicSetupBurst(void);
 void MagicDrawSphere(void);

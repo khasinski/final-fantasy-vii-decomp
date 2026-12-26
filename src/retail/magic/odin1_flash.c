@@ -123,7 +123,7 @@ void MagicDrawPortal(void) {
             frame -= 110;
             if (frame < 60) {
                 ratio = (frame << 12) / 60;
-                scale = ((0x1000 - ratio) * 0xC00) >> 12;
+                scale = ((FP12_ONE - ratio) * 0xC00) >> 12;
             } else {
                 effect->startFrame = EFFECT_DONE;
                 return;

@@ -104,9 +104,9 @@ void MagicSwallowTarget(void) {
                     ease = MagicEaseCamera(time, -767);
                     g_MagicSinkRot.vy += (time * 256) >> 12;
                     RotMatrix(&g_MagicSinkRot, &g_MagicSinkWork->mat);
-                    g_MagicSinkWork->pos.vx = (effect->pos.vx * (0x1000 - ease)) >> 12;
+                    g_MagicSinkWork->pos.vx = (effect->pos.vx * (FP12_ONE - ease)) >> 12;
                     g_MagicSinkWork->pos.vy = 0;
-                    g_MagicSinkWork->pos.vz = ((effect->pos.vz - g_MagicPlace.t[2]) * (0x1000 - ease)) >> 12;
+                    g_MagicSinkWork->pos.vz = ((effect->pos.vz - g_MagicPlace.t[2]) * (FP12_ONE - ease)) >> 12;
                     ApplyMatrixSV(&g_MagicSinkWork->mat, &g_MagicSinkWork->pos, &g_MagicSinkWork->turned);
                     model->rootTrans.vx = g_MagicSinkWork->turned.vx;
                     model->rootTrans.vz = g_MagicSinkWork->turned.vz + g_MagicPlace.t[2];

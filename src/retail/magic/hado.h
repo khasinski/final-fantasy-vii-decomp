@@ -24,7 +24,6 @@ extern MagicHadoEffect g_BattleEffectSlots[];
 extern MagicHadoEffect g_BattleDetachedSlots[];
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter; // the middle of the targets
-extern MATRIX g_MagicBurstBasis;
 
 void MagicUpdateHado(void);
 void MagicDrawGlow(void);

@@ -27,6 +27,8 @@ extern s32 g_MagicTargets;    // all who go down with the plate
 extern s32 g_MagicHitTargets; // those who are hit
 extern SVECTOR g_MagicTargetPos[];
 extern s32 g_MagicHoleModel[]; // flat, subtracted from the picture: the dark hole under the lifted plate
+extern SpriteAnim g_MagicPuffFrames;
+extern SpriteAnim g_MagicDustFrames;
 
 void MagicDrawPuff(void);
 void MagicLiftTargets(SVECTOR* rotation, s32 frame);

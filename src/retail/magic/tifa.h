@@ -112,7 +112,6 @@ typedef struct {
 #define FADE_PROGRESS(effect, full)                                                                                    \
     ((full) / ((effect)->duration - (effect)->fadeStart) * ((effect)->frame - (effect)->fadeStart))
 
-extern s32 g_MagicTargetMask;
 extern SVECTOR g_MagicCasterPos;
 extern SVECTOR g_MagicTifaChargePos; // the charging fist, or where Tifa holds the target
 extern SVECTOR g_MagicTargetHome;    // where the target stood before the attack moves it

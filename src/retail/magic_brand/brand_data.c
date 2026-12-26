@@ -1,9 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect brand, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/brand.h"
 
 extern SpriteAnim g_BrandBoltAnim;
-extern SpriteAnim g_MagicSparkA;
 extern s32 g_BrandRingModel[];
 extern s32 g_BrandWaveModel[];
 

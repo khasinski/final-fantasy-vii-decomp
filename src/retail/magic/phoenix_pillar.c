@@ -3,7 +3,6 @@
 
 extern ModelRenderDesc g_MagicPillar;
 extern s32 g_MagicPillarInside[];
-extern s32 g_MagicPillarOutside[];
 
 // In the scratchpad
 typedef struct {

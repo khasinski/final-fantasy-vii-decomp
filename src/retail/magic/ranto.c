@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "ranto.h"
 
 // Big Brawl: Cid hits eight times, each time from another place.
 #define ROUND_COUNT 8
@@ -14,7 +15,6 @@ typedef struct {
 } MagicDashEffect;
 
 extern MagicDashEffect g_BattleEffectSlots[];
-extern SpriteAnim g_MagicDustFrames;
 extern SpriteRenderDesc g_MagicDust;
 extern s16 g_MagicRound;
 extern s16 g_MagicRoundFrames[ROUND_COUNT];

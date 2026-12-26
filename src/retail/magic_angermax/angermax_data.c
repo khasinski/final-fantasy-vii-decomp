@@ -5,7 +5,6 @@
 #include "../magic/angermax.h"
 
 extern s32 g_AngermaxHitModel[];
-extern SpriteAnim g_MagicExplosionFrames;
 extern s32 g_AngermaxMuzzleModel[];
 extern s32 g_AngermaxMuzzleTipModel[];
 

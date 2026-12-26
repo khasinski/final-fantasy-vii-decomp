@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 #include "draw_model.h"
+#include "attack_target.h"
 
 // Moonlight around every target: a steep and a wide funnel stand on the ground, open at the top, and swirls spread
 // outwards and rise from a circle at its feet.
@@ -27,7 +28,6 @@ extern s32 g_MagicInnerFunnel[];
 extern s32 g_MagicOuterFunnel[];
 extern SpriteRenderDesc g_MagicSwirlSprite;
 extern SpriteRenderDesc g_MagicMote;
-extern s32 g_MagicTargetMask;
 extern MagicSprayParticle g_MagicSwirls[NUM_BATTLE_ACTOR][SWIRL_COUNT];
 
 void MagicUpdateSwirls(void) {

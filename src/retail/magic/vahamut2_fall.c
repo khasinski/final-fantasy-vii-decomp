@@ -158,7 +158,7 @@ void MagicDrawFallRay(void) {
             g_MagicFallRayWork->scale.vx = ray->width;
         } else if (frame < 5) {
             t = (frame << 12) / 5;
-            g_MagicFallRayWork->scale.vx = (ray->width * (0x1000 - t)) >> 12;
+            g_MagicFallRayWork->scale.vx = (ray->width * (FP12_ONE - t)) >> 12;
         } else {
             ray->startFrame = EFFECT_DONE;
             return;

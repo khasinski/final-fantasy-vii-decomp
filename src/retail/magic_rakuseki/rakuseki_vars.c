@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Descriptors and settings of the effect rakuseki.
 #include "../magic/effect_data.h"
+#include "../magic/rakuseki.h"
 
-extern s32 g_RakusekiBoulderModel[];
 extern s32 g_RakusekiHalfModel[];
 extern s32 g_RakusekiHalfModel2[];
 

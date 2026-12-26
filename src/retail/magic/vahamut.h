@@ -23,7 +23,6 @@ typedef struct {
 #define SCRATCH(type, offset) ((type*)(0x1F800000 + (offset)))
 
 extern VahamutEffect g_BattleEffectSlots[];
-extern MATRIX g_MagicView;
 extern MATRIX g_MagicPlace; // of the whole scene on the battlefield
 extern SVECTOR g_MagicMouth;
 

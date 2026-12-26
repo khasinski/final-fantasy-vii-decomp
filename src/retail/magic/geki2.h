@@ -31,6 +31,15 @@ extern s32* g_MagicTubeModels[4];
 extern MagicQuakeEffect g_BattleDetachedSlots[];
 extern SpriteRenderDesc g_MagicStone;
 extern s16 g_MagicTargets;
+extern s32 g_Geki2DomeModel1[];
+extern s32 g_Geki2DomeModel2[];
+extern s32 g_Geki2DomeModel3[];
+extern s32 g_Geki2DomeModel4[];
+extern s32 g_Geki2RingModel[];
+extern s32 g_Geki2TubeModel1[];
+extern s32 g_Geki2TubeModel2[];
+extern s32 g_Geki2TubeModel3[];
+extern s32 g_Geki2TubeModel4[];
 
 void MagicDrawDome(void);
 void MagicDrawDust(void);

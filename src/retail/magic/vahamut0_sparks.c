@@ -20,7 +20,7 @@ void MagicUpdateSpark(void) {
             frame -= 6;
             if (frame < 3) {
                 t = (frame << 12) / 3;
-                g_MagicSparkWork->scale.vx = (effect->scale * (0x1000 - t)) >> 12;
+                g_MagicSparkWork->scale.vx = (effect->scale * (FP12_ONE - t)) >> 12;
             } else {
                 effect->startFrame = EFFECT_DONE;
                 return;

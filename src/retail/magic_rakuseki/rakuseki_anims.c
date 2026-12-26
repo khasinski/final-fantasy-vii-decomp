@@ -2,8 +2,8 @@
 // Animations, descriptors and settings of the effect rakuseki.
 #define PALETTE_ROW 481
 #include "../magic/effect_data.h"
+#include "../magic/rakuseki.h"
 
-extern s32 g_RakusekiBoulderModel[];
 extern s32 g_RakusekiPieceModel2[];
 extern s32 g_RakusekiPieceModel3[];
 extern s32 g_RakusekiPieceModel4[];

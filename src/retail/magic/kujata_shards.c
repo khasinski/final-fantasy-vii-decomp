@@ -78,9 +78,9 @@ void* MagicAddGatheringShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void
     v2 = MODEL_VERTEX(pool, face.shard->v2);
     for (i = 0; i < count; i++) {
         CENTER_FACE(work, v0, v1, v2);
-        local->t[0] = ((work->center.vx + to->vx) * t + from->vx * (0x1000 - t)) >> 12;
-        local->t[1] = ((work->center.vy + to->vy) * t + from->vy * (0x1000 - t)) >> 12;
-        local->t[2] = ((work->center.vz + to->vz) * t + from->vz * (0x1000 - t)) >> 12;
+        local->t[0] = ((work->center.vx + to->vx) * t + from->vx * (FP12_ONE - t)) >> 12;
+        local->t[1] = ((work->center.vy + to->vy) * t + from->vy * (FP12_ONE - t)) >> 12;
+        local->t[2] = ((work->center.vz + to->vz) * t + from->vz * (FP12_ONE - t)) >> 12;
         from++;
         to++;
         gte_CompMatrix(view, local, transform);

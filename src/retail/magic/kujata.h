@@ -136,7 +136,6 @@ extern SpriteAnim g_MagicSparkFrames;
 extern ModelRenderDesc g_MagicFlashModel;
 extern MATRIX g_MagicFlashMat;
 extern ModelRenderDesc g_MagicIceBurstModel;
-extern MATRIX g_MagicView;
 extern MATRIX g_MagicCrystalBase;
 extern KujataGlintWork* g_MagicGlintWork;
 extern ModelRenderDesc g_MagicCrystalModel;

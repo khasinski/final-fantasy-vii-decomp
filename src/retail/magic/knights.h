@@ -117,7 +117,6 @@ extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetPos[];
 extern KnightRingWork* g_MagicRingWork;
 extern ModelRenderDesc g_MagicRingRender;
-extern MATRIX g_MagicView;
 extern MATRIX g_MagicPlace; // of the whole scene on the battlefield
 extern KnightModel g_MagicKnightModels[2];
 extern s16 g_MagicFallingUnits; // the targets and their followers
@@ -126,6 +125,9 @@ extern u8 g_MagicSavedFlags[];
 extern u8 g_MagicLeaders[];
 extern s32 g_MagicTunnelDrawn;
 extern void* g_MagicTunnelPrim; // the first two segments of a frame have their own buffer
+extern u_long g_MagicKnightFileA[];
+extern s32 g_MagicPulseHalo[];
+extern s32 g_MagicShatterDomeModel[];
 
 void MagicGetBoneLocalPos(s32 actor, s32 bone, SVECTOR* out);
 s32 MagicGetGroundHeight(s32 distance);

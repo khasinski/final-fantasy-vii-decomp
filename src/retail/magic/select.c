@@ -1,12 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
-
-#ifndef MAGIC_PAGE_STRIDE
-#define MAGIC_PAGE_STRIDE 0xC000
-#endif
-
-extern u8 g_MagicPages[2][MAGIC_PAGE_STRIDE];
+#include "pages.h"
 
 // Gives the effect the page for the primitives that belongs to the display buffer in use, and ends when nothing else of
 // the effect is left. flip.c does the same with a page index of its own.

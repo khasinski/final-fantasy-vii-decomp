@@ -9,13 +9,11 @@
 extern SVECTOR g_LamuGroundVertex[];
 extern SpriteAnim g_LamuArcAnim;
 extern s32 g_LamuStoneModel[];
-extern SpriteAnim g_MagicDustFrames;
 extern s32 g_LamuGroundModel[];
 extern SVECTOR g_LamuGroundShape1[];
 extern SVECTOR g_LamuGroundShape2[];
 extern SVECTOR g_LamuGroundShape3[];
 extern SVECTOR g_LamuGroundShape4[];
-extern SpriteAnim g_MagicFlashFrames;
 
 SVECTOR g_MagicSceneRotation = {0, 0, 0};
 // Corner 27 of g_LamuGroundModel; later g_MagicStaff

@@ -3,7 +3,6 @@
 #include "titan_shards.h"
 
 extern SpriteRenderDesc g_MagicDust;
-extern SpriteAnim g_MagicDustFrames;
 extern SVECTOR g_MagicDustRotation;
 extern SVECTOR g_MagicDustTilt;
 extern VECTOR g_MagicDustScale;

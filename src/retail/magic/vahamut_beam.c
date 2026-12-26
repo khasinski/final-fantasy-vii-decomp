@@ -62,7 +62,7 @@ void MagicDrawPillar(void) {
     if (g_MagicStormFlicker) {
         g_MagicStorm.color = fade;
     } else {
-        g_MagicStorm.color = fade + ((0x1000 - fade) * 256 >> 12);
+        g_MagicStorm.color = fade + ((FP12_ONE - fade) * 256 >> 12);
     }
     g_MagicStormFlicker ^= 1;
     g_BattlePrim = BattleModelAddPrims(&g_MagicStorm, g_CurrentDb->ot, 12, g_BattlePrim);

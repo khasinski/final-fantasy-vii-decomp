@@ -39,6 +39,8 @@ BARE_CONST_RULES = [
     ("use LIMIT_GAUGE_FULL instead of bare 0xFF", re.compile(r'\b(?:limitBar|limit_charge)\s*[!=]=\s*(?:0x[Ff][Ff]|255)\b')),
     ("use STAT_MAX instead of bare 255", re.compile(r'\b(?:physAttack|magAttack|physDefence|magDefence|physEvade|magEvade|dexterity|luck)\b[^\n;]*[><=]=\s*255\b')),
     ("use TEXT_GREY instead of bare 0", re.compile(r'\bs_DialogColor\s*[!=]=\s*0\b')),
+    ("use FP12_ONE for the rest of a share", re.compile(r'\((?:0x1000|4096) - .*\*.*>> ?12\b|\*\s*\((?:0x1000|4096) - .*>> ?12\b')),
+    ("use VIEW_WIDTH for the right edge of the screen", re.compile(r'\bSCREEN_POINT\((?:319|320),|\bright = (?:\w+ \+ )?(?:319|320);')),
 ]
 
 

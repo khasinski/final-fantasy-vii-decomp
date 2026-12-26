@@ -124,7 +124,6 @@ typedef struct {
     PRIM_WORD((prim)->r1) = PRIM_WORD((prim)->r2) = outerColor
 
 extern Vahamut2Effect g_BattleEffectSlots[];
-extern MATRIX g_MagicView;
 
 extern s32 g_MagicGroundModel[];
 extern s32* g_MagicRockModels[3];
@@ -138,6 +137,8 @@ extern MATRIX g_MagicSkyPlaneMat;
 extern ModelRenderDesc g_MagicSkyPlaneDesc;
 extern MATRIX g_MagicOverlayMat;
 extern ModelRenderDesc g_MagicOverlayModel;
+extern SpriteAnim g_MagicBoltAnim;
+extern SpriteAnim g_MagicDustAnim;
 
 s32 MagicFallOffsetX(s32 y);
 void* MagicAddGroundFaces(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MATRIX* matrix);

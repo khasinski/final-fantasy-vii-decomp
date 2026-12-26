@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 #include "launch.h"
+#include "veget.h"
 
 // Feeding a chocobo: one of eight vegetables, a model for each kind of greens, is thrown in front of it.
 #define FLOOR_SPARKLES 5
@@ -37,7 +38,6 @@ extern MATRIX g_MagicShadowMatrix;
 extern MagicThrowWork* g_MagicScratch;
 extern MagicThrowPath* g_MagicThrowPath;
 extern s32* g_MagicItemModel;
-extern s32 g_MagicItem0[];
 extern s32 g_MagicItem1[];
 extern s32 g_MagicItem2[];
 extern s32 g_MagicItem3[];

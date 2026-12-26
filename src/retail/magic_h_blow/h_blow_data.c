@@ -2,10 +2,10 @@
 // The descriptors and settings of the effect h_blow, after its pictures and models.
 #include "../magic/effect_data.h"
 #include "../magic/work_types.h"
+#include "../magic/h_blow.h"
 
 extern s32 g_HBlowBurstModel[];
 extern s32 g_HBlowRingModel[];
-extern SpriteAnim g_MagicFlameFrames;
 
 ModelRenderDesc g_MagicBurst = {
     g_HBlowBurstModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,

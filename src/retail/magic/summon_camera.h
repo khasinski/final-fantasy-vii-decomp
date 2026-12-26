@@ -7,6 +7,8 @@
 // The camera of a summon. The units camera*.c, script*.c, ease*.c and shake*.c exist in variants, of which an
 // overlay has at most one each.
 
+extern s16 g_MagicCameraVars[]; // durations which a script leaves to the summon
+
 // Starts a script for the camera. "scene" places its positions in the battle, "actor" is the one that the
 // script calls actor 0, mostly the caster.
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);

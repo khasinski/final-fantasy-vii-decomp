@@ -15,7 +15,6 @@
 #define WAVE_HOLD_FRAMES 5
 #define WAVE_FADE_FRAMES 10
 
-extern SpriteAnim g_MagicSparkA;
 extern u8 g_MagicSparkFrameCount; // low byte of the count of g_MagicSparkA, B has as many
 extern SpriteAnim g_MagicSparkB;
 extern SpriteRenderDesc g_MagicBolt;
@@ -101,7 +100,7 @@ void MagicSpawnRings(void) {
         ring = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
         angle = ((effect->frame * 2 + i) << 11) / (RING_SPAWN_FRAMES * 2);
         ring->pos.vx = effect->pos.vx;
-        ring->pos.vy = -(((0x1000 - rcos(angle)) * 500) >> 12);
+        ring->pos.vy = -(((FP12_ONE - rcos(angle)) * 500) >> 12);
         ring->pos.vz = effect->pos.vz;
         ring->size = (rsin(angle) * 0x3000) >> 16;
     }

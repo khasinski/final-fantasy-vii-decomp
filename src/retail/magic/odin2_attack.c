@@ -6,7 +6,6 @@
 extern MagicMovePrim g_MagicPaletteMove;
 extern RECT g_MagicPalettesFrom; // the palettes of the stage
 extern RECT g_MagicPalettesTo;   // their copies, the inverted ones below the others
-extern s16 g_MagicCameraVars[];
 extern u_long g_MagicTim[];
 extern s16 g_MagicCameraScriptB[];
 extern s16 g_MagicCameraScriptA[];

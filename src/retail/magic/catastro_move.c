@@ -56,11 +56,11 @@ s32 MagicMoveBeam(SVECTOR* pos) {
         g_MagicNextDirection.vz = target.vz - pos->vz;
         g_MagicNextSpeed = SquareRoot0(VectorNormal(&g_MagicNextDirection, &g_MagicNextDirection)) / g_MagicBendTime;
         ease = MagicEaseCamera((g_MagicMoveLeft << 12) / g_MagicBendTime, 0x130);
-        pos->vx += ((g_MagicMoveDirection.vx * ease + g_MagicNextDirection.vx * (0x1000 - ease)) >> 12) *
-                       ((g_MagicMoveSpeed * ease + g_MagicNextSpeed * (0x1000 - ease)) >> 12) >>
+        pos->vx += ((g_MagicMoveDirection.vx * ease + g_MagicNextDirection.vx * (FP12_ONE - ease)) >> 12) *
+                       ((g_MagicMoveSpeed * ease + g_MagicNextSpeed * (FP12_ONE - ease)) >> 12) >>
                    12;
-        pos->vz += ((g_MagicMoveDirection.vz * ease + g_MagicNextDirection.vz * (0x1000 - ease)) >> 12) *
-                       ((g_MagicMoveSpeed * ease + g_MagicNextSpeed * (0x1000 - ease)) >> 12) >>
+        pos->vz += ((g_MagicMoveDirection.vz * ease + g_MagicNextDirection.vz * (FP12_ONE - ease)) >> 12) *
+                       ((g_MagicMoveSpeed * ease + g_MagicNextSpeed * (FP12_ONE - ease)) >> 12) >>
                    12;
     } else {
         pos->vx += g_MagicMoveDirection.vx * g_MagicMoveSpeed >> 12;

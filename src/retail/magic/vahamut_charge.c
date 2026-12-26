@@ -66,7 +66,7 @@ void MagicDrawChargeLine(void) {
     g_MagicLineWork->from.vx = effect->radius;
     g_MagicLineWork->from.vy = 0;
     g_MagicLineWork->from.vz = 0;
-    g_MagicLineWork->to.vx = effect->radius + (((0x1000 - t) * LINE_LENGTH) >> 12);
+    g_MagicLineWork->to.vx = effect->radius + (((FP12_ONE - t) * LINE_LENGTH) >> 12);
     g_MagicLineWork->to.vz = 0;
     g_MagicLineWork->to.vy = 0;
     g_MagicLineWork->otz =

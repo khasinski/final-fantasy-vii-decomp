@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect freeze, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/freeze.h"
 
 extern SpriteAnim g_FreezeFlakeAnim;
 extern s32 g_FreezeIceModel[];
@@ -8,7 +9,6 @@ extern s32 g_FreezeFlareModel[];
 extern s32 g_FreezeWaveModel[];
 extern s32 g_FreezeSpikesModel[];
 extern s32 g_FreezeRingModel[];
-extern SpriteAnim g_MagicPuffFrames;
 
 SpriteRenderDesc g_MagicFlake = {&g_FreezeFlakeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicIce = {g_FreezeIceModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};

@@ -21,7 +21,7 @@ void MagicUpdateStreak(void) {
     g_MagicStreakWork->matrix.t[1] = effect->pos.vy + ((effect->offset.vy * way) >> 12);
     g_MagicStreakWork->matrix.t[2] = effect->pos.vz + ((effect->offset.vz * way) >> 12);
     g_MagicStreakWork->scale.vx = g_MagicStreakWork->scale.vz = 0x400;
-    g_MagicStreakWork->scale.vy = ((0x1000 - t) * 0x5000) >> 12;
+    g_MagicStreakWork->scale.vy = ((FP12_ONE - t) * 0x5000) >> 12;
     ScaleMatrix(&g_MagicStreakWork->matrix, &g_MagicStreakWork->scale);
     CompMatrix(&g_MagicView, &g_MagicStreakWork->matrix, &g_MagicStreakWork->matrix);
     SetRotMatrix(&g_MagicStreakWork->matrix);

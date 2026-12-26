@@ -30,5 +30,8 @@ extern s32 g_MagicHitTargets;
 extern s32 g_MagicMoveTime;  // of the beam for a target, in frames: the sum of the next two
 extern s32 g_MagicReachTime; // straight to the target
 extern s32 g_MagicBendTime;  // in a bend towards the next one
+extern SpriteAnim g_MagicFlashFrames;
+extern MATRIX g_MagicBeamView;
+extern MATRIX g_MagicScene; // in catastro_wave.c t[2] is the z of the centre of the targets
 
 #endif

@@ -3,11 +3,10 @@
 
 // The party flees: the picture on the screen swells in rings, then breaks into tiles that tumble towards the camera,
 // apart and down. The tiles take their texture from a copy of the screen, made when the effect starts.
-#define SCREEN_WIDTH 320
 #define SCREEN_HEIGHT 168
 #define FADE_HEIGHT 166
 #define TILE_SIZE 8
-#define TILES_X (SCREEN_WIDTH / TILE_SIZE)
+#define TILES_X (VIEW_WIDTH / TILE_SIZE)
 #define TILES_Y (SCREEN_HEIGHT / TILE_SIZE)
 #define TILE_COUNT (TILES_X * TILES_Y)
 #define MIDDLE_X 160
@@ -51,9 +50,9 @@ void MagicCopyScreen(void) {
     RECT right;
 
     left.x = g_CurrentDb->disp.disp.x;
-    right.x = left.x + SCREEN_WIDTH / 2;
+    right.x = left.x + VIEW_WIDTH / 2;
     left.y = right.y = g_CurrentDb->disp.disp.y;
-    left.w = right.w = SCREEN_WIDTH / 2;
+    left.w = right.w = VIEW_WIDTH / 2;
     left.h = right.h = SCREEN_HEIGHT;
 
     MoveImage(&left, LEFT_X, LEFT_Y);
@@ -136,11 +135,11 @@ void MagicInitEscape(void) {
 
     SetPolyF4(&g_MagicEscapeFadePoly[0]);
     setRGB0(&g_MagicEscapeFadePoly[0], 0, 0, 0);
-    setXY4(&g_MagicEscapeFadePoly[0], 0, 0, SCREEN_WIDTH, 0, 0, FADE_HEIGHT, SCREEN_WIDTH, FADE_HEIGHT);
+    setXY4(&g_MagicEscapeFadePoly[0], 0, 0, VIEW_WIDTH, 0, 0, FADE_HEIGHT, VIEW_WIDTH, FADE_HEIGHT);
 
     SetPolyF4(&g_MagicEscapeFadePoly[1]);
     setRGB0(&g_MagicEscapeFadePoly[1], 0, 0, 0);
-    setXY4(&g_MagicEscapeFadePoly[1], 0, 0, SCREEN_WIDTH, 0, 0, FADE_HEIGHT, SCREEN_WIDTH, FADE_HEIGHT);
+    setXY4(&g_MagicEscapeFadePoly[1], 0, 0, VIEW_WIDTH, 0, 0, FADE_HEIGHT, VIEW_WIDTH, FADE_HEIGHT);
 }
 
 // The picture swells in rings, then its tiles fly apart.

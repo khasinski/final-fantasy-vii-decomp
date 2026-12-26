@@ -2,7 +2,6 @@
 #include "knights_attack.h"
 
 extern SpriteRenderDesc g_MagicSparkle;
-extern SpriteAnim g_MagicSparkleFrames;
 
 // A sparkle that flies on at the same speed.
 void MagicDrawSparkle(void) {

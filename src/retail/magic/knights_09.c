@@ -100,7 +100,7 @@ void MagicDrawBurst(void) {
     if (frame < 5) {
         scale = (burst->size * MagicEaseCamera((frame << 12) / 5, 0x1FF)) >> 12;
     } else if ((frame -= 5) < 5) {
-        scale = (burst->size * (0x1000 - MagicEaseCamera((frame << 12) / 5, -0x1FF))) >> 12;
+        scale = (burst->size * (FP12_ONE - MagicEaseCamera((frame << 12) / 5, -0x1FF))) >> 12;
     } else {
         burst->startFrame = EFFECT_DONE;
         return;

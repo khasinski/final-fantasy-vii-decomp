@@ -3,7 +3,6 @@
 // One thunderbolt on every target.
 #include "bolt.h"
 
-extern u8 g_MagicPages[2][0xE000];
 extern MATRIX g_MagicBoltMatrix;
 
 // The bolt is seen for nine frames. It gets darker from the third on.

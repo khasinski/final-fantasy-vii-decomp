@@ -5,7 +5,6 @@
 
 extern EffectPosSlot g_BattleEffectSlots[];
 extern SVECTOR g_MagicPlumeRotation;
-extern MATRIX g_MagicBurstBasis;
 extern ModelRenderDesc g_MagicPlumeModel;
 
 extern s32 g_MagicPlumeOuter[];

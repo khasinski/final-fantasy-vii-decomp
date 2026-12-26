@@ -2,6 +2,7 @@
 #include "effect.h"
 #include "effect_data.h"
 #include "effect_prims.h"
+#include "daichi.h"
 
 // Two ribbons of light, one each way round, wind in towards the target along the ground, then up around it, and leave
 // sparkles behind.
@@ -50,7 +51,6 @@ typedef struct {
 } MagicRibbonWork;
 
 extern MagicRibbonEffect g_BattleEffectSlots[];
-extern SpriteAnim g_MagicSparkles;
 extern s32 g_MagicRibbonCount;
 extern SpriteRenderDesc g_MagicSparkle;
 extern MagicRibbonWork* g_MagicRibbonWork;

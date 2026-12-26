@@ -16,7 +16,6 @@ typedef struct {
 
 extern KnightSequenceEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicPlaceAngle;
-extern u_long g_MagicKnightFileA[];
 extern u_long* g_MagicKnightFiles[2]; // one is shown while the other is loaded
 extern s32 g_MagicKnightSlot;
 extern u8 g_MagicTunnelPrims[2][0x5A00];

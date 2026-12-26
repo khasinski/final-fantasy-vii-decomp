@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "sekika.h"
-
-extern MATRIX g_MagicBeamBasis;
+#include "beam_basis.h"
 
 void MagicAttachTarget(s32 target, s32 caster) {
     SVECTOR direction;

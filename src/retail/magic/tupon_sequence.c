@@ -9,7 +9,6 @@ extern SVECTOR g_MagicFlarePosA;
 extern SVECTOR g_MagicFlarePosB;
 extern s32 g_MagicTargets;
 extern s16 g_MagicSavedHeights[NUM_BATTLE_ACTOR];
-extern s16 g_MagicCameraVars[];
 extern s16 g_MagicCameraScript[];
 
 // One white flash as the world begins to turn over: 4 frames in, 4 frames out

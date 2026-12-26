@@ -3,8 +3,6 @@
 #include "../magic/effect_data.h"
 #include "../magic/climb.h"
 
-extern SpriteAnim g_MagicFlashFrames;
-
 CVECTOR g_MagicTrailColor = {255, 0, 128, 0};
 MagicBladeEdge g_MagicBladeEnds = {{0, 0, 0}, {0, 0, -1000}};
 MagicTrailWork* g_MagicTrailWork = (MagicTrailWork*)getScratchAddr(0);

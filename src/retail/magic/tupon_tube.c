@@ -167,7 +167,7 @@ void MagicMoveTuponTube(s32 height, s32 radius, s32 sway, s32 phase) {
         g_MagicTubeNodes[i].center.vy = -((height * t) >> 12) + (g_MagicTubeSwayWork->vector.vy >> 4);
         g_MagicTubeNodes[i].center.vz = g_MagicTubeSwayWork->vector.vz + SUMMON_DISTANCE;
         g_MagicTubeNodes[i].radius =
-            (radius * (0x1000 - ((TuponEaseOut(rsin(((t * 0x800) >> 12) + phase), 1) * 0x800) >> 12))) >> 12;
+            (radius * (FP12_ONE - ((TuponEaseOut(rsin(((t * 0x800) >> 12) + phase), 1) * 0x800) >> 12))) >> 12;
     }
 }
 

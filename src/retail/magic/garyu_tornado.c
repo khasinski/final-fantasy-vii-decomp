@@ -178,7 +178,7 @@ void MagicShapeTornado(s32 height, s32 width, s32 sway, s32 waist) {
         for (i = 0; i < 1; i++) {
             curve = rsin(curve / 4);
         }
-        g_MagicTornadoLayers[layer].radius = (width * (0x1000 - (((0x1000 - waist) * curve) >> 12))) >> 12;
+        g_MagicTornadoLayers[layer].radius = (width * (FP12_ONE - (((FP12_ONE - waist) * curve) >> 12))) >> 12;
     }
 }
 

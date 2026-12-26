@@ -52,9 +52,9 @@ void MagicAddTrail(void) {
             g_MagicTrailPos->vz = g_MagicBeamStart.vz;
             if (effect->frame != 0) {
                 amount = (i << 12) / PUFFS;
-                g_MagicTrailPos->vx = (g_MagicTrailEnd.vx * amount + g_MagicTrailPos->vx * (0x1000 - amount)) >> 12;
-                g_MagicTrailPos->vy = (g_MagicTrailEnd.vy * amount + g_MagicTrailPos->vy * (0x1000 - amount)) >> 12;
-                g_MagicTrailPos->vz = (g_MagicTrailEnd.vz * amount + g_MagicTrailPos->vz * (0x1000 - amount)) >> 12;
+                g_MagicTrailPos->vx = (g_MagicTrailEnd.vx * amount + g_MagicTrailPos->vx * (FP12_ONE - amount)) >> 12;
+                g_MagicTrailPos->vy = (g_MagicTrailEnd.vy * amount + g_MagicTrailPos->vy * (FP12_ONE - amount)) >> 12;
+                g_MagicTrailPos->vz = (g_MagicTrailEnd.vz * amount + g_MagicTrailPos->vz * (FP12_ONE - amount)) >> 12;
             }
             puff->pos.vx = g_MagicTrailPos->vx;
             puff->pos.vy = g_MagicTrailPos->vy;

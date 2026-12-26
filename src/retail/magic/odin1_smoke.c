@@ -20,7 +20,6 @@ typedef struct {
     s16 particlesLeft;
 } MagicJet;
 
-extern SpriteAnim g_MagicSmokeFrames;
 extern SpriteRenderDesc g_MagicSwirl;
 extern MATRIX g_MagicSwirlMatrix;
 extern VectorWork* g_MagicSwirlWork;

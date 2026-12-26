@@ -412,5 +412,6 @@ extern s32 g_MagicHitColors[HIT_COLOR_COUNT];
 extern HadesWaveColors g_MagicWaveColors;
 extern s32 g_MagicRibbonColor;
 extern s32 g_MagicRibbonFarColor;
+extern SpriteAnim g_MagicFlowFrames;
 
 #endif

@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin1.h"
 
-extern SVECTOR g_MagicStageRotation;
-extern MATRIX g_MagicStageMatrix;
 extern SVECTOR g_MagicRiderPos;
 extern SVECTOR* g_MagicRiderWork; // in the scratchpad
 

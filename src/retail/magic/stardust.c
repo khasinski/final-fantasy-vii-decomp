@@ -711,7 +711,7 @@ void MagicAddGradient(s32 step, s32 y, s32 height) {
     s32 i;
 
     y <<= 16;
-    right = y + 319;
+    right = y + VIEW_WIDTH - 1;
     height <<= 16;
     for (i = 0; i < 70; i++) {
         PRIM_WORD(poly->x0) = y;
@@ -743,7 +743,7 @@ void MagicAddGradient(s32 step, s32 y, s32 height) {
 void MagicAddGreyBars(s32 level) {
     POLY_G4* poly = g_MagicPrimBuffer;
     s32 left = 0;
-    s32 right = 319;
+    s32 right = VIEW_WIDTH - 1;
     s32 height = 4 << 16;
     s32 color = (level << 16) | (level << 8) | level;
     s32 i;

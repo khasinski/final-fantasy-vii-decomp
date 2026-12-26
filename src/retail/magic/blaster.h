@@ -28,9 +28,9 @@ typedef struct {
 #define BEAM_FRAMES 10
 
 extern MagicBlastEffect g_BattleEffectSlots[];
-// From BattleMatrixFromDirection, which writes the axes into the rows: the third one is the direction to the target.
-// The effect turns with it as if they were columns, so the beam misses a little if the target is higher or lower.
-extern MATRIX g_MagicBurstBasis;
+// g_MagicBurstBasis comes from BattleMatrixFromDirection, which writes the axes into the rows: the third one is the
+// direction to the target. The effect turns with it as if they were columns, so the beam misses a little if the target
+// is higher or lower.
 
 void MagicDrawPuff(void);
 void MagicDrawRing(void);

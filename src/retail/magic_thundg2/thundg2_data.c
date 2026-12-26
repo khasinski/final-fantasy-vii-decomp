@@ -1,9 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Descriptors and settings of the effect thundg2.
 #include "../magic/effect_data.h"
+#include "../magic/bolt.h"
 
 extern s32 g_Thundg2RockModel[];
-extern SpriteAnim g_MagicScreenBoltFrames;
 extern SpriteAnim g_Thundg2BoltSparkAnim;
 extern s32 g_Thundg2BoltGroundModel[];
 

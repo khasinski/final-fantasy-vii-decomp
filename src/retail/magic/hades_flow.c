@@ -23,7 +23,6 @@ typedef struct {
     HadesFlowPoint points[FLOW_POINT_COUNT];
 } HadesFlowWork;
 
-extern SpriteAnim g_MagicFlowFrames;
 extern SpriteRenderDesc g_MagicBlastDesc;
 extern MATRIX g_MagicBlastMat;
 

@@ -111,7 +111,7 @@ void FIRE_UPDATE(void) {
     if (value > 0x1000) {
         value = 0x1000;
     }
-    SCRATCH_MODEL->color = 0x1000 - (value * (0x1000 - SCRATCH_MODEL->color) >> 12);
+    SCRATCH_MODEL->color = FP12_ONE - (value * (FP12_ONE - SCRATCH_MODEL->color) >> 12);
     if (SCRATCH_MODEL->color < 0) {
         SCRATCH_MODEL->color = 0;
     }

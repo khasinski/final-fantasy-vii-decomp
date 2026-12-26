@@ -98,7 +98,7 @@ void MagicUpdatePortalHeight(s32 depth, s32 innerGrey, s32 outerGrey) {
         ease = (i << 12) / (PORTAL_RINGS - 1);
         ease = MagicEaseCamera(ease, -0x3FF);
         for (j = 0; j < PORTAL_SECTORS; j++) {
-            g_MagicPortalMesh->verts[i][j].vy = (depth * (0x1000 - ease)) >> 12;
+            g_MagicPortalMesh->verts[i][j].vy = (depth * (FP12_ONE - ease)) >> 12;
         }
         grey = LERP(innerGrey, outerGrey, (ratio * ease) >> 12);
         // the grey for all three channels, with the code of the primitive on top

@@ -7,7 +7,6 @@
 #define IMPACT_FRAME 20
 #define SCALED_FROM(size) (g_MagicGroundScale * (size) / 9472) // the sizes belong to a ground scale of 9472
 
-extern s32 g_MagicTargetMask;
 extern s32 g_MagicRadius; // where the sparkles start, not of the target
 extern s32 g_MagicSparkleMinScale;
 extern s32 g_MagicSparkleMaxScale;

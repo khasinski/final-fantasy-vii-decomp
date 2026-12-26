@@ -3,8 +3,6 @@
 #include "riva.h"
 #include "model_prims.h"
 
-extern s32 g_MagicSphereModel[];
-
 // Every face of the sphere flies off in the direction of its centre.
 void MagicSetupBurst(void) {
     SVECTOR* verts;

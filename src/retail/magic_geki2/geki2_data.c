@@ -2,17 +2,9 @@
 // The animations, descriptors and settings of the effect geki2, after its pictures and models.
 #ifndef RETAIL_JP // the first release has geki2_data_jp.c
 #include "../magic/effect_data.h"
+#include "../magic/geki2.h"
 
-extern s32 g_Geki2DomeModel1[];
-extern s32 g_Geki2DomeModel2[];
-extern s32 g_Geki2DomeModel3[];
-extern s32 g_Geki2DomeModel4[];
 extern s32 g_Geki2ColumnModel[];
-extern s32 g_Geki2RingModel[];
-extern s32 g_Geki2TubeModel1[];
-extern s32 g_Geki2TubeModel2[];
-extern s32 g_Geki2TubeModel3[];
-extern s32 g_Geki2TubeModel4[];
 
 // A mistake of the original: the 255 of the second stone should be 32, as in the first Japanese release.
 static SPRITE_ANIM(6) s_StoneAnim = {

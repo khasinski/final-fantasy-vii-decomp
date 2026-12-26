@@ -6,7 +6,7 @@ void MagicDrawVeil(u8 r, u8 g, u8 b) {
     POLY_F4* poly = g_MagicPrimBuffer;
     s32 count = 30;
     s32 left = 0; // the ends of an edge, each with x in the low half and y in the high one
-    s32 right = 319;
+    s32 right = VIEW_WIDTH - 1;
     s32 height = 6 << 16;
     s32 color = r | (g << 8) | (b << 16);
     s32 i;

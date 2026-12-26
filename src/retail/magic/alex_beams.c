@@ -74,9 +74,9 @@ void MagicDrawBeam(void) {
     gte_stotz(&g_MagicBeamWork->otz);
     if (!(g_MagicBeamWork->flag & GTE_CLIP_FLAGS)) {
         t = (effect->frame << 12) / BEAM_FRAMES;
-        atTo = effect->colorTo + (((0x1000 - effect->colorTo) * t) >> 12);
+        atTo = effect->colorTo + (((FP12_ONE - effect->colorTo) * t) >> 12);
         t = ((effect->frame + 1) << 12) / BEAM_FRAMES;
-        atFrom = effect->colorFrom + (((0x1000 - effect->colorFrom) * t) >> 12);
+        atFrom = effect->colorFrom + (((FP12_ONE - effect->colorFrom) * t) >> 12);
         color = MagicCalcBeamColor(atTo);
         atFrom = MagicCalcBeamColor(atFrom);
         poly = g_MagicBeamPoly;

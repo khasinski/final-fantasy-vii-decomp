@@ -27,6 +27,7 @@ extern MagicAngermaxEffect g_BattleEffectSlots[];
 extern MagicHitWork* g_MagicHitWork;
 extern VectorWork* g_MagicFloorWork;
 extern s32 g_MagicTargets;
+extern SpriteAnim g_MagicExplosionFrames;
 
 void MagicDrawSpark(void);
 

@@ -1,8 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Descriptors and settings of the effect ranto.
 #include "../magic/effect_data.h"
-
-extern SpriteAnim g_MagicDustFrames;
+#include "../magic/ranto.h"
 
 SpriteRenderDesc g_MagicDust = {&g_MagicDustFrames, {32, 32, 32, SPRITE_POLY_TRANS}};
 s16 g_MagicRound = 0;

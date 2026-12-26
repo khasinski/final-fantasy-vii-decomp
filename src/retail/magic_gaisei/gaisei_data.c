@@ -4,8 +4,6 @@
 #include "../magic/gaisei.h"
 
 extern SpriteAnim g_GaiseiDebrisAnim;
-extern SpriteAnim g_GaiseiFlameAnim;
-extern SpriteAnim g_GaiseiSmokeAnim;
 extern s32 g_GaiseiBlastModel[];
 extern s32 g_GaiseiGlowModel[];
 extern s32 g_GaiseiGroundModel[]; // g_MagicGroundModel of the code

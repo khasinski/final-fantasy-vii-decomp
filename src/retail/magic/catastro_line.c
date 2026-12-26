@@ -6,7 +6,6 @@
 #define BACK_FRAMES 3
 
 extern LineWork* g_MagicLineWork; // its matrix is not used, g_MagicBeamView takes its place
-extern MATRIX g_MagicBeamView;
 
 // A white line grows from its start (pos) to its end (velocity), then once more from the end back to the start: the
 // tail does not follow the head, as t falls where it should rise.

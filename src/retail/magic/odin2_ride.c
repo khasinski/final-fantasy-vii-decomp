@@ -110,17 +110,17 @@ void MagicUpdateSword(void) {
         for (i = 1; i <= EDGES_PER_FRAME; i++) {
             part = (i << 12) / EDGES_PER_FRAME;
             g_MagicSwordWork->middle[0].vx =
-                (part * g_MagicSwordWork->now[0].vx + g_MagicSwordWork->last[0].vx * (0x1000 - part)) >> 12;
+                (part * g_MagicSwordWork->now[0].vx + g_MagicSwordWork->last[0].vx * (FP12_ONE - part)) >> 12;
             g_MagicSwordWork->middle[0].vy =
-                (part * g_MagicSwordWork->now[0].vy + g_MagicSwordWork->last[0].vy * (0x1000 - part)) >> 12;
+                (part * g_MagicSwordWork->now[0].vy + g_MagicSwordWork->last[0].vy * (FP12_ONE - part)) >> 12;
             g_MagicSwordWork->middle[0].vz =
-                (part * g_MagicSwordWork->now[0].vz + g_MagicSwordWork->last[0].vz * (0x1000 - part)) >> 12;
+                (part * g_MagicSwordWork->now[0].vz + g_MagicSwordWork->last[0].vz * (FP12_ONE - part)) >> 12;
             g_MagicSwordWork->middle[1].vx =
-                (part * g_MagicSwordWork->now[1].vx + g_MagicSwordWork->last[1].vx * (0x1000 - part)) >> 12;
+                (part * g_MagicSwordWork->now[1].vx + g_MagicSwordWork->last[1].vx * (FP12_ONE - part)) >> 12;
             g_MagicSwordWork->middle[1].vy =
-                (part * g_MagicSwordWork->now[1].vy + g_MagicSwordWork->last[1].vy * (0x1000 - part)) >> 12;
+                (part * g_MagicSwordWork->now[1].vy + g_MagicSwordWork->last[1].vy * (FP12_ONE - part)) >> 12;
             g_MagicSwordWork->middle[1].vz =
-                (part * g_MagicSwordWork->now[1].vz + g_MagicSwordWork->last[1].vz * (0x1000 - part)) >> 12;
+                (part * g_MagicSwordWork->now[1].vz + g_MagicSwordWork->last[1].vz * (FP12_ONE - part)) >> 12;
             MagicExtendLine(&g_MagicSwordWork->middle[0], &g_MagicSwordWork->middle[1], 1400,
                             &g_MagicSwordWork->stretch);
             g_MagicEdges[effect->startFrame][0].vx = g_MagicSwordWork->middle[0].vx + g_MagicSwordWork->stretch.vx;

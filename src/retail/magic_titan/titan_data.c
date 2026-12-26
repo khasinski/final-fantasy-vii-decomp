@@ -8,9 +8,7 @@
 
 typedef struct TitanShakeEffect TitanShakeEffect;
 
-extern SpriteAnim g_MagicPuffFrames;
 extern s32 g_TitanPitModel[];
-extern SpriteAnim g_MagicDustFrames;
 extern s32 g_TitanRockModel[];
 
 SVECTOR g_MagicPlaceAngle = {0, 0, 0};

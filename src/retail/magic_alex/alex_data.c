@@ -20,9 +20,6 @@ extern SpriteAnim g_AlexWhiteoutAnim8;
 extern SpriteAnim g_AlexWhiteoutAnim9;
 extern SpriteAnim g_AlexWhiteoutAnim10;
 extern SpriteAnim g_AlexWhiteoutAnim11;
-extern s32 g_AlexDebrisModel1[];
-extern s32 g_AlexDebrisModel2[];
-extern s32 g_AlexDebrisModel3[];
 
 ModelRenderDesc g_MagicSpikeModel = {
     g_AlexSpikeModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,

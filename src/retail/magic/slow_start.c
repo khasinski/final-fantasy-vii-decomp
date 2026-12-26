@@ -1,9 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "slow.h"
 
-#define MODEL_SIZE 0x21E4
-
-extern s32 g_MagicClock[MODEL_SIZE / 4];
 extern s32 g_MagicClosedClock[MODEL_SIZE / 4];
 extern SVECTOR g_MagicCenter;
 

@@ -47,7 +47,6 @@ extern MATRIX* g_MagicShadowView;
 extern ModelRenderDesc g_MagicRing;
 extern MATRIX g_MagicRingMatrix;
 extern MATRIX* g_MagicRingView;
-extern MATRIX g_MagicView;
 extern MagicDebuchoEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicDust;
 extern SpriteAnim* g_MagicDustFrames[DUST_FRAMES];

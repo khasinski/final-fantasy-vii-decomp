@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights_tunnel.h"
+#include "knights.h"
 
 #define SET_GREY(c, level) (c).r = (c).g = (c).b = (level)
 
@@ -13,8 +14,6 @@ extern ScaleWork* g_MagicTunnelCoreWork;
 extern ModelRenderDesc* g_MagicTunnelCore;
 extern ModelRenderDesc g_MagicPulse;
 extern ModelWork* g_MagicPulseWork;
-extern s32 g_MagicPulseSpikes[];
-extern s32 g_MagicPulseHalo[];
 extern KnightTunnel g_MagicTunnelsA[2];
 extern KnightTunnel g_MagicTunnelsB[2];
 extern KnightTunnel g_MagicTunnelRays;

@@ -94,7 +94,6 @@ typedef struct {
 } IceWork;
 
 extern MagicSivaEffect g_BattleEffectSlots[];
-extern MATRIX g_MagicView; // of the scene, not the battlefield
 extern MagicForce* g_MagicForces;
 extern SVECTOR g_MagicHandPos;
 extern s32* g_MagicIceModels[ICE_COUNT];

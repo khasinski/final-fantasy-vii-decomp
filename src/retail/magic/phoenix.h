@@ -21,9 +21,10 @@ typedef struct {
 extern MagicPhoenixEffect g_BattleEffectSlots[];
 extern u_long g_MagicTextures[];
 extern MATRIX g_MagicLocal; // of the scene: at the bird, turned towards the targets
-extern MATRIX g_MagicView;  // the scene as the camera sees it
 extern SVECTOR g_MagicPlaceAngle;
 extern SVECTOR g_MagicModelPos; // of the bird's model, in the scene
 extern s32 g_MagicTargets;
+extern s32 g_MagicPillarOutside[];
+extern SpriteAnim g_MagicSparkleFrames;
 
 #endif

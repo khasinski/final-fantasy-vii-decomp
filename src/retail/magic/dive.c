@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "dive.h"
+#include "dive_spark.h"
 
 // Dragon Dive: the caster comes down on one target after another. Where he hits, a burst swells and sparks rise from it
 // while the screen flashes in purple.
@@ -21,7 +22,6 @@
 #define FLASH_STEP 24
 
 extern SVECTOR g_MagicBurstVertices[BURST_VERTICES];
-extern SpriteAnim g_MagicSparkAnim;
 extern s16 g_MagicFlashRed;
 extern s16 g_MagicFlashBlue;
 extern SpriteRenderDesc g_MagicSpark;

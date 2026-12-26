@@ -32,6 +32,16 @@ extern MagicOdinEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView; // of the scene
 extern s32 g_MagicUpperCloudsModel[];
 extern s32 g_MagicLowerCloudsModel[];
+extern SVECTOR g_MagicUpperCloudsShape[];
+extern SVECTOR g_MagicUpperCloudsDeltas[];
+extern SVECTOR g_MagicLowerCloudsShape[];
+extern SVECTOR g_MagicLowerCloudsDeltas[];
+extern s32 g_MagicMorphLevel;
+extern MATRIX g_MagicStageMatrix;
+extern SVECTOR g_MagicStageRotation;
+extern s32 g_MagicBeamTilt;
+extern SpriteAnim g_MagicSplashFrames;
+extern SpriteAnim g_MagicSmokeFrames;
 
 void MagicStartZoom(s32 from, s32 to, s32 frames);
 

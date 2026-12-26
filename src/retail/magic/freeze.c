@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "freeze.h"
 
 // Flakes sink around the target and rush together. In a flash ice closes it in, a pillar grows from the ground among
 // cold puffs, a wave of cold runs out, and at the end rings leave it.
@@ -69,7 +70,6 @@ extern MATRIX g_MagicIceMatrix;
 extern ModelRenderDesc g_MagicFlare;
 extern MATRIX g_MagicFlareMatrix;
 extern SpriteRenderDesc g_MagicPuff;
-extern SpriteAnim g_MagicPuffFrames;
 extern ModelRenderDesc g_MagicWave;
 extern MATRIX g_MagicWaveMatrix;
 extern ModelRenderDesc g_MagicSpikes;

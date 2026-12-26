@@ -15,12 +15,10 @@ typedef struct MagicSpriteWork MagicSpriteWork;
 
 extern u8 g_Odin1Texture[];
 extern SpriteAnim g_Odin1UnusedRippleAnim;
-extern SpriteAnim g_MagicSmokeFrames;
 extern s32 g_Odin1RingModel[];
 extern s32 g_Odin1ShockwaveModel[];
 extern s32 g_Odin1GlareModel[];
 extern s32 g_Odin1PortalModel[];
-extern SpriteAnim g_MagicSplashFrames;
 extern s32 g_Odin1SpearModel[];
 extern s32 g_Odin1SpearShineModel[];
 

@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "reazer.h"
-
-extern u8 g_MagicPages[2][0xC000];
+#include "pages.h"
 
 // Sends the bolts off within twelve frames, up to three in one, each to a random point about the target.
 void MagicUpdateReazer(void) {

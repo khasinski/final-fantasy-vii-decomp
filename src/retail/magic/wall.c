@@ -16,7 +16,7 @@ extern ModelRenderDesc g_MagicEcho;
 
 // Dims the wall by g_MagicBarrierFade as well and places it.
 #define PLACE_WALL()                                                                                                   \
-    fade += ((0x1000 - fade) * g_MagicBarrierFade) >> 12;                                                              \
+    fade += ((FP12_ONE - fade) * g_MagicBarrierFade) >> 12;                                                              \
     RotMatrixYXZ(&effect->rotation, &matrix);                                                                          \
     matrix.t[0] = effect->pos.vx;                                                                                      \
     matrix.t[1] = effect->pos.vy;                                                                                      \

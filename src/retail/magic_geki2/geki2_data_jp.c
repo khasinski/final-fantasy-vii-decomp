@@ -3,19 +3,11 @@
 #ifdef RETAIL_JP
 #define PALETTE_ROW 482
 #include "../magic/effect_data.h"
+#include "../magic/geki2.h"
 
 #define TEXTURE_PAGE PAGE(1, 768, 0)
 
-extern s32 g_Geki2DomeModel1[];
-extern s32 g_Geki2DomeModel2[];
-extern s32 g_Geki2DomeModel3[];
-extern s32 g_Geki2DomeModel4[];
-extern s32 g_Geki2RingModel[];
 extern s32 g_Geki2FocusModel[];
-extern s32 g_Geki2TubeModel1[];
-extern s32 g_Geki2TubeModel2[];
-extern s32 g_Geki2TubeModel3[];
-extern s32 g_Geki2TubeModel4[];
 extern s32 g_Geki2SwirlModel1[];
 extern s32 g_Geki2SwirlModel2[];
 extern s32 g_Geki2SwirlModel3[];

@@ -9,7 +9,6 @@
 
 extern ModelRenderDesc g_MagicHit;
 extern SpriteRenderDesc g_MagicExplosion;
-extern SpriteAnim g_MagicExplosionFrames;
 
 extern ProjectWork* g_MagicProjectWork;
 

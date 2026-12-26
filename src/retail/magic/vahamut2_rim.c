@@ -3,9 +3,7 @@
 #include "model_prims.h"
 
 extern SpriteRenderDesc g_MagicBoltSprite;
-extern SpriteAnim g_MagicBoltAnim;
 extern SpriteRenderDesc g_MagicDustSprite;
-extern SpriteAnim g_MagicDustAnim;
 
 #define RIM_CORNERS 24
 #define FIRST_RIM_CORNER 49 // of the vertices of the ground

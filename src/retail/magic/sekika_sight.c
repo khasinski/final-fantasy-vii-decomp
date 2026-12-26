@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "beam_basis.h"
 
 typedef struct {
     s16 startFrame;
@@ -15,7 +16,6 @@ typedef struct {
 } MagicSightEffect;
 
 extern MagicSightEffect g_BattleEffectSlots[];
-extern MATRIX g_MagicBeamBasis;
 
 // The beams of search, all at the same scale: here the model of the odd ones is the narrower one. The sparks play two
 // animations.

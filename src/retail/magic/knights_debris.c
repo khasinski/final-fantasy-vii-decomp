@@ -53,7 +53,7 @@ void MagicDrawDebris(void) {
     if (frame < 5) {
         PRIM_WORD(poly->r0) = FT4_GREY;
     } else if ((frame -= 5) < 5) {
-        grey = ((0x1000 - (frame << 12) / 5) * 0x80) >> 12;
+        grey = ((FP12_ONE - (frame << 12) / 5) * 0x80) >> 12;
         PRIM_WORD(poly->r0) = FT4_CODE_TRANS | grey | grey << 8 | grey << 16;
     } else {
         effect->size = EFFECT_DONE;
@@ -107,7 +107,7 @@ void MagicSpawnDebris(void) {
         if (frame < 10) {
             rate = 0x700;
         } else if ((frame -= 10) < 30) {
-            rate = ((0x1000 - (frame << 12) / 30) * 0x700) >> 12;
+            rate = ((FP12_ONE - (frame << 12) / 30) * 0x700) >> 12;
         } else {
             effect->size = EFFECT_DONE;
             return;

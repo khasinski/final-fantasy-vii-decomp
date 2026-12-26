@@ -21,7 +21,6 @@ extern s32 g_MagicHitCount;
 extern MagicTargetEntry g_MagicTargetOrder[HITS];
 extern u8 g_MagicPages[2][PAGE_SIZE];
 extern SVECTOR g_MagicSceneAngles;
-extern MATRIX g_MagicScene;
 extern s16 g_MagicCameraScript[];
 
 void MagicAddTrail(void);

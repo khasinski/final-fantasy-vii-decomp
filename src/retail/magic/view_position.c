@@ -2,8 +2,6 @@
 #include "effect.h"
 #include "view.h"
 
-extern MATRIX g_MagicView;
-
 // BattleSetMatrixPosition for the view of the scene.
 MATRIX* MagicSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* m) {
     VECTOR direction;

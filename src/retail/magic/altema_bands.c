@@ -12,7 +12,7 @@ POLY_G4* MagicAddFlashBands(MagicBandWork* work, s16 frame) {
     POLY_G4* prim = work->prim;
     s32 color = work->color;
     s32 left = SCREEN_POINT(0, 0);
-    s32 right = SCREEN_POINT(319, 0);
+    s32 right = SCREEN_POINT(VIEW_WIDTH - 1, 0);
     s32 i;
 
     for (i = 0; i < count; i++) {
@@ -34,7 +34,7 @@ POLY_G4* MagicAddFlashBands(MagicBandWork* work, s16 frame) {
 // The light above and below the horizon, brighter with the distance. The first `hidden` bands are clear already.
 POLY_G4* MagicAddHorizonBands(MagicBandWork* work, s16 hidden) {
     s32 left = SCREEN_POINT(0, HORIZON);
-    s32 right = SCREEN_POINT(319, HORIZON);
+    s32 right = SCREEN_POINT(VIEW_WIDTH - 1, HORIZON);
     s32 color = 0;
     POLY_G4* prim = work->prim;
     s32 step = work->color;
@@ -66,7 +66,7 @@ POLY_G4* MagicAddHorizonBands(MagicBandWork* work, s16 hidden) {
         }
     }
     left = SCREEN_POINT(0, HORIZON);
-    right = SCREEN_POINT(319, HORIZON);
+    right = SCREEN_POINT(VIEW_WIDTH - 1, HORIZON);
     color = 0;
     step = work->color;
     for (i = 0; i < count; i++) {

@@ -7,7 +7,7 @@ void* MagicAddTintedModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* pr
 
     SetFarColor(0, 0, 0);
     DpqColor(tint, fade, &far);
-    desc->color += ((0x1000 - desc->color) * fade) >> 12;
+    desc->color += ((FP12_ONE - desc->color) * fade) >> 12;
     SetFarColor(far.r, far.g, far.b);
     return BattleModelAddPrims(desc, ot, shift, prim);
 }

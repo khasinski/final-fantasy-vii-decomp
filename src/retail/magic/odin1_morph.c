@@ -9,11 +9,6 @@ extern TILE g_MagicSky[2]; // by frame: the blue behind the clouds
 extern CVECTOR g_MagicSkyColor;
 extern s32 g_MagicSkyIndex;
 extern POLY_G4 g_MagicMorphStripes[4][16]; // made ready, never drawn
-extern SVECTOR g_MagicUpperCloudsShape[];
-extern SVECTOR g_MagicUpperCloudsDeltas[];
-extern SVECTOR g_MagicLowerCloudsShape[];
-extern SVECTOR g_MagicLowerCloudsDeltas[];
-extern s32 g_MagicMorphLevel;
 
 // Two flat layers of clouds, seen from below: first dark, then they light up and turn while a hole opens in their
 // middle and shows the blue sky. The lower layer also drifts while the game is paused.

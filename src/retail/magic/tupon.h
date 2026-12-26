@@ -92,7 +92,6 @@ extern SVECTOR g_MagicOriginPos;
 extern ModelRenderDesc g_MagicDebrisModel;
 extern s32* g_MagicDebrisModels[];
 extern ModelWork* g_MagicDebrisWork;
-extern MATRIX g_MagicView;
 extern MATRIX g_MagicSkyDiscMat;
 extern MATRIX* g_MagicSkyDiscWork;
 extern ModelRenderDesc g_MagicSkyDiscModel;

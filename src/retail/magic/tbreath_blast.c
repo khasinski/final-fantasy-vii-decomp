@@ -3,7 +3,6 @@
 
 extern SpriteRenderDesc g_MagicStone;
 extern ModelRenderDesc g_MagicBlast;
-extern s32 g_MagicBlastUpperRing[];
 extern s32 g_MagicBlastRing[];
 extern SVECTOR g_MagicBlastAngles;
 extern VECTOR g_MagicBlastScale;

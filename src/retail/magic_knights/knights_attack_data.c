@@ -22,16 +22,12 @@ typedef struct KnightShiftWork KnightShiftWork;           // of knights_model_pr
 typedef struct KnightSparkWork KnightSparkWork;           // of knights_03.c
 typedef struct KnightTrailWork KnightTrailWork;           // of knights_trail.c
 
-extern u_long g_MagicKnightFileA[];
 extern u_long g_KnightsKnightFileB[];
 extern s32 g_KnightsPillarModel[];
-extern SpriteAnim g_MagicEmberFrames;
 extern s32 g_KnightsRingDescAModel[];
-extern SpriteAnim g_MagicSparkleFrames;
 extern s32 g_KnightsSpinSphereModel[];
 extern s32 g_KnightsRingDesc4Model[];
 extern s32 g_KnightsRingDesc5Model[];
-extern s32 g_MagicPulseHalo[];
 extern s32 g_KnightsCastBurstModel[];
 extern s32 g_KnightsRockModel[];
 extern s32 g_KnightsArthurFlashModel[];

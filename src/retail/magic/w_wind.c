@@ -3,8 +3,6 @@
 
 // w_wind, White Wind: enemy skill 3
 
-extern s32 g_MagicTargets;
-
 #define SPARKLE_SIZE 128
 #define SPARKLE_BUFFER g_MagicPrimBuffer
 #define SPARKLE_DRAG 2 // sixteenths of its speed in each frame

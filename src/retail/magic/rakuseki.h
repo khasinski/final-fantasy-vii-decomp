@@ -17,6 +17,7 @@ typedef struct {
 } MagicRockEffect;
 
 extern MagicRockEffect g_BattleEffectSlots[];
+extern s32 g_RakusekiBoulderModel[];
 
 MATRIX* MagicSetView(SVECTOR* pos, SVECTOR* rotation, s16 scale);
 void MagicDrawPiece(void);

@@ -2,9 +2,6 @@
 
 #include "bolt.h"
 
-extern s32 g_MagicTargets;
-extern SVECTOR g_MagicTargetCenter;
-
 void MagicStart(s32 targetMask, s32 caster) {
     MagicBoltEffect* effect;
 

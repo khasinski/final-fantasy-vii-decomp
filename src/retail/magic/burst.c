@@ -9,7 +9,6 @@
 
 extern EffectPosSlot g_BattleEffectSlots[];
 extern SVECTOR g_MagicBurstRotation;
-extern MATRIX g_MagicBurstBasis;
 extern ModelRenderDesc g_MagicBurstModel;
 
 // A flat ring that stands across the direction of g_MagicBurstBasis. It grows and fades: black from frame 16 on.

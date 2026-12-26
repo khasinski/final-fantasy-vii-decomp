@@ -1,10 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
+#include "hit_draw.h"
 
 extern EffectPosSlot g_BattleEffectSlots[];
 extern SVECTOR g_MagicRingRotation;
-extern MATRIX g_MagicBurstBasis;
 extern ModelRenderDesc g_MagicRingModel;
 
 // One of the rings that the flying shot of volley.c leaves behind, a new one every second frame. It is turned to the

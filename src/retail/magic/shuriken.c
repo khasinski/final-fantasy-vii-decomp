@@ -7,7 +7,6 @@
 enum { COINS_THROW, COINS_SHUFFLE, COINS_DONE };
 
 extern s32 g_MagicTargetCount;
-extern s32 g_MagicTargetMask;
 extern MagicShotTarget g_MagicCoinTargets[NUM_ENEMY];
 extern s32 g_MagicCoinOrder[NUM_ENEMY];
 extern s32 g_MagicCoinIndex;

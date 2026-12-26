@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "rising_sparkle.h"
 
-extern s32 g_MagicTargets;
-
 // White Wind, enemy skill 3: the rings come from the caster if they are one of the targets, else from the middle one.
 void MagicStart(s32 targets, s32 caster) {
     MagicSparkleEffect* effect;

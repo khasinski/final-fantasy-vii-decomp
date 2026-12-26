@@ -19,7 +19,6 @@ typedef struct {
 
 extern MagicCosmoEffect g_BattleEffectSlots[];
 extern MagicCosmoEffect g_BattleDetachedSlots[];
-extern MATRIX g_MagicBurstBasis;
 
 void MagicDrawFlash(void);
 void MagicDrawGlint(void);

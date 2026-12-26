@@ -19,6 +19,8 @@ typedef struct {
 extern MagicClockEffect g_BattleEffectSlots[];
 extern s16 g_MagicTargets;
 extern MATRIX g_MagicMatrix;
+#define MODEL_SIZE 0x21E4 // of the clock, in bytes
+extern s32 g_MagicClock[MODEL_SIZE / 4];
 
 void MagicDrawClock(void);
 

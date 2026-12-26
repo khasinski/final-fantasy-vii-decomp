@@ -1,11 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Descriptors and settings of the effect veget.
 #include "../magic/effect_data.h"
+#include "../magic/veget.h"
 
 typedef struct MagicThrowPath MagicThrowPath;
 typedef struct MagicThrowWork MagicThrowWork;
-
-extern s32 g_MagicItem0[];
 
 ModelRenderDesc g_MagicItem = {g_MagicItem0, MODEL_DEPTH_CUE | MODEL_PRIM_PACKET_BITS, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicShadow = {

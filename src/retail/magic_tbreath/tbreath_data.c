@@ -17,7 +17,6 @@ extern s32 g_TbreathRockModel[];
 extern s32 g_TbreathRockModel2[];
 extern s32 g_TbreathRockModel3[];
 extern s32 g_TbreathRockModel4[];
-extern s32 g_MagicBlastUpperRing[];
 
 static SPRITE_ANIM(7) s_PebbleAnim = {
 #include "../magic/anim_stone_7.h"

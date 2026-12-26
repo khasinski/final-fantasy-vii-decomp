@@ -2,6 +2,7 @@
 #include "effect.h"
 #include "attack_target.h"
 #include "work_types.h"
+#include "h_blow.h"
 
 #define BLOW_FRAME 15 // the fist lands
 #define BLOW_END 60
@@ -35,7 +36,6 @@ extern ModelRenderDesc g_MagicRing;
 extern ScaleWork* g_MagicRingWork;
 extern SpriteRenderDesc g_MagicFlame;
 extern ModelWork* g_MagicFlameWork;
-extern SpriteAnim g_MagicFlameFrames;
 
 #define FLAME_RATE 0x200 // a frame, in 1/256
 

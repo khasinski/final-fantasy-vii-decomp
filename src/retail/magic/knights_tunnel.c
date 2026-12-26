@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights_tunnel.h"
 
-#define TUNNEL_FACES 288
-
 typedef struct {
     CVECTOR color;
     u8 pad04[8];
@@ -15,7 +13,6 @@ extern MATRIX g_MagicTunnelPlace;
 extern MovedModelRenderDesc g_MagicTunnelA;
 extern MovedModelRenderDesc g_MagicTunnelB;
 extern MovedModelRenderDesc g_MagicTunnelC;
-extern SVECTOR g_MagicTunnelOffsets[TUNNEL_FACES];
 extern KnightTunnelWork* g_MagicTunnelWork;
 extern ModelRenderDesc g_MagicInwardRay;
 extern ModelWork* g_MagicInwardRayWork;

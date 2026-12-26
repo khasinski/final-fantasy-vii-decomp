@@ -14,6 +14,8 @@ typedef struct {
 } KnightOrbitWork;
 
 extern KnightEffect g_BattleEffectSlots[];
+extern SpriteAnim g_MagicEmberFrames;
+extern SpriteAnim g_MagicSparkleFrames;
 
 void MagicStepRamp(void);
 void MagicSpawnImpactFromBone(KnightModel* knight);

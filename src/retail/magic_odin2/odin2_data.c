@@ -4,6 +4,7 @@
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
 #include "../magic/effect_prims.h"
+#include "../magic/odin2.h"
 
 typedef struct MagicRideWork MagicRideWork;
 typedef struct MagicSwordWork MagicSwordWork;
@@ -12,7 +13,6 @@ extern SpriteAnim g_Odin2CloudsAnim;
 extern SpriteAnim g_Odin2MoonAnim;
 extern s32 g_Odin2HorizonModel[];
 extern SpriteAnim g_Odin2FogAnim;
-extern SpriteAnim g_MagicGlintFrames;
 extern s32 g_Odin2BladeModel[];
 
 s16 g_MagicCameraScriptA[] = {

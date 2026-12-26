@@ -22,6 +22,7 @@ typedef struct {
 extern MagicBreathEffect g_BattleEffectSlots[];
 extern MagicBreathEffect g_BattleDetachedSlots[];
 extern s16 g_MagicSparkPictures[BURST_FRAMES];
+extern s32 g_MagicBlastUpperRing[];
 
 void MagicDrawSpark(void);
 void MagicDrawBall(void);

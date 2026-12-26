@@ -3,7 +3,6 @@
 #include "view.h"
 
 extern SpriteRenderDesc g_MagicSplash;
-extern SpriteAnim g_MagicSplashFrames;
 extern s16 g_MagicFlashFrames[]; // when to flash, up to -1
 extern TILE g_MagicFlashTiles[2];
 extern s32 g_MagicFlashBuffer;

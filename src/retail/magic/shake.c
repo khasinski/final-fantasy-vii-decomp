@@ -40,7 +40,7 @@ void MagicShakeView(void) {
             return;
         } else {
             t = (frame << 12) / effect->fall;
-            offset = (effect->strength * (4096 - t)) >> 12;
+            offset = (effect->strength * (FP12_ONE - t)) >> 12;
         }
         g_BattleWorldView.u.trans.SHAKE_AXIS = effect->frame & 1 ? offset : -offset;
         effect->frame++;

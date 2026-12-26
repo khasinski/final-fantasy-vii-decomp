@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "wep4.h"
 
-extern s32 g_MagicTargetMask;
-
 // Dust from the start, discharges from frame 32, pillars in 92, geysers in 126, rocks and the targets from 128 on.
 void MagicUpdateAttack(void) {
     MagicEruptionEffect* effect;

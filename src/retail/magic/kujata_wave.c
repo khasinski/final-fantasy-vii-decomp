@@ -161,7 +161,7 @@ void MagicFloatOnWave(void) {
         ring = distance / KUJATA_WAVE_RING_WIDTH;
         t = ((distance % KUJATA_WAVE_RING_WIDTH) << 12) / KUJATA_WAVE_RING_WIDTH;
         model->rootTrans.vy =
-            (g_MagicWaveGrid->verts[ring][0].vy * (0x1000 - t) + g_MagicWaveGrid->verts[ring + 1][0].vy * t) >> 12;
+            (g_MagicWaveGrid->verts[ring][0].vy * (FP12_ONE - t) + g_MagicWaveGrid->verts[ring + 1][0].vy * t) >> 12;
         if (model->rootTrans.vy != slot->pos.vy) {
             model->specialFlags |= BATTLE_MODEL_NO_SHADOW;
         }

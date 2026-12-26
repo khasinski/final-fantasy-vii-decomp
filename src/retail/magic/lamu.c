@@ -61,7 +61,6 @@ typedef union {
 #define DISC_SEGMENTS 16
 #define DISC_RADIUS 1600
 
-extern SpriteAnim g_MagicDustFrames;
 extern SVECTOR g_MagicGroundVertices[GROUND_VERTEX_COUNT];
 extern BattleSpriteDesc g_MagicGlint;
 extern SpriteRenderDesc g_MagicArc;
@@ -75,7 +74,6 @@ extern SVECTOR g_MagicGroundSteps[GROUND_VERTEX_COUNT];
 
 extern SpriteAnim g_MagicBoltFramesA;
 extern SpriteAnim g_MagicBoltFramesB;
-extern SpriteAnim g_MagicFlashFrames;
 extern SVECTOR g_MagicSceneRotation;
 extern SVECTOR g_MagicStaff;
 extern s16 g_MagicCameraScript1[];

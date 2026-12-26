@@ -73,17 +73,17 @@ void MagicUpdateTrail(void) {
         for (i = 1; i <= EDGES_PER_FRAME; i++) {
             t = (i << 12) / EDGES_PER_FRAME;
             g_MagicTrailWork->edge.hilt.vx =
-                (t * g_MagicTrailWork->hilt.vx + g_MagicTrailWork->last.hilt.vx * (0x1000 - t)) >> 12;
+                (t * g_MagicTrailWork->hilt.vx + g_MagicTrailWork->last.hilt.vx * (FP12_ONE - t)) >> 12;
             g_MagicTrailWork->edge.hilt.vy =
-                (t * g_MagicTrailWork->hilt.vy + g_MagicTrailWork->last.hilt.vy * (0x1000 - t)) >> 12;
+                (t * g_MagicTrailWork->hilt.vy + g_MagicTrailWork->last.hilt.vy * (FP12_ONE - t)) >> 12;
             g_MagicTrailWork->edge.hilt.vz =
-                (t * g_MagicTrailWork->hilt.vz + g_MagicTrailWork->last.hilt.vz * (0x1000 - t)) >> 12;
+                (t * g_MagicTrailWork->hilt.vz + g_MagicTrailWork->last.hilt.vz * (FP12_ONE - t)) >> 12;
             g_MagicTrailWork->edge.tip.vx =
-                (t * g_MagicTrailWork->tip.vx + g_MagicTrailWork->last.tip.vx * (0x1000 - t)) >> 12;
+                (t * g_MagicTrailWork->tip.vx + g_MagicTrailWork->last.tip.vx * (FP12_ONE - t)) >> 12;
             g_MagicTrailWork->edge.tip.vy =
-                (t * g_MagicTrailWork->tip.vy + g_MagicTrailWork->last.tip.vy * (0x1000 - t)) >> 12;
+                (t * g_MagicTrailWork->tip.vy + g_MagicTrailWork->last.tip.vy * (FP12_ONE - t)) >> 12;
             g_MagicTrailWork->edge.tip.vz =
-                (t * g_MagicTrailWork->tip.vz + g_MagicTrailWork->last.tip.vz * (0x1000 - t)) >> 12;
+                (t * g_MagicTrailWork->tip.vz + g_MagicTrailWork->last.tip.vz * (FP12_ONE - t)) >> 12;
             MagicExtendLine(&g_MagicTrailWork->edge.hilt, &g_MagicTrailWork->edge.tip, BLADE_LENGTH,
                             &g_MagicTrailWork->extra);
             g_MagicTrail[effect->startFrame].hilt.vx = g_MagicTrailWork->edge.hilt.vx + g_MagicTrailWork->extra.vx;
@@ -113,7 +113,6 @@ void MagicUpdateTrail(void) {
 }
 
 extern SpriteRenderDesc g_MagicFlash;
-extern SpriteAnim g_MagicFlashFrames;
 
 // A gleam on the blade before the swing.
 void MagicDrawFlash(void) {

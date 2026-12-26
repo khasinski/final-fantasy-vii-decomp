@@ -6,7 +6,6 @@
 #define BURST_RANGE 800
 #define HIT_FRAMES 15
 
-extern SpriteAnim g_MagicBurstFrames;
 extern SpriteRenderDesc g_MagicBurst;
 extern CVECTOR g_MagicBurstColor;
 extern CVECTOR g_MagicBurstFarColors[BURST_COLORS];
