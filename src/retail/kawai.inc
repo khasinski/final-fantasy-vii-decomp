@@ -5,8 +5,8 @@
 #   KawaiBuildBoneMatrices  bone matrices of one animation frame
 # kawai_model.h declares them for the C code.
 #
-# Signs of handwritten code: what no function has that is compiled from C in the overlays of the American version
-# (309,540 instructions, 34,936 branches and jumps).
+# Signs of handwritten code: what no function has that is compiled from C in the American version
+# (802,328 instructions, 86,531 branches and jumps). field_model_draw.s tells why the compiler cannot emit them.
 #
 #   routine                  bytes  sign
 #   KawaiDrawModel             672  a stack frame of 60 bytes; the ABI and gcc keep $sp a multiple of 8

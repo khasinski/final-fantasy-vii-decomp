@@ -1,4 +1,6 @@
-# Drawing of the field models
+# Drawing of the field models: the output of the compiler, changed by hand, like the later version in PREVIEWS.
+# No gcc makes the stack frame of 60 bytes of KawaiDrawModel. KawaiDrawPart has a second "nop" behind the delay slot of
+# eight jumps, which nothing reaches; no compiled function of the game has one.
 .include "macro.inc"
 
 .set noat
@@ -19,24 +21,24 @@ glabel KawaiDrawModel
     sw         $s1, 0x1C($sp)
     lhu        $v0, 0x0($s0)
     nop
-    beqz       $v0, .LFieldModelPrepareRender_5
+    beqz       $v0, .LKawaiDrawModel_5
      lui       $s3, 0x1F80
     lhu        $s6, 0x4($s0)
     nop
-    beqz       $s6, .LFieldModelPrepareRender_5
+    beqz       $s6, .LKawaiDrawModel_5
      addu      $s2, $zero, $zero
     addu       $s1, $zero, $zero
-.LFieldModelPrepareRender_1:
+.LKawaiDrawModel_1:
     lw         $v0, 0x20($s0)
     nop
     addu       $a0, $s1, $v0
     lhu        $s4, 0x14($a0)
     nop
-    beqz       $s4, .LFieldModelPrepareRender_4
+    beqz       $s4, .LKawaiDrawModel_4
      addiu     $s4, $zero, -0x1
     lh         $v1, 0x2($s0)
     nop
-    beq        $v1, $s4, .LFieldModelPrepareRender_2
+    beq        $v1, $s4, .LKawaiDrawModel_2
      nop
     lw         $a1, 0x24($s0)
     nop
@@ -142,9 +144,9 @@ glabel KawaiDrawModel
     ctc2       $t5, $5
     ctc2       $t6, $6
     ctc2       $t7, $7
-    j          .LFieldModelPrepareRender_3
+    j          .LKawaiDrawModel_3
      nop
-.LFieldModelPrepareRender_2:
+.LKawaiDrawModel_2:
     lh         $v0, 0x12($a0)
     lw         $v1, 0x24($s0)
     sll        $v0, $v0, 5
@@ -165,16 +167,16 @@ glabel KawaiDrawModel
     ctc2       $t5, $5
     ctc2       $t6, $6
     ctc2       $t7, $7
-.LFieldModelPrepareRender_3:
+.LKawaiDrawModel_3:
     lw         $a0, 0x20($s0)
     jal        KawaiDrawPart
      addu      $a0, $s1, $a0
-.LFieldModelPrepareRender_4:
+.LKawaiDrawModel_4:
     addiu      $s2, $s2, 0x1
     sltu       $v0, $s2, $s6
-    bnez       $v0, .LFieldModelPrepareRender_1
+    bnez       $v0, .LKawaiDrawModel_1
      addiu     $s1, $s1, 0x44
-.LFieldModelPrepareRender_5:
+.LKawaiDrawModel_5:
     lw         $ra, 0x34($sp)
     lw         $s6, 0x30($sp)
     lw         $s5, 0x2C($sp)
@@ -213,10 +215,10 @@ glabel KawaiDrawPart
     addu       $v0, $v0, $s5
     lw         $v1, 0x3C($v0)
     lw         $a0, 0x18($s5)
-    beqz       $a3, .LFieldModelAddToRender_2
+    beqz       $a3, .LKawaiDrawPart_2
      lui       $s6, 0x1F80
     ori        $a1, $s6, 0x8
-.LFieldModelAddToRender_1:
+.LKawaiDrawPart_1:
     lwc2       $0, 0x0($a0)
     lwc2       $1, 0x4($a0)
     nop
@@ -231,16 +233,16 @@ glabel KawaiDrawPart
     swc2       $14, 0x0($a1)
     swc2       $19, 0x0($v0)
     sltu       $v0, $a2, $a3
-    bnez       $v0, .LFieldModelAddToRender_1
+    bnez       $v0, .LKawaiDrawPart_1
      addiu     $a1, $a1, 0x8
     addu       $a2, $zero, $zero
-.LFieldModelAddToRender_2:
+.LKawaiDrawPart_2:
     lhu        $s4, 0x10($s5)
     lw         $s1, 0x38($s5)
-    beqz       $s4, .LFieldModelAddToRender_9
+    beqz       $s4, .LKawaiDrawPart_9
      addu      $s7, $v1, $zero
     addu       $a1, $v1, $zero
-.LFieldModelAddToRender_3:
+.LKawaiDrawPart_3:
     lw         $v1, 0x0($s1)
     nop
     andi       $v0, $v1, 0xFF
@@ -271,18 +273,18 @@ glabel KawaiDrawPart
     sw         $t3, 0x2C($a1)
     mfc2       $v0, $24
     nop
-    blez       $v0, .LFieldModelAddToRender_4
+    blez       $v0, .LKawaiDrawPart_4
      nop
-    j          .LFieldModelAddToRender_5
+    j          .LKawaiDrawPart_5
      nop
     nop
-.LFieldModelAddToRender_4:
+.LKawaiDrawPart_4:
     lw         $v0, 0x0($a1)
     nop
     and        $v0, $v0, $s3
-    j          .LFieldModelAddToRender_8
+    j          .LKawaiDrawPart_8
      sw        $v0, 0x0($a1)
-.LFieldModelAddToRender_5:
+.LKawaiDrawPart_5:
     lw         $v1, 0x4($t2)
     lw         $v0, 0x4($t1)
     nop
@@ -291,10 +293,10 @@ glabel KawaiDrawPart
     lw         $a0, 0x4($a3)
     addu       $v1, $v1, $v0
     addu       $v0, $v1, $a0
-    bgez       $v0, .LFieldModelAddToRender_6
+    bgez       $v0, .LKawaiDrawPart_6
      nop
     addiu      $v0, $v0, 0xF
-.LFieldModelAddToRender_6:
+.LKawaiDrawPart_6:
     sra        $v0, $v0, 4
     sll        $v0, $v0, 2
     addu       $v0, $v0, $t9
@@ -312,10 +314,10 @@ glabel KawaiDrawPart
     lw         $a0, 0x4($a3)
     addu       $v1, $v1, $v0
     addu       $v0, $v1, $a0
-    bgez       $v0, .LFieldModelAddToRender_7
+    bgez       $v0, .LKawaiDrawPart_7
      and       $a0, $a1, $s2
     addiu      $v0, $v0, 0xF
-.LFieldModelAddToRender_7:
+.LKawaiDrawPart_7:
     sra        $v0, $v0, 4
     sll        $v0, $v0, 2
     addu       $v0, $v0, $t9
@@ -324,13 +326,13 @@ glabel KawaiDrawPart
     and        $v1, $v1, $s3
     or         $v1, $v1, $a0
     sw         $v1, 0x0($v0)
-.LFieldModelAddToRender_8:
+.LKawaiDrawPart_8:
     addiu      $a1, $a1, 0x34
     addiu      $a2, $a2, 0x1
     sltu       $v0, $a2, $s4
-    bnez       $v0, .LFieldModelAddToRender_3
+    bnez       $v0, .LKawaiDrawPart_3
      addiu     $s1, $s1, 0x20
-.LFieldModelAddToRender_9:
+.LKawaiDrawPart_9:
     sll        $v0, $s4, 1
     addu       $v0, $v0, $s4
     sll        $v0, $v0, 2
@@ -340,11 +342,11 @@ glabel KawaiDrawPart
     addu       $a2, $zero, $zero
     lhu        $s4, 0xE($s5)
     nop
-    beqz       $s4, .LFieldModelAddToRender_15
+    beqz       $s4, .LKawaiDrawPart_15
      addu      $s7, $v1, $zero
     addu       $a1, $v1, $zero
     lw         $s1, 0x34($s5)
-.LFieldModelAddToRender_10:
+.LKawaiDrawPart_10:
     nop
     lw         $v1, 0x0($s1)
     nop
@@ -378,18 +380,18 @@ glabel KawaiDrawPart
     sw         $t3, 0x20($a1)
     mfc2       $v0, $24
     nop
-    blez       $v0, .LFieldModelAddToRender_11
+    blez       $v0, .LKawaiDrawPart_11
      nop
-    j          .LFieldModelAddToRender_12
+    j          .LKawaiDrawPart_12
      nop
     nop
-.LFieldModelAddToRender_11:
+.LKawaiDrawPart_11:
     lw         $v0, 0x0($a1)
     nop
     and        $v0, $v0, $s3
-    j          .LFieldModelAddToRender_14
+    j          .LKawaiDrawPart_14
      sw        $v0, 0x0($a1)
-.LFieldModelAddToRender_12:
+.LKawaiDrawPart_12:
     lw         $v1, 0x4($t2)
     lw         $v0, 0x4($t1)
     nop
@@ -398,10 +400,10 @@ glabel KawaiDrawPart
     lw         $a0, 0x4($a3)
     addu       $v1, $v1, $v0
     addu       $v0, $v1, $a0
-    bgez       $v0, .LFieldModelAddToRender_13
+    bgez       $v0, .LKawaiDrawPart_13
      nop
     addiu      $v0, $v0, 0xF
-.LFieldModelAddToRender_13:
+.LKawaiDrawPart_13:
     sra        $v0, $v0, 4
     sll        $v0, $v0, 2
     addu       $t4, $v0, $t9
@@ -415,11 +417,11 @@ glabel KawaiDrawPart
     and        $v1, $t5, $s3
     or         $v1, $v1, $a0
     sw         $v1, 0x0($t4)
-.LFieldModelAddToRender_14:
+.LKawaiDrawPart_14:
     sltu       $v0, $a2, $s4
-    bnez       $v0, .LFieldModelAddToRender_10
+    bnez       $v0, .LKawaiDrawPart_10
      addiu     $a1, $a1, 0x28
-.LFieldModelAddToRender_15:
+.LKawaiDrawPart_15:
     sll        $v0, $s4, 2
     addu       $v0, $v0, $s4
     sll        $v0, $v0, 3
@@ -427,10 +429,10 @@ glabel KawaiDrawPart
     addu       $a2, $zero, $zero
     lhu        $s1, 0x8($s5)
     lw         $t2, 0x28($s5)
-    beqz       $s1, .LFieldModelAddToRender_20
+    beqz       $s1, .LKawaiDrawPart_20
      addu      $t3, $v1, $zero
     addu       $a1, $v1, $zero
-.LFieldModelAddToRender_16:
+.LKawaiDrawPart_16:
     lw         $v1, 0x0($t2)
     nop
     andi       $v0, $v1, 0xFF
@@ -461,18 +463,18 @@ glabel KawaiDrawPart
     swc2       $24, 0x0($t4)
     lw         $v0, 0x0($s6)
     nop
-    blez       $v0, .LFieldModelAddToRender_17
+    blez       $v0, .LKawaiDrawPart_17
      nop
-    j          .LFieldModelAddToRender_18
+    j          .LKawaiDrawPart_18
      nop
     nop
-.LFieldModelAddToRender_17:
+.LKawaiDrawPart_17:
     lw         $v0, 0x0($a1)
     nop
     and        $v0, $v0, $s3
-    j          .LFieldModelAddToRender_19
+    j          .LKawaiDrawPart_19
      sw        $v0, 0x0($a1)
-.LFieldModelAddToRender_18:
+.LKawaiDrawPart_18:
     lw         $t1, 0x4($t1)
     nop
     addu       $t4, $t1, $zero
@@ -508,13 +510,13 @@ glabel KawaiDrawPart
     and        $v0, $v0, $s3
     or         $v0, $v0, $v1
     sw         $v0, 0x0($a0)
-.LFieldModelAddToRender_19:
+.LKawaiDrawPart_19:
     addiu      $a1, $a1, 0x28
     addiu      $a2, $a2, 0x1
     sltu       $v0, $a2, $s1
-    bnez       $v0, .LFieldModelAddToRender_16
+    bnez       $v0, .LKawaiDrawPart_16
      addiu     $t2, $t2, 0x18
-.LFieldModelAddToRender_20:
+.LKawaiDrawPart_20:
     sll        $v0, $s1, 2
     addu       $v0, $v0, $s1
     sll        $v0, $v0, 3
@@ -522,10 +524,10 @@ glabel KawaiDrawPart
     addu       $a2, $zero, $zero
     lhu        $s1, 0x6($s5)
     lw         $t2, 0x24($s5)
-    beqz       $s1, .LFieldModelAddToRender_25
+    beqz       $s1, .LKawaiDrawPart_25
      addu      $t3, $v1, $zero
     addu       $a1, $v1, $zero
-.LFieldModelAddToRender_21:
+.LKawaiDrawPart_21:
     lw         $v1, 0x0($t2)
     nop
     andi       $v0, $v1, 0xFF
@@ -556,18 +558,18 @@ glabel KawaiDrawPart
     addiu      $a2, $a2, 0x1
     mfc2       $v0, $24
     nop
-    blez       $v0, .LFieldModelAddToRender_22
+    blez       $v0, .LKawaiDrawPart_22
      nop
-    j          .LFieldModelAddToRender_23
+    j          .LKawaiDrawPart_23
      nop
     nop
-.LFieldModelAddToRender_22:
+.LKawaiDrawPart_22:
     lw         $v0, 0x0($a1)
     nop
     and        $v0, $v0, $s3
-    j          .LFieldModelAddToRender_24
+    j          .LKawaiDrawPart_24
      sw        $v0, 0x0($a1)
-.LFieldModelAddToRender_23:
+.LKawaiDrawPart_23:
     nop
     nop
     avsz3
@@ -585,20 +587,20 @@ glabel KawaiDrawPart
     and        $v0, $t4, $s3
     or         $v0, $v0, $v1
     sw         $v0, 0x0($t5)
-.LFieldModelAddToRender_24:
+.LKawaiDrawPart_24:
     sltu       $v0, $a2, $s1
-    bnez       $v0, .LFieldModelAddToRender_21
+    bnez       $v0, .LKawaiDrawPart_21
      addiu     $a1, $a1, 0x20
-.LFieldModelAddToRender_25:
+.LKawaiDrawPart_25:
     sll        $v0, $s1, 5
     addu       $v1, $t3, $v0
     addu       $a2, $zero, $zero
     lhu        $s1, 0x2($s5)
     lw         $t2, 0x1C($s5)
-    beqz       $s1, .LFieldModelAddToRender_30
+    beqz       $s1, .LKawaiDrawPart_30
      addu      $t3, $v1, $zero
     addu       $a1, $v1, $zero
-.LFieldModelAddToRender_26:
+.LKawaiDrawPart_26:
     lw         $v1, 0x0($t2)
     nop
     andi       $v0, $v1, 0xFF
@@ -629,18 +631,18 @@ glabel KawaiDrawPart
     swc2       $24, 0x0($t4)
     lw         $v0, 0x0($s6)
     nop
-    blez       $v0, .LFieldModelAddToRender_27
+    blez       $v0, .LKawaiDrawPart_27
      nop
-    j          .LFieldModelAddToRender_28
+    j          .LKawaiDrawPart_28
      nop
     nop
-.LFieldModelAddToRender_27:
+.LKawaiDrawPart_27:
     lw         $v0, 0x0($a1)
     nop
     and        $v0, $v0, $s3
-    j          .LFieldModelAddToRender_29
+    j          .LKawaiDrawPart_29
      sw        $v0, 0x0($a1)
-.LFieldModelAddToRender_28:
+.LKawaiDrawPart_28:
     lw         $t1, 0x4($t1)
     nop
     addu       $t4, $t1, $zero
@@ -676,13 +678,13 @@ glabel KawaiDrawPart
     and        $v0, $v0, $s3
     or         $v0, $v0, $v1
     sw         $v0, 0x0($a0)
-.LFieldModelAddToRender_29:
+.LKawaiDrawPart_29:
     addiu      $a1, $a1, 0x14
     addiu      $a2, $a2, 0x1
     sltu       $v0, $a2, $s1
-    bnez       $v0, .LFieldModelAddToRender_26
+    bnez       $v0, .LKawaiDrawPart_26
      addiu     $t2, $t2, 0x8
-.LFieldModelAddToRender_30:
+.LKawaiDrawPart_30:
     sll        $v0, $s1, 2
     addu       $v0, $v0, $s1
     sll        $v0, $v0, 2
@@ -690,10 +692,10 @@ glabel KawaiDrawPart
     addu       $a2, $zero, $zero
     lhu        $s1, 0x4($s5)
     lw         $t2, 0x20($s5)
-    beqz       $s1, .LFieldModelAddToRender_35
+    beqz       $s1, .LKawaiDrawPart_35
      addu      $t3, $v1, $zero
     addu       $a1, $v1, $zero
-.LFieldModelAddToRender_31:
+.LKawaiDrawPart_31:
     lw         $v1, 0x0($t2)
     addiu      $a2, $a2, 0x1
     andi       $v0, $v1, 0xFF
@@ -723,18 +725,18 @@ glabel KawaiDrawPart
     addiu      $t2, $t2, 0x10
     mfc2       $v0, $24
     nop
-    blez       $v0, .LFieldModelAddToRender_32
+    blez       $v0, .LKawaiDrawPart_32
      nop
-    j          .LFieldModelAddToRender_33
+    j          .LKawaiDrawPart_33
      nop
     nop
-.LFieldModelAddToRender_32:
+.LKawaiDrawPart_32:
     lw         $v0, 0x0($a1)
     nop
     and        $v0, $v0, $s3
-    j          .LFieldModelAddToRender_34
+    j          .LKawaiDrawPart_34
      sw        $v0, 0x0($a1)
-.LFieldModelAddToRender_33:
+.LKawaiDrawPart_33:
     nop
     nop
     avsz3
@@ -754,11 +756,11 @@ glabel KawaiDrawPart
     and        $v0, $t4, $s3
     or         $v0, $v0, $t6
     sw         $v0, 0x0($t5)
-.LFieldModelAddToRender_34:
+.LKawaiDrawPart_34:
     sltu       $v0, $a2, $s1
-    bnez       $v0, .LFieldModelAddToRender_31
+    bnez       $v0, .LKawaiDrawPart_31
      addiu     $a1, $a1, 0x1C
-.LFieldModelAddToRender_35:
+.LKawaiDrawPart_35:
     sll        $v0, $s1, 3
     subu       $v0, $v0, $s1
     sll        $v0, $v0, 2
@@ -766,10 +768,10 @@ glabel KawaiDrawPart
     addu       $a2, $zero, $zero
     lhu        $t3, 0xA($s5)
     lw         $s0, 0x2C($s5)
-    beqz       $t3, .LFieldModelAddToRender_42
+    beqz       $t3, .LKawaiDrawPart_42
      addu      $s4, $v1, $zero
     addu       $a1, $v1, $zero
-.LFieldModelAddToRender_36:
+.LKawaiDrawPart_36:
     lw         $v1, 0x0($s0)
     nop
     andi       $v0, $v1, 0xFF
@@ -802,18 +804,18 @@ glabel KawaiDrawPart
     swc2       $24, 0x0($t4)
     lw         $v0, 0x0($s6)
     nop
-    blez       $v0, .LFieldModelAddToRender_37
+    blez       $v0, .LKawaiDrawPart_37
      nop
-    j          .LFieldModelAddToRender_38
+    j          .LKawaiDrawPart_38
      nop
     nop
-.LFieldModelAddToRender_37:
+.LKawaiDrawPart_37:
     lw         $v0, 0x0($a1)
     nop
     and        $v0, $v0, $s3
-    j          .LFieldModelAddToRender_41
+    j          .LKawaiDrawPart_41
      sw        $v0, 0x0($a1)
-.LFieldModelAddToRender_38:
+.LKawaiDrawPart_38:
     lw         $v1, 0x4($t2)
     lw         $v0, 0x4($t1)
     nop
@@ -822,10 +824,10 @@ glabel KawaiDrawPart
     lw         $a0, 0x4($a3)
     addu       $v1, $v1, $v0
     addu       $v0, $v1, $a0
-    bgez       $v0, .LFieldModelAddToRender_39
+    bgez       $v0, .LKawaiDrawPart_39
      nop
     addiu      $v0, $v0, 0xF
-.LFieldModelAddToRender_39:
+.LKawaiDrawPart_39:
     sra        $v0, $v0, 4
     sll        $v0, $v0, 2
     addu       $v0, $v0, $t9
@@ -843,10 +845,10 @@ glabel KawaiDrawPart
     lw         $a0, 0x4($a3)
     addu       $v1, $v1, $v0
     addu       $v0, $v1, $a0
-    bgez       $v0, .LFieldModelAddToRender_40
+    bgez       $v0, .LKawaiDrawPart_40
      and       $a0, $a1, $s2
     addiu      $v0, $v0, 0xF
-.LFieldModelAddToRender_40:
+.LKawaiDrawPart_40:
     sra        $v0, $v0, 4
     sll        $v0, $v0, 2
     addu       $v0, $v0, $t9
@@ -855,23 +857,23 @@ glabel KawaiDrawPart
     and        $v1, $v1, $s3
     or         $v1, $v1, $a0
     sw         $v1, 0x0($v0)
-.LFieldModelAddToRender_41:
+.LKawaiDrawPart_41:
     addiu      $a1, $a1, 0x18
     addiu      $a2, $a2, 0x1
     sltu       $v0, $a2, $t3
-    bnez       $v0, .LFieldModelAddToRender_36
+    bnez       $v0, .LKawaiDrawPart_36
      addiu     $s0, $s0, 0x8
-.LFieldModelAddToRender_42:
+.LKawaiDrawPart_42:
     sll        $v0, $t3, 1
     addu       $v0, $v0, $t3
     sll        $v0, $v0, 3
     addu       $a1, $s4, $v0
     lhu        $t3, 0xC($s5)
     nop
-    beqz       $t3, .LFieldModelAddToRender_48
+    beqz       $t3, .LKawaiDrawPart_48
      addu      $a2, $zero, $zero
     lw         $s0, 0x30($s5)
-.LFieldModelAddToRender_43:
+.LKawaiDrawPart_43:
     nop
     lw         $v1, 0x0($s0)
     addiu      $a2, $a2, 0x1
@@ -904,14 +906,14 @@ glabel KawaiDrawPart
     sw         $t4, 0x20($a1)
     mfc2       $v0, $24
     nop
-    bgez       $v0, .LFieldModelAddToRender_44
+    bgez       $v0, .LKawaiDrawPart_44
      nop
     lw         $v0, 0x0($a1)
     nop
     and        $v0, $v0, $s3
-    j          .LFieldModelAddToRender_47
+    j          .LKawaiDrawPart_47
      sw        $v0, 0x0($a1)
-.LFieldModelAddToRender_44:
+.LKawaiDrawPart_44:
     lw         $v1, 0x4($t2)
     lw         $v0, 0x4($t1)
     lw         $a0, 0x4($a3)
@@ -919,14 +921,14 @@ glabel KawaiDrawPart
     addu       $v1, $v1, $v0
     addu       $v1, $v1, $a0
     addu       $v0, $v1, $t4
-    blez       $v0, .LFieldModelAddToRender_45
+    blez       $v0, .LKawaiDrawPart_45
      nop
-    j          .LFieldModelAddToRender_46
+    j          .LKawaiDrawPart_46
      nop
     nop
-.LFieldModelAddToRender_45:
+.LKawaiDrawPart_45:
     addiu      $v0, $v0, 0xF
-.LFieldModelAddToRender_46:
+.LKawaiDrawPart_46:
     sra        $v0, $v0, 4
     sll        $v0, $v0, 2
     addu       $t4, $v0, $t9
@@ -940,11 +942,11 @@ glabel KawaiDrawPart
     and        $v1, $t5, $s3
     or         $v1, $v1, $a0
     sw         $v1, 0x0($t4)
-.LFieldModelAddToRender_47:
+.LKawaiDrawPart_47:
     sltu       $v0, $a2, $t3
-    bnez       $v0, .LFieldModelAddToRender_43
+    bnez       $v0, .LKawaiDrawPart_43
      addiu     $a1, $a1, 0x24
-.LFieldModelAddToRender_48:
+.LKawaiDrawPart_48:
     lw         $s7, 0x64($sp)
     lw         $s6, 0x60($sp)
     lw         $s5, 0x5C($sp)
