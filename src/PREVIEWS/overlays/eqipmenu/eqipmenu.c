@@ -181,7 +181,13 @@ MenuRect g_MateriaWindows[] = {
 #else
     {88, 17, 172, 51},
 #endif
+#else
+    {148, 22, 64, 44},
+    {88, 17, 172, 51},
+    {0, 0, 0, 0},
+#endif
 };
+#ifdef MENU_EXCHANGE
 MenuRect g_ExchangeWindows[4] = {
     {0, 5, 300, 24},
     {0, 29, 364, 24},
@@ -195,9 +201,6 @@ s32 g_ExchangeScroll = 0;
 s32 g_ExchangeScrolling = 0;
 s32 g_ExchangePicked = 0;
 s32 g_ExchangeUnused[2] = {0, 0}; // never read
-#else
-    {148, 22, 64, 44}, {88, 17, 172, 51}, {0, 0, 0, 0},
-};
 #endif
 u16 g_MateriaModelAngle[6] = {0, 0, 0, 0, 0, 0};
 s32 g_MateriaModelZ[3] = {1024, 0, 4096};
