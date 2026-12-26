@@ -1245,5 +1245,5 @@ def run(version, manifest, action):
     }
     output.write_text(json.dumps(report, indent=2) + "\n")
     print(
-        f"{version}: {len(results)} matched code ranges, {sum(totals.values())} bytes in {len(totals)} binaries. Partial build only."
+        f"{version}: {len(results)} matched code ranges, {sum(totals.values())} bytes in {len(totals)} binaries"
     )

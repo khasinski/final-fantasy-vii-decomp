@@ -1,8 +1,8 @@
-# Lista płyt do zdobycia — FFVII (PS1)
+# Discs
 
-Stan sprawdzony 2026-12-22 w katalogu `disc/`.
+The PlayStation discs with Final Fantasy VII code, and which of them this repository covers. No disc images are here.
 
-## Mamy już
+## Covered
 
 - [x] Final Fantasy VII (USA) (Interactive Sampler CD)
 - [x] Final Fantasy VII (USA) (Square Soft on PlayStation Previews)
@@ -15,41 +15,25 @@ Stan sprawdzony 2026-12-22 w katalogu `disc/`.
 - [x] Final Fantasy VII (Spain) (Disc 1)
 - [x] Final Fantasy VII (Spain) (Disc 1) (Rev 1)
 
-## 🔴 Priorytet 1 — japońskie dema
+Both Spanish revisions have the same executable. The SHA-1 of `INIT/KERNEL.BIN` tells them apart.
 
-Najciekawsze pod kątem nieużywanego contentu.
+## Not covered
 
-- [ ] Square's Preview (Japan) — SLPS-00401
-- [ ] Square's Preview Extra - FF VII Sample & SIGGRAPH '95 Works (Japan) — SLPM-80048
+The Japanese demos are the most interesting ones, for content that the game does not use:
 
-## 🟠 Priorytet 2 — pełne wersje
+- [ ] Square's Preview (Japan), SLPS-00401
+- [ ] Square's Preview Extra - FF VII Sample & SIGGRAPH '95 Works (Japan), SLPM-80048
 
-Komplet pierwszych płyt wszystkich ośmiu wydań w katalogu. Obie hiszpańskie rewizje mają
-ten sam program startowy. Rozróżniamy je po sumie SHA-1 pliku `INIT/KERNEL.BIN`.
+Discs 2 and 3 of every release:
 
-## 🟡 Priorytet 3 — pozostałe płyty
+- [ ] USA, Japan, International (Japan), Europe, France, Germany, Spain, Spain (Rev 1)
 
-Do kompletnego porównania zawartości.
+Extra material:
 
-- [ ] Final Fantasy VII (USA) — Disc 2, 3
-- [ ] Final Fantasy VII (Japan) — Disc 2, 3
-- [ ] Final Fantasy VII International (Japan) — Disc 2, 3
-- [ ] Final Fantasy VII (Europe) — Disc 2, 3
-- [ ] Final Fantasy VII (France) — Disc 2, 3
-- [ ] Final Fantasy VII (Germany) — Disc 2, 3
-- [ ] Final Fantasy VII (Spain) — Disc 2, 3
-- [ ] Final Fantasy VII (Spain) (Rev 1) — Disc 2, 3
+- [ ] Final Fantasy VII International (Japan) (Disc 4) (Perfect Guide), SLPS-01060
+- [ ] Final Fantasy Extra Collection (Japan), SLPM-80073
 
-## 🟢 Priorytet 4 — materiały dodatkowe
+No archived image of these was found on Redump (December 2026):
 
-- [ ] Final Fantasy VII International (Japan) (Disc 4) (Perfect Guide) — SLPS-01060
-- [ ] Final Fantasy Extra Collection (Japan) — SLPM-80073
-
-## ⚪ Białe kruki
-
-W poprzednim przeglądzie Redump nie znalazłem zarchiwizowanych obrazów tych wydań.
-
-- [ ] Square's Preview (V Jump) — SLPM-80040
-- [ ] Final Fantasy VII (Asia) — SCPS-45007
-- [ ] Final Fantasy VII (Asia) — SCPS-45008
-- [ ] Final Fantasy VII (Asia) — SCPS-45009
+- [ ] Square's Preview (V Jump), SLPM-80040
+- [ ] Final Fantasy VII (Asia), SCPS-45007, SCPS-45008 and SCPS-45009
