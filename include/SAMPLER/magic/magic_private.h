@@ -31,7 +31,7 @@ void BattlePlaySoundCentered(u16 soundId);
 // acts on the shaded faces only; MODEL_CUE_TEXTURED makes it act on the textured
 // ones too. The numbers of triangles read and drawn (two
 // for a quad) are added to *faceCount and *drawnCount unless faceCount is NULL.
-void* BattleModelAddPrims(void* model, u_long** ot, s32 otLen, void* prim, s32 flags, s32 fade, s32 clut,
+void* BattleSceneModelAddPrims(void* model, u_long** ot, s32 otLen, void* prim, s32 flags, s32 fade, s32 clut,
                           s32* faceCount, s32* drawnCount);
 void* BattleModelAddPrimsMoved(MovedModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim);
 // Types 0 to 5 play a sprite animation on the root bone of a model, 6 a burst

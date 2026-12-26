@@ -127,7 +127,7 @@ static void MagicDrawGlow(void) {
     }
     BattleSetBillboardMatrix(&effect->pos, (s16)scale, 0);
     g_BattlePrim =
-        BattleModelAddPrims(g_IyashiGlowModel, g_cDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, 0, 0, NULL, NULL);
+        BattleSceneModelAddPrims(g_IyashiGlowModel, g_cDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, 0, 0, NULL, NULL);
     if (g_BattlePaused == 0) {
         effect->frame++;
     }

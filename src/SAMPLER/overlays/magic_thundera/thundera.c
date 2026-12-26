@@ -91,7 +91,7 @@ static void ThunderaRenderShockwave(void) {
     desc->color = grey;
     desc->tpage = 0x20;
     desc->clut = 0;
-    g_BattlePrim = BattleModelAddPrims2(desc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(desc, g_cDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
         effect->scale += effect->scaleStep;
         effect->scaleStep -= effect->scaleStep >> 2;

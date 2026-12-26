@@ -960,7 +960,7 @@ typedef struct BattleCurrentAction {
     s32 targetSlot;
     s32 targetEnemyTypeIndex;
     s32 targetDefense;
-    s32 tmpDamage;
+    s32 damage;
     s32 hitFlags; // BattleActionFlags; starts as a copy of actionFlags
     s32 reserved;
     s32 damageFlags; // BattleDamageFlags

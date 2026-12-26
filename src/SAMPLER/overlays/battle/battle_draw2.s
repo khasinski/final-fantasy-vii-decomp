@@ -6,7 +6,7 @@
 
 .section .text, "ax"
 
-glabel BattleModelAddPrims2
+glabel BattleModelAddPrims
     sw         $s0, -0x4($sp)
     sw         $s1, -0x8($sp)
     sw         $s2, -0xC($sp)
@@ -21,14 +21,14 @@ glabel BattleModelAddPrims2
     lhu        $s4, 0xE($a0)
     lw         $a0, 0x0($a0)
     andi       $v0, $s0, 0x80
-    bnez       $v0, .LBattleModelAddPrims2_1
+    bnez       $v0, .LBattleSceneModelAddPrims_1
      nop
     addu       $v0, $s2, $zero
     sll        $v0, $v0, 8
     or         $s2, $s2, $v0
     sll        $v0, $v0, 8
     or         $s2, $s2, $v0
-.LBattleModelAddPrims2_1:
+.LBattleSceneModelAddPrims_1:
     sll        $s4, $s4, 16
     addiu      $v0, $zero, 0xE
     sub        $a2, $v0, $a2
@@ -38,19 +38,19 @@ glabel BattleModelAddPrims2
     andi       $v0, $s0, 0x8
     sll        $v0, $v0, 22
     or         $s2, $s2, $v0
-    lui        $at, 0x800B # address of .LBattleModelAddPrims2_10
+    lui        $at, 0x800B # address of .LBattleSceneModelAddPrims_10
     ori        $at, $at, 0x9524
     andi       $v0, $s0, 0x40
-    bnez       $v0, .LBattleModelAddPrims2_2
+    bnez       $v0, .LBattleSceneModelAddPrims_2
      nop
     lh         $v0, 0x2($a0)
     nop
     andi       $v0, $v0, 0x1F
     add        $s3, $v0, $s3
-.LBattleModelAddPrims2_2:
+.LBattleSceneModelAddPrims_2:
     lh         $t8, 0x0($a0)
     addiu      $a0, $a0, 0x4
-    beqz       $t8, .LBattleModelAddPrims2_11
+    beqz       $t8, .LBattleSceneModelAddPrims_11
      addiu     $t8, $t8, -0x1
     lh         $t4, 0x0($a0)
     lh         $t5, 0x2($a0)
@@ -58,7 +58,7 @@ glabel BattleModelAddPrims2
     addu       $t4, $s5, $t4
     addu       $t5, $s5, $t5
     addu       $t6, $s5, $t6
-.LBattleModelAddPrims2_3:
+.LBattleSceneModelAddPrims_3:
     lwc2       $0, 0x0($t4)
     lwc2       $1, 0x4($t4)
     lwc2       $2, 0x0($t5)
@@ -77,20 +77,20 @@ glabel BattleModelAddPrims2
     nclip
     lui        $v1, 0x6
     and        $v0, $v0, $v1
-    bnez       $v0, .LBattleModelAddPrims2_10
+    bnez       $v0, .LBattleSceneModelAddPrims_10
      nop
     andi       $v0, $s0, 0x20
-    bnez       $v0, .LBattleModelAddPrims2_4
+    bnez       $v0, .LBattleSceneModelAddPrims_4
      nop
     mfc2       $v0, $24
     nop
-    blez       $v0, .LBattleModelAddPrims2_10
+    blez       $v0, .LBattleSceneModelAddPrims_10
      nop
-.LBattleModelAddPrims2_4:
+.LBattleSceneModelAddPrims_4:
     mfc2       $t0, $12
     mfc2       $t1, $13
     mfc2       $t2, $14
-    jal        BattleIsTriangleVisible2
+    jal        BattleIsTriangleVisible
      nop
     sw         $t0, 0x8($a3)
     sw         $t1, 0x10($a3)
@@ -122,19 +122,19 @@ glabel BattleModelAddPrims2
     sh         $t2, 0x1C($a3)
     lh         $t0, -0xA($a0)
     andi       $v0, $s0, 0x40
-    beqz       $v0, .LBattleModelAddPrims2_5
+    beqz       $v0, .LBattleSceneModelAddPrims_5
      nop
     srl        $v0, $t0, 8
     andi       $v0, $v0, 0x1F
     add        $v0, $v0, $s3
     sh         $v0, 0x16($a3)
-    j          .LBattleModelAddPrims2_6
+    j          .LBattleSceneModelAddPrims_6
      nop
-.LBattleModelAddPrims2_5:
+.LBattleSceneModelAddPrims_5:
     sh         $s3, 0x16($a3)
-.LBattleModelAddPrims2_6:
+.LBattleSceneModelAddPrims_6:
     andi       $v0, $s0, 0x80
-    beqz       $v0, .LBattleModelAddPrims2_7
+    beqz       $v0, .LBattleSceneModelAddPrims_7
      nop
     lui        $v0, 0xFF00
     and        $v0, $s2, $v0
@@ -147,7 +147,7 @@ glabel BattleModelAddPrims2
     sll        $v1, $v1, 8
     or         $v0, $v0, $v1
     andi       $v1, $s2, 0xFFFF
-    beqz       $v1, .LBattleModelAddPrims2_8
+    beqz       $v1, .LBattleSceneModelAddPrims_8
      nop
     mtc2       $v1, $8
     mtc2       $v0, $6
@@ -156,24 +156,24 @@ glabel BattleModelAddPrims2
     dpcs
     nop
     nop
-    j          .LBattleModelAddPrims2_9
+    j          .LBattleSceneModelAddPrims_9
      swc2      $22, 0x4($a3)
-.LBattleModelAddPrims2_7:
+.LBattleSceneModelAddPrims_7:
     lui        $v0, 0x2400
     or         $v0, $v0, $s2
-.LBattleModelAddPrims2_8:
+.LBattleSceneModelAddPrims_8:
     sw         $v0, 0x4($a3)
-.LBattleModelAddPrims2_9:
+.LBattleSceneModelAddPrims_9:
     addiu      $a3, $a3, 0x20
-.LBattleModelAddPrims2_10:
-    bnez       $t8, .LBattleModelAddPrims2_3
+.LBattleSceneModelAddPrims_10:
+    bnez       $t8, .LBattleSceneModelAddPrims_3
      addi      $t8, $t8, -0x1
-.LBattleModelAddPrims2_11:
-    lui        $at, 0x800B # address of .LBattleModelAddPrims2_19
+.LBattleSceneModelAddPrims_11:
+    lui        $at, 0x800B # address of .LBattleSceneModelAddPrims_19
     ori        $at, $at, 0x9714
     lw         $t8, 0x0($a0)
     addiu      $a0, $a0, 0x4
-    beqz       $t8, .LBattleModelAddPrims2_20
+    beqz       $t8, .LBattleSceneModelAddPrims_20
      addiu     $t8, $t8, -0x1
     lh         $t4, 0x0($a0)
     lh         $t5, 0x2($a0)
@@ -181,7 +181,7 @@ glabel BattleModelAddPrims2
     addu       $t4, $s5, $t4
     addu       $t5, $s5, $t5
     addu       $t6, $s5, $t6
-.LBattleModelAddPrims2_12:
+.LBattleSceneModelAddPrims_12:
     lwc2       $0, 0x0($t4)
     lwc2       $1, 0x4($t4)
     lwc2       $2, 0x0($t5)
@@ -200,16 +200,16 @@ glabel BattleModelAddPrims2
     nclip
     lui        $v1, 0x6
     and        $v0, $v0, $v1
-    bnez       $v0, .LBattleModelAddPrims2_19
+    bnez       $v0, .LBattleSceneModelAddPrims_19
      nop
     andi       $v0, $s0, 0x20
-    bnez       $v0, .LBattleModelAddPrims2_13
+    bnez       $v0, .LBattleSceneModelAddPrims_13
      nop
     mfc2       $v0, $24
     nop
-    blez       $v0, .LBattleModelAddPrims2_19
+    blez       $v0, .LBattleSceneModelAddPrims_19
      nop
-.LBattleModelAddPrims2_13:
+.LBattleSceneModelAddPrims_13:
     lh         $t7, -0xE($a0)
     mfc2       $t0, $12
     addu       $t7, $s5, $t7
@@ -219,7 +219,7 @@ glabel BattleModelAddPrims2
     mfc2       $t2, $14
     rtps
     mfc2       $t3, $14
-    jal        BattleIsQuadVisible2
+    jal        BattleIsQuadVisible
      nop
     sw         $t0, 0x8($a3)
     sw         $t1, 0x10($a3)
@@ -255,19 +255,19 @@ glabel BattleModelAddPrims2
     sh         $t3, 0x24($a3)
     lh         $t0, -0x2($a0)
     andi       $v0, $s0, 0x40
-    beqz       $v0, .LBattleModelAddPrims2_14
+    beqz       $v0, .LBattleSceneModelAddPrims_14
      nop
     srl        $v0, $t0, 8
     andi       $v0, $v0, 0x1F
     add        $v0, $v0, $s3
     sh         $v0, 0x16($a3)
-    j          .LBattleModelAddPrims2_15
+    j          .LBattleSceneModelAddPrims_15
      nop
-.LBattleModelAddPrims2_14:
+.LBattleSceneModelAddPrims_14:
     sh         $s3, 0x16($a3)
-.LBattleModelAddPrims2_15:
+.LBattleSceneModelAddPrims_15:
     andi       $v0, $s0, 0x80
-    beqz       $v0, .LBattleModelAddPrims2_16
+    beqz       $v0, .LBattleSceneModelAddPrims_16
      nop
     lui        $v0, 0xFF00
     and        $v0, $s2, $v0
@@ -280,7 +280,7 @@ glabel BattleModelAddPrims2
     sll        $v1, $v1, 8
     or         $v0, $v0, $v1
     andi       $v1, $s2, 0xFFFF
-    beqz       $v1, .LBattleModelAddPrims2_17
+    beqz       $v1, .LBattleSceneModelAddPrims_17
      nop
     mtc2       $v1, $8
     mtc2       $v0, $6
@@ -289,19 +289,19 @@ glabel BattleModelAddPrims2
     dpcs
     nop
     nop
-    j          .LBattleModelAddPrims2_18
+    j          .LBattleSceneModelAddPrims_18
      swc2      $22, 0x4($a3)
-.LBattleModelAddPrims2_16:
+.LBattleSceneModelAddPrims_16:
     lui        $v0, 0x2C00
     or         $v0, $v0, $s2
-.LBattleModelAddPrims2_17:
+.LBattleSceneModelAddPrims_17:
     sw         $v0, 0x4($a3)
-.LBattleModelAddPrims2_18:
+.LBattleSceneModelAddPrims_18:
     addiu      $a3, $a3, 0x28
-.LBattleModelAddPrims2_19:
-    bnez       $t8, .LBattleModelAddPrims2_12
+.LBattleSceneModelAddPrims_19:
+    bnez       $t8, .LBattleSceneModelAddPrims_12
      addi      $t8, $t8, -0x1
-.LBattleModelAddPrims2_20:
+.LBattleSceneModelAddPrims_20:
     lw         $ra, -0x1C($sp)
     lw         $s5, -0x18($sp)
     lw         $s4, -0x14($sp)
@@ -311,110 +311,110 @@ glabel BattleModelAddPrims2
     lw         $s0, -0x4($sp)
     jr         $ra
      addu      $v0, $a3, $zero
-endlabel BattleModelAddPrims2
+endlabel BattleModelAddPrims
 
-glabel BattleIsTriangleVisible2
+glabel BattleIsTriangleVisible
     sll        $v0, $t0, 16
-    bltz       $v0, .LBattleIsTriangleVisible2_1
+    bltz       $v0, .LBattleSceneIsTriangleVisible_1
      lui       $v1, 0x140
     slt        $v0, $v0, $v1
-    bnez       $v0, .LBattleIsTriangleVisible2_2
+    bnez       $v0, .LBattleSceneIsTriangleVisible_2
      sll       $v0, $t1, 16
     slt        $v0, $v0, $v1
-    bnez       $v0, .LBattleIsTriangleVisible2_2
+    bnez       $v0, .LBattleSceneIsTriangleVisible_2
      sll       $v0, $t2, 16
     slt        $v0, $v0, $v1
-    bnez       $v0, .LBattleIsTriangleVisible2_2
+    bnez       $v0, .LBattleSceneIsTriangleVisible_2
      nop
     jr         $at
      nop
-.LBattleIsTriangleVisible2_1:
+.LBattleSceneIsTriangleVisible_1:
     sll        $v0, $t1, 16
-    bgez       $v0, .LBattleIsTriangleVisible2_2
+    bgez       $v0, .LBattleSceneIsTriangleVisible_2
      sll       $v0, $t2, 16
-    bgez       $v0, .LBattleIsTriangleVisible2_2
+    bgez       $v0, .LBattleSceneIsTriangleVisible_2
      nop
     jr         $at
      nop
-.LBattleIsTriangleVisible2_2:
-    bltz       $t0, .LBattleIsTriangleVisible2_3
+.LBattleSceneIsTriangleVisible_2:
+    bltz       $t0, .LBattleSceneIsTriangleVisible_3
      lui       $v1, 0xA6
     slt        $v0, $t0, $v1
-    bnez       $v0, .LBattleIsTriangleVisible2_4
+    bnez       $v0, .LBattleSceneIsTriangleVisible_4
      slt       $v0, $t1, $v1
-    bnez       $v0, .LBattleIsTriangleVisible2_4
+    bnez       $v0, .LBattleSceneIsTriangleVisible_4
      slt       $v0, $t2, $v1
-    bnez       $v0, .LBattleIsTriangleVisible2_4
+    bnez       $v0, .LBattleSceneIsTriangleVisible_4
      nop
     jr         $at
      nop
-.LBattleIsTriangleVisible2_3:
-    bgez       $t1, .LBattleIsTriangleVisible2_4
+.LBattleSceneIsTriangleVisible_3:
+    bgez       $t1, .LBattleSceneIsTriangleVisible_4
      nop
-    bgez       $t2, .LBattleIsTriangleVisible2_4
+    bgez       $t2, .LBattleSceneIsTriangleVisible_4
      nop
     jr         $at
      nop
-.LBattleIsTriangleVisible2_4:
+.LBattleSceneIsTriangleVisible_4:
     jr         $ra
      nop
-endlabel BattleIsTriangleVisible2
+endlabel BattleIsTriangleVisible
 
-glabel BattleIsQuadVisible2
+glabel BattleIsQuadVisible
     sll        $v0, $t0, 16
-    bltz       $v0, .LBattleIsQuadVisible2_1
+    bltz       $v0, .LBattleSceneIsQuadVisible_1
      lui       $v1, 0x140
     slt        $v0, $v0, $v1
-    bnez       $v0, .LBattleIsQuadVisible2_2
+    bnez       $v0, .LBattleSceneIsQuadVisible_2
      sll       $v0, $t1, 16
     slt        $v0, $v0, $v1
-    bnez       $v0, .LBattleIsQuadVisible2_2
+    bnez       $v0, .LBattleSceneIsQuadVisible_2
      sll       $v0, $t2, 16
     slt        $v0, $v0, $v1
-    bnez       $v0, .LBattleIsQuadVisible2_2
+    bnez       $v0, .LBattleSceneIsQuadVisible_2
      sll       $v0, $t3, 16
     slt        $v0, $v0, $v1
-    bnez       $v0, .LBattleIsQuadVisible2_2
+    bnez       $v0, .LBattleSceneIsQuadVisible_2
      nop
     jr         $at
      nop
-.LBattleIsQuadVisible2_1:
+.LBattleSceneIsQuadVisible_1:
     sll        $v0, $t1, 16
-    bgez       $v0, .LBattleIsQuadVisible2_2
+    bgez       $v0, .LBattleSceneIsQuadVisible_2
      sll       $v0, $t2, 16
-    bgez       $v0, .LBattleIsQuadVisible2_2
+    bgez       $v0, .LBattleSceneIsQuadVisible_2
      sll       $v0, $t3, 16
-    bgez       $v0, .LBattleIsQuadVisible2_2
+    bgez       $v0, .LBattleSceneIsQuadVisible_2
      nop
     jr         $at
      nop
-.LBattleIsQuadVisible2_2:
-    bltz       $t0, .LBattleIsQuadVisible2_3
+.LBattleSceneIsQuadVisible_2:
+    bltz       $t0, .LBattleSceneIsQuadVisible_3
      lui       $v1, 0xA6
     slt        $v0, $t0, $v1
-    bnez       $v0, .LBattleIsQuadVisible2_4
+    bnez       $v0, .LBattleSceneIsQuadVisible_4
      slt       $v0, $t1, $v1
-    bnez       $v0, .LBattleIsQuadVisible2_4
+    bnez       $v0, .LBattleSceneIsQuadVisible_4
      slt       $v0, $t2, $v1
-    bnez       $v0, .LBattleIsQuadVisible2_4
+    bnez       $v0, .LBattleSceneIsQuadVisible_4
      slt       $v0, $t3, $v1
-    bnez       $v0, .LBattleIsQuadVisible2_4
+    bnez       $v0, .LBattleSceneIsQuadVisible_4
      nop
     jr         $at
      nop
-.LBattleIsQuadVisible2_3:
-    bgez       $t1, .LBattleIsQuadVisible2_4
+.LBattleSceneIsQuadVisible_3:
+    bgez       $t1, .LBattleSceneIsQuadVisible_4
      nop
-    bgez       $t2, .LBattleIsQuadVisible2_4
+    bgez       $t2, .LBattleSceneIsQuadVisible_4
      nop
-    bgez       $t3, .LBattleIsQuadVisible2_4
+    bgez       $t3, .LBattleSceneIsQuadVisible_4
      nop
     jr         $at
      nop
-.LBattleIsQuadVisible2_4:
+.LBattleSceneIsQuadVisible_4:
     jr         $ra
      nop
-endlabel BattleIsQuadVisible2
+endlabel BattleIsQuadVisible
 
 glabel BattleModelAddPrimsMoved
     sw         $s0, -0x4($sp)
@@ -499,7 +499,7 @@ glabel BattleModelAddPrimsMoved
     mfc2       $t0, $12
     mfc2       $t1, $13
     mfc2       $t2, $14
-    jal        BattleIsTriangleVisible3
+    jal        BattleMovedIsTriangleVisible
      nop
     sw         $t0, 0x8($a3)
     sw         $t1, 0x10($a3)
@@ -599,7 +599,7 @@ glabel BattleModelAddPrimsMoved
     mfc2       $t2, $14
     rtps
     mfc2       $t3, $14
-    jal        BattleIsQuadVisible3
+    jal        BattleMovedIsQuadVisible
      nop
     sw         $t0, 0x8($a3)
     sw         $t1, 0x10($a3)
@@ -654,105 +654,105 @@ glabel BattleModelAddPrimsMoved
      addu      $v0, $a3, $zero
 endlabel BattleModelAddPrimsMoved
 
-glabel BattleIsTriangleVisible3
+glabel BattleMovedIsTriangleVisible
     sll        $v0, $t0, 16
-    bltz       $v0, .LBattleIsTriangleVisible3_1
+    bltz       $v0, .LBattleMovedIsTriangleVisible_1
      lui       $v1, 0x140
     slt        $v0, $v0, $v1
-    bnez       $v0, .LBattleIsTriangleVisible3_2
+    bnez       $v0, .LBattleMovedIsTriangleVisible_2
      sll       $v0, $t1, 16
     slt        $v0, $v0, $v1
-    bnez       $v0, .LBattleIsTriangleVisible3_2
+    bnez       $v0, .LBattleMovedIsTriangleVisible_2
      sll       $v0, $t2, 16
     slt        $v0, $v0, $v1
-    bnez       $v0, .LBattleIsTriangleVisible3_2
+    bnez       $v0, .LBattleMovedIsTriangleVisible_2
      nop
     jr         $at
      nop
-.LBattleIsTriangleVisible3_1:
+.LBattleMovedIsTriangleVisible_1:
     sll        $v0, $t1, 16
-    bgez       $v0, .LBattleIsTriangleVisible3_2
+    bgez       $v0, .LBattleMovedIsTriangleVisible_2
      sll       $v0, $t2, 16
-    bgez       $v0, .LBattleIsTriangleVisible3_2
+    bgez       $v0, .LBattleMovedIsTriangleVisible_2
      nop
     jr         $at
      nop
-.LBattleIsTriangleVisible3_2:
-    bltz       $t0, .LBattleIsTriangleVisible3_3
+.LBattleMovedIsTriangleVisible_2:
+    bltz       $t0, .LBattleMovedIsTriangleVisible_3
      lui       $v1, 0xA6
     slt        $v0, $t0, $v1
-    bnez       $v0, .LBattleIsTriangleVisible3_4
+    bnez       $v0, .LBattleMovedIsTriangleVisible_4
      slt       $v0, $t1, $v1
-    bnez       $v0, .LBattleIsTriangleVisible3_4
+    bnez       $v0, .LBattleMovedIsTriangleVisible_4
      slt       $v0, $t2, $v1
-    bnez       $v0, .LBattleIsTriangleVisible3_4
+    bnez       $v0, .LBattleMovedIsTriangleVisible_4
      nop
     jr         $at
      nop
-.LBattleIsTriangleVisible3_3:
-    bgez       $t1, .LBattleIsTriangleVisible3_4
+.LBattleMovedIsTriangleVisible_3:
+    bgez       $t1, .LBattleMovedIsTriangleVisible_4
      nop
-    bgez       $t2, .LBattleIsTriangleVisible3_4
+    bgez       $t2, .LBattleMovedIsTriangleVisible_4
      nop
     jr         $at
      nop
-.LBattleIsTriangleVisible3_4:
+.LBattleMovedIsTriangleVisible_4:
     jr         $ra
      nop
-endlabel BattleIsTriangleVisible3
+endlabel BattleMovedIsTriangleVisible
 
-glabel BattleIsQuadVisible3
+glabel BattleMovedIsQuadVisible
     sll        $v0, $t0, 16
-    bltz       $v0, .LBattleIsQuadVisible3_1
+    bltz       $v0, .LBattleMovedIsQuadVisible_1
      lui       $v1, 0x140
     slt        $v0, $v0, $v1
-    bnez       $v0, .LBattleIsQuadVisible3_2
+    bnez       $v0, .LBattleMovedIsQuadVisible_2
      sll       $v0, $t1, 16
     slt        $v0, $v0, $v1
-    bnez       $v0, .LBattleIsQuadVisible3_2
+    bnez       $v0, .LBattleMovedIsQuadVisible_2
      sll       $v0, $t2, 16
     slt        $v0, $v0, $v1
-    bnez       $v0, .LBattleIsQuadVisible3_2
+    bnez       $v0, .LBattleMovedIsQuadVisible_2
      sll       $v0, $t3, 16
     slt        $v0, $v0, $v1
-    bnez       $v0, .LBattleIsQuadVisible3_2
+    bnez       $v0, .LBattleMovedIsQuadVisible_2
      nop
     jr         $at
      nop
-.LBattleIsQuadVisible3_1:
+.LBattleMovedIsQuadVisible_1:
     sll        $v0, $t1, 16
-    bgez       $v0, .LBattleIsQuadVisible3_2
+    bgez       $v0, .LBattleMovedIsQuadVisible_2
      sll       $v0, $t2, 16
-    bgez       $v0, .LBattleIsQuadVisible3_2
+    bgez       $v0, .LBattleMovedIsQuadVisible_2
      sll       $v0, $t3, 16
-    bgez       $v0, .LBattleIsQuadVisible3_2
+    bgez       $v0, .LBattleMovedIsQuadVisible_2
      nop
     jr         $at
      nop
-.LBattleIsQuadVisible3_2:
-    bltz       $t0, .LBattleIsQuadVisible3_3
+.LBattleMovedIsQuadVisible_2:
+    bltz       $t0, .LBattleMovedIsQuadVisible_3
      lui       $v1, 0xA6
     slt        $v0, $t0, $v1
-    bnez       $v0, .LBattleIsQuadVisible3_4
+    bnez       $v0, .LBattleMovedIsQuadVisible_4
      slt       $v0, $t1, $v1
-    bnez       $v0, .LBattleIsQuadVisible3_4
+    bnez       $v0, .LBattleMovedIsQuadVisible_4
      slt       $v0, $t2, $v1
-    bnez       $v0, .LBattleIsQuadVisible3_4
+    bnez       $v0, .LBattleMovedIsQuadVisible_4
      slt       $v0, $t3, $v1
-    bnez       $v0, .LBattleIsQuadVisible3_4
+    bnez       $v0, .LBattleMovedIsQuadVisible_4
      nop
     jr         $at
      nop
-.LBattleIsQuadVisible3_3:
-    bgez       $t1, .LBattleIsQuadVisible3_4
+.LBattleMovedIsQuadVisible_3:
+    bgez       $t1, .LBattleMovedIsQuadVisible_4
      nop
-    bgez       $t2, .LBattleIsQuadVisible3_4
+    bgez       $t2, .LBattleMovedIsQuadVisible_4
      nop
-    bgez       $t3, .LBattleIsQuadVisible3_4
+    bgez       $t3, .LBattleMovedIsQuadVisible_4
      nop
     jr         $at
      nop
-.LBattleIsQuadVisible3_4:
+.LBattleMovedIsQuadVisible_4:
     jr         $ra
      nop
-endlabel BattleIsQuadVisible3
+endlabel BattleMovedIsQuadVisible

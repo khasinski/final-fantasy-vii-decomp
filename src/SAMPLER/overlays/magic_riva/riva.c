@@ -3596,13 +3596,13 @@ static void MagicDrawSphere(void) {
         CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
-        g_BattlePrim = BattleModelAddPrims2(&g_MagicSphere, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = BattleModelAddPrims(&g_MagicSphere, g_cDb->ot, 12, g_BattlePrim);
         RotMatrixYXZ(&g_MagicSphereRotation2, &matrix);
         scale.vx = scale.vy = scale.vz = effect->frame * 0x88 + 0x800;
         ScaleMatrix(&matrix, &scale);
         CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
         SetRotMatrix(&matrix);
-        g_BattlePrim = BattleModelAddPrims2(&g_MagicSphere, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = BattleModelAddPrims(&g_MagicSphere, g_cDb->ot, 12, g_BattlePrim);
     } else {
         if (g_BattlePaused == 0) {
             for (i = 0; i < s_MagicFaceCount; i++) {
@@ -3751,7 +3751,7 @@ static void MagicDrawSea(void) {
     if (effect->frame - PULSE_FRONT_FRAMES < 0) {
         g_MagicSea.flags = 0;
         g_MagicSea.color = 128;
-        g_BattlePrim = BattleModelAddPrims2(&g_MagicSea, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = BattleModelAddPrims(&g_MagicSea, g_cDb->ot, 12, g_BattlePrim);
     } else {
         if (effect->frame - PULSE_LIFETIME < 0) {
             g_MagicSea.flags = 0;
@@ -3760,7 +3760,7 @@ static void MagicDrawSea(void) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        g_BattlePrim = BattleModelAddPrims2(&g_MagicSea, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
+        g_BattlePrim = BattleModelAddPrims(&g_MagicSea, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
     }
     if (g_BattlePaused == 0) {
         effect->frame++;
@@ -3787,7 +3787,7 @@ static void MagicDrawWave(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_BattlePrim = BattleModelAddPrims2(&g_MagicWave, &g_cDb->ot[0x40], 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicWave, &g_cDb->ot[0x40], 12, g_BattlePrim);
     RotMatrixYXZ(&g_MagicWaveRotation2, &local);
     local.t[0] = 0;
     local.t[1] = 0;
@@ -3797,7 +3797,8 @@ static void MagicDrawWave(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     g_BattlePrim =
-        BattleModelAddPrims(g_RivaUnusedWaveModel, g_cDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, 0, 0, NULL, NULL);
+        BattleSceneModelAddPrims(g_RivaUnusedWaveModel, g_cDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, 0, 0, NULL,
+                                 NULL);
     if (g_BattlePaused == 0) {
         g_MagicWaveRotation1.vx += 0x40;
         effect->pos.vz += effect->velocity.vz;
@@ -3862,7 +3863,7 @@ static void MagicDrawTidalWave(void) {
     }
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_BattlePrim = BattleModelAddPrims2(&g_MagicTidalWave, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicTidalWave, g_cDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
         effect->pos.vz += effect->velocity.vz;
         effect->frame++;

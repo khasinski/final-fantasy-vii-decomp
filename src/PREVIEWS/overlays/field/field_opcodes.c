@@ -566,18 +566,18 @@ static void DebugPrintOpcode(const char* name, s32 numParams) {
     }
 }
 
-void FieldDebugPrintValue(const char* str, s32 val, s32 digits) {
+void FieldDebugPrintValue(const char* str, s32 value, s32 digits) {
     if (!(g_DebugActorFlags & DEBUG_TRACED_ONLY) || g_DebugActorTraced[g_CurrentEntity]) {
         FieldDebugStringCopy(g_DebugText, str);
         switch (digits) {
         case 1:
-            FieldDebugStringHex1(val, g_DebugMessageBuffer);
+            FieldDebugStringHex1(value, g_DebugMessageBuffer);
             break;
         case 2:
-            FieldDebugStringHex2(val, g_DebugMessageBuffer);
+            FieldDebugStringHex2(value, g_DebugMessageBuffer);
             break;
         case 4:
-            FieldDebugStringHex4(val, g_DebugMessageBuffer);
+            FieldDebugStringHex4(value, g_DebugMessageBuffer);
             break;
         default:
             FieldDebugStringCopy(g_DebugMessageBuffer, "");

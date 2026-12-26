@@ -485,7 +485,7 @@ u8 FieldEventRequestRun(s16 entityId, s16 priority, s16 scriptId);
 
 // field_opcodes.c
 void DebugUpdateActor(s16 pageId, s16 entityId);
-void FieldDebugPrintValue(const char* str, s32 val, s32 digits);
+void FieldDebugPrintValue(const char* str, s32 value, s32 digits);
 void FieldEventClearAkaoStruct(void);
 
 // field_dialog.c
@@ -518,10 +518,10 @@ s32 SetDebugStrRowColor(s16 pageId, s16 row, u8 color);
 void FieldDebugPageSetColor(s16 pageId, u8 r, u8 g, u8 b);
 void FieldDebugStringCopy(char* dst, const char* src);
 void FieldDebugStringConcat(char* dest, const char* src);
-void FieldDebugStringHex1(s32 val, char* msgOut);
-void FieldDebugStringHex2(s32 val, char* msgOut);
-void FieldDebugStringHex4(s32 val, char* msgOut);
-void FieldDebugIntToString(s32 val, char* msgOut);
+void FieldDebugStringHex1(s32 value, char* msgOut);
+void FieldDebugStringHex2(s32 value, char* msgOut);
+void FieldDebugStringHex4(s32 value, char* msgOut);
+void FieldDebugIntToString(s32 value, char* msgOut);
 
 typedef struct {
     s16 x;

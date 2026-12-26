@@ -516,27 +516,27 @@ void FieldDebugStringPartCopy(char* dst, char* src, s32 len) {
     }
 }
 
-void FieldDebugStringHex1(s32 val, char* msgOut) {
+void FieldDebugStringHex1(s32 value, char* msgOut) {
     msgOut[1] = '\0';
-    msgOut[0] = g_FieldDebugDigits[val & 0xF];
+    msgOut[0] = g_FieldDebugDigits[value & 0xF];
 }
 
-void FieldDebugStringHex2(s32 val, char* msgOut) {
+void FieldDebugStringHex2(s32 value, char* msgOut) {
     msgOut[2] = '\0';
-    msgOut[0] = g_FieldDebugDigits[(val & 0xF0) >> 4];
-    msgOut[1] = g_FieldDebugDigits[val & 0xF];
+    msgOut[0] = g_FieldDebugDigits[(value & 0xF0) >> 4];
+    msgOut[1] = g_FieldDebugDigits[value & 0xF];
 }
 
-void FieldDebugStringHex4(s32 val, char* msgOut) {
+void FieldDebugStringHex4(s32 value, char* msgOut) {
     msgOut[4] = '\0';
-    msgOut[0] = g_FieldDebugDigits[(val & 0xF000) >> 12];
-    msgOut[1] = g_FieldDebugDigits[(val & 0xF00) >> 8];
-    msgOut[2] = g_FieldDebugDigits[(val & 0xF0) >> 4];
-    msgOut[3] = g_FieldDebugDigits[val & 0xF];
+    msgOut[0] = g_FieldDebugDigits[(value & 0xF000) >> 12];
+    msgOut[1] = g_FieldDebugDigits[(value & 0xF00) >> 8];
+    msgOut[2] = g_FieldDebugDigits[(value & 0xF0) >> 4];
+    msgOut[3] = g_FieldDebugDigits[value & 0xF];
 }
 
 // Decimal, up to five digits, without leading zeroes.
-void FieldDebugIntToString(s32 val, char* msgOut) {
+void FieldDebugIntToString(s32 value, char* msgOut) {
     s32 started;
     s32 len;
     s32 div;
@@ -546,13 +546,13 @@ void FieldDebugIntToString(s32 val, char* msgOut) {
     div = 10000;
     len = 0;
     for (; div > 1; div /= 10) {
-        digit = val / div;
+        digit = value / div;
         if (started || digit) {
             started = 1;
             msgOut[len++] = g_FieldDebugDigits[digit];
         }
-        val -= digit * div;
+        value -= digit * div;
     }
-    msgOut[len] = g_FieldDebugDigits[val];
+    msgOut[len] = g_FieldDebugDigits[value];
     msgOut[len + 1] = '\0';
 }

@@ -44,7 +44,7 @@
 
 // 16.16 fixed point volume
 typedef union {
-    s32 val;
+    s32 value;
     struct {
         s16 lo;
         s16 hi;

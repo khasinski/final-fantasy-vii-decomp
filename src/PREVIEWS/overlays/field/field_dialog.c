@@ -57,7 +57,7 @@ s16 g_WindowBufferPos[NUM_WINDOWS];
 
 #ifndef NO_EVENT_DEBUGGER
 #ifdef WORLD_DIALOG
-void FieldDebugPrintValue(const char* str, s32 val, s32 digits) {}
+void FieldDebugPrintValue(const char* str, s32 value, s32 digits) {}
 #else
 void FieldDialogStub(void) {}
 

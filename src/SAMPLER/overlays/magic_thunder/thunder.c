@@ -90,7 +90,7 @@ static void ThunderRenderModel(void) {
     CompMatrix(&g_BattleWorldView.m, &g_ThunderModelMatrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_BattlePrim = BattleModelAddPrims2(&g_ThunderModelDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_ThunderModelDesc, g_cDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
         effect->frame++;
         effect->scale += effect->scaleStep;

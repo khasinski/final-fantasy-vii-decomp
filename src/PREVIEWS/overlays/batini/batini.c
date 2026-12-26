@@ -212,7 +212,7 @@ static void BattleInitATBTimers(void) {
     s32 timer[NUM_BATTLE_ACTOR];
     s32 presentMask;
     s32 max;
-    s32 val;
+    s32 time;
     s32 t;
     s32 i;
 
@@ -220,14 +220,14 @@ static void BattleInitATBTimers(void) {
     max = 0;
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         g_BattleWork.turn[i].atbGauge = 0;
-        val = 0;
+        time = 0;
         if ((presentMask >> i) & 1) {
-            val = BattleGetRndU16() >> 1;
-            if (max < val) {
-                max = val;
+            time = BattleGetRndU16() >> 1;
+            if (max < time) {
+                max = time;
             }
         }
-        timer[i] = val;
+        timer[i] = time;
     }
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((presentMask >> i) & 1) {

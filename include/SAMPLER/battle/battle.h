@@ -351,7 +351,7 @@ typedef struct {
     u_long* otScreen[1];   // fades and bands over everything
 } DB;
 
-// Flag word at offset 4, as BattleModelAddPrims2 tests it. Each mirror bit negates
+// Flag word at offset 4, as BattleModelAddPrims tests it. Each mirror bit negates
 // one rotation column, reversing polygon winding, so the cull test XORs their
 // parity back out. Readings agree with Akari's q-gears_reverse
 // (ffvii/DISC/BATTLE/BATTLE.X_model.cpp, "funcd29d4").
@@ -360,14 +360,14 @@ enum ModelRenderFlags {
     MODEL_MIRROR_Y = 0x2,           // negates R12/R22/R32
     MODEL_MIRROR_Z = 0x4,           // negates R13/R23/R33
     MODEL_SEMI_TRANS = 0x8,         // sets bit 1 of the GPU command byte
-    MODEL_CUE_TEXTURED = 0x10,      // only BattleModelAddPrims: the depth cue acts on textured faces too
+    MODEL_CUE_TEXTURED = 0x10,      // only BattleSceneModelAddPrims: the depth cue acts on textured faces too
     MODEL_NO_CULL = 0x20,           // skips nclip; both faces emitted
     MODEL_PRIM_TPAGE = 0x40,        // tpage from primitive byte 7, not tpage
     MODEL_DEPTH_CUE = 0x80,         // offset 0xA feeds GTE IR0; see below
     MODEL_PRIM_PACKET_BITS = 0x100, // primitive byte 7 << 18 ORed into colour
 };
 
-// Model descriptor read by BattleModelAddPrims2. Field readings agree with Akari's
+// Model descriptor read by BattleModelAddPrims. Field readings agree with Akari's
 // q-gears_reverse (ffvii/DISC/BATTLE/BATTLE.X_model.cpp, "funcd29d4").
 typedef struct {
     s32* model;
@@ -455,7 +455,7 @@ extern BattleModel g_BattleModels[NUM_BATTLE_ACTOR];
 s32 BattleEffectRegister(void (*callback)(void));
 void BattleSetLoadTimToVram(u_long* addr, s32 pageStep, s16 clutX, s16 clutY);
 
-void* BattleModelAddPrims2(ModelRenderDesc*, u_long**, int, void*);
+void* BattleModelAddPrims(ModelRenderDesc*, u_long**, int, void*);
 // Build the model matrix for a battle effect: `scale` goes on the matrix
 // diagonal, `pos` is transformed into view space to become the translation,
 // and `depthBias` nudges it along that view vector (negative pulls it toward

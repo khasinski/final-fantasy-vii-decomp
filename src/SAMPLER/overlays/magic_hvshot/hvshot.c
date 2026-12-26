@@ -97,14 +97,14 @@ static void MagicDrawCharge(void) {
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
         g_MagicCharge.flags = 0;
-        g_BattlePrim = BattleModelAddPrims2(&g_MagicCharge, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = BattleModelAddPrims(&g_MagicCharge, g_cDb->ot, 12, g_BattlePrim);
         RotMatrixYXZ(&g_MagicChargeRotation2, &g_MagicChargeMatrix);
         ScaleMatrix(&g_MagicChargeMatrix, &scale);
         CompMatrix(&g_BattleWeaponModels[effect->caster].bones[0].m, &g_MagicChargeMatrix, &matrix);
         ScaleMatrix(&matrix, &g_MagicChargeScale);
         SetRotMatrix(&matrix);
         g_MagicCharge.flags = MODEL_SEMI_TRANS;
-        g_BattlePrim = BattleModelAddPrims2(&g_MagicCharge, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = BattleModelAddPrims(&g_MagicCharge, g_cDb->ot, 12, g_BattlePrim);
         if (frame == CHARGE_LENGTH - 1) {
             BattleScreenFlashIn(1);
             effect->startFrame = EFFECT_DONE;

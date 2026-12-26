@@ -55,7 +55,8 @@ static void BrizaraRenderIce(void) {
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
     g_BattlePrim =
-        BattleModelAddPrims(g_BrizaraIceModel, g_cDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, fade, 0, &count, &count);
+        BattleSceneModelAddPrims(g_BrizaraIceModel, g_cDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, fade, 0, &count,
+                                 &count);
     if (g_BattlePaused == 0) {
         effect->rot.vx += 0x100;
         effect->rot.vy += 0x80;

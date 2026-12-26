@@ -2,7 +2,7 @@
 RotMatrixYXZ = 0x80027A24;
 rand = 0x8002F9D0;
 BattleEffectRegister = 0x800AB464;
-BattleModelAddPrims = 0x800B4230;
+BattleSceneModelAddPrims = 0x800B4230;
 BattleEventQueuePush = 0x800B6480;
 BattleEffectSpriteAdd = 0x800B7EFC;
 BattleSpriteAnimAdd = 0x800B83B4;
@@ -10,7 +10,7 @@ BattleGetPartPosition = 0x800B8580;
 BattleSetMatrixPosition = 0x800B8C7C;
 BattleSetBillboardMatrix = 0x800B8D60;
 BattleSetLoadTimToVram = 0x800B9010;
-BattleModelAddPrims2 = 0x800B92D0;
+BattleModelAddPrims = 0x800B92D0;
 BattleModelAddPrimsMoved = 0x800B98A4;
 g_BattlePaused = 0x800CF84C;
 g_BattleWorldView = 0x800DD5DC;

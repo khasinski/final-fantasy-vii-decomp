@@ -45,8 +45,8 @@ void BattleSpawnGunFireAtWeapon(s32 target, s32 actor);
 s32 BattleModelReadAnimStream(BattleModelSub* bones, s32 streamPos, s16 numBones, u8* stream);
 s32 BattleModelReadPackedAnimStream(BattleModelSub* bones, s32 streamPos, s16 numBones, u8* stream);
 void BattleMagicCure(s32 targetMask, s32 callbackArg);
-void BattleMagicCure2(s32 targetMask, s32 callbackArg);
-void BattleMagicCure3(s32 targetMask, s32 callbackArg);
+void BattleItemHiPotion(s32 targetMask, s32 callbackArg);
+void BattleMagicCura(s32 targetMask, s32 callbackArg);
 void BattleItemEther(s32 targetMask, s32 callbackArg);
 void BattleSpawnHitSprite(s32 actor, s32 type, s32 scale);
 
@@ -550,7 +550,7 @@ u8* data;
                         BattleMagicCure(g_BattleCurrentTargetMask, g_BattleActingSlot);
                         break;
                     case ITEM_HI_POTION:
-                        BattleMagicCure2(g_BattleCurrentTargetMask, g_BattleActingSlot);
+                        BattleItemHiPotion(g_BattleCurrentTargetMask, g_BattleActingSlot);
                         break;
                     case ITEM_ETHER:
                         BattleItemEther(g_BattleCurrentTargetMask, g_BattleActingSlot);
@@ -797,10 +797,10 @@ void BattleDispatchModelRunMagic(u8 actor) {
             BattleMagicCure(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
         case MAGIC_EFFECT_CURE2:
-            BattleMagicCure2(g_BattleCurrentTargetMask, g_BattleActingSlot);
+            BattleItemHiPotion(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
         case MAGIC_EFFECT_CURE3:
-            BattleMagicCure3(g_BattleCurrentTargetMask, g_BattleActingSlot);
+            BattleMagicCura(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
         case MAGIC_EFFECT_GRAVIDE:
             MAGIC_Gravide(g_BattleCurrentTargetMask, g_BattleActingSlot);

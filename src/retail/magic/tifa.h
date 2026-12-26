@@ -135,8 +135,8 @@ void MagicBuildCircleTo(s32 count, s32 radius, SVECTOR* out);
 void MagicProjectTri(TifaDrawCtx* ctx, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
 void MagicAddBladeSegment(TifaDrawCtx* ctx, s32 step, s32 count);
 void MagicAddRibbonSegment(TifaDrawCtx* ctx, s32 step, s32 count);
-void MagicPushArc(MagicTrail* trail, SVECTOR* points, SVECTOR* to, SVECTOR* center, s32 angleStep);
-void MagicPushArc2(MagicTrail* trail, SVECTOR* points, SVECTOR* to, SVECTOR* center, s32 angleStep);
+void MagicPushSomersaultArc(MagicTrail* trail, SVECTOR* points, SVECTOR* to, SVECTOR* center, s32 angleStep);
+void MagicPushWaterkickArc(MagicTrail* trail, SVECTOR* points, SVECTOR* to, SVECTOR* center, s32 angleStep);
 void MagicSpawnFootSparkles(s32 kickingFoot);
 // Both draw with the matrix that is set, a disc from g_MagicCircleVerts, a ring between the outer and the inner circle.
 void MagicDrawDiscFan(TifaDrawCtx* ctx, s32 count, u32 centerColor, u32 edgeColor);

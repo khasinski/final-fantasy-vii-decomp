@@ -53,7 +53,7 @@ static void BrizadRenderIce(void) {
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
     g_BattlePrim =
-        BattleModelAddPrims(g_BrizadIceModel, g_cDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, fade, 0, NULL, NULL);
+        BattleSceneModelAddPrims(g_BrizadIceModel, g_cDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, fade, 0, NULL, NULL);
     if (g_BattlePaused == 0) {
         effect->frame++;
         if (effect->frame >= BRIZAD_LIFETIME) {

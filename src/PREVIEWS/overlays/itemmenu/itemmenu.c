@@ -270,10 +270,10 @@ typedef u16 SortItem;
 #include "../quicksort.inc"
 
 static void SwapU16(u16* left, u16* right) {
-    u16 valRight = *right;
-    u16 valLeft = *left;
-    *left = valRight;
-    *right = valLeft;
+    u16 rightValue = *right;
+    u16 leftValue = *left;
+    *left = rightValue;
+    *right = leftValue;
 }
 
 // Returns the sign of value: -1, 0, or 1.

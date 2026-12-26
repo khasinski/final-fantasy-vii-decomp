@@ -64,7 +64,7 @@ void AkaoInitData(void) {
 
     g_AkaoBgmLanes[0].stereoMono = AKAO_STEREO;
     g_AkaoVolMulMusic = AKAO_VOL_MAX << 16;
-    g_AkaoCdVol.val = 0x7FFF0000;
+    g_AkaoCdVol.value = 0x7FFF0000;
     g_AkaoPrevBgmLanes[1].musicId = BGM_NONE;
     g_AkaoPrevBgmLanes[0].musicId = BGM_NONE;
     g_AkaoBgmLanes[1].musicId = BGM_NONE;

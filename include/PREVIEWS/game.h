@@ -1775,7 +1775,7 @@ u8* SysGetKernBattleTextById(s32 textId);
 u8* SysGetKernBattleTextPtr(s32 textId);
 const char* SysKernGetString(s32 type, s32 index, s32 blockOffset);
 void SysSetEngineErrorCode(); // battle passes values the function ignores
-u32 SysAddSubWithMaxMinBound(u32 val, u32 addend, u32 max, u32 isAdd);
+u32 SysAddSubWithMaxMinBound(u32 value, u32 addend, u32 max, u32 isAdd);
 void SysGiveApToEquippedMateria(s16 partyId, u16 ap);
 void SysLoadYamadaFile(s32 fileNo, void* dst, void (*cb)(void));
 void SystemCdWaitCallback(void (*cb)(void));
