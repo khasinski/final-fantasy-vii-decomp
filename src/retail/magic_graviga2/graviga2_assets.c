@@ -10,11 +10,3 @@ u_long g_MagicTexture[] = {
 s32 g_Graviga2DiscModel[] = {
 #include "magic_graviga2/g_Graviga2DiscModel.inc"
 };
-
-s32 g_Graviga2ShockwaveModel[] = {
-#include "magic_graviga2/g_Graviga2ShockwaveModel.inc"
-};
-
-s32 g_Graviga2TunnelModel[] = {
-#include "magic_graviga2/g_Graviga2TunnelModel.inc"
-};

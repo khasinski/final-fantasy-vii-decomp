@@ -14,7 +14,3 @@ s32 g_HiwindBombModel[] = {
 s32 g_HiwindBlastModel[] = {
 #include "magic_hiwind/g_HiwindBlastModel.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_hiwind/g_MagicEntryData.inc"
-};

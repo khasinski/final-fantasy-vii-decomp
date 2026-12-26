@@ -6,7 +6,3 @@
 u_long g_MagicTexture[] = {
 #include "magic_matra/g_MagicTexture.inc"
 };
-
-s32 g_MagicMissileModel[] = {
-#include "magic_matra/g_MagicMissileModel.inc"
-};

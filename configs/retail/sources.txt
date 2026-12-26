@@ -5,7 +5,6 @@ src/PREVIEWS/main/btlrand.c
 src/PREVIEWS/main/fade.c
 src/PREVIEWS/main/gzipbin.c
 src/PREVIEWS/main/input.c
-src/PREVIEWS/main/materia.c
 src/PREVIEWS/main/menudraw.c
 src/PREVIEWS/main/menutable.c
 src/PREVIEWS/main/menuwin.c

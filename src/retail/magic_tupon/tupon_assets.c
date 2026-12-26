@@ -34,11 +34,3 @@ s32 g_TuponSpiralModel[] = {
 s32 g_TuponWhirlModel[] = {
 #include "magic_tupon/g_TuponWhirlModel.inc"
 };
-
-u8 g_MagicPassAnim[] = {
-#include "magic_tupon/g_MagicPassAnim.inc"
-};
-
-s32 g_MagicEntryData[] = {
-#include "magic_tupon/g_MagicEntryData.inc"
-};

@@ -58,19 +58,3 @@ s32 g_KnightsArthurFlashModel[] = {
 s32 g_MagicShatterDomeModel[] = {
 #include "magic_knights/g_MagicShatterDomeModel.inc"
 };
-
-s32 g_KnightsSpinSphereModel[] = {
-#include "magic_knights/g_KnightsSpinSphereModel.inc"
-};
-
-s32 g_KnightsCastBurstModel[] = {
-#include "magic_knights/g_KnightsCastBurstModel.inc"
-};
-
-s32 g_KnightsRockModel[] = {
-#include "magic_knights/g_KnightsRockModel.inc"
-};
-
-u_long g_MagicKnightFileA[0x8200] = {
-#include "magic_knights/g_MagicKnightFileA.inc"
-};

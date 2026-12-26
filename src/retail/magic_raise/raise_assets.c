@@ -6,11 +6,3 @@
 u_long g_MagicTexture[] = {
 #include "magic_raise/g_MagicTexture.inc"
 };
-
-s32 g_MagicRingModel[] = {
-#include "magic_raise/g_MagicRingModel.inc"
-};
-
-s32 g_MagicEntryData[] = {
-#include "magic_raise/g_MagicEntryData.inc"
-};

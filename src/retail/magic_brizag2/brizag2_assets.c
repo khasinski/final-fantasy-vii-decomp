@@ -6,19 +6,3 @@
 u_long g_MagicTim[] = {
 #include "magic_brizag2/g_MagicTim.inc"
 };
-
-s32 g_MagicSpikeModel[] = {
-#include "magic_brizag2/g_MagicSpikeModel.inc"
-};
-
-s32 g_MagicRock[] = {
-#include "magic_brizag2/g_MagicRock.inc"
-};
-
-s32 g_MagicIceBasin[] = {
-#include "magic_brizag2/g_MagicIceBasin.inc"
-};
-
-s32 g_MagicWaveModel[] = {
-#include "magic_brizag2/g_MagicWaveModel.inc"
-};

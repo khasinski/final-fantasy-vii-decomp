@@ -6,7 +6,3 @@
 u_long g_MagicTexture[] = {
 #include "magic_hatena/g_MagicTexture.inc"
 };
-
-s32 g_MagicMarkModel[] = {
-#include "magic_hatena/g_MagicMarkModel.inc"
-};

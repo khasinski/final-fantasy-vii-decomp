@@ -10,7 +10,3 @@ u_long g_MagicTexture[] = {
 s32 g_DebuchoRingModel[] = {
 #include "magic_debucho/g_DebuchoRingModel.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_debucho/g_MagicEntryData.inc"
-};

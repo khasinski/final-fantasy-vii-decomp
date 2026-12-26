@@ -6,7 +6,3 @@
 s32 g_MagicEntryData[] = {
 #include "magic_blaver/g_MagicEntryData.inc"
 };
-
-u_long g_MagicTexture[] = {
-#include "magic_blaver/g_MagicTexture.inc"
-};

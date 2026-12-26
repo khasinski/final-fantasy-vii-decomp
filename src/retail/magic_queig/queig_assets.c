@@ -26,7 +26,3 @@ s32 g_QueigRayModel4[] = {
 s32 g_MagicRockModel[] = {
 #include "magic_queig/g_MagicRockModel.inc"
 };
-
-s32 g_MagicWaveModel[] = {
-#include "magic_queig/g_MagicWaveModel.inc"
-};

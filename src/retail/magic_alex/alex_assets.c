@@ -74,11 +74,3 @@ s32 g_AlexBlastDiscModel[] = {
 s32 g_AlexPillarModel[] = {
 #include "magic_alex/g_AlexPillarModel.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_alex/g_MagicEntryData.inc"
-};
-
-s32 g_AlexSpikeModel[] = {
-#include "magic_alex/g_AlexSpikeModel.inc"
-};

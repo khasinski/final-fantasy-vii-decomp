@@ -14,7 +14,3 @@ s32 g_BrandWaveModel[] = {
 s32 g_BrandRingModel[] = {
 #include "magic_brand/g_BrandRingModel.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_brand/g_MagicEntryData.inc"
-};

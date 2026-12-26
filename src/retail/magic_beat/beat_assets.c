@@ -10,7 +10,3 @@ u_long g_MagicTexture[] = {
 s32 g_BeatPillarModel[] = {
 #include "magic_beat/g_BeatPillarModel.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_beat/g_MagicEntryData.inc"
-};

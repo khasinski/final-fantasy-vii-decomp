@@ -204,6 +204,7 @@ class Asset:
         self.size = size
         self.kind = kind
         self.sized = sized
+        self.part = 0  # number of the file
         names = overlay.names(at)
         names = [n for n in names if n not in PARTS] or names
         inside = [n for t in (overlay.code, overlay.pointers) for n in t if at < t[n] < at + size]
@@ -247,6 +248,11 @@ def assets_of(overlay, module):
         if not overlay.names(at):
             unnamed[kind] += 1
         assets.append(Asset(overlay, effect_prefix(module), unnamed[kind], at, size, kind, sized))
+    # Data of another file between two assets, so the assets are of two files as well
+    own = {asset.at for asset in assets}
+    others = [start for start, _ in overlay.taken if start not in own]
+    for last, asset in zip(assets, assets[1:]):
+        asset.part = last.part + any(last.at < start < asset.at for start in others)
     return assets
 
 
@@ -289,31 +295,35 @@ def definitions(module, assets):
 
 
 def describe(module, versions):
-    """Rows of the list and the C source for an effect. versions has the assets of every version."""
+    """Rows of the list and the C sources for an effect. versions has the assets of every version."""
     groups = {}
     for version, assets in versions.items():
-        groups.setdefault(tuple((a.name, a.kind) for a in assets), {})[version] = assets
+        groups.setdefault(tuple((a.name, a.kind, a.part) for a in assets), {})[version] = assets
     everyone = list(versions)
     rows = [row for group in groups.values() for row in rows_of(module, group, everyone)]
     effect = module.removeprefix("magic_")
-    source = [
+    head = [
         "//! PSYQ=3.3 CC1=2.6.3",
         f"// The pictures, models and animations of the effect {effect}, extracted from the disc.",
         "#include <libgte.h>",
         '#include "common.h"',
         "",
     ]
-    if len(groups) == 1:
-        source += definitions(module, versions[everyone[0]])
-    else:
+    own = later = versions[everyone[0]]
+    if len(groups) > 1:
         # Only the first release differs
-        own = next(group for group in groups.values() if "JP" in group)
-        if len(groups) != 2 or len(own) != 1:
+        group = next(group for group in groups.values() if "JP" in group)
+        if len(groups) != 2 or len(group) != 1:
             raise ValueError(f"{module}: the later releases have different assets")
-        later = next(group for group in groups.values() if group is not own)
-        source += ["#ifdef RETAIL_JP", *definitions(module, own["JP"]), "#else"]
-        source += [*definitions(module, next(iter(later.values()))), "#endif"]
-    return rows, "\n".join(source) + "\n"
+        own = group["JP"]
+        later = next(iter(next(g for g in groups.values() if g is not group).values()))
+    sources = []
+    for part in range(max((a.part for a in [*own, *later]), default=0) + 1):
+        lines, first = (definitions(module, [a for a in assets if a.part == part]) for assets in (later, own))
+        if lines != first:
+            lines = ["#ifdef RETAIL_JP", *first, "#else", *lines, "#endif"]
+        sources.append("\n".join(head + lines) + "\n")
+    return rows, sources
 
 
 def check(module, version, overlay, assets, rows):
@@ -390,11 +400,13 @@ def main():
     for module, versions in sorted(effects.items()):
         if not any(versions.values()):
             continue
-        rows, source = describe(module, versions)
+        rows, parts = describe(module, versions)
         for version, assets in versions.items():
             check(module, version, overlays[version][module], assets, rows)
         listing += rows
-        sources[f"src/retail/{module}/{module.removeprefix('magic_')}_assets.c"] = source
+        for number, source in enumerate(parts, 1):
+            name = f"{module.removeprefix('magic_')}_assets{number if number > 1 else ''}.c"
+            sources[f"src/retail/{module}/{name}"] = source
     print(f"{len(listing) - 1} rows, {len(sources)} sources")
     if not write:
         return
@@ -406,7 +418,8 @@ def main():
         Path(path).write_text(source)
         if path not in known:
             near = [i for i, line in enumerate(known) if line.startswith(str(Path(path).parent) + "/")]
-            known.insert(near[0] if near else len(known), path)
+            before = [i + 1 for i in near if "_assets" in known[i]]  # the parts in their order
+            known.insert(before[-1] if before else near[0] if near else len(known), path)
     DATA_LIST.write_text("\n".join(known) + "\n")
 
 

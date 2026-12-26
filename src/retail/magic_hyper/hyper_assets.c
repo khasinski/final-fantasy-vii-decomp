@@ -38,7 +38,3 @@ s32 g_MagicShellOuter[] = {
 s32 g_HyperShardsModel[] = {
 #include "magic_hyper/g_HyperShardsModel.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_hyper/g_MagicEntryData.inc"
-};

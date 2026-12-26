@@ -10,7 +10,3 @@ u_long g_MagicTexture[] = {
 s32 g_DiveBurstModel[] = {
 #include "magic_dive/g_DiveBurstModel.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_dive/g_MagicEntryData.inc"
-};

@@ -6,15 +6,3 @@
 u_long g_MagicTexture[] = {
 #include "magic_night/g_MagicTexture.inc"
 };
-
-s32 g_MagicSoulModel[] = {
-#include "magic_night/g_MagicSoulModel.inc"
-};
-
-s32 g_MagicPillarModel[] = {
-#include "magic_night/g_MagicPillarModel.inc"
-};
-
-s32 g_MagicRingModel[] = {
-#include "magic_night/g_MagicRingModel.inc"
-};

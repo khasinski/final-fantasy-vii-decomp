@@ -38,7 +38,3 @@ s32 g_KujataRayModel[] = {
 s32 g_KujataDomeRingModel[] = {
 #include "magic_kujata/g_KujataDomeRingModel.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_kujata/g_MagicEntryData.inc"
-};

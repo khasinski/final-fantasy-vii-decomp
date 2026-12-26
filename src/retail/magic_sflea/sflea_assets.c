@@ -6,11 +6,3 @@
 u_long g_MagicTexture[] = {
 #include "magic_sflea/g_MagicTexture.inc"
 };
-
-s32 g_MagicSphereModel[] = {
-#include "magic_sflea/g_MagicSphereModel.inc"
-};
-
-s32 g_MagicRingModel[] = {
-#include "magic_sflea/g_MagicRingModel.inc"
-};

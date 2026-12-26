@@ -6,15 +6,3 @@
 u_long g_MagicTexture[] = {
 #include "magic_sdust/g_MagicTexture.inc"
 };
-
-s32 g_MagicShootingStarModel[] = {
-#include "magic_sdust/g_MagicShootingStarModel.inc"
-};
-
-s32 g_MagicRingModel[] = {
-#include "magic_sdust/g_MagicRingModel.inc"
-};
-
-s32 g_MagicEntryData[] = {
-#include "magic_sdust/g_MagicEntryData.inc"
-};

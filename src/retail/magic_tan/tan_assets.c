@@ -6,7 +6,3 @@
 u_long g_MagicShotTexture[] = {
 #include "magic_tan/g_MagicShotTexture.inc"
 };
-
-u_long g_MagicImpactTexture[] = {
-#include "magic_tan/g_MagicImpactTexture.inc"
-};

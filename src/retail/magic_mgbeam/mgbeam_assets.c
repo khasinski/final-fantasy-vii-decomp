@@ -10,7 +10,3 @@ s32 g_MgbeamBoltModel[] = {
 u_long g_MagicPuffTexture[] = {
 #include "magic_mgbeam/g_MagicPuffTexture.inc"
 };
-
-u_long g_MagicTexture[] = {
-#include "magic_mgbeam/g_MagicTexture.inc"
-};

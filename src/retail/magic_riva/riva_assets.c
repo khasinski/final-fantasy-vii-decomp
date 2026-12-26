@@ -58,7 +58,3 @@ SVECTOR g_RivaTidalShape6[] = {
 SVECTOR g_RivaTidalShape7[] = {
 #include "magic_riva/g_RivaTidalShape7.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_riva/g_MagicEntryData.inc"
-};

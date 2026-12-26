@@ -14,7 +14,3 @@ s32 g_DynamiteStickModel[] = {
 s32 g_DynamiteBlastModel[] = {
 #include "magic_dynamite/g_DynamiteBlastModel.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_dynamite/g_MagicEntryData.inc"
-};

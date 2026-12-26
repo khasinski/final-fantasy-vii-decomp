@@ -6,7 +6,3 @@
 u_long g_MagicTexture[] = {
 #include "magic_death/g_MagicTexture.inc"
 };
-
-s32 g_MagicEntryData[] = {
-#include "magic_death/g_MagicEntryData.inc"
-};
