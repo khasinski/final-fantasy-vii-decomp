@@ -73,6 +73,8 @@ UNDEFINED_MANUAL := configs/$(VERSION)/undefined_syms_manual.txt
 # outside every splat segment, so splat leaves them out of its auto files.
 ABSOLUTE_SYMS    := linkers/$(VERSION)/absolute_syms.txt
 SYM_FILES        := $(wildcard configs/$(VERSION)/sym.*.txt)
+# The split extracts these, so it runs again when one of them has another name.
+ASSET_LIST       := configs/$(VERSION)/assets.txt
 
 .DELETE_ON_ERROR:
 
@@ -113,7 +115,8 @@ split: $(TARGET_BIN)
 
 split-if-needed:
 	@if [ ! -f "$(LD_SCRIPT)" ] || [ ! -d "$(SRC_DIR)" ] || [ "$(SPLAT_CFG)" -nt "$(LD_SCRIPT)" ] || \
-	    [ "configs/$(VERSION)/sym.main.txt" -nt "$(LD_SCRIPT)" ]; then \
+	    [ "configs/$(VERSION)/sym.main.txt" -nt "$(LD_SCRIPT)" ] || \
+	    [ "$(ASSET_LIST)" -nt "$(LD_SCRIPT)" ]; then \
 	    $(MAKE) --no-print-directory split; \
 	fi
 
@@ -218,7 +221,7 @@ overlay-split: $(OVERLAY_ORIG)
 
 overlay-split-if-needed:
 	@if [ ! -f "$(OVERLAY_LD)" ] || [ ! -d "$(OVERLAY_SRC)" ] || [ "$(OVERLAY_CFG)" -nt "$(OVERLAY_LD)" ] || \
-	    [ -n "$$(find $(OVERLAY_SYMS) -newer $(OVERLAY_LD) 2>/dev/null)" ]; then \
+	    [ -n "$$(find $(OVERLAY_SYMS) $(ASSET_LIST) -newer $(OVERLAY_LD) 2>/dev/null)" ]; then \
 	    $(MAKE) --no-print-directory overlay-split; \
 	fi
 
@@ -270,6 +273,11 @@ verify-retail: $(addprefix verify-retail-,$(RETAIL_VERSIONS))
 
 $(addprefix verify-retail-,$(RETAIL_VERSIONS)): verify-retail-%:
 	@$(MAKE) --no-print-directory VERSION=$* DISC_BIN= verify
+
+# docs/coverage.md, from the results of verify-all and verify-retail.
+.PHONY: coverage
+coverage:
+	@$(PY) tools/scripts/coverage.py
 
 # Style of the sources, for all versions together: docs/STYLE.md.
 .PHONY: format format-check lint
