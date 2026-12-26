@@ -10,13 +10,13 @@ void WorldLoadTexturesToVram(WorldTextures* file) {
     u32 count;
     u32 i;
 
-    count = file->count;
-    textures = file->textures;
+    count = file->header.count;
+    textures = file->header.textures;
     for (i = 0; i < count; i++) {
         rect.x = textures[i].x;
         rect.y = textures[i].y;
         rect.w = textures[i].width;
         rect.h = textures[i].height;
-        LoadImage(&rect, (u_long*)((u8*)file + textures[i].offset));
+        LoadImage(&rect, (u_long*)&file->bytes[textures[i].offset]);
     }
 }

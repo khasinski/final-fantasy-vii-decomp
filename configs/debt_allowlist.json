@@ -14,13 +14,9 @@
       "count": 2,
       "reason": "Byte offset in AKAO sequence header and AKAO_MUSIC_SIZE (0x2000) byte shift on 5-byte AkaoDrumKey*."
     },
-    "src/PREVIEWS/overlays/battle/battle_anim.c": {
-      "count": 2,
-      "reason": "Byte offset of limit-break animations relative to model file base (s32* would scale by 4)."
-    },
     "src/PREVIEWS/overlays/battle/battle_turn.c": {
       "count": 1,
-      "reason": "Byte offset into AI script table from u16* scriptTable."
+      "reason": "AI script table is indexed as u16 offsets and stepped in bytes to reach bytecode."
     },
     "src/PREVIEWS/overlays/field/field_model.c": {
       "count": 6,
@@ -29,10 +25,6 @@
     "src/retail/statmenu/element_page.inc": {
       "count": 1,
       "reason": "g_StatStatusNames is an array in most versions and a struct in PAL_ES."
-    },
-    "src/retail/world/world_model_packets.c": {
-      "count": 1,
-      "reason": "WorldTextures binary header stores byte offsets to pixel data."
     }
   },
   "do_while_0": {

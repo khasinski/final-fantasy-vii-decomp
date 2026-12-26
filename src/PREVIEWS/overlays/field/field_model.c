@@ -318,12 +318,12 @@ static void FieldModelBsxTdbModify(u8* data) {
                 memcpy(entries[i].target.destination, data + entries[i].sourceOffset, entries[i].size);
                 break;
             case TDB_FACE_TEXTURE:
-                if (entries[i].target.index < g_FieldFaceTextureData->textureCount) {
+                if (entries[i].target.index < g_FieldFaceTextureData->header.textureCount) {
                     memcpy(FACE_TEXTURE(entries[i].target.index), data + entries[i].sourceOffset, FACE_TEXTURE_SIZE);
                 }
                 break;
             case TDB_FACE_PALETTE:
-                if (entries[i].target.index < g_FieldFaceTextureData->paletteCount) {
+                if (entries[i].target.index < g_FieldFaceTextureData->header.paletteCount) {
                     memcpy(FACE_PALETTE(entries[i].target.index), data + entries[i].sourceOffset, FACE_PALETTE_SIZE);
                 }
                 break;

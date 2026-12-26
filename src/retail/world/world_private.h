@@ -462,10 +462,13 @@ typedef struct {
     s32 offset;
 } WorldTexture;
 
-typedef struct {
-    s32 size;
-    u8 count;
-    WorldTexture textures[1];
+typedef union {
+    struct {
+        s32 size;
+        u8 count;
+        WorldTexture textures[1];
+    } header;
+    u8 bytes[1];
 } WorldTextures;
 
 typedef struct {

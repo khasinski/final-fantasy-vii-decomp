@@ -91,12 +91,12 @@ void MagicStepKnightSkeleton(KnightModel* knight) {
 }
 
 void MagicInitKnightSkeleton(KnightSkeletonInit* init, KnightModel* knight) {
-    KnightBoneInit* bone = init->bones;
+    KnightBoneInit* bone = init->header.bones;
     s32 i;
     s32 count;
     u32 model;
 
-    count = knight->boneCount = init->boneCount + 1;
+    count = knight->boneCount = init->header.boneCount + 1;
     for (i = 0; i < count; i++) {
         knight->bones[i].parentMatrix = &knight->bones[bone->parent].m;
         knight->bones[i].trans.vx = knight->bones[i].trans.vy = 0;
@@ -105,7 +105,7 @@ void MagicInitKnightSkeleton(KnightSkeletonInit* init, KnightModel* knight) {
         model = bone->model & 0x7FFFFFFF;
         if (model != 0) {
             // the file gives the place of a model in bytes from the skeleton
-            knight->boneModels[i] = (s32*)((u8*)init + model);
+            knight->boneModels[i] = (s32*)&init->bytes[model];
         } else {
             knight->boneModels[i] = NULL;
         }
