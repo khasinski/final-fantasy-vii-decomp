@@ -1,10 +1,13 @@
 # ff7-demos-decomp
 
-The C code of the two Final Fantasy VII (USA) demos for the PlayStation. It builds the original executables and
-overlays, byte for byte.
+The C code of Final Fantasy VII for the PlayStation: the two American demos and disc 1 of all eight releases. It builds
+the original executables and overlays, byte for byte. [docs/coverage.md](docs/coverage.md) has the figures: how much of
+the code is C, what is still assembly, and what comes from the disc.
 
 This repository is source-only. It contains no disc images, extracted game files, SDK libraries or compiler
 binaries.
+
+The demos:
 
 | `VERSION` | Disc | Executable | SHA-1 |
 |---|---|---|---|
@@ -14,9 +17,12 @@ binaries.
 The boot executables of the discs (`SCUS_949.61`, `STARTUP/SCUS_941.79`) are the menus of the demo discs, not
 FF7 itself, and are not covered.
 
+The releases are `USA`, `JP`, `JP_INT` (International), `PAL` (English), `PAL_FR`, `PAL_DE`, `PAL_ES` and `PAL_ES_REV1`,
+see [Disc 1 of the releases](#disc-1-of-the-releases). Discs 2 and 3 are not covered.
+
 ## What is C and what is not
 
-Nearly all of the game is C. Still assembly:
+Nearly all of the game is C. Still assembly in the demos:
 
 - 18 functions of each demo and the LZSS extractor (`main/lzss.s`): the GTE render loops of battle and field,
   the small helpers next to them, a memory copy, the lookup of a sprite frame in `PREVIEWS`, a run of `nop`s that
@@ -38,6 +44,8 @@ different order, which shows where one object file ended and the next began; the
 the jump tables and the assembly in between agree with it. Where only one demo has the code, a border can be missing.
 The names of the files are ours.
 
+The releases have a few more handwritten modules, all of them in `configs/retail/assembly.txt`.
+
 `nonmatching/` holds C that does the same as most of the assembly. It is not built.
 
 ## Layout
@@ -45,13 +53,16 @@ The names of the files are ours.
 - `src/<VERSION>/main/`: the executable. `globals.c` holds the variables that several files share.
 - `src/<VERSION>/overlays/<name>/`: one directory per overlay. Field, battle, brom and the magic effects are on
   both discs; the menus, batini, batres, dschange and ending only on Previews.
+- `src/retail/<module>/`: code that only the releases have, or that differs there too much. The releases also compile
+  most files of the demos; `configs/retail/sources.txt` lists what they use.
 - `include/<VERSION>/`: headers of the game. `game.h` is the savemap, the kernel data and what every module
   uses; `field/`, `battle/`, `menu/`, `magic/` and `main/` have the rest. A `*_private.h` header is for the
   files of one module.
 - `include/<VERSION>/disc_files.h`: sector and size macros (`LBA_*`, `SIZE_*`, `DISC_FILE_SECTORS`) for files on the
   disc, used with `DISC_FILE(name)` from `include/common.h`. `tools/scripts/gen_lba.py` writes it.
 - `include/psxsdk/`: headers of the PsyQ library.
-- `configs/<VERSION>/`: how the original files are cut into pieces, and the addresses of everything.
+- `configs/<VERSION>/`: how the original files of a demo are cut into pieces, and the addresses of everything.
+  `configs/retail/` has the lists of sources and the address maps of the releases.
 - `tools/`: compiler wrapper, `str.c` and the scripts.
 - Generated and local, ignored by git: `disc/`, `original/`, `assets/`, `asm/`, `linkers/`, `build/`,
   `reference/`, downloaded tools.
@@ -86,42 +97,26 @@ make VERSION=PREVIEWS check                        # build the executable and co
 make VERSION=PREVIEWS OVERLAY=battle overlay-check # one overlay
 make VERSION=PREVIEWS verify                       # the executable and every overlay
 make verify-all                                    # both versions
-make diff FUNC=SysMemCopy                          # compare one main function, instruction by instruction
+make VERSION=PREVIEWS diff FUNC=SysKernTextInit    # one function of the executable, instruction by instruction
+make check-file FILE=src/PREVIEWS/main/akao.c      # every function of a file, the static ones too; D=-d shows them
 make lint                                          # rules for names, types and headers, and unexplained workarounds
 make format FILE=src/...                           # clang-format; without FILE all sources, format-check only lists them
 ```
 
+The files of a demo are split, and their textures and models extracted to `assets/`, before the first build and after a
+change to `configs/<VERSION>/`. If the compiler still misses an `.inc` file, `make VERSION=PREVIEWS OVERLAY=battle
+overlay-split` does it for one overlay, and `make VERSION=PREVIEWS split` for the executable.
+
 `make format` leaves the layout of tables alone. Compare the bytes again after it.
 
-## Retail Disc 1 comparisons
+## Disc 1 of the releases
 
-The [coverage and code quality snapshot](docs/coverage.html) compares both demos and all eight retail profiles
-at `cc1fbfc1`. It uses the linked demo maps and verified retail ranges, with a separate figure excluding functions
-that depend on specific register assignments or assembly workarounds in FIELD and SUBMAR.
-
-The [regional report](docs/regions.html#kod) covers `USA`, `JP`, `JP_INT`, `PAL` (English),
-`PAL_FR`, `PAL_DE`, `PAL_ES` and `PAL_ES_REV1`. The maps cover the EXE and all unpacked modules: 311 in the first
-Japanese release, 317 in each of the others (`retail.py extract` prints the number). All game code in them matches,
-as C or as one of the handwritten modules in `configs/retail/assembly.txt`. All C code of Sony's PsyQ library in the
-EXE (`src/retail/main/psxsdk/`, 82 files) also matches; [their origin](docs/sdk-sources.md) is listed. Only Sony's
-handwritten assembly (`2mbyte.obj`, `libgte` GTE routines, `libpress` VLC, `libcard` and BIOS stubs) remains outside C.
-
-The table below is the earlier count from `39609e32`. Its classification of disc assets and initialized data
-differs from the current verifier. Use the snapshot above for comparisons of code coverage.
-
-| Version | Game C | SDK C | Game ASM | Sony ASM | Data in C | Disc assets |
-|---|---:|---:|---:|---:|---:|---:|
-| `USA` | 3,347,040 B | 62,268 B | 36,208 B | 14,288 B | 1,481,225 B | 23,696,100 B |
-| `JP` | 3,249,488 B | 62,268 B | 36,208 B | 14,272 B | 1,428,405 B | 22,888,060 B |
-| `JP_INT` | 3,309,220 B | 62,268 B | 36,208 B | 14,288 B | 1,472,610 B | 23,696,100 B |
-| `PAL` | 3,348,028 B | 62,268 B | 36,208 B | 14,288 B | 1,481,431 B | 23,696,100 B |
-| `PAL_FR` | 3,350,920 B | 62,268 B | 36,208 B | 14,288 B | 1,487,845 B | 23,696,100 B |
-| `PAL_DE` | 3,351,068 B | 62,268 B | 36,208 B | 14,288 B | 1,483,643 B | 23,696,100 B |
-| `PAL_ES` | 3,351,012 B | 62,268 B | 36,208 B | 14,288 B | 1,485,763 B | 23,696,100 B |
-| `PAL_ES_REV1` | 3,351,012 B | 62,268 B | 36,208 B | 14,288 B | 1,485,763 B | 23,696,100 B |
-Every file is compared at its address. `make VERSION=USA link` also links whole modules: the executable and all
-other modules are then byte for byte the file of the game, [see below](#whole-modules). The Spanish releases share an
-address map and have distinct `INIT/KERNEL.BIN` hashes. See the [disc checklist](docs/disc-wishlist.md).
+All eight releases build completely: the executable and every overlay, 312 files in the first Japanese release and 318
+in each of the others. `verify` compiles every source file and compares it at its address, `link` puts whole modules
+together and compares their SHA-1, [see below](#whole-modules). The only code that the build takes from the disc is
+Sony's assembly in the PsyQ library; [sdk-sources.md](docs/sdk-sources.md) says where its C is from. The Spanish
+releases have the same code and differ in `INIT/KERNEL.BIN`. The [disc checklist](docs/disc-wishlist.md) lists all
+known discs, and the [regional report](docs/regions.html#kod) (in Polish) shows the differences between the releases.
 
 Some functions of the submarine game match only with inline assembly or fixed registers: `SubDrawColumns` and
 `SubDrawSeaFloor` load some values through the macros of `loads.h`, and `SubSeaSplit`, `SubRotPlayer` and
@@ -142,8 +137,10 @@ make VERSION=PREVIEWS verify                      # some shared sources take tex
 .venv/bin/python tools/scripts/retail.py status   # which releases were found under disc/
 make VERSION=USA extract                          # disc -> assets/USA, original/USA, build/USA/disc.json
 make VERSION=USA verify                           # build and compare at the addresses of configs/retail/USA.json
+make VERSION=USA link                             # verify, then link whole modules and compare them
 make VERSION=USA discover                         # search for the addresses again, see "Extending a map"
-make -j4 verify-retail                            # verify all eight profiles and write the HTML report
+make -j4 verify-retail                            # verify all eight releases and write the HTML report
+make coverage                                     # write docs/coverage.md, after verify-all and verify-retail
 .venv/bin/python tools/scripts/test_retail.py     # tests of these tools, no disc needed
 .venv/bin/python tools/scripts/region_visuals.py
 .venv/bin/python tools/scripts/spain_revision.py
@@ -319,8 +316,6 @@ on, copies of the `candidate.json` that `discover` writes). It recognizes the co
 code or data lies, and names it after the variable of the code. Run it again after such a variable got another name.
 Some pictures lie at the start of a larger buffer that the code fills later. There the C gives the size, and the zeros
 behind the picture are counted on their own, as `buffers`.
-
-The number of matched bytes is unsuitable as a percentage of the executable code.
 
 ### Remote permuting
 
