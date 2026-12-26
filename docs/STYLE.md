@@ -76,9 +76,12 @@ The repository ships a `.clang-format` based on `LLVM`:
 - Braces on `if` / `for` / `while` (`InsertBraces: true`).
 - `SortIncludes: Never`.
 
-Do **not** blindly run `clang-format` across the whole tree:
-- Keep `src/retail/main/psxsdk/`, `include/psxsdk/`, and `src/PREVIEWS/main/unzip.c` out of automated reformatting.
-- Guard hand-aligned data tables and designated-initializer arrays (such as `src/retail/magic_*/*_data.c`,
-  `snobo/camera.c`, and dispatch tables in `battle_anim.c` / `battle_turn.c`) with `// clang-format off` / `on` so
-  1-entry-per-line tables are not collapsed into multi-column rows.
-- Always verify byte-for-byte matching after any formatting change.
+`make format FILE=src/...` formats one file, `make format` all of them, and `make format-check` lists the files that
+would change. It leaves alone
+- the files in `.clang-format-ignore`: `psxsdk/`, `unzip.c` and headers that only hold the contents of a table,
+- tables, macros of several lines and the heads of old-style functions, so no `// clang-format off` is needed.
+
+Always verify byte-for-byte matching after any formatting change.
+
+`make lint` checks the names of files, functions and types, the header guards, the integer types and, with
+`check_debt.py`, the workarounds.
