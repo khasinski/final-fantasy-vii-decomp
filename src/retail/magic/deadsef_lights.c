@@ -111,13 +111,16 @@ void MagicDrawFlash(void) {
     MagicEffectSlot* effect = CURRENT_EFFECT;
     s32 frame;
     s32 size;
-    VECTOR unused; // the original reserves this space
 
     frame = effect->frame;
     if (frame < FLASH_FRAMES) {
-        size = effect->size * MagicEaseCamera(frame * 0x1000 / FLASH_FRAMES, 0x1FF) >> 12;
+        s32 time = frame * 0x1000;
+
+        size = effect->size * MagicEaseCamera(time / FLASH_FRAMES, 0x1FF) >> 12;
     } else if ((frame -= FLASH_FRAMES) < FLASH_FRAMES) {
-        size = effect->size + (-effect->size * MagicEaseCamera((frame << 12) >> 1, -0x1FF) >> 12);
+        s32 time = frame * 0x1000;
+
+        size = effect->size + (-effect->size * MagicEaseCamera(time / FLASH_FRAMES, -0x1FF) >> 12);
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
