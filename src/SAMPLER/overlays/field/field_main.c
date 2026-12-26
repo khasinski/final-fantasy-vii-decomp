@@ -90,7 +90,7 @@ char g_DebugText[32];
 SVECTOR* g_WalkmeshTriangles;
 char g_DebugMessageBuffer[32];
 
-void FieldMain(void) {
+void FIELD_Main(void) {
     SetDefDrawEnv(&g_DrawEnvs[0], 0, 8, 320, 224);
     SetDefDrawEnv(&g_DrawEnvs[1], 0, 240, 320, 224);
     SetDefDispEnv(&g_DispEnvs[0], 0, 232, 320, 240);

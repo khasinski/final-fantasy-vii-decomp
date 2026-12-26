@@ -1,4 +1,4 @@
-FieldMain = 0x800A038C; // type:func
+FIELD_Main = 0x800A038C; // type:func
 FieldDrawFade = 0x800A08B0; // type:func
 FieldInitCurrentMap = 0x800A09BC; // type:func
 FieldSelectFileSet = 0x800A09CC; // type:func

@@ -24,7 +24,7 @@ magic_mabaria 0x801B05B4 u8 1756 g_MabariaModel
 magic_refrec 0x801B0584 u8 1660 g_RefrecRingModel
 magic_sennkoku 0x801B0930 u_long 80 g_SennkokuImage
 magic_sennkoku 0x801B0A70 u_long 4763 g_SennkokuEffectModel
-magic_thunder 0x801B0898 u8 1300 g_ThunderModelData
+magic_thunder 0x801B0898 u8 1300 g_ThunderModel
 magic_thunder 0x801B0DAC u_long 16416 g_ThunderTexture
 magic_thundera 0x801B0C08 s32 165 g_ThunderaShockwaveModel
 magic_thundera 0x801B0E9C u_long 24712 g_ThunderaTexture

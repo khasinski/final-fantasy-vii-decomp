@@ -60,8 +60,8 @@ u_long g_ThunderSparkFrames[50] = {
     0x00010000, 0x00000140, 0xFFF0FFF0, 0x000000C0, 0x7888002D, 0x00200020,
     0x00010000, 0x00000140, 0xFFF0FFF0, 0x000000E0, 0x7888002D, 0x0020001F,
 };
-u8 g_ThunderModelData[] = {
-#include "magic_thunder/g_ThunderModelData.inc"
+u8 g_ThunderModel[] = {
+#include "magic_thunder/g_ThunderModel.inc"
 };
 // 8bpp TIM + CLUT, uploaded on setup
 u_long g_ThunderTexture[] = {
@@ -73,7 +73,7 @@ MATRIX g_ThunderModelMatrix = {
     },
     {0},
 };
-ModelRenderDesc g_ThunderModelDesc = {g_ThunderModelData, MODEL_SEMI_TRANS, 0, 128, 32, 0};
+ModelRenderDesc g_ThunderModelDesc = {g_ThunderModel, MODEL_SEMI_TRANS, 0, 128, 32, 0};
 SpriteRenderDesc g_ThunderImpactDesc = {g_ThunderImpactFrames, {128, 128, 128, 44}, 0, 0};
 SpriteRenderDesc g_ThunderSparkDesc = {g_ThunderSparkFrames, {128, 128, 128, 44}, 0, 0};
 

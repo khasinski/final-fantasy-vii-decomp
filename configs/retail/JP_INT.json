@@ -40882,7 +40882,7 @@
         ],
         "symbols": {
           "g_ThunderImpactFrames": "0x801b073c",
-          "g_ThunderModelData": "0x801b0898",
+          "g_ThunderModel": "0x801b0898",
           "g_ThunderSparkFrames": "0x801b07d0"
         }
       }
