@@ -8,12 +8,13 @@ of `retail/submar/`. **Nothing here is built, and nothing here counts as matched
   gcc cannot emit; returns through `jr $at`). Original and C gave equal results on 3000 random inputs per
   function in `tools/scripts/verify_nonmatching_equiv.py` (R3000 + PS1 GTE per psx-spx; branch coverage:
   `SysMemCopy` 8/8 100%, `FlipR11..R33` 10/10 100% in both demos, `BattleEffectSpriteAdd` 6/6 100% in both,
-  `BattleSpriteAnimAdd` 18/18 100% PREVIEWS / 14/14 100% SAMPLER, `BattleModelAddPrims` 134/138 97.1% PREVIEWS /
-  147/148 99.3% SAMPLER, `battle_draw2` 105/108 97.2% PREVIEWS / 158/160 98.8% SAMPLER). Difference: the original
-  traps when an `add` overflows, the C wraps. The clip helpers are inline functions of their callers (each
-  `BattleIsTriangleVisible*.c` and `BattleIsQuadVisible*.c` is a copy of its caller `BattleModelAddPrims*.c`).
-  The C `BattleModelFlipR12R22R32` overwrites a0/a1, which the assembly callers still need, so use it only with
-  the C callers. `src/retail/battle/battle_draw2.s` is the same code as `PREVIEWS/battle/battle_draw2.s` and is
+  `BattleSpriteAnimAdd` 18/18 100% PREVIEWS / 14/14 100% SAMPLER, `BattleModelAddPrims` 134/138 97.1% PREVIEWS,
+  `BattleSceneModelAddPrims` 147/148 99.3% SAMPLER, `battle_draw2` 105/108 97.2% PREVIEWS / 158/160 98.8% SAMPLER).
+  Difference: the original traps when an `add` overflows, the C wraps. The clip helpers are inline functions of their
+  callers (each `Battle*IsTriangleVisible.c` and `Battle*IsQuadVisible.c` is a copy of its caller:
+  `BattleModelAddPrims.c`, `BattleModelAddPrimsMoved.c` or `BattleSceneModelAddPrims.c`). The C
+  `BattleModelFlipR12R22R32` overwrites a0/a1, which the assembly callers still need, so use it only with the C
+  callers. `src/retail/battle/battle_draw2.s` is the same code as `src/PREVIEWS/overlays/battle/battle_draw2.s` and is
   covered by `PREVIEWS/battle/`.
 - `BattleModelFlipR11R21R31.c`, `BattleModelAddTexturePage.c`, `PREVIEWS/main/SysGetSpriteFrame.c`: give the original
   bytes, but the first and the last only with variables tied to registers (`SysGetSpriteFrame` also verified on 3000

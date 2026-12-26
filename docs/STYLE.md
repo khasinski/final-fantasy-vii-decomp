@@ -8,9 +8,9 @@ original bytes, keep it minimal, document why in a comment, and let `tools/scrip
 ## Files and headers
 
 - **File names:** lowercase `snake_case` (`battle_turn.c`, `field_model.c`, `magic_files.h`).
-- **Compiler options:** every compiled `.c` file begins with a `//!` directive in its first lines (`//! PSYQ=3.3 CC1=2.6.3`,
-  with optional per-release override lines such as `//! JP: ...`). Files that are `#include`d into another `.c` file
-  do not carry `//!`.
+- **Compiler options:** every `.c` file with functions has a `//!` directive in its first lines
+  (`//! PSYQ=3.3 CC1=2.6.3`, with optional per-release override lines such as `//! JP: ...`). Files that are
+  `#include`d into another `.c` file do not carry `//!`, and files that only hold data can do without.
 - **Header guards:** standard `#ifndef <GUARD>` / `#define <GUARD>` / `#endif` (never `#pragma once`). Data/template
   fragments in `src/retail/magic/*.h` that are meant to be included inside a single `.c` file may omit guards.
 - **Module headers:** shared types and prototypes live in `include/<VERSION>/<module>/<module>_private.h` or
@@ -36,14 +36,15 @@ original bytes, keep it minimal, document why in a comment, and let `tools/scrip
 ## Naming
 
 - **Functions:** `PascalCase`, prefixed with the module or subsystem name for non-`static` functions
-  (`BattleUnitResetTurn`, `FieldModelLoad`, `SnowDrawHud`, `MagicUpdateSpark`, `WorldActorStepBack`).
+  (`BattleUnitResetTurn`, `FieldModelLoadAndInit`, `SnowDrawScore`, `MagicUpdateSpark`, `WorldActorStepBack`).
   Overlay entry points use `MODULENAME_Entry` (e.g., `MINI_Highway`, `DSCHANGE_GameOver`).
-- **Globals:** `g_PascalCase` (`g_BattleState`, `g_SnowRider`, `g_WorldOt`). Exception: `Savemap` and disc file
-  descriptors (`yama_*`).
-- **File-scope statics:** `s_PascalCase` (`s_DialogBytesRead`, `s_LfoWave0`). Where `COMM=true` or linker layout
+- **Globals:** `g_PascalCase` (`g_BattleState`, `g_SnowRider`, `g_WorldOt`). Exceptions: `Savemap`, disc file
+  descriptors (`yama_*`) and the variables of the PsyQ library.
+- **File-scope statics:** `s_PascalCase` (`s_DialogBytesRead`, `s_LfoWaveTriangle`). Where `COMM=true` or linker layout
   prevents `static`, `s_` is still used on module-private variables.
 - **Locals, parameters, struct fields:** `camelCase` (`unitSlot`, `targetMask`, `frameCount`).
-  In battle code, use `unitSlot` (or a role variant such as `attackerSlot`, `targetSlot`, `enemySlot`) for indices
+  Some older structs of `game.h` and `akao_private.h` still have fields in `snake_case` (`menu_color`, `voice_id`).
+  In battle code, use `unitSlot` (or a role variant such as `attackerSlot`, `targetSlot`, `sourceSlot`) for indices
   into the 10 battle unit slots (`0..2` party, `3` effect model, `4..9` enemies), reserving `actorId` for persistent
   character/enemy identity.
 - **Constants, enum values, function-like macros:** `UPPER_SNAKE_CASE` (`NUM_PARTY`, `STATUS_POISON`,
@@ -63,9 +64,10 @@ original bytes, keep it minimal, document why in a comment, and let `tools/scrip
 
 - Write natural C (`for` loops, `switch` with `break`, early returns where they match).
 - Avoid `register`, `volatile`, `goto`, `do { ... } while (0)` statement macros, inline `asm`, and byte-offset casts
-  unless required for a byte-identical match. Every remaining instance in `src/` is tracked by
-  `tools/scripts/check_debt.py` against `configs/debt_allowlist.json` and explained in
-  [docs/remaining-workarounds.md](remaining-workarounds.md).
+  unless required for a byte-identical match. `tools/scripts/check_debt.py` finds them in `src/` and `include/`: each
+  one needs a comment next to it or an entry in `configs/debt_allowlist.json`, see
+  [docs/remaining-workarounds.md](remaining-workarounds.md). It does not look for `volatile` in declarations and for
+  `register` without a number, which only `src/retail/chocobo/models.c` has.
 
 ## Formatting (`.clang-format`)
 
@@ -79,9 +81,13 @@ The repository ships a `.clang-format` based on `LLVM`:
 `make format FILE=src/...` formats one file, `make format` all of them, and `make format-check` lists the files that
 would change. It leaves alone
 - the files in `.clang-format-ignore`: `psxsdk/`, `unzip.c` and headers that only hold the contents of a table,
-- tables, macros of several lines and the heads of old-style functions, so no `// clang-format off` is needed.
+- tables, macros of several lines and the heads of old-style functions.
+
+`// clang-format off` is only for what is left: the one-line macros that `gte.h` and `field_gte.h` align in columns,
+the enum `IfOps` in `field_opcodes.c` with one name a line, and the scripts in the `.inc` files of the ending.
 
 Always verify byte-for-byte matching after any formatting change.
 
 `make lint` checks the names of files, functions and types, the header guards, the integer types and, with
-`check_debt.py`, the workarounds.
+`check_debt.py`, the workarounds. `check_unused.py` looks for declarations that nothing uses, and `check_docs.py` for
+names, files, links and counts in these texts that no longer agree with the sources.

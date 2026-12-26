@@ -100,7 +100,7 @@ make VERSION=PREVIEWS verify                       # the executable and every ov
 make verify-all                                    # both versions
 make VERSION=PREVIEWS diff FUNC=SysKernTextInit    # one function of the executable, instruction by instruction
 make check-file FILE=src/PREVIEWS/main/akao.c      # every function of a file, the static ones too; D=-d shows them
-make lint                                          # rules for names, types and headers, and unexplained workarounds
+make lint                                          # rules for names, types and headers, unexplained workarounds, outdated texts
 make format FILE=src/...                           # clang-format; without FILE all sources, format-check only lists them
 ```
 
@@ -120,9 +120,9 @@ releases have the same code and differ in `INIT/KERNEL.BIN`. The [disc checklist
 known discs, and the [regional report](docs/regions.html#kod) (in Polish) shows the differences between the releases.
 
 Some functions of the submarine game match only with inline assembly or fixed registers: `SubDrawColumns` and
-`SubDrawSeaFloor` load some values through the macros of `loads.h`, and `SubSeaSplit`, `SubRotPlayer` and
-`SubLengthXZ` tie variables to registers. The reasons are in the sources and in
-[docs/submar-exceptions.md](docs/submar-exceptions.md).
+`SubDrawSeaFloor` load some values through the macros of `loads.h`, `SubDrawMines` keeps a register free in
+`gte_ldlight`, and `SubSeaSplit`, `SubRotPlayer` and `SubLengthXZ` tie variables to registers. The reasons are in the
+sources and in [docs/submar-exceptions.md](docs/submar-exceptions.md).
 
 The inputs are the local Disc 1 BINs, the Previews demo and the toolchain. Some shared sources include textures and
 models of the Previews battle and menu modules. The build needs nothing else. Only `check_retail_names.py` and
@@ -358,8 +358,8 @@ files and 2.7.2 for others.
 On arm64 Macs both old compilers crash while they print a warning or an error, so a broken file can show up as a
 crash of `cc1`. Look above the crash for the line number.
 
-Some releases were built with other settings. A second line with their names, separated by commas, replaces all options
-for them:
+Some releases, and `SAMPLER` for the files that it shares, were built with other settings. A second line with their
+names, separated by commas, replaces all options for them:
 
 ```c
 //! PSYQ=4.0 CC1=2.7.2 UNROLL=true
@@ -385,5 +385,6 @@ demos. ff7-decomp is under the AGPL-3.0, so [that license](LICENSE) covers this 
 demos were made up here. The file names of the disc are Square's own.
 
 A few variables are never read, so their names (`g_MenuGridSize`, `g_FormWork`, `s_MovieWork0`) are only guesses
-from the data and the neighbours. Members called `pad`, `unused` or `reserved` are not read by any code; the
-`reserved` ones are cleared or copied.
+from the data and the neighbours. Members of the game's own structures called `pad`, `unused` or `reserved`
+have no use: some are cleared or copied, but no code does anything with the value. The `pad` of Sony's vectors
+(`SVECTOR`, `VECTOR`) is different: many effects and the chocobo race keep a value of their own in it.
