@@ -3,8 +3,6 @@ spimdisasm==1.42.4
 mapfile-parser
 pycparser
 pyelftools
-ninja
-ninja_syntax
 pyyaml
 colorama
 tqdm
