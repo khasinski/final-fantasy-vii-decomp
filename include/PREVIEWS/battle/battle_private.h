@@ -2085,7 +2085,7 @@ void BattleStartModelApproach(s16 actor, u8* script, s16 distance, void (*tick)(
 void BattleGrenadeEffect(s32 targetMask, s16 actor);
 void BattleImpactTick(void);
 void BattleApplyImpactReaction(void);
-void BattleSetPlayerEffectAnims(u8 actor, s32* offsets);
+void BattleSetPlayerEffectAnims(u8 actor, BattleUnpackedFile* file);
 void BattleRestorePlayerEffectAnims(); // no prototype: BattleUpdateFrogModel calls it without an argument
 void BattleStartSummonByEnemy(void);
 void BattleLoadOverlaySector(s32 loc, s32 len);

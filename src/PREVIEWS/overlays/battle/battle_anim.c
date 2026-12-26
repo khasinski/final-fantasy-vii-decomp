@@ -3528,17 +3528,17 @@ void BattleLoadOverlaySector(s32 loc, s32 len) {
 }
 
 // Points the animations from EFFECT_ANIMS on, and those of the weapon, at the ones that came with a limit break.
-void BattleSetPlayerEffectAnims(u8 actor, s32* offsets) {
+void BattleSetPlayerEffectAnims(u8 actor, BattleUnpackedFile* file) {
     s32 i;
 
-    if (offsets) {
+    if (file) {
         for (i = 0; i < NUM_EFFECT_ANIMS; i++) {
             g_BattleModelFiles[actor]->animations[EFFECT_ANIMS + i] =
-                (u8*)offsets + offsets[i + 1] - (u8*)g_BattleModelFiles[actor];
+                &file->bytes[file->offsets[i + 1]] - (u8*)g_BattleModelFiles[actor];
         }
         for (i = 0; i < NUM_EFFECT_ANIMS; i++) {
             g_BattleModelFiles[actor]->animations[EFFECT_ANIMS + PLAYER_WEAPON_ANIMS + i] =
-                (u8*)offsets + offsets[NUM_EFFECT_ANIMS + i + 1] - (u8*)g_BattleModelFiles[actor];
+                &file->bytes[file->offsets[NUM_EFFECT_ANIMS + i + 1]] - (u8*)g_BattleModelFiles[actor];
         }
     }
 }
@@ -3685,7 +3685,7 @@ void BattleDispatchModelRunMagic(u8 actor) {
             SCRATCH_S32(0) = 0;
             break;
         }
-        BattleSetPlayerEffectAnims(actor, (s32*)SCRATCH_S32(0));
+        BattleSetPlayerEffectAnims(actor, (BattleUnpackedFile*)SCRATCH_S32(0));
         break;
     case CMD_ENEMY_ATTACK:
         g_BattleEnemyAttackEntries[g_BattleModels[actor].attackEffectId](g_BattleCurrentTargetMask, g_BattleActingSlot);

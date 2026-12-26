@@ -25,10 +25,13 @@ typedef struct {
     u32 model; // offset from the skeleton
 } KnightBoneInit;
 
-typedef struct {
-    s16 boneCount; // without the first one, the root
-    s16 pad02;
-    KnightBoneInit bones[1];
+typedef union {
+    struct {
+        s16 boneCount; // without the first one, the root
+        s16 pad02;
+        KnightBoneInit bones[1];
+    } header;
+    u8 bytes[1];
 } KnightSkeletonInit;
 
 #define KNIGHT_IN_VIEW 1 // `pos` and the rotation are in the space of the camera, `place` does not count
