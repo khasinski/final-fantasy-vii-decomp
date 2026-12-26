@@ -87,7 +87,12 @@ make VERSION=PREVIEWS OVERLAY=battle overlay-check # one overlay
 make VERSION=PREVIEWS verify                       # the executable and every overlay
 make verify-all                                    # both versions
 make diff FUNC=SysMemCopy                          # compare one main function, instruction by instruction
+make lint                                          # rules for names, types and headers, and unexplained workarounds
+make format FILE=src/...                           # clang-format; without FILE all sources, format-check only lists them
 ```
+
+`make format` leaves the layout of tables alone. Compare the bytes again after it: the line numbers of the sources can
+matter to old gcc.
 
 ## Retail Disc 1 comparisons
 
@@ -377,7 +382,7 @@ Things to know when changing code that must stay identical:
 
 Most names and many comments come from the decompilation of the retail game,
 [Xeeynamo/ff7-decomp](https://github.com/Xeeynamo/ff7-decomp), and so does part of the C, adapted to the
-demos. ff7-decomp is under the AGPL-3.0, so that license covers this code too. Names of code that is only in the
+demos. ff7-decomp is under the AGPL-3.0, so [that license](LICENSE) covers this code too. Names of code that is only in the
 demos were made up here. The file names of the disc are Square's own.
 
 A few variables are never read, so their names (`g_MenuGridSize`, `g_FormWork`, `s_MovieWork0`) are only guesses
