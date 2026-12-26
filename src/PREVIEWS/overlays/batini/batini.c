@@ -405,7 +405,7 @@ static void BattleInitPlayer(void) {
             }
             BattleInitCharCmdMenu(i);
             BattleInitCharCmdState(i);
-            if (party->limitBar == 0xFF) {
+            if (party->limitBar == LIMIT_GAUGE_FULL) {
                 BattleEnableLimitToPlayerWithSpeed(i);
                 g_BattleWork.turn[i].limitSpeedFlag &= ~1; // the ATB gauge does not run faster yet
             }
@@ -540,7 +540,7 @@ static void BattleInitCharCmdMenu(s32 unitSlot) {
     }
     for (i = 0; i < NUM_MAGICS_ALL; i++) {
         id = character->enabledMagic[i].id;
-        if (id != 0xFF) {
+        if (id != MAGIC_NONE) {
             if (i >= ENEMY_SKILL_START) {
                 id += ENEMY_SKILL_START;
             } else if (i >= SUMMON_START) {

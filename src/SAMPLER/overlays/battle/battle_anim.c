@@ -394,7 +394,7 @@ u8* data;
                 if (actor < START_ENEMY) {
                     g_BattleModels[actor].animId = g_BattleIdleAnimIds[actor];
                 } else {
-                    g_BattleModels[actor].animId = 0;
+                    g_BattleModels[actor].animId = ANIM_IDLE;
                 }
                 work->script = scripts[g_BattleModels[actor].animId];
                 BattleResetUnitAnimScript(actor);
@@ -566,7 +566,7 @@ u8* data;
                         if (g_BattleModels[actor].animId == g_BattleIdleAnimIds[actor]) {
                             return;
                         }
-                    } else if (g_BattleModels[actor].animId == 0) {
+                    } else if (g_BattleModels[actor].animId == ANIM_IDLE) {
                         return;
                     }
                 }

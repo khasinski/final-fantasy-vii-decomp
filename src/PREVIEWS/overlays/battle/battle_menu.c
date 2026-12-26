@@ -551,7 +551,7 @@ u8 g_BattleWidgetOrder[8] = {0, 1, 2, 3, 5, 255, 0, 0}; // unused
 s32 g_BattleActionNamePending = 0;
 s32 g_BattleActionNameCommand = 0;
 s32 g_BattleActionNameId = 0;
-u8 g_BattleEmptyText[2] = {255, 0};
+u8 g_BattleEmptyText[2] = {TEXT_END, 0};
 #ifdef RETAIL
 #if defined(RETAIL_JP_INT)
 u8 g_BattlePauseText[6] = _S("ＰＡＵＳＥ");

@@ -71,7 +71,6 @@ BattleData g_BattleData;
 s32 g_BattleMessageUnit;
 BattleAttackInfo g_BattleAttackInfo;
 BattleItemEntry g_BattleItemList[MAX_INVENTORY_COUNT];
-void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused);
 
 void BATTLE_Main(void) {
     s32 i;

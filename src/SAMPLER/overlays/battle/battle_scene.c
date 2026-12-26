@@ -532,7 +532,6 @@ void BattleParseEnemyModels(void) {
 
 static void BattleEnemyModelsUpdateBonesPosClut(void) {
     s32 i;
-    s32 actor;
     s32 id;
 
     for (i = 0; i < g_BattleEnemyModelFiles.count; i++) {
@@ -1068,7 +1067,7 @@ static void BattleDrawEnemies(void) {
 void BattleDrawModel(s16 actor) {
     s32 unused[2];
     s32 i;
-    BattleModel* model;
+    BattleModel* model; // unused, kept for matching
     BattleModelSub* root;
     BattleModelSub* bone;
 

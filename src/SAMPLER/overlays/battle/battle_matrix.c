@@ -136,7 +136,7 @@ void BattleSpawnSparkleEffect(SVECTOR* pos, s16 scaleX, s16 scaleY) {
     slot->scaleY = scaleY;
 }
 
-static void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out) {
+void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out) {
     out->t[0] = m->t[0] - view->t[0];
     out->t[1] = m->t[1] - view->t[1];
     out->t[2] = m->t[2] - view->t[2];
@@ -177,7 +177,7 @@ MATRIX* BattleSetBillboardMatrix(SVECTOR* pos, s32 scale, s32 depthBias) {
     return &g_BattleBillboardMatrix;
 }
 
-static void BattleAddDrawModePrim(u_long* ot, u16 tpage) {
+void BattleAddDrawModePrim(u_long* ot, u16 tpage) {
     DR_MODE* dr_mode;
 
     dr_mode = g_BattlePrim;

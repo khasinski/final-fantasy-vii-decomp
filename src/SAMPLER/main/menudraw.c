@@ -595,7 +595,7 @@ u8* str;
         } else if ((s_DialogFrame >> 2) & 1) {
             clutY = s_DialogColor + FONT_CLUT_Y;
         } else {
-            if (s_DialogColor == 0) {
+            if (s_DialogColor == TEXT_GREY) {
                 x += width;
                 continue;
             }
