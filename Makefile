@@ -271,4 +271,17 @@ verify-retail: $(addprefix verify-retail-,$(RETAIL_VERSIONS))
 $(addprefix verify-retail-,$(RETAIL_VERSIONS)): verify-retail-%:
 	@$(MAKE) --no-print-directory VERSION=$* DISC_BIN= verify
 
+# Style of the sources, for all versions together: docs/STYLE.md.
+.PHONY: format format-check lint
+# One file with FILE=src/...
+format:
+	@$(PY) tools/scripts/format.py $(FILE)
+
+format-check:
+	@$(PY) tools/scripts/format.py --check $(FILE)
+
+lint:
+	@$(PY) tools/scripts/lint.py
+	@$(PY) tools/scripts/check_debt.py
+
 -include local.mk
