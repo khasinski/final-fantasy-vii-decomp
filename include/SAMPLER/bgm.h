@@ -1,3 +1,6 @@
+#ifndef BGM_H
+#define BGM_H
+
 typedef enum {
     BGM_NONE = 0x00,     // none
     BGM_NOTHING = 0x01,  // nothing
@@ -100,3 +103,5 @@ typedef enum {
     BGM_HEART = 0x62,    // heart
     BGM_ROLL = 0x63,     // Staff Roll
 } AkaoMusicTrack;
+
+#endif

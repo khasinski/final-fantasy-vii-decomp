@@ -120,7 +120,7 @@ void MagicDrawWave(s32 amplitude, s32 step, s32 angle, s32 grey) {
 
     line = g_MagicPrimBuffer;
     color = (grey << 16) + (grey << 8) + grey;
-    x = (320 - PICTURE_SIZE) / 2;
+    x = (VIEW_WIDTH - PICTURE_SIZE) / 2;
     y = 0;
     uv = PALETTE_256(0) << 16;
     size = (2 << 16) | PICTURE_SIZE;

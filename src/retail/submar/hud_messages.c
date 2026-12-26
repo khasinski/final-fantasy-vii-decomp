@@ -100,8 +100,8 @@ void SubSetSunkCount(void) {
 
 // Lights one of the two answers to the question whether to give up, and darkens the other one.
 void SubMarkQuitChoice(int yes) {
-    unsigned int yesColor = SUB_COLOR_MARKED;
-    unsigned int noColor = SUB_COLOR_DIM;
+    u32 yesColor = SUB_COLOR_MARKED;
+    u32 noColor = SUB_COLOR_DIM;
 
     if (!yes) {
         yesColor = SUB_COLOR_DIM;

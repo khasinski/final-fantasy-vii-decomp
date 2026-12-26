@@ -102,7 +102,7 @@ enum PadButtons {
 
 #define SOFT_RESET_BUTTONS (PAD_START | PAD_SELECT | PAD_R1 | PAD_R2 | PAD_L1 | PAD_L2)
 
-typedef unsigned char ff7s[];
+typedef u8 ff7s[];
 
 typedef enum {
     GAMESTATE_NONE = 0, // the game has just started
@@ -1809,7 +1809,7 @@ void SysMenuRestoreAvatarClutVram(u_long* image);
 void SysMenuLoadPartyPortraits(void);
 void SysMenuDebugMark(s32 color);
 void SysMenuDrawDigitsWithoutLeadingZeroes(/* s32 x, s32 y, u32 value, s32 digits, s32 clutY */); // some pass a 6th
-s32 SysGetSingleStringWidth(unsigned char* str);
+s32 SysGetSingleStringWidth(u8* str);
 void SysMenuDrawString(s32 x, s32 y, const char* str, s32 color); // print FF7 string
 s32 AkaoExec(void);
 void AkaoPlaySoundEffect(u16 soundId);

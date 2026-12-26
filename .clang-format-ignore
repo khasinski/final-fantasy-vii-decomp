@@ -1,0 +1,11 @@
+# Sources of others, in their own style: Sony's library and GNU gzip.
+include/psxsdk/*
+src/*/main/psxsdk/*/*
+src/PREVIEWS/main/unzip.c
+# The contents of tables, without a declaration.
+src/retail/magic/anim*.h
+src/retail/magic/*_camera.h
+src/retail/magic/hyper_shell_*.h
+src/retail/magic/brizag_*.h
+src/retail/magic/sine_quarter.h
+src/retail/snobo/cloud_poses.h

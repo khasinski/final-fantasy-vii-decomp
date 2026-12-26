@@ -36,7 +36,7 @@ extern s32 g_MagicSpikeModel[];
 // Pushed in from outside, and gone at once at its end.
 void MagicDrawSpike(void) {
     SVECTOR angles;
-    SVECTOR facing; // unused, like `turn`: left over, MagicDrawGem in sailess.c moves its model by them
+    SVECTOR facing; // unused, like `turn`: left over, MagicDrawDisc in sailess.c moves its model by them
     SVECTOR back;
     MATRIX matrix;
     MATRIX turn;
@@ -58,7 +58,7 @@ void MagicDrawSpike(void) {
 // Fades for its last six frames.
 void MagicDrawFadingSpike(void) {
     SVECTOR angles;
-    SVECTOR facing; // unused, like `turn`: left over, MagicDrawGem in sailess.c moves its model by them
+    SVECTOR facing; // unused, like `turn`: left over, MagicDrawDisc in sailess.c moves its model by them
     SVECTOR back;
     MATRIX matrix;
     MATRIX turn;
