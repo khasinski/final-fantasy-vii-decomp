@@ -1794,10 +1794,9 @@ static void SysMenuShowFirstBuffer(void) {
 // Runs the party menu until it is closed. A tutorial script plays the buttons itself,
 // under a blinking label
 s32 SysMenuShow(u8* tutorial) {
-    s32 unused0[2];
+    s32 unused[2];
     u_long clut[0x1C0];
     MenuRect rect;
-    s32 unused1[4];
     u16 i;
     s32 frame;
     s32 state;
@@ -1816,7 +1815,9 @@ s32 SysMenuShow(u8* tutorial) {
         TutorialInit(tutorial);
         g_TutorialActive = 1;
     }
-    if ((i = Savemap.memory_bank_1[BANK1_MENU_VISIBLE_LO]) & (1 << (YAMA_EQIPMENU_MATERIA - 1))) {
+    i = Savemap.memory_bank_1[BANK1_MENU_VISIBLE_LO];
+    i |= Savemap.memory_bank_1[BANK1_MENU_VISIBLE_HI] << 8;
+    if (i & (1 << (YAMA_EQIPMENU_MATERIA - 1))) {
         g_MateriaMenuVisible = 1;
     } else {
         g_MateriaMenuVisible = 0;

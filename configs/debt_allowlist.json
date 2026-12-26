@@ -131,7 +131,7 @@
   },
   "unused_local": {
     "src/PREVIEWS/main/menu.c": {
-      "count": 4,
+      "count": 3,
       "reason": "Unused local variable required to preserve original stack frame size/layout."
     },
     "src/PREVIEWS/overlays/ending/ending.c": {
