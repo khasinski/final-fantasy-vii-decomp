@@ -213,9 +213,9 @@ class RetailTests(unittest.TestCase):
 
     def test_effect_assets_follow_the_version(self):
         listing = [
-            "magic_choco0 0x801B2094 u_long 32952 choco0_texture",
-            "magic_choco0 0x801D269C u_long 19510 choco0_model",
-            "magic_fire 0x801B039C u_long 16424 fire_texture",
+            "magic_choco0 0x801B2094 u_long 32952 g_Choco0Texture",
+            "magic_choco0 0x801D269C u_long 19510 g_Choco0Model",
+            "magic_fire 0x801B039C u_long 16424 g_FireTexture",
         ]
         for version, texture, model in (
             ("JP", 0x801B2094, 0x801D269C),

@@ -1519,7 +1519,7 @@ def verify_field(trials, seed, version="PREVIEWS"):
         base = 0x800ADC5C
         syms = {
             "g_FieldCurrentRenderData": 0x80050000,
-            "g_FieldPrimitiveBufferIndex": 0x80050004,
+            "g_KawaiBufferIndex": 0x80050004,
             "g_FieldSinCosTable": 0x80054000,
         }
         trace = set()
@@ -1527,14 +1527,14 @@ def verify_field(trials, seed, version="PREVIEWS"):
             a_bin, a_sym = assemble_and_link(ROOT / "src/PREVIEWS/overlays/field/field_model_draw.s", td, base_addr=base, syms=syms)
             c_bin, c_sym = compile_and_link_many(
                 [
-                    ROOT / "nonmatching/PREVIEWS/field/FieldModelPrepareRender.c",
-                    ROOT / "nonmatching/PREVIEWS/field/FieldModelAddToRender.c",
-                    ROOT / "nonmatching/PREVIEWS/field/FieldModelAnimCalcMtrxs.c",
+                    ROOT / "nonmatching/PREVIEWS/field/KawaiDrawModel.c",
+                    ROOT / "nonmatching/PREVIEWS/field/KawaiDrawPart.c",
+                    ROOT / "nonmatching/PREVIEWS/field/KawaiBuildBoneMatrices.c",
                 ],
                 td, version="PREVIEWS", base_addr=0x80020000, syms=syms,
             )
 
-            # 1. FieldModelPrepareRender + FieldModelAddToRender
+            # 1. KawaiDrawModel + KawaiDrawPart
             for t in range(trials):
                 m1, m2 = PSXMemory(), PSXMemory()
                 m1.write_bytes(base, a_bin)
@@ -1601,12 +1601,12 @@ def verify_field(trials, seed, version="PREVIEWS"):
                     m.write_bytes(ot_addr, ot_init)
                     m.write32(0x80050000, render_addr)
                     m.write8(0x80050004, buf_idx)
-                call_fn(m1, g1, a_sym["FieldModelPrepareRender"], (model_addr,), branch_trace=trace)
-                call_fn(m2, g2, c_sym["FieldModelPrepareRender"], (model_addr,))
+                call_fn(m1, g1, a_sym["KawaiDrawModel"], (model_addr,), branch_trace=trace)
+                call_fn(m2, g2, c_sym["KawaiDrawModel"], (model_addr,))
                 assert m1.read_bytes(pkt_addr, pkt_off) == m2.read_bytes(pkt_addr, pkt_off), f"PREVIEWS FieldModelPrepare/Add pkt mismatch trial {t}"
                 assert m1.read_bytes(ot_addr, 0x1002 * 4) == m2.read_bytes(ot_addr, 0x1002 * 4), f"PREVIEWS FieldModelPrepare/Add OT mismatch trial {t}"
 
-            # 2. FieldModelAnimCalcMtrxs
+            # 2. KawaiBuildBoneMatrices
             for t in range(trials):
                 m1, m2 = PSXMemory(), PSXMemory()
                 m1.write_bytes(base, a_bin)
@@ -1653,9 +1653,9 @@ def verify_field(trials, seed, version="PREVIEWS"):
                     m.write_bytes(mdata_addr, mdata)
                     m.write_bytes(anim_data_addr, adata)
                     m.write32(0x1F800000, scr_flags)
-                call_fn(m1, g1, a_sym["FieldModelAnimCalcMtrxs"], (model_addr, cam_addr, 0, frame), branch_trace=trace)
-                call_fn(m2, g2, c_sym["FieldModelAnimCalcMtrxs"], (model_addr, cam_addr, 0, frame))
-                assert m1.read_bytes(mats_addr, max(nbones, 1) * 32) == m2.read_bytes(mats_addr, max(nbones, 1) * 32), f"PREVIEWS FieldModelAnimCalcMtrxs mats mismatch trial {t}"
+                call_fn(m1, g1, a_sym["KawaiBuildBoneMatrices"], (model_addr, cam_addr, 0, frame), branch_trace=trace)
+                call_fn(m2, g2, c_sym["KawaiBuildBoneMatrices"], (model_addr, cam_addr, 0, frame))
+                assert m1.read_bytes(mats_addr, max(nbones, 1) * 32) == m2.read_bytes(mats_addr, max(nbones, 1) * 32), f"PREVIEWS KawaiBuildBoneMatrices mats mismatch trial {t}"
             res.append(f"PREVIEWS/field/field_model_draw: 3 functions x {trials} trials OK | {summarize_coverage('PREVIEWS/field_model_draw', a_bin, base, trace)}")
     else:
         base = 0x800A6880
@@ -1665,8 +1665,8 @@ def verify_field(trials, seed, version="PREVIEWS"):
             a_bin, a_sym = assemble_and_link(ROOT / "src/SAMPLER/overlays/field/field_model_draw.s", td, base_addr=base, syms=syms)
             c_bin, c_sym = compile_and_link_many(
                 [
-                    ROOT / "nonmatching/SAMPLER/field/FieldModelPrepareRender.c",
-                    ROOT / "nonmatching/SAMPLER/field/FieldModelAddToRender.c",
+                    ROOT / "nonmatching/SAMPLER/field/KawaiDrawModel.c",
+                    ROOT / "nonmatching/SAMPLER/field/KawaiDrawPart.c",
                 ],
                 td, version="SAMPLER", base_addr=0x80020000, syms=syms,
             )
@@ -1723,8 +1723,8 @@ def verify_field(trials, seed, version="PREVIEWS"):
                     m.write_bytes(ot_addr, ot_init)
                     m.write8(0x80050000, buf_idx)
                     m.write32(0x80050050, render_addr)
-                call_fn(m1, g1, a_sym["FieldModelPrepareRender"], (model_addr,), branch_trace=trace)
-                call_fn(m2, g2, c_sym["FieldModelPrepareRender"], (model_addr,))
+                call_fn(m1, g1, a_sym["KawaiDrawModel"], (model_addr,), branch_trace=trace)
+                call_fn(m2, g2, c_sym["KawaiDrawModel"], (model_addr,))
                 assert m1.read_bytes(pkt_addr, pkt_off) == m2.read_bytes(pkt_addr, pkt_off), f"SAMPLER FieldModelPrepare/Add pkt mismatch trial {t}"
                 assert m1.read_bytes(ot_addr, 0x1002 * 4) == m2.read_bytes(ot_addr, 0x1002 * 4), f"SAMPLER FieldModelPrepare/Add OT mismatch trial {t}"
             res.append(f"SAMPLER/field/field_model_draw: 2 functions x {trials} trials OK | {summarize_coverage('SAMPLER/field_model_draw', a_bin, base, trace)}")
