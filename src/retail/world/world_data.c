@@ -24,22 +24,22 @@ extern u32 g_WorldTextureAnimations[ANIMATION_WORDS];
 extern u32 g_WorldScript[SCRIPT_WORDS];
 extern struct WorldTriangle* g_WorldTrackLastTriangle;
 extern s32 g_WorldBufferIndex;
-extern u8 g_WorldKawaiBufferIndex[1]; // the same for the functions which draw models
+extern u8 g_KawaiBufferIndex[1]; // the same for the functions which draw models
 extern POLY_GT3* g_WorldTriangles;
 extern POLY_GT3* g_WorldNextTriangle;
 extern s32 g_WorldUnusedState; // only cleared
 
-void WmLzsDecompress(u32* source, u8* target);
-void WmInitMusicData(WorldDataHeader* file);
-void WmInitModelVariablesAndArray(void);
+void WorldLzsDecompress(u32* source, u8* target);
+void WorldInitMusicData(WorldDataHeader* file);
+void WorldInitModelVariablesAndArray(void);
 void WorldModelsLoad(s16 set);
 void WorldPaletteInit(void);
 void WorldPaletteUpdate(s32 row);
 
 // Does nothing in the releases
-void WmDebugError(s32 code) {}
+void WorldDebugError(s32 code) {}
 
-void WmSetRenderBuffers(void) {
+void WorldSetRenderBuffers(void) {
     s32 index;
     POLY_GT3* triangles;
 
@@ -50,10 +50,10 @@ void WmSetRenderBuffers(void) {
     g_WorldBuffer = &g_WorldBuffers[index];
     g_WorldTriangles = triangles;
     g_WorldNextTriangle = triangles;
-    g_WorldKawaiBufferIndex[0] = g_WorldBufferIndex;
+    g_KawaiBufferIndex[0] = g_WorldBufferIndex;
 }
 
-s32 WmGetCurrRenderBufferId(void) { return g_WorldBufferIndex; }
+s32 WorldGetCurrRenderBufferId(void) { return g_WorldBufferIndex; }
 
 // Bug: without enough room the result is not set
 POLY_GT3* WorldAllocPrims(s32 count) {
@@ -67,13 +67,13 @@ POLY_GT3* WorldAllocPrims(s32 count) {
         g_WorldNextTriangle = next;
         result = first;
     } else {
-        WmDebugError(1);
+        WorldDebugError(1);
     }
     return result;
 }
 
 // Loads a file and starts over when the drive does not answer
-void WmLoadTxzFile(s32 sector, s32 size, u_long* target, s32 compressed) {
+void WorldLoadTxzFile(s32 sector, s32 size, u_long* target, s32 compressed) {
     s32 (*load)(s32 sector, size_t size, u_long* target, void (*done)());
     s32 i;
 
@@ -102,7 +102,7 @@ void WmLoadTxzFile(s32 sector, s32 size, u_long* target, s32 compressed) {
 // Never called
 void WorldClearUnusedState(void) { g_WorldUnusedState = 0; }
 
-void WmLoadTxzDataAndInit(s32 fileIndex) {
+void WorldLoadTxzDataAndInit(s32 fileIndex) {
     s16 index = fileIndex;
     RECT rect;
     WorldDataHeader* file;
@@ -140,8 +140,8 @@ void WmLoadTxzDataAndInit(s32 fileIndex) {
         g_WorldPreloadedTextures = 0;
     }
     if (g_WorldPreloadedTextures) {
-        WmLzsDecompress((u32*)g_WorldPreloadedTextures, (u8*)WORLD_TEXTURES);
-        WmLoadTxzFile(g_WorldRestFiles[index * 2 + FILE_SECTOR], g_WorldRestFiles[index * 2 + FILE_SIZE],
+        WorldLzsDecompress((u32*)g_WorldPreloadedTextures, (u8*)WORLD_TEXTURES);
+        WorldLoadTxzFile(g_WorldRestFiles[index * 2 + FILE_SECTOR], g_WorldRestFiles[index * 2 + FILE_SIZE],
                       (u_long*)WORLD_REST_DATA, 1);
         while (g_VSyncRenderMode) {
         }
@@ -157,7 +157,7 @@ void WmLoadTxzDataAndInit(s32 fileIndex) {
             *target++ = *source++;
         }
     } else {
-        WmLoadTxzFile(g_WorldDataFiles[index * 2 + FILE_SECTOR], g_WorldDataFiles[index * 2 + FILE_SIZE],
+        WorldLoadTxzFile(g_WorldDataFiles[index * 2 + FILE_SECTOR], g_WorldDataFiles[index * 2 + FILE_SIZE],
                       (u_long*)WORLD_DATA, 1);
         while (g_VSyncRenderMode) {
         }
@@ -183,10 +183,10 @@ void WmLoadTxzDataAndInit(s32 fileIndex) {
     for (i = 0; i < SCRIPT_WORDS; i++) {
         g_WorldScript[i] = *source++;
     }
-    WmInitMusicData(file);
-    WmInitModelVariablesAndArray();
+    WorldInitMusicData(file);
+    WorldInitModelVariablesAndArray();
     WorldModelsLoad(index);
-    WmLoadTexturesToVram((WorldTextures*)SECTION(file, file->textures));
+    WorldLoadTexturesToVram((WorldTextures*)SECTION(file, file->textures));
     setRECT(&rect, 0, 0, 320, 480);
     ClearImage(&rect, 0, 0, 0);
     if (g_WorldMapId == WORLD_MAP_UNDERWATER) {

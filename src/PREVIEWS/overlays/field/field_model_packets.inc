@@ -8,7 +8,7 @@ enum { MODEL_TEXTURE_EYES, MODEL_TEXTURE_MOUTH, MODEL_TEXTURE_SHARED_PALETTE };
 // Flags of a textured polygon, next to the number of its texture and the blending mode
 #define MODEL_POLY_SEMI_TRANS 0x10
 
-u8* FieldModelCreatePktsAndScale(FieldModel* model, u8* nextFree, s32 modelId) {
+u8* KawaiInitModel(FieldModel* model, u8* nextFree, s32 modelId) {
     FieldModelPart* parts;
     u32 i;
 
@@ -16,13 +16,13 @@ u8* FieldModelCreatePktsAndScale(FieldModel* model, u8* nextFree, s32 modelId) {
     nextFree += model->boneCount * sizeof(MATRIX);
     parts = (FieldModelPart*)(model->modelData + model->partsOffset);
     for (i = 0; i < model->partCount; i++) {
-        nextFree = FieldModelCreatePktsForPart(&parts[i], nextFree, 0, modelId);
+        nextFree = KawaiCreatePartPackets(&parts[i], nextFree, 0, modelId);
     }
-    FieldModelScaleModel(model, model->scale, 0);
+    KawaiScaleModel(model, model->scale, 0);
     return nextFree;
 }
 
-u8* FieldModelCreatePktsForPart(FieldModelPart* part, u8* nextFree, s32 relocate, s32 modelId) {
+u8* KawaiCreatePartPackets(FieldModelPart* part, u8* nextFree, s32 relocate, s32 modelId) {
     u8* textureFlags;
     u32* polygons; // indices of the corners, colours, then indices into texCoords
     u8* packets;

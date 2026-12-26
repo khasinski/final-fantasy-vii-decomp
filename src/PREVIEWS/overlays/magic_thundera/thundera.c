@@ -20,28 +20,28 @@
 #define SPARK_FRAMES1 4 // which of the two spark animations to play
 
 typedef struct {
-    s16 StartFrame;
-    s16 AnimationFrame;
-    SVECTOR Pos;
-    s16 TargetIndex;
-    u16 Scale;
-    s16 ScaleStep;
-    u16 Flags; // of the spark sprite, seeded at random
-    s16 DepthBias;
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 target;
+    u16 scale;
+    s16 scaleStep;
+    u16 flags; // of the spark sprite, seeded at random
+    s16 depthBias;
     char pad[0xA];
 } ThunderaData;
 
-extern void* thundera_buffer_ptr;
+extern void* g_ThunderaBufferPtr;
 extern ThunderaData g_BattleEffectSlots[];
-extern u8 thundera_prim_buffer[2][MAGIC_PAGE_SIZE];
+extern u8 g_ThunderaPrimBuffer[2][MAGIC_PAGE_SIZE];
 
 static void ThunderaMainSetup(s32 targetMask, s32 callbackArg);
 
-u_long thundera_flash_frames[13] = {
+u_long g_ThunderaFlashFrames[13] = {
     0x2023, 1,
     0x00020000, 0x00000140, 0xFF00FFDB, 0x00000000, 0x7C08002C, 0x00FF0080, 0x00000100, 0xFF000280, 0x00000000, 0x7C08002C, 0x00FF0080,
 };
-u_long thundera_spark_frames1[50] = {
+u_long g_ThunderaSparkFrames1[50] = {
     0x2023, 8,
     0x00010000, 0x00000140, 0xFFE0FFE0, 0x00800000, 0x78C8002D, 0x00400040,
     0x00010000, 0x00000140, 0xFFE0FFE0, 0x00800040, 0x78C8002D, 0x00400040,
@@ -52,7 +52,7 @@ u_long thundera_spark_frames1[50] = {
     0x00010000, 0x00000140, 0xFFE0FFE0, 0x00C00080, 0x78C8002D, 0x003F0040,
     0x00010000, 0x00000140, 0xFFE0FFE0, 0x00C000C0, 0x78C8002D, 0x003F003F,
 };
-u_long thundera_spark_frames2[50] = {
+u_long g_ThunderaSparkFrames2[50] = {
     0x2023, 8,
     0x00010000, 0x00000100, 0xFFF0FFF0, 0x00000000, 0x7908002E, 0x00200020,
     0x00010000, 0x00000100, 0xFFF0FFF0, 0x00000020, 0x7908002E, 0x00200020,
@@ -63,7 +63,7 @@ u_long thundera_spark_frames2[50] = {
     0x00010000, 0x00000100, 0xFFF0FFF0, 0x000000C0, 0x7908002E, 0x00200020,
     0x00010000, 0x00000100, 0xFFF0FFF0, 0x000000E0, 0x7908002E, 0x0020001F,
 };
-u_long thundera_impact_frames[50] = {
+u_long g_ThunderaImpactFrames[50] = {
     0x2023, 8,
     0x00010000, 0x00000140, 0xFFC0FFE0, 0x00000000, 0x7848002D, 0x00400040,
     0x00010000, 0x00000140, 0xFFC0FFE0, 0x00000040, 0x7848002D, 0x00400040,
@@ -74,14 +74,14 @@ u_long thundera_impact_frames[50] = {
     0x00010000, 0x00000140, 0xFFC0FFE0, 0x00400080, 0x7848002D, 0x00400040,
     0x00010000, 0x00000140, 0xFFC0FFE0, 0x004000C0, 0x7848002D, 0x0040003F,
 };
-s32 thundera_shockwave_model[] = {
-#include "magic_thundera/thundera_shockwave_model.inc"
+s32 g_ThunderaShockwaveModel[] = {
+#include "magic_thundera/g_ThunderaShockwaveModel.inc"
 };
-u_long thundera_texture[] = {
-#include "magic_thundera/thundera_texture.inc"
+u_long g_ThunderaTexture[] = {
+#include "magic_thundera/g_ThunderaTexture.inc"
 };
-SpriteRenderDesc thundera_impact_desc = {thundera_impact_frames, {128, 128, 128, 44}, 0, 0};
-MATRIX thundera_spark_matrix = {
+SpriteRenderDesc g_ThunderaImpactDesc = {g_ThunderaImpactFrames, {128, 128, 128, 44}, 0, 0};
+MATRIX g_ThunderaSparkMatrix = {
     {
         {8192},
         {0, 8192},
@@ -100,31 +100,31 @@ static void ThunderaRenderShockwave(void) {
     s32 grey;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    frame = effect->AnimationFrame;
+    frame = effect->frame;
     grey = 0x80 - (frame * 0x10);
-    matrix.m[0][0] = matrix.m[2][1] = effect->Scale;
-    matrix.m[1][2] = -effect->Scale;
+    matrix.m[0][0] = matrix.m[2][1] = effect->scale;
+    matrix.m[1][2] = -effect->scale;
     matrix.m[0][1] = matrix.m[0][2] = matrix.m[1][0] = matrix.m[1][1] = matrix.m[2][0] = matrix.m[2][2] = 0;
-    matrix.t[0] = effect->Pos.vx;
-    matrix.t[1] = effect->Pos.vy;
-    matrix.t[2] = effect->Pos.vz;
+    matrix.t[0] = effect->pos.vx;
+    matrix.t[1] = effect->pos.vy;
+    matrix.t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     desc = (ModelRenderDesc*)getScratchAddr(0);
-    desc->model = thundera_shockwave_model;
+    desc->model = g_ThunderaShockwaveModel;
     desc->flags = MODEL_SEMI_TRANS;
     desc->uvOffset = 0;
     desc->color = grey;
     desc->tpage = 0x20;
     desc->clut = 0;
-    thundera_buffer_ptr = BattleModelAddPrims(desc, g_cDb->ot, 12, thundera_buffer_ptr);
+    g_ThunderaBufferPtr = BattleModelAddPrims(desc, g_cDb->ot, 12, g_ThunderaBufferPtr);
     if (g_BattlePaused == 0) {
-        effect->Scale += effect->ScaleStep;
-        effect->ScaleStep -= effect->ScaleStep >> 2;
-        effect->AnimationFrame++;
-        if (effect->AnimationFrame == SHOCKWAVE_LIFETIME) {
-            effect->StartFrame = EFFECT_DONE;
+        effect->scale += effect->scaleStep;
+        effect->scaleStep -= effect->scaleStep >> 2;
+        effect->frame++;
+        if (effect->frame == SHOCKWAVE_LIFETIME) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -136,19 +136,19 @@ static void ThunderaRenderFlash(void) {
     s32 shade;
 
     desc = (SpriteRenderDesc*)getScratchAddr(0);
-    desc->frames = (SpriteAnim*)thundera_flash_frames;
+    desc->frames = (SpriteAnim*)g_ThunderaFlashFrames;
     desc->frameIndex = 0;
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    frame = effect->AnimationFrame;
+    frame = effect->frame;
     shade = ~(frame << 6);
     desc->color.cd = 0x2C; // POLY_FT4
     desc->color.r = desc->color.g = desc->color.b = shade;
-    BattleSetBillboardMatrix(&effect->Pos, 0x2000, effect->DepthBias);
-    thundera_buffer_ptr = BattleSpriteAnimAdd(desc, g_cDb->ot, 12, thundera_buffer_ptr);
+    BattleSetBillboardMatrix(&effect->pos, 0x2000, effect->depthBias);
+    g_ThunderaBufferPtr = BattleSpriteAnimAdd(desc, g_cDb->ot, 12, g_ThunderaBufferPtr);
     if (g_BattlePaused == 0) {
-        effect->AnimationFrame++;
-        if (effect->AnimationFrame == FLASH_LIFETIME) {
-            effect->StartFrame = EFFECT_DONE;
+        effect->frame++;
+        if (effect->frame == FLASH_LIFETIME) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -157,13 +157,13 @@ static void ThunderaRenderImpact(void) {
     ThunderaData* effect;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    BattleSetBillboardMatrix(&effect->Pos, 0x3000, effect->DepthBias);
-    thundera_impact_desc.frameIndex = effect->AnimationFrame >> 1;
-    thundera_buffer_ptr = BattleSpriteAnimAdd(&thundera_impact_desc, g_cDb->ot, 12, thundera_buffer_ptr);
+    BattleSetBillboardMatrix(&effect->pos, 0x3000, effect->depthBias);
+    g_ThunderaImpactDesc.frameIndex = effect->frame >> 1;
+    g_ThunderaBufferPtr = BattleSpriteAnimAdd(&g_ThunderaImpactDesc, g_cDb->ot, 12, g_ThunderaBufferPtr);
     if (g_BattlePaused == 0) {
-        effect->AnimationFrame++;
-        if (effect->AnimationFrame == IMPACT_LIFETIME) {
-            effect->StartFrame = EFFECT_DONE;
+        effect->frame++;
+        if (effect->frame == IMPACT_LIFETIME) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -177,32 +177,32 @@ static void ThunderaRenderSpark(void) {
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
-    RotTrans(&effect->Pos, (VECTOR*)thundera_spark_matrix.t, &flag);
-    thundera_spark_matrix.t[2] += effect->DepthBias;
-    if (effect->Flags & SPARK_FLIP_X) {
-        thundera_spark_matrix.m[0][0] = -0x2000;
+    RotTrans(&effect->pos, (VECTOR*)g_ThunderaSparkMatrix.t, &flag);
+    g_ThunderaSparkMatrix.t[2] += effect->depthBias;
+    if (effect->flags & SPARK_FLIP_X) {
+        g_ThunderaSparkMatrix.m[0][0] = -0x2000;
     } else {
-        thundera_spark_matrix.m[0][0] = 0x2000;
+        g_ThunderaSparkMatrix.m[0][0] = 0x2000;
     }
-    if (effect->Flags & SPARK_FLIP_Y) {
-        thundera_spark_matrix.m[1][1] = -0x2000;
+    if (effect->flags & SPARK_FLIP_Y) {
+        g_ThunderaSparkMatrix.m[1][1] = -0x2000;
     } else {
-        thundera_spark_matrix.m[1][1] = 0x2000;
+        g_ThunderaSparkMatrix.m[1][1] = 0x2000;
     }
-    SetRotMatrix(&thundera_spark_matrix);
-    SetTransMatrix(&thundera_spark_matrix);
-    if (effect->Flags & SPARK_FRAMES1) {
-        desc->frames = (SpriteAnim*)thundera_spark_frames1;
+    SetRotMatrix(&g_ThunderaSparkMatrix);
+    SetTransMatrix(&g_ThunderaSparkMatrix);
+    if (effect->flags & SPARK_FRAMES1) {
+        desc->frames = (SpriteAnim*)g_ThunderaSparkFrames1;
     } else {
-        desc->frames = (SpriteAnim*)thundera_spark_frames2;
+        desc->frames = (SpriteAnim*)g_ThunderaSparkFrames2;
     }
     *(u32*)&desc->color = 0x2C808080; // POLY_FT4 at full brightness
-    desc->frameIndex = effect->AnimationFrame;
-    thundera_buffer_ptr = BattleSpriteAnimAdd(desc, g_cDb->ot, 12, thundera_buffer_ptr);
+    desc->frameIndex = effect->frame;
+    g_ThunderaBufferPtr = BattleSpriteAnimAdd(desc, g_cDb->ot, 12, g_ThunderaBufferPtr);
     if (g_BattlePaused == 0) {
-        effect->AnimationFrame++;
-        if (effect->AnimationFrame == SPARK_LIFETIME) {
-            effect->StartFrame = EFFECT_DONE;
+        effect->frame++;
+        if (effect->frame == SPARK_LIFETIME) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -215,39 +215,39 @@ static void ThunderaSpawnBolt(void) {
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     if (g_BattlePaused == 0) {
-        if (effect->AnimationFrame == 1) {
+        if (effect->frame == 1) {
             child = &g_BattleEffectSlots[BattleEffectRegister(ThunderaRenderFlash)];
-            child->Pos = effect->Pos;
-            child->Pos.vy = 0;
-            child->DepthBias = effect->DepthBias;
-            BattleQueueTargetImpact(effect->TargetIndex);
+            child->pos = effect->pos;
+            child->pos.vy = 0;
+            child->depthBias = effect->depthBias;
+            BattleQueueTargetImpact(effect->target);
         }
-        frame = effect->AnimationFrame;
+        frame = effect->frame;
         if (frame < SPAWN_LIFETIME && !(frame & 1)) {
             child = &g_BattleEffectSlots[BattleEffectRegister(ThunderaRenderShockwave)];
-            child->Pos.vx = (effect->Pos.vx + rand() % 2000) - 1000;
-            child->Pos.vy = 0;
-            child->Pos.vz = (effect->Pos.vz + rand() % 2000) - 1000;
-            child->Scale = 0x1000;
-            child->ScaleStep = 0x800;
+            child->pos.vx = (effect->pos.vx + rand() % 2000) - 1000;
+            child->pos.vy = 0;
+            child->pos.vz = (effect->pos.vz + rand() % 2000) - 1000;
+            child->scale = 0x1000;
+            child->scaleStep = 0x800;
         }
-        if (effect->AnimationFrame == 8) {
+        if (effect->frame == 8) {
             child = &g_BattleEffectSlots[BattleEffectRegister(ThunderaRenderImpact)];
-            child->Pos = effect->Pos;
-            child->DepthBias = effect->DepthBias;
+            child->pos = effect->pos;
+            child->depthBias = effect->depthBias;
         }
-        sparkFrame = effect->AnimationFrame;
+        sparkFrame = effect->frame;
         if (sparkFrame < 16) {
             child = &g_BattleEffectSlots[BattleEffectRegister(ThunderaRenderSpark)];
-            child->Pos.vx = (effect->Pos.vx + rand() % 1000) - 500;
-            child->Pos.vy = (effect->Pos.vy + rand() % 1000) - 500;
-            child->Pos.vz = (effect->Pos.vz + rand() % 1000) - 500;
-            child->Flags = rand() & (SPARK_FLIP_X | SPARK_FLIP_Y | SPARK_FRAMES1);
-            child->DepthBias = effect->DepthBias;
+            child->pos.vx = (effect->pos.vx + rand() % 1000) - 500;
+            child->pos.vy = (effect->pos.vy + rand() % 1000) - 500;
+            child->pos.vz = (effect->pos.vz + rand() % 1000) - 500;
+            child->flags = rand() & (SPARK_FLIP_X | SPARK_FLIP_Y | SPARK_FRAMES1);
+            child->depthBias = effect->depthBias;
         }
-        effect->AnimationFrame++;
-        if (effect->AnimationFrame == SPAWN_LIFETIME) {
-            effect->StartFrame = EFFECT_DONE;
+        effect->frame++;
+        if (effect->frame == SPAWN_LIFETIME) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -256,24 +256,24 @@ static void ThunderaAttachToTarget(s32 target, s32 callbackArg) {
     ThunderaData* effect;
 
     effect = &g_BattleEffectSlots[BattleEffectRegister(ThunderaSpawnBolt)];
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->Pos);
-    effect->DepthBias = -g_BattleModels[target].collisionRadius;
-    effect->TargetIndex = target;
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+    effect->depthBias = -g_BattleModels[target].collisionRadius;
+    effect->target = target;
 }
 
 static void ThunderaDoubleBufferFlip(void) {
     ThunderaData* effect;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    thundera_buffer_ptr = thundera_prim_buffer[effect->AnimationFrame];
-    effect->AnimationFrame ^= 1;
+    g_ThunderaBufferPtr = g_ThunderaPrimBuffer[effect->frame];
+    effect->frame ^= 1;
     if (g_BattleEffectCount < 2) {
-        effect->StartFrame = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 }
 
 static void ThunderaMainSetup(s32 targetMask, s32 callbackArg) {
-    BattleSetLoadTimToVram(thundera_texture, 0, 0, 0);
+    BattleSetLoadTimToVram(g_ThunderaTexture, 0, 0, 0);
     BattleEffectRegister(ThunderaDoubleBufferFlip);
     MagicAnimationRegister(targetMask, callbackArg, 2, ThunderaAttachToTarget);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targetMask), SFX_THUNDARA);

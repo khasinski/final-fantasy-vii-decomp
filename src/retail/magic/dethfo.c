@@ -93,7 +93,7 @@ void MagicDrawStarburst(void) {
     }
 }
 
-s32 MagicSine(s32 angle) {
+s32 Sine(s32 angle) {
     angle &= 0xFFF;
     if (angle < 0x800) {
         if (angle < 0x400) {
@@ -126,7 +126,7 @@ void MagicDrawWave(s32 amplitude, s32 step, s32 angle, s32 grey) {
     size = (2 << 16) | PICTURE_SIZE;
     for (i = 0; i < PICTURE_SIZE; i++, line++) {
         if (amplitude != 0) {
-            offset = (amplitude * MagicSine(angle)) >> 12;
+            offset = (amplitude * Sine(angle)) >> 12;
             angle += step;
         } else {
             offset = 0;

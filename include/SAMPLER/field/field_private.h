@@ -41,7 +41,7 @@ typedef char FieldEntityName[ENTITY_NAME_SIZE];
 // Priority of the main script of an entity; 0 is the highest.
 #define LOWEST_PRIORITY 7
 
-// FieldEntity.ActionState
+// FieldEntity.actionState
 enum { ACTION_START, ACTION_RUNNING, ACTION_DONE };
 
 // Animations that every walking model has.
@@ -303,7 +303,7 @@ typedef struct {
 typedef void (*KawaiFunc)(FieldModel* model);
 #define NUM_KAWAI_FUNCS 5
 
-// What the functions of field_kawai_char_model.c and FieldModelAddToRender take besides the model.
+// What the functions of field_kawai_char_model.c and KawaiDrawPart take besides the model.
 typedef struct {
     u8 bufferIndex; // which of the packets to change
     u8 pad0[2];
@@ -469,16 +469,16 @@ void FieldEventUpdate(OT_TYPE* ot);
 void DebugUpdateActor(s16 pageId, s16 entityId);
 
 // field_dialog.c
-void FieldWindowResetAll(void);
-void FieldWindowReset(s16 window);
-void FieldWindowSetStateToClose(s16 window);
-// Returns nothing, but its opcode does not match with void; so too FieldDialogSetWindowHeight
-s32 FieldDialogSetStyleAndFlags(s16 window, s16 style, s16 preventClose);
-void FieldDialogSetValue(s16 window, s16 index, void* value);
-void FieldDialogSetPosAndSize(s16 window, s16 x, s16 y, s16 width, s16 height);
-void FieldDialogMove(s16 window, s16 dx, s16 dy);
-s32 FieldDialogSetWindowHeight(s16 window, s16 height);
-s32 FieldDialogMessageUpdateStates(s16 window, s16 message);
+void DialogResetAll(void);
+void DialogReset(s16 window);
+void DialogClose(s16 window);
+// Returns nothing, but its opcode does not match with void; so too DialogSetHeight
+s32 DialogSetStyleAndFlags(s16 window, s16 style, s16 preventClose);
+void DialogSetValue(s16 window, s16 index, void* value);
+void DialogSetPosAndSize(s16 window, s16 x, s16 y, s16 width, s16 height);
+void DialogMove(s16 window, s16 dx, s16 dy);
+s32 DialogSetHeight(s16 window, s16 height);
+s32 DialogUpdateMessage(s16 window, s16 message);
 
 // field_debug.c
 void FieldDebugInitBuffers(void);
@@ -491,19 +491,19 @@ s32 SetStrToDebugRow(s16 pageId, s16 row, const char* str);
 void FieldDebugPageSetColor(s16 pageId, u8 r, u8 g, u8 b);
 void FieldDebugStringCopy(char* dst, const char* src);
 void FieldDebugStringConcat(char* dest, const char* src);
-void FieldDebugStringHex1(s32 val, char* msgOut);
-void FieldDebugStringHex2(s32 val, char* msgOut);
-void FieldDebugStringHex4(s32 val, char* msgOut);
+void FieldDebugStringHex1(s32 value, char* msgOut);
+void FieldDebugStringHex2(s32 value, char* msgOut);
+void FieldDebugStringHex4(s32 value, char* msgOut);
 void FieldDebugScriptsStub(FieldScriptHeader* fieldScripts);
 void DebugPrintToFieldWindow(const char* str);
 void FieldEventDebugError(const char* errmsg);
 
 // field_model.c
 void FieldModelLoadBsxTexToVram(FieldModelTexture* textures, u32 count);
-void FieldModelAnimCalcMtrxs(FieldModel* model, MATRIX* camera, s32 animationId, s32 frame);
-u8* FieldModelCreatePktsAndMtrxs(FieldModel* model, u8* buffer);
+void KawaiBuildBoneMatrices(FieldModel* model, MATRIX* camera, s32 animationId, s32 frame);
+u8* KawaiInitModel(FieldModel* model, u8* buffer);
 
 // field_model_draw.s
-void FieldModelPrepareRender(FieldModel* model);
+void KawaiDrawModel(FieldModel* model);
 
 #endif

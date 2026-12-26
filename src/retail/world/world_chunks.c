@@ -10,7 +10,7 @@ extern s32 g_WorldCameraMoving;
 WorldChunk* AllocChunk(void);
 s32 ExpireChunks(void);
 s32 IsRegionLoading(s16 id);
-WorldBlock* WmGetElementWithBlockIdAndSetItFirst(s16 id);
+WorldBlock* WorldGetElementWithBlockIdAndSetItFirst(s16 id);
 void WorldActorsForgetChunk(s16 x, s16 z);
 void WorldRequestChunk(WorldChunk* chunk);
 
@@ -85,7 +85,7 @@ s32 WorldGetChunkOffset(WorldChunk* chunk, s16 x, s16 z, s16* dx, s16* dz) {
 }
 
 // Asks for the ground which the camera sees and which is neither loaded nor waiting
-void WmRequestVisibleChunks(VECTOR* position, s16 angle) {
+void WorldRequestVisibleChunks(VECTOR* position, s16 angle) {
     s32 visible[5][5];
     s16 chunkX;
     s16 chunkZ;
@@ -98,7 +98,7 @@ void WmRequestVisibleChunks(VECTOR* position, s16 angle) {
     s16 blockId;
 
     if (ExpireChunks() < MAX_WAITING_CHUNKS) {
-        WmExtractLoopCoordsTopBottomParts(position, NULL, &chunkX, &chunkZ);
+        WorldExtractLoopCoordsTopBottomParts(position, NULL, &chunkX, &chunkZ);
         WorldFindVisibleChunks(position, angle, visible);
         for (chunk = g_WorldChunks; chunk != NULL; chunk = chunk->next) {
             if (WorldGetChunkOffset(chunk, chunkX, chunkZ, &x, &z) != 0) {
@@ -130,16 +130,16 @@ void WmRequestVisibleChunks(VECTOR* position, s16 angle) {
                         blockId = (cz >> 2) * BLOCK_COLUMNS + (cx >> 2);
                         chunk->z = cz;
                         chunk->x = cx;
-                        if (WmGetElementWithBlockIdAndSetItFirst(blockId) != NULL) {
+                        if (WorldGetElementWithBlockIdAndSetItFirst(blockId) != NULL) {
                             WorldRequestChunk(chunk);
                         } else if (IsRegionLoading(blockId) == 0) {
                             if (g_WorldFreeBlockRequests == NULL) {
-                                WmDebugError(15);
+                                WorldDebugError(15);
                             }
                             request = g_WorldFreeBlockRequests;
                             request->id = blockId;
                             g_WorldFreeBlockRequests = request->next;
-                            WmAssignRegionToNode(request);
+                            WorldAssignRegionToNode(request);
                         }
                     }
                 }
@@ -181,7 +181,7 @@ WorldChunk* AllocChunk(void) {
     return chunk;
 }
 
-void WmExtractLoopCoordsTopBottomParts(VECTOR* position, SVECTOR* inChunk, s16* chunkX, s16* chunkZ) {
+void WorldExtractLoopCoordsTopBottomParts(VECTOR* position, SVECTOR* inChunk, s16* chunkX, s16* chunkZ) {
     if (chunkX != NULL) {
         *chunkX = position->vx >> CHUNK_SHIFT;
         if (*chunkX < 0) {
@@ -205,7 +205,7 @@ void WmExtractLoopCoordsTopBottomParts(VECTOR* position, SVECTOR* inChunk, s16* 
     }
 }
 
-void WmLoopCoordsAroundWorld(VECTOR* position) {
+void WorldLoopCoordsAroundWorld(VECTOR* position) {
     if (position != NULL) {
         if (position->vx > WORLD_WIDTH - 1) {
             position->vx -= WORLD_WIDTH;
@@ -241,7 +241,7 @@ void WorldCameraFollow(VECTOR* position, s32 mode) {
             }
             g_WorldCameraTarget.vx = ((g_WorldCameraTarget.vx * 3) + position->vx) >> 2;
             g_WorldCameraTarget.vz = ((g_WorldCameraTarget.vz * 3) + position->vz) >> 2;
-            WmLoopCoordsAroundWorld(&g_WorldCameraTarget);
+            WorldLoopCoordsAroundWorld(&g_WorldCameraTarget);
             g_WorldCameraMoving =
                 DISTANCE(position->vx, g_WorldCameraTarget.vx) + DISTANCE(position->vz, g_WorldCameraTarget.vz) > 10;
             return;
@@ -259,13 +259,13 @@ void WorldGetCameraTarget(VECTOR* position) {
 // Never called
 void WorldGetCameraTargetInChunk(SVECTOR* inChunk) {
     if (inChunk != NULL) {
-        WmExtractLoopCoordsTopBottomParts(&g_WorldCameraTarget, inChunk, NULL, NULL);
+        WorldExtractLoopCoordsTopBottomParts(&g_WorldCameraTarget, inChunk, NULL, NULL);
     }
 }
 
 // Never called
 void WorldSetCameraTranslation(SVECTOR* position) {
     if (WorldGetControlMode() != CONTROL_CAMERA_FIXED) {
-        WmSetTranslationVectorInViewSpace(position);
+        WorldSetTranslationVectorInViewSpace(position);
     }
 }

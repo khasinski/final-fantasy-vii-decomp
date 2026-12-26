@@ -9,7 +9,7 @@ extern s16 g_MagicCameraScriptB[];
 
 void MagicUpdateSequence(void);
 
-void MagicInit(s32 targets, s32 caster) {
+void MagicStart(s32 targets, s32 caster) {
     SVECTOR center;
 
     BattleSetLoadTimToVram(g_MagicTextures, 0, 0, 0);

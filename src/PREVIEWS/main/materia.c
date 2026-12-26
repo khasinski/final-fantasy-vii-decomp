@@ -190,18 +190,18 @@ s32 g_BattleCharIdToCharId[14] = {
 u8 g_MateriaDummyText[] = _S("うんこ"); // unused in the original
 #endif
 
-static u8 support_attributes[8]; // of the support materia, by star: a chance in percent or a number of uses
+static u8 s_SupportAttributes[8]; // of the support materia, by star: a chance in percent or a number of uses
 static u8 g_PreemptiveMastered;
-static ActiveCharacterData* party_char;
+static ActiveCharacterData* s_Character;
 static u8 g_TempCommandCount;
 static u8 g_TempMagicCount;
 static s16 g_FieldBonuses[4];
 static s16 g_EncounterDownBonus;
-static u8 materia_effect_flag;
+static u8 s_MateriaEffectFlag;
 static s32 g_CommandCount;
-static s32 enabled_counter_count;
-static s32 counter_type_base;
-static u16 counter_type_offset;
+static s32 s_CounterCount;
+static s32 s_CounterTypeBase;
+static u16 s_CounterTypeOffset;
 static u8 g_MagicCommandType;
 static u8 g_SummonCommandType;
 static u8 g_TempSummonAllLeft[NUM_SUMMONS];
@@ -236,14 +236,14 @@ void SysGiveApToEquippedMateria(s16 partyId, u16 ap) {
     if (Savemap.partyID[partyId] == CHAR_EMPTY) {
         return;
     }
-    party_char = SysGetPartyPlayerStructureAddressByPartyId(partyId);
+    s_Character = SysGetPartyPlayerStructureAddressByPartyId(partyId);
     materia_weapon = Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].materia_weapon;
     for (i = 0; i < NUM_MATERIA_ROW; i++) {
         stars = SysUnpackMateria(materia_weapon[i], &materiaAp, &materiaId);
         if (materiaId == MATERIA_NONE || materiaId == MATERIA_ENEMY_SKILL || materiaAp == MATERIA_AP_MASTER) {
             continue;
         }
-        switch (party_char->weapon.materiaGrowth) {
+        switch (s_Character->weapon.materiaGrowth) {
         case 0:
             break;
         case 1:
@@ -317,14 +317,14 @@ void SysCalcTotalLureGilPreempVal(void) {
 #endif
     for (i = 0; i < NUM_PARTY; i++) {
         if (Savemap.partyID[i] != CHAR_EMPTY) {
-            party_char = SysGetPartyPlayerStructureAddressByPartyId(i);
-            g_GilRate += party_char->gilBonus;
-            encounterUp += party_char->encounterUpRate;
-            encounterDown += party_char->encounterDownRate;
-            g_ChocoboRate += party_char->chocoboChance;
-            g_PreemptiveRate += party_char->preemptiveChance;
+            s_Character = SysGetPartyPlayerStructureAddressByPartyId(i);
+            g_GilRate += s_Character->gilBonus;
+            encounterUp += s_Character->encounterUpRate;
+            encounterDown += s_Character->encounterDownRate;
+            g_ChocoboRate += s_Character->chocoboChance;
+            g_PreemptiveRate += s_Character->preemptiveChance;
 #ifdef MATERIA_INTERNATIONAL
-            if (party_char->characterFlags & CHARFLAG_UNDERWATER) {
+            if (s_Character->characterFlags & CHARFLAG_UNDERWATER) {
                 Savemap.memory_bank_1[BANK1_MIXED_FLAGS] |= 0x80;
             }
 #endif
@@ -369,8 +369,8 @@ void SysInitPlayerStatFromMateria(s32 slot) {
         return;
     }
     slots = GetPartySlotArmorMateriaSlots(partyId);
-    party_char = SysGetPartyPlayerStructureAddressByPartyId(partyId);
-    SysInitPlayerTempStat(partyId, party_char);
+    s_Character = SysGetPartyPlayerStructureAddressByPartyId(partyId);
+    SysInitPlayerTempStat(partyId, s_Character);
     g_MateriaInfoMode = 0;
     materia = Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].materia_weapon;
     for (i = 0; i < NUM_MATERIA_ROW; i++) {
@@ -388,7 +388,8 @@ void SysInitPlayerStatFromMateria(s32 slot) {
     for (i = 0; i < NUM_MATERIA_ROW / 2; i++) {
         materia1 = *materia++;
         materia2 = *materia++;
-        SysAddPairMateriaWithSlotCheck(party_char->weapon.materiaSlot[i * 2], party_char->weapon.materiaSlot[i * 2 + 1],
+        SysAddPairMateriaWithSlotCheck(s_Character->weapon.materiaSlot[i * 2],
+                                       s_Character->weapon.materiaSlot[i * 2 + 1],
                                        materia1, materia2, 0, 0, 0);
     }
     materia = &g_EquippedMateria[NUM_MATERIA_ROW];
@@ -403,10 +404,10 @@ void SysInitPlayerStatFromMateria(s32 slot) {
     SysCopyAndSortCommand();
     SysCopySummonToUnitStructure();
     SysCopyBoostedStatToUnitStructure();
-    g_TempStats.physAttack += party_char->strength;
-    g_TempStats.physDefence += party_char->vitality;
-    g_TempStats.magAttack += party_char->magic;
-    g_TempStats.magDefence += party_char->spirit;
+    g_TempStats.physAttack += s_Character->strength;
+    g_TempStats.physDefence += s_Character->vitality;
+    g_TempStats.magAttack += s_Character->magic;
+    g_TempStats.magDefence += s_Character->spirit;
     if (g_TempStats.physAttack > STAT_MAX) {
         g_TempStats.physAttack = STAT_MAX;
     }
@@ -431,48 +432,48 @@ void SysInitPlayerStatFromMateria(s32 slot) {
     if (g_TempStats.magDefence < 0) {
         g_TempStats.magDefence = 0;
     }
-    party_char->physAttack = g_TempStats.physAttack;
-    party_char->physDefence = g_TempStats.physDefence;
-    party_char->magAttack = g_TempStats.magAttack;
-    party_char->magDefence = g_TempStats.magDefence;
+    s_Character->physAttack = g_TempStats.physAttack;
+    s_Character->physDefence = g_TempStats.physDefence;
+    s_Character->magAttack = g_TempStats.magAttack;
+    s_Character->magDefence = g_TempStats.magDefence;
     SysApplyFieldBonuses();
     for (i = 0; i < NUM_MATERIA_ROW * 2; i++) {
         SysParseMegaallMateria(g_EquippedMateria[i]);
     }
     SysSortMagicInUnitStructure(partyId);
     for (i = MAGIC_START; i < SUMMON_END; i++) {
-        if (party_char->enabledMagic[i].materiaEffectFlags & MATERIA_EFFECT_POWER) {
-            mpCost = party_char->enabledMagic[i].mpCost +
-                     (party_char->enabledMagic[i].mpCost *
-                          ((party_char->enabledMagic[i].materiaEffectFlags & MATERIA_EFFECT_POWER) >> 5) / 10 +
+        if (s_Character->enabledMagic[i].materiaEffectFlags & MATERIA_EFFECT_POWER) {
+            mpCost = s_Character->enabledMagic[i].mpCost +
+                     (s_Character->enabledMagic[i].mpCost *
+                          ((s_Character->enabledMagic[i].materiaEffectFlags & MATERIA_EFFECT_POWER) >> 5) / 10 +
                       1);
             if (mpCost > 255) {
                 mpCost = 255;
             }
-            party_char->enabledMagic[i].mpCost = mpCost;
+            s_Character->enabledMagic[i].mpCost = mpCost;
         }
     }
-    if (party_char->characterFlags & CHARFLAG_HP_MP_SWAP) {
-        i = party_char->maxHp;
-        party_char->maxHp = party_char->maxMp;
-        party_char->maxMp = i;
+    if (s_Character->characterFlags & CHARFLAG_HP_MP_SWAP) {
+        i = s_Character->maxHp;
+        s_Character->maxHp = s_Character->maxMp;
+        s_Character->maxMp = i;
     }
-    if (party_char->maxHp < 10) {
-        party_char->maxHp = 10;
+    if (s_Character->maxHp < 10) {
+        s_Character->maxHp = 10;
     }
-    if (party_char->maxMp < 10) {
-        party_char->maxMp = 10;
+    if (s_Character->maxMp < 10) {
+        s_Character->maxMp = 10;
     }
-    if (party_char->maxHp < party_char->hp) {
-        party_char->hp = party_char->maxHp;
-        Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].curHP = party_char->hp;
+    if (s_Character->maxHp < s_Character->hp) {
+        s_Character->hp = s_Character->maxHp;
+        Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].curHP = s_Character->hp;
     }
-    if (party_char->maxMp < party_char->mp) {
-        party_char->mp = party_char->maxMp;
-        Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].curMP = party_char->mp;
+    if (s_Character->maxMp < s_Character->mp) {
+        s_Character->mp = s_Character->maxMp;
+        Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].curMP = s_Character->mp;
     }
-    Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].hp_max = party_char->maxHp;
-    Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].mp_max = party_char->maxMp;
+    Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].hp_max = s_Character->maxHp;
+    Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].mp_max = s_Character->maxMp;
 }
 
 // Pairs two materia if their slots are linked
@@ -520,7 +521,7 @@ static void SysAddPairMateriaOrdered(u32 supportMateria, u32 pairedMateria, u8 u
     id = supportMateria;
     stars = SysGetMateriaActivatedStars(id, supportMateria >> 8);
     for (i = 0; i < LEN(g_MateriaData[id].materiaAttributes) - 1; i++) {
-        support_attributes[i] = g_MateriaData[id].materiaAttributes[i + 1];
+        s_SupportAttributes[i] = g_MateriaData[id].materiaAttributes[i + 1];
     }
     ability = g_MateriaData[id].materiaAttributes[0];
     switch (ability) {
@@ -531,38 +532,38 @@ static void SysAddPairMateriaOrdered(u32 supportMateria, u32 pairedMateria, u8 u
         SysAddPairWithAll(id, stars, pairedMateria);
         break;
     case MATERIA_SUPPORT_MP_ABSORB:
-        materia_effect_flag = MATERIA_EFFECT_MP_ABSORB;
+        s_MateriaEffectFlag = MATERIA_EFFECT_MP_ABSORB;
         SysAddPairFlagToCommandMagicSummon(pairedMateria);
         break;
     case MATERIA_SUPPORT_HP_ABSORB:
-        materia_effect_flag = MATERIA_EFFECT_HP_ABSORB;
+        s_MateriaEffectFlag = MATERIA_EFFECT_HP_ABSORB;
         SysAddPairFlagToCommandMagicSummon(pairedMateria);
         break;
     case MATERIA_SUPPORT_MP_TURBO:
         SysAddPairWithMpTurbo(stars, pairedMateria);
         break;
     case MATERIA_SUPPORT_STEAL:
-        materia_effect_flag = MATERIA_EFFECT_STEAL;
+        s_MateriaEffectFlag = MATERIA_EFFECT_STEAL;
         SysAddPairFlagToCommandMagicSummon(pairedMateria);
         break;
     case MATERIA_SUPPORT_ADDED_CUT:
-        materia_effect_flag = MATERIA_EFFECT_ADDED_CUT;
+        s_MateriaEffectFlag = MATERIA_EFFECT_ADDED_CUT;
         SysAddPairFlagToCommandMagicSummon(pairedMateria);
         break;
     case MATERIA_SUPPORT_FINAL_ATTACK:
-        counter_type_base = COUNTER_FINAL_ATTACK;
+        s_CounterTypeBase = COUNTER_FINAL_ATTACK;
         SysAddPairWithSneakFinalAttack(id, stars, pairedMateria);
         break;
     case MATERIA_SUPPORT_SNEAK_ATTACK:
-        counter_type_base = COUNTER_SNEAK_ATTACK;
+        s_CounterTypeBase = COUNTER_SNEAK_ATTACK;
         SysAddPairWithSneakFinalAttack(id, stars, pairedMateria);
         break;
     case MATERIA_SUPPORT_MAGIC_COUNTER:
-        counter_type_base = COUNTER_MAGIC;
+        s_CounterTypeBase = COUNTER_MAGIC;
         SysAddPairWithMagicCounter(id, stars, pairedMateria);
         break;
     case MATERIA_SUPPORT_COUNTER:
-        counter_type_base = COUNTER_COMMAND;
+        s_CounterTypeBase = COUNTER_COMMAND;
         SysAddPairWithCounter(id, stars, pairedMateria);
         break;
     case MATERIA_SUPPORT_ELEMENTAL:
@@ -586,18 +587,18 @@ u8 stars, materiaId, isArmor;
     }
     element = g_ElementIdToBitmask[elementIndex];
     if (!isArmor) {
-        party_char->physicalAttackElements |= element;
+        s_Character->physicalAttackElements |= element;
     } else {
         switch (stars) {
         case 1:
-            party_char->halvedElements |= element;
+            s_Character->halvedElements |= element;
             break;
         case 2:
-            party_char->nullifiedElements |= element;
+            s_Character->nullifiedElements |= element;
             break;
         case 3:
         default:
-            party_char->absorbedElements |= element;
+            s_Character->absorbedElements |= element;
             break;
         }
     }
@@ -612,9 +613,9 @@ u8 materiaId, isArmor;
     statusEffects = g_MateriaData[materiaId].statusEffects[0] + (g_MateriaData[materiaId].statusEffects[1] << 8) +
                     (g_MateriaData[materiaId].statusEffects[2] << 16);
     if (!isArmor) {
-        party_char->physicalAttackStatuses |= statusEffects;
+        s_Character->physicalAttackStatuses |= statusEffects;
     } else {
-        party_char->immuneStatuses |= statusEffects;
+        s_Character->immuneStatuses |= statusEffects;
     }
 }
 
@@ -626,7 +627,7 @@ static void SysAddPairWithCounter(s32 supportId, s32 stars, u32 materia) {
     materiaId = MATERIA_ID(materia);
     ap = MATERIA_AP(materia);
     type = g_MateriaData[materiaId].materiaType & 0xF;
-    counter_type_offset = 0;
+    s_CounterTypeOffset = 0;
     switch (type) {
     case MATERIA_TYPE_COMMAND:
         SysAddPairCommandWithCounter(stars, materiaId, ap);
@@ -645,7 +646,7 @@ static void SysAddPairWithMagicCounter(s32 supportId, s32 stars, u32 materia) {
     materiaId = MATERIA_ID(materia);
     ap = MATERIA_AP(materia);
     type = g_MateriaData[materiaId].materiaType & 0xF;
-    counter_type_offset = 0;
+    s_CounterTypeOffset = 0;
     switch (type) {
     case MATERIA_TYPE_MAGIC:
         SysAddPairMagicWithMagicCounter(stars, materiaId, ap);
@@ -669,14 +670,14 @@ static void SysAddPairWithSneakFinalAttack(s32 supportId, s32 stars, u32 materia
     id = materia;
     materia >>= 8;
     type = g_MateriaData[id].materiaType & 0xF;
-    counter_type_offset = 0;
+    s_CounterTypeOffset = 0;
     switch (type) {
     case MATERIA_TYPE_COMMAND:
-        counter_type_offset = 1;
+        s_CounterTypeOffset = 1;
         SysAddPairCommandWithCounter(stars, id, materia);
         break;
     case MATERIA_TYPE_MASTER_COMMAND:
-        counter_type_offset = 1;
+        s_CounterTypeOffset = 1;
         SysAddPairMasterMateriaWithCounter(stars, COUNTER_ANY_COMMAND);
         break;
     case MATERIA_TYPE_MAGIC:
@@ -695,12 +696,12 @@ static void SysAddPairWithSneakFinalAttack(s32 supportId, s32 stars, u32 materia
 }
 
 static void SysAddPairMasterMateriaWithCounter(u8 stars, u8 battleCommand) {
-    if (enabled_counter_count == LEN(party_char->enabledCounters)) {
+    if (s_CounterCount == LEN(s_Character->enabledCounters)) {
         return;
     }
-    party_char->enabledCounters[enabled_counter_count].counterType = counter_type_base + counter_type_offset;
-    party_char->enabledCounters[enabled_counter_count].battleCommand = battleCommand;
-    party_char->enabledCounters[enabled_counter_count++].chanceOrUses = support_attributes[stars - 1];
+    s_Character->enabledCounters[s_CounterCount].counterType = s_CounterTypeBase + s_CounterTypeOffset;
+    s_Character->enabledCounters[s_CounterCount].battleCommand = battleCommand;
+    s_Character->enabledCounters[s_CounterCount++].chanceOrUses = s_SupportAttributes[stars - 1];
 }
 
 static void SysAddPairCommandWithCounter(u8 stars, u8 materiaId, s32 ap) {
@@ -717,21 +718,21 @@ static void SysAddPairCommandWithCounter(u8 stars, u8 materiaId, s32 ap) {
     case CMD_DEATHBLOW:
     case CMD_MANIPULATE:
     case CMD_MIME:
-        if (SysSearchExistedCommand(command) != -1 && enabled_counter_count != LEN(party_char->enabledCounters)) {
-            party_char->enabledCounters[enabled_counter_count].counterType = counter_type_base + counter_type_offset;
-            party_char->enabledCounters[enabled_counter_count].battleCommand =
+        if (SysSearchExistedCommand(command) != -1 && s_CounterCount != LEN(s_Character->enabledCounters)) {
+            s_Character->enabledCounters[s_CounterCount].counterType = s_CounterTypeBase + s_CounterTypeOffset;
+            s_Character->enabledCounters[s_CounterCount].battleCommand =
                 g_MateriaData[materiaId].materiaAttributes[0];
-            party_char->enabledCounters[enabled_counter_count++].chanceOrUses = support_attributes[stars - 1];
+            s_Character->enabledCounters[s_CounterCount++].chanceOrUses = s_SupportAttributes[stars - 1];
         }
         break;
     }
     secondCommand = g_MateriaData[materiaId].materiaAttributes[1];
     if ((secondCommand == CMD_COIN || secondCommand == CMD_MUG) && SysSearchExistedCommand(secondCommand) != -1 &&
-        enabled_counter_count != LEN(party_char->enabledCounters)) {
-        party_char->enabledCounters[enabled_counter_count].counterType = counter_type_base + counter_type_offset;
-        party_char->enabledCounters[enabled_counter_count].battleCommand =
+        s_CounterCount != LEN(s_Character->enabledCounters)) {
+        s_Character->enabledCounters[s_CounterCount].counterType = s_CounterTypeBase + s_CounterTypeOffset;
+        s_Character->enabledCounters[s_CounterCount].battleCommand =
             g_MateriaData[materiaId].materiaAttributes[1];
-        party_char->enabledCounters[enabled_counter_count++].chanceOrUses = support_attributes[stars - 1];
+        s_Character->enabledCounters[s_CounterCount++].chanceOrUses = s_SupportAttributes[stars - 1];
     }
 }
 
@@ -742,11 +743,11 @@ static void SysAddPairMagicWithMagicCounter(u8 stars, u8 materiaId, s32 ap) {
         if (g_MateriaData[materiaId].materiaAttributes[count - 1] == MAGIC_NONE) {
             continue;
         }
-        if (enabled_counter_count != LEN(party_char->enabledCounters)) {
-            party_char->enabledCounters[enabled_counter_count].counterType = counter_type_base + counter_type_offset;
-            party_char->enabledCounters[enabled_counter_count].battleCommand =
+        if (s_CounterCount != LEN(s_Character->enabledCounters)) {
+            s_Character->enabledCounters[s_CounterCount].counterType = s_CounterTypeBase + s_CounterTypeOffset;
+            s_Character->enabledCounters[s_CounterCount].battleCommand =
                 g_MateriaData[materiaId].materiaAttributes[count - 1];
-            party_char->enabledCounters[enabled_counter_count++].chanceOrUses = support_attributes[stars - 1];
+            s_Character->enabledCounters[s_CounterCount++].chanceOrUses = s_SupportAttributes[stars - 1];
         }
         break;
     }
@@ -754,12 +755,12 @@ static void SysAddPairMagicWithMagicCounter(u8 stars, u8 materiaId, s32 ap) {
 
 static void SysAddPairSummonWithMagicCounter(u8 stars, u8 materiaId, s32 ap) {
     SysGetMateriaActivatedStars(materiaId, ap);
-    if (enabled_counter_count == LEN(party_char->enabledCounters)) {
+    if (s_CounterCount == LEN(s_Character->enabledCounters)) {
         return;
     }
-    party_char->enabledCounters[enabled_counter_count].counterType = counter_type_base + counter_type_offset;
-    party_char->enabledCounters[enabled_counter_count].battleCommand = g_MateriaData[materiaId].materiaAttributes[0];
-    party_char->enabledCounters[enabled_counter_count++].chanceOrUses = support_attributes[stars - 1];
+    s_Character->enabledCounters[s_CounterCount].counterType = s_CounterTypeBase + s_CounterTypeOffset;
+    s_Character->enabledCounters[s_CounterCount].battleCommand = g_MateriaData[materiaId].materiaAttributes[0];
+    s_Character->enabledCounters[s_CounterCount++].chanceOrUses = s_SupportAttributes[stars - 1];
 }
 
 // The attributes of a summon after the first are 1 to 5, not magic ids. With more than one star this changes
@@ -775,12 +776,12 @@ static void SysAddPairSummonWithMpTurbo(s32 stars, s32 materiaId, s32 ap) {
     turbo = stars;
     count = SysGetMateriaActivatedStars(id, ap);
     while (count > 0) {
-        costMod = party_char->enabledMagic[g_MateriaData[id].materiaAttributes[count - 1]].materiaEffectFlags;
+        costMod = s_Character->enabledMagic[g_MateriaData[id].materiaAttributes[count - 1]].materiaEffectFlags;
         newVal = (costMod >> 5) + turbo;
         if (newVal > MP_TURBO_MAX) {
             newVal = MP_TURBO_MAX;
         }
-        party_char->enabledMagic[g_MateriaData[id].materiaAttributes[count - 1]].materiaEffectFlags = TURBO_COST(costMod, newVal);
+        s_Character->enabledMagic[g_MateriaData[id].materiaAttributes[count - 1]].materiaEffectFlags = TURBO_COST(costMod, newVal);
         count--;
     }
 }
@@ -791,12 +792,12 @@ static void SysAddPairMasterSummonWithMpTurbo(u8 stars) {
     s32 newVal;
 
     for (i = 0; i < NUM_SUMMONS; i++) {
-        costMod = party_char->enabledMagic[NUM_MAGICS + i].materiaEffectFlags;
+        costMod = s_Character->enabledMagic[NUM_MAGICS + i].materiaEffectFlags;
         newVal = (costMod >> 5) + stars;
         if (newVal > MP_TURBO_MAX) {
             newVal = MP_TURBO_MAX;
         }
-        party_char->enabledMagic[NUM_MAGICS + i].materiaEffectFlags = TURBO_COST(costMod, newVal);
+        s_Character->enabledMagic[NUM_MAGICS + i].materiaEffectFlags = TURBO_COST(costMod, newVal);
     }
 }
 
@@ -901,7 +902,7 @@ static void SysAddPairFlagToSummon(u8 materiaId, s32 ap) {
     stars = SysGetMateriaActivatedStars(id, ap);
     while (stars > 0) {
         attr = g_MateriaData[id].materiaAttributes[stars - 1];
-        party_char->enabledMagic[attr].materiaEffectFlags |= materia_effect_flag;
+        s_Character->enabledMagic[attr].materiaEffectFlags |= s_MateriaEffectFlag;
         stars--;
     }
 }
@@ -910,7 +911,7 @@ static void SysAddPairFlagToAllSummons(void) {
     s32 i;
 
     for (i = 0; i < NUM_SUMMONS; i++) {
-        party_char->enabledMagic[NUM_MAGICS + i].materiaEffectFlags |= materia_effect_flag;
+        s_Character->enabledMagic[NUM_MAGICS + i].materiaEffectFlags |= s_MateriaEffectFlag;
     }
 }
 
@@ -920,7 +921,7 @@ static void SysAddPairFlagToActiveCommand(u8 materiaId) {
 
     cmdIdx = SysSearchExistedCommand(g_MateriaData[materiaId].materiaAttributes[0]);
     if (cmdIdx != -1) {
-        g_TempCommands[cmdIdx].materiaEffectFlags |= materia_effect_flag;
+        g_TempCommands[cmdIdx].materiaEffectFlags |= s_MateriaEffectFlag;
     }
     id = g_MateriaData[materiaId].materiaAttributes[1];
     if (id != CMD_COIN && id != CMD_MUG) {
@@ -928,7 +929,7 @@ static void SysAddPairFlagToActiveCommand(u8 materiaId) {
     }
     cmdIdx = SysSearchExistedCommand(id);
     if (cmdIdx != -1) {
-        g_TempCommands[cmdIdx].materiaEffectFlags |= materia_effect_flag;
+        g_TempCommands[cmdIdx].materiaEffectFlags |= s_MateriaEffectFlag;
     }
 }
 
@@ -939,7 +940,7 @@ static void SysAddPairFlagToAllActiveCommands(void) {
     for (i = 0; i < NUM_BATTLE_COMMANDS; i++) {
         cmdIdx = SysSearchExistedCommand(g_TempCommands[i].id);
         if (cmdIdx != -1) {
-            g_TempCommands[cmdIdx].materiaEffectFlags |= materia_effect_flag;
+            g_TempCommands[cmdIdx].materiaEffectFlags |= s_MateriaEffectFlag;
         }
     }
 }
@@ -951,7 +952,7 @@ static void SysAddPairFlagToAllMagics(void) {
     for (i = 0; i < NUM_MAGICS; i++) {
         foundIdx = SysSearchExistedMagic(i);
         if (foundIdx != -1) {
-            g_TempMagics[foundIdx].materiaEffectFlags |= materia_effect_flag;
+            g_TempMagics[foundIdx].materiaEffectFlags |= s_MateriaEffectFlag;
         }
     }
 }
@@ -965,7 +966,7 @@ static void SysAddPairFlagToMagic(u8 materiaId, s32 ap) {
     for (i = stars; i > 0; i--) {
         foundIdx = SysSearchExistedMagic(g_MateriaData[materiaId].materiaAttributes[i - 1]);
         if (foundIdx != -1) {
-            g_TempMagics[foundIdx].materiaEffectFlags |= materia_effect_flag;
+            g_TempMagics[foundIdx].materiaEffectFlags |= s_MateriaEffectFlag;
         }
     }
 }
@@ -1115,25 +1116,25 @@ static void SysParseMegaallMateria(u32 materia) {
     }
     stars = SysGetMateriaActivatedStars(id, ap);
     for (i = 0; i < NUM_MAGICS; i++) {
-        if (party_char->enabledMagic[i].id != MAGIC_NONE) {
-            party_char->enabledMagic[i].allAttacksLeft += stars;
+        if (s_Character->enabledMagic[i].id != MAGIC_NONE) {
+            s_Character->enabledMagic[i].allAttacksLeft += stars;
         }
     }
     for (i = 0; i < NUM_BATTLE_COMMANDS; i++) {
-        if (party_char->commandMenu[i].id != CMD_NONE) {
-            switch (party_char->commandMenu[i].id) {
+        if (s_Character->commandMenu[i].id != CMD_NONE) {
+            switch (s_Character->commandMenu[i].id) {
             case CMD_STEAL:
             case CMD_SENSE:
             case CMD_MORPH:
             case CMD_DEATHBLOW:
             case CMD_MANIPULATE:
             case CMD_MUG:
-                party_char->commandMenu[i].allCount += stars;
+                s_Character->commandMenu[i].allCount += stars;
                 break;
             }
         }
     }
-    if (party_char->commandMenu[0].id != CMD_FLASH) {
+    if (s_Character->commandMenu[0].id != CMD_FLASH) {
         SysCopyCommandToUnitStructure(CMD_SLASH_ALL, 0);
     }
 }
@@ -1245,10 +1246,10 @@ static void SysAddMateriaAbility(u8 stars, u8 materiaId) {
 
 static void SysAddMateriaCounterAttack(u8 stars, u8 materiaId) {
     if (!g_MateriaInfoMode) {
-        if (enabled_counter_count != LEN(party_char->enabledCounters)) {
-            party_char->enabledCounters[enabled_counter_count].counterType = COUNTER_ATTACK;
-            party_char->enabledCounters[enabled_counter_count].battleCommand = COUNTER_ATTACK; // not read for this type
-            party_char->enabledCounters[enabled_counter_count++].chanceOrUses =
+        if (s_CounterCount != LEN(s_Character->enabledCounters)) {
+            s_Character->enabledCounters[s_CounterCount].counterType = COUNTER_ATTACK;
+            s_Character->enabledCounters[s_CounterCount].battleCommand = COUNTER_ATTACK; // not read for this type
+            s_Character->enabledCounters[s_CounterCount++].chanceOrUses =
                 g_MateriaData[materiaId].materiaAttributes[stars];
         }
     } else {
@@ -1258,7 +1259,7 @@ static void SysAddMateriaCounterAttack(u8 stars, u8 materiaId) {
 
 static void SysAddMateriaLongRange(u8 stars) {
     if (!g_MateriaInfoMode) {
-        party_char->characterFlags |= CHARFLAG_LONG_RANGE;
+        s_Character->characterFlags |= CHARFLAG_LONG_RANGE;
         return;
     }
     g_MateriaInfoType = MATERIA_INFO_ABILITY;
@@ -1530,11 +1531,11 @@ static void SysAddMateriaHpMpSwap(u8 materiaId, s32 ap) {
     SysGetMateriaActivatedStars(materiaId, ap);
     if (!g_MateriaInfoMode) {
         if (g_MateriaData[materiaId].materiaAttributes[0] == MATERIA_ATTR_HP_MP_SWAP) {
-            party_char->characterFlags |= CHARFLAG_HP_MP_SWAP;
+            s_Character->characterFlags |= CHARFLAG_HP_MP_SWAP;
         }
 #ifdef MATERIA_INTERNATIONAL
         if (g_MateriaData[materiaId].materiaAttributes[0] == MATERIA_ATTR_UNDERWATER) {
-            party_char->characterFlags |= CHARFLAG_UNDERWATER;
+            s_Character->characterFlags |= CHARFLAG_UNDERWATER;
         }
 #endif
     } else {
@@ -1722,11 +1723,11 @@ static void SysApplyFieldBonuses(void) {
     if (g_EncounterDownBonus > 255) {
         g_EncounterDownBonus = 255;
     }
-    party_char->gilBonus += g_FieldBonuses[FIELD_BONUS_GIL];
-    party_char->encounterUpRate += g_FieldBonuses[FIELD_BONUS_ENCOUNTER];
-    party_char->encounterDownRate += g_EncounterDownBonus;
-    party_char->chocoboChance += g_FieldBonuses[FIELD_BONUS_CHOCOBO];
-    party_char->preemptiveChance += g_FieldBonuses[FIELD_BONUS_PREEMPTIVE];
+    s_Character->gilBonus += g_FieldBonuses[FIELD_BONUS_GIL];
+    s_Character->encounterUpRate += g_FieldBonuses[FIELD_BONUS_ENCOUNTER];
+    s_Character->encounterDownRate += g_EncounterDownBonus;
+    s_Character->chocoboChance += g_FieldBonuses[FIELD_BONUS_CHOCOBO];
+    s_Character->preemptiveChance += g_FieldBonuses[FIELD_BONUS_PREEMPTIVE];
 }
 
 // Adds the percentages and the points that come with the materia to the stats, which hold the equipment already
@@ -1807,18 +1808,18 @@ static void SysCopyBoostedStatToUnitStructure(void) {
     if (g_TempStats.maxMp < 0) {
         g_TempStats.maxMp = 0;
     }
-    party_char->magAttack = g_TempStats.magAttack;
-    party_char->magDefence = g_TempStats.magDefence;
-    party_char->strength = g_TempStats.strength;
-    party_char->vitality = g_TempStats.vitality;
-    party_char->magic = g_TempStats.magic;
-    party_char->spirit = g_TempStats.spirit;
-    party_char->dexterity = g_TempStats.dexterity;
-    party_char->luck = g_TempStats.luck;
-    party_char->maxHp = g_TempStats.maxHp;
-    party_char->maxMp = g_TempStats.maxMp;
-    party_char->expRate = g_StatPercents[STAT_EXP];
-    party_char->coverChance = g_StatPercents[STAT_COVER];
+    s_Character->magAttack = g_TempStats.magAttack;
+    s_Character->magDefence = g_TempStats.magDefence;
+    s_Character->strength = g_TempStats.strength;
+    s_Character->vitality = g_TempStats.vitality;
+    s_Character->magic = g_TempStats.magic;
+    s_Character->spirit = g_TempStats.spirit;
+    s_Character->dexterity = g_TempStats.dexterity;
+    s_Character->luck = g_TempStats.luck;
+    s_Character->maxHp = g_TempStats.maxHp;
+    s_Character->maxMp = g_TempStats.maxMp;
+    s_Character->expRate = g_StatPercents[STAT_EXP];
+    s_Character->coverChance = g_StatPercents[STAT_COVER];
 }
 
 // Summons
@@ -1848,9 +1849,9 @@ static void SysCopySummonToUnitStructure(void) {
     s32 i;
 
     for (i = 0; i < NUM_SUMMONS; i++) {
-        party_char->enabledMagic[NUM_MAGICS + i].allAttacksLeft = g_TempSummonAllLeft[i];
-        party_char->enabledMagic[NUM_MAGICS + i].quadraLevel = g_TempSummonQuadraLevel[i];
-        party_char->enabledMagic[NUM_MAGICS + i].quadraAttacksLeft = g_TempSummonQuadraLeft[i];
+        s_Character->enabledMagic[NUM_MAGICS + i].allAttacksLeft = g_TempSummonAllLeft[i];
+        s_Character->enabledMagic[NUM_MAGICS + i].quadraLevel = g_TempSummonQuadraLevel[i];
+        s_Character->enabledMagic[NUM_MAGICS + i].quadraAttacksLeft = g_TempSummonQuadraLeft[i];
     }
 }
 
@@ -1959,7 +1960,7 @@ static void SysCopyAndSortCommand(void) {
     s32 i;
 
     g_CommandCount = 0;
-    enabled_counter_count = 0;
+    s_CounterCount = 0;
     SysRemoveStealIfMug();
     for (i = 0; i < NUM_BATTLE_COMMANDS; i++) {
         if (g_TempCommands[i].id == CMD_NONE) {
@@ -1974,7 +1975,7 @@ static void SysCopyAndSortCommand(void) {
         SysCopyCommandToUnitStructure(g_TempCommands[i].id, SysGetCommandOrder(g_TempCommands[i].id));
         g_CommandCount++;
     }
-    party_char->commandColumns = (g_CommandCount - 1) / 4 + 1;
+    s_Character->commandColumns = (g_CommandCount - 1) / 4 + 1;
 }
 
 // Place of a command in the battle menu. Attack, Magic, Summon and Item have fixed ones; those of Magic
@@ -2024,7 +2025,7 @@ static s32 SysGetCommandOrder(s32 command) {
         return 2;
     }
     for (i = 4; i < NUM_BATTLE_COMMANDS; i++) {
-        if (party_char->commandMenu[i].id == CMD_NONE) {
+        if (s_Character->commandMenu[i].id == CMD_NONE) {
             return i;
         }
     }
@@ -2033,17 +2034,17 @@ static s32 SysGetCommandOrder(s32 command) {
 static void SysCopyCommandToUnitStructure(u8 commandId, u8 order) {
     s32 i;
 
-    party_char->commandMenu[order].id = commandId;
-    party_char->commandMenu[order].menuOptionFlags = MENU_OPTION_NONE;
-    party_char->commandMenu[order].initialCursorAction = g_BattleCommandTable[commandId].initialCursorAction;
-    party_char->commandMenu[order].targetFlags = g_BattleCommandTable[commandId].targetFlags;
+    s_Character->commandMenu[order].id = commandId;
+    s_Character->commandMenu[order].menuOptionFlags = MENU_OPTION_NONE;
+    s_Character->commandMenu[order].initialCursorAction = g_BattleCommandTable[commandId].initialCursorAction;
+    s_Character->commandMenu[order].targetFlags = g_BattleCommandTable[commandId].targetFlags;
 
     for (i = 0; i < NUM_BATTLE_COMMANDS; i++) {
         if (commandId != g_TempCommands[i].id) {
             continue;
         }
-        party_char->commandMenu[order].allCount = g_TempCommands[i].allCount;
-        party_char->commandMenu[order].materiaEffectFlags = g_TempCommands[i].materiaEffectFlags;
+        s_Character->commandMenu[order].allCount = g_TempCommands[i].allCount;
+        s_Character->commandMenu[order].materiaEffectFlags = g_TempCommands[i].materiaEffectFlags;
         break;
     }
 }
@@ -2053,10 +2054,10 @@ static void SysCopyTempMagicToUnitStructure(void) {
 
     for (i = 0; i < NUM_MAGICS; i++) {
         SysAddMagicSummonSkillToUnitStructure(g_TempMagics[i].id, i, g_TempMagics[i].id);
-        party_char->enabledMagic[i].allAttacksLeft = g_TempMagics[i].allCount;
-        party_char->enabledMagic[i].quadraLevel = g_TempMagics[i].quadraLevel;
-        party_char->enabledMagic[i].quadraAttacksLeft = g_TempMagics[i].quadCount;
-        party_char->enabledMagic[i].materiaEffectFlags = g_TempMagics[i].materiaEffectFlags;
+        s_Character->enabledMagic[i].allAttacksLeft = g_TempMagics[i].allCount;
+        s_Character->enabledMagic[i].quadraLevel = g_TempMagics[i].quadraLevel;
+        s_Character->enabledMagic[i].quadraAttacksLeft = g_TempMagics[i].quadCount;
+        s_Character->enabledMagic[i].materiaEffectFlags = g_TempMagics[i].materiaEffectFlags;
     }
 }
 
@@ -2073,9 +2074,9 @@ static void SysAddMagicToTemp(u8 id) {
 }
 
 static void SysAddMagicSummonSkillToUnitStructure(u8 id, u8 slot, u8 attack) {
-    party_char->enabledMagic[slot].id = id;
-    party_char->enabledMagic[slot].mpCost = g_AttackTable[attack].mpCost;
-    party_char->enabledMagic[slot].targetFlags = g_AttackTable[attack].targetFlags;
+    s_Character->enabledMagic[slot].id = id;
+    s_Character->enabledMagic[slot].mpCost = g_AttackTable[attack].mpCost;
+    s_Character->enabledMagic[slot].targetFlags = g_AttackTable[attack].targetFlags;
 }
 
 static void SysInitPlayerTempStat(u8 partyId, ActiveCharacterData* chr) {
@@ -2124,22 +2125,22 @@ static void SysInitPlayerTempStat(u8 partyId, ActiveCharacterData* chr) {
         chr->commandMenu[i].materiaEffectFlags = 0;
     }
     for (i = 0; i < LEN(unit->enabledCounters); i++) {
-        unit = party_char;
+        unit = s_Character;
         unit->enabledCounters[i].chanceOrUses = 0;
         unit->enabledCounters[i].battleCommand = 0;
         unit->enabledCounters[i].counterType = 0;
     }
-    g_TempStats.strength = party_char->strength;
-    g_TempStats.vitality = party_char->vitality;
-    g_TempStats.magic = party_char->magic;
-    g_TempStats.spirit = party_char->spirit;
-    g_TempStats.dexterity = party_char->dexterity;
-    g_TempStats.luck = party_char->luck;
-    g_TempStats.maxHp = party_char->maxHp;
-    g_TempStats.maxMp = party_char->maxMp;
-    g_TempStats.expRate = party_char->expRate;
-    g_TempStats.coverChance = party_char->coverChance;
-    party_char->characterFlags = 0;
+    g_TempStats.strength = s_Character->strength;
+    g_TempStats.vitality = s_Character->vitality;
+    g_TempStats.magic = s_Character->magic;
+    g_TempStats.spirit = s_Character->spirit;
+    g_TempStats.dexterity = s_Character->dexterity;
+    g_TempStats.luck = s_Character->luck;
+    g_TempStats.maxHp = s_Character->maxHp;
+    g_TempStats.maxMp = s_Character->maxMp;
+    g_TempStats.expRate = s_Character->expRate;
+    g_TempStats.coverChance = s_Character->coverChance;
+    s_Character->characterFlags = 0;
     g_TempStats.physAttack = SysGetPlayerBaseAttackDefense(partyId, EQUIP_ATTACK);
     g_TempStats.physDefence = SysGetPlayerBaseAttackDefense(partyId, EQUIP_DEFENCE);
     g_TempStats.magAttack = SysGetPlayerBaseAttackDefense(partyId, EQUIP_MAGIC_ATTACK);
@@ -2150,10 +2151,10 @@ static void SysInitPlayerTempStat(u8 partyId, ActiveCharacterData* chr) {
         g_FieldBonuses[i] = 0;
     }
     g_EncounterDownBonus = 0;
-    party_char->gilBonus = 0;
-    party_char->encounterUpRate = 0;
-    party_char->encounterDownRate = 0;
-    party_char->chocoboChance = 0;
-    party_char->preemptiveChance = 0;
+    s_Character->gilBonus = 0;
+    s_Character->encounterUpRate = 0;
+    s_Character->encounterDownRate = 0;
+    s_Character->chocoboChance = 0;
+    s_Character->preemptiveChance = 0;
     g_PreemptiveMastered = 0; // bug of the original: only the member set up last counts
 }

@@ -2,7 +2,7 @@
 
 // NON-MATCHING: 34 differences. The demo has blez/nop/j/nop in place of each of
 // the 8 bgtz here, and saves s6 before s7. Same behaviour in emulation.
-// Sampler field FieldModelAddToRender: the demo's FieldModelAddToRender - projects the
+// Sampler field KawaiDrawPart: the demo's KawaiDrawPart - projects the
 // vertices of one model part to the scratchpad (0x1F800008: {sxy, sz} each) and
 // links the packets of its visible polygons into the ordering table.
 // Every GTE macro is one instruction, as in PsyQ's inline_c.h.
@@ -30,7 +30,7 @@ typedef struct {
 } func_800A6B38_Part;
 extern u8 func_800A6B38_buf __asm__("g_KawaiState");
 extern u32* func_800A6B38_render __asm__("D_800B98B8");
-void func_800A6B38_c(func_800A6B38_Part* a_part) __asm__("FieldModelAddToRender");
+void func_800A6B38_c(func_800A6B38_Part* a_part) __asm__("KawaiDrawPart");
 #define func_800A6B38_AT(o) ((func_800A6B38_SXYZ*)((u32)base + (o)))
 // screen positions of a polygon's vertices; idx is destroyed
 #define func_800A6B38_LOOKUP3(v0, v1, v2) \

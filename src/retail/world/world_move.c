@@ -7,7 +7,7 @@
 #define NUM_PROBES (NUM_DIRECTIONS * NUM_PLACES) // of one side
 #define MAX_WAITING 10
 #define PROBE_START(probe, angle)                                                                                      \
-    WmExtractLoopCoordsTopBottomParts(&(probe)->position, &(probe)->inChunk, &(probe)->chunkX, &(probe)->chunkZ);      \
+    WorldExtractLoopCoordsTopBottomParts(&(probe)->position, &(probe)->inChunk, &(probe)->chunkX, &(probe)->chunkZ);      \
     (probe)->state = PROBE_WAITING;                                                                                    \
     (probe)->height = 0;                                                                                               \
     (probe)->triangle = NULL;                                                                                          \
@@ -27,24 +27,24 @@ extern VECTOR g_WorldPlayerPosition;
 
 void ReadRotMatrix(MATRIX* m);
 void SystemCdromAbortLoading(void);
-void WmQueueBlocksAroundPos(VECTOR* position);
-void WmRequestVisibleChunks(VECTOR* position, s16 angle);
-void WmLoadClosestMapFileBlock(s16 chunkX, s16 chunkZ);
+void WorldQueueBlocksAroundPos(VECTOR* position);
+void WorldRequestVisibleChunks(VECTOR* position, s16 angle);
+void WorldLoadClosestMapFileBlock(s16 chunkX, s16 chunkZ);
 void UpdateRegionLoad(void);
 void WorldChunksFill(void);
-s16 WmGetNumberOfMapToLoad(void);
+s16 WorldGetNumberOfMapToLoad(void);
 void WorldWaitForBlocks(s32 state);
-void WmMovePcEntityByDistance(s32 distance);
+void WorldMovePcEntityByDistance(s32 distance);
 void WorldPlayerMove(VECTOR* start, VECTOR* player, VECTOR* end, s16 angle);
 s32 WorldInputHasNoDelay(void);
 void WorldPlayerMoved(void);
-void WmInitLoadMapFileStruct(void);
+void WorldInitLoadMapFileStruct(void);
 void InitChunkNodePool(void);
 void InitChunkPool(void);
 void WorldPlayerShow(void);
 void WorldPlayerHide(void);
 void WorldPlayerSetPosition(VECTOR* position);
-void WmSetPcEntityTerrainData(s16 walkmesh);
+void WorldSetPcEntityTerrainData(s16 walkmesh);
 void WorldActorBlendTurn(s16 turn);
 void WorldTrackFind(WorldChunk* chunk, WorldTriangle* triangle);
 s32 WorldGetChunkOffset(WorldChunk* chunk, s16 x, s16 z, s16* dx, s16* dz);
@@ -57,7 +57,7 @@ void WorldDrawTriangles(WorldTriangle* triangles, WorldTriangle* end, SVECTOR* n
 POLY_GT3* WorldAllocPrims(s32 count);
 
 // Sets the place to which the move leads after a turn, and its four neighbours
-void WmSetMapPosAndNeighbors(WorldProbe* probes, SVECTOR* moved, SVECTOR* turn, s32 distance) {
+void WorldSetMapPosAndNeighbors(WorldProbe* probes, SVECTOR* moved, SVECTOR* turn, s32 distance) {
     MATRIX m;
     VECTOR position;
 
@@ -140,10 +140,10 @@ void WorldPlayerMove(VECTOR* start, VECTOR* player, VECTOR* end, s16 angle) {
     moved.vz = distance;
     TransMatrix(&m, start);
     turn.vx = turn.vz = 0;
-    WmExtractLoopCoordsTopBottomParts(player, &playerInChunk, &chunkX, &chunkZ);
+    WorldExtractLoopCoordsTopBottomParts(player, &playerInChunk, &chunkX, &chunkZ);
     WorldCameraFollow(player, 0);
     WorldGetCameraTarget(&center);
-    WmExtractLoopCoordsTopBottomParts(&center, &centerInChunk, &x, &z);
+    WorldExtractLoopCoordsTopBottomParts(&center, &centerInChunk, &x, &z);
     if (x - chunkX > CHUNK_COLUMNS / 2) {
         x -= CHUNK_COLUMNS;
     } else if (x - chunkX < -CHUNK_COLUMNS / 2) {
@@ -168,7 +168,7 @@ void WorldPlayerMove(VECTOR* start, VECTOR* player, VECTOR* end, s16 angle) {
     turn.vy = 0;
     SetTransMatrix(&m);
     distance = 200;
-    if (WmGetModelIdFromPcEntity() == MODEL_TINY_BRONCO) {
+    if (WorldGetModelIdFromPcEntity() == MODEL_TINY_BRONCO) {
         distance = 350;
     }
     shift = 0;
@@ -177,12 +177,12 @@ void WorldPlayerMove(VECTOR* start, VECTOR* player, VECTOR* end, s16 angle) {
     }
     step = (0x500 << shift) >> 3;
     for (probe = probes[0][0]; probe < probes[1][0]; probe += NUM_PLACES) {
-        WmSetMapPosAndNeighbors(probe, &moved, &turn, distance);
+        WorldSetMapPosAndNeighbors(probe, &moved, &turn, distance);
         turn.vy += step;
     }
     turn.vy = 0;
     for (probe = probes[1][0]; probe < probes[2][0]; probe += NUM_PLACES) {
-        WmSetMapPosAndNeighbors(probe, &moved, &turn, distance);
+        WorldSetMapPosAndNeighbors(probe, &moved, &turn, distance);
         turn.vy -= step;
     }
 
@@ -217,7 +217,7 @@ void WorldPlayerMove(VECTOR* start, VECTOR* player, VECTOR* end, s16 angle) {
             last = first;
         }
         if (last == NULL) {
-            WmDebugError(17);
+            WorldDebugError(17);
         }
         last->next = chunk;
         last = chunk;
@@ -225,7 +225,7 @@ void WorldPlayerMove(VECTOR* start, VECTOR* player, VECTOR* end, s16 angle) {
         origin.vx = (dx << CHUNK_SHIFT) - centerInChunk.vx;
         origin.vy = -centerInChunk.vy;
         origin.vz = (dz << CHUNK_SHIFT) - centerInChunk.vz;
-        WmSetTranslationVectorInViewSpace(&origin);
+        WorldSetTranslationVectorInViewSpace(&origin);
         WorldTransformVertices(chunk->vertices, WorldGetFogDistance());
         ReadRotMatrix(&m);
         if (next == &waiting[1]) {
@@ -243,7 +243,7 @@ void WorldPlayerMove(VECTOR* start, VECTOR* player, VECTOR* end, s16 angle) {
                 if (lastWaiting < &waiting[MAX_WAITING]) {
                     *lastWaiting++ = found;
                 } else {
-                    WmDebugError(20);
+                    WorldDebugError(20);
                 }
             }
         }
@@ -258,7 +258,7 @@ void WorldPlayerMove(VECTOR* start, VECTOR* player, VECTOR* end, s16 angle) {
                 if (lastWaiting < &waiting[MAX_WAITING]) {
                     *lastWaiting++ = found;
                 } else {
-                    WmDebugError(21);
+                    WorldDebugError(21);
                 }
             }
         }
@@ -272,7 +272,7 @@ void WorldPlayerMove(VECTOR* start, VECTOR* player, VECTOR* end, s16 angle) {
 
         SetRotMatrix(&m);
         WorldActorsUpdateInChunk(chunk);
-        WmSetTranslationVectorInViewSpace(&origin);
+        WorldSetTranslationVectorInViewSpace(&origin);
         WorldProjectVertices();
         WorldDrawTriangles(chunk->triangles, &chunk->triangles[chunk->numTriangles], chunk->normals,
                            WorldAllocPrims(chunk->numTriangles));
@@ -286,7 +286,7 @@ void WorldPlayerMove(VECTOR* start, VECTOR* player, VECTOR* end, s16 angle) {
     if (probe < probes[g_WorldProbeSide][0] + NUM_PROBES) {
         g_WorldPlayerPosition = probe->position;
         g_WorldPlayerPosition.vy = probe->height;
-        WmSetPcEntityTerrainData(probe->ground);
+        WorldSetPcEntityTerrainData(probe->ground);
         WorldPlayerSetPosition(&g_WorldPlayerPosition);
         position = &g_WorldPlayerPosition;
         if (g_WorldTrackRestart) {
@@ -308,7 +308,7 @@ void WorldPlayerMove(VECTOR* start, VECTOR* player, VECTOR* end, s16 angle) {
         if (probe < probes[!g_WorldProbeSide][0] + NUM_PROBES) {
             g_WorldPlayerPosition = probe->position;
             g_WorldPlayerPosition.vy = probe->height;
-            WmSetPcEntityTerrainData(probe->ground);
+            WorldSetPcEntityTerrainData(probe->ground);
             WorldPlayerSetPosition(&g_WorldPlayerPosition);
             position = &g_WorldPlayerPosition;
             if (g_WorldTrackRestart) {
@@ -336,13 +336,13 @@ void WorldPlayerMove(VECTOR* start, VECTOR* player, VECTOR* end, s16 angle) {
 notLoaded:
     if (position == NULL) {
         WorldPlayerStepBack();
-        if (WmGetPcEntityTerrainId() == TERRAIN_ROPE_BRIDGE) {
+        if (WorldGetPcEntityTerrainId() == TERRAIN_ROPE_BRIDGE) {
             g_WorldBridgeBlocked = 5;
         }
     }
     g_WorldProbeFrames++;
 
-    WmExtractLoopCoordsTopBottomParts(player, &playerInChunk, &x, &z);
+    WorldExtractLoopCoordsTopBottomParts(player, &playerInChunk, &x, &z);
     WorldFindVisibleChunks(player, angle, visible);
     previous = NULL;
     chunk = g_WorldChunks;
@@ -351,10 +351,10 @@ notLoaded:
             origin.vx = (dx << CHUNK_SHIFT) - centerInChunk.vx;
             origin.vy = -centerInChunk.vy;
             origin.vz = (dz << CHUNK_SHIFT) - centerInChunk.vz;
-            WmSetTranslationVectorInViewSpace(&origin);
+            WorldSetTranslationVectorInViewSpace(&origin);
             WorldTransformVertices(chunk->vertices, WorldGetFogDistance());
             WorldActorsUpdateInChunk(chunk);
-            WmSetTranslationVectorInViewSpace(&origin);
+            WorldSetTranslationVectorInViewSpace(&origin);
             WorldProjectVertices();
             WorldDrawTriangles(chunk->triangles, &chunk->triangles[chunk->numTriangles], chunk->normals,
                                WorldAllocPrims(chunk->numTriangles));
@@ -369,7 +369,7 @@ notLoaded:
                 last = first;
             }
             if (last == NULL) {
-                WmDebugError(19);
+                WorldDebugError(19);
             }
             last->next = chunk;
             last = chunk;
@@ -396,7 +396,7 @@ void WorldBridgeSetBlocked(s32 frames) { g_WorldBridgeBlocked = frames; }
 void WorldPlayerMoved(void) {}
 
 void WorldMapLoadingInit(void) {
-    WmInitLoadMapFileStruct();
+    WorldInitLoadMapFileStruct();
     InitChunkNodePool();
     InitChunkPool();
     g_WorldTrackRestart = 0;
@@ -409,10 +409,10 @@ void WorldMapLoadingInit(void) {
     g_WorldBridgeBlocked = 0;
 }
 
-void WmAbortMapLoadingWrapper(void) { WmAbortMapLoading(); }
+void WorldAbortMapLoadingWrapper(void) { WorldAbortMapLoading(); }
 
 // Stops the loading and gives up the block which is being read, unless it has already arrived
-void WmAbortMapLoading(void) {
+void WorldAbortMapLoading(void) {
     WorldBlock* block;
     WorldBlock* previous;
     WorldBlock* head;
@@ -431,7 +431,7 @@ void WmAbortMapLoading(void) {
                 block = block->next;
             }
             if (block == NULL) {
-                WmDebugError(13);
+                WorldDebugError(13);
             }
             if (previous != NULL) {
                 previous->next = block->next;
@@ -452,7 +452,7 @@ void WorldResumeMapLoading(void) { g_WorldMapLoadingOn = 1; }
 // Never called
 s32 WorldIsMapLoadingOn(void) { return g_WorldMapLoadingOn; }
 
-void WmUpdateStreamingAndPlayer(s16 angle, s32 isDrawn) {
+void WorldUpdateStreamingAndPlayer(s16 angle, s32 isDrawn) {
     VECTOR position;
     VECTOR moved;
     VECTOR previous;
@@ -464,13 +464,13 @@ void WmUpdateStreamingAndPlayer(s16 angle, s32 isDrawn) {
     s32 frames;
 #endif
 
-    WmSetPcEntityAsActiveEntity();
-    WmGetPosFromPcEntity(&position);
-    WmGetPos2FromPcEntity(&previous);
+    WorldSetPcEntityAsActiveEntity();
+    WorldGetPosFromPcEntity(&position);
+    WorldGetPos2FromPcEntity(&previous);
     if (g_WorldMapLoadingOn != 0) {
         offset.vx = offset.vy = 0;
         offset.vz = -LOOK_AHEAD;
-        WmRotateVectorByYAngle(&offset, -angle);
+        WorldRotateVectorByYAngle(&offset, -angle);
         ahead.vx = offset.vx + position.vx;
         ahead.vy = position.vy;
         ahead.vz = offset.vz + position.vz;
@@ -484,16 +484,16 @@ void WmUpdateStreamingAndPlayer(s16 angle, s32 isDrawn) {
         } else if (ahead.vz > WORLD_HEIGHT - 1) {
             ahead.vz -= WORLD_HEIGHT;
         }
-        WmQueueBlocksAroundPos(&ahead);
-        WmRequestVisibleChunks(&position, angle);
-        WmExtractLoopCoordsTopBottomParts(&ahead, NULL, &chunkX, &chunkZ);
-        WmLoadClosestMapFileBlock(chunkX, chunkZ);
+        WorldQueueBlocksAroundPos(&ahead);
+        WorldRequestVisibleChunks(&position, angle);
+        WorldExtractLoopCoordsTopBottomParts(&ahead, NULL, &chunkX, &chunkZ);
+        WorldLoadClosestMapFileBlock(chunkX, chunkZ);
         UpdateRegionLoad();
         WorldChunksFill();
 #if defined(RETAIL_USA) || defined(RETAIL_JP)
         // The screen fades and the player waits when too many blocks have been missing for so many frames
         frames = g_WorldWaitingFrames;
-        g_WorldWaitingFrames = (WmGetNumberOfMapToLoad() >= MAX_WAITING_BLOCKS) ? g_WorldWaitingFrames + 1 : 0;
+        g_WorldWaitingFrames = (WorldGetNumberOfMapToLoad() >= MAX_WAITING_BLOCKS) ? g_WorldWaitingFrames + 1 : 0;
         if (frames < MAX_WAITING_FRAMES) {
             if (g_WorldWaitingFrames >= MAX_WAITING_FRAMES) {
                 WorldWaitForBlocks(WAIT_START);
@@ -502,17 +502,17 @@ void WmUpdateStreamingAndPlayer(s16 angle, s32 isDrawn) {
             WorldWaitForBlocks(WAIT_END);
         }
 #else
-        g_WorldWaitingFrames = (WmGetNumberOfMapToLoad() >= MAX_WAITING_BLOCKS) ? g_WorldWaitingFrames + 1 : 0;
+        g_WorldWaitingFrames = (WorldGetNumberOfMapToLoad() >= MAX_WAITING_BLOCKS) ? g_WorldWaitingFrames + 1 : 0;
 #endif
     }
     if (WorldGetEnterState() == ENTER_LEAVES) {
-        WmMovePcEntityByDistance(0);
+        WorldMovePcEntityByDistance(0);
     } else if (g_WorldPlayerStep == STEP_FORWARD) {
-        WmMovePcEntityByDistance(g_WorldPlayerStepDistance);
+        WorldMovePcEntityByDistance(g_WorldPlayerStepDistance);
     }
-    WmGetPosFromPcEntity(&moved);
+    WorldGetPosFromPcEntity(&moved);
     g_WorldCenterDistance = 5500;
-    g_WorldPaletteDistance = (WmGetWmId() == WORLD_MAP_UNDERWATER) ? 16000 : 0;
+    g_WorldPaletteDistance = (WorldGetMapId() == WORLD_MAP_UNDERWATER) ? 16000 : 0;
     if (isDrawn != 0) {
         WorldPlayerMove(&previous, &position, &moved, angle);
     }

@@ -15,8 +15,8 @@ extern s32 g_WorldBattleDanger; // grows until there is a battle
 extern s32 g_WorldEncountersOn;
 
 s32 SysGetCloudLevel(s32 unused); // always the level of Cloud, even when somebody else leads
-u32 WmGetPcEntityWalkmeshFlag(void);
-void WmSetPcEntityPos(VECTOR* position);
+u32 WorldGetPcEntityWalkmeshFlag(void);
+void WorldSetPcEntityPos(VECTOR* position);
 u8* WorldGetAreaName(s16 area);
 
 void CopyAreaName(s16 area) {
@@ -119,8 +119,8 @@ s32 WorldSelectBattle(void) {
     chocobo = 0;
     yuffie = 0;
     scene = -1;
-    terrain = WmGetPcEntityTerrainId();
-    region = WmGetPcEntityWalkmeshRegion();
+    terrain = WorldGetPcEntityTerrainId();
+    region = WorldGetPcEntityWalkmeshRegion();
     if (WorldGetEncounterRate()) {
         if (region < 0) {
             region = 0;
@@ -152,9 +152,9 @@ s32 WorldSelectBattle(void) {
         } else { // no battles here, but the first check on a terrain with some may well start one
             g_WorldBattleDanger += 0x7FFF;
         }
-        if (WmRandom() < g_WorldBattleDanger >> 8 && (set->rarity & 1)) {
-            if (WmRandom() < g_WorldYuffieChances[region] &&
-                (WmGetPcEntityTerrainId() == TERRAIN_FOREST || WmGetPcEntityTerrainId() == TERRAIN_JUNGLE) &&
+        if (WorldRandom() < g_WorldBattleDanger >> 8 && (set->rarity & 1)) {
+            if (WorldRandom() < g_WorldYuffieChances[region] &&
+                (WorldGetPcEntityTerrainId() == TERRAIN_FOREST || WorldGetPcEntityTerrainId() == TERRAIN_JUNGLE) &&
                 WorldCanMeetYuffie()) {
                 level = SysGetCloudLevel(0);
                 for (i = 0; i < LEN(g_WorldYuffieBattles); i++) {
@@ -167,7 +167,7 @@ s32 WorldSelectBattle(void) {
                 }
                 roll = g_WorldYuffieBattles[i].scene;
                 roll &= SCENE_MASK;
-                if (WmGetPcEntityTerrainId() == TERRAIN_JUNGLE) {
+                if (WorldGetPcEntityTerrainId() == TERRAIN_JUNGLE) {
                     scene = roll + 1;
                 } else {
                     scene = roll;
@@ -175,8 +175,9 @@ s32 WorldSelectBattle(void) {
                 yuffie = 1;
             } else {
                 g_WorldBattleDanger = 0;
-                if (WmGetPcEntityWalkmeshFlag() && WorldGetChocoboRate() && WmIsPcEntityModelInMask(CHARACTER_MASK)) {
-                    roll = (WmRandom() << 12) / WorldGetChocoboRate();
+                if (WorldGetPcEntityWalkmeshFlag() && WorldGetChocoboRate() &&
+                    WorldIsPcEntityModelInMask(CHARACTER_MASK)) {
+                    roll = (WorldRandom() << 12) / WorldGetChocoboRate();
                     sum = set->chocobo[0];
                     if (roll < sum) {
                         scene = set->chocobo[0] & SCENE_MASK;
@@ -197,10 +198,10 @@ s32 WorldSelectBattle(void) {
                     }
                     chocobo = scene != -1;
                 }
-                preemptive = WmRandom() < WorldGetPreemptiveRate();
+                preemptive = WorldRandom() < WorldGetPreemptiveRate();
                 if (!preemptive) {
                     if (WorldAllowsBackAttacks() && scene < 0) {
-                        roll = WmRandom() << (WorldHasLessBackAttacks() + 8);
+                        roll = WorldRandom() << (WorldHasLessBackAttacks() + 8);
                         sum = set->backAttack[0];
                         if (roll < sum) {
                             scene = set->backAttack[0] & SCENE_MASK;
@@ -208,11 +209,12 @@ s32 WorldSelectBattle(void) {
                             scene = set->backAttack[1] & SCENE_MASK;
                         }
                     }
-                    if (WorldAllowsSideAttacks() && scene < 0 && (roll = WmRandom() << 8) < (sum = set->sideAttack)) {
+                    if (WorldAllowsSideAttacks() && scene < 0 &&
+                        (roll = WorldRandom() << 8) < (sum = set->sideAttack)) {
                         scene = set->sideAttack & SCENE_MASK;
                     }
                     if (WorldAllowsPincers() && scene < 0) {
-                        roll = WmRandom() << (WorldHasLessBackAttacks() + 8);
+                        roll = WorldRandom() << (WorldHasLessBackAttacks() + 8);
                         sum = set->pincer;
                         if (roll < sum) {
                             scene = set->pincer & SCENE_MASK;
@@ -222,7 +224,7 @@ s32 WorldSelectBattle(void) {
                 if (scene < 0) {
                     retry = 0;
                     do {
-                        roll = WmRandom() << 8;
+                        roll = WorldRandom() << 8;
                         sum = set->normal[0];
                         if (roll < sum) {
                             scene = set->normal[0] & SCENE_MASK;
@@ -258,12 +260,12 @@ void WorldUpdateEncounter(void) {
     s32 isEarly;
     s32 battle;
 
-    map = WmGetWmId();
+    map = WorldGetMapId();
     if (g_FieldState.battlesDisabled == 0 && map != WORLD_MAP_UNDERWATER && !WorldTrackIsMoving() && WorldIsInputOn()) {
-        kind = WmGetPcEntityWalkmeshKind();
-        WmGetPosFromPcEntity(&position);
-        WmGetPos2FromPcEntity(&previous);
-        if (WmIsPcEntityModelInMask(MODELS_WITH_BATTLES) && g_WorldEncountersOn) {
+        kind = WorldGetPcEntityWalkmeshKind();
+        WorldGetPosFromPcEntity(&position);
+        WorldGetPos2FromPcEntity(&previous);
+        if (WorldIsPcEntityModelInMask(MODELS_WITH_BATTLES) && g_WorldEncountersOn) {
             if ((kind == 0) && (position.vx != previous.vx || position.vz != previous.vz)) {
                 if ((g_WorldBattleSteps == 8) || (g_WorldBattleSteps == 16)) {
                     SysUpdateCatsBell();
@@ -274,7 +276,7 @@ void WorldUpdateEncounter(void) {
                     g_WorldBattleSteps = 0;
                     battle = WorldSelectBattle();
                     if (battle != -1) {
-                        WmSetPcEntityPos(&previous);
+                        WorldSetPcEntityPos(&previous);
                         WorldStartBattle(battle);
                     }
                 }

@@ -13,10 +13,10 @@ extern s16 g_WorldDirection;
 extern s16 g_WorldFlightSpeed;
 
 s32 WorldActorIsMoving(void);
-s32 WmSnowUpdate(s32 isMoving, s32 leavesFlags); // returns s16, but the call matches only with s32
-void WmAddToActiveEntityY(s32 y);
+s32 WorldSnowUpdate(s32 isMoving, s32 leavesFlags); // returns s16, but the call matches only with s32
+void WorldAddToActiveEntityY(s32 y);
 void WorldSlideSoundPitch(u32 time, s32 pitch);
-void WmSubmarineSubmergeUnderwater(void);
+void WorldSubmarineSubmergeUnderwater(void);
 void WorldBridgePush(s32* x, s32* z);
 WorldActor* WorldActorCollide(void);
 
@@ -27,7 +27,7 @@ void WorldSetInputOn(s32 on, s32 reason) {
     if (on) {
         if (reason == g_WorldInputReason || g_WorldInputReason == INPUT_OFF_CHOCOBO) {
             g_WorldInputOn = 1;
-            WmGetPosFromPcEntity(&position);
+            WorldGetPosFromPcEntity(&position);
             WorldCameraFollow(&position, reason != INPUT_OFF_SCRIPT || g_WorldInputReason == INPUT_OFF_CHOCOBO);
         }
     } else {
@@ -39,7 +39,7 @@ void WorldSetInputOn(s32 on, s32 reason) {
 s32 WorldIsInputOn(void) { return g_WorldInputOn; }
 
 // Moves the player, turns the camera and opens the menu as the buttons say
-void WmHandleButtons(void) {
+void WorldHandleButtons(void) {
     MATRIX m;
     SVECTOR move;
     SVECTOR angle;
@@ -64,19 +64,19 @@ void WmHandleButtons(void) {
     s32 shift;
 
     moveX = moveZ = 0;
-    WmSetPcEntityAsActiveEntity();
-    model = WmGetModelIdFromPcEntity();
+    WorldSetPcEntityAsActiveEntity();
+    model = WorldGetModelIdFromPcEntity();
     if (g_WorldInputOn) {
         if (g_WorldInputDelay <= 0 && WorldPlayerIsReady()) {
             buttons = InputReadPads();
             if (g_WorldCameraView != VIEW_BEHIND && g_WorldCameraView != VIEW_AIRSHIP &&
                 g_WorldMapId != WORLD_MAP_SNOW && (buttons & (PAD_L1 | PAD_R1))) {
-                WmSetCamView(VIEW_BEHIND);
+                WorldSetCamView(VIEW_BEHIND);
             }
             if (model == MODEL_TINY_BRONCO && (buttons & PAD_CROSS)) {
                 buttons &= ~PAD_ARROWS;
             }
-            if (WmIsPcEntityModelInMask(MODEL_SUBMARINE_MASK) && g_WorldCameraView == VIEW_BEHIND &&
+            if (WorldIsPcEntityModelInMask(MODEL_SUBMARINE_MASK) && g_WorldCameraView == VIEW_BEHIND &&
                 g_WorldMapId != WORLD_MAP_UNDERWATER && (buttons & PAD_CIRCLE)) {
                 buttons &= ~PAD_DOWN;
             }
@@ -101,10 +101,10 @@ void WmHandleButtons(void) {
             if ((IS_NEW(PAD_L2) || IS_NEW(PAD_R2)) && g_WorldCameraView != VIEW_AIRSHIP &&
                 !g_WorldCameraTransitionPitch && g_WorldMapId != WORLD_MAP_UNDERWATER &&
                 g_WorldMapId != WORLD_MAP_SNOW) {
-                WmSetCamView(g_WorldCameraView == VIEW_HIGH ? VIEW_BEHIND : VIEW_HIGH);
+                WorldSetCamView(g_WorldCameraView == VIEW_HIGH ? VIEW_BEHIND : VIEW_HIGH);
                 g_WorldScreenTargetShift = g_WorldCameraView == VIEW_HIGH ? 120 : 160;
             }
-            if (WmIsPcEntityModelInMask(MODEL_SUBMARINE_MASK) && g_WorldCameraView == VIEW_BEHIND &&
+            if (WorldIsPcEntityModelInMask(MODEL_SUBMARINE_MASK) && g_WorldCameraView == VIEW_BEHIND &&
                 g_WorldMapId != WORLD_MAP_UNDERWATER && (buttons & PAD_CIRCLE)) {
                 buttons |= PAD_UP;
             }
@@ -147,7 +147,7 @@ void WmHandleButtons(void) {
                     }
                 }
                 if (g_WorldMapId == WORLD_MAP_SNOW) {
-                    g_WorldCameraTargetAngle += WmSnowUpdate(buttons & PAD_ARROWS, IS_NEW(PAD_CIRCLE));
+                    g_WorldCameraTargetAngle += WorldSnowUpdate(buttons & PAD_ARROWS, IS_NEW(PAD_CIRCLE));
                 } else if (!strafe) {
                     // The bits of PAD_L1 and PAD_LEFT, then of PAD_R1 and PAD_RIGHT. Left and right change places
                     // on the way back
@@ -232,7 +232,7 @@ void WmHandleButtons(void) {
                         roll = 0;
                     }
                 } else if (g_WorldDirection != NO_DIRECTION) {
-                    WmSetActiveEntityDirection(g_WorldDirection - g_WorldCameraTargetAngle);
+                    WorldSetActiveEntityDirection(g_WorldDirection - g_WorldCameraTargetAngle);
                 }
                 move.vx = moveX;
                 move.vy = 0;
@@ -249,26 +249,26 @@ void WmHandleButtons(void) {
                 moveZ = moved.vz;
                 pitch = 0;
                 if (g_WorldCameraView == VIEW_AIRSHIP && !strafe) {
-                    WmGetPosFromPcEntity(&position);
+                    WorldGetPosFromPcEntity(&position);
                     if (((buttons & PAD_UP) && position.vy > 500 && g_WorldCanRise &&
-                         WmGetPcEntityTerrainId() != TERRAIN_CRATER) ||
+                         WorldGetPcEntityTerrainId() != TERRAIN_CRATER) ||
                         position.vy > g_WorldFlightCeiling) {
                         pitch = 10;
-                        WmAddToActiveEntityY(-(g_WorldFrameSteps * 50));
+                        WorldAddToActiveEntityY(-(g_WorldFrameSteps * 50));
                     } else if ((buttons & PAD_DOWN) && position.vy < g_WorldFlightCeiling - g_WorldFrameSteps * 50) {
-                        WmAddToActiveEntityY(g_WorldFrameSteps * 50);
+                        WorldAddToActiveEntityY(g_WorldFrameSteps * 50);
                         pitch = -10;
                     }
                 }
                 if (g_WorldMapId == WORLD_MAP_UNDERWATER) {
-                    WmGetPosFromPcEntity(&position);
+                    WorldGetPosFromPcEntity(&position);
                     if ((buttons & PAD_UP) && position.vy > -5000 && g_WorldCanRise) {
                         pitch = 10;
-                        WmAddToActiveEntityY(-(g_WorldFrameSteps * 30));
+                        WorldAddToActiveEntityY(-(g_WorldFrameSteps * 30));
                     }
                     if ((buttons & PAD_DOWN) && position.vy < SEA_LEVEL) {
                         pitch = -10;
-                        WmAddToActiveEntityY(g_WorldFrameSteps * 30);
+                        WorldAddToActiveEntityY(g_WorldFrameSteps * 30);
                     }
                 }
                 if (g_WorldCameraView == VIEW_AIRSHIP) {
@@ -297,7 +297,7 @@ void WmHandleButtons(void) {
                     } else {
                         g_WorldDirection = g_WorldPlayerDirection;
                     }
-                    WmSetActiveEntityDirection(HALF_TURN - g_WorldCameraTargetAngle +
+                    WorldSetActiveEntityDirection(HALF_TURN - g_WorldCameraTargetAngle +
                                                (g_WorldCameraView == VIEW_BEHIND && g_WorldMapId != WORLD_MAP_UNDERWATER
                                                     ? g_WorldDirection
                                                     : 0));
@@ -305,7 +305,7 @@ void WmHandleButtons(void) {
             } else {
                 g_WorldCameraRoll >>= 1;
                 if (g_WorldDirection != NO_DIRECTION) {
-                    WmSetActiveEntityDirection(g_WorldDirection);
+                    WorldSetActiveEntityDirection(g_WorldDirection);
                 }
             }
             if (model == MODEL_BUGGY) {
@@ -317,47 +317,47 @@ void WmHandleButtons(void) {
                     WorldSlideSoundPitch(8, 0);
                 }
             }
-            if (WmIsPcEntityModelInMask(MODEL_SUBMARINE_MASK) && IS_NEW(PAD_CROSS)) {
-                if (g_WorldMapId == WORLD_MAP_UNDERWATER && WmGetPcEntityTerrainId() == TERRAIN_SEA) {
-                    WmSubmarineFloatToPlanet();
-                } else if (WmGetPcEntityTerrainId() == TERRAIN_SEA) {
-                    WmSubmarineSubmergeUnderwater();
+            if (WorldIsPcEntityModelInMask(MODEL_SUBMARINE_MASK) && IS_NEW(PAD_CROSS)) {
+                if (g_WorldMapId == WORLD_MAP_UNDERWATER && WorldGetPcEntityTerrainId() == TERRAIN_SEA) {
+                    WorldSubmarineFloatToPlanet();
+                } else if (WorldGetPcEntityTerrainId() == TERRAIN_SEA) {
+                    WorldSubmarineSubmergeUnderwater();
                 }
             }
             if (IS_NEW(PAD_START) || IS_NEW(PAD_SELECT)) {
                 if (g_WorldMapId == WORLD_MAP_OVERWORLD) {
-                    WmUiMapSetMode((WmUiMapGetMode() + 1) % (UI_MAP_OFF + 1));
+                    WorldUiMapSetMode((WorldUiMapGetMode() + 1) % (UI_MAP_OFF + 1));
                 } else {
-                    WmUiMapSetMode(WmUiMapGetMode() == UI_MAP_SMALL ? UI_MAP_OFF : UI_MAP_SMALL);
+                    WorldUiMapSetMode(WorldUiMapGetMode() == UI_MAP_SMALL ? UI_MAP_OFF : UI_MAP_SMALL);
                 }
             }
             if (IS_NEW(PAD_TRIANGLE) && g_WorldState == WORLD_STATE_RUNNING) {
                 if (model == MODEL_HIGHWIND) {
                     WorldStartEvent(EVENT_HIGHWIND_INSIDE);
-                } else if (WmIsPcEntityModelInMask(MODELS_WITH_MENU) &&
-                           WmGetPcEntityTerrainId() != TERRAIN_ROPE_BRIDGE) {
-                    WmSetFadeOut(16, FADE_BLACK);
+                } else if (WorldIsPcEntityModelInMask(MODELS_WITH_MENU) &&
+                           WorldGetPcEntityTerrainId() != TERRAIN_ROPE_BRIDGE) {
+                    WorldSetFadeOut(16, FADE_BLACK);
                     WorldSetInputOn(0, INPUT_OFF_MENU);
                     g_WorldState = WORLD_STATE_MENU;
                 }
             }
             if (buttons & (PAD_LEFT | PAD_RIGHT | PAD_L1 | PAD_R1)) {
-                WmRandom();
+                WorldRandom();
             }
             g_WorldLastButtons = buttons;
-            if (WmGetPcEntityTerrainId() == TERRAIN_ROPE_BRIDGE) {
+            if (WorldGetPcEntityTerrainId() == TERRAIN_ROPE_BRIDGE) {
                 WorldBridgePush(&moveX, &moveZ);
             }
             if (model == MODEL_TINY_BRONCO) {
                 ToggleAmbientSound(moveX | moveZ ? SOUND_TINY_BRONCO : -SOUND_TINY_BRONCO);
             }
-            WmMoveActiveEntity(moveX, moveZ);
+            WorldMoveActiveEntity(moveX, moveZ);
             WorldActorCollide();
         }
     }
-    if (!g_WorldInputOn && WmGetPcEntityTerrainId() == TERRAIN_ROPE_BRIDGE) {
+    if (!g_WorldInputOn && WorldGetPcEntityTerrainId() == TERRAIN_ROPE_BRIDGE) {
         WorldBridgePush(&moveX, &moveZ);
-        WmMoveActiveEntity(moveX, moveZ);
+        WorldMoveActiveEntity(moveX, moveZ);
         WorldActorCollide();
     }
     if (g_WorldCameraView != VIEW_AIRSHIP) {

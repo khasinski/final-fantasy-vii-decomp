@@ -3,5 +3,5 @@ FireAnimationUpdate = 0x801A00B8; // type:func
 FireAttachToSingleTarget = 0x801A0218; // type:func
 FireAttachToTarget = 0x801A02B4; // type:func
 MAGIC_Fire = 0x801A0338; // type:func
-fire_texture = 0x801A055C;
-fire_sprite_desc = 0x801B05FC;
+g_FireTexture = 0x801A055C;
+g_FireSpriteDesc = 0x801B05FC;

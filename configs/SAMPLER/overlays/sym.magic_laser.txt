@@ -1,9 +1,9 @@
-LaserRenderBeam = 0x801A0000; // type:func
-LaserRenderMuzzle = 0x801A02D8; // type:func
-LaserRenderImpact = 0x801A03B8; // type:func
-LaserAnimationUpdate = 0x801A046C; // type:func
-LaserAttachToTarget = 0x801A0688; // type:func
+MagicDrawBeam = 0x801A0000; // type:func
+MagicDrawMuzzle = 0x801A02D8; // type:func
+MagicDrawHit = 0x801A03B8; // type:func
+MagicUpdateLaser = 0x801A046C; // type:func
+MagicAttachTarget = 0x801A0688; // type:func
 MAGIC_Laser = 0x801A06DC; // type:func
-laser_texture = 0x801A073C;
-laser_muzzle_desc = 0x801B88B4;
-laser_impact_desc = 0x801B88C0;
+g_MagicTexture = 0x801A073C;
+g_MagicMuzzle = 0x801B88B4;
+g_MagicHit = 0x801B88C0;

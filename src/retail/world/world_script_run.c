@@ -9,15 +9,15 @@
 extern u8 g_WorldSavedSlots[]; // of the models
 extern s32 g_WorldMutex;       // a bit for each kind of loading
 
-void WmAbortModelLoading(void);
+void WorldAbortModelLoading(void);
 void WorldActiveActorTurnTo(s16 direction);
-void WmScriptOpcode000Handle(u16 opcode);
-void WmScriptOpcode100Handle(u16 opcode);
-s32 WmScriptOpcode200Handle(u16 opcode);
-s32 WmScriptOpcode300Handle(u16 opcode);
+void WorldScriptOpcode000Handle(u16 opcode);
+void WorldScriptOpcode100Handle(u16 opcode);
+s32 WorldScriptOpcode200Handle(u16 opcode);
+s32 WorldScriptOpcode300Handle(u16 opcode);
 void WorldStartGroundEvent(s16 kind, s16 group);
 
-void WmScriptRunOne(WorldActor* actor) {
+void WorldScriptRunOne(WorldActor* actor) {
     s32 stops;
     u16 opcode;
 
@@ -27,13 +27,13 @@ void WmScriptRunOne(WorldActor* actor) {
         do {
             opcode = g_WorldScriptCode[g_WorldScriptActor->script++];
             if (opcode < 0x100) {
-                WmScriptOpcode000Handle(opcode);
+                WorldScriptOpcode000Handle(opcode);
             } else if (opcode < 0x200) {
-                WmScriptOpcode100Handle(opcode);
+                WorldScriptOpcode100Handle(opcode);
             } else if (opcode < 0x300) {
-                stops = WmScriptOpcode200Handle(opcode);
+                stops = WorldScriptOpcode200Handle(opcode);
             } else {
-                stops = WmScriptOpcode300Handle(opcode);
+                stops = WorldScriptOpcode300Handle(opcode);
             }
         } while (!stops);
     }
@@ -44,12 +44,12 @@ void WmScriptRunOne(WorldActor* actor) {
     }
 }
 
-void WmScriptRunAll(void) {
+void WorldScriptRunAll(void) {
     WorldActor* actor;
 
-    WmScriptRunOne(g_WorldActiveActor = g_WorldScriptActor = &g_WorldSystemActor);
+    WorldScriptRunOne(g_WorldActiveActor = g_WorldScriptActor = &g_WorldSystemActor);
     for (actor = g_WorldActors; actor != NULL; actor = actor->next) {
-        WmScriptRunOne(g_WorldScriptActor = g_WorldActiveActor = actor);
+        WorldScriptRunOne(g_WorldScriptActor = g_WorldActiveActor = actor);
     }
 }
 
@@ -60,20 +60,20 @@ void WorldUpdateGroundEvent(void) {
     if (g_WorldScriptSkipsWaits != 0 || (g_WorldPlayer->flags & ACTOR_HIDDEN)) {
         return;
     }
-    if (WmIsPcEntityModelInMask(MODEL_SUBMARINE_MASK) != 0) {
+    if (WorldIsPcEntityModelInMask(MODEL_SUBMARINE_MASK) != 0) {
         if (g_WorldPlayer->pos.vy - g_WorldPlayer->ground >= 500) {
             return;
         }
     } else if (g_WorldPlayer->flags & ACTOR_FLIES) {
         return;
     }
-    event = WmGetPcEntityWalkmeshKind();
+    event = WorldGetPcEntityWalkmeshKind();
     if (event >= FIRST_GROUND_EVENT) {
         if (g_WorldPlayerEvent != event) {
             g_WorldPlayerEvent = event;
             WorldStartGroundEvent(event - FIRST_GROUND_EVENT, 0);
         }
-        if (event == GROUND_BLOCKED && WmIsPcEntityModelInMask(MODEL_SUBMARINE_MASK) == 0) {
+        if (event == GROUND_BLOCKED && WorldIsPcEntityModelInMask(MODEL_SUBMARINE_MASK) == 0) {
             WorldPlayerStepBack();
         }
     } else {
@@ -81,7 +81,7 @@ void WorldUpdateGroundEvent(void) {
     }
 }
 
-s32 WmScriptIsAnyScriptRuns(void) {
+s32 WorldScriptIsAnyScriptRuns(void) {
     WorldActor* actor;
     s32 runs;
 
@@ -119,7 +119,7 @@ void WorldActorsSave(void) {
     }
 }
 
-void WmRestoreEntityPosAndDirFromSavemap(WorldActor* actor) {
+void WorldRestoreEntityPosAndDirFromSavemap(WorldActor* actor) {
     WorldSavedActor* saved;
     s32 position;
     s16 direction;
@@ -148,7 +148,7 @@ void WmRestoreEntityPosAndDirFromSavemap(WorldActor* actor) {
 }
 
 // Cait Sith goes first in the lists
-void WmBuildPartyChangeLists(u32 before, u32 after) {
+void WorldBuildPartyChangeLists(u32 before, u32 after) {
     u32 changed;
     u32 count;
     s32 member;
@@ -202,7 +202,7 @@ void WorldStoreChocoboPosition(VECTOR* position) { g_WorldSavedPosition = *posit
 
 void WorldMutexInit(void) { g_WorldMutex = 0; }
 
-s32 WmAddMutexPriority(s16 priority) {
+s32 WorldAddMutexPriority(s16 priority) {
     if (g_WorldMutex >> priority & 1) {
         if (!((-1 << (priority + 1)) & g_WorldMutex)) {
             return 1;
@@ -210,9 +210,9 @@ s32 WmAddMutexPriority(s16 priority) {
     }
     if (g_WorldMutex < (1 << priority)) {
         if (g_WorldMutex == 1 << LOADS_MAP) {
-            WmAbortMapLoading();
+            WorldAbortMapLoading();
         } else if (g_WorldMutex & (1 << LOADS_MODEL)) {
-            WmAbortModelLoading();
+            WorldAbortModelLoading();
         }
         g_WorldMutex |= 1 << priority;
         return 1;
@@ -220,11 +220,11 @@ s32 WmAddMutexPriority(s16 priority) {
     return 0;
 }
 
-void WmRemoveMutexPriority(s16 priority) {
+void WorldRemoveMutexPriority(s16 priority) {
     u32 next;
 
     if (((-1 << (priority + 1)) & g_WorldMutex) || !((g_WorldMutex >> priority) & 1)) {
-        WmDebugError(80);
+        WorldDebugError(80);
     }
 
     g_WorldMutex &= ~(1 << priority);

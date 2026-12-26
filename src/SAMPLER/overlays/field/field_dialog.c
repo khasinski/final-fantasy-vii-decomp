@@ -10,14 +10,14 @@
     str += g_FieldText[(id) * 2 + 2];                                                                                  \
     str += g_FieldText[(id) * 2 + 3] << 8
 
-static s32 FieldDialogIsMidRow(s16 window);
+static s32 DialogIsMidRow(s16 window);
 
-void FieldWindowResetAll(void) {
+void DialogResetAll(void) {
     s32 i;
 
     g_WindowCount = 0;
     for (i = 0; i < NUM_WINDOWS; i++) {
-        FieldWindowReset(i);
+        DialogReset(i);
     }
     if (g_FieldScripts->stringOffset != 0) {
         g_FieldText = FIELD_SCRIPT_BYTES + g_FieldScripts->stringOffset;
@@ -26,7 +26,7 @@ void FieldWindowResetAll(void) {
     }
 }
 
-void FieldWindowReset(s16 window) {
+void DialogReset(s16 window) {
     s32 i;
 
     if (window == 1) {
@@ -47,7 +47,7 @@ void FieldWindowReset(s16 window) {
     }
 }
 
-void FieldWindowSetStateToClose(s16 window) {
+void DialogClose(s16 window) {
     s32 i;
 
     g_WindowData[window].state = WSTATE_CLOSING;
@@ -56,28 +56,28 @@ void FieldWindowSetStateToClose(s16 window) {
     }
 }
 
-s32 FieldDialogSetStyleAndFlags(s16 window, s16 style, s16 preventClose) {
+s32 DialogSetStyleAndFlags(s16 window, s16 style, s16 preventClose) {
     g_WindowData[window].style = style;
     g_WindowData[window].preventClose = preventClose;
 }
 
-void FieldDialogSetValue(s16 window, s16 index, void* value) { g_WindowData[window].values[index] = value; }
+void DialogSetValue(s16 window, s16 index, void* value) { g_WindowData[window].values[index] = value; }
 
-void FieldDialogSetPosAndSize(s16 window, s16 x, s16 y, s16 width, s16 height) {
+void DialogSetPosAndSize(s16 window, s16 x, s16 y, s16 width, s16 height) {
     g_WindowData[window].x = x;
     g_WindowData[window].y = y;
     g_WindowData[window].width = width;
     g_WindowData[window].height = height;
 }
 
-void FieldDialogMove(s16 window, s16 dx, s16 dy) {
+void DialogMove(s16 window, s16 dx, s16 dy) {
     g_WindowData[window].x += dx;
     g_WindowData[window].y += dy;
 }
 
-s32 FieldDialogSetWindowHeight(s16 window, s16 height) { g_WindowData[window].height = height; }
+s32 DialogSetHeight(s16 window, s16 height) { g_WindowData[window].height = height; }
 
-s32 FieldDialogMessageUpdateStates(s16 window, s16 message) {
+s32 DialogUpdateMessage(s16 window, s16 message) {
     switch (g_WindowData[window].state) {
     case WSTATE_INIT:
         if (g_FieldText == NULL) {
@@ -121,9 +121,9 @@ s32 FieldDialogMessageUpdateStates(s16 window, s16 message) {
     case WSTATE_SCROLL_ROW:
         if (g_WindowData[window].textScrollY & 0xF) {
             g_WindowData[window].textScrollY -= 2;
-            if (FieldDialogIsMidRow(window)) {
+            if (DialogIsMidRow(window)) {
                 if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
-                    while (FieldDialogIsMidRow(window)) {
+                    while (DialogIsMidRow(window)) {
                         g_WindowData[window].stringLength++;
                     }
                 } else {
@@ -146,7 +146,7 @@ s32 FieldDialogMessageUpdateStates(s16 window, s16 message) {
                    g_WindowData[window].text[g_WindowData[window].stringLength] == TEXT_END) {
             g_WindowData[window].state = WSTATE_WAIT_ROW;
         } else if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
-            while (FieldDialogIsMidRow(window)) {
+            while (DialogIsMidRow(window)) {
                 g_WindowData[window].stringLength++;
             }
             g_WindowData[window].state = WSTATE_TXT;
@@ -197,7 +197,7 @@ s32 FieldDialogMessageUpdateStates(s16 window, s16 message) {
 }
 
 // Whether the next character still belongs to the current row.
-static s32 FieldDialogIsMidRow(s16 window) {
+static s32 DialogIsMidRow(s16 window) {
     if (g_WindowData[window].text[g_WindowData[window].stringLength] == TEXT_END) {
         return 0;
     }

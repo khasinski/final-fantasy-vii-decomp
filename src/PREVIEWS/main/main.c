@@ -265,10 +265,10 @@ static void SavePositionToSavemap(void) {
     }
     Savemap.current_location_id = g_FieldCurrentMap;
     modelId = g_PlayerModelId;
-    Savemap.field_x = g_FieldEntity[modelId].PosX >> 12;
-    Savemap.field_y = g_FieldEntity[modelId].PosY >> 12;
-    Savemap.field_triangle = g_FieldEntity[modelId].PosI;
-    Savemap.field_direction = g_FieldEntity[modelId].MoveDir;
+    Savemap.field_x = g_FieldEntity[modelId].posX >> 12;
+    Savemap.field_y = g_FieldEntity[modelId].posY >> 12;
+    Savemap.field_triangle = g_FieldEntity[modelId].posI;
+    Savemap.field_direction = g_FieldEntity[modelId].moveDir;
     Savemap.step_id = g_FieldStepId;
     Savemap.step_offset = g_FieldStepOffset;
 }

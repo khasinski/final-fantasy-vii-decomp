@@ -4,7 +4,7 @@
 extern s32 g_MagicTargetMask;
 
 // Dust from the start, discharges from frame 32, pillars in 92, geysers in 126, rocks and the targets from 128 on.
-void MagicUpdate(void) {
+void MagicUpdateAttack(void) {
     MagicEruptionEffect* effect;
     MagicEruptionEffect* child;
     MagicEruptionEffect* rock; // also a thrown target
@@ -193,7 +193,7 @@ void MagicBeginAnimation(void) {
     SVECTOR unused; // the original reserves this space
 
     CURRENT_EFFECT->startFrame = EFFECT_DONE;
-    g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)].index = 0;
+    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)].index = 0;
     BattleEntityGetCenter(g_MagicTargetMask, &g_MagicTargetPos);
 }
 

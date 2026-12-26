@@ -9,7 +9,7 @@
 extern s32 g_WorldRandomIndex;
 extern u8 g_WorldRandom[NUM_RANDOM];
 
-void WmRandomTwiddle(void) {
+void WorldRandomTwiddle(void) {
     s32 i;
 
     for (i = 0; i < RANDOM_LAG; i++) {
@@ -20,7 +20,7 @@ void WmRandomTwiddle(void) {
     }
 }
 
-void WmRandomInit(s32 seed) {
+void WorldRandomInit(s32 seed) {
     s32 bit;
     s32 i;
     u32 value;
@@ -41,23 +41,23 @@ void WmRandomInit(s32 seed) {
     for (i = 0; i < NUM_RANDOM; i++) {
         g_WorldRandom[i] = values[i];
     }
-    WmRandomTwiddle();
-    WmRandomTwiddle();
-    WmRandomTwiddle();
+    WorldRandomTwiddle();
+    WorldRandomTwiddle();
+    WorldRandomTwiddle();
     g_WorldRandomIndex = NUM_RANDOM - 1;
 }
 
-s32 WmRandom(void) {
+s32 WorldRandom(void) {
     g_WorldRandomIndex++;
     if (g_WorldRandomIndex > NUM_RANDOM - 1) {
-        WmRandomTwiddle();
+        WorldRandomTwiddle();
         g_WorldRandomIndex = 0;
     }
     return g_WorldRandom[g_WorldRandomIndex];
 }
 
 // The sum of the distances along the axes. The world has no edges, so x and z take the shorter way around
-s32 WmGetDistanceBetweenPoints(VECTOR* a, VECTOR* b) {
+s32 WorldGetDistanceBetweenPoints(VECTOR* a, VECTOR* b) {
     s32 dx;
     s32 dy;
     s32 dz;
@@ -74,7 +74,7 @@ s32 WmGetDistanceBetweenPoints(VECTOR* a, VECTOR* b) {
     return dx + dy + dz;
 }
 
-void WmRotateVectorByYAngle(SVECTOR* vector, s16 angle) {
+void WorldRotateVectorByYAngle(SVECTOR* vector, s16 angle) {
     MATRIX m;
     SVECTOR rotation;
     VECTOR moved;
@@ -96,7 +96,7 @@ void WmRotateVectorByYAngle(SVECTOR* vector, s16 angle) {
     }
 }
 
-s16 WmGetRotFromVector(s32 x, s32 z) {
+s16 WorldGetRotFromVector(s32 x, s32 z) {
     s32 angle;
     s32 left;
     s32 back;
@@ -138,6 +138,6 @@ s16 WmGetRotFromVector(s32 x, s32 z) {
     return angle;
 }
 
-s16 WmGetRotBetweenPoints(VECTOR* from, VECTOR* to) {
-    return WmGetRotFromVector(to->vx - from->vx, to->vz - from->vz);
+s16 WorldGetRotBetweenPoints(VECTOR* from, VECTOR* to) {
+    return WorldGetRotFromVector(to->vx - from->vx, to->vz - from->vz);
 }

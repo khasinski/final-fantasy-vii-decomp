@@ -351,7 +351,7 @@ s8 g_FieldMouthTextures[8][2] = {
     {63, 63},
 };
 // Not used
-static MATRIX identityMatrix = {
+static MATRIX s_IdentityMatrix = {
     {
         {4096, 0, 0},
         {0, 4096, 0},

@@ -115,9 +115,9 @@ static inline void BattleSpawnGlitter(s32 actor, s32 v, s32 clut) {
 
 void BattleSpawnCureGlitter(s32 actor, s32 callbackArg) { BattleSpawnGlitter(actor, 0, EFFECT_CLUT(0)); }
 
-void BattleSpawnCure2Glitter(s32 actor, s32 callbackArg) { BattleSpawnGlitter(actor, 32, EFFECT_CLUT(1)); }
+void BattleSpawnHiPotionGlitter(s32 actor, s32 callbackArg) { BattleSpawnGlitter(actor, 32, EFFECT_CLUT(1)); }
 
-void BattleSpawnCure3Glitter(s32 actor, s32 callbackArg) { BattleSpawnGlitter(actor, 64, EFFECT_CLUT(5)); }
+void BattleSpawnCuraGlitter(s32 actor, s32 callbackArg) { BattleSpawnGlitter(actor, 64, EFFECT_CLUT(5)); }
 
 void BattleSpawnMixedGlitter(s32 actor, s32 callbackArg) {
     BattleGlitterSlot* slot = &g_BattleEffectSlots[BattleEffectRegister(BattleMixedGlitterTick)].glitter;
@@ -133,13 +133,13 @@ void BattleSpawnShortGlitter(s32 actor, s32 callbackArg) {
     slot->part = 0;
 }
 
-void BattleSpawnGlitter2(s32 actor, s32 callbackArg) { BattleSpawnGlitter(actor, 96, EFFECT_CLUT(2)); }
+void BattleSpawnRegenGlitter(s32 actor, s32 callbackArg) { BattleSpawnGlitter(actor, 96, EFFECT_CLUT(2)); }
 
 void BattleSpawnEtherGlitter(s32 actor, s32 callbackArg) { BattleSpawnGlitter(actor, 0, EFFECT_CLUT(9)); }
 
-void BattleSpawnGlitter4(s32 actor, s32 callbackArg) { BattleSpawnGlitter(actor, 32, EFFECT_CLUT(4)); }
+void BattleSpawnTurboEtherGlitter(s32 actor, s32 callbackArg) { BattleSpawnGlitter(actor, 32, EFFECT_CLUT(4)); }
 
-void BattleSpawnGlitter3(s32 actor, s32 callbackArg) { BattleSpawnGlitter(actor, 32, EFFECT_CLUT(3)); }
+void BattleSpawnPhoenixDownGlitter(s32 actor, s32 callbackArg) { BattleSpawnGlitter(actor, 32, EFFECT_CLUT(3)); }
 
 // The healing effects reach up to four targets at once, more of them one after the other.
 // Potions share the effects of the spells.
@@ -149,19 +149,20 @@ void BattleMagicCure(s32 targetMask, s32 callbackArg) {
     BattlePlaySoundCentered(SFX_CURE);
 }
 
-void BattleMagicCure2(s32 targetMask, s32 callbackArg) {
+void BattleItemHiPotion(s32 targetMask, s32 callbackArg) {
     MagicAnimationRegister(targetMask, callbackArg, BattleCountSetBits(targetMask) >= 5 ? 10 : 0,
-                           BattleSpawnCure2Glitter);
+                           BattleSpawnHiPotionGlitter);
     BattlePlaySoundCentered(SFX_HI_POTION);
 }
 
-void BattleMagicCure3(s32 targetMask, s32 callbackArg) {
+void BattleMagicCura(s32 targetMask, s32 callbackArg) {
     MagicAnimationRegister(targetMask, callbackArg, BattleCountSetBits(targetMask) >= 5 ? 10 : 0,
-                           BattleSpawnCure3Glitter);
+                           BattleSpawnCuraGlitter);
     BattlePlaySoundCentered(SFX_CURA);
 }
 
-// Nothing calls this one, BattleMagicShortGlitter and BattleMagicGlitter2 to 4.
+// Nothing calls this one, BattleMagicShortGlitter, BattleMagicRegen, BattleItemTurboEther and BattleItemPhoenixDown.
+// The names of the last three come from the final game, where these colours belong to them.
 void BattleMagicMixedGlitter(s32 targetMask, s32 callbackArg) {
     MagicAnimationRegister(targetMask, callbackArg, BattleCountSetBits(targetMask) >= 5 ? 10 : 0,
                            BattleSpawnMixedGlitter);
@@ -172,8 +173,9 @@ void BattleMagicShortGlitter(s32 targetMask, s32 callbackArg) {
                            BattleSpawnShortGlitter);
 }
 
-void BattleMagicGlitter2(s32 targetMask, s32 callbackArg) {
-    MagicAnimationRegister(targetMask, callbackArg, BattleCountSetBits(targetMask) >= 5 ? 10 : 0, BattleSpawnGlitter2);
+void BattleMagicRegen(s32 targetMask, s32 callbackArg) {
+    MagicAnimationRegister(targetMask, callbackArg, BattleCountSetBits(targetMask) >= 5 ? 10 : 0,
+                           BattleSpawnRegenGlitter);
 }
 
 void BattleItemEther(s32 targetMask, s32 callbackArg) {
@@ -182,10 +184,12 @@ void BattleItemEther(s32 targetMask, s32 callbackArg) {
     BattlePlaySoundCentered(SFX_ETHER);
 }
 
-void BattleMagicGlitter4(s32 targetMask, s32 callbackArg) {
-    MagicAnimationRegister(targetMask, callbackArg, BattleCountSetBits(targetMask) >= 5 ? 10 : 0, BattleSpawnGlitter4);
+void BattleItemTurboEther(s32 targetMask, s32 callbackArg) {
+    MagicAnimationRegister(targetMask, callbackArg, BattleCountSetBits(targetMask) >= 5 ? 10 : 0,
+                           BattleSpawnTurboEtherGlitter);
 }
 
-void BattleMagicGlitter3(s32 targetMask, s32 callbackArg) {
-    MagicAnimationRegister(targetMask, callbackArg, BattleCountSetBits(targetMask) >= 5 ? 10 : 0, BattleSpawnGlitter3);
+void BattleItemPhoenixDown(s32 targetMask, s32 callbackArg) {
+    MagicAnimationRegister(targetMask, callbackArg, BattleCountSetBits(targetMask) >= 5 ? 10 : 0,
+                           BattleSpawnPhoenixDownGlitter);
 }

@@ -10,21 +10,21 @@
 #define FLIGHT_FRAMES 16
 
 typedef struct {
-    s16 StartFrame;
-    s16 AnimationFrame;
-    SVECTOR Pos;
-    SVECTOR Velocity;
-    s16 Scale;
-    s16 TargetIndex;
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR velocity;
+    s16 scale;
+    s16 target;
     char pad[8];
-} ThreatData;
+} MagicThreatEffect;
 
-extern ThreatData g_BattleEffectSlots[];
+extern MagicThreatEffect g_BattleEffectSlots[];
 
-u_long threat_texture[] = {
-#include "magic_threat/threat_texture.inc"
+u_long g_MagicTexture[] = {
+#include "magic_threat/g_MagicTexture.inc"
 };
-u_long threat_frames[62] = {
+u_long g_MagicSpriteFrames[62] = {
     8227, 10, 0x10000, 256, 0xFFE0FFE0, 0, 0x7808002C, 0x400040, 0x10000, 256, 0xFFE0FFE0, 64, 0x7808002C, 0x400040,
     0x10000, 256, 0xFFE0FFE0, 128, 0x7808002C, 0x400040, 0x10000, 256, 0xFFE0FFE0, 192, 0x7808002C, 0x40003F,
     0x10000, 256, 0xFFE0FFE0, 0x400000, 0x7808002C, 0x400040, 0x10000, 256, 0xFFE0FFE0, 0x400040, 0x7808002C,
@@ -32,58 +32,58 @@ u_long threat_frames[62] = {
     0x7808002C, 0x40003F, 0x10000, 256, 0xFFE0FFE0, 0x800000, 0x7808002C, 0x400040, 0x10000, 256, 0xFFE0FFE0,
     0x800040, 0x7808002C, 0x400040,
 };
-SpriteRenderDesc threat_sprite_desc = {threat_frames, {128, 128, 128, 44}, 0, 0};
+SpriteRenderDesc g_MagicSprite = {g_MagicSpriteFrames, {128, 128, 128, 44}, 0, 0};
 
-static void ThreatRenderSprite(void) {
-    ThreatData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+static void MagicDrawSprite(void) {
+    MagicThreatEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
-    BattleSetBillboardMatrix(&effect->Pos, effect->Scale, 0);
-    threat_sprite_desc.frameIndex = effect->AnimationFrame;
-    g_BattlePrim = BattleSpriteAnimAdd(&threat_sprite_desc, g_cDb->ot, 12, g_BattlePrim);
+    BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
+    g_MagicSprite.frameIndex = effect->frame;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSprite, g_cDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
-        if (++effect->AnimationFrame >= FRAME_COUNT(threat_frames)) {
-            effect->StartFrame = EFFECT_DONE;
+        if (++effect->frame >= FRAME_COUNT(g_MagicSpriteFrames)) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-static void ThreatAnimationUpdate(void) {
-    ThreatData* child;
-    ThreatData* effect;
+static void MagicUpdateThreat(void) {
+    MagicThreatEffect* child;
+    MagicThreatEffect* effect;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     if (g_BattlePaused == 0) {
-        effect->Pos.vx += effect->Velocity.vx;
-        effect->Pos.vy += effect->Velocity.vy;
-        effect->Pos.vz += effect->Velocity.vz;
-        child = &g_BattleEffectSlots[BattleEffectRegister(ThreatRenderSprite)];
-        child->Pos = effect->Pos;
-        child->Scale = 0x2000;
-        effect->AnimationFrame++;
-        if (effect->AnimationFrame >= FLIGHT_FRAMES) {
-            BattleSpawnHitSprite(effect->TargetIndex, 2, 0x4000);
-            *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = effect->TargetIndex;
-            effect->StartFrame = EFFECT_DONE;
+        effect->pos.vx += effect->velocity.vx;
+        effect->pos.vy += effect->velocity.vy;
+        effect->pos.vz += effect->velocity.vz;
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSprite)];
+        child->pos = effect->pos;
+        child->scale = 0x2000;
+        effect->frame++;
+        if (effect->frame >= FLIGHT_FRAMES) {
+            BattleSpawnHitSprite(effect->target, 2, 0x4000);
+            *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = effect->target;
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-static void ThreatAttachToTarget(s32 target, s32 caster) {
+static void MagicAttachTarget(s32 target, s32 caster) {
     SVECTOR dest;
-    ThreatData* effect;
+    MagicThreatEffect* effect;
 
-    effect = &g_BattleEffectSlots[BattleEffectRegister(ThreatAnimationUpdate)];
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateThreat)];
     // the two bone lookups have the actors swapped
-    BattleGetPartPosition(caster, g_BattleModels[target].boneIndices[0], &effect->Pos);
+    BattleGetPartPosition(caster, g_BattleModels[target].boneIndices[0], &effect->pos);
     BattleGetPartPosition(target, g_BattleModels[caster].boneIndices[0], &dest);
-    effect->Velocity.vx = (dest.vx - effect->Pos.vx) / FLIGHT_FRAMES;
-    effect->Velocity.vy = (dest.vy - effect->Pos.vy) / FLIGHT_FRAMES;
-    effect->Velocity.vz = (dest.vz - effect->Pos.vz) / FLIGHT_FRAMES;
-    effect->TargetIndex = target;
+    effect->velocity.vx = (dest.vx - effect->pos.vx) / FLIGHT_FRAMES;
+    effect->velocity.vy = (dest.vy - effect->pos.vy) / FLIGHT_FRAMES;
+    effect->velocity.vz = (dest.vz - effect->pos.vz) / FLIGHT_FRAMES;
+    effect->target = target;
 }
 
 void MAGIC_Threat(s32 targetMask, s32 caster) {
-    BattleSetLoadTimToVram(threat_texture, 0, 0, 0);
-    MagicAnimationRegister(targetMask, caster, 4, ThreatAttachToTarget);
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    MagicAnimationRegister(targetMask, caster, 4, MagicAttachTarget);
     BattlePlaySoundCentered(SFX_THREAT);
 }

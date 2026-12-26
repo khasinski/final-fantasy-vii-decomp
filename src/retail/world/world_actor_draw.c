@@ -11,12 +11,13 @@ extern s16 g_WorldPlayerRoll;
 extern s32 g_WorldBuggyAnimation;
 
 void WorldGetGroundNormal(VECTOR* normal);
-void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 animation, s16 frame, SVECTOR* rotation);
+void WorldUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 animation, s16 frame,
+                                      SVECTOR* rotation);
 void WorldActorStartSprites(WorldActor* actor, s32 isMoving);
 
 void WorldActorDrawShadow(WorldActor* actor);
 
-void WmMoveActiveEntity(s32 dx, s32 dz) {
+void WorldMoveActiveEntity(s32 dx, s32 dz) {
     if ((g_WorldActiveActor != NULL) && ((dx != 0) || (dz != 0))) {
         g_WorldActiveActor->pos.vx += dx;
         g_WorldActiveActor->pos.vz += dz;
@@ -44,13 +45,13 @@ void WorldPlayerSetTilt(s16 tilt, s16 turn, s16 roll) {
 
 // How much lower a place beyond the fog distance is drawn, as if the world were round.
 // x and z are from the camera target
-s32 WmGetHorizonCurveDrop(s32 x, s32 z) {
+s32 WorldGetHorizonCurveDrop(s32 x, s32 z) {
     SVECTOR position = {0, 0, 0, 0};
     s32 depth;
     s32 screen;
     s16 screenX;
 
-    WmSetTranslationVectorInViewSpace(&position);
+    WorldSetTranslationVectorInViewSpace(&position);
     position.vx = x;
     position.vy = 0;
     position.vz = z;
@@ -65,12 +66,12 @@ s32 WmGetHorizonCurveDrop(s32 x, s32 z) {
 }
 
 // The buggy has other animations in the shallow water, and one for each way between
-s32 WmGetBuggyMoveAnimationId(u8* frame) {
+s32 WorldGetBuggyMoveAnimationId(u8* frame) {
     s32 previous;
     s32 terrain;
 
     previous = g_WorldBuggyAnimation;
-    terrain = WmGetPcEntityTerrainId();
+    terrain = WorldGetPcEntityTerrainId();
     switch (g_WorldBuggyAnimation) {
     case 1:
         if (terrain == TERRAIN_RIVERSIDE) {
@@ -124,14 +125,14 @@ void WorldActorDraw(WorldActor* actor) {
     if (actor == NULL || g_WorldPlayer == NULL || !(actor->flags & ACTOR_VISIBLE)) {
         return;
     }
-    model = WmGetModelDataByModelId(actor->model);
+    model = WorldGetModelDataByModelId(actor->model);
     if (model == NULL) {
         actor->flags &= ~ACTOR_VISIBLE;
         return;
     }
     rider = NULL;
     if (actor->rider != NULL) {
-        rider = WmGetModelDataByModelId(actor->rider->model);
+        rider = WorldGetModelDataByModelId(actor->rider->model);
         if (rider == NULL) {
             actor->rider->flags &= ~ACTOR_VISIBLE;
             return;
@@ -153,8 +154,8 @@ void WorldActorDraw(WorldActor* actor) {
         animation = squaredDistance >= 100;
         if (actor->model == MODEL_BUGGY) {
             actor->frameDuration = (actor == g_WorldPlayer) * DEFAULT_FRAME_DURATION;
-            animation = squaredDistance ? WmGetBuggyMoveAnimationId(&actor->frame) : 0;
-        } else if (WmIsModelIdInMask(MODEL_SUBMARINE_MASK, actor->model)) {
+            animation = squaredDistance ? WorldGetBuggyMoveAnimationId(&actor->frame) : 0;
+        } else if (WorldIsModelIdInMask(MODEL_SUBMARINE_MASK, actor->model)) {
             actor->frameDuration = squaredDistance > 0 ? DEFAULT_FRAME_DURATION : 0;
         }
     }
@@ -193,7 +194,7 @@ void WorldActorDraw(WorldActor* actor) {
         }
         model->translationZ = z / 4;
         if (actor != g_WorldPlayer) {
-            drop = WmGetHorizonCurveDrop(x, z);
+            drop = WorldGetHorizonCurveDrop(x, z);
         }
         offset = actor->pos.vy - g_WorldCameraTargetHeight + actor->offsetY;
         model->translationY = (offset - drop) / 4;
@@ -214,22 +215,22 @@ void WorldActorDraw(WorldActor* actor) {
 
         if (g_WorldPlayer->model == actor->model && g_WorldPlayer->flags & ACTOR_MOVED) {
             WorldGetGroundNormal(&normal);
-            g_WorldBuggyPitch = (g_WorldBuggyPitch * 3 - WmGetRotFromVector(normal.vz, -normal.vy)) >> 2;
-            g_WorldBuggyRoll = (g_WorldBuggyRoll * 3 - WmGetRotFromVector(normal.vx, -normal.vy)) >> 2;
+            g_WorldBuggyPitch = (g_WorldBuggyPitch * 3 - WorldGetRotFromVector(normal.vz, -normal.vy)) >> 2;
+            g_WorldBuggyRoll = (g_WorldBuggyRoll * 3 - WorldGetRotFromVector(normal.vx, -normal.vy)) >> 2;
         }
         rotation.vx = g_WorldBuggyPitch;
         rotation.vz = g_WorldBuggyRoll;
-        WmUpdateModelByAnimationFrame(model, actor, animation, frame, &rotation);
+        WorldUpdateModelByAnimationFrame(model, actor, animation, frame, &rotation);
     } else {
-        WmUpdateModelByAnimationFrame(model, actor, animation, actor->frame, &rotation);
+        WorldUpdateModelByAnimationFrame(model, actor, animation, actor->frame, &rotation);
     }
     if (rider != NULL) {
         if (actor->model == MODEL_HIGHWIND) {
             if (actor->rider != NULL) {
-                WmUpdateModelByAnimationFrame(rider, NULL, 0, actor->rider->frame, &rotation);
+                WorldUpdateModelByAnimationFrame(rider, NULL, 0, actor->rider->frame, &rotation);
             }
         } else {
-            WmUpdateModelByAnimationFrame(rider, NULL, animation ? 3 : 2, actor->frame, &rotation);
+            WorldUpdateModelByAnimationFrame(rider, NULL, animation ? 3 : 2, actor->frame, &rotation);
         }
     }
     WorldActorStartSprites(actor, actor->flags & ACTOR_MOVED);
@@ -255,7 +256,7 @@ void WorldActorDraw(WorldActor* actor) {
             actor->frameDuration++;
         }
     }
-    shadow = &actor->shadow[WmGetCurrRenderBufferId()];
+    shadow = &actor->shadow[WorldGetCurrRenderBufferId()];
     rotation.vx = rotation.vz = 0; // from here on the way from the actor to its shadow
     if (actor->model == MODEL_HIGHWIND) {
         rotation.vx = -10;
@@ -263,7 +264,7 @@ void WorldActorDraw(WorldActor* actor) {
     } else if (actor->model == MODEL_ULTIMATE_WEAPON) {
         rotation.vz = -360;
     }
-    WmRotateVectorByYAngle(&rotation, actor->angle + actor->turn + WorldGetCameraRoll() * 4);
+    WorldRotateVectorByYAngle(&rotation, actor->angle + actor->turn + WorldGetCameraRoll() * 4);
     GROUND_X(shadow) = x + rotation.vx;
     actor->drawnGround = actor->ground - drop;
     GROUND_Z(shadow) = z + rotation.vz;
@@ -287,7 +288,7 @@ void WorldActorDrawGroundShadow(WorldActor* actor) {
     if (!(actor->flags & ACTOR_VISIBLE)) {
         return;
     }
-    if ((WmIsModelIdInMask(CHARACTER_MASK, actor->model) && (actor->animation < 2 || actor->animation > 5) ||
+    if ((WorldIsModelIdInMask(CHARACTER_MASK, actor->model) && (actor->animation < 2 || actor->animation > 5) ||
          WorldModelIsChocobo(actor->model)) &&
         (actor != g_WorldPlayer || g_WorldHeightStep == 0) && IS_ONE_OF(actor->walkmesh, TERRAINS_WITH_SHADOW)) {
         WorldActorDrawShadow(actor);
@@ -303,7 +304,7 @@ void WorldActorStartFrame(WorldActor* actor) {
     actor->previous = actor->pos;
 }
 
-void WmPrepareEntities(void) {
+void WorldPrepareEntities(void) {
     WorldActor* actor;
 
     for (actor = g_WorldActors; actor != NULL; actor = actor->next) {

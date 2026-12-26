@@ -31,15 +31,15 @@ void MagicDrawSomersaultTrail(void) {
         ctx->point.vx = ctx->origin.vx + ((direction.vx * 600) >> 12);
         ctx->point.vy = ctx->origin.vy + ((direction.vy * 600) >> 12);
         ctx->point.vz = ctx->origin.vz + ((direction.vz * 600) >> 12);
-        MagicPushArc(middle, middlePoints, &ctx->point, &ctx->origin, 0xC0);
+        MagicPushSomersaultArc(middle, middlePoints, &ctx->point, &ctx->origin, 0xC0);
         ctx->point.vx = ctx->origin.vx + ((direction.vx * 300) >> 12);
         ctx->point.vy = ctx->origin.vy + ((direction.vy * 300) >> 12);
         ctx->point.vz = ctx->origin.vz + ((direction.vz * 300) >> 12);
-        MagicPushArc(left, leftPoints, &ctx->point, &ctx->origin, 0xC0);
+        MagicPushSomersaultArc(left, leftPoints, &ctx->point, &ctx->origin, 0xC0);
         ctx->point.vx = ctx->origin.vx + ((direction.vx * 300) >> 12);
         ctx->point.vy = ctx->origin.vy + ((direction.vy * 300) >> 12);
         ctx->point.vz = ctx->origin.vz + ((direction.vz * 300) >> 12);
-        MagicPushArc(right, rightPoints, &ctx->point, &ctx->origin, 0xC0);
+        MagicPushSomersaultArc(right, rightPoints, &ctx->point, &ctx->origin, 0xC0);
     }
     if (effect->frame == 0) {
         effect->frame++;

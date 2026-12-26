@@ -1,13 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The model engine of the field with names of the world map.
-#define KawaiInitModel WmLoadModelPacketAndScale
-#define KawaiCreatePartPackets WmCreatePacketForModelPart
-#define KawaiScaleModel WmScaleModelAll
+// The model engine of the field.
 #include "../kawai_packets.inc"
 #include "world_private.h"
 
 // Copies the images of a file to the video memory
-void WmLoadTexturesToVram(WorldTextures* file) {
+void WorldLoadTexturesToVram(WorldTextures* file) {
     RECT rect;
     WorldTexture* textures;
     u32 count;

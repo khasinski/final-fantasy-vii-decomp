@@ -21,10 +21,10 @@ extern s16 g_WorldSnowGustTime; // at the end of the timer
 extern s16 g_WorldSnowPeriod;   // only written
 extern s16 g_WorldSnowDirection;
 
-void WmFadeStartSnow(s32 layer);
+void WorldFadeStartSnow(s32 layer);
 void WorldActorSetAngle(s16 angle);
 
-void WmSnowReset(s16 flag) {
+void WorldSnowReset(s16 flag) {
     g_WorldSnowFlag = flag;
     g_WorldSnowDirection = 0;
     g_WorldSnowPeriod = 0;
@@ -33,21 +33,21 @@ void WmSnowReset(s16 flag) {
     g_WorldSnowTurn = 0;
 }
 
-s16 WmSnowUpdate(s32 isMoving, s32 leavesFlags) {
+s16 WorldSnowUpdate(s32 isMoving, s32 leavesFlags) {
     VECTOR position;
     SVECTOR step;
     s32 camera;
     s16 angle;
     s32 elapsed;
 
-    camera = WmGetRealCamRot();
+    camera = WorldGetRealCamRot();
     angle = camera;
     if (g_WorldSnowTimer == g_WorldSnowGustTime) {
-        g_WorldSnowDirection = WmGetActiveEntityTotalRot() + camera;
-        WmFadeStartSnow(FADE_SNOW1);
-        WmFadeStartSnow(FADE_SNOW2);
+        g_WorldSnowDirection = WorldGetActiveEntityTotalRot() + camera;
+        WorldFadeStartSnow(FADE_SNOW1);
+        WorldFadeStartSnow(FADE_SNOW2);
     } else if (g_WorldSnowTimer < g_WorldSnowGustTime) {
-        WmSetActiveEntityDirection(g_WorldSnowDirection - camera);
+        WorldSetActiveEntityDirection(g_WorldSnowDirection - camera);
     }
     elapsed = 0;
     if (isMoving || g_WorldSnowTimer < g_WorldSnowGustTime) {
@@ -55,28 +55,28 @@ s16 WmSnowUpdate(s32 isMoving, s32 leavesFlags) {
     }
     g_WorldSnowTimer -= elapsed;
     if (g_WorldSnowTimer <= 0) {
-        g_WorldSnowTimer = g_WorldSnowPeriod = WmRandom() + 128;
-        g_WorldSnowGustTime = (WmRandom() >> 3) + 64;
-        g_WorldSnowTurn = ((WmRandom() & 2) - 1) * 16;
+        g_WorldSnowTimer = g_WorldSnowPeriod = WorldRandom() + 128;
+        g_WorldSnowGustTime = (WorldRandom() >> 3) + 64;
+        g_WorldSnowTurn = ((WorldRandom() & 2) - 1) * 16;
     }
     if (g_WorldSnowTimer >= g_WorldSnowGustTime) {
         if (leavesFlags) {
-            if (WmSetActiveEntityWithModelId(g_WorldSnowFlag + MODEL_FLAG) == 0) {
-                WmInsertInEntityStructList();
-                WmInitActiveEntityStruct(g_WorldSnowFlag + MODEL_FLAG);
+            if (WorldSetActiveEntityWithModelId(g_WorldSnowFlag + MODEL_FLAG) == 0) {
+                WorldInsertInEntityStructList();
+                WorldInitActiveEntityStruct(g_WorldSnowFlag + MODEL_FLAG);
             }
             angle = -angle;
             step.vy = 0;
             step.vx = 0;
             step.vz = 300;
             g_WorldSnowFlag = (g_WorldSnowFlag + 1) % NUM_SNOW_FLAGS;
-            WmRotateVectorByYAngle(&step, angle);
-            WmGetPosFromPcEntity(&position);
+            WorldRotateVectorByYAngle(&step, angle);
+            WorldGetPosFromPcEntity(&position);
             position.vx = step.vx + position.vx;
             position.vz = step.vz + position.vz;
-            WmSetActiveEntityPos(&position);
+            WorldSetActiveEntityPos(&position);
             WorldActorSetAngle(angle);
-            WmSetPcEntityAsActiveEntity();
+            WorldSetPcEntityAsActiveEntity();
         }
         if (g_WorldSnowTimer >= g_WorldSnowGustTime) {
             return 0;
@@ -85,7 +85,7 @@ s16 WmSnowUpdate(s32 isMoving, s32 leavesFlags) {
     return g_WorldSnowTurn;
 }
 
-s16 WmSnowGetNextFlag(void) { return g_WorldSnowFlag; }
+s16 WorldSnowGetNextFlag(void) { return g_WorldSnowFlag; }
 
 void WorldBridgesRestore(u32 saved) {
     g_WorldBridges[0].swing = saved & 0xFF;
@@ -147,12 +147,12 @@ void WorldBridgeSwing(s16 chunkX, s16 chunkZ) {
             CHUNK_VERTICES[index].vy = out.vy;
             CHUNK_VERTICES[index].vz += out.vz;
         }
-        WmGetPosFromPcEntity(&out);
-        WmExtractLoopCoordsTopBottomParts(&out, &v, NULL, NULL);
+        WorldGetPosFromPcEntity(&out);
+        WorldExtractLoopCoordsTopBottomParts(&out, &v, NULL, NULL);
         if (WorldBridgeIsBlocked()) {
             SVECTOR push = {0, 0, 40, 0};
 
-            WmRotateVectorByYAngle(&push, WmGetRotFromVector(bridge->x - v.vx, bridge->z - v.vz));
+            WorldRotateVectorByYAngle(&push, WorldGetRotFromVector(bridge->x - v.vx, bridge->z - v.vz));
             g_WorldBridgePushX = push.vx;
             g_WorldBridgePushZ = push.vz;
         } else {
@@ -194,9 +194,9 @@ void WorldBridgesUpdate(void) {
     s16 chunkZ;
     WorldBridge* bridge;
 
-    if (WmGetPcEntityTerrainId() == TERRAIN_ROPE_BRIDGE && (InputReadPads() & PAD_ARROWS)) {
-        WmGetPosFromPcEntity(&position);
-        WmExtractLoopCoordsTopBottomParts(&position, NULL, &chunkX, &chunkZ);
+    if (WorldGetPcEntityTerrainId() == TERRAIN_ROPE_BRIDGE && (InputReadPads() & PAD_ARROWS)) {
+        WorldGetPosFromPcEntity(&position);
+        WorldExtractLoopCoordsTopBottomParts(&position, NULL, &chunkX, &chunkZ);
         bridge = WorldBridgeFind(chunkX, chunkZ);
         if (bridge != NULL && bridge->swing < 100) {
             bridge->swing += 10;

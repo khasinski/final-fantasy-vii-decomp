@@ -31,29 +31,29 @@ static void ScenePickerMain(void);
 static void RawImageConvert(RawImage* img);
 static u16 RawImageLoad(RawImage* img, s32 x, s32 y);
 
-u8 text_scene[8] = _SF(8, "ＳＣＥＮＥ　");
-u8 text_id[8] = _SF(8, "００００");
-RECT text_box = {115, 410, 90, 16};
+u8 g_BromSceneText[8] = _SF(8, "ＳＣＥＮＥ　");
+u8 g_BromIdText[8] = _SF(8, "００００");
+RECT g_BromTextBox = {115, 410, 90, 16};
 
-DRAWENV draw_env;
-DISPENV disp_env;
-u8 prim_buffer[2][0x2000];
-OT_TYPE ot[2];
+DRAWENV g_BromDrawEnv;
+DISPENV g_BromDispEnv;
+u8 g_BromPrimBuffer[2][0x2000];
+OT_TYPE g_BromOt[2];
 
 static void ScenePickerInit(void) {
     ResetGraph(0);
     SetGraphDebug(0);
     SetDispMask(1);
-    SetDefDispEnv(&disp_env, 0, SCREEN_Y, SCREEN_WIDTH, SCREEN_HEIGHT);
-    SetDefDrawEnv(&draw_env, 0, 240, SCREEN_WIDTH, 224);
-    disp_env.isrgb24 = 0;
-    draw_env.dfe = 1;
-    draw_env.dtd = 0;
-    draw_env.isbg = 0;
-    draw_env.tpage = 0;
+    SetDefDispEnv(&g_BromDispEnv, 0, SCREEN_Y, SCREEN_WIDTH, SCREEN_HEIGHT);
+    SetDefDrawEnv(&g_BromDrawEnv, 0, 240, SCREEN_WIDTH, 224);
+    g_BromDispEnv.isrgb24 = 0;
+    g_BromDrawEnv.dfe = 1;
+    g_BromDrawEnv.dtd = 0;
+    g_BromDrawEnv.isbg = 0;
+    g_BromDrawEnv.tpage = 0;
     VSync(0);
-    PutDispEnv(&disp_env);
-    PutDrawEnv(&draw_env);
+    PutDispEnv(&g_BromDispEnv);
+    PutDrawEnv(&g_BromDrawEnv);
 }
 
 void BROM_Main(void) {
@@ -114,9 +114,9 @@ static void ScenePickerMain(void) {
         for (;;) {
             pad = InputReadPadsRaw();
             pressed = (prev ^ pad) & pad;
-            ClearOTag(&ot[buf], 1);
-            SysMenuSetOtag(&ot[buf]);
-            SysMenuSetPoly(prim_buffer[buf]);
+            ClearOTag(&g_BromOt[buf], 1);
+            SysMenuSetOtag(&g_BromOt[buf]);
+            SysMenuSetPoly(g_BromPrimBuffer[buf]);
             if (prev == pad) {
                 if (repeat++ >= KEY_REPEAT_DELAY) {
                     pressed = prev;
@@ -174,18 +174,18 @@ static void ScenePickerMain(void) {
                 sceneId = SCENE_ID_MAX;
             }
             n = sceneId;
-            for (j = 0; j < LEN(text_id); j++) {
-                text[j] = text_id[j];
+            for (j = 0; j < LEN(g_BromIdText); j++) {
+                text[j] = g_BromIdText[j];
             }
             i = SCENE_ID_DIGITS;
             while (n != 0) {
                 text[--i] += n % 10;
                 n /= 10;
             }
-            SysMenuDraw8widthFont(text_box.x, 178, text_scene, TEXT_GREY);
-            SysMenuDraw8widthFont(text_box.x + 48, 178, text, TEXT_GREY);
-            ClearImage(&text_box, 255, 255, 255);
-            DrawOTag(&ot[buf]);
+            SysMenuDraw8widthFont(g_BromTextBox.x, 178, g_BromSceneText, TEXT_GREY);
+            SysMenuDraw8widthFont(g_BromTextBox.x + 48, 178, text, TEXT_GREY);
+            ClearImage(&g_BromTextBox, 255, 255, 255);
+            DrawOTag(&g_BromOt[buf]);
             buf ^= 1;
             DrawSync(0);
             VSync(2);

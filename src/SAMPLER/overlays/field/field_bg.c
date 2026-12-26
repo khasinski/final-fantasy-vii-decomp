@@ -157,9 +157,9 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
     SetGeomScreen(g_FieldCamera->zoom);
     if (!g_FieldMoviePlaying) {
         if (!g_CameraScrollEnabled) {
-            pos.vx = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosX);
-            pos.vy = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosY);
-            pos.vz = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosZ) + 90;
+            pos.vx = FROM_FIXED(g_FieldEntity[g_PlayerModelId].posX);
+            pos.vy = FROM_FIXED(g_FieldEntity[g_PlayerModelId].posY);
+            pos.vz = FROM_FIXED(g_FieldEntity[g_PlayerModelId].posZ) + 90;
             g_PlayerScreenDepth = FieldCalcWorldToScreenPos(&pos, &screenPos);
             if (screenPos.vx > g_FieldMapInfo[g_FieldCurrentMap].cameraRange.right - HALF_W) {
                 screenPos.vx = g_FieldMapInfo[g_FieldCurrentMap].cameraRange.right - HALF_W;

@@ -1271,7 +1271,7 @@ void AkaoCmd_C2_VolSlideBetweenTargets(AkaoCmd* cmd) {
 
 void AkaoCmd_C8_SetCdVol(AkaoCmd* cmd) {
     g_AkaoCdVolSlideSteps = 0;
-    g_AkaoCdVol.val = (u16)cmd->params[0] << 16;
+    g_AkaoCdVol.value = (u16)cmd->params[0] << 16;
     AkaoUpdateCdVolume();
 }
 
@@ -1285,7 +1285,7 @@ void AkaoCmd_C9_CdVolSlideFromCurr(AkaoCmd* cmd) {
         effectiveSteps = steps;
     }
     g_AkaoCdVolSlideSteps = effectiveSteps;
-    g_AkaoCdVolSlideStep = (((u16)cmd->params[1] << 16) - g_AkaoCdVol.val) / effectiveSteps;
+    g_AkaoCdVolSlideStep = (((u16)cmd->params[1] << 16) - g_AkaoCdVol.value) / effectiveSteps;
 }
 
 void AkaoCmd_CA_CdVolSlideBetweenTargets(AkaoCmd* cmd) {
@@ -1302,7 +1302,7 @@ void AkaoCmd_CA_CdVolSlideBetweenTargets(AkaoCmd* cmd) {
     targetVol = (u16)cmd->params[2] << 16;
     startVol = (u16)cmd->params[1] << 16;
     g_AkaoCdVolSlideSteps = effectiveSteps;
-    g_AkaoCdVol.val = startVol;
+    g_AkaoCdVol.value = startVol;
     g_AkaoCdVolSlideStep = (targetVol - startVol) / effectiveSteps;
 }
 
@@ -2344,7 +2344,7 @@ static void AkaoUpdateCdVolume(void) {
 }
 
 void AkaoMusicUpdateSlideAndDelay(AkaoChannel* channel, AkaoChannelConfig* config, u32 mask) {
-    s32 vol, slide, tmp;
+    s32 vol, slide, level;
     u32 depth, base;
     s16* wave;
 
@@ -2437,8 +2437,8 @@ void AkaoMusicUpdateSlideAndDelay(AkaoChannel* channel, AkaoChannelConfig* confi
                 wave += wave[2];
             }
 
-            tmp = ((channel->volumeLevel >> 16) * channel->volumeMultiplier) >> 7;
-            vol = ((tmp * (channel->tremoloDepth >> 8)) << 9) >> 16;
+            level = ((channel->volumeLevel >> 16) * channel->volumeMultiplier) >> 7;
+            vol = ((level * (channel->tremoloDepth >> 8)) << 9) >> 16;
             vol = (vol * wave[0]) >> 15;
             if (vol != channel->tremoloVol) {
                 channel->tremoloVol = vol;
@@ -2478,7 +2478,7 @@ void AkaoMusicUpdateSlideAndDelay(AkaoChannel* channel, AkaoChannelConfig* confi
 }
 
 void AkaoSoundUpdateSlideAndDelay(AkaoChannel* channel, u32 mask) {
-    s32 vol, slide, tmp;
+    s32 vol, slide, level;
     u32 depth, base;
     s16* wave;
 
@@ -2546,8 +2546,8 @@ void AkaoSoundUpdateSlideAndDelay(AkaoChannel* channel, u32 mask) {
                 wave += wave[2];
             }
 
-            tmp = ((channel->volumeLevel >> 16) * channel->volumeMultiplier) >> 7;
-            vol = ((tmp * (channel->tremoloDepth >> 8)) << 9) >> 16;
+            level = ((channel->volumeLevel >> 16) * channel->volumeMultiplier) >> 7;
+            vol = ((level * (channel->tremoloDepth >> 8)) << 9) >> 16;
             vol = (vol * wave[0]) >> 15;
             if (vol != channel->tremoloVol) {
                 channel->tremoloVol = vol;
@@ -3176,7 +3176,7 @@ void AkaoUpdateGlobalSlides(void) {
     cdSteps = g_AkaoCdVolSlideSteps;
     if (cdSteps) {
         g_AkaoCdVolSlideSteps = cdSteps - 1;
-        g_AkaoCdVol.val += g_AkaoCdVolSlideStep;
+        g_AkaoCdVol.value += g_AkaoCdVolSlideStep;
         AkaoUpdateCdVolume();
     }
     if (!(g_AkaoControlFlags & AKAO_CONTROL_PAUSE_MUSIC_UPDATE)) {
@@ -3820,11 +3820,11 @@ static void AkaoOp_A3_MasterVol(AkaoChannel* track) {
 }
 
 static void AkaoOp_A8_SetVol(AkaoChannel* track) {
-    s32 val = READ_S8(track->akaoSequencePointer);
+    s32 volume = READ_S8(track->akaoSequencePointer);
 
     track->volSlideSteps = 0;
     track->voiceAttr.mask |= AKAO_UPDATE_SPU_VOICE;
-    track->volumeLevel = val << 23;
+    track->volumeLevel = volume << 23;
 }
 
 void AkaoOp_A9_SetVolSlide(AkaoChannel* track, AkaoChannelConfig* config, u32 mask) {
@@ -3898,10 +3898,10 @@ void AkaoOp_F5_OverlayVoiceOff(AkaoChannel* track, AkaoChannelConfig* config, u3
 }
 
 static void AkaoOp_F6_OverlayVolBalance(AkaoChannel* track) {
-    u8 val = *track->akaoSequencePointer++;
+    u8 balance = *track->akaoSequencePointer++;
 
     track->volBalanceSlideSteps = 0;
-    track->volBalance = val << 8;
+    track->volBalance = balance << 8;
     if (track->updateFlags & AKAO_UPDATE_OVERLAY) {
         track->voiceAttr.mask |= AKAO_UPDATE_SPU_VOICE;
     }
@@ -4061,10 +4061,10 @@ void AkaoOp_A4_PitchBendSlide(AkaoChannel* track, AkaoChannelConfig* config, u32
 }
 
 static void AkaoOp_DA_PortamentoOn(AkaoChannel* track) {
-    u8 val = *track->akaoSequencePointer++;
+    u8 steps = *track->akaoSequencePointer++;
 
-    track->portamentoSteps = val;
-    if (val == 0) {
+    track->portamentoSteps = steps;
+    if (steps == 0) {
         track->portamentoSteps = 256;
     }
     track->transposeStored = 0;
@@ -4482,11 +4482,11 @@ void AkaoOp_CA_LoopReturn(AkaoChannel* track) {
 }
 
 static void AkaoOp_A2_NextNoteLength(AkaoChannel* track) {
-    u16 val = *track->akaoSequencePointer++;
+    u16 length = *track->akaoSequencePointer++;
 
     track->lengthFixed = 0;
-    track->length = AKAO_LENGTH(val, val);
-    track->lengthStored = val;
+    track->length = AKAO_LENGTH(length, length);
+    track->lengthStored = length;
 }
 
 static void AkaoOp_DC_FixNoteLength(AkaoChannel* track, AkaoChannelConfig* config, u32 mask) {

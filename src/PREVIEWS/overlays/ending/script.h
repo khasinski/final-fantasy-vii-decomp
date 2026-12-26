@@ -1,7 +1,7 @@
 #ifndef ENDING_SCRIPT_H
 #define ENDING_SCRIPT_H
 
-// The commands of a script, by their place in g_endingOpcodeHandlers
+// The commands of a script, by their place in g_EndingOpcodeHandlers
 #define HALT 0
 #define LOAD_FILE(file) 1, file
 #define LOAD_FILE_LZS(file) 2, file

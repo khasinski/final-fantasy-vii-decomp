@@ -6,7 +6,7 @@
 
 .section .text, "ax"
 
-glabel FieldModelPrepareRender
+glabel KawaiDrawModel
     addiu      $sp, $sp, -0x3C
     sw         $s0, 0x18($sp)
     addu       $s0, $a0, $zero
@@ -167,7 +167,7 @@ glabel FieldModelPrepareRender
     ctc2       $t7, $7
 .LFieldModelPrepareRender_3:
     lw         $a0, 0x20($s0)
-    jal        FieldModelAddToRender
+    jal        KawaiDrawPart
      addu      $a0, $s1, $a0
 .LFieldModelPrepareRender_4:
     addiu      $s2, $s2, 0x1
@@ -186,9 +186,9 @@ glabel FieldModelPrepareRender
     addiu      $sp, $sp, 0x3C
     jr         $ra
      nop
-endlabel FieldModelPrepareRender
+endlabel KawaiDrawModel
 
-glabel FieldModelAddToRender
+glabel KawaiDrawPart
     addiu      $sp, $sp, -0x68
     sw         $s5, 0x5C($sp)
     addu       $s5, $a0, $zero
@@ -956,4 +956,4 @@ glabel FieldModelAddToRender
     addiu      $sp, $sp, 0x68
     jr         $ra
      nop
-endlabel FieldModelAddToRender
+endlabel KawaiDrawPart

@@ -29,7 +29,7 @@ OT_TYPE* WorldGetSkyOt(void);
     (poly)->y1 = out[right].vy;                                                                                        \
     (poly)->y3 = out[(right) + 1].vy
 
-void WmCreateSkyboxOverlayRenderBuffers(void) {
+void WorldCreateSkyboxOverlayRenderBuffers(void) {
     POLY_G4* sky;
     s32 i;
 
@@ -47,13 +47,13 @@ void WmCreateSkyboxOverlayRenderBuffers(void) {
     g_WorldHorizonY = 0;
 }
 
-POLY_G4* WmGetSkyboxOverlayCurrRenderBuffer(void) { return &g_WorldSky[WmGetCurrRenderBufferId()]; }
+POLY_G4* WorldGetSkyboxOverlayCurrRenderBuffer(void) { return &g_WorldSky[WorldGetCurrRenderBufferId()]; }
 
-DR_MODE* WorldGetSkyDrawMode(void) { return &g_WorldSkyModes[WmGetCurrRenderBufferId()]; }
+DR_MODE* WorldGetSkyDrawMode(void) { return &g_WorldSkyModes[WorldGetCurrRenderBufferId()]; }
 
 s32 WorldGetHorizonY(void) { return g_WorldHorizonY; }
 
-void WmUpdateSkyboxOverlayVertexes(s16 angle) {
+void WorldUpdateSkyboxOverlayVertexes(s16 angle) {
     SVECTOR v;
     SVECTOR rotation;
     VECTOR out;
@@ -61,12 +61,12 @@ void WmUpdateSkyboxOverlayVertexes(s16 angle) {
     s32 y;
     POLY_G4* sky;
 
-    sky = &g_WorldSky[WmGetCurrRenderBufferId()];
+    sky = &g_WorldSky[WorldGetCurrRenderBufferId()];
     v.vx = 0;
     v.vz = -HORIZON_DISTANCE;
     v.vy = -g_WorldCameraTargetHeight;
-    WmRotateVectorByYAngle(&v, -angle);
-    WmSetTranslationVectorInViewSpace(&v);
+    WorldRotateVectorByYAngle(&v, -angle);
+    WorldSetTranslationVectorInViewSpace(&v);
     v.vx = v.vy = v.vz = 0;
     gte_ldv0(&v);
     gte_rtps();
@@ -113,7 +113,7 @@ void WmUpdateSkyboxOverlayVertexes(s16 angle) {
     sky->y3 = out.vy;
 }
 
-void WmInitOverlayTexturePrims(void) {
+void WorldInitOverlayTexturePrims(void) {
     POLY_FT4* poly;
     s32 i;
 
@@ -155,7 +155,7 @@ void WorldHorizonDraw(s16 angle) {
     s16 turned;
 
     turned = angle;
-    buffer = WmGetCurrRenderBufferId();
+    buffer = WorldGetCurrRenderBufferId();
     poly = g_WorldHorizon[buffer];
     ot = WorldGetSkyOt();
     if (ot == NULL) {
@@ -251,5 +251,5 @@ void WorldLightInit(void) {
         g_WorldLights[i].position.vy = 0;
     }
     g_WorldActiveLight = NULL;
-    WmSetGteColourSettings();
+    WorldSetGteColourSettings();
 }

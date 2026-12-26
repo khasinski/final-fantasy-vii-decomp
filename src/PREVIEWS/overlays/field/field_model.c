@@ -79,13 +79,13 @@ typedef struct {
     u32 pad;
 } FieldTdbHeader;
 
-static u8* FieldModelCreatePktsAndScale(FieldModel* model, u8* nextFree, s32 modelId);
-static u8* FieldModelCreatePktsForPart(FieldModelPart* part, u8* nextFree, s32 relocate, s32 modelId);
+static u8* KawaiInitModel(FieldModel* model, u8* nextFree, s32 modelId);
+static u8* KawaiCreatePartPackets(FieldModelPart* part, u8* nextFree, s32 relocate, s32 modelId);
 static void FieldModelLoadBsxTexToVram(FieldBsxTextures* textures);
 static void FieldModelBsxTdbModify(u8* data);
 static u8* FieldModelLoadBcx(FieldModelLoaderHeader* header, FieldModelData* models, u8* nextFree, u32 modelIndex);
 
-u8 g_FieldPrimitiveBufferIndex;
+u8 g_KawaiBufferIndex[1];
 FieldFaceTextureHeader* g_FieldFaceTextureData;
 FieldSplashEntry* g_FieldKawaiSplashEntries;
 u8* g_FieldModelLoadCursor;
@@ -232,7 +232,7 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
         entry = (FieldModelLoaderData*)(i * sizeof(FieldModelLoaderData) + loaderAddress);
         if (entry->used) {
             modelId = entry->modelEntryIndex;
-            nextFree = FieldModelCreatePktsAndScale(&models->models[modelId], nextFree, modelId);
+            nextFree = KawaiInitModel(&models->models[modelId], nextFree, modelId);
             if (models->models[modelId].textureFaceId < NUM_FACES) {
                 setRECT(&rect, 320, 480 + modelId, 16, 1);
                 LoadImage(&rect, (u_long*)FACE_PALETTE(models->models[modelId].textureFaceId));
@@ -246,7 +246,7 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
             identity.m[0][1] = identity.m[0][2] = identity.m[1][0] = identity.m[1][2] = identity.m[2][0] =
                 identity.m[2][1] = identity.t[0] = identity.t[1] = identity.t[2] = 0;
             *(u32*)getScratchAddr(0) = KAWAI_MOVE_BONES;
-            FieldModelAnimCalcMtrxs(&models->models[modelId], &identity, 0, 0);
+            KawaiBuildBoneMatrices(&models->models[modelId], &identity, 0, 0);
             params[0] = model->ambientR;
             params[1] = model->ambientG;
             params[2] = model->ambientB;
@@ -275,7 +275,7 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
             KAWAI_WRITE_S16(params, 4, 0);
             params[6] = KAWAI_COLOR_ALL;
             KawaiAddColorToModel(&models->models[modelId], params);
-            bufferIndex = &g_FieldPrimitiveBufferIndex;
+            bufferIndex = &g_KawaiBufferIndex[0];
             *bufferIndex ^= 1;
             KAWAI_WRITE_S16(params, 0, 0);
             KAWAI_WRITE_S16(params, 2, 0);

@@ -87,45 +87,45 @@ enum {
     SCRIPT_START_COUNTDOWN = 0x355
 };
 
-void WmScriptPushToStoreStack(u8 model);
-void WmSetActivePointMeshCoords(u32 x, u32 z);
-void WmSetActivePointCoordsInMesh(s32 x, s32 z);
-void WmSetActivePointColour(s32 r, s32 g, s32 b);
+void WorldScriptPushToStoreStack(u8 model);
+void WorldSetActivePointMeshCoords(u32 x, u32 z);
+void WorldSetActivePointCoordsInMesh(s32 x, s32 z);
+void WorldSetActivePointColour(s32 r, s32 g, s32 b);
 void WorldLightSetRange(s32 distance);
 void WorldLightSetRadius(s32 distance);
 void WorldLightSetSkyTop(s32 r, s32 g, s32 b);
 void WorldLightSetSkyBottom(s32 r, s32 g, s32 b);
-void WmSetDesiredCamRot(s32 angle);
+void WorldSetDesiredCamRot(s32 angle);
 void WorldSetCameraTurnSpeed(s32 speed);
 void WorldSetCameraTiltSpeed(s32 speed);
 void WorldSetCameraZoomSpeed(s32 speed);
-void WmSetShaking(s32 on);
+void WorldSetShaking(s32 on);
 void WorldPlaySound(u32 sound);
 void WorldZolomStart(void);
 void WorldStartCountdown(s32 seconds);
 void WorldEnterField(s32 field);
 void WorldRestartFromField(s32 field);
-void WmSetCamViewAndMode(s32 view);
+void WorldSetCamViewAndMode(s32 view);
 void WorldPlayerLeaveVehicle(void);
 void WorldTrackSetEvent(s32 event);
 void WorldSetBroncoFlies(s32 flies);
 void WorldSetChocoboKind(s32 kind);
-void WmSetWorldProgress(s32 progress);
+void WorldSetProgress(s32 progress);
 void WorldEffectStart(WorldActor* actor, s32 effect);
 void WorldSmokeStart(s32 slot, s32 model, s32 effect, s32 interval);
 void WorldSmokeStop(s32 slot);
 void WorldSetMeteorVisible(s32 on);
-void WmDialogSetPosAndSizeForId0(RECT* window);
-void WmDialogSetModeAndPermanencyForId0(s32 mode, s32 permanent);
-void WmDialogSetMessageToShowForId0(s16 message);
-void WmDialogSetAskToShowForId0(s16 message, s16 first, s16 last);
-s32 WmDialogSetWindowWithId0ToClose(void);
-s32 WmDialogIsWindowWithId0Showing(void);
+void WorldDialogSetPosAndSize(RECT* window);
+void WorldDialogSetStyle(s32 mode, s32 permanent);
+void WorldDialogShowMessage(s16 message);
+void WorldDialogShowQuestion(s16 message, s16 first, s16 last);
+s32 WorldDialogClose(void);
+s32 WorldDialogIsOpen(void);
 s32 WorldTrackGetState(void);
 void WorldTrackStart(s32 event);
 
 // Runs one of the commands 0x300 to 0x355 of the scripts; returns 1 when the script has to wait
-s32 WmScriptOpcode300Handle(u16 opcode) {
+s32 WorldScriptOpcode300Handle(u16 opcode) {
     SVECTOR step;
     RECT window;
     VECTOR position;
@@ -137,84 +137,85 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
     s32 third;
 
     if (g_WorldActiveActor == NULL) {
-        WmDebugError(0x43);
+        WorldDebugError(0x43);
     }
     switch (opcode) {
     case SCRIPT_ADD_ACTOR:
-        value = WmScriptPopStack();
-        if (!WmSetActiveEntityWithModelId(value)) {
-            WmInsertInEntityStructList();
-            WmInitActiveEntityStruct(value);
+        value = WorldScriptPopStack();
+        if (!WorldSetActiveEntityWithModelId(value)) {
+            WorldInsertInEntityStructList();
+            WorldInitActiveEntityStruct(value);
             WorldActorStartScript(value, FUNCTION_START);
         }
         break;
     case SCRIPT_RIDE_ACTOR:
-        WmScriptPushToStoreStack(g_WorldActiveActor->model);
+        WorldScriptPushToStoreStack(g_WorldActiveActor->model);
         actor = g_WorldActiveActor;
-        WmUnlinkEntityFromAll(actor);
-        value = WmScriptPopStack();
-        if (!WmSetActiveEntityWithModelId(value)) {
-            WmInsertInEntityStructList();
-            WmInitActiveEntityStruct(value);
+        WorldUnlinkEntityFromAll(actor);
+        value = WorldScriptPopStack();
+        if (!WorldSetActiveEntityWithModelId(value)) {
+            WorldInsertInEntityStructList();
+            WorldInitActiveEntityStruct(value);
         }
         g_WorldActiveActor->rider = actor;
         g_WorldActiveActor->flags |= ACTOR_VISIBLE;
         break;
     case SCRIPT_SET_PLAYER:
-        WmSetActiveEntityAsPcEntity();
+        WorldSetActiveEntityAsPcEntity();
         WorldSetPlayerDirection(g_WorldPlayer->direction);
         break;
     case SCRIPT_SELECT_ACTOR:
-        WmSetActiveEntityWithModelId(WmScriptPopStack());
+        WorldSetActiveEntityWithModelId(WorldScriptPopStack());
         break;
     case SCRIPT_SET_MODEL:
-        g_WorldActiveActor->model = WmScriptPopStack();
+        g_WorldActiveActor->model = WorldScriptPopStack();
         break;
     case SCRIPT_SET_CONTROL:
-        WorldSetInputOn(WmScriptPopStack(), INPUT_OFF_SCRIPT);
+        WorldSetInputOn(WorldScriptPopStack(), INPUT_OFF_SCRIPT);
         break;
     case SCRIPT_SET_FAST_SPEED:
-        g_WorldActiveActor->walkSpeed = WmScriptPopStack();
+        g_WorldActiveActor->walkSpeed = WorldScriptPopStack();
         g_WorldActiveActor->flags |= ACTOR_FAST;
         break;
     case SCRIPT_SET_SPEED:
-        g_WorldActiveActor->walkSpeed = WmScriptPopStack();
+        g_WorldActiveActor->walkSpeed = WorldScriptPopStack();
         g_WorldActiveActor->flags &= ~ACTOR_FAST;
         break;
     case SCRIPT_SET_DIRECTION:
-        g_WorldActiveActor->walkDirection = g_WorldActiveActor->direction = (WmScriptPopStack() << 4) & (FULL_TURN - 1);
+        g_WorldActiveActor->walkDirection = g_WorldActiveActor->direction =
+            (WorldScriptPopStack() << 4) & (FULL_TURN - 1);
         if (g_WorldActiveActor == g_WorldPlayer) {
             WorldSetPlayerDirection(g_WorldActiveActor->direction);
         }
         break;
     case SCRIPT_SET_WALK_DIRECTION:
-        g_WorldActiveActor->walkDirection = (WmScriptPopStack() << 4) & (FULL_TURN - 1);
+        g_WorldActiveActor->walkDirection = (WorldScriptPopStack() << 4) & (FULL_TURN - 1);
         break;
     case SCRIPT_FACE_ACTOR:
         actor = g_WorldActiveActor;
-        value = WmScriptPopStack() << 4;
-        if (g_WorldActiveActor != NULL && WmSetActiveEntityWithModelId(WmScriptPopStack())) {
-            actor->direction = WmGetRotBetweenPoints(&actor->pos, &g_WorldActiveActor->pos) + value;
+        value = WorldScriptPopStack() << 4;
+        if (g_WorldActiveActor != NULL && WorldSetActiveEntityWithModelId(WorldScriptPopStack())) {
+            actor->direction = WorldGetRotBetweenPoints(&actor->pos, &g_WorldActiveActor->pos) + value;
         }
         g_WorldActiveActor = actor;
         break;
     case SCRIPT_STORE_POINT:
-        value = WmScriptPopStack();
+        value = WorldScriptPopStack();
         if (value >= 0 && value < NUM_WORLD_POINTS) {
             g_WorldScriptPoints[value] = g_WorldActiveActor->pos;
             g_WorldScriptPoints[value].vy = 0;
         }
         break;
     case SCRIPT_FACE_POINT:
-        value = WmScriptPopStack();
+        value = WorldScriptPopStack();
         if (value >= 0 && value < NUM_WORLD_POINTS) {
             g_WorldActiveActor->walkDirection = g_WorldActiveActor->direction =
-                WmGetRotBetweenPoints(&g_WorldActiveActor->pos, &g_WorldScriptPoints[value]);
+                WorldGetRotBetweenPoints(&g_WorldActiveActor->pos, &g_WorldScriptPoints[value]);
         }
         break;
     case SCRIPT_SET_CHUNK:
-        second = WmScriptPopStack();
-        first = WmScriptPopStack();
+        second = WorldScriptPopStack();
+        first = WorldScriptPopStack();
         g_WorldActiveActor->pos.vx &= CHUNK_MASK;
         g_WorldActiveActor->pos.vx |= (first << CHUNK_SHIFT);
         g_WorldActiveActor->pos.vz &= CHUNK_MASK;
@@ -225,8 +226,8 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         }
         break;
     case SCRIPT_SET_POSITION:
-        second = WmScriptPopStack();
-        first = WmScriptPopStack();
+        second = WorldScriptPopStack();
+        first = WorldScriptPopStack();
         g_WorldActiveActor->pos.vx &= ~CHUNK_MASK;
         g_WorldActiveActor->pos.vx |= (first & CHUNK_MASK);
         g_WorldActiveActor->pos.vz &= ~CHUNK_MASK;
@@ -238,7 +239,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         break;
     case SCRIPT_MOVE_TO_ACTOR:
         actor = g_WorldActiveActor;
-        if (actor != NULL && WmSetActiveEntityWithModelId(WmScriptPopStack())) {
+        if (actor != NULL && WorldSetActiveEntityWithModelId(WorldScriptPopStack())) {
             actor->pos = g_WorldActiveActor->pos;
             actor->previous = g_WorldActiveActor->previous;
             actor->flags |= ACTOR_MOVED;
@@ -246,36 +247,36 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         g_WorldActiveActor = actor;
         break;
     case SCRIPT_SET_ANIMATION:
-        if (WmScriptPopStack()) {
+        if (WorldScriptPopStack()) {
             g_WorldActiveActor->flags &= ~ACTOR_HOLDS_FRAME;
         } else {
             g_WorldActiveActor->flags |= ACTOR_HOLDS_FRAME;
         }
-        g_WorldActiveActor->animation = WmScriptPopStack();
+        g_WorldActiveActor->animation = WorldScriptPopStack();
         g_WorldActiveActor->frame = 0;
         break;
     case SCRIPT_RESTORE_POSITION:
-        WmSetPcEntityPosAndAltPos(&g_WorldSavedPosition);
+        WorldSetPcEntityPosAndAltPos(&g_WorldSavedPosition);
         break;
     case SCRIPT_SET_SINK_SPEED:
-        g_WorldActiveActor->sinkSpeed = WmScriptPopStack();
+        g_WorldActiveActor->sinkSpeed = WorldScriptPopStack();
         break;
     case SCRIPT_SET_OFFSET:
-        g_WorldActiveActor->offsetY = WmScriptPopStack();
+        g_WorldActiveActor->offsetY = WorldScriptPopStack();
         break;
     case SCRIPT_SET_RISE_SPEED:
-        g_WorldActiveActor->riseSpeed = WmScriptPopStack();
+        g_WorldActiveActor->riseSpeed = WorldScriptPopStack();
         g_WorldActiveActor->flags |= ACTOR_FLIES;
         break;
     case SCRIPT_SET_HEIGHT:
-        g_WorldActiveActor->pos.vy = WmScriptPopStack();
+        g_WorldActiveActor->pos.vy = WorldScriptPopStack();
         g_WorldActiveActor->flags |= ACTOR_FLIES;
         break;
     case SCRIPT_STEP_BACK:
         WorldActorStepBack();
         break;
     case SCRIPT_ENTER_ACTOR:
-        if (WmIsActiveEntitySeparateFromPcEntity()) {
+        if (WorldIsActiveEntitySeparateFromPcEntity()) {
             WorldPlayerEnter(1);
         }
         break;
@@ -289,67 +290,67 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         g_WorldActiveActor->flags |= ACTOR_HIDDEN;
         break;
     case SCRIPT_FADE_IN:
-        second = WmScriptPopStack();
-        WmSetFadeIn(WmScriptPopStack(), second);
+        second = WorldScriptPopStack();
+        WorldSetFadeIn(WorldScriptPopStack(), second);
         break;
     case SCRIPT_FADE_OUT:
-        second = WmScriptPopStack();
-        WmSetFadeOut(WmScriptPopStack(), second);
+        second = WorldScriptPopStack();
+        WorldSetFadeOut(WorldScriptPopStack(), second);
         break;
     case SCRIPT_SELECT_LIGHT:
-        second = WmScriptPopStack();
-        WorldLightSelect(WmScriptPopStack(), second);
+        second = WorldScriptPopStack();
+        WorldLightSelect(WorldScriptPopStack(), second);
         break;
     case SCRIPT_SET_LIGHT_CHUNK:
-        second = WmScriptPopStack();
-        WmSetActivePointMeshCoords(WmScriptPopStack(), second);
+        second = WorldScriptPopStack();
+        WorldSetActivePointMeshCoords(WorldScriptPopStack(), second);
         break;
     case SCRIPT_SET_LIGHT_POSITION:
-        second = WmScriptPopStack();
-        WmSetActivePointCoordsInMesh(WmScriptPopStack(), second);
+        second = WorldScriptPopStack();
+        WorldSetActivePointCoordsInMesh(WorldScriptPopStack(), second);
         break;
     case SCRIPT_SET_LIGHT_COLOR:
-        third = WmScriptPopStack();
-        second = WmScriptPopStack();
-        WmSetActivePointColour(WmScriptPopStack(), second, third);
+        third = WorldScriptPopStack();
+        second = WorldScriptPopStack();
+        WorldSetActivePointColour(WorldScriptPopStack(), second, third);
         break;
     case SCRIPT_SET_LIGHT_RANGE:
-        WorldLightSetRadius(WmScriptPopStack());
-        WorldLightSetRange(WmScriptPopStack());
+        WorldLightSetRadius(WorldScriptPopStack());
+        WorldLightSetRange(WorldScriptPopStack());
         break;
     case SCRIPT_SET_SKY_TOP:
-        third = WmScriptPopStack();
-        second = WmScriptPopStack();
-        WorldLightSetSkyTop(WmScriptPopStack(), second, third);
+        third = WorldScriptPopStack();
+        second = WorldScriptPopStack();
+        WorldLightSetSkyTop(WorldScriptPopStack(), second, third);
         break;
     case SCRIPT_SET_SKY_BOTTOM:
-        third = WmScriptPopStack();
-        second = WmScriptPopStack();
-        WorldLightSetSkyBottom(WmScriptPopStack(), second, third);
+        third = WorldScriptPopStack();
+        second = WorldScriptPopStack();
+        WorldLightSetSkyBottom(WorldScriptPopStack(), second, third);
         break;
     case SCRIPT_SET_CONTROL_MODE:
-        WorldSetControlMode(WmScriptPopStack());
+        WorldSetControlMode(WorldScriptPopStack());
         break;
     case SCRIPT_TURN_CAMERA:
-        WmSetDesiredCamRot(WmScriptPopStack() << 4);
+        WorldSetDesiredCamRot(WorldScriptPopStack() << 4);
         break;
     case SCRIPT_SET_CAMERA_ANGLE:
-        WmSetCamRot(WmScriptPopStack() << 4);
+        WorldSetCamRot(WorldScriptPopStack() << 4);
         break;
     case SCRIPT_SET_CAMERA_TURN_SPEED:
-        WorldSetCameraTurnSpeed(WmScriptPopStack());
+        WorldSetCameraTurnSpeed(WorldScriptPopStack());
         break;
     case SCRIPT_SET_CAMERA_TILT_SPEED:
-        WorldSetCameraTiltSpeed(WmScriptPopStack());
+        WorldSetCameraTiltSpeed(WorldScriptPopStack());
         break;
     case SCRIPT_SET_CAMERA_ZOOM_SPEED:
-        WorldSetCameraZoomSpeed(WmScriptPopStack());
+        WorldSetCameraZoomSpeed(WorldScriptPopStack());
         break;
     case SCRIPT_SET_SHAKING:
-        WmSetShaking(WmScriptPopStack());
+        WorldSetShaking(WorldScriptPopStack());
         break;
     case SCRIPT_PLAY_SOUND:
-        WorldPlaySound(WmScriptPopStack());
+        WorldPlaySound(WorldScriptPopStack());
         break;
     case SCRIPT_START_ZOLOM:
         WorldZolomStart();
@@ -357,40 +358,40 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
     case SCRIPT_START_BATTLE:
         WorldSetMusicForced(1);
         PlayMusicTrack(MUSIC_BATTLE);
-        WorldStartBattle(WmScriptPopStack());
+        WorldStartBattle(WorldScriptPopStack());
         break;
 #ifndef RETAIL_JP // the first release has no countdown
     case SCRIPT_START_COUNTDOWN:
-        WorldStartCountdown(WmScriptPopStack());
+        WorldStartCountdown(WorldScriptPopStack());
         break;
 #endif
     case SCRIPT_SET_ENCOUNTERS:
-        WorldSetEncounters(WmScriptPopStack());
+        WorldSetEncounters(WorldScriptPopStack());
         break;
     case SCRIPT_ENTER_FIELD:
-        second = WmScriptPopStack();
-        WorldEnterField((WmScriptPopStack() << 8) | second);
+        second = WorldScriptPopStack();
+        WorldEnterField((WorldScriptPopStack() << 8) | second);
         break;
     case SCRIPT_RESTART_FROM_FIELD:
-        WorldRestartFromField(WmScriptPopStack());
+        WorldRestartFromField(WorldScriptPopStack());
         break;
     case SCRIPT_SET_MAP_VIEW:
-        WmSetCamViewAndMode(WmScriptPopStack());
+        WorldSetCamViewAndMode(WorldScriptPopStack());
         break;
     case SCRIPT_SET_WAIT:
-        g_WorldScriptActor->waitFrames = WmScriptPopStack();
+        g_WorldScriptActor->waitFrames = WorldScriptPopStack();
         break;
     case SCRIPT_GET_OFF:
         WorldPlayerGetOff();
         break;
     case SCRIPT_LEAVE_UNDERWATER:
-        WmSubmarineFloatToPlanet();
+        WorldSubmarineFloatToPlanet();
         break;
     case SCRIPT_LEAVE_VEHICLE:
         WorldPlayerLeaveVehicle();
         break;
     case SCRIPT_SET_ENTERABLE:
-        if (WmScriptPopStack()) {
+        if (WorldScriptPopStack()) {
             g_WorldActiveActor->flags &= ~ACTOR_IGNORED;
         } else {
             g_WorldActiveActor->flags |= ACTOR_IGNORED;
@@ -401,93 +402,93 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         WorldTrackSetEvent(TRACK_EVENT_CHOCOBO);
         break;
     case SCRIPT_SET_BRONCO_FLIES:
-        WorldSetBroncoFlies(WmScriptPopStack());
+        WorldSetBroncoFlies(WorldScriptPopStack());
         break;
     case SCRIPT_SET_CHOCOBO_KIND:
-        value = WmScriptPopStack();
+        value = WorldScriptPopStack();
         WorldSetChocoboKind(value);
-        WmApplyModelLightingById(MODEL_CHOCOBO, value);
+        WorldApplyModelLightingById(MODEL_CHOCOBO, value);
         break;
     case SCRIPT_SET_SUBMARINE_COLOR:
-        WmApplyModelLightingById(MODEL_SUBMARINE, WmScriptPopStack() + 5); // after those of the chocobos
+        WorldApplyModelLightingById(MODEL_SUBMARINE, WorldScriptPopStack() + 5); // after those of the chocobos
         break;
     case SCRIPT_FACE_LIGHT:
         if (g_WorldActiveActor != NULL) {
-            WorldLightSelect(WmScriptPopStack(), -1);
-            WmGetPosFromActiveEntity(&position);
+            WorldLightSelect(WorldScriptPopStack(), -1);
+            WorldGetPosFromActiveEntity(&position);
             g_WorldActiveActor->walkDirection = g_WorldActiveActor->direction = g_WorldActiveActor->angle =
                 WorldGetDirectionToLight(&position);
             g_WorldActiveActor->turn = 0;
         }
         break;
     case SCRIPT_SET_PROGRESS:
-        WmSetWorldProgress(WmScriptPopStack());
+        WorldSetProgress(WorldScriptPopStack());
         break;
     case SCRIPT_START_EFFECT:
-        WorldEffectStart(g_WorldActiveActor, WmScriptPopStack());
+        WorldEffectStart(g_WorldActiveActor, WorldScriptPopStack());
         break;
     case SCRIPT_START_SMOKE:
-        third = WmScriptPopStack();
-        second = WmScriptPopStack();
-        value = WmScriptPopStack();
+        third = WorldScriptPopStack();
+        second = WorldScriptPopStack();
+        value = WorldScriptPopStack();
         if (g_WorldActiveActor != NULL) {
             WorldSmokeStart(value, g_WorldActiveActor->model, second, third);
         }
         break;
     case SCRIPT_STOP_SMOKE:
-        WorldSmokeStop(WmScriptPopStack());
+        WorldSmokeStop(WorldScriptPopStack());
         break;
     case SCRIPT_SET_METEOR:
-        WorldSetMeteorVisible(WmScriptPopStack());
+        WorldSetMeteorVisible(WorldScriptPopStack());
         break;
     case SCRIPT_PLAY_MUSIC:
         WorldSetMusicForced(1);
-        value = WmScriptPopStack();
+        value = WorldScriptPopStack();
         PlayMusicTrack(value); // Bug: 0 reads the word before g_WorldMusicTracks, but no script passes it
         if (value) {
             WorldSetMusicForced(0);
         }
         break;
     case SCRIPT_SET_MUSIC_VOLUME:
-        WmSetMusicVolume(WmScriptPopStack());
+        WorldSetMusicVolume(WorldScriptPopStack());
         break;
     case SCRIPT_SET_WINDOW:
-        window.h = WmScriptPopStack();
-        window.w = WmScriptPopStack();
-        window.y = WmScriptPopStack();
-        window.x = WmScriptPopStack();
-        WmDialogSetPosAndSizeForId0(&window);
+        window.h = WorldScriptPopStack();
+        window.w = WorldScriptPopStack();
+        window.y = WorldScriptPopStack();
+        window.x = WorldScriptPopStack();
+        WorldDialogSetPosAndSize(&window);
         break;
     case SCRIPT_SET_WINDOW_MODE:
-        second = WmScriptPopStack();
-        WmDialogSetModeAndPermanencyForId0(WmScriptPopStack(), second);
+        second = WorldScriptPopStack();
+        WorldDialogSetStyle(WorldScriptPopStack(), second);
         break;
     case SCRIPT_SHOW_MESSAGE:
-        WmDialogSetMessageToShowForId0(WmScriptPopStack());
+        WorldDialogShowMessage(WorldScriptPopStack());
         break;
     case SCRIPT_SHOW_QUESTION:
-        third = WmScriptPopStack();
-        second = WmScriptPopStack();
-        WmDialogSetAskToShowForId0(WmScriptPopStack(), second, third);
+        third = WorldScriptPopStack();
+        second = WorldScriptPopStack();
+        WorldDialogShowQuestion(WorldScriptPopStack(), second, third);
         break;
     // Bug: the next four move the script of the active actor back, not the running one. They differ only when the
     // script has selected another actor in the same frame
     case SCRIPT_WAIT_ANSWER:
-        if (WmDialogGetAskResult() < 0 && !g_WorldScriptSkipsWaits) {
+        if (WorldDialogGetAnswer() < 0 && !g_WorldScriptSkipsWaits) {
             g_WorldActiveActor->script--;
             return 1;
         }
         break;
     case SCRIPT_CLOSE_WINDOW:
         if (!g_WorldScriptSkipsWaits) {
-            value = WmDialogSetWindowWithId0ToClose();
+            value = WorldDialogClose();
             g_WorldActiveActor->script -= value;
             return value;
         }
         break;
     case SCRIPT_WAIT_WINDOW_CLOSED:
         if (!g_WorldScriptSkipsWaits) {
-            value = WmDialogIsWindowWithId0Showing();
+            value = WorldDialogIsOpen();
             g_WorldActiveActor->script -= value;
             return value;
         }
@@ -495,7 +496,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
     case SCRIPT_WAIT_CALLED:
         if (!g_WorldScriptSkipsWaits) {
             actor = g_WorldActiveActor;
-            WmSetActiveEntityWithModelId(g_WorldScriptActor->calledModel);
+            WorldSetActiveEntityWithModelId(g_WorldScriptActor->calledModel);
             value = g_WorldActiveActor->priority != 0;
             g_WorldActiveActor = actor;
             actor->script -= value;
@@ -513,7 +514,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         }
         break;
     case SCRIPT_START_TRACK:
-        WorldTrackStart(WmScriptPopStack());
+        WorldTrackStart(WorldScriptPopStack());
         break;
     case SCRIPT_WAIT_TRACK_MOVES:
         if (!g_WorldScriptSkipsWaits) {
@@ -538,8 +539,8 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
             speed <<= 4;
         }
         step.vz = speed;
-        WmRotateVectorByYAngle(&step, g_WorldActiveActor->walkDirection);
-        WmMoveActiveEntity(step.vx, step.vz);
+        WorldRotateVectorByYAngle(&step, g_WorldActiveActor->walkDirection);
+        WorldMoveActiveEntity(step.vx, step.vz);
         g_WorldActiveActor->offsetY -= g_WorldActiveActor->sinkSpeed;
         g_WorldActiveActor->pos.vy += g_WorldActiveActor->riseSpeed;
         return g_WorldScriptActor->waitFrames != 0;

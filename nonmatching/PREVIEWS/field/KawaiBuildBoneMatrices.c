@@ -60,7 +60,7 @@
 #define BARRIER() __asm__ volatile("")
 #define USE(x) __asm__ volatile("" : : "r"(x))
 
-void FieldModelAnimCalcMtrxs(FieldModel* modelArg, MATRIX* camera, s32 animationIdArg, s32 frameArg) {
+void KawaiBuildBoneMatrices(FieldModel* modelArg, MATRIX* camera, s32 animationIdArg, s32 frameArg) {
     s32 unused[18];
     register FieldModel* model __asm__("$23") = modelArg;
     register s32 animationId __asm__("$11") = animationIdArg;

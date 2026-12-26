@@ -3,7 +3,7 @@
 #include "field/field_private.h"
 #include "field/field_gte.h"
 
-static u8* FieldModelCreatePktsForPart(FieldModelPart* part, FieldModelTexture* textures, u8* buffer);
+static u8* KawaiCreatePartPackets(FieldModelPart* part, FieldModelTexture* textures, u8* buffer);
 
 s16 g_FieldSinCosTable[256][2] = {
 #include "../../../PREVIEWS/overlays/field/field_kawai_sin_cos.inc"
@@ -36,7 +36,7 @@ void FieldModelLoadBsxTexToVram(FieldModelTexture* textures, u32 count) {
 #define COS(sinCosWord) (((sinCosWord) & ~0xFFFF) >> 16)
 
 // Builds the matrices of the bones for a frame in the scratchpad and copies those of the bones that carry a part.
-void FieldModelAnimCalcMtrxs(FieldModel* model, MATRIX* camera, s32 animationId, s32 frame) {
+void KawaiBuildBoneMatrices(FieldModel* model, MATRIX* camera, s32 animationId, s32 frame) {
     s16 (*sinCos)[2] = g_FieldSinCosTable;
     MATRIX* matrices = (MATRIX*)getScratchAddr(0); // the model, then its bones
     FieldModelAnimation* animation;
@@ -189,7 +189,7 @@ void FieldModelAnimCalcMtrxs(FieldModel* model, MATRIX* camera, s32 animationId,
                 gte_stclmv(&matrix->m[0][2]);
             }
         }
-        // The matrices are without the camera then, so it goes into matrix 0; FieldModelPrepareRender applies it.
+        // The matrices are without the camera then, so it goes into matrix 0; KawaiDrawModel applies it.
         // Word by word: assigning the MATRIX gives other code.
         if (model->parentId != -1) {
             s32* dst = (s32*)model->partMatrices;
@@ -208,18 +208,18 @@ void FieldModelAnimCalcMtrxs(FieldModel* model, MATRIX* camera, s32 animationId,
 }
 
 // Lays out the matrices and the packets of a model in the buffer. Returns the end of what it used.
-u8* FieldModelCreatePktsAndMtrxs(FieldModel* model, u8* buffer) {
+u8* KawaiInitModel(FieldModel* model, u8* buffer) {
     u32 i;
 
     model->partMatrices = (MATRIX*)buffer;
     buffer += model->boneCount * sizeof(MATRIX);
     for (i = 0; i < model->partCount; i++) {
-        buffer = FieldModelCreatePktsForPart(&model->parts[i], model->textures, buffer);
+        buffer = KawaiCreatePartPackets(&model->parts[i], model->textures, buffer);
     }
     return buffer;
 }
 
-static u8* FieldModelCreatePktsForPart(FieldModelPart* part, FieldModelTexture* textures, u8* buffer) {
+static u8* KawaiCreatePartPackets(FieldModelPart* part, FieldModelTexture* textures, u8* buffer) {
     u32 bufferIndex;
     s32 size;
     u8* packets;

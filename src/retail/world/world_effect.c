@@ -2,7 +2,7 @@
 #include "world_sprite.h"
 
 void WorldSpritesDraw(void);
-WorldActor* WmGetActiveEntity(s32 model);
+WorldActor* WorldGetActiveEntity(s32 model);
 void WorldSpritesUpdate(void);
 
 // The sprite which grows below the Highwind when the player boards it
@@ -13,7 +13,7 @@ void WorldEffectStartGrowing(void) {
     EMITTER_SPEED->vy = 50;
     EMITTER_SPEED->vz = 0;
     EMITTER_ANGLE = 0;
-    WmGetPosFromPcEntity(EMITTER_POSITION);
+    WorldGetPosFromPcEntity(EMITTER_POSITION);
     EMITTER_OFFSET->vx = EMITTER_OFFSET->vy = EMITTER_OFFSET->vz = 0;
     WorldSpriteCreate(0, 0, SPRITE_GROWING, 0);
     frame = &g_WorldSpriteFrames[g_WorldSpriteKinds[SPRITE_GROWING].frame];
@@ -33,12 +33,12 @@ void WorldEffectStart(WorldActor* actor, s32 effect) {
     case EFFECT_ABOVE_1:
     case EFFECT_ABOVE_2:
     case EFFECT_ABOVE_3:
-        EMITTER_OFFSET->vy = WmGetCameraView() == VIEW_HIGH ? 600 : 300;
+        EMITTER_OFFSET->vy = WorldGetCameraView() == VIEW_HIGH ? 600 : 300;
         EMITTER_OFFSET->vz = -200;
         WorldSpriteCreate(actor->angle, 0, effect, 0);
         break;
     case EFFECT_ABOVE_RISING:
-        EMITTER_OFFSET->vy = WmGetCameraView() == VIEW_HIGH ? 600 : 300;
+        EMITTER_OFFSET->vy = WorldGetCameraView() == VIEW_HIGH ? 600 : 300;
         EMITTER_OFFSET->vz = -200;
         EMITTER_SPEED->vy = 50;
         WorldSpriteCreate(actor->angle, 0, effect, 0);
@@ -75,7 +75,7 @@ void WorldEffectStart(WorldActor* actor, s32 effect) {
         WorldSpriteCreate(0, 0, SPRITE_RING + 2, 0);
         break;
     case EFFECT_THROWN:
-        angle = WmRandom() << 4;
+        angle = WorldRandom() << 4;
         EMITTER_SPEED->vx = rcos(angle) >> 6;
         EMITTER_SPEED->vy = 120;
         EMITTER_OFFSET->vz = 500;
@@ -86,7 +86,7 @@ void WorldEffectStart(WorldActor* actor, s32 effect) {
         EMITTER_OFFSET->vz = -1000;
         EMITTER_SPEED->vy = 20;
         EMITTER_SPEED->vz = -10;
-        WorldSpriteCreate(actor->angle, actor->angle + (WmRandom() - 128) * 8, SPRITE_DRIFTING, 1);
+        WorldSpriteCreate(actor->angle, actor->angle + (WorldRandom() - 128) * 8, SPRITE_DRIFTING, 1);
         break;
     case EFFECT_FRONT_SMALL:
         EMITTER_OFFSET->vx = 30;
@@ -125,7 +125,7 @@ void WorldSmokeStart(s32 slot, s32 model, s32 effect, s32 interval) {
 
 void WorldSmokeStop(s32 slot) { g_WorldSmoke[slot].interval = 0; }
 
-void WmUpdateEffects(void) {
+void WorldUpdateEffects(void) {
     WorldSmoke* smoke;
     WorldSprite* last;
     WorldSprite* first;
@@ -143,9 +143,9 @@ void WmUpdateEffects(void) {
     WorldSpritesUpdate();
     for (smoke = g_WorldSmoke; smoke < &g_WorldSmoke[LEN(g_WorldSmoke)]; smoke++) {
         if (smoke->interval > 0 && smoke->timer-- < 2) {
-            if (WmSetActiveEntityWithModelId(smoke->model)) {
+            if (WorldSetActiveEntityWithModelId(smoke->model)) {
                 smoke->timer = smoke->interval;
-                WorldEffectStart(WmGetActiveEntity(smoke->model), smoke->effect);
+                WorldEffectStart(WorldGetActiveEntity(smoke->model), smoke->effect);
             } else {
                 smoke->interval = 0;
             }

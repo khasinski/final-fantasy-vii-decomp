@@ -4,4 +4,4 @@ BrizaraSpawnIce = 0x801B03A4; // type:func
 BrizaraAttachToTarget = 0x801B0634; // type:func
 BrizaraDoubleBufferFlip = 0x801B06B4; // type:func
 MAGIC_Brizara = 0x801B0714; // type:func
-brizara_texture = 0x801B07A4;
+g_BrizaraTexture = 0x801B07A4;

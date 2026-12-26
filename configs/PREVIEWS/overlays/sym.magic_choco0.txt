@@ -1,2 +1,2 @@
 MAGIC_Choco0 = 0x801B0038; // type:func
-choco0_model = 0x801D269C;
+g_Choco0Model = 0x801D269C;

@@ -66,9 +66,9 @@ void BattleLowerFunc14(void);
 void BattleLowerFunc15(void);
 void BattleLowerFunc16(void);
 void BattleLowerFunc17(void);
-void BattleSetTmpDmgAsNumOfEscapes(void);
+void BattleSetDamageAsNumOfEscapes(void);
 #ifdef RETAIL
-void BattleSetTmpDmgAsMateriaCount(void);
+void BattleSetDamageAsMateriaCount(void);
 #endif
 void BattleUnitInitStatusTimer(s32 unitSlot, s32 statusBit, s32 gained);
 void BattleUnitClearStatusTimer(s32 unitSlot, s32 statusBit, s32 gained);
@@ -218,16 +218,16 @@ u8 g_BattleFormulaModifierFlagsTable[16] = {
     FORMULA_MODIFIER_NONE,
 };
 BattleFormula g_BattleDmgFormulaJmpTbl[32] = {
-    BattleSetTmpDmgNone, BattleSetTmpDmgAsPhysical, BattleSetTmpDmgAsMagical, BattleSetTmpDmgFromCurrent,
-    BattleSetTmpDmgFromMax, BattleSetTmpDmgAsCure, BattleSetTmpDmgAsFixed, BattleSetTmpDmgAsItem,
-    BattleSetTmpDmgAsFullCure, BattleSetTmpDmgAsThrow, BattleSetTmpDmgAsCoin, 0, 0, 0, 0, 0,
-    BattleSetTmpDmgAsCurrentHp, BattleSetTmpDmgAsMaxHpMinusCurrentHp, BattleLowerFunc12, BattleLowerFunc13,
-    BattleLowerFunc14, BattleLowerFunc15, BattleLowerFunc16, BattleLowerFunc17, BattleSetTmpDmgAsDice,
-    BattleSetTmpDmgAsNumOfEscapes, BattleSetTmpDmgAsTargHpMinusOne, BattleSetTmpDmgAsPlayTime,
+    BattleSetDamageNone, BattleSetDamageAsPhysical, BattleSetDamageAsMagical, BattleSetDamageFromCurrent,
+    BattleSetDamageFromMax, BattleSetDamageAsCure, BattleSetDamageAsFixed, BattleSetDamageAsItem,
+    BattleSetDamageAsFullCure, BattleSetDamageAsThrow, BattleSetDamageAsCoin, 0, 0, 0, 0, 0,
+    BattleSetDamageAsCurrentHp, BattleSetDamageAsMaxHpMinusCurrentHp, BattleLowerFunc12, BattleLowerFunc13,
+    BattleLowerFunc14, BattleLowerFunc15, BattleLowerFunc16, BattleLowerFunc17, BattleSetDamageAsDice,
+    BattleSetDamageAsNumOfEscapes, BattleSetDamageAsTargetHpMinusOne, BattleSetDamageAsPlayTime,
 #ifdef RETAIL
-    BattleSetTmpDmgAsKillCount, BattleSetTmpDmgAsMateriaCount, 0, 0,
+    BattleSetDamageAsKillCount, BattleSetDamageAsMateriaCount, 0, 0,
 #else
-    BattleSetTmpDmgAsKillCount, 0, 0, 0,
+    BattleSetDamageAsKillCount, 0, 0, 0,
 #endif
 };
 void (*g_BattleStatusChangeHandlers[16])() = {
@@ -3046,7 +3046,7 @@ s32 BattleApplyActionEffect(s32 effectPhase) {
         break;
     case ACTION_EFFECT_SAME_LEVEL:
         if (g_CurrentAction->characterLevel == g_CurrentAction->targetLevel) {
-            g_CurrentAction->tmpDamage *= 8;
+            g_CurrentAction->damage *= 8;
         }
         break;
     case ACTION_EFFECT_STATUS_COUNT:
@@ -3483,7 +3483,7 @@ static void BattleApplyStatusCountDmgBonus(void) {
     }
     dmgMulti = SysCountActiveBits(attackerStatus & statusMask);
     dmgMulti += SysCountActiveBits(attackerStatus & (STATUS_D_SENTENCE | STATUS_SLOW_NUMB)) * 2;
-    g_CurrentAction->tmpDamage *= dmgMulti + 1;
+    g_CurrentAction->damage *= dmgMulti + 1;
 }
 
 static void BattleApplyNearDeathDmgBonus(void) {
@@ -3495,7 +3495,7 @@ static void BattleApplyNearDeathDmgBonus(void) {
     if (g_CurrentAction->attackerStatus & STATUS_D_SENTENCE) {
         dmgMulti *= 4;
     }
-    g_CurrentAction->tmpDamage *= dmgMulti;
+    g_CurrentAction->damage *= dmgMulti;
 }
 
 // Barret's Missing Score (ultimate weapon): sets power from the AP of the actor's weapon materia,
@@ -3545,7 +3545,7 @@ static void BattleApplyKoAllyDmgBonus(void) {
             deadUnitMulti += 1;
         }
     }
-    g_CurrentAction->tmpDamage *= deadUnitMulti;
+    g_CurrentAction->damage *= deadUnitMulti;
 }
 
 static s32 BattleIsOpposingTeams(s32 firstSlot, s32 secondSlot) {
@@ -3910,15 +3910,15 @@ void BattleActionExecute(void) {
 }
 
 void BattleResolveAffinityPreDamage(void) {
-    s32 tmp;
+    s32 removed;
 
     if (g_CurrentAction->affinityFlags & AFFINITY_ABSORB) {
-        tmp = g_CurrentAction->targetStatusChanges[1];
+        removed = g_CurrentAction->targetStatusChanges[1];
         g_CurrentAction->targetStatusChanges[1] = g_CurrentAction->targetStatusChanges[0];
-        g_CurrentAction->targetStatusChanges[0] = tmp;
+        g_CurrentAction->targetStatusChanges[0] = removed;
 
-        if (tmp & STATUS_DEATH) {
-            g_CurrentAction->targetStatusChanges[0] = tmp & ~STATUS_DEATH;
+        if (removed & STATUS_DEATH) {
+            g_CurrentAction->targetStatusChanges[0] = removed & ~STATUS_DEATH;
             g_CurrentAction->affinityFlags = AFFINITY_DEATH;
         }
         if (g_CurrentAction->targetStatusChanges[1] & STATUS_DEATH) {
@@ -3953,11 +3953,11 @@ void BattleResolveAffinityPostDamage(void) {
         g_CurrentAction->damageFlags ^= DAMAGE_HEAL;
     } else {
         if (g_CurrentAction->affinityFlags & AFFINITY_DOUBLE) {
-            g_CurrentAction->tmpDamage *= 2;
+            g_CurrentAction->damage *= 2;
         }
         if (g_CurrentAction->affinityFlags & AFFINITY_HALF) {
-            g_CurrentAction->tmpDamage++;
-            g_CurrentAction->tmpDamage >>= 1;
+            g_CurrentAction->damage++;
+            g_CurrentAction->damage >>= 1;
         }
     }
 
@@ -4057,7 +4057,7 @@ void BattleResolvePendingAbsorb(s32 targetSlot, s32 isMp) {
         damage = 0;
     }
 
-    g_CurrentAction->tmpDamage = damage;
+    g_CurrentAction->damage = damage;
     BattleApplyDamageAndChargeLimitGauge();
 
     if (g_BattleState.combatant[targetSlot].status & STATUS_DEATH) {
@@ -4071,7 +4071,7 @@ void BattleResolvePendingAbsorb(s32 targetSlot, s32 isMp) {
     entry->hurtAnimId = ANIM_ABSORB;
     entry->flags = flags;
     entry->targetStatus = g_BattleState.combatant[targetSlot].status;
-    BattleCreateImpactData(entry, g_CurrentAction->tmpDamage, g_CurrentAction->damageFlags, -1, -1);
+    BattleCreateImpactData(entry, g_CurrentAction->damage, g_CurrentAction->damageFlags, -1, -1);
 }
 
 static void BattleApplyPendingAbsorb(s32 unitSlot, s32 isMp) {
@@ -4237,17 +4237,17 @@ static void BattleMainDmgCalculation(s32 sourceSlot, s32 targetSlot) {
     if (g_CurrentAction->damageFlags & DAMAGE_MP) {
         cap = capMP;
     }
-    if (cap < g_CurrentAction->tmpDamage) {
-        g_CurrentAction->tmpDamage = cap;
+    if (cap < g_CurrentAction->damage) {
+        g_CurrentAction->damage = cap;
     }
     if (BattleIsDamageNullified(targetSlot) != 0) {
-        g_CurrentAction->tmpDamage = 0;
+        g_CurrentAction->damage = 0;
     }
-    if (g_CurrentAction->tmpDamage != 0) {
+    if (g_CurrentAction->damage != 0) {
         // All Lucky 7s hits for 7777
         cap = g_BattleWork.turn[g_CurrentAction->actorSlot].prevHP;
         if (cap == LUCKY_7777) {
-            g_CurrentAction->tmpDamage = cap;
+            g_CurrentAction->damage = cap;
         }
     }
 
@@ -4258,7 +4258,7 @@ static void BattleMainDmgCalculation(s32 sourceSlot, s32 targetSlot) {
             g_CurrentAction->provokedMask |= 1 << targetSlot;
         }
         if (g_CurrentAction->displayDamage == DAMAGE_TEXT_MISS) {
-            g_CurrentAction->displayDamage = g_CurrentAction->tmpDamage;
+            g_CurrentAction->displayDamage = g_CurrentAction->damage;
         }
         g_CurrentAction->targetImpactEffectId = g_CurrentAction->impactEffectId;
         if (g_CurrentAction->damageFlags & DAMAGE_CRITICAL) {
@@ -4337,11 +4337,11 @@ static void BattleMainDmgCalculation(s32 sourceSlot, s32 targetSlot) {
     }
     if (g_CurrentAction->actionFlags & ACTION_MP_ABSORB) {
         BattleAddPendingAbsorb(g_CurrentAction->sourceSlot, g_CurrentAction->targetSlot,
-                               g_CurrentAction->tmpDamage / 100, ABSORB_MP);
+                               g_CurrentAction->damage / 100, ABSORB_MP);
     }
     if (g_CurrentAction->actionFlags & ACTION_HP_ABSORB) {
         BattleAddPendingAbsorb(g_CurrentAction->sourceSlot, g_CurrentAction->targetSlot,
-                               g_CurrentAction->tmpDamage / 10, ABSORB_HP);
+                               g_CurrentAction->damage / 10, ABSORB_HP);
     }
     if (targetSlot < NUM_PARTY && g_CurrentAction->actorSlot >= START_ENEMY) {
         if (g_CurrentAction->partyWork->enemySkillMateriaData && (g_CurrentAction->cmdIndex == CMD_ENEMY_SKILL)) {
@@ -4391,7 +4391,7 @@ void BattleCalcTargStats(s32 targetSlot) {
     g_CurrentAction->reserved = 0;
     g_CurrentAction->damageFlags = 0;
     g_CurrentAction->targetDefense = 0;
-    g_CurrentAction->tmpDamage = 0;
+    g_CurrentAction->damage = 0;
     g_CurrentAction->facingFlags = 0;
     g_CurrentAction->hitFlags = g_CurrentAction->actionFlags;
     g_CurrentAction->targetAttackPercent = g_CurrentAction->attackPercent;
@@ -4459,7 +4459,7 @@ void BattleClearHitResult(void) {
     g_CurrentAction->targetStatusChanges[2] = 0;
     g_CurrentAction->targetStatusChangeMask = 0;
     g_CurrentAction->affinityFlags = 0;
-    g_CurrentAction->tmpDamage = 0;
+    g_CurrentAction->damage = 0;
 }
 
 void BattleQueueFailedAction(s32 textId) {
@@ -4692,18 +4692,18 @@ void BattleApplyDamageAndChargeLimitGauge(void) {
     s32 mult;
     s32 limitBar;
 
-    if (g_CurrentAction->tmpDamage == 0) {
+    if (g_CurrentAction->damage == 0) {
         return;
     }
 
     if (g_CurrentAction->damageFlags & DAMAGE_MP) {
         oldValue = target->curMP;
-        target->curMP = SysAddSubWithMaxMinBound(oldValue, g_CurrentAction->tmpDamage, target->maxMP, isHeal);
+        target->curMP = SysAddSubWithMaxMinBound(oldValue, g_CurrentAction->damage, target->maxMP, isHeal);
         return;
     }
 
     oldValue = target->curHP;
-    target->curHP = SysAddSubWithMaxMinBound(oldValue, g_CurrentAction->tmpDamage, target->maxHP, isHeal);
+    target->curHP = SysAddSubWithMaxMinBound(oldValue, g_CurrentAction->damage, target->maxHP, isHeal);
     if (target->curHP == 0 && oldValue != 0) {
         target->status |= STATUS_DEATH;
 
@@ -4731,7 +4731,7 @@ void BattleApplyDamageAndChargeLimitGauge(void) {
 
     // charge = damage * 300 / maxHP * 256 / limitBreakHPDivisor, doubled under
     // Fury and halved under Sadness, capped at a full gauge (255)
-    baseCharge = g_CurrentAction->tmpDamage * 300 / target->maxHP;
+    baseCharge = g_CurrentAction->damage * 300 / target->maxHP;
     if (g_CurrentAction->targetStatus & STATUS_FURY) {
         mult = 512;
     } else if (g_CurrentAction->targetStatus & STATUS_SADNESS) {
@@ -4783,7 +4783,7 @@ static void BattleApplyDefaultAbsorbEffect(void) {
     }
     kinds = g_CurrentAction->attackFlags & ATTACK_DRAIN_SAME ? 0 : ABSORB_MP | ABSORB_HP;
 
-    BattleAddPendingAbsorb(g_CurrentAction->sourceSlot, g_CurrentAction->targetSlot, g_CurrentAction->tmpDamage,
+    BattleAddPendingAbsorb(g_CurrentAction->sourceSlot, g_CurrentAction->targetSlot, g_CurrentAction->damage,
                            damagedKind | kinds);
 }
 
@@ -4938,9 +4938,9 @@ static s32 BattleApplyRndModifier(s32 value) {
     return value;
 }
 
-void BattleSetTmpDmgNone(void) { g_CurrentAction->hitFlags |= ACTION_NO_DAMAGE; }
+void BattleSetDamageNone(void) { g_CurrentAction->hitFlags |= ACTION_NO_DAMAGE; }
 
-void BattleSetTmpDmgAsPhysical(void) {
+void BattleSetDamageAsPhysical(void) {
     s32 stat;
     s32 level;
     s32 target;
@@ -4993,10 +4993,10 @@ void BattleSetTmpDmgAsPhysical(void) {
     if (g_CurrentAction->attackerStatus & STATUS_SMALL) {
         damage = 0;
     }
-    g_CurrentAction->tmpDamage = BattleApplyRndModifier(damage);
+    g_CurrentAction->damage = BattleApplyRndModifier(damage);
 }
 
-void BattleSetTmpDmgAsMagical(void) {
+void BattleSetDamageAsMagical(void) {
     s32 base;
     s32 raw;
     s32 alwaysMultiTarget;
@@ -5006,12 +5006,12 @@ void BattleSetTmpDmgAsMagical(void) {
     // Attacks that can only hit every target (no single/multi toggle) skip the 2/3 split-damage penalty
     alwaysMultiTarget =
         (g_CurrentAction->targetFlags & (TARGET_MULTIPLE_DEFAULT | TARGET_TOGGLE_MULTIPLE)) == TARGET_MULTIPLE_DEFAULT;
-    g_CurrentAction->tmpDamage = BattleApplyRndModifier(BattleApplyBarrierModifier(
+    g_CurrentAction->damage = BattleApplyRndModifier(BattleApplyBarrierModifier(
         BattleApplySplitModifier(BattleApplySadnessDamageReduction(raw / 8192), alwaysMultiTarget)));
 }
 
 // damage = power/32 of the target's current HP, or MP for MP-targeting attacks
-void BattleSetTmpDmgFromCurrent(void) {
+void BattleSetDamageFromCurrent(void) {
     s32 damage;
 
     if (g_CurrentAction->attackFlags & ATTACK_DAMAGES_HP) {
@@ -5024,11 +5024,11 @@ void BattleSetTmpDmgFromCurrent(void) {
     if (g_CurrentAction->quadraHitsLeft) {
         damage >>= 1;
     }
-    g_CurrentAction->tmpDamage = damage;
+    g_CurrentAction->damage = damage;
 }
 
 // damage = power/32 of the target's max HP, or MP for MP-targeting attacks
-void BattleSetTmpDmgFromMax(void) {
+void BattleSetDamageFromMax(void) {
     s32 damage;
 
     if (g_CurrentAction->attackFlags & ATTACK_DAMAGES_HP) {
@@ -5041,27 +5041,27 @@ void BattleSetTmpDmgFromMax(void) {
     if (g_CurrentAction->quadraHitsLeft) {
         damage >>= 1;
     }
-    g_CurrentAction->tmpDamage = damage;
+    g_CurrentAction->damage = damage;
 }
 
-void BattleSetTmpDmgAsCure(void) {
+void BattleSetDamageAsCure(void) {
     s32 base = g_CurrentAction->attackStat + g_CurrentAction->characterLevel;
     s32 term1 = base * 3;
     s32 term2 = g_CurrentAction->power * 11;
     s32 damage = (term2 + term1) * 2;
-    g_CurrentAction->tmpDamage =
+    g_CurrentAction->damage =
         BattleApplyRndModifier(BattleApplyBarrierModifier(BattleApplySplitModifier(damage, 0)));
 }
 
-void BattleSetTmpDmgAsFixed(void) { g_CurrentAction->tmpDamage = g_CurrentAction->power * 20; }
+void BattleSetDamageAsFixed(void) { g_CurrentAction->damage = g_CurrentAction->power * 20; }
 
 // Item attack damage formula.
-void BattleSetTmpDmgAsItem(void) {
+void BattleSetDamageAsItem(void) {
     s32 value = g_CurrentAction->power * (MAX_DEFENCE - g_CurrentAction->targetDefense);
-    g_CurrentAction->tmpDamage = BattleApplyRndModifier(value / 32);
+    g_CurrentAction->damage = BattleApplyRndModifier(value / 32);
 }
 
-void BattleSetTmpDmgAsFullCure(void) {
+void BattleSetDamageAsFullCure(void) {
     if (g_CurrentAction->affinityFlags & AFFINITY_ABSORB) {
         g_CurrentAction->affinityFlags = AFFINITY_DEATH;
     } else {
@@ -5069,29 +5069,29 @@ void BattleSetTmpDmgAsFullCure(void) {
     }
 }
 
-void BattleSetTmpDmgAsThrow(void) {
+void BattleSetDamageAsThrow(void) {
     g_CurrentAction->attackStat = g_CurrentAction->throwAttackPower * 2;
-    BattleSetTmpDmgAsPhysical();
+    BattleSetDamageAsPhysical();
 }
 
-void BattleSetTmpDmgAsCoin(void) {
+void BattleSetDamageAsCoin(void) {
     s32 divisor = SysCountActiveBits(g_CurrentAction->allowedTargetsMask);
     s32 result = 0;
     if (divisor != 0) {
         result = (g_CurrentAction->power + (divisor - 1)) / divisor;
     }
-    g_CurrentAction->tmpDamage = result;
+    g_CurrentAction->damage = result;
 }
 
 // White Wind heals as much as the caster's HP
-void BattleSetTmpDmgAsCurrentHp(void) {
-    g_CurrentAction->tmpDamage = g_BattleWork.turn[g_CurrentAction->actorSlot].prevHP;
+void BattleSetDamageAsCurrentHp(void) {
+    g_CurrentAction->damage = g_BattleWork.turn[g_CurrentAction->actorSlot].prevHP;
 }
 
 // ????: the HP that its user has lost
-void BattleSetTmpDmgAsMaxHpMinusCurrentHp(void) {
+void BattleSetDamageAsMaxHpMinusCurrentHp(void) {
     s32 unitSlot = g_CurrentAction->actorSlot;
-    g_CurrentAction->tmpDamage = g_BattleState.combatant[unitSlot].maxHP - g_BattleWork.turn[unitSlot].prevHP;
+    g_CurrentAction->damage = g_BattleState.combatant[unitSlot].maxHP - g_BattleWork.turn[unitSlot].prevHP;
 }
 
 void BattleLowerFunc12(void) {}
@@ -5107,7 +5107,7 @@ void BattleLowerFunc16(void) {}
 void BattleLowerFunc17(void) {}
 
 // Cait Sith's Dice: 100 * pips * the most dice with the same number
-void BattleSetTmpDmgAsDice(void) {
+void BattleSetDamageAsDice(void) {
     s32 i;
     s32 j;
     s32 numDice;
@@ -5156,12 +5156,12 @@ void BattleSetTmpDmgAsDice(void) {
     }
 
     diceSum *= 100 * maxRepeat;
-    g_CurrentAction->tmpDamage = diceSum;
+    g_CurrentAction->damage = diceSum;
 }
 
 // Chocobuckle: the number of battles escaped from; before RETAIL times the level of its user
-void BattleSetTmpDmgAsNumOfEscapes(void) {
-    g_CurrentAction->tmpDamage =
+void BattleSetDamageAsNumOfEscapes(void) {
+    g_CurrentAction->damage =
 #ifdef RETAIL
         Savemap.memory_bank_1[BANK1_BATTLE_ESCAPES_LO] + Savemap.memory_bank_1[BANK1_BATTLE_ESCAPES_HI] * 256;
 #else
@@ -5171,30 +5171,30 @@ void BattleSetTmpDmgAsNumOfEscapes(void) {
 }
 
 // Sephiroth's Heartless Angel leaves 1 HP
-void BattleSetTmpDmgAsTargHpMinusOne(void) {
-    g_CurrentAction->tmpDamage = g_BattleState.combatant[g_CurrentAction->targetSlot].curHP - 1;
+void BattleSetDamageAsTargetHpMinusOne(void) {
+    g_CurrentAction->damage = g_BattleState.combatant[g_CurrentAction->targetSlot].curHP - 1;
 }
 
 // Tonberry's Time Damage: hours * 100 + minutes of play
-void BattleSetTmpDmgAsPlayTime(void) {
+void BattleSetDamageAsPlayTime(void) {
     s32 minutes = Savemap.time / 60;
-    g_CurrentAction->tmpDamage = (minutes / 60) * 100 + minutes % 60;
+    g_CurrentAction->damage = (minutes / 60) * 100 + minutes % 60;
 }
 
 // Master Tonberry's Everyone's Grudge: 10 HP for each enemy the target has killed before this battle; only party
 // members have the count
-void BattleSetTmpDmgAsKillCount(void) {
+void BattleSetDamageAsKillCount(void) {
     s32 killCount = 0;
 
     if (g_CurrentAction->targetSlot < NUM_PARTY) {
         killCount = g_BattleWork.party[g_CurrentAction->targetSlot].partyMember->kill_count;
     }
-    g_CurrentAction->tmpDamage = killCount * 10;
+    g_CurrentAction->damage = killCount * 10;
 }
 
 #ifdef RETAIL
 // Emerald Weapon's Aire Tam Storm: 1111 for every materia of the target
-void BattleSetTmpDmgAsMateriaCount(void) {
+void BattleSetDamageAsMateriaCount(void) {
     SavePartyMember* partyMember;
     s32 targetSlot;
     s32 count;
@@ -5214,7 +5214,7 @@ void BattleSetTmpDmgAsMateriaCount(void) {
             }
         }
     }
-    g_CurrentAction->tmpDamage = count * 1111;
+    g_CurrentAction->damage = count * 1111;
 }
 #endif
 

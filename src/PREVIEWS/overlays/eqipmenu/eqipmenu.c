@@ -825,9 +825,7 @@ static void MateriaDrawSpellCost(s32 x, s32 y, s32 slot, s32 partySlot, s32 type
 }
 
 typedef s32 SortItem;
-#define Quicksort MateriaQuicksort
 #include "../quicksort.inc"
-#undef Quicksort
 
 static void SwapMateria(s32* a, s32* b) {
     s32 t = *a;
@@ -918,7 +916,7 @@ static void MateriaSwapSlots(MateriaSortIndex a, MateriaSortIndex b, s32** items
 
 static void MateriaArrange(s32 mode) {
     if (mode == 0) {
-        MateriaQuicksort(Savemap.materia, MAX_MATERIA_COUNT, (SortCmp)MateriaCompareByType, (SortSwap)MateriaSwapSlots);
+        Quicksort(Savemap.materia, MAX_MATERIA_COUNT, (SortCmp)MateriaCompareByType, (SortSwap)MateriaSwapSlots);
     }
 }
 

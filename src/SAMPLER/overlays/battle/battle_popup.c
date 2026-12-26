@@ -45,7 +45,7 @@ static void BattleDrawUnitCursor(s32 actorArg) {
     g_BattleModels[actor].bones[CURSOR_BONE].rot.vy += 128;
     RotMatrixYXZ(&bone->rot, &bone->m);
     BattleUpdateMatrixWithSelfAndParentAndSetToGte(bone);
-    g_BattlePrim = BattleModelAddPrims(g_BattleCursorModel, g_cDb->ot, 12, g_BattlePrim, 0, 0, 0,
+    g_BattlePrim = BattleSceneModelAddPrims(g_BattleCursorModel, g_cDb->ot, 12, g_BattlePrim, 0, 0, 0,
                                        &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
 }
 

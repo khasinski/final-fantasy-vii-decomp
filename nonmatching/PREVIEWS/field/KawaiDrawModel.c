@@ -2,10 +2,10 @@
 
 // NON-MATCHING: 2 of 168 words differ (frame size 0x40 here, 0x3C in the demo).
 // Same behaviour in emulation.
-// Previews field FieldModelPrepareRender - loads the GTE matrix of every model
+// Previews field KawaiDrawModel - loads the GTE matrix of every model
 // part (composed with the parent model's matrix when there is one) and queues
-// the part's packets with FieldModelAddToRender. Newer version of the Sampler's
-// FieldModelPrepareRender. The macros are PsyQ inline_c.h style, one GTE step each.
+// the part's packets with KawaiDrawPart. Newer version of the Sampler's
+// KawaiDrawModel. The macros are PsyQ inline_c.h style, one GTE step each.
 #define FMPrep_CLOB "$13", "$14", "$15", "memory"
 #define FMPrep_SetMatrix(m) { \
         __asm__ volatile("lw $13,0(%0)" : : "r"(m) : FMPrep_CLOB); \
@@ -63,8 +63,8 @@ typedef struct {
     u8* modelData;
     FMPrep_Matrix* matrices;
 } FMPrep_Model;
-extern void FMPrep_AddToRender(FMPrep_Part* part) __asm__("FieldModelAddToRender");
-void FMPrep_c(FMPrep_Model* model) __asm__("FieldModelPrepareRender");
+extern void FMPrep_AddToRender(FMPrep_Part* part) __asm__("KawaiDrawPart");
+void FMPrep_c(FMPrep_Model* model) __asm__("KawaiDrawModel");
 void FMPrep_c(FMPrep_Model* model) {
     s32 unused[2];
     register u32 info __asm__("$21") = model->info;

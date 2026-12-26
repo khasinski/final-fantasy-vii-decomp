@@ -17,7 +17,7 @@ extern DR_MODE g_WorldUiMapModes[2];
 extern DR_MODE g_WorldUiMarkerModes[2];
 extern DR_MODE g_WorldUiArrowModes[2];
 
-void WmUiMapCreate(void) {
+void WorldUiMapCreate(void) {
     s32 i;
     s32 j;
     SPRT_8* marker;
@@ -49,7 +49,7 @@ void WmUiMapCreate(void) {
     g_WorldUiScale = SMALL_SCALE;
 }
 
-void WmUiMapUpdate(s16 heading) {
+void WorldUiMapUpdate(s16 heading) {
     SVECTOR corner;
     VECTOR move;
     VECTOR position;
@@ -70,23 +70,23 @@ void WmUiMapUpdate(s16 heading) {
 
     if (g_WorldUiMode < UI_MAP_OFF) {
         g_WorldUiScale =
-            g_WorldUiMode == UI_MAP_LARGE && WmGetWmId() == WORLD_MAP_OVERWORLD ? LARGE_SCALE : SMALL_SCALE;
+            g_WorldUiMode == UI_MAP_LARGE && WorldGetMapId() == WORLD_MAP_OVERWORLD ? LARGE_SCALE : SMALL_SCALE;
         x = 316 - g_WorldUiScale * 11;
         y = 220 - g_WorldUiScale * 8;
-        buffer = WmGetCurrRenderBufferId();
-        player = WmGetModelIdFromPcEntity();
+        buffer = WorldGetCurrRenderBufferId();
+        player = WorldGetModelIdFromPcEntity();
         for (i = 0; i < NUM_MARKERS; i++) {
             if (i != 0) {
                 if (g_WorldUiMarkerModels[i] == player) {
                     continue;
                 }
-                if (!WmSetActiveEntityWithModelId(g_WorldUiMarkerModels[i])) {
+                if (!WorldSetActiveEntityWithModelId(g_WorldUiMarkerModels[i])) {
                     continue;
                 }
             } else {
-                WmSetPcEntityAsActiveEntity();
+                WorldSetPcEntityAsActiveEntity();
             }
-            WmGetPosFromActiveEntity(&position);
+            WorldGetPosFromActiveEntity(&position);
             marker = &g_WorldUiMarkers[buffer][i];
             marker->x0 = x + ((g_WorldUiScale * position.vx) >> BLOCK_SHIFT) - 4;
             marker->y0 = y + ((g_WorldUiScale * position.vz) >> BLOCK_SHIFT) - 4;
@@ -97,9 +97,9 @@ void WmUiMapUpdate(s16 heading) {
             addPrim(g_WorldOt, marker);
         }
         addPrim(g_WorldOt, &g_WorldUiMarkerModes[buffer]);
-        if (WmGetCameraView() == VIEW_BEHIND || WmGetCameraView() == VIEW_AIRSHIP) {
+        if (WorldGetCameraView() == VIEW_BEHIND || WorldGetCameraView() == VIEW_AIRSHIP) {
             arrow = &g_WorldUiArrows[buffer];
-            WmGetPosFromPcEntity(&position);
+            WorldGetPosFromPcEntity(&position);
             arrow->x0 = x + ((g_WorldUiScale * position.vx) >> BLOCK_SHIFT);
             arrow->y0 = y + ((g_WorldUiScale * position.vz) >> BLOCK_SHIFT);
             corner.vx = corner.vy = 0;
@@ -147,16 +147,16 @@ void WmUiMapUpdate(s16 heading) {
     }
 }
 
-void WmUiMapSetMode(s16 mode) {
+void WorldUiMapSetMode(s16 mode) {
     g_WorldUiMode = mode;
-    if (WmGetModelIdFromPcEntity() != MODEL_HIGHWIND) {
+    if (WorldGetModelIdFromPcEntity() != MODEL_HIGHWIND) {
         g_WorldUiModeSaved = g_WorldUiMode;
     }
 }
 
-s16 WmUiMapGetMode(void) { return g_WorldUiMode; }
+s16 WorldUiMapGetMode(void) { return g_WorldUiMode; }
 
-void WmUiMapRestoreMode(void) {
+void WorldUiMapRestoreMode(void) {
     if (g_WorldUiMode == UI_MAP_LARGE) {
         g_WorldUiMode = g_WorldUiModeSaved;
     }

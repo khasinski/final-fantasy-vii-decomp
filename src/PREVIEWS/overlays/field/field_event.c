@@ -124,7 +124,7 @@ void FieldEventInit(FieldState* fieldState, FieldEntity* fieldEntities, FieldScr
     if (fieldScripts->eventVersion < EVENT_VERSION) {
         SystemError('K', ERROR_EVENT_TOO_OLD);
     }
-    FieldWindowResetAll();
+    DialogResetAll();
     FieldInitDefaultValues();
     FieldEventRunInit();
     if (!g_FieldMusicLock) {
@@ -136,7 +136,7 @@ void FieldEventInit(FieldState* fieldState, FieldEntity* fieldEntities, FieldScr
 
 void FieldEventUpdate(OT_TYPE* ot) {
     if (g_FieldEventReinit) {
-        FieldWindowResetTextAll();
+        DialogResetTextAll();
         ResetPositionCursorPrimitives();
 #ifndef NO_EVENT_DEBUGGER
         FieldDebugInitBuffers();
@@ -239,55 +239,55 @@ static void FieldInitDefaultValues(void) {
     }
     for (i = 0; i < g_FieldScripts->numModels; i++) {
         g_pFieldEntity[i].charId = 0;
-        g_pFieldEntity[i].PosX = 0;
-        g_pFieldEntity[i].PosY = 0;
-        g_pFieldEntity[i].PosZ = 0;
-        g_pFieldEntity[i].PosI = 0;
-        g_pFieldEntity[i].MoveEndI = 0;
-        g_pFieldEntity[i].MoveDir = 0;
-        g_pFieldEntity[i].Dir = 0;
-        g_pFieldEntity[i].TurnType = OMODE_INSTANT;
-        g_pFieldEntity[i].TurnSteps = 0;
-        g_pFieldEntity[i].TurnStep = 0;
-        g_pFieldEntity[i].TurnStart = 0;
-        g_pFieldEntity[i].TurnEnd = 0;
-        g_pFieldEntity[i].OffsetX = 0;
-        g_pFieldEntity[i].OffsetY = 0;
-        g_pFieldEntity[i].OffsetZ = 0;
-        g_pFieldEntity[i].OffsetStartX = 0;
-        g_pFieldEntity[i].OffsetStartY = 0;
-        g_pFieldEntity[i].OffsetStartZ = 0;
-        g_pFieldEntity[i].OffsetEndX = 0;
-        g_pFieldEntity[i].OffsetEndY = 0;
-        g_pFieldEntity[i].OffsetEndZ = 0;
-        g_pFieldEntity[i].OffsetSteps = 0;
-        g_pFieldEntity[i].OffsetStep = 0;
-        g_pFieldEntity[i].OffsetType = OMODE_INSTANT;
+        g_pFieldEntity[i].posX = 0;
+        g_pFieldEntity[i].posY = 0;
+        g_pFieldEntity[i].posZ = 0;
+        g_pFieldEntity[i].posI = 0;
+        g_pFieldEntity[i].moveEndI = 0;
+        g_pFieldEntity[i].moveDir = 0;
+        g_pFieldEntity[i].dir = 0;
+        g_pFieldEntity[i].turnType = OMODE_INSTANT;
+        g_pFieldEntity[i].turnSteps = 0;
+        g_pFieldEntity[i].turnStep = 0;
+        g_pFieldEntity[i].turnStart = 0;
+        g_pFieldEntity[i].turnEnd = 0;
+        g_pFieldEntity[i].offsetX = 0;
+        g_pFieldEntity[i].offsetY = 0;
+        g_pFieldEntity[i].offsetZ = 0;
+        g_pFieldEntity[i].offsetStartX = 0;
+        g_pFieldEntity[i].offsetStartY = 0;
+        g_pFieldEntity[i].offsetStartZ = 0;
+        g_pFieldEntity[i].offsetEndX = 0;
+        g_pFieldEntity[i].offsetEndY = 0;
+        g_pFieldEntity[i].offsetEndZ = 0;
+        g_pFieldEntity[i].offsetSteps = 0;
+        g_pFieldEntity[i].offsetStep = 0;
+        g_pFieldEntity[i].offsetType = OMODE_INSTANT;
         g_pFieldEntity[i].activeAnimId = ANIM_STAND;
         g_pFieldEntity[i].animSpeed = ANIM_SPEED_ONE;
-        g_pFieldEntity[i].MoveEndX = 0;
-        g_pFieldEntity[i].MoveEndY = 0;
-        g_pFieldEntity[i].MoveEndZ = 0;
+        g_pFieldEntity[i].moveEndX = 0;
+        g_pFieldEntity[i].moveEndY = 0;
+        g_pFieldEntity[i].moveEndZ = 0;
         g_pFieldEntity[i].animCurrentFrame = 0;
         g_pFieldEntity[i].animLastFrame = 0;
         g_pFieldEntity[i].visible = 0;
-        g_pFieldEntity[i].MoveSpeed = 1024 * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
+        g_pFieldEntity[i].moveSpeed = 1024 * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
         g_pFieldEntity[i].scriptedMoveMode = SMODE_NONE;
-        g_pFieldEntity[i].ActionArg = 0;
-        g_pFieldEntity[i].ActionState = ACTION_START;
+        g_pFieldEntity[i].actionArg = 0;
+        g_pFieldEntity[i].actionState = ACTION_START;
         g_pFieldEntity[i].requestTalkScript = 0;
         g_pFieldEntity[i].requestPushScript = 0;
-        g_pFieldEntity[i].SolidOff = 0;
-        g_pFieldEntity[i].TalkOff = 0;
-        g_pFieldEntity[i].DirLock = 0;
-        g_pFieldEntity[i].SolidRange = 30 * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
-        g_pFieldEntity[i].TalkRange = 80 * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
+        g_pFieldEntity[i].solidOff = 0;
+        g_pFieldEntity[i].talkOff = 0;
+        g_pFieldEntity[i].dirLock = 0;
+        g_pFieldEntity[i].solidRange = 30 * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
+        g_pFieldEntity[i].talkRange = 80 * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
         g_FieldModelAnimId[i] = ANIM_STAND;
         g_FieldModelAnimStatus[i] = ANIMSTATUS_DEFAULT_LOOP;
         g_FieldModelBaseAnimSpeed[i] = ANIM_SPEED_ONE;
         g_FieldModelDefaultAnimSpeed[i] = ANIM_SPEED_ONE;
         g_pFieldEntity[i].kawaiState = KAWAI_IDLE;
-        g_pFieldEntity[i].KawaiOp0 = 0;
+        g_pFieldEntity[i].kawaiOp0 = 0;
         g_pFieldEntity[i].kawaiParams = NULL;
         g_pFieldEntity[i].blinkOff = 0;
         g_pFieldEntity[i].blinkTimer = 0;
@@ -382,8 +382,8 @@ void FieldEnablePartyModels(void) {
                 if (g_EntityToModel[j] == i) {
                     g_EntityToModel[j] = NO_MODEL;
                     g_pFieldEntity[i].visible = 0;
-                    g_pFieldEntity[i].SolidOff = 1;
-                    g_pFieldEntity[i].TalkOff = 1;
+                    g_pFieldEntity[i].solidOff = 1;
+                    g_pFieldEntity[i].talkOff = 1;
                 }
             }
         }

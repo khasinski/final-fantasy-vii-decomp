@@ -254,22 +254,22 @@ s32 SysSelectRandomBit(u32 mask) {
     return bit;
 }
 
-u32 SysAddSubWithMaxMinBound(u32 val, u32 addend, u32 max, u32 isAdd) {
-    u32 orig = val;
+u32 SysAddSubWithMaxMinBound(u32 value, u32 addend, u32 max, u32 isAdd) {
+    u32 orig = value;
 
     if (isAdd) {
-        val += addend;
-        if (val < orig) {
-            val = max;
+        value += addend;
+        if (value < orig) {
+            value = max;
         }
-        if (max < val) {
-            val = max;
+        if (max < value) {
+            value = max;
         }
     } else {
-        val -= addend;
-        if (orig < val) {
-            val = 0;
+        value -= addend;
+        if (orig < value) {
+            value = 0;
         }
     }
-    return val;
+    return value;
 }

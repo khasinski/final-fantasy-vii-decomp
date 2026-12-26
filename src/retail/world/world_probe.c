@@ -17,9 +17,9 @@ WorldProbe* WorldProbeChunk(WorldChunk* chunk, WorldProbe (*probes)[NUM_PLACES],
     s32 isFree;
 
     waiting = NULL;
-    WmGetPosFromPcEntity(&player);
+    WorldGetPosFromPcEntity(&player);
     triangles = WorldPlayerGetTriangles();
-    model = WmGetModelIdFromActiveEntity();
+    model = WorldGetModelIdFromActiveEntity();
     i = 0;
     if (WorldGetEnterState() == ENTER_LEAVES && WorldIsPlayerOnChocobo()) {
         do {

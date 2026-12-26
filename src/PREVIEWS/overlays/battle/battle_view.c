@@ -35,7 +35,7 @@ void BattleLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up) {
     VECTOR x;
     VECTOR y;
     VECTOR z;
-    s32 val;
+    s32 element;
 
     d.vx = target->vx - eye->vx;
     d.vy = target->vy - eye->vy;
@@ -58,24 +58,24 @@ void BattleLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up) {
     gte_stlvnl(&d);
     VectorNormal(&d, &y);
 
-    val = x.vx;
-    m->m[0][0] = val;
-    val = x.vy;
-    m->m[0][1] = val;
-    val = x.vz;
-    m->m[0][2] = val;
-    val = y.vx;
-    m->m[1][0] = val;
-    val = y.vy;
-    m->m[1][1] = val;
-    val = y.vz;
-    m->m[1][2] = val;
-    val = z.vx;
-    m->m[2][0] = val;
-    val = z.vy;
-    m->m[2][1] = val;
-    val = z.vz;
-    m->m[2][2] = val;
+    element = x.vx;
+    m->m[0][0] = element;
+    element = x.vy;
+    m->m[0][1] = element;
+    element = x.vz;
+    m->m[0][2] = element;
+    element = y.vx;
+    m->m[1][0] = element;
+    element = y.vy;
+    m->m[1][1] = element;
+    element = y.vz;
+    m->m[1][2] = element;
+    element = z.vx;
+    m->m[2][0] = element;
+    element = z.vy;
+    m->m[2][1] = element;
+    element = z.vz;
+    m->m[2][2] = element;
 
     gte_SetRotMatrix(m);
     gte_ldv0(eye);
@@ -92,7 +92,7 @@ void BattleLookAtNoNegate(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up) 
     VECTOR x;
     VECTOR y;
     VECTOR z;
-    s32 val;
+    s32 element;
 
     d.vx = target->vx - eye->vx;
     d.vy = target->vy - eye->vy;
@@ -115,24 +115,24 @@ void BattleLookAtNoNegate(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up) 
     gte_stlvnl(&d);
     VectorNormal(&d, &y);
 
-    val = x.vx;
-    m->m[0][0] = val;
-    val = x.vy;
-    m->m[0][1] = val;
-    val = x.vz;
-    m->m[0][2] = val;
-    val = y.vx;
-    m->m[1][0] = val;
-    val = y.vy;
-    m->m[1][1] = val;
-    val = y.vz;
-    m->m[1][2] = val;
-    val = z.vx;
-    m->m[2][0] = val;
-    val = z.vy;
-    m->m[2][1] = val;
-    val = z.vz;
-    m->m[2][2] = val;
+    element = x.vx;
+    m->m[0][0] = element;
+    element = x.vy;
+    m->m[0][1] = element;
+    element = x.vz;
+    m->m[0][2] = element;
+    element = y.vx;
+    m->m[1][0] = element;
+    element = y.vy;
+    m->m[1][1] = element;
+    element = y.vz;
+    m->m[1][2] = element;
+    element = z.vx;
+    m->m[2][0] = element;
+    element = z.vy;
+    m->m[2][1] = element;
+    element = z.vz;
+    m->m[2][2] = element;
 
     gte_SetRotMatrix(m);
     gte_ldv0(eye);

@@ -12,7 +12,7 @@ static void BattleLoadEffectModel(void);
 u8 g_BattleEffectModelState;
 u8 g_BattleMenuLocked;
 s32 g_BattleShadowModel[] = {
-#include "battle/BattleShadowModel.inc"
+#include "battle/g_BattleShadowModel.inc"
 };
 s32 g_BattleCursorModel[34] = {
     32, -63569920, 0, -77660160, 65384, -77594755, 76, -77660029, 76, 0, 0, 4, 1048584, 24, 805371903, 30875, 55551,

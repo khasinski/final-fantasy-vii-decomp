@@ -14,9 +14,9 @@ extern MATRIX g_WorldLightColor;
     }                                                                                                                  \
     sky->first = sky->second = color
 
-void WmSetGteColourSettings(void) {
-    SetLightMatrix(WmGetWmId() == WORLD_MAP_UNDERWATER ? &g_WorldUnderwaterLight : &g_WorldLight);
-    if (WmGetWmId() == WORLD_MAP_UNDERWATER) {
+void WorldSetGteColourSettings(void) {
+    SetLightMatrix(WorldGetMapId() == WORLD_MAP_UNDERWATER ? &g_WorldUnderwaterLight : &g_WorldLight);
+    if (WorldGetMapId() == WORLD_MAP_UNDERWATER) {
         SetBackColor(32, 32, 48);
     } else {
         SetBackColor(64, 64, 64);
@@ -38,7 +38,7 @@ void WorldLightSelect(u32 index, s32 on) {
     }
 }
 
-void WmSetActivePointMeshCoords(u32 x, u32 z) {
+void WorldSetActivePointMeshCoords(u32 x, u32 z) {
     if (g_WorldActiveLight != NULL && x < CHUNK_COLUMNS && z < CHUNK_ROWS) {
         g_WorldActiveLight->position.vx &= CHUNK_SIZE - 1;
         g_WorldActiveLight->position.vz &= CHUNK_SIZE - 1;
@@ -47,7 +47,7 @@ void WmSetActivePointMeshCoords(u32 x, u32 z) {
     }
 }
 
-void WmSetActivePointCoordsInMesh(s32 x, s32 z) {
+void WorldSetActivePointCoordsInMesh(s32 x, s32 z) {
     if (g_WorldActiveLight != NULL) {
         g_WorldActiveLight->position.vx &= -CHUNK_SIZE;
         g_WorldActiveLight->position.vz &= -CHUNK_SIZE;
@@ -56,7 +56,7 @@ void WmSetActivePointCoordsInMesh(s32 x, s32 z) {
     }
 }
 
-void WmSetActivePointColour(s32 r, s32 g, s32 b) {
+void WorldSetActivePointColour(s32 r, s32 g, s32 b) {
     if (g_WorldActiveLight != NULL) {
         g_WorldActiveLight->color.r = r;
         g_WorldActiveLight->color.g = g;
@@ -93,7 +93,7 @@ void WorldLightSetSkyBottom(s32 r, s32 g, s32 b) {
 }
 
 // Colours the models and the sky near a light
-void WmUpdateLightingFromPoints(VECTOR* position) {
+void WorldUpdateLightingFromPoints(VECTOR* position) {
     MATRIX m;
     WorldLight* light;
     POLY_G4* sky;
@@ -108,12 +108,12 @@ void WmUpdateLightingFromPoints(VECTOR* position) {
 
     isLit = 0;
     isInside = 0;
-    buffer = WmGetCurrRenderBufferId();
+    buffer = WorldGetCurrRenderBufferId();
     sky = &g_WorldSky[buffer];
     for (i = 0; i < NUM_WORLD_LIGHTS; i++) {
         light = &g_WorldLights[i];
         if (light->color.cd) {
-            distance = WmGetDistanceBetweenPoints(position, &light->position) - (light->radius << 10);
+            distance = WorldGetDistanceBetweenPoints(position, &light->position) - (light->radius << 10);
             if (distance < 0) {
                 distance = 0;
                 isInside = 1;
@@ -137,15 +137,15 @@ void WmUpdateLightingFromPoints(VECTOR* position) {
     }
     if (!isLit) {
         SetColorMatrix(&g_WorldLightColor);
-        WmCreateSkyboxOverlayRenderBuffers();
+        WorldCreateSkyboxOverlayRenderBuffers();
     }
     SetDrawMode(&g_WorldSkyModes[buffer], 0, isLit ? !isInside : 0, 0, NULL);
 }
 
-s32 WmGetDistanceToActivePoint(VECTOR* position) {
-    return g_WorldActiveLight ? WmGetDistanceBetweenPoints(position, &g_WorldActiveLight->position) : 0;
+s32 WorldGetDistanceToActivePoint(VECTOR* position) {
+    return g_WorldActiveLight ? WorldGetDistanceBetweenPoints(position, &g_WorldActiveLight->position) : 0;
 }
 
 s16 WorldGetDirectionToLight(VECTOR* position) {
-    return g_WorldActiveLight == NULL ? 0 : WmGetRotBetweenPoints(position, &g_WorldActiveLight->position);
+    return g_WorldActiveLight == NULL ? 0 : WorldGetRotBetweenPoints(position, &g_WorldActiveLight->position);
 }

@@ -11,10 +11,10 @@ s32 g_BattleBarrierModel[63] = {
     16777215, 6974058, 6974058, 16, 2097176, 952156352, 12632256, 6974058, 6974058,
 };
 s32 g_BattleMBarrierModel[] = {
-#include "battle/BattleMBarrierModel.inc"
+#include "battle/g_BattleMBarrierModel.inc"
 };
 s32 g_BattleReflectModel[] = {
-#include "battle/BattleReflectModel.inc"
+#include "battle/g_BattleReflectModel.inc"
 };
 ModelRenderDesc g_BattleBarrierDesc = {0, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, 32, 0};
 s32 g_BattleBurstModel[51] = {

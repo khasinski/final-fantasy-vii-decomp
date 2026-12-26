@@ -51,7 +51,7 @@ ModelScreenPos g_BattleModelScreenPos[NUM_BATTLE_UNIT];
 void* g_BattlePrim;
 u16 g_BattleTargetMask;
 u8 s_StatusFrameSprites[] = {
-#include "battle/StatusFrameSprites.inc"
+#include "battle/s_StatusFrameSprites.inc"
 };
 u8 s_CommandFrameSprites1[172] = {
     16, 0, 0, 0, 0, 232, 0, 0, 0, 0, 0, 0, 8, 232, 52, 0, 0, 0, 0, 0, 16, 224, 0, 0, 48, 0, 0, 0, 24, 224, 52, 0, 48,
@@ -71,10 +71,10 @@ u8 s_CommandFrameSprites2[220] = {
     0, 8, 0, 0, 0, 0, 240, 0, 0, 40, 0, 0, 0, 24, 240, 88, 0, 40, 0, 0, 0,
 };
 u8 s_CommandFrameSprites3[] = {
-#include "battle/CommandFrameSprites3.inc"
+#include "battle/s_CommandFrameSprites3.inc"
 };
 u8 s_CommandFrameSprites4[] = {
-#include "battle/CommandFrameSprites4.inc"
+#include "battle/s_CommandFrameSprites4.inc"
 };
 u8 s_PromptFrameSprites[116] = {
     12, 0, 0, 0, 0, 232, 0, 0, 0, 0, 0, 0, 8, 232, 48, 0, 0, 0, 0, 0, 24, 224, 48, 0, 16, 0, 0, 0, 16, 224, 0, 0, 16,
@@ -83,13 +83,13 @@ u8 s_PromptFrameSprites[116] = {
     224, 40, 0, 0, 0, 0, 0, 16, 232, 40, 0, 16, 0, 0, 0,
 };
 u8 s_HelpFrameSprites[] = {
-#include "battle/HelpFrameSprites.inc"
+#include "battle/s_HelpFrameSprites.inc"
 };
 u8 s_ItemFrameSprites[] = {
-#include "battle/ItemFrameSprites.inc"
+#include "battle/s_ItemFrameSprites.inc"
 };
 u8 s_MagicFrameSprites[] = {
-#include "battle/MagicFrameSprites.inc"
+#include "battle/s_MagicFrameSprites.inc"
 };
 u8 s_ActionNameFrameSprites[228] = {
     20, 0, 0, 0, 0, 232, 0, 0, 0, 0, 0, 0, 8, 232, 120, 0, 0, 0, 0, 0, 16, 224, 0, 0, 24, 0, 0, 0, 24, 224, 120, 0,
@@ -120,7 +120,7 @@ u8 s_LimitFrameSprites2[236] = {
     104, 0, 32, 0, 0, 0,
 };
 u8 s_LimitFrameSprites3[] = {
-#include "battle/LimitFrameSprites3.inc"
+#include "battle/s_LimitFrameSprites3.inc"
 };
 u8 s_TargetCountFrameSprites1[220] = {
     20, 0, 0, 0, 0, 232, 0, 0, 0, 0, 2, 0, 0, 240, 0, 0, 8, 0, 8, 0, 16, 0, 2, 0, 0, 224, 8, 0, 0, 0, 16, 0, 8, 0, 2,
@@ -142,7 +142,7 @@ u8 s_TargetCountFrameSprites2[244] = {
     0, 2, 0, 16, 232, 88, 0, 48, 0, 16, 0, 8, 0, 0, 0,
 };
 u8 s_TargetStatusFrameSprites[] = {
-#include "battle/TargetStatusFrameSprites.inc"
+#include "battle/s_TargetStatusFrameSprites.inc"
 };
 s16 g_BattleLimitMessageActive = 0;
 s16 g_BattleLimitMessageCharId = 0;

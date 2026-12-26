@@ -269,14 +269,18 @@ def link(obj, entry, output_path=None, *, check_rodata=False):
         return text.data()
 
 
+def demo_asset_modules(sources):
+    """Modules whose sources take initializers of the demo. A source of retail may include one of the demo."""
+    shared = {"battle", "itemmenu", "namemenu", "savemenu"}
+    return shared & {
+        module_for(Path(src)) for src in sources if src.startswith(("src/PREVIEWS/", "src/retail/"))
+    }
+
+
 def prepare_demo_assets(sources, version):
     """Provide initializers included by shared C sources without running a demo split."""
-    shared = {"battle", "itemmenu", "namemenu", "savemenu"}
-    needed = {
-        module_for(Path(src)) for src in sources if src.startswith("src/PREVIEWS/")
-    }
     listing = Path("configs/PREVIEWS/assets.txt").read_text().splitlines()
-    for module in sorted(shared & needed):
+    for module in sorted(demo_asset_modules(sources)):
         rows = [line.split() for line in listing if line.startswith(module + " ")]
         if all(
             (Path("assets/PREVIEWS") / module / (row[4] + ".inc")).exists()

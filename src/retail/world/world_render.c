@@ -23,14 +23,14 @@ typedef struct {
 #define SCREEN_CENTER_X 160
 
 extern u8 g_WorldKawaiParam0; // only written
-extern OT_TYPE* g_WorldKawaiOt;
+extern OT_TYPE* g_KawaiOt;
 
-void WmSetRenderBuffers(void);
+void WorldSetRenderBuffers(void);
 
 extern WorldTextureAnimations g_WorldTextureAnimations; // the frames follow in the same file
 extern DR_MODE g_WorldDrawModes[2];
 
-POLY_G4* WmGetSkyboxOverlayCurrRenderBuffer(void);
+POLY_G4* WorldGetSkyboxOverlayCurrRenderBuffer(void);
 DR_MODE* WorldGetSkyDrawMode(void);
 
 void WorldPrimitivesInit(void) {
@@ -45,28 +45,28 @@ void WorldPrimitivesInit(void) {
         }
         SetDrawMode(&g_WorldDrawModes[i], 0, 1, 0, NULL);
     }
-    WmCreateSkyboxOverlayRenderBuffers();
+    WorldCreateSkyboxOverlayRenderBuffers();
 }
 
-void WmPrepareForRender(void) {
+void WorldPrepareForRender(void) {
     s32 x;
     s32 y;
 
-    WmSetRenderBuffers();
+    WorldSetRenderBuffers();
     SetGeomScreen(g_WorldScreenDistance);
     if (g_WorldShaking) {
-        x = (WmRandom() >> 6) + SCREEN_CENTER_X - 2;
-        y = (WmRandom() >> 6) - 2;
+        x = (WorldRandom() >> 6) + SCREEN_CENTER_X - 2;
+        y = (WorldRandom() >> 6) - 2;
         SetGeomOffset(x, y + g_WorldScreenShift);
     } else {
         SetGeomOffset(SCREEN_CENTER_X, g_WorldScreenShift);
     }
     g_WorldKawaiParam0 = 12;
-    g_WorldKawaiOt = g_WorldOt;
+    g_KawaiOt = g_WorldOt;
     ClearOTagR(g_WorldOt, WORLD_OT_SIZE);
 }
 
-void WmRenderAll(s16 frames) {
+void WorldRenderAll(s16 frames) {
     s32 far = WORLD_OT_FAR;
     u32 i;
     WorldImage* image;
@@ -74,9 +74,9 @@ void WmRenderAll(s16 frames) {
     u32* base;
     WorldTextureAnimation* animation;
 
-    addPrim(&g_WorldOt[far], &g_WorldDrawModes[WmGetCurrRenderBufferId()]);
+    addPrim(&g_WorldOt[far], &g_WorldDrawModes[WorldGetCurrRenderBufferId()]);
     if (g_WorldSkyVisible) {
-        addPrim(&g_WorldOt[far], WmGetSkyboxOverlayCurrRenderBuffer());
+        addPrim(&g_WorldOt[far], WorldGetSkyboxOverlayCurrRenderBuffer());
         addPrim(&g_WorldOt[far], WorldGetSkyDrawMode());
     }
     VSync(1);
@@ -97,7 +97,7 @@ void WmRenderAll(s16 frames) {
     DrawOTag(&g_WorldOt[far]);
 }
 
-void WmSetShaking(s32 on) { g_WorldShaking = on; }
+void WorldSetShaking(s32 on) { g_WorldShaking = on; }
 
 // NULL while the sky is hidden
 OT_TYPE* WorldGetSkyOt(void) {

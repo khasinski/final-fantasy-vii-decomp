@@ -9,26 +9,26 @@
 // target, then three more grow out of it.
 
 typedef struct {
-    s16 StartFrame; // growing ice: extra frames to hold at full size
-    s16 AnimationFrame;
-    s16 TargetIndex;
+    s16 startFrame; // growing ice: extra frames to hold at full size
+    s16 frame;
+    s16 target;
     s16 pad0;
-    SVECTOR Rot;
-    SVECTOR Pos;
+    SVECTOR rot;
+    SVECTOR pos;
     char pad1[8];
 } BrizaraData;
 
 extern BrizaraData g_BattleEffectSlots[];
 
-extern u8 brizara_prim_buffer[2][MAGIC_PAGE_SIZE];
-extern void* brizara_buffer_ptr;
+extern u8 g_BrizaraPrimBuffer[2][MAGIC_PAGE_SIZE];
+extern void* g_BrizaraBufferPtr;
 
 // 4bpp TIM + four 16-colour CLUTs, uploaded on setup
-u_long brizara_texture[] = {
-#include "magic_brizara/brizara_texture.inc"
+u_long g_BrizaraTexture[] = {
+#include "magic_brizara/g_BrizaraTexture.inc"
 };
-ModelRenderDesc brizara_spinning_ice_desc = {&brizara_texture[8232], MODEL_SEMI_TRANS, 0, 128, 32, 0};
-ModelRenderDesc brizara_growing_ice_desc = {&brizara_texture[8232], MODEL_SEMI_TRANS, 0, 128, 32, 0};
+ModelRenderDesc g_BrizaraSpinningIceDesc = {&g_BrizaraTexture[8232], MODEL_SEMI_TRANS, 0, 128, 32, 0};
+ModelRenderDesc g_BrizaraGrowingIceDesc = {&g_BrizaraTexture[8232], MODEL_SEMI_TRANS, 0, 128, 32, 0};
 
 static void BrizaraRenderSpinningIce(void) {
     MATRIX* matrix;
@@ -39,33 +39,33 @@ static void BrizaraRenderSpinningIce(void) {
     matrix = (MATRIX*)getScratchAddr(4);
     scale = (VECTOR*)getScratchAddr(0);
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    scale->vx = scale->vy = scale->vz = (-(effect->AnimationFrame * 0xC00) / 15) + 0xC00;
-    frame = effect->AnimationFrame;
+    scale->vx = scale->vy = scale->vz = (-(effect->frame * 0xC00) / 15) + 0xC00;
+    frame = effect->frame;
     if (frame < 5) {
-        brizara_spinning_ice_desc.color = (frame << 7) / 5;
+        g_BrizaraSpinningIceDesc.color = (frame << 7) / 5;
     } else {
         frame -= 5;
         if (frame < 10) {
-            brizara_spinning_ice_desc.color = 0x80;
+            g_BrizaraSpinningIceDesc.color = 0x80;
         } else {
-            effect->StartFrame = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
-    RotMatrixYXZ(&effect->Rot, matrix);
+    RotMatrixYXZ(&effect->rot, matrix);
     ScaleMatrix(matrix, scale);
-    matrix->t[0] = effect->Pos.vx;
-    matrix->t[1] = effect->Pos.vy;
-    matrix->t[2] = effect->Pos.vz;
+    matrix->t[0] = effect->pos.vx;
+    matrix->t[1] = effect->pos.vy;
+    matrix->t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, matrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    brizara_buffer_ptr = BattleModelAddPrims(&brizara_spinning_ice_desc, g_cDb->ot, 12, brizara_buffer_ptr);
+    g_BrizaraBufferPtr = BattleModelAddPrims(&g_BrizaraSpinningIceDesc, g_cDb->ot, 12, g_BrizaraBufferPtr);
     if (g_BattlePaused == 0) {
-        effect->AnimationFrame++;
-        effect->Rot.vx += 0x100;
-        effect->Rot.vy += 0x80;
-        effect->Rot.vz += 0x40;
+        effect->frame++;
+        effect->rot.vx += 0x100;
+        effect->rot.vy += 0x80;
+        effect->rot.vz += 0x40;
     }
 }
 
@@ -81,39 +81,39 @@ static void BrizaraRenderGrowingIce(void) {
     matrix = (MATRIX*)getScratchAddr(4);
     scale = (VECTOR*)getScratchAddr(0);
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    frame = effect->AnimationFrame;
+    frame = effect->frame;
     if (frame < 5) {
-        brizara_growing_ice_desc.color = 0x80;
+        g_BrizaraGrowingIceDesc.color = 0x80;
         scale->vx = scale->vy = scale->vz = (frame << 11) / 5;
     } else {
-        hold = effect->StartFrame;
+        hold = effect->startFrame;
         frame -= 5;
         if (frame < (hold + 5)) {
-            brizara_growing_ice_desc.color = 0x80;
+            g_BrizaraGrowingIceDesc.color = 0x80;
             scale->vx = scale->vy = scale->vz = 0x800;
         } else {
             holdFrame = frame - 5;
             fadeFrame = holdFrame - hold;
             if (fadeFrame < 5) {
                 scale->vx = scale->vy = scale->vz = 0x800;
-                brizara_growing_ice_desc.color = (-(fadeFrame << 7) / 5) + 0x80;
+                g_BrizaraGrowingIceDesc.color = (-(fadeFrame << 7) / 5) + 0x80;
             } else {
-                effect->StartFrame = EFFECT_DONE;
+                effect->startFrame = EFFECT_DONE;
                 return;
             }
         }
     }
-    RotMatrixYXZ(&effect->Rot, matrix);
+    RotMatrixYXZ(&effect->rot, matrix);
     ScaleMatrix(matrix, scale);
-    matrix->t[0] = effect->Pos.vx;
-    matrix->t[1] = effect->Pos.vy;
-    matrix->t[2] = effect->Pos.vz;
+    matrix->t[0] = effect->pos.vx;
+    matrix->t[1] = effect->pos.vy;
+    matrix->t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, matrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    brizara_buffer_ptr = BattleModelAddPrims(&brizara_growing_ice_desc, g_cDb->ot, 12, brizara_buffer_ptr);
+    g_BrizaraBufferPtr = BattleModelAddPrims(&g_BrizaraGrowingIceDesc, g_cDb->ot, 12, g_BrizaraBufferPtr);
     if (g_BattlePaused == 0) {
-        effect->AnimationFrame++;
+        effect->frame++;
     }
 }
 
@@ -123,47 +123,47 @@ static void BrizaraSpawnIce(void) {
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     if (g_BattlePaused == 0) {
-        if (effect->AnimationFrame == 0) {
+        if (effect->frame == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(BrizaraRenderSpinningIce)];
-            child->Pos = effect->Pos;
-            child->Rot.vx = child->Rot.vy = child->Rot.vz = 0;
+            child->pos = effect->pos;
+            child->rot.vx = child->rot.vy = child->rot.vz = 0;
             child = &g_BattleEffectSlots[BattleEffectRegister(BrizaraRenderSpinningIce)];
-            child->Pos = effect->Pos;
-            child->Rot.vx = child->Rot.vy = 0x200;
-            child->Rot.vz = -0x200;
+            child->pos = effect->pos;
+            child->rot.vx = child->rot.vy = 0x200;
+            child->rot.vz = -0x200;
             child = &g_BattleEffectSlots[BattleEffectRegister(BrizaraRenderSpinningIce)];
-            child->Pos = effect->Pos;
-            child->Rot.vy = -0x200;
-            child->Rot.vx = -0x200;
-            child->Rot.vz = 0x200;
+            child->pos = effect->pos;
+            child->rot.vy = -0x200;
+            child->rot.vx = -0x200;
+            child->rot.vz = 0x200;
         }
-        if (effect->AnimationFrame == 15) {
+        if (effect->frame == 15) {
             child = &g_BattleEffectSlots[BattleEffectRegister(BrizaraRenderGrowingIce)];
-            child->StartFrame = 4;
-            child->Pos = effect->Pos;
-            child->Rot.vx = child->Rot.vy = child->Rot.vz = 0;
+            child->startFrame = 4;
+            child->pos = effect->pos;
+            child->rot.vx = child->rot.vy = child->rot.vz = 0;
         }
-        if (effect->AnimationFrame == 17) {
+        if (effect->frame == 17) {
             child = &g_BattleEffectSlots[BattleEffectRegister(BrizaraRenderGrowingIce)];
-            child->StartFrame = 2;
-            child->Pos = effect->Pos;
-            child->Rot.vx = child->Rot.vy = 0x200;
-            child->Rot.vz = -0x200;
+            child->startFrame = 2;
+            child->pos = effect->pos;
+            child->rot.vx = child->rot.vy = 0x200;
+            child->rot.vz = -0x200;
         }
-        if (effect->AnimationFrame == 19) {
+        if (effect->frame == 19) {
             child = &g_BattleEffectSlots[BattleEffectRegister(BrizaraRenderGrowingIce)];
-            child->StartFrame = 0;
-            child->Pos = effect->Pos;
-            child->Rot.vx = child->Rot.vy = -0x200;
-            child->Rot.vz = 0x200;
+            child->startFrame = 0;
+            child->pos = effect->pos;
+            child->rot.vx = child->rot.vy = -0x200;
+            child->rot.vz = 0x200;
         }
-        if (effect->AnimationFrame == 25) {
-            BattleQueueTargetImpact(effect->TargetIndex);
-            if (effect->AnimationFrame == 25) {
-                effect->StartFrame = EFFECT_DONE;
+        if (effect->frame == 25) {
+            BattleQueueTargetImpact(effect->target);
+            if (effect->frame == 25) {
+                effect->startFrame = EFFECT_DONE;
             }
         }
-        effect->AnimationFrame++;
+        effect->frame++;
     }
 }
 
@@ -171,23 +171,23 @@ static void BrizaraAttachToTarget(s32 target, s32 callbackArg) {
     BrizaraData* effect;
 
     effect = &g_BattleEffectSlots[BattleEffectRegister(BrizaraSpawnIce)];
-    effect->TargetIndex = target;
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->Pos);
+    effect->target = target;
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
 }
 
 static void BrizaraDoubleBufferFlip(void) {
     BrizaraData* effect;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    brizara_buffer_ptr = brizara_prim_buffer[effect->AnimationFrame];
-    effect->AnimationFrame ^= 1;
+    g_BrizaraBufferPtr = g_BrizaraPrimBuffer[effect->frame];
+    effect->frame ^= 1;
     if (g_BattleEffectCount < 2) {
-        effect->StartFrame = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 }
 
 void MAGIC_Brizara(s32 targetMask, s32 callbackArg) {
-    BattleSetLoadTimToVram(brizara_texture, 0, 0, 0);
+    BattleSetLoadTimToVram(g_BrizaraTexture, 0, 0, 0);
     BattleEffectRegister(BrizaraDoubleBufferFlip);
     MagicAnimationRegister(targetMask, callbackArg, 0, BrizaraAttachToTarget);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_BattleCurrentTargetMask), SFX_BLIZZARA);

@@ -4,8 +4,8 @@
 They come from the disc and are not part of this repository. configs/<version>/assets.txt lists them,
 one `<module> <address> <type> <count> <name>` per line, and the C file that owns one says
 
-    u_long fire_texture[] = {
-    #include "magic_fire/fire_texture.inc"
+    u_long g_FireTexture[] = {
+    #include "magic_fire/g_FireTexture.inc"
     };
 
 For retail there is one list, configs/retail/assets.txt, with rows for all releases:

@@ -34,7 +34,7 @@ typedef struct {
     "ハはヒひフふヘへホほカかキきクくケけコこサさシしスすセせソそタたチちツつテてトとウうアあイいエえオお" \
     "ナなニにヌぬネねノのマまミみムむメめモもラらリりルるレれロろヤやユゆヨよワわンんヲをッっャゃュゅョょ"
 
-/* The kanji pages up to 0xFC are in the order of shiftJis_table in savemenu.c. */
+/* The kanji pages up to 0xFC are in the order of g_ShiftJisTable in savemenu.c. */
 static const Range previews[] = {
     {0x00, 0, VOICED "０１２３４５６７８９、。　" KANA
               "ァぁィぃゥぅェぇォぉ！？『』．＋ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ・＊ー～…％／：＆【】♥→αβ「」（）－＝"},

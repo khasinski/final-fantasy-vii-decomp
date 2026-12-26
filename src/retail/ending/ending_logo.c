@@ -81,7 +81,7 @@ static TILE g_LogoTile[2] = {{0}, {0}};
         res = (s32)CdSearchFile(&file, name);                                                                          \
         if (res <= 0) {                                                                                                \
             if (res >= -1) {                                                                                           \
-                printf(read_error);                                                                                    \
+                printf(s_EndingReadError);                                                                             \
                 return;                                                                                                \
             }                                                                                                          \
         }                                                                                                              \
@@ -92,7 +92,7 @@ static TILE g_LogoTile[2] = {{0}, {0}};
         } while (res > 0);                                                                                             \
     } while (res != 0)
 
-static const char read_error[] = "scea file read error\n";
+static const char s_EndingReadError[] = "scea file read error\n";
 
 // Shows the logo of the publisher when the game starts. The European releases show a warning before it.
 void ENDING_SceaLoop(void) {

@@ -23,11 +23,11 @@ extern u8 g_WorldChunkData[NUM_CHUNKS][CHUNK_BYTES];
 extern WorldChunk g_WorldChunkPool[NUM_CHUNKS];
 
 WorldBlock* WorldAllocBlock(void);
-void WmMapLoadFinishedCallback(void);
-void WmStartLoadingMapFileBlock(WorldBlock* node);
+void WorldMapLoadFinishedCallback(void);
+void WorldStartLoadingMapFileBlock(WorldBlock* node);
 void WorldRequestChunksOfBlock(WorldBlock* block);
 
-void WmInitLoadMapFileStruct(void) {
+void WorldInitLoadMapFileStruct(void) {
     s16 i;
 
     g_WorldBlockData = WORLD_BLOCK_DATA;
@@ -51,7 +51,7 @@ void WmInitLoadMapFileStruct(void) {
     g_WorldProgress = 0;
 }
 
-s16 WmGetBlockIdByXZForPlanet(s16 x, s16 z) {
+s16 WorldGetBlockIdByXZForPlanet(s16 x, s16 z) {
     s16 column;
     s16 row;
 
@@ -74,7 +74,7 @@ s16 WmGetBlockIdByXZForPlanet(s16 x, s16 z) {
 
 // Asks for the blocks around a position which are neither loaded nor waiting. The division rounds towards 0,
 // so the blocks beyond the west and north edges are left out
-void WmQueueBlocksAroundPos(VECTOR* position) {
+void WorldQueueBlocksAroundPos(VECTOR* position) {
     s32 x0;
     s32 z0;
     s32 x1;
@@ -96,12 +96,12 @@ void WmQueueBlocksAroundPos(VECTOR* position) {
         for (x = x0; x <= x1; x++) {
             request = g_WorldFreeBlockRequests;
             if (request == NULL) {
-                WmDebugError(10);
+                WorldDebugError(10);
             }
             g_WorldFreeBlockRequests = request->next;
             request->next = requests;
             requests = request;
-            request->id = WmGetBlockIdByXZForPlanet(x, z);
+            request->id = WorldGetBlockIdByXZForPlanet(x, z);
         }
     }
     block = g_WorldLoadedBlocks;
@@ -159,13 +159,13 @@ void WmQueueBlocksAroundPos(VECTOR* position) {
     }
     request = requests;
     while (request != NULL) {
-        request = WmAssignRegionToNode(request);
+        request = WorldAssignRegionToNode(request);
     }
 }
 
 // Finds a place for the block and puts the request into the queue, or drops it when there is none.
 // Returns the next request of the list
-WorldBlock* WmAssignRegionToNode(WorldBlock* request) {
+WorldBlock* WorldAssignRegionToNode(WorldBlock* request) {
     WorldBlock* block; // then the next request: they share a register
     s16 index;
 
@@ -226,7 +226,7 @@ void WorldLoadRequestedBlock(WorldBlock* request, WorldBlock* previous) {
     } else {
         g_WorldWaitingBlockRequests = request->next;
     }
-    WmStartLoadingMapFileBlock(request);
+    WorldStartLoadingMapFileBlock(request);
 
     head = g_WorldFreeBlockRequests;
     g_WorldFreeBlockRequests = request;
@@ -235,7 +235,7 @@ void WorldLoadRequestedBlock(WorldBlock* request, WorldBlock* previous) {
 
 // The distance is not the real one: the number of the block is divided by 4 instead of BLOCK_COLUMNS,
 // and its column and row are compared with those of a chunk
-void WmLoadClosestMapFileBlock(s16 chunkX, s16 chunkZ) {
+void WorldLoadClosestMapFileBlock(s16 chunkX, s16 chunkZ) {
     WorldBlock* node;
     WorldBlock* prev;
     WorldBlock* best;
@@ -251,7 +251,7 @@ void WmLoadClosestMapFileBlock(s16 chunkX, s16 chunkZ) {
     if (g_WorldBlockTimer != 0 || g_WorldWaitingBlockRequests == NULL) {
         return;
     }
-    if (WmAddMutexPriority(LOADS_MAP) == 0) {
+    if (WorldAddMutexPriority(LOADS_MAP) == 0) {
         return;
     }
     bestPrevious = NULL;
@@ -287,19 +287,19 @@ void WmLoadClosestMapFileBlock(s16 chunkX, s16 chunkZ) {
         node = node->next;
     }
     if (best == NULL) {
-        WmDebugError(34);
+        WorldDebugError(34);
     }
     WorldLoadRequestedBlock(best, bestPrevious);
 }
 
-void WmStartLoadingMapFileBlock(WorldBlock* node) {
+void WorldStartLoadingMapFileBlock(WorldBlock* node) {
     s32 map;
     s32 block;
     s32 column;
     s32 originalRow;
     s32 value;
 
-    map = WmGetWmId();
+    map = WorldGetMapId();
     if (map == WORLD_MAP_OVERWORLD) {
         value = g_WorldProgress;
         // The blocks which change with the story are at the end of the file
@@ -352,7 +352,7 @@ void WmStartLoadingMapFileBlock(WorldBlock* node) {
         block = block * 2 + column;
     }
     SystemLoadFileBySector(g_WorldMapFiles[map * 2 + FILE_SECTOR] + block * BLOCK_SECTORS, BLOCK_BYTES,
-                           (u_long*)(node->index * BLOCK_BYTES + g_WorldBlockData), WmMapLoadFinishedCallback);
+                           (u_long*)(node->index * BLOCK_BYTES + g_WorldBlockData), WorldMapLoadFinishedCallback);
     SystemCdromReadChain();
     g_WorldBlockTimer = g_WorldFrameSteps * BLOCK_PAUSE;
     g_WorldLoadingBlock = node->index;
@@ -379,7 +379,7 @@ void UpdateRegionLoad(void) {
             node = node->next;
         }
         if (node == NULL) {
-            WmDebugError(11);
+            WorldDebugError(11);
         }
         if (prev != NULL) {
             prev->next = node->next;
@@ -399,14 +399,14 @@ void UpdateRegionLoad(void) {
     g_WorldBlockTimer -= tick;
 }
 
-void WmMapLoadFinishedCallback(void) {
+void WorldMapLoadFinishedCallback(void) {
     if (g_WorldLoadingBlock >= 0) {
         g_WorldBlockTimer = (g_WorldFrameSteps * BLOCK_PAUSE) - 1;
-        WmRemoveMutexPriority(LOADS_MAP);
+        WorldRemoveMutexPriority(LOADS_MAP);
     }
 }
 
-s16 WmGetNumberOfMapToLoad(void) {
+s16 WorldGetNumberOfMapToLoad(void) {
     WorldBlock* p;
     s32 count;
 
@@ -434,7 +434,7 @@ void InitChunkNodePool(void) {
     g_WorldChunksFilled = 0;
 }
 
-WorldBlock* WmGetElementWithBlockIdAndSetItFirst(s16 id) {
+WorldBlock* WorldGetElementWithBlockIdAndSetItFirst(s16 id) {
     WorldBlock* node;
     WorldBlock* prev;
     WorldBlock* head;
@@ -492,7 +492,7 @@ void WorldRequestChunk(WorldChunk* chunk) {
         }
     }
     if (g_WorldFreeChunkRequests == NULL) {
-        WmDebugError(22);
+        WorldDebugError(22);
     }
     node = g_WorldFreeChunkRequests;
     next = node->next;
@@ -515,7 +515,7 @@ void WorldRequestChunksOfBlock(WorldBlock* block) {
 }
 
 // The end is one byte too early: when the last item is a literal, it is lost
-void WmLzsDecompress(u32* source, u8* target) {
+void WorldLzsDecompress(u32* source, u8* target) {
     u8* in;
     s32 count;
     s32 flags;
@@ -574,14 +574,14 @@ typedef struct {
     WorldTriangle triangles[1];
 } WorldChunkHeader;
 
-void WmLoadChunkGeometry(WorldChunk* chunk, WorldBlock* node) {
+void WorldLoadChunkGeometry(WorldChunk* chunk, WorldBlock* node) {
     u32* file;
     WorldChunkHeader* header;
     s16 count;
 
     file = (u32*)((node - g_WorldBlocks) * BLOCK_BYTES + g_WorldBlockData);
     header = (WorldChunkHeader*)g_WorldChunkData[chunk - g_WorldChunkPool];
-    WmLzsDecompress(SECTION(file, file[((chunk->z & 3) * 4) | (chunk->x & 3)]), (u8*)header);
+    WorldLzsDecompress(SECTION(file, file[((chunk->z & 3) * 4) | (chunk->x & 3)]), (u8*)header);
     chunk->triangles = header->triangles;
     count = header->numTriangles;
     chunk->numTriangles = count;
@@ -606,7 +606,7 @@ void WorldChunksFill(void) {
     if (cursor != NULL) {
         do {
             if (cursor->chunk == NULL) {
-                WmDebugError(12);
+                WorldDebugError(12);
             }
             pending = cursor;
             region = g_WorldLoadedBlocks;
@@ -620,7 +620,7 @@ void WorldChunksFill(void) {
                 }
                 if (region != NULL) {
                     prev = NULL;
-                    WmLoadChunkGeometry(pending->chunk, region);
+                    WorldLoadChunkGeometry(pending->chunk, region);
                     chunk = g_WorldWaitingChunks;
                     while (chunk != NULL) {
                         if (chunk == pending->chunk) {
@@ -630,7 +630,7 @@ void WorldChunksFill(void) {
                         chunk = chunk->next;
                     }
                     if (chunk == NULL) {
-                        WmDebugError(23);
+                        WorldDebugError(23);
                     }
                     if (prev != NULL) {
                         prev->next = chunk->next;

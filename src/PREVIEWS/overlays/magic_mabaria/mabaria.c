@@ -7,7 +7,7 @@
 
 // MBarrier (マバリア / MBarrier).
 
-// Scale before mabaria_base_scale is applied: 0.25, growing to just under 4.0.
+// Scale before g_MabariaBaseScale is applied: 0.25, growing to just under 4.0.
 #define GROWTH_TOTAL 0x3BFF
 #define SCALE_BASE 0x400
 
@@ -18,27 +18,27 @@
 #define FADE_PER_FRAME 0x200
 
 typedef struct {
-    s16 StartFrame;
-    s16 AnimationFrame;
-    SVECTOR Pos;
-    SVECTOR Rot;
-    s16 TargetIndex;
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR rot;
+    s16 target;
     char pad[0xA];
 } MabariaData;
 
-extern s32 mabaria_base_scale;
-extern s32 mabaria_base_fade;
+extern s32 g_MabariaBaseScale;
+extern s32 g_MabariaBaseFade;
 extern MabariaData g_BattleEffectSlots[];
 
-extern u8 mabaria_prim_buffer[2][MAGIC_PAGE_SIZE];
-extern void* mabaria_buffer_ptr;
+extern u8 g_MabariaPrimBuffer[2][MAGIC_PAGE_SIZE];
+extern void* g_MabariaBufferPtr;
 
 static void MabariaMainSetup(s32 targetMask, s32 callbackArg);
 
-u8 mabaria_model[] = {
-#include "magic_mabaria/mabaria_model.inc"
+u8 g_MabariaModel[] = {
+#include "magic_mabaria/g_MabariaModel.inc"
 };
-ModelRenderDesc mabaria_model_desc = {mabaria_model, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 32, 0};
+ModelRenderDesc g_MabariaModelDesc = {g_MabariaModel, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 32, 0};
 
 void MAGIC_MBarrier(s32 targetMask, s32 callbackArg) { MabariaMainSetup(targetMask, callbackArg); }
 
@@ -50,29 +50,29 @@ static void MabariaRenderShell(void) {
     VECTOR scale;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    growth = effect->AnimationFrame * GROWTH_TOTAL / MABARIA_LIFETIME;
-    scale.vx = scale.vy = scale.vz = ((growth + SCALE_BASE) * mabaria_base_scale) >> 12;
-    if (effect->AnimationFrame < FADE_START_FRAME) {
+    growth = effect->frame * GROWTH_TOTAL / MABARIA_LIFETIME;
+    scale.vx = scale.vy = scale.vz = ((growth + SCALE_BASE) * g_MabariaBaseScale) >> 12;
+    if (effect->frame < FADE_START_FRAME) {
         fade = 0;
     } else {
-        fade = (effect->AnimationFrame - FADE_START_FRAME) * FADE_PER_FRAME;
+        fade = (effect->frame - FADE_START_FRAME) * FADE_PER_FRAME;
     }
-    fade += ((4096 - fade) * mabaria_base_fade) >> 12;
-    RotMatrixYXZ(&effect->Rot, &matrix);
-    matrix.t[0] = effect->Pos.vx;
-    matrix.t[1] = effect->Pos.vy;
-    matrix.t[2] = effect->Pos.vz;
+    fade += ((4096 - fade) * g_MabariaBaseFade) >> 12;
+    RotMatrixYXZ(&effect->rot, &matrix);
+    matrix.t[0] = effect->pos.vx;
+    matrix.t[1] = effect->pos.vy;
+    matrix.t[2] = effect->pos.vz;
     ScaleMatrix(&matrix, &scale);
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
-    mabaria_model_desc.color = fade;
-    mabaria_buffer_ptr = BattleModelAddPrims(&mabaria_model_desc, g_cDb->ot, 12, mabaria_buffer_ptr);
+    g_MabariaModelDesc.color = fade;
+    g_MabariaBufferPtr = BattleModelAddPrims(&g_MabariaModelDesc, g_cDb->ot, 12, g_MabariaBufferPtr);
     if (g_BattlePaused == 0) {
-        effect->AnimationFrame++;
-        if (effect->AnimationFrame >= MABARIA_LIFETIME) {
-            effect->StartFrame = EFFECT_DONE;
+        effect->frame++;
+        if (effect->frame >= MABARIA_LIFETIME) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -86,57 +86,57 @@ static void MabariaAnimationUpdate(void) {
         return;
     }
 
-    if (effect->AnimationFrame == 0) {
+    if (effect->frame == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MabariaRenderShell)];
-        child->Pos = effect->Pos;
-        child->Rot = effect->Rot;
+        child->pos = effect->pos;
+        child->rot = effect->rot;
     }
 
-    if (effect->AnimationFrame == 4) {
+    if (effect->frame == 4) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MabariaRenderShell)];
-        child->Pos = effect->Pos;
-        child->Rot = effect->Rot;
+        child->pos = effect->pos;
+        child->rot = effect->rot;
     }
 
-    if (effect->AnimationFrame == 8) {
+    if (effect->frame == 8) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MabariaRenderShell)];
-        child->Pos = effect->Pos;
-        child->Rot = effect->Rot;
+        child->pos = effect->pos;
+        child->rot = effect->rot;
     }
 
-    if (effect->AnimationFrame == 16) {
-        BattleQueueTargetImpact(effect->TargetIndex);
-        effect->StartFrame = EFFECT_DONE;
+    if (effect->frame == 16) {
+        BattleQueueTargetImpact(effect->target);
+        effect->startFrame = EFFECT_DONE;
     }
 
-    effect->AnimationFrame++;
+    effect->frame++;
 }
 
 static void MabariaAttachToTarget(s32 target, s32 callbackArg) {
     MabariaData* effect;
 
     effect = &g_BattleEffectSlots[BattleEffectRegister(MabariaAnimationUpdate)];
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->Pos);
-    effect->Pos.vx -= (rsin(g_BattleModels[target].rootRot.vy) * g_BattleModels[target].collisionRadius) >> 12;
-    effect->Pos.vz -= (rcos(g_BattleModels[target].rootRot.vy) * g_BattleModels[target].collisionRadius) >> 12;
-    effect->Rot = g_BattleModels[target].rootRot;
-    effect->TargetIndex = target;
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+    effect->pos.vx -= (rsin(g_BattleModels[target].rootRot.vy) * g_BattleModels[target].collisionRadius) >> 12;
+    effect->pos.vz -= (rcos(g_BattleModels[target].rootRot.vy) * g_BattleModels[target].collisionRadius) >> 12;
+    effect->rot = g_BattleModels[target].rootRot;
+    effect->target = target;
 }
 
 static void MabariaDoubleBufferFlip(void) {
     MabariaData* effect;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    mabaria_buffer_ptr = mabaria_prim_buffer[effect->AnimationFrame];
-    effect->AnimationFrame ^= 1;
+    g_MabariaBufferPtr = g_MabariaPrimBuffer[effect->frame];
+    effect->frame ^= 1;
     if (g_BattleEffectCount < 2) {
-        effect->StartFrame = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 }
 
 static void MabariaMainSetup(s32 targetMask, s32 callbackArg) {
-    mabaria_base_scale = 0x2000;
-    mabaria_base_fade = 0;
+    g_MabariaBaseScale = 0x2000;
+    g_MabariaBaseFade = 0;
     BattleEffectRegister(MabariaDoubleBufferFlip);
     MagicAnimationRegister(targetMask, callbackArg, 0, MabariaAttachToTarget);
     BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, SFX_MBARIA);
