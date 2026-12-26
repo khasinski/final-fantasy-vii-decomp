@@ -34,10 +34,9 @@ s16 HighwayObjectAlloc(HighwayObject* spawn, s16 parentIndex) {
                 RideNodeAlloc(modelId, 0, 0, 1, &g_RideRootNode, spawn->position.vx, spawn->position.vy,
                               spawn->position.vz, spawn->rotation.vx, spawn->rotation.vy, spawn->rotation.vz);
         } else {
-            g_HighwayObjects[index].node =
-                RideNodeAlloc(modelId, 0, 0, 1, g_HighwayObjects[parentIndex].node, spawn->position.vx,
-                              spawn->position.vy, spawn->position.vz, spawn->rotation.vx, spawn->rotation.vy,
-                              spawn->rotation.vz);
+            g_HighwayObjects[index].node = RideNodeAlloc(modelId, 0, 0, 1, g_HighwayObjects[parentIndex].node,
+                                                         spawn->position.vx, spawn->position.vy, spawn->position.vz,
+                                                         spawn->rotation.vx, spawn->rotation.vy, spawn->rotation.vz);
         }
     }
     return index;

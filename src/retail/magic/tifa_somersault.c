@@ -22,8 +22,7 @@ void MagicDrawSomersaultTrail(void) {
         ctx->center.vx = 0;
         ctx->center.vy = 0;
         ctx->center.vz = 0;
-        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].bones[TIFA_KICKING_FOOT].m, &ctx->center,
-                            &ctx->outer);
+        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].bones[TIFA_KICKING_FOOT].m, &ctx->center, &ctx->outer);
         direction.vx = ctx->outer.vx - ctx->origin.vx;
         direction.vy = ctx->outer.vy - ctx->origin.vy;
         direction.vz = ctx->outer.vz - ctx->origin.vz;
@@ -81,8 +80,7 @@ void MagicUpdateSomersault(void) {
         ctx->center.vx = 0;
         ctx->center.vy = 0;
         ctx->center.vz = 0;
-        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].bones[TIFA_KICKING_FOOT].m, &ctx->center,
-                            &ctx->point);
+        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].bones[TIFA_KICKING_FOOT].m, &ctx->center, &ctx->point);
         if (effect->pos.vy < ctx->point.vy) {
             effect->pos.vy = ctx->point.vy;
         }

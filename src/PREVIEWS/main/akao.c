@@ -1322,10 +1322,8 @@ static void AkaoSoundChannelSlideVolBalance(AkaoCmd* cmd, AkaoChannel* channels)
     if (cmd->params[0]) {
         steps = cmd->params[0];
     }
-    channels[0].volBalanceSlideStep =
-        (s16)(((cmd->params[1] & AKAO_VOL_MAX) << 8) - channels[0].volBalance) / steps;
-    channels[1].volBalanceSlideStep =
-        (s16)(((cmd->params[1] & AKAO_VOL_MAX) << 8) - channels[1].volBalance) / steps;
+    channels[0].volBalanceSlideStep = (s16)(((cmd->params[1] & AKAO_VOL_MAX) << 8) - channels[0].volBalance) / steps;
+    channels[1].volBalanceSlideStep = (s16)(((cmd->params[1] & AKAO_VOL_MAX) << 8) - channels[1].volBalance) / steps;
     channels[1].volBalanceSlideSteps = steps;
     channels[0].volBalanceSlideSteps = steps;
 }

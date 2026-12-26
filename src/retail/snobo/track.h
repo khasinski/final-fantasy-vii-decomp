@@ -8,7 +8,7 @@
 typedef struct {
     /* 0x00 */ s16 courseId;
     /* 0x02 */ s16 segment;
-    /* 0x04 */ s16 poly; // below the rider, -1 for none
+    /* 0x04 */ s16 poly;   // below the rider, -1 for none
     /* 0x06 */ s16 result; // SNOW_TRACK_*
     /* 0x08 */ s16 tries;
     /* 0x0A */ s16 pad0A;
@@ -22,8 +22,8 @@ typedef struct {
     /* 0x60 */ union {
         u8 vertices[4]; // and the surface, as in SnowTilePolys
         u32 word;
-    } triangle; // below the rider
-    // For the time of the run, in the segment of the goal.
+    } triangle;            // below the rider
+                           // For the time of the run, in the segment of the goal.
     /* 0x64 */ s32 before; // Z before the last move, then the part of the frame up to the goal
     /* 0x68 */ s32 after;  // Z after it
     /* 0x6C */ s32 moved;

@@ -1871,13 +1871,11 @@ static void BattleMenuStripRestrictedMateria(s32 charId, s32 handicap) {
 
     for (i = 0; i < NUM_MATERIA_ROW; i++) {
         if (Savemap.party[charId].materia_weapon[i] != MATERIA_EMPTY &&
-            BattleMenuIsMateriaColorBanned(handicap,
-                                           SysMenuGetMateriaColor(Savemap.party[charId].materia_weapon[i]))) {
+            BattleMenuIsMateriaColorBanned(handicap, SysMenuGetMateriaColor(Savemap.party[charId].materia_weapon[i]))) {
             Savemap.party[charId].materia_weapon[i] = MATERIA_EMPTY;
         }
         if (Savemap.party[charId].materia_armor[i] != MATERIA_EMPTY &&
-            BattleMenuIsMateriaColorBanned(handicap,
-                                           SysMenuGetMateriaColor(Savemap.party[charId].materia_armor[i]))) {
+            BattleMenuIsMateriaColorBanned(handicap, SysMenuGetMateriaColor(Savemap.party[charId].materia_armor[i]))) {
             Savemap.party[charId].materia_armor[i] = MATERIA_EMPTY;
         }
     }

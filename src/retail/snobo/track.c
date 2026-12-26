@@ -111,16 +111,12 @@ void SnowFollowTrack(VECTOR* position, VECTOR* previous) {
 #define SNOW_BEFORE_EDGE(z) ((z) > 0)
 #endif
 
-void SnowTransformToSegment(SnowTrackWork* work, s16 segment) {
-    SnowEnterSegment(work, segment);
-}
+void SnowTransformToSegment(SnowTrackWork* work, s16 segment) { SnowEnterSegment(work, segment); }
 
 #define SNOW_IS_NEAR(v) (abs((v).vx - local->vx) <= reach && abs((v).vz - local->vz) <= reach)
 #define SNOW_PACK_XZ(v) ((v)->vx << 16 | (u16)(v)->vz)
 
-static inline s32 abs(s32 value) {
-    return value < 0 ? -value : value;
-}
+static inline s32 abs(s32 value) { return value < 0 ? -value : value; }
 
 // Returns the polygon under a point, or -1.
 s32 SnowFindSurfacePoly(SVECTOR* local, SnowTile* tile, SnowTrackWork* work) {
@@ -300,9 +296,7 @@ s32 SnowStayOrEnterLeftBranch(SnowTrackWork* work) {
     return SNOW_TRACK_INSIDE;
 }
 
-s32 SnowLeaveTrack(SnowTrackWork* work) {
-    return SNOW_TRACK_OUTSIDE;
-}
+s32 SnowLeaveTrack(SnowTrackWork* work) { return SNOW_TRACK_OUTSIDE; }
 
 // Bounces the rider off the side of the course. One who is slow or pushes just stops, except at the goal of the first
 // game. The original passes both positions as well, but nothing reads them.
@@ -362,8 +356,8 @@ s32 SnowTurnFromSide(SnowTrackWork* work) {
 #ifdef SNOW_SECOND_COURSE
     switch (work->result) {
     case SNOW_TRACK_OUTSIDE:
-        turn = work->tile->verts[g_SnowPolyIdx / (SNOW_ROW_POLYS / 2) + 8].pad +
-               work->course->headings[work->segment] + 0x800;
+        turn = work->tile->verts[g_SnowPolyIdx / (SNOW_ROW_POLYS / 2) + 8].pad + work->course->headings[work->segment] +
+               0x800;
         break;
     case SNOW_TRACK_END:
     case SNOW_TRACK_RIGHT_CLOSED:
@@ -373,8 +367,8 @@ s32 SnowTurnFromSide(SnowTrackWork* work) {
     }
     turn = (0x800 - (angle - (turn & 0x7FF))) * 2 & 0xFFF;
 #else
-    turn = (work->tile->verts[g_SnowPolyIdx / (SNOW_ROW_POLYS / 2) + 8].pad +
-            work->course->headings[work->segment] + 0x800) &
+    turn = (work->tile->verts[g_SnowPolyIdx / (SNOW_ROW_POLYS / 2) + 8].pad + work->course->headings[work->segment] +
+            0x800) &
            0x7FF;
     turn = (0x800 - (angle - turn)) * 2 & 0xFFF;
 #endif

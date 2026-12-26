@@ -24,19 +24,17 @@ void MagicDrawSweepTrail(void) {
         ctx->center.vy = 0;
         ctx->center.vz = SWEEP_DEPTH;
         MagicGetBonePoint(&g_BattleModels[g_MagicCaster].bones[TIFA_HAND].m, &ctx->center,
-                            &middlePoints[middle->write]);
+                          &middlePoints[middle->write]);
         MagicTrailPush(middle, &middlePoints[middle->write]);
         ctx->center.vx = -110;
         ctx->center.vy = -120;
         ctx->center.vz = SWEEP_DEPTH;
-        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].bones[TIFA_HAND].m, &ctx->center,
-                            &leftPoints[left->write]);
+        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].bones[TIFA_HAND].m, &ctx->center, &leftPoints[left->write]);
         MagicTrailPush(left, &leftPoints[left->write]);
         ctx->center.vx = -110;
         ctx->center.vy = 120;
         ctx->center.vz = SWEEP_DEPTH;
-        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].bones[TIFA_HAND].m, &ctx->center,
-                            &rightPoints[right->write]);
+        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].bones[TIFA_HAND].m, &ctx->center, &rightPoints[right->write]);
         MagicTrailPush(right, &rightPoints[right->write]);
     }
     if (effect->frame == 0) {

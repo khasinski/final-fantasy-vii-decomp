@@ -64,7 +64,7 @@
 #define SUB_SEA_DEPTH 1024
 #define SUB_DEPTH_STEPS 16 // from the surface to the ground
 #define SUB_DEPTH_STEP (SUB_SEA_DEPTH / SUB_DEPTH_STEPS)
-#define SUB_DEPTH_TICK 64  // between two ticks of the lines that show the depth of a submarine
+#define SUB_DEPTH_TICK 64 // between two ticks of the lines that show the depth of a submarine
 // A number of squares as a coordinate with its fraction, and whether one is beyond the border.
 #define SUB_CELLS_TO_POS(cells) ((cells) << 18)
 #define SUB_IS_BEYOND(pos) ((u32)((pos) + (SUB_SEA_HALF << 12)) > SUB_SEA_HALF * 2 << 12)
@@ -188,7 +188,7 @@ typedef struct {
 // A square of the sea floor. Y grows downward. Where the sonar finds a mine, a column rises from the floor to the mine
 // and sinks again; SubUpdateColumns moves it and tells the neighbours.
 typedef struct {
-    /* 0x0 */ u16 topY; // of the column; floorY without one
+    /* 0x0 */ u16 topY;  // of the column; floorY without one
     /* 0x2 */ u16 downY; // topY of the neighbours
     /* 0x4 */ u16 leftY;
     /* 0x6 */ u16 rightY;
@@ -278,9 +278,9 @@ enum SubModelNumber {
 #define SUB_ENEMY_ALIVE 0x01
 #define SUB_ENEMY_STOPPED 0x02 // it came to the border of the sea
 #define SUB_ENEMY_PRESENT (SUB_ENEMY_ALIVE | SUB_ENEMY_STOPPED)
-#define SUB_ENEMY_AHEAD 0x04   // before the player
-#define SUB_ENEMY_AIMS 0x08    // the player is before it
-#define SUB_ENEMY_SEEN 0x10    // within the range of the sonar
+#define SUB_ENEMY_AHEAD 0x04 // before the player
+#define SUB_ENEMY_AIMS 0x08  // the player is before it
+#define SUB_ENEMY_SEEN 0x10  // within the range of the sonar
 #define SUB_ENEMY_SINKING 0x20
 
 // Shared prefix of SubEnemy and SubPlayer, pointed to by SubTorpedo.target.
@@ -358,22 +358,22 @@ typedef struct {
     /* 0x034 */ SVECTOR turn;
     /* 0x03C */ SVECTOR camTilt; // the camera follows the turns
     /* 0x044 */ SVECTOR camRot;
-    /* 0x04C */ SVECTOR heading; // rot without the roll, for the camera
-    /* 0x054 */ SVECTOR pad54; // no code reads or writes it
+    /* 0x04C */ SVECTOR heading;  // rot without the roll, for the camera
+    /* 0x054 */ SVECTOR pad54;    // no code reads or writes it
     /* 0x05C */ SVECTOR lightRot; // of the searchlight: it turns with the submarine, but does not pitch
     /* 0x064 */ SVECTOR lightDir;
     /* 0x06C */ s32 camera;
     /* 0x070 */ s32 farCamera; // SUB_CAMERA_FAR is on
     /* 0x074 */ s32 camDist;
-    /* 0x078 */ s32 pad78[4]; // no code reads or writes it
+    /* 0x078 */ s32 pad78[4];    // no code reads or writes it
     /* 0x088 */ SVECTOR viewPos; // where the searchlight meets the deepest ground
     /* 0x090 */ s32 cell;
-    /* 0x094 */ s32 camMode; // 0: the camera and the submarine do not lean in turns
+    /* 0x094 */ s32 camMode;  // 0: the camera and the submarine do not lean in turns
     /* 0x098 */ s32 camFixed; // the camera does not pitch with the submarine
     /* 0x09C */ u32 alerts;
 #ifndef RETAIL_JP
     /* 0x0A0 */ s32 turnsAway; // it turns without the pad, because something is ahead
-    /* 0x0A4 */ s32 lastTurn; // see SUB_TURN_RIGHT
+    /* 0x0A4 */ s32 lastTurn;  // see SUB_TURN_RIGHT
 #endif
     /* 0x0A8 */ s32 speedLevel; // see g_SubSpeeds; in JP this and the rest are 8 bytes nearer to the start
     /* 0x0AC */ s32 speed;
@@ -422,7 +422,7 @@ typedef struct {
 // Shakes the picture. The sizes have 8 bits of fraction, the angles are 4096 to a turn.
 typedef struct {
     /* 0x00 */ s32 request; // no code sets it, hits add to size
-    /* 0x04 */ s16 startX; // the angles at the start
+    /* 0x04 */ s16 startX;  // the angles at the start
     /* 0x06 */ s16 startY;
     /* 0x08 */ s32 startSize;
     /* 0x0C */ s32 sizeStep;
@@ -673,7 +673,7 @@ extern s32 g_SubMisses; // torpedoes of the player that lost their target or did
 extern s32 g_SubTubeSide;
 extern s32 g_SubTubeUp;
 extern s32 g_SubTrailTime;
-extern u32 g_SubTrailHeads[5][4]; // the colours of the front, four for each state of a torpedo
+extern u32 g_SubTrailHeads[5][4];                  // the colours of the front, four for each state of a torpedo
 extern u32 g_SubTrailShades[SUB_TRAIL_POINTS + 1]; // from the front to the end
 extern POLY_G4 g_SubTrailPrims[2][(SUB_TORPEDOES + 1) * SUB_TRAIL_POINTS];
 // How the tilt of the camera and the roll of the submarine follow the 33 steps of a turn.

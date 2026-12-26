@@ -547,18 +547,15 @@ void SysInitPlayerStatFromEquip(s32 partyId) {
         SysAddStatusProtect(partyId, accessory->statusProtect);
     }
 
-    strength = (Savemap.party[charId].strength + Savemap.party[charId].strength_bonus) +
-               g_ActiveCharacters[partyId].strength;
+    strength =
+        (Savemap.party[charId].strength + Savemap.party[charId].strength_bonus) + g_ActiveCharacters[partyId].strength;
     dexterity = (Savemap.party[charId].dexterity + Savemap.party[charId].dexterity_bonus) +
                 g_ActiveCharacters[partyId].dexterity;
-    vitality = (Savemap.party[charId].vitality + Savemap.party[charId].vitality_bonus) +
-               g_ActiveCharacters[partyId].vitality;
-    spirit = (Savemap.party[charId].spirit + Savemap.party[charId].spirit_bonus) +
-             g_ActiveCharacters[partyId].spirit;
-    magic = (Savemap.party[charId].magic + Savemap.party[charId].magic_bonus) +
-            g_ActiveCharacters[partyId].magic;
-    luck =
-        (Savemap.party[charId].luck + Savemap.party[charId].luck_bonus) + g_ActiveCharacters[partyId].luck;
+    vitality =
+        (Savemap.party[charId].vitality + Savemap.party[charId].vitality_bonus) + g_ActiveCharacters[partyId].vitality;
+    spirit = (Savemap.party[charId].spirit + Savemap.party[charId].spirit_bonus) + g_ActiveCharacters[partyId].spirit;
+    magic = (Savemap.party[charId].magic + Savemap.party[charId].magic_bonus) + g_ActiveCharacters[partyId].magic;
+    luck = (Savemap.party[charId].luck + Savemap.party[charId].luck_bonus) + g_ActiveCharacters[partyId].luck;
 
     if ((Savemap.party[charId].accessory + INV_TYPE_ACCESSORY_START) == ITEM_CURSE_RING) {
         // Curse Ring stat boost
@@ -732,13 +729,11 @@ void SysMenuDrawPartyStatus(s32 x, s32 y, s32 partyId) {
     SysMenuDrawDigitsWithoutLeadingZeroes(x + 18, y + 13, Savemap.party[charId].level, PARTY_LEVEL_DIGITS,
                                           dead ? TEXT_RED : TEXT_WHITE);
     SysMenuDraw8widthFont(x, y + 24, g_PartyStatLabels[STAT_LABEL_HP], TEXT_CYAN);
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + 18, y + 23, g_ActiveCharacters[partyId].hp, 4,
-                                          dead ? TEXT_RED : hpColor);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 18, y + 23, g_ActiveCharacters[partyId].hp, 4, dead ? TEXT_RED : hpColor);
     SysMenuDrawDigitsWithoutLeadingZeroes(x + 50, y + 23, g_ActiveCharacters[partyId].maxHp, 4,
                                           dead ? TEXT_RED : TEXT_WHITE);
     SysMenuDraw8widthFont(x, y + 34, g_PartyStatLabels[STAT_LABEL_MP], TEXT_CYAN);
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + 18, y + 33, g_ActiveCharacters[partyId].mp, 4,
-                                          dead ? TEXT_RED : mpColor);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + 18, y + 33, g_ActiveCharacters[partyId].mp, 4, dead ? TEXT_RED : mpColor);
     SysMenuDrawDigitsWithoutLeadingZeroes(x + 50, y + 33, g_ActiveCharacters[partyId].maxMp, 4,
                                           dead ? TEXT_RED : TEXT_WHITE);
     SysMenuDrawTexturedRect(x + 46, y + 33, 216, 0, 4, 8, 1, 0);
@@ -918,10 +913,10 @@ static void SysMenuUpdateRewards(void) {
     SysMenuDrawString(32, 38, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_GIL_WON, KERNEL_NAME), TEXT_WHITE);
     SysMenuDrawString(200, 38, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_GIL, KERNEL_NAME), TEXT_WHITE);
     if (g_RewardMenuHasItems) {
-        SysMenuDrawString(16, 12,
-                          SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_ITEMS, KERNEL_NAME), TEXT_WHITE);
-        SysMenuDrawString(24, 62,
-                          SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TAKE_ALL, KERNEL_NAME), TEXT_WHITE);
+        SysMenuDrawString(16, 12, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_ITEMS, KERNEL_NAME),
+                          TEXT_WHITE);
+        SysMenuDrawString(24, 62, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TAKE_ALL, KERNEL_NAME),
+                          TEXT_WHITE);
         SysMenuDrawString(192, 62, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TAKEN, KERNEL_NAME), TEXT_WHITE);
         SysMenuDrawString(24, 202, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXIT, KERNEL_NAME), TEXT_WHITE);
         for (i = 0; i < LEN(g_BattleRewards.items); i++) {
@@ -937,10 +932,10 @@ static void SysMenuUpdateRewards(void) {
             }
         }
     } else {
-        SysMenuDrawString(16, 12,
-                          SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_GIL, KERNEL_NAME), TEXT_WHITE);
-        SysMenuDrawString(24, 62,
-                          SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_NO_ITEMS, KERNEL_NAME), TEXT_WHITE);
+        SysMenuDrawString(16, 12, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_GIL, KERNEL_NAME),
+                          TEXT_WHITE);
+        SysMenuDrawString(24, 62, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_NO_ITEMS, KERNEL_NAME),
+                          TEXT_WHITE);
     }
     SysMenuSetWindowRect(&win, 0, 0, SCREEN_W, 32);
     SysMenuDrawWindow(&win);
@@ -1089,12 +1084,12 @@ static void SysMenuUpdateExpResult(void) {
     SysMenuDrawDigitsWithoutLeadingZeroes(apX + 95, apY + 8, g_BattleRewards.ap, 9, TEXT_WHITE);
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, GetTPage(0, 1, MENU_TPAGE_X, MENU_TPAGE_Y), &rect);
-    SysMenuDrawString(16, titleY + 12,
-                      SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_EXP, KERNEL_NAME), TEXT_WHITE);
-    SysMenuDrawString(expX + 32, expY + 6,
-                      SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXP, KERNEL_NAME), TEXT_WHITE);
-    SysMenuDrawString(apX + 48, apY + 6,
-                      SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_AP, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDrawString(16, titleY + 12, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_EXP, KERNEL_NAME),
+                      TEXT_WHITE);
+    SysMenuDrawString(expX + 32, expY + 6, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXP, KERNEL_NAME),
+                      TEXT_WHITE);
+    SysMenuDrawString(apX + 48, apY + 6, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_AP, KERNEL_NAME),
+                      TEXT_WHITE);
     SysMenuSetWindowRect(&win, 0, titleY, SCREEN_W, 32);
     SysMenuDrawWindow(&win);
     SysMenuSetWindowRect(&win, expX, expY, 184, 24);
@@ -1173,15 +1168,15 @@ static void SysMenuUpdateExpResult(void) {
 #endif
             }
 #ifdef RESULT_JAPANESE
-            SysMenuDrawString(226, y + 11,
-                              SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXP_TOTAL, KERNEL_NAME), color);
+            SysMenuDrawString(226, y + 11, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXP_TOTAL, KERNEL_NAME),
+                              color);
 #else
             SysMenuDrawString(RESULT_LEVEL_X, y + 34,
                               SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_LEVEL, KERNEL_NAME), color);
             SysMenuDrawString(RESULT_NEXT_X, y + 34,
                               SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_NEXT_LEVEL, KERNEL_NAME), color);
-            SysMenuDrawString(226, y + 9,
-                              SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXP_TOTAL, KERNEL_NAME), color);
+            SysMenuDrawString(226, y + 9, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXP_TOTAL, KERNEL_NAME),
+                              color);
 #endif
             SysMenuDrawString(88, y + 11, Savemap.party[charId].name, color);
             SysMenuDrawProgressBar(281, y + 25, g_BattleRewards.levels[i].levelProgressBar, 6, 128, 32, 32);
@@ -1192,8 +1187,8 @@ static void SysMenuUpdateExpResult(void) {
             SysMenuDrawDigitsWithoutLeadingZeroes(267, y + 36, g_BattleRewards.levels[i].xpNextLevel, 10, color);
             SysMenuDrawDigitsWithoutLeadingZeroes(145, y + 36, g_BattleRewards.levels[i].level, 2, color);
 #ifdef RESULT_JAPANESE
-            SysMenuDraw8widthFont(117, y + 36,
-                                  SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_LEVEL, KERNEL_NAME), color);
+            SysMenuDraw8widthFont(117, y + 36, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_LEVEL, KERNEL_NAME),
+                                  color);
             SysMenuDraw8widthFont(184, y + 36,
                                   SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_NEXT_LEVEL, KERNEL_NAME), color);
 #endif
@@ -1491,8 +1486,8 @@ void SysMenuDrawMenuList(s32 buf) {
 
 static void SysMenuInitInput(void) {
     g_MainMenuTableId = PICK_MENU;
-    SysMenuSetCursorMovement(&g_PartyMenuTables[PICK_MENU], 0, 0, 1, 10, 0, 0, 1, 10, 0, 0, WRAP_NONE,
-                             WRAP_SAME, SCROLL_NONE);
+    SysMenuSetCursorMovement(&g_PartyMenuTables[PICK_MENU], 0, 0, 1, 10, 0, 0, 1, 10, 0, 0, WRAP_NONE, WRAP_SAME,
+                             SCROLL_NONE);
     SysMenuSetCursorMovement(&g_PartyMenuTables[PICK_CHAR], 0, 0, 1, NUM_PARTY, 0, 0, 1, NUM_PARTY, 0, 0, WRAP_NONE,
                              WRAP_SAME, SCROLL_NONE);
     SysMenuSetCursorMovement(&g_PartyMenuTables[PICK_ORDER], 0, 0, 1, NUM_PARTY, 0, 0, 1, NUM_PARTY, 0, 0, WRAP_NONE,
@@ -1641,8 +1636,8 @@ static void SysMenuDrawMainMenu(s32 frame) {
                         setRECT(&rect, MENU_TPAGE_X, MENU_TPAGE_Y + PARTY_PORTRAIT_V(g_OrderFirstSlot), 24, 48);
                         MoveImage(&rect, 832, 256);
                         DrawSync(0);
-                        setRECT(&rect, MENU_TPAGE_X,
-                                MENU_TPAGE_Y + PARTY_PORTRAIT_V(g_PartyMenuTables[PICK_ORDER].row), 24, 48);
+                        setRECT(&rect, MENU_TPAGE_X, MENU_TPAGE_Y + PARTY_PORTRAIT_V(g_PartyMenuTables[PICK_ORDER].row),
+                                24, 48);
                         MoveImage(&rect, MENU_TPAGE_X, MENU_TPAGE_Y + PARTY_PORTRAIT_V(g_OrderFirstSlot));
                         DrawSync(0);
                         setRECT(&rect, 832, 256, 24, 48);

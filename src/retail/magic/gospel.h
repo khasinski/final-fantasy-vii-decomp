@@ -18,7 +18,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;    // of an angel, vx: its distance from the middle, vz: its step down or up a frame
     SVECTOR angles; // of a flare: how far it flies
-    s16 size; // of a flare, a burst and a disc
+    s16 size;       // of a flare, a burst and a disc
     s16 pad16;
     s16 spin; // of an angel
     s16 pad1A[3];

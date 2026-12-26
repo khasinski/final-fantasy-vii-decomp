@@ -88,9 +88,7 @@ void SnowPropHitSpinFly(SnowProp* prop) {
     }
 }
 
-void SnowPropWalkerFade(SnowProp* prop) {
-    SnowFadeAfterHit(prop);
-}
+void SnowPropWalkerFade(SnowProp* prop) { SnowFadeAfterHit(prop); }
 
 // Starts once the rider has passed the Z of the route, see SnowSpawnPatrol.
 void SnowPropWalkWait(SnowProp* prop) {
@@ -162,9 +160,7 @@ void SnowPropHopWait(SnowProp* prop) {
     prop->init.param[3]--;
 }
 
-void SnowPropWalkBlock(SnowProp* prop) {
-    SnowCheckWalkerHit(prop);
-}
+void SnowPropWalkBlock(SnowProp* prop) { SnowCheckWalkerHit(prop); }
 
 void SnowPropWalkTurnWait(SnowProp* prop) {
     s32 t;

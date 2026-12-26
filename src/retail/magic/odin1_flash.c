@@ -70,8 +70,7 @@ void MagicDrawShockwave(void) {
     }
     phase = (effect->frame << 12) / 15;
     phase = phase / 4;
-    g_MagicShockwaveMatrix.m[0][0] = g_MagicShockwaveMatrix.m[1][1] = g_MagicShockwaveMatrix.m[2][2] =
-        rsin(phase) * 3;
+    g_MagicShockwaveMatrix.m[0][0] = g_MagicShockwaveMatrix.m[1][1] = g_MagicShockwaveMatrix.m[2][2] = rsin(phase) * 3;
     CompMatrix(&g_MagicView, &g_MagicShockwaveMatrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);

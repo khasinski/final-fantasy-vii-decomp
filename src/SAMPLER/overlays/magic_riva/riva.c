@@ -48,8 +48,8 @@ typedef struct {
 } MagicRivaEffect;
 
 typedef struct {
-    s16 startFrame;     // EFFECT_DONE when the entry is free
-    s16 frame; // never set: what the texture left here gives the drop its shape
+    s16 startFrame; // EFFECT_DONE when the entry is free
+    s16 frame;      // never set: what the texture left here gives the drop its shape
     SVECTOR pos;
     SVECTOR velocity;
 } MagicSplash;
@@ -3688,8 +3688,7 @@ static void MagicDrawDroplet(void) {
     pos.vx = effect->pos.vx + ((rsin(effect->frame * 0x88) * side.vx) >> 14);
     pos.vy = effect->pos.vy + ((rsin(effect->frame * 0x88) * side.vy) >> 14);
     pos.vz = effect->pos.vz + ((rsin(effect->frame * 0x88) * side.vz) >> 14);
-    g_MagicDroplet.r = g_MagicDroplet.g = g_MagicDroplet.b =
-        effect->frame < 7 ? effect->frame * 18 : 128;
+    g_MagicDroplet.r = g_MagicDroplet.g = g_MagicDroplet.b = effect->frame < 7 ? effect->frame * 18 : 128;
     g_MagicDropletMatrix.m[0][0] = rsin((effect->frame * 500) & 0xFFC) / 16 + 0x800;
     g_MagicDropletMatrix.m[1][1] = rcos((effect->frame * 500) & 0xFFC) / 16 + 0x800;
     BattleSetMatrixPosition(&pos, 0, &g_MagicDropletMatrix);
@@ -3796,9 +3795,8 @@ static void MagicDrawWave(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_BattlePrim =
-        BattleSceneModelAddPrims(g_RivaUnusedWaveModel, g_CurrentDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, 0, 0, NULL,
-                                 NULL);
+    g_BattlePrim = BattleSceneModelAddPrims(g_RivaUnusedWaveModel, g_CurrentDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS,
+                                            0, 0, NULL, NULL);
     if (g_BattlePaused == 0) {
         g_MagicWaveRotation1.vx += 0x40;
         effect->pos.vz += effect->velocity.vz;
@@ -3841,8 +3839,8 @@ static void MagicDrawTidalWave(void) {
     if (g_BattlePaused == 0 && effect->frame < TIDAL_LENGTH) {
         if (effect->frame % TIDAL_MORPH_FRAMES == 0) {
             MagicStartMorph(MODEL_VERTICES(g_RivaTidalWaveModel),
-                           g_MagicTidalShapes[effect->frame / TIDAL_MORPH_FRAMES], g_MagicTidalSteps,
-                           TIDAL_MORPH_FRAMES, TIDAL_VERTEX_COUNT);
+                            g_MagicTidalShapes[effect->frame / TIDAL_MORPH_FRAMES], g_MagicTidalSteps,
+                            TIDAL_MORPH_FRAMES, TIDAL_VERTEX_COUNT);
         }
         MagicStepMorph(MODEL_VERTICES(g_RivaTidalWaveModel), g_MagicTidalSteps, TIDAL_VERTEX_COUNT);
     }
@@ -3855,8 +3853,7 @@ static void MagicDrawTidalWave(void) {
     if (effect->frame >= TIDAL_FADE_FRAME) {
         SetFarColor(0, 0, 0);
         g_MagicTidalWave.flags = MODEL_DEPTH_CUE | MODEL_PRIM_TPAGE | MODEL_SEMI_TRANS;
-        g_MagicTidalWave.color =
-            ((effect->frame - TIDAL_FADE_FRAME) * 0x1000) / (TIDAL_LIFETIME - TIDAL_FADE_FRAME);
+        g_MagicTidalWave.color = ((effect->frame - TIDAL_FADE_FRAME) * 0x1000) / (TIDAL_LIFETIME - TIDAL_FADE_FRAME);
     } else {
         g_MagicTidalWave.flags = MODEL_DEPTH_CUE | MODEL_PRIM_TPAGE;
         g_MagicTidalWave.color = 0;
@@ -4074,7 +4071,7 @@ static void MagicUpdateCamera(void) {
             s_MagicCamera.pos.vx = 0;
             s_MagicCamera.pos.vy = -500;
             s_MagicCamera.pos.vz = -(rcos(s_MagicCasterModel->rootRot.vy) * 4) +
-                                 (rcos(s_MagicCasterModel->rootRot.vy) >> 1) / (RISE_LENGTH - 1) * frame;
+                                   (rcos(s_MagicCasterModel->rootRot.vy) >> 1) / (RISE_LENGTH - 1) * frame;
             if (frame == 0) {
                 s_MagicCamera.target.vz = rcos(s_MagicCasterModel->rootRot.vy) * 2;
             } else {

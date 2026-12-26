@@ -29,9 +29,9 @@ void MagicDrawRainDrop(MagicParticle* drop) {
     SetRotMatrix(&g_MagicView);
     SetTransMatrix(&g_MagicView);
     line = g_BattlePrim;
-    g_MagicRainWork->depth = RotTransPers3(
-        &drop->pos, &g_MagicRainWork->end, &g_MagicRainWork->end, (long*)&line->x0, (long*)&line->x1, (long*)&line->x1,
-        &g_MagicRainWork->p, &g_MagicRainWork->flag);
+    g_MagicRainWork->depth =
+        RotTransPers3(&drop->pos, &g_MagicRainWork->end, &g_MagicRainWork->end, (long*)&line->x0, (long*)&line->x1,
+                      (long*)&line->x1, &g_MagicRainWork->p, &g_MagicRainWork->flag);
     if (!(g_MagicRainWork->flag & GTE_CLIP_FLAGS)) {
         line->tag = PRIM_LENGTH(4);
         PRIM_WORD(line->r0) = G2_CODE_TRANS;

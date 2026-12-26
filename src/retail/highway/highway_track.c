@@ -507,8 +507,7 @@ void HighwayTrackSpawnProps(void) {
             } else {
                 pos.vy -= height;
             }
-            g_HighwayRoad[g_HighwayRoadHead].nodes[count++] =
-                RideNodeAllocYXZ(modelId, &g_RideRootNode, &pos, &rot);
+            g_HighwayRoad[g_HighwayRoadHead].nodes[count++] = RideNodeAllocYXZ(modelId, &g_RideRootNode, &pos, &rot);
             g_HighwayRoad[g_HighwayRoadHead].nodeCount++;
         }
     }

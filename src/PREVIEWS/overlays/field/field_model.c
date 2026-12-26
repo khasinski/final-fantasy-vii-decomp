@@ -319,14 +319,12 @@ static void FieldModelBsxTdbModify(u8* data) {
                 break;
             case TDB_FACE_TEXTURE:
                 if (entries[i].target.index < g_FieldFaceTextureData->textureCount) {
-                    memcpy(FACE_TEXTURE(entries[i].target.index), data + entries[i].sourceOffset,
-                           FACE_TEXTURE_SIZE);
+                    memcpy(FACE_TEXTURE(entries[i].target.index), data + entries[i].sourceOffset, FACE_TEXTURE_SIZE);
                 }
                 break;
             case TDB_FACE_PALETTE:
                 if (entries[i].target.index < g_FieldFaceTextureData->paletteCount) {
-                    memcpy(FACE_PALETTE(entries[i].target.index), data + entries[i].sourceOffset,
-                           FACE_PALETTE_SIZE);
+                    memcpy(FACE_PALETTE(entries[i].target.index), data + entries[i].sourceOffset, FACE_PALETTE_SIZE);
                 }
                 break;
             case TDB_VRAM:

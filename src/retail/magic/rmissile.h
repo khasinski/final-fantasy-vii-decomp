@@ -13,7 +13,7 @@ typedef struct {
     s16 yaw;
     s16 pad16;
     s16 picture; // of the debris; also set for the whirl and its dust, which do not read it
-    s16 drop; // of a missile that leaves the tube: added to vy, so it sinks
+    s16 drop;    // of a missile that leaves the tube: added to vy, so it sinks
     s16 target;
     s16 caster;
 } MagicMissileEffect;

@@ -4,7 +4,7 @@
 extern VECTOR g_MagicDownDir;
 extern VECTOR g_MagicTargetToCaster;
 extern VECTOR g_MagicTargetToCasterDir; // never read
-extern VECTOR g_MagicTargetBody; // from its place on the ground to its head, seen from the side
+extern VECTOR g_MagicTargetBody;        // from its place on the ground to its head, seen from the side
 extern VECTOR g_MagicTargetBodyDir;
 extern VECTOR g_MagicThrowAxis;
 

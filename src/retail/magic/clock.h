@@ -23,7 +23,7 @@ typedef struct {
 #define HAND_IMAGES 4
 #define BODY_GROWTH_FRAMES 4
 #define DIAL_GROWTH_FRAMES 8
-#define HAND_SWEEP_FRAMES 8 // for half a turn
+#define HAND_SWEEP_FRAMES 8   // for half a turn
 #define CLOCK_STRIKE_FRAME 25 // the target is hit; the clock turns and shrinks from here on
 #define CLOCK_FRAMES 35
 

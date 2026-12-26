@@ -4,7 +4,7 @@
 #include "search.h"
 
 #define BEAM_WIDTH(index) (!((index) & 1) ? 0x1400 : 0x1E00)
-#define BEAM_YAW_SHIFT 5 // how little the beams swing to the side
+#define BEAM_YAW_SHIFT 5   // how little the beams swing to the side
 #define SPARK_START(spark) // the spark has no phases
 #endif
 

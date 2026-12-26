@@ -89,69 +89,69 @@ void SubUpdateTorpedoes(void) {
             }
         }
         switch (torpedo->flags) {
-            case SUB_TORPEDO_RUNS:
-                if (torpedo->life > 0) {
-                    if (torpedo->targetDist < torpedo->hitDist) {
-                        if (torpedo->target != NULL) {
-                            g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
-                            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-                            g_AkaoCmd.params[1] = SUB_SOUND_HIT;
-                            AkaoExec();
-                            if (torpedo->target == &g_SubPlayer) {
-                                g_SubShake.size += g_SubShake.startSize;
-                            }
-                            ((SubTarget*)torpedo->target)->hp -= SUB_TORPEDO_DAMAGE;
-                            torpedo->target = NULL;
+        case SUB_TORPEDO_RUNS:
+            if (torpedo->life > 0) {
+                if (torpedo->targetDist < torpedo->hitDist) {
+                    if (torpedo->target != NULL) {
+                        g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
+                        g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
+                        g_AkaoCmd.params[1] = SUB_SOUND_HIT;
+                        AkaoExec();
+                        if (torpedo->target == &g_SubPlayer) {
+                            g_SubShake.size += g_SubShake.startSize;
                         }
-                        torpedo->flags = SUB_TORPEDO_HIT;
-                        torpedo->life = SUB_BURST_TIME;
-                    } else if (torpedo->aim < SUB_MIN_AIM ||
-                               (torpedo->target != NULL && ((SubTarget*)torpedo->target)->hp <= 0)) {
-                        torpedo->flags = SUB_TORPEDO_STRAIGHT;
+                        ((SubTarget*)torpedo->target)->hp -= SUB_TORPEDO_DAMAGE;
                         torpedo->target = NULL;
-                        if (torpedo->life >= SUB_STRAIGHT_TIME) {
-                            torpedo->life = SUB_STRAIGHT_TIME;
-                        }
-                        if (torpedo < &g_SubTorpedoes[SUB_PLAYER_TORPEDOES]) {
-                            g_SubMisses++;
-                        }
-                    } else {
-                        torpedo->targetPos.vx = ((SubTarget*)torpedo->target)->pos.vx;
-                        torpedo->targetPos.vy = ((SubTarget*)torpedo->target)->pos.vy;
-                        torpedo->targetPos.vz = ((SubTarget*)torpedo->target)->pos.vz;
                     }
-                    torpedo->life--;
-                } else {
-                    torpedo->flags = SUB_TORPEDO_SPENT;
-                    torpedo->target = NULL;
+                    torpedo->flags = SUB_TORPEDO_HIT;
                     torpedo->life = SUB_BURST_TIME;
+                } else if (torpedo->aim < SUB_MIN_AIM ||
+                           (torpedo->target != NULL && ((SubTarget*)torpedo->target)->hp <= 0)) {
+                    torpedo->flags = SUB_TORPEDO_STRAIGHT;
+                    torpedo->target = NULL;
+                    if (torpedo->life >= SUB_STRAIGHT_TIME) {
+                        torpedo->life = SUB_STRAIGHT_TIME;
+                    }
                     if (torpedo < &g_SubTorpedoes[SUB_PLAYER_TORPEDOES]) {
                         g_SubMisses++;
                     }
-                }
-                break;
-            case SUB_TORPEDO_STRAIGHT:
-                if (torpedo->life > 0) {
-                    if (torpedo->targetDist < torpedo->hitDist) {
-                        torpedo->flags = SUB_TORPEDO_SPENT;
-                        torpedo->life = SUB_BURST_TIME;
-                    }
-                    torpedo->life--;
                 } else {
+                    torpedo->targetPos.vx = ((SubTarget*)torpedo->target)->pos.vx;
+                    torpedo->targetPos.vy = ((SubTarget*)torpedo->target)->pos.vy;
+                    torpedo->targetPos.vz = ((SubTarget*)torpedo->target)->pos.vz;
+                }
+                torpedo->life--;
+            } else {
+                torpedo->flags = SUB_TORPEDO_SPENT;
+                torpedo->target = NULL;
+                torpedo->life = SUB_BURST_TIME;
+                if (torpedo < &g_SubTorpedoes[SUB_PLAYER_TORPEDOES]) {
+                    g_SubMisses++;
+                }
+            }
+            break;
+        case SUB_TORPEDO_STRAIGHT:
+            if (torpedo->life > 0) {
+                if (torpedo->targetDist < torpedo->hitDist) {
                     torpedo->flags = SUB_TORPEDO_SPENT;
                     torpedo->life = SUB_BURST_TIME;
                 }
-                break;
-            case SUB_TORPEDO_GROUNDED:
-            case SUB_TORPEDO_SPENT:
-            case SUB_TORPEDO_HIT:
                 torpedo->life--;
-                if (torpedo->life <= 0) {
-                    torpedo->flags = SUB_TORPEDO_FREE;
-                    torpedo->life = 0;
-                    torpedo->target = NULL;
-                }
-                break;
+            } else {
+                torpedo->flags = SUB_TORPEDO_SPENT;
+                torpedo->life = SUB_BURST_TIME;
+            }
+            break;
+        case SUB_TORPEDO_GROUNDED:
+        case SUB_TORPEDO_SPENT:
+        case SUB_TORPEDO_HIT:
+            torpedo->life--;
+            if (torpedo->life <= 0) {
+                torpedo->flags = SUB_TORPEDO_FREE;
+                torpedo->life = 0;
+                torpedo->target = NULL;
+            }
+            break;
         }
         torpedo++;
     } while (torpedo < &g_SubTorpedoes[SUB_TORPEDOES]);

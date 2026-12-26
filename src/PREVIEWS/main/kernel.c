@@ -252,7 +252,7 @@ static u8* SysDecompKernStringWithF9(u8* src, u8* packed) {
                 unpacked[i++] = value;
             }
 #ifdef KERNEL_RETAIL_TEXT
-        // The next two bytes are arguments, even if they contain 0xF9 or 0xFF.
+            // The next two bytes are arguments, even if they contain 0xF9 or 0xFF.
         } else if (value >= BATTLE_MSG_ARG_START && value <= BATTLE_MSG_ARG_END) {
             unpacked[i++] = value;
             pos++;

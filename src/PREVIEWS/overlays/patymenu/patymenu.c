@@ -9,7 +9,7 @@ char* g_PatyPortraitFiles[14] = {
     "x:\\master\\menu\\data\\pcloud.tim", "x:\\master\\menu\\data\\pcefi.tim", "x:\\master\\menu\\data\\aya.tim",
     "x:\\master\\menu\\data\\aya.tim",    "x:\\master\\menu\\data\\choco.tim",
 };
-s32 g_PatyCursor; // selected party slot
+s32 g_PatyCursor;      // selected party slot
 u8 g_PatyBuffer[4916]; // unused in the original
 u_long g_PatyAvatarClutVramBackup[AVATAR_CLUT_BACKUP_WORDS];
 u_long g_PatyFontVramBackup[FONT_BACKUP_WORDS + CLUT_BACKUP_WORDS];
@@ -54,8 +54,8 @@ void PATYMENU_Main(void) {
         }
         if ((s8)Savemap.partyID[i] != (s8)CHAR_EMPTY && Savemap.partyID[i] < NUM_CHARACTERS) {
             SysMenuDrawAvatar2(!(Savemap.party[Savemap.partyID[i]].order & 1) * 24 + 80, i * 56 + 36, 48, 48,
-                               Savemap.partyID[i] < 5 ? 0 : 48, Savemap.partyID[i] % 5 * 48, 48, 48,
-                               Savemap.partyID[i], 0);
+                               Savemap.partyID[i] < 5 ? 0 : 48, Savemap.partyID[i] % 5 * 48, 48, 48, Savemap.partyID[i],
+                               0);
         }
         setRECT(&tw, 0, 0, 256, 256);
         SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &tw);

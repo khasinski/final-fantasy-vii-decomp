@@ -127,9 +127,8 @@ void MagicDrawTornado(s32 angle, s32 level) {
             g_MagicTornadoWork->otz = RotAverage4(
                 &g_MagicTornadoWork->rings[ring][i], &g_MagicTornadoWork->rings[ring][(i + 1) % WHIRLWIND_SIDES],
                 &g_MagicTornadoWork->rings[ring ^ 1][i],
-                &g_MagicTornadoWork->rings[ring ^ 1][(i + 1) % WHIRLWIND_SIDES],
-                (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &g_MagicTornadoWork->p,
-                &g_MagicTornadoWork->flag);
+                &g_MagicTornadoWork->rings[ring ^ 1][(i + 1) % WHIRLWIND_SIDES], (long*)&prim->x0, (long*)&prim->x1,
+                (long*)&prim->x2, (long*)&prim->x3, &g_MagicTornadoWork->p, &g_MagicTornadoWork->flag);
             if (!(g_MagicTornadoWork->flag & GTE_CLIP_FLAGS)) {
                 PRIM_WORD(prim->r0) = color;
                 AddPrim(&g_CurrentDb->ot[g_MagicTornadoWork->otz >> 2], prim);

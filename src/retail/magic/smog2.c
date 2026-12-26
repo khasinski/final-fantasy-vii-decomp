@@ -7,8 +7,8 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of the task that starts the others: where the target is
-    s16 size; // of a puff: which of g_MagicPuffSizes
-    s16 kind; // of a burst: a BurstKind; of a wisp: the phase of its curl
+    s16 size;         // of a puff: which of g_MagicPuffSizes
+    s16 kind;         // of a burst: a BurstKind; of a wisp: the phase of its curl
     s16 target;
     s16 pad1A[3];
 } MagicSmogEffect;

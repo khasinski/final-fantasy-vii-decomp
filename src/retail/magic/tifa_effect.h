@@ -33,7 +33,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos; // pad: the vertical scale of a ring of Final Heaven
-    s16 scale; // a length for the fall shell and the updates of Meteor Strike and Final Heaven
+    s16 scale;   // a length for the fall shell and the updates of Meteor Strike and Final Heaven
     s16 scaleVel;
     s16 rotY;
     s16 rotYVel; // of a damped shockwave: how slowly it stops

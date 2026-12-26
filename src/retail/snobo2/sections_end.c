@@ -228,9 +228,7 @@ void SnowSection269(s32 section, s32 enter) {
     SnowCheckFall(section);
 }
 
-void SnowSection270(s32 section, s32 enter) {
-    SnowCheckFall(section);
-}
+void SnowSection270(s32 section, s32 enter) { SnowCheckFall(section); }
 
 void SnowSection271(s32 section, s32 enter) {
     if (enter) {
@@ -248,9 +246,7 @@ void SnowSection272(s32 section, s32 enter) {
     SnowCheckFall(section);
 }
 
-void SnowSection273(s32 section, s32 enter) {
-    SnowCheckFall(section);
-}
+void SnowSection273(s32 section, s32 enter) { SnowCheckFall(section); }
 
 void SnowSection274(s32 section, s32 enter) {
     if (enter) {
@@ -876,8 +872,7 @@ void SnowSection537(s32 section, s32 enter) {
     }
 }
 
-void SnowSection539(s32 section, s32 enter) {
-}
+void SnowSection539(s32 section, s32 enter) {}
 
 void SnowSection540(s32 section, s32 enter) {
     if (enter) {
@@ -910,11 +905,9 @@ void SnowSection546(s32 section, s32 enter) {
     }
 }
 
-void SnowSection547(s32 section, s32 enter) {
-}
+void SnowSection547(s32 section, s32 enter) {}
 
-void SnowSection548(s32 section, s32 enter) {
-}
+void SnowSection548(s32 section, s32 enter) {}
 
 void SnowSection549(s32 section, s32 enter) {
     if (enter) {
@@ -922,11 +915,9 @@ void SnowSection549(s32 section, s32 enter) {
     }
 }
 
-void SnowSection550(s32 section, s32 enter) {
-}
+void SnowSection550(s32 section, s32 enter) {}
 
-void SnowSection551(s32 section, s32 enter) {
-}
+void SnowSection551(s32 section, s32 enter) {}
 
 void SnowSection552(s32 section, s32 enter) {
     if (enter) {
@@ -941,11 +932,9 @@ void SnowSection553(s32 section, s32 enter) {
     }
 }
 
-void SnowSection554(s32 section, s32 enter) {
-}
+void SnowSection554(s32 section, s32 enter) {}
 
-void SnowSection557(s32 section, s32 enter) {
-}
+void SnowSection557(s32 section, s32 enter) {}
 
 void SnowSection560(s32 section, s32 enter) {
     if (enter) {

@@ -15,7 +15,7 @@
 #define GROUP_HIT_FRAME 54
 #define GROUP_FRAMES 60
 
-#define BOUNCE_FRAMES 20 // after the hit
+#define BOUNCE_FRAMES 20   // after the hit
 #define BOUNCE_HEIGHT -160 // where the doll bounces again then
 
 // The upward speed and the gravity of a hop, and of the jump on the head
@@ -166,8 +166,7 @@ void MagicUpdateGroup(void) {
     if (effect->frame >= 1 && effect->frame < 1 + DESCENT_FRAMES) {
         g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy += effect->descent;
     }
-    if (effect->frame >= GROUP_LEAVE_FRAME &&
-        effect->frame < GROUP_LEAVE_FRAME + DESCENT_FRAMES) {
+    if (effect->frame >= GROUP_LEAVE_FRAME && effect->frame < GROUP_LEAVE_FRAME + DESCENT_FRAMES) {
         g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy -= effect->descent;
     }
     if (effect->frame == GROUP_HIT_FRAME) {
@@ -188,7 +187,7 @@ void MagicUpdateDoll(void) {
     BattleEvent* event;
     VECTOR delta;
     VECTOR unused[2]; // the original reserves this space
-    SVECTOR unused2; // the original reserves this space
+    SVECTOR unused2;  // the original reserves this space
     s32 distance;
     s32 speed;
     s32 time;

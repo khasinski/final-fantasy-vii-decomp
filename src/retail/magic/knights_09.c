@@ -165,9 +165,8 @@ s32 MagicUpdateKnight9(void) {
     }
     if (!g_BattlePaused) {
         if (effect->frame == 71) {
-            MagicGetKnightPart(
-                &knight->bones[HAND_BONE].m, &g_BattleEffectSlots[BattleEffectRegister(MagicCastKnight9)].pos
-            );
+            MagicGetKnightPart(&knight->bones[HAND_BONE].m,
+                               &g_BattleEffectSlots[BattleEffectRegister(MagicCastKnight9)].pos);
         }
         frame = effect->frame;
         if (frame < 40) {

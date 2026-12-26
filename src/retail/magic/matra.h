@@ -51,15 +51,15 @@ typedef struct {
     s32 acceleration;
     s32 swingGrowth;
     s32 distance; // to the goal, squared
-    s32 missed; // of Reazer: frames since the bolt flew past the target
+    s32 missed;   // of Reazer: frames since the bolt flew past the target
     s32 pad1C[2];
     SVECTOR pos;
-    SVECTOR goal; // pad holds the radius of the target
-    SVECTOR hit; // where it hit; before that the middle of the target
+    SVECTOR goal;     // pad holds the radius of the target
+    SVECTOR hit;      // where it hit; before that the middle of the target
     VECTOR direction; // pad holds the phase of the swing
     VECTOR side;      // pad holds the speed of the phase
     VECTOR aim;       // pad holds how fast that slows down
-    s32 reach; // how near the goal it counts as a hit, squared
+    s32 reach;        // how near the goal it counts as a hit, squared
     s32 write;
     s32 read;
     SVECTOR trail[MISSILE_TRAIL]; // pad marks the points in use

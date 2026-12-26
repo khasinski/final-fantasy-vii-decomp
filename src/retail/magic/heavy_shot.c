@@ -107,7 +107,8 @@ void MagicDrawSpark(void) {
         }
     }
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSparks[effect->startFrame], g_CurrentDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer =
+        BattleEffectSpriteAdd(&g_MagicSparks[effect->startFrame], g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vx += effect->velocity.vx;
@@ -146,7 +147,8 @@ void MagicDrawDebris(void) {
     RotTrans(&effect->pos, (VECTOR*)matrix.t, &flag);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDebris[effect->startFrame], g_CurrentDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer =
+        BattleEffectSpriteAdd(&g_MagicDebris[effect->startFrame], g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vx += effect->velocity.vx;
@@ -180,7 +182,8 @@ void MagicDrawHitSpark(void) {
             g_MagicHitSparks[effect->startFrame].b = -(frame * 128) / PARTICLE_FADE_FRAMES + 128;
     }
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicHitSparks[effect->startFrame], g_CurrentDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer =
+        BattleEffectSpriteAdd(&g_MagicHitSparks[effect->startFrame], g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vx += effect->velocity.vx;
@@ -215,12 +218,11 @@ void MagicUpdatePair(void) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCharge)];
                     child->target = effect->target;
                     child->caster = effect->caster;
-                    BattleAkaoCommand(
-                        AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(effect->caster)), 0x28);
+                    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(effect->caster)), 0x28);
                 }
                 if (frame < CHARGE_FRAMES - SPARK_FLIGHT_FRAMES) {
-                    BattleComputeRelativeMatrix(&g_BattleWorldView.m,
-                                                &g_BattleWeaponModels[effect->caster].bones[0].m, &gun);
+                    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleWeaponModels[effect->caster].bones[0].m,
+                                                &gun);
                     for (i = 0; i < 2; i++) {
                         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
                         offset.vx = offset.vy = 0;
@@ -255,8 +257,7 @@ void MagicUpdatePair(void) {
                         for (i = 0; i < DEBRIS_COUNT; i++) {
                             slot = BattleEffectRegister(MagicDrawDebris);
                             child = &g_BattleEffectSlots[slot];
-                            BattleGetPartPosition(effect->target,
-                                                  FIRST_BONE(effect->target), &child->pos);
+                            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
                             offset.vx = offset.vy = 0;
                             offset.vz = -100 - rand() % 200;
                             rot.vx = (rand() & 0x7FF) - 0x400;
@@ -275,8 +276,7 @@ void MagicUpdatePair(void) {
                         }
                         for (i = 0; i < HIT_SPARK_COUNT; i++) {
                             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitSpark)];
-                            BattleGetPartPosition(effect->target,
-                                                  FIRST_BONE(effect->target), &child->pos);
+                            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
                             offset.vx = offset.vy = 0;
                             offset.vz = -500 - rand() % 300;
                             rot.vx = (rand() & 0x7FF) - 0x400;

@@ -53,7 +53,8 @@ void BattleBackdropDraw(s32 enable) {
         SetDrawOffset(&restoreOffset[*dbIndex], g_BattleBackdropRestoreOffset);
         AddPrim(&ot[*dbIndex], &restoreOffset[*dbIndex]);
         restoreMode = g_BattleBackdropRestoreModePrims;
-        SetDrawMode(&restoreMode[*dbIndex], g_CurrentDb->draw.dfe, g_CurrentDb->draw.dtd, g_CurrentDb->draw.tpage, &g_CurrentDb->draw.tw);
+        SetDrawMode(&restoreMode[*dbIndex], g_CurrentDb->draw.dfe, g_CurrentDb->draw.dtd, g_CurrentDb->draw.tpage,
+                    &g_CurrentDb->draw.tw);
         AddPrim(&ot[*dbIndex], &restoreMode[*dbIndex]);
         sprites = g_BattleBackdropSprites;
         BattleBackdropAddTiles((u16*)&g_BattleStage.bytes[g_BattleStageLayoutOffset], sprites[*dbIndex],

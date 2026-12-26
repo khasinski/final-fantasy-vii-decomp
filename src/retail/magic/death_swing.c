@@ -115,9 +115,9 @@ void MagicUpdateDeathFan(s32 swinging) {
     SVECTOR tip;
     SVECTOR* center;
     ColorWord color; // also the angle between two blades
-    s32 write; // also the older of two blades
-    s32 read;  // also the newer one
-    s32 count; // also the color of the arc before
+    s32 write;       // also the older of two blades
+    s32 read;        // also the newer one
+    s32 count;       // also the color of the arc before
     s32 step;
     s32 total;
     s32 arcs; // also the share of one arc in the fading

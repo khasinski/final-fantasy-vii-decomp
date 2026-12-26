@@ -6,7 +6,7 @@
 
 #ifndef SNOW_SECOND_COURSE
 SnowPropInit g_SnowIgloo = SNOW_PROP(SNOW_MODEL_IGLOO, 0, 0, SNOW_DRAW_G3, 0x1A0, 0xE0, 0xC0,
-                                       SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropIgloo);
+                                     SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropIgloo);
 #endif
 
 #ifdef SNOW_SECOND_COURSE
@@ -67,8 +67,7 @@ void SnowPropIgloo(SnowProp* prop) {
                     }
 #else
                     if (g_SnowRunTime.digits.seconds == 7) {
-                        SnowSpawnThrown(prop->section, g_SnowRider.heading + 0x800, &prop->init.pos,
-                                        &prop->velocity);
+                        SnowSpawnThrown(prop->section, g_SnowRider.heading + 0x800, &prop->init.pos, &prop->velocity);
                     }
 #endif
                 }
@@ -93,7 +92,5 @@ void SnowPropFlyApart(SnowProp* prop) {
 }
 
 #ifndef SNOW_SECOND_COURSE
-void SnowPropIglooFade(SnowProp* prop) {
-    SnowFadeAfterHit(prop);
-}
+void SnowPropIglooFade(SnowProp* prop) { SnowFadeAfterHit(prop); }
 #endif

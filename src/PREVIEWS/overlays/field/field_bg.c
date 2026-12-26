@@ -748,8 +748,7 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
                        g_CameraCenterX - g_FieldCamera->offset.vx - layer3ParallaxScrollX,
                        g_CameraCenterY + g_FieldCamera->offset.vy - layer3ParallaxScrollY);
         }
-        g_FieldBgViewEnds.layer01.vx =
-            SCREEN_W - g_CameraScrollX - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
+        g_FieldBgViewEnds.layer01.vx = SCREEN_W - g_CameraScrollX - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
         g_FieldBgViewEnds.layer01.vy =
             VIEW_BOTTOM - g_CameraScrollY - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
         g_FieldBgViewEnds.layer2.vx =

@@ -12,7 +12,7 @@ typedef struct {
     SVECTOR pos; // not used
     s16* script;
     MATRIX* scene; // NULL: the script uses the places of the battle
-    s16 actor; // stands for actor 0 of the script
+    s16 actor;     // stands for actor 0 of the script
     u8 pad16[10];
 } MagicCameraEffect;
 

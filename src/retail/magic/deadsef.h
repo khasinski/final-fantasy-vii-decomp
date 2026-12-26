@@ -34,7 +34,7 @@ extern SVECTOR g_MagicShardPos[DEAD_SHARDS];
 extern s16 g_MagicShardFade[DEAD_SHARDS];
 extern MagicShardStart g_MagicShardStart[DEAD_SHARDS];
 extern MATRIX g_MagicActorMatrix; // moves all shards along z
-extern SVECTOR g_MagicLight; // where the rays start
+extern SVECTOR g_MagicLight;      // where the rays start
 extern SVECTOR g_MagicActorPos;
 
 void MagicMoveShards(s32 now);

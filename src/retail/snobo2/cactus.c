@@ -7,7 +7,7 @@ void SnowCactusFallMinusZ(SnowProp* prop);
 void SnowCactus(SnowProp* prop);
 
 SnowPropInit g_SnowCactusInit = SNOW_PROP(SNOW_MODEL_CACTUS, 0, 0, SNOW_DRAW_G3, 0x40, 0xC0, 0xA0,
-                                        SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowCactus);
+                                          SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowCactus);
 
 void SnowSpawnCactus(s16 section, SnowSpot* spot) {
     if (!g_SnowTimeTrial) {

@@ -101,7 +101,8 @@ void MagicDrawFlares(void) {
     PLACE_SCENE_MODEL(g_MagicFlareWork, -effect->pos.vx, effect->pos.vy, effect->pos.vz, 0x2000);
     DRAW_FLARE(g_MagicFlareOuterDesc, 0);
 
-    AddPrims(&g_CurrentDb->ot[0xFFE], &g_MagicFlareOt[g_MagicFlarePage][FLARE_OT_LEN - 1], g_MagicFlareOt[g_MagicFlarePage]);
+    AddPrims(&g_CurrentDb->ot[0xFFE], &g_MagicFlareOt[g_MagicFlarePage][FLARE_OT_LEN - 1],
+             g_MagicFlareOt[g_MagicFlarePage]);
     AddPrim(OT_BACK, &g_MagicFlareTiles[g_MagicFlarePage]);
     g_MagicFlarePage ^= 1;
     if (!g_BattlePaused) {

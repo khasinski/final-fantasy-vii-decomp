@@ -151,17 +151,17 @@ void SnowDrawSpeed(u16 speed, s32 x, s32 y) {
     for (shift = 8; shift > 0; shift -= 4) {
         digit = (speed >> shift) & 0xF;
         if (started || digit != 0) {
-            SnowDrawHudSprite(*sprite++, digit * SNOW_DIGIT_WIDTH,
-                              SNOW_HUD_SIZE(SNOW_DIGIT_WIDTH, SNOW_DIGIT_HEIGHT), xy + SNOW_SPEED_DROP);
+            SnowDrawHudSprite(*sprite++, digit * SNOW_DIGIT_WIDTH, SNOW_HUD_SIZE(SNOW_DIGIT_WIDTH, SNOW_DIGIT_HEIGHT),
+                              xy + SNOW_SPEED_DROP);
             started = 1;
         }
         xy += SNOW_DIGIT_WIDTH;
     }
-    SnowDrawHudSprite(*sprite++, (speed & 0xF) * SNOW_DIGIT_WIDTH,
-                      SNOW_HUD_SIZE(SNOW_DIGIT_WIDTH, SNOW_DIGIT_HEIGHT), xy + SNOW_SPEED_DROP);
+    SnowDrawHudSprite(*sprite++, (speed & 0xF) * SNOW_DIGIT_WIDTH, SNOW_HUD_SIZE(SNOW_DIGIT_WIDTH, SNOW_DIGIT_HEIGHT),
+                      xy + SNOW_SPEED_DROP);
     SnowDrawHudSprite(*sprite++, SNOW_UNIT_UV, SNOW_HUD_SIZE(30, SNOW_DIGIT_HEIGHT), xy + SNOW_SPEED_DROP + 10);
-    SnowDrawHudSprite(*sprite++, SNOW_SPEED_UV,
-                      SNOW_HUD_SIZE(SNOW_SPEED_WIDTH, SNOW_SPEED_HEIGHT), xy - SNOW_SPEED_LEFT);
+    SnowDrawHudSprite(*sprite++, SNOW_SPEED_UV, SNOW_HUD_SIZE(SNOW_SPEED_WIDTH, SNOW_SPEED_HEIGHT),
+                      xy - SNOW_SPEED_LEFT);
     mode = (DR_MODE*)sprite;
     *mode = g_SnowHudMode;
     addPrim(&g_SnowOt[1], mode);

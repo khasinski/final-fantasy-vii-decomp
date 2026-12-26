@@ -459,43 +459,43 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
         // A mimed command has nothing to pay
         if (!(g_CurrentAction->actionFlags & ACTION_MIMED))
 #endif
-        for (i = 0; i < NUM_BATTLE_COMMANDS; i++) {
-            if (cmdMenu[i].id != g_CurrentAction->queuedCmdIndex) {
-                continue;
-            }
+            for (i = 0; i < NUM_BATTLE_COMMANDS; i++) {
+                if (cmdMenu[i].id != g_CurrentAction->queuedCmdIndex) {
+                    continue;
+                }
 
 #ifdef RETAIL
-            if (g_BattleWork.currentAction.priority >= PRIORITY_LIMIT) {
+                if (g_BattleWork.currentAction.priority >= PRIORITY_LIMIT) {
 #else
             if (g_BattleWork.currentAction.priority >= PRIORITY_LIMIT &&
                 !(g_CurrentAction->actionFlags & ACTION_MIMED)) {
 #endif
-                g_CurrentAction->materiaEffects = cmdMenu[i].materiaEffectFlags;
-            }
-
-            switch (g_CurrentAction->queuedCmdIndex) {
-            case CMD_STEAL:
-            case CMD_SENSE:
-            case CMD_MORPH:
-            case CMD_DEATHBLOW:
-            case CMD_MANIPULATE:
-            case CMD_MUG:
-                // Using these commands on several targets spends one "All" use
-                if (g_CurrentAction->actionFlags & ACTION_MULTI_TARGET) {
-                    if (cmdMenu[i].allCount) {
-                        cmdMenu[i].allCount--;
-                        BattleQueueEvent(EVENT_QUEUE_MAIN, unitSlot, MAIN_EVENT_MENU_LIST_FLAGS,
-                                         MENU_LIST_DIRTY_COMMAND);
-                    } else {
-                        g_CurrentAction->actionFlags |= ACTION_ALL_USED_UP;
-                    }
+                    g_CurrentAction->materiaEffects = cmdMenu[i].materiaEffectFlags;
                 }
-                g_CurrentAction->targetFlags = cmdMenu[i].targetFlags;
+
+                switch (g_CurrentAction->queuedCmdIndex) {
+                case CMD_STEAL:
+                case CMD_SENSE:
+                case CMD_MORPH:
+                case CMD_DEATHBLOW:
+                case CMD_MANIPULATE:
+                case CMD_MUG:
+                    // Using these commands on several targets spends one "All" use
+                    if (g_CurrentAction->actionFlags & ACTION_MULTI_TARGET) {
+                        if (cmdMenu[i].allCount) {
+                            cmdMenu[i].allCount--;
+                            BattleQueueEvent(EVENT_QUEUE_MAIN, unitSlot, MAIN_EVENT_MENU_LIST_FLAGS,
+                                             MENU_LIST_DIRTY_COMMAND);
+                        } else {
+                            g_CurrentAction->actionFlags |= ACTION_ALL_USED_UP;
+                        }
+                    }
+                    g_CurrentAction->targetFlags = cmdMenu[i].targetFlags;
+                    break;
+                }
+
                 break;
             }
-
-            break;
-        }
     }
 
     if (g_BattleWork.turn[unitSlot].miscFlags & BATTLE_MISC_LUCKY7) {

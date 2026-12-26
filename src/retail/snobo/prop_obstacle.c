@@ -29,7 +29,5 @@ void SnowPropObstacle(SnowProp* prop) {
 }
 
 #ifndef SNOW_SECOND_COURSE
-void SnowPropObstacleFade(SnowProp* prop) {
-    SnowFadeAfterHit(prop);
-}
+void SnowPropObstacleFade(SnowProp* prop) { SnowFadeAfterHit(prop); }
 #endif

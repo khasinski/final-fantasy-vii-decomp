@@ -46,7 +46,7 @@ static void BattleDrawUnitCursor(s32 actorArg) {
     RotMatrixYXZ(&bone->rot, &bone->m);
     BattleUpdateMatrixWithSelfAndParentAndSetToGte(bone);
     g_BattlePrim = BattleSceneModelAddPrims(g_BattleCursorModel, g_CurrentDb->ot, 12, g_BattlePrim, 0, 0, 0,
-                                       &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
+                                            &g_BattleTrianglesTested, &g_BattleTrianglesDrawn);
 }
 
 void BattleDrawUnitMarkers(u8 actor) {
@@ -366,8 +366,8 @@ static void BattleOpeningBandsStep(s16 slot) {
         BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.upperY, BATTLE_SCREEN_WIDTH, 47, g_BattleBandSolid);
     g_BattlePrim = BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.upperY + 47, BATTLE_SCREEN_WIDTH, 32,
                                          g_BattleBandFadeOut);
-    g_BattlePrim = BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.lowerY, BATTLE_SCREEN_WIDTH, 32,
-                                         g_BattleBandFadeIn);
+    g_BattlePrim =
+        BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.lowerY, BATTLE_SCREEN_WIDTH, 32, g_BattleBandFadeIn);
     g_BattlePrim = BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.lowerY + 32, BATTLE_SCREEN_WIDTH, 47,
                                          g_BattleBandSolid);
     g_BattleDetachedSlots[slot].bands.lowerY += 4;

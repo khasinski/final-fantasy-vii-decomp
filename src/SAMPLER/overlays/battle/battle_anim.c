@@ -101,9 +101,8 @@ void BattleGetModelBoneNumAndInitBones(s16* count, u8* data, s16 actor) {
             g_BattleModels[actor].boneModels[SCRATCH_S32(0)] = NULL;
         }
         if (SCRATCH_S32(0) != 0) {
-            BattleBoneSetParentMatrix(
-                &g_BattleModels[actor].bones[BONE_ENTRIES(data)[SCRATCH_S32(0)].parent].m,
-                &g_BattleModels[actor].bones[SCRATCH_S32(0)]);
+            BattleBoneSetParentMatrix(&g_BattleModels[actor].bones[BONE_ENTRIES(data)[SCRATCH_S32(0)].parent].m,
+                                      &g_BattleModels[actor].bones[SCRATCH_S32(0)]);
             g_BattleModels[actor].bones[SCRATCH_S32(0)].trans.vx =
                 g_BattleModels[actor].bones[SCRATCH_S32(0)].trans.vy = 0;
             g_BattleModels[actor].bones[SCRATCH_S32(0)].trans.vz =
@@ -148,12 +147,11 @@ s16 actor;
 
 static s32 BattleModelReadAnimFrame(s16 actor, s16 numBones, u8* anim) {
     if (actor == EFFECT_MODEL_SLOT) {
-        g_BattleModels[EFFECT_MODEL_SLOT].animBitPos =
-            BattleModelReadPackedAnimStream(g_BattleModels[EFFECT_MODEL_SLOT].bones,
-                                            g_BattleModels[EFFECT_MODEL_SLOT].animBitPos, numBones, anim);
+        g_BattleModels[EFFECT_MODEL_SLOT].animBitPos = BattleModelReadPackedAnimStream(
+            g_BattleModels[EFFECT_MODEL_SLOT].bones, g_BattleModels[EFFECT_MODEL_SLOT].animBitPos, numBones, anim);
     } else {
-        g_BattleModels[actor].animBitPos = BattleModelReadAnimStream(
-            g_BattleModels[actor].bones, g_BattleModels[actor].animBitPos, numBones, anim);
+        g_BattleModels[actor].animBitPos =
+            BattleModelReadAnimStream(g_BattleModels[actor].bones, g_BattleModels[actor].animBitPos, numBones, anim);
     }
     return g_BattleModels[actor].animBitPos == 0;
 }
@@ -429,7 +427,7 @@ u8* data;
                 work->a1.delay = READ_U8();
                 work->a2.count = READ_U8();
                 BattleSpawnGunFire(g_BattleCameraFocusSlot, actor, g_BattleWeaponModels[actor].bones, work->a3.depth,
-                                        work->a1.delay, work->a2.count);
+                                   work->a1.delay, work->a2.count);
                 break;
             case ANIM_OP_FOOT_DUST:
                 BattleSpawnFootDust(actor);
@@ -578,14 +576,14 @@ u8* data;
             }
         }
     }
-    g_BattleModels[actor].scriptEnabled = BattleModelReadAnimFrame(actor, g_BattleModels[actor].numBones,
-                                                                        data + anims[g_BattleModels[actor].animClipId]);
+    g_BattleModels[actor].scriptEnabled =
+        BattleModelReadAnimFrame(actor, g_BattleModels[actor].numBones, data + anims[g_BattleModels[actor].animClipId]);
     if (actor < START_ENEMY) {
         BattleWeaponReadAnimFrame(actor, g_BattleWeaponModels[actor].numBones,
-                                       data + anims[g_BattleModels[actor].animClipId + PLAYER_WEAPON_ANIMS]);
+                                  data + anims[g_BattleModels[actor].animClipId + PLAYER_WEAPON_ANIMS]);
     } else if (g_BattleModels[actor].deathType & DEATH_TYPE_HAS_WEAPON) {
         BattleWeaponReadAnimFrame(actor, g_BattleWeaponModels[actor].numBones,
-                                       data + anims[g_BattleModels[actor].animClipId + ENEMY_WEAPON_ANIMS]);
+                                  data + anims[g_BattleModels[actor].animClipId + ENEMY_WEAPON_ANIMS]);
     }
 }
 

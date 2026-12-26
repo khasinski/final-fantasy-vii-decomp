@@ -328,106 +328,106 @@ POLY_F4* SubDrawColumns(void) {
 
                 w->found = 0;
                 switch (w->side++) {
-                    case 0: {
-                        s16 x0;
-                        s16 x1;
-                        s16 z1;
+                case 0: {
+                    s16 x0;
+                    s16 x1;
+                    s16 z1;
 
-                        edge = w->downY;
-                        if (w->topY < edge) {
-                            w->wallEnd = edge;
-                            w->normal[0] = 0;
-                            w->normal[1] = SUB_ONE;
-                            w->found = 1;
-                            x0 = w->x;
-                            x1 = x0 + SUB_CELL_SIZE;
-                            z1 = w->z - SUB_CELL_SIZE;
-                            w->v[0].vx = x0;
-                            w->v[2].vx = x0;
-                            w->v[1].vx = x1;
-                            w->v[3].vx = x1;
-                            w->v[0].vz = z1;
-                            w->v[1].vz = z1;
-                            w->v[2].vz = z1;
-                            w->v[3].vz = z1;
-                        }
-                        break;
+                    edge = w->downY;
+                    if (w->topY < edge) {
+                        w->wallEnd = edge;
+                        w->normal[0] = 0;
+                        w->normal[1] = SUB_ONE;
+                        w->found = 1;
+                        x0 = w->x;
+                        x1 = x0 + SUB_CELL_SIZE;
+                        z1 = w->z - SUB_CELL_SIZE;
+                        w->v[0].vx = x0;
+                        w->v[2].vx = x0;
+                        w->v[1].vx = x1;
+                        w->v[3].vx = x1;
+                        w->v[0].vz = z1;
+                        w->v[1].vz = z1;
+                        w->v[2].vz = z1;
+                        w->v[3].vz = z1;
                     }
-                    case 1: {
-                        s16 x0;
-                        s16 x1;
-                        s16 z0;
+                    break;
+                }
+                case 1: {
+                    s16 x0;
+                    s16 x1;
+                    s16 z0;
 
-                        edge = w->upY;
-                        if (w->topY < edge) {
-                            w->wallEnd = edge;
-                            w->normal[0] = 0;
-                            w->normal[1] = -SUB_ONE & 0xFFFF;
-                            w->found = 1;
-                            x0 = w->x;
-                            z0 = w->z;
-                            x1 = x0 + SUB_CELL_SIZE;
-                            w->v[1].vx = x0;
-                            w->v[3].vx = x0;
-                            w->v[0].vx = x1;
-                            w->v[2].vx = x1;
-                            w->v[0].vz = z0;
-                            w->v[1].vz = z0;
-                            w->v[2].vz = z0;
-                            w->v[3].vz = z0;
-                        }
-                        break;
+                    edge = w->upY;
+                    if (w->topY < edge) {
+                        w->wallEnd = edge;
+                        w->normal[0] = 0;
+                        w->normal[1] = -SUB_ONE & 0xFFFF;
+                        w->found = 1;
+                        x0 = w->x;
+                        z0 = w->z;
+                        x1 = x0 + SUB_CELL_SIZE;
+                        w->v[1].vx = x0;
+                        w->v[3].vx = x0;
+                        w->v[0].vx = x1;
+                        w->v[2].vx = x1;
+                        w->v[0].vz = z0;
+                        w->v[1].vz = z0;
+                        w->v[2].vz = z0;
+                        w->v[3].vz = z0;
                     }
-                    case 2: {
-                        s16 x0;
-                        s16 z0;
-                        s16 z1;
+                    break;
+                }
+                case 2: {
+                    s16 x0;
+                    s16 z0;
+                    s16 z1;
 
-                        edge = w->leftY;
-                        if (w->topY < edge) {
-                            w->wallEnd = edge;
-                            w->normal[0] = SUB_ONE;
-                            w->normal[1] = 0;
-                            w->found = 1;
-                            z0 = w->z;
-                            x0 = w->x;
-                            z1 = z0 - SUB_CELL_SIZE;
-                            w->v[0].vx = x0;
-                            w->v[1].vx = x0;
-                            w->v[2].vx = x0;
-                            w->v[3].vx = x0;
-                            w->v[0].vz = z0;
-                            w->v[2].vz = z0;
-                            w->v[1].vz = z1;
-                            w->v[3].vz = z1;
-                        }
-                        break;
+                    edge = w->leftY;
+                    if (w->topY < edge) {
+                        w->wallEnd = edge;
+                        w->normal[0] = SUB_ONE;
+                        w->normal[1] = 0;
+                        w->found = 1;
+                        z0 = w->z;
+                        x0 = w->x;
+                        z1 = z0 - SUB_CELL_SIZE;
+                        w->v[0].vx = x0;
+                        w->v[1].vx = x0;
+                        w->v[2].vx = x0;
+                        w->v[3].vx = x0;
+                        w->v[0].vz = z0;
+                        w->v[2].vz = z0;
+                        w->v[1].vz = z1;
+                        w->v[3].vz = z1;
                     }
-                    case 3: {
-                        s16 x1;
-                        s16 z0;
-                        s16 z1;
+                    break;
+                }
+                case 3: {
+                    s16 x1;
+                    s16 z0;
+                    s16 z1;
 
-                        edge = w->rightY;
-                        if (w->topY < edge) {
-                            w->wallEnd = edge;
-                            w->normal[0] = -SUB_ONE & 0xFFFF;
-                            w->normal[1] = 0;
-                            w->found = 1;
-                            x1 = w->x + SUB_CELL_SIZE;
-                            z0 = w->z;
-                            z1 = z0 - SUB_CELL_SIZE;
-                            w->v[0].vx = x1;
-                            w->v[1].vx = x1;
-                            w->v[2].vx = x1;
-                            w->v[3].vx = x1;
-                            w->v[1].vz = z0;
-                            w->v[3].vz = z0;
-                            w->v[0].vz = z1;
-                            w->v[2].vz = z1;
-                        }
-                        break;
+                    edge = w->rightY;
+                    if (w->topY < edge) {
+                        w->wallEnd = edge;
+                        w->normal[0] = -SUB_ONE & 0xFFFF;
+                        w->normal[1] = 0;
+                        w->found = 1;
+                        x1 = w->x + SUB_CELL_SIZE;
+                        z0 = w->z;
+                        z1 = z0 - SUB_CELL_SIZE;
+                        w->v[0].vx = x1;
+                        w->v[1].vx = x1;
+                        w->v[2].vx = x1;
+                        w->v[3].vx = x1;
+                        w->v[1].vz = z0;
+                        w->v[3].vz = z0;
+                        w->v[0].vz = z1;
+                        w->v[2].vz = z1;
                     }
+                    break;
+                }
                 }
                 if (!w->found) {
                     continue;
@@ -610,7 +610,7 @@ POLY_F4* SubDrawColumns(void) {
     {
         POLY_F4* ret;
         // Plain return poly moves into the second-loop delay slot (+4 B, 3 lines differ; docs/submar-exceptions.md).
-    __asm__ volatile("move %0,%1" : "=r"(ret) : "r"(poly));
+        __asm__ volatile("move %0,%1" : "=r"(ret) : "r"(poly));
         return ret;
     }
 }

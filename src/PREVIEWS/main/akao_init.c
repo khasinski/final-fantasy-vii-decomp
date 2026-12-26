@@ -6,10 +6,10 @@
 #include <libetc.h>
 
 u32 g_AkaoSoundEvent = 0;
-s32 g_AkaoUpdateTimeTotal = 0; // of the last four calls of AkaoMain, never read
+s32 g_AkaoUpdateTimeTotal = 0;   // of the last four calls of AkaoMain, never read
 volatile s16 g_AkaoTransfer = 0; // an SPU transfer is running
 u16 g_AkaoSlideTick = 0;         // AkaoUpdateGlobalSlides works on every fourth update
-s32 g_AkaoInitFlag = 0; // unused
+s32 g_AkaoInitFlag = 0;          // unused
 
 s32 g_AkaoStreamMask;
 s16 g_AkaoPitchMulMusicSlideSteps;

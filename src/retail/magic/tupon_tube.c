@@ -96,7 +96,7 @@ void MagicDrawTuponTube(s32 angle, s32 level) {
     s32 cur;
     s32 i;
     s32 j;
-    s32 a; // angle within a ring
+    s32 a;  // angle within a ring
     s32 a0; // the same for the first ring
     s32 radius;
 
@@ -111,13 +111,11 @@ void MagicDrawTuponTube(s32 angle, s32 level) {
         TUBE_RING(i, cur, j, a, angle);
         for (j = 0; j < WHIRLWIND_SIDES; j++) {
             prim = &g_MagicTubePrims[i - 1][j][g_MagicTubeFlip];
-            g_MagicTubeDrawWork->otz =
-                RotAverage4(&g_MagicTubeDrawWork->rings[cur][j],
-                            &g_MagicTubeDrawWork->rings[cur][(j + 1) % WHIRLWIND_SIDES],
-                            &g_MagicTubeDrawWork->rings[cur ^ 1][j],
-                            &g_MagicTubeDrawWork->rings[cur ^ 1][(j + 1) % WHIRLWIND_SIDES],
-                            (s32*)&prim->x0, (s32*)&prim->x1, (s32*)&prim->x2, (s32*)&prim->x3,
-                            &g_MagicTubeDrawWork->p, &g_MagicTubeDrawWork->flag);
+            g_MagicTubeDrawWork->otz = RotAverage4(
+                &g_MagicTubeDrawWork->rings[cur][j], &g_MagicTubeDrawWork->rings[cur][(j + 1) % WHIRLWIND_SIDES],
+                &g_MagicTubeDrawWork->rings[cur ^ 1][j],
+                &g_MagicTubeDrawWork->rings[cur ^ 1][(j + 1) % WHIRLWIND_SIDES], (s32*)&prim->x0, (s32*)&prim->x1,
+                (s32*)&prim->x2, (s32*)&prim->x3, &g_MagicTubeDrawWork->p, &g_MagicTubeDrawWork->flag);
             if (!(g_MagicTubeDrawWork->flag & GTE_CLIP_FLAGS)) {
                 PRIM_WORD(prim->r0) = color;
                 AddPrim(&g_CurrentDb->ot[g_MagicTubeDrawWork->otz >> 2], prim);

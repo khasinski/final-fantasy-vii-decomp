@@ -32,10 +32,9 @@ void PlayMusicTrack(s32 track) {
     s32 previous;
 
     if (g_WorldMusicForced) {
-        g_AkaoCmd.opcode =
-            track != MUSIC_OVERWORLD
-                ? g_WorldMusicTrack == MUSIC_OVERWORLD ? AKAO_PLAY_MUSIC_SAVE_CURR : AKAO_PLAY_MUSIC
-                : AKAO_FADE_PLAY_MUSIC;
+        g_AkaoCmd.opcode = track != MUSIC_OVERWORLD
+                               ? g_WorldMusicTrack == MUSIC_OVERWORLD ? AKAO_PLAY_MUSIC_SAVE_CURR : AKAO_PLAY_MUSIC
+                               : AKAO_FADE_PLAY_MUSIC;
         g_AkaoCmd.params[0] = g_WorldMusicTracks[track - 1];
         g_AkaoCmd.params[1] = 4; // steps of the fade for each voice
         AkaoExec();

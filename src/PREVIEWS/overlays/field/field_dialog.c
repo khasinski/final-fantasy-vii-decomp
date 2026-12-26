@@ -908,8 +908,7 @@ static s32 DialogShrinkWindow(s16 window) {
         g_WindowData[window].currentHeight = WINDOW_MIN_SIZE;
     }
 
-    if (g_WindowData[window].currentWidth <= WINDOW_MIN_SIZE &&
-        g_WindowData[window].currentHeight <= WINDOW_MIN_SIZE) {
+    if (g_WindowData[window].currentWidth <= WINDOW_MIN_SIZE && g_WindowData[window].currentHeight <= WINDOW_MIN_SIZE) {
         g_WindowData[window].stringLength = 0;
         g_WindowData[window].state = WSTATE_INIT;
         g_WindowToEntity[window] = NO_ENTITY;

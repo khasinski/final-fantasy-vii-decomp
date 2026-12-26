@@ -21,8 +21,8 @@ typedef struct {
 #define FLIGHT_FRAMES 8 // of a bolt, the same as in mgbeam.h
 
 extern MagicFreezeEffect g_BattleEffectSlots[];
-extern MATRIX g_MagicHeading; // from the caster to the target
-extern s32 g_MagicIceSize; // of the vertex pool
+extern MATRIX g_MagicHeading;        // from the caster to the target
+extern s32 g_MagicIceSize;           // of the vertex pool
 extern SVECTOR g_MagicIceVertices[]; // the pool, the count of shards and the shards
 extern s16 g_MagicShardOrder[SHARD_COUNT];
 extern s16 g_MagicShardFalls[SHARD_COUNT];

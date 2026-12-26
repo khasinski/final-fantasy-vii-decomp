@@ -12,8 +12,8 @@
 #endif
 
 #define SHOP_MASTER_PRICE_RATE 70 // a mastered materia sells for this many times its price
-#define SHOP_BUY_ROWS 5          // lines of the list of goods
-#define SHOP_SELL_ROWS 10        // lines of the lists of items and materia
+#define SHOP_BUY_ROWS 5           // lines of the list of goods
+#define SHOP_SELL_ROWS 10         // lines of the lists of items and materia
 
 typedef enum {
     SHOP_STATE_COMMAND,       // "Buy", "Sell" or "Exit"
@@ -1446,8 +1446,8 @@ static void ShopInit(void) {
     SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_COMMAND], 0, 0, 1, NUM_SHOP_COMMANDS, 0, 0, 1,
                              NUM_SHOP_COMMANDS, 0, 0, WRAP_NONE, WRAP_SAME, SCROLL_NONE);
 #else
-    SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_COMMAND], 0, 0, NUM_SHOP_COMMANDS, 1, 0, 0,
-                             NUM_SHOP_COMMANDS, 1, 0, 0, WRAP_SAME, WRAP_NONE, SCROLL_NONE);
+    SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_COMMAND], 0, 0, NUM_SHOP_COMMANDS, 1, 0, 0, NUM_SHOP_COMMANDS,
+                             1, 0, 0, WRAP_SAME, WRAP_NONE, SCROLL_NONE);
 #endif
     SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_SELL_ITEM], 0, 0, 2, SHOP_SELL_ROWS, 0, 0, 2,
                              MAX_INVENTORY_COUNT / 2, 0, 0, WRAP_NEXT, WRAP_NONE, SCROLL_NONE);
@@ -1520,35 +1520,40 @@ static s32 ShopUpdate(s32 frame) {
         SysMenuDebugMark(0x80);
 #ifdef SHOP_VERTICAL
         optionX = g_ShopWindows[SHOP_WND_SELL_KIND].x - 13;
-        SysMenuDrawCursor(optionX, g_ShopWindows[SHOP_WND_SELL_KIND].y + ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL].row * 16, 8));
+        SysMenuDrawCursor(optionX,
+                          g_ShopWindows[SHOP_WND_SELL_KIND].y + ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL].row * 16, 8));
         for (j = 0; j < NUM_SHOP_SELL_KINDS; j++) {
             optionX = g_ShopWindows[SHOP_WND_SELL_KIND].x + 12;
             SysMenuDrawString(optionX, ShopAdd(g_ShopWindows[SHOP_WND_SELL_KIND].y, j * 16 + 6),
                               g_ShopOptions[NUM_SHOP_COMMANDS + j], TEXT_WHITE);
         }
 #else
-        SysMenuDrawCursor(g_ShopWindows[SHOP_WND_SELL_KIND].x + ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL].column * SHOP_SELL_STEP, 6) -
-                              19,
+        SysMenuDrawCursor(g_ShopWindows[SHOP_WND_SELL_KIND].x +
+                              ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL].column * SHOP_SELL_STEP, 6) - 19,
                           g_ShopWindows[SHOP_WND_SELL_KIND].y + 8);
-        SysMenuDrawString(g_ShopWindows[SHOP_WND_SELL_KIND].x + 12, g_ShopWindows[SHOP_WND_SELL_KIND].y + 6, g_ShopText[SHOP_TEXT_SELL_KIND],
-                          TEXT_WHITE);
+        SysMenuDrawString(g_ShopWindows[SHOP_WND_SELL_KIND].x + 12, g_ShopWindows[SHOP_WND_SELL_KIND].y + 6,
+                          g_ShopText[SHOP_TEXT_SELL_KIND], TEXT_WHITE);
 #endif
         SysMenuDrawWindow(&g_ShopWindows[SHOP_WND_SELL_KIND]);
 #ifdef SHOP_VERTICAL
         if (frame & 2) {
             optionX = g_ShopWindows[SHOP_WND_COMMANDS].x - 19;
-            SysMenuDrawCursor(optionX, g_ShopWindows[SHOP_WND_COMMANDS].y + ShopAdd(g_ShopMenuTables[SHOP_STATE_COMMAND].row * 16, 8));
+            SysMenuDrawCursor(optionX, g_ShopWindows[SHOP_WND_COMMANDS].y +
+                                           ShopAdd(g_ShopMenuTables[SHOP_STATE_COMMAND].row * 16, 8));
         }
         for (j = 0; j < NUM_SHOP_COMMANDS; j++) {
             optionX = g_ShopWindows[SHOP_WND_COMMANDS].x + 8;
-            SysMenuDrawString(optionX, ShopAdd(g_ShopWindows[SHOP_WND_COMMANDS].y, j * 16 + 6), g_ShopOptions[j], TEXT_WHITE);
+            SysMenuDrawString(optionX, ShopAdd(g_ShopWindows[SHOP_WND_COMMANDS].y, j * 16 + 6), g_ShopOptions[j],
+                              TEXT_WHITE);
         }
 #else
         if (frame & 2) {
-            SysMenuDrawCursor(g_ShopWindows[SHOP_WND_COMMANDS].x + g_ShopMenuTables[SHOP_STATE_COMMAND].column * 30 - 19,
+            SysMenuDrawCursor(g_ShopWindows[SHOP_WND_COMMANDS].x + g_ShopMenuTables[SHOP_STATE_COMMAND].column * 30 -
+                                  19,
                               g_ShopWindows[SHOP_WND_COMMANDS].y + 8);
         }
-        SysMenuDrawString(g_ShopWindows[SHOP_WND_COMMANDS].x + 8, g_ShopWindows[SHOP_WND_COMMANDS].y + 6, g_ShopText[SHOP_TEXT_COMMANDS], TEXT_WHITE);
+        SysMenuDrawString(g_ShopWindows[SHOP_WND_COMMANDS].x + 8, g_ShopWindows[SHOP_WND_COMMANDS].y + 6,
+                          g_ShopText[SHOP_TEXT_COMMANDS], TEXT_WHITE);
 #endif
         SysMenuDrawWindow(&g_ShopWindows[SHOP_WND_COMMANDS]);
         SysMenuDrawWindow(&g_ShopWindows[SHOP_WND_SELL_LIST]);
@@ -1559,15 +1564,18 @@ static s32 ShopUpdate(s32 frame) {
         SysMenuDrawString(12, 11, g_ShopMessages[g_ShopMessageSet][SHOP_MESSAGE_WELCOME], TEXT_WHITE);
 #ifdef SHOP_VERTICAL
         optionX = g_ShopWindows[SHOP_WND_COMMANDS].x - 19;
-        SysMenuDrawCursor(optionX, g_ShopWindows[SHOP_WND_COMMANDS].y + ShopAdd(g_ShopMenuTables[SHOP_STATE_COMMAND].row * 16, 8));
+        SysMenuDrawCursor(optionX, g_ShopWindows[SHOP_WND_COMMANDS].y +
+                                       ShopAdd(g_ShopMenuTables[SHOP_STATE_COMMAND].row * 16, 8));
         for (j = 0; j < NUM_SHOP_COMMANDS; j++) {
             optionX = g_ShopWindows[SHOP_WND_COMMANDS].x + 8;
-            SysMenuDrawString(optionX, ShopAdd(g_ShopWindows[SHOP_WND_COMMANDS].y, j * 16 + 6), g_ShopOptions[j], TEXT_WHITE);
+            SysMenuDrawString(optionX, ShopAdd(g_ShopWindows[SHOP_WND_COMMANDS].y, j * 16 + 6), g_ShopOptions[j],
+                              TEXT_WHITE);
         }
 #else
         SysMenuDrawCursor(g_ShopWindows[SHOP_WND_COMMANDS].x + g_ShopMenuTables[SHOP_STATE_COMMAND].column * 30 - 19,
                           g_ShopWindows[SHOP_WND_COMMANDS].y + 8);
-        SysMenuDrawString(g_ShopWindows[SHOP_WND_COMMANDS].x + 8, g_ShopWindows[SHOP_WND_COMMANDS].y + 6, g_ShopText[SHOP_TEXT_COMMANDS], TEXT_WHITE);
+        SysMenuDrawString(g_ShopWindows[SHOP_WND_COMMANDS].x + 8, g_ShopWindows[SHOP_WND_COMMANDS].y + 6,
+                          g_ShopText[SHOP_TEXT_COMMANDS], TEXT_WHITE);
 #endif
         SysMenuDrawWindow(&g_ShopWindows[SHOP_WND_COMMANDS]);
         break;
@@ -1628,8 +1636,8 @@ static s32 ShopUpdate(s32 frame) {
         setRECT(&rect, 0, 97, 364, 121);
         SysMenuSetDrawenv(&g_ShopDrawEnv[g_ShopBuffer], &rect);
 #ifndef MENU_LOCALIZED
-        SysMenuDraw8widthFont(g_ShopWindows[SHOP_WND_GIL_OWNED].x - 38, g_ShopWindows[SHOP_WND_GIL_OWNED].y - 4, g_ShopText[SHOP_TEXT_GIL_AFTER],
-                              TEXT_CYAN);
+        SysMenuDraw8widthFont(g_ShopWindows[SHOP_WND_GIL_OWNED].x - 38, g_ShopWindows[SHOP_WND_GIL_OWNED].y - 4,
+                              g_ShopText[SHOP_TEXT_GIL_AFTER], TEXT_CYAN);
 #endif
         SysMenuDrawDigitsWithoutLeadingZeroes(
             g_ShopWindows[SHOP_WND_GIL_OWNED].x + 35, g_ShopWindows[SHOP_WND_GIL_OWNED].y - 4,
@@ -1637,7 +1645,8 @@ static s32 ShopUpdate(s32 frame) {
                 Savemap.gil,
             10, TEXT_WHITE);
 #ifndef MENU_LOCALIZED
-        SysMenuDraw8widthFont(18, g_ShopWindows[SHOP_WND_GIL_OWNED].y - 1, g_ShopText[SHOP_TEXT_MASTER_PRICE], TEXT_CYAN);
+        SysMenuDraw8widthFont(18, g_ShopWindows[SHOP_WND_GIL_OWNED].y - 1, g_ShopText[SHOP_TEXT_MASTER_PRICE],
+                              TEXT_CYAN);
 #endif
         SysMenuDrawDigitsWithoutLeadingZeroes(
             124, g_ShopWindows[SHOP_WND_GIL_OWNED].y - 1,
@@ -1651,15 +1660,16 @@ static s32 ShopUpdate(s32 frame) {
             ShopGetMateriaSellPrice(Savemap.materia[CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_SELL_MATERIA])]), 10,
             TEXT_WHITE);
 #ifndef MENU_LOCALIZED
-        SysMenuDraw8widthFont(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 11, g_ShopText[SHOP_TEXT_GIL], TEXT_CYAN);
+        SysMenuDraw8widthFont(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 11,
+                              g_ShopText[SHOP_TEXT_GIL], TEXT_CYAN);
 #endif
-        SysMenuDrawDigitsWithoutLeadingZeroes(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 35, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 11, Savemap.gil, 10,
-                                              TEXT_WHITE);
+        SysMenuDrawDigitsWithoutLeadingZeroes(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 35,
+                                              g_ShopWindows[SHOP_WND_GIL_OWNED].y + 11, Savemap.gil, 10, TEXT_WHITE);
 #ifndef MENU_LOCALIZED
         SysMenuDraw8widthFont(18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 11, g_ShopText[SHOP_TEXT_OWNED], TEXT_CYAN);
 #endif
-        SysMenuDrawDigitsWithoutLeadingZeroes(SHOP_OWNED_X, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 11, owned, SHOP_OWNED_DIGITS,
-                                              TEXT_WHITE);
+        SysMenuDrawDigitsWithoutLeadingZeroes(SHOP_OWNED_X, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 11, owned,
+                                              SHOP_OWNED_DIGITS, TEXT_WHITE);
 #ifndef MENU_LOCALIZED
         SysMenuDraw8widthFont(113, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 11, g_ShopText[SHOP_TEXT_EQUIPPED], TEXT_CYAN);
 #endif
@@ -1667,11 +1677,13 @@ static s32 ShopUpdate(s32 frame) {
         setRECT(&rect, 0, 0, 255, 255);
         SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
 #ifdef MENU_LOCALIZED
-        SysMenuDrawString(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 9, g_ShopText[SHOP_TEXT_GIL], TEXT_CYAN);
+        SysMenuDrawString(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 9,
+                          g_ShopText[SHOP_TEXT_GIL], TEXT_CYAN);
         SysMenuDrawString(18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 9, g_ShopText[SHOP_TEXT_OWNED], TEXT_CYAN);
-        SysMenuDrawString(SHOP_EQUIPPED_X, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 9, g_ShopText[SHOP_TEXT_EQUIPPED], TEXT_CYAN);
-        SysMenuDrawString(g_ShopWindows[SHOP_WND_GIL_OWNED].x - SHOP_BALANCE_OFFSET, g_ShopWindows[SHOP_WND_GIL_OWNED].y - 6,
-                          g_ShopText[SHOP_TEXT_GIL_AFTER], TEXT_CYAN);
+        SysMenuDrawString(SHOP_EQUIPPED_X, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 9, g_ShopText[SHOP_TEXT_EQUIPPED],
+                          TEXT_CYAN);
+        SysMenuDrawString(g_ShopWindows[SHOP_WND_GIL_OWNED].x - SHOP_BALANCE_OFFSET,
+                          g_ShopWindows[SHOP_WND_GIL_OWNED].y - 6, g_ShopText[SHOP_TEXT_GIL_AFTER], TEXT_CYAN);
         SysMenuDrawString(18, g_ShopWindows[SHOP_WND_GIL_OWNED].y - 3, g_ShopText[SHOP_TEXT_MASTER_PRICE], TEXT_CYAN);
         SysMenuDrawString(18, g_ShopWindows[SHOP_WND_GIL_OWNED].y - 15, g_ShopText[SHOP_TEXT_PRICE], TEXT_CYAN);
 #endif
@@ -1682,24 +1694,29 @@ static s32 ShopUpdate(s32 frame) {
         break;
     case SHOP_STATE_BUY_QUANTITY:
         id = g_Shops[g_ShopId].entries[CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_BUY])].id;
-        g_ShopWindows[SHOP_WND_QUANTITY].y = g_ShopWindows[SHOP_WND_GOODS].y + ShopAdd(g_ShopMenuTables[SHOP_STATE_BUY].row * 16, 6);
+        g_ShopWindows[SHOP_WND_QUANTITY].y =
+            g_ShopWindows[SHOP_WND_GOODS].y + ShopAdd(g_ShopMenuTables[SHOP_STATE_BUY].row * 16, 6);
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetWindowRect(&gearWindow, g_ShopWindows[SHOP_WND_QUANTITY].x + ShopAdd(g_ShopWindows[SHOP_WND_QUANTITY].w, -230),
+        SysMenuSetWindowRect(&gearWindow,
+                             g_ShopWindows[SHOP_WND_QUANTITY].x + ShopAdd(g_ShopWindows[SHOP_WND_QUANTITY].w, -230),
                              g_ShopWindows[SHOP_WND_QUANTITY].y + g_ShopWindows[SHOP_WND_QUANTITY].h - 3, 230, 48);
-        SysMenuDrawDigitsWithoutLeadingZeroes(g_ShopWindows[SHOP_WND_QUANTITY].x + 40, g_ShopWindows[SHOP_WND_QUANTITY].y + 10, g_ShopQuantity, 10,
-                                              TEXT_WHITE);
-        SysMenuDrawDigitsWithoutLeadingZeroes(g_ShopWindows[SHOP_WND_QUANTITY].x + 40, g_ShopWindows[SHOP_WND_QUANTITY].y + 23,
+        SysMenuDrawDigitsWithoutLeadingZeroes(g_ShopWindows[SHOP_WND_QUANTITY].x + 40,
+                                              g_ShopWindows[SHOP_WND_QUANTITY].y + 10, g_ShopQuantity, 10, TEXT_WHITE);
+        SysMenuDrawDigitsWithoutLeadingZeroes(g_ShopWindows[SHOP_WND_QUANTITY].x + 40,
+                                              g_ShopWindows[SHOP_WND_QUANTITY].y + 23,
                                               g_ShopPrices->item[INV_ID(id)] * g_ShopQuantity, 10, TEXT_WHITE);
 #ifndef MENU_LOCALIZED
-        SysMenuDraw8widthFont(g_ShopWindows[SHOP_WND_QUANTITY].x + 6, g_ShopWindows[SHOP_WND_QUANTITY].y + 10, g_ShopText[SHOP_TEXT_QUANTITY],
-                              TEXT_CYAN);
-        SysMenuDraw8widthFont(g_ShopWindows[SHOP_WND_QUANTITY].x + 6, g_ShopWindows[SHOP_WND_QUANTITY].y + 23, g_ShopText[SHOP_TEXT_TOTAL], TEXT_CYAN);
+        SysMenuDraw8widthFont(g_ShopWindows[SHOP_WND_QUANTITY].x + 6, g_ShopWindows[SHOP_WND_QUANTITY].y + 10,
+                              g_ShopText[SHOP_TEXT_QUANTITY], TEXT_CYAN);
+        SysMenuDraw8widthFont(g_ShopWindows[SHOP_WND_QUANTITY].x + 6, g_ShopWindows[SHOP_WND_QUANTITY].y + 23,
+                              g_ShopText[SHOP_TEXT_TOTAL], TEXT_CYAN);
 #endif
         SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
 #ifdef MENU_LOCALIZED
-        SysMenuDrawString(g_ShopWindows[SHOP_WND_QUANTITY].x + 6, g_ShopWindows[SHOP_WND_QUANTITY].y + 8, g_ShopText[SHOP_TEXT_QUANTITY],
-                              TEXT_CYAN);
-        SysMenuDrawString(g_ShopWindows[SHOP_WND_QUANTITY].x + 6, g_ShopWindows[SHOP_WND_QUANTITY].y + 21, g_ShopText[SHOP_TEXT_TOTAL], TEXT_CYAN);
+        SysMenuDrawString(g_ShopWindows[SHOP_WND_QUANTITY].x + 6, g_ShopWindows[SHOP_WND_QUANTITY].y + 8,
+                          g_ShopText[SHOP_TEXT_QUANTITY], TEXT_CYAN);
+        SysMenuDrawString(g_ShopWindows[SHOP_WND_QUANTITY].x + 6, g_ShopWindows[SHOP_WND_QUANTITY].y + 21,
+                          g_ShopText[SHOP_TEXT_TOTAL], TEXT_CYAN);
 #endif
         SysMenuDrawWindow(&g_ShopWindows[SHOP_WND_QUANTITY]);
         if (id >= INV_TYPE_WEAPON_START && id < INV_TYPE_WEAPON_END) {
@@ -1750,27 +1767,32 @@ static s32 ShopUpdate(s32 frame) {
             break;
         }
 #ifndef MENU_LOCALIZED
-        SysMenuDraw8widthFont(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 10, g_ShopText[SHOP_TEXT_GIL], TEXT_CYAN);
+        SysMenuDraw8widthFont(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 10,
+                              g_ShopText[SHOP_TEXT_GIL], TEXT_CYAN);
 #endif
-        SysMenuDrawDigitsWithoutLeadingZeroes(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 35, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 22, Savemap.gil, 10,
-                                              TEXT_WHITE);
+        SysMenuDrawDigitsWithoutLeadingZeroes(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 35,
+                                              g_ShopWindows[SHOP_WND_GIL_OWNED].y + 22, Savemap.gil, 10, TEXT_WHITE);
 #ifndef MENU_LOCALIZED
-        SysMenuDraw8widthFont(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 44, g_ShopText[SHOP_TEXT_OWNED], TEXT_CYAN);
+        SysMenuDraw8widthFont(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 44,
+                              g_ShopText[SHOP_TEXT_OWNED], TEXT_CYAN);
 #endif
-        SysMenuDrawDigitsWithoutLeadingZeroes(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 35, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 56, owned, 10, TEXT_WHITE);
+        SysMenuDrawDigitsWithoutLeadingZeroes(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 35,
+                                              g_ShopWindows[SHOP_WND_GIL_OWNED].y + 56, owned, 10, TEXT_WHITE);
 #ifndef MENU_LOCALIZED
-        SysMenuDraw8widthFont(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 68, g_ShopText[SHOP_TEXT_EQUIPPED],
-                              TEXT_CYAN);
+        SysMenuDraw8widthFont(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 68,
+                              g_ShopText[SHOP_TEXT_EQUIPPED], TEXT_CYAN);
 #endif
-        SysMenuDrawDigitsWithoutLeadingZeroes(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 35, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 80, equipped, 10,
-                                              TEXT_WHITE);
+        SysMenuDrawDigitsWithoutLeadingZeroes(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 35,
+                                              g_ShopWindows[SHOP_WND_GIL_OWNED].y + 80, equipped, 10, TEXT_WHITE);
         setRECT(&rect, 0, 0, 256, 256);
         SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
 #ifdef MENU_LOCALIZED
-        SysMenuDrawString(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 10, g_ShopText[SHOP_TEXT_GIL], TEXT_CYAN);
-        SysMenuDrawString(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 44, g_ShopText[SHOP_TEXT_OWNED], TEXT_CYAN);
-        SysMenuDrawString(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 68, g_ShopText[SHOP_TEXT_EQUIPPED],
-                              TEXT_CYAN);
+        SysMenuDrawString(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 10,
+                          g_ShopText[SHOP_TEXT_GIL], TEXT_CYAN);
+        SysMenuDrawString(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 44,
+                          g_ShopText[SHOP_TEXT_OWNED], TEXT_CYAN);
+        SysMenuDrawString(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 68,
+                          g_ShopText[SHOP_TEXT_EQUIPPED], TEXT_CYAN);
 #endif
         id = g_Shops[g_ShopId].entries[CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_BUY])].id;
         switch (g_Shops[g_ShopId].entries[CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_BUY])].type) {
@@ -1806,8 +1828,7 @@ static s32 ShopUpdate(s32 frame) {
                 SysMenuDrawDigitsWithoutLeadingZeroes(156, y, g_ShopPrices->item[INV_ID(id)], 10, TEXT_WHITE);
                 break;
             case SHOP_ENTRY_MATERIA:
-                SysMenuDrawString(40, y, SysKernGetString(STRING_MATERIA, MATERIA_ID(id), KERNEL_NAME),
-                                  TEXT_WHITE);
+                SysMenuDrawString(40, y, SysKernGetString(STRING_MATERIA, MATERIA_ID(id), KERNEL_NAME), TEXT_WHITE);
                 SysMenuDrawTexturedRect(26, y, 128, 32, 16, 16, SysMenuGetMateriaColor(MATERIA_ID(id)), 0);
                 SysMenuDrawDigitsWithoutLeadingZeroes(156, y, g_ShopPrices->materia[MATERIA_ID(id)], 10, TEXT_WHITE);
                 break;
@@ -1827,10 +1848,12 @@ static s32 ShopUpdate(s32 frame) {
             g_ShopScrollbar.track.h = g_ShopWindows[SHOP_WND_GOODS].h - 6;
             SysMenuDrawScrollbar(&g_ShopScrollbar);
         }
-        setRECT(&rect, g_ShopWindows[SHOP_WND_GOODS].x, g_ShopWindows[SHOP_WND_GOODS].y + 4, g_ShopWindows[SHOP_WND_GOODS].w, g_ShopWindows[SHOP_WND_GOODS].h - 7);
+        setRECT(&rect, g_ShopWindows[SHOP_WND_GOODS].x, g_ShopWindows[SHOP_WND_GOODS].y + 4,
+                g_ShopWindows[SHOP_WND_GOODS].w, g_ShopWindows[SHOP_WND_GOODS].h - 7);
         SysMenuSetDrawenv(&g_ShopDrawEnv[g_ShopBuffer], &rect);
         if (g_ShopState != SHOP_STATE_BUY_QUANTITY || (frame & 2)) {
-            SysMenuDrawCursor(0, g_ShopWindows[SHOP_WND_GOODS].y + ShopAdd(g_ShopMenuTables[SHOP_STATE_BUY].row * 16, 11));
+            SysMenuDrawCursor(0,
+                              g_ShopWindows[SHOP_WND_GOODS].y + ShopAdd(g_ShopMenuTables[SHOP_STATE_BUY].row * 16, 11));
         }
         ShopDrawPartyComparison(frame);
         SysMenuDrawWindow(&g_ShopWindows[SHOP_WND_DESC]);
@@ -1905,8 +1928,7 @@ static s32 ShopUpdate(s32 frame) {
         }
         id = CURSOR_CELL(g_ShopMenuTables[SHOP_STATE_SELL_ITEM]);
         if (Savemap.inventory[id] != INV_EMPTY) {
-            SysMenuDrawString(16, 35,
-                              SysKernGetString(STRING_ITEM, INV_ID(Savemap.inventory[id]), KERNEL_DESCRIPTION),
+            SysMenuDrawString(16, 35, SysKernGetString(STRING_ITEM, INV_ID(Savemap.inventory[id]), KERNEL_DESCRIPTION),
                               TEXT_WHITE);
         }
         setRECT(&rect, 0, 5, 364, 219);

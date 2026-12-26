@@ -102,9 +102,9 @@ void MagicAddMoonLines(MagicMoonWork* work) {
         }
         work->vertices[2].vx = left + sway;
         work->vertices[3].vx = right + sway;
-        work->otz = RotAverage4(&work->vertices[0], &work->vertices[1], &work->vertices[2], &work->vertices[3],
-                                (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &work->p,
-                                &work->flag);
+        work->otz =
+            RotAverage4(&work->vertices[0], &work->vertices[1], &work->vertices[2], &work->vertices[3],
+                        (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &work->p, &work->flag);
         work->vertices[0].vx = work->vertices[2].vx;
         work->vertices[1].vx = work->vertices[3].vx;
         work->vertices[0].vy = work->vertices[2].vy;

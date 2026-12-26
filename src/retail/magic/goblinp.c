@@ -12,11 +12,11 @@ typedef struct {
     SVECTOR pos;
     s16 size;   // the radius of the target; of a star and of the hit: the scale
     s16 spread; // twice the radius
-    s16 drop; // how far below the middle of the target the stars start
+    s16 drop;   // how far below the middle of the target the stars start
     s16 height; // of the space the stars appear in
     s16 length; // of a spark
     s16 speed;  // of a spark
-    s16 kind; // of a star: the frame it appeared in; of a burst: its first spark
+    s16 kind;   // of a star: the frame it appeared in; of a burst: its first spark
     s16 pad1A[3];
 } MagicPunchEffect;
 
@@ -157,7 +157,7 @@ void MagicDrawHit(void) {
 void MagicUpdatePunch(void) {
     VECTOR direction;
     VECTOR base;
-    s32 i; // or the scale of a star of full size
+    s32 i;     // or the scale of a star of full size
     s32 index; // or a random scale
     s32 sum;
     s32 speed; // or the length of the line

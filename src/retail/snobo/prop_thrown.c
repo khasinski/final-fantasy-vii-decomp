@@ -2,9 +2,8 @@
 #include "props.h"
 #include "tmd.h"
 
-SnowPropInit g_SnowThrown =
-    SNOW_PROP(SNOW_MODEL_WALKER_EYES_OPEN, SNOW_MODEL_LEGS_JUMP, 0, SNOW_DRAW_G3, 0, 0, 0,
-              SNOW_HITS(0, 0, 0, 0), SnowPropFlyApart);
+SnowPropInit g_SnowThrown = SNOW_PROP(SNOW_MODEL_WALKER_EYES_OPEN, SNOW_MODEL_LEGS_JUMP, 0, SNOW_DRAW_G3, 0, 0, 0,
+                                      SNOW_HITS(0, 0, 0, 0), SnowPropFlyApart);
 
 void SnowSpawnThrown(s16 section, s32 angle, VECTOR* pos, VECTOR* velocity) {
     SnowProp* prop;

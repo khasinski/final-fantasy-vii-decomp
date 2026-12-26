@@ -7,9 +7,7 @@ extern KnightTrailDesc g_MagicTrail8B;
 extern SVECTOR g_MagicKnight8Path; // the angles of the line that he flies along
 extern KnightOrbitWork* g_MagicKnight8Work;
 
-void MagicSpawnSlashRing8(s32 actor) {
-    MagicSpawnSlashRing(&g_MagicRingDesc8, &g_MagicTargetPos[actor]);
-}
+void MagicSpawnSlashRing8(s32 actor) { MagicSpawnSlashRing(&g_MagicRingDesc8, &g_MagicTargetPos[actor]); }
 
 void MagicTriggerSlashRing8(void) {
     KnightEffect* effect = CURRENT_EFFECT;

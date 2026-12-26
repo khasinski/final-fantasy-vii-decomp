@@ -5,7 +5,6 @@
 #include "../magic/knights.h"
 #include "../magic/knights_tunnel.h"
 
-
 typedef struct KnightTunnelWork KnightTunnelWork; // of knights_tunnel.c
 
 extern s32 g_KnightsTunnelAModel[];

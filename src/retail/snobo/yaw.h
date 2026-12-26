@@ -5,10 +5,7 @@
 #include <libgte.h>
 
 // The sine and the cosine of every angle.
-enum {
-    SNOW_SIN,
-    SNOW_COS
-};
+enum { SNOW_SIN, SNOW_COS };
 
 extern u16 g_SnowSinCos[4096][2];
 
@@ -29,8 +26,6 @@ static inline void SnowYawMatrixAt(u16* entry, MATRIX* mat) {
 }
 
 // Builds a rotation around the Y axis from the table of the executable.
-static inline void SnowYawMatrix(s16 angle, MATRIX* mat) {
-    SnowYawMatrixAt(g_SnowSinCos[angle & 0xFFF], mat);
-}
+static inline void SnowYawMatrix(s16 angle, MATRIX* mat) { SnowYawMatrixAt(g_SnowSinCos[angle & 0xFFF], mat); }
 
 #endif

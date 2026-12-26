@@ -44,11 +44,9 @@ void MagicDrawLine(void) {
     SetRotMatrix(&g_MagicBeamView);
     SetTransMatrix(&g_MagicBeamView);
 
-    g_MagicLineWork->otz = RotTransPers3(
-        &g_MagicLineWork->from, &g_MagicLineWork->to, &g_MagicLineWork->to,
-        (long*)&line->x0, (long*)&line->x1, (long*)&line->x1,
-        &g_MagicLineWork->p, &g_MagicLineWork->flag
-    );
+    g_MagicLineWork->otz =
+        RotTransPers3(&g_MagicLineWork->from, &g_MagicLineWork->to, &g_MagicLineWork->to, (long*)&line->x0,
+                      (long*)&line->x1, (long*)&line->x1, &g_MagicLineWork->p, &g_MagicLineWork->flag);
 
     if ((g_MagicLineWork->flag & GTE_CLIP_FLAGS) == 0) {
         line->tag = PRIM_LENGTH(3);

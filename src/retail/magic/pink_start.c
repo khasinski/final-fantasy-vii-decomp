@@ -43,8 +43,7 @@ void MagicUpdateAttack(void) {
         distance.vx = effect->velocity.vx - effect->pos.vx;
         distance.vz = effect->velocity.vz - effect->pos.vz;
         // The beam goes on behind the targets, for a quarter of the way.
-        child->length =
-            (s16)SquareRoot0(distance.vx * distance.vx + distance.vz * distance.vz) * 0x1500 / 2800;
+        child->length = (s16)SquareRoot0(distance.vx * distance.vx + distance.vz * distance.vz) * 0x1500 / 2800;
         child->growth = 0;
     }
     if (effect->frame == DISCS_FRAME) {

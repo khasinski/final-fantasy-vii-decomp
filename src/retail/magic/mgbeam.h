@@ -10,8 +10,8 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of the path: the target's place
-    s16 size;  // of a puff, never read: a puff has a fixed size
-    s16 depth; // moves a puff towards the camera
+    s16 size;         // of a puff, never read: a puff has a fixed size
+    s16 depth;        // moves a puff towards the camera
     s16 pad18;
     s16 kind; // of a burst
     s16 target;

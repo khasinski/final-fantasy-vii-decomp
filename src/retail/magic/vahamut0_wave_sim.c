@@ -158,10 +158,9 @@ void MagicDrawWave(void) {
         for (j = 0; j < WAVE_SIDES; j++) {
             cell = &g_MagicWaveGrid->cells[i][j];
             prim = &cell->prims[g_MagicWaveBuffer];
-            g_MagicWaveWork->otz =
-                RotAverage4(cell->corners[0], cell->corners[1], cell->corners[2], cell->corners[3], (long*)&prim->x0,
-                            (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &g_MagicWaveWork->p,
-                            &g_MagicWaveWork->flag);
+            g_MagicWaveWork->otz = RotAverage4(cell->corners[0], cell->corners[1], cell->corners[2], cell->corners[3],
+                                               (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3,
+                                               &g_MagicWaveWork->p, &g_MagicWaveWork->flag);
             if (!(g_MagicWaveWork->flag & GTE_CLIP_FLAGS)) {
                 PRIM_WORD(cell->prims[g_MagicWaveBuffer].r0) = PRIM_WORD(cell->prims[g_MagicWaveBuffer].r1) =
                     PRIM_WORD(g_MagicWaveGrid->colors[i]);

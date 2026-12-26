@@ -121,7 +121,7 @@ s32 g_FormPickStep;   // 1 when the first character of a swap is chosen
 s32 g_FormStandalone; // opened by a field script, not from the main menu
 s32 g_FormViewedChar;
 s32 g_FormRequest;
-u8 g_FormFirstChar; // never read
+u8 g_FormFirstChar;  // never read
 u8* g_FormFirstSlot; // entry of the party or of g_FormReserve
 u8 g_FormSecondChar; // never read
 u8* g_FormSecondSlot;
@@ -188,20 +188,18 @@ static void FormDrawExperience(s32 frame) {
     SysMenuDrawDigitsWithoutLeadingZeroes(276, 94, Savemap.party[charId].exp, 10, TEXT_WHITE);
     SysMenuDrawDigitsWithoutLeadingZeroes(276, 119, Savemap.party[charId].exp_to_next_level, 10, TEXT_WHITE);
 #ifndef MENU_LOCALIZED
-    SysMenuDraw8widthFont(180, 119,
-                          SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDraw8widthFont(180, 119, SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME),
+                          TEXT_WHITE);
 #endif
     setRECT(&rect, 0, 0, 255, 255);
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
 #ifdef MENU_LOCALIZED
-    SysMenuDrawString(
-        FORM_LABEL_POSITION(labelBase, SysGetSingleStringWidth(
-                                           SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_EXP, KERNEL_NAME))),
-        92, SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_EXP, KERNEL_NAME), TEXT_WHITE);
-    SysMenuDrawString(
-        FORM_LABEL_POSITION(labelBase, SysGetSingleStringWidth(
-                                           SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME))),
-        117, SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDrawString(FORM_LABEL_POSITION(labelBase, SysGetSingleStringWidth(SysKernGetString(
+                                                         STRING_BATTLE_MESSAGE, MENU_TEXT_EXP, KERNEL_NAME))),
+                      92, SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_EXP, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDrawString(FORM_LABEL_POSITION(labelBase, SysGetSingleStringWidth(SysKernGetString(
+                                                         STRING_BATTLE_MESSAGE, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME))),
+                      117, SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME), TEXT_WHITE);
 #endif
 }
 

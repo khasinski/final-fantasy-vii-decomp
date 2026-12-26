@@ -8,7 +8,7 @@ extern s16 g_MagicTargets;
 // The wave of snow that runs over the targets.
 void MagicDrawWave(void) {
     MATRIX matrix;
-    MATRIX unused; // the original reserves this space
+    MATRIX unused;        // the original reserves this space
     SVECTOR unusedAngles; // the original reserves this space
     SVECTOR angles;
     MagicAvalancheEffect* effect = CURRENT_EFFECT;

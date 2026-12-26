@@ -99,21 +99,21 @@ typedef struct {
     /* 0x00 */ s16 segment;
     /* 0x02 */ s16 nextSegment;
     /* 0x04 */ s16 speed;
-    /* 0x06 */ s16 raceStyle; // enum ChocoboRaceStyle
+    /* 0x06 */ s16 raceStyle;     // enum ChocoboRaceStyle
     /* 0x08 */ SVECTOR smoothPos; // Only the height is used.
     /* 0x10 */ SVECTOR pos;
     /* 0x18 */ VECTOR fraction; // Of the position, in 4096ths.
-    /* 0x28 */ SVECTOR next; // Where the racer enters nextSegment.
+    /* 0x28 */ SVECTOR next;    // Where the racer enters nextSegment.
     /* 0x30 */ SVECTOR heading; // Turns towards targetHeading.
     /* 0x38 */ SVECTOR targetHeading;
     /* 0x40 */ SVECTOR startPos;
-    /* 0x48 */ s16 dashTime; // In segments. A dash uses topSpeed and costs stamina.
-    /* 0x4A */ s16 smoothLane; // No code reads it.
+    /* 0x48 */ s16 dashTime;    // In segments. A dash uses topSpeed and costs stamina.
+    /* 0x4A */ s16 smoothLane;  // No code reads it.
     /* 0x4C */ s16 personality; // enum ChocoboPersonality
     /* 0x4E */ s16 targetSpeed; // paceSpeed follows it as fast as the acceleration allows.
-    /* 0x50 */ s16 laneBias; // Added to a change of the lane that laneStep cuts. No code sets it.
-    /* 0x52 */ s16 racingLine; // 0 is the line of the cleverest birds, 3 the worst one.
-    /* 0x54 */ s16 paceSpeed; // Speed without the effects of the course.
+    /* 0x50 */ s16 laneBias;    // Added to a change of the lane that laneStep cuts. No code sets it.
+    /* 0x52 */ s16 racingLine;  // 0 is the line of the cleverest birds, 3 the worst one.
+    /* 0x54 */ s16 paceSpeed;   // Speed without the effects of the course.
     /* 0x56 */ s16 runSpeed;
     /* 0x58 */ s16 topSpeed;
     /* 0x5A */ s16 speedChange; // Percent that targetSpeed gains at each segment, counted down to 0.
@@ -125,29 +125,29 @@ typedef struct {
     /* 0x66 */ s16 laneStep; // Largest change of the lane at one segment.
     /* 0x68 */ s32 stamina;
     /* 0x6C */ s32 maxStamina;
-    /* 0x70 */ s16 finishPlace; // 1 to 6, or 0 before the finish.
+    /* 0x70 */ s16 finishPlace;   // 1 to 6, or 0 before the finish.
     /* 0x72 */ s16 animationTime; // In 256ths of a frame.
-    /* 0x74 */ s16 riderTime; // No code reads it.
+    /* 0x74 */ s16 riderTime;     // No code reads it.
     /* 0x76 */ s16 animationStep;
     /* 0x78 */ s16 lastAnimation;
     /* 0x7A */ u8 pad7A[2];
     /* 0x7C */ s16 laneWeight; // Place between the right side p1 (0) and the left side p0 (LANE_SCALE) of the course.
     /* 0x7E */ s16 finished;
-    /* 0x80 */ s16 animation; // enum ChocoboAnimation
-    /* 0x82 */ s16 rank; // 0 is the leader.
-    /* 0x84 */ s16 stuckTime; // Frames since the last new segment. After 16 the bird is put back on the course.
+    /* 0x80 */ s16 animation;    // enum ChocoboAnimation
+    /* 0x82 */ s16 rank;         // 0 is the leader.
+    /* 0x84 */ s16 stuckTime;    // Frames since the last new segment. After 16 the bird is put back on the course.
     /* 0x86 */ s16 slowSurfaces; // The ChocoboSurface bits that slow the bird down.
     /* 0x88 */ u8 name[8];
     /* 0x90 */ s16 riderModel;
     /* 0x92 */ s16 mountModel;
-    /* 0x94 */ s16 cryDelay; // Frames until the first bird, that of a racing player, can cry again at a push.
-    /* 0x96 */ s16 spurtLane; // The lane at the start, taken again in the final spurt.
+    /* 0x94 */ s16 cryDelay;     // Frames until the first bird, that of a racing player, can cry again at a push.
+    /* 0x96 */ s16 spurtLane;    // The lane at the start, taken again in the final spurt.
     /* 0x98 */ s16 spurtSegment; // The final spurt starts here.
     /* 0x9A */ s16 canSpurt;
     /* 0x9C */ s16 unusedEffect; // Set by a name effect.
-    /* 0x9E */ s16 unusedFlag; // Only cleared.
-    /* 0xA0 */ s16 fastStart; // A long and very fast dash after the start.
-    /* 0xA2 */ s16 steadySpeed; // Always runs at runSpeed when it does not dash.
+    /* 0x9E */ s16 unusedFlag;   // Only cleared.
+    /* 0xA0 */ s16 fastStart;    // A long and very fast dash after the start.
+    /* 0xA2 */ s16 steadySpeed;  // Always runs at runSpeed when it does not dash.
 } Chocobo;
 
 // SURFACE_CULL_BACK does not change the ground: the back sides of the primitives are not drawn.
@@ -407,9 +407,9 @@ enum ChocoboTicketRequest {
 
 typedef struct {
     /* 0x0 */ s16 phase; // enum ChocoboTicketPhase
-    /* 0x2 */ u8 width; // Half of what is visible, 0 to TICKET_OPEN_WIDTH
+    /* 0x2 */ u8 width;  // Half of what is visible, 0 to TICKET_OPEN_WIDTH
     /* 0x3 */ u8 prizeVisible;
-    /* 0x4 */ u8 back; // The unselected side is up.
+    /* 0x4 */ u8 back;    // The unselected side is up.
     /* 0x5 */ u8 request; // enum ChocoboTicketRequest
     /* 0x6 */ u8 prizeId;
     /* 0x7 */ u8 prizeGroup;
@@ -640,7 +640,7 @@ extern s16 g_ChocoboQueuedEvent;
 extern s16 g_ChocoboQueuedRacer;
 
 // The bets
-extern s32 g_ChocoboBonusFlag;          // Opens the prizes with bonusOnly.
+extern s32 g_ChocoboBonusFlag;              // Opens the prizes with bonusOnly.
 extern ChocoboPoolEntry* g_ChocoboPrizePtr; // The first prize in the pool of the class
 extern s32 g_ChocoboPrizeIds[CHOCOBO_BET_PRIZES];
 extern ChocoboTicket g_ChocoboTickets[CHOCOBO_BET_COLUMNS][CHOCOBO_BET_ROWS];

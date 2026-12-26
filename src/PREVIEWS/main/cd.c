@@ -80,7 +80,7 @@ void SysSavemapReset(void) {
     g_BattleLock = 0;
     Savemap.partyID[0] = CHAR_CLOUD;
     Savemap.memory_bank_2[BANK2_FIELD_PARTY] = CHAR_CLOUD;
-    Savemap.memory_bank_4[BANK4_PLACE_NAME] = TEXT_END; // no name
+    Savemap.memory_bank_4[BANK4_PLACE_NAME] = TEXT_END;  // no name
     Savemap.memory_bank_1[BANK1_MENU_VISIBLE_LO] = 0xFF; // Menu visibility, 2 bytes.
     Savemap.memory_bank_1[BANK1_MENU_VISIBLE_HI] = 0xFF;
     Savemap.time = 0;

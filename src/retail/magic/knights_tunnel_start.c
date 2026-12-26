@@ -237,7 +237,6 @@ void MagicStartTunnelMist(void) {
     core->u.pos.vy = TUNNEL_CENTER_Y;                                                                                  \
     core->u.pos.vz = TUNNEL_CENTER_Z
 
-
 void MagicStartTunnelPulse(void) {
     KnightTunnelEffect* effect = CURRENT_EFFECT;
     KnightTunnelEffect* core;

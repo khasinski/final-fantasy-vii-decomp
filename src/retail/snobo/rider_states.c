@@ -200,13 +200,9 @@ static inline void SnowTurn(SnowRider* rider, s32 init, SnowWork* work, s32 righ
     }
 }
 
-void SnowStateTurnLeft(SnowRider* rider, s32 init, SnowWork* work) {
-    SnowTurn(rider, init, work, 0);
-}
+void SnowStateTurnLeft(SnowRider* rider, s32 init, SnowWork* work) { SnowTurn(rider, init, work, 0); }
 
-void SnowStateTurnRight(SnowRider* rider, s32 init, SnowWork* work) {
-    SnowTurn(rider, init, work, 1);
-}
+void SnowStateTurnRight(SnowRider* rider, s32 init, SnowWork* work) { SnowTurn(rider, init, work, 1); }
 
 s32 SnowChooseJump(SnowRider* rider) {
     if (rider->speed > 1024) {
@@ -432,13 +428,9 @@ static inline void SnowSpin(SnowRider* rider, s32 init, SnowWork* work, s32 righ
     SnowUpdateSpin(rider, work);
 }
 
-void SnowStateSpinLeft(SnowRider* rider, s32 init, SnowWork* work) {
-    SnowSpin(rider, init, work, 0);
-}
+void SnowStateSpinLeft(SnowRider* rider, s32 init, SnowWork* work) { SnowSpin(rider, init, work, 0); }
 
-void SnowStateSpinRight(SnowRider* rider, s32 init, SnowWork* work) {
-    SnowSpin(rider, init, work, 1);
-}
+void SnowStateSpinRight(SnowRider* rider, s32 init, SnowWork* work) { SnowSpin(rider, init, work, 1); }
 
 void SnowUpdateSpin(SnowRider* rider, SnowWork* work) {
     if (rider->speed < 512) {

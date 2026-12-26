@@ -127,7 +127,7 @@ static void MagicDrawTrail(void) {
                 *(u16*)&prim->u3 = 0x00C0;
                 prim->clut = getClut(128, 482);
                 *(u32*)&prim->r0 = 0x2E808080; // POLY_FT4, semi-transparent
-                prim->tpage = 0x2D; // 4 bit texture at (832, 0), additive
+                prim->tpage = 0x2D;            // 4 bit texture at (832, 0), additive
                 AddPrim(&g_CurrentDb->ot[otz >> 2], prim);
                 g_BattlePrim = prim + 1;
             }

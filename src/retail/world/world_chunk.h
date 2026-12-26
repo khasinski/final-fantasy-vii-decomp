@@ -9,7 +9,7 @@ typedef struct WorldTriangle {
     u8 ground; // terrain in the low 5 bits, script above
     u8 uvs[6];
     u8 texture;
-    u8 flags; // bit 0 belongs to the texture, then 5 bits of the region, TRIANGLE_ON_TRACK, tracks of chocobos
+    u8 flags;    // bit 0 belongs to the texture, then 5 bits of the region, TRIANGLE_ON_TRACK, tracks of chocobos
 } WorldTriangle; // size: 0xC
 
 #define TRIANGLE_ON_TRACK 0x40 // of WorldTriangle.flags
@@ -30,7 +30,7 @@ typedef struct WorldChunk {
     /* 0x12 */ s16 z;
     /* 0x14 */ s16 numTriangles;
     /* 0x16 */ s16 age; // frames spent waiting for its block to load
-} WorldChunk; // size: 0x18
+} WorldChunk;           // size: 0x18
 
 #define CHUNK_POSITION(chunk) (*(s32*)&(chunk)->x) // x and z in one word, also of a WorldStoredTriangle
 

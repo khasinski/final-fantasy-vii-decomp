@@ -15,9 +15,9 @@
 #define ON_STRAIGHT(target) {SNOW_SCRIPT_ARM_TRIGGER, SNOW_TRIGGER_STRAIGHT, target}
 #define YIELD {SNOW_SCRIPT_YIELD}
 #define SET_STATE(state) {SNOW_SCRIPT_SET_STATE, state}
-#define JUMP(strength, frames) {SNOW_SCRIPT_JUMP, strength, frames} // nothing reads the frames
+#define JUMP(strength, frames) {SNOW_SCRIPT_JUMP, strength, frames}              // nothing reads the frames
 #define WAIT_RELEASED(button) {SNOW_SCRIPT_WAIT_BUTTON, SNOW_BUTTON_##button, 1} // 0 waits for the button instead
-#define BRANCH(first, second, third) {SNOW_SCRIPT_BRANCH, first, second, third} // by g_SnowBranch, on for 0
+#define BRANCH(first, second, third) {SNOW_SCRIPT_BRANCH, first, second, third}  // by g_SnowBranch, on for 0
 #define SET_FLAG(value) {SNOW_SCRIPT_SET_FLAG, value}
 #define SOUND(channel, sound) {SNOW_SCRIPT_SOUND, channel, sound, AKAO_PAN_CENTER} // sound: index in g_SnowSounds
 

@@ -389,8 +389,7 @@ void SysInitPlayerStatFromMateria(s32 slot) {
         materia1 = *materia++;
         materia2 = *materia++;
         SysAddPairMateriaWithSlotCheck(s_Character->weapon.materiaSlot[i * 2],
-                                       s_Character->weapon.materiaSlot[i * 2 + 1],
-                                       materia1, materia2, 0, 0, 0);
+                                       s_Character->weapon.materiaSlot[i * 2 + 1], materia1, materia2, 0, 0, 0);
     }
     materia = &g_EquippedMateria[NUM_MATERIA_ROW];
     for (i = 0; i < NUM_MATERIA_ROW / 2; i++) {
@@ -720,8 +719,7 @@ static void SysAddPairCommandWithCounter(u8 stars, u8 materiaId, s32 ap) {
     case CMD_MIME:
         if (SysSearchExistedCommand(command) != -1 && s_CounterCount != LEN(s_Character->enabledCounters)) {
             s_Character->enabledCounters[s_CounterCount].counterType = s_CounterTypeBase + s_CounterTypeOffset;
-            s_Character->enabledCounters[s_CounterCount].battleCommand =
-                g_MateriaData[materiaId].materiaAttributes[0];
+            s_Character->enabledCounters[s_CounterCount].battleCommand = g_MateriaData[materiaId].materiaAttributes[0];
             s_Character->enabledCounters[s_CounterCount++].chanceOrUses = s_SupportAttributes[stars - 1];
         }
         break;
@@ -730,8 +728,7 @@ static void SysAddPairCommandWithCounter(u8 stars, u8 materiaId, s32 ap) {
     if ((secondCommand == CMD_COIN || secondCommand == CMD_MUG) && SysSearchExistedCommand(secondCommand) != -1 &&
         s_CounterCount != LEN(s_Character->enabledCounters)) {
         s_Character->enabledCounters[s_CounterCount].counterType = s_CounterTypeBase + s_CounterTypeOffset;
-        s_Character->enabledCounters[s_CounterCount].battleCommand =
-            g_MateriaData[materiaId].materiaAttributes[1];
+        s_Character->enabledCounters[s_CounterCount].battleCommand = g_MateriaData[materiaId].materiaAttributes[1];
         s_Character->enabledCounters[s_CounterCount++].chanceOrUses = s_SupportAttributes[stars - 1];
     }
 }
@@ -781,7 +778,8 @@ static void SysAddPairSummonWithMpTurbo(s32 stars, s32 materiaId, s32 ap) {
         if (newVal > MP_TURBO_MAX) {
             newVal = MP_TURBO_MAX;
         }
-        s_Character->enabledMagic[g_MateriaData[id].materiaAttributes[count - 1]].materiaEffectFlags = TURBO_COST(costMod, newVal);
+        s_Character->enabledMagic[g_MateriaData[id].materiaAttributes[count - 1]].materiaEffectFlags =
+            TURBO_COST(costMod, newVal);
         count--;
     }
 }
@@ -1750,11 +1748,16 @@ static void SysCopyBoostedStatToUnitStructure(void) {
         }
     }
 #endif
-    g_TempStats.strength = g_TempStats.strength + g_TempStats.strength * g_StatPercents[STAT_STRENGTH] / 100 + g_StatBonuses[STAT_STRENGTH];
-    g_TempStats.vitality = g_TempStats.vitality + g_TempStats.vitality * g_StatPercents[STAT_VITALITY] / 100 + g_StatBonuses[STAT_VITALITY];
-    g_TempStats.magic = g_TempStats.magic + g_TempStats.magic * g_StatPercents[STAT_MAGIC] / 100 + g_StatBonuses[STAT_MAGIC];
-    g_TempStats.spirit = g_TempStats.spirit + g_TempStats.spirit * g_StatPercents[STAT_SPIRIT] / 100 + g_StatBonuses[STAT_SPIRIT];
-    g_TempStats.dexterity = g_TempStats.dexterity + g_TempStats.dexterity * g_StatPercents[STAT_DEXTERITY] / 100 + g_StatBonuses[STAT_DEXTERITY];
+    g_TempStats.strength = g_TempStats.strength + g_TempStats.strength * g_StatPercents[STAT_STRENGTH] / 100 +
+                           g_StatBonuses[STAT_STRENGTH];
+    g_TempStats.vitality = g_TempStats.vitality + g_TempStats.vitality * g_StatPercents[STAT_VITALITY] / 100 +
+                           g_StatBonuses[STAT_VITALITY];
+    g_TempStats.magic =
+        g_TempStats.magic + g_TempStats.magic * g_StatPercents[STAT_MAGIC] / 100 + g_StatBonuses[STAT_MAGIC];
+    g_TempStats.spirit =
+        g_TempStats.spirit + g_TempStats.spirit * g_StatPercents[STAT_SPIRIT] / 100 + g_StatBonuses[STAT_SPIRIT];
+    g_TempStats.dexterity = g_TempStats.dexterity + g_TempStats.dexterity * g_StatPercents[STAT_DEXTERITY] / 100 +
+                            g_StatBonuses[STAT_DEXTERITY];
     g_TempStats.luck = g_TempStats.luck + g_TempStats.luck * g_StatPercents[STAT_LUCK] / 100 + g_StatBonuses[STAT_LUCK];
     g_TempStats.maxHp = g_TempStats.maxHp + g_TempStats.maxHp * g_StatPercents[STAT_HP] / 100;
     g_TempStats.physAttack = g_TempStats.physAttack + g_TempStats.physAttack * g_StatPercents[STAT_ATTACK] / 100;

@@ -45,7 +45,7 @@ typedef struct {
 s32 FieldEntityGetDirVectorY(u8 angle);
 
 s32 g_PlayerScreenDepth; // only written
-s32 g_FieldBgWork; // not used
+s32 g_FieldBgWork;       // not used
 FieldRenderData g_FieldRenderData[2];
 
 s32 FieldCalcLinearStep(s32 start, s32 target, s32 duration, s32 step) {

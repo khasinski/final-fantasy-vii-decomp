@@ -11,7 +11,7 @@
 // Engine services and overlay buffers most effects use. Each unit still lays out its own
 // g_BattleEffectSlots entry.
 extern void* g_MagicPrimBuffer;
-extern s32* g_MagicPageTask; // the slot of the task that gives the page, see START_PAGE_TASK
+extern s32* g_MagicPageTask;    // the slot of the task that gives the page, see START_PAGE_TASK
 extern u_long g_MagicTexture[]; // the pictures the effect loads into VRAM
 
 // The entry of the task that runs, in the list for the effects or in the one that BattleDetachedRegister fills

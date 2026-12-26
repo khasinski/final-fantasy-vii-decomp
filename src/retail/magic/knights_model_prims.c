@@ -126,8 +126,7 @@ extern LooseFaceWork* g_MagicShardWork; // in the scratchpad
 
 // Adds the textured triangles of a model as plain ones that turn around their own centres: each has a matrix and
 // a color of its own.
-static inline void* AddShards(
-    ModelRenderDesc* desc, u_long* ot, s32 shift, ShardPtr prim, MATRIX* matrix, u32* color) {
+static inline void* AddShards(ModelRenderDesc* desc, u_long* ot, s32 shift, ShardPtr prim, MATRIX* matrix, u32* color) {
     s32 flag;
     s32 opz;
     s32 otz;

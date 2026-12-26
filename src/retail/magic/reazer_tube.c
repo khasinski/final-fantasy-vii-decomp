@@ -83,8 +83,8 @@ void MagicDrawTubeEnd(MagicTubeWork* work, s16 radius) {
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     poly = g_MagicPrimBuffer;
-    work->otz = RotAverage4(&work->corners[0], &work->corners[1], &work->corners[2], &work->corners[3],
-                            (s32*)&poly->x0, (s32*)&poly->x1, (s32*)&poly->x2, (s32*)&poly->x3, &work->p, &work->flag);
+    work->otz = RotAverage4(&work->corners[0], &work->corners[1], &work->corners[2], &work->corners[3], (s32*)&poly->x0,
+                            (s32*)&poly->x1, (s32*)&poly->x2, (s32*)&poly->x3, &work->p, &work->flag);
     PRIM_WORD(poly->r0) = 0x686868;
     PRIM_WORD(poly->r1) = 0x686868;
     PRIM_WORD(poly->r2) = 0x686868;

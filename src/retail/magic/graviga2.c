@@ -63,7 +63,7 @@ extern VECTOR g_MagicLightningScale;
 extern VECTOR g_MagicLightningTurned; // by half a circle
 extern ModelRenderDesc g_MagicShockwave;
 extern s32 g_MagicLightningFrames[]; // the frameCount of its animation
-extern s32 g_MagicDepth; // brings the sphere forward by its radius
+extern s32 g_MagicDepth;             // brings the sphere forward by its radius
 
 void* MagicAddDarkModel(ModelRenderDesc* desc, u_long* ot, s32 otLen, void* prim);
 

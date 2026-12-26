@@ -99,8 +99,8 @@ void* g_JetScratchpad;
 static void JetDrawEnergyGauge(void);
 static void JetDrawNumber(s32 value, s32 x, s32 y, s16 zeroPad, u16 textureV);
 static void JetDrawScorePopup(JetBuffer* db, s16 modelId, s32 rotationX, s32 rotationY, s32 rotationZ);
-static void JetDrawSprite(
-    s16 spriteId, s16 x, s16 y, s16 w, s16 h, u8 u, u8 v, u8 textureWidth, u8 textureHeight, u8 semiTrans);
+static void JetDrawSprite(s16 spriteId, s16 x, s16 y, s16 w, s16 h, u8 u, u8 v, u8 textureWidth, u8 textureHeight,
+                          u8 semiTrans);
 static void JetDrawTrack(void);
 static void JetDrawTriangleList(void);
 static void JetSetWorldMatrix(void);
@@ -580,8 +580,8 @@ static void JetDrawNumber(s32 value, s32 x, s32 y, s16 zeroPad, u16 textureV) {
 }
 
 // Draw one sprite from the HUD sprite table.
-static void JetDrawSprite(
-    s16 spriteId, s16 x, s16 y, s16 w, s16 h, u8 u, u8 v, u8 textureWidth, u8 textureHeight, u8 semiTrans) {
+static void JetDrawSprite(s16 spriteId, s16 x, s16 y, s16 w, s16 h, u8 u, u8 v, u8 textureWidth, u8 textureHeight,
+                          u8 semiTrans) {
     POLY_FT4* poly;
 
     poly = g_JetBufferPtr->prims.ft4Cursor;

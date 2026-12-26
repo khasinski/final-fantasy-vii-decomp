@@ -9,8 +9,8 @@
 #define WAVE_CELL 1000
 
 extern EffectSlot g_BattleEffectSlots[];
-extern s16 g_MagicWaveLevel;     // brightness, 128 draws opaque
-extern s16 g_MagicWaveSpeed;     // of the water, the mean since the first frame
+extern s16 g_MagicWaveLevel; // brightness, 128 draws opaque
+extern s16 g_MagicWaveSpeed; // of the water, the mean since the first frame
 
 // Mirrors a pair of texture coordinates within a 256-texel page, keeping 0 and 255
 // at the edges.

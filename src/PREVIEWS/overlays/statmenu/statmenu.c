@@ -54,17 +54,15 @@ MenuRect g_CommandWindow[8] = {
 };
 LimitGaugeColor g_LimitGaugeColors[8] = {LIMIT_GAUGE_COLORS};
 MenuTable g_StatMenuTables[3]; // set up but never used
-s32 g_StatPartySlot; // party slot on display
+s32 g_StatPartySlot;           // party slot on display
 
 #include "../menu_sound.inc"
 
 void STATMENU_Init(void) {
     s32 unused[2]; // unused, but the original has room for it on the stack
 
-    SysMenuSetCursorMovement(&g_StatMenuTables[0], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, WRAP_NONE, WRAP_SAME,
-                             SCROLL_NONE);
-    SysMenuSetCursorMovement(&g_StatMenuTables[1], 0, 0, 1, 3, 0, 0, 1, 9, 0, 0, WRAP_NONE, WRAP_NONE,
-                             SCROLL_NONE);
+    SysMenuSetCursorMovement(&g_StatMenuTables[0], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, WRAP_NONE, WRAP_SAME, SCROLL_NONE);
+    SysMenuSetCursorMovement(&g_StatMenuTables[1], 0, 0, 1, 3, 0, 0, 1, 9, 0, 0, WRAP_NONE, WRAP_NONE, SCROLL_NONE);
     g_StatPage = 0;
     g_StatPartySlot = g_MenuPartySlot;
 }
@@ -289,8 +287,8 @@ static void DrawLimitAndExp(s32 frame) {
     SysMenuDrawDigitsWithoutLeadingZeroes(196, 13, Savemap.party[id].exp, 10, TEXT_WHITE);
     SysMenuDrawDigitsWithoutLeadingZeroes(236, 38, Savemap.party[id].exp_to_next_level, 10, TEXT_WHITE);
 #ifndef STAT_SEPARATE_PAGES
-    SysMenuDraw8widthFont(148, 38,
-                          SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDraw8widthFont(148, 38, SysKernGetString(STRING_BATTLE_MESSAGE, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME),
+                          TEXT_WHITE);
     SysMenuDraw8widthFont(148, 50, g_StatLimitLevelLabels[0], TEXT_WHITE);
 #endif
     SysMenuDrawDigitsWithoutLeadingZeroes(LIMIT_LEVEL_X, 50, Savemap.party[id].limit_level, 1, TEXT_WHITE);
@@ -325,8 +323,8 @@ static void DrawCommands(s32 x, s32 y) {
             if (id != CMD_NONE) {
                 indent = columns < 2 ? 0 : mask & 8;
 #ifdef STAT_SEPARATE_PAGES
-                SysMenuDrawString(columnX + indent, y + j * 12 + 5,
-                                  SysKernGetString(STRING_COMMAND, id, KERNEL_NAME), TEXT_WHITE);
+                SysMenuDrawString(columnX + indent, y + j * 12 + 5, SysKernGetString(STRING_COMMAND, id, KERNEL_NAME),
+                                  TEXT_WHITE);
 #else
                 SysMenuDraw8widthFont(columnX + indent, y + j * 12 + 7,
                                       SysKernGetString(STRING_COMMAND, id, KERNEL_NAME), TEXT_WHITE);

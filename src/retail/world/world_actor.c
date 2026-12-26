@@ -264,13 +264,9 @@ static inline void WorldPutDownRider(WorldActor** current) {
     }
 }
 
-void WorldPlayerLeaveVehicle(void) {
-    WorldPutDownRider(&g_WorldPlayer);
-}
+void WorldPlayerLeaveVehicle(void) { WorldPutDownRider(&g_WorldPlayer); }
 
-void WorldActorPutDownRider(void) {
-    WorldPutDownRider(&g_WorldActiveActor);
-}
+void WorldActorPutDownRider(void) { WorldPutDownRider(&g_WorldActiveActor); }
 
 s32 WorldActorHasRider(void) { return g_WorldActiveActor == NULL ? 0 : g_WorldActiveActor->rider != NULL; }
 
@@ -299,13 +295,9 @@ static inline void WorldRemoveRider(WorldActor** current) {
     }
 }
 
-void WorldPlayerRemoveRider(void) {
-    WorldRemoveRider(&g_WorldPlayer);
-}
+void WorldPlayerRemoveRider(void) { WorldRemoveRider(&g_WorldPlayer); }
 
-void WorldActorRemoveRider(void) {
-    WorldRemoveRider(&g_WorldActiveActor);
-}
+void WorldActorRemoveRider(void) { WorldRemoveRider(&g_WorldActiveActor); }
 
 void WorldActorsForgetChunk(s16 x, s16 z) {
     WorldActor* actor;
@@ -368,13 +360,9 @@ static inline s32 WorldIsChocobo(WorldActor* actor) {
     return isChocobo;
 }
 
-s32 WorldIsPlayerOnChocobo(void) {
-    return WorldIsChocobo(g_WorldPlayer);
-}
+s32 WorldIsPlayerOnChocobo(void) { return WorldIsChocobo(g_WorldPlayer); }
 
-s32 WorldActorIsChocobo(void) {
-    return WorldIsChocobo(g_WorldActiveActor);
-}
+s32 WorldActorIsChocobo(void) { return WorldIsChocobo(g_WorldActiveActor); }
 
 s32 WorldModelIsChocobo(u8 model) { return IS_CHOCOBO(model); }
 
@@ -698,7 +686,7 @@ void WorldPlayerSetPosition(VECTOR* position) {
         if (g_WorldHeightStep) {
             isHigher = g_WorldPlayer->pos.vy > g_WorldPlayer->previous.vy;
             if (g_WorldHeightStep > 0 ? (isNotHigher = g_WorldPlayer->pos.vy <= g_WorldPlayer->previous.vy) != 0
-                                    : isHigher) {
+                                      : isHigher) {
                 g_WorldHeightStep = 0;
                 g_WorldPlayer->pos.vy = g_WorldPlayer->previous.vy;
             } else if (g_WorldPlayer->flags & ACTOR_MOVED) {
@@ -790,13 +778,9 @@ static inline void WorldStepBack(WorldActor** current) {
     }
 }
 
-void WorldActorStepBack(void) {
-    WorldStepBack(&g_WorldActiveActor);
-}
+void WorldActorStepBack(void) { WorldStepBack(&g_WorldActiveActor); }
 
-void WorldPlayerStepBack(void) {
-    WorldStepBack(&g_WorldPlayer);
-}
+void WorldPlayerStepBack(void) { WorldStepBack(&g_WorldPlayer); }
 
 void WorldPlayerHide(void) {
     if (g_WorldPlayer != NULL) {

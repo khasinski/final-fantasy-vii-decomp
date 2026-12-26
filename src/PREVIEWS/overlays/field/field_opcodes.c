@@ -5322,8 +5322,9 @@ s32 OpcodeFuncSplit(void) {
     if (partyChar2 == CHAR_EMPTY) {
         partyChar2 = 1;
     } else {
-        partyChar2 = FieldEventSplitUpdate(g_CharIdToEntity[partyChar2], FieldEventReadMemoryS16(1, 4),
-                                        FieldEventReadMemoryS16(2, 6), FieldEventReadMemoryU8(3, 8), GET_PARAM_U8(14));
+        partyChar2 =
+            FieldEventSplitUpdate(g_CharIdToEntity[partyChar2], FieldEventReadMemoryS16(1, 4),
+                                  FieldEventReadMemoryS16(2, 6), FieldEventReadMemoryU8(3, 8), GET_PARAM_U8(14));
     }
     partyChar3 = FIELD_PARTY(2);
     if (partyChar3 == CHAR_EMPTY) {
@@ -5331,7 +5332,7 @@ s32 OpcodeFuncSplit(void) {
     } else {
         partyChar3 =
             FieldEventSplitUpdate(g_CharIdToEntity[partyChar3], FieldEventReadMemoryS16(4, 9),
-                               FieldEventReadMemoryS16(5, 11), FieldEventReadMemoryU8(6, 13), GET_PARAM_U8(14));
+                                  FieldEventReadMemoryS16(5, 11), FieldEventReadMemoryU8(6, 13), GET_PARAM_U8(14));
     }
 
     // From here on as in JOIN, except for the size of the opcode

@@ -8,7 +8,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of the path: the target's place
-    s16 angle; // the heading of the missile
+    s16 angle;        // the heading of the missile
     s16 pad16[2];
     s16 type; // of a puff; of the debris: its picture
     s16 target;

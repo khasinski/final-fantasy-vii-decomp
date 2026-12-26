@@ -8,10 +8,10 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     s16 heading; // the turn about the vertical axis
-    s16 angle; // around the target
-    s16 start; // the angle it started from
-    s16 spin; // of the hand
-    s16 tilt; // clock and hand tip over as they leave the circle
+    s16 angle;   // around the target
+    s16 start;   // the angle it started from
+    s16 spin;    // of the hand
+    s16 tilt;    // clock and hand tip over as they leave the circle
     s16 radius;
     s16 size; // the scale. Of the task that bends the clocks: how far the shape has changed to the next one
     s16 growth;

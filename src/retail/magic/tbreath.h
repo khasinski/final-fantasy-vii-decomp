@@ -9,8 +9,8 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR angles; // of a bolt
-    s16 roll; // of a shard
-    s16 kind; // which picture, model or animation
+    s16 roll;       // of a shard
+    s16 kind;       // which picture, model or animation
     s32 pad18[2];
 } MagicBreathEffect;
 

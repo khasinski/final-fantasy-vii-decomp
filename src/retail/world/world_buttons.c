@@ -297,10 +297,10 @@ void WorldHandleButtons(void) {
                     } else {
                         g_WorldDirection = g_WorldPlayerDirection;
                     }
-                    WorldSetActiveEntityDirection(HALF_TURN - g_WorldCameraTargetAngle +
-                                               (g_WorldCameraView == VIEW_BEHIND && g_WorldMapId != WORLD_MAP_UNDERWATER
-                                                    ? g_WorldDirection
-                                                    : 0));
+                    WorldSetActiveEntityDirection(
+                        HALF_TURN - g_WorldCameraTargetAngle +
+                        (g_WorldCameraView == VIEW_BEHIND && g_WorldMapId != WORLD_MAP_UNDERWATER ? g_WorldDirection
+                                                                                                  : 0));
                 }
             } else {
                 g_WorldCameraRoll >>= 1;

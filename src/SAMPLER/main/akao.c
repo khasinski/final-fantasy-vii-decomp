@@ -685,8 +685,7 @@ void AkaoMainUpdate(void) {
             channel = &g_Channels[AKAO_FIRST_SFX_CHANNEL];
             do {
                 if (active & g_AkaoChannelMask) {
-                    if (!(g_AkaoConfig->controlFlags & AKAO_CONTROL_PAUSE_SFX) ||
-                        channel->playingType == AKAO_MENU) {
+                    if (!(g_AkaoConfig->controlFlags & AKAO_CONTROL_PAUSE_SFX) || channel->playingType == AKAO_MENU) {
                         channel->sfxTicks++;
                         length = channel->length - AKAO_LENGTH(1, 1);
                         channel->length = length;

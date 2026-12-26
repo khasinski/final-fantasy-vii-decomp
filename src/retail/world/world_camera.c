@@ -119,7 +119,8 @@ s16 WorldUpdateCameraTransition(void) {
     }
     g_WorldCameraDistance = nextDistance;
     return ((((g_WorldCameraTargetHeight >> 5) + 1750) * g_WorldRise) +
-            ((RISE_MAX - g_WorldRise) * g_WorldCameraPitch)) >> 8;
+            ((RISE_MAX - g_WorldRise) * g_WorldCameraPitch)) >>
+           8;
 }
 
 void WorldSetBoarding(s32 direction) { g_WorldBoarding = direction; }

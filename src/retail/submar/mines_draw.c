@@ -140,8 +140,8 @@ void SubDrawMines(void) {
             g_SubMapCells[work->mine->pad].flags |= SUB_CELL_SONAR;
             dist = work->dist;
             range = work->range;
-            work->light = ((range - dist) << 12) / range *
-                          (work->waveWidth - (work->waveDist - dist)) / work->waveWidth;
+            work->light =
+                ((range - dist) << 12) / range * (work->waveWidth - (work->waveDist - dist)) / work->waveWidth;
         }
 
         for (work->face = 0; work->face < MINE_FACES; work->face++) {

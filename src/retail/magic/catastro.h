@@ -27,7 +27,7 @@ extern SVECTOR g_MagicBeamEnd;
 extern SVECTOR g_MagicBeamTarget;
 extern SpriteAnim g_MagicSmokeFrames;
 extern s32 g_MagicHitTargets;
-extern s32 g_MagicMoveTime; // of the beam for a target, in frames: the sum of the next two
+extern s32 g_MagicMoveTime;  // of the beam for a target, in frames: the sum of the next two
 extern s32 g_MagicReachTime; // straight to the target
 extern s32 g_MagicBendTime;  // in a bend towards the next one
 

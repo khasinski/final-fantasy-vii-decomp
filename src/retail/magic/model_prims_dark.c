@@ -5,7 +5,7 @@
 
 // The variant for bodies that darken: the gouraud faces are subtracted from what is behind them, the textured ones are
 // opaque. It ignores the flags of the descriptor and always culls back faces.
-#define MODEL_DARKEN 0xE1000240 // draw mode: subtract
+#define MODEL_DARKEN 0xE1000240  // draw mode: subtract
 #define MODEL_LIGHTEN 0xE1000220 // draw mode: add, as everything else expects
 #define MODEL_TPAGE_XY_MASK 0x1F // 5-bit texture page X/Y only (narrower than MODEL_TPAGE_MASK)
 #define SET_DRAW_MODE(mode, value)                                                                                     \

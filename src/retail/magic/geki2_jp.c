@@ -58,13 +58,9 @@ void MagicDrawDome(void) {
         }                                                                                                              \
     }
 
-void MagicDrawDust(void) {
-    DRAW_ONCE(g_MagicDust, g_MagicDustFrameCount)
-}
+void MagicDrawDust(void) { DRAW_ONCE(g_MagicDust, g_MagicDustFrameCount) }
 
-void MagicDrawImpactExact(void) {
-    DRAW_ONCE(g_MagicImpactExact, g_MagicImpactExactFrameCount)
-}
+void MagicDrawImpactExact(void) { DRAW_ONCE(g_MagicImpactExact, g_MagicImpactExactFrameCount) }
 
 void MagicDrawRing(void) {
     SVECTOR rotation;

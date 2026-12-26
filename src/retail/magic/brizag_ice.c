@@ -4,7 +4,6 @@
 
 extern MagicIceEffect g_BattleEffectSlots[];
 
-
 // The ice fades in as a whole; from RISE_FRAME or BURST_FRAME on its pieces are drawn.
 #define RISE_FADE_FRAMES 8
 #define RISE_FRAME 11

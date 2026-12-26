@@ -32,7 +32,7 @@ void BattlePlaySoundCentered(u16 soundId);
 // ones too. The numbers of triangles read and drawn (two
 // for a quad) are added to *faceCount and *drawnCount unless faceCount is NULL.
 void* BattleSceneModelAddPrims(void* model, u_long** ot, s32 otLen, void* prim, s32 flags, s32 fade, s32 clut,
-                          s32* faceCount, s32* drawnCount);
+                               s32* faceCount, s32* drawnCount);
 void* BattleModelAddPrimsMoved(MovedModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim);
 // Types 0 to 5 play a sprite animation on the root bone of a model, 6 a burst
 // of sprites on random bones that ignores the scale.

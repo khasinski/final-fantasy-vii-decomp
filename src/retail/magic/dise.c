@@ -9,7 +9,7 @@
 #define DICE_COUNT 6
 #define NO_DIE 0xF
 #define DIE_HEIGHT 100 // of its center over the ground
-#define DIE_WIDTH 150 // closer than this two dice hit each other
+#define DIE_WIDTH 150  // closer than this two dice hit each other
 #define DIE_FRAMES 50
 #define DIE_FADE_FRAME 42
 #define THROW_FRAME 9

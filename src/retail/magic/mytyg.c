@@ -7,7 +7,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     s16 angleX; // of the disc: the yaw it stands at
-    s16 spinX; // of a spark: how fast it rises
+    s16 spinX;  // of a spark: how fast it rises
     s16 angleY; // of the disc: how far in front it stands
     s16 spinY;
     s16 angleZ;

@@ -3,9 +3,7 @@
 #include "combat.h"
 
 // Whether a unit can meet others in a duel.
-s16 CondorCanFight(CondorUnit* unit) {
-    return CondorIsFighter(unit);
-}
+s16 CondorCanFight(CondorUnit* unit) { return CondorIsFighter(unit); }
 
 // The red glow of a dead unit fades out as deadTimer counts down from 0x50 to 0.
 void CondorUpdateDeathDissolve(CondorUnit* unit) {
@@ -22,9 +20,7 @@ void CondorUpdateDeathDissolve(CondorUnit* unit) {
     }
 }
 
-void CondorUpdateUnitAnims(void) {
-    CondorStepAllUnitAnims();
-}
+void CondorUpdateUnitAnims(void) { CondorStepAllUnitAnims(); }
 
 // Lets a dead unit go away, when no other one is doing so. The battle is won when it was the commander.
 static inline void CondorUpdateDying(CondorUnit* unit, s32 i) {

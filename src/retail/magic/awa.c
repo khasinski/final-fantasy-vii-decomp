@@ -50,7 +50,7 @@ void MagicDrawBubble(s16 width, s16 phase, s16 step, s16 level) {
         corners[3].vy <<= 3;
         corners[0].vz = corners[1].vz = corners[2].vz = corners[3].vz = 0;
         otz = RotTransPers4(&corners[0], &corners[1], &corners[2], &corners[3], (s32*)&prim->x0, (s32*)&prim->x1,
-            (s32*)&prim->x2, (s32*)&prim->x3, &p, &flag);
+                            (s32*)&prim->x2, (s32*)&prim->x3, &p, &flag);
         if (otz > 0) {
             prim->tag = PRIM_LENGTH(9);
             PRIM_WORD(prim->r0) = color;

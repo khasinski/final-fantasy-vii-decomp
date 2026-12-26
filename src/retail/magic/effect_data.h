@@ -51,7 +51,7 @@ enum SpriteQuadFlags {
     {0, 1, {SPRITE_PLAIN_QUAD(flags, x, y, u, v, page, palette, w, h)}}
 
 // Most animations are square cells of a page with 256 x 256 texels, whose last column and row are a texel smaller.
-#define SPRITE_CELL_TEXELS(size, n) (((n) + 1) * (size) == 256 ? (size)-1 : (size))
+#define SPRITE_CELL_TEXELS(size, n) (((n) + 1) * (size) == 256 ? (size) - 1 : (size))
 #define SPRITE_CELL(size, flags, column, row, page, palette)                                                           \
     SPRITE_FRAME(flags, -(size) / 2, -(size) / 2, (column) * (size), (row) * (size), page, palette, size,              \
                  SPRITE_CELL_TEXELS(size, column), size, SPRITE_CELL_TEXELS(size, row))

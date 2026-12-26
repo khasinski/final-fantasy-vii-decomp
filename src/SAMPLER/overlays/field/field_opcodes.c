@@ -1557,8 +1557,10 @@ s32 OpcodeFuncMova(void) {
     if (g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode == SMODE_WALK) {
         switch (g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].actionState) {
         case ACTION_RUNNING:
-            g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndX = g_FieldEntityPtr[g_EntityToModel[entityId]].posX;
-            g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndY = g_FieldEntityPtr[g_EntityToModel[entityId]].posY;
+            g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndX =
+                g_FieldEntityPtr[g_EntityToModel[entityId]].posX;
+            g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].moveEndY =
+                g_FieldEntityPtr[g_EntityToModel[entityId]].posY;
             return 1;
         case ACTION_DONE:
             g_FieldEntityPtr[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_NONE;

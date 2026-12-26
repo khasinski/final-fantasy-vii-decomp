@@ -760,12 +760,12 @@ void JetObjectsUpdate(JetBuffer* db) {
             objState->age++;
             if (objState->age == 5) {
                 for (j = 0; j < objState->params.burst.debrisCount; j++) {
-                    JetObjectCreateUnscheduled(
-                        obj->position.vx + rand() % 100 - 50, obj->position.vy + 500,
-                        obj->position.vz + rand() % 100 - 50, JET_OBJ_ERUPTION_DEBRIS, JET_MODEL_DEBRIS);
+                    JetObjectCreateUnscheduled(obj->position.vx + rand() % 100 - 50, obj->position.vy + 500,
+                                               obj->position.vz + rand() % 100 - 50, JET_OBJ_ERUPTION_DEBRIS,
+                                               JET_MODEL_DEBRIS);
                 }
-                JetObjectCreateUnscheduled(
-                    obj->position.vx, obj->position.vy, obj->position.vz, JET_OBJ_ERUPTION_FLAME, JET_MODEL_FLAME);
+                JetObjectCreateUnscheduled(obj->position.vx, obj->position.vy, obj->position.vz, JET_OBJ_ERUPTION_FLAME,
+                                           JET_MODEL_FLAME);
             }
             if (objState->vars.jump.velY < 0) {
                 obj->rotation.vy += 20;
@@ -846,8 +846,8 @@ void JetObjectsUpdate(JetBuffer* db) {
             } else {
                 objState->age++;
             }
-            JetObjectCreateUnscheduled(
-                obj->position.vx, obj->position.vy, obj->position.vz, JET_OBJ_IMPACT, JET_MODEL_DEBRIS);
+            JetObjectCreateUnscheduled(obj->position.vx, obj->position.vy, obj->position.vz, JET_OBJ_IMPACT,
+                                       JET_MODEL_DEBRIS);
             objState->life--;
             if (objState->life == 0) {
                 RideObjectFree(obj);
@@ -981,8 +981,8 @@ void JetObjectsUpdate(JetBuffer* db) {
                 g_JetSpawnTemplate.state.params.speedChange.step = 300;
                 g_JetSpawnTemplate.state.params.speedChange.frames = 400;
                 g_JetSpawnTemplate.state.params.speedChange.minSpeed = 0;
-                JetObjectCreateUnscheduled(
-                    obj->position.vx, obj->position.vy, obj->position.vz, JET_OBJ_SPEED_CHANGE, JET_MODEL_BLUE_PLANE);
+                JetObjectCreateUnscheduled(obj->position.vx, obj->position.vy, obj->position.vz, JET_OBJ_SPEED_CHANGE,
+                                           JET_MODEL_BLUE_PLANE);
             }
             RideObjectFree(obj);
             break;
@@ -1010,8 +1010,8 @@ static void JetObjectDamage(JetObject* object) {
     if (objState->params.common.health < 0) {
         JetObjectAwardPoints(object);
     } else {
-        JetObjectCreateUnscheduled(
-            object->position.vx, object->position.vy, object->position.vz, JET_OBJ_IMPACT, JET_MODEL_SPARKLE);
+        JetObjectCreateUnscheduled(object->position.vx, object->position.vy, object->position.vz, JET_OBJ_IMPACT,
+                                   JET_MODEL_SPARKLE);
     }
 }
 
@@ -1035,8 +1035,8 @@ static void JetObjectAwardPoints(JetObject* obj) {
         JetPlaySfx(objState->params.common.deathSfx);
         objState->life = 0;
         for (i = 0; i < 3; i++) {
-            JetObjectCreateUnscheduled(
-                obj->position.vx, obj->position.vy, obj->position.vz, JET_OBJ_IMPACT, rand() % 3 + JET_MODEL_SPARKLE);
+            JetObjectCreateUnscheduled(obj->position.vx, obj->position.vy, obj->position.vz, JET_OBJ_IMPACT,
+                                       rand() % 3 + JET_MODEL_SPARKLE);
         }
         JET_START_POPUP(obj->node->modelId, objState->params.common.points);
     }
@@ -1045,8 +1045,8 @@ static void JetObjectAwardPoints(JetObject* obj) {
         JetPlaySfx(objState->params.common.deathSfx);
         objState->life = 0;
         for (i = 0; i < 3; i++) {
-            JetObjectCreateUnscheduled(
-                obj->position.vx, obj->position.vy, obj->position.vz, JET_OBJ_FRAGMENT, rand() % 3 + JET_MODEL_SHARD);
+            JetObjectCreateUnscheduled(obj->position.vx, obj->position.vy, obj->position.vz, JET_OBJ_FRAGMENT,
+                                       rand() % 3 + JET_MODEL_SHARD);
         }
         JET_START_POPUP(obj->node->modelId, objState->params.common.points);
     }
@@ -1065,8 +1065,8 @@ static void JetObjectAwardPoints(JetObject* obj) {
         JetPlaySfx(objState->params.common.deathSfx);
         objState->life = 0;
         for (i = 0; i < 100; i++) {
-            JetObjectCreateUnscheduled(
-                obj->position.vx, obj->position.vy, obj->position.vz, JET_OBJ_FRAGMENT, rand() % 3 + JET_MODEL_SPARKLE);
+            JetObjectCreateUnscheduled(obj->position.vx, obj->position.vy, obj->position.vz, JET_OBJ_FRAGMENT,
+                                       rand() % 3 + JET_MODEL_SPARKLE);
         }
         JET_START_POPUP(obj->node->modelId, objState->params.common.points);
     }

@@ -34,8 +34,7 @@ void MagicUpdateAttack(void) {
         spread.vy = (rsin(angle) * 60) >> 12;
         spread.vz = 0;
         rotation.vx = rotation.vz = 0;
-        rotation.vy = child->yaw =
-            ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
+        rotation.vy = child->yaw = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
         RotMatrixYXZ(&rotation, &matrix);
         matrix.t[0] = child->velocity.vx;
         matrix.t[1] = child->velocity.vy;

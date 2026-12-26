@@ -19,9 +19,8 @@ void SnowAmbusherCup(SnowProp* prop);
 void SnowHiddenRacerRun(SnowProp* prop, SnowDrawWork* work);
 void SnowHiddenRacerFly(SnowProp* prop);
 
-SnowPropInit g_SnowAmbusherInit =
-    SNOW_PROP_TILTED(0, 0, 0, SNOW_DRAW_G3, 0, 0, 0,
-                     SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), SNOW_SLOPE_TILT, NULL);
+SnowPropInit g_SnowAmbusherInit = SNOW_PROP_TILTED(
+    0, 0, 0, SNOW_DRAW_G3, 0, 0, 0, SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), SNOW_SLOPE_TILT, NULL);
 SnowPropInit g_SnowThrownRacerInit =
     SNOW_PROP_TILTED(SNOW_MODEL_SNOWBOARDER, SNOW_MODEL_LEGS_THROWN, 0, SNOW_DRAW_G3, 0x40, 0x80, 0x60,
                      SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SNOW_SLOPE_TILT, SnowSleigherTumble);

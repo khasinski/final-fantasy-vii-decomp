@@ -115,10 +115,10 @@ void MagicDrawSwordTrail(void) {
             g_MagicTrailWork->edge[1].vy = g_MagicTrailWork->pivot.vy + ((length1 * g_MagicTrailWork->dir.vy) >> 12);
             g_MagicTrailWork->edge[1].vz = g_MagicTrailWork->pivot.vz + ((length1 * g_MagicTrailWork->dir.vz) >> 12);
 
-            g_MagicTrailWork->otz = RotAverage4(
-                &g_MagicTrailWork->lastEdge[0], &g_MagicTrailWork->lastEdge[1], &g_MagicTrailWork->edge[0],
-                &g_MagicTrailWork->edge[1], (s32*)&poly->x0, (s32*)&poly->x1, (s32*)&poly->x2, (s32*)&poly->x3,
-                &g_MagicTrailWork->depth, &g_MagicTrailWork->flag);
+            g_MagicTrailWork->otz =
+                RotAverage4(&g_MagicTrailWork->lastEdge[0], &g_MagicTrailWork->lastEdge[1], &g_MagicTrailWork->edge[0],
+                            &g_MagicTrailWork->edge[1], (s32*)&poly->x0, (s32*)&poly->x1, (s32*)&poly->x2,
+                            (s32*)&poly->x3, &g_MagicTrailWork->depth, &g_MagicTrailWork->flag);
             if (!(g_MagicTrailWork->flag & GTE_CLIP_FLAGS)) {
                 poly->tag = PRIM_LENGTH(8);
                 DpqColor(&desc->color, 0x1000 - lastT, &g_MagicTrailWork->color);

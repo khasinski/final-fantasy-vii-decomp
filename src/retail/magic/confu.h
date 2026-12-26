@@ -27,8 +27,8 @@ typedef struct {
     SVECTOR pos;
     s16 angle;
     s16 spin;
-    s16 radius; // of a star: its size
-    s16 scale; // of what is thrown out
+    s16 radius;   // of a star: its size
+    s16 scale;    // of what is thrown out
     s16 distance; // of a star from the middle
     s16 descent;
     s16 pad18[4];

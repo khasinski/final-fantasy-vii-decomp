@@ -168,9 +168,7 @@ void CondorLoadNav(CondorNavFile* file, CondorNav* nav) {
 }
 
 // The start of a part of the file, whose offsets are at its beginning.
-static inline u8* CondorFilePart(s32 offset) {
-    return (u8*)(CondorAlign(offset) + CONDOR_FILE);
-}
+static inline u8* CondorFilePart(s32 offset) { return (u8*)(CondorAlign(offset) + CONDOR_FILE); }
 
 // Loads the pictures and the sounds, and sets up the camera.
 void CondorLoadStageAssets(s32 x, s32 y, s32 one) {

@@ -29,7 +29,7 @@ typedef struct {
     MATRIX matrix; // of the shard
     SVECTOR vertices[4];
     SVECTOR middle;
-    SVECTOR point; // that the ground is looked for under
+    SVECTOR point;  // that the ground is looked for under
     SVECTOR corner; // of the face that was found
     VECTOR normal;
     VECTOR edges[2];

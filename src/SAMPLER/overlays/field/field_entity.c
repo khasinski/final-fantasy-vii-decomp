@@ -86,9 +86,8 @@ void FieldEntityInitPos(void) {
                          &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].posI * 3 + 1]);
     point.vx = g_FieldState.pcPosX;
     point.vy = g_FieldState.pcPosY;
-    g_FieldEntity[g_PlayerModelId].posZ =
-        TO_FIXED(FieldEntityCalculateZ(&edge1, &edge2, &point,
-                                       &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].posI * 3]));
+    g_FieldEntity[g_PlayerModelId].posZ = TO_FIXED(
+        FieldEntityCalculateZ(&edge1, &edge2, &point, &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].posI * 3]));
     g_FieldEntity[g_PlayerModelId].scriptedMoveMode = SMODE_NONE;
     g_FieldEntity[g_PlayerModelId].actionArg = 0;
     g_FieldEntity[g_PlayerModelId].actionState = ACTION_START;
@@ -258,12 +257,11 @@ void FieldEntityMovementUpdate(u32 activeKeys, s32 id) {
                                  &g_WalkmeshTriangles[g_FieldEntity[modelId].moveEndI * 3 + 1]);
             point.vx = g_FieldEntity[modelId].moveEndX / 4096;
             point.vy = g_FieldEntity[modelId].moveEndY / 4096;
-            g_FieldEntity[modelId].moveEndZ =
-                TO_FIXED(FieldEntityCalculateZ(&edge1, &edge2, &point,
-                                               &g_WalkmeshTriangles[g_FieldEntity[modelId].moveEndI * 3]));
+            g_FieldEntity[modelId].moveEndZ = TO_FIXED(FieldEntityCalculateZ(
+                &edge1, &edge2, &point, &g_WalkmeshTriangles[g_FieldEntity[modelId].moveEndI * 3]));
             g_FieldEntity[modelId].jumpSpeed = (g_FieldEntity[modelId].moveEndZ - g_FieldEntity[modelId].moveStartZ) /
-                                               g_FieldEntity[modelId].moveSteps -
-                                           JUMP_GRAVITY * g_FieldEntity[modelId].moveSteps / 2;
+                                                   g_FieldEntity[modelId].moveSteps -
+                                               JUMP_GRAVITY * g_FieldEntity[modelId].moveSteps / 2;
             g_FieldEntity[modelId].moveStep = 0;
             g_FieldEntity[modelId].actionState = ACTION_RUNNING;
         } else if (g_FieldEntity[modelId].moveSteps == g_FieldEntity[modelId].moveStep) {

@@ -30,9 +30,9 @@ void MagicGatherCrystal(void) {
             RotMatrixYXZ(&g_MagicGatherWork->rot, &g_MagicGatherWork->rotMat);
             g_MagicGatherWork->scale.vx = g_MagicGatherWork->scale.vy = g_MagicGatherWork->scale.vz = 0x1000;
             ScaleMatrix(&g_MagicGatherWork->rotMat, &g_MagicGatherWork->scale);
-            g_BattlePrim = MagicAddGatheringShards(
-                &g_MagicCrystalModel, g_CurrentDb->ot, 12, g_BattlePrim, g_MagicShardOrigins, g_MagicShardPlaces,
-                g_MagicShardUvs, eased, fade, &g_MagicGatherWork->view, &g_MagicGatherWork->rotMat);
+            g_BattlePrim = MagicAddGatheringShards(&g_MagicCrystalModel, g_CurrentDb->ot, 12, g_BattlePrim,
+                                                   g_MagicShardOrigins, g_MagicShardPlaces, g_MagicShardUvs, eased,
+                                                   fade, &g_MagicGatherWork->view, &g_MagicGatherWork->rotMat);
         } else {
             slot->state = EFFECT_DONE;
             return;

@@ -163,8 +163,8 @@ void MagicUpdateLightRing(void) {
     s32 frame;
     s32 fade;
 
-    if (!g_BattlePaused && (slot->frame == 0 ||
-                            (slot->frame >= RING_WAIT_FRAMES && slot->frame < RING_WAIT_FRAMES + RING_RISE_FRAMES))) {
+    if (!g_BattlePaused &&
+        (slot->frame == 0 || (slot->frame >= RING_WAIT_FRAMES && slot->frame < RING_WAIT_FRAMES + RING_RISE_FRAMES))) {
         points[ring->head] = slot->pos;
         MagicPushTrailPoint(ring, &points[ring->head]);
     }

@@ -19,7 +19,7 @@ extern u8* g_WorldStoredModelsEnd;
 extern s32 g_WorldBroncoFlies;
 extern s32 g_WorldEnterState;
 extern s32 g_WorldEnterDelay; // always 0
-extern s32 g_WorldEnterHeld; // frames for which the button is held
+extern s32 g_WorldEnterHeld;  // frames for which the button is held
 
 void WorldSetBoarding(s32 boarding);
 void WorldEffectStartGrowing(void);

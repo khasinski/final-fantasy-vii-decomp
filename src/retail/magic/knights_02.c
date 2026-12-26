@@ -6,9 +6,7 @@ extern KnightTrailDesc g_MagicTrail2A;
 extern KnightTrailDesc g_MagicTrail2B;
 extern VectorWork* g_MagicKnight2Work;
 
-void MagicSpawnSlashRingB(s32 actor) {
-    MagicSpawnSlashRing(&g_MagicRingDescB, &g_MagicTargetPos[actor]);
-}
+void MagicSpawnSlashRingB(s32 actor) { MagicSpawnSlashRing(&g_MagicRingDescB, &g_MagicTargetPos[actor]); }
 
 void MagicTriggerSlashRingB(void) {
     KnightEffect* effect = CURRENT_EFFECT;

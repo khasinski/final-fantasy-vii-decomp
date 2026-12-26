@@ -84,9 +84,7 @@ void MagicUpdateVortex(void) {
     }
 }
 
-static inline s32 Lerp(s32 from, s32 to, s32 part) {
-    return from + (((to - from) * part) >> 12);
-}
+static inline s32 Lerp(s32 from, s32 to, s32 part) { return from + (((to - from) * part) >> 12); }
 
 // How deep the ground is at a place on the battlefield. The drawn mesh is scaled in its depth too, which is left out
 // here: things are deeper than the ground while the pit opens or closes.

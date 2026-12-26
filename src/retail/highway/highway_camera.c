@@ -227,8 +227,8 @@ void HighwayCameraUpdate(s32 trackPos) {
         LOWER_NEAR_WALL_BIAS(g_HighwayCameraEyeOffset.vx);
         break;
     case HIGHWAY_CAMERA_OFFSET:
-        HighwayTrackSample(
-            trackPos + g_HighwayCameraEyeOffset.vz, g_HighwayCameraEyeOffset.vx, &g_HighwayCameraEye, &outRot);
+        HighwayTrackSample(trackPos + g_HighwayCameraEyeOffset.vz, g_HighwayCameraEyeOffset.vx, &g_HighwayCameraEye,
+                           &outRot);
         HighwayTrackSamplePos(trackPos + g_HighwayCameraTargetOffset.vz +
                                   (g_HighwayRiders[HIGHWAY_PLAYER].state.common.z >> 8),
                               g_HighwayCameraTargetOffset.vx, &g_HighwayCameraTarget);
@@ -265,10 +265,10 @@ void HighwayCameraUpdate(s32 trackPos) {
     g_HighwayCameraRolled = g_HighwayCameraMatrices->rollAngle.vz != 0;
     RotMatrix(&g_HighwayCameraMatrices->rollAngle, &g_HighwayCameraMatrices->roll);
     RotMatrix(&rot, &g_HighwayCameraMatrices->rotation);
-    CompMatrix(
-        &g_HighwayCameraMatrices->rotation, &g_HighwayCameraMatrices->translation, &g_HighwayCameraMatrices->view);
-    CompMatrix(
-        &g_HighwayCameraMatrices->rotation, &g_HighwayCameraMatrices->translation, &g_HighwayCameraMatrices->levelView);
+    CompMatrix(&g_HighwayCameraMatrices->rotation, &g_HighwayCameraMatrices->translation,
+               &g_HighwayCameraMatrices->view);
+    CompMatrix(&g_HighwayCameraMatrices->rotation, &g_HighwayCameraMatrices->translation,
+               &g_HighwayCameraMatrices->levelView);
     CompMatrix(&g_HighwayCameraMatrices->roll, &g_HighwayCameraMatrices->view, &g_HighwayCameraMatrices->view);
     g_HighwayCameraYaw = rot.vy;
 }

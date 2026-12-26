@@ -13,7 +13,7 @@ typedef u_long ScatterBucket;
 // A textured triangle of such a model. They follow the vertices and their own count.
 typedef struct {
     s16 v0, v1, v2; // byte offsets into the vertex pool
-    s16 grey; // the renderer reads its low byte only
+    s16 grey;       // the renderer reads its low byte only
     u32 uv0;
     u16 uv1;
     u16 uv2;

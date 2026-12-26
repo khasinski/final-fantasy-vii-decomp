@@ -11,7 +11,7 @@
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos; // of a spiral, like the angle, the radius and the growth
+    SVECTOR pos;    // of a spiral, like the angle, the radius and the growth
     SVECTOR target; // of the wind, like the index
     s16 angle;
     s16 radius;

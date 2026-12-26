@@ -4,9 +4,7 @@
 #include "tile.h"
 
 // A function, because the original keeps this address in a register instead of using the variable directly.
-static inline SnowScriptState* SnowRiderState(void) {
-    return &g_SnowRider.state;
-}
+static inline SnowScriptState* SnowRiderState(void) { return &g_SnowRider.state; }
 
 // Like SnowCheckFall, but every column of the course has its own greatest height, the most in the middle.
 static inline void SnowCheckHeight(s32 section, s32 start) {
@@ -43,8 +41,7 @@ void SnowSection61(s32 section, s32 enter) {
     }
 }
 
-void SnowSection62(s32 section, s32 enter) {
-}
+void SnowSection62(s32 section, s32 enter) {}
 
 void SnowSection63(s32 section, s32 enter) {
     if (enter) {
@@ -52,8 +49,7 @@ void SnowSection63(s32 section, s32 enter) {
     }
 }
 
-void SnowSection91(s32 section, s32 enter) {
-}
+void SnowSection91(s32 section, s32 enter) {}
 
 void SnowSection115(s32 section, s32 enter) {
     if (enter) {
@@ -61,11 +57,9 @@ void SnowSection115(s32 section, s32 enter) {
     }
 }
 
-void SnowSection230(s32 section, s32 enter) {
-}
+void SnowSection230(s32 section, s32 enter) {}
 
-void SnowSection231(s32 section, s32 enter) {
-}
+void SnowSection231(s32 section, s32 enter) {}
 
 void SnowSection233(s32 section, s32 enter) {
     if (enter) {
@@ -302,13 +296,9 @@ void SnowSection488(s32 section, s32 enter) {
     }
 }
 
-void SnowSection491(s32 section, s32 enter) {
-    SnowCheckHeight(section, SNOW_TILE_POLYS - SNOW_ROW_POLYS);
-}
+void SnowSection491(s32 section, s32 enter) { SnowCheckHeight(section, SNOW_TILE_POLYS - SNOW_ROW_POLYS); }
 
-void SnowSection492(s32 section, s32 enter) {
-    SnowCheckHeight(section, SNOW_TILE_POLYS - 2 * SNOW_ROW_POLYS);
-}
+void SnowSection492(s32 section, s32 enter) { SnowCheckHeight(section, SNOW_TILE_POLYS - 2 * SNOW_ROW_POLYS); }
 
 void SnowSection518(s32 section, s32 enter) {
     if (enter) {

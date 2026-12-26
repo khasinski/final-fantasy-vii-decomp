@@ -13,9 +13,9 @@
 #define BURST_FRAME 15
 
 #define BURST_FRAMES 15
-#define BURST_SWELL_FRAMES 5 // from one shape to the other; then it grows upwards
+#define BURST_SWELL_FRAMES 5  // from one shape to the other; then it grows upwards
 #define BURST_SHRINK_FRAME 10 // narrower from here on, but still taller
-#define SPARK_RADIUS 1500 // of the circle on which the sparks rise
+#define SPARK_RADIUS 1500     // of the circle on which the sparks rise
 
 #define FLASH_FRAMES 15 // a third each: brighter, only the red goes, the blue goes too
 #define FLASH_STEP 24

@@ -20,7 +20,7 @@
 #define CIRCLE_PULSE_FRAMES 30 // in which a circle widens and narrows once
 #define LIGHTNING_FADE_FRAMES 5
 #define LIGHTNING_FRAMES 40
-#define STREAK_FRAMES 2 // to its full length, and as many until it is gone
+#define STREAK_FRAMES 2   // to its full length, and as many until it is gone
 #define STREAKS_FRAMES 40 // in which new ones start
 
 // Work areas in the scratchpad
@@ -178,8 +178,8 @@ void MagicDrawStreak(MagicStreak* streak) {
         return;
     }
     prim = g_MagicPrimBuffer;
-    otz = RotTransPers3(&start[0], &start[1], &start[1], (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x2,
-                        &p, &flag);
+    otz =
+        RotTransPers3(&start[0], &start[1], &start[1], (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x2, &p, &flag);
     if (!(flag & GTE_CLIP_FLAGS)) {
         prim->tag = PRIM_LENGTH(8);
         PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = PRIM_WORD(prim->r3) = G4_CODE_TRANS;

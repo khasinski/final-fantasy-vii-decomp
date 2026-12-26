@@ -20,11 +20,7 @@ typedef struct {
 #endif
 
 // How the camera turns in a state of the rider. A state without an entry keeps the angle.
-enum {
-    SNOW_CAMERA_KEEP,
-    SNOW_CAMERA_BEHIND_RIDER,
-    SNOW_CAMERA_ALONG_COURSE
-};
+enum { SNOW_CAMERA_KEEP, SNOW_CAMERA_BEHIND_RIDER, SNOW_CAMERA_ALONG_COURSE };
 
 extern SnowCamRig g_SnowCamRig;
 extern SnowCamRig g_SnowCamPreset;

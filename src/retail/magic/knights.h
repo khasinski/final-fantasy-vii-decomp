@@ -121,7 +121,7 @@ extern MATRIX g_MagicView;
 extern MATRIX g_MagicPlace; // of the whole scene on the battlefield
 extern KnightModel g_MagicKnightModels[2];
 extern s16 g_MagicFallingUnits; // the targets and their followers
-extern s16 g_MagicFollowers; // units at the place of a target, which move with it
+extern s16 g_MagicFollowers;    // units at the place of a target, which move with it
 extern u8 g_MagicSavedFlags[];
 extern u8 g_MagicLeaders[];
 extern s32 g_MagicTunnelDrawn;

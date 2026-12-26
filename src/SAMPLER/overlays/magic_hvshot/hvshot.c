@@ -251,8 +251,8 @@ static void MagicUpdatePair(void) {
                     BattlePlaySoundCentered(SFX_028);
                 }
                 if (frame < CHARGE_LENGTH - SPARK_FLIGHT_FRAMES) {
-                    BattleComputeRelativeMatrix(&g_BattleWorldView.m,
-                                                &g_BattleWeaponModels[effect->caster].bones[0].m, &gun);
+                    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleWeaponModels[effect->caster].bones[0].m,
+                                                &gun);
                     for (i = 0; i < 2; i++) {
                         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
                         offset.vx = offset.vy = 0;
@@ -287,8 +287,8 @@ static void MagicUpdatePair(void) {
                         for (i = 0; i < DEBRIS_COUNT; i++) {
                             slot = BattleEffectRegister(MagicDrawDebris);
                             child = &g_BattleEffectSlots[slot];
-                            BattleGetPartPosition(effect->target,
-                                                  g_BattleModels[effect->target].boneIndices[0], &child->pos);
+                            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0],
+                                                  &child->pos);
                             offset.vx = offset.vy = 0;
                             offset.vz = -100 - rand() % 200;
                             rot.vx = (rand() & 0x7FF) - 0x400;
@@ -307,8 +307,8 @@ static void MagicUpdatePair(void) {
                         }
                         for (i = 0; i < HIT_SPARK_COUNT; i++) {
                             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitSpark)];
-                            BattleGetPartPosition(effect->target,
-                                                  g_BattleModels[effect->target].boneIndices[0], &child->pos);
+                            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0],
+                                                  &child->pos);
                             offset.vx = offset.vy = 0;
                             offset.vz = -500 - rand() % 300;
                             rot.vx = (rand() & 0x7FF) - 0x400;

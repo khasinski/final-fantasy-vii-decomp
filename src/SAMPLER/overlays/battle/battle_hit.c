@@ -46,7 +46,8 @@ void BattleShellCasingTick(void) {
     CompMatrix(&g_BattleWorldView.m, &m, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    g_BattlePrim = BattleSceneModelAddPrims(g_BattleShellCasingModel, g_CurrentDb->ot, 12, g_BattlePrim, 0, 0, 0, NULL, NULL);
+    g_BattlePrim =
+        BattleSceneModelAddPrims(g_BattleShellCasingModel, g_CurrentDb->ot, 12, g_BattlePrim, 0, 0, 0, NULL, NULL);
     if (g_BattlePaused == 0) {
         p->pos.vx += p->velocity.vx;
         p->pos.vy += p->velocity.vy;
@@ -127,9 +128,8 @@ void BattleMuzzleFlashTick(void) {
     CompMatrix(slot->matrix, &g_BattleMuzzleFlashMatrix, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    g_BattlePrim =
-        BattleSceneModelAddPrims(g_BattleMuzzleFlashModel, g_CurrentDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, 0, 0, NULL,
-                                 NULL);
+    g_BattlePrim = BattleSceneModelAddPrims(g_BattleMuzzleFlashModel, g_CurrentDb->ot, 12, g_BattlePrim,
+                                            MODEL_SEMI_TRANS, 0, 0, NULL, NULL);
     if (g_BattlePaused == 0) {
         groundGlow = &g_BattleDetachedSlots[BattleDetachedRegister(BattleGroundGlowTick)].groundGlow;
         groundGlow->pos.vx = m.t[0] - g_BattleWorldView.m.t[0];
@@ -223,22 +223,22 @@ void BattleSpawnGunFire(s32 target, s32 actor, BattleModelSub* bone, s16 depth, 
 
 void BattleSpawnGunFireAtMuzzle1(s32 target, s32 actor, s32 delay, s32 count) {
     BattleSpawnGunFire(target, actor, &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[6]],
-                            g_BattleModels[actor].muzzleDepths[0], delay, count);
+                       g_BattleModels[actor].muzzleDepths[0], delay, count);
     BattleSpawnDelayedImpact(target, delay);
 }
 
 void BattleSpawnGunFireAtMuzzle2(s32 target, s32 actor, s32 delay, s32 count) {
     BattleSpawnGunFire(target, actor, &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[7]],
-                            g_BattleModels[actor].muzzleDepths[1], delay, count);
+                       g_BattleModels[actor].muzzleDepths[1], delay, count);
     BattleSpawnDelayedImpact(target, delay);
 }
 
 // unused
 void BattleSpawnGunFireAtBothMuzzles(s32 target, s32 actor, s32 delay, s32 count) {
     BattleSpawnGunFire(target, actor, &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[6]],
-                            g_BattleModels[actor].muzzleDepths[0], delay, count);
+                       g_BattleModels[actor].muzzleDepths[0], delay, count);
     BattleSpawnGunFire(target, actor, &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[7]],
-                            g_BattleModels[actor].muzzleDepths[1], delay, count);
+                       g_BattleModels[actor].muzzleDepths[1], delay, count);
     BattleSpawnDelayedImpact(target, delay);
 }
 

@@ -4,8 +4,8 @@
 #include "../kawai_model.h"
 
 #define NOT_LOADED -1
-#define MEMBERS_FILE 3      // follows those of the leaders
-#define FIRST_MEMBER 13     // in g_WorldModelIndexes, the first model in the file of the members
+#define MEMBERS_FILE 3  // follows those of the leaders
+#define FIRST_MEMBER 13 // in g_WorldModelIndexes, the first model in the file of the members
 #define MODEL_TRANSPARENT 24
 #define CLEAR_LIGHT()                                                                                                  \
     KAWAI_WRITE_S16(packet, 0, 0);                                                                                     \

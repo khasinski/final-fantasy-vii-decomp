@@ -81,18 +81,18 @@ void SubDrawDepthLines(void) {
                     color = ((color >> 1) + (color >> 2)) << 16;
                 } else {
                     switch (enemy->lockState) {
-                        case SUB_LOCK_ON:
-                            color = (color >> 1) + (color >> 2);
-                            break;
-                        case SUB_LOCK_READY:
-                            color = (color >> 1) | ((color >> 1) << 8);
-                            break;
-                        case SUB_LOCK_SEEN:
-                            color = (color >> 2) | ((color >> 2) << 8);
-                            break;
-                        case SUB_LOCK_FOUND:
-                            color = (color >> 1) << 8;
-                            break;
+                    case SUB_LOCK_ON:
+                        color = (color >> 1) + (color >> 2);
+                        break;
+                    case SUB_LOCK_READY:
+                        color = (color >> 1) | ((color >> 1) << 8);
+                        break;
+                    case SUB_LOCK_SEEN:
+                        color = (color >> 2) | ((color >> 2) << 8);
+                        break;
+                    case SUB_LOCK_FOUND:
+                        color = (color >> 1) << 8;
+                        break;
                     }
                 }
 #endif
@@ -196,35 +196,35 @@ void SubDrawMarkers(void) {
 #ifdef RETAIL_JP
             color = SUB_CODE_LINE_F3;
             switch (state) {
-                case SUB_LOCK_ON:
-                    color = SUB_CODE_LINE_F3 | 0x0000FF;
-                    break;
-                case SUB_LOCK_READY:
-                    color = SUB_CODE_LINE_F3 | 0x00C0C0;
-                    break;
-                case SUB_LOCK_SEEN:
-                    color = SUB_CODE_LINE_F3 | 0x004040;
-                    break;
-                case SUB_LOCK_FOUND:
-                    color = SUB_CODE_LINE_F3 | 0x00FF00;
-                    break;
-                case 0: // never here, but without it the code differs
-                    break;
+            case SUB_LOCK_ON:
+                color = SUB_CODE_LINE_F3 | 0x0000FF;
+                break;
+            case SUB_LOCK_READY:
+                color = SUB_CODE_LINE_F3 | 0x00C0C0;
+                break;
+            case SUB_LOCK_SEEN:
+                color = SUB_CODE_LINE_F3 | 0x004040;
+                break;
+            case SUB_LOCK_FOUND:
+                color = SUB_CODE_LINE_F3 | 0x00FF00;
+                break;
+            case 0: // never here, but without it the code differs
+                break;
             }
 #else
             switch (state) {
-                case SUB_LOCK_ON:
-                    color = 0x0000C0;
-                    break;
-                case SUB_LOCK_READY:
-                    color = 0x008080;
-                    break;
-                case SUB_LOCK_SEEN:
-                    color = 0x004040;
-                    break;
-                case SUB_LOCK_FOUND:
-                    color = 0x008000;
-                    break;
+            case SUB_LOCK_ON:
+                color = 0x0000C0;
+                break;
+            case SUB_LOCK_READY:
+                color = 0x008080;
+                break;
+            case SUB_LOCK_SEEN:
+                color = 0x004040;
+                break;
+            case SUB_LOCK_FOUND:
+                color = 0x008000;
+                break;
             }
             if (enemy->fwdDot <= 0) {
                 color = 0xC00000;

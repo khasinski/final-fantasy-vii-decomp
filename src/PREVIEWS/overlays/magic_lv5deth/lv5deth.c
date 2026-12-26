@@ -24,7 +24,7 @@ typedef struct {
     SVECTOR pos;
     u16 scale;
     union {
-        s16 target;       // ring / sprite / attach effects
+        s16 target;            // ring / sprite / attach effects
         s16 fadeOutStartFrame; // screen-fade effect only
     } u;
     char pad[0x10];

@@ -49,9 +49,7 @@ void CondorStepAutoCursor(void) {
     }
 }
 
-void CondorInitLineStep(s32 x0, s32 y0, s32 x1, s32 y1) {
-    CondorStartLine(x0, y0, x1, y1);
-}
+void CondorInitLineStep(s32 x0, s32 y0, s32 x1, s32 y1) { CondorStartLine(x0, y0, x1, y1); }
 
 // Turns a step on the map into an angle, 0x1000 for the whole circle.
 s16 CondorDirToAngle(SVECTOR* vel) {

@@ -12,7 +12,7 @@ MenuRect g_BginWindows[2] = {
     {0, 5, 364, 24},
     {0, 29, 364, 195},
 };
-u8 g_BginUnderConstruction[8] = _S("こうじちゅう"); // "under construction"
+u8 g_BginUnderConstruction[8] = _S("こうじちゅう");     // "under construction"
 s32 g_BginStateOrder[8] = {4, 3, 2, 1, -1, -1, -1, -1}; // unused in the original
 u8 g_MagicMateriaIds[21] = {MASTER_MAGIC_MATERIA};
 u8 g_SummonMateriaIds[16] = {MASTER_SUMMON_MATERIA};
@@ -26,10 +26,8 @@ enum { MASTER_KIND_MAGIC, MASTER_KIND_SUMMON, MASTER_KIND_COMMAND, MASTER_KIND_B
 void BGINMENU_Init(void) {
     s32 unused[2]; // unused, but the original has room for it on the stack
 
-    SysMenuSetCursorMovement(&g_BginMenuTables[0], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, WRAP_NONE, WRAP_SAME,
-                             SCROLL_NONE);
-    SysMenuSetCursorMovement(&g_BginMenuTables[1], 0, 0, 1, 3, 0, 0, 1, 9, 0, 0, WRAP_NONE, WRAP_NONE,
-                             SCROLL_NONE);
+    SysMenuSetCursorMovement(&g_BginMenuTables[0], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, WRAP_NONE, WRAP_SAME, SCROLL_NONE);
+    SysMenuSetCursorMovement(&g_BginMenuTables[1], 0, 0, 1, 3, 0, 0, 1, 9, 0, 0, WRAP_NONE, WRAP_NONE, SCROLL_NONE);
     g_BginMenuState = 0;
 }
 

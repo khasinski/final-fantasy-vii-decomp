@@ -9,7 +9,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR vel; // or a rotation, or a step of the walk
+    SVECTOR vel;  // or a rotation, or a step of the walk
     s16 duration; // or an angle, or how slowly a ring grows
     s16 pad16;
     s16 scale;

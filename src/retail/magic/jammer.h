@@ -11,9 +11,9 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of the attack: where the target (or targets' centre) is
-    s16 kind; // of a ring: its picture; of a puff: its animation
-    s16 yaw; // of a ring: towards the target; nothing reads it
-    s16 scale; // of a puff: set, but nothing reads it
+    s16 kind;         // of a ring: its picture; of a puff: its animation
+    s16 yaw;          // of a ring: towards the target; nothing reads it
+    s16 scale;        // of a puff: set, but nothing reads it
     s16 pad1A;
     s16 target;
     s16 caster; // nothing reads it

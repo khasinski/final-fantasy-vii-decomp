@@ -74,7 +74,7 @@ void FieldModelUpdateAndRender(FieldRenderData* renderData) {
         if (FieldCalcWorldToScreenPos(&pos, &screenPos) < MAX_MODEL_DEPTH) {
             g_FieldModelData->models[i].rotationZ = g_FieldEntity[i].dir + g_FieldEntity[i].moveDirAdd;
             KawaiBuildBoneMatrices(&g_FieldModelData->models[i], &g_FieldCamera->lookAt, g_FieldEntity[i].activeAnimId,
-                                    g_FieldEntity[i].animCurrentFrame);
+                                   g_FieldEntity[i].animCurrentFrame);
         }
     }
     for (i = 0; i < g_FieldModelData->modelCount; i++) {

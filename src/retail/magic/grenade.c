@@ -19,7 +19,7 @@
 #define HIT_FRAME 65
 
 extern ModelRenderDesc g_MagicFire;
-extern ModelRenderDesc g_MagicFireShade; // a plain dome over the textured one
+extern ModelRenderDesc g_MagicFireShade;  // a plain dome over the textured one
 extern ModelRenderDesc g_MagicGroundGlow; // a flat disc
 extern VECTOR g_MagicGroundGlowScale;
 extern ModelRenderDesc g_MagicBlastWave;
@@ -41,8 +41,7 @@ void MagicDrawDome(void) {
     if (frame < DOME_FRAMES / 2) {
         g_MagicFire.color = g_MagicFireShade.color = g_MagicGroundGlow.color = 0;
     } else if ((frame -= DOME_FRAMES / 2) < DOME_FRAMES / 2) {
-        g_MagicFire.color = g_MagicFireShade.color = g_MagicGroundGlow.color =
-            (frame << 12) / (DOME_FRAMES / 2);
+        g_MagicFire.color = g_MagicFireShade.color = g_MagicGroundGlow.color = (frame << 12) / (DOME_FRAMES / 2);
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -51,8 +50,7 @@ void MagicDrawDome(void) {
     matrix->t[0] = effect->pos.vx;
     matrix->t[1] = effect->pos.vy;
     matrix->t[2] = effect->pos.vz;
-    g_MagicDomeScale = scale->vx = scale->vy = scale->vz =
-        (effect->frame << 9) / DOME_FRAMES;
+    g_MagicDomeScale = scale->vx = scale->vy = scale->vz = (effect->frame << 9) / DOME_FRAMES;
     ScaleMatrix(matrix, scale);
     CompMatrix(&g_BattleWorldView.m, matrix, matrix);
     SetRotMatrix(matrix);

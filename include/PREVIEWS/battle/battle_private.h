@@ -129,9 +129,9 @@ typedef struct {
     s16 target;
     s16 stepX;
     s16 stepZ;
-    s32 landingY; // a hop keeps its row of g_BattleHopHeights here
-    s32 riseY; // jump: step of each frame of the rise; jump across: height reached while moving
-    u8 delay;  // a hop counts its frames here
+    s32 landingY;  // a hop keeps its row of g_BattleHopHeights here
+    s32 riseY;     // jump: step of each frame of the rise; jump across: height reached while moving
+    u8 delay;      // a hop counts its frames here
     u8 riseFrames; // jump across: frames of the fall after the move
     u8 moveFrames;
     u8 pad[5];
@@ -817,10 +817,10 @@ typedef enum {
     ANIM_USE_ITEM = 0x20,
     ANIM_USE_ITEM_ON_ENEMY = 0x21,
     // The same for every unit: BattleExecuteUnitAnimScript puts its own scripts in place of 0x2E to 0x3B
-    ANIM_HURT = 0x2E,         // the unit's HP or MP change without an attack, such as by poison
-    ANIM_ABSORB = ANIM_HURT,  // the attacker gets what it drained
-    ANIM_KILLED = 0x2F,       // an enemy dies without having been hit (CMD_KO)
-    ANIM_HURT_TURN = 0x30,    // hit under Stop: only turns to the enemy
+    ANIM_HURT = 0x2E,        // the unit's HP or MP change without an attack, such as by poison
+    ANIM_ABSORB = ANIM_HURT, // the attacker gets what it drained
+    ANIM_KILLED = 0x2F,      // an enemy dies without having been hit (CMD_KO)
+    ANIM_HURT_TURN = 0x30,   // hit under Stop: only turns to the enemy
     // BUG: slides along z the same way in every battle type, so in a back attack the unit goes the wrong way
     ANIM_TO_BACK_ROW = 0x31,  // slides away from the enemy by BACK_ROW_DISTANCE
     ANIM_TO_FRONT_ROW = 0x32, // and towards it
@@ -888,10 +888,10 @@ typedef enum {
 
 #define BATTLE_UNIT_NONE NUM_BATTLE_ACTOR       // the event or message isn't about a unit
 #define FORMATION_SCRIPT_SLOT EFFECT_MODEL_SLOT // unit slot of the formation's AI script
-#define LUCKY_7777 7777                      // HP of All Lucky 7s
-#define BATTLE_STRING(slot) ((slot) + 0x100) // string ID of a g_BattleStringBuffer slot
-#define SEQUENCE_ACTION_CRITICAL 0x80        // sequenceActions: surely a critical hit
-#define NUM_CHARACTER_LIMITS 12              // SysGetLimitCmdId slots
+#define LUCKY_7777 7777                         // HP of All Lucky 7s
+#define BATTLE_STRING(slot) ((slot) + 0x100)    // string ID of a g_BattleStringBuffer slot
+#define SEQUENCE_ACTION_CRITICAL 0x80           // sequenceActions: surely a critical hit
+#define NUM_CHARACTER_LIMITS 12                 // SysGetLimitCmdId slots
 #define MAX_DEFENCE 512
 #define STATUS_BIT_PETRIFY 14
 #define STATUS_BIT_D_SENTENCE 21
@@ -1319,7 +1319,7 @@ typedef struct {
     s8 sourceSlot;
     s8 hurtAnimId;
     s8 impactIndex; // in g_BattleImpacts, -1 = none
-    u16 flags;         // BattleTargetEntryFlags
+    u16 flags;      // BattleTargetEntryFlags
     u16 pad;
     u32 targetStatus;
 } BattleQueueTargetEntry;

@@ -20,7 +20,7 @@ typedef struct {
 } WorldChocoboRating;
 
 typedef struct {
-    /* 0x00 */ u16 rarity; // RARITY
+    /* 0x00 */ u16 rarity;        // RARITY
     /* 0x02 */ u16 normal[6];     // SCENE, also those below
     /* 0x0E */ u16 backAttack[2]; // half the chance with a mastered Pre-emptive, also for the pincer
     /* 0x12 */ u16 sideAttack;

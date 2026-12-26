@@ -196,8 +196,8 @@ void WorldDrawZolomSegments(void) {
                 if (distance >= -DRAW_DISTANCE && distance <= DRAW_DISTANCE) {
                     GROUND_Z(prim) = distance;
                     WorldDrawGroundQuad(300, 300,
-                                     point->height - WorldGetHorizonCurveDrop(GROUND_X(prim), GROUND_Z(prim)) * 4,
-                                     point->angle + HALF_TURN, prim, 0);
+                                        point->height - WorldGetHorizonCurveDrop(GROUND_X(prim), GROUND_Z(prim)) * 4,
+                                        point->angle + HALF_TURN, prim, 0);
                 }
             }
         }

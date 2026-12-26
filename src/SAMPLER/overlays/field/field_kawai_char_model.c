@@ -658,8 +658,8 @@ static void KawaiColorBelowLevelToPart(FieldModelPart* part, s16 level, s16 r, s
                 u32 vertices = polygons[i].vertices.packed;
                 u32 color = polygons[i].color;
 
-                if ((levels[vertices & 0xFF] + levels[(vertices & 0xFF00) >> 8] +
-                     levels[(vertices & 0xFF0000) >> 16] + levels[(vertices & 0xFF000000) >> 24]) /
+                if ((levels[vertices & 0xFF] + levels[(vertices & 0xFF00) >> 8] + levels[(vertices & 0xFF0000) >> 16] +
+                     levels[(vertices & 0xFF000000) >> 24]) /
                         4 >
                     level) {
                     poly[i].tag &= 0xFF000000;
@@ -735,8 +735,7 @@ static void KawaiColorBelowLevelToPart(FieldModelPart* part, s16 level, s16 r, s
                 u32 vertices = polygons[i].vertices.packed;
                 u32 color = polygons[i].color;
 
-                if ((levels[vertices & 0xFF] + levels[(vertices & 0xFF00) >> 8] +
-                     levels[(vertices & 0xFF0000) >> 16]) /
+                if ((levels[vertices & 0xFF] + levels[(vertices & 0xFF00) >> 8] + levels[(vertices & 0xFF0000) >> 16]) /
                         3 >
                     level) {
                     poly[i].tag &= 0xFF000000;
@@ -763,8 +762,7 @@ static void KawaiColorBelowLevelToPart(FieldModelPart* part, s16 level, s16 r, s
                 u32 vertices = polygons[i].vertices.packed;
                 u32 color = polygons[i].color;
 
-                if ((levels[vertices & 0xFF] + levels[(vertices & 0xFF00) >> 8] +
-                     levels[(vertices & 0xFF0000) >> 16]) /
+                if ((levels[vertices & 0xFF] + levels[(vertices & 0xFF00) >> 8] + levels[(vertices & 0xFF0000) >> 16]) /
                         3 >
                     level) {
                     *(u32*)&poly[i].r0 = KawaiColorBelowLevelAdd(color, r, gShifted, bShifted);
@@ -842,8 +840,8 @@ static void KawaiColorBelowLevelToPart(FieldModelPart* part, s16 level, s16 r, s
                 u32 vertices = polygons[i].vertices.packed;
                 u32 color = polygons[i].color;
 
-                if ((levels[vertices & 0xFF] + levels[(vertices & 0xFF00) >> 8] +
-                     levels[(vertices & 0xFF0000) >> 16] + levels[(vertices & 0xFF000000) >> 24]) /
+                if ((levels[vertices & 0xFF] + levels[(vertices & 0xFF00) >> 8] + levels[(vertices & 0xFF0000) >> 16] +
+                     levels[(vertices & 0xFF000000) >> 24]) /
                         4 >
                     level) {
                     *(u32*)&poly[i].r0 = KawaiColorBelowLevelAdd(color, r, gShifted, bShifted);

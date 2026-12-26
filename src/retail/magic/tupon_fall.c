@@ -96,8 +96,8 @@ void MagicDrawHoles(void) {
     SetTransMatrix(&g_MagicView);
     for (i = 0; i < g_MagicHoleCount; i++) {
         RotTransPers4(&g_MagicHoles[i][1], &g_MagicHoles[i][2], &g_MagicHoles[i][0], &g_MagicHoles[i][3],
-                      (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3,
-                      &g_MagicHoleWork->interp, &g_MagicHoleWork->flags);
+                      (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &g_MagicHoleWork->interp,
+                      &g_MagicHoleWork->flags);
         if (!(g_MagicHoleWork->flags & GTE_CLIP_FLAGS)) {
             poly->tag = PRIM_LENGTH(5);
             PRIM_WORD(poly->r0) = PRIM_POLY_F4 << 24;
@@ -105,8 +105,8 @@ void MagicDrawHoles(void) {
             poly++;
         }
         RotTransPers4(&g_MagicHoles[i][0], &g_MagicHoles[i][3], &g_MagicHoles[i][5], &g_MagicHoles[i][4],
-                      (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3,
-                      &g_MagicHoleWork->interp, &g_MagicHoleWork->flags);
+                      (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &g_MagicHoleWork->interp,
+                      &g_MagicHoleWork->flags);
         if (!(g_MagicHoleWork->flags & GTE_CLIP_FLAGS)) {
             poly->tag = PRIM_LENGTH(5);
             PRIM_WORD(poly->r0) = PRIM_POLY_F4 << 24;

@@ -1188,8 +1188,9 @@ s32 ITEMMENU_Update(s32 frame) {
                 item = *first;
                 cell = g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].row * ITEM_COLUMNS + *column;
                 g_ItemMenuSwapStep = 0;
-                *first = Savemap.inventory[g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].rowOffset * ITEM_COLUMNS +
-                                           cell];
+                *first =
+                    Savemap
+                        .inventory[g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].rowOffset * ITEM_COLUMNS + cell];
                 Savemap.inventory[g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].rowOffset * ITEM_COLUMNS +
                                   (g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].row * ITEM_COLUMNS + *column)] =
                     item;

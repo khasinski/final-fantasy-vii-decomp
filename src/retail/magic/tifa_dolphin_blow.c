@@ -269,10 +269,8 @@ void MagicTifaDolphinBlow(void) {
             spawned->drop.delay = rand() % 4;
         }
     }
-    if (effect->hit.frame >= g_MagicFlashFrames[0] &&
-        effect->hit.frame <= g_MagicFlashFrames[FLASH_COUNT - 1]) {
-        BattleGetPartPosition(effect->hit.target, FIRST_BONE(effect->hit.target),
-                              &g_MagicBurstPos);
+    if (effect->hit.frame >= g_MagicFlashFrames[0] && effect->hit.frame <= g_MagicFlashFrames[FLASH_COUNT - 1]) {
+        BattleGetPartPosition(effect->hit.target, FIRST_BONE(effect->hit.target), &g_MagicBurstPos);
         for (i = 0; i < FLASH_COUNT; i++) {
             if (effect->hit.frame == g_MagicFlashFrames[i]) {
                 spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];

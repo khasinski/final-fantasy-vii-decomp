@@ -35,8 +35,7 @@ void MagicUpdatePath(void) {
         child->velocity.vy = angle - 0x400;
         distance.vx = effect->velocity.vx - effect->pos.vx;
         distance.vz = effect->velocity.vz - effect->pos.vz;
-        child->length =
-            (s16)SquareRoot0(distance.vx * distance.vx + distance.vz * distance.vz) * 0x1500 / 2800;
+        child->length = (s16)SquareRoot0(distance.vx * distance.vx + distance.vz * distance.vz) * 0x1500 / 2800;
         child->growth = 0;
     }
     if (effect->frame == HIT_FRAME) {

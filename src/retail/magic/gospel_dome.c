@@ -118,10 +118,10 @@ void MagicDrawDome(s32 color, s32 scale) {
         }
     }
     for (i = DOME_SIDES / 2; i < DOME_SIDES; i++) {
-        g_MagicDomeWork->depth = RotAverage4(
-            &g_MagicDomeWork->inner[i], &g_MagicDomeWork->inner[(i + 1) % DOME_SIDES], &g_MagicDomeWork->outer[i],
-            &g_MagicDomeWork->outer[(i + 1) % DOME_SIDES], (long*)&wall->x0, (long*)&wall->x1, (long*)&wall->x2,
-            (long*)&wall->x3, &g_MagicDomeWork->p, &g_MagicDomeWork->flag);
+        g_MagicDomeWork->depth = RotAverage4(&g_MagicDomeWork->inner[i], &g_MagicDomeWork->inner[(i + 1) % DOME_SIDES],
+                                             &g_MagicDomeWork->outer[i], &g_MagicDomeWork->outer[(i + 1) % DOME_SIDES],
+                                             (long*)&wall->x0, (long*)&wall->x1, (long*)&wall->x2, (long*)&wall->x3,
+                                             &g_MagicDomeWork->p, &g_MagicDomeWork->flag);
         if (!(g_MagicDomeWork->flag & GTE_CLIP_FLAGS)) {
             wall->tag = PRIM_LENGTH(8);
             PRIM_WORD(wall->r0) = PRIM_WORD(wall->r1) = G4_CODE_TRANS;

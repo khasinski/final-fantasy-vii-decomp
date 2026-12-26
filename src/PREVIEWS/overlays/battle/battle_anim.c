@@ -1669,9 +1669,8 @@ void BattleGetModelBoneNumAndInitBones(s16* count, u8* data, s16 actor) {
             g_BattleModels[actor].boneModels[SCRATCH_S32(0)] = NULL;
         }
         if (SCRATCH_S32(0) != 0) {
-            BattleBoneSetParentMatrix(
-                &g_BattleModels[actor].bones[BONE_ENTRIES(data)[SCRATCH_S32(0)].parent].m,
-                &g_BattleModels[actor].bones[SCRATCH_S32(0)]);
+            BattleBoneSetParentMatrix(&g_BattleModels[actor].bones[BONE_ENTRIES(data)[SCRATCH_S32(0)].parent].m,
+                                      &g_BattleModels[actor].bones[SCRATCH_S32(0)]);
             g_BattleModels[actor].bones[SCRATCH_S32(0)].trans.vx =
                 g_BattleModels[actor].bones[SCRATCH_S32(0)].trans.vy = 0;
             g_BattleModels[actor].bones[SCRATCH_S32(0)].trans.vz =
@@ -1711,8 +1710,8 @@ void BattleGetWeaponBoneNumAndInitBones(s16* count, u8* data, s16 actor) {
 }
 
 static s32 BattleModelReadAnimFrame(s16 actor, s16 numBones, u8* anim) {
-    g_BattleModels[actor].animBitPos = BattleModelReadAnimStream(
-        g_BattleModels[actor].bones, g_BattleModels[actor].animBitPos, numBones, anim);
+    g_BattleModels[actor].animBitPos =
+        BattleModelReadAnimStream(g_BattleModels[actor].bones, g_BattleModels[actor].animBitPos, numBones, anim);
     return g_BattleModels[actor].animBitPos == 0;
 }
 
@@ -2085,12 +2084,12 @@ u8* data;
                 SCRATCH_S32(0) = READ_S16();
                 work->frames = READ_U8();
                 if (g_BattleMultiTarget == 0) {
-                    BattleStartModelApproach(actor, work->script, work->distance, BattleModelApproachTick,
-                                             work->frames, &g_BattleModels[g_BattleTargetActor].rootTrans);
+                    BattleStartModelApproach(actor, work->script, work->distance, BattleModelApproachTick, work->frames,
+                                             &g_BattleModels[g_BattleTargetActor].rootTrans);
                 } else {
                     BattleEntityGetCenter(g_BattleCurrentTargetMask, &work->pos);
-                    BattleStartModelApproach(actor, work->script, work->distance, BattleModelApproachTick,
-                                             work->frames, &work->pos);
+                    BattleStartModelApproach(actor, work->script, work->distance, BattleModelApproachTick, work->frames,
+                                             &work->pos);
                 }
                 break;
             case ANIM_OP_APPROACH:
@@ -2098,12 +2097,12 @@ u8* data;
                 SCRATCH_S32(0) = READ_S16();
                 work->frames = READ_U8();
                 if (g_BattleMultiTarget == 0) {
-                    BattleStartModelApproach(actor, work->script, work->distance, BattleModelApproachTick,
-                                             work->frames, &g_BattleModels[g_BattleTargetActor].rootTrans);
+                    BattleStartModelApproach(actor, work->script, work->distance, BattleModelApproachTick, work->frames,
+                                             &g_BattleModels[g_BattleTargetActor].rootTrans);
                 } else {
                     BattleEntityGetCenter(g_BattleCurrentTargetMask, &work->pos);
-                    BattleStartModelApproach(actor, work->script, work->distance, BattleModelApproachTick,
-                                             work->frames, &work->pos);
+                    BattleStartModelApproach(actor, work->script, work->distance, BattleModelApproachTick, work->frames,
+                                             &work->pos);
                 }
                 break;
             case ANIM_OP_SLIDE:
@@ -2230,11 +2229,11 @@ u8* data;
                 // bug: packed like a 15-bit color, but the bytes are full ones and BattleSpawnTrail takes 24 bits
                 SCRATCH_S32(5) = ((u8)SCRATCH_S32(2) << 10) | ((u8)SCRATCH_S32(6) << 5) | (u8)SCRATCH_S32(7);
                 if (SCRATCH_S32(0) == 0xFF) {
-                    BattleSpawnTrail(MODEL_ROOT(g_BattleModels[actor]), SCRATCH_S32(1), SCRATCH_S32(5),
-                                           SCRATCH_S32(3), SCRATCH_S32(4));
+                    BattleSpawnTrail(MODEL_ROOT(g_BattleModels[actor]), SCRATCH_S32(1), SCRATCH_S32(5), SCRATCH_S32(3),
+                                     SCRATCH_S32(4));
                 } else {
-                    BattleSpawnTrail(&g_BattleModels[actor].bones[SCRATCH_S32(0)], SCRATCH_S32(1),
-                                           SCRATCH_S32(5), SCRATCH_S32(3), SCRATCH_S32(4));
+                    BattleSpawnTrail(&g_BattleModels[actor].bones[SCRATCH_S32(0)], SCRATCH_S32(1), SCRATCH_S32(5),
+                                     SCRATCH_S32(3), SCRATCH_S32(4));
                 }
                 break;
             case ANIM_OP_JUMP:
@@ -2289,12 +2288,12 @@ u8* data;
                     break;
                 }
                 if (g_BattleMultiTarget == 0) {
-                    BattleStartModelApproach(actor, work->script, work->distance, BattleModelHopTick,
-                                             work->frames, &g_BattleModels[g_BattleTargetActor].rootTrans);
+                    BattleStartModelApproach(actor, work->script, work->distance, BattleModelHopTick, work->frames,
+                                             &g_BattleModels[g_BattleTargetActor].rootTrans);
                 } else {
                     BattleEntityGetCenter(g_BattleCurrentTargetMask, &work->pos);
-                    BattleStartModelApproach(actor, work->script, work->distance, BattleModelHopTick,
-                                             work->frames, &work->pos);
+                    BattleStartModelApproach(actor, work->script, work->distance, BattleModelHopTick, work->frames,
+                                             &work->pos);
                 }
                 break;
             case ANIM_OP_WAIT:
@@ -2481,8 +2480,7 @@ u8* data;
                 break;
             case ANIM_OP_RELEASE:
                 g_BattleActorStates[g_BattleTargetActor].flags &= ~ACTOR_DRAW_LAST;
-                BattleBoneSetParentMatrix(g_BattleStageBones,
-                                          MODEL_ROOT(g_BattleModels[g_BattleTargetActor]));
+                BattleBoneSetParentMatrix(g_BattleStageBones, MODEL_ROOT(g_BattleModels[g_BattleTargetActor]));
                 g_BattleModels[g_BattleTargetActor].rootTrans.vx = g_BattleHomePositions[g_BattleTargetActor].vx;
                 g_BattleModels[g_BattleTargetActor].rootTrans.vy = g_BattleHomePositions[g_BattleTargetActor].vy;
                 g_BattleModels[g_BattleTargetActor].rootTrans.vz = g_BattleHomePositions[g_BattleTargetActor].vz;
@@ -2529,7 +2527,7 @@ u8* data;
                                             0xF];
                 depth = work->a3.depth;
                 BattleSpawnGunFire(g_BattleHitActor, actor, g_BattleWeaponModels[actor].bones, depth, work->a1.delay,
-                                        work->a2.flags);
+                                   work->a2.flags);
                 break;
             }
             case ANIM_OP_MUZZLE_DEPTH:
@@ -2554,10 +2552,9 @@ u8* data;
                 work->a1.delay = READ_U8();
                 work->a2.flags = READ_U8();
                 depth = work->a3.depth;
-                BattleSpawnGunFire(
-                    g_BattleHitActor, actor,
-                    &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[work->frames]], depth,
-                    work->a1.delay, work->a2.flags);
+                BattleSpawnGunFire(g_BattleHitActor, actor,
+                                   &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[work->frames]], depth,
+                                   work->a1.delay, work->a2.flags);
                 break;
             }
             case ANIM_OP_GUN_FIRE_WEAPON_DEPTH: {
@@ -2567,7 +2564,7 @@ u8* data;
                 work->a2.flags = READ_U8();
                 depth = work->a3.depth;
                 BattleSpawnGunFire(g_BattleHitActor, actor, g_BattleWeaponModels[actor].bones, depth, work->a1.delay,
-                                        work->a2.flags);
+                                   work->a2.flags);
                 break;
             }
             case ANIM_OP_FOOT_DUST:
@@ -2803,17 +2800,17 @@ u8* data;
 
 // Reads the current animation frame of a unit and of its weapon, if it has one.
 void BattleReadUnitAnimFrame(s16 actor, s32* anims, u8* data) {
-    g_BattleModels[actor].scriptEnabled = BattleModelReadAnimFrame(actor, g_BattleModels[actor].numBones,
-                                                                        data + anims[g_BattleModels[actor].animClipId]);
+    g_BattleModels[actor].scriptEnabled =
+        BattleModelReadAnimFrame(actor, g_BattleModels[actor].numBones, data + anims[g_BattleModels[actor].animClipId]);
     if (actor < START_ENEMY) {
         if (g_BattleModels[actor].deathType & DEATH_TYPE_HAS_WEAPON) {
             BattleWeaponReadAnimFrame(actor, g_BattleWeaponModels[actor].numBones,
-                                           data + anims[g_BattleModels[actor].animClipId + PLAYER_WEAPON_ANIMS]);
+                                      data + anims[g_BattleModels[actor].animClipId + PLAYER_WEAPON_ANIMS]);
         }
     } else {
         if (g_BattleModels[actor].deathType & DEATH_TYPE_HAS_WEAPON) {
             BattleWeaponReadAnimFrame(actor, g_BattleWeaponModels[actor].numBones,
-                                           data + anims[g_BattleModels[actor].animClipId + ENEMY_WEAPON_ANIMS]);
+                                      data + anims[g_BattleModels[actor].animClipId + ENEMY_WEAPON_ANIMS]);
         }
     }
 }
@@ -2938,7 +2935,7 @@ static void BattleHitIconTick(void) {
         g_BattleDetachedSlots[g_BattleDetachedCursor].hitIcon.iconId |= KEYFRAME_MIRROR;
     }
     BattleSpawnKeyframeEffectOnUnit(g_BattleDetachedSlots[g_BattleDetachedCursor].hitIcon.actor,
-                            g_BattleDetachedSlots[g_BattleDetachedCursor].hitIcon.iconId);
+                                    g_BattleDetachedSlots[g_BattleDetachedCursor].hitIcon.iconId);
     g_BattleDetachedSlots[g_BattleDetachedCursor].base.id = -1;
 }
 
@@ -3484,7 +3481,7 @@ static void BattleModelJumpAcrossTick(void) {
 static void BattleDelayedIconTick(void) {
     if (g_BattleDetachedSlots[g_BattleDetachedCursor].delay.framesLeft == 0) {
         BattleSpawnKeyframeEffectOnUnit(g_BattleDetachedSlots[g_BattleDetachedCursor].delay.actor,
-                                g_BattleDetachedSlots[g_BattleDetachedCursor].delay.param);
+                                        g_BattleDetachedSlots[g_BattleDetachedCursor].delay.param);
         g_BattleDetachedSlots[g_BattleDetachedCursor].base.id = -1;
         return;
     }

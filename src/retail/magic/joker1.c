@@ -52,6 +52,4 @@ void MagicBeginJoker(void) {
     effect->facing = MODEL_ROTATION(g_MagicFirstTarget)->vy;
 }
 
-void MagicCardResolve(s32 target, s32 caster) {
-    BattleEffectRegister(MagicBeginJoker);
-}
+void MagicCardResolve(s32 target, s32 caster) { BattleEffectRegister(MagicBeginJoker); }

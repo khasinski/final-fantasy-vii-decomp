@@ -17,7 +17,7 @@
 #define STAR_Z 20000
 
 typedef struct {
-    SVECTOR pos;    // pad: which of the turns it follows
+    SVECTOR pos; // pad: which of the turns it follows
     SVECTOR speed;
     u32 textureLeft;  // u and v of the upper left corner
     u32 textureRight; // and of the upper right one, with the page
@@ -25,7 +25,7 @@ typedef struct {
 
 // The two ends of a line of the picture
 typedef struct {
-    u32 left; // u and v with the palette
+    u32 left;  // u and v with the palette
     u32 right; // with the page
 } MagicBandTexture;
 
@@ -42,14 +42,7 @@ typedef struct {
 } MagicStar;
 
 // What MagicUpdateScene does next
-typedef enum {
-    SCENE_WIPE,
-    SCENE_LEAVE_BATTLE,
-    SCENE_ROCKS,
-    SCENE_QUESTION,
-    SCENE_RETURN,
-    SCENE_END
-} MagicSceneStep;
+typedef enum { SCENE_WIPE, SCENE_LEAVE_BATTLE, SCENE_ROCKS, SCENE_QUESTION, SCENE_RETURN, SCENE_END } MagicSceneStep;
 
 // Also of the tasks that keep only the frame: the stars, the break and the band
 typedef struct {

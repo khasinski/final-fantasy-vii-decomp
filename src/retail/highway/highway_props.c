@@ -81,8 +81,7 @@ void HighwayPropScriptStep(u8 index, u8* modelId, s16* offset, s16* height, u16*
         g_HighwayPropPatternPos[index] = 0;
         g_HighwayPropNeedNext[index] = 0;
     }
-    HighwayPropPatternGet(g_HighwayPropPattern[index], g_HighwayPropPatternPos[index], &patternModel, &second,
-                          &third);
+    HighwayPropPatternGet(g_HighwayPropPattern[index], g_HighwayPropPatternPos[index], &patternModel, &second, &third);
     g_HighwayPropPatternPos[index]++;
     if (g_HighwayPropPatternPos[index] == g_HighwayPropPatternLen[index]) {
         g_HighwayPropPatternPos[index] = 0;

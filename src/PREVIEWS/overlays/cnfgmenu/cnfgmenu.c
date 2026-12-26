@@ -297,8 +297,8 @@ void CNFGMENU_Init(void) {
     s32 unused[2]; // stack space of the original
     s32 i;
 
-    SysMenuSetCursorMovement(&g_ConfigMenuTables[CONFIG_STATE_LIST], 0, 0, 1, NUM_CONFIG_ROWS, 0, 0, 1,
-                             NUM_CONFIG_ROWS, 0, 0, WRAP_NONE, WRAP_SAME, SCROLL_NONE);
+    SysMenuSetCursorMovement(&g_ConfigMenuTables[CONFIG_STATE_LIST], 0, 0, 1, NUM_CONFIG_ROWS, 0, 0, 1, NUM_CONFIG_ROWS,
+                             0, 0, WRAP_NONE, WRAP_SAME, SCROLL_NONE);
     SysMenuSetCursorMovement(&g_ConfigMenuTables[CONFIG_STATE_CORNER], 0, 0, 2, 2, 0, 0, 2, 2, 0, 0, WRAP_SAME,
                              WRAP_SAME, SCROLL_NONE);
     SysMenuSetCursorMovement(&g_ConfigMenuTables[CONFIG_STATE_COLOR], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, WRAP_NONE,

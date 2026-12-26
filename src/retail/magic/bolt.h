@@ -23,7 +23,7 @@ typedef struct {
     SVECTOR pos;
     SVECTOR velocity;
     u8 angle[4]; // 256 to a turn
-    u8 spin[4]; // added to the angle, modulo 256
+    u8 spin[4];  // added to the angle, modulo 256
     s16 scale;
     s16 pad1E;
 } MagicRockEffect;

@@ -10,7 +10,7 @@
 // the hands and the ripple only count frames.
 typedef struct {
     s16 startFrame; // of MagicUpdateTimeDmg: the target
-    s16 frame; // of MagicFlipPage: which page is next
+    s16 frame;      // of MagicFlipPage: which page is next
     SVECTOR pos;
     SVECTOR rot;
     s16 pad14[6];
@@ -33,7 +33,7 @@ typedef struct {
 } TimeDmgCell;
 
 extern TimeDmgEffect g_BattleEffectSlots[];
-extern s32 g_MagicCopySize; // the diameter of the disc
+extern s32 g_MagicCopySize;     // the diameter of the disc
 extern s32 g_MagicRippleRadius; // of the disc, which also stays so far away from the edges of the screen
 extern TimeDmgCell g_MagicCells[RINGS][SEGMENTS];
 extern POLY_F3 g_MagicMask[2][SEGMENTS]; // black, under the disc

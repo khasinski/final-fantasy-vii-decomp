@@ -56,7 +56,7 @@ typedef struct {
 } MagicBandWork;
 
 #define FLASH_FRAMES 32 // the light fills the screen, then it clears from the horizon outwards
-#define HORIZON_Y -30 // of the stars, the tubes and the glow
+#define HORIZON_Y -30   // of the stars, the tubes and the glow
 #define WHITE 0xFFFFFF
 
 #define BAND_WORK ((MagicBandWork*)0x1F800000)

@@ -61,69 +61,69 @@ void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2) {
     }
     work->cut = cut;
     switch (cut) {
-        case 3:
-        case 4:
-            work->depth[0] = z2;
-            work->depth[1] = z0;
-            work->depth[2] = z1;
-            break;
-        case 2:
-        case 5:
-            work->depth[0] = z1;
-            work->depth[1] = z2;
-            work->depth[2] = z0;
-            break;
-        case 1:
-        case 6:
-            work->depth[0] = z0;
-            work->depth[1] = z1;
-            work->depth[2] = z2;
-            break;
-        case 0:
-            break;
-        case 7: // never, see above, but without this and the one below the code differs
-            return;
+    case 3:
+    case 4:
+        work->depth[0] = z2;
+        work->depth[1] = z0;
+        work->depth[2] = z1;
+        break;
+    case 2:
+    case 5:
+        work->depth[0] = z1;
+        work->depth[1] = z2;
+        work->depth[2] = z0;
+        break;
+    case 1:
+    case 6:
+        work->depth[0] = z0;
+        work->depth[1] = z1;
+        work->depth[2] = z2;
+        break;
+    case 0:
+        break;
+    case 7: // never, see above, but without this and the one below the code differs
+        return;
     }
     gte_readopz(side);
     if (side <= 0) {
         return;
     }
     switch (work->cut) {
-        case 0: {
-            POLY_G3* poly = work->poly;
-            s32 xy0;
-            s32 xy1;
-            s32 xy2;
-            u_long* entry;
+    case 0: {
+        POLY_G3* poly = work->poly;
+        s32 xy0;
+        s32 xy1;
+        s32 xy2;
+        u_long* entry;
 
-            gte_readsxy_b(xy0, xy1, xy2);
-            WORD(poly->x0) = xy0;
-            WORD(poly->x1) = xy1;
-            WORD(poly->x2) = xy2;
-            entry = &work->ot[work->otz];
-            ADD_POLY(entry, poly);
-            break;
-        }
-        case 1:
-            SubSeaCutOne(p0, p1, p2);
-            break;
-        case 2:
-            SubSeaCutOne(p1, p2, p0);
-            break;
-        case 3:
-            SubSeaCutTwo(p2, p0, p1);
-            break;
-        case 4:
-            SubSeaCutOne(p2, p0, p1);
-            break;
-        case 5:
-            SubSeaCutTwo(p1, p2, p0);
-            break;
-        case 6:
-            SubSeaCutTwo(p0, p1, p2);
-            break;
-        case 7:
-            break;
+        gte_readsxy_b(xy0, xy1, xy2);
+        WORD(poly->x0) = xy0;
+        WORD(poly->x1) = xy1;
+        WORD(poly->x2) = xy2;
+        entry = &work->ot[work->otz];
+        ADD_POLY(entry, poly);
+        break;
+    }
+    case 1:
+        SubSeaCutOne(p0, p1, p2);
+        break;
+    case 2:
+        SubSeaCutOne(p1, p2, p0);
+        break;
+    case 3:
+        SubSeaCutTwo(p2, p0, p1);
+        break;
+    case 4:
+        SubSeaCutOne(p2, p0, p1);
+        break;
+    case 5:
+        SubSeaCutTwo(p1, p2, p0);
+        break;
+    case 6:
+        SubSeaCutTwo(p0, p1, p2);
+        break;
+    case 7:
+        break;
     }
 }
 

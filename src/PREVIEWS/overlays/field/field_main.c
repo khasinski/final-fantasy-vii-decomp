@@ -17,7 +17,7 @@
 // Retail: map 0 is a dummy, maps 1 to 64 are the exits to the world map
 #define NUM_WORLD_EXITS 64
 
-#if !defined(RETAIL) && !defined(RETAIL_JP) // see field_files.c
+#if !defined(RETAIL) && !defined(RETAIL_JP)  // see field_files.c
 Yamada g_WorldTexturesFile = {733, 0x4469E}; // not on this disc
 u32 g_FieldFileInfo[13 * 6] = {
     DISC_FILE(FIELD_STARTMAP_DAT), DISC_FILE(FIELD_STARTMAP_MIM), DISC_FILE(FIELD_STARTMAP_BSX),

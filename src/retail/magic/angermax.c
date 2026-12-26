@@ -142,8 +142,8 @@ void MagicDrawGroundLight(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     prim = g_BattlePrim;
-    otz = RotAverage4(&g_MagicFloorCorner0, &g_MagicFloorCorner1, &g_MagicFloorCorner2,
-        &g_MagicFloorCorner3, (s32*)&prim->x0, (s32*)&prim->x1, (s32*)&prim->x2, (s32*)&prim->x3, &p, &flag);
+    otz = RotAverage4(&g_MagicFloorCorner0, &g_MagicFloorCorner1, &g_MagicFloorCorner2, &g_MagicFloorCorner3,
+                      (s32*)&prim->x0, (s32*)&prim->x1, (s32*)&prim->x2, (s32*)&prim->x3, &p, &flag);
     if (otz > 0) {
         prim->tag = PRIM_LENGTH(9);
         if (effect->startFrame == 0) {

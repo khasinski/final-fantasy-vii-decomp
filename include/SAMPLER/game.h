@@ -481,9 +481,9 @@ typedef struct WindowData {
     s16 textScrollY;
     s16 stringLength; // characters shown so far, in bytes
     s16 pad0;
-    s16 isFull; // no room for another row, set by SystemMenuDrawDialog
-    s16 style; // enum WindowStyle
-    s16 state; // enum WindowState
+    s16 isFull;       // no room for another row, set by SystemMenuDrawDialog
+    s16 style;        // enum WindowStyle
+    s16 state;        // enum WindowState
     s16 preventClose; // the button does not close the window, and the whole text comes at once
     s16 pad1;
 } WindowData;
@@ -529,7 +529,7 @@ extern u8 g_FieldModelAnimId[MAX_ENTITIES]; // default animation id (DFANM), by 
 extern WindowData g_WindowData[4];
 
 extern u8 g_FieldScriptSyncState[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES]; // sync states of entity scripts per
-                                         // priority level
+                                                                       // priority level
 
 extern u8 g_FieldEventReinit;
 extern u16 g_FieldPaletteBuffer[64][16];
@@ -551,12 +551,12 @@ extern AkaoCmd* g_AkaoCmdPtr;
 extern u8 g_FieldCurrentOpcode;
 
 extern FieldEntity* g_FieldEntityPtr; // points to g_FieldEntity
-extern u8 g_FieldModelCount;       // number of allocated field models
+extern u8 g_FieldModelCount;          // number of allocated field models
 extern FieldScriptHeader* g_FieldScripts;
 // The offsets in the file count bytes from its start
 #define FIELD_SCRIPT_BYTES ((u8*)g_FieldScripts)
 extern FieldState* g_FieldStatePtr; // points to g_FieldState
-extern u8 g_DebugLevel;           // field debug related
+extern u8 g_DebugLevel;             // field debug related
 extern u8 g_FieldDebugRedraw;
 
 // PSXSDK funcs that its headers lack
@@ -689,7 +689,7 @@ extern s32 g_ResultsExpStart[NUM_PARTY];   // exp before the battle
 extern u32 g_ResultsExpCounted[NUM_PARTY]; // part of the gained exp shown so far, 8 bits of fraction
 extern s32 g_ResultsExpGained[NUM_PARTY];
 extern u16 g_ResultsExpFraction[NUM_PARTY]; // its overflow adds the next step
-extern s32 g_LevelUpExp[NUM_PARTY]; // total exp at which the next level is reached
+extern s32 g_LevelUpExp[NUM_PARTY];         // total exp at which the next level is reached
 extern BattleRewards g_BattleRewards;
 
 #endif

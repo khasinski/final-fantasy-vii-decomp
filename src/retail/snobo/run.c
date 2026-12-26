@@ -33,9 +33,9 @@ void SnowStepRun(s32 move, s32 draw) {
         }
     }
     if (!g_SnowGoalReady) {
-        g_SnowRider.ground = (SnowPlaneHeight(&g_SnowLocal, &verts[0], &verts[1], &verts[2]) +
-                              g_SnowCourse->points[g_SnowSegment].y)
-                             << 12;
+        g_SnowRider.ground =
+            (SnowPlaneHeight(&g_SnowLocal, &verts[0], &verts[1], &verts[2]) + g_SnowCourse->points[g_SnowSegment].y)
+            << 12;
     } else {
         g_SnowRider.ground = 0x7FFFFFFF;
     }
@@ -58,6 +58,4 @@ void SnowStepRun(s32 move, s32 draw) {
 extern u8 g_SnowCourseLocations[];
 extern u8 g_SnowSavedLocation; // in the save map, at 0xD72
 
-void SnowSaveCourseLocation(void) {
-    g_SnowSavedLocation = g_SnowCourseLocations[g_SnowCourseId];
-}
+void SnowSaveCourseLocation(void) { g_SnowSavedLocation = g_SnowCourseLocations[g_SnowCourseId]; }

@@ -19,7 +19,7 @@ typedef struct {
     SVECTOR pos;
     SVECTOR velocity;
     u8 angle[4]; // of a rock, 256 to the turn
-    u8 spin[4]; // the same in a frame, without a sign
+    u8 spin[4];  // the same in a frame, without a sign
     s16 scale;
     s16 shape;
 } MagicCometEffect;

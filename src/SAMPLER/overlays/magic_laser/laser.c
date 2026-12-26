@@ -129,16 +129,15 @@ static void MagicUpdateLaser(void) {
             offset.vy = 0;
             offset.vx = 0;
             offset.vz = -230;
-            BattleComputeRelativeMatrix(&g_BattleWorldView.m,
-                                        &g_BattleModels[effect->caster].bones[MUZZLE_BONE].m, &matrix);
+            BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[effect->caster].bones[MUZZLE_BONE].m,
+                                        &matrix);
             SetRotMatrix(&matrix);
             SetTransMatrix(&matrix);
             RotTrans(&offset, &muzzle, &flag);
             child->pos.vx = muzzle.vx;
             child->pos.vy = muzzle.vy;
             child->pos.vz = muzzle.vz;
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0],
-                                  &child->endPos);
+            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->endPos);
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMuzzle)];
             child->pos.vx = muzzle.vx;
             child->pos.vy = muzzle.vy;

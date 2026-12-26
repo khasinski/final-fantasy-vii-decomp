@@ -28,9 +28,9 @@ void MagicDrawKnightSpark(void) {
     RotTrans(&spark->pos, (VECTOR*)g_MagicSparkWork->m.t, &g_MagicSparkWork->flag);
     SetRotMatrix(&g_MagicSparkWork->m);
     SetTransMatrix(&g_MagicSparkWork->m);
-    g_MagicSparkWork->otz = RotTransPers3(
-        &g_MagicSparkLine[0], &g_MagicSparkLine[1], &g_MagicSparkLine[2], (long*)&line->x0, (long*)&line->x1,
-        (long*)&line->x2, &g_MagicSparkWork->depth, &g_MagicSparkWork->flag);
+    g_MagicSparkWork->otz =
+        RotTransPers3(&g_MagicSparkLine[0], &g_MagicSparkLine[1], &g_MagicSparkLine[2], (long*)&line->x0,
+                      (long*)&line->x1, (long*)&line->x2, &g_MagicSparkWork->depth, &g_MagicSparkWork->flag);
     if (!(g_MagicSparkWork->flag & GTE_CLIP_FLAGS)) {
         setlen(line, 7);
         setcode(line, LINE_G3_CODE);

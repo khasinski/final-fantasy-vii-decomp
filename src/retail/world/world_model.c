@@ -123,7 +123,7 @@ void WorldActorDrawShadow(WorldActor* actor) {
         break;
     }
     WorldDrawGroundQuad(width, size, actor->drawnGround,
-                     actor->angle + (actor->turn + HALF_TURN) + WorldGetCameraRoll() * 4, shadow, 0);
+                        actor->angle + (actor->turn + HALF_TURN) + WorldGetCameraRoll() * 4, shadow, 0);
 }
 
 void WorldShowAllModelParts(FieldModel* model) {

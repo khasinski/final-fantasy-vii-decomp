@@ -36,9 +36,8 @@ void MagicUpdateSword(void) {
         copyVector(MODEL_POS(effect->caster), &g_MagicCasterPos);
         setVector(MODEL_ROTATION(effect->caster), 0, angle, 0);
         g_MagicHitDelay = g_MagicHitFrames[g_MagicHit] - g_MagicJumpFrames[g_MagicHit];
-        BattleSpawnTrail(
-            &g_BattleModels[g_MagicCaster].bones[g_BattleModels[g_MagicCaster].boneIndices[PART_HAND]], 200,
-            0x208020, 4, g_MagicJumpFrames[g_MagicHit + 1] - g_MagicJumpFrames[g_MagicHit]);
+        BattleSpawnTrail(&g_BattleModels[g_MagicCaster].bones[g_BattleModels[g_MagicCaster].boneIndices[PART_HAND]],
+                         200, 0x208020, 4, g_MagicJumpFrames[g_MagicHit + 1] - g_MagicJumpFrames[g_MagicHit]);
     }
     if (g_MagicHitDelay > 0 && --g_MagicHitDelay == 0) {
         event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);

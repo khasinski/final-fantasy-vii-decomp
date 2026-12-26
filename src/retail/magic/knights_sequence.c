@@ -62,7 +62,7 @@ void MagicDelaySounds(s16 delay, s16 soundA, s16 soundB, s16 soundC) {
     );                                                                                                                 \
     g_MagicKnightSlot ^= 1
 
-#define LOAD_KNIGHT(number) MagicLoadKnightFile(KNIGHT_FILE_FIRST + (number)-1, g_MagicKnightFiles[g_MagicKnightSlot])
+#define LOAD_KNIGHT(number) MagicLoadKnightFile(KNIGHT_FILE_FIRST + (number) - 1, g_MagicKnightFiles[g_MagicKnightSlot])
 
 // All scenes in a row. Empty branches are pauses, some of them without a length.
 void MagicUpdateKnights(void) {
@@ -296,9 +296,8 @@ void MagicUpdateKnights(void) {
                 g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
                 for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
                     if (!((g_MagicFallingUnits >> i) & 1)) {
-                        g_BattleModels[i].specialFlags =
-                            (g_BattleModels[i].specialFlags & ~BATTLE_MODEL_HIDDEN) |
-                            (g_MagicSavedFlags[i] & BATTLE_MODEL_HIDDEN);
+                        g_BattleModels[i].specialFlags = (g_BattleModels[i].specialFlags & ~BATTLE_MODEL_HIDDEN) |
+                                                         (g_MagicSavedFlags[i] & BATTLE_MODEL_HIDDEN);
                     }
                 }
                 BattleEffectRegister(MagicDrawShatter);

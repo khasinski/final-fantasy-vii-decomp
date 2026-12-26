@@ -183,7 +183,5 @@ void SnowUpdateProps(SnowDrawWork* work) {
 
 #ifdef SNOW_SECOND_COURSE
 // What was hit stays for a while, then it blinks and goes.
-void SnowPropFallen(SnowProp* prop) {
-    SnowFadeAfterHit(prop);
-}
+void SnowPropFallen(SnowProp* prop) { SnowFadeAfterHit(prop); }
 #endif

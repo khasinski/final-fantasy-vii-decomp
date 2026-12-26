@@ -16,9 +16,9 @@ void MagicDrawHitSparks(void) {
     ctx->u.disc.edge = 0x100402;
     for (i = 0; i < SPARK_COUNT; i++) {
         if (g_MagicSparks[i].active) {
-            depth = BattleSetBillboardMatrix(
-                        &g_MagicSparks[i].pos, g_MagicSparks[i].size, -(g_MagicSparks[i].size >> 3)
-            )->t[2];
+            depth =
+                BattleSetBillboardMatrix(&g_MagicSparks[i].pos, g_MagicSparks[i].size, -(g_MagicSparks[i].size >> 3))
+                    ->t[2];
             value = g_MagicSparks[i].red + ctx->u.disc.center;
             if (depth > 0) {
                 MagicDrawDiscFan(ctx, SPARK_POINTS, value, ctx->u.disc.edge);

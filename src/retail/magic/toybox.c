@@ -166,8 +166,7 @@ void MagicDrawDust(void) {
         effect->frame++;                                                                                               \
     }
 
-UPDATE_RING(MagicUpdateBursts, MagicDrawBurst, SWING_END,
-            effect->radius - effect->inner + rand() % (effect->inner * 2))
+UPDATE_RING(MagicUpdateBursts, MagicDrawBurst, SWING_END, effect->radius - effect->inner + rand() % (effect->inner * 2))
 
 UPDATE_RING(MagicUpdateDust, MagicDrawDust, LAND_FRAME, effect->inner + rand() % (effect->radius - effect->inner + 100))
 

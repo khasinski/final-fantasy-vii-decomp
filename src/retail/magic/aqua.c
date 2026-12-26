@@ -12,7 +12,7 @@
 #define BUBBLES_END 33
 #define HIT_FRAME 40 // the stage brightens from here on
 #define ATTACK_LAST_FRAME 48
-#define STAGE_LEVEL 0xC00 // how dark the stage gets
+#define STAGE_LEVEL 0xC00    // how dark the stage gets
 #define STAGE_LEVEL_STEP 384 // for each of eight frames
 
 typedef struct {
@@ -29,7 +29,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     s16 radius; // half the width
-    s16 width; // in x and z
+    s16 width;  // in x and z
     s16 bottom; // of the box, below pos
     s16 height;
     s16 scale; // of the bubbles

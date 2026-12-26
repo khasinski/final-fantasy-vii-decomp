@@ -1259,8 +1259,7 @@ void BattleLoadPlayerTexture(s32 actor) {
         BattleSetLoadTimToVram((u_long*)(data->bytes + PLAYER_FILE_TEXTURE(data->offsets)), texture, 0, actor * 3);
         BattleStoreUnitClut((u_long*)(data->bytes + PLAYER_FILE_TEXTURE(data->offsets)), clutSlot);
         g_BattleModels[actor].clutOffset = clutOffset;
-        BattleBoneSetParentMatrix(&g_BattleModels[actor].rootMatrix,
-                                  &g_BattleModels[actor].bones[CURSOR_BONE]);
+        BattleBoneSetParentMatrix(&g_BattleModels[actor].rootMatrix, &g_BattleModels[actor].bones[CURSOR_BONE]);
     }
 }
 
@@ -1535,14 +1534,13 @@ static void BattleQueue1AddNewTarg(void) {
         CURRENT_QUEUE_TARGET.targetSlot;
     g_BattleActionTargets[g_BattleActionTargetCount].flags = CURRENT_QUEUE_TARGET.flags;
     g_BattleActionTargets[g_BattleActionTargetCount].status = CURRENT_QUEUE_TARGET.targetStatus;
-    g_BattleModels[g_BattleActionTargets[g_BattleActionTargetCount].slot].hurtAnimId =
-        CURRENT_QUEUE_TARGET.hurtAnimId;
-    g_BattleTargetEffects[g_BattleActionTargetCount].damage =
-        g_BattleImpacts[CURRENT_QUEUE_TARGET.impactIndex].damage;
+    g_BattleModels[g_BattleActionTargets[g_BattleActionTargetCount].slot].hurtAnimId = CURRENT_QUEUE_TARGET.hurtAnimId;
+    g_BattleTargetEffects[g_BattleActionTargetCount].damage = g_BattleImpacts[CURRENT_QUEUE_TARGET.impactIndex].damage;
     g_BattleTargetEffects[g_BattleActionTargetCount].damageFlags =
         g_BattleImpacts[CURRENT_QUEUE_TARGET.impactIndex].damageFlags;
     g_BattleTargetEffects[g_BattleActionTargetCount].impactIndex = CURRENT_QUEUE_TARGET.impactIndex;
-    g_BattleTargetEffects[g_BattleActionTargetCount].targetIndex = g_BattleActionQueue[g_BattleActionQueuePos].targetIndex;
+    g_BattleTargetEffects[g_BattleActionTargetCount].targetIndex =
+        g_BattleActionQueue[g_BattleActionQueuePos].targetIndex;
     if (CURRENT_QUEUE_TARGET.impactIndex == -1) {
         g_BattleTargetEffects[g_BattleActionTargetCount].impactSfxId = -1;
         g_BattleTargetEffects[g_BattleActionTargetCount].impactEffectId = -1;

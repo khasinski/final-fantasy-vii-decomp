@@ -6,7 +6,7 @@
 
 // The rest of the time line, in frames
 #define ORB_FRAME 20
-#define WALK_FRAME 69 // three steps towards the first target
+#define WALK_FRAME 69    // three steps towards the first target
 #define TUNNEL_FRAME 169 // the background of the last hit
 #define WAVE_FRAME 171
 #define BURST_FRAME 185
@@ -190,7 +190,7 @@ void MagicUpdateBushin(void) {
         MODEL_ROTATION(g_MagicCaster)->vz = 0;
         g_MagicHitDelay = g_MagicHitFrames[g_MagicRound] - g_MagicRoundFrames[g_MagicRound];
         BattleSpawnTrail(g_BattleWeaponModels[g_MagicCaster].bones, 800, 0x208020, 4,
-                               g_MagicRoundFrames[g_MagicRound + 1] - g_MagicRoundFrames[g_MagicRound]);
+                         g_MagicRoundFrames[g_MagicRound + 1] - g_MagicRoundFrames[g_MagicRound]);
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[PART_FOOT], &offset);
         MagicSpawnBushinDust(&offset, 200, -100, 4);
     }

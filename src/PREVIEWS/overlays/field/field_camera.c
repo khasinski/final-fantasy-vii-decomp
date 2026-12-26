@@ -104,8 +104,8 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
                 identity.m[2][1] = identity.t[0] = identity.t[1] = identity.t[2] = 0;
             *getScratchAddr(0) = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
             KawaiBuildBoneMatrices(&g_FieldModelData->models[models[i].modelEntryIndex], &identity,
-                                    g_FieldEntity[i].activeAnimId,
-                                    g_FieldEntity[i].animCurrentFrame >> ANIM_FRAME_SHIFT);
+                                   g_FieldEntity[i].activeAnimId,
+                                   g_FieldEntity[i].animCurrentFrame >> ANIM_FRAME_SHIFT);
             // A copy of the struct does not match
             matrixDst = (u32*)g_FieldModelData->models[models[i].modelEntryIndex].partMatrices;
             matrixSrc = (u32*)&g_FieldCamera->lookAt;
@@ -120,8 +120,8 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
         } else {
             *getScratchAddr(0) = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
             KawaiBuildBoneMatrices(&g_FieldModelData->models[models[i].modelEntryIndex], &g_FieldCamera->lookAt,
-                                    g_FieldEntity[i].activeAnimId,
-                                    g_FieldEntity[i].animCurrentFrame >> ANIM_FRAME_SHIFT);
+                                   g_FieldEntity[i].activeAnimId,
+                                   g_FieldEntity[i].animCurrentFrame >> ANIM_FRAME_SHIFT);
         }
     }
 

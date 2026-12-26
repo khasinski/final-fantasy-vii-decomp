@@ -55,9 +55,7 @@ interpret:
     SnowUpdatePose();
 }
 
-s32 SnowScriptStop(const u8* cmd) {
-    return 1;
-}
+s32 SnowScriptStop(const u8* cmd) { return 1; }
 
 s32 SnowScriptSetPose(const u8* cmd) {
     g_SnowPoseId = cmd[1];
@@ -108,9 +106,7 @@ s32 SnowScriptArmTrigger(const u8* cmd) {
     return 0;
 }
 
-s32 SnowScriptYield(const u8* cmd) {
-    return 1;
-}
+s32 SnowScriptYield(const u8* cmd) { return 1; }
 
 s32 SnowScriptSetState(const u8* cmd) {
     g_SnowRider.state.value = cmd[1];

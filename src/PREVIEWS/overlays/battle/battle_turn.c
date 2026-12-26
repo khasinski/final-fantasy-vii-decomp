@@ -3206,7 +3206,7 @@ s32 BattleApplyActionEffect(s32 effectPhase) {
         if (BattleCanChangeRow() && g_CurrentAction->targetSlot < NUM_PARTY) {
             g_CurrentAction->hurtAnimId =
                 (g_BattleState.combatant[g_CurrentAction->targetSlot].stateFlags & UNIT_BACK_ROW) ? ANIM_TO_FRONT_ROW
-                                                                                                 : ANIM_TO_BACK_ROW;
+                                                                                                  : ANIM_TO_BACK_ROW;
             g_BattleState.combatant[g_CurrentAction->targetSlot].stateFlags ^= UNIT_BACK_ROW;
         }
         break;
@@ -4337,12 +4337,12 @@ static void BattleMainDmgCalculation(s32 sourceSlot, s32 targetSlot) {
         BattleApplyDefaultAbsorbEffect();
     }
     if (g_CurrentAction->actionFlags & ACTION_MP_ABSORB) {
-        BattleAddPendingAbsorb(g_CurrentAction->sourceSlot, g_CurrentAction->targetSlot,
-                               g_CurrentAction->damage / 100, ABSORB_MP);
+        BattleAddPendingAbsorb(g_CurrentAction->sourceSlot, g_CurrentAction->targetSlot, g_CurrentAction->damage / 100,
+                               ABSORB_MP);
     }
     if (g_CurrentAction->actionFlags & ACTION_HP_ABSORB) {
-        BattleAddPendingAbsorb(g_CurrentAction->sourceSlot, g_CurrentAction->targetSlot,
-                               g_CurrentAction->damage / 10, ABSORB_HP);
+        BattleAddPendingAbsorb(g_CurrentAction->sourceSlot, g_CurrentAction->targetSlot, g_CurrentAction->damage / 10,
+                               ABSORB_HP);
     }
     if (targetSlot < NUM_PARTY && g_CurrentAction->actorSlot >= START_ENEMY) {
         if (g_CurrentAction->partyWork->enemySkillMateriaData && (g_CurrentAction->cmdIndex == CMD_ENEMY_SKILL)) {
@@ -5050,8 +5050,7 @@ void BattleSetDamageAsCure(void) {
     s32 term1 = base * 3;
     s32 term2 = g_CurrentAction->power * 11;
     s32 damage = (term2 + term1) * 2;
-    g_CurrentAction->damage =
-        BattleApplyRndModifier(BattleApplyBarrierModifier(BattleApplySplitModifier(damage, 0)));
+    g_CurrentAction->damage = BattleApplyRndModifier(BattleApplyBarrierModifier(BattleApplySplitModifier(damage, 0)));
 }
 
 void BattleSetDamageAsFixed(void) { g_CurrentAction->damage = g_CurrentAction->power * 20; }
@@ -6962,14 +6961,16 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
                 BattleOpcodeLoadVal(1);
                 BattleOpcodeLoadVal(0);
 
-                g_BattleScriptVm->operandValues[0][0] = BattleOpcodeValueConvertToBool(1) & BattleOpcodeValueConvertToBool(0);
+                g_BattleScriptVm->operandValues[0][0] =
+                    BattleOpcodeValueConvertToBool(1) & BattleOpcodeValueConvertToBool(0);
                 BattleOpcodeStoreVal(WIDTH_BIT);
                 break;
             case 1: // logical OR
                 BattleOpcodeLoadVal(1);
                 BattleOpcodeLoadVal(0);
 
-                g_BattleScriptVm->operandValues[0][0] = BattleOpcodeValueConvertToBool(1) | BattleOpcodeValueConvertToBool(0);
+                g_BattleScriptVm->operandValues[0][0] =
+                    BattleOpcodeValueConvertToBool(1) | BattleOpcodeValueConvertToBool(0);
                 BattleOpcodeStoreVal(WIDTH_BIT);
                 break;
             case 2: // logical NOT
@@ -7052,7 +7053,8 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
                 break;
             case 2: // 82: Push one random set bit from a mask
                 BattleOpcodeLoadVal(0);
-                g_BattleScriptVm->operandValues[0][0] = (u16)BattleOpcodeGetRndBit(g_BattleScriptVm->operandValues[0][0]);
+                g_BattleScriptVm->operandValues[0][0] =
+                    (u16)BattleOpcodeGetRndBit(g_BattleScriptVm->operandValues[0][0]);
                 BattleOpcodeStoreVal(WIDTH_HALF);
                 break;
             case 1: // 81: Push a random u16
@@ -7151,7 +7153,8 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
                     }
                 } else {
                     s32 value = g_BattleScriptVm->operandValues[0][0];
-                    BattleOpcodeWriteVal(g_BattleScriptVm->unitSlot, width, g_BattleScriptVm->operandValues[1][0], value);
+                    BattleOpcodeWriteVal(g_BattleScriptVm->unitSlot, width, g_BattleScriptVm->operandValues[1][0],
+                                         value);
                 }
                 break;
             case 1: // 91: Pop a value
@@ -7164,7 +7167,8 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
                 BattleOpcodeLoadVal(0);
 
                 unitSlot = SysGetHighestBitNumber(g_BattleState.scriptSelfMask);
-                BattleQueueOpcodeAction(unitSlot, g_BattleScriptVm->operandValues[0][0], g_BattleScriptVm->operandValues[1][0]);
+                BattleQueueOpcodeAction(unitSlot, g_BattleScriptVm->operandValues[0][0],
+                                        g_BattleScriptVm->operandValues[1][0]);
                 break;
             }
             case 3: { // 93: Queue a command to show the inline message, then skip past the string
@@ -7198,12 +7202,14 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
             case 5: // 95: Copy a byte between a battle-wide variable and save memory bank 1
                 BattleOpcodeLoadVal(1);
                 BattleOpcodeLoadVal(0);
-                BattleScriptCopySavemapByte(g_BattleScriptVm->operandValues[0][0], g_BattleScriptVm->operandValues[1][0]);
+                BattleScriptCopySavemapByte(g_BattleScriptVm->operandValues[0][0],
+                                            g_BattleScriptVm->operandValues[1][0]);
                 break;
             case 6: // 96: Elemental check for the units in a mask
                 BattleOpcodeLoadVal(1);
                 BattleOpcodeLoadVal(0);
-                BattleScriptCheckAffinity(g_BattleScriptVm->operandValues[0][0], g_BattleScriptVm->operandValues[1][0], 0);
+                BattleScriptCheckAffinity(g_BattleScriptVm->operandValues[0][0], g_BattleScriptVm->operandValues[1][0],
+                                          0);
                 break;
             }
             break;

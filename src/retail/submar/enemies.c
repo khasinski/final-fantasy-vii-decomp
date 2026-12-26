@@ -176,7 +176,8 @@ void SubUpdateEnemies(void) {
         } else if (enemy->flags & SUB_ENEMY_SINKING) {
             if (enemy->pos.vy < g_SubMapCells[(SUB_SEA_HALF - (enemy->pos.vz >> 12)) / SUB_CELL_SIZE * SUB_MAP_SIDE +
                                               ((enemy->pos.vx >> 12) + SUB_SEA_HALF) / SUB_CELL_SIZE]
-                                        .floorY << 12) {
+                                        .floorY
+                                    << 12) {
                 enemy->pos.vy += SUB_SINK_SPEED;
                 if (enemy->rot.vx > -SUB_SINK_ANGLE) {
                     enemy->rot.vx -= SUB_SINK_STEP;
@@ -371,34 +372,34 @@ void SubUpdateEnemies(void) {
 
                     if (behind >= 0 && behind <= g_SubSonarWidth) {
                         switch (enemy->lockState) {
-                            case 0:
-                                enemy->lockState = SUB_LOCK_FOUND;
-                                enemy->lockTimer = SUB_FOUND_TIME;
-                                break;
-                            case SUB_LOCK_SEEN:
-                                enemy->lockState = SUB_LOCK_READY;
-                                enemy->lockTimer = SUB_LOCK_TIME;
-                                break;
-                            case SUB_LOCK_READY:
-                                enemy->lockState = SUB_LOCK_READY;
-                                enemy->lockTimer = SUB_LOCK_TIME;
-                                break;
-                            case SUB_LOCK_ON:
-                                enemy->lockTimer = SUB_LOCK_TIME;
-                                break;
+                        case 0:
+                            enemy->lockState = SUB_LOCK_FOUND;
+                            enemy->lockTimer = SUB_FOUND_TIME;
+                            break;
+                        case SUB_LOCK_SEEN:
+                            enemy->lockState = SUB_LOCK_READY;
+                            enemy->lockTimer = SUB_LOCK_TIME;
+                            break;
+                        case SUB_LOCK_READY:
+                            enemy->lockState = SUB_LOCK_READY;
+                            enemy->lockTimer = SUB_LOCK_TIME;
+                            break;
+                        case SUB_LOCK_ON:
+                            enemy->lockTimer = SUB_LOCK_TIME;
+                            break;
                         }
                     } else {
                         switch (enemy->lockState) {
-                            case 0:
-                                break;
-                            case SUB_LOCK_FOUND:
-                                enemy->lockState = SUB_LOCK_SEEN;
-                                enemy->lockTimer = SUB_LOCK_TIME;
-                                break;
-                            case SUB_LOCK_SEEN:
-                            case SUB_LOCK_READY:
-                            case SUB_LOCK_ON:
-                                break;
+                        case 0:
+                            break;
+                        case SUB_LOCK_FOUND:
+                            enemy->lockState = SUB_LOCK_SEEN;
+                            enemy->lockTimer = SUB_LOCK_TIME;
+                            break;
+                        case SUB_LOCK_SEEN:
+                        case SUB_LOCK_READY:
+                        case SUB_LOCK_ON:
+                            break;
                         }
                     }
                 }
@@ -410,23 +411,23 @@ void SubUpdateEnemies(void) {
 
             if (--enemy->lockTimer < 0) {
                 switch (enemy->lockState) {
-                    case SUB_LOCK_ON:
-                        enemy->lockState = SUB_LOCK_READY;
-                        enemy->lockTimer = SUB_LOCK_TIME;
-                        break;
-                    case SUB_LOCK_READY:
-                        enemy->lockState = SUB_LOCK_SEEN;
-                        enemy->lockTimer = SUB_LOCK_TIME;
-                        break;
-                    case SUB_LOCK_SEEN:
-                    case SUB_LOCK_FOUND:
-                        enemy->lockState = 0;
-                        enemy->lockTimer = 0;
-                        break;
-                    case 0:
-                    default:
-                        enemy->lockTimer = 0;
-                        break;
+                case SUB_LOCK_ON:
+                    enemy->lockState = SUB_LOCK_READY;
+                    enemy->lockTimer = SUB_LOCK_TIME;
+                    break;
+                case SUB_LOCK_READY:
+                    enemy->lockState = SUB_LOCK_SEEN;
+                    enemy->lockTimer = SUB_LOCK_TIME;
+                    break;
+                case SUB_LOCK_SEEN:
+                case SUB_LOCK_FOUND:
+                    enemy->lockState = 0;
+                    enemy->lockTimer = 0;
+                    break;
+                case 0:
+                default:
+                    enemy->lockTimer = 0;
+                    break;
                 }
             }
 

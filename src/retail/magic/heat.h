@@ -10,8 +10,8 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR targetCenter; // written by MagicStart, never read
-    s16 angle; // of a rock
-    s16 shape; // of a rock or a stone
+    s16 angle;            // of a rock
+    s16 shape;            // of a rock or a stone
     u8 pad18[8];
 } MagicHeatEffect;
 

@@ -4,7 +4,7 @@
 #include "effect.h"
 
 #define TRAIL_COUNT 200
-#define SUCTION_RADIUS 3000 // where the light comes from: around the axis of the path
+#define SUCTION_RADIUS 3000   // where the light comes from: around the axis of the path
 #define SUCTION_DISTANCE 5000 // and along it, seen from the caster
 #define FLIGHT_FRAMES 10
 #define FLIGHT_SPEED 300

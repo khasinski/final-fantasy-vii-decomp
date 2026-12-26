@@ -7,7 +7,7 @@
 #define DRIFT_TIME 40 // of one shard, until it is white
 #define LEAVE_TIME 20
 #define ACTOR_LENGTH 3700 // along z
-#define SPLIT_TIME 450 // between the first shard and the last one
+#define SPLIT_TIME 450    // between the first shard and the last one
 
 typedef struct {
     VECTOR world[4];
@@ -146,7 +146,8 @@ void MagicDrawShards(void) {
     for (i = 0; i < actor->numBones; i++) {
         g_MagicActorDesc.model = actor->boneModels[i];
         if (g_MagicActorDesc.model != NULL) {
-            g_BattlePrim = MagicAddShardPrims(&g_MagicActorDesc, g_CurrentDb->ot, 12, g_BattlePrim, &shards, &places, &fades);
+            g_BattlePrim =
+                MagicAddShardPrims(&g_MagicActorDesc, g_CurrentDb->ot, 12, g_BattlePrim, &shards, &places, &fades);
         }
     }
     if (!g_BattlePaused) {

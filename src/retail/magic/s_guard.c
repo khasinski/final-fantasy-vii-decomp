@@ -68,8 +68,7 @@ void MagicDrawParticles(void) {
             RotTrans(&particle->pos, (VECTOR*)matrix->t, flag);
             rotation->vz = particle->angle;
             RotMatrixYXZ(rotation, matrix);
-            scale->vx = scale->vy = scale->vz =
-                ((particle->size << 9) * particle->life) >> 12;
+            scale->vx = scale->vy = scale->vz = ((particle->size << 9) * particle->life) >> 12;
             ScaleMatrix(matrix, scale);
             SetRotMatrix(matrix);
             SetTransMatrix(matrix);

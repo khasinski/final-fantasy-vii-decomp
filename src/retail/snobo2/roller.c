@@ -47,9 +47,7 @@ void SnowSpawnRoller(s16 section, SnowRollerSpot* spot) {
     }
 }
 
-inline s16 SnowRunFrame(s32 step) {
-    return g_SnowRunFrames[step % LEN(g_SnowRunFrames)];
-}
+inline s16 SnowRunFrame(s32 step) { return g_SnowRunFrames[step % LEN(g_SnowRunFrames)]; }
 
 // Turns the vector of the work area around Y. The result goes to the translation of the matrix. SnowYawMatrix stores
 // the elements in another order.

@@ -31,7 +31,7 @@ typedef struct {
 
 typedef struct {
     s16 startFrame; // of the attack: its target
-    s16 frame; // of a ribbon: its step
+    s16 frame;      // of a ribbon: its step
     MagicRibbon* ribbon;
     SVECTOR pos;
     s16 radius;
@@ -100,11 +100,10 @@ void MagicDrawRibbon(MagicRibbon* ribbon, s32 level) {
         g_MagicRibbonWork->vertices[3].vx = ribbon->points[next].vx;
         g_MagicRibbonWork->vertices[3].vy = ribbon->points[next].vy + RIBBON_HALF_WIDTH;
         g_MagicRibbonWork->vertices[3].vz = ribbon->points[next].vz;
-        g_MagicRibbonWork->otz =
-            RotAverage4(&g_MagicRibbonWork->vertices[0], &g_MagicRibbonWork->vertices[1],
-                        &g_MagicRibbonWork->vertices[2], &g_MagicRibbonWork->vertices[3], (long*)&poly->x0,
-                        (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &g_MagicRibbonWork->p,
-                        &g_MagicRibbonWork->flag);
+        g_MagicRibbonWork->otz = RotAverage4(&g_MagicRibbonWork->vertices[0], &g_MagicRibbonWork->vertices[1],
+                                             &g_MagicRibbonWork->vertices[2], &g_MagicRibbonWork->vertices[3],
+                                             (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3,
+                                             &g_MagicRibbonWork->p, &g_MagicRibbonWork->flag);
         if (!(g_MagicRibbonWork->flag & GTE_CLIP_FLAGS)) {
             poly->tag = PRIM_LENGTH(9);
             PRIM_WORD(poly->r0) = g_MagicRibbonWork->color;

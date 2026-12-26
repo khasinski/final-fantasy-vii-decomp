@@ -9,9 +9,9 @@
 #define GROUND_STEP_COUNT 8 // moves and rests in turn
 
 typedef struct {
-    s16 startFrame; // of a shake: how far; of the ground: its step
-    s16 frame; // of an arc: how many are left
-    SVECTOR pos; // of an arc and a bolt: set, but not read
+    s16 startFrame;   // of a shake: how far; of the ground: its step
+    s16 frame;        // of an arc: how many are left
+    SVECTOR pos;      // of an arc and a bolt: set, but not read
     SVECTOR velocity; // of an arc and a bolt: the rotation
     CVECTOR rotation;
     CVECTOR spin;

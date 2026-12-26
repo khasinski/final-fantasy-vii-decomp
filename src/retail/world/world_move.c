@@ -21,8 +21,8 @@ extern s32 g_WorldPaletteDistance;
 extern s32 g_WorldCenterDistance;
 extern WorldTriangle* g_WorldPlayerDrawnTriangle;
 extern s32 g_WorldBridgeBlocked; // frames left
-extern s32 g_WorldProbeSide;   // to which the player turns first when the way is not free
-extern s32 g_WorldProbeFrames; // since the side changed
+extern s32 g_WorldProbeSide;     // to which the player turns first when the way is not free
+extern s32 g_WorldProbeFrames;   // since the side changed
 extern VECTOR g_WorldPlayerPosition;
 
 void ReadRotMatrix(MATRIX* m);

@@ -10,8 +10,8 @@
 #define SNOW_COURSE_EDGE_LEFT SNOW_WHOLE_X(-66074)
 #define SNOW_COURSE_EDGE_RIGHT SNOW_WHOLE_X(-63259)
 
-// Two fields of the props have uses of their own here. The timer of a racer who crosses is the direction, 1 to the left,
-// and that of one who races or slips the angle of the swing. The bounces of one who slips are how fast he turns.
+// Two fields of the props have uses of their own here. The timer of a racer who crosses is the direction, 1 to the
+// left, and that of one who races or slips the angle of the swing. The bounces of one who slips are how fast he turns.
 
 void SnowSnowboarderAcross(SnowProp* prop);
 inline void SnowSnowboarderCrash(SnowProp* prop);
@@ -231,9 +231,7 @@ void SnowSpawnSnowboarderAcross(s16 section, SnowSpot* spot) {
     SnowSpawnAcross(section, &g_SnowSnowboarderAcrossInit, spot);
 }
 
-void SnowSnowboarderAcrossWait(SnowProp* prop) {
-    SnowStartAcross(prop, 0);
-}
+void SnowSnowboarderAcrossWait(SnowProp* prop) { SnowStartAcross(prop, 0); }
 
 void SnowSnowboarderAcross(SnowProp* prop) {
     if (prop->hitFlags) {
@@ -354,13 +352,9 @@ void SnowRacerLeave(SnowProp* prop) {
     prop->init.rot.vx -= 0x40;
 }
 
-void SnowSpawnSnowboarder(s16 section, SnowRacerSpot* spot) {
-    SnowSpawnRacer(section, &g_SnowSnowboarderInit, spot);
-}
+void SnowSpawnSnowboarder(s16 section, SnowRacerSpot* spot) { SnowSpawnRacer(section, &g_SnowSnowboarderInit, spot); }
 
-void SnowSnowboarderWait(SnowProp* prop) {
-    SnowStartRace(prop, 0);
-}
+void SnowSnowboarderWait(SnowProp* prop) { SnowStartRace(prop, 0); }
 
 void SnowSnowboarderRace(SnowProp* prop) {
     if (prop->hitFlags) {
@@ -378,13 +372,9 @@ void SnowSnowboarderSlip(SnowProp* prop) {
     SnowSlip(prop, 0);
 }
 
-void SnowSpawnSleigherAcross(s16 section, SnowSpot* spot) {
-    SnowSpawnAcross(section, &g_SnowSleigherAcrossInit, spot);
-}
+void SnowSpawnSleigherAcross(s16 section, SnowSpot* spot) { SnowSpawnAcross(section, &g_SnowSleigherAcrossInit, spot); }
 
-void SnowSleigherAcrossWait(SnowProp* prop) {
-    SnowStartAcross(prop, 1);
-}
+void SnowSleigherAcrossWait(SnowProp* prop) { SnowStartAcross(prop, 1); }
 
 void SnowSleigherAcross(SnowProp* prop) {
     if (prop->hitFlags) {
@@ -471,13 +461,9 @@ void SnowLostSleighFall(SnowProp* prop) {
     prop->init.rot.vx -= 0x200;
 }
 
-void SnowSpawnSleigher(s16 section, SnowRacerSpot* spot) {
-    SnowSpawnRacer(section, &g_SnowSleigherInit, spot);
-}
+void SnowSpawnSleigher(s16 section, SnowRacerSpot* spot) { SnowSpawnRacer(section, &g_SnowSleigherInit, spot); }
 
-void SnowSleigherWait(SnowProp* prop) {
-    SnowStartRace(prop, 1);
-}
+void SnowSleigherWait(SnowProp* prop) { SnowStartRace(prop, 1); }
 
 void SnowSleigherRace(SnowProp* prop) {
     if (prop->hitFlags) {

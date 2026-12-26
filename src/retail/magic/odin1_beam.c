@@ -43,10 +43,9 @@ void MagicDrawBeam(void) {
     CompMatrix(&g_MagicView, &g_MagicBeamWork->matrix, &g_MagicBeamWork->matrix);
     SetRotMatrix(&g_MagicBeamWork->matrix);
     SetTransMatrix(&g_MagicBeamWork->matrix);
-    g_MagicBeamWork->otz = RotAverage4(
-        &g_MagicBeamCorners[0], &g_MagicBeamCorners[1], &g_MagicBeamCorners[2], &g_MagicBeamCorners[3],
-        (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &g_MagicBeamWork->p,
-        &g_MagicBeamWork->flag);
+    g_MagicBeamWork->otz = RotAverage4(&g_MagicBeamCorners[0], &g_MagicBeamCorners[1], &g_MagicBeamCorners[2],
+                                       &g_MagicBeamCorners[3], (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
+                                       (long*)&poly->x3, &g_MagicBeamWork->p, &g_MagicBeamWork->flag);
     if (!(g_MagicBeamWork->flag & GTE_CLIP_FLAGS)) {
         poly->tag = PRIM_LENGTH(8);
         PRIM_WORD(poly->r0) = PRIM_WORD(poly->r1) = G4_CODE_TRANS;
@@ -96,9 +95,9 @@ void MagicDrawRay(void) {
     SetTransMatrix(&g_MagicRayWork->matrix);
     g_MagicRayCorners[1].vz = -effect->width;
     g_MagicRayCorners[2].vz = effect->width;
-    g_MagicRayWork->otz = RotTransPers3(
-        &g_MagicRayCorners[0], &g_MagicRayCorners[1], &g_MagicRayCorners[2], (long*)&poly->x0, (long*)&poly->x1,
-        (long*)&poly->x2, &g_MagicRayWork->p, &g_MagicRayWork->flag);
+    g_MagicRayWork->otz =
+        RotTransPers3(&g_MagicRayCorners[0], &g_MagicRayCorners[1], &g_MagicRayCorners[2], (long*)&poly->x0,
+                      (long*)&poly->x1, (long*)&poly->x2, &g_MagicRayWork->p, &g_MagicRayWork->flag);
     if (!(g_MagicRayWork->flag & GTE_CLIP_FLAGS)) {
         poly->tag = PRIM_LENGTH(6);
         poly->code = PRIM_POLY_G3 | PRIM_TRANS;

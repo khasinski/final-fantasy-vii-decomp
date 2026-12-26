@@ -18,9 +18,9 @@ void SnowTreePlusZ(SnowProp* prop);
 void SnowTreeMinusZ(SnowProp* prop);
 
 SnowPropInit g_SnowTreePlusZInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0x40, 0x200, 0x1C0,
-                                            SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowTreePlusZ);
+                                             SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowTreePlusZ);
 SnowPropInit g_SnowTreeMinusZInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0x40, 0x200, 0x1C0,
-                                             SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowTreeMinusZ);
+                                              SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowTreeMinusZ);
 SnowPropInit g_SnowModelInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0, 0, 0, SNOW_HITS(0, 0, 0, 0), NULL);
 SnowPropInit g_SnowPillarInit = SNOW_PROP(SNOW_MODEL_PILLAR, 0, 0, SNOW_DRAW_G3, 0x80, 0x170, 0x140,
                                           SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropObstacle);
@@ -74,13 +74,9 @@ static inline void SnowTreeStand(SnowProp* prop, s32 direction) {
     }
 }
 
-void SnowSpawnTreePlusZ(s16 section, SnowKindSpot* spot) {
-    SnowSpawnTree(section, &g_SnowTreePlusZInit, spot);
-}
+void SnowSpawnTreePlusZ(s16 section, SnowKindSpot* spot) { SnowSpawnTree(section, &g_SnowTreePlusZInit, spot); }
 
-void SnowTreePlusZ(SnowProp* prop) {
-    SnowTreeStand(prop, FALL_PLUS_Z);
-}
+void SnowTreePlusZ(SnowProp* prop) { SnowTreeStand(prop, FALL_PLUS_Z); }
 
 // Falls towards +Z. The two kinds of trees differ in this, not in the side of the course.
 void SnowTreeFallPlusZ(SnowProp* prop) {
@@ -91,13 +87,9 @@ void SnowTreeFallPlusZ(SnowProp* prop) {
     }
 }
 
-void SnowSpawnTreeMinusZ(s16 section, SnowKindSpot* spot) {
-    SnowSpawnTree(section, &g_SnowTreeMinusZInit, spot);
-}
+void SnowSpawnTreeMinusZ(s16 section, SnowKindSpot* spot) { SnowSpawnTree(section, &g_SnowTreeMinusZInit, spot); }
 
-void SnowTreeMinusZ(SnowProp* prop) {
-    SnowTreeStand(prop, FALL_MINUS_Z);
-}
+void SnowTreeMinusZ(SnowProp* prop) { SnowTreeStand(prop, FALL_MINUS_Z); }
 
 // Falls towards -Z.
 void SnowTreeFallMinusZ(SnowProp* prop) {

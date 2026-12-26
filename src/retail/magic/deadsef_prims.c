@@ -14,7 +14,7 @@ extern SVECTOR* g_MagicCorners;
 // Draws the faces of a model like BattleModelAddPrims, but every face has its own corners,
 // place and brightness. The three lists run on from model to model.
 void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MagicShard** shards,
-    SVECTOR** places, s16** fades) {
+                         SVECTOR** places, s16** fades) {
     s32 flag;
     s32 otz;
     u32 rgb;
@@ -234,4 +234,3 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
     *fades = fade;
     return g4;
 }
-

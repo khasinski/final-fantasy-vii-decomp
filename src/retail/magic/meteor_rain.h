@@ -12,7 +12,7 @@ typedef struct {
         struct {
             s16 number;
             s16 target; // never read
-        } spot; // where a meteor explodes
+        } spot;         // where a meteor explodes
         struct {
             s16 yaw;
             s16 spin;

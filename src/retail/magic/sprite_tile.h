@@ -11,7 +11,7 @@ typedef struct {
     u8 pad05;
     u8 v;
     u8 pad07;
-    s32 wh; // TILE_SIZE()
+    s32 wh;        // TILE_SIZE()
     CVECTOR color; // cd: the command, PRIM_SPRT
     u16 tpage;
     u16 clut;

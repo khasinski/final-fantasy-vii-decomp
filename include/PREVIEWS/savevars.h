@@ -35,7 +35,7 @@
 #define BANK2_HIGHWAY_ARCADE 0x73
 
 // memory_bank_3
-#define BANK3_CHOCOBO_NAME 0 // 6 bytes; NAMEMENU also writes an end mark to the next one
+#define BANK3_CHOCOBO_NAME 0          // 6 bytes; NAMEMENU also writes an end mark to the next one
 #define BANK3_HIGHWAY_SCORE 0x6B      // low byte first
 #define BANK3_HIGHWAY_HIGH_SCORE 0x6D // low byte first
 #define BANK3_EQUIPMENT_LOCKED 0x6F

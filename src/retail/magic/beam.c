@@ -15,7 +15,7 @@ typedef struct {
     s16 pad16[5];
 } MagicBeamEffect;
 
-#define BEAM_LENGTH 1525 // of the model, which is 1542 long: the beam ends a little behind the target
+#define BEAM_LENGTH 1525        // of the model, which is 1542 long: the beam ends a little behind the target
 #define LEVEL_STEP (0x1000 / 6) // the beam and the glow fade in or out in six frames
 
 #define BURST_LAST_FRAME 15
@@ -40,10 +40,10 @@ extern s32 g_MagicBeamYellow[];
 extern s32 g_MagicGlowBlue[];
 extern s32 g_MagicGlowYellow[];
 extern VECTOR g_MagicUp;
-extern s32 g_MagicTargets; // never read
+extern s32 g_MagicTargets;       // never read
 extern SVECTOR g_MagicTargetPos; // pad: the target's radius + 0x100
 extern SVECTOR g_MagicCasterPos; // pad: the same of the caster, never read
-extern VECTOR g_MagicDirection; // from the caster to the target; never read
+extern VECTOR g_MagicDirection;  // from the caster to the target; never read
 
 void MagicDrawSpark(void);
 
@@ -200,7 +200,7 @@ void MagicUpdateAttack(void) {
     MagicBeamEffect* effect;
     MagicBeamEffect* child;
     MagicBeamEffect* spark;
-    s32 angle; // also the random factor of a size
+    s32 angle;    // also the random factor of a size
     s32 distance; // also a speed
     s32 size;
     s32 i;

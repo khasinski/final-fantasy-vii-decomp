@@ -12,7 +12,7 @@ typedef struct {
     SVECTOR pos;
     SVECTOR rot; // or the speed of a piece
     s16 target;
-    s16 scale; // or the turn of a piece about X
+    s16 scale;     // or the turn of a piece about X
     s16 depthBias; // how far a ray is moved towards the camera, or the turn of a piece about Y
     s16 pad1A[3];
 } SBeamEffect;

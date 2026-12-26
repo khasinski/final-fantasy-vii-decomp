@@ -99,8 +99,8 @@ void MagicDrawFlash(void) {
 
 // The triangle, then rings and flash at the target, and at last webs of light and sparks with a pulse.
 void MagicUpdatePath(void) {
-    MATRIX rotation; // unused, like the two below: for children that fly off in all directions
-    SVECTOR angles; // the original reserves this space
+    MATRIX rotation;  // unused, like the two below: for children that fly off in all directions
+    SVECTOR angles;   // the original reserves this space
     SVECTOR velocity; // the original reserves this space
     MagicTriangleEffect* effect = CURRENT_EFFECT;
     MagicTriangleEffect* child;

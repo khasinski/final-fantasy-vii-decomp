@@ -142,14 +142,13 @@ void MagicPushWave(SVECTOR* pos) {
                 shade = (-(amount * 96) >> 12) + 128;
                 shade = (PRIM_POLY_GT4 << 24) | (shade << 16) | (shade << 8) | shade;
                 g_MagicWavePoints[i][j].vy = depth;
-                PRIM_WORD(g_MagicWaveTiles[i][j].prims[0].r0) =
-                    PRIM_WORD(g_MagicWaveTiles[i][j].prims[1].r0) =
-                        PRIM_WORD(g_MagicWaveTiles[i][j - 1].prims[0].r1) =
-                            PRIM_WORD(g_MagicWaveTiles[i][j - 1].prims[1].r1) =
-                                PRIM_WORD(g_MagicWaveTiles[i - 1][j].prims[0].r2) =
-                                    PRIM_WORD(g_MagicWaveTiles[i - 1][j].prims[1].r2) =
-                                        PRIM_WORD(g_MagicWaveTiles[i - 1][j - 1].prims[0].r3) =
-                                            PRIM_WORD(g_MagicWaveTiles[i - 1][j - 1].prims[1].r3) = shade;
+                PRIM_WORD(g_MagicWaveTiles[i][j].prims[0].r0) = PRIM_WORD(g_MagicWaveTiles[i][j].prims[1].r0) =
+                    PRIM_WORD(g_MagicWaveTiles[i][j - 1].prims[0].r1) =
+                        PRIM_WORD(g_MagicWaveTiles[i][j - 1].prims[1].r1) =
+                            PRIM_WORD(g_MagicWaveTiles[i - 1][j].prims[0].r2) =
+                                PRIM_WORD(g_MagicWaveTiles[i - 1][j].prims[1].r2) =
+                                    PRIM_WORD(g_MagicWaveTiles[i - 1][j - 1].prims[0].r3) =
+                                        PRIM_WORD(g_MagicWaveTiles[i - 1][j - 1].prims[1].r3) = shade;
             }
         }
     }

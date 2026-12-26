@@ -13,14 +13,14 @@
 #define KNIGHT_CAM_PROJECTION(path, distance) (path) | 10, distance
 #define KNIGHT_CAM_RELEASE(path, frames) (path) | 11, frames
 
-typedef struct KnightBeamWork KnightBeamWork; // of knights_arthur.c
+typedef struct KnightBeamWork KnightBeamWork;             // of knights_arthur.c
 typedef struct KnightModelSparkWork KnightModelSparkWork; // of knights_spark.c
-typedef struct KnightModelWork KnightModelWork; // of knights_model.c
-typedef struct KnightPillarWork KnightPillarWork; // of knights_pillar.c
-typedef struct KnightPortalWork KnightPortalWork; // of knights_portal.c
-typedef struct KnightShiftWork KnightShiftWork; // of knights_model_prims.c
-typedef struct KnightSparkWork KnightSparkWork; // of knights_03.c
-typedef struct KnightTrailWork KnightTrailWork; // of knights_trail.c
+typedef struct KnightModelWork KnightModelWork;           // of knights_model.c
+typedef struct KnightPillarWork KnightPillarWork;         // of knights_pillar.c
+typedef struct KnightPortalWork KnightPortalWork;         // of knights_portal.c
+typedef struct KnightShiftWork KnightShiftWork;           // of knights_model_prims.c
+typedef struct KnightSparkWork KnightSparkWork;           // of knights_03.c
+typedef struct KnightTrailWork KnightTrailWork;           // of knights_trail.c
 
 extern u_long g_MagicKnightFileA[];
 extern u_long g_KnightsKnightFileB[];

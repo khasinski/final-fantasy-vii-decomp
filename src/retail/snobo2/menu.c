@@ -52,9 +52,7 @@ static inline void SnowPutDigits(u8* dst, u32 value, s32 zero) {
     dst[8] = zero + ((value >> 4) & 15);
 }
 
-void SnowWriteDigits(u8* dst, u32 value, s32 zero) {
-    SnowPutDigits(dst, value, zero);
-}
+void SnowWriteDigits(u8* dst, u32 value, s32 zero) { SnowPutDigits(dst, value, zero); }
 
 // Three packed digits, with blanks for the leading zeros.
 void SnowDrawSpeed(u16 speed, s16 x, s16 y) {

@@ -62,9 +62,9 @@ void MagicDrawBeam(void) {
     g_MagicBeamCorners[2].vy = g_MagicBeamCorners[3].vy = 0;
     prim = g_MagicPrimBuffer;
     for (i = 0; i < SEGMENTS; i++) {
-        *otz = RotAverage4(&g_MagicBeamCorners[0], &g_MagicBeamCorners[1], &g_MagicBeamCorners[2],
-            &g_MagicBeamCorners[3], (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3,
-            p, flag);
+        *otz =
+            RotAverage4(&g_MagicBeamCorners[0], &g_MagicBeamCorners[1], &g_MagicBeamCorners[2], &g_MagicBeamCorners[3],
+                        (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, p, flag);
         if (!(*flag & GTE_CLIP_FLAGS)) {
             prim->tag = PRIM_LENGTH(5);
             PRIM_WORD(prim->r0) = F4_CODE_TRANS | 0x408080;

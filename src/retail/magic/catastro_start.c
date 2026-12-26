@@ -56,8 +56,7 @@ void MagicUpdateSequence(void) {
             }
             if (frame == TRAIL_FRAME) {
                 BattleEffectRegister(MagicAddTrail);
-                BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(g_MagicCaster)),
-                                  0x18C);
+                BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(g_MagicCaster)), 0x18C);
             }
         } else if ((frame -= PHASE_DRAW) < PHASE_JUMP) {
             // jump phase
@@ -90,8 +89,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= PHASE_LAND) < 10) {
             if (frame == 0) {
-                BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(g_MagicCaster)),
-                                  0x38);
+                BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(g_MagicCaster)), 0x38);
             }
         } else {
             g_BattleStageHideFlags = 0;

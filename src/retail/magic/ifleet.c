@@ -786,8 +786,7 @@ void MagicUpdateAttack(void) {
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x1B2, 0x1B3, 0x1B4);
         }
     } else if ((frame -= PAUSE_LENGTH) < BREATHE_LENGTH) {
-        BattleComputeRelativeMatrix(&g_BattleWorldView.m,
-                                    &g_BattleModels[EFFECT_MODEL_SLOT].bones[MOUTH_BONE].m,
+        BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[EFFECT_MODEL_SLOT].bones[MOUTH_BONE].m,
                                     &g_MagicMouthWork->matrix);
         SetRotMatrix(&g_MagicMouthWork->matrix);
         SetTransMatrix(&g_MagicMouthWork->matrix);

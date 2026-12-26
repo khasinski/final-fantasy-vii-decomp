@@ -6,9 +6,7 @@
 #include <psxsdk/inline_c.h>
 #include "chocobo_retail.h"
 
-static inline void SmoothGround(s32 y) {
-    g_ChocoboCameraGround = (g_ChocoboCameraGround * 7 + y) / 8;
-}
+static inline void SmoothGround(s32 y) { g_ChocoboCameraGround = (g_ChocoboCameraGround * 7 + y) / 8; }
 
 // Moves the camera anchor, the seventh racer, along the course behind the focus racer. It starts the
 // animations of the props and the sounds of the course that it passes.

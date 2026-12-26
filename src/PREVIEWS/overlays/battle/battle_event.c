@@ -349,7 +349,7 @@ void BattleTrailTick(void) {
         SetTransMatrix(&g_BattleWorldView.m);
         otz = RotAverage4(&slot->base, &slot->tip, &next->base, &next->tip, (long*)&quad->x0, (long*)&quad->x1,
                           (long*)&quad->x2, (long*)&quad->x3, &depth, &flag);
-        if (!(flag & 0x60000)) { // no depth or divide overflow
+        if (!(flag & 0x60000)) {    // no depth or divide overflow
             quad->tag = 0x08000000; // the length of a POLY_G4 in words
             *(s32*)&quad->r0 = *(s32*)&quad->r1 = slot->color;
             *(s32*)&quad->r2 = *(s32*)&quad->r3 = next->color;

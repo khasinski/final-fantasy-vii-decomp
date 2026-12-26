@@ -527,8 +527,7 @@ void SubProbePlayer(void) {
     SET_DIR(work->far[5], (dx - sx) * rate >> 12, (dy - sy) * rate >> 12, (dz - sz) * rate >> 12);
     work->near[0].alert = work->near[1].alert = work->near[2].alert = work->near[3].alert = SUB_ALERT_MINE;
     work->near[4].alert = work->near[5].alert = work->near[6].alert = work->near[7].alert = work->near[8].alert =
-        work->near[9].alert = work->near[10].alert = work->near[11].alert =
-            SUB_ALERT_MINE | SUB_ALERT_FLOOR_NEAR;
+        work->near[9].alert = work->near[10].alert = work->near[11].alert = SUB_ALERT_MINE | SUB_ALERT_FLOOR_NEAR;
     work->far[3].alert = work->far[0].alert = SUB_ALERT_AHEAD;
     work->far[4].alert = work->far[1].alert = SUB_ALERT_RIGHT;
     work->far[5].alert = work->far[2].alert = SUB_ALERT_LEFT;
@@ -586,8 +585,7 @@ void SubProbePlayer(void) {
         }
         probe->cell = row * SUB_MAP_SIDE + index;
         probe->y = (probe->dir.vy + work->pos.vy) >> 12;
-        if (g_SubMapCells[probe->cell].floorY < probe->y &&
-            g_SubMapCells[probe->cell].floorY < work->pos.vy >> 12) {
+        if (g_SubMapCells[probe->cell].floorY < probe->y && g_SubMapCells[probe->cell].floorY < work->pos.vy >> 12) {
             work->alerts |= probe->alert;
         }
         probe++;

@@ -166,9 +166,9 @@ extern s32 g_MagicLightningSwayCount;
 extern KujataQuadUv g_MagicLightningUv[];
 extern KujataQuadWork* g_MagicLightningQuad;
 extern VectorTurnWork* g_MagicLightningTurn;
-extern SVECTOR* g_MagicShardBurst;   // where the pieces fly when the crystal bursts, and glints come back from
-extern SVECTOR* g_MagicShardPlaces;  // from where they come to the crystal
-extern SVECTOR* g_MagicShardOrigins; // where they are in the lightning
+extern SVECTOR* g_MagicShardBurst;     // where the pieces fly when the crystal bursts, and glints come back from
+extern SVECTOR* g_MagicShardPlaces;    // from where they come to the crystal
+extern SVECTOR* g_MagicShardOrigins;   // where they are in the lightning
 extern KujataShardUv* g_MagicShardUvs; // of the lightning
 extern u16 g_MagicShardUvBase[][3];
 extern DVECTOR g_MagicShardSpans[4]; // written, never read

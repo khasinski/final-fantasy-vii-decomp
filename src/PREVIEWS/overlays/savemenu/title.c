@@ -742,8 +742,8 @@ static s32 TitleUpdate(s32 frame) {
                     PlaySfx(SFX_MENU_CURSOR_MOVE);
                     if (g_MemCardSlotStatus[g_TitleMenuTables[TITLE_TABLE_SLOTS].row][CARD_STATUS_UNFORMATTED]) {
                         g_MenuStartMode = START_MENU_MODE_FORMAT_PROMPT;
-                        SysMenuSetCursorMovement(&g_TitleMenuTables[TITLE_TABLE_FORMAT], 0, PROMPT_NO, 1, 2, 0, 0, 1,
-                                                 2, 0, 0, WRAP_NONE, WRAP_SAME, SCROLL_NONE);
+                        SysMenuSetCursorMovement(&g_TitleMenuTables[TITLE_TABLE_FORMAT], 0, PROMPT_NO, 1, 2, 0, 0, 1, 2,
+                                                 0, 0, WRAP_NONE, WRAP_SAME, SCROLL_NONE);
                     } else {
                         g_TitleTimer = SAVE_TRANSITION_DELAY;
                         g_MenuStartMode = START_MENU_MODE_CHECKING_FILES;
@@ -771,7 +771,7 @@ static s32 TitleUpdate(s32 frame) {
             if (!g_TitleMenuTables[TITLE_TABLE_FILES].scrollAnimY && !status) {
                 if (g_Pad0KeysPressed & PAD_CIRCLE) {
                     if (SaveFilePresent(g_TitleMenuTables[TITLE_TABLE_FILES].row +
-                                 g_TitleMenuTables[TITLE_TABLE_FILES].rowOffset)) {
+                                        g_TitleMenuTables[TITLE_TABLE_FILES].rowOffset)) {
                         PlaySfx(SFX_MENU_CURSOR_MOVE);
                         g_MenuStartMode = START_MENU_MODE_LOADING;
                         g_TitleTimer = SAVE_TRANSITION_DELAY;

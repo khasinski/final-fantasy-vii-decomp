@@ -16,7 +16,7 @@
 #define FIRE_ON_DISC
 #endif
 
-#define FIRE_FADE 8 // frames
+#define FIRE_FADE 8   // frames
 #define FIRE_GLOW_X 0 // the glow is right above the sprites
 #define FIRE_GLOW_Y (-50)
 

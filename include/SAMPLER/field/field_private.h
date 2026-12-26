@@ -373,7 +373,7 @@ extern s8 g_DebugLastActor; // only written
 extern u8 g_DebugStepRequest;
 extern s32 g_DebugStepCount;
 extern u8 g_FieldDebugRunMode;
-extern u8 g_FieldDebugMenuCursor;   // only written, like the next one
+extern u8 g_FieldDebugMenuCursor; // only written, like the next one
 extern u8 g_FieldDebugMenuFirstRow;
 extern u8 g_FieldDebugValueFlags; // DEBUG_PAGE and DEBUG_WINDOW for the values on DEBUG_PAGE_VALUES
 extern u8 g_FieldMemoryBank1[256];

@@ -5,8 +5,8 @@
 // The flames of heatbu; magikal.c makes the coloured balls of magikal out of the same code.
 #ifndef BREATH_SOUND
 #define BREATH_SOUND 0x165
-#define BREATH_RED 32 // the glow of the stage; without it the stage darkens
-#define FADE_LEVEL 0xA00 // of the stage
+#define BREATH_RED 32             // the glow of the stage; without it the stage darkens
+#define FADE_LEVEL 0xA00          // of the stage
 #define BREATH_END_SOUND SFX_NULL // silence
 #endif
 
@@ -38,7 +38,7 @@ typedef struct {
 #define RISE_START 7
 #define RISE_FRAMES 9 // to the height of the place, then the speed halves after every frame
 #define GROW_FRAMES 11
-#define PUFF_FADE 10 // the last frame in full brightness
+#define PUFF_FADE 10  // the last frame in full brightness
 #define FADE_FRAMES 8 // of the stage
 #define IMPACT_FRAME 45
 #define BRIGHTEN_FRAME 47

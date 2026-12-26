@@ -224,8 +224,7 @@ void MagicUpdateMuzzles(void) {
         BattleEffectRegister(MagicDrawFlames);
     }
     if (effect->frame >= 0 && effect->frame < STREAM_FRAMES) {
-        BattleComputeRelativeMatrix(&g_BattleWorldView.m,
-                                    &g_BattleModels[effect->startFrame].bones[MUZZLE_BONE].m,
+        BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[effect->startFrame].bones[MUZZLE_BONE].m,
                                     &g_MagicMuzzleWork->matrix);
         SetRotMatrix(&g_MagicMuzzleWork->matrix);
         SetTransMatrix(&g_MagicMuzzleWork->matrix);
@@ -278,10 +277,6 @@ static inline void AttachStream(s32 target, s32 caster, s32 hand) {
     effect->direction.vz = targetPos.vz - effect->pos.vz;
 }
 
-void MagicAttachRight(s32 target, s32 caster) {
-    AttachStream(target, caster, RIGHT_HAND);
-}
+void MagicAttachRight(s32 target, s32 caster) { AttachStream(target, caster, RIGHT_HAND); }
 
-void MagicAttachLeft(s32 target, s32 caster) {
-    AttachStream(target, caster, LEFT_HAND);
-}
+void MagicAttachLeft(s32 target, s32 caster) { AttachStream(target, caster, LEFT_HAND); }

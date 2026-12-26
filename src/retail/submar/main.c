@@ -358,29 +358,29 @@ u16 SubMain(u8 mission) {
                 g_SubTimeBonus = 0;
             }
             switch (end) {
-                case SUB_END_DEAD:
-                    g_SubShake.sizeStep = -16;
-                    g_SubShake.size += g_SubShake.startSize * 2;
-                    // fallthrough
-                case SUB_END_TIME:
-                    g_SubRedTint.tile.r0 = 0;
-                    SubSetHudLayer(SUB_LAYER_TINT, 1);
-                    // fallthrough
-                case SUB_END_WON:
-                    SubShowMessage(end);
-                    SubStartEndCamera();
-                    g_SubEnemiesFire = 0;
-                    g_SubSeaBlend = 1;
-                    g_AkaoCmd.opcode = AKAO_SLIDE_ALL_VOL_BALANCE;
-                    g_AkaoCmd.params[0] = 300;
-                    g_AkaoCmd.params[1] = 0;
-                    AkaoExec();
-                    g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
-                    g_AkaoCmd.params[0] = 300;
-                    g_AkaoCmd.params[1] = 0;
-                    AkaoExec();
-                    g_SubPause |= SUB_FINISHED;
-                    break;
+            case SUB_END_DEAD:
+                g_SubShake.sizeStep = -16;
+                g_SubShake.size += g_SubShake.startSize * 2;
+                // fallthrough
+            case SUB_END_TIME:
+                g_SubRedTint.tile.r0 = 0;
+                SubSetHudLayer(SUB_LAYER_TINT, 1);
+                // fallthrough
+            case SUB_END_WON:
+                SubShowMessage(end);
+                SubStartEndCamera();
+                g_SubEnemiesFire = 0;
+                g_SubSeaBlend = 1;
+                g_AkaoCmd.opcode = AKAO_SLIDE_ALL_VOL_BALANCE;
+                g_AkaoCmd.params[0] = 300;
+                g_AkaoCmd.params[1] = 0;
+                AkaoExec();
+                g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
+                g_AkaoCmd.params[0] = 300;
+                g_AkaoCmd.params[1] = 0;
+                AkaoExec();
+                g_SubPause |= SUB_FINISHED;
+                break;
             }
         } else {
             s32 shade;

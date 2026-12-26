@@ -192,9 +192,8 @@ void WorldWriteSavemap(void) {
     if (WorldGetCameraView() == VIEW_HIGH && WorldGetMapId() != WORLD_MAP_SNOW) {
         WorldSetCamRot(0);
     }
-    SAVED_CAMERA =
-        (WorldGetRealCamRot() & CAMERA_ANGLE_MASK) | ((WorldGetCameraView() << 12) & 0x3000) |
-        (WorldUiMapGetMode() << 14);
+    SAVED_CAMERA = (WorldGetRealCamRot() & CAMERA_ANGLE_MASK) | ((WorldGetCameraView() << 12) & 0x3000) |
+                   (WorldUiMapGetMode() << 14);
     SAVED_MODEL = WorldGetModelIdFromPcEntity();
     if (SAVED_MODEL == MODEL_HIGHWIND && WorldModelIsChocobo(WorldScriptGetTopFromStoreStack())) {
         SAVED_MODEL = MODEL_HIGHWIND_WITH_CHOCOBO;

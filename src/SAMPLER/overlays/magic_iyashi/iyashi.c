@@ -95,13 +95,11 @@ static void MagicDrawGlow(void) {
     s32 frame;
     s32 scale;
 
-    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].bones[HAND_BONE1].m,
-                                &matrix);
+    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].bones[HAND_BONE1].m, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     RotTrans(&offset, &hand1, &flag);
-    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].bones[HAND_BONE2].m,
-                                &matrix);
+    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].bones[HAND_BONE2].m, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     RotTrans(&offset, &hand2, &flag);
@@ -126,8 +124,8 @@ static void MagicDrawGlow(void) {
         }
     }
     BattleSetBillboardMatrix(&effect->pos, (s16)scale, 0);
-    g_BattlePrim =
-        BattleSceneModelAddPrims(g_IyashiGlowModel, g_CurrentDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, 0, 0, NULL, NULL);
+    g_BattlePrim = BattleSceneModelAddPrims(g_IyashiGlowModel, g_CurrentDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, 0,
+                                            0, NULL, NULL);
     if (g_BattlePaused == 0) {
         effect->frame++;
     }

@@ -118,7 +118,7 @@ typedef struct {
 
 extern u8 g_SaveIconTims[];
 #define g_SaveIcons (g_SaveIconTims + 0x14) // SAVE_ICON_SIZE each: palette at 0, bitmap at SAVE_ICON_BITMAP
-extern u8 g_BusterTim[];                     // also the two polygon buffers of the file list
+extern u8 g_BusterTim[];                    // also the two polygon buffers of the file list
 extern StartMenuMode g_MenuStartMode;
 #ifndef SAVE_LABEL_SIZE
 #define SAVE_LABEL_SIZE 24
@@ -153,7 +153,7 @@ u32 GetSaveFileMask(s32 cardSlot);
 u16 GetSaveFileMask(s32 cardSlot);
 #endif
 SaveHeader* SaveGetHeader(s32 file);
-void SaveFetchAllCardStatus(s32 frame); // asks the cards every 64 frames
+void SaveFetchAllCardStatus(s32 frame);      // asks the cards every 64 frames
 s32 SaveFetchHeader(s32 cardSlot, s32 file); // 0, or 1 if it cannot be read
 void SaveDrawSlot(s32 x, s32 y, s32 file);
 void SaveHandleScrollCursor(MenuTable* menu);

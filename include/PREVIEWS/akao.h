@@ -29,9 +29,9 @@
 
 #define AKAO_CONTROL_PAUSE_MUSIC_UPDATE 0x001
 #define AKAO_CONTROL_PAUSE_SFX 0x002
-#define AKAO_CONTROL_FAST_FORWARD 0x004 // twice the updates, each a tick whatever the tempo; nothing sets it
+#define AKAO_CONTROL_FAST_FORWARD 0x004  // twice the updates, each a tick whatever the tempo; nothing sets it
 #define AKAO_CONTROL_REVERB_ENABLE 0x010 // on all voices, whatever the sequences say
-#define AKAO_CONTROL_STATE_SAVED 0x100 // AKAO_SAVE_STATE has sounds in the second set of music channels
+#define AKAO_CONTROL_STATE_SAVED 0x100   // AKAO_SAVE_STATE has sounds in the second set of music channels
 
 #define AKAO_UPDATE_SPU_VOICE (SPU_VOICE_VOLL | SPU_VOICE_VOLR)
 #define AKAO_UPDATE_SPU_ADSR                                                                                           \

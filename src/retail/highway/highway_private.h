@@ -69,11 +69,11 @@ enum HighwayHudOt { HIGHWAY_HUD_OT_FADE = 1, HIGHWAY_HUD_OT_DISPLAY = 3 };
 typedef struct {
     /* 0x0 */ u16 maxHp;
     /* 0x2 */ u16 hp;
-    /* 0x4 */ s16 damage; // added up, but not read
+    /* 0x4 */ s16 damage;  // added up, but not read
     /* 0x6 */ s16 unused6; // only cleared
     /* 0x8 */ u8 flash;
     /* 0x9 */ u8 iconState; // the face: 1 with open eyes, now and then 2 with half closed ones for a frame
-} HighwayGauge; // size: 0xA
+} HighwayGauge;             // size: 0xA
 
 // Camera matrices and rotations.
 typedef struct {
@@ -84,7 +84,7 @@ typedef struct {
     /* 0x80 */ MATRIX levelView; // without the roll
     /* 0xA0 */ SVECTOR rollAngle;
     /* 0xA8 */ SVECTOR roadEdge[4]; // cross section of the road: left and right edge, top of the left and right wall
-} HighwayCameraMatrices; // size: 0xC8
+} HighwayCameraMatrices;            // size: 0xC8
 
 // Index of g_HighwayRiders
 enum HighwayRiderIndex {
@@ -466,9 +466,9 @@ typedef struct {
     /* 0x9C */ s32 unused9C;
     /* 0xA0 */ s32 animation;
     /* 0xA4 */ s32 frame;
-    /* 0xA8 */ s32 unusedA8; // only cleared
-    /* 0xAC */ s16 flash; // extra light, set to HIGHWAY_FLASH_HIT
-    /* 0xAE */ s16 applyFlash; // light again in the next frame, whose packets are in the other buffer
+    /* 0xA8 */ s32 unusedA8;      // only cleared
+    /* 0xAC */ s16 flash;         // extra light, set to HIGHWAY_FLASH_HIT
+    /* 0xAE */ s16 applyFlash;    // light again in the next frame, whose packets are in the other buffer
     /* 0xB0 */ s16 lastAnimation; // not read
     /* 0xB2 */ s16 : 16;
 } HighwayKawaiState; // size: 0xB4

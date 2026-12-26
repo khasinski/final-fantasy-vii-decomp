@@ -376,8 +376,8 @@ void MagicDrawGround(void) {
         RotMatrixYXZ(&g_MagicGroundAngles, &spin);
         RotMatrixX((effect->frame - SWELL_FRAMES) * 400, &spin);
         RotMatrixZ((effect->frame - SWELL_FRAMES) * 200, &spin);
-        g_MagicPrimBuffer = MagicAddScatteredPrims(&g_MagicGround, (ScatterBucket*)g_CurrentDb->ot, 12, g_MagicPrimBuffer,
-                                                   g_MagicShardOffsets, &view, &spin);
+        g_MagicPrimBuffer = MagicAddScatteredPrims(&g_MagicGround, (ScatterBucket*)g_CurrentDb->ot, 12,
+                                                   g_MagicPrimBuffer, g_MagicShardOffsets, &view, &spin);
     }
     if (!g_BattlePaused) {
         if (effect->frame < SWELL_FRAMES) {

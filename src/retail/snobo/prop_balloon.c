@@ -7,8 +7,7 @@
 void SnowPropBalloonBob(SnowProp* prop);
 
 SnowPropInit g_SnowBalloon =
-    SNOW_PROP(SNOW_MODEL_BALLOON, 0, 0, SNOW_DRAW_FT3, 0x80, 0xC0, 0,
-              SNOW_HITS_TOUCH_ONLY, SnowPropBalloonBob);
+    SNOW_PROP(SNOW_MODEL_BALLOON, 0, 0, SNOW_DRAW_FT3, 0x80, 0xC0, 0, SNOW_HITS_TOUCH_ONLY, SnowPropBalloonBob);
 #endif
 
 #ifdef SNOW_SECOND_COURSE
@@ -50,17 +49,17 @@ void SnowPropBalloonCollect(SnowProp* prop) {
         prop->active = 0;
         SnowPlaySfx(3, SNOW_SFX_BALLOON, 0);
         switch (prop->init.param[0]) {
-            case SNOW_BALLOON_TIME_TRIAL:
-                SnowSpawnTimeAttackBanner();
-                g_SnowTimeTrial = 1;
-                break;
-            case SNOW_BALLOON_SPEED_UP:
-                SnowSpawnSpeedUpBanner();
-                g_SnowDoublePush = 1;
-                break;
-            default:
-                g_SnowBalloonScore += g_SnowBalloonPoints[prop->init.param[0]];
-                break;
+        case SNOW_BALLOON_TIME_TRIAL:
+            SnowSpawnTimeAttackBanner();
+            g_SnowTimeTrial = 1;
+            break;
+        case SNOW_BALLOON_SPEED_UP:
+            SnowSpawnSpeedUpBanner();
+            g_SnowDoublePush = 1;
+            break;
+        default:
+            g_SnowBalloonScore += g_SnowBalloonPoints[prop->init.param[0]];
+            break;
         }
     } else {
         phase = prop->timer++;

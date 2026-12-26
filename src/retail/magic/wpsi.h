@@ -16,7 +16,7 @@ typedef struct {
     s32 spin;  // in one frame
     s32 twist; // from one point to the next
     s32 pad14;
-    s32 height; // how far the ribbon lies from its trail; negative: up, before the turn
+    s32 height;     // how far the ribbon lies from its trail; negative: up, before the turn
     s32 heightStep; // from one point to the next
     s32 pad20;
     s32 width; // half of it, as an angle

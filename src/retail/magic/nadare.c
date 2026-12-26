@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nadare.h"
 
-extern s32 g_MagicIceSize;            // of the vertex pool
+extern s32 g_MagicIceSize;           // of the vertex pool
 extern SVECTOR g_MagicIceVertices[]; // the pool, the count of shards and the shards
 extern s16 g_MagicShardOrder[SHARD_COUNT];
 extern s16 g_MagicShardFalls[SHARD_COUNT];
@@ -88,8 +88,8 @@ void MagicDrawIce(void) {
     CompMatrix(&g_BattleWorldView.m, &view, &view);
     RotMatrixYXZ(&g_MagicIceAngles, &spin);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = MagicAddScatteredPrims(
-        &g_MagicIce, (ScatterBucket*)g_CurrentDb->ot, 12, g_MagicPrimBuffer, g_MagicShardOffsets, &view, &spin);
+    g_MagicPrimBuffer = MagicAddScatteredPrims(&g_MagicIce, (ScatterBucket*)g_CurrentDb->ot, 12, g_MagicPrimBuffer,
+                                               g_MagicShardOffsets, &view, &spin);
     if (!g_BattlePaused) {
         if (effect->frame >= FALL_FRAME && effect->frame < FALL_FRAME + SHARD_COUNT / FALLS_PER_FRAME) {
             frame = effect->frame - FALL_FRAME;

@@ -117,7 +117,7 @@ static inline void SnowPoseBones(SnowModelWork* work) {
     joint = work->bones;
     angles = g_SnowPose.bones;
     bone = SNOW_SKELETON(work);
-    SNOW_FOR_BONES (work, i) {
+    SNOW_FOR_BONES(work, i) {
         SnowTurnZ(work, angles->z);
         SnowTurnX(work, angles->x);
         gte_MulMatrix0(&work->turn, &work->axis, &work->turn);
@@ -144,7 +144,7 @@ static inline void SnowTurnBones(SnowModelWork* work) {
     work->length.vx = work->length.vy = 0;
     work->mat.t[0] = work->mat.t[1] = work->mat.t[2] = 0;
     gte_SetTransMatrix(&work->mat);
-    SNOW_FOR_BONES (work, i) {
+    SNOW_FOR_BONES(work, i) {
         if (SNOW_BONE_PARENT(bone) >= 0) {
             gte_MulMatrix0(&work->bones[SNOW_BONE_PARENT(bone)], joint, joint);
         }
@@ -173,7 +173,7 @@ static inline void SnowJoinBones(SnowModelWork* work) {
 
     bone = SNOW_SKELETON(work);
     pos = work->ends;
-    SNOW_FOR_BONES (work, i) {
+    SNOW_FOR_BONES(work, i) {
         if (SNOW_BONE_BEGIN(bone) >= 0) {
             SVECTOR* begin = &work->ends[SNOW_BONE_BEGIN(bone)];
 
@@ -212,7 +212,7 @@ static inline void SnowPlaceParts(SnowModelWork* work, MATRIX* rider) {
     gte_SetTransMatrix(&work->mat);
     pos = work->parts;
     part = SNOW_BODY(work);
-    SNOW_FOR_PARTS (part, i) {
+    SNOW_FOR_PARTS(part, i) {
         if (part->end >= 0) {
             gte_ldv0(&work->ends[part->end]);
             gte_rt();
@@ -244,7 +244,7 @@ static inline void SnowQueueParts(SnowModelWork* work, MATRIX* rider, MATRIX* ca
 #ifdef SNOW_VARIABLE_POSE
     part = SNOW_BODY(work);
 #endif
-    SNOW_FOR_PARTS (part, i) {
+    SNOW_FOR_PARTS(part, i) {
         SnowJoint* joint;
         SnowTmdQueueItem* item;
 

@@ -7,7 +7,7 @@ extern s32 g_Koudan1PulseDiscModel[];
 #ifdef RETAIL_JP
 #define SHOT_TEXELS(size, n) SPRITE_CELL_TEXELS(size, n)
 #else
-#define SHOT_TEXELS(size, n) ((size)-1)
+#define SHOT_TEXELS(size, n) ((size) - 1)
 #endif
 #include "../magic/shot_anims.h"
 

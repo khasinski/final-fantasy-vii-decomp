@@ -28,7 +28,7 @@ typedef struct {
     s16 spread; // of the ring: how far from the radius a burst can start
     s16 pad10;
     s16 scale;
-    s16 speed; // of the bursts in the ring
+    s16 speed;     // of the bursts in the ring
     s16 velocityX; // of a burst
     s16 velocityZ;
     s16 pad1A[3];

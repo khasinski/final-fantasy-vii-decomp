@@ -17,7 +17,7 @@ typedef struct {
     s16 picture;      // of a shard: 0 to 5 a spark, 6 to 8 a splinter, in three sizes
     s16 width;        // of an arc
     s16 pad1A;
-    s16 target;       // this and the caster: of the task of the attack
+    s16 target; // this and the caster: of the task of the attack
     s16 caster;
 } MagicMortarEffect;
 

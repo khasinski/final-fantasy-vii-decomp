@@ -210,12 +210,9 @@ void MagicUpdateThrown(void) {
     g_MagicThrownWork->vector.vz = effect->offset.vz;
     RotMatrixYXZ(MODEL_ROTATION(g_MagicTarget), &g_MagicThrownWork->matrix);
     ApplyMatrixSV(&g_MagicThrownWork->matrix, &g_MagicThrownWork->vector, &g_MagicThrownWork->vector);
-    g_BattleModels[g_MagicTarget].rootTrans.vx =
-        effect->pos.vx - g_MagicThrownWork->vector.vx + effect->offset.vx;
-    g_BattleModels[g_MagicTarget].rootTrans.vy =
-        effect->pos.vy - g_MagicThrownWork->vector.vy + effect->offset.vy;
-    g_BattleModels[g_MagicTarget].rootTrans.vz =
-        effect->pos.vz - g_MagicThrownWork->vector.vz + effect->offset.vz;
+    g_BattleModels[g_MagicTarget].rootTrans.vx = effect->pos.vx - g_MagicThrownWork->vector.vx + effect->offset.vx;
+    g_BattleModels[g_MagicTarget].rootTrans.vy = effect->pos.vy - g_MagicThrownWork->vector.vy + effect->offset.vy;
+    g_BattleModels[g_MagicTarget].rootTrans.vz = effect->pos.vz - g_MagicThrownWork->vector.vz + effect->offset.vz;
     g_BattleModels[g_MagicTarget].scale = effect->scale + -effect->scale * effect->frame / THROWN_FRAMES;
     g_MagicShadowMatrix.m[0][0] =
         (g_BattleModels[g_MagicTarget].shadowScaleX * g_BattleModels[g_MagicTarget].scale) >> 12;
@@ -273,10 +270,12 @@ void MagicUpdateBlow(void) {
             // Original bug: in the axes of the target, x and z would each need both differences. As it is, the middle
             // can be wrong, and the target then jumps aside when it is thrown.
             child->offset.vx = (rsin(g_BattleModels[g_MagicTarget].rootRot.vy) *
-                (center.vx - g_BattleModels[g_MagicTarget].rootTrans.vx)) >> 12;
+                                (center.vx - g_BattleModels[g_MagicTarget].rootTrans.vx)) >>
+                               12;
             child->offset.vy = center.vy - g_BattleModels[g_MagicTarget].rootTrans.vy;
             child->offset.vz = (rcos(g_BattleModels[g_MagicTarget].rootRot.vy) *
-                (center.vz - g_BattleModels[g_MagicTarget].rootTrans.vz)) >> 12;
+                                (center.vz - g_BattleModels[g_MagicTarget].rootTrans.vz)) >>
+                               12;
             child->scale = g_BattleModels[g_MagicTarget].scale;
             g_MagicTargetFlags = g_BattleModels[g_MagicTarget].specialFlags;
             g_BattleModels[g_MagicTarget].specialFlags |= BATTLE_MODEL_NO_SHADOW;

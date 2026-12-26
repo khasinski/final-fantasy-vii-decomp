@@ -15,9 +15,9 @@ typedef struct {
     SVECTOR pos;
     s16 spin;
     s16 angle;
-    s16 radius; // of the sparks: half the width of the box they appear in
+    s16 radius;     // of the sparks: half the width of the box they appear in
     s16 radiusStep; // its loss in a frame; of the sparks: the width of that box, of one spark: its scale sideways
-    s16 rise; // of one spark: its scale upwards; the sparks task hands it on for both scales
+    s16 rise;       // of one spark: its scale upwards; the sparks task hands it on for both scales
     s16 size;
     s16 growth;
     s16 target;

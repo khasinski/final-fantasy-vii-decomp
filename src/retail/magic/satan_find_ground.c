@@ -83,8 +83,8 @@ void MagicFindGround(GroundWork* work, SVECTOR* pos) {
                     height = work->vertices[0].vy + work->vertices[1].vy + work->vertices[2].vy;
                     if (node->isQuad) {
                         if (!inside) {
-                            inside = MagicIsInside(&work->point, &work->vertices[1], &work->vertices[3],
-                                                   &work->vertices[2]);
+                            inside =
+                                MagicIsInside(&work->point, &work->vertices[1], &work->vertices[3], &work->vertices[2]);
                         }
                         height += work->vertices[3].vy;
                         height /= 4;

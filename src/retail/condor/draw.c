@@ -38,8 +38,8 @@ void CondorDrawChoiceBox(u_long* ot, s32 bufIdx) {
     box = &buf->choiceBox;
     poly = &box->poly[bufIdx];
     RotAverageNclip4(&buf->choiceBox.verts[0], &buf->choiceBox.verts[1], &buf->choiceBox.verts[2],
-                     &buf->choiceBox.verts[3], (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
-                     (long*)&poly->x3, &p, &otz, &flag);
+                     &buf->choiceBox.verts[3], (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3,
+                     &p, &otz, &flag);
     AddPrim(&ot[otz], poly);
     AddPrim(&ot[otz], &box->drMode);
     PopMatrix();
@@ -115,8 +115,8 @@ static inline void CondorDrawFxMesh(CondorFxMesh* mesh, u_long* ot, s32 bufIdx) 
     count = mesh->triCount;
     for (i = 0; i < count; i++, tri++) {
         poly = &tri->polys[bufIdx];
-        if (RotAverageNclip3(&tri->verts[0], &tri->verts[1], &tri->verts[2], (long*)&poly->x0,
-                             (long*)&poly->x1, (long*)&poly->x2, &p, &otz, &flag) > 0) {
+        if (RotAverageNclip3(&tri->verts[0], &tri->verts[1], &tri->verts[2], (long*)&poly->x0, (long*)&poly->x1,
+                             (long*)&poly->x2, &p, &otz, &flag) > 0) {
             AddPrim(ot + otz, poly);
         }
     }

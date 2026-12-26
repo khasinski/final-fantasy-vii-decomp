@@ -8,9 +8,9 @@ enum {
     SNOW_MODEL_SHADOW = 0xAD,
     SNOW_MODEL_TREE = 0xAE,
     SNOW_MODEL_SIDE_TREE = 0xAF, // with more snow: at both sides of the course, and the second kind of the trees
-    SNOW_MODEL_FIGURE = 0xB2, // three figures of snow: a snowman, a moogle and a chocobo
-    SNOW_MODEL_BALLOON = 0xB8, // four phases of its movement
-    SNOW_MODEL_IGLOO = 0xBC, // and the three pieces it breaks into
+    SNOW_MODEL_FIGURE = 0xB2,    // three figures of snow: a snowman, a moogle and a chocobo
+    SNOW_MODEL_BALLOON = 0xB8,   // four phases of its movement
+    SNOW_MODEL_IGLOO = 0xBC,     // and the three pieces it breaks into
     // The racers are moogles. Most of them are drawn with two models. For a runner the second one is the legs, which
     // move.
     SNOW_MODEL_RUNNER = 0xC9,
@@ -28,7 +28,7 @@ enum {
     SNOW_MODEL_AMBUSHER_STAND = 0xDA,
     SNOW_MODEL_AMBUSHER_STAND_2 = 0xDB,
     SNOW_MODEL_TABLE = 0xDC,
-    SNOW_MODEL_CUP = 0xDD, // stands on the table
+    SNOW_MODEL_CUP = 0xDD,  // stands on the table
     SNOW_MODEL_MARK = 0xDE, // the sign of anger in a speech bubble
     SNOW_MODEL_SLEIGHER = 0xDF,
     SNOW_MODEL_SLEIGHER_2 = 0xE0,
@@ -55,7 +55,7 @@ enum {
     SNOW_MODEL_ICICLE = 0xF6,
     SNOW_MODEL_BANNER_POLES = 0xF7,
     SNOW_MODEL_KEEP_OUT_POLES = 0xF8,
-    SNOW_MODEL_THIRD_GHOST = 0x118, // a cactuar, "? ? ?" in the menu
+    SNOW_MODEL_THIRD_GHOST = 0x118,  // a cactuar, "? ? ?" in the menu
     SNOW_MODEL_THIRD_GHOST_2 = 0x119 // three phases
 };
 #else
@@ -66,7 +66,7 @@ enum {
     SNOW_MODEL_BRANCH = 0xED,
     SNOW_MODEL_LOG = 0xEF,
     SNOW_MODEL_BALLOON = 0xF0, // four phases of its movement
-    SNOW_MODEL_IGLOO = 0xF4, // and the three pieces it breaks into
+    SNOW_MODEL_IGLOO = 0xF4,   // and the three pieces it breaks into
     // Three groups of crystals, each with the part that flies on and the one that both sides of the split group use.
     SNOW_MODEL_CRYSTAL_1 = 0xF8,
     SNOW_MODEL_CRYSTAL_2 = 0xFB,
@@ -77,7 +77,7 @@ enum {
     // The walkers are moogles, a head and the rest of the body with the legs.
     SNOW_MODEL_WALKER = 0x104,
     SNOW_MODEL_WALKER_EYES_OPEN = 0x105, // after a hit, or after a look at another one who was hit
-    SNOW_MODEL_LEGS_STAND = 0x106, // and four more phases of a walk
+    SNOW_MODEL_LEGS_STAND = 0x106,       // and four more phases of a walk
     SNOW_MODEL_LEGS_JUMP = 0x10B,
     SNOW_MODEL_STALACTITE = 0x10C,
     SNOW_MODEL_STALACTITE_LARGE = 0x10D,

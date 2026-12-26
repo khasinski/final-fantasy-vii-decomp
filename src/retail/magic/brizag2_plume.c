@@ -16,8 +16,7 @@ void MagicDrawPlume(void) {
     s32 speed;
 
     *PLUME_DIRECTION = effect->direction;
-    MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicPlumeWay, PLUME_DIRECTION, PLUME_AXIS), PLUME_MATRIX,
-                         PLUME_AXIS);
+    MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicPlumeWay, PLUME_DIRECTION, PLUME_AXIS), PLUME_MATRIX, PLUME_AXIS);
     PLUME_MATRIX->t[0] = effect->pos.vx;
     PLUME_MATRIX->t[1] = effect->pos.vy;
     PLUME_MATRIX->t[2] = effect->pos.vz;

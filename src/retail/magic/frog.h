@@ -12,10 +12,10 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of the path: the target's place; of a beam and its smoke, vy: the heading, not read
-    s16 height; // of a beam: its scale lengthwise; of the path: how far around the target the hits spread
+    s16 height;       // of a beam: its scale lengthwise; of the path: how far around the target the hits spread
     s16 pad16;
     s16 distance; // of a beam: its length
-    s16 kind; // of a beam: bit 0 the inner model, bit 1 the side; of the smoke: which animation plays
+    s16 kind;     // of a beam: bit 0 the inner model, bit 1 the side; of the smoke: which animation plays
     s16 target;
     s16 pad1E;
 } MagicFrogEffect;

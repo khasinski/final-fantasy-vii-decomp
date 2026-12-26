@@ -171,8 +171,7 @@ void CondorEndMeleeDuel(s32 index, s32 other) {
 
     if (g_CondorLeaveAfterDuel == 0) {
         g_CondorCurUnit = g_CondorFocusUnit;
-        if (g_CondorUnits[g_CondorFocusUnit].flags != 0 &&
-            g_CondorUnits[g_CondorFocusUnit].deadTimer == 0) {
+        if (g_CondorUnits[g_CondorFocusUnit].flags != 0 && g_CondorUnits[g_CondorFocusUnit].deadTimer == 0) {
             g_CondorCursorMoved = 0;
             if (CondorCanFight(&g_CondorUnits[g_CondorFocusUnit]) != 0) {
                 CondorOpenCommands();

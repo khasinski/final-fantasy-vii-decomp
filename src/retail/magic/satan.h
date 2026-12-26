@@ -27,7 +27,7 @@ typedef struct {
     s32 secondMaxTurn;
 } SatanPath;
 
-#define SPIRIT_ARRIVED 0x80000000   // within nearDistance of the target
+#define SPIRIT_ARRIVED 0x80000000 // within nearDistance of the target
 // The arrival has been dealt with: SPIRIT_ARRIVED is not set again before the spirit has been further away.
 #define SPIRIT_ARRIVAL_SEEN 0x40000000
 #define SPIRIT_FREE_ROLL 0x10000000 // never set
@@ -77,13 +77,13 @@ extern SVECTOR g_MagicSkullVerts[SKULL_VERTICES];
 extern s32 g_MagicTargetMask;
 extern s32 g_MagicCasterIndex;
 // Flags of the scene, for g_MagicFlags. The camera and the functions that wait see them too.
-#define SCENE_LEAVE 0x2             // the camera has come to its end; only the unused one sets it
-#define SCENE_FIRST_PART 0x40       // the first part is over, the battle may start the second
-#define SCENE_SECOND_PART 0x80      // everything is over, the camera script stops too
-#define SCENE_ENDING 0x10000000     // the ground has broken up
-#define SCENE_ON_CASTER 0x20000000  // the caster is the only target: no spirits, the ground breaks up at once
-#define SCENE_WAITING 0x40000000    // between the two parts: the ground and the scene stand still
-#define SCENE_DONE 0x80000000       // no more pages to flip
+#define SCENE_LEAVE 0x2            // the camera has come to its end; only the unused one sets it
+#define SCENE_FIRST_PART 0x40      // the first part is over, the battle may start the second
+#define SCENE_SECOND_PART 0x80     // everything is over, the camera script stops too
+#define SCENE_ENDING 0x10000000    // the ground has broken up
+#define SCENE_ON_CASTER 0x20000000 // the caster is the only target: no spirits, the ground breaks up at once
+#define SCENE_WAITING 0x40000000   // between the two parts: the ground and the scene stand still
+#define SCENE_DONE 0x80000000      // no more pages to flip
 extern s32 g_MagicFlags;
 extern u8 g_MagicPages[2][0xC000];
 extern u_long g_MagicTimData[];

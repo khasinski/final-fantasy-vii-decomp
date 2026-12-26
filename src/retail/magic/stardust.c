@@ -317,8 +317,10 @@ void MagicUpdateGrains(void) {
         if (g_MagicGrains[i].active) {
             level = 128 - (u8)g_MagicGrains[i].frame * 4;
             g_MagicGrain.color.r = g_MagicGrain.color.g = g_MagicGrain.color.b = level;
-            work->otz = BattleSetBillboardMatrix(&g_MagicGrains[i].pos, g_MagicGrains[i].size,
-                                                 -(g_MagicGrains[i].size >> 3))->t[2] >> 4;
+            work->otz =
+                BattleSetBillboardMatrix(&g_MagicGrains[i].pos, g_MagicGrains[i].size, -(g_MagicGrains[i].size >> 3))
+                    ->t[2] >>
+                4;
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGrain, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
             MagicAddRays(work, &g_MagicGrains[i].pos, g_MagicGrains[i].spin, g_MagicGrain.color.r);
             if (!g_BattlePaused) {
@@ -769,7 +771,7 @@ void MagicUpdateStardust(void) {
     MagicStardustEffect* child;
     BattleEvent* event;
     s32 fade;
-    s32 size; // of the area where the rings appear, then of a ring
+    s32 size;   // of the area where the rings appear, then of a ring
     s32 target; // also a random factor for a ring: the registers show that the original has both in one variable
 
     if (g_BattlePaused) {

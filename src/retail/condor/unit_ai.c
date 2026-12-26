@@ -476,9 +476,7 @@ static inline void CondorMoveSoldier(CondorUnit* unit) {
     }
 }
 
-void CondorUpdateFighterUnit(CondorUnit* unit) {
-    CondorMoveSoldier(unit);
-}
+void CondorUpdateFighterUnit(CondorUnit* unit) { CondorMoveSoldier(unit); }
 
 // Throws something at a target. The result is 1 if it did.
 s16 CondorShootAt(CondorUnit* unit, s32 index) {

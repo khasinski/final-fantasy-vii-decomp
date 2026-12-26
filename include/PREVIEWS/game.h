@@ -132,7 +132,7 @@ typedef enum {
 
 // The battle asked for by the world map: a scene and these flags
 #define WORLD_BATTLE_PREEMPTIVE 0x80000000
-#define WORLD_BATTLE_YUFFIE 0x40000000 // a field comes after it, if it is won
+#define WORLD_BATTLE_YUFFIE 0x40000000     // a field comes after it, if it is won
 #define WORLD_BATTLE_TIMER_FLAG 0x20000000 // the countdown of the world map goes on in it
 
 // g_VSyncRenderMode: what the VSync callback draws while a module loads
@@ -197,7 +197,7 @@ typedef enum {
     LABEL_LEVEL_UP,
     LABEL_FURY,
     LABEL_SADNESS,
-    LABEL_NEW_LIMIT,   // Japanese results screen
+    LABEL_NEW_LIMIT, // Japanese results screen
     LABEL_NEW_MATERIA,
 } Labels;
 
@@ -635,7 +635,7 @@ typedef struct {
     u16 phs_locking_mask;
     u16 phs_visibility_mask;
     u8 pad_10a8[48];
-    u8 battle_speed;     // higher is slower, like the two message speeds
+    u8 battle_speed; // higher is slower, like the two message speeds
     u8 battle_msg_speed;
     u16 config;
     u8 button_config[16];
@@ -867,42 +867,42 @@ typedef struct {
 
 // Kernel weapon record, one per weapon id (g_WeaponTable).
 typedef struct {
-    u8 targetFlags;         // 0x23 = melee, 0x03 = long-range (hits back row)
-    u8 attackEffectId;      // always 0xFF (unused by weapons)
-    u8 damageCalcID;        // 0x11 = physical; 0xA0-0xA8 select a special formula
-                            // (HP/MP/AP/Limit/kills/status/dead-allies), shared by
-                            // formula across weapons
-    u8 unused0;             // always 0xFF (unused)
-    u8 attack;              // attack power
-    u8 statusAttack;        // index of the status this attack inflicts; 0xFF (none)
-                            // on every weapon (cf. ArmorRecord.statusDefense)
-    u8 materiaGrowth;       // 0=None, 1=Normal, 2=Double, 3=Triple
-    u8 criticalPercent;     // bonus critical-hit %
-    u8 attackPercent;       // hit rate
-    u8 weaponModel;         // lo nibble = model index, hi nibble = kind of gun: picks
-                            // the model file of Barret and Vincent
-    u8 alignmentA;          // always 0xFF (alignment padding)
-    u8 soundIdMask;         // bit i adds 0x100 to attackSound[i]
-    u16 cameraMovementId;   // attack camera; always 0xFFFF
-    u16 equipMask;          // equippable-by-character bitmask (see ArmorRecord);
-                            // Cloud weapons add bit9 (Young Cloud) = 0x0201,
-                            // Masamune = 0x0400 (Sephiroth)
-    u16 attackElement;      // 0x0400=Cut,0x0800=Hit,0x1000=Punch,0x2000=Shoot
-    u16 unused1;            // unknown, always 0xFFFF
-    u8 statBonusId[4];      // stat each slot boosts: 0=Str,1=Vit,2=Mag,3=Spr,
-                            // 4=Dex,5=Lck; 0xFF = unused (the Mag column is id 2)
-    u8 statBonusValue[4];   // bonus amount, paired with statBonusId; 0xFF unused
-    u8 materiaSlot[8];      // one byte per slot; same encoding as ArmorRecord
-                            // (5=single/6,7=linked-pair when materiaGrowth!=None;
-                            //  1=single/2,3=linked-pair when materiaGrowth==None)
-    u8 attackSound[3];      // sound-effect ids: [0] normal hit (by weapon class,
-                            // three of them for Barret), [1] critical hit, [2] miss (0x2F on firearms,
-                            // else 0x05)
-    u8 impactEffect;        // impact-effect id (varies per weapon)
-    u16 attackFlags; // always 0xFFFF
-    u16 restrictionMask;    // a set bit forbids: see ItemRestrictionFlags (0xFFF6 if it
-                            // can be sold and thrown, 0xFFFE on gloves and clips: no throwing,
-                            // 0xFFFF on a few: neither)
+    u8 targetFlags;       // 0x23 = melee, 0x03 = long-range (hits back row)
+    u8 attackEffectId;    // always 0xFF (unused by weapons)
+    u8 damageCalcID;      // 0x11 = physical; 0xA0-0xA8 select a special formula
+                          // (HP/MP/AP/Limit/kills/status/dead-allies), shared by
+                          // formula across weapons
+    u8 unused0;           // always 0xFF (unused)
+    u8 attack;            // attack power
+    u8 statusAttack;      // index of the status this attack inflicts; 0xFF (none)
+                          // on every weapon (cf. ArmorRecord.statusDefense)
+    u8 materiaGrowth;     // 0=None, 1=Normal, 2=Double, 3=Triple
+    u8 criticalPercent;   // bonus critical-hit %
+    u8 attackPercent;     // hit rate
+    u8 weaponModel;       // lo nibble = model index, hi nibble = kind of gun: picks
+                          // the model file of Barret and Vincent
+    u8 alignmentA;        // always 0xFF (alignment padding)
+    u8 soundIdMask;       // bit i adds 0x100 to attackSound[i]
+    u16 cameraMovementId; // attack camera; always 0xFFFF
+    u16 equipMask;        // equippable-by-character bitmask (see ArmorRecord);
+                          // Cloud weapons add bit9 (Young Cloud) = 0x0201,
+                          // Masamune = 0x0400 (Sephiroth)
+    u16 attackElement;    // 0x0400=Cut,0x0800=Hit,0x1000=Punch,0x2000=Shoot
+    u16 unused1;          // unknown, always 0xFFFF
+    u8 statBonusId[4];    // stat each slot boosts: 0=Str,1=Vit,2=Mag,3=Spr,
+                          // 4=Dex,5=Lck; 0xFF = unused (the Mag column is id 2)
+    u8 statBonusValue[4]; // bonus amount, paired with statBonusId; 0xFF unused
+    u8 materiaSlot[8];    // one byte per slot; same encoding as ArmorRecord
+                          // (5=single/6,7=linked-pair when materiaGrowth!=None;
+                          //  1=single/2,3=linked-pair when materiaGrowth==None)
+    u8 attackSound[3];    // sound-effect ids: [0] normal hit (by weapon class,
+                          // three of them for Barret), [1] critical hit, [2] miss (0x2F on firearms,
+                          // else 0x05)
+    u8 impactEffect;      // impact-effect id (varies per weapon)
+    u16 attackFlags;      // always 0xFFFF
+    u16 restrictionMask;  // a set bit forbids: see ItemRestrictionFlags (0xFFF6 if it
+                          // can be sold and thrown, 0xFFFE on gloves and clips: no throwing,
+                          // 0xFFFF on a few: neither)
 } WeaponRecord;
 
 // Kernel accessory record, one per accessory id (g_AccessoryTable).
@@ -1047,7 +1047,7 @@ typedef enum {
 // Field names and offsets per the "Active Character Data" table in
 // https://ff7-mods.github.io/ff7-flat-wiki/FF7/Battle/Battle_Mechanics.html
 typedef struct {
-    u8 expRate; // in 1/16, 0 = unchanged
+    u8 expRate;     // in 1/16, 0 = unchanged
     u8 coverChance; // percent
     u8 strength;
     u8 vitality;
@@ -1236,13 +1236,13 @@ typedef struct {
     s16 animSpeed;
     s16 animCurrentFrame;
     s16 animLastFrame;
-    u16 charId; // 0x66 - operand of CHAR, never read
+    u16 charId;    // 0x66 - operand of CHAR, never read
     s16 actionArg; // walking: radius of the target; on a ladder: 1 = the keys are exchanged
     s16 actionState;
     u16 solidRange;
     u16 talkRange;
     u16 moveSpeed; // 256 = 1 unit per frame
-    u16 posI; // triangle of the walkmesh, like MoveEndI
+    u16 posI;      // triangle of the walkmesh, like MoveEndI
     u16 moveEndI;
     u16 Pad76;
     s32 moveEndX;
@@ -1251,7 +1251,7 @@ typedef struct {
 } FieldEntity;
 
 typedef struct {
-    u8 textureFaceId;          // texture face/palette id
+    u8 textureFaceId;   // texture face/palette id
     u8 boneCount;       // number of bones
     u8 partCount;       // number of model parts
     u8 animationCount;  // number of animations
@@ -1469,8 +1469,8 @@ typedef struct {
     u16 cameraScrollNumSteps;
     // Following two variables are set when exiting from field to mini games,
     // world map, or another field map.
-    u16 pcPosI;            // Walk mesh triangle id player is inside of.
-    s16 pcDirection;       // Direction player is facing.
+    u16 pcPosI;        // Walk mesh triangle id player is inside of.
+    s16 pcDirection;   // Direction player is facing.
     s16 eventCmdState; // enum EventCmdState.
     s16 modelCount;
     s16 pcModelId;
@@ -1506,7 +1506,7 @@ typedef struct {
     u8* nextBattleMusic;
     u8* nextFieldMusic;
     // Set by FADE or NFADE to start fades.
-    volatile s16 fadeType; // enum FieldFadeType.
+    volatile s16 fadeType;   // enum FieldFadeType.
     volatile s16 fadeAdjust; // level of the fade; for NFADE the steps done
     volatile s16 fadeSpeed;  // step of the level; for NFADE the number of steps
     s16 fadeRed;
@@ -1674,7 +1674,7 @@ extern u8 g_DebugStepRequest;
 extern u8 g_MovieLock;
 extern u8 g_EntityToLine[MAX_ENTITIES];
 extern BattleParams g_BattleParams;
-extern u16 g_FieldWaitCounter[MAX_ENTITIES]; // Used by WAIT opcode to pause script
+extern u16 g_FieldWaitCounter[MAX_ENTITIES];                          // Used by WAIT opcode to pause script
 extern u16 g_SavedFieldScriptPC[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES]; // Program counters of paused scripts
 extern u8 g_FieldScriptSyncWaitEntity[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES];
 extern u8 g_FieldDebugCurPage;
@@ -1706,22 +1706,22 @@ extern FieldLine g_FieldLines[32];
 extern DRAWENV g_DrawEnvs[2];
 extern DISPENV g_DispEnvs[2];
 extern u8 g_EntityToModel[MAX_ENTITIES]; // entity id -> model id (0xFF: none)
-extern s8 g_FieldDebugMenuCursor; // only written, like g_FieldDebugRowCount
+extern s8 g_FieldDebugMenuCursor;        // only written, like g_FieldDebugRowCount
 extern DRAWENV* g_CurrentDrawEnv;
 extern DISPENV* g_CurrentDispEnv;
 extern s8 g_FieldDebugRowCount;
-extern u8 g_FieldEventReinit;            // reset the windows and debug pages at the next field event update
-extern u8 g_CharacterLock;               // mirror of the UC opcode's control-lock flag
+extern u8 g_FieldEventReinit;                   // reset the windows and debug pages at the next field event update
+extern u8 g_CharacterLock;                      // mirror of the UC opcode's control-lock flag
 extern u8 g_EntitySplitJoinState[MAX_ENTITIES]; // states for SPLIT and JOIN opcodes
-extern s16 g_FieldModelDefaultAnimSpeed[16]; // per-model speed of the default animation (DFANM)
+extern s16 g_FieldModelDefaultAnimSpeed[16];    // per-model speed of the default animation (DFANM)
 extern u8 g_BattleScenePackStarts[0x40];
 extern u16 g_FieldScriptPC[MAX_ENTITIES]; // program counters for active entity scripts
-extern u8 g_FieldModelAnimId[16]; // per-model default animation id (DFANM)
+extern u8 g_FieldModelAnimId[16];         // per-model default animation id (DFANM)
 extern u8 g_WindowToEntity[4];
 extern WindowData g_WindowData[4];
 
 extern u8 g_FieldScriptSyncState[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES]; // sync states of entity scripts per
-                                         // priority level
+                                                                       // priority level
 extern FieldModelLoaderData* g_FieldModelLoaderData;
 extern s16 g_VSyncFlag; // only written
 extern FieldModelLoaderHeader* g_FieldModelLoaderHeader;

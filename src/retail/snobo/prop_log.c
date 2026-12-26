@@ -5,7 +5,7 @@
 void SnowPropLogHit(SnowProp* prop);
 
 SnowPropInit g_SnowLog = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0xA0, 0x40, 0,
-                                    SNOW_HITS(0, 0, SNOW_STATE_CRASH, SNOW_STATE_CRASH), SnowPropLogHit);
+                                   SNOW_HITS(0, 0, SNOW_STATE_CRASH, SNOW_STATE_CRASH), SnowPropLogHit);
 
 void SnowPropLogHit(SnowProp* prop) {
     if (prop->timer) {

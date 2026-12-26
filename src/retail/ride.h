@@ -40,11 +40,7 @@
     (to)->t[1] = (from)->t[1];                                                                                         \
     (to)->t[2] = (from)->t[2]
 
-enum RideRotOrder {
-    RIDE_ROT_YXZ = 0,
-    RIDE_ROT_ZYX = 1,
-    RIDE_ROT_XYZ = 2
-};
+enum RideRotOrder { RIDE_ROT_YXZ = 0, RIDE_ROT_ZYX = 1, RIDE_ROT_XYZ = 2 };
 
 // Bring the node of an object to its place, using enum RideRotOrder.
 #define RIDE_PLACE_OBJECT(obj, order)                                                                                  \
@@ -122,7 +118,7 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ s16 polyCount; // of both kinds; not read
-    /* 0x02 */ s16 unused2; // only cleared
+    /* 0x02 */ s16 unused2;   // only cleared
     /* 0x04 */ s16 triCount;
     /* 0x06 */ s16 texturedTriCount;
     /* 0x08 */ s16 unused8; // only cleared
@@ -182,9 +178,8 @@ extern RideNode g_RideRootNode;
 
 void RideNodesInit(void);
 void RideNodeInit(RideNode* node, s16 index);
-RideNode* RideNodeAlloc(
-    s16 modelId, s32 unused1, s32 unused2, s32 unused3, RideNode* parent, s32 x, s32 y, s32 z, s16 rotX, s16 rotY,
-    s16 rotZ);
+RideNode* RideNodeAlloc(s16 modelId, s32 unused1, s32 unused2, s32 unused3, RideNode* parent, s32 x, s32 y, s32 z,
+                        s16 rotX, s16 rotY, s16 rotZ);
 #ifdef RIDE_HIGHWAY
 void RideNodeSetTransform(RideNode* node, SVECTOR* rot, VECTOR* pos);
 RideNode* RideNodeAllocYXZ(s16 modelId, RideNode* parent, VECTOR* pos, SVECTOR* rot);

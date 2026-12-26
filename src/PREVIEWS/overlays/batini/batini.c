@@ -457,8 +457,7 @@ static void BattleInitPartyFromSavemap(void) {
                     turn->prevMP = unit->curMP;
                     BattleInitCharStats(character, party, unit);
                     turn->statusProtectionMask = character->immuneStatuses;
-                    setup->attackElement =
-                        character->weapon.attackElement | character->physicalAttackElements;
+                    setup->attackElement = character->weapon.attackElement | character->physicalAttackElements;
                     setup->attackStatusMask = character->physicalAttackStatuses;
                     setup->hitChance = character->weapon.attackPercent;
                     setup->targetFlags = character->weapon.targetFlags;

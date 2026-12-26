@@ -59,8 +59,8 @@ void MagicDrawStone(void) {
         CompMatrix(&g_BattleWorldView.m, &world, &view);
         g_MagicShardAngles.vx = frame * 0x100;
         RotMatrixYXZ(&g_MagicShardAngles, &spin);
-        g_MagicPrimBuffer = MagicAddScatteredPrims(&g_MagicStone, (ScatterBucket*)g_CurrentDb->ot, 12, g_MagicPrimBuffer,
-                                                   g_MagicShardOffsets, &view, &spin);
+        g_MagicPrimBuffer = MagicAddScatteredPrims(&g_MagicStone, (ScatterBucket*)g_CurrentDb->ot, 12,
+                                                   g_MagicPrimBuffer, g_MagicShardOffsets, &view, &spin);
     }
     if (!g_BattlePaused) {
         if (effect->frame < FLIGHT_FRAMES) {

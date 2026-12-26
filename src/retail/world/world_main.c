@@ -3,8 +3,8 @@
 #include <libetc.h>
 
 #define FIRST_FRAME (-15) // the scripts and the camera settle before the picture is shown
-#define TILT_ON 0x80 // of the average, which reaches 249 when the input stays 1
-#define TILT_DELAY 15 // frames
+#define TILT_ON 0x80      // of the average, which reaches 249 when the input stays 1
+#define TILT_DELAY 15     // frames
 #define TILT_STEP 5
 #define TILT_MAX 350
 

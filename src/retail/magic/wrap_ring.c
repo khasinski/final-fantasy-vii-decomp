@@ -11,10 +11,10 @@ extern WrapEntry g_MagicWrapFaces[WRAP_FACES];
 void* MagicWrapFaces(WrapWork* work, u8* vertices, WrapFaceList* list) {
     WrapFace* face;
     s32 count;
-    s32 n; // angle of a quad, then quads in a row
+    s32 n;       // angle of a quad, then quads in a row
     s32 x, y, z; // in the last loop, y is the index of the quad
     s32 i;
-    s32 j; // in the last loop, the right edge of the quad
+    s32 j;     // in the last loop, the right edge of the quad
     s32 value; // a word on the move, then the left edge of the quad
     s32 rest;
 

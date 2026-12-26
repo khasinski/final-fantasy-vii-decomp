@@ -10,7 +10,7 @@ typedef struct {
     SVECTOR pos;
     SVECTOR velocity; // of a spark; of the attack: where the target is
     s16 pad14;
-    s16 kind; // of a puff
+    s16 kind;  // of a puff
     s16 scale; // of the core; of the beam: only its length; of the head of the beam: how far the target is
     s16 speed; // only cleared
     s16 target;

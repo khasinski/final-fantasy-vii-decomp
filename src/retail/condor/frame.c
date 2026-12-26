@@ -5,8 +5,7 @@
 // A frame of the battle, and how it ends.
 
 // Runs when a file has been read; there is nothing to do.
-void CondorFileLoaded(void) {
-}
+void CondorFileLoaded(void) {}
 
 // Stops the sounds and the battle for its last banner.
 void CondorStopBattle(void) {
@@ -132,9 +131,7 @@ static inline void CondorTryRing(void) {
 }
 
 // While the player places soldiers they only move on the spot.
-static inline void CondorMoveOnTheSpot(void) {
-    CondorStepAllUnitAnims();
-}
+static inline void CondorMoveOnTheSpot(void) { CondorStepAllUnitAnims(); }
 
 // One side has won when the other one has no units and, for the player, no money for a new one.
 static inline void CondorFindOutcome(void) {

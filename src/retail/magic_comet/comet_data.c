@@ -12,7 +12,7 @@
 extern s32 MODEL(CometCoreModel)[];
 extern s32 MODEL(CometTailModel)[];
 extern s32 MODEL(CraterModel)[]; // g_MagicCraterDomeModel of the code
-extern s32 MODEL(RockModel)[]; // g_MagicRockModel of the code
+extern s32 MODEL(RockModel)[];   // g_MagicRockModel of the code
 
 // g_MagicBurstFrameCount is its number of frames.
 static SPRITE_ANIM(8) s_BurstAnim = {

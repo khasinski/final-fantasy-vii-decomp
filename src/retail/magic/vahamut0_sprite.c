@@ -35,10 +35,10 @@ void* MagicAddProjectedSprite(SpriteRenderDesc* desc, u_long* ot, s32 shift, POL
         g_MagicSpriteWork->corners[1].vx = g_MagicSpriteWork->corners[3].vx = (width + quad->x) << 5;
         g_MagicSpriteWork->corners[0].vy = g_MagicSpriteWork->corners[1].vy = quad->y << 5;
         g_MagicSpriteWork->corners[2].vy = g_MagicSpriteWork->corners[3].vy = (height + quad->y) << 5;
-        otz = RotAverage4(&g_MagicSpriteWork->corners[0], &g_MagicSpriteWork->corners[1],
-                          &g_MagicSpriteWork->corners[2], &g_MagicSpriteWork->corners[3], (long*)&prim->x0,
-                          (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &g_MagicSpriteWork->p,
-                          &g_MagicSpriteWork->flag);
+        otz =
+            RotAverage4(&g_MagicSpriteWork->corners[0], &g_MagicSpriteWork->corners[1], &g_MagicSpriteWork->corners[2],
+                        &g_MagicSpriteWork->corners[3], (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,
+                        (long*)&prim->x3, &g_MagicSpriteWork->p, &g_MagicSpriteWork->flag);
         if (!(g_MagicSpriteWork->flag & GTE_CLIP_FLAGS)) {
             prim->tag = PRIM_LENGTH(9);
             PRIM_WORD(prim->r0) = PRIM_WORD(desc->color);

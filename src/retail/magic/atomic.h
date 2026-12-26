@@ -10,7 +10,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;      // of the attack: where the caster is; nothing reads it
     SVECTOR velocity; // of the attack: where the target is; of a bolt or orb: its rotation; of the ball: its speed
-    s16 angle; // of an orb: on its circle
+    s16 angle;        // of an orb: on its circle
     s16 kind;
     s16 scale; // of the bolt: its length; of an orb: its size
     s16 pad1A;

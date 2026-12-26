@@ -201,8 +201,7 @@ void WorldSpritesDraw(void) {
                 SetRotMatrix(&facing);
             }
             WorldSpriteDraw(&sprite->prims[WorldGetCurrRenderBufferId()], &g_WorldSpriteFrames[sprite->frame],
-                            &position,
-                            sprite->flat);
+                            &position, sprite->flat);
         }
     }
 }

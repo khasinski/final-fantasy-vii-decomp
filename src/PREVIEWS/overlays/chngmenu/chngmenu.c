@@ -12,10 +12,8 @@ MenuTable g_ChngMenuTables[3];
 void CHNGMENU_Init(void) {
     s32 unused[2]; // unused, but the original has room for it on the stack
 
-    SysMenuSetCursorMovement(&g_ChngMenuTables[0], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, WRAP_NONE, WRAP_SAME,
-                             SCROLL_NONE);
-    SysMenuSetCursorMovement(&g_ChngMenuTables[1], 0, 0, 1, 3, 0, 0, 1, 9, 0, 0, WRAP_NONE, WRAP_NONE,
-                             SCROLL_NONE);
+    SysMenuSetCursorMovement(&g_ChngMenuTables[0], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, WRAP_NONE, WRAP_SAME, SCROLL_NONE);
+    SysMenuSetCursorMovement(&g_ChngMenuTables[1], 0, 0, 1, 3, 0, 0, 1, 9, 0, 0, WRAP_NONE, WRAP_NONE, SCROLL_NONE);
     g_ChngMenuState = 0;
 }
 

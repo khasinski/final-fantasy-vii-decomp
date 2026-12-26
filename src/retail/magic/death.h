@@ -10,7 +10,7 @@
 // The two ends of the scythe's blade in one frame.
 typedef struct {
     SVECTOR grip;
-    SVECTOR tip; // pad: in use
+    SVECTOR tip;      // pad: in use
     VECTOR direction; // from the reaper, only set for the sweep
 } MagicDeathBlade;
 

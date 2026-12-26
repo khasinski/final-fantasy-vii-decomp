@@ -13,9 +13,7 @@ void SnowPlaySfx(s32 channel, s32 sound, s32 volume) {
     AkaoExec();
 }
 
-void SnowInitSound(void) {
-    SnowPlayMusic();
-}
+void SnowInitSound(void) { SnowPlayMusic(); }
 
 #ifdef SNOW_SECOND_COURSE
 void SnowStartFadeOut(void) {
@@ -29,7 +27,5 @@ void SnowStartFadeOut(void) {
     AkaoExec();
 }
 
-void SnowStartAmbience(void) {
-    SnowPlayAmbience();
-}
+void SnowStartAmbience(void) { SnowPlayAmbience(); }
 #endif

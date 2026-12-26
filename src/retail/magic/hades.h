@@ -194,7 +194,7 @@ typedef struct {
     s16 scaleStep;
     s16 color;
     s16 colorFrames; // from one colour to the next
-    s16 unused1C; // set, but nothing reads it
+    s16 unused1C;    // set, but nothing reads it
     s16 pad1E;
 } HadesHitEffect;
 
@@ -340,7 +340,7 @@ extern HadesRingBuf g_MagicRingBufs[HADES_RIBBON_COUNT];
 extern SVECTOR g_MagicRingPoints[HADES_RIBBON_COUNT][HADES_RIBBON_POINTS];
 extern s32 g_MagicTargets;
 extern s32 g_MagicRibbonCount;
-extern MATRIX g_MagicDiscMat; // of the top of the disc, where the fires stand
+extern MATRIX g_MagicDiscMat;   // of the top of the disc, where the fires stand
 extern SVECTOR g_MagicStageRot; // vy: 0x800 unless the targets have a smaller z than the caster
 extern MATRIX g_MagicStageMat;
 extern MATRIX g_MagicWorldMat;

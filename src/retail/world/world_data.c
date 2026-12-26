@@ -142,7 +142,7 @@ void WorldLoadTxzDataAndInit(s32 fileIndex) {
     if (g_WorldPreloadedTextures) {
         WorldLzsDecompress((u32*)g_WorldPreloadedTextures, (u8*)WORLD_TEXTURES);
         WorldLoadTxzFile(g_WorldRestFiles[index * 2 + FILE_SECTOR], g_WorldRestFiles[index * 2 + FILE_SIZE],
-                      (u_long*)WORLD_REST_DATA, 1);
+                         (u_long*)WORLD_REST_DATA, 1);
         while (g_VSyncRenderMode) {
         }
         for (source = (u32*)WORLD_TEXTURES; *source; source += *source >> 2) {
@@ -158,7 +158,7 @@ void WorldLoadTxzDataAndInit(s32 fileIndex) {
         }
     } else {
         WorldLoadTxzFile(g_WorldDataFiles[index * 2 + FILE_SECTOR], g_WorldDataFiles[index * 2 + FILE_SIZE],
-                      (u_long*)WORLD_DATA, 1);
+                         (u_long*)WORLD_DATA, 1);
         while (g_VSyncRenderMode) {
         }
         file = (WorldDataHeader*)(WORLD_DATA + 4);

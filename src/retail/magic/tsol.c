@@ -94,13 +94,11 @@ void MagicUpdateSoldiers(void) {
         g_MagicMatrix.t[2] = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz;
     }
     if (effect->frame == 28 || effect->frame == 33 || effect->frame == 38) {
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(EFFECT_MODEL_SLOT)),
-                          0xCC);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(EFFECT_MODEL_SLOT)), 0xCC);
     }
     if (effect->frame == SHOT_FRAME) {
         BattleEffectRegister(MagicDrawSparks);
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(EFFECT_MODEL_SLOT)),
-                          0x1C6);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(EFFECT_MODEL_SLOT)), 0x1C6);
     }
     if (effect->frame == 70) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);

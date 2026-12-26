@@ -25,7 +25,7 @@ typedef struct {
 #define SWORD_PULSE_FRAMES 5
 
 #define RUN_SWING_FRAME (RUN_LENGTH - STROKE_LENGTH) // he strikes in the last part of the run
-#define LEAVE_JUMP_FRAME 8 // he takes off and fades
+#define LEAVE_JUMP_FRAME 8                           // he takes off and fades
 
 extern CVECTOR g_MagicEdgeColor;
 extern SVECTOR g_MagicSwordEnds[2];

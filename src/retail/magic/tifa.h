@@ -53,7 +53,7 @@ typedef struct {
     u_long* ot;
     s32 otShift;
     void* prim;
-    s32 flags; // DRAW_*
+    s32 flags;      // DRAW_*
     s32 tpageFlags; // the texture page of the faces in the upper half
     s32 opz;
     s32 pad20;
@@ -115,7 +115,7 @@ typedef struct {
 extern s32 g_MagicTargetMask;
 extern SVECTOR g_MagicCasterPos;
 extern SVECTOR g_MagicTifaChargePos; // the charging fist, or where Tifa holds the target
-extern SVECTOR g_MagicTargetHome; // where the target stood before the attack moves it
+extern SVECTOR g_MagicTargetHome;    // where the target stood before the attack moves it
 extern SVECTOR g_MagicTargetHead;
 extern SVECTOR g_MagicTargetFeet;
 extern u8* g_MagicPrimBase; // g_MagicTexture: the pages of primitives begin PRIM_PAGES behind it
@@ -124,7 +124,7 @@ extern MagicTrail g_MagicTrails[TRAIL_COUNT];
 extern SVECTOR g_MagicTrailPoints[TRAIL_COUNT][TRAIL_CAPACITY];
 extern s32 g_MagicNextTrail;
 extern TifaSpark* g_MagicSparks; // behind the room for TIFA_FILE
-extern SVECTOR g_MagicBurstPos; // where the rays of a hit start; the middle of the drops and flashes of Dolphin Blow
+extern SVECTOR g_MagicBurstPos;  // where the rays of a hit start; the middle of the drops and flashes of Dolphin Blow
 extern SVECTOR g_MagicCircleVerts[];
 extern SVECTOR g_MagicOuterRing[];
 extern SVECTOR g_MagicInnerRing[];

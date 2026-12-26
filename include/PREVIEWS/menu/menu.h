@@ -84,7 +84,7 @@ typedef enum {
 #define MASTER_BAHAMUT_MATERIA MATERIA_BAHAMUT, MATERIA_NEO_BAHAMUT // those that turn into Bahamut ZERO
 
 extern s32 g_MateriaMenuOpen; // 1 while the materia menu is open; never read
-extern s32 g_MenuPartySlot; // party slot the next menu opens with
+extern s32 g_MenuPartySlot;   // party slot the next menu opens with
 extern s32 g_PartyLimitsPending;
 extern s16 g_MateriaMenuUnlocked;
 extern u8 g_MateriaInfoMode;

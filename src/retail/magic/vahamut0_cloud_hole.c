@@ -77,15 +77,13 @@ void MagicDrawCloudHole(void) {
     ScaleMatrix(&g_MagicHoleMatA, g_MagicHoleScale);
     SetRotMatrix(&g_MagicHoleMatA);
     SetTransMatrix(&g_MagicHoleMatA);
-    g_BattlePrim =
-        MagicAddMorphedPrims(&g_MagicHoleModelA, OT_BACK, 0, g_BattlePrim, g_MagicHoleDeltasA, weight);
+    g_BattlePrim = MagicAddMorphedPrims(&g_MagicHoleModelA, OT_BACK, 0, g_BattlePrim, g_MagicHoleDeltasA, weight);
     g_MagicHoleScale->vx = g_MagicHoleScale->vy = g_MagicHoleScale->vz = scale;
     RotMatrixYXZ(&g_MagicHoleRotB, &g_MagicHoleMatB);
     ScaleMatrix(&g_MagicHoleMatB, g_MagicHoleScale);
     SetRotMatrix(&g_MagicHoleMatB);
     SetTransMatrix(&g_MagicHoleMatB);
-    g_BattlePrim =
-        MagicAddMorphedPrims(&g_MagicHoleModelB, OT_BACK, 0, g_BattlePrim, g_MagicHoleDeltasB, weight);
+    g_BattlePrim = MagicAddMorphedPrims(&g_MagicHoleModelB, OT_BACK, 0, g_BattlePrim, g_MagicHoleDeltasB, weight);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -110,8 +108,7 @@ void MagicDrawGleam(void) {
     frame -= 10;
     if (frame < 5) {
         frame = (frame << 12) / 5;
-        g_MagicGleamWork->scale.vx = g_MagicGleamWork->scale.vy = g_MagicGleamWork->scale.vz =
-            (frame * 0x400) >> 12;
+        g_MagicGleamWork->scale.vx = g_MagicGleamWork->scale.vy = g_MagicGleamWork->scale.vz = (frame * 0x400) >> 12;
     } else {
         frame -= 5;
         if (frame < 5) {

@@ -35,8 +35,8 @@ typedef struct {
     VECTOR direction;
 } MagicRibbonWork;
 
-extern VECTOR g_MagicBackward; // a model that is not turned faces the other way
-extern MagicRibbonEdge g_MagicRibbonShape[TRAIL_LENGTH]; // the first is not read
+extern VECTOR g_MagicBackward;                                      // a model that is not turned faces the other way
+extern MagicRibbonEdge g_MagicRibbonShape[TRAIL_LENGTH];            // the first is not read
 extern MagicRibbonEdge g_MagicShortRibbonShape[SHORT_TRAIL_LENGTH]; // the same
 
 void MagicProjectEdge(MagicRibbonWork* work, SVECTOR* left, SVECTOR* right);

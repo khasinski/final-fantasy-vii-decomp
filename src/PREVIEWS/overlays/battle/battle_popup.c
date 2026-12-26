@@ -86,8 +86,7 @@ static void BattleDrawUnitCursor(s32 actorArg) {
 
     g_BattleModels[actor].bones[CURSOR_BONE].trans.vy = g_BattleActorStates[actor].height;
     g_BattleModels[actor].bones[CURSOR_BONE].rot.vy += 128;
-    RotMatrixYXZ(&g_BattleModels[actor].bones[CURSOR_BONE].rot,
-                 &g_BattleModels[actor].bones[CURSOR_BONE].m);
+    RotMatrixYXZ(&g_BattleModels[actor].bones[CURSOR_BONE].rot, &g_BattleModels[actor].bones[CURSOR_BONE].m);
     BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleModels[actor].bones[CURSOR_BONE]);
     CAMERA_MODEL->model = g_BattleCursorModel;
     CAMERA_MODEL->flags = MODEL_DEPTH_CUE | MODEL_NO_DEPTH_CUE;
@@ -300,8 +299,8 @@ static void BattleAddStatusDigitsToRender(s32 actorArg, u8 value) {
     g_BattleStatusDigitsPos->vz = g_BattleModels[actor].bones[0].trans.vz;
     if (value != 0xFF) {
         BattleGet4DigitsFromValue(value, g_BattleStatusDigits);
-        g_BattlePrim = BattleCreateStatusDigitsPackets(g_CurrentDb->ot, g_BattleStatusDigitsPos, g_BattleStatusDigits[2],
-                                                       g_BattleStatusDigits[3]);
+        g_BattlePrim = BattleCreateStatusDigitsPackets(g_CurrentDb->ot, g_BattleStatusDigitsPos,
+                                                       g_BattleStatusDigits[2], g_BattleStatusDigits[3]);
     }
 }
 
@@ -878,8 +877,8 @@ static void BattleOpeningBandsStep(s16 slot) {
         BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.upperY, BATTLE_SCREEN_WIDTH, 47, g_BattleBandSolid);
     g_BattlePrim = BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.upperY + 47, BATTLE_SCREEN_WIDTH, 32,
                                          g_BattleBandFadeOut);
-    g_BattlePrim = BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.lowerY, BATTLE_SCREEN_WIDTH, 32,
-                                         g_BattleBandFadeIn);
+    g_BattlePrim =
+        BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.lowerY, BATTLE_SCREEN_WIDTH, 32, g_BattleBandFadeIn);
     g_BattlePrim = BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.lowerY + 32, BATTLE_SCREEN_WIDTH, 47,
                                          g_BattleBandSolid);
     g_BattleDetachedSlots[slot].bands.lowerY += 4;

@@ -147,8 +147,7 @@ void MagicAimStones(void) {
         work->edges[1].vy = c->vy - b->vy;
         work->edges[1].vz = c->vz - b->vz;
         OuterProduct0(&work->edges[0], &work->edges[1], &work->normal);
-        while (TOO_LONG_TO_NORMALIZE(work->normal.vx) ||
-               TOO_LONG_TO_NORMALIZE(work->normal.vy) ||
+        while (TOO_LONG_TO_NORMALIZE(work->normal.vx) || TOO_LONG_TO_NORMALIZE(work->normal.vy) ||
                TOO_LONG_TO_NORMALIZE(work->normal.vz)) {
             work->normal.vx >>= 1;
             work->normal.vy >>= 1;

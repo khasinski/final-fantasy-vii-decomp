@@ -16,10 +16,10 @@ void* MagicWrapFaces(WrapWork* work, u8* vertices, WrapFaceList* list) {
     s32 count;
     s32 upper;
     s32 lower;
-    s32 n; // angle of a quad, then quads in a row
+    s32 n;       // angle of a quad, then quads in a row
     s32 x, y, z; // in the last loop, x and y are the indices of the quads
     s32 i;
-    s32 j; // in the last loop, the right edge of the quad
+    s32 j;     // in the last loop, the right edge of the quad
     s32 value; // a word on the move, then the left edge of a quad
     s32 rest;
 

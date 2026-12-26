@@ -23,7 +23,7 @@ typedef struct {
 
 extern MagicSparkleEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicDirection; // the rotation of the next sparkle
-extern s32 g_MagicSparkleCount; // in a ring
+extern s32 g_MagicSparkleCount;  // in a ring
 extern s32 g_MagicTargetCount;
 
 void MagicDrawSparkle(void);

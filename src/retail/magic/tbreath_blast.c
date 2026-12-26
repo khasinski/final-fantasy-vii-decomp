@@ -87,8 +87,8 @@ void MagicDrawBlast(void) {
 
 // Bursts with lightning at random places, then the ball and the blast together.
 void MagicUpdateAttack(void) {
-    MATRIX rotation; // unused, like the two below: for children that fly off in all directions
-    SVECTOR angles; // the original reserves this space
+    MATRIX rotation;  // unused, like the two below: for children that fly off in all directions
+    SVECTOR angles;   // the original reserves this space
     SVECTOR velocity; // the original reserves this space
     MagicBreathEffect* effect = CURRENT_EFFECT;
     MagicBreathEffect* child;

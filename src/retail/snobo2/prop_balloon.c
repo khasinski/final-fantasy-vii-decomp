@@ -5,8 +5,7 @@
 void SnowPropBalloonCollect(SnowProp* prop);
 
 SnowPropInit g_SnowBalloonInit =
-    SNOW_PROP(SNOW_MODEL_BALLOON, 0, 0, SNOW_DRAW_FT3, 0x88, 0xC0, 0,
-              SNOW_HITS_TOUCH_ONLY, SnowPropBalloonCollect);
+    SNOW_PROP(SNOW_MODEL_BALLOON, 0, 0, SNOW_DRAW_FT3, 0x88, 0xC0, 0, SNOW_HITS_TOUCH_ONLY, SnowPropBalloonCollect);
 
 // A time trial has only the balloons that speed the rider up.
 void SnowSpawnBalloon(s16 section, SnowKindSpot* spot) {

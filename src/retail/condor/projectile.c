@@ -141,9 +141,7 @@ s16 CondorUpdateProjectiles(void) {
 }
 
 // Sets the step to a vector with this angle and length.
-void CondorAngleToVectorScaled(s32 angle, s16 length) {
-    CondorTurnStep(angle, length);
-}
+void CondorAngleToVectorScaled(s32 angle, s16 length) { CondorTurnStep(angle, length); }
 
 static inline void CondorPlayAt(s32 command, s32 sound, u16 x) {
     g_AkaoCmd.opcode = command;

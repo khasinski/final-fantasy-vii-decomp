@@ -53,15 +53,15 @@ enum {
     MODEL_SUBMARINE = 13,
     MODEL_CHOCOBO = 19,
     MODEL_FLAG = 21,
-    MODEL_NEVER_SINKS = 25,    // stands on the ground of a forest, others are lower there
-    MODEL_RUBY_WEAPON = 29,    // not in the first release
-    MODEL_EMERALD_WEAPON,      // under water, not in the first release
-    MODEL_FIRST_CHOCOBO = 41,  // two more, each with a place of its own on the track
+    MODEL_NEVER_SINKS = 25,   // stands on the ground of a forest, others are lower there
+    MODEL_RUBY_WEAPON = 29,   // not in the first release
+    MODEL_EMERALD_WEAPON,     // under water, not in the first release
+    MODEL_FIRST_CHOCOBO = 41, // two more, each with a place of its own on the track
     MODEL_SECOND_CHOCOBO
 };
 #define NUM_MODELS 64
 #define NUM_COLLIDING_MODELS 26
-#define MODEL_ZOLOM 100  // not an actor
+#define MODEL_ZOLOM 100 // not an actor
 #define CHARACTER_MASK (1 << MODEL_CLOUD | 1 << MODEL_TIFA | 1 << MODEL_CID)
 #define MODEL_SUBMARINE_MASK (1 << MODEL_SUBMARINE)
 #define NUM_SNOW_FLAGS 3
@@ -123,16 +123,16 @@ typedef struct WorldActor {
     /* 0x0C */ VECTOR pos;
     /* 0x1C */ VECTOR previous;          // pos of the last frame
     /* 0x2C */ WorldScriptCall calls[4]; // scripts that wait for the running one
-    /* 0x3C */ s16 angle; // follows the direction smoothly
-    /* 0x3E */ u16 turn;  // added to the angle: the way around an obstacle, also smooth
-    /* 0x40 */ s16 direction; // where it looks
-    /* 0x42 */ s16 ground;    // height of the ground below
-    /* 0x44 */ s16 offsetY;   // only for the drawing
-    /* 0x46 */ s16 script;    // the next word of the code, 0 when none runs
-    /* 0x48 */ s16 drawnGround; // lower near the horizon
-    /* 0x4A */ s16 walkmesh;    // ground and flags of the triangle below
-    /* 0x4C */ s16 walkDirection; // of the steps in the scripts, which can also go backwards
-    /* 0x4E */ s16 unused4E; // only written
+    /* 0x3C */ s16 angle;                // follows the direction smoothly
+    /* 0x3E */ u16 turn;                 // added to the angle: the way around an obstacle, also smooth
+    /* 0x40 */ s16 direction;            // where it looks
+    /* 0x42 */ s16 ground;               // height of the ground below
+    /* 0x44 */ s16 offsetY;              // only for the drawing
+    /* 0x46 */ s16 script;               // the next word of the code, 0 when none runs
+    /* 0x48 */ s16 drawnGround;          // lower near the horizon
+    /* 0x4A */ s16 walkmesh;             // ground and flags of the triangle below
+    /* 0x4C */ s16 walkDirection;        // of the steps in the scripts, which can also go backwards
+    /* 0x4E */ s16 unused4E;             // only written
     /* 0x50 */ u8 model;
     /* 0x51 */ u8 flags;
     /* 0x52 */ u8 calledModel; // its script was started by this one
@@ -140,14 +140,14 @@ typedef struct WorldActor {
     /* 0x54 */ u8 callDepth;
     /* 0x55 */ u8 walkSpeed; // 16 times as fast with ACTOR_FAST
     /* 0x56 */ u8 waitFrames;
-    /* 0x57 */ u8 priority; // of the running script, 0 for FUNCTION_START to FUNCTION_MAIN and when there is none
+    /* 0x57 */ u8 priority;      // of the running script, 0 for FUNCTION_START to FUNCTION_MAIN and when there is none
     /* 0x58 */ u8 frameDuration; // of the animation, in sixteenths of a step; below 16 it stops
     /* 0x59 */ u8 frameTime;     // steps since the last frame
     /* 0x5A */ u8 unused5A[2];
-    /* 0x5C */ s8 sinkSpeed; // of offsetY
-    /* 0x5D */ s8 animation; // 0 follows the movement, below 0 the first one
-    /* 0x5E */ s8 kawaiType; // KawaiType
-    /* 0x5F */ s8 riseSpeed; // of pos.vy, falls when it is negative
+    /* 0x5C */ s8 sinkSpeed;                                        // of offsetY
+    /* 0x5D */ s8 animation;                                        // 0 follows the movement, below 0 the first one
+    /* 0x5E */ s8 kawaiType;                                        // KawaiType
+    /* 0x5F */ s8 riseSpeed;                                        // of pos.vy, falls when it is negative
     /* 0x60 */ WorldStoredTriangle triangles[NUM_STORED_TRIANGLES]; // the last ones it stood on
     /* 0x90 */ POLY_FT4 shadow[2];
 } WorldActor; // size: 0xE0
@@ -182,7 +182,7 @@ enum {
     TERRAIN_RIVERSIDE, // between the ford and the dry ground
     TERRAIN_BRIDGE = 13,
     TERRAIN_ROPE_BRIDGE = 14, // swings
-    TERRAIN_INLET = 18, // where the submarine is boarded and left
+    TERRAIN_INLET = 18,       // where the submarine is boarded and left
     TERRAIN_QUICKSAND = 24,
     TERRAIN_JUNGLE = 25,
     TERRAIN_CRATER = 27, // the Highwind flies in, nobody can get off
@@ -212,7 +212,7 @@ extern WorldActor* g_WorldActors;     // the first of the list
 typedef struct {
     // Bit fields give other code
     s32 xModelDir; // x in the low 19 bits, then 5 bits of the model and 8 of the direction
-    s32 yz; // z in the low 18 bits, then y
+    s32 yz;        // z in the low 18 bits, then y
 } WorldSavedActor;
 
 enum { LOADS_MAP, LOADS_MODEL = 2, LOADS_PARTY }; // kinds of loading; a higher one stops the lower
@@ -388,7 +388,7 @@ extern s32 g_WorldCanRise;
 extern s32 g_WorldControlMode;
 extern s32 g_WorldFlightCeiling;
 extern s32 g_WorldCameraTargetHeight; // height of what the camera looks at, follows the player
-extern s32 g_WorldInputDelay; // always 0
+extern s32 g_WorldInputDelay;         // always 0
 extern s32 g_WorldInputOn;
 extern s32 g_WorldPlayerDirection;
 extern s32 g_WorldPreloadedTextures;
@@ -473,7 +473,7 @@ typedef struct {
 
 typedef struct {
     WorldScriptFunction functions[256]; // sorted by the id
-    u16 code[0x3600]; // 0x3A00 in the first release
+    u16 code[0x3600];                   // 0x3A00 in the first release
 } WorldScripts;
 
 // Shared by several files

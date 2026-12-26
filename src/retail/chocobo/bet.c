@@ -710,8 +710,7 @@ static inline void ChocoboTurnTickets(void) {
 
     for (j = 0; j < CHOCOBO_BET_ROWS; j++) {
         for (i = 0; i < CHOCOBO_BET_COLUMNS; i++) {
-            g_ChocoboTickets[i][j].request =
-                g_ChocoboTickets[i][j].back ? TICKET_REQUEST_SELECT : TICKET_REQUEST_CLEAR;
+            g_ChocoboTickets[i][j].request = g_ChocoboTickets[i][j].back ? TICKET_REQUEST_SELECT : TICKET_REQUEST_CLEAR;
         }
     }
 }
@@ -850,8 +849,7 @@ void ChocoboBetResult(void) {
         g_ChocoboBetBlink += 2;
         g_ChocoboButtons = InputReadPadsRaw();
         if (g_ChocoboButtons != g_ChocoboPreviousButtons &&
-            (g_ChocoboButtons & (PAD_START | PAD_TRIANGLE | PAD_CIRCLE | PAD_CROSS | PAD_SQUARE)) &&
-            timer >= 160) {
+            (g_ChocoboButtons & (PAD_START | PAD_TRIANGLE | PAD_CIRCLE | PAD_CROSS | PAD_SQUARE)) && timer >= 160) {
             g_ChocoboFadeSpeed = CHOCOBO_FADE_STEP;
         }
         if (g_ChocoboFadeAlpha >= CHOCOBO_FADE_BLACK && g_ChocoboFadeSpeed > 0) {

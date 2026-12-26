@@ -76,13 +76,11 @@ void MagicDrawGlow(void) {
     s32 frame;
     s16 scale;
 
-    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].bones[HAND_BONE1].m,
-                                &matrix);
+    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].bones[HAND_BONE1].m, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     RotTrans(&g_MagicHandOffset, &hand1, &flag);
-    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].bones[HAND_BONE2].m,
-                                &matrix);
+    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].bones[HAND_BONE2].m, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     RotTrans(&g_MagicHandOffset, &hand2, &flag);
@@ -293,8 +291,7 @@ void MagicUpdateHeal(void) {
     if (!g_BattlePaused) {
         frame = effect->frame;
         if (frame == 0) {
-            BattleAkaoCommand(
-                AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(g_MagicCaster)), 0x22);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(g_MagicCaster)), 0x22);
         }
         if (frame == RIBBON_START) {
             BattleEffectRegister(MagicDrawGlow);

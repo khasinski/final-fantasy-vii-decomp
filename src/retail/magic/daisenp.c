@@ -6,20 +6,20 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    s16 angle; // of a puff: its place on the circle; of the wind: the phase of its swaying
-    s16 spin; // what the angle changes by in a frame
-    s16 size; // of the wind: half the range the dust comes from
+    s16 angle;  // of a puff: its place on the circle; of the wind: the phase of its swaying
+    s16 spin;   // what the angle changes by in a frame
+    s16 size;   // of the wind: half the range the dust comes from
     s16 radius; // of a puff: from the wind; of the wind: the range the dust comes from
-    s16 rise; // of a puff: its speed up; of the wind: the size of the dust and the puffs
+    s16 rise;   // of a puff: its speed up; of the wind: the size of the dust and the puffs
     s16 growth; // of the radius
-    s16 first; // of the dust: the first one it draws; of the wind: an eighth of how far it sways
+    s16 first;  // of the dust: the first one it draws; of the wind: an eighth of how far it sways
     s16 pad1A[3];
 } MagicWindEffect;
 
 #define DUST_COUNT 311
 #define DUST_PER_FRAME 4
 #define PUFF_LAST_FRAME 11 // of a puff and of the dust
-#define WIND_FRAMES 60 // the impact comes a little earlier
+#define WIND_FRAMES 60     // the impact comes a little earlier
 #define IMPACT_FRAME 55
 #define DARK_LEVEL 0x800
 #define DARK_FRAMES 8 // until the stage is dark

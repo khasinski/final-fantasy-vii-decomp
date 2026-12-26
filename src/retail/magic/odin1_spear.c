@@ -150,11 +150,11 @@ void MagicDrawSpear(void) {
         SetRotMatrix(&g_MagicView);
         SetTransMatrix(&g_MagicView);
         poly = g_BattlePrim;
-        g_MagicSpearWork->depth = RotAverage4(
-            &g_MagicSpearTrail[g_MagicSpearTrailStep][0], &g_MagicSpearTrail[g_MagicSpearTrailStep][1],
-            &g_MagicSpearTrail[g_MagicSpearTrailStep ^ 1][0], &g_MagicSpearTrail[g_MagicSpearTrailStep ^ 1][1],
-            (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &g_MagicSpearWork->p,
-            &g_MagicSpearWork->flag);
+        g_MagicSpearWork->depth =
+            RotAverage4(&g_MagicSpearTrail[g_MagicSpearTrailStep][0], &g_MagicSpearTrail[g_MagicSpearTrailStep][1],
+                        &g_MagicSpearTrail[g_MagicSpearTrailStep ^ 1][0],
+                        &g_MagicSpearTrail[g_MagicSpearTrailStep ^ 1][1], (long*)&poly->x0, (long*)&poly->x1,
+                        (long*)&poly->x2, (long*)&poly->x3, &g_MagicSpearWork->p, &g_MagicSpearWork->flag);
         if (!(g_MagicSpearWork->flag & GTE_CLIP_FLAGS)) {
             poly->tag = PRIM_LENGTH(8);
             PRIM_WORD(poly->r0) = PRIM_WORD(poly->r1) = G4_CODE_TRANS;

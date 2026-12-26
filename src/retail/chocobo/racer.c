@@ -216,8 +216,8 @@ void ChocoboSetupRacers(void) {
         c->targetHeading.vx = 0;
         c->targetHeading.vy = 0;
         c->targetHeading.vz = 0;
-        c->heading.vy = ChocoboCalcAngleToPoint(&g_ChocoboSegments[START_SEGMENT].p0,
-                                                &g_ChocoboSegments[START_SEGMENT + 1].p0);
+        c->heading.vy =
+            ChocoboCalcAngleToPoint(&g_ChocoboSegments[START_SEGMENT].p0, &g_ChocoboSegments[START_SEGMENT + 1].p0);
         c->finishPlace = 0;
         c->animationTime = 0;
         c->finished = 0;
@@ -502,7 +502,7 @@ void ChocoboUpdateRacer(s16 id) {
                 g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT3;
                 AkaoExec();
                 g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
-                g_AkaoCmd.params[0] = c->laneWeight / 2; // Mirrored: the left side gives AKAO_PAN_RIGHT.
+                g_AkaoCmd.params[0] = c->laneWeight / 2;               // Mirrored: the left side gives AKAO_PAN_RIGHT.
                 g_AkaoCmd.params[1] = (rand() & 1) + SFX_CHOCOBO_KWEH; // One of two cries
                 AkaoExec();
             }
@@ -790,8 +790,8 @@ void ChocoboMoveRacer(s16 id) {
         }
 
         if (!c->finished) {
-            c->speed = c->paceSpeed +
-                g_ChocoboTrack->racingLines[c->segment].speed[c->racingLine] * c->paceSpeed / 1024;
+            c->speed =
+                c->paceSpeed + g_ChocoboTrack->racingLines[c->segment].speed[c->racingLine] * c->paceSpeed / 1024;
             if (c->stamina < 6) {
                 c->speed -= c->speed / 4;
                 c->animation = CHOCOBO_ANIM_TIRED;

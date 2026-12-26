@@ -37,14 +37,14 @@ typedef struct {
     /* 0x05C */ s32 minY;
     /* 0x060 */ s32 maxLevel;
     /* 0x064 */ s32 level;
-    /* 0x068 */ s32 near; // half the distance of the picture; what is nearer cannot be projected
-    /* 0x06C */ SeaPoint* corner; // the first of the triangle that is split next
+    /* 0x068 */ s32 near;                        // half the distance of the picture; what is nearer cannot be projected
+    /* 0x06C */ SeaPoint* corner;                // the first of the triangle that is split next
     /* 0x070 */ u32 colors[SUB_DEPTH_STEPS + 1]; // by the depth
     /* 0x0B4 */ SeaPoint points[4];
     /* 0x0E4 */ SeaPoint corners[12];
     /* 0x174 */ u16 depths[SUB_MAP_SIDE]; // of the row before
-    /* 0x1F4 */ u32 cut;        // a bit for each point that is too near; from here on not in JP
-    /* 0x1F8 */ s32 depth[3];   // of the points in the order of the cutting
+    /* 0x1F4 */ u32 cut;                  // a bit for each point that is too near; from here on not in JP
+    /* 0x1F8 */ s32 depth[3];             // of the points in the order of the cutting
     /* 0x204 */ s32 part;
     /* 0x208 */ s32 pad208;
     /* 0x20C */ u32 mixed[2];

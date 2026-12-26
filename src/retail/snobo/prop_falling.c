@@ -7,19 +7,17 @@
 void SnowPropBoulderWait(SnowProp* prop);
 void SnowPropBoulderRoll(SnowProp* prop);
 
-SnowPropInit g_SnowIcicle =
-    SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0, 0, 0,
-              SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH_BACK), SnowPropIcicleWait);
+SnowPropInit g_SnowIcicle = SNOW_PROP(
+    0, 0, 0, SNOW_DRAW_G3, 0, 0, 0, SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH_BACK), SnowPropIcicleWait);
 s16 g_SnowBallSfxFrame = 0; // when the last thump was played, and how loud
 s16 g_SnowBallSfxVolume = 0;
 s32 g_SnowUnusedBallWord = 0; // no code of any release reads it, so the type is a guess
 SnowPropInit g_SnowBall = SNOW_PROP(SNOW_MODEL_BALL, 0, 0, SNOW_DRAW_G3, 0, 0x80, 0x80,
                                     SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowPropBallWait);
 s16 g_SnowBallSpeed[4] = {-16, 16, -20, 20};
-SnowPropInit g_SnowBoulder =
-    SNOW_PROP(SNOW_MODEL_BALL, 0, 0, SNOW_DRAW_G3, 0, 0x80, 0x80,
-              SNOW_HITS(SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH_BACK, SNOW_EFFECT_FALL, SNOW_STATE_CRASH),
-              SnowPropBoulderWait);
+SnowPropInit g_SnowBoulder = SNOW_PROP(
+    SNOW_MODEL_BALL, 0, 0, SNOW_DRAW_G3, 0, 0x80, 0x80,
+    SNOW_HITS(SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH_BACK, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowPropBoulderWait);
 // The four paths of the boulders.
 SnowPos g_SnowBoulderSpeed[4] = {
     {-70848, 8096, 20672},

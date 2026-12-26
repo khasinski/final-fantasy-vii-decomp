@@ -63,7 +63,7 @@ void MagicDrawSparks(void) {
     index = effect->size;
     for (i = 0; i < effect->velocity.vx; i++) {
         BattleSetBillboardMatrix(&g_MagicSparks[index].pos, g_MagicSparks[index].size,
-            -(g_MagicSparks[index].size >> 3));
+                                 -(g_MagicSparks[index].size >> 3));
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSparkSprite, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
         if (!g_BattlePaused) {
             g_MagicSparks[index].pos.vx += g_MagicSparks[index].velocity.vx;

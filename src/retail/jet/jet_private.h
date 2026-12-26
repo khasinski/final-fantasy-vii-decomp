@@ -45,7 +45,7 @@ typedef struct {
     /* 0x005C */ DISPENV disp;
     /* 0x0070 */ OT_TYPE ot[0x1000];
     /* 0x4070 */ OT_TYPE otOverflow[10]; // the farthest packets land here and are not drawn
-    /* 0x4098 */ OT_TYPE hudOt[0xB4]; // drawn last: cart, displays and fades
+    /* 0x4098 */ OT_TYPE hudOt[0xB4];    // drawn last: cart, displays and fades
     /* 0x4368 */ RidePrimBuffer prims;
 } JetBuffer; // size: 0x1265C
 

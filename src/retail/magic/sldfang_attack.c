@@ -33,7 +33,7 @@ void MagicUpdateAttack(void) {
                 added->radius = 120;
                 added->reach = -600;
                 BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[PART_HEAD],
-                    &g_MagicTrailPoints[trail][0]);
+                                      &g_MagicTrailPoints[trail][0]);
                 g_MagicTrailPoints[trail][0].vy = TRAIL_HEIGHT;
                 MagicTrailPush(&g_MagicTrails[trail], &g_MagicTrailPoints[trail][0]);
                 trail++;
@@ -73,7 +73,7 @@ void MagicUpdateBigAttack(void) {
                 added->radius = 120;
                 added->reach = -600;
                 BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[PART_HEAD],
-                    &g_MagicTrailPoints[trail][0]);
+                                      &g_MagicTrailPoints[trail][0]);
                 g_MagicTrailPoints[trail][0].vy = TRAIL_HEIGHT;
                 MagicTrailPush(&g_MagicTrails[trail], &g_MagicTrailPoints[trail][0]);
                 trail++;
@@ -90,7 +90,7 @@ void MagicUpdateBigAttack(void) {
                 added->radius = 300;
                 added->reach = -800;
                 BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[PART_HEAD],
-                    &g_MagicTrailPoints[trail][0]);
+                                      &g_MagicTrailPoints[trail][0]);
                 g_MagicTrailPoints[trail][0].vy = TRAIL_HEIGHT;
                 MagicTrailPush(&g_MagicTrails[trail], &g_MagicTrailPoints[trail][0]);
                 trail++;

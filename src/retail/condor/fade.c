@@ -136,9 +136,7 @@ static inline void CondorEndFade(void) {
     }
 }
 
-void CondorStartDarkFade(void) {
-    CondorDarkenMap();
-}
+void CondorStartDarkFade(void) { CondorDarkenMap(); }
 
 // Goes to the darkness behind a menu, from the full light or from the deeper darkness.
 void CondorStepDarkFade(void) {

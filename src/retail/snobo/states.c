@@ -62,9 +62,9 @@ void SnowMainRun(void) {
                 verts[i].vy = edge[index].vy - edge->vy;
             }
         }
-        g_SnowRider.ground = (SnowPlaneHeight(&g_SnowLocal, &verts[0], &verts[1], &verts[2]) +
-                              g_SnowCourse->points[g_SnowSegment].y)
-                             << 12;
+        g_SnowRider.ground =
+            (SnowPlaneHeight(&g_SnowLocal, &verts[0], &verts[1], &verts[2]) + g_SnowCourse->points[g_SnowSegment].y)
+            << 12;
         SnowUpdateJump(&g_SnowRider);
         SnowUpdateTargetTilt(g_SnowRider.airborneTicks);
     }

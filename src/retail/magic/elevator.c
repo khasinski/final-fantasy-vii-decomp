@@ -22,7 +22,7 @@ typedef struct {
 #define SPLINTER_WORK ((MagicSplinterWork*)0x1F800000)
 #define SPLINTER_FRAMES 15
 #define FLASH_FRAMES 4 // the second half of the animation
-#define FLASH_SPEED 0 // the flash stays where it is
+#define FLASH_SPEED 0  // the flash stays where it is
 #define BURST_POINTS 8
 #define SPLINTERS_PER_HOLE 20
 
@@ -45,7 +45,7 @@ extern s32 g_MagicGlassBroken;
 extern SVECTOR g_MagicEntry;
 extern SVECTOR g_MagicExit;
 extern SVECTOR g_MagicShot;
-extern s32 g_MagicMissed; // what MagicFindHoles returned
+extern s32 g_MagicMissed;    // what MagicFindHoles returned
 extern s32 g_MagicShotSlope; // twice the way along the shot from the middle of the lift to the gun
 
 void MagicDrawSplinter(MagicSplinter* splinter) {

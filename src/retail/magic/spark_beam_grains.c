@@ -25,9 +25,11 @@ void MagicDrawSparks(MagicBeamEffect* effect) {
     for (i = 0; i < SPARK_COUNT; i++) {
         if (g_MagicSparks[i].active != 0) {
             pos.vx = rcos(g_MagicSparks[i].angle) * g_MagicSparks[i].radius * g_MagicSparks[i].frame / FLIGHT_FRAMES *
-                (effect->growth + 0x100) >> 20;
+                         (effect->growth + 0x100) >>
+                     20;
             pos.vy = rsin(g_MagicSparks[i].angle) * g_MagicSparks[i].radius * g_MagicSparks[i].frame / FLIGHT_FRAMES *
-                (effect->growth + 0x100) >> 20;
+                         (effect->growth + 0x100) >>
+                     20;
             pos.vz = 0;
             SetRotMatrix(&matrix);
             SetTransMatrix(&matrix);

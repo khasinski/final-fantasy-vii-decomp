@@ -64,7 +64,6 @@ typedef struct {
     POLY_FT3 polys[2][1]; // for both frame buffers
 } MateriaModel;
 
-
 void MATERIA_Exit(void);
 static void MateriaIdle(void);
 static void MateriaModelInit();
@@ -197,9 +196,7 @@ s32 g_ExchangeScrolling = 0;
 s32 g_ExchangePicked = 0;
 s32 g_ExchangeUnused[2] = {0, 0}; // never read
 #else
-    {148, 22, 64, 44},
-    {88, 17, 172, 51},
-    {0, 0, 0, 0},
+    {148, 22, 64, 44}, {88, 17, 172, 51}, {0, 0, 0, 0},
 };
 #endif
 u16 g_MateriaModelAngle[6] = {0, 0, 0, 0, 0, 0};
@@ -793,8 +790,7 @@ static void MateriaDrawSpellCost(s32 x, s32 y, s32 slot, s32 partySlot, s32 type
             if (list[slot].quadraAttacksLeft != 0) {
 #ifdef MENU_LOCALIZED
                 SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
-                SysMenuDrawString(x - 5, y + 28,
-                                  SysKernGetString(STRING_COMMAND, COMMAND_TEXT_QUADRA, KERNEL_NAME),
+                SysMenuDrawString(x - 5, y + 28, SysKernGetString(STRING_COMMAND, COMMAND_TEXT_QUADRA, KERNEL_NAME),
                                   TEXT_WHITE);
 #endif
                 if (list[slot].quadraAttacksLeft != SPELL_COUNT_INFINITE) {
@@ -810,8 +806,7 @@ static void MateriaDrawSpellCost(s32 x, s32 y, s32 slot, s32 partySlot, s32 type
             }
             if (list[slot].allAttacksLeft != 0) {
                 if (list[slot].allAttacksLeft != SPELL_COUNT_INFINITE) {
-                    SysMenuDrawDigitsWithoutLeadingZeroes(x + 19, y + 42, list[slot].allAttacksLeft, 2, TEXT_WHITE,
-                                                          0);
+                    SysMenuDrawDigitsWithoutLeadingZeroes(x + 19, y + 42, list[slot].allAttacksLeft, 2, TEXT_WHITE, 0);
                 } else {
                     SysMenuDrawTexturedRect(x + 19, y + 42, 144, 96, 16, 8, 6, 0);
                 }
@@ -964,8 +959,7 @@ static void MateriaDrawCommands(void) {
                     offset = (i > 0) ? 8 : 0;
                 }
 #ifdef MENU_LOCALIZED
-                SysMenuDrawString(g_MateriaCommandWindows[0].x + x + offset,
-                                  g_MateriaCommandWindows[0].y + j * 12 + 5,
+                SysMenuDrawString(g_MateriaCommandWindows[0].x + x + offset, g_MateriaCommandWindows[0].y + j * 12 + 5,
                                   SysKernGetString(STRING_COMMAND, id, KERNEL_NAME), TEXT_WHITE);
 #else
                 SysMenuDraw8widthFont(g_MateriaCommandWindows[0].x + x + offset,
@@ -1233,8 +1227,8 @@ void MATERIA_Init(void) {
     g_MateriaPartySlot = g_MenuPartySlot;
     SysMenuSetCursorMovement(&g_MateriaMenuTables[MATERIA_STATE_PANEL], 0, 0, 1, 2, 0, 0, 1, 2, 0, 0, WRAP_NONE,
                              WRAP_SAME, SCROLL_NONE);
-    SysMenuSetCursorMovement(&g_MateriaMenuTables[MATERIA_STATE_SLOT], 0, 0, NUM_MATERIA_ROW, 2, 0, 0,
-                             NUM_MATERIA_ROW, 2, 0, 0, WRAP_NONE, WRAP_NONE, SCROLL_NONE);
+    SysMenuSetCursorMovement(&g_MateriaMenuTables[MATERIA_STATE_SLOT], 0, 0, NUM_MATERIA_ROW, 2, 0, 0, NUM_MATERIA_ROW,
+                             2, 0, 0, WRAP_NONE, WRAP_NONE, SCROLL_NONE);
     SysMenuSetCursorMovement(&g_MateriaMenuTables[MATERIA_STATE_INVENTORY], 0, 0, 1, MATERIA_LIST_ROWS, 0, 0, 1,
                              MAX_MATERIA_COUNT, 0, 0, WRAP_NONE, WRAP_NONE, SCROLL_NONE);
     for (i = 0; i < NUM_PARTY; i++) {

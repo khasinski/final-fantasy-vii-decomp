@@ -25,7 +25,7 @@ enum {
     SNOW_STATE_CRASH,
     SNOW_STATE_FALL, // rolls over until the ride is slow, after a crash or from too high above the ground
     SNOW_STATE_CRASH_BACK,
-    SNOW_STATE_DOWN, // lies in the snow after SNOW_STATE_CRASH_BACK
+    SNOW_STATE_DOWN,       // lies in the snow after SNOW_STATE_CRASH_BACK
     SNOW_STATE_CRASH_SPIN, // hits the side of the course while spinning
     SNOW_STATE_DOWN_FALL,  // lies in the snow after SNOW_STATE_FALL or SNOW_STATE_CRASH_SPIN
     SNOW_STATE_READY,
@@ -37,7 +37,7 @@ enum {
     SNOW_STATE_CROUCH,
     SNOW_STATE_SPIN_LEFT,
     SNOW_STATE_SPIN_RIGHT,
-    SNOW_STATE_RISE, // at once, after a slow crash
+    SNOW_STATE_RISE,   // at once, after a slow crash
     SNOW_STATE_THROWN, // a jump that ends in a crash, which nothing enters
     // After the goal of the second game.
     SNOW_STATE_CHEER,
@@ -79,22 +79,22 @@ typedef struct {
     /* 0x08 */ s16 spinTicks;
     /* 0x0A */ s16 carve; // grows in sharp turns and shrinks in others, nothing else reads it
     /* 0x0C */ SnowScriptState state;
-    /* 0x0E */ s16 stateTicks; // frames in the state
-    /* 0x10 */ s16 lean; // into a turn, or how deep the rider crouches
+    /* 0x0E */ s16 stateTicks;    // frames in the state
+    /* 0x10 */ s16 lean;          // into a turn, or how deep the rider crouches
     /* 0x12 */ s16 airborneTicks; // frames above the ground
-    /* 0x14 */ s16 speed; // along the ground
+    /* 0x14 */ s16 speed;         // along the ground
     /* 0x16 */ s16 pad16;
-    /* 0x18 */ s32 ground; // height of the course below the rider
+    /* 0x18 */ s32 ground;  // height of the course below the rider
     /* 0x1C */ s32 surface; // never written, a negative one would let the rider fall through the ground
     /* 0x20 */ s32 pad20;
     /* 0x24 */ VECTOR position;
-    /* 0x34 */ VECTOR velocity; // see SNOW_RIDER_GRAVITY
+    /* 0x34 */ VECTOR velocity;  // see SNOW_RIDER_GRAVITY
     /* 0x44 */ VECTOR direction; // of the velocity, never read
     /* 0x54 */ u8 pad54[8];
     /* 0x5C */ SVECTOR targetTilt; // of the ground, see SnowUpdateTargetTilt
-    /* 0x64 */ SVECTOR tilt; // only Y changes: how far the rider turns out of the heading in a sharp turn
-    /* 0x6C */ SVECTOR normal; // of the ground, and the shift that makes slopes gentler
-    /* 0x74 */ s16 pitch; // only cleared
+    /* 0x64 */ SVECTOR tilt;       // only Y changes: how far the rider turns out of the heading in a sharp turn
+    /* 0x6C */ SVECTOR normal;     // of the ground, and the shift that makes slopes gentler
+    /* 0x74 */ s16 pitch;          // only cleared
     /* 0x76 */ s16 heading;
     /* 0x78 */ s16 roll; // only cleared
     /* 0x7A */ s16 pad7A[9];
@@ -112,15 +112,15 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ s16 segmentCount;
-    /* 0x02 */ u8 closed; // the rider cannot enter it, only in the second game
-    /* 0x03 */ u8 previous; // the course before this one, SNOW_NO_COURSE for none
-    /* 0x04 */ u8 next; // after a fork, to the right of the rider, 0 without a fork
+    /* 0x02 */ u8 closed;     // the rider cannot enter it, only in the second game
+    /* 0x03 */ u8 previous;   // the course before this one, SNOW_NO_COURSE for none
+    /* 0x04 */ u8 next;       // after a fork, to the right of the rider, 0 without a fork
     /* 0x05 */ u8 nextBranch; // to the left
     /* 0x06 */ u8 pad06[2];
     /* 0x08 */ u8* tiles;
     /* 0x0C */ u8* flags;
     /* 0x10 */ u8* tilesAhead; // how many tiles to draw beyond the current one
-    /* 0x14 */ s32* models; // up to four model numbers a segment
+    /* 0x14 */ s32* models;    // up to four model numbers a segment
     /* 0x18 */ s16* headings;
     /* 0x1C */ SnowPoint* points; // origins of the segments in whole world units
 } SnowCourse;
@@ -130,7 +130,7 @@ typedef struct {
 // Flags of a segment.
 #define SNOW_SEGMENT_RAMP 1 // a fast jump becomes a trick, as on SNOW_SURFACE_RAMP
 #define SNOW_SEGMENT_FOG 2
-#define SNOW_SEGMENT_QUIET 4 // the music fades away
+#define SNOW_SEGMENT_QUIET 4       // the music fades away
 #define SNOW_SEGMENT_FIXED_PITCH 8 // the camera does not follow the slope up and down
 #define SNOW_SEGMENT_NO_SPRAY 0x10
 #define SNOW_SEGMENT_KEEPS_GROUND 0x20 // the board follows the ground instead of leaving it
@@ -255,10 +255,10 @@ extern u8 g_SnowTriggerPending[4];
 extern s16 g_SnowCourseId; // the piece of course the rider is on
 extern s16 g_SnowCurSec;   // the segment, counted through all the courses
 extern s16 g_SnowCourseFirstSec[];
-extern s16 g_SnowPolyIdx; // of the tile below the rider
+extern s16 g_SnowPolyIdx;   // of the tile below the rider
 extern s16 g_SnowTimeTrial; // a trial against the time
 extern u8 g_SnowTimerRunning;
-extern SnowFade g_SnowFade; // only in the first game, see SnowFinish
+extern SnowFade g_SnowFade;        // only in the first game, see SnowFinish
 extern VECTOR g_SnowSavedPosition; // before the last step
 extern s16 g_SnowRunActive;        // the clock and the props move
 extern s16 g_SnowPaused;
@@ -293,13 +293,13 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state);
 extern s16 g_SnowBalloonCount; // points of the balloons in the first game
 extern s16 g_SnowBalloonScore; // the same for the total, and in the second game while riding
 extern u16 g_SnowSpeedDigits;  // km/h for the display, with a decimal digit in every four bits
-extern s16 g_SnowCloudTimer; // frames up to the next cloud of snow
-extern s16 g_SnowGhostStyle; // the ghost to race, or whether to show one at all
+extern s16 g_SnowCloudTimer;   // frames up to the next cloud of snow
+extern s16 g_SnowGhostStyle;   // the ghost to race, or whether to show one at all
 extern s16 g_SnowTotalScore;   // of the first game, see g_SnowScore for the second one
 extern s16 g_SnowRunScored;
 extern s16 g_SnowRunScoredCopy; // never read
 extern u8 g_SnowGoalReady;
-extern u8 g_SnowRunning; // cleared to leave the minigame
+extern u8 g_SnowRunning;  // cleared to leave the minigame
 u16 SnowToBcd(u16 value); // to a decimal digit in every four bits
 void SnowRecordGhostFrame(void);
 void SnowRunFrameActive(void);
@@ -309,7 +309,7 @@ void SnowUpdateGhost(void);
 void SnowMainLeave(void);
 
 // The rider.
-extern SVECTOR g_SnowLocal; // the rider on the current tile
+extern SVECTOR g_SnowLocal;     // the rider on the current tile
 extern SVECTOR g_SnowRiderView; // where the rider is drawn while a run ends, see SNOW_PLACE_RIDER
 extern s16 g_SnowLoopDepth;
 extern s16 g_SnowRiderKind; // SNOW_RIDER_*

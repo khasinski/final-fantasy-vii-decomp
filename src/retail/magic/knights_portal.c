@@ -130,15 +130,15 @@ void MagicUpdatePortal(void) {
             ease = (frame << 12) / 10;
             if (!g_BattlePaused) {
                 ease = MagicEaseCamera(ease, 0x2FF);
-                MagicUpdatePortalHeight(
-                    (ease * 1000) >> 12, ((ease * -0x20) >> 12) + 0x80, ((ease * -0x60) >> 12) + 0x80);
+                MagicUpdatePortalHeight((ease * 1000) >> 12, ((ease * -0x20) >> 12) + 0x80,
+                                        ((ease * -0x60) >> 12) + 0x80);
             }
         } else {
             ease = ((frame - 10) << 12) / 30;
             if (!g_BattlePaused) {
                 ease = MagicEaseCamera(ease, 0);
-                MagicUpdatePortalHeight(
-                    ((ease * 500) >> 12) + 1000, ((ease * -0x60) >> 12) + 0x60, ((ease * -0x20) >> 12) + 0x20);
+                MagicUpdatePortalHeight(((ease * 500) >> 12) + 1000, ((ease * -0x60) >> 12) + 0x60,
+                                        ((ease * -0x20) >> 12) + 0x20);
             }
         }
         SetRotMatrix(&g_MagicView);
@@ -146,12 +146,11 @@ void MagicUpdatePortal(void) {
         for (i = 0; i < PORTAL_RINGS; i++) {
             for (j = 0; j < PORTAL_SECTORS; j++) {
                 quad = &g_MagicPortalMesh->quads[i][j];
-                g_MagicPortalWork->otz = RotAverage4(
-                    quad->corners[0], quad->corners[1], quad->corners[2], quad->corners[3],
-                    (s32*)&quad->prims[g_MagicPortalPage].x0, (s32*)&quad->prims[g_MagicPortalPage].x1,
-                    (s32*)&quad->prims[g_MagicPortalPage].x2, (s32*)&quad->prims[g_MagicPortalPage].x3,
-                    &g_MagicPortalWork->depth,
-                    &g_MagicPortalWork->flag);
+                g_MagicPortalWork->otz =
+                    RotAverage4(quad->corners[0], quad->corners[1], quad->corners[2], quad->corners[3],
+                                (s32*)&quad->prims[g_MagicPortalPage].x0, (s32*)&quad->prims[g_MagicPortalPage].x1,
+                                (s32*)&quad->prims[g_MagicPortalPage].x2, (s32*)&quad->prims[g_MagicPortalPage].x3,
+                                &g_MagicPortalWork->depth, &g_MagicPortalWork->flag);
                 if (!(g_MagicPortalWork->flag & GTE_CLIP_FLAGS)) {
                     PRIM_WORD(quad->prims[g_MagicPortalPage].r0) = PRIM_WORD(quad->prims[g_MagicPortalPage].r1) =
                         g_MagicPortalMesh->colors[i];
@@ -173,10 +172,9 @@ void MagicUpdatePortal(void) {
             g_MagicPortalWork->edge[0].vz = (rcos(i * SECTOR_ANGLE) * PORTAL_EDGE) >> 12;
             g_MagicPortalWork->edge[1].vx = (rsin((i + 1) * SECTOR_ANGLE) * PORTAL_EDGE) >> 12;
             g_MagicPortalWork->edge[1].vz = (rcos((i + 1) * SECTOR_ANGLE) * PORTAL_EDGE) >> 12;
-            RotTransPers3(
-                &g_MagicPortalWork->center, &g_MagicPortalWork->edge[0], &g_MagicPortalWork->edge[1],
-                (long*)&fill->x0, (long*)&fill->x1, (long*)&fill->x2, &g_MagicPortalWork->depth,
-                &g_MagicPortalWork->flag);
+            RotTransPers3(&g_MagicPortalWork->center, &g_MagicPortalWork->edge[0], &g_MagicPortalWork->edge[1],
+                          (long*)&fill->x0, (long*)&fill->x1, (long*)&fill->x2, &g_MagicPortalWork->depth,
+                          &g_MagicPortalWork->flag);
             if (!(g_MagicPortalWork->flag & GTE_CLIP_FLAGS)) {
                 fill->tag = PRIM_LENGTH(4);
                 PRIM_WORD(fill->r0) = PRIM_POLY_F3 << 24;

@@ -10,9 +10,9 @@ typedef struct {
     SVECTOR pos;
     SVECTOR velocity; // of the attack: the place of the target
     s16 angle;
-    s16 type; // which animation
+    s16 type;   // which animation
     s16 radius; // of the coil; of a streak: 1/8 of the distance and its brightness; of the glow: its size
-    s16 step; // the frame in which the serpent arrives; of a streak: its picture
+    s16 step;   // the frame in which the serpent arrives; of a streak: its picture
     s16 target;
     s16 caster;
 } MagicSerpentEffect;

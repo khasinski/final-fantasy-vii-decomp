@@ -5,7 +5,7 @@
 #define VAHAMUT0_FILE_SPACE 7 // the pictures of the stars, the nebulae and the lens flares
 #define VAHAMUT0_FILE_HOLE 8
 #define VAHAMUT0_FILE_BLAST_TEXTURES 9 // of the smoke and the wave
-#define VAHAMUT0_FILE_BLAST 10 // the models and one more picture
+#define VAHAMUT0_FILE_BLAST 10         // the models and one more picture
 
 extern MATRIX g_MagicPlace;
 extern SVECTOR g_MagicPlaceAngle;

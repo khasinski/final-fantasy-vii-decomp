@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "erave.h"
 
-#define RUN_FRAME 15 // the caster runs to the first target
+#define RUN_FRAME 15    // the caster runs to the first target
 #define ARRIVE_FRAME 21 // ... and covers what is left of the way
 #define ARRIVED_FRAME 24
 #define RETURN_FRAME 114

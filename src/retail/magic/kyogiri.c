@@ -88,7 +88,6 @@ void MagicDrawCut(void) {
     cut->pos = effect->pos;                                                                                            \
     cut->depth = effect->depth
 
-
 void MagicUpdateCuts(void) {
     MagicSlashEffect* effect = CURRENT_EFFECT;
     MagicSlashEffect* cut;

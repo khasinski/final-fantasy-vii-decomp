@@ -246,8 +246,8 @@ void* MagicAddGlintingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
             poly++;
             if (fade != 0 && !(i & 1)) {
                 transform->m[0][0] = transform->m[1][1] = transform->m[2][2] = fade * 2;
-                transform->m[0][1] = transform->m[0][2] = transform->m[1][0] = transform->m[1][2] =
-                    transform->m[2][0] = transform->m[2][1] = 0;
+                transform->m[0][1] = transform->m[0][2] = transform->m[1][0] = transform->m[1][2] = transform->m[2][0] =
+                    transform->m[2][1] = 0;
                 SetRotMatrix(transform);
                 poly = BattleSpriteAnimAdd(&g_MagicShardGlint, g_CurrentDb->ot, 12, poly);
             }

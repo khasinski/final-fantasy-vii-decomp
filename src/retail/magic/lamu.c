@@ -438,8 +438,7 @@ void MagicDrawBolt(void) {
         g_MagicBolt.color.r = g_MagicBolt.color.g = g_MagicBolt.color.b = 128;
     } else if ((frame -= BOLT_STAY_FRAMES) < BOLT_FADE_FRAMES) {
         scale->vx = scale->vy = scale->vz = 0x7000;
-        g_MagicBolt.color.r = g_MagicBolt.color.g = g_MagicBolt.color.b =
-            frame * -128 / BOLT_FADE_FRAMES + 128;
+        g_MagicBolt.color.r = g_MagicBolt.color.g = g_MagicBolt.color.b = frame * -128 / BOLT_FADE_FRAMES + 128;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -559,8 +558,7 @@ void MagicFollowStaff(void) {
     MATRIX matrix;
     s32 flag;
 
-    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[EFFECT_MODEL_SLOT].bones[STAFF_BONE].m,
-                                &matrix);
+    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[EFFECT_MODEL_SLOT].bones[STAFF_BONE].m, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     RotTrans(&g_MagicStaffTip, &pos, &flag);

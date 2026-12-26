@@ -55,8 +55,8 @@ void MagicDrawOrb(void) {
             direction.vy = g_MagicTargetCenter.vy - effect->pos.vy;
             direction.vz = g_MagicTargetCenter.vz - effect->pos.vz;
             BattleMatrixFromDirection(&direction, &g_MagicDirection);
-            g_MagicDistance = SquareRoot0(direction.vx * direction.vx + direction.vy * direction.vy +
-                                        direction.vz * direction.vz);
+            g_MagicDistance =
+                SquareRoot0(direction.vx * direction.vx + direction.vy * direction.vy + direction.vz * direction.vz);
             for (i = 0; i < 10; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBolt)];
                 child->pos.vx = effect->pos.vx;

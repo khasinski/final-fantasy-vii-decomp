@@ -13,7 +13,7 @@ typedef struct {
         struct {
             s16 pad0;
             s16 angle; // of the spiral, around the target
-            s16 roll; // of a spark
+            s16 roll;  // of a spark
             s16 pad6;
         } turn;
     } u;

@@ -23,8 +23,7 @@ void MagicUpdatePath(void) {
         return;
     }
     if (effect->frame == 0) {
-        g_MagicPathRotation.vy =
-            ratan2(effect->offset.vx - effect->pos.vx, effect->offset.vz - effect->pos.vz);
+        g_MagicPathRotation.vy = ratan2(effect->offset.vx - effect->pos.vx, effect->offset.vz - effect->pos.vz);
         g_MagicPathRotation.vx = g_MagicPathRotation.vz = 0;
         RotMatrixYXZ(&g_MagicPathRotation, &g_MagicPathMatrix);
         g_MagicPathMatrix.t[0] = g_MagicPathMatrix.t[1] = g_MagicPathMatrix.t[2] = 0;

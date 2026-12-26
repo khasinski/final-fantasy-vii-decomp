@@ -35,9 +35,7 @@ void MagicDrawImpact(void) {
 }
 
 // Everything falls along the same slope: x at the height y.
-s32 MagicFallOffsetX(s32 y) {
-    return (y * -FALL_WAY) / -FALL_HEIGHT;
-}
+s32 MagicFallOffsetX(s32 y) { return (y * -FALL_WAY) / -FALL_HEIGHT; }
 
 // A rock that falls back to the ground together with the targets
 void MagicDrawFallingRock(void) {
@@ -48,7 +46,7 @@ void MagicDrawFallingRock(void) {
     g_MagicFallingRockWork->rotation.vz = effect->spin.z << 4;
     RotMatrixYXZ(&g_MagicFallingRockWork->rotation, &g_MagicFallingRockWork->matrix);
     PLACE_SCENE_MODEL(g_MagicFallingRockWork, effect->pos.vx + MagicFallOffsetX(effect->pos.vy), effect->pos.vy,
-                effect->pos.vz, effect->scale);
+                      effect->pos.vz, effect->scale);
     g_MagicFallingRockDesc.model = g_MagicRockModels[effect->startFrame];
     g_BattlePrim = BattleModelAddPrims(&g_MagicFallingRockDesc, g_CurrentDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {

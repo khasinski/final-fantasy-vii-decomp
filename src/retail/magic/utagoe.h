@@ -9,7 +9,7 @@
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos; // pad: the last step of the swing
+    SVECTOR pos;      // pad: the last step of the swing
     SVECTOR velocity; // pad: what is added to angle
     s16 scale;
     s16 growth;

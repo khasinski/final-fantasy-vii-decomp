@@ -121,10 +121,9 @@ void MagicUpdateWave(void) {
                 MagicTileFT4* quad = &g_MagicWaveGrid->quads[i][j];
                 POLY_FT4* prim = &quad->prims[g_MagicWaveQuadPage];
 
-                g_MagicWaveWork->otz =
-                    RotAverage4(quad->corners[0], quad->corners[1], quad->corners[2], quad->corners[3],
-                                (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3,
-                                &g_MagicWaveWork->p, &g_MagicWaveWork->flag);
+                g_MagicWaveWork->otz = RotAverage4(
+                    quad->corners[0], quad->corners[1], quad->corners[2], quad->corners[3], (long*)&prim->x0,
+                    (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &g_MagicWaveWork->p, &g_MagicWaveWork->flag);
                 if (!(g_MagicWaveWork->flag & GTE_CLIP_FLAGS)) {
                     PRIM_WORD(quad->prims[g_MagicWaveQuadPage].r0) = PRIM_WORD(color);
                     AddPrim(&g_CurrentDb->ot[g_MagicWaveWork->otz >> 2], &quad->prims[g_MagicWaveQuadPage]);
@@ -176,6 +175,4 @@ void MagicFloatOnWave(void) {
     }
 }
 
-void MagicStartFloatOnWave(s16 actor) {
-    g_BattleEffectSlots[BattleEffectRegister(MagicFloatOnWave)].state = actor;
-}
+void MagicStartFloatOnWave(s16 actor) { g_BattleEffectSlots[BattleEffectRegister(MagicFloatOnWave)].state = actor; }

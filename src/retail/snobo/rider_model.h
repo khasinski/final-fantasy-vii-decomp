@@ -25,7 +25,7 @@ typedef struct {
     /* 0x0C */ s16 begin;  // bone it begins at, or -1
     /* 0x0E */ s16 parent; // bone it turns with, or -1
     /* 0x10 */ s16 length;
-    /* 0x12 */ s16 last;   // no bone begins at its end, which is not worked out
+    /* 0x12 */ s16 last; // no bone begins at its end, which is not worked out
 } SnowBone;
 
 #define SNOW_BONE_BASE(bone) ((bone)->base)

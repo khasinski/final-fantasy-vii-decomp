@@ -20,8 +20,8 @@ typedef struct {
 } MagicTitanEffect;
 
 extern MagicTitanEffect g_BattleEffectSlots[];
-extern MATRIX g_MagicView;    // the summon in the world: its place and the way it looks
-extern VECTOR g_MagicPos;     // the place again: it lies on g_MagicView.t
+extern MATRIX g_MagicView; // the summon in the world: its place and the way it looks
+extern VECTOR g_MagicPos;  // the place again: it lies on g_MagicView.t
 extern SVECTOR g_MagicPlaceAngle;
 extern s32 g_MagicTargets;    // all who go down with the plate
 extern s32 g_MagicHitTargets; // those who are hit

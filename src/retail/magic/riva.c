@@ -4,7 +4,7 @@
 #include "summon_camera.h"
 
 #define DROPLET_FRAMES (GATHER_LENGTH - DROPLET_LIFETIME) // the last ones reach the sphere when it bursts
-#define RISE_PART 30 // RISE_LENGTH comes in two parts
+#define RISE_PART 30                                      // RISE_LENGTH comes in two parts
 
 extern MATRIX g_MagicScene; // where the scene plays: 5000 from the targets, on the side of the caster
 extern SVECTOR g_MagicSceneRotation;
@@ -79,8 +79,7 @@ void MagicDrawDroplet(void) {
     pos.vx = effect->pos.vx + ((rsin(effect->frame * 0x88) * side.vx) >> 14);
     pos.vy = effect->pos.vy + ((rsin(effect->frame * 0x88) * side.vy) >> 14);
     pos.vz = effect->pos.vz + ((rsin(effect->frame * 0x88) * side.vz) >> 14);
-    g_MagicDroplet.r = g_MagicDroplet.g = g_MagicDroplet.b =
-        effect->frame < 7 ? effect->frame * 18 : 128;
+    g_MagicDroplet.r = g_MagicDroplet.g = g_MagicDroplet.b = effect->frame < 7 ? effect->frame * 18 : 128;
     g_MagicDropletMatrix.m[0][0] = rsin((effect->frame * 500) & 0xFFC) / 16 + 0x800;
     g_MagicDropletMatrix.m[1][1] = rcos((effect->frame * 500) & 0xFFC) / 16 + 0x800;
     MagicSetMatrixPosition(&pos, 0, &g_MagicDropletMatrix);
@@ -234,9 +233,8 @@ void MagicDrawTidalWave(void) {
 
     if (!g_BattlePaused && effect->frame < TIDAL_LENGTH) {
         if (effect->frame % TIDAL_MORPH_FRAMES == 0) {
-            MagicStartMorph(g_MagicTidalVertices,
-                           g_MagicTidalShapes[effect->frame / TIDAL_MORPH_FRAMES], g_MagicTidalSteps,
-                           TIDAL_MORPH_FRAMES, TIDAL_VERTEX_COUNT);
+            MagicStartMorph(g_MagicTidalVertices, g_MagicTidalShapes[effect->frame / TIDAL_MORPH_FRAMES],
+                            g_MagicTidalSteps, TIDAL_MORPH_FRAMES, TIDAL_VERTEX_COUNT);
         }
         MagicStepMorph(g_MagicTidalVertices, g_MagicTidalSteps, TIDAL_VERTEX_COUNT);
     }
@@ -248,8 +246,7 @@ void MagicDrawTidalWave(void) {
     if (effect->frame >= TIDAL_FADE_FRAME) {
         SetFarColor(0, 0, 0);
         g_MagicTidalWave.flags = MODEL_DEPTH_CUE | MODEL_PRIM_TPAGE | MODEL_SEMI_TRANS;
-        g_MagicTidalWave.color =
-            ((effect->frame - TIDAL_FADE_FRAME) * 0x1000) / (TIDAL_LIFETIME - TIDAL_FADE_FRAME);
+        g_MagicTidalWave.color = ((effect->frame - TIDAL_FADE_FRAME) * 0x1000) / (TIDAL_LIFETIME - TIDAL_FADE_FRAME);
     } else {
         g_MagicTidalWave.flags = MODEL_DEPTH_CUE | MODEL_PRIM_TPAGE;
         g_MagicTidalWave.color = 0;

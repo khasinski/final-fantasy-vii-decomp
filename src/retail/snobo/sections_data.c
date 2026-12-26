@@ -5,8 +5,7 @@
 
 // The props of the first game: where they stand and which function places them.
 
-SnowPropInit g_SnowWarningSign = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0, 0, 0x80,
-                                    SNOW_HITS_TOUCH_ONLY, NULL);
+SnowPropInit g_SnowWarningSign = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0, 0, 0x80, SNOW_HITS_TOUCH_ONLY, NULL);
 s16 g_SnowWarningSignModel = SNOW_MODEL_WARNING_SIGN;
 
 SnowPos g_SnowPos8[1] = {{SNOW_POS(768, 3956, -12431)}};

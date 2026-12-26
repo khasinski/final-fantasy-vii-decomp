@@ -354,8 +354,7 @@ void HighwayDrawRoad(HighwayBuffer* db) {
         visLeft = RideSVectorInsidePlanes(&rec->vertices[2]);
         visRight = RideSVectorInsidePlanes(&rec->vertices[3]);
         if (SquareRoot0(rec->vertices[0].vx * rec->vertices[0].vx + rec->vertices[0].vy * rec->vertices[0].vy +
-                        rec->vertices[0].vz * rec->vertices[0].vz) <
-            ROAD_ALWAYS_DRAWN_DISTANCE) {
+                        rec->vertices[0].vz * rec->vertices[0].vz) < ROAD_ALWAYS_DRAWN_DISTANCE) {
             visRight = 1;
         }
         adjacent = i - 1 == last;
@@ -442,8 +441,8 @@ void HighwayDrawRoad(HighwayBuffer* db) {
                     PROJECT_MIDPOINTS(2);
                     ADD_WALL_PIECE(upperUv, g_HighwayLeftWallOtBias, PREVIOUS_SXY(2), CURRENT_SXY(2), MIDPOINT_SXY(0),
                                    MIDPOINT_SXY(1));
-                    ADD_WALL_PIECE(lowerUv, g_HighwayLeftWallOtBias, MIDPOINT_SXY(0), MIDPOINT_SXY(1),
-                                   PREVIOUS_SXY(0), CURRENT_SXY(0));
+                    ADD_WALL_PIECE(lowerUv, g_HighwayLeftWallOtBias, MIDPOINT_SXY(0), MIDPOINT_SXY(1), PREVIOUS_SXY(0),
+                                   CURRENT_SXY(0));
                 }
                 // The comparisons are those of the left wall, an error of the original.
                 z = prev->sz[3];
@@ -465,10 +464,10 @@ void HighwayDrawRoad(HighwayBuffer* db) {
                     SET_MIDPOINT(g_HighwaySubdivVerts[0], &pv[1], &pv[3]);
                     SET_MIDPOINT(g_HighwaySubdivVerts[1], &cv[1], &cv[3]);
                     PROJECT_MIDPOINTS(2);
-                    ADD_WALL_PIECE(upperUv, g_HighwayRightWallOtBias, PREVIOUS_SXY(3), CURRENT_SXY(3),
-                                   MIDPOINT_SXY(0), MIDPOINT_SXY(1));
-                    ADD_WALL_PIECE(lowerUv, g_HighwayRightWallOtBias, MIDPOINT_SXY(0), MIDPOINT_SXY(1),
-                                   PREVIOUS_SXY(1), CURRENT_SXY(1));
+                    ADD_WALL_PIECE(upperUv, g_HighwayRightWallOtBias, PREVIOUS_SXY(3), CURRENT_SXY(3), MIDPOINT_SXY(0),
+                                   MIDPOINT_SXY(1));
+                    ADD_WALL_PIECE(lowerUv, g_HighwayRightWallOtBias, MIDPOINT_SXY(0), MIDPOINT_SXY(1), PREVIOUS_SXY(1),
+                                   CURRENT_SXY(1));
                 }
             } else {
                 gte_SetRotMatrix(&g_HighwayCameraSpaceMatrix);

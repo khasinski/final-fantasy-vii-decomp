@@ -5,7 +5,7 @@
 // The state of the battle and the numbers of the instruments, as they are before SubMain sets them.
 
 s32 g_SubAheadCos = 2560; // 51 degrees
-s32 g_SubAimCos = 2896; // 45 degrees
+s32 g_SubAimCos = 2896;   // 45 degrees
 s32 g_SubEnemyTotal = 0;
 s32 g_SubEnemySunk = 0;
 s32 g_SubEnemySinking = 0;
@@ -18,7 +18,7 @@ s16 g_SubMarkerSizes[SUB_MARKER_SIZES] = {12, 8, 7, 6, 5, 4, 3, 2}; // by the di
 
 SubTimInfo g_SubGaugeTimInfo = {0};
 SubTimInfo g_SubTextTimInfo = {0};
-s32 g_SubTubeTime = 96; // frames to load a tube of the player
+s32 g_SubTubeTime = 96;   // frames to load a tube of the player
 s32 g_SubUnusedWord1 = 1; // no code reads it
 s32 g_SubAlertVolume = 1;
 s32 g_SubUnusedWord2 = 0; // no code reads it

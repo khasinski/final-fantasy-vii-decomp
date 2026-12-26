@@ -6,7 +6,7 @@
 #define TRAIL_LIFE 40 // in edges
 #define SWING_FRAMES 15
 #define EDGES_PER_FRAME 4
-#define BLADE_LENGTH 1000 // every edge of the trail is made this long
+#define BLADE_LENGTH 1000     // every edge of the trail is made this long
 #define SCREEN_FLASH_FRAME 36 // the whole screen turns white
 #define FLASH_FRAME 37
 #define TRAIL_FRAME 56

@@ -21,7 +21,7 @@ enum {
     SNOW_BALLOON_3_POINTS,
     SNOW_BALLOON_5_POINTS,
     SNOW_BALLOON_TIME_TRIAL, // starts a time trial
-    SNOW_BALLOON_SPEED_UP // the slope pushes twice as much
+    SNOW_BALLOON_SPEED_UP    // the slope pushes twice as much
 };
 
 // Every kind of balloon has its own CLUT. The upper half of the flags of a balloon makes it transparent.
@@ -51,9 +51,9 @@ typedef struct {
     /* 0x06 */ s16 pad06;
     /* 0x08 */ u32 drawMode;
     /* 0x0C */ u32 drawFlags;
-    /* 0x10 */ s16 hitRadius; // 0 for props that cannot be hit
-    /* 0x12 */ s16 hitAbove; // how high the rider can be and still hit it
-    /* 0x14 */ s16 highFrom; // the height from which the rider counts as high for hitState
+    /* 0x10 */ s16 hitRadius;  // 0 for props that cannot be hit
+    /* 0x12 */ s16 hitAbove;   // how high the rider can be and still hit it
+    /* 0x14 */ s16 highFrom;   // the height from which the rider counts as high for hitState
     /* 0x16 */ u8 hitState[4]; // new rider state by speed and height, 0 only stops the rider
     /* 0x1A */ SVECTOR rot;    // pad is set while the matrix is up to date
     /* 0x22 */ s16 pad22;

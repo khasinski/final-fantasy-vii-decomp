@@ -11,9 +11,9 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of the attack: target pos; of a jet: direction; of a drop: velocity
-    s16 yaw; // of a jet: towards the target; nothing reads it
+    s16 yaw;          // of a jet: towards the target; nothing reads it
     s16 pad16;
-    s16 length; // of a jet: its scale, 0x1000 for a target JET_BASE_LENGTH away
+    s16 length;  // of a jet: its scale, 0x1000 for a target JET_BASE_LENGTH away
     s16 picture; // of a splash
     s16 target;
     s16 pad1E;

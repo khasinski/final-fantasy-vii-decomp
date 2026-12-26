@@ -25,7 +25,6 @@ extern s32 g_MagicGlowModel[];
 extern s32 g_MagicShieldModel[];
 extern s32 g_MagicTarget;
 
-
 void MagicDrawGlow(void) {
     MagicShieldEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;

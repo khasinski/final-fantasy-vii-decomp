@@ -5,7 +5,7 @@
 #include <psxsdk/inline_c.h>
 
 #define SHARD g_MagicShieldShards[faces]
-#define FADE_FRAMES 8 // in which the pieces appear
+#define FADE_FRAMES 8   // in which the pieces appear
 #define INNER_FACES 128 // the inner sides, then the outer sides of the same triangles, wound the other way round
 
 extern MagicShard g_MagicShieldShards[];

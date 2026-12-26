@@ -163,17 +163,11 @@ void SnowDrawFinishMenu(s16 choice) {
         SNOW_DRAW_MENU_PANEL(left, top, w, LEN(items) * 16 + 8);                                                       \
     }
 
-void SnowDrawRunMenu(s16 choice) {
-    SNOW_DRAW_PAUSE_MENU(g_SnowRunItems, choice, -43, -30, 86);
-}
+void SnowDrawRunMenu(s16 choice) { SNOW_DRAW_PAUSE_MENU(g_SnowRunItems, choice, -43, -30, 86); }
 
-void SnowDrawTrialMenu(s16 choice) {
-    SNOW_DRAW_PAUSE_MENU(g_SnowTrialItems, choice, -48, -38, 96);
-}
+void SnowDrawTrialMenu(s16 choice) { SNOW_DRAW_PAUSE_MENU(g_SnowTrialItems, choice, -48, -38, 96); }
 
-void SnowDrawGhostMenu(s16 choice) {
-    SNOW_DRAW_PAUSE_MENU(g_SnowGhostItems, choice, -43, -30, 86);
-}
+void SnowDrawGhostMenu(s16 choice) { SNOW_DRAW_PAUSE_MENU(g_SnowGhostItems, choice, -43, -30, 86); }
 
 // A sign and the mode that takes it from its texture page. The signs get lighter and darker again every 16 frames.
 #define SNOW_DRAW_SIGN(frame, position, texture, size)                                                                 \
@@ -210,9 +204,7 @@ void SnowDrawCourseRecordBanner(s32 frame) {
     SNOW_DRAW_SIGN(frame, SNOW_COURSE_RECORD_XY, SNOW_COURSE_RECORD_UV, SNOW_COURSE_RECORD_WH);
 }
 
-void SnowDrawSpeedUpBanner(s32 frame) {
-    SNOW_DRAW_SIGN(frame, SNOW_SPEED_UP_XY, SNOW_SPEED_UP_UV, SNOW_SPEED_UP_WH);
-}
+void SnowDrawSpeedUpBanner(s32 frame) { SNOW_DRAW_SIGN(frame, SNOW_SPEED_UP_XY, SNOW_SPEED_UP_UV, SNOW_SPEED_UP_WH); }
 
 void SnowDrawRankPicture(s32 rank) {
     SnowPicture* picture;
@@ -263,7 +255,7 @@ void SnowDrawScore(SnowPanel* panel, s32 frame, u_long* ot) {
         for (panel->color = 0; panel->color < panel->value; panel->color++) {
             SnowDrawScoreLine(ot, g_SnowScoreLabels[panel->color],
                               panel->color == SNOW_SCORE_BEST ? g_SnowBestScores[g_SnowCourseChoice - 1]
-                                                             : g_SnowScore[panel->color],
+                                                              : g_SnowScore[panel->color],
                               SNOW_SCORE_COLOR);
         }
     }

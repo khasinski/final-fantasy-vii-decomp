@@ -5,8 +5,8 @@
 #include <libc.h>
 
 #ifndef SNOW_SECOND_COURSE
-SnowPropInit g_SnowJumper = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0x60, 0x100, 0xC0,
-                                      SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), NULL);
+SnowPropInit g_SnowJumper =
+    SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0x60, 0x100, 0xC0, SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), NULL);
 #endif
 
 void SnowPropFlyAway(SnowProp* prop);
@@ -51,9 +51,7 @@ void SnowPropFlyAway(SnowProp* prop) {
 }
 
 #ifndef SNOW_SECOND_COURSE
-void SnowPropFallen(SnowProp* prop) {
-    SnowFadeAfterHit(prop);
-}
+void SnowPropFallen(SnowProp* prop) { SnowFadeAfterHit(prop); }
 
 void SnowPropJumpBob(SnowProp* prop) {
     if (prop->hitFlags) {

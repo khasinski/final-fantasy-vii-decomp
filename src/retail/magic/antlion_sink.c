@@ -59,9 +59,8 @@ void MagicSinkBystander(void) {
             MagicUpdateSinkingModel(model, effect);
             if (frame == PIT_FRAMES - 1) {
                 model->rootTrans.vy = effect->pos.vy;
-                model->specialFlags =
-                    (model->specialFlags & ~(BATTLE_MODEL_NO_SHADOW | BATTLE_MODEL_HIDDEN)) |
-                    (effect->specialFlags & (BATTLE_MODEL_NO_SHADOW | BATTLE_MODEL_HIDDEN));
+                model->specialFlags = (model->specialFlags & ~(BATTLE_MODEL_NO_SHADOW | BATTLE_MODEL_HIDDEN)) |
+                                      (effect->specialFlags & (BATTLE_MODEL_NO_SHADOW | BATTLE_MODEL_HIDDEN));
             }
         } else {
             effect->startFrame = EFFECT_DONE;

@@ -30,8 +30,8 @@ void MagicUpdateSpark(void) {
 
     SetRotMatrix(&VAHAMUT0_MOUTH_MATRIX);
     SetTransMatrix(&VAHAMUT0_MOUTH_MATRIX);
-    g_MagicSparkWork->otz = RotTransPers(&effect->pos, (long*)&g_MagicSparkWork->screen, &g_MagicSparkWork->p,
-                                           &g_MagicSparkWork->flag);
+    g_MagicSparkWork->otz =
+        RotTransPers(&effect->pos, (long*)&g_MagicSparkWork->screen, &g_MagicSparkWork->p, &g_MagicSparkWork->flag);
     RotMatrixYXZ(&effect->rot, &g_MagicSparkWork->matrix);
     ReadGeomOffset(&g_MagicSparkWork->offsetX, &g_MagicSparkWork->offsetY);
     g_MagicSparkWork->matrix.t[0] = g_MagicSparkWork->screen.vx - g_MagicSparkWork->offsetX;

@@ -33,12 +33,7 @@ typedef struct {
 
 // What comes out of an igloo that breaks, by the kind of its spot. The kind 0 stands for nothing, but some sections let
 // one of the racers wait in the same place.
-enum {
-    SNOW_IGLOO_AMBUSHER = 1,
-    SNOW_IGLOO_THROWN_RACER,
-    SNOW_IGLOO_RUNNER_LEFT,
-    SNOW_IGLOO_RUNNER_RIGHT
-};
+enum { SNOW_IGLOO_AMBUSHER = 1, SNOW_IGLOO_THROWN_RACER, SNOW_IGLOO_RUNNER_LEFT, SNOW_IGLOO_RUNNER_RIGHT };
 
 typedef struct {
     SnowSpot spot;

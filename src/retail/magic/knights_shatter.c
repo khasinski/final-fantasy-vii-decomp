@@ -78,8 +78,7 @@ void MagicInitShards(void) {
         edgeB.vy = b->vy - c->vy;
         edgeB.vz = b->vz - c->vz;
         OuterProduct0(&edgeA, &edgeB, &normal);
-        while (TOO_LONG_TO_NORMALIZE(normal.vx) ||
-               TOO_LONG_TO_NORMALIZE(normal.vy) ||
+        while (TOO_LONG_TO_NORMALIZE(normal.vx) || TOO_LONG_TO_NORMALIZE(normal.vy) ||
                TOO_LONG_TO_NORMALIZE(normal.vz)) {
             normal.vx >>= 1;
             normal.vy >>= 1;
@@ -224,7 +223,7 @@ void MagicDrawShatter(void) {
     }
     BattleAddDrawModePrim(&g_MagicShardOt[g_MagicShardPage][0xFFE], BLEND_ADD);
     g_BattlePrim = MagicAddShards(&g_MagicShardRender, &g_MagicShardOt[g_MagicShardPage][0xFFE], 0, g_BattlePrim,
-                                      g_MagicShardMats, g_MagicShardColors);
+                                  g_MagicShardMats, g_MagicShardColors);
     BattleAddDrawModePrim(&g_MagicShardOt[g_MagicShardPage][0xFFE], BLEND_SUBTRACT);
     AddPrim(&g_MagicShardOt[g_MagicShardPage][0xFFE], &g_MagicShardTiles[g_MagicShardPage]);
     AddPrims(&g_CurrentDb->ot[1], &g_MagicShardOt[g_MagicShardPage][0xFFF], g_MagicShardOt[g_MagicShardPage]);

@@ -10,7 +10,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of an icicle: its rotation
-    s16 angle; // of a shard, never read
+    s16 angle;        // of a shard, never read
     s16 variant;
     s16 level;    // of the mist: its brightness
     s16 distance; // of an icicle: from the source

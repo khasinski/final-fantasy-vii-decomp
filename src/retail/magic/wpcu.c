@@ -41,6 +41,4 @@ void MagicUpdateThrow(void) {
     UPDATE_THROW_HIT(effect, 4, SFX_SWORD_HIT);
 }
 
-void MagicBeginAnimation(void) {
-    BEGIN_THROW(THROW_VARIANT(0, MagicUpdateThrow));
-}
+void MagicBeginAnimation(void) { BEGIN_THROW(THROW_VARIANT(0, MagicUpdateThrow)); }

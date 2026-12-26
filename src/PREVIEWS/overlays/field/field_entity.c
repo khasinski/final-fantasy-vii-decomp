@@ -5,7 +5,7 @@
 #include "field/field_private.h"
 
 #define JUMP_GRAVITY (-16000) // what jumping adds to the vertical speed every frame
-#define MAX_TALK_ANGLE 64 // to either side of the direction of the player, 256 to the full turn
+#define MAX_TALK_ANGLE 64     // to either side of the direction of the player, 256 to the full turn
 #define NO_TALK 256
 
 // One frame on a ladder, towards its start or its end. Past the last step the entity gets off.
@@ -103,9 +103,8 @@ void FieldEntityInitPos(void) {
                                  &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].posI * 3 + 1]);
             point.vx = g_FieldState.pcPosX;
             point.vy = g_FieldState.pcPosY;
-            g_FieldEntity[g_PlayerModelId].posZ =
-                TO_FIXED(FieldEntityCalculateZ(&edge1, &edge2, &point,
-                                               &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].posI * 3]));
+            g_FieldEntity[g_PlayerModelId].posZ = TO_FIXED(FieldEntityCalculateZ(
+                &edge1, &edge2, &point, &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].posI * 3]));
         }
         g_FieldEntity[g_PlayerModelId].solidRange = (34 * g_FieldState.currentFieldScale) >> 9;
         g_FieldEntity[g_PlayerModelId].moveSpeed = g_FieldState.currentFieldScale << 10 >> 9;
@@ -325,9 +324,8 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
                                      &g_WalkmeshTriangles[g_FieldEntity[i].moveEndI * 3 + 1]);
                 point.vx = g_FieldEntity[i].moveEndX / 4096;
                 point.vy = g_FieldEntity[i].moveEndY / 4096;
-                g_FieldEntity[i].moveEndZ =
-                    TO_FIXED(FieldEntityCalculateZ(&edge1, &edge2, &point,
-                                                   &g_WalkmeshTriangles[g_FieldEntity[i].moveEndI * 3]));
+                g_FieldEntity[i].moveEndZ = TO_FIXED(
+                    FieldEntityCalculateZ(&edge1, &edge2, &point, &g_WalkmeshTriangles[g_FieldEntity[i].moveEndI * 3]));
                 g_FieldEntity[i].jumpSpeed =
                     (g_FieldEntity[i].moveEndZ - g_FieldEntity[i].moveStartZ) / g_FieldEntity[i].moveSteps -
                     JUMP_GRAVITY * g_FieldEntity[i].moveSteps / 2;
@@ -514,7 +512,7 @@ void FieldEntityCheckTalk(void) {
         }
         if (modelId != g_PlayerModelId) {
             s32 limit = MAX_TALK_ANGLE; // without limit and request the code differs
-            if (bestDiff != limit) { // always true here
+            if (bestDiff != limit) {    // always true here
                 u8 request = 1;
                 g_FieldEntity[modelId].requestTalkScript = request;
             }

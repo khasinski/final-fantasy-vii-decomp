@@ -22,7 +22,7 @@
 // Entry of the effect's own list of particles: TuponEffect without the last four bytes.
 typedef struct {
     s16 startFrame; // of a piece of the ground: index of its model; EFFECT_DONE = free
-    s16 frame; // of a piece of the ground: how often it has hit the sky
+    s16 frame;      // of a piece of the ground: how often it has hit the sky
     SVECTOR pos;
     SVECTOR velocity;
     u8 rotX; // in 1/256 of a turn
@@ -37,7 +37,7 @@ typedef struct {
 typedef struct {
     s16 startFrame; // index of a model or a unit; for the spirals and the rings the frame of the spawner, so that they
                     // all end together
-    s16 frame; // for a falling target: how often it has hit the sky
+    s16 frame;      // for a falling target: how often it has hit the sky
     SVECTOR pos;
     SVECTOR velocity; // for a cloud its whole way, for a ring its rotation, for the flares the place of the second one
     u8 rotX;

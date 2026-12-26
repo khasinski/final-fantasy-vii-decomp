@@ -18,7 +18,7 @@ extern SpriteAnim g_MagicDustFrames;
 extern SpriteRenderDesc g_MagicDust;
 extern s16 g_MagicRound;
 extern s16 g_MagicRoundFrames[ROUND_COUNT];
-extern s16 g_MagicTargets; // never read
+extern s16 g_MagicTargets;    // never read
 extern SVECTOR g_MagicCenter; // of the targets
 
 void MagicDrawDust(void) {

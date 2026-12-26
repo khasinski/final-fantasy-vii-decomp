@@ -146,7 +146,7 @@ void MagicUpdateThrow(void) {
 void MagicUpdatePiercingThrow(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* child;
-    s32 value; // the speed, then the number of a trail
+    s32 value;        // the speed, then the number of a trail
     VECTOR direction; // unused: the throw keeps its direction in g_MagicThrowDirection
 
     if (g_BattlePaused) {
@@ -175,8 +175,7 @@ void MagicUpdatePiercingThrow(void) {
 }
 
 void MagicBeginAnimation(void) {
-    BEGIN_THROW(THROW_VARIANT(0, MagicUpdateArcThrow)
-                THROW_VARIANT(1, MagicUpdateThrow)
-                THROW_VARIANT(2, MagicUpdatePiercingThrow));
+    BEGIN_THROW(THROW_VARIANT(0, MagicUpdateArcThrow) THROW_VARIANT(1, MagicUpdateThrow)
+                    THROW_VARIANT(2, MagicUpdatePiercingThrow));
     MagicClearTrails();
 }

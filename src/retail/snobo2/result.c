@@ -128,7 +128,7 @@ s32 SnowGetRank(void) {
     s32 rank;
     u32 value;
     u32* limit;
-    u32(*rows)[SNOW_RANK_LIMITS];
+    u32 (*rows)[SNOW_RANK_LIMITS];
 
     if (!g_SnowTimeTrial) {
         value = g_SnowScore[SNOW_SCORE_TOTAL];

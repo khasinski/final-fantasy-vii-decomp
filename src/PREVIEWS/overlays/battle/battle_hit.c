@@ -207,23 +207,19 @@ void BattleSpawnGunFire(s32 target, s32 actor, BattleModelSub* bone, s16 depth, 
 }
 
 void BattleSpawnGunFireAtMuzzle1(s32 target, s32 actor, s32 delay, s32 flags) {
-    BattleSpawnGunFire(target, actor,
-                            &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[6]],
-                            g_BattleModels[actor].muzzleDepths[0], delay, flags);
+    BattleSpawnGunFire(target, actor, &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[6]],
+                       g_BattleModels[actor].muzzleDepths[0], delay, flags);
 }
 
 void BattleSpawnGunFireAtMuzzle2(s32 target, s32 actor, s32 delay, s32 flags) {
-    BattleSpawnGunFire(target, actor,
-                            &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[7]],
-                            g_BattleModels[actor].muzzleDepths[1], delay, flags);
+    BattleSpawnGunFire(target, actor, &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[7]],
+                       g_BattleModels[actor].muzzleDepths[1], delay, flags);
 }
 
 // unused
 void BattleSpawnGunFireAtBothMuzzles(s32 target, s32 actor, s32 delay, s32 flags) {
-    BattleSpawnGunFire(target, actor,
-                            &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[6]],
-                            g_BattleModels[actor].muzzleDepths[0], delay, flags);
-    BattleSpawnGunFire(target, actor,
-                            &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[7]],
-                            g_BattleModels[actor].muzzleDepths[1], delay, flags);
+    BattleSpawnGunFire(target, actor, &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[6]],
+                       g_BattleModels[actor].muzzleDepths[0], delay, flags);
+    BattleSpawnGunFire(target, actor, &g_BattleModels[actor].bones[g_BattleModels[actor].boneIndices[7]],
+                       g_BattleModels[actor].muzzleDepths[1], delay, flags);
 }

@@ -104,7 +104,7 @@ typedef enum {
     AKAO_OP_SFX_RESET = 0xCB,
     AKAO_OP_LEGATO_ON = 0xCC,
     AKAO_OP_LEGATO_OFF = 0xCD,
-    AKAO_OP_NOISE_SWITCH = 0xCE,         // on now, toggled after a delay
+    AKAO_OP_NOISE_SWITCH = 0xCE, // on now, toggled after a delay
     AKAO_OP_NOISE_TOGGLE_DELAYED = 0xCF,
     AKAO_OP_FULL_LENGTH_ON = 0xD0,
     AKAO_OP_FULL_LENGTH_OFF = 0xD1,

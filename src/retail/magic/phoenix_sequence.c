@@ -6,7 +6,7 @@
 
 // The parts of the summon, in frames. MagicUpdateSequence walks through them; what a part starts may outlast it.
 #define PICTURE_FRAMES 10 // the ground is drawn into its texture
-#define BALL_FRAMES 45   // the ball falls, then waves run over the ground
+#define BALL_FRAMES 45    // the ball falls, then waves run over the ground
 #define PILLAR_FRAMES 20
 #define RISE_FRAMES 20   // the bird begins to rise
 #define FOLLOW_FRAMES 25 // the camera follows the bird in the first 15

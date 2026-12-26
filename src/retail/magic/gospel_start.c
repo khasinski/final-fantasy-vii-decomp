@@ -12,7 +12,7 @@
 void MagicAddRain(void);
 void MagicUpdateDome(void);
 void MagicDrawPuddles(void); // the puddles, which mirror the sky
-void MagicDrawSky(void); // the whirl of clouds in the sky
+void MagicDrawSky(void);     // the whirl of clouds in the sky
 void MagicDrawAngel(void);
 void MagicAddShafts(void);
 void MagicDrawFlare(void);

@@ -106,7 +106,7 @@ void MagicDrawRidges(void) {
                 MagicGetVertexDeltas(g_MagicRidgeModel, g_MagicRidgeShapes[frame / SHAPE_FRAMES], g_MagicRidgeDeltas);
             }
             MagicMorphVertices(g_MagicRidgeModel, g_MagicRidgeShapes[frame / SHAPE_FRAMES], g_MagicRidgeDeltas,
-                            ((step + 1) << 12) / SHAPE_FRAMES);
+                               ((step + 1) << 12) / SHAPE_FRAMES);
             g_MagicRidge.color = 0x1000 - amount;
             MagicAddRidgeDust();
         } else if ((frame -= (RIDGE_SHAPES - 1) * SHAPE_FRAMES) < 45) {

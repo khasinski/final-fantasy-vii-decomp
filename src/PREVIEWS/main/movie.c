@@ -30,7 +30,7 @@ typedef struct {
         } size;
     } params;
     u16 frames; // the movie ends at this frame; streams count from 1, movies in memory from 0
-    u16 mode; // enum MovieMode
+    u16 mode;   // enum MovieMode
 } MovieInfo;
 
 typedef struct {
@@ -46,7 +46,7 @@ typedef struct {
     s32 rgb24;
     RECT slice; // next strip to load into VRAM
     RECT rect;  // of the picture, but w is its right edge in VRAM and h its lower edge
-    u16 mode; // enum MovieMode
+    u16 mode;   // enum MovieMode
 } MovieState;
 
 // Every streamed frame starts with the field camera to use for it.

@@ -39,9 +39,9 @@ extern MATRIX g_MagicView; // of the scene
 extern SVECTOR g_MagicStageRotation;
 extern MATRIX g_MagicStageMatrix;
 extern s32 g_MagicTargets;
-extern s16 g_MagicCutLength; // frames for all cuts
-extern u8 g_MagicTargetFlags[]; // BattleModel.specialFlags of those cut
+extern s16 g_MagicCutLength;                // frames for all cuts
+extern u8 g_MagicTargetFlags[];             // BattleModel.specialFlags of those cut
 extern u16 g_MagicPalettes[PALETTE_PIXELS]; // the palettes of the stage
-extern POLY_FT4 g_MagicHalves[2][2]; // by frame
+extern POLY_FT4 g_MagicHalves[2][2];        // by frame
 
 #endif

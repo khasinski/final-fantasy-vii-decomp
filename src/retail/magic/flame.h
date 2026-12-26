@@ -12,10 +12,10 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR reach; // how far it flies
-    s16 height; // added to y, so positive is down
-    s16 speed;  // of the height, at first downwards
-    s16 lift;   // added to the speed; negative, upwards
-    s16 turn; // of the flight, in twenty frames: at a quarter of a circle it is at its farthest
+    s16 height;    // added to y, so positive is down
+    s16 speed;     // of the height, at first downwards
+    s16 lift;      // added to the speed; negative, upwards
+    s16 turn;      // of the flight, in twenty frames: at a quarter of a circle it is at its farthest
     s16 clut;
     s16 lifetime;
 } MagicFlame;

@@ -7,7 +7,7 @@
 #include "akao.h"
 
 #define AKAO_INSTR_COUNT 0x80
-#define AKAO_INSTR_DEFAULT 20 // of the music, before the sequence picks one
+#define AKAO_INSTR_DEFAULT 20  // of the music, before the sequence picks one
 #define AKAO_INSTR2_FIRST 0x35 // first instrument owned by INSTR2
 #define AKAO_NUM_VOICES 24
 #define AKAO_FIRST_SFX_VOICE 16 // sound effects take the last voices from the music

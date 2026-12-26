@@ -11,7 +11,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;      // pad holds the frames a club flies
     SVECTOR velocity; // of a ray: its end. pad holds the shape of a club
-    s16 pitch; // of a ring: around the vertical axis
+    s16 pitch;        // of a ring: around the vertical axis
     s16 pitchSpin;
     s16 roll; // of the glow: around the vertical axis
     s16 rollSpin;

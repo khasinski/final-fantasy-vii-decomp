@@ -58,9 +58,9 @@ typedef struct {
 #define PIT_OT_BITS 8
 #define PIT_POSES 10
 
-#define ALEX_TARGET_Z 5000 // the middle of the targets in the scene
+#define ALEX_TARGET_Z 5000     // the middle of the targets in the scene
 #define ALEX_START_DEPTH 20000 // under the ground, where Alexander begins to rise
-#define SWEEP_FRAMES 15 // of a beam over the ground
+#define SWEEP_FRAMES 15        // of a beam over the ground
 #define CRACK_COUNT 100
 #define PARTICLE_COUNT 200
 

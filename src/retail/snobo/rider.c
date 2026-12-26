@@ -112,9 +112,7 @@ void SnowDrawRiderModel(MATRIX* matrix, MATRIX* camera);
 void SnowDrawPlayerShadow(SnowWork* work);
 
 #if defined(SNOW_SECOND_COURSE) && defined(RETAIL_JP)
-void SnowPullTrigger(s32 trigger) {
-    g_SnowTriggerPending[trigger] = 1;
-}
+void SnowPullTrigger(s32 trigger) { g_SnowTriggerPending[trigger] = 1; }
 #endif
 
 // Runs the state of the rider for a frame and draws the model.

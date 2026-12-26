@@ -21,7 +21,7 @@ void MagicDrawPit(void) {
     s32 j;
     s32 cover;
     s32 progress; // from one pose to the next
-    s32 down; // parts of the length and the width of the cover
+    s32 down;     // parts of the length and the width of the cover
     s32 across;
 
     if (frame == 0) {
@@ -50,8 +50,7 @@ void MagicDrawPit(void) {
         SetFarColor(0, 0, 0);
         g_BattlePrim =
             MagicAddHeightCuedPrims(&g_MagicPitModelDesc, g_MagicPitOt[g_MagicPitPage], PIT_OT_BITS, g_BattlePrim);
-        AddPrims(OT_BACK, &g_MagicPitOt[g_MagicPitPage][(1 << PIT_OT_BITS) - 1],
-                 g_MagicPitOt[g_MagicPitPage]);
+        AddPrims(OT_BACK, &g_MagicPitOt[g_MagicPitPage][(1 << PIT_OT_BITS) - 1], g_MagicPitOt[g_MagicPitPage]);
         g_MagicPitWork->corners[0].vy = g_MagicPitWork->corners[1].vy = g_MagicPitWork->corners[2].vy =
             g_MagicPitWork->corners[3].vy = 0;
         cover = 0;

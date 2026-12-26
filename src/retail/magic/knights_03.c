@@ -24,9 +24,8 @@ void MagicCastKnight3(void) {
 
     if (!g_BattlePaused) {
         if (effect->frame >= 0 && effect->frame < 5) {
-            BattleComputeRelativeMatrix(
-                &g_MagicView, &g_MagicKnightModels[0].bones[HAND_BONE].m, &g_MagicHandSparkWork->mat
-            );
+            BattleComputeRelativeMatrix(&g_MagicView, &g_MagicKnightModels[0].bones[HAND_BONE].m,
+                                        &g_MagicHandSparkWork->mat);
             g_MagicHandSparkWork->pos.vx = g_MagicHandSparkWork->pos.vy = 0;
             g_MagicHandSparkWork->pos.vz = g_MagicKnightModels[0].boneLens[HAND_BONE];
             ApplyMatrixSV(&g_MagicHandSparkWork->mat, &g_MagicHandSparkWork->pos, &g_MagicHandSparkWork->pos);

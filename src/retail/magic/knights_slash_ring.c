@@ -58,9 +58,7 @@ void MagicSpawnSlashRing(KnightRingDesc* desc, SVECTOR* pos) {
     effect->desc = desc;
 }
 
-void MagicSpawnSlashRingA(s32 actor) {
-    MagicSpawnSlashRing(&g_MagicRingDescA, &g_MagicTargetPos[actor]);
-}
+void MagicSpawnSlashRingA(s32 actor) { MagicSpawnSlashRing(&g_MagicRingDescA, &g_MagicTargetPos[actor]); }
 
 void MagicTriggerSlashRingA(void) {
     KnightRingEffect* effect = CURRENT_EFFECT;
