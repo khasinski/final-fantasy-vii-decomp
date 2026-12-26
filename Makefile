@@ -291,5 +291,6 @@ format-check:
 lint:
 	@$(PY) tools/scripts/lint.py
 	@$(PY) tools/scripts/check_debt.py
+	@$(PY) tools/scripts/check_unused.py
 
 -include local.mk

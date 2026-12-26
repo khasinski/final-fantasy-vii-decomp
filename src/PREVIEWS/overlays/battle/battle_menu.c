@@ -863,7 +863,7 @@ static void BattleTargetCursorQueueSprite(OT_TYPE* ot, s16 x, s16 y) {
         if (g_TargetCursorIcon == 2) {
             g_TargetCursorSprts[g_BattleMenuDbIndex].u0 = 40;
             g_TargetCursorSprts[g_BattleMenuDbIndex].v0 = 16;
-            g_TargetCursorSprts[g_BattleMenuDbIndex].clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + 7);
+            g_TargetCursorSprts[g_BattleMenuDbIndex].clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + TEXT_WHITE);
         } else {
             g_TargetCursorSprts[g_BattleMenuDbIndex].u0 = 224;
             g_TargetCursorSprts[g_BattleMenuDbIndex].v0 = 8;

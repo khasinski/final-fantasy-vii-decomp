@@ -64,7 +64,6 @@ static u32 s_LzsChunkSectors;
 // Clears the memory banks and the clocks, leaves only Cloud in the party
 void SysSavemapReset(void) {
     s32 i;
-    u8* bank;
 
     for (i = 0; i < 5 * 256; i++) {
         Savemap.memory_bank_1[i] = 0;

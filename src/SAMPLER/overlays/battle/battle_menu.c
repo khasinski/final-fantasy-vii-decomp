@@ -787,7 +787,7 @@ static void BattleTargetCursorQueueSprite(OT_TYPE* ot, s16 x, s16 y) {
         if (g_TargetCursorIcon == 2) {
             g_TargetCursorSprts[0].u0 = 40;
             g_TargetCursorSprts[0].v0 = 16;
-            g_TargetCursorSprts[0].clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + 7);
+            g_TargetCursorSprts[0].clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + TEXT_WHITE);
         } else {
             g_TargetCursorSprts[0].u0 = 224;
             g_TargetCursorSprts[0].v0 = 8;
@@ -3190,7 +3190,6 @@ static void BattleMenuNextTarget(s32 mode) {
 // that side. With a whole side picked, Left and Right switch sides.
 static void BattleMenuUpdateTarget(void) {
     u32 keys;
-    s32 mode;
     u16 pressed;
     u16 repeat;
     u32 targets;

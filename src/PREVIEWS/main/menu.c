@@ -2215,7 +2215,7 @@ static void SysMenuNop3(void) {} // unused in the original
 u8* GetCharacterName(s32 battleCharId) { return Savemap.party[g_BattleCharIdToCharId[battleCharId]].name; }
 
 // The HP and MP functions change a party member and copy the result to the savemap
-static void SystemMenuRemoveHpByPartyId(s32 partyId, s32 amount) {
+void SystemMenuRemoveHpByPartyId(s32 partyId, s32 amount) {
     s32 battleCharId = Savemap.partyID[partyId];
     s32 charId;
     s32 hp;
@@ -2368,7 +2368,7 @@ void MENU_LoadTim(u_long* addr, s32 px, s32 py, s32 cx, s32 cy) {
 
 // Loads the portraits of all the characters, to columns of five
 void SysMenuLoadAvatars(void) {
-    u8 dummy[8];
+    u8 dummy[8]; // unused, preserves stack layout
     u8 buf[0x1000];
     u_long* dst;
     s32 i;

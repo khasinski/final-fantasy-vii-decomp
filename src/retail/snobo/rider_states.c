@@ -230,7 +230,6 @@ s32 SnowChooseJump(SnowRider* rider) {
 static inline void SnowSteer(SnowRider* rider, s32 steer, SnowWork* work) {
     s32 speedSq;
     s32 absSteer;
-    s32 drag;
 
     if (rider->airborneTicks >= 25) {
         return;
