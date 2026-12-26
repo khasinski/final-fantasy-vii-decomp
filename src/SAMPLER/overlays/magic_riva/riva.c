@@ -10,7 +10,7 @@
 
 #define SUMMON_HEAD_BONE 8
 
-// Phases of the summon, in frames. RivaAnimationUpdate and RivaCameraUpdate
+// Phases of the summon, in frames. MagicUpdateRiva and MagicUpdateCamera
 // both walk through them.
 #define GATHER_LENGTH 60
 #define BURST_LENGTH 15
@@ -38,68 +38,68 @@
 #define VERTEX_INDEX(offset) ((offset) / (s32)sizeof(SVECTOR))
 
 typedef struct {
-    s16 StartFrame;
-    s16 AnimationFrame;
-    SVECTOR Pos;
-    SVECTOR Velocity;
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR velocity;
     char pad[8];
-    s16 TargetIndex; // nothing uses it
-    s16 CasterIndex;
-} RivaData;
+    s16 target; // nothing uses it
+    s16 caster;
+} MagicRivaEffect;
 
 typedef struct {
-    s16 StartFrame;     // EFFECT_DONE when the entry is free
-    s16 AnimationFrame; // never set: what the texture left here gives the drop its shape
-    SVECTOR Pos;
-    SVECTOR Velocity;
-} RivaSplash;
+    s16 startFrame;     // EFFECT_DONE when the entry is free
+    s16 frame; // never set: what the texture left here gives the drop its shape
+    SVECTOR pos;
+    SVECTOR velocity;
+} MagicSplash;
 
 typedef struct {
     SVECTOR pos;
     SVECTOR target;
     SVECTOR velocity; // of pos, during the tidal wave
-} RivaCamera;
+} MagicRivaCamera;
 
-extern RivaData g_BattleEffectSlots[];
+extern MagicRivaEffect g_BattleEffectSlots[];
 extern u8 g_BattleCameraFocusSlot; // the target of the action if it has only one
 
-static RivaData* riva_sea_effect;
-static RivaCamera riva_camera;
-static u8 riva_unused_pos[8];
-static SVECTOR riva_face_offset[SPHERE_FACE_MAX]; // how far each face of the burst has flown
-static SVECTOR riva_face_velocity[SPHERE_FACE_MAX];
-static s32 riva_face_count;
-static RivaData* riva_wave_effect;
-static s16 riva_target_mask;
-static u8 riva_unused1[4];
-static s16 riva_caster;
-static s16 riva_summon;
-static u8 riva_unused2[4];
-static BattleModel* riva_caster_model;
-static BattleModel* riva_summon_model;
+static MagicRivaEffect* s_MagicSeaEffect;
+static MagicRivaCamera s_MagicCamera;
+static u8 s_MagicUnusedPos[8];
+static SVECTOR s_MagicFaceOffsets[SPHERE_FACE_MAX]; // how far each face of the burst has flown
+static SVECTOR s_MagicFaceVelocities[SPHERE_FACE_MAX];
+static s32 s_MagicFaceCount;
+static MagicRivaEffect* s_MagicWaveEffect;
+static s16 s_MagicTargets;
+static u8 s_MagicUnused1[4];
+static s16 s_MagicCaster;
+static s16 s_MagicSummon;
+static u8 s_MagicUnused2[4];
+static BattleModel* s_MagicCasterModel;
+static BattleModel* s_MagicSummonModel;
 
-u_long riva_monster_model[] = {
+u_long g_MagicEntryData[] = {
 #include "magic_riva/riva_monster_model.inc"
 };
-u_long riva_texture[] = {
+u_long g_MagicTexture[] = {
 #include "magic_riva/riva_texture.inc"
 };
-s32 riva_sphere_model[] = {
+s32 g_MagicSphereModel[] = {
 #include "magic_riva/riva_sphere_model.inc"
 };
-s32 riva_wave_roll_model[] = {
+s32 g_RivaWaveModel[] = {
 #include "magic_riva/riva_wave_roll_model.inc"
 };
-s32 riva_wave_model[] = {
+s32 g_RivaUnusedWaveModel[] = {
 #include "magic_riva/riva_wave_model.inc"
 };
-s32 riva_sea_model[] = {
+s32 g_RivaSeaModel[] = {
 #include "magic_riva/riva_sea_model.inc"
 };
-s32 riva_tidal_model[] = {
+s32 g_RivaTidalWaveModel[] = {
 #include "magic_riva/riva_tidal_model.inc"
 };
-SVECTOR riva_tidal_shape0[TIDAL_VERTEX_COUNT] = {
+SVECTOR g_RivaTidalShape1[TIDAL_VERTEX_COUNT] = {
     {-11262, -84, -108, 0},
     {-12229, -346, 2490, 0},
     {-12377, -435, 856, 0},
@@ -581,7 +581,7 @@ SVECTOR riva_tidal_shape0[TIDAL_VERTEX_COUNT] = {
     {-8478, -571, 2497, 0},
     {-11167, -574, 2496, 0},
 };
-SVECTOR riva_tidal_shape1[TIDAL_VERTEX_COUNT] = {
+SVECTOR g_RivaTidalShape2[TIDAL_VERTEX_COUNT] = {
     {-11268, 28, -1080, 0},
     {-11602, -234, 1518, 0},
     {-11750, -323, -115, 0},
@@ -1063,7 +1063,7 @@ SVECTOR riva_tidal_shape1[TIDAL_VERTEX_COUNT] = {
     {-8483, -459, 1525, 0},
     {-11173, -462, 1524, 0},
 };
-SVECTOR riva_tidal_shape2[TIDAL_VERTEX_COUNT] = {
+SVECTOR g_RivaTidalShape3[TIDAL_VERTEX_COUNT] = {
     {-11271, 29, -2752, 0},
     {-11716, -234, -924, 0},
     {-11864, -323, -2559, 0},
@@ -1545,7 +1545,7 @@ SVECTOR riva_tidal_shape2[TIDAL_VERTEX_COUNT] = {
     {-8485, -460, -458, 0},
     {-11176, -463, -459, 0},
 };
-SVECTOR riva_tidal_shape3[TIDAL_VERTEX_COUNT] = {
+SVECTOR g_RivaTidalShape4[TIDAL_VERTEX_COUNT] = {
     {-11266, 28, -5016, 0},
     {-11800, -234, -3188, 0},
     {-11948, -323, -4822, 0},
@@ -2027,7 +2027,7 @@ SVECTOR riva_tidal_shape3[TIDAL_VERTEX_COUNT] = {
     {-8481, -459, -1887, 0},
     {-11171, -462, -1888, 0},
 };
-SVECTOR riva_tidal_shape4[TIDAL_VERTEX_COUNT] = {
+SVECTOR g_RivaTidalShape5[TIDAL_VERTEX_COUNT] = {
     {-11268, 28, -5560, 0},
     {-12157, -234, -2055, 0},
     {-12305, -323, -4595, 0},
@@ -2509,7 +2509,7 @@ SVECTOR riva_tidal_shape4[TIDAL_VERTEX_COUNT] = {
     {-8484, -459, -2096, 0},
     {-11174, -462, -2097, 0},
 };
-SVECTOR riva_tidal_shape5[TIDAL_VERTEX_COUNT] = {
+SVECTOR g_RivaTidalShape6[TIDAL_VERTEX_COUNT] = {
     {-11269, 28, 6094, 0},
     {-11715, -234, 11193, 0},
     {-11863, -323, 6228, 0},
@@ -2991,7 +2991,7 @@ SVECTOR riva_tidal_shape5[TIDAL_VERTEX_COUNT] = {
     {-8485, -459, 11201, 0},
     {-11175, -462, 11200, 0},
 };
-SVECTOR riva_tidal_shape6[TIDAL_VERTEX_COUNT] = {
+SVECTOR g_RivaTidalShape7[TIDAL_VERTEX_COUNT] = {
     {-11266, 28, 5660, 0},
     {-11824, -357, 9850, 0},
     {-11979, -323, 5480, 0},
@@ -3474,11 +3474,11 @@ SVECTOR riva_tidal_shape6[TIDAL_VERTEX_COUNT] = {
     {-11171, -788, 9857, 0},
 };
 // the vertices at every fourth frame
-SVECTOR* riva_tidal_shapes[7] = {
-    riva_tidal_shape0, riva_tidal_shape1, riva_tidal_shape2, riva_tidal_shape3, riva_tidal_shape4, riva_tidal_shape5,
-    riva_tidal_shape6,
+SVECTOR* g_MagicTidalShapes[7] = {
+    g_RivaTidalShape1, g_RivaTidalShape2, g_RivaTidalShape3, g_RivaTidalShape4, g_RivaTidalShape5, g_RivaTidalShape6,
+    g_RivaTidalShape7,
 };
-u_long riva_spray_frames[50] = {
+u_long g_RivaSprayFrames[50] = {
     8227, 8, 0x10000, 256, 0xFFF0FFF0, 0xE00000, 0x7908002E, 0x1F0020, 0x10000, 256, 0xFFEEFFF0, 0xE00020,
     0x7908002E, 0x1F0020, 0x10000, 256, 0xFFECFFF0, 0xE00040, 0x7908002E, 0x1F0020, 0x10000, 256, 0xFFEAFFF0,
     0xE00060, 0x7908002E, 0x1F0020, 0x10000, 256, 0xFFE8FFF0, 0xE00080, 0x7908002E, 0x1F0020, 0x10000, 256,
@@ -3486,28 +3486,28 @@ u_long riva_spray_frames[50] = {
     256, 0xFFE2FFF0, 0xE000E0, 0x7908002E, 0x1F001F,
 };
 // work memory: the texture is in VRAM by then
-SVECTOR* riva_tidal_steps = (SVECTOR*)riva_texture;
-RivaSplash* riva_splashes = (RivaSplash*)riva_texture;
-SVECTOR riva_sphere_rot1 = {0, 0, 0, 0};
-SVECTOR riva_sphere_rot2 = {0, 0, 0, 0};
-ModelRenderDesc riva_sphere_desc = {riva_sphere_model, MODEL_SEMI_TRANS, 0, 128, 32, 0};
-MovedModelRenderDesc riva_burst_desc = {{riva_sphere_model, MODEL_SEMI_TRANS, 0, 255, 32, 0}, riva_face_offset};
-BattleSpriteDesc riva_droplet_desc = {-24, -24, 128, 0, 48, 48, 128, 128, 128, 46, 46, MAGIC_CLUT(3)};
-MATRIX riva_droplet_matrix = {
+SVECTOR* g_MagicTidalSteps = (SVECTOR*)g_MagicTexture;
+MagicSplash* g_MagicSplashes = (MagicSplash*)g_MagicTexture;
+SVECTOR g_MagicSphereRotation1 = {0, 0, 0, 0};
+SVECTOR g_MagicSphereRotation2 = {0, 0, 0, 0};
+ModelRenderDesc g_MagicSphere = {g_MagicSphereModel, MODEL_SEMI_TRANS, 0, 128, 32, 0};
+MovedModelRenderDesc g_MagicBurst = {{g_MagicSphereModel, MODEL_SEMI_TRANS, 0, 255, 32, 0}, s_MagicFaceOffsets};
+BattleSpriteDesc g_MagicDroplet = {-24, -24, 128, 0, 48, 48, 128, 128, 128, 46, 46, MAGIC_CLUT(3)};
+MATRIX g_MagicDropletMatrix = {
     {
         {0},
     },
     {0},
 };
-BattleSpriteDesc riva_splash_desc = {-24, -24, 128, 0, 48, 48, 128, 128, 128, 46, 46, MAGIC_CLUT(3)};
-MATRIX riva_splash_matrix = {
+BattleSpriteDesc g_MagicSplash = {-24, -24, 128, 0, 48, 48, 128, 128, 128, 46, 46, MAGIC_CLUT(3)};
+MATRIX g_MagicSplashMatrix = {
     {
         {0},
     },
     {0},
 };
-ModelRenderDesc riva_sea_desc = {riva_sea_model, 0, 0, 128, 32, 0};
-MATRIX riva_pulse_matrix = {
+ModelRenderDesc g_MagicSea = {g_RivaSeaModel, 0, 0, 128, 32, 0};
+MATRIX g_MagicSeaMatrix = {
     {
         {4096},
         {0, 4096},
@@ -3515,18 +3515,18 @@ MATRIX riva_pulse_matrix = {
     },
     {0},
 };
-ModelRenderDesc riva_wave_desc = {riva_wave_roll_model, 0, 0, 128, 32, 0};
-SVECTOR riva_wave_rot1 = {0, 0, 0, 0};
-SVECTOR riva_wave_rot2 = {0, 2048, 0, 0};
-ModelRenderDesc riva_tidal_desc = {riva_tidal_model, MODEL_DEPTH_CUE | MODEL_PRIM_TPAGE, 0, 0, 32, 0};
-SVECTOR riva_tidal_rot = {0, 0, 0, 0};
-VECTOR riva_unused_scales = {2048, 2048, 2048, 0};
-SpriteRenderDesc riva_spray_desc = {riva_spray_frames, {128, 128, 128, 46}, 0, 0};
-SVECTOR riva_droplet_rot = {0, 0, 0, 0};
-SVECTOR riva_droplet_offset = {3000, 0, 0, 0};
+ModelRenderDesc g_MagicWave = {g_RivaWaveModel, 0, 0, 128, 32, 0};
+SVECTOR g_MagicWaveRotation1 = {0, 0, 0, 0};
+SVECTOR g_MagicWaveRotation2 = {0, 2048, 0, 0};
+ModelRenderDesc g_MagicTidalWave = {g_RivaTidalWaveModel, MODEL_DEPTH_CUE | MODEL_PRIM_TPAGE, 0, 0, 32, 0};
+SVECTOR g_MagicTidalRotation = {0, 0, 0, 0};
+VECTOR g_MagicUnusedScale = {2048, 2048, 2048, 0};
+SpriteRenderDesc g_MagicSpray = {g_RivaSprayFrames, {128, 128, 128, 46}, 0, 0};
+SVECTOR g_MagicDropletRotation = {0, 0, 0, 0};
+SVECTOR g_MagicDropletOffset = {3000, 0, 0, 0};
 
 // Every face of the sphere flies off in the direction of the face's centre.
-static void RivaSetupBurst(void) {
+static void MagicSetupBurst(void) {
     SVECTOR* verts;
     s16* face;
     s32 v0;
@@ -3537,8 +3537,8 @@ static void RivaSetupBurst(void) {
     s32 i;
     s32 n;
 
-    verts = MODEL_VERTICES(riva_sphere_model);
-    face = (s16*)&verts[VERTEX_INDEX(riva_sphere_model[0])];
+    verts = MODEL_VERTICES(g_MagicSphereModel);
+    face = (s16*)&verts[VERTEX_INDEX(g_MagicSphereModel[0])];
     count = *face;
     face += 2;
     n = 0;
@@ -3546,10 +3546,10 @@ static void RivaSetupBurst(void) {
         v0 = VERTEX_INDEX(face[0]);
         v1 = VERTEX_INDEX(face[1]);
         v2 = VERTEX_INDEX(face[2]);
-        riva_face_velocity[n].vx = (verts[v0].vx + verts[v1].vx + verts[v2].vx) / 6;
-        riva_face_velocity[n].vy = (verts[v0].vy + verts[v1].vy + verts[v2].vy) / 6;
-        riva_face_velocity[n].vz = (verts[v0].vz + verts[v1].vz + verts[v2].vz) / 6;
-        riva_face_offset[n].vx = riva_face_offset[n].vy = riva_face_offset[n].vz = 0;
+        s_MagicFaceVelocities[n].vx = (verts[v0].vx + verts[v1].vx + verts[v2].vx) / 6;
+        s_MagicFaceVelocities[n].vy = (verts[v0].vy + verts[v1].vy + verts[v2].vy) / 6;
+        s_MagicFaceVelocities[n].vz = (verts[v0].vz + verts[v1].vz + verts[v2].vz) / 6;
+        s_MagicFaceOffsets[n].vx = s_MagicFaceOffsets[n].vy = s_MagicFaceOffsets[n].vz = 0;
         face += 8;
         n++;
     }
@@ -3561,114 +3561,114 @@ static void RivaSetupBurst(void) {
         v2 = VERTEX_INDEX(face[2]);
         v3 = VERTEX_INDEX(face[3]);
         face += 10;
-        riva_face_velocity[n].vx = (verts[v0].vx + verts[v1].vx + verts[v2].vx + verts[v3].vx) / 8;
-        riva_face_velocity[n].vy = (verts[v0].vy + verts[v1].vy + verts[v2].vy + verts[v3].vy) / 8;
-        riva_face_velocity[n].vz = (verts[v0].vz + verts[v1].vz + verts[v2].vz + verts[v3].vz) / 8;
-        riva_face_offset[n].vx = riva_face_offset[n].vy = riva_face_offset[n].vz = 0;
+        s_MagicFaceVelocities[n].vx = (verts[v0].vx + verts[v1].vx + verts[v2].vx + verts[v3].vx) / 8;
+        s_MagicFaceVelocities[n].vy = (verts[v0].vy + verts[v1].vy + verts[v2].vy + verts[v3].vy) / 8;
+        s_MagicFaceVelocities[n].vz = (verts[v0].vz + verts[v1].vz + verts[v2].vz + verts[v3].vz) / 8;
+        s_MagicFaceOffsets[n].vx = s_MagicFaceOffsets[n].vy = s_MagicFaceOffsets[n].vz = 0;
         n++;
     }
-    riva_face_count = n;
+    s_MagicFaceCount = n;
 }
 
 // Two copies of the sphere turning against each other. They grow for
 // SPHERE_GROW_FRAMES, then burst.
-static void RivaRenderSphere(void) {
+static void MagicDrawSphere(void) {
     MATRIX matrix;
     VECTOR scale;
-    RivaData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     s16 color;
     s32 i;
 
-    if (effect->AnimationFrame < SPHERE_GROW_FRAMES) {
-        color = effect->AnimationFrame * 240 / SPHERE_GROW_FRAMES;
+    if (effect->frame < SPHERE_GROW_FRAMES) {
+        color = effect->frame * 240 / SPHERE_GROW_FRAMES;
         if (color < 0) {
             color = 0;
         } else if (color > 255) {
             color = 255;
         }
-        riva_sphere_desc.color = color;
-        RotMatrixYXZ(&riva_sphere_rot1, &matrix);
-        scale.vx = scale.vy = scale.vz = effect->AnimationFrame * 0x66 + 0x600;
+        g_MagicSphere.color = color;
+        RotMatrixYXZ(&g_MagicSphereRotation1, &matrix);
+        scale.vx = scale.vy = scale.vz = effect->frame * 0x66 + 0x600;
         ScaleMatrix(&matrix, &scale);
-        matrix.t[0] = effect->Pos.vx;
-        matrix.t[1] = effect->Pos.vy;
-        matrix.t[2] = effect->Pos.vz;
+        matrix.t[0] = effect->pos.vx;
+        matrix.t[1] = effect->pos.vy;
+        matrix.t[2] = effect->pos.vz;
         CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
-        g_BattlePrim = BattleModelAddPrims2(&riva_sphere_desc, g_cDb->ot, 12, g_BattlePrim);
-        RotMatrixYXZ(&riva_sphere_rot2, &matrix);
-        scale.vx = scale.vy = scale.vz = effect->AnimationFrame * 0x88 + 0x800;
+        g_BattlePrim = BattleModelAddPrims2(&g_MagicSphere, g_cDb->ot, 12, g_BattlePrim);
+        RotMatrixYXZ(&g_MagicSphereRotation2, &matrix);
+        scale.vx = scale.vy = scale.vz = effect->frame * 0x88 + 0x800;
         ScaleMatrix(&matrix, &scale);
         CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
         SetRotMatrix(&matrix);
-        g_BattlePrim = BattleModelAddPrims2(&riva_sphere_desc, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = BattleModelAddPrims2(&g_MagicSphere, g_cDb->ot, 12, g_BattlePrim);
     } else {
         if (g_BattlePaused == 0) {
-            for (i = 0; i < riva_face_count; i++) {
-                riva_face_offset[i].vx += riva_face_velocity[i].vx;
-                riva_face_offset[i].vy += riva_face_velocity[i].vy;
-                riva_face_offset[i].vz += riva_face_velocity[i].vz;
+            for (i = 0; i < s_MagicFaceCount; i++) {
+                s_MagicFaceOffsets[i].vx += s_MagicFaceVelocities[i].vx;
+                s_MagicFaceOffsets[i].vy += s_MagicFaceVelocities[i].vy;
+                s_MagicFaceOffsets[i].vz += s_MagicFaceVelocities[i].vz;
             }
         }
-        riva_burst_desc.base.color =
-            255 - (effect->AnimationFrame - SPHERE_GROW_FRAMES) * 255 / (SPHERE_LIFETIME - SPHERE_GROW_FRAMES - 1);
-        RotMatrixYXZ(&riva_sphere_rot1, &matrix);
+        g_MagicBurst.base.color =
+            255 - (effect->frame - SPHERE_GROW_FRAMES) * 255 / (SPHERE_LIFETIME - SPHERE_GROW_FRAMES - 1);
+        RotMatrixYXZ(&g_MagicSphereRotation1, &matrix);
         scale.vx = scale.vy = scale.vz = 0x1800;
         ScaleMatrix(&matrix, &scale);
-        matrix.t[0] = effect->Pos.vx;
-        matrix.t[1] = effect->Pos.vy;
-        matrix.t[2] = effect->Pos.vz;
+        matrix.t[0] = effect->pos.vx;
+        matrix.t[1] = effect->pos.vy;
+        matrix.t[2] = effect->pos.vz;
         CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
-        g_BattlePrim = BattleModelAddPrimsMoved(&riva_burst_desc, g_cDb->ot, 12, g_BattlePrim);
-        RotMatrixYXZ(&riva_sphere_rot2, &matrix);
+        g_BattlePrim = BattleModelAddPrimsMoved(&g_MagicBurst, g_cDb->ot, 12, g_BattlePrim);
+        RotMatrixYXZ(&g_MagicSphereRotation2, &matrix);
         scale.vx = scale.vy = scale.vz = 0x2000;
         ScaleMatrix(&matrix, &scale);
         CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
         SetRotMatrix(&matrix);
-        g_BattlePrim = BattleModelAddPrimsMoved(&riva_burst_desc, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = BattleModelAddPrimsMoved(&g_MagicBurst, g_cDb->ot, 12, g_BattlePrim);
     }
     if (g_BattlePaused == 0) {
-        if (++effect->AnimationFrame < SPHERE_LIFETIME) {
-            riva_sphere_rot1.vx += 0x10;
-            riva_sphere_rot1.vy += 0x20;
-            riva_sphere_rot1.vz += 0x40;
-            riva_sphere_rot2.vx -= 0x10;
-            riva_sphere_rot2.vy -= 0x20;
-            riva_sphere_rot2.vz -= 0x40;
+        if (++effect->frame < SPHERE_LIFETIME) {
+            g_MagicSphereRotation1.vx += 0x10;
+            g_MagicSphereRotation1.vy += 0x20;
+            g_MagicSphereRotation1.vz += 0x40;
+            g_MagicSphereRotation2.vx -= 0x10;
+            g_MagicSphereRotation2.vy -= 0x20;
+            g_MagicSphereRotation2.vz -= 0x40;
         }
-        if (effect->AnimationFrame == SPHERE_GROW_FRAMES) {
-            RivaSetupBurst();
+        if (effect->frame == SPHERE_GROW_FRAMES) {
+            MagicSetupBurst();
         }
-        if (effect->AnimationFrame >= SPHERE_LIFETIME) {
-            effect->StartFrame = EFFECT_DONE;
+        if (effect->frame >= SPHERE_LIFETIME) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
 // A droplet that flies into the sphere on an arc, wobbling.
-static void RivaRenderDroplet(void) {
+static void MagicDrawDroplet(void) {
     SVECTOR pos;
     VECTOR dir;
     VECTOR axis;
     VECTOR side;
-    RivaData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 x, y, z;
 
     if (g_BattlePaused == 0) {
-        if (++effect->AnimationFrame >= DROPLET_LIFETIME) {
-            effect->StartFrame = EFFECT_DONE;
+        if (++effect->frame >= DROPLET_LIFETIME) {
+            effect->startFrame = EFFECT_DONE;
             return;
         }
-        effect->Pos.vx += effect->Velocity.vx;
-        effect->Pos.vy += effect->Velocity.vy;
-        effect->Pos.vz += effect->Velocity.vz;
+        effect->pos.vx += effect->velocity.vx;
+        effect->pos.vy += effect->velocity.vy;
+        effect->pos.vz += effect->velocity.vz;
     }
-    dir.vx = effect->Velocity.vx;
-    dir.vy = effect->Velocity.vy;
-    dir.vz = effect->Velocity.vz;
+    dir.vx = effect->velocity.vx;
+    dir.vy = effect->velocity.vy;
+    dir.vz = effect->velocity.vz;
     axis.vx = 0;
     axis.vy = 0;
     axis.vz = 0x1000;
@@ -3685,110 +3685,110 @@ static void RivaRenderDroplet(void) {
         z = side.vz;
     }
     VectorNormal(&side, &side);
-    pos.vx = effect->Pos.vx + ((rsin(effect->AnimationFrame * 0x88) * side.vx) >> 14);
-    pos.vy = effect->Pos.vy + ((rsin(effect->AnimationFrame * 0x88) * side.vy) >> 14);
-    pos.vz = effect->Pos.vz + ((rsin(effect->AnimationFrame * 0x88) * side.vz) >> 14);
-    riva_droplet_desc.r = riva_droplet_desc.g = riva_droplet_desc.b =
-        effect->AnimationFrame < 7 ? effect->AnimationFrame * 18 : 128;
-    riva_droplet_matrix.m[0][0] = rsin((effect->AnimationFrame * 500) & 0xFFC) / 16 + 0x800;
-    riva_droplet_matrix.m[1][1] = rcos((effect->AnimationFrame * 500) & 0xFFC) / 16 + 0x800;
-    BattleSetMatrixPosition(&pos, 0, &riva_droplet_matrix);
-    SetRotMatrix(&riva_droplet_matrix);
-    SetTransMatrix(&riva_droplet_matrix);
-    g_BattlePrim = BattleEffectSpriteAdd(&riva_droplet_desc, g_cDb->ot, 12, g_BattlePrim);
+    pos.vx = effect->pos.vx + ((rsin(effect->frame * 0x88) * side.vx) >> 14);
+    pos.vy = effect->pos.vy + ((rsin(effect->frame * 0x88) * side.vy) >> 14);
+    pos.vz = effect->pos.vz + ((rsin(effect->frame * 0x88) * side.vz) >> 14);
+    g_MagicDroplet.r = g_MagicDroplet.g = g_MagicDroplet.b =
+        effect->frame < 7 ? effect->frame * 18 : 128;
+    g_MagicDropletMatrix.m[0][0] = rsin((effect->frame * 500) & 0xFFC) / 16 + 0x800;
+    g_MagicDropletMatrix.m[1][1] = rcos((effect->frame * 500) & 0xFFC) / 16 + 0x800;
+    BattleSetMatrixPosition(&pos, 0, &g_MagicDropletMatrix);
+    SetRotMatrix(&g_MagicDropletMatrix);
+    SetTransMatrix(&g_MagicDropletMatrix);
+    g_BattlePrim = BattleEffectSpriteAdd(&g_MagicDroplet, g_cDb->ot, 12, g_BattlePrim);
 }
 
 // A drop of the burst sphere; it falls until it reaches the ground.
-static void RivaUpdateSplash(RivaSplash* splash) {
+static void MagicUpdateSplash(MagicSplash* splash) {
     if (g_BattlePaused == 0) {
-        splash->Pos.vx += splash->Velocity.vx;
-        splash->Pos.vy += splash->Velocity.vy;
-        splash->Pos.vz += splash->Velocity.vz;
-        if (splash->Pos.vy >= 0) {
-            splash->StartFrame = EFFECT_DONE;
+        splash->pos.vx += splash->velocity.vx;
+        splash->pos.vy += splash->velocity.vy;
+        splash->pos.vz += splash->velocity.vz;
+        if (splash->pos.vy >= 0) {
+            splash->startFrame = EFFECT_DONE;
             return;
         }
     }
     // Bug: the speed goes on changing while the battle is paused.
-    splash->Velocity.vy += 12;
-    splash->Velocity.vx -= splash->Velocity.vx >> 3;
-    splash->Velocity.vz -= splash->Velocity.vz >> 3;
-    riva_splash_matrix.m[0][0] = rsin((splash->AnimationFrame * 500) & 0xFFC) / 16 + 0x600;
-    riva_splash_matrix.m[1][1] = rcos((splash->AnimationFrame * 500) & 0xFFC) / 16 + 0x600;
-    BattleSetMatrixPosition(&splash->Pos, 0, &riva_splash_matrix);
-    SetRotMatrix(&riva_splash_matrix);
-    SetTransMatrix(&riva_splash_matrix);
-    g_BattlePrim = BattleEffectSpriteAdd(&riva_splash_desc, g_cDb->ot, 12, g_BattlePrim);
+    splash->velocity.vy += 12;
+    splash->velocity.vx -= splash->velocity.vx >> 3;
+    splash->velocity.vz -= splash->velocity.vz >> 3;
+    g_MagicSplashMatrix.m[0][0] = rsin((splash->frame * 500) & 0xFFC) / 16 + 0x600;
+    g_MagicSplashMatrix.m[1][1] = rcos((splash->frame * 500) & 0xFFC) / 16 + 0x600;
+    BattleSetMatrixPosition(&splash->pos, 0, &g_MagicSplashMatrix);
+    SetRotMatrix(&g_MagicSplashMatrix);
+    SetTransMatrix(&g_MagicSplashMatrix);
+    g_BattlePrim = BattleEffectSpriteAdd(&g_MagicSplash, g_cDb->ot, 12, g_BattlePrim);
 }
 
-static void RivaUpdateSplashes(void) {
+static void MagicUpdateSplashes(void) {
     s32 count = 0;
     s32 i;
-    RivaData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
     for (i = 0; i < SPLASH_COUNT; i++) {
-        if (riva_splashes[i].StartFrame != EFFECT_DONE) {
-            RivaUpdateSplash(&riva_splashes[i]);
+        if (g_MagicSplashes[i].startFrame != EFFECT_DONE) {
+            MagicUpdateSplash(&g_MagicSplashes[i]);
             count++;
         }
     }
     if (count == 0) {
-        effect->StartFrame = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 }
 
 // A flat sheet over the whole ground whose size pulses a little. From
 // PULSE_FRONT_FRAMES on it is drawn behind everything else.
-static void RivaRenderSea(void) {
+static void MagicDrawSea(void) {
     MATRIX matrix;
-    RivaData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
-    riva_pulse_matrix.m[0][0] = riva_pulse_matrix.m[1][1] = riva_pulse_matrix.m[2][2] =
-        (rsin((effect->AnimationFrame * 64) & 0xFC0) >> 5) + 0x1000;
-    CompMatrix(&g_BattleWorldView.m, &riva_pulse_matrix, &matrix);
+    g_MagicSeaMatrix.m[0][0] = g_MagicSeaMatrix.m[1][1] = g_MagicSeaMatrix.m[2][2] =
+        (rsin((effect->frame * 64) & 0xFC0) >> 5) + 0x1000;
+    CompMatrix(&g_BattleWorldView.m, &g_MagicSeaMatrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    if (effect->AnimationFrame - PULSE_FRONT_FRAMES < 0) {
-        riva_sea_desc.flags = 0;
-        riva_sea_desc.color = 128;
-        g_BattlePrim = BattleModelAddPrims2(&riva_sea_desc, g_cDb->ot, 12, g_BattlePrim);
+    if (effect->frame - PULSE_FRONT_FRAMES < 0) {
+        g_MagicSea.flags = 0;
+        g_MagicSea.color = 128;
+        g_BattlePrim = BattleModelAddPrims2(&g_MagicSea, g_cDb->ot, 12, g_BattlePrim);
     } else {
-        if (effect->AnimationFrame - PULSE_LIFETIME < 0) {
-            riva_sea_desc.flags = 0;
-            riva_sea_desc.color = 128;
+        if (effect->frame - PULSE_LIFETIME < 0) {
+            g_MagicSea.flags = 0;
+            g_MagicSea.color = 128;
         } else {
-            effect->StartFrame = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
-        g_BattlePrim = BattleModelAddPrims2(&riva_sea_desc, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
+        g_BattlePrim = BattleModelAddPrims2(&g_MagicSea, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
     }
     if (g_BattlePaused == 0) {
-        effect->AnimationFrame++;
+        effect->frame++;
     }
 }
 
 // The wave that rises under the summon and moves towards the camera: a textured
 // barrel that rolls, and a translucent shell over a quarter of it.
-static void RivaRenderWave(void) {
+static void MagicDrawWave(void) {
     MATRIX local;
     MATRIX world;
     MATRIX matrix;
-    RivaData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
-    RotMatrixYXZ(&riva_wave_rot1, &local);
+    RotMatrixYXZ(&g_MagicWaveRotation1, &local);
     local.t[0] = 0;
     local.t[1] = 0;
     local.t[2] = 0;
-    RotMatrixYXZ(&g_BattleModels[effect->CasterIndex].rootRot, &world);
-    world.t[0] = effect->Pos.vx;
-    world.t[1] = 0x1000 - effect->AnimationFrame * 93;
-    world.t[2] = effect->Pos.vz;
+    RotMatrixYXZ(&g_BattleModels[effect->caster].rootRot, &world);
+    world.t[0] = effect->pos.vx;
+    world.t[1] = 0x1000 - effect->frame * 93;
+    world.t[2] = effect->pos.vz;
     CompMatrix(&world, &local, &matrix);
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_BattlePrim = BattleModelAddPrims2(&riva_wave_desc, &g_cDb->ot[0x40], 12, g_BattlePrim);
-    RotMatrixYXZ(&riva_wave_rot2, &local);
+    g_BattlePrim = BattleModelAddPrims2(&g_MagicWave, &g_cDb->ot[0x40], 12, g_BattlePrim);
+    RotMatrixYXZ(&g_MagicWaveRotation2, &local);
     local.t[0] = 0;
     local.t[1] = 0;
     local.t[2] = 0;
@@ -3797,18 +3797,18 @@ static void RivaRenderWave(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     g_BattlePrim =
-        BattleModelAddPrims(riva_wave_model, g_cDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, 0, 0, NULL, NULL);
+        BattleModelAddPrims(g_RivaUnusedWaveModel, g_cDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, 0, 0, NULL, NULL);
     if (g_BattlePaused == 0) {
-        riva_wave_rot1.vx += 0x40;
-        effect->Pos.vz += effect->Velocity.vz;
-        if (++effect->AnimationFrame >= RISE_LENGTH) {
-            effect->StartFrame = EFFECT_DONE;
+        g_MagicWaveRotation1.vx += 0x40;
+        effect->pos.vz += effect->velocity.vz;
+        if (++effect->frame >= RISE_LENGTH) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
 // step[i] = (to[i] - from[i]) / frames
-static void RivaMorphStart(SVECTOR* from, SVECTOR* to, SVECTOR* step, s32 frames, s32 count) {
+static void MagicStartMorph(SVECTOR* from, SVECTOR* to, SVECTOR* step, s32 frames, s32 count) {
     s32 i;
 
     for (i = 0; i < count; i++, step++) {
@@ -3820,7 +3820,7 @@ static void RivaMorphStart(SVECTOR* from, SVECTOR* to, SVECTOR* step, s32 frames
     }
 }
 
-static void RivaMorphStep(SVECTOR* verts, SVECTOR* step, s32 count) {
+static void MagicStepMorph(SVECTOR* verts, SVECTOR* step, s32 count) {
     s32 i;
 
     for (i = 0; i < count; i++) {
@@ -3832,64 +3832,64 @@ static void RivaMorphStep(SVECTOR* verts, SVECTOR* step, s32 count) {
     }
 }
 
-static void RivaRenderTidalWave(void) {
+static void MagicDrawTidalWave(void) {
     MATRIX local;
     MATRIX matrix;
-    RivaData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
-    if (g_BattlePaused == 0 && effect->AnimationFrame < TIDAL_LENGTH) {
-        if (effect->AnimationFrame % TIDAL_MORPH_FRAMES == 0) {
-            RivaMorphStart(MODEL_VERTICES(riva_tidal_model),
-                           riva_tidal_shapes[effect->AnimationFrame / TIDAL_MORPH_FRAMES], riva_tidal_steps,
+    if (g_BattlePaused == 0 && effect->frame < TIDAL_LENGTH) {
+        if (effect->frame % TIDAL_MORPH_FRAMES == 0) {
+            MagicStartMorph(MODEL_VERTICES(g_RivaTidalWaveModel),
+                           g_MagicTidalShapes[effect->frame / TIDAL_MORPH_FRAMES], g_MagicTidalSteps,
                            TIDAL_MORPH_FRAMES, TIDAL_VERTEX_COUNT);
         }
-        RivaMorphStep(MODEL_VERTICES(riva_tidal_model), riva_tidal_steps, TIDAL_VERTEX_COUNT);
+        MagicStepMorph(MODEL_VERTICES(g_RivaTidalWaveModel), g_MagicTidalSteps, TIDAL_VERTEX_COUNT);
     }
-    riva_tidal_rot.vy = riva_caster_model->rootRot.vy;
-    RotMatrixYXZ(&riva_tidal_rot, &local);
-    local.t[0] = effect->Pos.vx;
-    local.t[1] = effect->Pos.vy;
-    local.t[2] = effect->Pos.vz;
+    g_MagicTidalRotation.vy = s_MagicCasterModel->rootRot.vy;
+    RotMatrixYXZ(&g_MagicTidalRotation, &local);
+    local.t[0] = effect->pos.vx;
+    local.t[1] = effect->pos.vy;
+    local.t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &local, &matrix);
-    if (effect->AnimationFrame >= TIDAL_FADE_FRAME) {
+    if (effect->frame >= TIDAL_FADE_FRAME) {
         SetFarColor(0, 0, 0);
-        riva_tidal_desc.flags = MODEL_DEPTH_CUE | MODEL_PRIM_TPAGE | MODEL_SEMI_TRANS;
-        riva_tidal_desc.color =
-            ((effect->AnimationFrame - TIDAL_FADE_FRAME) * 0x1000) / (TIDAL_LIFETIME - TIDAL_FADE_FRAME);
+        g_MagicTidalWave.flags = MODEL_DEPTH_CUE | MODEL_PRIM_TPAGE | MODEL_SEMI_TRANS;
+        g_MagicTidalWave.color =
+            ((effect->frame - TIDAL_FADE_FRAME) * 0x1000) / (TIDAL_LIFETIME - TIDAL_FADE_FRAME);
     } else {
-        riva_tidal_desc.flags = MODEL_DEPTH_CUE | MODEL_PRIM_TPAGE;
-        riva_tidal_desc.color = 0;
+        g_MagicTidalWave.flags = MODEL_DEPTH_CUE | MODEL_PRIM_TPAGE;
+        g_MagicTidalWave.color = 0;
     }
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_BattlePrim = BattleModelAddPrims2(&riva_tidal_desc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims2(&g_MagicTidalWave, g_cDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
-        effect->Pos.vz += effect->Velocity.vz;
-        effect->AnimationFrame++;
-        if (effect->AnimationFrame >= TIDAL_LIFETIME) {
-            effect->StartFrame = EFFECT_DONE;
+        effect->pos.vz += effect->velocity.vz;
+        effect->frame++;
+        if (effect->frame >= TIDAL_LIFETIME) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-static void RivaRenderSpray(void) {
-    RivaData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+static void MagicDrawSpray(void) {
+    MagicRivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
-    riva_spray_desc.frameIndex = effect->AnimationFrame;
-    BattleSetBillboardMatrix(&effect->Pos, 0x2000, -500);
-    g_BattlePrim = BattleSpriteAnimAdd(&riva_spray_desc, g_cDb->ot, 12, g_BattlePrim);
+    g_MagicSpray.frameIndex = effect->frame;
+    BattleSetBillboardMatrix(&effect->pos, 0x2000, -500);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSpray, g_cDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
-        if (++effect->AnimationFrame >= FRAME_COUNT(riva_spray_frames)) {
-            effect->StartFrame = EFFECT_DONE;
+        if (++effect->frame >= FRAME_COUNT(g_RivaSprayFrames)) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-static void RivaAnimationUpdate(void) {
+static void MagicUpdateRiva(void) {
     MATRIX matrix;
     SVECTOR offset;
-    RivaData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    RivaData* child;
+    MagicRivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRivaEffect* child;
     BattleModel* caster;
     EffectModelStartEvent* event;
     s32 frame;
@@ -3898,7 +3898,7 @@ static void RivaAnimationUpdate(void) {
     s32 rnd;
 
     if (g_BattlePaused == 0) {
-        frame = effect->AnimationFrame;
+        frame = effect->frame;
         if (frame < GATHER_LENGTH) {
             if (frame == 0) {
                 g_AkaoCmd.opcode = AKAO_PLAY_SLOT0;
@@ -3906,50 +3906,50 @@ static void RivaAnimationUpdate(void) {
                 g_AkaoCmd.params[1] = SFX_LEVIATHAN_APPEAR;
                 AkaoExec();
             }
-            if (effect->AnimationFrame == 15) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(RivaRenderSphere)];
-                child->Pos = effect->Pos;
+            if (effect->frame == 15) {
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSphere)];
+                child->pos = effect->pos;
             }
-            if (effect->AnimationFrame < 45) {
+            if (effect->frame < 45) {
                 for (i = 0; i < 2; i++) {
-                    child = &g_BattleEffectSlots[BattleEffectRegister(RivaRenderDroplet)];
-                    riva_droplet_rot.vx += 0x456;
-                    riva_droplet_rot.vy += 0x567;
-                    riva_droplet_rot.vz += 0x678;
-                    RotMatrixYXZ(&riva_droplet_rot, &matrix);
-                    riva_droplet_offset.vx = ((frame * 0x1800 / 45 + 0x600) * 1000 >> 12) + 3000;
-                    ApplyMatrixSV(&matrix, &riva_droplet_offset, &offset);
-                    child->Pos.vx = effect->Pos.vx + offset.vx;
-                    child->Pos.vy = effect->Pos.vy + offset.vy;
-                    child->Pos.vz = effect->Pos.vz + offset.vz;
-                    child->Velocity.vx = -offset.vx / DROPLET_LIFETIME;
-                    child->Velocity.vy = -offset.vy / DROPLET_LIFETIME;
-                    child->Velocity.vz = -offset.vz / DROPLET_LIFETIME;
+                    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDroplet)];
+                    g_MagicDropletRotation.vx += 0x456;
+                    g_MagicDropletRotation.vy += 0x567;
+                    g_MagicDropletRotation.vz += 0x678;
+                    RotMatrixYXZ(&g_MagicDropletRotation, &matrix);
+                    g_MagicDropletOffset.vx = ((frame * 0x1800 / 45 + 0x600) * 1000 >> 12) + 3000;
+                    ApplyMatrixSV(&matrix, &g_MagicDropletOffset, &offset);
+                    child->pos.vx = effect->pos.vx + offset.vx;
+                    child->pos.vy = effect->pos.vy + offset.vy;
+                    child->pos.vz = effect->pos.vz + offset.vz;
+                    child->velocity.vx = -offset.vx / DROPLET_LIFETIME;
+                    child->velocity.vy = -offset.vy / DROPLET_LIFETIME;
+                    child->velocity.vz = -offset.vz / DROPLET_LIFETIME;
                 }
             }
         } else if ((frame -= GATHER_LENGTH) < BURST_LENGTH) {
             if (frame == 0) {
                 for (i = 0; i < SPLASH_COUNT; i++) {
-                    riva_splashes[i].StartFrame = 0;
-                    riva_droplet_rot.vx += 0x456;
-                    riva_droplet_rot.vy += 0x567;
-                    riva_droplet_rot.vz += 0x678;
-                    RotMatrixYXZ(&riva_droplet_rot, &matrix);
-                    riva_droplet_offset.vx = 1500;
-                    ApplyMatrixSV(&matrix, &riva_droplet_offset, &offset);
-                    riva_splashes[i].Pos.vx = effect->Pos.vx + offset.vx;
-                    riva_splashes[i].Pos.vy = effect->Pos.vy + offset.vy;
-                    riva_splashes[i].Pos.vz = effect->Pos.vz + offset.vz;
-                    riva_splashes[i].Velocity.vx = offset.vx >> 2;
-                    riva_splashes[i].Velocity.vy = offset.vy >> 2;
-                    riva_splashes[i].Velocity.vz = offset.vz >> 2;
+                    g_MagicSplashes[i].startFrame = 0;
+                    g_MagicDropletRotation.vx += 0x456;
+                    g_MagicDropletRotation.vy += 0x567;
+                    g_MagicDropletRotation.vz += 0x678;
+                    RotMatrixYXZ(&g_MagicDropletRotation, &matrix);
+                    g_MagicDropletOffset.vx = 1500;
+                    ApplyMatrixSV(&matrix, &g_MagicDropletOffset, &offset);
+                    g_MagicSplashes[i].pos.vx = effect->pos.vx + offset.vx;
+                    g_MagicSplashes[i].pos.vy = effect->pos.vy + offset.vy;
+                    g_MagicSplashes[i].pos.vz = effect->pos.vz + offset.vz;
+                    g_MagicSplashes[i].velocity.vx = offset.vx >> 2;
+                    g_MagicSplashes[i].velocity.vy = offset.vy >> 2;
+                    g_MagicSplashes[i].velocity.vz = offset.vz >> 2;
                 }
-                BattleEffectRegister(RivaUpdateSplashes);
-                riva_sea_effect = &g_BattleEffectSlots[BattleEffectRegister(RivaRenderSea)];
+                BattleEffectRegister(MagicUpdateSplashes);
+                s_MagicSeaEffect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSea)];
                 event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-                event->Pos.vx = 0;
-                event->Pos.vy = 0;
-                event->Pos.vz = rcos(riva_caster_model->rootRot.vy);
+                event->pos.vx = 0;
+                event->pos.vy = 0;
+                event->pos.vz = rcos(s_MagicCasterModel->rootRot.vy);
             }
         } else if ((frame -= BURST_LENGTH) < APPEAR_LENGTH) {
             // summon appears
@@ -3970,16 +3970,16 @@ static void RivaAnimationUpdate(void) {
             // wait
         } else if ((frame -= PAUSE_LENGTH) < 30) { // RISE_LENGTH, in two parts
             if (frame == 0) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(RivaRenderWave)];
-                caster = &g_BattleModels[effect->CasterIndex];
-                child->Pos.vx = 0;
-                child->Pos.vy = 0;
-                riva_wave_effect = child;
-                child->Pos.vz = rcos(caster->rootRot.vy);
-                child->Velocity.vx = 0;
-                child->Velocity.vz = -rcos(caster->rootRot.vy) / RISE_LENGTH;
-                child->TargetIndex = effect->TargetIndex;
-                child->CasterIndex = effect->CasterIndex;
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWave)];
+                caster = &g_BattleModels[effect->caster];
+                child->pos.vx = 0;
+                child->pos.vy = 0;
+                s_MagicWaveEffect = child;
+                child->pos.vz = rcos(caster->rootRot.vy);
+                child->velocity.vx = 0;
+                child->velocity.vz = -rcos(caster->rootRot.vy) / RISE_LENGTH;
+                child->target = effect->target;
+                child->caster = effect->caster;
             }
         } else if ((frame -= 30) < RISE_LENGTH - 30) {
             if (frame == 13) {
@@ -3987,142 +3987,145 @@ static void RivaAnimationUpdate(void) {
             }
         } else if ((frame -= RISE_LENGTH - 30) < TIDAL_LENGTH) {
             if (frame == 0) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(RivaRenderTidalWave)];
-                child->Pos.vx = 0;
-                child->Pos.vy = 0;
-                child->Pos.vz = rcos(riva_caster_model->rootRot.vy) * 4;
-                child->Velocity.vx = 0;
-                child->Velocity.vy = 0;
-                child->Velocity.vz = -child->Pos.vz / TIDAL_LENGTH;
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTidalWave)];
+                child->pos.vx = 0;
+                child->pos.vy = 0;
+                child->pos.vz = rcos(s_MagicCasterModel->rootRot.vy) * 4;
+                child->velocity.vx = 0;
+                child->velocity.vy = 0;
+                child->velocity.vz = -child->pos.vz / TIDAL_LENGTH;
             }
         } else if ((frame -= TIDAL_LENGTH) < SPRAY_LENGTH) {
             if (frame == 0) {
                 for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                    if ((riva_target_mask >> i) & 1) {
+                    if ((s_MagicTargets >> i) & 1) {
                         *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = i;
                     }
                 }
             }
             if (frame < 20) {
                 for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                    if ((riva_target_mask >> i) & 1) {
-                        child = &g_BattleEffectSlots[BattleEffectRegister(RivaRenderSpray)];
-                        BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->Pos);
+                    if ((s_MagicTargets >> i) & 1) {
+                        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpray)];
+                        BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
                         rnd = (rand() & 0x3FF) + 0x600;
-                        angle = riva_caster_model->rootRot.vy;
+                        angle = s_MagicCasterModel->rootRot.vy;
                         angle += rnd;
                         angle &= 0xFFF;
-                        child->Pos.vx += rsin(angle) * g_BattleModels[i].collisionRadius >> 12;
-                        child->Pos.vz -= rcos(angle) * g_BattleModels[i].collisionRadius >> 12;
+                        child->pos.vx += rsin(angle) * g_BattleModels[i].collisionRadius >> 12;
+                        child->pos.vz -= rcos(angle) * g_BattleModels[i].collisionRadius >> 12;
                     }
                 }
             }
         } else {
-            effect->StartFrame = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
-        effect->AnimationFrame++;
+        effect->frame++;
     }
 }
 
-static void RivaCameraUpdate(void) {
-    RivaData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+static void MagicUpdateCamera(void) {
+    MagicRivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame;
     s32 unused[2];
 
     if (g_BattlePaused == 0) {
-        frame = ++effect->AnimationFrame;
+        frame = ++effect->frame;
         if (frame < GATHER_LENGTH + BURST_LENGTH) {
-            riva_camera.target = effect->Pos;
-            riva_camera.target.vy += 1000;
-            riva_camera.pos.vx = riva_camera.target.vx + rsin((riva_caster_model->rootRot.vy + 0x100) & 0xFFF) * 4;
-            riva_camera.pos.vy = -500;
-            riva_camera.pos.vz = riva_camera.target.vz - rcos((riva_caster_model->rootRot.vy + 0x100) & 0xFFF) * 4;
+            s_MagicCamera.target = effect->pos;
+            s_MagicCamera.target.vy += 1000;
+            s_MagicCamera.pos.vx = s_MagicCamera.target.vx + rsin((s_MagicCasterModel->rootRot.vy + 0x100) & 0xFFF) * 4;
+            s_MagicCamera.pos.vy = -500;
+            s_MagicCamera.pos.vz = s_MagicCamera.target.vz - rcos((s_MagicCasterModel->rootRot.vy + 0x100) & 0xFFF) * 4;
         } else if ((frame -= GATHER_LENGTH + BURST_LENGTH) < APPEAR_LENGTH) {
             if (frame > 0) {
-                riva_camera.target = effect->Pos;
-                riva_camera.target.vy -= 200;
-                riva_camera.pos.vx = rsin((riva_summon_model->rootRot.vy + 0x100) & 0xFFF) >> 1;
-                riva_camera.pos.vy = riva_camera.target.vy;
-                riva_camera.pos.vz = -rcos((riva_summon_model->rootRot.vy + 0x100) & 0xFFF) >> 1;
+                s_MagicCamera.target = effect->pos;
+                s_MagicCamera.target.vy -= 200;
+                s_MagicCamera.pos.vx = rsin((s_MagicSummonModel->rootRot.vy + 0x100) & 0xFFF) >> 1;
+                s_MagicCamera.pos.vy = s_MagicCamera.target.vy;
+                s_MagicCamera.pos.vz = -rcos((s_MagicSummonModel->rootRot.vy + 0x100) & 0xFFF) >> 1;
             }
         } else if ((frame -= APPEAR_LENGTH) < TURN_LENGTH) {
-            riva_camera.target.vx = 0;
-            riva_camera.target.vy = -1000;
-            riva_camera.target.vz = 0;
-            riva_camera.pos.vx =
-                riva_summon_model->rootTrans.vx + rsin((riva_summon_model->rootRot.vy + 0x600) & 0xFFF) * 2;
-            riva_camera.pos.vy = -3000;
-            riva_camera.pos.vz =
-                riva_summon_model->rootTrans.vz - rcos((riva_summon_model->rootRot.vy + 0x600) & 0xFFF) * 2;
+            s_MagicCamera.target.vx = 0;
+            s_MagicCamera.target.vy = -1000;
+            s_MagicCamera.target.vz = 0;
+            s_MagicCamera.pos.vx =
+                s_MagicSummonModel->rootTrans.vx + rsin((s_MagicSummonModel->rootRot.vy + 0x600) & 0xFFF) * 2;
+            s_MagicCamera.pos.vy = -3000;
+            s_MagicCamera.pos.vz =
+                s_MagicSummonModel->rootTrans.vz - rcos((s_MagicSummonModel->rootRot.vy + 0x600) & 0xFFF) * 2;
         } else if ((frame -= TURN_LENGTH) < ROAR_LENGTH) {
             // closes in on the head of the summon
-            BattleGetPartPosition(riva_summon, SUMMON_HEAD_BONE, &riva_camera.target);
-            riva_camera.target.vy += 300;
-            riva_camera.pos.vx =
-                -((rsin((riva_summon_model->rootRot.vy - 0x300) & 0xFFF) << 2) * (240 - frame * 7) / 240);
-            riva_camera.pos.vy = riva_camera.target.vy;
-            riva_camera.pos.vz =
-                -((rcos((riva_summon_model->rootRot.vy - 0x300) & 0xFFF) << 2) * (240 - frame * 7) / 240);
+            BattleGetPartPosition(s_MagicSummon, SUMMON_HEAD_BONE, &s_MagicCamera.target);
+            s_MagicCamera.target.vy += 300;
+            s_MagicCamera.pos.vx =
+                -((rsin((s_MagicSummonModel->rootRot.vy - 0x300) & 0xFFF) << 2) * (240 - frame * 7) / 240);
+            s_MagicCamera.pos.vy = s_MagicCamera.target.vy;
+            s_MagicCamera.pos.vz =
+                -((rcos((s_MagicSummonModel->rootRot.vy - 0x300) & 0xFFF) << 2) * (240 - frame * 7) / 240);
         } else if ((frame -= ROAR_LENGTH) < PAUSE_LENGTH) {
-            BattleGetPartPosition(riva_summon, SUMMON_HEAD_BONE, &riva_camera.target);
-            riva_camera.target.vy += 300;
-            riva_camera.pos.vx = -(rsin((riva_summon_model->rootRot.vy - 0x300) & 0xFFF) >> 1);
-            riva_camera.pos.vy = riva_camera.target.vy;
-            riva_camera.pos.vz = -(rcos((riva_summon_model->rootRot.vy - 0x300) & 0xFFF) >> 1);
+            BattleGetPartPosition(s_MagicSummon, SUMMON_HEAD_BONE, &s_MagicCamera.target);
+            s_MagicCamera.target.vy += 300;
+            s_MagicCamera.pos.vx = -(rsin((s_MagicSummonModel->rootRot.vy - 0x300) & 0xFFF) >> 1);
+            s_MagicCamera.pos.vy = s_MagicCamera.target.vy;
+            s_MagicCamera.pos.vz = -(rcos((s_MagicSummonModel->rootRot.vy - 0x300) & 0xFFF) >> 1);
         } else if ((frame -= PAUSE_LENGTH) < RISE_LENGTH) {
-            riva_camera.pos.vx = 0;
-            riva_camera.pos.vy = -500;
-            riva_camera.pos.vz = -(rcos(riva_caster_model->rootRot.vy) * 4) +
-                                 (rcos(riva_caster_model->rootRot.vy) >> 1) / (RISE_LENGTH - 1) * frame;
+            s_MagicCamera.pos.vx = 0;
+            s_MagicCamera.pos.vy = -500;
+            s_MagicCamera.pos.vz = -(rcos(s_MagicCasterModel->rootRot.vy) * 4) +
+                                 (rcos(s_MagicCasterModel->rootRot.vy) >> 1) / (RISE_LENGTH - 1) * frame;
             if (frame == 0) {
-                riva_camera.target.vz = rcos(riva_caster_model->rootRot.vy) * 2;
+                s_MagicCamera.target.vz = rcos(s_MagicCasterModel->rootRot.vy) * 2;
             } else {
-                riva_camera.target.vz = riva_wave_effect->Pos.vz;
+                s_MagicCamera.target.vz = s_MagicWaveEffect->pos.vz;
             }
-            riva_camera.target.vx = 0;
-            riva_camera.target.vy = -1000;
+            s_MagicCamera.target.vx = 0;
+            s_MagicCamera.target.vy = -1000;
         } else if ((frame -= RISE_LENGTH) < TIDAL_LENGTH) {
             if (frame == 0) {
-                riva_camera.pos.vx = rsin((riva_caster_model->rootRot.vy + 0x200) & 0xFFF) * 4;
-                riva_camera.pos.vy = -20000;
-                riva_camera.pos.vz = rcos((riva_caster_model->rootRot.vy + 0x200) & 0xFFF) * 4;
-                riva_camera.target.vx = 0;
-                riva_camera.target.vy = 0;
-                riva_camera.target.vz = -rcos(riva_caster_model->rootRot.vy) >> 1;
-                riva_camera.velocity.vx = ((riva_camera.target.vx - riva_camera.pos.vx) >> 1) / (TIDAL_LENGTH - 1);
-                riva_camera.velocity.vy = ((riva_camera.target.vy - riva_camera.pos.vy) >> 1) / (TIDAL_LENGTH - 1);
-                riva_camera.velocity.vz = ((riva_camera.target.vz - riva_camera.pos.vz) >> 1) / (TIDAL_LENGTH - 1);
+                s_MagicCamera.pos.vx = rsin((s_MagicCasterModel->rootRot.vy + 0x200) & 0xFFF) * 4;
+                s_MagicCamera.pos.vy = -20000;
+                s_MagicCamera.pos.vz = rcos((s_MagicCasterModel->rootRot.vy + 0x200) & 0xFFF) * 4;
+                s_MagicCamera.target.vx = 0;
+                s_MagicCamera.target.vy = 0;
+                s_MagicCamera.target.vz = -rcos(s_MagicCasterModel->rootRot.vy) >> 1;
+                s_MagicCamera.velocity.vx =
+                    ((s_MagicCamera.target.vx - s_MagicCamera.pos.vx) >> 1) / (TIDAL_LENGTH - 1);
+                s_MagicCamera.velocity.vy =
+                    ((s_MagicCamera.target.vy - s_MagicCamera.pos.vy) >> 1) / (TIDAL_LENGTH - 1);
+                s_MagicCamera.velocity.vz =
+                    ((s_MagicCamera.target.vz - s_MagicCamera.pos.vz) >> 1) / (TIDAL_LENGTH - 1);
             } else {
-                riva_camera.pos.vx += riva_camera.velocity.vx;
-                riva_camera.pos.vy += riva_camera.velocity.vy;
-                riva_camera.pos.vz += riva_camera.velocity.vz;
+                s_MagicCamera.pos.vx += s_MagicCamera.velocity.vx;
+                s_MagicCamera.pos.vy += s_MagicCamera.velocity.vy;
+                s_MagicCamera.pos.vz += s_MagicCamera.velocity.vz;
             }
         } else if ((frame -= TIDAL_LENGTH) >= SPRAY_LENGTH) {
-            effect->StartFrame = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
-    g_BattleCameraPos = riva_camera.pos;
-    g_BattleCameraTarget = riva_camera.target;
+    g_BattleCameraPos = s_MagicCamera.pos;
+    g_BattleCameraTarget = s_MagicCamera.target;
 }
 
 void MAGIC_Riva(s32 targetMask, s16 caster) {
-    RivaData* effect;
+    MagicRivaEffect* effect;
 
-    BattleSetLoadTimToVram(riva_texture, 0, 0, 0);
-    riva_target_mask = targetMask;
-    riva_caster = caster;
-    riva_caster_model = &g_BattleModels[caster];
-    riva_summon = EFFECT_MODEL_SLOT;
-    riva_summon_model = &g_BattleModels[EFFECT_MODEL_SLOT];
-    effect = &g_BattleEffectSlots[BattleEffectRegister(RivaAnimationUpdate)];
-    effect->Pos.vx = 0;
-    effect->Pos.vy = -2000;
-    effect->Pos.vz = rcos(riva_caster_model->rootRot.vy);
-    effect->CasterIndex = caster;
-    effect->TargetIndex = g_BattleCameraFocusSlot;
-    effect = &g_BattleEffectSlots[BattleEffectRegister(RivaCameraUpdate)];
-    effect->Pos.vx = 0;
-    effect->Pos.vy = -2000;
-    effect->Pos.vz = rcos(riva_caster_model->rootRot.vy);
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    s_MagicTargets = targetMask;
+    s_MagicCaster = caster;
+    s_MagicCasterModel = &g_BattleModels[caster];
+    s_MagicSummon = EFFECT_MODEL_SLOT;
+    s_MagicSummonModel = &g_BattleModels[EFFECT_MODEL_SLOT];
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRiva)];
+    effect->pos.vx = 0;
+    effect->pos.vy = -2000;
+    effect->pos.vz = rcos(s_MagicCasterModel->rootRot.vy);
+    effect->caster = caster;
+    effect->target = g_BattleCameraFocusSlot;
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateCamera)];
+    effect->pos.vx = 0;
+    effect->pos.vy = -2000;
+    effect->pos.vz = rcos(s_MagicCasterModel->rootRot.vy);
 }

@@ -364,27 +364,27 @@ typedef struct {
 
 typedef struct {
     s16 kawaiState;
-    u16 KawaiOp0;
+    u16 kawaiOp0;
     u8* kawaiParams;
     u8 blinkOff;
     u8 blinkTimer;
     u8 KawaiB;
     u8 KawaiC;
-    s32 PosX;
-    s32 PosY;
-    s32 PosZ;
-    s32 MoveStartX;
-    s32 MoveStartY;
-    s32 MoveStartZ;
+    s32 posX;
+    s32 posY;
+    s32 posZ;
+    s32 moveStartX;
+    s32 moveStartY;
+    s32 moveStartZ;
     u8 pad0[8];
     s32 jumpSpeed; // 0x2C - vertical speed at the start of a jump
-    u8 MoveSteps;
-    u8 MoveStep;
+    u8 moveSteps;
+    u8 moveStep;
     u8 pad1;
-    u8 MoveDirAdd; // 0x33 - turns the controls to the camera
-    u8 MoveDir;
+    u8 moveDirAdd; // 0x33 - turns the controls to the camera
+    u8 moveDir;
     u8 pad2[5];
-    u8 Dir;
+    u8 dir;
     u8 pad3[5];
     u8 entityId; // 0x40 - entity model is attached to
     u8 visible;
@@ -395,15 +395,15 @@ typedef struct {
     s16 animCurrentFrame;
     s16 animLastFrame;
     u16 charId; // 0x4A - operand of CHAR, never read
-    s16 ActionArg;
-    s16 ActionState;
-    u16 SolidRange;
-    u16 MoveSpeed; // 256 = 1 unit per frame
-    u16 PosI;
-    u16 MoveEndI;
-    s32 MoveEndX;
-    s32 MoveEndY;
-    s32 MoveEndZ;
+    s16 actionArg;
+    s16 actionState;
+    u16 solidRange;
+    u16 moveSpeed; // 256 = 1 unit per frame
+    u16 posI;
+    u16 moveEndI;
+    s32 moveEndX;
+    s32 moveEndY;
+    s32 moveEndZ;
 } FieldEntity;
 
 typedef struct {

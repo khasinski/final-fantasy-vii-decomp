@@ -3,4 +3,4 @@ BrizaraSpawnIce = 0x801A01C8; // type:func
 BrizaraAttachToTarget = 0x801A02B8; // type:func
 BrizaraAttachToTargetUnused = 0x801A0300; // type:func
 MAGIC_Brizara = 0x801A0348; // type:func
-brizara_ice_model = 0x801A0398;
+g_BrizaraIceModel = 0x801A0398;

@@ -92,12 +92,12 @@ u8 g_SaveErrorStrings[13][SAVE_MESSAGE_SIZE] = {
     _S("『』"),
 };
 #endif
-MenuRect wnd_slot_window_rect[3] = {
+MenuRect g_TitleSlotWindowRects[3] = {
     {278, 4, 86, 36},
     {184, 40, 180, 24},
     {0, 0, 364, 64},
 };
-MenuRect wnd_select_slot_rect = {150, 93, 64, 32};
+MenuRect g_TitleSelectSlotRect = {150, 93, 64, 32};
 u8 g_TitleSlotDefault[20] = { // unused in the original
     0, 0, 0, 0, 0, 0, 0, 0, 254, 255, 255, 255, 255, 255, 255, 255, 254, 255, 255, 255,
 };
@@ -116,7 +116,7 @@ u8 g_SaveSlotLabels[5][0x20] = {
     _S("ＨＰ"), _S("ＭＰ"), _S("レベル"), _S("ＴＩＭＥ"), _S("ＧＩＬ"),
 };
 #endif
-u8 default_window_colors[NUM_MENU_COLOR] = {0, 0, 176, 0, 0, 128, 0, 0, 80, 0, 0, 32};
+u8 g_DefaultWindowColors[NUM_MENU_COLOR] = {0, 0, 176, 0, 0, 128, 0, 0, 80, 0, 0, 32};
 s32 g_TitleFadeState;
 s32 g_TitleBufferIndex;
 OT_TYPE* g_TitleActiveOT;
@@ -498,7 +498,7 @@ void SaveDrawSlot(s32 x, s32 y, s32 file) {
     MENU_SetWindowColors(save->menu_color);
 
     for (j = 0; j < 3; j++) {
-        SysMenuCopyWindowRect(&slotRect, &wnd_slot_window_rect[j]);
+        SysMenuCopyWindowRect(&slotRect, &g_TitleSlotWindowRects[j]);
         SysMenuMoveWindowRect(&slotRect, 0, y);
         SysMenuDrawWindow(&slotRect);
     }
@@ -507,8 +507,8 @@ void SaveDrawSlot(s32 x, s32 y, s32 file) {
 static void TitleInit(void) {
     g_TitleResult = TITLE_RESULT_CONTINUE;
     g_MenuStartMode = START_MENU_MODE_TITLE;
-    MENU_SetWindowColors(default_window_colors);
-    MENU_LoadTim(buster_tim, 896, 0, 0, 480);
+    MENU_SetWindowColors(g_DefaultWindowColors);
+    MENU_LoadTim(g_BusterTim, 896, 0, 0, 480);
     DrawSync(0);
     SysMenuSetCursorMovement(&g_TitleMenuTables[TITLE_TABLE_TITLE], 0, TITLE_OPTION_CONTINUE, 1, 2, 0, 0, 1, 2, 0, 0,
                              WRAP_NONE, WRAP_SAME, SCROLL_NONE);
@@ -562,22 +562,22 @@ static s32 TitleUpdate(s32 frame) {
     case START_MENU_MODE_SELECT_SLOT:
 #ifdef TITLE_FIT_SLOTS
         dimension = SysGetSingleStringWidth(g_SaveLabels[SAVE_STR_SLOT_2]) + 16;
-        wnd_select_slot_rect.x = 182 - dimension / 2;
-        wnd_select_slot_rect.w = dimension;
+        g_TitleSelectSlotRect.x = 182 - dimension / 2;
+        g_TitleSelectSlotRect.w = dimension;
 #endif
-        SysMenuDrawCursor(wnd_select_slot_rect.x - 18,
-                          wnd_select_slot_rect.y + 6 + g_TitleMenuTables[TITLE_TABLE_SLOTS].row * 12);
+        SysMenuDrawCursor(g_TitleSelectSlotRect.x - 18,
+                          g_TitleSelectSlotRect.y + 6 + g_TitleMenuTables[TITLE_TABLE_SLOTS].row * 12);
         SysMenuDrawString(10, 11, g_SaveLabels[SAVE_STR_SELECT_SLOT], TEXT_WHITE);
 #ifdef MENU_LOCALIZED
-        DRAW_CARD_SLOTS(wnd_select_slot_rect, clipRect);
+        DRAW_CARD_SLOTS(g_TitleSelectSlotRect, clipRect);
 #else
-        SysMenuDraw8widthFont(wnd_select_slot_rect.x + 8, wnd_select_slot_rect.y + 6, g_SaveLabels[SAVE_STR_SLOT_1],
+        SysMenuDraw8widthFont(g_TitleSelectSlotRect.x + 8, g_TitleSelectSlotRect.y + 6, g_SaveLabels[SAVE_STR_SLOT_1],
                               g_MemCardSlotStatus[CARD_SLOT_1][CARD_STATUS_INSERTED] ? TEXT_WHITE : TEXT_GREY);
-        SysMenuDraw8widthFont(wnd_select_slot_rect.x + 8, wnd_select_slot_rect.y + 18, g_SaveLabels[SAVE_STR_SLOT_2],
+        SysMenuDraw8widthFont(g_TitleSelectSlotRect.x + 8, g_TitleSelectSlotRect.y + 18, g_SaveLabels[SAVE_STR_SLOT_2],
                               g_MemCardSlotStatus[CARD_SLOT_2][CARD_STATUS_INSERTED] ? TEXT_WHITE : TEXT_GREY);
         setRECT(&clipRect, 0, 0, 256, 256);
         SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &clipRect);
-        SysMenuDrawWindow(&wnd_select_slot_rect);
+        SysMenuDrawWindow(&g_TitleSelectSlotRect);
 #endif
         break;
     case START_MENU_MODE_SELECT_FILE:
@@ -585,7 +585,7 @@ static s32 TitleUpdate(s32 frame) {
             g_MenuStartMode = START_MENU_MODE_SELECT_SLOT;
         } else {
             SysMenuSavePoly();
-            SysMenuSetPoly(buster_tim + g_TitleBufferIndex * SAVE_POLY_BUFFER_SIZE);
+            SysMenuSetPoly(g_BusterTim + g_TitleBufferIndex * SAVE_POLY_BUFFER_SIZE);
 #ifdef TITLE_FIT_SLOTS
             dimension = (g_TitleMenuTables[TITLE_TABLE_FILES].row * 64) + 56;
             SysMenuDrawCursor(8, dimension);
@@ -602,7 +602,7 @@ static s32 TitleUpdate(s32 frame) {
                 } else {
                     SysMenuDrawString(50, rowIdx * 64 + 55 + g_TitleMenuTables[TITLE_TABLE_FILES].scrollAnimY * 8,
                                       g_SaveLabels[SAVE_STR_EMPTY], TEXT_YELLOW);
-                    SysMenuCopyWindowRect(&windowRect, &wnd_slot_window_rect[2]);
+                    SysMenuCopyWindowRect(&windowRect, &g_TitleSlotWindowRects[2]);
                     SysMenuMoveWindowRect(&windowRect, 0,
                                           rowIdx * 64 + 29 + g_TitleMenuTables[TITLE_TABLE_FILES].scrollAnimY * 8);
                     SysMenuDrawWindow(&windowRect);
@@ -658,19 +658,19 @@ static s32 TitleUpdate(s32 frame) {
     case START_MENU_MODE_FORMAT_PROMPT:
 #ifdef MENU_LOCALIZED
         if (frame & 2) {
-            SysMenuDrawCursor(wnd_select_slot_rect.x - 18,
-                              wnd_select_slot_rect.y + 6 + g_TitleMenuTables[TITLE_TABLE_SLOTS].row * 12);
+            SysMenuDrawCursor(g_TitleSelectSlotRect.x - 18,
+                              g_TitleSelectSlotRect.y + 6 + g_TitleMenuTables[TITLE_TABLE_SLOTS].row * 12);
         }
-        DRAW_CARD_SLOTS(wnd_select_slot_rect, clipRect);
+        DRAW_CARD_SLOTS(g_TitleSelectSlotRect, clipRect);
         SysMenuDrawString(10, 11, g_SaveFormatStrings[SAVE_FORMAT_STR_UNFORMATTED], TEXT_WHITE);
         promptWidth = SysGetSingleStringWidth(g_SaveFormatStrings[SAVE_FORMAT_STR_PROMPT]) + 16;
-        SysMenuDrawString(190 - promptWidth / 2, wnd_select_slot_rect.h + 99,
+        SysMenuDrawString(190 - promptWidth / 2, g_TitleSelectSlotRect.h + 99,
                           g_SaveFormatStrings[SAVE_FORMAT_STR_PROMPT], TEXT_WHITE);
-        SysMenuDrawString(228 - promptWidth / 2, wnd_select_slot_rect.h + 112, g_SaveLabels[SAVE_STR_YES], TEXT_WHITE);
-        SysMenuDrawString(228 - promptWidth / 2, wnd_select_slot_rect.h + 124, g_SaveLabels[SAVE_STR_NO], TEXT_WHITE);
+        SysMenuDrawString(228 - promptWidth / 2, g_TitleSelectSlotRect.h + 112, g_SaveLabels[SAVE_STR_YES], TEXT_WHITE);
+        SysMenuDrawString(228 - promptWidth / 2, g_TitleSelectSlotRect.h + 124, g_SaveLabels[SAVE_STR_NO], TEXT_WHITE);
         SysMenuDrawCursor(200 - promptWidth / 2,
-                          115 + g_TitleMenuTables[TITLE_TABLE_FORMAT].row * 12 + wnd_select_slot_rect.h);
-        SysMenuSetWindowRect(&windowRect, 182 - promptWidth / 2, wnd_select_slot_rect.h + 93, promptWidth, 48);
+                          115 + g_TitleMenuTables[TITLE_TABLE_FORMAT].row * 12 + g_TitleSelectSlotRect.h);
+        SysMenuSetWindowRect(&windowRect, 182 - promptWidth / 2, g_TitleSelectSlotRect.h + 93, promptWidth, 48);
 #else
         SysMenuDrawString(10, 11, g_SaveFormatStrings[SAVE_FORMAT_STR_UNFORMATTED], TEXT_WHITE);
         promptWidth = SysGetSingleStringWidth(g_SaveFormatStrings[SAVE_FORMAT_STR_PROMPT]) + 16;
@@ -683,11 +683,11 @@ static s32 TitleUpdate(s32 frame) {
         SysMenuDrawWindow(&windowRect);
         break;
     case START_MENU_MODE_TITLE:
-        SysMenuDrawCursor(wnd_select_slot_rect.x - 18,
-                          wnd_select_slot_rect.y + 6 + g_TitleMenuTables[TITLE_TABLE_TITLE].row * 12);
-        DrawTitleOption(wnd_select_slot_rect.x + 8, wnd_select_slot_rect.y + 6, g_SaveLabels[SAVE_STR_NEW_GAME],
+        SysMenuDrawCursor(g_TitleSelectSlotRect.x - 18,
+                          g_TitleSelectSlotRect.y + 6 + g_TitleMenuTables[TITLE_TABLE_TITLE].row * 12);
+        DrawTitleOption(g_TitleSelectSlotRect.x + 8, g_TitleSelectSlotRect.y + 6, g_SaveLabels[SAVE_STR_NEW_GAME],
                         TEXT_WHITE);
-        DrawTitleOption(wnd_select_slot_rect.x + 8, wnd_select_slot_rect.y + 18, g_SaveLabels[SAVE_STR_CONTINUE],
+        DrawTitleOption(g_TitleSelectSlotRect.x + 8, g_TitleSelectSlotRect.y + 18, g_SaveLabels[SAVE_STR_CONTINUE],
                         g_MemCardSlotStatus[CARD_SLOT_1][CARD_STATUS_INSERTED] ||
                                 g_MemCardSlotStatus[CARD_SLOT_2][CARD_STATUS_INSERTED]
                             ? TEXT_WHITE

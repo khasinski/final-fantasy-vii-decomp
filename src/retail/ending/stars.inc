@@ -7,18 +7,18 @@ s32 EndingOpInitStarfield(void) {
     SVECTOR* pos;
 
     srand(VSync(1));
-    EndingObjInit(NULL, &g_endingCamera.obj);
-    g_endingCamera.obj.pos.vx = 0;
-    g_endingCamera.obj.pos.vy = 0;
-    g_endingCamera.obj.pos.vz = -0x400;
+    EndingObjInit(NULL, &g_EndingCamera.obj);
+    g_EndingCamera.obj.pos.vx = 0;
+    g_EndingCamera.obj.pos.vy = 0;
+    g_EndingCamera.obj.pos.vz = -0x400;
 
     i = 0;
     x = -0x2000;
     y = -0x3ED;
     for (; i < NUM_STARS; i++) {
-        EndingObjInit(&g_endingCamera.obj, &g_endingStars[i].obj);
+        EndingObjInit(&g_EndingCamera.obj, &g_EndingStars[i].obj);
         r = rand();
-        pos = &g_endingStars[i].obj.pos;
+        pos = &g_EndingStars[i].obj.pos;
         pos->vx = x;
         x += 0x400;
         pos->vy = y;
@@ -28,17 +28,17 @@ s32 EndingOpInitStarfield(void) {
             y += 0x100;
         }
     }
-    for (x = 0; x < LEN(g_endingStarLines); x++) {
+    for (x = 0; x < LEN(g_EndingStarLines); x++) {
         for (i = 0; i < NUM_STARS; i++) {
-            g_endingStarLines[x][i].r1 = STAR_R;
-            g_endingStarLines[x][i].g1 = STAR_G;
-            g_endingStarLines[x][i].b1 = STAR_B;
+            g_EndingStarLines[x][i].r1 = STAR_R;
+            g_EndingStarLines[x][i].g1 = STAR_G;
+            g_EndingStarLines[x][i].b1 = STAR_B;
             // Original sets r0/g0/b0 to 0x10 and immediately overwrites them with 0.
-            g_endingStarLines[x][i].r0 = 0x10;
-            g_endingStarLines[x][i].g0 = 0x10;
-            g_endingStarLines[x][i].b0 = 0x10;
-            g_endingStarLines[x][i].r0 = g_endingStarLines[x][i].g0 = g_endingStarLines[x][i].b0 = 0;
-            SetLineG2(&g_endingStarLines[x][i]);
+            g_EndingStarLines[x][i].r0 = 0x10;
+            g_EndingStarLines[x][i].g0 = 0x10;
+            g_EndingStarLines[x][i].b0 = 0x10;
+            g_EndingStarLines[x][i].r0 = g_EndingStarLines[x][i].g0 = g_EndingStarLines[x][i].b0 = 0;
+            SetLineG2(&g_EndingStarLines[x][i]);
         }
     }
     SetDispMask(1);
@@ -56,75 +56,75 @@ s32 EndingOpDrawStarfield(void) {
     s32 g;
     s32 b;
 
-    g_endingStarBuf ^= 1;
-    if (g_endingPad0Keys & PAD_UP) {
-        g_endingCameraY -= 8;
-    } else if (g_endingPad0Keys & PAD_DOWN) {
-        g_endingCameraY += 8;
-    } else if (g_endingPad0Keys & PAD_RIGHT) {
-        g_endingCameraX += 8;
-    } else if (g_endingPad0Keys & PAD_LEFT) {
-        g_endingCameraX -= 8;
-    } else if (g_endingPad0Keys & PAD_L1) {
-        g_endingCameraZ -= 0x10;
-    } else if (g_endingPad0Keys & PAD_R1) {
-        g_endingCameraZ += 0x10;
+    s_EndingStarBuf ^= 1;
+    if (g_EndingPad0Keys & PAD_UP) {
+        s_EndingCameraY -= 8;
+    } else if (g_EndingPad0Keys & PAD_DOWN) {
+        s_EndingCameraY += 8;
+    } else if (g_EndingPad0Keys & PAD_RIGHT) {
+        s_EndingCameraX += 8;
+    } else if (g_EndingPad0Keys & PAD_LEFT) {
+        s_EndingCameraX -= 8;
+    } else if (g_EndingPad0Keys & PAD_L1) {
+        s_EndingCameraZ -= 0x10;
+    } else if (g_EndingPad0Keys & PAD_R1) {
+        s_EndingCameraZ += 0x10;
     }
 
     // Original clears vz twice.
-    g_endingCamTarget.vx = g_endingCamTarget.vz = 0;
-    g_endingCamTarget.vy = 0;
-    g_endingCamTarget.vz = 0;
-    g_endingCamUp.vx = 0;
-    g_endingCamUp.vy = -0x1000;
-    g_endingCamUp.vz = 0;
-    EndingLookAt(&g_endingCamera.obj.mtx, &g_endingCamera.obj.pos, &g_endingCamTarget, &g_endingCamUp);
+    g_EndingCamTarget.vx = g_EndingCamTarget.vz = 0;
+    g_EndingCamTarget.vy = 0;
+    g_EndingCamTarget.vz = 0;
+    g_EndingCamUp.vx = 0;
+    g_EndingCamUp.vy = -0x1000;
+    g_EndingCamUp.vz = 0;
+    EndingLookAt(&g_EndingCamera.obj.mtx, &g_EndingCamera.obj.pos, &g_EndingCamTarget, &g_EndingCamUp);
 
-    ot = g_endingStarOT[g_endingStarBuf];
+    ot = g_EndingStarOT[s_EndingStarBuf];
     ClearOTag(ot, STAR_OT_SIZE);
 
     for (i = 0; i < NUM_STARS; i++) {
-        if (g_endingStarBuf != 0) {
-            g_endingStars[i].obj.pos.vz -= 0x20;
+        if (s_EndingStarBuf != 0) {
+            g_EndingStars[i].obj.pos.vz -= 0x20;
         } else {
-            g_endingStars[i].obj.pos.vz -= 0x80;
+            g_EndingStars[i].obj.pos.vz -= 0x80;
         }
 
-        if (g_endingStars[i].obj.pos.vz < 0) {
-            g_endingStars[i].obj.pos.vz = 0x4000;
+        if (g_EndingStars[i].obj.pos.vz < 0) {
+            g_EndingStars[i].obj.pos.vz = 0x4000;
         }
 
-        EndingObjUpdateMatrixYXZ(&g_endingStars[i].obj);
-        SetRotMatrix(&g_endingStars[i].obj.mtx);
-        SetTransMatrix(&g_endingStars[i].obj.mtx);
+        EndingObjUpdateMatrixYXZ(&g_EndingStars[i].obj);
+        SetRotMatrix(&g_EndingStars[i].obj.mtx);
+        SetTransMatrix(&g_EndingStars[i].obj.mtx);
         // `depth` only takes up the screen position of the third point, which is not needed.
-        otz = RotTransPers3(&g_endingStarVerts[0], &g_endingStarVerts[1], &g_endingStarVerts[2],
-                            (long*)&g_endingStarLines[g_endingStarBuf][i].x0,
-                            (long*)&g_endingStarLines[g_endingStarBuf][i].x1, &depth, &p, &flag);
+        otz = RotTransPers3(&s_EndingStarVerts[0], &s_EndingStarVerts[1], &s_EndingStarVerts[2],
+                            (long*)&g_EndingStarLines[s_EndingStarBuf][i].x0,
+                            (long*)&g_EndingStarLines[s_EndingStarBuf][i].x1, &depth, &p, &flag);
 
-        depth = g_endingStars[i].obj.pos.vz >> 6;
+        depth = g_EndingStars[i].obj.pos.vz >> 6;
 
         r = STAR_R - depth;
         if (r < 0) {
-            g_endingStarLines[g_endingStarBuf][i].r1 = 0;
+            g_EndingStarLines[s_EndingStarBuf][i].r1 = 0;
         } else {
-            g_endingStarLines[g_endingStarBuf][i].r1 = r;
+            g_EndingStarLines[s_EndingStarBuf][i].r1 = r;
         }
 
         g = STAR_G - depth;
         if (g < 0) {
-            g_endingStarLines[g_endingStarBuf][i].g1 = 0;
+            g_EndingStarLines[s_EndingStarBuf][i].g1 = 0;
         } else {
-            g_endingStarLines[g_endingStarBuf][i].g1 = g;
+            g_EndingStarLines[s_EndingStarBuf][i].g1 = g;
         }
 
         b = STAR_B - depth;
         if (b < 0) {
-            g_endingStarLines[g_endingStarBuf][i].b1 = 0;
+            g_EndingStarLines[s_EndingStarBuf][i].b1 = 0;
         } else {
-            g_endingStarLines[g_endingStarBuf][i].b1 = b;
+            g_EndingStarLines[s_EndingStarBuf][i].b1 = b;
         }
-        AddPrim(&ot[otz >> 6], &g_endingStarLines[g_endingStarBuf][i]);
+        AddPrim(&ot[otz >> 6], &g_EndingStarLines[s_EndingStarBuf][i]);
     }
     DrawOTag(ot);
     return 0;

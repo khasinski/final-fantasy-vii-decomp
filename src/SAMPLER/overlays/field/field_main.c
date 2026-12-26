@@ -133,7 +133,7 @@ void FieldMain(void) {
                              FIELD_FILE_SIZE(g_FieldFileSet, FILE_TILEMAP), FIELD_TILEMAP, NULL);
         if (g_PrevGameState != GAMESTATE_BATTLE) {
             FieldEventInit(&g_FieldState, g_FieldEntity, FIELD_SCRIPTS);
-            g_FieldEntity[g_PlayerModelId].Dir = g_FieldState.pcDirection;
+            g_FieldEntity[g_PlayerModelId].dir = g_FieldState.pcDirection;
         } else {
             g_FieldState.eventCmdState = EVTCMDST_DONE;
         }

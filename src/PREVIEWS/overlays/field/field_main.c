@@ -76,9 +76,9 @@ void PreloadNextFieldMap(FieldEntity* player, FieldGateway* gateways) {
     s32 distance;
 
     pos = (VECTOR*)getScratchAddr(0);
-    pos->vx = FROM_FIXED(player->PosX);
-    pos->vy = FROM_FIXED(player->PosY);
-    pos->vz = FROM_FIXED(player->PosZ);
+    pos->vx = FROM_FIXED(player->posX);
+    pos->vy = FROM_FIXED(player->posY);
+    pos->vz = FROM_FIXED(player->posZ);
 
     if (!g_FieldState.characterLock) {
         for (i = 0; i < LEN(g_FieldTriggers->gateways); i++, gateways++) {
@@ -230,7 +230,7 @@ void FIELD_Main(void) {
             g_CameraScrollY = 0;
             g_FieldState.viewOffset = g_FieldTriggers->viewOffset;
             FieldEventInit(&g_FieldState, g_FieldEntity, *g_FieldScriptsP);
-            g_FieldEntity[g_FieldState.pcModelId].Dir = g_FieldState.pcDirection;
+            g_FieldEntity[g_FieldState.pcModelId].dir = g_FieldState.pcDirection;
             if (!IS_RAINING) {
                 g_RainForce = 0;
             } else {

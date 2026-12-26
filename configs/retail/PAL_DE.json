@@ -1563,9 +1563,9 @@
         "SetFarColor": "0x8003b584",
         "SetRotMatrix": "0x8003b374",
         "SetTransMatrix": "0x8003b404",
-        "barrier_base_scale": "0x801b0cc0",
-        "barrier_buffer_ptr": "0x801d0cc4",
-        "barrier_prim_buffer": "0x801b0cc4",
+        "g_BarrierBaseScale": "0x801b0cc0",
+        "g_BarrierBufferPtr": "0x801d0cc4",
+        "g_BarrierPrimBuffer": "0x801b0cc4",
         "g_BattleEffectCount": "0x8016210c",
         "g_BattleEffectCursor": "0x80151728",
         "g_BattleEffectSlots": "0x80162a04",
@@ -1596,8 +1596,8 @@
         "SetFarColor": "0x8003b584",
         "SetRotMatrix": "0x8003b374",
         "SetTransMatrix": "0x8003b404",
-        "brizad_buffer_ptr": "0x801d1014",
-        "brizad_prim_buffer": "0x801b1014",
+        "g_BrizadBufferPtr": "0x801d1014",
+        "g_BrizadPrimBuffer": "0x801b1014",
         "g_BattleCurrentTargetMask": "0x80151800",
         "g_BattleEffectCount": "0x8016210c",
         "g_BattleEffectCursor": "0x80151728",
@@ -1626,8 +1626,8 @@
         "ScaleMatrix": "0x8003b244",
         "SetRotMatrix": "0x8003b374",
         "SetTransMatrix": "0x8003b404",
-        "brizara_buffer_ptr": "0x801d8f98",
-        "brizara_prim_buffer": "0x801b8f98",
+        "g_BrizaraBufferPtr": "0x801d8f98",
+        "g_BrizaraPrimBuffer": "0x801b8f98",
         "g_BattleCurrentTargetMask": "0x80151800",
         "g_BattleEffectCount": "0x8016210c",
         "g_BattleEffectCursor": "0x80151728",
@@ -1657,9 +1657,9 @@
         "ScaleMatrix": "0x8003b244",
         "SetRotMatrix": "0x8003b374",
         "SetTransMatrix": "0x8003b404",
-        "faira_buffer_ptr": "0x801dd7e8",
-        "faira_matrix": "0x801bd7c8",
-        "faira_prim_buffer": "0x801bd7e8",
+        "g_FairaBufferPtr": "0x801dd7e8",
+        "g_FairaMatrix": "0x801bd7c8",
+        "g_FairaPrimBuffer": "0x801bd7e8",
         "g_BattleEffectCount": "0x8016210c",
         "g_BattleEffectCursor": "0x80151728",
         "g_BattleEffectSlots": "0x80162a04",
@@ -1684,8 +1684,8 @@
         "BattleSpriteAnimAdd": "0x800d4d90",
         "MagicAnimationRegister": "0x800d5444",
         "SysNop": "0x8001c3e0",
-        "fire_buffer_ptr": "0x801c8604",
-        "fire_prim_buffer": "0x801c0604",
+        "g_FireBufferPtr": "0x801c8604",
+        "g_FirePrimBuffer": "0x801c0604",
         "g_BattleCurrentTargetMask": "0x80151800",
         "g_BattleEffectCount": "0x8016210c",
         "g_BattleEffectCursor": "0x80151728",
@@ -1748,10 +1748,10 @@
         "g_BattlePaused": "0x80062d0c",
         "g_BattleWorldView": "0x800fa6c8",
         "g_cDb": "0x8015184c",
-        "mabaria_base_fade": "0x801b0ca4",
-        "mabaria_base_scale": "0x801b0ca0",
-        "mabaria_buffer_ptr": "0x801d0ca8",
-        "mabaria_prim_buffer": "0x801b0ca8",
+        "g_MabariaBaseFade": "0x801b0ca4",
+        "g_MabariaBaseScale": "0x801b0ca0",
+        "g_MabariaBufferPtr": "0x801d0ca8",
+        "g_MabariaPrimBuffer": "0x801b0ca8",
         "rcos": "0x80039a28",
         "rsin": "0x8003995c"
       }
@@ -1781,10 +1781,10 @@
         "g_BattleWorldView": "0x800fa6c8",
         "g_cDb": "0x8015184c",
         "rcos": "0x80039a28",
-        "refrec_base_fade": "0x801b0c14",
-        "refrec_base_scale": "0x801b0c10",
-        "refrec_buffer_ptr": "0x801d0c18",
-        "refrec_prim_buffer": "0x801b0c18",
+        "g_RefrecBaseFade": "0x801b0c14",
+        "g_RefrecBaseScale": "0x801b0c10",
+        "g_RefrecBufferPtr": "0x801d0c18",
+        "g_RefrecPrimBuffer": "0x801b0c18",
         "rsin": "0x8003995c"
       }
     },
@@ -1845,8 +1845,8 @@
         "g_BattleWorldView": "0x800fa6c8",
         "g_cDb": "0x8015184c",
         "rand": "0x80042cb8",
-        "thunder_buffer_ptr": "0x801e0e78",
-        "thunder_prim_buffer": "0x801c0e78"
+        "g_ThunderBufferPtr": "0x801e0e78",
+        "g_ThunderPrimBuffer": "0x801c0e78"
       }
     },
     "src/PREVIEWS/overlays/magic_thundera/thundera.c": {
@@ -1876,8 +1876,8 @@
         "g_BattleWorldView": "0x800fa6c8",
         "g_cDb": "0x8015184c",
         "rand": "0x80042cb8",
-        "thundera_buffer_ptr": "0x801e90ec",
-        "thundera_prim_buffer": "0x801c90ec"
+        "g_ThunderaBufferPtr": "0x801e90ec",
+        "g_ThunderaPrimBuffer": "0x801c90ec"
       }
     },
     "src/PREVIEWS/overlays/patymenu/patymenu.c": {
@@ -1984,7 +1984,7 @@
         "_card_clear": "0x80048880",
         "_card_info": "0x80048850",
         "_card_load": "0x80048860",
-        "buster_tim": "0x801d4f6c",
+        "g_BusterTim": "0x801d4f6c",
         "format": "0x80042a70",
         "g_AkaoCmd": "0x8009a0d8",
         "g_CurrentOT": "0x80062f78",
@@ -2863,31 +2863,31 @@
         "g_MovieFrameHeader": "0x80062ebc",
         "g_SpriteFrameHeader": "0x80036124",
         "g_SpriteFrameParts": "0x80036128",
-        "g_endingCurOT": "0x800af4c4",
-        "g_endingDbIndex": "0x800af4e4",
-        "g_endingDispEnvs": "0x800af474",
-        "g_endingDrawEnvs": "0x800af3bc",
-        "g_endingFadeOutDrMode": "0x800a6558",
-        "g_endingFadeOutOT": "0x800a6530",
-        "g_endingFadeOutTile": "0x800a6538",
-        "g_endingInProgress": "0x800af4ec",
-        "g_endingMovieBuffer": "0x800a6600",
-        "g_endingNextPrim": "0x800af4d8",
-        "g_endingNode0": "0x800af4a4",
-        "g_endingNode1": "0x800af4b4",
-        "g_endingNode4": "0x800a7708",
-        "g_endingOT": "0x800af4dc",
-        "g_endingPad0Keys": "0x800af4d0",
-        "g_endingPad0KeysPressed": "0x800af4c8",
-        "g_endingPad0KeysUp": "0x800af49c",
-        "g_endingPad1Keys": "0x800af4d4",
-        "g_endingPad1KeysPressed": "0x800af4cc",
-        "g_endingPad1KeysUp": "0x800af4a0",
-        "g_endingRollBarBottom": "0x800a7738",
-        "g_endingRollBarTop": "0x800a7718",
-        "g_endingScriptPc": "0x800a6604",
-        "g_endingSprites": "0x800a6608",
-        "g_endingVSyncMode": "0x800af4e8",
+        "g_EndingCurOT": "0x800af4c4",
+        "g_EndingDbIndex": "0x800af4e4",
+        "g_EndingDispEnvs": "0x800af474",
+        "g_EndingDrawEnvs": "0x800af3bc",
+        "g_EndingFadeOutDrMode": "0x800a6558",
+        "g_EndingFadeOutOT": "0x800a6530",
+        "g_EndingFadeOutTile": "0x800a6538",
+        "g_EndingInProgress": "0x800af4ec",
+        "g_EndingMovieBuffer": "0x800a6600",
+        "g_EndingNextPrim": "0x800af4d8",
+        "g_EndingNode0": "0x800af4a4",
+        "g_EndingNode1": "0x800af4b4",
+        "g_EndingNode4": "0x800a7708",
+        "g_EndingOT": "0x800af4dc",
+        "g_EndingPad0Keys": "0x800af4d0",
+        "g_EndingPad0KeysPressed": "0x800af4c8",
+        "g_EndingPad0KeysUp": "0x800af49c",
+        "g_EndingPad1Keys": "0x800af4d4",
+        "g_EndingPad1KeysPressed": "0x800af4cc",
+        "g_EndingPad1KeysUp": "0x800af4a0",
+        "g_EndingRollBarBottom": "0x800a7738",
+        "g_EndingRollBarTop": "0x800a7718",
+        "g_EndingScriptPc": "0x800a6604",
+        "g_EndingSprites": "0x800a6608",
+        "g_EndingVSyncMode": "0x800af4e8",
         "rand": "0x80042cb8",
         "srand": "0x80042cc8"
       }
@@ -5166,14 +5166,14 @@
         "SquareRoot0": "0x80039e44",
         "VectorNormal": "0x80039f74",
         "VectorNormalS": "0x80039f60",
-        "choco0_camera_eye_path": "0x801e5978",
-        "choco0_camera_path_cur": "0x801e59c8",
-        "choco0_camera_path_other": "0x801e59cc",
-        "choco0_camera_script_vars": "0x801e5a14",
-        "choco0_camera_target_path": "0x801e59a0",
-        "choco0_scene_matrix": "0x801e59d0",
-        "choco0_target_mask": "0x801e5a10",
-        "choco0_view_matrix": "0x801e59f0",
+        "g_Choco0CameraEyePath": "0x801e5978",
+        "g_Choco0CameraPathCur": "0x801e59c8",
+        "g_Choco0CameraPathOther": "0x801e59cc",
+        "g_Choco0CameraScriptVars": "0x801e5a14",
+        "g_Choco0CameraTargetPath": "0x801e59a0",
+        "g_Choco0SceneMatrix": "0x801e59d0",
+        "g_Choco0TargetMask": "0x801e5a10",
+        "g_Choco0ViewMatrix": "0x801e59f0",
         "g_BattleCameraPos": "0x80158d8c",
         "g_BattleCameraTarget": "0x80103274",
         "g_BattleEffectCursor": "0x80151728",
@@ -42503,8 +42503,8 @@
           ]
         ],
         "symbols": {
-          "barrier_border_model": "0x801b0b68",
-          "barrier_shield_model": "0x801b0c3c"
+          "g_BarrierBorderModel": "0x801b0b68",
+          "g_BarrierShieldModel": "0x801b0c3c"
         }
       }
     ],
@@ -42523,7 +42523,7 @@
           ]
         ],
         "symbols": {
-          "brizad_ice_model": "0x801b03f0"
+          "g_BrizadIceModel": "0x801b03f0"
         }
       }
     ],
@@ -42546,7 +42546,7 @@
           ]
         ],
         "symbols": {
-          "brizara_texture": "0x801b07a4"
+          "g_BrizaraTexture": "0x801b07a4"
         }
       }
     ],
@@ -42666,9 +42666,9 @@
           ]
         ],
         "symbols": {
-          "choco0_puff_anims": "0x801d2354",
-          "choco0_puff_frames": "0x801d2574",
-          "choco0_texture": "0x801b2074"
+          "g_Choco0PuffAnims": "0x801d2354",
+          "g_Choco0PuffFrames": "0x801d2574",
+          "g_Choco0Texture": "0x801b2074"
         }
       }
     ],
@@ -42716,7 +42716,7 @@
           ]
         ],
         "symbols": {
-          "fire_sprite_frames": "0x801c043c"
+          "g_FireSpriteFrames": "0x801c043c"
         }
       }
     ],
@@ -42739,7 +42739,7 @@
           ]
         ],
         "symbols": {
-          "lv5deth_texture": "0x801b05e0"
+          "g_Lv5dethTexture": "0x801b05e0"
         }
       }
     ],
@@ -42758,7 +42758,7 @@
           ]
         ],
         "symbols": {
-          "mabaria_model": "0x801b05b4"
+          "g_MabariaModel": "0x801b05b4"
         }
       }
     ],
@@ -42777,7 +42777,7 @@
           ]
         ],
         "symbols": {
-          "refrec_ring_model": "0x801b0584"
+          "g_RefrecRingModel": "0x801b0584"
         }
       }
     ],
@@ -42841,9 +42841,9 @@
           ]
         ],
         "symbols": {
-          "thunder_impact_frames": "0x801b073c",
-          "thunder_model_data": "0x801b0898",
-          "thunder_spark_frames": "0x801b07d0"
+          "g_ThunderImpactFrames": "0x801b073c",
+          "g_ThunderModelData": "0x801b0898",
+          "g_ThunderSparkFrames": "0x801b07d0"
         }
       }
     ],
@@ -42886,7 +42886,7 @@
           ]
         ],
         "symbols": {
-          "thundera_impact_frames": "0x801b0b40"
+          "g_ThunderaImpactFrames": "0x801b0b40"
         }
       }
     ],

@@ -16,7 +16,7 @@
 // to put the effect's own model.
 typedef struct {
     s16 pad0[2];
-    SVECTOR Pos;
+    SVECTOR pos;
 } EffectModelStartEvent;
 
 // A model whose faces are drawn apart from each other.

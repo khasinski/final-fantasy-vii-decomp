@@ -84,9 +84,9 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
         if (models[i].modelEntryIndex == NO_MODEL) {
             continue;
         }
-        pos.vx = FROM_FIXED(g_FieldEntity[i].PosX) + g_FieldEntity[i].OffsetX;
-        pos.vy = FROM_FIXED(g_FieldEntity[i].PosY) + g_FieldEntity[i].OffsetY;
-        pos.vz = FROM_FIXED(g_FieldEntity[i].PosZ) + g_FieldEntity[i].OffsetZ - 10;
+        pos.vx = FROM_FIXED(g_FieldEntity[i].posX) + g_FieldEntity[i].offsetX;
+        pos.vy = FROM_FIXED(g_FieldEntity[i].posY) + g_FieldEntity[i].offsetY;
+        pos.vz = FROM_FIXED(g_FieldEntity[i].posZ) + g_FieldEntity[i].offsetZ - 10;
         g_FieldModelData->models[models[i].modelEntryIndex].translationX = pos.vx;
         g_FieldModelData->models[models[i].modelEntryIndex].translationY = pos.vy;
         g_FieldModelData->models[models[i].modelEntryIndex].translationZ = pos.vz;
@@ -94,7 +94,7 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
         if (FieldCalcWorldToScreenPos(&pos, &screenPos) >= MAX_MODEL_DEPTH) {
             continue;
         }
-        g_FieldModelData->models[models[i].modelEntryIndex].rotationZ = g_FieldEntity[i].Dir;
+        g_FieldModelData->models[models[i].modelEntryIndex].rotationZ = g_FieldEntity[i].dir;
         matrixKawaiType = g_FieldModelData->models[models[i].modelEntryIndex].kawaiType;
         if (matrixKawaiType == KAWAI_COLOR_BELOW_LEVEL || matrixKawaiType == KAWAI_COLOR_FADE_BELOW_LEVEL ||
             matrixKawaiType == KAWAI_SPLASH || matrixKawaiType == KAWAI_COLOR_GRADIENT ||
@@ -130,9 +130,9 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
             continue;
         }
         // Without the offset, unlike above: near the limit a model can be drawn with the matrices of an older frame.
-        pos.vx = FROM_FIXED(g_FieldEntity[i].PosX);
-        pos.vy = FROM_FIXED(g_FieldEntity[i].PosY);
-        pos.vz = FROM_FIXED(g_FieldEntity[i].PosZ) - 10;
+        pos.vx = FROM_FIXED(g_FieldEntity[i].posX);
+        pos.vy = FROM_FIXED(g_FieldEntity[i].posY);
+        pos.vz = FROM_FIXED(g_FieldEntity[i].posZ) - 10;
 
         if (FieldCalcWorldToScreenPos(&pos, &screenPos) >= MAX_MODEL_DEPTH) {
             continue;
@@ -150,9 +150,9 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
 
     for (i = 0; i < g_FieldState.modelCount; i++) {
         if (models[i].modelEntryIndex != NO_MODEL && g_FieldEntity[i].kawaiState == KAWAI_REQUESTED) {
-            pos.vx = FROM_FIXED(g_FieldEntity[i].PosX);
-            pos.vy = FROM_FIXED(g_FieldEntity[i].PosY);
-            pos.vz = FROM_FIXED(g_FieldEntity[i].PosZ) - 10;
+            pos.vx = FROM_FIXED(g_FieldEntity[i].posX);
+            pos.vy = FROM_FIXED(g_FieldEntity[i].posY);
+            pos.vz = FROM_FIXED(g_FieldEntity[i].posZ) - 10;
             if (FieldCalcWorldToScreenPos(&pos, &screenPos) < MAX_MODEL_DEPTH) {
                 if (KawaiExecute(&g_FieldModelData->models[models[i].modelEntryIndex], g_FieldEntity[i].kawaiParams,
                                  models[i].modelEntryIndex, &g_FieldCamera->lookAt) == 1) {

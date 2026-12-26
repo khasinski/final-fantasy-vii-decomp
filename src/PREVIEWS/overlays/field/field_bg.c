@@ -513,9 +513,9 @@ static void FieldBGClampPos(SVECTOR* pos) {
 static void FieldBGGetEntityScreenPos(SVECTOR* screenPos) {
     SVECTOR pos;
 
-    pos.vx = FROM_FIXED(g_FieldEntity[g_FieldState.cameraScrollTargetId].PosX);
-    pos.vy = FROM_FIXED(g_FieldEntity[g_FieldState.cameraScrollTargetId].PosY);
-    pos.vz = FROM_FIXED(g_FieldEntity[g_FieldState.cameraScrollTargetId].PosZ) + g_FieldState.viewOffset;
+    pos.vx = FROM_FIXED(g_FieldEntity[g_FieldState.cameraScrollTargetId].posX);
+    pos.vy = FROM_FIXED(g_FieldEntity[g_FieldState.cameraScrollTargetId].posY);
+    pos.vz = FROM_FIXED(g_FieldEntity[g_FieldState.cameraScrollTargetId].posZ) + g_FieldState.viewOffset;
     FieldCalcWorldToScreenPos(&pos, screenPos);
 }
 
@@ -632,16 +632,16 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
                 }
                 break;
             }
-            pos.vx = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosX) + g_FieldEntity[g_PlayerModelId].OffsetX;
-            pos.vy = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosY) + g_FieldEntity[g_PlayerModelId].OffsetY;
-            pos.vz = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosZ) + g_FieldEntity[g_PlayerModelId].OffsetZ +
+            pos.vx = FROM_FIXED(g_FieldEntity[g_PlayerModelId].posX) + g_FieldEntity[g_PlayerModelId].offsetX;
+            pos.vy = FROM_FIXED(g_FieldEntity[g_PlayerModelId].posY) + g_FieldEntity[g_PlayerModelId].offsetY;
+            pos.vz = FROM_FIXED(g_FieldEntity[g_PlayerModelId].posZ) + g_FieldEntity[g_PlayerModelId].offsetZ +
                      ((g_FieldState.currentFieldScale * 128) >> 9); // 9 bits: FIELD_SCALE_ONE is 512
             FieldCalcWorldToScreenPos(&pos, &screenPos);
             g_PosCursorX = screenPos.vx + g_CameraCenterX;
             g_PosCursorY = screenPos.vy + g_CameraCenterY;
-            pos.vx = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosX);
-            pos.vy = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosY);
-            pos.vz = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosZ) + g_FieldState.viewOffset;
+            pos.vx = FROM_FIXED(g_FieldEntity[g_PlayerModelId].posX);
+            pos.vy = FROM_FIXED(g_FieldEntity[g_PlayerModelId].posY);
+            pos.vz = FROM_FIXED(g_FieldEntity[g_PlayerModelId].posZ) + g_FieldState.viewOffset;
             g_PlayerScreenDepth = FieldCalcWorldToScreenPos(&pos, &screenPos);
 #ifdef RETAIL
             g_FieldPlayerScreenPos.vx = screenPos.vx;

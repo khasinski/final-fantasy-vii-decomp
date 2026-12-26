@@ -15,147 +15,147 @@
 #define LIGHTNING_FRAME_COUNT 12
 
 typedef struct {
-    s16 StartFrame;
-    s16 AnimationFrame;
-    SVECTOR Pos;
-    SVECTOR Velocity;
-    s16 Scale;
-    s16 ScaleStep;
-    s16 TargetIndex;
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR velocity;
+    s16 scale;
+    s16 scaleStep;
+    s16 target;
     char pad[6];
-} GravideData;
+} MagicGravityEffect;
 
-extern GravideData g_BattleEffectSlots[];
+extern MagicGravityEffect g_BattleEffectSlots[];
 
-u_long gravide_texture[] = {
+u_long g_MagicTexture[] = {
 #include "magic_gravide/gravide_texture.inc"
 };
-SpriteRenderDesc gravide_ball_desc = {&gravide_texture[32816], {128, 128, 128, 46}, 0, 0};
-SpriteRenderDesc gravide_sphere_desc = {&gravide_texture[32848], {128, 128, 128, 44}, 1, 0};
-SpriteRenderDesc gravide_lightning_desc = {&gravide_texture[32862], {128, 128, 128, 44}, 0, 0};
+SpriteRenderDesc g_MagicOrb = {&g_MagicTexture[32816], {128, 128, 128, 46}, 0, 0};
+SpriteRenderDesc g_MagicSphere = {&g_MagicTexture[32848], {128, 128, 128, 44}, 1, 0};
+SpriteRenderDesc g_MagicLightning = {&g_MagicTexture[32862], {128, 128, 128, 44}, 0, 0};
 
 // The ball in flight and its afterimages.
-static void GravideRenderBall(void) {
-    GravideData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+static void MagicDrawOrb(void) {
+    MagicGravityEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 depth;
 
-    gravide_ball_desc.frameIndex = effect->AnimationFrame;
-    depth = BattleSetBillboardMatrix(&effect->Pos, 0x800, 0)->t[2];
+    g_MagicOrb.frameIndex = effect->frame;
+    depth = BattleSetBillboardMatrix(&effect->pos, 0x800, 0)->t[2];
     if (depth > 0) {
         // Takes the content of the bucket for its address, a bug of the original.
         BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], 0x20);
-        g_BattlePrim = BattleSpriteAnimAdd(&gravide_ball_desc, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = BattleSpriteAnimAdd(&g_MagicOrb, g_cDb->ot, 12, g_BattlePrim);
     }
     if (g_BattlePaused == 0) {
-        effect->AnimationFrame += STEPS_PER_FRAME;
-        if (effect->AnimationFrame >= BALL_FRAME_COUNT) {
-            effect->StartFrame = EFFECT_DONE;
+        effect->frame += STEPS_PER_FRAME;
+        if (effect->frame >= BALL_FRAME_COUNT) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
 // The sphere around the target: it grows, slows down and shrinks again.
-static void GravideRenderSphere(void) {
-    GravideData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+static void MagicDrawSphere(void) {
+    MagicGravityEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 depth;
 
-    depth = BattleSetBillboardMatrix(&effect->Pos, effect->Scale, -(effect->Scale >> 4))->t[2];
+    depth = BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 4))->t[2];
     if (depth > 0) {
         // Takes the content of the bucket for its address, a bug of the original.
         BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], 0x20);
-        g_BattlePrim = BattleSpriteAnimAdd(&gravide_sphere_desc, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSphere, g_cDb->ot, 12, g_BattlePrim);
     }
     if (g_BattlePaused == 0) {
-        effect->Scale += effect->ScaleStep;
-        effect->ScaleStep -= 40;
-        effect->AnimationFrame++;
-        if (effect->AnimationFrame >= HIT_LIFETIME) {
-            effect->StartFrame = EFFECT_DONE;
+        effect->scale += effect->scaleStep;
+        effect->scaleStep -= 40;
+        effect->frame++;
+        if (effect->frame >= HIT_LIFETIME) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
 // Arcs of lightning around the sphere.
-static void GravideRenderLightning(void) {
-    GravideData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+static void MagicDrawLightning(void) {
+    MagicGravityEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
-    gravide_lightning_desc.frameIndex = effect->AnimationFrame % LIGHTNING_FRAME_COUNT;
-    BattleSetBillboardMatrix(&effect->Pos, 0x1000, -200);
-    g_BattlePrim = BattleSpriteAnimAdd(&gravide_lightning_desc, g_cDb->ot, 12, g_BattlePrim);
+    g_MagicLightning.frameIndex = effect->frame % LIGHTNING_FRAME_COUNT;
+    BattleSetBillboardMatrix(&effect->pos, 0x1000, -200);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicLightning, g_cDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
-        effect->AnimationFrame++;
-        if (effect->AnimationFrame >= HIT_LIFETIME) {
-            effect->StartFrame = EFFECT_DONE;
+        effect->frame++;
+        if (effect->frame >= HIT_LIFETIME) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
 // Flies to the target in three steps a frame, leaving a ball before each.
-static void GravideAnimationUpdate(void) {
-    GravideData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    GravideData* child;
+static void MagicUpdateShot(void) {
+    MagicGravityEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicGravityEffect* child;
 
     if (g_BattlePaused != 0) {
         return;
     }
-    child = &g_BattleEffectSlots[BattleEffectRegister(GravideRenderBall)];
-    child->Pos = effect->Pos;
-    child->AnimationFrame = 2;
-    effect->Pos.vx += effect->Velocity.vx;
-    effect->Pos.vy += effect->Velocity.vy;
-    effect->Pos.vz += effect->Velocity.vz;
-    child = &g_BattleEffectSlots[BattleEffectRegister(GravideRenderBall)];
-    child->Pos = effect->Pos;
-    child->AnimationFrame = 1;
-    effect->Pos.vx += effect->Velocity.vx;
-    effect->Pos.vy += effect->Velocity.vy;
-    effect->Pos.vz += effect->Velocity.vz;
-    child = &g_BattleEffectSlots[BattleEffectRegister(GravideRenderBall)];
-    child->Pos = effect->Pos;
-    effect->Pos.vx += effect->Velocity.vx;
-    effect->Pos.vy += effect->Velocity.vy;
-    effect->Pos.vz += effect->Velocity.vz;
-    if (++effect->AnimationFrame >= FLIGHT_FRAMES) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(GravideRenderLightning)];
-        child->Pos = effect->Pos;
-        child = &g_BattleEffectSlots[BattleEffectRegister(GravideRenderSphere)];
-        child->Pos = effect->Pos;
-        child->Scale = 0x200;
-        child->ScaleStep = 720;
-        *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = effect->TargetIndex;
-        effect->StartFrame = EFFECT_DONE;
+    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOrb)];
+    child->pos = effect->pos;
+    child->frame = 2;
+    effect->pos.vx += effect->velocity.vx;
+    effect->pos.vy += effect->velocity.vy;
+    effect->pos.vz += effect->velocity.vz;
+    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOrb)];
+    child->pos = effect->pos;
+    child->frame = 1;
+    effect->pos.vx += effect->velocity.vx;
+    effect->pos.vy += effect->velocity.vy;
+    effect->pos.vz += effect->velocity.vz;
+    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOrb)];
+    child->pos = effect->pos;
+    effect->pos.vx += effect->velocity.vx;
+    effect->pos.vy += effect->velocity.vy;
+    effect->pos.vz += effect->velocity.vz;
+    if (++effect->frame >= FLIGHT_FRAMES) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLightning)];
+        child->pos = effect->pos;
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSphere)];
+        child->pos = effect->pos;
+        child->scale = 0x200;
+        child->scaleStep = 720;
+        *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = effect->target;
+        effect->startFrame = EFFECT_DONE;
     }
 }
 
-// Same as GravideAttachToTarget for a single target, with its own texture
+// Same as MagicAttachTarget for a single target, with its own texture
 // load and no sound; nothing calls it.
-void GravideAttachToSingleTarget(s32 target, s32 caster) {
-    GravideData* effect;
+void MagicAttachSingleTarget(s32 target, s32 caster) {
+    MagicGravityEffect* effect;
 
-    BattleSetLoadTimToVram(gravide_texture, 0, 0, 0);
-    effect = &g_BattleEffectSlots[BattleEffectRegister(GravideAnimationUpdate)];
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->Pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->Velocity);
-    effect->TargetIndex = target;
-    effect->Velocity.vx = (effect->Velocity.vx - effect->Pos.vx) / FLIGHT_STEPS;
-    effect->Velocity.vy = (effect->Velocity.vy - effect->Pos.vy) / FLIGHT_STEPS;
-    effect->Velocity.vz = (effect->Velocity.vz - effect->Pos.vz) / FLIGHT_STEPS;
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateShot)];
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    effect->target = target;
+    effect->velocity.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_STEPS;
+    effect->velocity.vy = (effect->velocity.vy - effect->pos.vy) / FLIGHT_STEPS;
+    effect->velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_STEPS;
 }
 
-static void GravideAttachToTarget(s32 target, s32 caster) {
-    GravideData* effect;
+static void MagicAttachTarget(s32 target, s32 caster) {
+    MagicGravityEffect* effect;
 
-    effect = &g_BattleEffectSlots[BattleEffectRegister(GravideAnimationUpdate)];
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->Pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->Velocity);
-    effect->TargetIndex = target;
-    effect->Velocity.vx = (effect->Velocity.vx - effect->Pos.vx) / FLIGHT_STEPS;
-    effect->Velocity.vy = (effect->Velocity.vy - effect->Pos.vy) / FLIGHT_STEPS;
-    effect->Velocity.vz = (effect->Velocity.vz - effect->Pos.vz) / FLIGHT_STEPS;
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateShot)];
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    effect->target = target;
+    effect->velocity.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_STEPS;
+    effect->velocity.vy = (effect->velocity.vy - effect->pos.vy) / FLIGHT_STEPS;
+    effect->velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_STEPS;
     BattlePlaySoundCentered(SFX_GRAVIDE_2);
 }
 
 void MAGIC_Gravide(s32 targetMask, s32 caster) {
-    BattleSetLoadTimToVram(gravide_texture, 0, 0, 0);
-    MagicAnimationRegister(targetMask, caster, 30, GravideAttachToTarget);
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    MagicAnimationRegister(targetMask, caster, 30, MagicAttachTarget);
 }

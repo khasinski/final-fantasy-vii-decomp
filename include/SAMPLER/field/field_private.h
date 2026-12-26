@@ -41,7 +41,7 @@ typedef char FieldEntityName[ENTITY_NAME_SIZE];
 // Priority of the main script of an entity; 0 is the highest.
 #define LOWEST_PRIORITY 7
 
-// FieldEntity.ActionState
+// FieldEntity.actionState
 enum { ACTION_START, ACTION_RUNNING, ACTION_DONE };
 
 // Animations that every walking model has.

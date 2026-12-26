@@ -17,5 +17,5 @@ g_cDb = 0x80140788;
 g_BattleModels = 0x80140848;
 g_BattleEffectSlots = 0x80152C6C;
 g_BattlePrim = 0x80153EB8;
-iyashi_sparkle1_frames = 0x801A6E20;
-iyashi_sparkle2_frames = 0x801A6ED0;
+g_MagicSparkleFrames1 = 0x801A6E20;
+g_MagicSparkleFrames2 = 0x801A6ED0;

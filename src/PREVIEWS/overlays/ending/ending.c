@@ -174,31 +174,31 @@ static EndingNode* EndingFindNodeById(s16 id);
 
 #include "script.h"
 
-s16 script_intro_credits[] = {
+s16 g_EndingIntroCredits[] = {
 #include "script_intro.inc"
 };
 #ifdef RETAIL_ENDING
 #include "../../../retail/ending/credits.inc"
 #else
-s16 script_ending_credits[] = {
+s16 g_EndingCreditsScript[] = {
 #include "script_credits.inc"
 };
 #endif
-s32 g_endingOpcodeFirstRun = 1;
-s32 g_endingScriptContinue = 0;
+s32 g_EndingOpcodeFirstRun = 1;
+s32 g_EndingScriptContinue = 0;
 #ifndef ENDING_FILE
 #define ENDING_FILE(name) DISC_FILE(name)
 #endif
-s32 g_endingFiles[6] = {
+s32 g_EndingFiles[6] = {
     ENDING_FILE(MOVIE_STAFF),
     ENDING_FILE(MOVIE_STAFF2),
     ENDING_FILE(MOVIE_OPENING),
 };
-s32 g_endingWaitFrames = 0;
+s32 g_EndingWaitFrames = 0;
 #ifdef RETAIL_ENDING
 #include "../../../retail/ending/star_data.inc"
 #endif
-s32 (*g_endingOpcodeHandlers[])(void) = {
+s32 (*g_EndingOpcodeHandlers[])(void) = {
     EndingOpHalt,
     EndingOpLoadFile,
     EndingOpLoadFileLzsAsync,
@@ -232,32 +232,32 @@ s32 (*g_endingOpcodeHandlers[])(void) = {
     EndingOpDrawStarfield,
 #endif
 };
-OT_TYPE g_endingFadeOutOT[2];
-TILE g_endingFadeOutTile[2];
-DR_MODE g_endingFadeOutDrMode[2];
-u8 g_endingUnused[80]; // never used, only takes up space
-void* g_endingMovieBuffer;
-s16* g_endingScriptPc;
-EndingSprite g_endingSprites[32];
-EndingNode g_endingNode4;
-TILE g_endingRollBarTop[2];
-TILE g_endingRollBarBottom[2];
-DRAWENV g_endingDrawEnvs[2];
-DISPENV g_endingDispEnvs[2];
-u32 g_endingPad0KeysUp;
-u32 g_endingPad1KeysUp;
-EndingNode g_endingNode0;
-EndingNode g_endingNode1;
-OT_TYPE* g_endingCurOT;
-u32 g_endingPad0KeysPressed;
-u32 g_endingPad1KeysPressed;
-u32 g_endingPad0Keys;
-u32 g_endingPad1Keys;
-void* g_endingNextPrim;
-OT_TYPE g_endingOT[2];
-s32 g_endingDbIndex;
-s32 g_endingVSyncMode;
-s32 g_endingInProgress;
+OT_TYPE g_EndingFadeOutOT[2];
+TILE g_EndingFadeOutTile[2];
+DR_MODE g_EndingFadeOutDrMode[2];
+u8 g_EndingUnused[80]; // never used, only takes up space
+void* g_EndingMovieBuffer;
+s16* g_EndingScriptPc;
+EndingSprite g_EndingSprites[32];
+EndingNode g_EndingNode4;
+TILE g_EndingRollBarTop[2];
+TILE g_EndingRollBarBottom[2];
+DRAWENV g_EndingDrawEnvs[2];
+DISPENV g_EndingDispEnvs[2];
+u32 g_EndingPad0KeysUp;
+u32 g_EndingPad1KeysUp;
+EndingNode g_EndingNode0;
+EndingNode g_EndingNode1;
+OT_TYPE* g_EndingCurOT;
+u32 g_EndingPad0KeysPressed;
+u32 g_EndingPad1KeysPressed;
+u32 g_EndingPad0Keys;
+u32 g_EndingPad1Keys;
+void* g_EndingNextPrim;
+OT_TYPE g_EndingOT[2];
+s32 g_EndingDbIndex;
+s32 g_EndingVSyncMode;
+s32 g_EndingInProgress;
 
 void ENDING_Loop(s32 isEndCredits) {
     u8 unused[0x100];
@@ -283,21 +283,21 @@ void ENDING_Loop(s32 isEndCredits) {
         while (DrawSync(1)) {
         }
         EndingInitNodes();
-        g_endingVSyncMode = 0;
-        g_endingNextPrim = (void*)PRIM_BUFFER;
+        g_EndingVSyncMode = 0;
+        g_EndingNextPrim = (void*)PRIM_BUFFER;
         if (isEndCredits) {
-            EndingInitScriptPc(script_ending_credits);
+            EndingInitScriptPc(g_EndingCreditsScript);
         } else {
-            EndingInitScriptPc(script_intro_credits);
+            EndingInitScriptPc(g_EndingIntroCredits);
         }
-        g_endingInProgress = 1;
-        while (g_endingInProgress) {
+        g_EndingInProgress = 1;
+        while (g_EndingInProgress) {
             VSync(1);
             DrawSync(0);
             VSync(1);
-            g_endingDbIndex = StartFrame(g_endingVSyncMode);
-            if (g_endingDbIndex != 0) {
-                g_endingNextPrim = (void*)PRIM_BUFFER;
+            g_EndingDbIndex = StartFrame(g_EndingVSyncMode);
+            if (g_EndingDbIndex != 0) {
+                g_EndingNextPrim = (void*)PRIM_BUFFER;
             }
             rect.x = g_CurrentDrawEnv->clip.x;
             rect.y = g_CurrentDrawEnv->clip.y;
@@ -313,14 +313,14 @@ void ENDING_Loop(s32 isEndCredits) {
             if (SystemCdromReadChain() == CDOP_MOVIE_READY) {
                 SysMovieStartPlay();
             }
-            ClearOTagR(&g_endingOT[g_endingDbIndex], 1);
-            g_endingCurOT = &g_endingOT[g_endingDbIndex];
+            ClearOTagR(&g_EndingOT[g_EndingDbIndex], 1);
+            g_EndingCurOT = &g_EndingOT[g_EndingDbIndex];
             EndingExecuteScript();
             EndingRunNodes();
-            DrawOTag(&g_endingOT[g_endingDbIndex]);
+            DrawOTag(&g_EndingOT[g_EndingDbIndex]);
             VSync(1);
             if (!isEndCredits) {
-                if (g_endingPad0KeysPressed &
+                if (g_EndingPad0KeysPressed &
                     (PAD_START | PAD_SELECT | PAD_TRIANGLE | PAD_CIRCLE | PAD_CROSS | PAD_SQUARE)) {
                     goto fade_out; // exits both outer and inner loops on button press
                 }
@@ -334,7 +334,7 @@ fade_out:
     g_AkaoCmd.params[1] = 0;
     AkaoExec();
     for (col = 0; col < 255; col += 4) {
-        g_endingDbIndex = StartFrame(g_endingVSyncMode);
+        g_EndingDbIndex = StartFrame(g_EndingVSyncMode);
         rect.x = g_CurrentDrawEnv->clip.x;
         rect.y = g_CurrentDrawEnv->clip.y;
         rect.w = g_CurrentDrawEnv->clip.w;
@@ -344,21 +344,21 @@ fade_out:
         if (SystemCdromReadChain() == CDOP_MOVIE_READY) {
             SysMovieStartPlay();
         }
-        ClearOTagR(&g_endingOT[g_endingDbIndex], 1);
-        g_endingCurOT = &g_endingOT[g_endingDbIndex];
+        ClearOTagR(&g_EndingOT[g_EndingDbIndex], 1);
+        g_EndingCurOT = &g_EndingOT[g_EndingDbIndex];
         EndingRunNodes();
-        DrawOTag(&g_endingOT[g_endingDbIndex]);
-        ClearOTagR(&g_endingFadeOutOT[g_endingDbIndex], 1);
-        SetTile(&g_endingFadeOutTile[g_endingDbIndex]);
-        SetSemiTrans(&g_endingFadeOutTile[g_endingDbIndex], 1);
-        setRGB0(&g_endingFadeOutTile[g_endingDbIndex], col, col, col);
-        tile = &g_endingFadeOutTile[g_endingDbIndex];
+        DrawOTag(&g_EndingOT[g_EndingDbIndex]);
+        ClearOTagR(&g_EndingFadeOutOT[g_EndingDbIndex], 1);
+        SetTile(&g_EndingFadeOutTile[g_EndingDbIndex]);
+        SetSemiTrans(&g_EndingFadeOutTile[g_EndingDbIndex], 1);
+        setRGB0(&g_EndingFadeOutTile[g_EndingDbIndex], col, col, col);
+        tile = &g_EndingFadeOutTile[g_EndingDbIndex];
         setXY0(tile, 0, 0);
         setWH(tile, SCREEN_WIDTH, SCREEN_HEIGHT);
-        AddPrim(&g_endingFadeOutOT[g_endingDbIndex], tile);
-        SetDrawMode(&g_endingFadeOutDrMode[g_endingDbIndex], 0, 0, GetTPage(2, 2, 0, 0), NULL);
-        AddPrim(&g_endingFadeOutOT[g_endingDbIndex], &g_endingFadeOutDrMode[g_endingDbIndex]);
-        DrawOTag(&g_endingFadeOutOT[g_endingDbIndex]);
+        AddPrim(&g_EndingFadeOutOT[g_EndingDbIndex], tile);
+        SetDrawMode(&g_EndingFadeOutDrMode[g_EndingDbIndex], 0, 0, GetTPage(2, 2, 0, 0), NULL);
+        AddPrim(&g_EndingFadeOutOT[g_EndingDbIndex], &g_EndingFadeOutDrMode[g_EndingDbIndex]);
+        DrawOTag(&g_EndingFadeOutOT[g_EndingDbIndex]);
     }
     VSync(4);
     ResetGraph(1);
@@ -368,17 +368,17 @@ static void EndingTaskFixedSprites(EndingNode* node) {
     u8 unused[0x100];
     s32 i;
 
-    for (i = 0; i < LEN(g_endingSprites); i++) {
-        if (g_endingSprites[i].flags & ENDING_SPR_ACTIVE) {
-            EndingSprite* e = &g_endingSprites[i];
+    for (i = 0; i < LEN(g_EndingSprites); i++) {
+        if (g_EndingSprites[i].flags & ENDING_SPR_ACTIVE) {
+            EndingSprite* e = &g_EndingSprites[i];
 
-            g_endingSprites[i].body.obj.pos.vx = 40;
-            g_endingSprites[i].body.obj.pos.vy = 32;
-            g_endingSprites[i].body.obj.pos.vz = 0;
+            g_EndingSprites[i].body.obj.pos.vx = 40;
+            g_EndingSprites[i].body.obj.pos.vy = 32;
+            g_EndingSprites[i].body.obj.pos.vz = 0;
 
             EndingSpriteAnimate(e);
             EndingSpriteFade(e);
-            g_endingNextPrim = EndingSpriteDraw(g_endingCurOT, 0, g_endingNextPrim, e);
+            g_EndingNextPrim = EndingSpriteDraw(g_EndingCurOT, 0, g_EndingNextPrim, e);
         }
     }
 }
@@ -386,81 +386,81 @@ static void EndingTaskFixedSprites(EndingNode* node) {
 s32 EndingOpStartFixedSprites(void) {
     s32 i;
 
-    for (i = 0; i < LEN(g_endingSprites); i++) {
-        g_endingSprites[i].flags = 0;
-        g_endingSprites[i].delay = 0;
-        g_endingSprites[i].frame = 0;
-        g_endingSprites[i].anim = NULL;
-        g_endingSprites[i].body.obj.pos.vx = 0;
-        g_endingSprites[i].body.obj.pos.vy = 0;
-        g_endingSprites[i].body.obj.pos.vz = 0;
-        g_endingSprites[i].r = 0;
-        g_endingSprites[i].g = 0;
-        g_endingSprites[i].b = 0;
+    for (i = 0; i < LEN(g_EndingSprites); i++) {
+        g_EndingSprites[i].flags = 0;
+        g_EndingSprites[i].delay = 0;
+        g_EndingSprites[i].frame = 0;
+        g_EndingSprites[i].anim = NULL;
+        g_EndingSprites[i].body.obj.pos.vx = 0;
+        g_EndingSprites[i].body.obj.pos.vy = 0;
+        g_EndingSprites[i].body.obj.pos.vz = 0;
+        g_EndingSprites[i].r = 0;
+        g_EndingSprites[i].g = 0;
+        g_EndingSprites[i].b = 0;
     }
 
-    EndingInsertNode(&g_endingNode4, SPRITE_TASK_ID, SPRITE_TASK_PRIO, EndingTaskFixedSprites);
+    EndingInsertNode(&g_EndingNode4, SPRITE_TASK_ID, SPRITE_TASK_PRIO, EndingTaskFixedSprites);
     return 1;
 }
 
 s32 EndingOpSetLoopingSprite(void) {
-    s32 id = *g_endingScriptPc++;
-    s32 pack = *g_endingScriptPc++;
+    s32 id = *g_EndingScriptPc++;
+    s32 pack = *g_EndingScriptPc++;
 
-    g_endingSprites[id].flags = ENDING_SPR_ACTIVE | ENDING_SPR_ANIMATED | ENDING_SPR_LOOPING;
-    g_endingSprites[id].delay = 0;
-    g_endingSprites[id].frame = 0;
-    g_endingSprites[id].anim = SysCdromGetPackPointer((void*)FILE_BUFFER, pack);
-    g_endingSprites[id].body.obj.pos.vx = 0;
-    g_endingSprites[id].body.obj.pos.vy = 0;
-    g_endingSprites[id].body.obj.pos.vz = 0;
-    g_endingSprites[id].r = 0;
-    g_endingSprites[id].g = 0;
-    g_endingSprites[id].b = 0;
+    g_EndingSprites[id].flags = ENDING_SPR_ACTIVE | ENDING_SPR_ANIMATED | ENDING_SPR_LOOPING;
+    g_EndingSprites[id].delay = 0;
+    g_EndingSprites[id].frame = 0;
+    g_EndingSprites[id].anim = SysCdromGetPackPointer((void*)FILE_BUFFER, pack);
+    g_EndingSprites[id].body.obj.pos.vx = 0;
+    g_EndingSprites[id].body.obj.pos.vy = 0;
+    g_EndingSprites[id].body.obj.pos.vz = 0;
+    g_EndingSprites[id].r = 0;
+    g_EndingSprites[id].g = 0;
+    g_EndingSprites[id].b = 0;
     return 1;
 }
 
 s32 EndingOpFadeSprite(void) {
-    s32 id = *g_endingScriptPc++;
-    s32 steps = *g_endingScriptPc++;
-    s32 target = *g_endingScriptPc++;
-    s32 dr = (target - g_endingSprites[id].r) / steps;
-    s32 dg = (target - g_endingSprites[id].g) / steps;
-    s32 db = (target - g_endingSprites[id].b) / steps;
+    s32 id = *g_EndingScriptPc++;
+    s32 steps = *g_EndingScriptPc++;
+    s32 target = *g_EndingScriptPc++;
+    s32 dr = (target - g_EndingSprites[id].r) / steps;
+    s32 dg = (target - g_EndingSprites[id].g) / steps;
+    s32 db = (target - g_EndingSprites[id].b) / steps;
 
-    g_endingSprites[id].timer = steps;
-    g_endingSprites[id].targetR = target;
-    g_endingSprites[id].targetG = target;
-    g_endingSprites[id].targetB = target;
-    g_endingSprites[id].flags |= ENDING_SPR_FADING;
-    g_endingSprites[id].dr = dr;
-    g_endingSprites[id].dg = dg;
-    g_endingSprites[id].db = db;
-    g_endingScriptContinue = 1;
+    g_EndingSprites[id].timer = steps;
+    g_EndingSprites[id].targetR = target;
+    g_EndingSprites[id].targetG = target;
+    g_EndingSprites[id].targetB = target;
+    g_EndingSprites[id].flags |= ENDING_SPR_FADING;
+    g_EndingSprites[id].dr = dr;
+    g_EndingSprites[id].dg = dg;
+    g_EndingSprites[id].db = db;
+    g_EndingScriptContinue = 1;
     return 1;
 }
 
 static void EndingTaskStaffRoll(EndingNode* node) {
     s32 i;
 
-    AddPrim(g_endingCurOT, &g_endingRollBarTop[g_endingDbIndex]);
-    AddPrim(g_endingCurOT, &g_endingRollBarBottom[g_endingDbIndex]);
-    for (i = 0; i < LEN(g_endingSprites); i++) {
-        if (g_endingSprites[i].flags & ENDING_SPR_ACTIVE) {
-            EndingSprite* e = &g_endingSprites[i];
+    AddPrim(g_EndingCurOT, &g_EndingRollBarTop[g_EndingDbIndex]);
+    AddPrim(g_EndingCurOT, &g_EndingRollBarBottom[g_EndingDbIndex]);
+    for (i = 0; i < LEN(g_EndingSprites); i++) {
+        if (g_EndingSprites[i].flags & ENDING_SPR_ACTIVE) {
+            EndingSprite* e = &g_EndingSprites[i];
 
-            g_endingSprites[i].body.obj.pos.vy--;
+            g_EndingSprites[i].body.obj.pos.vy--;
 #ifdef ROLL_REMOVES_FIRST
-            if (g_endingSprites[i].body.obj.pos.vy == ROLL_TOP) {
-                g_endingSprites[i].flags = 0;
+            if (g_EndingSprites[i].body.obj.pos.vy == ROLL_TOP) {
+                g_EndingSprites[i].flags = 0;
             }
 #endif
             EndingSpriteAnimate(e);
             EndingSpriteFade(e);
-            g_endingNextPrim = EndingSpriteDraw(g_endingCurOT, 0, g_endingNextPrim, e);
+            g_EndingNextPrim = EndingSpriteDraw(g_EndingCurOT, 0, g_EndingNextPrim, e);
 #ifndef ROLL_REMOVES_FIRST
-            if (g_endingSprites[i].body.obj.pos.vy == ROLL_TOP) {
-                g_endingSprites[i].flags = 0;
+            if (g_EndingSprites[i].body.obj.pos.vy == ROLL_TOP) {
+                g_EndingSprites[i].flags = 0;
             }
 #endif
         }
@@ -473,39 +473,39 @@ s32 EndingOpStartStaffRoll(void) {
     s32 h;
     s32 k;
 
-    for (i = 0; i < LEN(g_endingSprites); i++) {
-        g_endingSprites[i].flags = 0;
-        g_endingSprites[i].delay = 0;
-        g_endingSprites[i].frame = 0;
-        g_endingSprites[i].anim = NULL;
-        g_endingSprites[i].body.obj.pos.vx = 0;
-        g_endingSprites[i].body.obj.pos.vy = 0;
-        g_endingSprites[i].body.obj.pos.vz = 0;
-        g_endingSprites[i].r = 0;
-        g_endingSprites[i].g = 0;
-        g_endingSprites[i].b = 0;
+    for (i = 0; i < LEN(g_EndingSprites); i++) {
+        g_EndingSprites[i].flags = 0;
+        g_EndingSprites[i].delay = 0;
+        g_EndingSprites[i].frame = 0;
+        g_EndingSprites[i].anim = NULL;
+        g_EndingSprites[i].body.obj.pos.vx = 0;
+        g_EndingSprites[i].body.obj.pos.vy = 0;
+        g_EndingSprites[i].body.obj.pos.vz = 0;
+        g_EndingSprites[i].r = 0;
+        g_EndingSprites[i].g = 0;
+        g_EndingSprites[i].b = 0;
     }
-    EndingInsertNode(&g_endingNode4, SPRITE_TASK_ID, SPRITE_TASK_PRIO, EndingTaskStaffRoll);
+    EndingInsertNode(&g_EndingNode4, SPRITE_TASK_ID, SPRITE_TASK_PRIO, EndingTaskStaffRoll);
 
     w = SCREEN_WIDTH;
     h = ROLL_BAR_HEIGHT;
-    for (k = 0; k < LEN(g_endingRollBarTop); k++) {
-        SetTile(&g_endingRollBarTop[k]);
-        SetTile(&g_endingRollBarBottom[k]);
-        g_endingRollBarTop[k].x0 = 0;
-        g_endingRollBarTop[k].y0 = 0;
-        g_endingRollBarTop[k].w = w;
-        g_endingRollBarTop[k].h = h;
-        g_endingRollBarBottom[k].x0 = 0;
-        g_endingRollBarBottom[k].y0 = ROLL_BOTTOM;
-        g_endingRollBarBottom[k].w = w;
-        g_endingRollBarBottom[k].h = h;
-        g_endingRollBarTop[k].r0 = 0;
-        g_endingRollBarTop[k].g0 = 0;
-        g_endingRollBarTop[k].b0 = 0;
-        g_endingRollBarBottom[k].r0 = 0;
-        g_endingRollBarBottom[k].g0 = 0;
-        g_endingRollBarBottom[k].b0 = 0;
+    for (k = 0; k < LEN(g_EndingRollBarTop); k++) {
+        SetTile(&g_EndingRollBarTop[k]);
+        SetTile(&g_EndingRollBarBottom[k]);
+        g_EndingRollBarTop[k].x0 = 0;
+        g_EndingRollBarTop[k].y0 = 0;
+        g_EndingRollBarTop[k].w = w;
+        g_EndingRollBarTop[k].h = h;
+        g_EndingRollBarBottom[k].x0 = 0;
+        g_EndingRollBarBottom[k].y0 = ROLL_BOTTOM;
+        g_EndingRollBarBottom[k].w = w;
+        g_EndingRollBarBottom[k].h = h;
+        g_EndingRollBarTop[k].r0 = 0;
+        g_EndingRollBarTop[k].g0 = 0;
+        g_EndingRollBarTop[k].b0 = 0;
+        g_EndingRollBarBottom[k].r0 = 0;
+        g_EndingRollBarBottom[k].g0 = 0;
+        g_EndingRollBarBottom[k].b0 = 0;
     }
     return 1;
 }
@@ -513,23 +513,23 @@ s32 EndingOpStartStaffRoll(void) {
 s32 EndingOpAddStaffRollLine(void) {
     s32 i = 0;
     s32 c = 128;
-    s32 pack = *g_endingScriptPc++;
-    s32 frame = *g_endingScriptPc++;
+    s32 pack = *g_EndingScriptPc++;
+    s32 frame = *g_EndingScriptPc++;
 
-    for (; i < LEN(g_endingSprites); i++) {
-        if (g_endingSprites[i].flags & ENDING_SPR_ACTIVE) {
+    for (; i < LEN(g_EndingSprites); i++) {
+        if (g_EndingSprites[i].flags & ENDING_SPR_ACTIVE) {
             continue;
         }
-        g_endingSprites[i].flags = ENDING_SPR_ACTIVE;
-        g_endingSprites[i].delay = 0;
-        g_endingSprites[i].frame = frame;
-        g_endingSprites[i].anim = SysCdromGetPackPointer((void*)FILE_BUFFER, pack);
-        g_endingSprites[i].body.obj.pos.vx = ROLL_X;
-        g_endingSprites[i].body.obj.pos.vy = ROLL_BOTTOM;
-        g_endingSprites[i].body.obj.pos.vz = 0;
-        g_endingSprites[i].r = c;
-        g_endingSprites[i].g = c;
-        g_endingSprites[i].b = c;
+        g_EndingSprites[i].flags = ENDING_SPR_ACTIVE;
+        g_EndingSprites[i].delay = 0;
+        g_EndingSprites[i].frame = frame;
+        g_EndingSprites[i].anim = SysCdromGetPackPointer((void*)FILE_BUFFER, pack);
+        g_EndingSprites[i].body.obj.pos.vx = ROLL_X;
+        g_EndingSprites[i].body.obj.pos.vy = ROLL_BOTTOM;
+        g_EndingSprites[i].body.obj.pos.vz = 0;
+        g_EndingSprites[i].r = c;
+        g_EndingSprites[i].g = c;
+        g_EndingSprites[i].b = c;
         return 1;
     }
     return 0;
@@ -538,14 +538,14 @@ s32 EndingOpAddStaffRollLine(void) {
 static void EndingTaskMovingSprites(EndingNode* node) {
     s32 i;
 
-    for (i = 0; i < LEN(g_endingSprites); i++) {
-        if (g_endingSprites[i].flags & ENDING_SPR_ACTIVE) {
-            EndingSprite* e = &g_endingSprites[i];
+    for (i = 0; i < LEN(g_EndingSprites); i++) {
+        if (g_EndingSprites[i].flags & ENDING_SPR_ACTIVE) {
+            EndingSprite* e = &g_EndingSprites[i];
 
             EndingSpriteMove(e);
             EndingSpriteAnimate(e);
             EndingSpriteFade(e);
-            g_endingNextPrim = EndingSpriteDraw(g_endingCurOT, 0, g_endingNextPrim, e);
+            g_EndingNextPrim = EndingSpriteDraw(g_EndingCurOT, 0, g_EndingNextPrim, e);
         }
     }
 }
@@ -553,56 +553,56 @@ static void EndingTaskMovingSprites(EndingNode* node) {
 s32 EndingOpStartMovingSprites(void) {
     s32 i;
 
-    for (i = 0; i < LEN(g_endingSprites); i++) {
-        g_endingSprites[i].flags = 0;
-        g_endingSprites[i].delay = 0;
-        g_endingSprites[i].frame = 0;
-        g_endingSprites[i].anim = NULL;
-        g_endingSprites[i].body.obj.pos.vx = 0;
-        g_endingSprites[i].body.obj.pos.vy = 0;
-        g_endingSprites[i].body.obj.pos.vz = 0;
-        g_endingSprites[i].fixedPos.vx = 0;
-        g_endingSprites[i].fixedPos.vy = 0;
-        g_endingSprites[i].fixedPos.vz = 0;
-        g_endingSprites[i].r = 0;
-        g_endingSprites[i].g = 0;
-        g_endingSprites[i].b = 0;
+    for (i = 0; i < LEN(g_EndingSprites); i++) {
+        g_EndingSprites[i].flags = 0;
+        g_EndingSprites[i].delay = 0;
+        g_EndingSprites[i].frame = 0;
+        g_EndingSprites[i].anim = NULL;
+        g_EndingSprites[i].body.obj.pos.vx = 0;
+        g_EndingSprites[i].body.obj.pos.vy = 0;
+        g_EndingSprites[i].body.obj.pos.vz = 0;
+        g_EndingSprites[i].fixedPos.vx = 0;
+        g_EndingSprites[i].fixedPos.vy = 0;
+        g_EndingSprites[i].fixedPos.vz = 0;
+        g_EndingSprites[i].r = 0;
+        g_EndingSprites[i].g = 0;
+        g_EndingSprites[i].b = 0;
     }
-    EndingInsertNode(&g_endingNode4, SPRITE_TASK_ID, SPRITE_TASK_PRIO, EndingTaskMovingSprites);
+    EndingInsertNode(&g_EndingNode4, SPRITE_TASK_ID, SPRITE_TASK_PRIO, EndingTaskMovingSprites);
     return 1;
 }
 
 s32 EndingOpSetSprite(void) {
-    s32 id = *g_endingScriptPc++;
+    s32 id = *g_EndingScriptPc++;
     s32 pack;
     s32 frame;
 
-    g_endingSprites[id].flags = *g_endingScriptPc++;
-    pack = *g_endingScriptPc++;
-    frame = *g_endingScriptPc++;
-    g_endingSprites[id].delay = 0;
-    g_endingSprites[id].frame = frame;
-    g_endingSprites[id].anim = SysCdromGetPackPointer((void*)FILE_BUFFER, pack);
-    g_endingSprites[id].body.obj.pos.vx = g_endingSprites[id].fixedPos.vx = *g_endingScriptPc++;
-    g_endingSprites[id].body.obj.pos.vy = g_endingSprites[id].fixedPos.vy = *g_endingScriptPc++;
-    g_endingSprites[id].body.obj.pos.vz = g_endingSprites[id].fixedPos.vz = *g_endingScriptPc++;
-    g_endingSprites[id].r = (u8)*g_endingScriptPc++;
-    g_endingSprites[id].g = (u8)*g_endingScriptPc++;
-    g_endingSprites[id].b = (u8)*g_endingScriptPc++;
-    g_endingSprites[id].fixedPos.vx <<= 12;
-    g_endingSprites[id].fixedPos.vy <<= 12;
-    g_endingSprites[id].fixedPos.vz <<= 12;
+    g_EndingSprites[id].flags = *g_EndingScriptPc++;
+    pack = *g_EndingScriptPc++;
+    frame = *g_EndingScriptPc++;
+    g_EndingSprites[id].delay = 0;
+    g_EndingSprites[id].frame = frame;
+    g_EndingSprites[id].anim = SysCdromGetPackPointer((void*)FILE_BUFFER, pack);
+    g_EndingSprites[id].body.obj.pos.vx = g_EndingSprites[id].fixedPos.vx = *g_EndingScriptPc++;
+    g_EndingSprites[id].body.obj.pos.vy = g_EndingSprites[id].fixedPos.vy = *g_EndingScriptPc++;
+    g_EndingSprites[id].body.obj.pos.vz = g_EndingSprites[id].fixedPos.vz = *g_EndingScriptPc++;
+    g_EndingSprites[id].r = (u8)*g_EndingScriptPc++;
+    g_EndingSprites[id].g = (u8)*g_EndingScriptPc++;
+    g_EndingSprites[id].b = (u8)*g_EndingScriptPc++;
+    g_EndingSprites[id].fixedPos.vx <<= 12;
+    g_EndingSprites[id].fixedPos.vy <<= 12;
+    g_EndingSprites[id].fixedPos.vz <<= 12;
     return 1;
 }
 
 s32 EndingOpMoveSprite(void) {
-    s32 id = *g_endingScriptPc++;
+    s32 id = *g_EndingScriptPc++;
 
-    g_endingSprites[id].flags |= ENDING_SPR_MOVING;
-    g_endingSprites[id].target.vx = *g_endingScriptPc++;
-    g_endingSprites[id].target.vy = *g_endingScriptPc++;
-    g_endingSprites[id].target.vz = *g_endingScriptPc++;
-    g_endingSprites[id].speed = *g_endingScriptPc++;
+    g_EndingSprites[id].flags |= ENDING_SPR_MOVING;
+    g_EndingSprites[id].target.vx = *g_EndingScriptPc++;
+    g_EndingSprites[id].target.vy = *g_EndingScriptPc++;
+    g_EndingSprites[id].target.vz = *g_EndingScriptPc++;
+    g_EndingSprites[id].speed = *g_EndingScriptPc++;
     return 1;
 }
 
@@ -614,34 +614,34 @@ static void EndingExecuteScript(void) {
     s16* pc;
 
     do {
-        pc = g_endingScriptPc++;
-        g_endingScriptContinue = 0;
-        if (g_endingOpcodeHandlers[*pc]() == 0) {
-            g_endingScriptPc = pc;
-            g_endingOpcodeFirstRun = 0;
+        pc = g_EndingScriptPc++;
+        g_EndingScriptContinue = 0;
+        if (g_EndingOpcodeHandlers[*pc]() == 0) {
+            g_EndingScriptPc = pc;
+            g_EndingOpcodeFirstRun = 0;
         } else {
-            g_endingOpcodeFirstRun = 1;
+            g_EndingOpcodeFirstRun = 1;
         }
-    } while (g_endingScriptContinue != 0);
+    } while (g_EndingScriptContinue != 0);
 }
 
-static void EndingInitScriptPc(s16* script) { g_endingScriptPc = script; }
+static void EndingInitScriptPc(s16* script) { g_EndingScriptPc = script; }
 
 // Never done: the script stops here for good.
 s32 EndingOpHalt(void) { return 0; }
 
 s32 EndingOpLoadFile(void) {
-    s32 idx = *g_endingScriptPc++;
+    s32 idx = *g_EndingScriptPc++;
 
-    SystemLoadFileBySector(g_endingFiles[idx * 2 + FILE_SECTOR], g_endingFiles[idx * 2 + FILE_SIZE],
+    SystemLoadFileBySector(g_EndingFiles[idx * 2 + FILE_SECTOR], g_EndingFiles[idx * 2 + FILE_SIZE],
                            (u_long*)FILE_BUFFER, NULL);
     return 1;
 }
 
 s32 EndingOpLoadFileLzsAsync(void) {
-    s32 idx = *g_endingScriptPc++;
+    s32 idx = *g_EndingScriptPc++;
 
-    SysCdromStartLoadLzs(g_endingFiles[idx * 2 + FILE_SECTOR], g_endingFiles[idx * 2 + FILE_SIZE], (u_long*)FILE_BUFFER,
+    SysCdromStartLoadLzs(g_EndingFiles[idx * 2 + FILE_SECTOR], g_EndingFiles[idx * 2 + FILE_SIZE], (u_long*)FILE_BUFFER,
                          NULL);
     return 1;
 }
@@ -652,7 +652,7 @@ s32 EndingOpLoadTim(void) {
     s16 tpage;
     s16 clut;
 
-    EndingLoadTim(SysCdromGetPackPointer((void*)FILE_BUFFER, *g_endingScriptPc++), &tpage, &clut);
+    EndingLoadTim(SysCdromGetPackPointer((void*)FILE_BUFFER, *g_EndingScriptPc++), &tpage, &clut);
 
     return 1;
 }
@@ -660,9 +660,9 @@ s32 EndingOpLoadTim(void) {
 s32 EndingOpLoadTimLzs(void) {
     s16 tpage;
     s16 clut;
-    s32 id = *g_endingScriptPc++;
+    s32 id = *g_EndingScriptPc++;
 
-    if (g_endingOpcodeFirstRun) {
+    if (g_EndingOpcodeFirstRun) {
         SysCdromSetLzsExtract(SysCdromGetPackPointer((void*)FILE_BUFFER, id), (void*)TIM_BUFFER);
     }
     if (SysCdromContinueLzsExtract()) {
@@ -673,8 +673,8 @@ s32 EndingOpLoadTimLzs(void) {
 }
 
 s32 EndingOpPlayMovie(void) {
-    g_endingMovieBuffer = (void*)MOVIE_BUFFER;
-    SysMoviePlay((void*)MOVIE_BUFFER, *g_endingScriptPc++);
+    g_EndingMovieBuffer = (void*)MOVIE_BUFFER;
+    SysMoviePlay((void*)MOVIE_BUFFER, *g_EndingScriptPc++);
     return 1;
 }
 
@@ -682,29 +682,29 @@ s32 EndingOpWaitMovieEnd(void) { return SysCdromGetOp() == CDOP_IDLE; }
 
 s32 EndingOpSetResolution(void) {
     u8 unused[8];
-    s32 w = *g_endingScriptPc++;
-    s32 h = *g_endingScriptPc++;
-    s32 dist = *g_endingScriptPc++;
-    s32 r = (u8)*g_endingScriptPc++;
-    s32 g = (u8)*g_endingScriptPc++;
+    s32 w = *g_EndingScriptPc++;
+    s32 h = *g_EndingScriptPc++;
+    s32 dist = *g_EndingScriptPc++;
+    s32 r = (u8)*g_EndingScriptPc++;
+    s32 g = (u8)*g_EndingScriptPc++;
 
-    SetGameResolution(w, h, dist, r, g, (u8)*g_endingScriptPc++);
+    SetGameResolution(w, h, dist, r, g, (u8)*g_EndingScriptPc++);
     StartFrame(0);
     return 1;
 }
 
 s32 EndingOpSetDispMask(void) {
-    SetDispMask(*g_endingScriptPc++);
+    SetDispMask(*g_EndingScriptPc++);
     return 1;
 }
 
 s32 EndingOpWaitFrames(void) {
-    if (g_endingOpcodeFirstRun != 0) {
-        g_endingWaitFrames = *g_endingScriptPc++;
+    if (g_EndingOpcodeFirstRun != 0) {
+        g_EndingWaitFrames = *g_EndingScriptPc++;
     } else {
-        g_endingScriptPc++;
+        g_EndingScriptPc++;
     }
-    return --g_endingWaitFrames == 0;
+    return --g_EndingWaitFrames == 0;
 }
 
 s32 EndingOpStopSpriteTask(void) {
@@ -713,39 +713,39 @@ s32 EndingOpStopSpriteTask(void) {
 }
 
 s32 EndingOpJumpBack(void) {
-    s32 count = *g_endingScriptPc + 1;
+    s32 count = *g_EndingScriptPc + 1;
 
-    g_endingScriptPc -= count;
+    g_EndingScriptPc -= count;
     return 1;
 }
 
 s32 EndingOpSetVSyncMode(void) {
-    g_endingVSyncMode = *g_endingScriptPc++;
+    g_EndingVSyncMode = *g_EndingScriptPc++;
     return 1;
 }
 
 s32 EndingOpEnd(void) {
-    g_endingInProgress = 0;
+    g_EndingInProgress = 0;
     return 1;
 }
 
 s32 EndingOpHideSprite(void) {
-    g_endingSprites[*g_endingScriptPc++].flags = 0;
+    g_EndingSprites[*g_EndingScriptPc++].flags = 0;
     return 1;
 }
 
 s32 EndingOpPlayMusic(void) {
     g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
-    g_AkaoCmd.params[0] = (u_long)SysCdromGetPackPointer((void*)FILE_BUFFER, *g_endingScriptPc++);
+    g_AkaoCmd.params[0] = (u_long)SysCdromGetPackPointer((void*)FILE_BUFFER, *g_EndingScriptPc++);
     AkaoExec();
 
     return 1;
 }
 
 s32 EndingOpAkaoCommand(void) {
-    g_AkaoCmd.opcode = *g_endingScriptPc++;
-    g_AkaoCmd.params[0] = *g_endingScriptPc++;
-    g_AkaoCmd.params[1] = *g_endingScriptPc++;
+    g_AkaoCmd.opcode = *g_EndingScriptPc++;
+    g_AkaoCmd.params[0] = *g_EndingScriptPc++;
+    g_AkaoCmd.params[1] = *g_EndingScriptPc++;
     AkaoExec();
 
     return 1;
@@ -754,7 +754,7 @@ s32 EndingOpAkaoCommand(void) {
 s32 EndingOpWaitMoviePlaying(void) { return SysCdromGetOp() == CDOP_MOVIE_PLAY; }
 
 s32 EndingOpWaitMovieFrame(void) {
-    if (g_MovieFrameHeader->frameCount >= *g_endingScriptPc++) {
+    if (g_MovieFrameHeader->frameCount >= *g_EndingScriptPc++) {
         return 1;
     }
     return 0;
@@ -796,34 +796,34 @@ void SetGameResolution(s32 w, s32 h, s32 dist, u8 r, u8 g, u8 b) {
     SetGeomOffset(w / 2, h / 2);
     SetGeomScreen(dist);
 #endif
-    SetDefDrawEnv(&g_endingDrawEnvs[0], 0, 0, w, h);
-    SetDefDispEnv(&g_endingDispEnvs[0], 0, y, w, h);
-    SetDefDrawEnv(&g_endingDrawEnvs[1], 0, y, w, h);
-    SetDefDispEnv(&g_endingDispEnvs[1], 0, 0, w, h);
+    SetDefDrawEnv(&g_EndingDrawEnvs[0], 0, 0, w, h);
+    SetDefDispEnv(&g_EndingDispEnvs[0], 0, y, w, h);
+    SetDefDrawEnv(&g_EndingDrawEnvs[1], 0, y, w, h);
+    SetDefDispEnv(&g_EndingDispEnvs[1], 0, 0, w, h);
 #ifdef ENDING_SCREEN_Y
-    g_endingDispEnvs[1].screen.y = ENDING_SCREEN_Y;
-    g_endingDispEnvs[0].screen.y = ENDING_SCREEN_Y;
+    g_EndingDispEnvs[1].screen.y = ENDING_SCREEN_Y;
+    g_EndingDispEnvs[0].screen.y = ENDING_SCREEN_Y;
 #endif
-    g_endingDbIndex = 1;
+    g_EndingDbIndex = 1;
 
     rect.w = w * 3 / 2;
 
-    g_endingDispEnvs[1].isrgb24 = 0;
-    g_endingDispEnvs[0].isrgb24 = 0;
-    g_endingDrawEnvs[1].isbg = 0;
-    g_endingDrawEnvs[0].isbg = 0;
-    g_endingDrawEnvs[1].dfe = 0;
-    g_endingDrawEnvs[0].dfe = 0;
-    g_endingDrawEnvs[1].dtd = 0;
-    g_endingDrawEnvs[0].dtd = 0;
-    g_endingDrawEnvs[1].tpage = 0;
-    g_endingDrawEnvs[0].tpage = 0;
-    g_endingDrawEnvs[0].r0 = r;
-    g_endingDrawEnvs[0].g0 = g;
-    g_endingDrawEnvs[0].b0 = b;
-    g_endingDrawEnvs[1].r0 = r;
-    g_endingDrawEnvs[1].g0 = g;
-    g_endingDrawEnvs[1].b0 = b;
+    g_EndingDispEnvs[1].isrgb24 = 0;
+    g_EndingDispEnvs[0].isrgb24 = 0;
+    g_EndingDrawEnvs[1].isbg = 0;
+    g_EndingDrawEnvs[0].isbg = 0;
+    g_EndingDrawEnvs[1].dfe = 0;
+    g_EndingDrawEnvs[0].dfe = 0;
+    g_EndingDrawEnvs[1].dtd = 0;
+    g_EndingDrawEnvs[0].dtd = 0;
+    g_EndingDrawEnvs[1].tpage = 0;
+    g_EndingDrawEnvs[0].tpage = 0;
+    g_EndingDrawEnvs[0].r0 = r;
+    g_EndingDrawEnvs[0].g0 = g;
+    g_EndingDrawEnvs[0].b0 = b;
+    g_EndingDrawEnvs[1].r0 = r;
+    g_EndingDrawEnvs[1].g0 = g;
+    g_EndingDrawEnvs[1].b0 = b;
 
     rect.x = 0;
     rect.y = 0;
@@ -838,27 +838,27 @@ s32 StartFrame(s32 sync) {
     u32 old1;
     u32 old2;
 
-    g_endingDbIndex ^= 1;
+    g_EndingDbIndex ^= 1;
     DrawSync(0);
     VSync(sync);
-    PutDispEnv(&g_endingDispEnvs[g_endingDbIndex]);
-    PutDrawEnv(&g_endingDrawEnvs[g_endingDbIndex]);
-    g_CurrentDispEnv = &g_endingDispEnvs[g_endingDbIndex];
-    g_CurrentDrawEnv = &g_endingDrawEnvs[g_endingDbIndex];
+    PutDispEnv(&g_EndingDispEnvs[g_EndingDbIndex]);
+    PutDrawEnv(&g_EndingDrawEnvs[g_EndingDbIndex]);
+    g_CurrentDispEnv = &g_EndingDispEnvs[g_EndingDbIndex];
+    g_CurrentDrawEnv = &g_EndingDrawEnvs[g_EndingDbIndex];
 
     pad0 = InputReadPadsRaw();
-    old1 = g_endingPad0KeysUp;
-    old2 = g_endingPad1KeysUp;
+    old1 = g_EndingPad0KeysUp;
+    old2 = g_EndingPad1KeysUp;
     pad1 = pad0 >> 16;
 
-    g_endingPad0Keys = pad0;
-    g_endingPad1Keys = pad1;
-    g_endingPad0KeysUp = ~pad0;
-    g_endingPad1KeysUp = ~pad1;
-    g_endingPad0KeysPressed = old1 & pad0;
-    g_endingPad1KeysPressed = old2 & pad1;
+    g_EndingPad0Keys = pad0;
+    g_EndingPad1Keys = pad1;
+    g_EndingPad0KeysUp = ~pad0;
+    g_EndingPad1KeysUp = ~pad1;
+    g_EndingPad0KeysPressed = old1 & pad0;
+    g_EndingPad1KeysPressed = old2 & pad1;
 
-    return g_endingDbIndex;
+    return g_EndingDbIndex;
 }
 
 static void EndingLoadTim(void* addr, s16* tpage, s16* clut) {
@@ -883,21 +883,21 @@ static void EndingLoadTim(void* addr, s16* tpage, s16* clut) {
 #endif
 
 static void EndingInitNodes(void) {
-    g_endingNode0.id = 0;
-    g_endingNode0.state = ENDING_NODE_SENTINEL;
-    g_endingNode0.prio = 0xFF;
-    g_endingNode0.prev = NULL;
-    g_endingNode0.next = &g_endingNode1;
+    g_EndingNode0.id = 0;
+    g_EndingNode0.state = ENDING_NODE_SENTINEL;
+    g_EndingNode0.prio = 0xFF;
+    g_EndingNode0.prev = NULL;
+    g_EndingNode0.next = &g_EndingNode1;
 
-    g_endingNode1.id = 1;
-    g_endingNode1.state = ENDING_NODE_SENTINEL;
-    g_endingNode1.prio = 0;
-    g_endingNode1.prev = &g_endingNode0;
-    g_endingNode1.next = NULL;
+    g_EndingNode1.id = 1;
+    g_EndingNode1.state = ENDING_NODE_SENTINEL;
+    g_EndingNode1.prio = 0;
+    g_EndingNode1.prev = &g_EndingNode0;
+    g_EndingNode1.next = NULL;
 }
 
 static void EndingInsertNode(EndingNode* newNode, s16 id, u8 prio, void (*fn)(EndingNode*)) {
-    EndingNode* node = &g_endingNode0;
+    EndingNode* node = &g_EndingNode0;
 
     do {
         if (prio > node->prio) {
@@ -932,7 +932,7 @@ static void EndingInsertNode(EndingNode* newNode, s16 id, u8 prio, void (*fn)(En
 }
 
 static void EndingRunNodes(void) {
-    EndingNode* node = g_endingNode0.next;
+    EndingNode* node = g_EndingNode0.next;
 
     while (node->next != NULL) {
         if (node->state == ENDING_NODE_RUNNING) {
@@ -941,7 +941,7 @@ static void EndingRunNodes(void) {
         node = node->next;
     }
 
-    node = g_endingNode0.next;
+    node = g_EndingNode0.next;
 
     while (node->next != NULL) {
         if (node->state == ENDING_NODE_NEW) {
@@ -966,7 +966,7 @@ void EndingResumeNode(EndingNode* node) { node->state = ENDING_NODE_RUNNING; } /
 void EndingKillNode(EndingNode* node) { node->state = ENDING_NODE_DEAD; } // unused in the original
 
 static EndingNode* EndingFindNodeById(s16 id) {
-    EndingNode* node = g_endingNode0.next;
+    EndingNode* node = g_EndingNode0.next;
 
     while (node->next != NULL) {
         if (node->id == id) {

@@ -22,30 +22,30 @@
 #define HIT_SPARK_COUNT 30
 
 typedef struct {
-    s16 StartFrame; // the particles keep their sprite index (0-2) here
-    s16 AnimationFrame;
-    s16 TargetIndex;
-    s16 CasterIndex;
-    SVECTOR Pos;
-    SVECTOR Velocity;
-    s16 Scale;
+    s16 startFrame; // the particles keep their sprite index (0-2) here
+    s16 frame;
+    s16 target;
+    s16 caster;
+    SVECTOR pos;
+    SVECTOR velocity;
+    s16 scale;
     char pad[6];
-} HvshotData;
+} MagicHeavyShotEffect;
 
 typedef struct {
     SVECTOR rot;
     SVECTOR spin; // added to rot every frame
-} HvshotTumble;
+} MagicTumble;
 
-extern HvshotData g_BattleEffectSlots[];
+extern MagicHeavyShotEffect g_BattleEffectSlots[];
 
-u_long hvshot_texture[] = {
+u_long g_MagicTexture[] = {
 #include "magic_hvshot/hvshot_texture.inc"
 };
-s32 hvshot_charge_model[] = {
+s32 g_HvshotChargeModel[] = {
 #include "magic_hvshot/hvshot_charge_model.inc"
 };
-MATRIX hvshot_charge_matrix = {
+MATRIX g_MagicChargeMatrix = {
     {
         {4096},
         {0, 4096},
@@ -53,208 +53,208 @@ MATRIX hvshot_charge_matrix = {
     },
     {0, 0, -180},
 };
-ModelRenderDesc hvshot_charge_desc = {hvshot_charge_model, 0, 0, 128, 0, 0};
-SVECTOR hvshot_charge_rot1 = {0, 0, 0, 0};
-SVECTOR hvshot_charge_rot2 = {0, 0, 0, 0};
-s32* hvshot_unused_model = &hvshot_charge_model[1];
-VECTOR hvshot_charge_scale2 = {4608, 4608, 4608, 0};
-BattleSpriteDesc hvshot_spark_desc[3] = {
+ModelRenderDesc g_MagicCharge = {g_HvshotChargeModel, 0, 0, 128, 0, 0};
+SVECTOR g_MagicChargeRotation1 = {0, 0, 0, 0};
+SVECTOR g_MagicChargeRotation2 = {0, 0, 0, 0};
+s32* g_HvshotUnusedModel = &g_HvshotChargeModel[1];
+VECTOR g_MagicChargeScale = {4608, 4608, 4608, 0};
+BattleSpriteDesc g_MagicSparks[3] = {
     {-16, -16, 128, 0, 32, 32, 128, 128, 128, 46, 44, MAGIC_CLUT(0)},
     {-12, -12, 128, 32, 24, 24, 128, 128, 128, 46, 44, MAGIC_CLUT(0)},
     {-8, -8, 128, 56, 16, 16, 128, 128, 128, 46, 44, MAGIC_CLUT(0)},
 };
-BattleSpriteDesc hvshot_debris_desc[3] = {
+BattleSpriteDesc g_MagicDebris[3] = {
     {-16, -16, 160, 0, 32, 32, 128, 128, 128, 44, 44, MAGIC_CLUT(1)},
     {-12, -12, 152, 32, 24, 24, 128, 128, 128, 44, 44, MAGIC_CLUT(1)},
     {-8, -8, 144, 56, 16, 16, 128, 128, 128, 44, 44, MAGIC_CLUT(1)},
 };
-BattleSpriteDesc hvshot_hit_spark_desc[3] = {
+BattleSpriteDesc g_MagicHitSparks[3] = {
     {-16, -16, 128, 0, 32, 32, 128, 128, 128, 46, 44, MAGIC_CLUT(0)},
     {-12, -12, 128, 32, 24, 24, 128, 128, 128, 46, 44, MAGIC_CLUT(0)},
     {-8, -8, 128, 56, 16, 16, 128, 128, 128, 46, 44, MAGIC_CLUT(0)},
 };
-MATRIX hvshot_unused_matrix;
-HvshotTumble hvshot_debris_tumble[100]; // one per effect slot
+MATRIX g_MagicUnusedMatrix;
+MagicTumble g_MagicDebrisTumble[100]; // one per effect slot
 
 // Two copies of the charge model on the gun, growing and turning against each
 // other. The screen turns white at the end.
-static void HvshotRenderCharge(void) {
+static void MagicDrawCharge(void) {
     VECTOR scale;
     MATRIX matrix;
     s32 unused[6];
-    HvshotData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    s32 frame = effect->AnimationFrame;
+    MagicHeavyShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    s32 frame = effect->frame;
 
     if (frame < CHARGE_LENGTH) {
         scale.vx = scale.vy = scale.vz = frame * 0xE00 / CHARGE_LENGTH + 0x200;
         if (g_BattlePaused == 0) {
-            hvshot_charge_rot1.vz += 0x280;
-            hvshot_charge_rot2.vz -= 0x1C0;
+            g_MagicChargeRotation1.vz += 0x280;
+            g_MagicChargeRotation2.vz -= 0x1C0;
         }
-        RotMatrixYXZ(&hvshot_charge_rot1, &hvshot_charge_matrix);
-        ScaleMatrix(&hvshot_charge_matrix, &scale);
-        CompMatrix(&g_BattleWeaponModels[effect->CasterIndex].bones[0].m, &hvshot_charge_matrix, &matrix);
+        RotMatrixYXZ(&g_MagicChargeRotation1, &g_MagicChargeMatrix);
+        ScaleMatrix(&g_MagicChargeMatrix, &scale);
+        CompMatrix(&g_BattleWeaponModels[effect->caster].bones[0].m, &g_MagicChargeMatrix, &matrix);
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
-        hvshot_charge_desc.flags = 0;
-        g_BattlePrim = BattleModelAddPrims2(&hvshot_charge_desc, g_cDb->ot, 12, g_BattlePrim);
-        RotMatrixYXZ(&hvshot_charge_rot2, &hvshot_charge_matrix);
-        ScaleMatrix(&hvshot_charge_matrix, &scale);
-        CompMatrix(&g_BattleWeaponModels[effect->CasterIndex].bones[0].m, &hvshot_charge_matrix, &matrix);
-        ScaleMatrix(&matrix, &hvshot_charge_scale2);
+        g_MagicCharge.flags = 0;
+        g_BattlePrim = BattleModelAddPrims2(&g_MagicCharge, g_cDb->ot, 12, g_BattlePrim);
+        RotMatrixYXZ(&g_MagicChargeRotation2, &g_MagicChargeMatrix);
+        ScaleMatrix(&g_MagicChargeMatrix, &scale);
+        CompMatrix(&g_BattleWeaponModels[effect->caster].bones[0].m, &g_MagicChargeMatrix, &matrix);
+        ScaleMatrix(&matrix, &g_MagicChargeScale);
         SetRotMatrix(&matrix);
-        hvshot_charge_desc.flags = MODEL_SEMI_TRANS;
-        g_BattlePrim = BattleModelAddPrims2(&hvshot_charge_desc, g_cDb->ot, 12, g_BattlePrim);
+        g_MagicCharge.flags = MODEL_SEMI_TRANS;
+        g_BattlePrim = BattleModelAddPrims2(&g_MagicCharge, g_cDb->ot, 12, g_BattlePrim);
         if (frame == CHARGE_LENGTH - 1) {
             BattleScreenFlashIn(1);
-            effect->StartFrame = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
     } else {
-        effect->StartFrame = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
     if (g_BattlePaused == 0) {
-        effect->AnimationFrame++;
+        effect->frame++;
     }
 }
 
 // A spark drawn into the charge.
-static void HvshotRenderSpark(void) {
-    HvshotData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+static void MagicDrawSpark(void) {
+    MagicHeavyShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame;
 
-    frame = effect->AnimationFrame;
+    frame = effect->frame;
     if (frame < SPARK_FADE_FRAMES) {
         frame *= 32;
-        hvshot_spark_desc[effect->StartFrame].r = hvshot_spark_desc[effect->StartFrame].g =
-            hvshot_spark_desc[effect->StartFrame].b = frame;
+        g_MagicSparks[effect->startFrame].r = g_MagicSparks[effect->startFrame].g =
+            g_MagicSparks[effect->startFrame].b = frame;
     } else {
         frame -= SPARK_FADE_FRAMES;
         if (frame < SPARK_FLIGHT_FRAMES - SPARK_FADE_FRAMES) {
-            hvshot_spark_desc[effect->StartFrame].r = hvshot_spark_desc[effect->StartFrame].g =
-                hvshot_spark_desc[effect->StartFrame].b = 128;
+            g_MagicSparks[effect->startFrame].r = g_MagicSparks[effect->startFrame].g =
+                g_MagicSparks[effect->startFrame].b = 128;
         } else {
-            effect->StartFrame = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
-    BattleSetBillboardMatrix(&effect->Pos, effect->Scale, 0);
-    g_BattlePrim = BattleEffectSpriteAdd(&hvshot_spark_desc[effect->StartFrame], g_cDb->ot, 12, g_BattlePrim);
+    BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
+    g_BattlePrim = BattleEffectSpriteAdd(&g_MagicSparks[effect->startFrame], g_cDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
-        effect->AnimationFrame++;
-        effect->Pos.vx += effect->Velocity.vx;
-        effect->Pos.vy += effect->Velocity.vy;
-        effect->Pos.vz += effect->Velocity.vz;
+        effect->frame++;
+        effect->pos.vx += effect->velocity.vx;
+        effect->pos.vy += effect->velocity.vy;
+        effect->pos.vz += effect->velocity.vz;
     }
 }
 
 // Tumbles and falls until it fades out or reaches the ground.
-static void HvshotRenderDebris(void) {
+static void MagicDrawDebris(void) {
     MATRIX matrix;
     VECTOR scale;
     s32 flag;
-    HvshotData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeavyShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame;
 
-    if (effect->AnimationFrame < PARTICLE_HOLD_FRAMES) {
-        hvshot_debris_desc[effect->StartFrame].r = hvshot_debris_desc[effect->StartFrame].g =
-            hvshot_debris_desc[effect->StartFrame].b = 128;
-        hvshot_debris_desc[effect->StartFrame].code = 0x2C; // POLY_FT4
+    if (effect->frame < PARTICLE_HOLD_FRAMES) {
+        g_MagicDebris[effect->startFrame].r = g_MagicDebris[effect->startFrame].g =
+            g_MagicDebris[effect->startFrame].b = 128;
+        g_MagicDebris[effect->startFrame].code = 0x2C; // POLY_FT4
     } else {
-        frame = effect->AnimationFrame - PARTICLE_HOLD_FRAMES;
+        frame = effect->frame - PARTICLE_HOLD_FRAMES;
         if (frame >= PARTICLE_FADE_FRAMES) {
-            effect->StartFrame = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
-        hvshot_debris_desc[effect->StartFrame].r = hvshot_debris_desc[effect->StartFrame].g =
-            hvshot_debris_desc[effect->StartFrame].b = -(frame * 128) / PARTICLE_FADE_FRAMES + 128;
-        hvshot_debris_desc[effect->StartFrame].code = 0x2E; // semi-transparent
+        g_MagicDebris[effect->startFrame].r = g_MagicDebris[effect->startFrame].g =
+            g_MagicDebris[effect->startFrame].b = -(frame * 128) / PARTICLE_FADE_FRAMES + 128;
+        g_MagicDebris[effect->startFrame].code = 0x2E; // semi-transparent
     }
-    RotMatrixYXZ(&hvshot_debris_tumble[g_BattleEffectCursor].rot, &matrix);
-    scale.vx = scale.vy = scale.vz = effect->Scale;
+    RotMatrixYXZ(&g_MagicDebrisTumble[g_BattleEffectCursor].rot, &matrix);
+    scale.vx = scale.vy = scale.vz = effect->scale;
     ScaleMatrix(&matrix, &scale);
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
-    RotTrans(&effect->Pos, (VECTOR*)matrix.t, &flag);
+    RotTrans(&effect->pos, (VECTOR*)matrix.t, &flag);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_BattlePrim = BattleEffectSpriteAdd(&hvshot_debris_desc[effect->StartFrame], g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleEffectSpriteAdd(&g_MagicDebris[effect->startFrame], g_cDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
-        effect->AnimationFrame++;
-        effect->Pos.vx += effect->Velocity.vx;
-        effect->Pos.vy += effect->Velocity.vy;
-        effect->Pos.vz += effect->Velocity.vz;
-        effect->Velocity.vy += 10;
-        hvshot_debris_tumble[g_BattleEffectCursor].rot.vx += hvshot_debris_tumble[g_BattleEffectCursor].spin.vx;
-        hvshot_debris_tumble[g_BattleEffectCursor].rot.vy += hvshot_debris_tumble[g_BattleEffectCursor].spin.vy;
-        hvshot_debris_tumble[g_BattleEffectCursor].rot.vz += hvshot_debris_tumble[g_BattleEffectCursor].spin.vz;
-        if (effect->Pos.vy > 0) {
-            effect->StartFrame = EFFECT_DONE;
+        effect->frame++;
+        effect->pos.vx += effect->velocity.vx;
+        effect->pos.vy += effect->velocity.vy;
+        effect->pos.vz += effect->velocity.vz;
+        effect->velocity.vy += 10;
+        g_MagicDebrisTumble[g_BattleEffectCursor].rot.vx += g_MagicDebrisTumble[g_BattleEffectCursor].spin.vx;
+        g_MagicDebrisTumble[g_BattleEffectCursor].rot.vy += g_MagicDebrisTumble[g_BattleEffectCursor].spin.vy;
+        g_MagicDebrisTumble[g_BattleEffectCursor].rot.vz += g_MagicDebrisTumble[g_BattleEffectCursor].spin.vz;
+        if (effect->pos.vy > 0) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
 // A spark that flies off the target in a straight line.
-static void HvshotRenderHitSpark(void) {
-    HvshotData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+static void MagicDrawHitSpark(void) {
+    MagicHeavyShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame;
 
-    frame = effect->AnimationFrame;
+    frame = effect->frame;
     if (frame < PARTICLE_HOLD_FRAMES) {
-        hvshot_hit_spark_desc[effect->StartFrame].r = hvshot_hit_spark_desc[effect->StartFrame].g =
-            hvshot_hit_spark_desc[effect->StartFrame].b = 128;
+        g_MagicHitSparks[effect->startFrame].r = g_MagicHitSparks[effect->startFrame].g =
+            g_MagicHitSparks[effect->startFrame].b = 128;
     } else {
         frame -= PARTICLE_HOLD_FRAMES;
         if (frame >= PARTICLE_FADE_FRAMES) {
-            effect->StartFrame = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
         // - 128 is + 128 in a byte
-        hvshot_hit_spark_desc[effect->StartFrame].r = hvshot_hit_spark_desc[effect->StartFrame].g =
-            hvshot_hit_spark_desc[effect->StartFrame].b = -(frame * 128) / PARTICLE_FADE_FRAMES - 128;
+        g_MagicHitSparks[effect->startFrame].r = g_MagicHitSparks[effect->startFrame].g =
+            g_MagicHitSparks[effect->startFrame].b = -(frame * 128) / PARTICLE_FADE_FRAMES - 128;
     }
-    BattleSetBillboardMatrix(&effect->Pos, effect->Scale, 0);
-    g_BattlePrim = BattleEffectSpriteAdd(&hvshot_hit_spark_desc[effect->StartFrame], g_cDb->ot, 12, g_BattlePrim);
+    BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
+    g_BattlePrim = BattleEffectSpriteAdd(&g_MagicHitSparks[effect->startFrame], g_cDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
-        effect->AnimationFrame++;
-        effect->Pos.vx += effect->Velocity.vx;
-        effect->Pos.vy += effect->Velocity.vy;
-        effect->Pos.vz += effect->Velocity.vz;
-        if (effect->Pos.vy > 0) {
-            effect->StartFrame = EFFECT_DONE;
+        effect->frame++;
+        effect->pos.vx += effect->velocity.vx;
+        effect->pos.vy += effect->velocity.vy;
+        effect->pos.vz += effect->velocity.vz;
+        if (effect->pos.vy > 0) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-static void HvshotAnimationUpdate(void) {
+static void MagicUpdatePair(void) {
     SVECTOR rot;
     SVECTOR offset;
     MATRIX matrix;
     MATRIX gun;
     VECTOR start;
     s32 flag;
-    HvshotData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    HvshotData* child;
+    MagicHeavyShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeavyShotEffect* child;
     s32 frame;
     s32 i;
     s32 slot;
     s32 rnd;
 
     if (g_BattlePaused == 0) {
-        frame = effect->AnimationFrame;
+        frame = effect->frame;
         if (frame >= CHARGE_FRAME) {
             frame -= CHARGE_FRAME;
             if (frame < CHARGE_LENGTH) {
                 if (frame == 0) {
-                    child = &g_BattleEffectSlots[BattleEffectRegister(HvshotRenderCharge)];
-                    child->TargetIndex = effect->TargetIndex;
-                    child->CasterIndex = effect->CasterIndex;
+                    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCharge)];
+                    child->target = effect->target;
+                    child->caster = effect->caster;
                     BattlePlaySoundCentered(SFX_028);
                 }
                 if (frame < CHARGE_LENGTH - SPARK_FLIGHT_FRAMES) {
                     BattleComputeRelativeMatrix(&g_BattleWorldView.m,
-                                                &g_BattleWeaponModels[effect->CasterIndex].bones[0].m, &gun);
+                                                &g_BattleWeaponModels[effect->caster].bones[0].m, &gun);
                     for (i = 0; i < 2; i++) {
-                        child = &g_BattleEffectSlots[BattleEffectRegister(HvshotRenderSpark)];
+                        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
                         offset.vx = offset.vy = 0;
                         offset.vz = -(rand() % 1000 + 1000);
                         rot.vx = (rand() & 0x3FF) - 0x200;
@@ -267,15 +267,15 @@ static void HvshotAnimationUpdate(void) {
                         SetRotMatrix(&matrix);
                         SetTransMatrix(&matrix);
                         RotTrans(&offset, &start, &flag);
-                        child->Pos.vx = start.vx;
-                        child->Pos.vy = start.vy;
-                        child->Pos.vz = start.vz;
-                        child->Velocity.vx = (matrix.t[0] - start.vx) / SPARK_FLIGHT_FRAMES;
-                        child->Velocity.vy = (matrix.t[1] - start.vy) / SPARK_FLIGHT_FRAMES;
-                        child->Velocity.vz = (matrix.t[2] - start.vz) / SPARK_FLIGHT_FRAMES;
+                        child->pos.vx = start.vx;
+                        child->pos.vy = start.vy;
+                        child->pos.vz = start.vz;
+                        child->velocity.vx = (matrix.t[0] - start.vx) / SPARK_FLIGHT_FRAMES;
+                        child->velocity.vy = (matrix.t[1] - start.vy) / SPARK_FLIGHT_FRAMES;
+                        child->velocity.vz = (matrix.t[2] - start.vz) / SPARK_FLIGHT_FRAMES;
                         rnd = rand();
-                        child->Scale = 0x1000;
-                        child->StartFrame = rnd % LEN(hvshot_spark_desc);
+                        child->scale = 0x1000;
+                        child->startFrame = rnd % LEN(g_MagicSparks);
                     }
                 }
             } else {
@@ -283,64 +283,64 @@ static void HvshotAnimationUpdate(void) {
                 if (frame < HIT_LENGTH) {
                     if (frame == 0) {
                         BattleScreenFlashOut(2);
-                        *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = effect->TargetIndex;
+                        *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = effect->target;
                         for (i = 0; i < DEBRIS_COUNT; i++) {
-                            slot = BattleEffectRegister(HvshotRenderDebris);
+                            slot = BattleEffectRegister(MagicDrawDebris);
                             child = &g_BattleEffectSlots[slot];
-                            BattleGetPartPosition(effect->TargetIndex,
-                                                  g_BattleModels[effect->TargetIndex].boneIndices[0], &child->Pos);
+                            BattleGetPartPosition(effect->target,
+                                                  g_BattleModels[effect->target].boneIndices[0], &child->pos);
                             offset.vx = offset.vy = 0;
                             offset.vz = -100 - rand() % 200;
                             rot.vx = (rand() & 0x7FF) - 0x400;
-                            rot.vy = g_BattleModels[effect->CasterIndex].rootRot.vy + (rand() & 0x7FF) + 0x400;
+                            rot.vy = g_BattleModels[effect->caster].rootRot.vy + (rand() & 0x7FF) + 0x400;
                             rot.vz = 0;
                             RotMatrixYXZ(&rot, &matrix);
-                            ApplyMatrixSV(&matrix, &offset, &child->Velocity);
-                            child->Scale = rand() % 0x1800 + 0x800;
-                            child->StartFrame = rand() % LEN(hvshot_debris_desc);
-                            hvshot_debris_tumble[slot].rot.vx = rand() & 0xFFF;
-                            hvshot_debris_tumble[slot].rot.vy = rand() & 0xFFF;
-                            hvshot_debris_tumble[slot].rot.vz = rand() & 0xFFF;
-                            hvshot_debris_tumble[slot].spin.vx = rand() % 150 + 50;
-                            hvshot_debris_tumble[slot].spin.vy = rand() % 150 + 50;
-                            hvshot_debris_tumble[slot].spin.vz = rand() % 150 + 50;
+                            ApplyMatrixSV(&matrix, &offset, &child->velocity);
+                            child->scale = rand() % 0x1800 + 0x800;
+                            child->startFrame = rand() % LEN(g_MagicDebris);
+                            g_MagicDebrisTumble[slot].rot.vx = rand() & 0xFFF;
+                            g_MagicDebrisTumble[slot].rot.vy = rand() & 0xFFF;
+                            g_MagicDebrisTumble[slot].rot.vz = rand() & 0xFFF;
+                            g_MagicDebrisTumble[slot].spin.vx = rand() % 150 + 50;
+                            g_MagicDebrisTumble[slot].spin.vy = rand() % 150 + 50;
+                            g_MagicDebrisTumble[slot].spin.vz = rand() % 150 + 50;
                         }
                         for (i = 0; i < HIT_SPARK_COUNT; i++) {
-                            child = &g_BattleEffectSlots[BattleEffectRegister(HvshotRenderHitSpark)];
-                            BattleGetPartPosition(effect->TargetIndex,
-                                                  g_BattleModels[effect->TargetIndex].boneIndices[0], &child->Pos);
+                            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitSpark)];
+                            BattleGetPartPosition(effect->target,
+                                                  g_BattleModels[effect->target].boneIndices[0], &child->pos);
                             offset.vx = offset.vy = 0;
                             offset.vz = -500 - rand() % 300;
                             rot.vx = (rand() & 0x7FF) - 0x400;
-                            rot.vy = g_BattleModels[effect->CasterIndex].rootRot.vy + (rand() & 0x7FF) + 0x400;
+                            rot.vy = g_BattleModels[effect->caster].rootRot.vy + (rand() & 0x7FF) + 0x400;
                             rot.vz = 0;
                             RotMatrixYXZ(&rot, &matrix);
-                            ApplyMatrixSV(&matrix, &offset, &child->Velocity);
-                            child->Scale = rand() % 0x1800 + 0x800;
-                            child->StartFrame = rand() % LEN(hvshot_hit_spark_desc);
+                            ApplyMatrixSV(&matrix, &offset, &child->velocity);
+                            child->scale = rand() % 0x1800 + 0x800;
+                            child->startFrame = rand() % LEN(g_MagicHitSparks);
                         }
                     }
                 } else {
                     frame -= HIT_LENGTH;
                     if (frame >= END_DELAY) {
-                        effect->StartFrame = EFFECT_DONE;
+                        effect->startFrame = EFFECT_DONE;
                     }
                 }
             }
         }
-        effect->AnimationFrame++;
+        effect->frame++;
     }
 }
 
-static void HvshotAttachToTarget(s32 target, s32 caster) {
-    HvshotData* effect;
+static void MagicAttachTarget(s32 target, s32 caster) {
+    MagicHeavyShotEffect* effect;
 
-    effect = &g_BattleEffectSlots[BattleEffectRegister(HvshotAnimationUpdate)];
-    effect->TargetIndex = target;
-    effect->CasterIndex = caster;
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePair)];
+    effect->target = target;
+    effect->caster = caster;
 }
 
 void MAGIC_Hvshot(s32 targetMask, s32 caster) {
-    BattleSetLoadTimToVram(hvshot_texture, 0, 0, 0);
-    MagicAnimationRegister(targetMask, caster, 0, HvshotAttachToTarget);
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    MagicAnimationRegister(targetMask, caster, 0, MagicAttachTarget);
 }

@@ -16,18 +16,18 @@
 #define FADE_PER_FRAME (4096 / FADE_IN_FRAMES)
 
 typedef struct {
-    s16 StartFrame;
-    s16 AnimationFrame;
-    s16 TargetIndex;
+    s16 startFrame;
+    s16 frame;
+    s16 target;
     s16 pad0;
-    SVECTOR Rot;
-    SVECTOR Pos;
+    SVECTOR rot;
+    SVECTOR pos;
     char pad1[8];
 } BrizaraData;
 
 extern BrizaraData g_BattleEffectSlots[];
 
-s32 brizara_ice_model[] = {
+s32 g_BrizaraIceModel[] = {
 #include "magic_brizara/brizara_ice_model.inc"
 };
 
@@ -39,31 +39,31 @@ static void BrizaraRenderIce(void) {
     s32 fade;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    scale.vx = scale.vy = scale.vz = effect->AnimationFrame * -SHRINK_PER_FRAME + 3 * 4096;
-    if (effect->AnimationFrame < FADE_IN_FRAMES) {
-        fade = 4096 - effect->AnimationFrame * FADE_PER_FRAME;
+    scale.vx = scale.vy = scale.vz = effect->frame * -SHRINK_PER_FRAME + 3 * 4096;
+    if (effect->frame < FADE_IN_FRAMES) {
+        fade = 4096 - effect->frame * FADE_PER_FRAME;
     } else {
         fade = 0;
     }
-    RotMatrixYXZ(&effect->Rot, &matrix);
+    RotMatrixYXZ(&effect->rot, &matrix);
     ScaleMatrix(&matrix, &scale);
-    matrix.t[0] = effect->Pos.vx;
-    matrix.t[1] = effect->Pos.vy;
-    matrix.t[2] = effect->Pos.vz;
+    matrix.t[0] = effect->pos.vx;
+    matrix.t[1] = effect->pos.vy;
+    matrix.t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
     g_BattlePrim =
-        BattleModelAddPrims(brizara_ice_model, g_cDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, fade, 0, &count, &count);
+        BattleModelAddPrims(g_BrizaraIceModel, g_cDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, fade, 0, &count, &count);
     if (g_BattlePaused == 0) {
-        effect->Rot.vx += 0x100;
-        effect->Rot.vy += 0x80;
-        effect->Rot.vz += 0x40;
-        effect->AnimationFrame++;
-        if (effect->AnimationFrame >= BRIZARA_LIFETIME) {
-            *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = effect->TargetIndex;
-            effect->StartFrame = EFFECT_DONE;
+        effect->rot.vx += 0x100;
+        effect->rot.vy += 0x80;
+        effect->rot.vz += 0x40;
+        effect->frame++;
+        if (effect->frame >= BRIZARA_LIFETIME) {
+            *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = effect->target;
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -74,26 +74,26 @@ static void BrizaraSpawnIce(void) {
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     if (g_BattlePaused == 0) {
-        if (effect->AnimationFrame == 0) {
+        if (effect->frame == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(BrizaraRenderIce)];
-            child->TargetIndex = effect->TargetIndex;
-            BattleGetPartPosition(effect->TargetIndex, g_BattleModels[effect->TargetIndex].boneIndices[0], &child->Pos);
-            child->Rot.vx = child->Rot.vy = child->Rot.vz = 0;
-            if (effect->AnimationFrame == 0) {
-                effect->StartFrame = EFFECT_DONE;
+            child->target = effect->target;
+            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            child->rot.vx = child->rot.vy = child->rot.vz = 0;
+            if (effect->frame == 0) {
+                effect->startFrame = EFFECT_DONE;
             }
         }
-        effect->AnimationFrame++;
+        effect->frame++;
     }
 }
 
 static void BrizaraAttachToTarget(s32 target, s32 callbackArg) {
-    g_BattleEffectSlots[BattleEffectRegister(BrizaraSpawnIce)].TargetIndex = target;
+    g_BattleEffectSlots[BattleEffectRegister(BrizaraSpawnIce)].target = target;
 }
 
 // Same as BrizaraAttachToTarget; never registered.
 static void BrizaraAttachToTargetUnused(s32 target, s32 callbackArg) {
-    g_BattleEffectSlots[BattleEffectRegister(BrizaraSpawnIce)].TargetIndex = target;
+    g_BattleEffectSlots[BattleEffectRegister(BrizaraSpawnIce)].target = target;
 }
 
 void MAGIC_Brizara(s32 targetMask, s32 callbackArg) {

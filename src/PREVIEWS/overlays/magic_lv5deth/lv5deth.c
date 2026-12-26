@@ -19,13 +19,13 @@
 #define SCREEN_FADE_LIFETIME 53
 
 typedef struct {
-    s16 StartFrame;
-    s16 AnimationFrame;
-    SVECTOR Pos;
-    u16 Scale;
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    u16 scale;
     union {
-        s16 TargetIndex;       // ring / sprite / attach effects
-        s16 FadeOutStartFrame; // screen-fade effect only
+        s16 target;       // ring / sprite / attach effects
+        s16 fadeOutStartFrame; // screen-fade effect only
     } u;
     char pad[0x10];
 } Lv5DeathData;
@@ -37,28 +37,28 @@ extern Lv5DeathData g_BattleEffectSlots[];
 static void Lv5DeathMainSetup(s32 targetMask, s32 callbackArg);
 
 // 8bpp TIM + 256-colour CLUT, uploaded on setup
-u_long lv5deth_texture[] = {
+u_long g_Lv5dethTexture[] = {
 #include "magic_lv5deth/lv5deth_texture.inc"
 };
-s32 lv5deth_ring_model[] = {
+s32 g_Lv5dethRingModel[] = {
 #include "magic_lv5deth/lv5deth_ring_model.inc"
 };
-SpriteRenderDesc lv5deth_sprite_desc = {&lv5deth_texture[16456], {128, 128, 128, 46}, 0, 0};
-u8 lv5deth_prim_buffer[2][LV5DETH_PAGE_SIZE];
-void* lv5deth_buffer_ptr;
-Lv5DeathData* lv5deth_flip_effect; // slot running Lv5DeathDoubleBufferFlip
-s32 lv5deth_targets_remaining;
+SpriteRenderDesc g_Lv5dethSpriteDesc = {&g_Lv5dethTexture[16456], {128, 128, 128, 46}, 0, 0};
+u8 g_Lv5dethPrimBuffer[2][LV5DETH_PAGE_SIZE];
+void* g_Lv5dethBufferPtr;
+Lv5DeathData* g_Lv5dethFlipEffect; // slot running Lv5DeathDoubleBufferFlip
+s32 g_Lv5dethTargetsRemaining;
 
 static void Lv5DeathDoubleBufferFlip(void) {
     u8* buf;
 
-    buf = lv5deth_prim_buffer[1];
+    buf = g_Lv5dethPrimBuffer[1];
     if (g_dbIndex == 0) {
-        buf = lv5deth_prim_buffer[0];
+        buf = g_Lv5dethPrimBuffer[0];
     }
-    lv5deth_buffer_ptr = buf;
+    g_Lv5dethBufferPtr = buf;
     if (g_BattleEffectCount < 2) {
-        *(s32*)lv5deth_flip_effect = EFFECT_DONE;
+        *(s32*)g_Lv5dethFlipEffect = EFFECT_DONE;
     }
 }
 
@@ -75,18 +75,18 @@ static void Lv5DeathRenderRing(void) {
     ModelRenderDesc* desc;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    scale = effect->Scale << 16;
-    BattleSetBillboardMatrix(&effect->Pos, scale >> 16, -(scale >> 19));
+    scale = effect->scale << 16;
+    BattleSetBillboardMatrix(&effect->pos, scale >> 16, -(scale >> 19));
 
     desc = (ModelRenderDesc*)getScratchAddr(0);
-    desc->model = lv5deth_ring_model;
+    desc->model = g_Lv5dethRingModel;
     desc->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     desc->uvOffset = 0;
     desc->color = 0x800;
     desc->tpage = 0;
     desc->clut = 0;
 
-    frame = effect->AnimationFrame;
+    frame = effect->frame;
     if (frame < FADE_IN_FRAMES) {
         frame <<= 8;
         desc->color = 0x1000 - frame;
@@ -95,13 +95,13 @@ static void Lv5DeathRenderRing(void) {
     }
 
     SetFarColor(0, 0, 0);
-    lv5deth_buffer_ptr = BattleModelAddPrims(desc, g_cDb->ot, 12, lv5deth_buffer_ptr);
+    g_Lv5dethBufferPtr = BattleModelAddPrims(desc, g_cDb->ot, 12, g_Lv5dethBufferPtr);
 
-    if (effect->AnimationFrame >= TARGET_LIFETIME) {
-        effect->StartFrame = EFFECT_DONE;
+    if (effect->frame >= TARGET_LIFETIME) {
+        effect->startFrame = EFFECT_DONE;
     }
     if (g_BattlePaused == 0) {
-        effect->AnimationFrame++;
+        effect->frame++;
     }
 }
 
@@ -112,9 +112,9 @@ static void Lv5DeathRenderTargetSprite(void) {
     s16 scale;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    lv5deth_sprite_desc.frameIndex = effect->AnimationFrame & 7;
+    g_Lv5dethSpriteDesc.frameIndex = effect->frame & 7;
 
-    frame = effect->AnimationFrame;
+    frame = effect->frame;
     if (frame < FADE_IN_FRAMES) {
         intensity = frame * 16;
     } else if (frame >= FADE_OUT_START_FRAME) {
@@ -122,21 +122,21 @@ static void Lv5DeathRenderTargetSprite(void) {
     } else {
         intensity = 128;
     }
-    lv5deth_sprite_desc.color.r = lv5deth_sprite_desc.color.g = lv5deth_sprite_desc.color.b = intensity;
+    g_Lv5dethSpriteDesc.color.r = g_Lv5dethSpriteDesc.color.g = g_Lv5dethSpriteDesc.color.b = intensity;
 
-    scale = effect->Scale;
-    BattleSetBillboardMatrix(&effect->Pos, scale, -(scale >> 2));
-    lv5deth_buffer_ptr = BattleSpriteAnimAdd(&lv5deth_sprite_desc, g_cDb->ot, 12, lv5deth_buffer_ptr);
+    scale = effect->scale;
+    BattleSetBillboardMatrix(&effect->pos, scale, -(scale >> 2));
+    g_Lv5dethBufferPtr = BattleSpriteAnimAdd(&g_Lv5dethSpriteDesc, g_cDb->ot, 12, g_Lv5dethBufferPtr);
 
-    if (effect->AnimationFrame >= TARGET_LIFETIME) {
-        effect->StartFrame = EFFECT_DONE;
-        lv5deth_targets_remaining--;
+    if (effect->frame >= TARGET_LIFETIME) {
+        effect->startFrame = EFFECT_DONE;
+        g_Lv5dethTargetsRemaining--;
     }
     if (g_BattlePaused == 0) {
-        if (effect->AnimationFrame == RESULT_POPUP_FRAME) {
-            BattleQueueTargetImpact(effect->u.TargetIndex);
+        if (effect->frame == RESULT_POPUP_FRAME) {
+            BattleQueueTargetImpact(effect->u.target);
         }
-        effect->AnimationFrame++;
+        effect->frame++;
     }
 }
 
@@ -145,26 +145,26 @@ static void Lv5DeathScreenFade(void) {
     s32 farDepth;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    if (effect->AnimationFrame < FADE_IN_FRAMES) {
+    if (effect->frame < FADE_IN_FRAMES) {
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-        farDepth = effect->AnimationFrame * FAR_DEPTH_PER_FRAME;
-    } else if (lv5deth_targets_remaining <= 0) {
-        if (effect->u.FadeOutStartFrame == 0) {
-            effect->u.FadeOutStartFrame = effect->AnimationFrame;
+        farDepth = effect->frame * FAR_DEPTH_PER_FRAME;
+    } else if (g_Lv5dethTargetsRemaining <= 0) {
+        if (effect->u.fadeOutStartFrame == 0) {
+            effect->u.fadeOutStartFrame = effect->frame;
         }
-        farDepth = FAR_DEPTH_MAX - (effect->AnimationFrame - effect->u.FadeOutStartFrame) * FAR_DEPTH_PER_FRAME;
+        farDepth = FAR_DEPTH_MAX - (effect->frame - effect->u.fadeOutStartFrame) * FAR_DEPTH_PER_FRAME;
     } else {
         farDepth = FAR_DEPTH_MAX;
     }
 
-    if (effect->AnimationFrame >= SCREEN_FADE_LIFETIME) {
+    if (effect->frame >= SCREEN_FADE_LIFETIME) {
         farDepth = 0;
-        effect->StartFrame = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 
     g_BattleStageTint.level = farDepth;
     if (g_BattlePaused == 0) {
-        effect->AnimationFrame++;
+        effect->frame++;
     }
 }
 
@@ -173,15 +173,15 @@ static void Lv5DeathAttachToTarget(s32 target, s32 callbackArg) {
     Lv5DeathData* ring;
 
     effect = &g_BattleEffectSlots[BattleEffectRegister(Lv5DeathRenderTargetSprite)];
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->Pos);
-    effect->Scale = 0x1CCC;
-    effect->u.TargetIndex = target;
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+    effect->scale = 0x1CCC;
+    effect->u.target = target;
 
     ring = &g_BattleEffectSlots[BattleEffectRegister(Lv5DeathRenderRing)];
-    ring->Pos = effect->Pos;
-    ring->Scale = 0x13DC;
+    ring->pos = effect->pos;
+    ring->scale = 0x13DC;
 
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->Pos), SFX_LV5DETH);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), SFX_LV5DETH);
 }
 
 static void Lv5DeathMainSetup(s32 targetMask, s32 callbackArg) {
@@ -189,10 +189,10 @@ static void Lv5DeathMainSetup(s32 targetMask, s32 callbackArg) {
     s32 count;
     s32 i;
 
-    lv5deth_flip_effect = &g_BattleEffectSlots[BattleEffectRegister(Lv5DeathDoubleBufferFlip)];
-    BattleSetLoadTimToVram(lv5deth_texture, 0, 0, 0);
+    g_Lv5dethFlipEffect = &g_BattleEffectSlots[BattleEffectRegister(Lv5DeathDoubleBufferFlip)];
+    BattleSetLoadTimToVram(g_Lv5dethTexture, 0, 0, 0);
     effect = &g_BattleEffectSlots[BattleEffectRegister(Lv5DeathScreenFade)];
-    effect->u.FadeOutStartFrame = 0;
+    effect->u.fadeOutStartFrame = 0;
     MagicAnimationRegister(targetMask, callbackArg, 2, Lv5DeathAttachToTarget);
 
     i = 0;
@@ -202,5 +202,5 @@ static void Lv5DeathMainSetup(s32 targetMask, s32 callbackArg) {
             count++;
         }
     }
-    lv5deth_targets_remaining = count;
+    g_Lv5dethTargetsRemaining = count;
 }

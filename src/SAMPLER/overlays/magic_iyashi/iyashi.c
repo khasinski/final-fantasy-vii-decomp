@@ -8,7 +8,7 @@
 // Healing Wind (癒しの風 / Iyashi): ribbons swirl in to the feet of the caster,
 // whose hands glow, and sparkles circle every target.
 
-// Frames of IyashiAnimationUpdate
+// Frames of MagicUpdateHeal
 #define RIBBON_START 26 // the glow starts too
 #define RIBBON_SPAWN_FRAMES 80
 #define SPARKLE_START 67
@@ -30,17 +30,17 @@
 #define HAND_BONE2 17
 
 typedef struct {
-    s16 StartFrame;
-    s16 AnimationFrame;
-    s16 TargetIndex;
+    s16 startFrame;
+    s16 frame;
+    s16 target;
     char pad0[2];
-    SVECTOR Pos;
-    u16 Angle;
-    u16 AngleStep;
-    SpriteAnim* Frames;
-    s16 Scale;
+    SVECTOR pos;
+    u16 angle;
+    u16 angleStep;
+    SpriteAnim* frames;
+    s16 scale;
     char pad1[6];
-} IyashiData;
+} MagicHealEffect;
 
 typedef struct {
     s16 used;
@@ -52,63 +52,63 @@ typedef struct {
     SVECTOR offset; // from the caster, before turning
     char pad1[8];
     SVECTOR trail[TRAIL_LENGTH];
-} IyashiRibbon;
+} MagicRibbon;
 
-extern IyashiData g_BattleEffectSlots[];
+extern MagicHealEffect g_BattleEffectSlots[];
 
-u_long iyashi_texture[] = {
+u_long g_MagicTexture[] = {
 #include "magic_iyashi/iyashi_texture.inc"
 };
-u_long iyashi_sparkle1_frames[44] = {
+u_long g_MagicSparkleFrames1[44] = {
     8227, 7, 0x10000, 256, 0xFFE0FFE0, 0, 0x7808002C, 0x400040, 0x10000, 256, 0xFFE0FFE0, 64, 0x7808002C, 0x400040,
     0x10000, 256, 0xFFE0FFE0, 0x400000, 0x7808002C, 0x400040, 0x10000, 256, 0xFFE0FFE0, 0x400040, 0x7808002C,
     0x400040, 0x10000, 256, 0xFFE0FFE0, 128, 0x7808002C, 0x400040, 0x10000, 256, 0xFFE0FFE0, 192, 0x7808002C,
     0x40003F, 0x10000, 256, 0xFFE0FFE0, 0x400080, 0x7808002C, 0x400040,
 };
-u_long iyashi_sparkle2_frames[55] = {
+u_long g_MagicSparkleFrames2[55] = {
     8227, 8, 0x10000, 256, 0xFFF0FFF0, 0, 0x7808002D, 0x200020, 0x10000, 256, 0xFFF0FFF0, 32, 0x7808002D, 0x200020,
     0x20000, 256, 0xFFF0FFF0, 0x200000, 0x7808002D, 0x200020, 256, 0xFFF0FFF0, 64, 0x7808002D, 0x200020, 0x10000,
     256, 0xFFF0FFF0, 96, 0x7808002D, 0x200020, 0x10000, 256, 0xFFF0FFF0, 0x200000, 0x7808002D, 0x200020, 0x10000,
     256, 0xFFF0FFF0, 0x200020, 0x7808002D, 0x200020, 0x10000, 256, 0xFFF0FFF0, 0x200040, 0x7808002D, 0x200020,
     0x10000, 256, 0xFFF0FFF0, 0x200060, 0x7808002D, 0x200020,
 };
-s32 iyashi_glow_model[] = {
+s32 g_IyashiGlowModel[] = {
 #include "magic_iyashi/iyashi_glow_model.inc"
 };
-SpriteRenderDesc iyashi_sparkle_desc = {iyashi_sparkle1_frames, {128, 128, 128, 46}, 0, 0};
-SVECTOR iyashi_sparkle_rot = {0, 0, 0, 0};
-BattleSpriteDesc iyashi_shine_desc = {-16, -32, 0, 160, 31, 31, 128, 128, 128, 46, 58, getClut(112, 488)};
-SVECTOR iyashi_ribbon_rot;
-s32 iyashi_caster;
-BattleModel* iyashi_caster_model; // set, but nothing reads it
-SVECTOR* iyashi_caster_pos;
-s32 iyashi_target_mask;
-IyashiRibbon iyashi_ribbons[RIBBON_COUNT];
+SpriteRenderDesc g_MagicSparkle = {g_MagicSparkleFrames1, {128, 128, 128, 46}, 0, 0};
+SVECTOR g_MagicSparkleRotation = {0, 0, 0, 0};
+BattleSpriteDesc g_MagicShine = {-16, -32, 0, 160, 31, 31, 128, 128, 128, 46, 58, getClut(112, 488)};
+SVECTOR g_MagicRibbonRotation;
+s32 g_MagicCaster;
+BattleModel* g_MagicCasterModel; // set, but nothing reads it
+SVECTOR* g_MagicCasterPos;
+s32 g_MagicTargets;
+MagicRibbon g_MagicRibbons[RIBBON_COUNT];
 
-static void IyashiRenderGlow(void) {
+static void MagicDrawGlow(void) {
     MATRIX matrix;
     SVECTOR offset = {0, 0, -150, 0};
     VECTOR hand1;
     VECTOR hand2;
     s32 flag;
-    IyashiData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHealEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame;
     s32 scale;
 
-    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[iyashi_caster].bones[HAND_BONE1].m,
+    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].bones[HAND_BONE1].m,
                                 &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     RotTrans(&offset, &hand1, &flag);
-    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[iyashi_caster].bones[HAND_BONE2].m,
+    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].bones[HAND_BONE2].m,
                                 &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     RotTrans(&offset, &hand2, &flag);
-    effect->Pos.vx = (hand1.vx + hand2.vx) / 2;
-    effect->Pos.vy = (hand1.vy + hand2.vy) / 2;
-    effect->Pos.vz = (hand1.vz + hand2.vz) / 2;
-    frame = effect->AnimationFrame;
+    effect->pos.vx = (hand1.vx + hand2.vx) / 2;
+    effect->pos.vy = (hand1.vy + hand2.vy) / 2;
+    effect->pos.vz = (hand1.vz + hand2.vz) / 2;
+    frame = effect->frame;
     if (frame < GLOW_FADE_FRAMES) {
         scale = frame * GLOW_SCALE / GLOW_FADE_FRAMES;
     } else {
@@ -120,85 +120,85 @@ static void IyashiRenderGlow(void) {
             if (frame < GLOW_FADE_FRAMES) {
                 scale = -(frame * GLOW_SCALE) / GLOW_FADE_FRAMES + GLOW_SCALE;
             } else {
-                effect->StartFrame = EFFECT_DONE;
+                effect->startFrame = EFFECT_DONE;
                 return;
             }
         }
     }
-    BattleSetBillboardMatrix(&effect->Pos, (s16)scale, 0);
+    BattleSetBillboardMatrix(&effect->pos, (s16)scale, 0);
     g_BattlePrim =
-        BattleModelAddPrims(iyashi_glow_model, g_cDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, 0, 0, NULL, NULL);
+        BattleModelAddPrims(g_IyashiGlowModel, g_cDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, 0, 0, NULL, NULL);
     if (g_BattlePaused == 0) {
-        effect->AnimationFrame++;
+        effect->frame++;
     }
 }
 
-// The last frame of iyashi_sparkle2_frames is never shown: the count is that of the
+// The last frame of g_MagicSparkleFrames2 is never shown: the count is that of the
 // shorter animation.
-static void IyashiRenderSparkle(void) {
-    IyashiData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+static void MagicDrawSparkle(void) {
+    MagicHealEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
-    iyashi_sparkle_desc.frames = effect->Frames;
-    iyashi_sparkle_desc.frameIndex = effect->AnimationFrame;
-    BattleSetBillboardMatrix(&effect->Pos, effect->Scale, 0);
-    g_BattlePrim = BattleSpriteAnimAdd(&iyashi_sparkle_desc, g_cDb->ot, 12, g_BattlePrim);
+    g_MagicSparkle.frames = effect->frames;
+    g_MagicSparkle.frameIndex = effect->frame;
+    BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSparkle, g_cDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
-        if (++effect->AnimationFrame >= FRAME_COUNT(iyashi_sparkle1_frames)) {
-            effect->StartFrame = EFFECT_DONE;
+        if (++effect->frame >= FRAME_COUNT(g_MagicSparkleFrames1)) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
 // Circles a target from above its head to the ground, leaving a sparkle every
 // frame.
-static void IyashiSpawnSparkles(void) {
+static void MagicSpawnSparkles(void) {
     MATRIX matrix;
     SVECTOR pos;
-    IyashiData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    IyashiData* child;
+    MagicHealEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHealEffect* child;
 
     if (g_BattlePaused != 0) {
         return;
     }
-    iyashi_sparkle_rot.vy = effect->Angle;
-    RotMatrixYXZ(&iyashi_sparkle_rot, &matrix);
-    ApplyMatrixSV(&matrix, &effect->Pos, &pos);
-    pos.vx += g_BattleModels[effect->TargetIndex].rootTrans.vx;
-    pos.vy += g_BattleModels[effect->TargetIndex].rootTrans.vy;
-    pos.vz += g_BattleModels[effect->TargetIndex].rootTrans.vz;
-    child = &g_BattleEffectSlots[BattleEffectRegister(IyashiRenderSparkle)];
-    child->Pos = pos;
-    if (effect->AnimationFrame & 1) {
-        child->Frames = (SpriteAnim*)iyashi_sparkle1_frames;
+    g_MagicSparkleRotation.vy = effect->angle;
+    RotMatrixYXZ(&g_MagicSparkleRotation, &matrix);
+    ApplyMatrixSV(&matrix, &effect->pos, &pos);
+    pos.vx += g_BattleModels[effect->target].rootTrans.vx;
+    pos.vy += g_BattleModels[effect->target].rootTrans.vy;
+    pos.vz += g_BattleModels[effect->target].rootTrans.vz;
+    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];
+    child->pos = pos;
+    if (effect->frame & 1) {
+        child->frames = (SpriteAnim*)g_MagicSparkleFrames1;
     } else {
-        child->Frames = (SpriteAnim*)iyashi_sparkle2_frames;
+        child->frames = (SpriteAnim*)g_MagicSparkleFrames2;
     }
-    child->Scale = 0x1000;
-    effect->Angle = (effect->Angle + effect->AngleStep) & 0xFFF;
-    effect->Pos.vy += 33;
-    if (++effect->AnimationFrame >= SPARKLE_SPAWN_FRAMES) {
-        *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = effect->TargetIndex;
-        effect->StartFrame = EFFECT_DONE;
+    child->scale = 0x1000;
+    effect->angle = (effect->angle + effect->angleStep) & 0xFFF;
+    effect->pos.vy += 33;
+    if (++effect->frame >= SPARKLE_SPAWN_FRAMES) {
+        *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = effect->target;
+        effect->startFrame = EFFECT_DONE;
     }
 }
 
 // Not used by the effect.
-void IyashiRenderShine(void) {
-    IyashiData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+void MagicDrawShine(void) {
+    MagicHealEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
-    iyashi_shine_desc.u = effect->AnimationFrame * 32 + 128;
-    BattleSetBillboardMatrix(&effect->Pos, 0x1000, -128);
-    g_BattlePrim = BattleEffectSpriteAdd(&iyashi_shine_desc, g_cDb->ot, 12, g_BattlePrim);
+    g_MagicShine.u = effect->frame * 32 + 128;
+    BattleSetBillboardMatrix(&effect->pos, 0x1000, -128);
+    g_BattlePrim = BattleEffectSpriteAdd(&g_MagicShine, g_cDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
-        if (++effect->AnimationFrame >= SHINE_LIFETIME) {
-            effect->StartFrame = EFFECT_DONE;
+        if (++effect->frame >= SHINE_LIFETIME) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
 // Quads through the last positions of the ribbon, narrower and brighter
 // towards its head. It grows for 8 frames and shrinks for the last 8.
-static void IyashiRenderRibbon(IyashiRibbon* ribbon) {
+static void MagicDrawRibbon(MagicRibbon* ribbon) {
     SVECTOR v0, v1, v2, v3;
     long p;
     long flag;
@@ -252,17 +252,17 @@ static void IyashiRenderRibbon(IyashiRibbon* ribbon) {
     }
 }
 
-static void IyashiUpdateRibbon(IyashiRibbon* ribbon) {
+static void MagicUpdateRibbon(MagicRibbon* ribbon) {
     MATRIX matrix;
     s32 unused[2];
 
     if (g_BattlePaused == 0) {
-        iyashi_ribbon_rot.vy = ribbon->angle;
-        RotMatrixYXZ(&iyashi_ribbon_rot, &matrix);
+        g_MagicRibbonRotation.vy = ribbon->angle;
+        RotMatrixYXZ(&g_MagicRibbonRotation, &matrix);
         ApplyMatrixSV(&matrix, &ribbon->offset, &ribbon->trail[ribbon->head]);
-        ribbon->trail[ribbon->head].vx += iyashi_caster_pos->vx;
-        ribbon->trail[ribbon->head].vy += iyashi_caster_pos->vy;
-        ribbon->trail[ribbon->head].vz += iyashi_caster_pos->vz;
+        ribbon->trail[ribbon->head].vx += g_MagicCasterPos->vx;
+        ribbon->trail[ribbon->head].vy += g_MagicCasterPos->vy;
+        ribbon->trail[ribbon->head].vz += g_MagicCasterPos->vz;
         ribbon->head = (ribbon->head + 1) & (TRAIL_LENGTH - 1);
         ribbon->angle = (ribbon->angle + ribbon->angleStep) & 0xFFF;
         ribbon->offset.vx -= ribbon->offset.vx >> 2;
@@ -272,75 +272,75 @@ static void IyashiUpdateRibbon(IyashiRibbon* ribbon) {
             return;
         }
     }
-    IyashiRenderRibbon(ribbon);
+    MagicDrawRibbon(ribbon);
 }
 
-static void IyashiUpdateRibbons(void) {
+static void MagicUpdateRibbons(void) {
     s32 count = 0;
     s32 i;
-    IyashiData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHealEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
     for (i = 0; i < RIBBON_COUNT; i++) {
-        if (iyashi_ribbons[i].used) {
-            IyashiUpdateRibbon(&iyashi_ribbons[i]);
+        if (g_MagicRibbons[i].used) {
+            MagicUpdateRibbon(&g_MagicRibbons[i]);
             count++;
         }
     }
     if (count == 0) {
-        effect->StartFrame = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 }
 
-static IyashiRibbon* IyashiAllocRibbon(void) {
+static MagicRibbon* MagicAddRibbon(void) {
     s32 i;
 
     for (i = 0; i < RIBBON_COUNT; i++) {
-        if (iyashi_ribbons[i].used == 0) {
-            iyashi_ribbons[i].used = 1;
-            return &iyashi_ribbons[i];
+        if (g_MagicRibbons[i].used == 0) {
+            g_MagicRibbons[i].used = 1;
+            return &g_MagicRibbons[i];
         }
     }
     return NULL;
 }
 
-static void IyashiAnimationUpdate(void) {
+static void MagicUpdateHeal(void) {
     s32 unused1[8];
     SVECTOR unusedOffset = {0, 0, -200, 0};
     s32 unused2[8];
-    IyashiData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    IyashiData* child;
-    IyashiRibbon* ribbon;
+    MagicHealEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHealEffect* child;
+    MagicRibbon* ribbon;
     s32 frame;
     s32 i;
     s32 radius;
     s32 height;
 
     if (g_BattlePaused == 0) {
-        frame = effect->AnimationFrame;
+        frame = effect->frame;
         if (frame == 15) {
             BattlePlaySoundCentered(SFX_022);
         }
         if (frame == RIBBON_START) {
-            BattleEffectRegister(IyashiRenderGlow);
-            BattleEffectRegister(IyashiUpdateRibbons);
+            BattleEffectRegister(MagicDrawGlow);
+            BattleEffectRegister(MagicUpdateRibbons);
         }
         if (frame == SPARKLE_START) {
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                if ((iyashi_target_mask >> i) & 1) {
-                    child = &g_BattleEffectSlots[BattleEffectRegister(IyashiSpawnSparkles)];
-                    child->TargetIndex = i;
-                    child->Pos.vx = g_BattleModels[i].collisionRadius;
-                    child->Pos.vy = -1000;
-                    child->Pos.vz = 0;
-                    child->Angle = rand() & 0xFFF;
-                    child->AngleStep = 0x200;
+                if ((g_MagicTargets >> i) & 1) {
+                    child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnSparkles)];
+                    child->target = i;
+                    child->pos.vx = g_BattleModels[i].collisionRadius;
+                    child->pos.vy = -1000;
+                    child->pos.vz = 0;
+                    child->angle = rand() & 0xFFF;
+                    child->angleStep = 0x200;
                 }
             }
         }
         if (frame >= RIBBON_START) {
             frame -= RIBBON_START;
             if (frame < RIBBON_SPAWN_FRAMES && (frame & 3) == 0) {
-                ribbon = IyashiAllocRibbon();
+                ribbon = MagicAddRibbon();
                 if (ribbon != NULL) {
                     radius = frame * 25 + 1000;
                     height = frame * 6 + 500;
@@ -354,24 +354,24 @@ static void IyashiAnimationUpdate(void) {
                 }
             }
         }
-        if (effect->AnimationFrame == RIBBON_START + RIBBON_SPAWN_FRAMES) {
-            effect->StartFrame = EFFECT_DONE;
+        if (effect->frame == RIBBON_START + RIBBON_SPAWN_FRAMES) {
+            effect->startFrame = EFFECT_DONE;
         }
-        effect->AnimationFrame++;
+        effect->frame++;
     }
 }
 
 void MAGIC_Iyashi(s32 targetMask, s32 caster) {
     s32 i;
 
-    BattleSetLoadTimToVram(iyashi_texture, 0, 0, 0);
-    BattleEffectRegister(IyashiAnimationUpdate);
-    iyashi_target_mask = targetMask;
-    iyashi_caster = caster;
-    iyashi_caster_model = &g_BattleModels[caster];
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    BattleEffectRegister(MagicUpdateHeal);
+    g_MagicTargets = targetMask;
+    g_MagicCaster = caster;
+    g_MagicCasterModel = &g_BattleModels[caster];
     // rootMatrix, rootRot and rootTrans have the layout of a BattleModelSub (cc1 needs the cast for codegen)
-    iyashi_caster_pos = &((BattleModelSub*)&g_BattleModels[caster].rootMatrix)->trans;
+    g_MagicCasterPos = &((BattleModelSub*)&g_BattleModels[caster].rootMatrix)->trans;
     for (i = 0; i < RIBBON_COUNT; i++) {
-        iyashi_ribbons[i].used = 0;
+        g_MagicRibbons[i].used = 0;
     }
 }

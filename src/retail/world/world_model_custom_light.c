@@ -3,7 +3,7 @@
 #define KAWAI_PART KAWAI_PART_LIGHT
 #define KawaiSetCustomLightToModelPkts WmUpdateModelLighting
 #define KawaiSetVertexColorFromLighting WmUpdatePartLighting
-#define normal_table g_WorldKawaiNormals
+#define g_KawaiNormals g_WorldKawaiNormals
 #define g_FieldCurrentRenderData g_WorldKawaiOt
 #define g_FieldPrimitiveBufferIndex g_WorldKawaiBufferIndex
 #include "../../PREVIEWS/overlays/field/field_kawai_char_model.c"

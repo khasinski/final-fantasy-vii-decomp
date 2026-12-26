@@ -13,7 +13,7 @@ typedef struct {
     u8 pad_2[4];
 } KernelTextMaps;
 
-static const KernelTextMaps kernel_maps = {
+static const KernelTextMaps s_KernelMaps = {
     // dataOffsets: first AttackData of each kind
     {MAGIC_START, SUMMON_START, ENEMY_SKILL_START},
     // itemOffsets: first item id of each kind, items, weapons, armor, accessories and materia
@@ -94,7 +94,7 @@ s32 SysKernGetConditionSubmenu(s32 type, s32 id) {
     case STRING_MAGIC:
     case STRING_SUMMON:
     case STRING_ENEMY_SKILL:
-        submenu = g_AttackTable[kernel_maps.dataOffsets[type] + id].conditionSubmenu;
+        submenu = g_AttackTable[s_KernelMaps.dataOffsets[type] + id].conditionSubmenu;
         break;
     case STRING_ITEM:
         if (id < NUM_ITEMS) {
@@ -301,10 +301,10 @@ const char* SysKernGetString(s32 type, s32 index, s32 blockOffset) {
     result = (u8*)&g_KernelEmptyText;
 
     if (type == STRING_ITEM) {
-        for (i = 0; i < sizeof(kernel_maps.itemToType); i++) {
-            if (index < kernel_maps.itemOffsets[i + 1]) {
-                type = kernel_maps.itemToType[i];
-                index -= kernel_maps.itemOffsets[i];
+        for (i = 0; i < sizeof(s_KernelMaps.itemToType); i++) {
+            if (index < s_KernelMaps.itemOffsets[i + 1]) {
+                type = s_KernelMaps.itemToType[i];
+                index -= s_KernelMaps.itemOffsets[i];
                 break;
             }
         }
@@ -315,12 +315,12 @@ const char* SysKernGetString(s32 type, s32 index, s32 blockOffset) {
     }
 
     if (index != 0xFF) {
-        if (type < 4U && index + kernel_maps.magicTypeOffsets[type] < 0xE0) {
-            index += kernel_maps.magicTypeOffsets[type];
+        if (type < 4U && index + s_KernelMaps.magicTypeOffsets[type] < 0xE0) {
+            index += s_KernelMaps.magicTypeOffsets[type];
         }
 
-        if (kernel_maps.typeToSection[type] != KERNEL_TEXT_INVALID) {
-            result = SysGetKernTextPtr(kernel_maps.typeToSection[type] + blockOffset, index, 0);
+        if (s_KernelMaps.typeToSection[type] != KERNEL_TEXT_INVALID) {
+            result = SysGetKernTextPtr(s_KernelMaps.typeToSection[type] + blockOffset, index, 0);
             if (blockOffset == 0) {
                 result = SysDecompKernStringWithF9(result, result);
             }

@@ -11,40 +11,40 @@
 #define FIRE_PAGE_SIZE 0x4000
 
 typedef struct {
-    s16 StartFrame;
-    s16 AnimationFrame;
-    s16 TargetIndex;
-    s16 BoneIndex;
-    SVECTOR Pos;
+    s16 startFrame;
+    s16 frame;
+    s16 target;
+    s16 boneIndex;
+    SVECTOR pos;
     s16 pad0;
-    s16 DepthBias;
+    s16 depthBias;
     char pad1[0xC];
 } FireData;
 
 extern FireData g_BattleEffectSlots[];
-extern u8 fire_prim_buffer[2][FIRE_PAGE_SIZE];
-extern void* fire_buffer_ptr;
+extern u8 g_FirePrimBuffer[2][FIRE_PAGE_SIZE];
+extern void* g_FireBufferPtr;
 
 // 4bpp TIM + four 16-colour CLUTs, uploaded on setup
-u_long fire_texture[] = {
+u_long g_FireTexture[] = {
 #include "magic_fire/fire_texture.inc"
 };
-u_long fire_sprite_frames[] = {
+u_long g_FireSpriteFrames[] = {
 #include "magic_fire/fire_sprite_frames.inc"
 };
-SpriteRenderDesc fire_sprite_desc = {fire_sprite_frames, {128, 128, 128, 44}, 0, 0};
+SpriteRenderDesc g_FireSpriteDesc = {g_FireSpriteFrames, {128, 128, 128, 44}, 0, 0};
 
 static void FireRenderSprite(void) {
     FireData* effect;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    BattleSetBillboardMatrix(&effect->Pos, 0x1000, effect->DepthBias);
-    fire_sprite_desc.frameIndex = effect->AnimationFrame;
-    fire_buffer_ptr = BattleSpriteAnimAdd(&fire_sprite_desc, g_cDb->ot, 12, fire_buffer_ptr);
+    BattleSetBillboardMatrix(&effect->pos, 0x1000, effect->depthBias);
+    g_FireSpriteDesc.frameIndex = effect->frame;
+    g_FireBufferPtr = BattleSpriteAnimAdd(&g_FireSpriteDesc, g_cDb->ot, 12, g_FireBufferPtr);
     if (g_BattlePaused == 0) {
-        effect->AnimationFrame++;
-        if (effect->AnimationFrame >= 14) {
-            effect->StartFrame = EFFECT_DONE;
+        effect->frame++;
+        if (effect->frame >= 14) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -56,18 +56,18 @@ static void FireAnimationUpdate(void) {
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     if (g_BattlePaused == 0) {
-        if (effect->AnimationFrame == 0) {
-            BattleQueueTargetImpact(effect->TargetIndex);
+        if (effect->frame == 0) {
+            BattleQueueTargetImpact(effect->target);
         }
-        if (!(effect->AnimationFrame & 1)) {
+        if (!(effect->frame & 1)) {
             child = &g_BattleEffectSlots[BattleEffectRegister(FireRenderSprite)];
-            effect->BoneIndex = (effect->BoneIndex + (rand() & 0xF) + 1) % g_BattleModels[effect->TargetIndex].numBones;
-            BattleGetPartPosition(effect->TargetIndex, effect->BoneIndex, &child->Pos);
-            child->DepthBias = effect->DepthBias;
+            effect->boneIndex = (effect->boneIndex + (rand() & 0xF) + 1) % g_BattleModels[effect->target].numBones;
+            BattleGetPartPosition(effect->target, effect->boneIndex, &child->pos);
+            child->depthBias = effect->depthBias;
         }
-        effect->AnimationFrame++;
-        if (effect->AnimationFrame >= 5) {
-            effect->StartFrame = EFFECT_DONE;
+        effect->frame++;
+        if (effect->frame >= 5) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -76,9 +76,9 @@ static void FireAttachToTarget(s32 target, s32 callbackArg) {
     FireData* effect;
 
     effect = &g_BattleEffectSlots[BattleEffectRegister(FireAnimationUpdate)];
-    effect->TargetIndex = target;
-    effect->BoneIndex = 0;
-    effect->DepthBias = -g_BattleModels[target].collisionRadius;
+    effect->target = target;
+    effect->boneIndex = 0;
+    effect->depthBias = -g_BattleModels[target].collisionRadius;
 }
 
 static void FireDoubleBufferFlip(void) {
@@ -86,19 +86,19 @@ static void FireDoubleBufferFlip(void) {
     u8* buf;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    buf = fire_prim_buffer[1];
+    buf = g_FirePrimBuffer[1];
     if (g_dbIndex != 0) {
-        buf = fire_prim_buffer[0];
+        buf = g_FirePrimBuffer[0];
     }
-    fire_buffer_ptr = buf;
+    g_FireBufferPtr = buf;
 
     if (g_BattleEffectCount < 2) {
-        effect->StartFrame = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
 }
 
 void MAGIC_Fire(s32 targetMask, s32 callbackArg) {
-    BattleSetLoadTimToVram(fire_texture, 0, 0, 0);
+    BattleSetLoadTimToVram(g_FireTexture, 0, 0, 0);
     MagicAnimationRegister(targetMask, callbackArg, 0, FireAttachToTarget);
     BattleEffectRegister(FireDoubleBufferFlip);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_BattleCurrentTargetMask), SFX_FIRE);

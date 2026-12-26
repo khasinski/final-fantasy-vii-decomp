@@ -4,5 +4,5 @@ MabariaAnimationUpdate = 0x801B01C0; // type:func
 MabariaAttachToTarget = 0x801B0378; // type:func
 MabariaDoubleBufferFlip = 0x801B04DC; // type:func
 MabariaMainSetup = 0x801B053C; // type:func
-mabaria_prim_buffer = 0x801B0CA8; // absolute:True
-mabaria_buffer_ptr = 0x801D0CA8; // absolute:True
+g_MabariaPrimBuffer = 0x801B0CA8; // absolute:True
+g_MabariaBufferPtr = 0x801D0CA8; // absolute:True

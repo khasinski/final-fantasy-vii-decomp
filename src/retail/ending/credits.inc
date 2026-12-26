@@ -1,4 +1,4 @@
-s16 script_ending_credits[] = {
+s16 g_EndingCreditsScript[] = {
 #if defined(RETAIL_JP_INT)
 #include "credits/jp_int.inc"
 #elif defined(RETAIL_USA)

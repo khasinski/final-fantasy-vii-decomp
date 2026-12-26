@@ -1186,49 +1186,49 @@ typedef struct {
 
 typedef struct {
     s16 kawaiState; // KAWAI_IDLE, KAWAI_REQUESTED or KAWAI_FINISHED
-    u16 KawaiOp0;   // only cleared
+    u16 kawaiOp0;   // only cleared
     u8* kawaiParams;
     u8 blinkOff;
     u8 blinkTimer; // frames to the next blink
     u8 KawaiB;     // not used, like KawaiC
     u8 KawaiC;
-    s32 PosX;
-    s32 PosY;
-    s32 PosZ;
-    s32 MoveStartX;
-    s32 MoveStartY;
-    s32 MoveStartZ;
+    s32 posX;
+    s32 posY;
+    s32 posZ;
+    s32 moveStartX;
+    s32 moveStartY;
+    s32 moveStartZ;
     s8 pad24[8];
     s32 jumpSpeed; // vertical speed at the start of the jump
-    s16 MoveSteps;
-    s16 MoveStep;
+    s16 moveSteps;
+    s16 moveStep;
     u8 pad34;
-    u8 MoveDirAdd;
-    u8 MoveDir;
-    u8 DirLock;
-    u8 Dir;
-    u8 TurnSteps;
-    u8 TurnStep;
-    u8 TurnType;
-    s16 TurnStart;
-    s16 TurnEnd;
-    s16 OffsetX;
-    s16 OffsetStartX;
-    s16 OffsetEndX;
-    s16 OffsetY;
-    s16 OffsetStartY;
-    s16 OffsetEndY;
-    s16 OffsetZ;
-    s16 OffsetStartZ;
-    s16 OffsetEndZ;
-    u16 OffsetSteps;
-    u16 OffsetStep;
-    u8 OffsetType;
+    u8 moveDirAdd;
+    u8 moveDir;
+    u8 dirLock;
+    u8 dir;
+    u8 turnSteps;
+    u8 turnStep;
+    u8 turnType;
+    s16 turnStart;
+    s16 turnEnd;
+    s16 offsetX;
+    s16 offsetStartX;
+    s16 offsetEndX;
+    s16 offsetY;
+    s16 offsetStartY;
+    s16 offsetEndY;
+    s16 offsetZ;
+    s16 offsetStartZ;
+    s16 offsetEndZ;
+    u16 offsetSteps;
+    u16 offsetStep;
+    u8 offsetType;
     u8 entityId; // 0x57 - entity model is attached to
     u8 requestPushScript;
-    u8 SolidOff;
+    u8 solidOff;
     u8 requestTalkScript;
-    u8 TalkOff;
+    u8 talkOff;
     u8 visible;
     u8 scriptedMoveMode; // 0x5D - enum ScriptedMoveMode
     u8 activeAnimId;
@@ -1237,17 +1237,17 @@ typedef struct {
     s16 animCurrentFrame;
     s16 animLastFrame;
     u16 charId; // 0x66 - operand of CHAR, never read
-    s16 ActionArg; // walking: radius of the target; on a ladder: 1 = the keys are exchanged
-    s16 ActionState;
-    u16 SolidRange;
-    u16 TalkRange;
-    u16 MoveSpeed; // 256 = 1 unit per frame
-    u16 PosI; // triangle of the walkmesh, like MoveEndI
-    u16 MoveEndI;
+    s16 actionArg; // walking: radius of the target; on a ladder: 1 = the keys are exchanged
+    s16 actionState;
+    u16 solidRange;
+    u16 talkRange;
+    u16 moveSpeed; // 256 = 1 unit per frame
+    u16 posI; // triangle of the walkmesh, like MoveEndI
+    u16 moveEndI;
     u16 Pad76;
-    s32 MoveEndX;
-    s32 MoveEndY;
-    s32 MoveEndZ;
+    s32 moveEndX;
+    s32 moveEndY;
+    s32 moveEndZ;
 } FieldEntity;
 
 typedef struct {
