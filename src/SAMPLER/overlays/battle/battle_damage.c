@@ -110,23 +110,19 @@ s32 BattleCalcDamage(s32 attacker, s32 target, s32 power, s32 formula) {
         defence = (attackerUnit->magAttack >> 1) + 0xFF;
         defence -= targetUnit->magDefence;
         damage = base * defence / 0xFF * power / 16;
-        if (!(g_BattleAttackInfo.targetFlags & TARGET_TOGGLE_MULTIPLE)) {
-            goto randomize; // shares the split/randomize tail with FORMULA_MAGICAL_POWER
+        if ((g_BattleAttackInfo.targetFlags & TARGET_TOGGLE_MULTIPLE) && g_BattleAttackInfo.targetCount >= 2) {
+            damage *= 2;
+            damage /= 3;
         }
-        goto split;
-    case FORMULA_MAGICAL_POWER: {
-        s32 magic = (attackerUnit->magAttack + attackerUnit->level) * 3;
-
-        damage = (power * 11 + magic) * 2;
-    }
-        if (g_BattleAttackInfo.targetFlags & TARGET_TOGGLE_MULTIPLE) {
-        split:
-            if (g_BattleAttackInfo.targetCount >= 2) {
-                damage *= 2;
-                damage /= 3;
-            }
+        damage = BattleApplyRndModifier(damage);
+        break;
+    case FORMULA_MAGICAL_POWER:
+        base = (attackerUnit->magAttack + attackerUnit->level) * 6;
+        damage = power * 22 + base;
+        if ((g_BattleAttackInfo.targetFlags & TARGET_TOGGLE_MULTIPLE) && g_BattleAttackInfo.targetCount >= 2) {
+            damage *= 2;
+            damage /= 3;
         }
-    randomize:
         damage = BattleApplyRndModifier(damage);
         break;
     case FORMULA_FIXED:
