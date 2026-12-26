@@ -22,7 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
-from retail import cross, named_addresses
+from retail import address_map, cross, named_addresses
 from retail_data import known_addresses
 from retail_match import effect_externals, module_for
 
@@ -157,7 +157,7 @@ def main():
 def link_module(version, module):
     folder = Path("build") / version
     matched = json.loads((folder / "matched.json").read_text())
-    plan = json.loads(Path(f"configs/retail/{version}.json").read_text())
+    plan = json.loads(address_map(version).read_text())
     modules = json.loads((folder / "disc.json").read_text())["modules"]
     info = modules[module]
     image = Path(info["path"]).read_bytes()
@@ -207,7 +207,8 @@ def link_module(version, module):
             layout.append(("gap", start))
         elif run["start"] < start:
             problems.append(f"{run['source']} {run['section']} should be at {run['start']:#x}, the files before it end at {position:#x}")
-        if length != run["end"] - run["start"]:
+        # The file of the game can end before the last contents do, if only zeros are missing.
+        if length != run["end"] - run["start"] and not (run is runs[-1] and run["end"] == origin + size):
             problems.append(f"{run['source']} {run['section']} has {length} bytes, {run['end'] - run['start']} are compared")
         layout.append(("file", run["source"], run["section"]))
         position = run["start"] + length
@@ -317,6 +318,9 @@ def link_module(version, module):
         return 1
     subprocess.run([cross() + "objcopy", "-O", "binary", "-j", ".image", elf, binary], check=True)
     result = binary.read_bytes()
+    if len(result) > size and not any(result[size:]):
+        print(f"{len(result) - size} zero bytes after the end of the file")
+        result = result[:size]
     if hashlib.sha1(result).hexdigest() == info["sha1"]:
         print(f"{info['sha1']}  OK")
         return 0
