@@ -57,7 +57,7 @@ static void MabariaRenderShell(void) {
     } else {
         fade = (effect->frame - FADE_START_FRAME) * FADE_PER_FRAME;
     }
-    fade += ((4096 - fade) * g_MabariaBaseFade) >> 12;
+    fade += ((FP12_ONE - fade) * g_MabariaBaseFade) >> 12;
     RotMatrixYXZ(&effect->rot, &matrix);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;

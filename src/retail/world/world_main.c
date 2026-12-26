@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "world_private.h"
+#include "world_messages.h"
 #include <libetc.h>
 
 #define FIRST_FRAME (-15) // the scripts and the camera settle before the picture is shown
@@ -19,14 +19,7 @@
 #define DIVE_SPEED 20
 #define SKIPPED_BATTLE_FRAMES 30 // the player is drawn twice as near, then the music of before returns
 
-extern FieldScriptHeader g_WorldMessages[];
 extern u32 g_WorldScript[];
-typedef union {
-    s16 offsets[1];
-    u8 bytes[1];
-} WorldMessageTable;
-
-extern WorldMessageTable g_WorldMessageFile; // the number of the messages and their offsets
 extern DR_MODE g_WorldWaitDrawModes[2];
 extern SPRT g_WorldWaitSprites[2];
 extern s32 g_WorldWaitState;
@@ -202,10 +195,10 @@ u8* WorldGetAreaName(s16 area) {
     if (area < 0) {
         return NULL;
     }
-    if (area >= g_WorldMessageFile.offsets[0]) {
+    if (area >= g_WorldMessageFile.list.count) {
         return NULL;
     }
-    return &g_WorldMessageFile.bytes[g_WorldMessageFile.offsets[area + 1]];
+    return &g_WorldMessageFile.bytes[g_WorldMessageFile.list.offsets[area]];
 }
 
 // The sign which blinks while the blocks are read
@@ -364,7 +357,7 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* battle, s32 preloadedTextures) {
         WorldEncounterInit();
         WorldSetEncounters(1);
         WorldInitWaitSign();
-        WorldDialogInit(g_WorldMessages);
+        WorldDialogInit((FieldScriptHeader*)g_WorldMessages);
         WorldZolomInit();
         WorldInitOverlayTexturePrims();
         InitEffectPool();

@@ -2,6 +2,5 @@
 // The main loop of a battle and the queue of commands after the first Japanese release.
 #ifndef RETAIL_JP
 #define RETAIL
-#define ENEMY_NAME_SIZE 32
 #include "../../PREVIEWS/overlays/battle/battle.c"
 #endif

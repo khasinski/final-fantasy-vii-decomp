@@ -1836,8 +1836,6 @@ extern BattleManipulateAttack g_BattleManipulateAttacks[NUM_ENEMY][16];
 // battle_camera.c
 #define CAMERA_SCRATCH_PTR(field) getScratchAddr((u_long) & ((BattleCameraScratch*)0)->field / sizeof(s32))
 
-#define FP12_ONE 0x1000
-
 // Lives in the scratchpad, behind the words of SCRATCH_S32()
 typedef struct {
     u8 run;

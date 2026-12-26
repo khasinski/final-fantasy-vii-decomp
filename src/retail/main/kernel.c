@@ -7,7 +7,6 @@
 #define KERNEL_TEXT_CAPACITY 0x5E00
 #endif
 
-#define ENEMY_NAME_SIZE 32
 #include "battle/battle_private.h"
 #include "main/main_private.h"
 

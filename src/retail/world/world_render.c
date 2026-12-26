@@ -1,18 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "world_private.h"
+#include "world_animations.h"
 #include <libetc.h>
-
-typedef struct {
-    u32 offset; // of the first frame
-    u16 size;   // of one frame
-    u8 frames;
-    u8 duration; // of one frame, in vertical syncs
-} WorldTextureAnimation;
-
-typedef struct {
-    u32 count;
-    WorldTextureAnimation items[1];
-} WorldTextureAnimations;
 
 typedef struct {
     u32 size; // in bytes, with this header
@@ -27,7 +15,6 @@ extern OT_TYPE* g_KawaiOt;
 
 void WorldSetRenderBuffers(void);
 
-extern WorldTextureAnimations g_WorldTextureAnimations; // the frames follow in the same file
 extern DR_MODE g_WorldDrawModes[2];
 
 POLY_G4* WorldGetSkyboxOverlayCurrRenderBuffer(void);
@@ -80,10 +67,10 @@ void WorldRenderAll(s16 frames) {
         addPrim(&g_WorldOt[far], WorldGetSkyDrawMode());
     }
     VSync(1);
-    animation = g_WorldTextureAnimations.items;
-    for (i = 0; i < g_WorldTextureAnimations.count; i++) {
+    animation = g_WorldTextureAnimations.list.items;
+    for (i = 0; i < g_WorldTextureAnimations.list.count; i++) {
         skip = (animation->size >> 2) * (VSync(-1) / animation->duration % animation->frames);
-        base = (u32*)&g_WorldTextureAnimations + skip;
+        base = g_WorldTextureAnimations.words + skip;
         // Offsets are in bytes; adding a word index to the pointer gives another order of instructions
         image = (WorldImage*)((animation->offset >> 2) * 4 + (u32)base);
         animation++;

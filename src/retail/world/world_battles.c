@@ -6,8 +6,8 @@ OT_TYPE* g_WorldOt = NULL;
 s32 g_WorldCenterDistance = 0;
 s32 g_WorldPaletteDistance = 0;
 s32 g_WorldTiltInput = 0;
-struct WorldTriangle* g_WorldPlayerDrawnTriangle = NULL; // only written
-struct WorldTriangle* g_WorldTrackLastTriangle = NULL;
+WorldTriangle* g_WorldPlayerDrawnTriangle = NULL; // only written
+WorldTriangle* g_WorldTrackLastTriangle = NULL;
 u32 g_WorldPalettes[PALETTE_WORDS] = {0};
 WorldYuffieBattle g_WorldYuffieBattles[] = {
     {20, 268}, {25, 270}, {30, 272}, {35, 274}, {40, 276}, {99, 278}, {99, 278}, {255, 278},

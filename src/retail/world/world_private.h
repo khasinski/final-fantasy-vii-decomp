@@ -21,8 +21,10 @@
 
 #define NUM_STORED_TRIANGLES 6
 
+typedef struct WorldTriangle WorldTriangle; // in world_chunk.h
+
 typedef struct {
-    struct WorldTriangle* tri;
+    WorldTriangle* tri;
     s16 x; // of the chunk
     s16 z;
 } WorldStoredTriangle; // size: 0x8

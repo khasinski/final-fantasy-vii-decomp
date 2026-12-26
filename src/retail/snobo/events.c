@@ -15,9 +15,7 @@ typedef union {
     u8 seen[SNOW_EVENT_WORDS * 4];
 } SnowEventFlags;
 
-typedef void (*SnowEventHandler)(s32 section, s32 first);
 extern SnowEventFlags g_SnowEventFlags;
-extern SnowEventHandler g_SnowHandlers[];
 
 void SnowResetEvents(void) {
     u32* word = g_SnowEventFlags.words;

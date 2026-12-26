@@ -4,7 +4,7 @@
 
 // The battle menu keeps these from one battle to the next.
 s32 g_BattleCursorMemory = 1;
-s16 g_BattleTargetCountReturnWidget = -1;
+u16 g_BattleTargetCountReturnWidget = 0xFFFF;
 s16 g_BattleTargetCountReturnList = -1;
 s16 g_BattleTargetReturnWidget = -1;
 s16 g_BattleTargetReturnList = -1;

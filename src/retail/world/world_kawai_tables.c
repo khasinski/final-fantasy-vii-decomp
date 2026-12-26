@@ -10,4 +10,4 @@ void* g_WorldKawaiHandlers = NULL;
 
 #define KAWAI_TABLES g_WorldKawaiTables
 #include "../kawai_tables.inc"
-void* g_KawaiClippedVertices = KAWAI_CLIPPED_VERTICES;
+KawaiClippedVertex* g_KawaiClippedVertices = KAWAI_CLIPPED_VERTICES;

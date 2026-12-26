@@ -319,9 +319,8 @@ SECTION(561); SECTION(563); SECTION(574); SECTION(575); SECTION(576); SECTION(57
 SECTION(580); SECTION(581); SECTION(582); SECTION(589); SECTION(603); SECTION(607); SECTION(611); SECTION(616);
 SECTION(620); SECTION(627); SECTION(631); SECTION(634); SECTION(635);
 
-// Called while a section is drawn, with a flag for the first time.
 #define ON(n) [n] = SnowSection##n
-void (*g_SnowHandlers[636])(s32 section, s32 enter) = {
+SnowEventHandler g_SnowHandlers[636] = {
     ON(3), ON(12), ON(18), ON(22), ON(29), ON(35), ON(40), ON(48), ON(53), ON(56), ON(59), ON(66), ON(70), ON(76),
     ON(82), ON(90), ON(99), ON(106), ON(108), ON(112), ON(113), ON(119), ON(125), ON(137), ON(140), ON(142), ON(143),
     [144] = SnowSection142, [145] = SnowSection143, [146] = SnowSection142, [147] = SnowSection143, ON(148), ON(149),

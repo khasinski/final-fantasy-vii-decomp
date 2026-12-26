@@ -8,6 +8,7 @@
 #include "sfx.h"
 #include "bgm.h"
 #include "akao.h"
+#include "release.h"
 
 #ifndef FF7_STR
 #define _S(x) x       // tools/str.c puts the bytes of the game's text in its place
@@ -201,9 +202,6 @@ typedef enum {
     LABEL_NEW_MATERIA,
 } Labels;
 
-#ifndef MENU_LABEL_SIZE
-#define MENU_LABEL_SIZE 18
-#endif
 extern u8 g_MenuLabels[][MENU_LABEL_SIZE]; // by Labels
 
 typedef enum {
@@ -1696,9 +1694,6 @@ extern u_long g_PartyPortraitClut[];
 extern MovieFrameHeader* g_MovieFrameHeader;
 extern volatile s16 g_RenderBufferIndex; // buffer index, also updated by the VSync callback
 extern u8 g_FieldMapVars[256];           // map-local memory bank for field scripts
-#ifndef MENU_POLY_BUFFER_SIZE
-#define MENU_POLY_BUFFER_SIZE 0x3000
-#endif
 extern s8 g_MenuPolyBuffers[2][MENU_POLY_BUFFER_SIZE];
 extern OT_TYPE g_FadeOT[2];
 extern u8* g_FieldText;

@@ -2,7 +2,7 @@
 // The only window of the world map.
 #include "world_private.h"
 #include <main/sysmenu.h>
-#include "field/field_private.h"
+#include "world_field.h"
 
 extern s16 g_WorldQuestionFirst; // lines which can be chosen
 extern s16 g_WorldQuestionLast;

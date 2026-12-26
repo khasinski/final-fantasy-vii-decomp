@@ -9,7 +9,7 @@
 // Takes the rider, a flag for the first frame and the work area. Few states need all of them.
 typedef void (*SnowRiderState)();
 
-extern MATRIX g_SnowModelMatrix;
+extern s16 g_SnowModelMatrix[3][3];
 extern u8 g_SnowShadowVisible;
 #ifdef SNOW_VARIABLE_POSE
 extern SnowScriptData g_SnowRiderScripts[];
@@ -148,7 +148,7 @@ void SnowDrawRider(SVECTOR* position, SnowWork* work, s32 update, s32 shadow) {
     RotMatrixYXZ(&g_SnowRider.tilt, &work->matrix);
     SnowYawMatrix(g_SnowRider.heading, &work->matrix2);
     MulMatrix0(&work->matrix, &work->matrix2, &work->matrix);
-    MulMatrix0(&work->matrix, &g_SnowModelMatrix, &g_SnowRider.matrix);
+    MulMatrix0(&work->matrix, (MATRIX*)g_SnowModelMatrix, &g_SnowRider.matrix);
     g_SnowRider.matrix.t[0] = position->vx;
     g_SnowRider.matrix.t[1] = position->vy;
     g_SnowRider.matrix.t[2] = position->vz;

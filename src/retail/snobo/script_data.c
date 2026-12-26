@@ -16,7 +16,7 @@ SnowCurve g_SnowCurves[SNOW_CURVE_COUNT] = {
     [SNOW_CURVE_EASE_OUT] = SnowEaseOut,
 };
 
-// A quarter turn. The code takes it for a MATRIX and uses only the rotation.
+// A quarter turn. The rotation of a MATRIX, without the translation.
 s16 g_SnowModelMatrix[3][3] = {{0, 0, 4096}, {0, 4096, 0}, {-4096, 0, 0}};
 
 #ifdef SNOW_VARIABLE_POSE // the releases with three riders have it here

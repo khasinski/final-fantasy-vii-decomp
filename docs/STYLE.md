@@ -14,8 +14,9 @@ original bytes, keep it minimal, document why in a comment, and let `tools/scrip
 - **Header guards:** standard `#ifndef <GUARD>` / `#define <GUARD>` / `#endif` (never `#pragma once`). Data/template
   fragments in `src/retail/magic/*.h` that are meant to be included inside a single `.c` file may omit guards.
 - **Module headers:** shared types and prototypes live in `include/<VERSION>/<module>/<module>_private.h` or
-  `src/retail/<module>/<module>_private.h`. In `src/retail/magic/`, per-effect code units that share globals with a
-  `*_data.c` file declare those `extern`s at the top of the `.c` file or in a small local header.
+  `src/retail/<module>/<module>_private.h`. In `src/retail/magic/`, per-effect code units declare the variables of a
+  `*_data.c` file at the top of the `.c` file. A variable that several files of an effect use is declared once, in the
+  header of the effect or in a small local one.
 
 ## Order inside a file
 
@@ -89,5 +90,7 @@ the enum `IfOps` in `field_opcodes.c` with one name a line, and the scripts in t
 Always verify byte-for-byte matching after any formatting change.
 
 `make lint` checks the names of files, functions and types, the header guards, the integer types and, with
-`check_debt.py`, the workarounds. `check_unused.py` looks for declarations that nothing uses (`--stats` counts the constants as well), and `check_docs.py` for
-names, files, links and counts in these texts that no longer agree with the sources.
+`check_debt.py`, the workarounds. `check_unused.py` looks for declarations that nothing uses (`--stats` counts the
+constants as well), and `check_docs.py` for names, files, links and counts in these texts that no longer agree with the
+sources. `check_declarations.py` compares the type and the size of every variable between the files of a module, which
+neither the compiler nor the linker does.

@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from check_data_names import is_model, shared_addresses, wrong_models
-from check_magic_declarations import declarations, differences
+from check_declarations import agree, chosen, declarations, differences
 from check_retail_names import reference_names
 from effect_progress import function_bytes
 from extract_assets import (
@@ -1488,7 +1488,7 @@ class DataNamesTest(unittest.TestCase):
             self.assertEqual(list(shared_addresses(plan)), [("magic_test", hex(self.ORIGIN), list(names))])
 
 
-class MagicDeclarationsTest(unittest.TestCase):
+class DeclarationsTest(unittest.TestCase):
     TYPES = """
         typedef long s32;
         typedef unsigned long u_long;
@@ -1526,6 +1526,42 @@ class MagicDeclarationsTest(unittest.TestCase):
         frames = "struct { s32 mark, count; struct { short x; Part quads[4]; } first; struct { short x; } last; }"
         self.assertEqual(self.compare("extern SpriteAnim g_Test;", frames + " g_Test = {0};"), [])
         self.assertEqual(self.compare("extern SpriteAnim g_Test;", "extern s32 g_Test[];"), ["type"])
+
+    def test_places_on_the_disc_are_unknown(self):
+        """Their header is empty for the check. The size of such an array agrees with every number."""
+        source = "enum { FILE = LBA_TEST + 2, NEXT }; extern s32 g_Test[LBA_TEST];"
+        self.assertEqual(self.compare(source, "s32 g_Test[] = {1, 2};"), [])
+        self.assertEqual(self.compare(source, "SVECTOR g_Test[] = {{1}};"), ["type"])
+
+    def test_old_names_of_members(self):
+        source = "Part g_Test = {pos: {1, 2}, model: 0};"
+        self.assertEqual(self.compare(source, "extern Part g_Test;"), [])
+
+    def test_unknown_parts(self):
+        """A ? agrees with what it stands for, and only there."""
+        known = "struct{short;struct{long;char[4]}*;long(int)*}"
+        self.assertTrue(agree(known, "struct{short;struct Inner?*;long(int)*}"))
+        self.assertTrue(agree("struct{short;struct Inner?*;long(int)*}", known))
+        self.assertTrue(agree(known, "struct{short;struct{long;char[?]}*;long(?)*}"))
+        self.assertTrue(agree("struct Outer?*", known + "*"))
+        self.assertTrue(agree("struct{struct Outer?*}", "struct{<0>*}"))
+        self.assertFalse(agree(known, "struct{long;struct{long;char[?]}*;long(?)*}"))
+        self.assertFalse(agree("long(?)*", "short(int)*"))
+        self.assertFalse(agree("char[?]", "char"))
+        self.assertFalse(agree("struct Outer?*", "long*"))
+
+    def test_unknown_parts_do_not_hide_the_rest(self):
+        source = "extern struct { s32 (*call)(); s32 size; } g_Test;"
+        self.assertEqual(self.compare(source, "struct { s32 (*call)(s32); short size; } g_Test;"), ["type"])
+        self.assertEqual(self.compare("extern s32 (*g_Test)();", "s32 (*g_Test)(s32 a) = 0;"), [])
+
+    def test_names_of_groups(self):
+        groups = {"battle": [1], "magic_flare": [2]}
+        self.assertEqual(chosen(groups, []), groups)
+        self.assertEqual(chosen(groups, ["flare"]), {"magic_flare": [2]})
+        self.assertEqual(chosen(groups, ["magic_flare", "battle"]), {"magic_flare": [2], "battle": [1]})
+        with self.assertRaises(SystemExit):
+            chosen(groups, ["flair"])
 
     def test_bodies_and_assembly_are_skipped(self):
         source = """

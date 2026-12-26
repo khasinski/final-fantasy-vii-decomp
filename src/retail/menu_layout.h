@@ -7,19 +7,8 @@
 #define RETAIL_PAL_ES // the second Spanish release has the same menus
 #endif
 
-// An entry of g_MenuLabels
-#if defined(RETAIL_PAL_DE)
-#define MENU_LABEL_SIZE 18
-#elif defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES)
-#define MENU_LABEL_SIZE 20
-#else
-#define MENU_LABEL_SIZE 12
-#endif
-
-// The localized menus draw into a larger double buffer than the Japanese ones.
 #if !defined(RETAIL_JP) && !defined(RETAIL_JP_INT)
 #define MENU_LOCALIZED
-#define MENU_POLY_BUFFER_SIZE 0x3400
 #ifdef RETAIL_PAL_DE
 #define ELEMENT_NAME_SIZE 12
 #else

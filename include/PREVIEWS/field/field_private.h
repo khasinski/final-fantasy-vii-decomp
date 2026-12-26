@@ -230,7 +230,7 @@ typedef struct {
 // The offsets are those with the arrows, which the demo and the first release do not have.
 typedef struct {
     OT_TYPE ot[4096]; // 0x00000: Main scene ordering table
-#ifdef RETAIL
+#ifdef RETAIL_AFTER_JP
     SPRT_16 arrows[24]; // Arrows over the exits of the map
     DR_MODE arrowsDm;   // Arrow sprite draw mode
 #endif

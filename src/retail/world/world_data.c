@@ -1,9 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "world_private.h"
+#include "world_animations.h"
 #include <libetc.h>
 
 #define FIRST_FILE_WITHOUT_PRELOAD 11 // under water and the snow
-#define ANIMATION_WORDS 0x3800
 #ifdef RETAIL_JP
 #define SCRIPT_WORDS 0x1E00
 #else
@@ -20,9 +19,8 @@
 void SysCdromInit(void);
 
 extern u32 g_WorldPalettes[PALETTE_WORDS];
-extern u32 g_WorldTextureAnimations[ANIMATION_WORDS];
 extern u32 g_WorldScript[SCRIPT_WORDS];
-extern struct WorldTriangle* g_WorldTrackLastTriangle;
+extern WorldTriangle* g_WorldTrackLastTriangle;
 extern s32 g_WorldBufferIndex;
 extern u8 g_KawaiBufferIndex[1]; // the same for the functions which draw models
 extern POLY_GT3* g_WorldTriangles;
@@ -174,10 +172,10 @@ void WorldLoadTxzDataAndInit(s32 fileIndex) {
     }
     source = SECTION(file, file->animations);
     for (i = 0; i < ANIMATION_WORDS; i++) {
-        g_WorldTextureAnimations[i] = *source++;
+        g_WorldTextureAnimations.words[i] = *source++;
     }
     if (g_WorldMapId >= WORLD_MAP_UNDERWATER) {
-        g_WorldTextureAnimations[0] = 0; // their number
+        g_WorldTextureAnimations.list.count = 0;
     }
     source = SECTION(file, file->scripts);
     for (i = 0; i < SCRIPT_WORDS; i++) {

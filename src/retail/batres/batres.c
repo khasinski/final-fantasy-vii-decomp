@@ -3,6 +3,5 @@
 // The results of a battle. The first Japanese release has the code of the demo.
 #ifndef RETAIL_JP
 #define RETAIL
-#define ENEMY_NAME_SIZE 32
 #endif
 #include "../../PREVIEWS/overlays/batres/batres.c"

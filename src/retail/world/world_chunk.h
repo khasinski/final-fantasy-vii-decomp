@@ -4,13 +4,13 @@
 
 #include "world_private.h"
 
-typedef struct WorldTriangle {
+struct WorldTriangle {
     u8 vertices[3];
     u8 ground; // terrain in the low 5 bits, script above
     u8 uvs[6];
     u8 texture;
-    u8 flags;    // bit 0 belongs to the texture, then 5 bits of the region, TRIANGLE_ON_TRACK, tracks of chocobos
-} WorldTriangle; // size: 0xC
+    u8 flags; // bit 0 belongs to the texture, then 5 bits of the region, TRIANGLE_ON_TRACK, tracks of chocobos
+}; // size: 0xC
 
 #define TRIANGLE_ON_TRACK 0x40 // of WorldTriangle.flags
 

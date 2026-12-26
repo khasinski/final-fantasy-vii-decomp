@@ -265,6 +265,8 @@ extern s16 g_SnowPaused;
 extern s16 g_SnowCrashCount;
 // Where a prop was hit, 0 for none. Balloons near there fly off, and a walker who hops there turns to look.
 extern s16 g_SnowHitSection;
+typedef void (*SnowEventHandler)(s32 section, s32 first);
+extern SnowEventHandler g_SnowHandlers[]; // by section, called while it is drawn
 extern s16 g_SnowTrackYaw;
 extern SnowPoint g_SnowSectionOrigins[]; // of the segments of all courses
 // What is drawn is relative to this point: the origin of the current segment, or the camera at the goal of the first

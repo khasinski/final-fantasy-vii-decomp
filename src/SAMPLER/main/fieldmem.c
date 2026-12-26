@@ -2,13 +2,14 @@
 
 #include "common.h"
 
-extern u8 g_FieldMemoryBank1[2 * 256]; // the second bank follows the first
+extern u8 g_FieldMemoryBank1[256];
+extern u8 g_FieldMemoryBank2[256]; // follows the first bank
 
 void ClearFieldMemory(void) {
     u8* p;
     s32 i;
 
-    i = LEN(g_FieldMemoryBank1) - 1;
+    i = LEN(g_FieldMemoryBank1) + LEN(g_FieldMemoryBank2) - 1;
     p = &g_FieldMemoryBank1[i];
     for (; i >= 0; i--) {
         *p-- = 0;

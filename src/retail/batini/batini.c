@@ -3,6 +3,5 @@
 // The start of a battle. The first Japanese release has the code of the demo and a check of the inventory.
 #ifndef RETAIL_JP
 #define RETAIL
-#define ENEMY_NAME_SIZE 32
 #endif
 #include "../../PREVIEWS/overlays/batini/batini.c"

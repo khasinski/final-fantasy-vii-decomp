@@ -345,9 +345,8 @@ SECTION(561);
 #define SNOW_HANDLER_COUNT 562
 #endif
 
-// Called while a section is drawn, with a flag for the first time.
 #define ON(n) [n] = SnowSection##n
-void (*g_SnowHandlers[SNOW_HANDLER_COUNT])(s32 section, s32 enter) = {
+SnowEventHandler g_SnowHandlers[SNOW_HANDLER_COUNT] = {
     ON(8), ON(15), ON(16), ON(20), ON(26), ON(31), ON(32), ON(40), ON(48), ON(50), ON(56), ON(58), ON(61), ON(62),
     ON(63), ON(66), ON(73), ON(74), ON(75), ON(76), ON(79), ON(85), ON(91), ON(115), ON(132), ON(133), ON(138),
     ON(146), ON(148), ON(156), ON(161), ON(163), ON(173), ON(174), ON(175), ON(177), ON(178), [179] = SnowSection175,
