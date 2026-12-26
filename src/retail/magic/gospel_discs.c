@@ -12,7 +12,6 @@ extern s32 g_MagicDiscRest;
 // A disc on the screen, bright in the middle.
 void MagicDrawDisc(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;
-    VECTOR unused; // the original reserves this space
     POLY_G3* prim;
     s32 frame;
     s32 amount;
@@ -22,16 +21,18 @@ void MagicDrawDisc(void) {
 
     frame = effect->frame;
     if (frame < DISC_FRAMES) {
-        amount = frame * 0x1000 / DISC_FRAMES;
+        s32 time = frame * 0x1000;
+
+        amount = time / DISC_FRAMES;
         radius = effect->size * amount >> 12;
-    } else {
-        frame -= DISC_FRAMES;
-        if (frame >= DISC_FRAMES) {
-            effect->startFrame = EFFECT_DONE;
-            return;
-        }
-        amount = frame * 0x1000 >> 1;
+    } else if ((frame -= DISC_FRAMES) < DISC_FRAMES) {
+        s32 time = frame * 0x1000;
+
+        amount = time / DISC_FRAMES;
         radius = effect->size * (FP12_ONE - amount) >> 12;
+    } else {
+        effect->startFrame = EFFECT_DONE;
+        return;
     }
     prim = g_MagicPrimBuffer;
     for (i = 0; i < DISC_SIDES; i++) {
