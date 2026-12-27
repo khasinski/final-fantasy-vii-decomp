@@ -3,11 +3,10 @@
 #include <libapi.h>
 #include "menu/savemenu.h"
 #include <libetc.h>
+#include "savemenu_private.h"
 
 // Not in the header: savemenu.c lays out its .bss in the order of the first declarations.
 extern SaveHeader g_SaveHeaders[NUM_SAVE_FILES_PER_CARD]; // of the card last read
-
-#define SCROLL_FRAMES 8
 
 // g_SaveSlotLabels
 typedef enum {
@@ -154,7 +153,7 @@ void SaveHandleScrollCursor(MenuTable* menu) {
                     menu->row = 0;
                     if (menu->rowOffset > 0) {
                         menu->rowOffset--;
-                        menu->scrollAnimY = -(SCROLL_FRAMES - 1);
+                        menu->scrollAnimY = -(SAVE_SCROLL_FRAMES - 1);
                         menu->scrolling = SCROLL_UP;
                         PlaySfx(SFX_MENU_CURSOR_MOVE);
                     }
@@ -222,7 +221,7 @@ void SaveHandleScrollCursor(MenuTable* menu) {
                         menu->row = 0;
                         if (menu->rowOffset > 0) {
                             menu->rowOffset--;
-                            menu->scrollAnimY = -(SCROLL_FRAMES - 1);
+                            menu->scrollAnimY = -(SAVE_SCROLL_FRAMES - 1);
                             menu->scrolling = SCROLL_UP;
                         }
                     }
@@ -299,7 +298,7 @@ void SaveHandleScrollCursor(MenuTable* menu) {
             break;
         case SCROLL_DOWN:
             menu->scrollAnimY--;
-            if (menu->scrollAnimY == -SCROLL_FRAMES) {
+            if (menu->scrollAnimY == -SAVE_SCROLL_FRAMES) {
                 menu->scrolling = SCROLL_NONE;
                 menu->scrollAnimY = 0;
                 menu->rowOffset++;
@@ -311,28 +310,28 @@ void SaveHandleScrollCursor(MenuTable* menu) {
 
 // Testing an event clears it, so that the waits below see only new ones.
 static inline void ClearCardEvents(s32* events) {
-    TestEvent(events[0]);
-    TestEvent(events[1]);
-    TestEvent(events[2]);
-    TestEvent(events[3]);
+    TestEvent(events[CARD_EVENT_SUCCESS]);
+    TestEvent(events[CARD_EVENT_ERROR]);
+    TestEvent(events[CARD_EVENT_TIMEOUT]);
+    TestEvent(events[CARD_EVENT_NEW_CARD]);
 }
 
-static void ClearSwCardEvents(void) { ClearCardEvents(&g_MemcardEvents[0]); }
+static void ClearSwCardEvents(void) { ClearCardEvents(&g_MemcardEvents[CARD_SW_BASE]); }
 
-static void ClearHwCardEvents(void) { ClearCardEvents(&g_MemcardEvents[4]); }
+static void ClearHwCardEvents(void) { ClearCardEvents(&g_MemcardEvents[CARD_HW_BASE]); }
 
 static s32 SaveWaitSwCardStatus(void) {
     while (1) {
-        if (TestEvent(g_MemcardEvents[0]) == 1) {
+        if (TestEvent(g_MemcardEvents[CARD_SW_BASE + CARD_EVENT_SUCCESS]) == 1) {
             return CARD_EVENT_SUCCESS;
         }
-        if (TestEvent(g_MemcardEvents[1]) == 1) {
+        if (TestEvent(g_MemcardEvents[CARD_SW_BASE + CARD_EVENT_ERROR]) == 1) {
             return CARD_EVENT_ERROR;
         }
-        if (TestEvent(g_MemcardEvents[2]) == 1) {
+        if (TestEvent(g_MemcardEvents[CARD_SW_BASE + CARD_EVENT_TIMEOUT]) == 1) {
             return CARD_EVENT_TIMEOUT;
         }
-        if (TestEvent(g_MemcardEvents[3]) == 1) {
+        if (TestEvent(g_MemcardEvents[CARD_SW_BASE + CARD_EVENT_NEW_CARD]) == 1) {
             return CARD_EVENT_NEW_CARD;
         }
     }
@@ -340,16 +339,16 @@ static s32 SaveWaitSwCardStatus(void) {
 
 static s32 SaveWaitHwCardStatus(void) {
     while (1) {
-        if (TestEvent(g_MemcardEvents[4]) == 1) {
+        if (TestEvent(g_MemcardEvents[CARD_HW_BASE + CARD_EVENT_SUCCESS]) == 1) {
             return CARD_EVENT_SUCCESS;
         }
-        if (TestEvent(g_MemcardEvents[5]) == 1) {
+        if (TestEvent(g_MemcardEvents[CARD_HW_BASE + CARD_EVENT_ERROR]) == 1) {
             return CARD_EVENT_ERROR;
         }
-        if (TestEvent(g_MemcardEvents[6]) == 1) {
+        if (TestEvent(g_MemcardEvents[CARD_HW_BASE + CARD_EVENT_TIMEOUT]) == 1) {
             return CARD_EVENT_TIMEOUT;
         }
-        if (TestEvent(g_MemcardEvents[7]) == 1) {
+        if (TestEvent(g_MemcardEvents[CARD_HW_BASE + CARD_EVENT_NEW_CARD]) == 1) {
             return CARD_EVENT_NEW_CARD;
         }
     }
@@ -357,10 +356,11 @@ static s32 SaveWaitHwCardStatus(void) {
 
 // Nothing uses the result, but a void function compiles to different code.
 static s32 SaveFetchCardStatus(s32 cardSlot) {
-    s32 chan;
+    s32 channel;
 
-    chan = (cardSlot != 0) * CARD_PORT_STRIDE;
-    _card_info(chan);
+    channel = (cardSlot != 0) * CARD_PORT_STRIDE;
+    // A card already marked present needs no directory reload. A changed card goes through _card_clear first.
+    _card_info(channel);
     switch (SaveWaitSwCardStatus()) {
     case CARD_EVENT_ERROR:
         g_MemCardSlotStatus[cardSlot][CARD_STATUS_ERROR] = 1;
@@ -378,7 +378,7 @@ static s32 SaveFetchCardStatus(s32 cardSlot) {
         return;
     case CARD_EVENT_NEW_CARD:
         ClearHwCardEvents();
-        _card_clear(chan);
+        _card_clear(channel);
         SaveWaitHwCardStatus();
         break;
     default:
@@ -387,7 +387,7 @@ static s32 SaveFetchCardStatus(s32 cardSlot) {
     }
 
     ClearSwCardEvents();
-    _card_load(chan);
+    _card_load(channel);
     switch (SaveWaitSwCardStatus()) {
     case CARD_EVENT_SUCCESS:
         g_MemCardSlotStatus[cardSlot][CARD_STATUS_UNFORMATTED] = 0;
@@ -407,8 +407,10 @@ static s32 SaveFetchCardStatus(s32 cardSlot) {
     }
 }
 
+#define CARD_POLL_FRAMES 64
+
 void SaveFetchAllCardStatus(s32 frame) {
-    if (!(frame & 0x3F)) {
+    if (!(frame & (CARD_POLL_FRAMES - 1))) {
         SaveFetchCardStatus(CARD_SLOT_1);
         SaveFetchCardStatus(CARD_SLOT_2);
     }
@@ -497,7 +499,7 @@ void SaveDrawSlot(s32 x, s32 y, s32 file) {
 #endif
     MENU_SetWindowColors(save->menu_color);
 
-    for (j = 0; j < 3; j++) {
+    for (j = 0; j < LEN(g_TitleSlotWindowRects); j++) {
         SysMenuCopyWindowRect(&slotRect, &g_TitleSlotWindowRects[j]);
         SysMenuMoveWindowRect(&slotRect, 0, y);
         SysMenuDrawWindow(&slotRect);
@@ -525,20 +527,22 @@ static void TitleInit(void) {
 #define DrawTitleOption SysMenuDraw8widthFont
 #endif
 
+// The first switch draws the current screen. The second runs input and card I/O only after
+// the fade and any message window have finished. The file list and its scan both use the same card.
 static s32 TitleUpdate(s32 frame) {
     MenuRect windowRect;
     RECT clipRect;
-    s32 slotIndex;
+    s32 cardSlot;
     s32 formatStatus;
     s32 saveId;
-    s32 rowIdx;
+    s32 row;
     s32 blue;
     s32 loadingWidth;
-    s32 status;
+    s32 status; // previous scroll offset in the file list, then a card read result
     s32 red;
     s32 green;
     s32 promptWidth;
-    s32 visibleSlotCount;
+    s32 rowsToDraw;
 #ifdef TITLE_FIT_SLOTS
     s32 dimension; // window width or cursor y
 #endif
@@ -587,29 +591,29 @@ static s32 TitleUpdate(s32 frame) {
             SysMenuSavePoly();
             SysMenuSetPoly(g_BusterTim + g_TitleBufferIndex * SAVE_POLY_BUFFER_SIZE);
 #ifdef TITLE_FIT_SLOTS
-            dimension = (g_TitleMenuTables[TITLE_TABLE_FILES].row * 64) + 56;
+            dimension = (g_TitleMenuTables[TITLE_TABLE_FILES].row * SAVE_ROW_HEIGHT) + SAVE_CURSOR_Y;
             SysMenuDrawCursor(8, dimension);
 #else
-            SysMenuDrawCursor(8, (g_TitleMenuTables[TITLE_TABLE_FILES].row * 64) + 56);
+            SysMenuDrawCursor(8, (g_TitleMenuTables[TITLE_TABLE_FILES].row * SAVE_ROW_HEIGHT) + SAVE_CURSOR_Y);
 #endif
-            visibleSlotCount = !g_TitleMenuTables[TITLE_TABLE_FILES].scrolling ? 3 : 4;
-            for (rowIdx = 0; rowIdx < visibleSlotCount; rowIdx++) {
-                if (SaveFilePresent(rowIdx + g_TitleMenuTables[TITLE_TABLE_FILES].rowOffset)) {
+            rowsToDraw = !g_TitleMenuTables[TITLE_TABLE_FILES].scrolling ? SAVE_VISIBLE_ROWS : SAVE_VISIBLE_ROWS + 1;
+            for (row = 0; row < rowsToDraw; row++) {
+                if (SaveFilePresent(row + g_TitleMenuTables[TITLE_TABLE_FILES].rowOffset)) {
                     SysMenuStoreWindowColor();
-                    SaveDrawSlot(0, rowIdx * 64 + 29 + g_TitleMenuTables[TITLE_TABLE_FILES].scrollAnimY * 8,
-                                 rowIdx + g_TitleMenuTables[TITLE_TABLE_FILES].rowOffset);
+                    SaveDrawSlot(0, SAVE_ROW_Y(g_TitleMenuTables[TITLE_TABLE_FILES], row, SAVE_LIST_TOP),
+                                 row + g_TitleMenuTables[TITLE_TABLE_FILES].rowOffset);
                     SysMenuRestoreWindowColor();
                 } else {
-                    SysMenuDrawString(50, rowIdx * 64 + 55 + g_TitleMenuTables[TITLE_TABLE_FILES].scrollAnimY * 8,
+                    SysMenuDrawString(50, SAVE_ROW_Y(g_TitleMenuTables[TITLE_TABLE_FILES], row, SAVE_EMPTY_LABEL_Y),
                                       g_SaveLabels[SAVE_STR_EMPTY], TEXT_YELLOW);
                     SysMenuCopyWindowRect(&windowRect, &g_TitleSlotWindowRects[2]);
                     SysMenuMoveWindowRect(&windowRect, 0,
-                                          rowIdx * 64 + 29 + g_TitleMenuTables[TITLE_TABLE_FILES].scrollAnimY * 8);
+                                          SAVE_ROW_Y(g_TitleMenuTables[TITLE_TABLE_FILES], row, SAVE_LIST_TOP));
                     SysMenuDrawWindow(&windowRect);
                 }
             }
             SysMenuDebugMark(0x80);
-            setRECT(&clipRect, 0, 29, 364, 195);
+            setRECT(&clipRect, 0, SAVE_LIST_TOP, 364, 195);
             SysMenuSetDrawenv(&g_TitleDrawEnv[g_TitleBufferIndex], &clipRect);
             SysMenuDrawString(10, 11, g_SaveLabels[SAVE_STR_SELECT_FILE], TEXT_WHITE);
 #ifdef MENU_LOCALIZED
@@ -731,14 +735,14 @@ static s32 TitleUpdate(s32 frame) {
         switch (g_MenuStartMode) {
         case START_MENU_MODE_SELECT_SLOT:
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
-                slotIndex = g_TitleMenuTables[TITLE_TABLE_SLOTS].row;
-                if (slotIndex >= NUM_CARD_SLOTS) {
+                cardSlot = g_TitleMenuTables[TITLE_TABLE_SLOTS].row;
+                if (cardSlot >= NUM_CARD_SLOTS) {
                     break;
                 }
-                if (slotIndex < 0) {
+                if (cardSlot < 0) {
                     break;
                 }
-                if (g_MemCardSlotStatus[slotIndex][CARD_STATUS_INSERTED]) {
+                if (g_MemCardSlotStatus[cardSlot][CARD_STATUS_INSERTED]) {
                     PlaySfx(SFX_MENU_CURSOR_MOVE);
                     if (g_MemCardSlotStatus[g_TitleMenuTables[TITLE_TABLE_SLOTS].row][CARD_STATUS_UNFORMATTED]) {
                         g_MenuStartMode = START_MENU_MODE_FORMAT_PROMPT;
@@ -751,8 +755,9 @@ static s32 TitleUpdate(s32 frame) {
                         g_TitleScanCount = 0;
                         g_SaveFileMask = 0;
                         g_TitleScanInitial = 1;
-                        SysMenuSetCursorMovement(&g_TitleMenuTables[TITLE_TABLE_FILES], 0, 0, 1, 3, 0, 0, 1,
-                                                 NUM_SAVE_FILES_PER_CARD, 0, 0, WRAP_NONE, WRAP_NONE, SCROLL_NONE);
+                        SysMenuSetCursorMovement(&g_TitleMenuTables[TITLE_TABLE_FILES], 0, 0, 1, SAVE_VISIBLE_ROWS, 0,
+                                                 0, 1, NUM_SAVE_FILES_PER_CARD, 0, 0, WRAP_NONE, WRAP_NONE,
+                                                 SCROLL_NONE);
                     }
                 } else {
                     PlaySfx(SFX_MENU_BAD);
@@ -766,6 +771,7 @@ static s32 TitleUpdate(s32 frame) {
             }
             break;
         case START_MENU_MODE_SELECT_FILE:
+            // Ignore confirm and cancel on both the first and the last frame of a scroll.
             status = g_TitleMenuTables[TITLE_TABLE_FILES].scrollAnimY;
             SaveHandleScrollCursor(&g_TitleMenuTables[TITLE_TABLE_FILES]);
             if (!g_TitleMenuTables[TITLE_TABLE_FILES].scrollAnimY && !status) {
@@ -785,6 +791,7 @@ static s32 TitleUpdate(s32 frame) {
             }
             break;
         case START_MENU_MODE_CHECKING_FILES:
+            // Fetch the directory once, then inspect one file number per frame, even for empty entries.
             if (g_TitleTimer == 0) {
                 if (g_TitleScanInitial) {
                     g_TitleTimer = 0;
