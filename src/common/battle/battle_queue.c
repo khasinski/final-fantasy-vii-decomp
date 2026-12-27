@@ -1,4 +1,5 @@
-//! PSYQ=3.3 CC1=2.7.2 COMM=true
+//! PSYQ=3.6 CC1=2.7.2 COMM=true
+//! PREVIEWS,JP: PSYQ=3.3 CC1=2.7.2 COMM=true
 // Fills g_BattleActionQueue, what the actors do on the screen, for the action being worked out.
 #include "battle/battle_private.h"
 

@@ -45,11 +45,11 @@ def data_names(plan):
 
 
 def code_names(plan):
-    """Yield module, name and address of everything that the matched code of src/retail refers to.
+    """Yield module, name and address of everything that the matched code of src/retail and src/common refers to.
 
     The sources of the demos have names of their own for many functions.
     """
-    retail = [source for source in plan["units"] if Path(source).is_relative_to("src/retail")]
+    retail = [source for source in plan["units"] if source.startswith(("src/retail/", "src/common/"))]
     units = [(module_for(Path(source)), plan["units"][source]) for source in retail]
     for module, effect in plan.get("effects", {}).items():
         units += [(module, unit) for unit in effect.values()]

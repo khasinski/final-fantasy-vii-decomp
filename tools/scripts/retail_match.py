@@ -267,7 +267,7 @@ def demo_asset_modules(sources):
     """Modules whose sources take initializers of the demo. A source of retail may include one of the demo."""
     shared = {"battle", "itemmenu", "namemenu", "savemenu"}
     return shared & {
-        module_for(Path(src)) for src in sources if src.startswith(("src/PREVIEWS/", "src/retail/"))
+        module_for(Path(src)) for src in sources if src.startswith(("src/PREVIEWS/", "src/common/", "src/retail/"))
     }
 
 
@@ -456,7 +456,10 @@ def compile_unit(src, version, folder, info, target, plan=None, refresh=False):
     cpp = f"-Iassets/{version}"
     if src.parts[1] == "retail":
         folder = folder / "retail"
+    if src.parts[1] in ("retail", "common"):
         cpp += f" -DRETAIL_{version}"
+    if src.parts[1] == "common":
+        cpp += " -DFF7_RETAIL"
     if not src.is_file():
         raise RuntimeError(f"{src} does not exist. If the map of {version} still names it, run discover.")
     module = module_for(src)

@@ -1,5 +1,7 @@
-//! PSYQ=3.3 CC1=2.7.2 COMM=true
+//! PSYQ=3.6 CC1=2.7.2 COMM=true
+//! PREVIEWS,JP: PSYQ=3.3 CC1=2.7.2 COMM=true
 // The start of the overlay, the main loop of a battle, and the queue of the commands that the units have been given.
+#include "battle_version.h"
 #include "battle/battle_private.h"
 
 typedef struct {
@@ -56,7 +58,7 @@ s32 g_BattleCmdOpcodeOffs[38];
 u8 g_BattlePartyIDs[8];
 SavePartyMember g_BattleSquareSavedMember;
 s32 g_BattleStartMessage;
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
 s32 g_BattleMimedActionsLeft; // the turn ends after the last of them
 #endif
 
@@ -80,7 +82,7 @@ void BATTLE_Main(void) {
 
     sceneId = g_BattleParams.sceneId;
     g_EngineErrorCode = -1;
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
     g_BattleMimedActionsLeft = 0;
 #endif
     g_BattleData.flags = g_BattleParams.mode;
@@ -355,7 +357,7 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
     SysNextRndTablePos();
 
     if (entry->priority >= PRIORITY_AI) {
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
         g_BattleWork.hitReactedUnitMask = 1 << entry->unitSlot;
     }
 
@@ -456,7 +458,7 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
 
         cmdMenu = g_ActiveCharacters[unitSlot].commandMenu;
         // clang-format off
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
         // A mimed command has nothing to pay
         if (!(g_CurrentAction->actionFlags & ACTION_MIMED))
 #endif
@@ -465,7 +467,7 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
                     continue;
                 }
 
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
                 if (g_BattleWork.currentAction.priority >= PRIORITY_LIMIT) {
 #else
                 if (g_BattleWork.currentAction.priority >= PRIORITY_LIMIT &&
@@ -641,7 +643,7 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
 
     BattleCheckAllLucky7s();
 
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
     // The turn ends with the last of the mimed actions
     if (g_BattleMimedActionsLeft) {
         g_BattleMimedActionsLeft--;

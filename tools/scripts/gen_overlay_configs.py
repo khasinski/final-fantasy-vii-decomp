@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from overlay_io import load_overlay, read_manifest  # noqa: E402
+from overlay_io import load_overlay, overlay_sources, read_manifest  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -82,7 +82,7 @@ options:
   compiler: GCC
 
   asm_path: asm/{version}/overlays/{name}
-  src_path: src/{version}/overlays/{name}
+  src_path: {overlay_sources(version, name)}
   build_path: build/{version}
 
   ld_script_path: linkers/{version}/overlays/{name}.ld

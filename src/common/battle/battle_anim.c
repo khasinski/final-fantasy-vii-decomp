@@ -1,9 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 // The interpreter of the scripts that move and animate the units. Before it stand the tables that say which file and
 // which function of MAGIC belong to an action.
+#include "battle_version.h"
 #include "battle/battle_private.h"
-#if defined(RETAIL) || defined(RETAIL_JP)
-#include "../../../retail/battle/battle_files.h"
+#ifdef FF7_RETAIL
+#include "../../retail/battle/battle_files.h"
 #else
 #include "disc_files.h"
 #endif
@@ -13,7 +14,7 @@
 #define MUL_FP12(a, b) (((a) * (b)) >> 12)
 // Opcodes of the unit animation scripts; anything below them is an animation to play
 enum UnitAnimOp {
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
     ANIM_OP_HIDE_ENEMY_MARKER = 0x8E,
     ANIM_OP_SHOW_ENEMY_MARKER = 0x8F,
     ANIM_OP_SET_CLUT_COLOR = 0x90,
@@ -228,8 +229,8 @@ short g_BattleHopHeights[9][8] = {
     {-200, -200, -200, -100, 100, 200, 200, 200},
     {-1000, -2000, 2000, 1000},
 };
-#if defined(RETAIL) || defined(RETAIL_JP)
-#include "../../../retail/battle/battle_magic_files.inc"
+#ifdef FF7_RETAIL
+#include "../../retail/battle/battle_magic_files.inc"
 #else
 Yamada g_BattleMagicFiles[312] = {
     {DISC_FILE_SECTORS(MAGIC_CAREL_BIN)},
@@ -864,7 +865,7 @@ s16 g_BattleEnemyAttackFileIds[] = {
     MAGIC_FILE_KAKUSAN,
     MAGIC_FILE_CHO_KYU,
     MAGIC_FILE_LASBOSS,
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
     MAGIC_FILE_LAST_DISC,
 #else
     MAGIC_FILE_LASBOSS2,
@@ -874,7 +875,7 @@ s16 g_BattleEnemyAttackFileIds[] = {
     MAGIC_FILE_TO_SEKI,
     MAGIC_FILE_DEADSEF,
     MAGIC_FILE_CAREL,
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
     MAGIC_FILE_ANTLION,
     MAGIC_FILE_STING,
     MAGIC_FILE_STING,
@@ -1396,7 +1397,7 @@ MagicEntry g_BattleEnemyAttackEntries[] = {
     MAGIC_Kakusan,
     MAGIC_ChoKyu,
     MAGIC_Lasboss,
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
     MAGIC_LastDisc,
 #else
     MAGIC_Lasboss2,
@@ -1406,7 +1407,7 @@ MagicEntry g_BattleEnemyAttackEntries[] = {
     MAGIC_ToSeki,
     BattleStartSummonByEnemy,
     MAGIC_Carel_5,
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
     MAGIC_Antlion,
     MAGIC_Sting,
     MAGIC_Sting_2,
@@ -1844,7 +1845,7 @@ u8* data;
                 }
                 work->run = 0;
                 break;
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
             case ANIM_OP_SHOW_ENEMY_MARKER:
                 g_BattleEnemyMarkerHidden = 0;
                 break;
@@ -2338,7 +2339,7 @@ u8* data;
             case ANIM_OP_IMPACT_NO_DAMAGE:
                 g_BattleImpactNoDamage = 1;
                 SCRATCH_S32(0) = READ_U8();
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
                 if (g_BattleData.actors[g_BattleActingSlot].charId == CHAR_TIFA && SCRATCH_S32(0) == 8 &&
                     (g_BattleData.actors[g_BattleHitActor].status & STATUS_FROG)) {
                     break;
@@ -2599,7 +2600,7 @@ u8* data;
                 g_BattleDetachedSlots[i].pillarStart.pillarType = PILLAR_BURST;
                 g_BattleDetachedSlots[i].pillarStart.soundId = SFX_LIMIT_BREAK;
                 break;
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
             case ANIM_OP_SET_CLUT_COLOR:
                 work->color = READ_U8();
                 // Units 6 to 9 each have half of one of the first two cluts of unit 4.

@@ -13,8 +13,21 @@ Manifest (configs/<VERSION>/overlays.txt), one overlay per line:
 """
 from __future__ import annotations
 
+import re
 import zlib
 from pathlib import Path
+
+
+def overlay_sources(version: str, module: str) -> Path:
+    """Source directory relative to the repository, as used by splat for this demo."""
+    config = Path(__file__).resolve().parents[2] / "configs" / version / "overlays" / f"{module}.yaml"
+    if not config.exists():
+        # First split of a new overlay.
+        return Path("src") / version / "overlays" / module
+    match = re.search(r"^  src_path: (\S+)", config.read_text(), re.M)
+    if not match:
+        raise ValueError(f"No src_path in {config}")
+    return Path(match[1])
 
 
 def load_overlay(path: Path) -> bytes:

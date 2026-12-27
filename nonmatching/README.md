@@ -14,7 +14,7 @@ of `retail/submar/`. **Nothing here is built, and nothing here counts as matched
   callers (each `Battle*IsTriangleVisible.c` and `Battle*IsQuadVisible.c` is a copy of its caller:
   `BattleModelAddPrims.c`, `BattleModelAddPrimsMoved.c` or `BattleSceneModelAddPrims.c`). The C
   `BattleModelFlipR12R22R32` overwrites a0/a1, which the assembly callers still need, so use it only with the C
-  callers. `src/retail/battle/battle_draw2.s` is the same code as `src/PREVIEWS/overlays/battle/battle_draw2.s` and is
+  callers. `src/retail/battle/battle_draw2.s` is the same code as `src/common/battle/battle_draw2.s` and is
   covered by `PREVIEWS/battle/`.
 - `BattleModelFlipR11R21R31.c`, `BattleModelAddTexturePage.c`, `PREVIEWS/main/SysGetSpriteFrame.c`: give the original
   bytes, but the first and the last only with variables tied to registers (`SysGetSpriteFrame` also verified on 3000

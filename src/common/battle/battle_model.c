@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 // The palettes of the units with their tints, and the summons and other effects that bring a model of their own.
+#include "battle_version.h"
 #include "battle/battle_private.h"
 #include <psxsdk/inline_c.h>
 #include <libetc.h>
@@ -29,7 +30,7 @@ BattleUnitClut g_BattleUnitCluts[NUM_BATTLE_ACTOR];
 s16 g_BattleCurrentTargetMask;
 u16 g_BattleTintedCluts[NUM_BATTLE_ACTOR][3][16];
 u8 g_BattleEffectModelNotSummon;
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
 u8 g_BattleSavedSpecialFlags[NUM_BATTLE_ACTOR]; // specialFlags before the summon
 #endif
 
@@ -108,13 +109,13 @@ static void BattleFadeOutUntargetedEnemies(void) {
     s32 j;
 
     for (i = START_ENEMY; i < LEN(g_BattleModels); i++) {
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
         g_BattleSavedSpecialFlags[i] = g_BattleModels[i].specialFlags;
 #endif
         g_BattleModels[i].animControlFlags |= ANIM_CTRL_FADE_OUT;
     }
     for (i = START_ENEMY; i < LEN(g_BattleModels); i++) {
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
         if (g_BattleSavedSpecialFlags[i] & BATTLE_MODEL_HIDDEN) {
             g_BattleModels[i].animControlFlags &= ~ANIM_CTRL_FADE_OUT;
         }
@@ -135,7 +136,7 @@ static void BattleFadeInUntargetedEnemies(void) {
     s32 j;
 
     for (i = START_ENEMY; i < LEN(g_BattleModels); i++) {
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
         if (!((g_BattleCurrentTargetMask >> i) & 1) && !(g_BattleSavedSpecialFlags[i] & BATTLE_MODEL_HIDDEN)) {
 #else
         if (!((g_BattleCurrentTargetMask >> i) & 1)) {
@@ -330,7 +331,7 @@ void BattleFadeInAfterSummon(void) {
         if (g_BattleEffectCount == 0) {
             for (i = 0; i < NUM_PARTY; i++) {
                 g_BattleModels[i].animControlFlags |= ANIM_CTRL_FADE_IN;
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
                 if (Savemap.partyID[i] != CHAR_EMPTY) {
                     g_BattleModels[i].specialFlags &= ~BATTLE_MODEL_INACTIVE;
                 }

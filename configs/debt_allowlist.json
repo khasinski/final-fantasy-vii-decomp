@@ -14,7 +14,7 @@
       "count": 2,
       "reason": "Byte offset in AKAO sequence header and AKAO_MUSIC_SIZE (0x2000) byte shift on 5-byte AkaoDrumKey*."
     },
-    "src/PREVIEWS/overlays/battle/battle_turn.c": {
+    "src/common/battle/battle_turn.c": {
       "count": 1,
       "reason": "AI script table is indexed as u16 offsets and stepped in bytes to reach bytecode."
     },

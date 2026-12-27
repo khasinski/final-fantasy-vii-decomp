@@ -317,7 +317,7 @@ enum MagicFile {
     MAGIC_FILE_MAGEND,
     MAGIC_FILE_TO_SEKI,
     MAGIC_FILE_DEADSEF,
-#ifdef RETAIL
+#if defined(RETAIL) || defined(BATTLE_POST_JP)
     MAGIC_FILE_ANTLION,
     MAGIC_FILE_STING,
     MAGIC_FILE_WEP3,
@@ -700,7 +700,7 @@ void MAGIC_Yami(s32 targetMask, s32 callbackArg);
 void MAGIC_YuWaku(s32 targetMask, s32 callbackArg);
 void MAGIC_Zenbaku(s32 targetMask, s32 callbackArg);
 
-#ifdef RETAIL
+#if defined(RETAIL) || defined(BATTLE_POST_JP)
 // Effects added after the first Japanese release
 void MAGIC_Antlion(s32 targetMask, s32 callbackArg);
 void MAGIC_Beam(s32 targetMask, s32 callbackArg);

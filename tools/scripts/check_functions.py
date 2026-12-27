@@ -14,6 +14,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from overlay_io import overlay_sources
+
 from elftools.elf.elffile import ELFFile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -37,9 +39,14 @@ def main() -> int:
     detail = "-d" in sys.argv
     src = Path(args[0]).resolve().relative_to(ROOT)
     only = set(args[1:])
-    version = src.parts[1]
-    module = "main" if src.parts[2] == "main" else src.parts[3]
-    rel = "/".join(src.parts[3 if module == "main" else 4:])[:-2]
+    version = "PREVIEWS" if src.parts[1] == "common" else src.parts[1]
+    if src.parts[2] == "main":
+        module = "main"
+        folder = Path("src") / version / module
+    else:
+        module = src.parts[2] if src.parts[1] == "common" else src.parts[3]
+        folder = overlay_sources(version, module)
+    rel = str(src.relative_to(folder).with_suffix(""))
     cfg = ROOT / "configs" / version / ("main.yaml" if module == "main" else f"overlays/{module}.yaml")
     text = cfg.read_text()
     vram = int(re.search(r"vram: (0x\w+)", text)[1], 16)

@@ -148,7 +148,7 @@ class RetailExternals(unittest.TestCase):
             obj = Path(tmp) / "draw.o"
             subprocess.run([assembler, "-EL", "-G0", "-march=r3000", "-mtune=r3000",
                             "-32", "-no-pad-sections", "-Iinclude", "-o", obj,
-                            "src/PREVIEWS/overlays/battle/battle_draw2.s"], check=True)
+                            "src/common/battle/battle_draw2.s"], check=True)
             demo = symbols(Path("configs/PREVIEWS/overlays/sym.battle.txt"))[RENDERER]
             code = link(obj, {"addresses": {".text": hex(demo)}})
             # Entry through the first loop, before the two absolute return labels.

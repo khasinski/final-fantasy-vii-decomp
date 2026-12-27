@@ -1,12 +1,13 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
 // The battle menu: windows, lists, target cursor and banner. See battle_menu.h.
 
+#include "battle_version.h"
 #include "battle/battle_private.h"
 
 // The first Japanese release is close to the demo; the international one adds the enemy markers and the pause
 // window of the translations.
 // The lists of items and summons have one column in the translations.
-#if defined(RETAIL) && !defined(RETAIL_JP_INT)
+#if defined(BATTLE_POST_JP) && !defined(RETAIL_JP_INT)
 #define TRANSLATED
 #endif
 #if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
@@ -60,8 +61,8 @@ u8 g_BattleBannerFrame312[] = {
 u8 g_BattleBannerFrameNone[3] = {0, 0, 0};
 u8 g_BattleBannerActive = 0;
 u16 g_BattleBannerMessageId = 0;
-#if defined(RETAIL) || defined(RETAIL_JP)
-#include "../../../retail/battle/battle_menu_frames.inc"
+#ifdef FF7_RETAIL
+#include "../../retail/battle/battle_menu_frames.inc"
 #else
 BattleMenuFrame g_BattleMenuFrames[29] = {
     {
@@ -552,7 +553,7 @@ s32 g_BattleActionNamePending = 0;
 s32 g_BattleActionNameCommand = 0;
 s32 g_BattleActionNameId = 0;
 u8 g_BattleEmptyText[2] = {TEXT_END, 0};
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
 #if defined(RETAIL_JP_INT)
 u8 g_BattlePauseText[6] = _S("ＰＡＵＳＥ");
 #elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
@@ -1466,7 +1467,7 @@ void BattleBannerUpdate(OT_TYPE* ot) {
     ActiveCharacterData* units;
     MagicRecord* magic;
     u8* limitIds;
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
     s32 id;
     s32 i;
 
@@ -1791,7 +1792,7 @@ static void BattleMenuQueueWidget(OT_TYPE* ot, s16 id) {
     g_BattleWidgetLayer++;
 }
 
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
 // The battle stops behind a blinking "PAUSE" in a window of its own.
 void BattleDrawPauseOverlay(OT_TYPE* ot) {
     MenuRect window;
@@ -1821,7 +1822,7 @@ void BattleDrawPauseOverlay(OT_TYPE* ot) {
 
 void BattleMenuDrawActiveWidgets(OT_TYPE* ot) {
     s16 i;
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
 
     if (g_SavemapBusy) {
         BattleDrawPauseOverlay(ot);
@@ -2077,7 +2078,7 @@ void BattleMenuStatusUpdate(void) {
             for (i = 1; i < NUM_WIDGETS; i++) {
                 if (g_BattleWidgetState[i] != WIDGET_STATE_CLOSED) {
                     BattleMenuWidgetClose(i);
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
                     if (i == WIDGET_CAIT_SITH_SLOTS || i == WIDGET_TIFA_SLOTS) {
                         BattlePlaySoundSlot3(SOUND_REEL_STOP);
                     }
@@ -3041,7 +3042,7 @@ void BattleMenuUpdate(void) {
                     }
                 }
                 BattleMenuConfirmAction();
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
             } else if (g_Pad0KeysRepeat & PAD_CROSS) {
                 // the first of the two items goes back to its place
                 if (g_WCommandStep == 2 && g_BattleMenuCursorAction == CURSOR_ACTION_W_ITEM) {

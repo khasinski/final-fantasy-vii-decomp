@@ -613,13 +613,13 @@
         "_gp": "0x80062b0c"
       }
     },
-    "src/PREVIEWS/overlays/battle/battle_anim_read.c": {
+    "src/common/battle/battle_anim_read.c": {
       "size": 1100,
       "addresses": {
         ".text": "0x800d3924"
       }
     },
-    "src/PREVIEWS/overlays/battle/battle_callback.c": {
+    "src/common/battle/battle_callback.c": {
       "size": 2176,
       "addresses": {
         ".text": "0x800bc64c",
@@ -645,7 +645,7 @@
         "g_BattleMovementSlots": "0x80162128"
       }
     },
-    "src/PREVIEWS/overlays/battle/battle_event.c": {
+    "src/common/battle/battle_event.c": {
       "size": 4792,
       "addresses": {
         ".data": "0x800f1878",
@@ -679,7 +679,7 @@
         "g_CurrentDb": "0x80151844"
       }
     },
-    "src/PREVIEWS/overlays/battle/battle_hit.c": {
+    "src/common/battle/battle_hit.c": {
       "size": 2516,
       "addresses": {
         ".data": "0x800f0788",
@@ -706,7 +706,7 @@
         "rand": "0x80042b48"
       }
     },
-    "src/PREVIEWS/overlays/battle/battle_matrix.c": {
+    "src/common/battle/battle_matrix.c": {
       "size": 3452,
       "addresses": {
         ".data": "0x800f0728",
@@ -735,7 +735,7 @@
         "g_CurrentDb": "0x80151844"
       }
     },
-    "src/PREVIEWS/overlays/battle/battle_view.c": {
+    "src/common/battle/battle_view.c": {
       "size": 1436,
       "addresses": {
         ".text": "0x800d8844",
@@ -743,7 +743,7 @@
         "VectorNormal": "0x80039e3c"
       }
     },
-    "src/PREVIEWS/overlays/battle/battle_vram.c": {
+    "src/common/battle/battle_vram.c": {
       "size": 1180,
       "addresses": {
         ".data": "0x800f071c",
@@ -2434,7 +2434,7 @@
         "g_VSyncRenderMode": "0x8009456c"
       }
     },
-    "src/retail/battle/battle_anim.c": {
+    "src/common/battle/battle_anim.c": {
       "size": 39976,
       "addresses": {
         ".data": "0x800eeff4",
@@ -2560,7 +2560,7 @@
         "rsin": "0x80039824"
       }
     },
-    "src/retail/battle/battle_camera.c": {
+    "src/common/battle/battle_camera.c": {
       "size": 19552,
       "addresses": {
         ".data": "0x800e959c",
@@ -2606,7 +2606,7 @@
         "rsin": "0x80039824"
       }
     },
-    "src/retail/battle/battle_menu.c": {
+    "src/common/battle/battle_menu.c": {
       "size": 33920,
       "addresses": {
         ".data": "0x800f1ee8",
@@ -2757,7 +2757,7 @@
         "g_DbIndex": "0x800f8400"
       }
     },
-    "src/retail/battle/battle_model.c": {
+    "src/common/battle/battle_model.c": {
       "size": 5348,
       "addresses": {
         ".data": "0x800ea840",
@@ -2835,7 +2835,7 @@
         "g_BattleUnitCluts": "0x800f8d8c"
       }
     },
-    "src/retail/battle/battle_popup.c": {
+    "src/common/battle/battle_popup.c": {
       "size": 19668,
       "addresses": {
         ".data": "0x800ea748",
@@ -2914,7 +2914,7 @@
         "g_CurrentDb": "0x80151844"
       }
     },
-    "src/retail/battle/battle_jp.c": {
+    "src/common/battle/battle.c": {
       "size": 7044,
       "addresses": {
         ".data": "0x800e8064",
@@ -2973,7 +2973,7 @@
         "g_GameState": "0x8009acf8"
       }
     },
-    "src/retail/battle/battle_queue_jp.c": {
+    "src/common/battle/battle_queue.c": {
       "size": 1804,
       "addresses": {
         ".rodata": "0x800a0154",
@@ -2997,7 +2997,7 @@
         "g_CurrentAction": "0x80062ddc"
       }
     },
-    "src/retail/battle/battle_sys.c": {
+    "src/common/battle/battle_sys.c": {
       "size": 2520,
       "addresses": {
         ".data": "0x800f1ecc",
@@ -3047,7 +3047,7 @@
         "g_DbIndex": "0x800f8400"
       }
     },
-    "src/retail/battle/battle_turn_jp.c": {
+    "src/common/battle/battle_turn.c": {
       "size": 66800,
       "addresses": {
         ".data": "0x800e8090",
@@ -10829,7 +10829,7 @@
         "StStartFrame": "0x8007cf04"
       }
     },
-    "src/retail/battle/battle_scene.c": {
+    "src/common/battle/battle_scene.c": {
       "size": 36220,
       "addresses": {
         ".data": "0x800e8334",
@@ -11569,7 +11569,7 @@
         "g_SnowTimeTrial": "0x800f94c0"
       }
     },
-    "src/retail/battle/battle_flash.c": {
+    "src/common/battle/battle_flash.c": {
       "size": 4052,
       "addresses": {
         ".data": "0x800f188c",
@@ -11604,7 +11604,7 @@
         "rsin": "0x80039824"
       }
     },
-    "src/PREVIEWS/overlays/battle/battle_keyframe.c": {
+    "src/common/battle/battle_keyframe.c": {
       "size": 1664,
       "addresses": {
         ".data": "0x800f09e8",
@@ -11671,7 +11671,7 @@
         "g_PolyPtr": "0x80062cec"
       }
     },
-    "src/retail/battle/battle_window.c": {
+    "src/common/battle/battle_window.c": {
       "size": 25644,
       "addresses": {
         ".data": "0x800f36a4",
@@ -32558,25 +32558,25 @@
         ".text": "0x80035fec"
       }
     },
-    "src/PREVIEWS/overlays/battle/battle_draw.s": {
+    "src/common/battle/battle_draw.s": {
       "size": 2932,
       "addresses": {
         ".text": "0x800d2db0"
       }
     },
-    "src/PREVIEWS/overlays/battle/battle_icache.s": {
+    "src/common/battle/battle_icache.s": {
       "size": 4104,
       "addresses": {
         ".text": "0x800d190c"
       }
     },
-    "src/PREVIEWS/overlays/battle/battle_sprite.s": {
+    "src/common/battle/battle_sprite.s": {
       "size": 308,
       "addresses": {
         ".text": "0x800d7010"
       }
     },
-    "src/PREVIEWS/overlays/battle/battle_sprite_anim.s": {
+    "src/common/battle/battle_sprite_anim.s": {
       "size": 536,
       "addresses": {
         ".text": "0x800d5b40"
@@ -32680,7 +32680,7 @@
         }
       }
     ],
-    "src/retail/battle/battle_anim.c": [
+    "src/common/battle/battle_anim.c": [
       {
         "section": ".rodata",
         "address": "0x800a0888",
@@ -33256,7 +33256,7 @@
         }
       }
     ],
-    "src/retail/battle/battle_camera.c": [
+    "src/common/battle/battle_camera.c": [
       {
         "section": ".rodata",
         "address": "0x800a0674",
@@ -34133,7 +34133,7 @@
         }
       }
     ],
-    "src/retail/battle/battle_menu.c": [
+    "src/common/battle/battle_menu.c": [
       {
         "section": ".rodata",
         "address": "0x800a0dcc",
@@ -34354,7 +34354,7 @@
         }
       }
     ],
-    "src/retail/battle/battle_model.c": [
+    "src/common/battle/battle_model.c": [
       {
         "section": ".rodata",
         "address": "0x800a07c4",
@@ -34396,7 +34396,7 @@
         "symbols": {}
       }
     ],
-    "src/retail/battle/battle_popup.c": [
+    "src/common/battle/battle_popup.c": [
       {
         "section": ".data",
         "address": "0x800ea748",
@@ -34453,7 +34453,7 @@
         "symbols": {}
       }
     ],
-    "src/retail/battle/battle_jp.c": [
+    "src/common/battle/battle.c": [
       {
         "section": ".rodata",
         "address": "0x800a0000",
@@ -34503,7 +34503,7 @@
         "symbols": {}
       }
     ],
-    "src/retail/battle/battle_queue_jp.c": [
+    "src/common/battle/battle_queue.c": [
       {
         "section": ".rodata",
         "address": "0x800a0154",
@@ -34522,7 +34522,7 @@
         }
       }
     ],
-    "src/retail/battle/battle_scene.c": [
+    "src/common/battle/battle_scene.c": [
       {
         "section": ".rodata",
         "address": "0x800a05bc",
@@ -34628,7 +34628,7 @@
         "symbols": {}
       }
     ],
-    "src/retail/battle/battle_sys.c": [
+    "src/common/battle/battle_sys.c": [
       {
         "section": ".data",
         "address": "0x800f1ecc",
@@ -34665,7 +34665,7 @@
         "symbols": {}
       }
     ],
-    "src/retail/battle/battle_turn_jp.c": [
+    "src/common/battle/battle_turn.c": [
       {
         "section": ".rodata",
         "address": "0x800a01b0",
@@ -34954,7 +34954,7 @@
         }
       }
     ],
-    "src/PREVIEWS/overlays/battle/battle_event.c": [
+    "src/common/battle/battle_event.c": [
       {
         "section": ".data",
         "address": "0x800f1878",
@@ -34983,7 +34983,7 @@
         "symbols": {}
       }
     ],
-    "src/PREVIEWS/overlays/battle/battle_hit.c": [
+    "src/common/battle/battle_hit.c": [
       {
         "section": ".data",
         "address": "0x800f0788",
@@ -35036,7 +35036,7 @@
         "symbols": {}
       }
     ],
-    "src/PREVIEWS/overlays/battle/battle_matrix.c": [
+    "src/common/battle/battle_matrix.c": [
       {
         "section": ".rodata",
         "address": "0x800a0d90",
@@ -35076,7 +35076,7 @@
         "symbols": {}
       }
     ],
-    "src/PREVIEWS/overlays/battle/battle_vram.c": [
+    "src/common/battle/battle_vram.c": [
       {
         "section": ".data",
         "address": "0x800f071c",
@@ -74216,7 +74216,7 @@
         "symbols": {}
       }
     ],
-    "src/retail/battle/battle_window.c": [
+    "src/common/battle/battle_window.c": [
       {
         "section": ".rodata",
         "address": "0x800a1030",
@@ -74402,7 +74402,7 @@
         "symbols": {}
       }
     ],
-    "src/retail/battle/battle_flash.c": [
+    "src/common/battle/battle_flash.c": [
       {
         "section": ".rodata",
         "address": "0x800a0dc0",
@@ -74488,7 +74488,7 @@
         }
       }
     ],
-    "src/PREVIEWS/overlays/battle/battle_keyframe.c": [
+    "src/common/battle/battle_keyframe.c": [
       {
         "section": ".data",
         "address": "0x800f09e8",

@@ -84,7 +84,7 @@ items of `SAMPLER` got their names this way, although no code reads them.
 
 - **Offsets in binary files, as data that no C type can describe (10):**
   - `PREVIEWS/main/akao.c` (2): a track of a sequence, and the drum keys of its copy, `AKAO_MUSIC_SIZE` bytes on.
-  - `PREVIEWS/overlays/battle/battle_turn.c` (1): the script behind a table of offsets.
+  - `common/battle/battle_turn.c` (1): the script behind a table of offsets.
   - `PREVIEWS/overlays/field/field_model.c` (6): the parts of a `.BSX` file.
   - `retail/chocobo/chocobo_retail.h` (1): `g_MenuPolyBuffers` as room for music.
 - **Needed for the original code (2):**

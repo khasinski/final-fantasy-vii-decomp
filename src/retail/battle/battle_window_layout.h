@@ -1,6 +1,6 @@
-//! PSYQ=3.3 CC1=2.7.2 COMM=true
-// The windows of the battle menu. The translated releases show items and summons in lists of one column.
-#include "battle/battle_private.h"
+#ifndef BATTLE_WINDOW_LAYOUT_H
+#define BATTLE_WINDOW_LAYOUT_H
+
 #include "battle_text.h"
 
 #if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
@@ -33,4 +33,4 @@
 #define TARGET_CONDITION_TITLE_X 98
 #endif
 
-#include "../../PREVIEWS/overlays/battle/battle_window.c"
+#endif

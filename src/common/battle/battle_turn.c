@@ -1,7 +1,9 @@
-//! PSYQ=3.3 CC1=2.7.2 COMM=true
+//! PSYQ=3.6 CC1=2.7.2 COMM=true
+//! PREVIEWS,JP: PSYQ=3.3 CC1=2.7.2 COMM=true
 // Battle turns. BattleFrameUpdate schedules commands, BattleActionExecute resolves them
 // and BattleRunFrame plays the queued animations. BattleRunUnitScript enters the AI
 // interpreter at BattleOpcodeCycle, which can schedule commands of its own.
+#include "battle_version.h"
 #include "battle/battle_private.h"
 
 s32 BattleCheckActionBlocked(void);
@@ -185,7 +187,7 @@ u8 g_BattleCaitSithSlotCombos[][3] = {
     {3, 3, 3},
     {4, 4, 4},
     {5, 5, 5},
-#if !defined(BATTLE_POST_JP) && !defined(RETAIL_JP)
+#ifndef FF7_RETAIL
     {31, 3}, // left behind the table by the assembler, other bytes in every release
 #endif
 };
@@ -194,7 +196,7 @@ u8 g_BattleMultiTargetAnims[][2] = {
     {ANIM_ATTACK, ANIM_ATTACK + 1},       {ANIM_STEAL, ANIM_STEAL + 1}, {ANIM_MUG, ANIM_MUG + 1},
     {ANIM_SENSE, ANIM_SENSE + 1},         {ANIM_MORPH, ANIM_MORPH + 1}, {ANIM_DEATHBLOW, ANIM_DEATHBLOW + 1},
     {ANIM_MANIPULATE, ANIM_MANIPULATE + 1},
-#if !defined(BATTLE_POST_JP) && !defined(RETAIL_JP)
+#ifndef FF7_RETAIL
     {67, 0}, // left behind the table too
 #endif
 };
@@ -4958,7 +4960,7 @@ void BattleSetFormulaAndAttackStat(void) {
         /* 0xA6 */ ACTION_EFFECT_POWER_FROM_AP,
         /* 0xA7 */ ACTION_EFFECT_POWER_FROM_KILLS,
         /* 0xA8 */ ACTION_EFFECT_POWER_FROM_LIMIT,
-#if !defined(BATTLE_POST_JP) && !defined(RETAIL_JP)
+#ifndef FF7_RETAIL
         // left behind the table by the assembler, other bytes in every release
         14,
         0,
@@ -6982,7 +6984,7 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
         s32 args[17];
     } debug;
 
-    u8 buffer[0x100]; // for the text of the debug print
+    u8 buffer[0x100]; // unused stack space for opcode A0. The game reads the format and arguments but never prints.
     s32 width;
     s32 dst;
     s32 unitMask;

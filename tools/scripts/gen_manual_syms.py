@@ -17,14 +17,17 @@ import subprocess
 import sys
 from pathlib import Path
 
+from overlay_io import overlay_sources
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def main() -> int:
     version, module, out = sys.argv[1:4]
     cfg = ROOT / "configs" / version
-    obj = ROOT / "build" / version / "src" / version / ("main" if module == "main" else f"overlays/{module}")
-    src = ROOT / "src" / version / ("main" if module == "main" else f"overlays/{module}")
+    folder = Path("src") / version / "main" if module == "main" else overlay_sources(version, module)
+    obj = ROOT / "build" / version / folder
+    src = ROOT / folder
     known: dict[str, int] = {}
     files = [cfg / "sym.main.txt"]
     if module != "main":

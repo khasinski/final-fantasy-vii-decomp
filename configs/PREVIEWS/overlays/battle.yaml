@@ -8,7 +8,7 @@ options:
   compiler: GCC
 
   asm_path: asm/PREVIEWS/overlays/battle
-  src_path: src/PREVIEWS/overlays/battle
+  src_path: src/common/battle
   build_path: build/PREVIEWS
 
   ld_script_path: linkers/PREVIEWS/overlays/battle.ld

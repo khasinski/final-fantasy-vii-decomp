@@ -45,13 +45,28 @@ original bytes, keep it minimal, document why in a comment, and let `tools/scrip
   prevents `static`, `s_` is still used on module-private variables.
 - **Locals, parameters, struct fields:** `camelCase` (`unitSlot`, `targetMask`, `frameCount`).
   Some older structs of `game.h` and `akao_private.h` still have fields in `snake_case` (`menu_color`, `voice_id`).
-  In battle code, use `unitSlot` (or a role variant such as `attackerSlot`, `targetSlot`, `sourceSlot`) for indices
-  into the 10 battle unit slots (`0..2` party, `3` effect model, `4..9` enemies), reserving `actorId` for persistent
-  character/enemy identity.
+  In battle code use `unitSlot` or a role such as `attackerSlot`, `targetSlot`, `sourceSlot` for an index.
+  The occupant's `actorId` can stay the same when its slot changes. Use `START_ENEMY` and `EFFECT_MODEL_SLOT`.
+  - [SAMPLER](../include/SAMPLER/battle/battle.h) draws the party in 0–2, enemies in 3–8 and the effect model
+    in 9. The 11 records of `BattleState.units` have their own limit, `NUM_UNIT_SLOTS`.
+  - [PREVIEWS and the releases](../include/PREVIEWS/battle/battle.h) reserve 3 for the effect and use 4–9
+    for enemies. `PARTY_TEAM_MASK` covers the three party slots, `ALLY_TEAM_MASK` also covers slot 3.
 - **Constants, enum values, function-like macros:** `UPPER_SNAKE_CASE` (`NUM_PARTY`, `STATUS_POISON`,
   `SNOW_UNITS(x)`). Inline GTE macros follow PsyQ's `gte_*` lowercase naming.
 - **Unused / padding fields and stack placeholders:** name unread struct padding `pad` / `unused*` and unread stack
   frame fillers `unused*` (or after the original local they represent) with a short comment explaining why they exist.
+
+## Reading versions
+
+- A source that builds unchanged for several discs needs only one entry in the source list. For a different
+  compiler, put the profile override on the next `//!` line. Keep each original object together.
+- In [BATTLE](../src/common/battle/battle_version.h), `FF7_RETAIL` includes the first Japanese release.
+  `BATTLE_POST_JP` excludes it. For a rule that affects several formulas, give the rule one name
+  (`SCALED_WEAPON_POWER`) and decide which profiles have it in one place.
+- Name quantities by their units where the conversion matters. Keep integer division and the order of operations
+  visible in damage formulas. Use the same duration for a phase boundary and the subtraction that starts the next phase.
+- For binary records and script codes, follow [the layout checks](layouts.md). A comment about a game mechanic
+  belongs beside the code that implements it. An offset beside a field counts bytes, even when a script counts bits.
 
 ## Comments
 

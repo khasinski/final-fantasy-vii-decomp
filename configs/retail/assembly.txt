@@ -2,10 +2,10 @@
 src/PREVIEWS/main/lzss.s
 src/PREVIEWS/main/memcopy.s
 src/PREVIEWS/main/spriteframe.s
-src/PREVIEWS/overlays/battle/battle_draw.s
-src/PREVIEWS/overlays/battle/battle_icache.s
-src/PREVIEWS/overlays/battle/battle_sprite.s
-src/PREVIEWS/overlays/battle/battle_sprite_anim.s
+src/common/battle/battle_draw.s
+src/common/battle/battle_icache.s
+src/common/battle/battle_sprite.s
+src/common/battle/battle_sprite_anim.s
 src/PREVIEWS/overlays/field/field_model_draw.s
 src/retail/battle/battle_draw2.s
 src/retail/chocobo/kawai.s

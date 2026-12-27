@@ -49,6 +49,9 @@ def strip_nc(s):
 
 
 def scope_group(rel):
+    # Shared overlays use the PREVIEWS headers, also when compiled for a release.
+    if rel.startswith("src/common/"):
+        return "PREVIEWS"
     parts = rel.split("/")
     if len(parts) >= 2 and parts[1] in ("PREVIEWS", "SAMPLER", "retail"):
         return parts[1]

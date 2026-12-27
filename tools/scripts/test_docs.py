@@ -13,7 +13,7 @@ class Docs(unittest.TestCase):
         return [message for _, message in problems(name, text, self.repository)]
 
     def test_what_exists(self):
-        text = "`BattleInitMain` in `src/PREVIEWS/overlays/battle/battle.c`, `make verify-all`, [style](docs/STYLE.md#naming)"
+        text = "`BattleInitMain` in `src/common/battle/battle.c`, `make verify-all`, [style](docs/STYLE.md#naming)"
         self.assertEqual(self.messages(text), [])
 
     def test_what_is_gone(self):

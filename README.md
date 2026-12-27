@@ -54,6 +54,11 @@ The releases have a few more handwritten modules, all of them in `configs/retail
 - `src/<VERSION>/main/`: the executable. `globals.c` holds the variables that several files share.
 - `src/<VERSION>/overlays/<name>/`: one directory per overlay. Field, battle, brom and the magic effects are on
   both discs; the menus, batini, batres, dschange and ending only on Previews.
+- `src/common/battle/`: the shared BATTLE sources of PREVIEWS and all eight releases.
+  Start in [battle.c](src/common/battle/battle.c) for the frame loop, [battle_turn.c](src/common/battle/battle_turn.c)
+  for actions, damage and AI, or [battle_queue.c](src/common/battle/battle_queue.c) for the actions on screen.
+  [Version switches](src/common/battle/battle_version.h) and [record layouts](docs/layouts.md) explain the differences.
+  SAMPLER has its own battle module and shares the animation reader and movement callbacks.
 - `src/retail/<module>/`: code that only the releases have, or that differs there too much. The releases also compile
   most files of the demos; `configs/retail/sources.txt` lists what they use.
 - `include/<VERSION>/`: headers of the game. `game.h` is the savemap, the kernel data and what every module
@@ -211,6 +216,7 @@ limit. Those header and descriptor bytes are excluded from code coverage.
 
    | What | Where the file goes | List |
    |---|---|---|
+   | C shared by the demo and releases | `src/common/<module>/<name>.c` | `sources.txt` and the demo overlay config |
    | C of a module | `src/retail/<module>/<name>.c` | `sources.txt`: the path |
    | C of a battle effect | `src/retail/magic/<name>.c` | `effects.txt`: `<name>` in the row of every overlay that has it |
    | Initialized data | the C file that defines it | `data.txt`: the path, also if it is in `sources.txt` already |
@@ -218,7 +224,9 @@ limit. Those header and descriptor bytes are excluded from code coverage.
    | Textures, models and the like | an `#include` in the C file that defines the variable | `assets.txt`: a row with its place, see [below](#extracted-content) |
 
    `<module>` is the name of the overlay in small letters, `main` for the executable. The first line of a C file has
-   the `//!` options of its [compiler](#compiler). `RETAIL_<VERSION>` is defined, for code that differs in a release.
+   the `//!` options of its [compiler](#compiler). The retail build defines `RETAIL_<VERSION>` for files in
+   `src/retail` and `src/common`. Shared modules also receive `FF7_RETAIL` on all eight releases. A demo uses
+   the same source directory through `src_path` in its overlay YAML, with its own flags and linker script.
 2. Run `make VERSION=USA discover`. It writes `build/USA/candidate.json`, the new map, and `build/USA/discovery.json`,
    what matched where. Check that the new file is there, the placement of each new range, the inferred symbols and
    the existing coverage. A file that is missing did not match. Discovery prefers complete object sections. Where a

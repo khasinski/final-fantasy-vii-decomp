@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 // What is drawn at the units and over the scene: colours and icons of a status, damage numbers, the ways to die, the
 // Frog and Small forms, screen fades, rain and messages. Also chooses the model files of the party.
+#include "battle_version.h"
 #include "battle/battle_private.h"
 #include <libetc.h>
 
@@ -394,7 +395,7 @@ static SPRT* BattleAddPopupSprite(OT_TYPE* ot, s16 x, s32 y, s32 u, u16 v, u16 w
     return sprt;
 }
 
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
 // The mark over an enemy
 void BattleDrawEnemyMarker(s32 slot) {
     u8 actor = slot;
@@ -972,12 +973,12 @@ static void BattleUpdateFrogModel(u8 actor) {
             BattleRestorePlayerEffectAnims();
         } else {
             g_BattleActorStates[actor].modelFile = 0;
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
             g_BattleModels[actor].ready = 1;
 #endif
         }
     }
-#ifndef RETAIL
+#ifndef BATTLE_POST_JP
     g_BattleModels[actor].ready = 1;
 #endif
     g_BattleModels[actor].animControlFlags |= ANIM_CTRL_RESTART;

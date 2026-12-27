@@ -182,7 +182,7 @@ OVERLAY_NAMES   = $(basename $(notdir $(wildcard $(OVERLAY_DIR)/*.yaml)))
 OVERLAY_CFG    := $(OVERLAY_DIR)/$(OVERLAY).yaml
 OVERLAY_ORIG   := original/$(VERSION)/overlays/$(OVERLAY).bin
 OVERLAY_ASM    := asm/$(VERSION)/overlays/$(OVERLAY)
-OVERLAY_SRC    := src/$(VERSION)/overlays/$(OVERLAY)
+OVERLAY_SRC     = $(shell sed -n 's/^  src_path: //p' $(OVERLAY_CFG))
 OVERLAY_LD     := linkers/$(VERSION)/overlays/$(OVERLAY).ld
 OVERLAY_UNDEF   = linkers/$(VERSION)/overlays/undefined_syms_auto.$(OVERLAY).txt \
                   linkers/$(VERSION)/overlays/undefined_funcs_auto.$(OVERLAY).txt
@@ -292,3 +292,9 @@ lint:
 	@$(PY) tools/scripts/check_declarations.py -v PREVIEWS -v SAMPLER -v USA
 
 -include local.mk
+
+# MIPS record offsets and effect IDs. Only these checks need clang.
+.PHONY: check-layouts
+check-layouts:
+	@$(PY) tools/scripts/check_layouts.py
+	@$(PY) tools/scripts/test_layouts.py

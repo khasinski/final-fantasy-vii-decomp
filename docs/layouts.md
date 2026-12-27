@@ -4,12 +4,12 @@ An offset beside a field counts **bytes from the start of its own record**, in h
 The size at the end includes alignment padding. An enum annotation gives the value in C, including
 gaps in the sequence. For example, the action effect of Missing Score is
 `ACTION_EFFECT_POWER_FROM_AP` (0x20). Its handler in
-[BattleApplyActionEffect](../src/PREVIEWS/overlays/battle/battle_turn.c) calls
+[BattleApplyActionEffect](../src/common/battle/battle_turn.c) calls
 `BattleSetPowerFromWeaponMateriaAp`.
 
 ## From an AI address to HP
 
-In PREVIEWS and the releases, [BattleScriptResolveAddr](../src/PREVIEWS/overlays/battle/battle_turn.c)
+In PREVIEWS and the releases, [BattleScriptResolveAddr](../src/common/battle/battle_turn.c)
 decodes script addresses in **bits**. For addresses from `SCRIPT_ADDR_UNIT` (0x4000), first select
 `g_BattleState.combatant[unitSlot]`. The field `curHP` is at byte 0x2C of that
 [BattleUnit](../include/PREVIEWS/battle/battle.h), so a word read at 0x4160 accesses HP
@@ -25,7 +25,7 @@ For save data, compare the [SAMPLER](../include/SAMPLER/game.h) and
 
 ## Maintaining the comments
 
-Run from the root with Clang on PATH, or set `CLANG` to its executable. No disc or MIPS backend
+Run `make check-layouts` from the root with Clang on PATH, or set `CLANG` to its executable. No disc or MIPS backend
 is needed. The script asks Clang to evaluate the sizes, offsets and constants in a 32-bit
 little-endian MIPS translation unit and reads the resulting integers from LLVM IR.
 

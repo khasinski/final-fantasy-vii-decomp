@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
+#include "battle_version.h"
 #include "battle/battle_private.h"
 #include <libetc.h>
 
@@ -339,7 +340,7 @@ u8* g_BattleOpeningTargetScripts[103] = {
 u8 g_BattleIdleCameraScript[4] = {CAM_POS_END, 0, 0, 0};
 u8 g_BattleIdleTargetScript[] = {
     CAM_TARGET_END,
-#if !defined(RETAIL) && !defined(RETAIL_JP)
+#ifndef FF7_RETAIL
     68, 68, 68, // left behind the script by the assembler, other bytes in every release
 #endif
 };
@@ -408,7 +409,7 @@ void BattleSelectCamera(s16 scriptId) {
             }
         } else if ((Savemap.config & CONFIG_CAMERA_MASK) == CONFIG_CAMERA_FIXED) {
             // These scripts are shown with a fixed camera too.
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
             if (scriptId == 59 || scriptId == 60 || scriptId == 69 || scriptId == 89 || scriptId == 109 ||
                 scriptId == 119 || scriptId == 203) {
 #else
@@ -709,7 +710,7 @@ static void BattleExecuteCameraPositionScript(u8 variant, s16 attackEffectId, s1
             BattleCameraMoveToBone(CAMERA_SCRATCH_S16(listedUnit), variant, scratch->sequence, 1);
             break;
         case CAM_POS_MOVE_TO_FOCUS:
-#if !defined(RETAIL) && !defined(RETAIL_JP)
+#ifndef FF7_RETAIL
             if (g_BattleCameraFocusSlot == CAM_FOCUS_ALL_TARGETS) {
                 // Not a unit, so it has no bone. The releases read one from behind the models, but do not use it.
                 g_BattleCameraPosStates[variant].cursor++;
@@ -998,7 +999,7 @@ static void BattleExecuteCameraTargetScript(u8 variant, s16 attackEffectId, s16 
             BattleCameraTargetMoveToBone(CAMERA_SCRATCH_S16(listedUnit), variant, scratch->sequence);
             break;
         case CAM_TARGET_MOVE_TO_FOCUS:
-#if !defined(RETAIL) && !defined(RETAIL_JP)
+#ifndef FF7_RETAIL
             if (g_BattleCameraFocusSlot == CAM_FOCUS_ALL_TARGETS) {
                 g_BattleCameraTargetStates[variant].cursor++;
                 CAMERA_SCRATCH(bone) = 0;

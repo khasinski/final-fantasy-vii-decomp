@@ -13,6 +13,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from overlay_io import overlay_sources
+
 ROOT = Path(__file__).resolve().parents[2]
 HALT_PC = 0x80000004
 
@@ -1253,7 +1255,7 @@ def verify_battle_flips(trials, seed, version="PREVIEWS"):
     base = 0x800D2E4C if version == "PREVIEWS" else 0x800B4230
     trace = set()
     with tempfile.TemporaryDirectory() as td:
-        a_bin, a_sym = assemble_and_link(ROOT / f"src/{version}/overlays/battle/battle_draw.s", td, base_addr=base)
+        a_bin, a_sym = assemble_and_link(ROOT / overlay_sources(version, "battle") / "battle_draw.s", td, base_addr=base)
         for fn in ("BattleModelFlipR11R21R31", "BattleModelFlipR12R22R32", "BattleModelFlipR13R23R33"):
             c_bin, c_sym = compile_and_link(ROOT / f"nonmatching/{version}/battle/{fn}.c", td, version=version)
             for t in range(trials):
@@ -1282,7 +1284,7 @@ def verify_battle_sprites(trials, seed, version="PREVIEWS"):
     # 1. BattleEffectSpriteAdd
     trace = set()
     with tempfile.TemporaryDirectory() as td:
-        a_bin, a_sym = assemble_and_link(ROOT / f"src/{version}/overlays/battle/battle_sprite.s", td)
+        a_bin, a_sym = assemble_and_link(ROOT / overlay_sources(version, "battle") / "battle_sprite.s", td)
         c_bin, c_sym = compile_and_link(ROOT / f"nonmatching/{version}/battle/BattleEffectSpriteAdd.c", td, version=version)
         for t in range(trials):
             m1, m2 = PSXMemory(), PSXMemory()
@@ -1310,7 +1312,7 @@ def verify_battle_sprites(trials, seed, version="PREVIEWS"):
     # 2. BattleSpriteAnimAdd
     trace = set()
     with tempfile.TemporaryDirectory() as td:
-        a_bin, a_sym = assemble_and_link(ROOT / f"src/{version}/overlays/battle/battle_sprite_anim.s", td)
+        a_bin, a_sym = assemble_and_link(ROOT / overlay_sources(version, "battle") / "battle_sprite_anim.s", td)
         c_bin, c_sym = compile_and_link(ROOT / f"nonmatching/{version}/battle/BattleSpriteAnimAdd.c", td, version=version)
         for t in range(trials):
             m1, m2 = PSXMemory(), PSXMemory()
@@ -1402,7 +1404,7 @@ def verify_battle_models(trials, seed, version="PREVIEWS"):
     base = 0x800D2E4C if version == "PREVIEWS" else 0x800B4230
     trace = set()
     with tempfile.TemporaryDirectory() as td:
-        a_bin, a_sym = assemble_and_link(ROOT / f"src/{version}/overlays/battle/battle_draw.s", td, base_addr=base)
+        a_bin, a_sym = assemble_and_link(ROOT / overlay_sources(version, "battle") / "battle_draw.s", td, base_addr=base)
         c_syms = {"g_BattleTrianglesTested": a_sym["g_BattleTrianglesTested"]} if version == "PREVIEWS" else {}
         c_bin, c_sym = compile_and_link_many([ROOT / f"nonmatching/{version}/battle/{name}.c"] + flips, td, version=version, base_addr=0x80020000, syms=c_syms)
         for t in range(trials):
@@ -1461,7 +1463,7 @@ def verify_battle_models(trials, seed, version="PREVIEWS"):
     base2 = 0x800D81B4 if version == "PREVIEWS" else 0x800B92D0
     trace2 = set()
     with tempfile.TemporaryDirectory() as td:
-        a_bin, a_sym = assemble_and_link(ROOT / f"src/{version}/overlays/battle/battle_draw2.s", td, base_addr=base2)
+        a_bin, a_sym = assemble_and_link(ROOT / overlay_sources(version, "battle") / "battle_draw2.s", td, base_addr=base2)
         fn_list = [("BattleModelAddPrimsMoved", True)] if version == "PREVIEWS" else [("BattleModelAddPrims", False), ("BattleModelAddPrimsMoved", True)]
         for fn, with_offs in fn_list:
             c_bin, c_sym = compile_and_link(ROOT / f"nonmatching/{version}/battle/{fn}.c", td, version=version, base_addr=0x80020000)

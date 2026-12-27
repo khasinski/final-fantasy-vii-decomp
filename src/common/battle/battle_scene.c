@@ -1,7 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
+#include "battle_version.h"
 #include "battle/battle_private.h"
-#if defined(RETAIL) || defined(RETAIL_JP)
-#include "../../../retail/battle/battle_files.h"
+#ifdef FF7_RETAIL
+#include "../../retail/battle/battle_files.h"
 #define LBA_ENEMY6_SEFFECT LBA_ENEMY6_SEFFECT_LZS
 #define SIZE_ENEMY6_SEFFECT SIZE_ENEMY6_SEFFECT_LZS
 #define LBA_ENEMY6_FAN2 LBA_ENEMY6_FAN2_SND
@@ -87,8 +88,8 @@ MATRIX g_BattleIconMatrix = {
     },
     {0},
 };
-#if defined(RETAIL) || defined(RETAIL_JP)
-#include "../../../retail/battle/battle_scene_files.inc"
+#ifdef FF7_RETAIL
+#include "../../retail/battle/battle_scene_files.inc"
 #else
 s32 g_BattleCameraFiles[18] = {
     DISC_FILE_SECTORS(STAGE1_CAMDAT0_LZS), DISC_FILE_SECTORS(STAGE1_CAMDAT0_LZS), DISC_FILE_SECTORS(STAGE1_CAMDAT1_LZS),
@@ -421,7 +422,7 @@ void BattleNextStartSeq(void) {
     volatile s32 waiting;
     s32 i;
 
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
     g_BattlePhase = BATTLE_PHASE_ENDED;
 #endif
     for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
@@ -661,7 +662,7 @@ static void BattleResetState(void) {
     g_BattleIndexedImpactCount = 0;
     g_BattleActingSlot = 0;
     g_BattleHitActor = 0;
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
     g_BattleEnemyMarkerHiddenOnce = 0;
     g_BattleEnemyMarkerHidden = 0;
 #endif
@@ -857,7 +858,7 @@ static void BattlePlayerSetDefaultRot(void) {
         g_BattleModels[i].defaultRotY = g_BattlePartyRotations[g_BattleSetupType][i];
         if (g_BattleSetupType == SETUP_BACK_ATTACK) {
             g_BattleModels[i].rootRot.vy = 0;
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
         } else if (g_BattleParams.sceneId == SCENE_RUBY_WEAPON) {
             g_BattleModels[i].defaultRotY = g_BattleModels[i].rootRot.vy = 0;
 #endif
@@ -1583,7 +1584,7 @@ static void BattleQueue1UpdateTargMasks(void) {
 
 // Holds the frame loop while the player has paused the battle.
 static void BattleWaitPauseEnd(void) {
-#ifdef RETAIL
+#ifdef BATTLE_POST_JP
     volatile s32 waiting; // not used here, see BattleNextStartSeq
 
 #endif

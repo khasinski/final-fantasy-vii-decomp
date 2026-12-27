@@ -1,8 +1,10 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
-// The contents of the windows of the battle menu, the reels, and the choice of a target. The file of the
-// same name in src/retail chooses the windows of the translations (BATTLE_WINDOW_LOCALIZED) or of Japan
-// (BATTLE_WINDOW_JP).
+// The windows of the battle menu, the reels and the choice of a target.
+// The translations show items and summons in lists of one column.
 #include "battle/battle_private.h"
+#ifdef FF7_RETAIL
+#include "../../retail/battle/battle_window_layout.h"
+#endif
 
 static void BattleMenuDrawItemIcon(/* s16 x, s16 y, s32 itemId, s32 semiTrans */);
 static s32 BattleAbsS32(s32 value);
@@ -14,7 +16,7 @@ u8 g_HandicapRound;
 s32 g_BattleTimerDivisors[4] = {600, 60, 10, 1};
 u8 g_BattleTimerDigits[8] = {0, 0, 0, 0, 0, 0, 0, 0}; // not used
 #ifdef BATTLE_LONG_STATUS_NAMES
-#include "../../../retail/battle/battle_status_names.inc"
+#include "../../retail/battle/battle_status_names.inc"
 #else
 u8 g_BattleStatusNames[32][5] = {
     _S("うんこ"),
@@ -59,7 +61,7 @@ s32 g_BattleShownStatus[NUM_PARTY] = {0, 0, 0};
 u8 g_BattleLimitTintHeights[4] = {25, 41, 57, 0};
 u8 g_BattleLimitLevelDigitU[4] = {64, 72, 80, 88};
 #ifdef BATTLE_WINDOW_LOCALIZED
-#include "../../../retail/battle/battle_coin_text.inc"
+#include "../../retail/battle/battle_coin_text.inc"
 #else
 u8 g_BattleCoinTitleText[16] = _S("いかほど、くめんしやすか？");
 u8 g_BattleCoinAmountText[4] = _S("ギル");
@@ -121,7 +123,7 @@ u8 g_HandicapSymbolCluts[24] = {
 };
 s8 g_HandicapInputFlag = 0; // only cleared
 #ifdef BATTLE_WINDOW_LOCALIZED
-#include "../../../retail/battle/battle_handicap_text.inc"
+#include "../../retail/battle/battle_handicap_text.inc"
 #else
 u8 g_HandicapTitleText[16] = _S("つづけて、チャレンジしますね？");
 u8 g_HandicapOptionsText[16] = _S("もちろん！　　　もうやめます");
@@ -162,7 +164,7 @@ u8 g_HandicapNames[25][17] = {
 s16 g_HandicapReelPositions[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 u8 g_HandicapReelStopped[12] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 #ifdef BATTLE_WINDOW_LOCALIZED
-#include "../../../retail/battle/battle_prompt_text.inc"
+#include "../../retail/battle/battle_prompt_text.inc"
 #else
 u8 g_OtherPartyPromptText[3][20] = {
     _S("ほかのパーティーが、きになりますか？"),

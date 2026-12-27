@@ -28,6 +28,8 @@ from functools import partial
 from itertools import combinations
 from pathlib import Path
 
+from overlay_io import overlay_sources
+
 from pycparser import c_ast, c_parser
 
 from retail import address_map
@@ -79,7 +81,7 @@ def preprocess(path, version):
         raise SystemExit("needs a GNU cpp (brew install gcc)")
     demo = version if version in DEMOS else "PREVIEWS"  # the releases use the headers of this demo
     folders = [Path("include") / demo, Path("include"), Path("include/psxsdk"), PLACEHOLDERS]
-    release = [] if version in DEMOS else [f"-DRETAIL_{version}"]
+    release = [] if version in DEMOS else ["-DFF7_RETAIL", f"-DRETAIL_{version}"]
     options = [*release, f"-DVERSION_{demo}", *DEFINES, *(f"-I{folder}" for folder in folders)]
     tried = set()
     while True:
@@ -355,7 +357,9 @@ def effect_sources():
 def module_sources(version):
     """Module -> its sources, those of the executable included"""
     if version in DEMOS:
-        paths = [*Path(f"src/{version}").glob("main/*.c"), *Path(f"src/{version}").glob("overlays/*/*.c")]
+        paths = list(Path(f"src/{version}").glob("main/*.c"))
+        for config in Path(f"configs/{version}/overlays").glob("*.yaml"):
+            paths.extend(overlay_sources(version, config.stem).glob("*.c"))
     else:
         plan = json.loads(address_map(version).read_text())
         paths = [Path(name) for name in {**plan["units"], **plan["data"]}]

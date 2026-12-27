@@ -9,7 +9,7 @@ def apply(config, args):
     config["baseimg"] = f"assets/{version}/main.exe"
     config["myimg"] = f"build/{version}/main.exe"
     config["mapfile"] = f"build/{version}/main.map"
-    config["source_directories"] = [f"src/{version}", "include"]
+    config["source_directories"] = [f"src/{version}", "src/common", "include"]
     config["objdump_executable"] = f"{cross}objdump"
     config["map_format"] = "gnu"
     config["build_command"] = ["make", f"VERSION={version}"]

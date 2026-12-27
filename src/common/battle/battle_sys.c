@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
 // The display: the two frame buffers, the work of the VSync interrupt and the pause.
+#include "battle_version.h"
 #include "battle/battle_private.h"
 
 u16 g_BattleMenuLimitReadyMask = 0;
@@ -9,7 +10,7 @@ volatile s32 g_BattleMenuFrameCount = 0;
 s32 g_BattleEventLogCount = 0;
 u8 g_BattleMenuFlags[4] = {0, 0, 0, 0}; // unused
 u8 g_BattleVsyncMode = 2;
-#if !defined(RETAIL) && !defined(RETAIL_JP)
+#ifndef FF7_RETAIL
 // Not used, probably what the assembler left behind g_BattleVsyncMode: other bytes in the retail releases
 u8 g_BattleMenuColorR = 255;
 u8 g_BattleMenuColorG = 255;
@@ -27,7 +28,7 @@ void BattleMenuNop(void) {}
 // unused
 static s32 BattleAbs32(s32 value) { return value < 0 ? -value : value; }
 
-#if defined(RETAIL) && !defined(RETAIL_JP_INT)
+#if defined(BATTLE_POST_JP) && !defined(RETAIL_JP_INT)
 void BattleEventLogUnused(void) {}
 #endif
 

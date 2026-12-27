@@ -85,7 +85,7 @@ def measure(demo, version, expressions):
         f"-DVERSION_{demo}", f"-Iinclude/{demo}", "-Iinclude", "-Iinclude/psxsdk",
     ]
     if version != demo:
-        args.append(f"-DRETAIL_{version}")
+        args.extend(["-DFF7_RETAIL", f"-DRETAIL_{version}"])
     # Nonzero first word prevents clang from folding an all-zero array into zeroinitializer.
     source = '#include "battle/battle_private.h"\nconst int ff7_layout[] = { sizeof(void*),\n'
     source += ",\n".join(expressions) + "\n};\n"
