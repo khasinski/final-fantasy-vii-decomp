@@ -44,8 +44,8 @@ void MagicSpawnFlashes(void) {
 
     if (!g_BattlePaused) {
         frame = slot->frame;
-        if (frame >= 10) {
-            frame -= 10;
+        if (frame >= KUJATA_STRIKE_FRAMES) {
+            frame -= KUJATA_STRIKE_FRAMES;
             if (frame < 62) {
                 if ((frame & 1) == 0) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];

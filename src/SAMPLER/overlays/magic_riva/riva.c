@@ -5,13 +5,13 @@
 #include "magic/magic_private.h"
 #include "battle/battle.h"
 
-// Leviathan (リヴァイアサン / Riva): a sphere of water bursts and the summon
-// appears, it rises on a wave, and a tidal wave rolls over the targets.
+// Leviathan (リヴァイアサン / Riva). MAGIC_Riva starts two tasks, MagicUpdateRiva for the effects and
+// MagicUpdateCamera for the shots. Both follow the same nine phases. The individual models and particles
+// have their own clocks and may continue into the next phase.
 
 #define SUMMON_HEAD_BONE 8
 
-// Phases of the summon, in frames. MagicUpdateRiva and MagicUpdateCamera
-// both walk through them.
+// Durations in unpaused frames, in presentation order.
 #define GATHER_LENGTH 60
 #define BURST_LENGTH 15
 #define APPEAR_LENGTH 20
@@ -22,19 +22,46 @@
 #define TIDAL_LENGTH 27
 #define SPRAY_LENGTH 35
 
-#define SPHERE_GROW_FRAMES 45
+// Start the sphere after one droplet lifetime. Stop emitting a lifetime before the sphere bursts.
+#define DROPLET_LIFETIME 15
+#define DROPLET_SPAWN_FRAMES (GATHER_LENGTH - DROPLET_LIFETIME)
+#define DROPLETS_PER_FRAME 2
+#define SPHERE_START_FRAME DROPLET_LIFETIME
+#define SPHERE_GROW_FRAMES (GATHER_LENGTH - SPHERE_START_FRAME)
 #define SPHERE_LIFETIME 65
 #define SPHERE_FACE_MAX 300
-#define DROPLET_LIFETIME 15
 #define SPLASH_COUNT 300
-#define PULSE_FRONT_FRAMES 135
-#define PULSE_LIFETIME 182
-#define TIDAL_FADE_FRAME 47
-#define TIDAL_LIFETIME 62
-#define TIDAL_VERTEX_COUNT 480
-#define TIDAL_MORPH_FRAMES 4 // between two shapes
+#define SPLASH_RADIUS 1500
+#define SPLASH_GRAVITY 12
+#define DROP_WOBBLE_STEP 500 // angle units per frame, 0x1000 per turn
 
-// models refer to their vertices by byte offset
+// The sea starts at the burst. It moves to the back of the ordering table as the tidal wave starts.
+#define SEA_FRONT_FRAMES (BURST_LENGTH + APPEAR_LENGTH + TURN_LENGTH + ROAR_LENGTH + PAUSE_LENGTH + RISE_LENGTH)
+#define SEA_LIFETIME (SEA_FRONT_FRAMES + TIDAL_FADE_FRAME)
+#define RISE_LEAD_FRAMES 30
+#define RISE_END_FRAMES (RISE_LENGTH - RISE_LEAD_FRAMES)
+#define WAVE_START_Y 0x1000
+#define WAVE_RISE_SPEED 93 // world units per frame, up is negative Y
+
+// At impact the wave stops changing shape but keeps moving. It fades once the spray stops spawning.
+#define SPRAY_SPAWN_FRAMES 20
+#define TIDAL_FADE_FRAME (TIDAL_LENGTH + SPRAY_SPAWN_FRAMES)
+#define TIDAL_LIFETIME (TIDAL_LENGTH + SPRAY_LENGTH)
+#define TIDAL_VERTEX_COUNT 480
+#define TIDAL_MORPH_FRAMES 4
+#define TIDAL_SHAPES 7
+
+// Camera azimuths relative to the facing direction of the caster or summon, in 0x1000 units per turn.
+#define APPEAR_CAMERA_ANGLE 0x100
+#define TURN_CAMERA_ANGLE 0x600
+#define HEAD_CAMERA_ANGLE 0x300
+#define TIDAL_CAMERA_ANGLE 0x200
+#define HEAD_TARGET_OFFSET_Y 300
+
+// The sphere stores vertex references in bytes. Face records are read as arrays of s16.
+#define FACE_HEADER_HALFWORDS 2
+#define TRIANGLE_HALFWORDS 8
+#define QUAD_HALFWORDS 10
 #define VERTEX_INDEX(offset) ((offset) / (s32)sizeof(SVECTOR))
 
 typedef struct {
@@ -99,6 +126,8 @@ s32 g_RivaSeaModel[] = {
 s32 g_RivaTidalWaveModel[] = {
 #include "magic_riva/g_RivaTidalWaveModel.inc"
 };
+
+// Tidal wave keyframes. MagicDrawTidalWave morphs the model's own vertices through these seven shapes.
 SVECTOR g_RivaTidalShape1[TIDAL_VERTEX_COUNT] = {
     {-11262, -84, -108, 0},
     {-12229, -346, 2490, 0},
@@ -3473,8 +3502,7 @@ SVECTOR g_RivaTidalShape7[TIDAL_VERTEX_COUNT] = {
     {-8482, -785, 9858, 0},
     {-11171, -788, 9857, 0},
 };
-// the vertices at every fourth frame
-SVECTOR* g_MagicTidalShapes[7] = {
+SVECTOR* g_MagicTidalShapes[TIDAL_SHAPES] = {
     g_RivaTidalShape1, g_RivaTidalShape2, g_RivaTidalShape3, g_RivaTidalShape4, g_RivaTidalShape5, g_RivaTidalShape6,
     g_RivaTidalShape7,
 };
@@ -3485,7 +3513,8 @@ u_long g_RivaSprayFrames[50] = {
     0xFFE6FFF0, 0xE000A0, 0x7908002E, 0x1F0020, 0x10000, 256, 0xFFE4FFF0, 0xE000C0, 0x7908002E, 0x1F0020, 0x10000,
     256, 0xFFE2FFF0, 0xE000E0, 0x7908002E, 0x1F001F,
 };
-// work memory: the texture is in VRAM by then
+
+// Once the texture is in VRAM, splashes use its buffer first. The tidal wave reuses it for vertex deltas.
 SVECTOR* g_MagicTidalSteps = (SVECTOR*)g_MagicTexture;
 MagicSplash* g_MagicSplashes = (MagicSplash*)g_MagicTexture;
 SVECTOR g_MagicSphereRotation1 = {0, 0, 0, 0};
@@ -3525,7 +3554,10 @@ SpriteRenderDesc g_MagicSpray = {g_RivaSprayFrames, {128, 128, 128, 46}, 0, 0};
 SVECTOR g_MagicDropletRotation = {0, 0, 0, 0};
 SVECTOR g_MagicDropletOffset = {3000, 0, 0, 0};
 
-// Every face of the sphere flies off in the direction of the face's centre.
+// Gathering water and the burst
+
+// Each face travels by half its centre vector per frame. Divide the sum of the vertices by 6 for a triangle
+// and 8 for a quad. Both face lists feed the same offset array in model order.
 static void MagicSetupBurst(void) {
     SVECTOR* verts;
     s16* face;
@@ -3535,39 +3567,39 @@ static void MagicSetupBurst(void) {
     s32 v3;
     s32 count;
     s32 i;
-    s32 n;
+    s32 faceIndex;
 
     verts = MODEL_VERTICES(g_MagicSphereModel);
     face = (s16*)&verts[VERTEX_INDEX(g_MagicSphereModel[0])];
     count = *face;
-    face += 2;
-    n = 0;
+    face += FACE_HEADER_HALFWORDS;
+    faceIndex = 0;
     for (i = 0; i < count; i++) {
         v0 = VERTEX_INDEX(face[0]);
         v1 = VERTEX_INDEX(face[1]);
         v2 = VERTEX_INDEX(face[2]);
-        s_MagicFaceVelocities[n].vx = (verts[v0].vx + verts[v1].vx + verts[v2].vx) / 6;
-        s_MagicFaceVelocities[n].vy = (verts[v0].vy + verts[v1].vy + verts[v2].vy) / 6;
-        s_MagicFaceVelocities[n].vz = (verts[v0].vz + verts[v1].vz + verts[v2].vz) / 6;
-        s_MagicFaceOffsets[n].vx = s_MagicFaceOffsets[n].vy = s_MagicFaceOffsets[n].vz = 0;
-        face += 8;
-        n++;
+        s_MagicFaceVelocities[faceIndex].vx = (verts[v0].vx + verts[v1].vx + verts[v2].vx) / 6;
+        s_MagicFaceVelocities[faceIndex].vy = (verts[v0].vy + verts[v1].vy + verts[v2].vy) / 6;
+        s_MagicFaceVelocities[faceIndex].vz = (verts[v0].vz + verts[v1].vz + verts[v2].vz) / 6;
+        s_MagicFaceOffsets[faceIndex].vx = s_MagicFaceOffsets[faceIndex].vy = s_MagicFaceOffsets[faceIndex].vz = 0;
+        face += TRIANGLE_HALFWORDS;
+        faceIndex++;
     }
     count = *face;
-    face += 2;
+    face += FACE_HEADER_HALFWORDS;
     for (i = 0; i < count; i++) {
         v0 = VERTEX_INDEX(face[0]);
         v1 = VERTEX_INDEX(face[1]);
         v2 = VERTEX_INDEX(face[2]);
         v3 = VERTEX_INDEX(face[3]);
-        face += 10;
-        s_MagicFaceVelocities[n].vx = (verts[v0].vx + verts[v1].vx + verts[v2].vx + verts[v3].vx) / 8;
-        s_MagicFaceVelocities[n].vy = (verts[v0].vy + verts[v1].vy + verts[v2].vy + verts[v3].vy) / 8;
-        s_MagicFaceVelocities[n].vz = (verts[v0].vz + verts[v1].vz + verts[v2].vz + verts[v3].vz) / 8;
-        s_MagicFaceOffsets[n].vx = s_MagicFaceOffsets[n].vy = s_MagicFaceOffsets[n].vz = 0;
-        n++;
+        face += QUAD_HALFWORDS;
+        s_MagicFaceVelocities[faceIndex].vx = (verts[v0].vx + verts[v1].vx + verts[v2].vx + verts[v3].vx) / 8;
+        s_MagicFaceVelocities[faceIndex].vy = (verts[v0].vy + verts[v1].vy + verts[v2].vy + verts[v3].vy) / 8;
+        s_MagicFaceVelocities[faceIndex].vz = (verts[v0].vz + verts[v1].vz + verts[v2].vz + verts[v3].vz) / 8;
+        s_MagicFaceOffsets[faceIndex].vx = s_MagicFaceOffsets[faceIndex].vy = s_MagicFaceOffsets[faceIndex].vz = 0;
+        faceIndex++;
     }
-    s_MagicFaceCount = n;
+    s_MagicFaceCount = faceIndex;
 }
 
 // Two copies of the sphere turning against each other. They grow for
@@ -3671,6 +3703,8 @@ static void MagicDrawDroplet(void) {
     dir.vz = effect->velocity.vz;
     axis.vx = 0;
     axis.vy = 0;
+    // The cross product gives the direction of the arc in the XY plane. Keep halving it until it fits
+    // the range of VectorNormal, preserving the original truncation towards zero.
     axis.vz = 0x1000;
     OuterProduct0(&dir, &axis, &side);
     x = side.vx;
@@ -3689,8 +3723,8 @@ static void MagicDrawDroplet(void) {
     pos.vy = effect->pos.vy + ((rsin(effect->frame * 0x88) * side.vy) >> 14);
     pos.vz = effect->pos.vz + ((rsin(effect->frame * 0x88) * side.vz) >> 14);
     g_MagicDroplet.r = g_MagicDroplet.g = g_MagicDroplet.b = effect->frame < 7 ? effect->frame * 18 : 128;
-    g_MagicDropletMatrix.m[0][0] = rsin((effect->frame * 500) & 0xFFC) / 16 + 0x800;
-    g_MagicDropletMatrix.m[1][1] = rcos((effect->frame * 500) & 0xFFC) / 16 + 0x800;
+    g_MagicDropletMatrix.m[0][0] = rsin((effect->frame * DROP_WOBBLE_STEP) & 0xFFC) / 16 + 0x800;
+    g_MagicDropletMatrix.m[1][1] = rcos((effect->frame * DROP_WOBBLE_STEP) & 0xFFC) / 16 + 0x800;
     BattleSetMatrixPosition(&pos, 0, &g_MagicDropletMatrix);
     SetRotMatrix(&g_MagicDropletMatrix);
     SetTransMatrix(&g_MagicDropletMatrix);
@@ -3709,11 +3743,11 @@ static void MagicUpdateSplash(MagicSplash* splash) {
         }
     }
     // Bug: the speed goes on changing while the battle is paused.
-    splash->velocity.vy += 12;
+    splash->velocity.vy += SPLASH_GRAVITY;
     splash->velocity.vx -= splash->velocity.vx >> 3;
     splash->velocity.vz -= splash->velocity.vz >> 3;
-    g_MagicSplashMatrix.m[0][0] = rsin((splash->frame * 500) & 0xFFC) / 16 + 0x600;
-    g_MagicSplashMatrix.m[1][1] = rcos((splash->frame * 500) & 0xFFC) / 16 + 0x600;
+    g_MagicSplashMatrix.m[0][0] = rsin((splash->frame * DROP_WOBBLE_STEP) & 0xFFC) / 16 + 0x600;
+    g_MagicSplashMatrix.m[1][1] = rcos((splash->frame * DROP_WOBBLE_STEP) & 0xFFC) / 16 + 0x600;
     BattleSetMatrixPosition(&splash->pos, 0, &g_MagicSplashMatrix);
     SetRotMatrix(&g_MagicSplashMatrix);
     SetTransMatrix(&g_MagicSplashMatrix);
@@ -3736,8 +3770,10 @@ static void MagicUpdateSplashes(void) {
     }
 }
 
-// A flat sheet over the whole ground whose size pulses a little. From
-// PULSE_FRONT_FRAMES on it is drawn behind everything else.
+// Sea, rising wave and tidal wave
+
+// The sea is a flat sheet pulsing over the whole ground. Keep drawing it behind the incoming wave
+// until that wave starts to fade.
 static void MagicDrawSea(void) {
     MATRIX matrix;
     MagicRivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
@@ -3747,12 +3783,12 @@ static void MagicDrawSea(void) {
     CompMatrix(&g_BattleWorldView.m, &g_MagicSeaMatrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    if (effect->frame - PULSE_FRONT_FRAMES < 0) {
+    if (effect->frame - SEA_FRONT_FRAMES < 0) {
         g_MagicSea.flags = 0;
         g_MagicSea.color = 128;
         g_BattlePrim = BattleModelAddPrims(&g_MagicSea, g_CurrentDb->ot, 12, g_BattlePrim);
     } else {
-        if (effect->frame - PULSE_LIFETIME < 0) {
+        if (effect->frame - SEA_LIFETIME < 0) {
             g_MagicSea.flags = 0;
             g_MagicSea.color = 128;
         } else {
@@ -3780,7 +3816,7 @@ static void MagicDrawWave(void) {
     local.t[2] = 0;
     RotMatrixYXZ(&g_BattleModels[effect->caster].rootRot, &world);
     world.t[0] = effect->pos.vx;
-    world.t[1] = 0x1000 - effect->frame * 93;
+    world.t[1] = WAVE_START_Y - effect->frame * WAVE_RISE_SPEED;
     world.t[2] = effect->pos.vz;
     CompMatrix(&world, &local, &matrix);
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
@@ -3806,7 +3842,8 @@ static void MagicDrawWave(void) {
     }
 }
 
-// step[i] = (to[i] - from[i]) / frames
+// Each step loses the remainder of the integer division. The next morph starts from the resulting
+// vertex positions, which can fall a few units short of the keyframe.
 static void MagicStartMorph(SVECTOR* from, SVECTOR* to, SVECTOR* step, s32 frames, s32 count) {
     s32 i;
 
@@ -3831,6 +3868,8 @@ static void MagicStepMorph(SVECTOR* verts, SVECTOR* step, s32 count) {
     }
 }
 
+// Start a morph at frames 0, 4, ..., 24. Impact is at 27. The seventh shape gets only three steps,
+// then the vertices stay where they are as the wave passes through the targets.
 static void MagicDrawTidalWave(void) {
     MATRIX local;
     MATRIX matrix;
@@ -3883,6 +3922,10 @@ static void MagicDrawSpray(void) {
     }
 }
 
+// Attack and camera timelines
+
+// Each subtraction resets frame to the time within that phase. Child effects are registered once at
+// their cue, except for the incoming droplets and the spray around each target.
 static void MagicUpdateRiva(void) {
     MATRIX matrix;
     SVECTOR offset;
@@ -3904,18 +3947,18 @@ static void MagicUpdateRiva(void) {
                 g_AkaoCmd.params[1] = SFX_LEVIATHAN_APPEAR;
                 AkaoExec();
             }
-            if (effect->frame == 15) {
+            if (effect->frame == SPHERE_START_FRAME) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSphere)];
                 child->pos = effect->pos;
             }
-            if (effect->frame < 45) {
-                for (i = 0; i < 2; i++) {
+            if (effect->frame < DROPLET_SPAWN_FRAMES) {
+                for (i = 0; i < DROPLETS_PER_FRAME; i++) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDroplet)];
                     g_MagicDropletRotation.vx += 0x456;
                     g_MagicDropletRotation.vy += 0x567;
                     g_MagicDropletRotation.vz += 0x678;
                     RotMatrixYXZ(&g_MagicDropletRotation, &matrix);
-                    g_MagicDropletOffset.vx = ((frame * 0x1800 / 45 + 0x600) * 1000 >> 12) + 3000;
+                    g_MagicDropletOffset.vx = ((frame * 0x1800 / DROPLET_SPAWN_FRAMES + 0x600) * 1000 >> 12) + 3000;
                     ApplyMatrixSV(&matrix, &g_MagicDropletOffset, &offset);
                     child->pos.vx = effect->pos.vx + offset.vx;
                     child->pos.vy = effect->pos.vy + offset.vy;
@@ -3933,7 +3976,7 @@ static void MagicUpdateRiva(void) {
                     g_MagicDropletRotation.vy += 0x567;
                     g_MagicDropletRotation.vz += 0x678;
                     RotMatrixYXZ(&g_MagicDropletRotation, &matrix);
-                    g_MagicDropletOffset.vx = 1500;
+                    g_MagicDropletOffset.vx = SPLASH_RADIUS;
                     ApplyMatrixSV(&matrix, &g_MagicDropletOffset, &offset);
                     g_MagicSplashes[i].pos.vx = effect->pos.vx + offset.vx;
                     g_MagicSplashes[i].pos.vy = effect->pos.vy + offset.vy;
@@ -3950,9 +3993,9 @@ static void MagicUpdateRiva(void) {
                 event->pos.vz = rcos(s_MagicCasterModel->rootRot.vy);
             }
         } else if ((frame -= BURST_LENGTH) < APPEAR_LENGTH) {
-            // summon appears
+            // Leave the model and camera to run until the roar.
         } else if ((frame -= APPEAR_LENGTH) < TURN_LENGTH) {
-            // summon appears
+            // The camera switches to a side view.
         } else if ((frame -= TURN_LENGTH) < ROAR_LENGTH) {
             if (frame == 0) {
                 g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
@@ -3966,7 +4009,7 @@ static void MagicUpdateRiva(void) {
             }
         } else if ((frame -= ROAR_LENGTH) < PAUSE_LENGTH) {
             // wait
-        } else if ((frame -= PAUSE_LENGTH) < 30) { // RISE_LENGTH, in two parts
+        } else if ((frame -= PAUSE_LENGTH) < RISE_LEAD_FRAMES) {
             if (frame == 0) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWave)];
                 caster = &g_BattleModels[effect->caster];
@@ -3979,11 +4022,11 @@ static void MagicUpdateRiva(void) {
                 child->target = effect->target;
                 child->caster = effect->caster;
             }
-        } else if ((frame -= 30) < RISE_LENGTH - 30) {
-            if (frame == 13) {
+        } else if ((frame -= RISE_LEAD_FRAMES) < RISE_END_FRAMES) {
+            if (frame == RISE_END_FRAMES - 2) {
                 BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
             }
-        } else if ((frame -= RISE_LENGTH - 30) < TIDAL_LENGTH) {
+        } else if ((frame -= RISE_END_FRAMES) < TIDAL_LENGTH) {
             if (frame == 0) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTidalWave)];
                 child->pos.vx = 0;
@@ -4001,11 +4044,12 @@ static void MagicUpdateRiva(void) {
                     }
                 }
             }
-            if (frame < 20) {
+            if (frame < SPRAY_SPAWN_FRAMES) {
                 for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                     if ((s_MagicTargets >> i) & 1) {
                         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpray)];
                         BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                        // A quarter turn centred on the direction opposite the caster's facing.
                         rnd = (rand() & 0x3FF) + 0x600;
                         angle = s_MagicCasterModel->rootRot.vy;
                         angle += rnd;
@@ -4022,6 +4066,8 @@ static void MagicUpdateRiva(void) {
     }
 }
 
+// The camera increments before testing the phase. Its new shot can start before MagicUpdateRiva
+// registers the corresponding child. On the first rise frame, the wave position is still unavailable.
 static void MagicUpdateCamera(void) {
     MagicRivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame;
@@ -4032,41 +4078,43 @@ static void MagicUpdateCamera(void) {
         if (frame < GATHER_LENGTH + BURST_LENGTH) {
             s_MagicCamera.target = effect->pos;
             s_MagicCamera.target.vy += 1000;
-            s_MagicCamera.pos.vx = s_MagicCamera.target.vx + rsin((s_MagicCasterModel->rootRot.vy + 0x100) & 0xFFF) * 4;
+            s_MagicCamera.pos.vx =
+                s_MagicCamera.target.vx + rsin((s_MagicCasterModel->rootRot.vy + APPEAR_CAMERA_ANGLE) & 0xFFF) * 4;
             s_MagicCamera.pos.vy = -500;
-            s_MagicCamera.pos.vz = s_MagicCamera.target.vz - rcos((s_MagicCasterModel->rootRot.vy + 0x100) & 0xFFF) * 4;
+            s_MagicCamera.pos.vz =
+                s_MagicCamera.target.vz - rcos((s_MagicCasterModel->rootRot.vy + APPEAR_CAMERA_ANGLE) & 0xFFF) * 4;
         } else if ((frame -= GATHER_LENGTH + BURST_LENGTH) < APPEAR_LENGTH) {
             if (frame > 0) {
                 s_MagicCamera.target = effect->pos;
                 s_MagicCamera.target.vy -= 200;
-                s_MagicCamera.pos.vx = rsin((s_MagicSummonModel->rootRot.vy + 0x100) & 0xFFF) >> 1;
+                s_MagicCamera.pos.vx = rsin((s_MagicSummonModel->rootRot.vy + APPEAR_CAMERA_ANGLE) & 0xFFF) >> 1;
                 s_MagicCamera.pos.vy = s_MagicCamera.target.vy;
-                s_MagicCamera.pos.vz = -rcos((s_MagicSummonModel->rootRot.vy + 0x100) & 0xFFF) >> 1;
+                s_MagicCamera.pos.vz = -rcos((s_MagicSummonModel->rootRot.vy + APPEAR_CAMERA_ANGLE) & 0xFFF) >> 1;
             }
         } else if ((frame -= APPEAR_LENGTH) < TURN_LENGTH) {
             s_MagicCamera.target.vx = 0;
             s_MagicCamera.target.vy = -1000;
             s_MagicCamera.target.vz = 0;
-            s_MagicCamera.pos.vx =
-                s_MagicSummonModel->rootTrans.vx + rsin((s_MagicSummonModel->rootRot.vy + 0x600) & 0xFFF) * 2;
+            s_MagicCamera.pos.vx = s_MagicSummonModel->rootTrans.vx +
+                                   rsin((s_MagicSummonModel->rootRot.vy + TURN_CAMERA_ANGLE) & 0xFFF) * 2;
             s_MagicCamera.pos.vy = -3000;
-            s_MagicCamera.pos.vz =
-                s_MagicSummonModel->rootTrans.vz - rcos((s_MagicSummonModel->rootRot.vy + 0x600) & 0xFFF) * 2;
+            s_MagicCamera.pos.vz = s_MagicSummonModel->rootTrans.vz -
+                                   rcos((s_MagicSummonModel->rootRot.vy + TURN_CAMERA_ANGLE) & 0xFFF) * 2;
         } else if ((frame -= TURN_LENGTH) < ROAR_LENGTH) {
-            // closes in on the head of the summon
+            // Close in on Leviathan's head as the radius falls by 7/240 of the starting radius per frame.
             BattleGetPartPosition(s_MagicSummon, SUMMON_HEAD_BONE, &s_MagicCamera.target);
-            s_MagicCamera.target.vy += 300;
+            s_MagicCamera.target.vy += HEAD_TARGET_OFFSET_Y;
             s_MagicCamera.pos.vx =
-                -((rsin((s_MagicSummonModel->rootRot.vy - 0x300) & 0xFFF) << 2) * (240 - frame * 7) / 240);
+                -((rsin((s_MagicSummonModel->rootRot.vy - HEAD_CAMERA_ANGLE) & 0xFFF) << 2) * (240 - frame * 7) / 240);
             s_MagicCamera.pos.vy = s_MagicCamera.target.vy;
             s_MagicCamera.pos.vz =
-                -((rcos((s_MagicSummonModel->rootRot.vy - 0x300) & 0xFFF) << 2) * (240 - frame * 7) / 240);
+                -((rcos((s_MagicSummonModel->rootRot.vy - HEAD_CAMERA_ANGLE) & 0xFFF) << 2) * (240 - frame * 7) / 240);
         } else if ((frame -= ROAR_LENGTH) < PAUSE_LENGTH) {
             BattleGetPartPosition(s_MagicSummon, SUMMON_HEAD_BONE, &s_MagicCamera.target);
-            s_MagicCamera.target.vy += 300;
-            s_MagicCamera.pos.vx = -(rsin((s_MagicSummonModel->rootRot.vy - 0x300) & 0xFFF) >> 1);
+            s_MagicCamera.target.vy += HEAD_TARGET_OFFSET_Y;
+            s_MagicCamera.pos.vx = -(rsin((s_MagicSummonModel->rootRot.vy - HEAD_CAMERA_ANGLE) & 0xFFF) >> 1);
             s_MagicCamera.pos.vy = s_MagicCamera.target.vy;
-            s_MagicCamera.pos.vz = -(rcos((s_MagicSummonModel->rootRot.vy - 0x300) & 0xFFF) >> 1);
+            s_MagicCamera.pos.vz = -(rcos((s_MagicSummonModel->rootRot.vy - HEAD_CAMERA_ANGLE) & 0xFFF) >> 1);
         } else if ((frame -= PAUSE_LENGTH) < RISE_LENGTH) {
             s_MagicCamera.pos.vx = 0;
             s_MagicCamera.pos.vy = -500;
@@ -4081,12 +4129,13 @@ static void MagicUpdateCamera(void) {
             s_MagicCamera.target.vy = -1000;
         } else if ((frame -= RISE_LENGTH) < TIDAL_LENGTH) {
             if (frame == 0) {
-                s_MagicCamera.pos.vx = rsin((s_MagicCasterModel->rootRot.vy + 0x200) & 0xFFF) * 4;
+                s_MagicCamera.pos.vx = rsin((s_MagicCasterModel->rootRot.vy + TIDAL_CAMERA_ANGLE) & 0xFFF) * 4;
                 s_MagicCamera.pos.vy = -20000;
-                s_MagicCamera.pos.vz = rcos((s_MagicCasterModel->rootRot.vy + 0x200) & 0xFFF) * 4;
+                s_MagicCamera.pos.vz = rcos((s_MagicCasterModel->rootRot.vy + TIDAL_CAMERA_ANGLE) & 0xFFF) * 4;
                 s_MagicCamera.target.vx = 0;
                 s_MagicCamera.target.vy = 0;
                 s_MagicCamera.target.vz = -rcos(s_MagicCasterModel->rootRot.vy) >> 1;
+                // Travel halfway to the target over the remaining frames, then hold during the spray.
                 s_MagicCamera.velocity.vx =
                     ((s_MagicCamera.target.vx - s_MagicCamera.pos.vx) >> 1) / (TIDAL_LENGTH - 1);
                 s_MagicCamera.velocity.vy =

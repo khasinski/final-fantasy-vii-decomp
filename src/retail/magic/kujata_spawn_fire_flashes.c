@@ -49,7 +49,7 @@ void MagicSpawnFireFlashes(void) {
             child->scale = rand() % 3584 + 512;
         }
         slot->frame++;
-        if (slot->frame >= 30) {
+        if (slot->frame >= KUJATA_PILLAR_FRAMES) {
             slot->state = EFFECT_DONE;
         }
     }

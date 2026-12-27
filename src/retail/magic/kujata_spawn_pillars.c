@@ -75,7 +75,7 @@ void MagicSpawnPillars(void) {
             child->rot.vx = child->rot.vy = child->rot.vz = 0;
         }
         slot->frame++;
-        if (slot->frame >= 30) {
+        if (slot->frame >= KUJATA_PILLAR_FRAMES) {
             slot->state = EFFECT_DONE;
             slot->rot.vy += 0x40; // without effect: the slot is done
         }
