@@ -2,7 +2,7 @@
 
 import unittest
 
-from check_layouts import TYPES, annotate, annotated_headers, declarations, measure, shared_values
+from check_layouts import RELEASES, TYPES, annotate, annotated_headers, declarations, measure, shared_values
 
 
 class Layouts(unittest.TestCase):
@@ -22,6 +22,43 @@ class Layouts(unittest.TestCase):
         self.assertEqual(measure("SAMPLER", "SAMPLER", expressions), [0x3C, 4, 0x4A0, 0xA44])
         expressions.extend(["sizeof(BattleCurrentAction)", "__builtin_offsetof(BattleScriptVm, stack)"])
         self.assertEqual(measure("PREVIEWS", "PREVIEWS", expressions), [0x68, 0x2C, 0x94C, 0xB7C, 0x264, 0x7C])
+
+    def test_battle_scratch_and_masks(self):
+        # The VM and the damage code interpret the same bytes differently.
+        expected = {
+            "sizeof(BattleScratch)": 0x27C,
+            "__builtin_offsetof(BattleScratch, action.attackFlags)": 0x6C,
+            "__builtin_offsetof(BattleScratch, script.operandValues[1][6])": 0x6C,
+            "sizeof(BattleAffinityMasks)": 0x40,
+            "__builtin_offsetof(BattleAffinityMasks, byType.statuses)": 0x20,
+            "sizeof(BattleTargetMask)": 2,
+            "sizeof(ActiveCharEnabledCounter)": 3,
+            "sizeof(BattleActionEntry)": 8,
+        }
+        self.assertEqual(shared_values("PREVIEWS", list(expected)), expected)
+
+    def test_world_save_and_entrance(self):
+        expected = {
+            "sizeof(WorldMapSave)": 0x4C,
+            "sizeof(WorldSavedActor)": 8,
+            "sizeof(WorldSavedFlag)": 4,
+            "__builtin_offsetof(WorldMapSave, actors)": 4,
+            "__builtin_offsetof(WorldMapSave, snowFlags)": 0x34,
+            "__builtin_offsetof(WorldMapSave, camera)": 0x44,
+            "__builtin_offsetof(WorldMapSave, chocoboRating)": 0x48,
+            "__builtin_offsetof(WorldMapSave, checksum)": 0x4B,
+            "BANK4_LAST_WORLD_BATTLE + sizeof(WorldMapSave)": 0x100,
+            "sizeof(WorldEntrance)": 12,
+            "__builtin_offsetof(WorldEntrance, triangle)": 4,
+            "__builtin_offsetof(WorldEntrance, fieldId)": 6,
+            "__builtin_offsetof(WorldEntrance, directions)": 8,
+            "WORLD_ENTRANCE_INDEX(WORLD_ENTRANCE_CODE(33, 0))": 64,
+            "WORLD_ENTRANCE_INDEX(WORLD_ENTRANCE_CODE(3, 1))": 5,
+        }
+        for version in RELEASES:
+            with self.subTest(version=version):
+                values = measure("PREVIEWS", version, list(expected), header="src/retail/world/world_savemap.h")
+                self.assertEqual(dict(zip(expected, values)), expected)
 
     def test_limit_counters_end_before_hp(self):
         expressions = [

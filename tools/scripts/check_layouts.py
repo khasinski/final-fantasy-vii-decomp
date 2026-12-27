@@ -29,6 +29,8 @@ TYPES = {
         BattleSetup FormationAIScripts BattleTurnWork BattleCurrentAction
         BattleScriptVm ScriptVmValueWidth ScriptVmOpcode BattleAiScriptType
         BattleActionEffect BattleEffectPhase BattleDmgFormulaId
+        ActiveCharEnabledCounter BattleQueueTargetEntry BattleImpactData
+        BattleAutoAction BattleUnitAttackSetup BattleItemEntry
     """,
 }
 HEADERS = ("game.h", "battle/battle.h", "battle/battle_private.h")
@@ -87,7 +89,7 @@ def declarations(lines, names):
         start = None
 
 
-def measure(demo, version, expressions):
+def measure(demo, version, expressions, *, header="battle/battle_private.h"):
     """Ask the target C compiler about padding, array bounds and enum gaps.
 
     LLVM IR lets us read integer constants without running MIPS code or needing
@@ -101,7 +103,7 @@ def measure(demo, version, expressions):
     if version != demo:
         args.append(f"-DRETAIL_{version}")
     # Nonzero first word prevents clang from folding an all-zero array into zeroinitializer.
-    source = '#include "battle/battle_private.h"\nconst int ff7_layout[] = { sizeof(void*),\n'
+    source = f'#include "{header}"\nconst int ff7_layout[] = {{ sizeof(void*),\n'
     source += ",\n".join(expressions) + "\n};\n"
     result = subprocess.run(args + ["-"], input=source, text=True, capture_output=True)
     if result.returncode:

@@ -1,10 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Where the player appears in the fields behind the entrances of the world map: two places for each entrance.
-#include "world_private.h"
+#include "world_savemap.h"
 
 #define ENTRANCE(x, y, triangle, field, direction)                                                                     \
     {                                                                                                                  \
-        x, y, triangle, field, { direction, direction, direction, direction }                                          \
+        {x, y}, triangle, field, { direction, direction, direction, direction }                                        \
     }
 
 WorldEntrance g_WorldEntrances[] = {
@@ -13,7 +13,7 @@ WorldEntrance g_WorldEntrances[] = {
     ENTRANCE(-511, -846, 119, 335, 116),
     {0},
     ENTRANCE(542, -1051, 10, 343, 152),
-#ifdef RETAIL_JP
+#ifndef WORLD_HAS_SECOND_ENTRANCE_343
     {0},
 #else
     ENTRANCE(1263, 1465, 79, 343, 204),

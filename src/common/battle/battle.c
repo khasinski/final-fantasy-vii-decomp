@@ -58,8 +58,8 @@ s32 g_BattleCmdOpcodeOffs[38];
 u8 g_BattlePartyIDs[8];
 SavePartyMember g_BattleSquareSavedMember;
 s32 g_BattleStartMessage;
-#ifdef BATTLE_POST_JP
-s32 g_BattleMimedActionsLeft; // the turn ends after the last of them
+#ifdef MIME_CHAINED_TURNS
+s32 g_BattleMimedActionsLeft;
 #endif
 
 // Entry point of the overlay
@@ -82,7 +82,7 @@ void BATTLE_Main(void) {
 
     sceneId = g_BattleParams.sceneId;
     g_EngineErrorCode = -1;
-#ifdef BATTLE_POST_JP
+#ifdef MIME_CHAINED_TURNS
     g_BattleMimedActionsLeft = 0;
 #endif
     g_BattleData.flags = g_BattleParams.mode;
@@ -357,7 +357,7 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
     SysNextRndTablePos();
 
     if (entry->priority >= PRIORITY_AI) {
-#ifdef BATTLE_POST_JP
+#ifdef RECORD_ACTION_BEFORE_AI
         g_BattleWork.hitReactedUnitMask = 1 << entry->unitSlot;
     }
 
@@ -381,13 +381,14 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
 
     unitSlot = entry->unitSlot;
 
-    // A mimed action has the materia effects of the action it copies
+    // BattleActionMime queues copies in history order. A skipped command
+    // leaves a hole, so take the first unconsumed context for this actor.
     mimeContext = -1;
     if (entry->cmdIndex & CMD_FLAG_MIMED) {
         for (i = 0; i < LEN(g_BattleWork.party[unitSlot].mimeContexts); i++) {
-            if (g_BattleWork.party[unitSlot].mimeContexts[i] != 0xFFFF) {
+            if (g_BattleWork.party[unitSlot].mimeContexts[i] != MIME_CONTEXT_EMPTY) {
                 mimeContext = g_BattleWork.party[unitSlot].mimeContexts[i];
-                g_BattleWork.party[unitSlot].mimeContexts[i] = 0xFFFF;
+                g_BattleWork.party[unitSlot].mimeContexts[i] = MIME_CONTEXT_EMPTY;
                 break;
             }
         }
@@ -446,10 +447,10 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
     }
 
     if (mimeContext != -1) {
-        if (mimeContext >> 8) {
-            BattleSetQuadraMagic(mimeContext >> 8);
+        if (mimeContext >> MIME_QUADRA_SHIFT) {
+            BattleSetQuadraMagic(mimeContext >> MIME_QUADRA_SHIFT);
         }
-        g_CurrentAction->materiaEffects = mimeContext & 0xFF;
+        g_CurrentAction->materiaEffects = mimeContext & MIME_EFFECTS_MASK;
         g_CurrentAction->actionFlags |= ACTION_MIMED;
     }
 
@@ -458,8 +459,8 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
 
         cmdMenu = g_ActiveCharacters[unitSlot].commandMenu;
         // clang-format off
-#ifdef BATTLE_POST_JP
-        // A mimed command has nothing to pay
+#ifdef MIME_SKIP_COMMAND_MENU
+        // Earlier versions still run the All use and target checks below.
         if (!(g_CurrentAction->actionFlags & ACTION_MIMED))
 #endif
             for (i = 0; i < NUM_BATTLE_COMMANDS; i++) {
@@ -467,7 +468,7 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
                     continue;
                 }
 
-#ifdef BATTLE_POST_JP
+#ifdef MIME_SKIP_COMMAND_MENU
                 if (g_BattleWork.currentAction.priority >= PRIORITY_LIMIT) {
 #else
                 if (g_BattleWork.currentAction.priority >= PRIORITY_LIMIT &&
@@ -550,7 +551,7 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
     // Record a party member's command (except Mime itself) for Mime to copy
     if (unitSlot < NUM_PARTY && g_CurrentAction->queuedCmdIndex != CMD_MIME &&
         g_CurrentAction->queuedCmdIndex < LEN(g_BattleCommandTable)) {
-        s32 turnOrder = g_BattleWork.turn[unitSlot].turnCount;
+        s32 turnCount = g_BattleWork.turn[unitSlot].turnCount;
         s32 j;
 
         for (j = 0; j < LEN(g_BattleWork.postExecAction); j++) {
@@ -558,22 +559,23 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
                 continue;
             }
 
-            // The same unit's second W-Magic-or-later command in one turn takes the next record
+            // Mime history reuses the queue's order byte for the actor's turn
+            // count. The original range check also accepts commands after W-Item.
             if (g_BattleWork.postExecAction[j].unitSlot == unitSlot &&
-                (u8)g_BattleWork.postExecAction[j].orderInPriority == turnOrder &&
+                (u8)g_BattleWork.postExecAction[j].orderInPriority == turnCount &&
                 g_CurrentAction->queuedCmdIndex >= CMD_W_MAGIC) {
                 continue;
             }
 
             g_BattleWork.postExecAction[j].unitSlot = unitSlot;
-            g_BattleWork.postExecAction[j].orderInPriority = turnOrder;
+            g_BattleWork.postExecAction[j].orderInPriority = turnCount;
             g_BattleWork.postExecAction[j].cmdIndex = g_CurrentAction->queuedCmdIndex;
             g_BattleWork.postExecAction[j].attackIndex = g_CurrentAction->relativeActionIndex;
             g_BattleWork.postExecAction[j].targetMask = g_CurrentAction->initialTargetMask;
 
             g_BattleWork.postExecContext[j] = g_CurrentAction->materiaEffects;
             if (g_CurrentAction->quadraLevel) {
-                g_BattleWork.postExecContext[j] |= g_CurrentAction->quadraLevel << 8;
+                g_BattleWork.postExecContext[j] |= g_CurrentAction->quadraLevel << MIME_QUADRA_SHIFT;
             }
 
             // Mark the next record empty
@@ -629,7 +631,7 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
         }
 
         if (unitSlot >= START_ENEMY) {
-            BattleAddAutoBattleActionByChance(i, 2);
+            BattleAddAutoBattleActionByChance(i, COUNTER_TRIGGER_HIT);
         }
 
         if (g_BattleState.attackCategoryFlags & ATTACK_MAGICAL) {
@@ -643,8 +645,9 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
 
     BattleCheckAllLucky7s();
 
-#ifdef BATTLE_POST_JP
-    // The turn ends with the last of the mimed actions
+#ifdef MIME_CHAINED_TURNS
+    // The countdown starts on Mime itself and is global. Any intervening
+    // dispatch also consumes a step, even if it belongs to a different unit.
     if (g_BattleMimedActionsLeft) {
         g_BattleMimedActionsLeft--;
         return;

@@ -11,12 +11,14 @@
 #include "world_terrain.h"
 #include "world_ui.h"
 #include <main/cd.h>
-#include <savevars.h>
 
 #define CAMERA_ANGLE_MASK 0xFFF
+#define CAMERA_VIEW_SHIFT 12
+#define CAMERA_VIEW_MASK 3
+#define MINIMAP_MODE_SHIFT 14
 #define FIRST_CHECKED_BYTE 0x380 // of the memory banks: the part of the world map
 #define NUM_CHECKED_BYTES 0x80
-#define YUFFIE_ENTRANCE 0x2100 // first position of entrance 33, field 573
+#define YUFFIE_ENTRANCE WORLD_ENTRANCE_CODE(33, 0) // field 573
 
 enum { MODEL_HIGHWIND_WITH_CHOCOBO = 43 };
 // From PROGRESS_HIGHWIND on the Highwind is on the map, its own music only comes with PROGRESS_HIGHWIND_MUSIC
@@ -25,31 +27,15 @@ enum { PROGRESS_HIGHWIND = 1000, PROGRESS_HIGHWIND_MUSIC = 1200, PROGRESS_LATE =
 #define PROGRESS (*(u16*)Savemap.memory_bank_1)
 #define MENU_LOCKED (*(u16*)&Savemap.memory_bank_1[BANK1_MENU_LOCKED_LO])
 #define COUNTDOWN_ON Savemap.memory_bank_1[BANK1_COUNTDOWN]
-#define ULTIMATE_WEAPON_DEFEATED (Savemap.memory_bank_1[BANK1_MIXED_FLAGS] & 1)
+#define ULTIMATE_WEAPON_DEFEATED (Savemap.memory_bank_1[BANK1_MIXED_FLAGS] & BANK1_ULTIMATE_WEAPON_DEFEATED)
 
 // Memory bank 4 ends with the state of the world map
 #define CRATER_CHANGED (Savemap.memory_bank_4[0x86] & 0x10)
-#define SAVED_ACTORS ((WorldSavedActor*)&Savemap.memory_bank_4[0xB8])
-#define SAVED_FLAGS ((s32*)&Savemap.memory_bank_4[0xE8])
-#define SAVED_BRIDGES (*(s32*)&Savemap.memory_bank_4[0xF4])
-#define SAVED_CAMERA (*(u16*)&Savemap.memory_bank_4[0xF8]) // angle, view, mode of the small map
-#define SAVED_BRIDGE_BLOCKED (*(u16*)&Savemap.memory_bank_4[0xB6])
-#define SAVED_NEXT_FLAG Savemap.memory_bank_4[0xFB]
-#define SAVED_MODEL Savemap.memory_bank_4[0xFD]
-#define SAVED_MAP Savemap.memory_bank_4[0xFE]
-#define SAVED_CHECKSUM Savemap.memory_bank_4[0xFF]
 
 #define MAP_PARTY (&Savemap.memory_bank_2[BANK2_FIELD_PARTY])
 #define IS_IN_PARTY(member) (MAP_PARTY[0] == (member) || MAP_PARTY[1] == (member) || MAP_PARTY[2] == (member))
 
-typedef struct {
-    u16 x;
-    u16 z;
-} WorldFlag; // planted on the snow map to find the way
-
 void WorldSyncPartyMembers(u8* slots, u8* next, s32 notify);
-
-void WorldCountdownReset(void);
 
 void WorldAbortModelLoading(void) {
     SystemCdromAbortLoading();
@@ -62,7 +48,7 @@ void WorldSetHighwindRefitted(s32 on) { g_WorldHighwindRefitted = on; }
 s32 WorldIsHighwindRefitted(void) { return g_WorldHighwindRefitted; }
 
 // The number of the file with the textures and scripts of the map, which follows the story
-#ifdef RETAIL_JP
+#ifndef WORLD_STAGE_USES_CRATER_FLAG
 s32 WorldGetDataFile(void) {
     s32 file;
 
@@ -106,13 +92,13 @@ s32 WorldIsBeforeHighwindMusic(void) {
     return progress >= PROGRESS_HIGHWIND && progress < PROGRESS_HIGHWIND_MUSIC;
 }
 
-s32 WorldGetSavedMap(void) { return SAVED_MAP; }
+s32 WorldGetSavedMap(void) { return WORLD_SAVE.map; }
 
 void WorldReadSavemap(s32* exit, s32* field, s32 isNotSnow) {
     VECTOR position;
-    WorldFlag* flag;
-    s32* slot;
+    WorldSavedFlag* flag;
     u32 view;
+    u16* camera;
     s32 i;
     s32 sum;
 
@@ -133,75 +119,81 @@ void WorldReadSavemap(s32* exit, s32* field, s32 isNotSnow) {
     } else {
         g_WorldExitField = 0;
     }
-    view = (SAVED_CAMERA >> 12) & 3;
+    view = (WORLD_SAVE.camera >> CAMERA_VIEW_SHIFT) & CAMERA_VIEW_MASK;
     WorldSetCamView(view < VIEW_AIRSHIP ? view : VIEW_HIGH);
     if ((g_WorldExit == WORLD_EXIT_FIELD && g_WorldExitField == 0) || (u32)(g_WorldExit - WORLD_EXIT_BATTLE) < 2) {
-        WorldSetCamRot(SAVED_CAMERA & CAMERA_ANGLE_MASK);
+        WorldSetCamRot(WORLD_SAVE.camera & CAMERA_ANGLE_MASK);
     }
-    WorldUiMapSetMode(SAVED_CAMERA >> 14);
+    camera = &WORLD_SAVE.camera; // GCC uses this address as the base for the remaining save data.
+    WorldUiMapSetMode(*camera >> MINIMAP_MODE_SHIFT);
     WorldSyncPartyMembers(MAP_PARTY, Savemap.partyID, 0);
-#ifdef RETAIL_JP
+#ifdef WORLD_SEED_FROM_TIMER_FRACTION
     WorldRandomInit(Savemap.game_timer_fraction);
 #else
     WorldRandomInit(Savemap.time);
 #endif
-    WorldBridgesRestore(SAVED_BRIDGES);
-    WorldBridgeSetBlocked(SAVED_BRIDGE_BLOCKED);
-    WorldInitAllEntityStructs(SAVED_ACTORS);
+    WorldBridgesRestore(WORLD_SAVE.bridges);
+    WorldBridgeSetBlocked(WORLD_SAVE.bridgeBlocked);
+    WorldInitAllEntityStructs(WORLD_SAVE.actors);
     if (isNotSnow) {
         MENU_LOCKED &= ~MENU_PHS_AND_SAVE;
     } else {
-        WorldSnowReset(SAVED_NEXT_FLAG);
+        WorldSnowReset(WORLD_SAVE.nextFlag);
         if (g_WorldExit == WORLD_EXIT_BATTLE) {
-            for (i = 0, flag = (WorldFlag*)SAVED_FLAGS; i < NUM_SNOW_FLAGS; i++) {
-                if (*(s32*)flag != 0) { // x and z are both 0 when there is no flag
+            for (i = 0, flag = WORLD_SAVE.snowFlags; i < NUM_SNOW_FLAGS; i++) {
+                if (flag->packed != 0) {
                     WorldInsertInEntityStructList();
                     WorldInitActiveEntityStruct(i + MODEL_FLAG);
-                    position.vx = flag->x;
+                    position.vx = flag->pos.x;
                     position.vy = 0;
-                    position.vz = flag->z;
+                    position.vz = flag->pos.z;
                     WorldSetActiveEntityPos(&position);
                 }
                 flag++;
             }
         } else {
-            for (i = NUM_SNOW_FLAGS - 1, slot = SAVED_FLAGS + NUM_SNOW_FLAGS - 1; i >= 0; i--) {
-                *slot-- = 0;
+            WorldSavedFlag* slot;
+
+            for (i = NUM_SNOW_FLAGS - 1, slot = &WORLD_SAVE.snowFlags[NUM_SNOW_FLAGS - 1]; i >= 0; i--, slot--) {
+                slot->packed = 0;
             }
         }
     }
-#ifndef RETAIL_JP
+#ifdef WORLD_BATTLE_HAS_TIMER
     WorldCountdownReset();
 #endif
 }
 
 void WorldWriteSavemap(void) {
     VECTOR position;
-    s32* flag;
+    WorldSavedFlag* flag;
+    u8* map;
     s32 i;
     s32 sum;
 
     if (WorldGetCameraView() == VIEW_HIGH && WorldGetMapId() != WORLD_MAP_SNOW) {
         WorldSetCamRot(0);
     }
-    SAVED_CAMERA = (WorldGetRealCamRot() & CAMERA_ANGLE_MASK) | ((WorldGetCameraView() << 12) & 0x3000) |
-                   (WorldUiMapGetMode() << 14);
-    SAVED_MODEL = WorldGetModelIdFromPcEntity();
-    if (SAVED_MODEL == MODEL_HIGHWIND && WorldModelIsChocobo(WorldScriptGetTopFromStoreStack())) {
-        SAVED_MODEL = MODEL_HIGHWIND_WITH_CHOCOBO;
+    WORLD_SAVE.camera = (WorldGetRealCamRot() & CAMERA_ANGLE_MASK) |
+                        ((WorldGetCameraView() << CAMERA_VIEW_SHIFT) & (CAMERA_VIEW_MASK << CAMERA_VIEW_SHIFT)) |
+                        (WorldUiMapGetMode() << MINIMAP_MODE_SHIFT);
+    WORLD_SAVE.model = WorldGetModelIdFromPcEntity();
+    if (WORLD_SAVE.model == MODEL_HIGHWIND && WorldModelIsChocobo(WorldScriptGetTopFromStoreStack())) {
+        WORLD_SAVE.model = MODEL_HIGHWIND_WITH_CHOCOBO;
     }
     WorldActorsSave();
-    SAVED_MAP = WorldGetMapId();
-    SAVED_BRIDGES = WorldBridgesSave();
-    SAVED_BRIDGE_BLOCKED = WorldBridgeIsBlocked();
-    if (SAVED_MAP == WORLD_MAP_SNOW) {
-        SAVED_NEXT_FLAG = WorldSnowGetNextFlag();
-        for (i = 0, flag = SAVED_FLAGS; i < NUM_SNOW_FLAGS; i++, flag++) {
+    map = &WORLD_SAVE.map; // Keep this address across the bridge calls.
+    *map = WorldGetMapId();
+    WORLD_SAVE.bridges = WorldBridgesSave();
+    WORLD_SAVE.bridgeBlocked = WorldBridgeIsBlocked();
+    if (*map == WORLD_MAP_SNOW) {
+        WORLD_SAVE.nextFlag = WorldSnowGetNextFlag();
+        for (i = 0, flag = WORLD_SAVE.snowFlags; i < NUM_SNOW_FLAGS; i++, flag++) {
             if (WorldSetActiveEntityWithModelId(i + MODEL_FLAG)) {
                 WorldGetPosFromActiveEntity(&position);
-                *flag = (u16)position.vx | (position.vz << 16);
+                flag->packed = (u16)position.vx | (position.vz << 16);
             } else {
-                *flag = 0;
+                flag->packed = 0;
             }
         }
     }
@@ -209,7 +201,7 @@ void WorldWriteSavemap(void) {
     for (i = FIRST_CHECKED_BYTE; i < FIRST_CHECKED_BYTE + NUM_CHECKED_BYTES - 1; i++) {
         sum += Savemap.memory_bank_1[i];
     }
-    SAVED_CHECKSUM = -sum;
+    WORLD_SAVE.checksum = -sum;
 }
 
 // Tells the caller of the module where the player goes, locks the menu entries again and saves the state of the map
@@ -221,7 +213,7 @@ void WorldGetExit(s32* exit, s32* field, s32* battle) {
         *field = g_WorldExitField;
     }
     if (battle != NULL) {
-#ifdef RETAIL_JP
+#ifndef WORLD_BATTLE_HAS_TIMER
         *battle = g_WorldExitBattle;
 #else
         s32 flags = g_WorldExitBattle;
@@ -240,7 +232,7 @@ void WorldGetExit(s32* exit, s32* field, s32* battle) {
 void WorldRestoreVehicle(void) {
     u32 model;
 
-    model = SAVED_MODEL;
+    model = WORLD_SAVE.model;
     if (model >= MODEL_HIGHWIND) {
         if (model >= MODEL_HIGHWIND_WITH_CHOCOBO) {
             WorldSetActiveEntityWithModelId(MODEL_CHOCOBO);
@@ -253,18 +245,18 @@ void WorldRestoreVehicle(void) {
     }
 }
 
-// The high byte is the number of the entrance, from 1, and bit 0 tells which of its two places is taken.
+// Keep the script code for WORLD. MAIN takes the destination field id from eventCmdParam.
 // Bug: a number below 0x100, as for diving, reads behind the table. No field is loaded then, the map starts again
-void WorldSetFieldToLoad(s32 field) {
+void WorldSetFieldToLoad(s32 entranceCode) {
     WorldEntrance* entrance;
 
-    entrance = &g_WorldEntrances[((((field >> 8) - 1) << 1) & 0x1FE) | (field & 1)];
-    g_FieldState.eventCmdParam = entrance->field;
-    g_FieldState.pcPosX = entrance->x;
-    g_FieldState.pcPosY = entrance->y;
+    entrance = &g_WorldEntrances[WORLD_ENTRANCE_INDEX(entranceCode)];
+    g_FieldState.eventCmdParam = entrance->fieldId;
+    g_FieldState.pcPosX = entrance->fieldPos.vx;
+    g_FieldState.pcPosY = entrance->fieldPos.vy;
     g_FieldState.pcPosI = entrance->triangle;
     g_WorldExit = WORLD_EXIT_FIELD;
-    g_WorldExitField = field;
+    g_WorldExitField = entranceCode;
     g_FieldState.pcDirection = entrance->directions[0];
 }
 
@@ -277,7 +269,7 @@ void WorldSetBattleToLoad(s32 battle) {
     g_WorldExitBattle = battle;
 }
 
-#ifndef RETAIL_JP
+#ifdef WORLD_BATTLE_HAS_TIMER
 void WorldStartCountdown(s32 seconds) {
     volatile u32* timer = &Savemap.countdown_timer_seconds; // without the pointer the code differs
 

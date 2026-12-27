@@ -725,6 +725,16 @@ typedef enum {
     NUM_AFFINITY_TYPES = 8,
 } BattleAffinityType;
 
+// SCENE affinity IDs 0..31 denote elements and 32..63 denote statuses.
+// The damage formula combines both rows. AI queries stop at the first matching type.
+typedef union {
+    struct {
+        s32 elements[NUM_AFFINITY_TYPES];
+        s32 statuses[NUM_AFFINITY_TYPES];
+    } byType;
+    s32 flat[2 * NUM_AFFINITY_TYPES];
+} BattleAffinityMasks;
+
 // g_BattleWork.imprisonedType, the lowest two bits of the status mask
 typedef enum {
     IMPRISONED_STOP,
@@ -1013,7 +1023,7 @@ extern u8 g_BattleCastPillarScript[];
 extern u8 g_BattleSkillPillarScript[];
 extern u8 g_BattleSummonPillarScript[];
 extern u8 g_BattleEffectWaitScript[];
-extern s32 g_BattleMimedActionsLeft; // the turn ends after the last of them
+extern s32 g_BattleMimedActionsLeft; // dispatches that skip turn counting, starting with Mime itself
 extern u8 g_BattleEscapeSoundPlayed;
 extern short g_BattleHopHeights[9][8]; // height change of each frame of a hop
 extern Yamada g_BattleMagicFiles[];    // MAGIC/*.BIN
@@ -1123,10 +1133,10 @@ extern s32 g_BattleEventQueueReadIdx[];
 extern s32 g_BattleEventQueueWriteIdx[];
 extern s32 g_BattleHitFormulaOffs[];
 extern s32 g_BattlePassFlags;
-extern u16 g_BattlePassTargetMasks[];
-extern u16 g_BattleNextPassTargetMasks[];
+extern BattleTargetMask g_BattlePassTargetMasks[NUM_BATTLE_ACTOR];
+extern BattleTargetMask g_BattleNextPassTargetMasks[NUM_BATTLE_ACTOR];
 extern s8 g_BattleReflectTargets[];
-extern u16 g_BattleReflectedMask;
+extern BattleTargetMask g_BattleReflectedMask;
 extern s32 g_BattleScriptActionPriority;
 extern s32 g_BattleScriptArg;
 extern AkaoCmd g_BattleMenuSoundCmd;
@@ -1280,14 +1290,14 @@ extern BattleUnitClut g_BattleUnitCluts[];
 extern s32 g_BattleSavedEffectAnims[NUM_PARTY][NUM_EFFECT_ANIMS];
 extern u8 g_BattleBackgroundB;
 typedef struct {
-    s16 targetSlot;
-    s16 damage;
-    s16 damageFlags;
-    u16 currentHp;
-    u16 currentMp;
-    s16 impactSfxId;
-    s16 impactEffectId;
-} BattleImpactData;
+    /* 0x00 */ s16 targetSlot;
+    /* 0x02 */ s16 damage;
+    /* 0x04 */ s16 damageFlags;
+    /* 0x06 */ u16 currentHp;
+    /* 0x08 */ u16 currentMp;
+    /* 0x0A */ s16 impactSfxId;
+    /* 0x0C */ s16 impactEffectId;
+} BattleImpactData; // size:0xE
 
 extern BattleImpactData g_BattleImpacts[128];
 extern u8 g_BattleTargetActor;
@@ -1315,14 +1325,14 @@ extern BattlePlayerModelFile g_BattlePlayerModelFiles[NUM_PARTY];
 // sourceSlot is the unit the hit comes from: the actor, the reflector of a reflected action, the
 // unit covered by targetSlot, or targetSlot itself.
 typedef struct {
-    s8 targetSlot; // -1 ends the list
-    s8 sourceSlot;
-    s8 hurtAnimId;
-    s8 impactIndex; // in g_BattleImpacts, -1 = none
-    u16 flags;      // BattleTargetEntryFlags
-    u16 pad;
-    u32 targetStatus;
-} BattleQueueTargetEntry;
+    /* 0x00 */ s8 targetSlot; // -1 ends the list
+    /* 0x01 */ s8 sourceSlot;
+    /* 0x02 */ s8 hurtAnimId;
+    /* 0x03 */ s8 impactIndex; // in g_BattleImpacts, -1 = none
+    /* 0x04 */ u16 flags;      // BattleTargetEntryFlags
+    /* 0x06 */ u16 pad;
+    /* 0x08 */ u32 targetStatus;
+} BattleQueueTargetEntry; // size:0xC
 
 extern BattleQueueTargetEntry g_BattleQueueTargets[0x80];
 extern u8 g_BattleRandomAnimStart;
@@ -1488,11 +1498,24 @@ typedef struct {
     /* 0x07C */ u8 stack[512]; // sp starts at 512, then points at the top operand's header
 } BattleScriptVm;              // size:0x27C
 
-// Used for selecting an action with auto-battle units
+// Both start at scratchpad address 0x1F800000. A script running opcode 96
+// also exposes operandValues[1][6] as attackFlags at byte 0x6C. Loading a
+// scalar element mask copies it into all ten slots of that row.
+typedef union {
+    BattleCurrentAction action;
+    BattleScriptVm script;
+} BattleScratch;
+
+// Resolving a counter's actionId gives a command and its relative attack index.
 typedef struct {
-    s32 cmdIndex;
-    s32 attackIndex;
-} BattleAutoAction;
+    /* 0x00 */ s32 cmdIndex;
+    /* 0x04 */ s32 attackIndex;
+} BattleAutoAction; // size:0x8
+
+// Two saved actions can be pending for a single Mime of a W-command.
+#define MIME_CONTEXT_EMPTY 0xFFFF
+#define MIME_EFFECTS_MASK 0xFF
+#define MIME_QUADRA_SHIFT 8
 
 extern u8* g_BattleScript;
 extern BattleScriptVm* g_BattleScriptVm;
@@ -2002,7 +2025,7 @@ void BattleTurnOrderPass(void);
 void BattleInitCharCmdState(s32 unitSlot);
 void BattleInitTurnWorkHPMP(void);
 void BattleUpdateUnitMasks(void);
-void BattleAddAutoBattleActionByChance(s32 unitSlot, s32 mode);
+void BattleAddAutoBattleActionByChance(s32 unitSlot, s32 trigger); // CounterTrigger
 void BattleExecFormationAIScripts(void);
 void BattleQueueEvent(s32 queue, s32 unitSlot, s32 callbackId, s32 param);
 void BattleQueueEffect(s32 unitSlot, s32 animId, s32 actionId, s32 attackEffectId, s32 param, s32 flags,

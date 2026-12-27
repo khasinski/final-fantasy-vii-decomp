@@ -6,7 +6,6 @@
 #include "world_savemap.h"
 #include "world_script.h"
 
-#define NUM_SAVED_ACTORS 6
 #define FIRST_GROUND_EVENT 3
 #define GROUND_BLOCKED 7 // SCRIPT_BLOCKED of the triangle, shifted down
 
@@ -87,6 +86,17 @@ s32 WorldScriptIsAnyScriptRuns(void) {
     return runs;
 }
 
+// WorldSavedActor stores only the most significant eight bits of a turn (0x1000 units).
+#define SAVED_X_MASK 0x7FFFF
+#define SAVED_MODEL_SHIFT 19
+#define SAVED_MODEL_MASK 0x1F
+#define SAVED_DIRECTION_SHIFT 20
+#define SAVED_DIRECTION_MASK 0xFF0u
+#define PACKED_MODEL_MASK (SAVED_MODEL_MASK << SAVED_MODEL_SHIFT)
+#define PACKED_DIRECTION_MASK (SAVED_DIRECTION_MASK << SAVED_DIRECTION_SHIFT)
+#define SAVED_Z_MASK 0x3FFFF
+#define SAVED_HEIGHT_SHIFT 18
+
 void SaveActorState(WorldActor* actor) {
     u8 model;
     u8 slot;
@@ -96,9 +106,9 @@ void SaveActorState(WorldActor* actor) {
     slot = g_WorldSavedSlots[model];
     if (slot < NUM_SAVED_ACTORS) {
         saved = &g_WorldSavedActors[slot];
-        saved->xModelDir =
-            (actor->previous.vx & 0x7FFFF) | ((model << 19) & 0xF80000) | ((actor->direction << 20) & 0xFF000000);
-        saved->yz = (actor->previous.vz & 0x3FFFF) | (actor->previous.vy << 18);
+        saved->xModelDir = (actor->previous.vx & SAVED_X_MASK) | ((model << SAVED_MODEL_SHIFT) & PACKED_MODEL_MASK) |
+                           ((actor->direction << SAVED_DIRECTION_SHIFT) & PACKED_DIRECTION_MASK);
+        saved->yz = (actor->previous.vz & SAVED_Z_MASK) | (actor->previous.vy << SAVED_HEIGHT_SHIFT);
     }
 }
 
@@ -118,21 +128,21 @@ void WorldRestoreEntityPosAndDirFromSavemap(WorldActor* actor) {
     s16 direction;
 
     for (saved = g_WorldSavedActors; saved < &g_WorldSavedActors[NUM_SAVED_ACTORS]; saved++) {
-        if (((saved->xModelDir >> 19) & 0x1F) == actor->model) {
+        if (((saved->xModelDir >> SAVED_MODEL_SHIFT) & SAVED_MODEL_MASK) == actor->model) {
             break;
         }
     }
     if (saved < &g_WorldSavedActors[NUM_SAVED_ACTORS] && actor != NULL) {
-        position = saved->xModelDir & 0x7FFFF;
+        position = saved->xModelDir & SAVED_X_MASK;
         actor->previous.vx = position;
         actor->pos.vx = position;
-        position = saved->yz >> 18;
+        position = saved->yz >> SAVED_HEIGHT_SHIFT;
         actor->previous.vy = position;
         actor->pos.vy = position;
-        position = saved->yz & 0x3FFFF;
+        position = saved->yz & SAVED_Z_MASK;
         actor->previous.vz = position;
         actor->pos.vz = position;
-        direction = (saved->xModelDir >> 20) & 0xFF0;
+        direction = (saved->xModelDir >> SAVED_DIRECTION_SHIFT) & SAVED_DIRECTION_MASK;
         actor->turn = 0;
         actor->direction = direction;
         actor->angle = direction;

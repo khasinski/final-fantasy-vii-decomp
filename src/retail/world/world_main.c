@@ -25,7 +25,7 @@
 #define TILT_STEP 5
 #define TILT_MAX 350
 
-#ifdef RETAIL_JP
+#ifndef WORLD_CACHE_STORY_STAGE
 #define STORY_STAGE() WorldGetDataFile()
 #define IS_REFITTED_STAGE() (((u32)(WorldGetDataFile() - 1) >> 1) & 1)
 #else
@@ -82,12 +82,12 @@ void WorldSubmarineSubmergeUnderwater(void) {
 }
 
 // Starts the map again, as if the player came from this field
-void WorldRestartFromField(s32 field) {
-    WorldSetFieldToLoad(field);
+void WorldRestartFromField(s32 entranceCode) {
+    WorldSetFieldToLoad(entranceCode);
     g_WorldState = WORLD_STATE_FIELD;
 }
 
-void WorldEnterField(s32 field) {
+void WorldEnterField(s32 entranceCode) {
     if (g_WorldState <= WORLD_STATE_STARTING) {
         g_WorldCameraTransitionPitch = 0;
         g_WorldCameraTransitionDistance = 0;
@@ -97,7 +97,7 @@ void WorldEnterField(s32 field) {
     if (g_WorldState == WORLD_STATE_RUNNING) {
         g_WorldState = WORLD_STATE_ENDING;
         WorldSetInputOn(0, INPUT_OFF_LEAVING);
-        WorldSetFieldToLoad(field);
+        WorldSetFieldToLoad(entranceCode);
     }
 }
 
@@ -250,7 +250,7 @@ void WorldUnusedCallback(void) {}
 
 s32 WORLD_Main(s32* source, s32* entrance, s32* battle, s32 preloadedTextures) {
     VECTOR position;
-#ifndef RETAIL_JP
+#ifdef WORLD_CACHE_STORY_STAGE
     s32 stage;
 #endif
     s32 file;
@@ -278,7 +278,7 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* battle, s32 preloadedTextures) {
             }
         }
         g_WorldMapId = value;
-#ifndef RETAIL_JP
+#ifdef WORLD_CACHE_STORY_STAGE
         stage = WorldGetDataFile();
 #endif
         if (*source == WORLD_EXIT_FIELD && (u32)(*entrance - 36) < 4) {
@@ -322,11 +322,7 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* battle, s32 preloadedTextures) {
             g_WorldState == WORLD_STATE_SURFACE) {
             WorldRestoreVehicle();
             if (g_WorldState == WORLD_STATE_UNDERWATER || g_WorldState == WORLD_STATE_SURFACE) {
-#ifdef RETAIL_JP
-                WorldPlayerStepForward(2500);
-#else
-                WorldPlayerStepForward(3000);
-#endif
+                WorldPlayerStepForward(WORLD_SUBMARINE_STEP);
             }
         }
         if (g_WorldMapId == WORLD_MAP_UNDERWATER) {

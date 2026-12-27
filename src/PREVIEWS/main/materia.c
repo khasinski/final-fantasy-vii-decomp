@@ -8,22 +8,13 @@
 #define MP_TURBO_MAX 5
 #define RATE_MAX 32
 #define PREEMPTIVE_MAX 85
-#ifdef MATERIA_INTERNATIONAL
+#ifdef MP_TURBO_PRESERVES_SUPPORT_EFFECTS
 // Unlike the demos and the first Japanese release, MP Turbo preserves the other five bits.
 #define TURBO_COST(previous, stars) (((previous) & ~MATERIA_EFFECT_POWER) | (((stars) & 7) << 5))
 #else
 // Bug of the original: the other MATERIA_EFFECT flags are lost.
 #define TURBO_COST(previous, stars) (((stars) & 7) << 5)
 #endif
-
-// ActiveCharEnabledCounter.counterType. Final and Sneak Attack have two more: 1 above for a command, 2 for Attack
-enum {
-    COUNTER_FINAL_ATTACK = 1,
-    COUNTER_SNEAK_ATTACK = 4,
-    COUNTER_MAGIC = 7,
-    COUNTER_COMMAND = 8,
-    COUNTER_ATTACK = 9,
-};
 
 // Indexes of g_FieldBonuses, what materia add to the rates of the party. Enemy Away has g_EncounterDownBonus
 typedef enum {
@@ -143,6 +134,7 @@ static s32 SysGetMateriaActivatedStars(u8 materiaId, s32 ap);
 static s32 SysUnpackMateria(u32 materia, u32* ap, u8* id) {
     *id = materia;
     *ap = MATERIA_AP(materia);
+    // The AP update checks for MATERIA_NONE only after this call.
     return SysGetMateriaActivatedStars(*id, *ap);
 }
 
@@ -239,9 +231,9 @@ void SysCalcTotalLureGilPreempVal(void) {
     g_EncounterRate = RATE_NORMAL;
     g_ChocoboRate = 0;
     g_PreemptiveRate = RATE_NORMAL;
-#ifdef MATERIA_INTERNATIONAL
+#ifdef UNDERWATER_MATERIA
     // Recompute the party-wide Underwater flag in the field script bank.
-    Savemap.memory_bank_1[BANK1_MIXED_FLAGS] &= ~0x80;
+    Savemap.memory_bank_1[BANK1_MIXED_FLAGS] &= ~BANK1_UNDERWATER;
 #endif
     for (i = 0; i < NUM_PARTY; i++) {
         if (Savemap.partyID[i] != CHAR_EMPTY) {
@@ -251,9 +243,9 @@ void SysCalcTotalLureGilPreempVal(void) {
             encounterDown += s_Character->encounterDownRate;
             g_ChocoboRate += s_Character->chocoboChance;
             g_PreemptiveRate += s_Character->preemptiveChance;
-#ifdef MATERIA_INTERNATIONAL
+#ifdef UNDERWATER_MATERIA
             if (s_Character->characterFlags & CHARFLAG_UNDERWATER) {
-                Savemap.memory_bank_1[BANK1_MIXED_FLAGS] |= 0x80;
+                Savemap.memory_bank_1[BANK1_MIXED_FLAGS] |= BANK1_UNDERWATER;
             }
 #endif
         }
@@ -432,6 +424,7 @@ static void SysResolveSupportPair(u32 materia1, u32 materia2, u8 unused1, u8 unu
     u8 types[2];
     u8 ids[2];
 
+    // The original looks up both types before rejecting an empty slot (ID 0xFF).
     ids[0] = materia1;
     types[0] = g_MateriaData[ids[0]].materiaType & 0xF;
     ids[1] = materia2;
@@ -573,7 +566,7 @@ u8 materiaId, isArmor;
     }
 }
 
-static void SysAddPairMasterMateriaWithCounter(u8 stars, u8 battleCommand);
+static void SysAddPairMasterMateriaWithCounter(u8 stars, u8 masterAction);
 static void SysAddPairCommandWithCounter(u8 stars, u8 materiaId, s32 ap);
 
 static void SysAddPairWithCounter(s32 supportId, s32 stars, u32 materia) {
@@ -624,30 +617,33 @@ static void SysAddPairWithMagicCounter(s32 supportId, s32 stars, u32 materia) {
 }
 
 static void SysAddPairWithSneakFinalAttack(s32 supportId, s32 stars, u32 materia) {
-    u8 id;
+    u8 materiaId;
+    u32 ap;
     s32 type;
 
-    id = materia;
-    materia >>= 8;
-    type = g_MateriaData[id].materiaType & 0xF;
-    s_CounterTypeOffset = 0;
+    materiaId = MATERIA_ID(materia);
+    ap = MATERIA_AP(materia);
+    type = g_MateriaData[materiaId].materiaType & 0xF;
+    // Both triggers accept either kind of link. Counter and Magic Counter
+    // already include the kind in s_CounterTypeBase and keep the offset zero.
+    s_CounterTypeOffset = COUNTER_KIND_MAGIC;
     switch (type) {
     case MATERIA_TYPE_COMMAND:
-        s_CounterTypeOffset = 1;
-        SysAddPairCommandWithCounter(stars, id, materia);
+        s_CounterTypeOffset = COUNTER_KIND_COMMAND;
+        SysAddPairCommandWithCounter(stars, materiaId, ap);
         break;
     case MATERIA_TYPE_MASTER_COMMAND:
-        s_CounterTypeOffset = 1;
+        s_CounterTypeOffset = COUNTER_KIND_COMMAND;
         SysAddPairMasterMateriaWithCounter(stars, COUNTER_ANY_COMMAND);
         break;
     case MATERIA_TYPE_MAGIC:
-        SysAddPairMagicWithMagicCounter(stars, id, materia);
+        SysAddPairMagicWithMagicCounter(stars, materiaId, ap);
         break;
     case MATERIA_TYPE_MASTER_MAGIC:
         SysAddPairMasterMateriaWithCounter(stars, COUNTER_ANY_MAGIC);
         break;
     case MATERIA_TYPE_SUMMON:
-        SysAddPairSummonWithMagicCounter(stars, id, materia);
+        SysAddPairSummonWithMagicCounter(stars, materiaId, ap);
         break;
     case MATERIA_TYPE_MASTER_SUMMON:
         SysAddPairMasterMateriaWithCounter(stars, COUNTER_ANY_SUMMON);
@@ -655,24 +651,33 @@ static void SysAddPairWithSneakFinalAttack(s32 supportId, s32 stars, u32 materia
     }
 }
 
-static void SysAddPairMasterMateriaWithCounter(u8 stars, u8 battleCommand) {
+// Callers check capacity for each action. Keep the three stores inline and
+// read the linked action after the type write, as in the original code.
+#define APPEND_LINKED_COUNTER(supportStars, action)                                                                    \
+    {                                                                                                               \
+        s_Character->enabledCounters[s_CounterCount].counterType = s_CounterTypeBase + s_CounterTypeOffset;            \
+        s_Character->enabledCounters[s_CounterCount].actionId = (action);                                              \
+        s_Character->enabledCounters[s_CounterCount++].chanceOrUses = s_SupportAttributes[(supportStars) - 1];         \
+    }
+
+static void SysAddPairMasterMateriaWithCounter(u8 stars, u8 masterAction) {
     if (s_CounterCount == LEN(s_Character->enabledCounters)) {
         return;
     }
-    s_Character->enabledCounters[s_CounterCount].counterType = s_CounterTypeBase + s_CounterTypeOffset;
-    s_Character->enabledCounters[s_CounterCount].battleCommand = battleCommand;
-    s_Character->enabledCounters[s_CounterCount++].chanceOrUses = s_SupportAttributes[stars - 1];
+    APPEND_LINKED_COUNTER(stars, masterAction);
 }
 
 static s32 SysSearchExistedCommand(u8 commandId);
 
 static void SysAddPairCommandWithCounter(u8 stars, u8 materiaId, s32 ap) {
-    u8 command;
-    u8 secondCommand;
+    u8 baseCommand;
+    u8 upgradedCommand;
 
+    // Test both commands against the prepared menu. Each match gets its own
+    // record, including Mug or Coin if the upgrade is present.
     SysGetMateriaActivatedStars(materiaId, ap);
-    command = g_MateriaData[materiaId].materiaAttributes[0];
-    switch (command) {
+    baseCommand = g_MateriaData[materiaId].materiaAttributes[0];
+    switch (baseCommand) {
     case CMD_STEAL:
     case CMD_SENSE:
     case CMD_THROW:
@@ -680,34 +685,29 @@ static void SysAddPairCommandWithCounter(u8 stars, u8 materiaId, s32 ap) {
     case CMD_DEATHBLOW:
     case CMD_MANIPULATE:
     case CMD_MIME:
-        if (SysSearchExistedCommand(command) != -1 && s_CounterCount != LEN(s_Character->enabledCounters)) {
-            s_Character->enabledCounters[s_CounterCount].counterType = s_CounterTypeBase + s_CounterTypeOffset;
-            s_Character->enabledCounters[s_CounterCount].battleCommand = g_MateriaData[materiaId].materiaAttributes[0];
-            s_Character->enabledCounters[s_CounterCount++].chanceOrUses = s_SupportAttributes[stars - 1];
+        if (SysSearchExistedCommand(baseCommand) != -1 && s_CounterCount != LEN(s_Character->enabledCounters)) {
+            APPEND_LINKED_COUNTER(stars, g_MateriaData[materiaId].materiaAttributes[0]);
         }
         break;
     }
-    secondCommand = g_MateriaData[materiaId].materiaAttributes[1];
-    if ((secondCommand == CMD_COIN || secondCommand == CMD_MUG) && SysSearchExistedCommand(secondCommand) != -1 &&
+    upgradedCommand = g_MateriaData[materiaId].materiaAttributes[1];
+    if ((upgradedCommand == CMD_COIN || upgradedCommand == CMD_MUG) && SysSearchExistedCommand(upgradedCommand) != -1 &&
         s_CounterCount != LEN(s_Character->enabledCounters)) {
-        s_Character->enabledCounters[s_CounterCount].counterType = s_CounterTypeBase + s_CounterTypeOffset;
-        s_Character->enabledCounters[s_CounterCount].battleCommand = g_MateriaData[materiaId].materiaAttributes[1];
-        s_Character->enabledCounters[s_CounterCount++].chanceOrUses = s_SupportAttributes[stars - 1];
+        APPEND_LINKED_COUNTER(stars, g_MateriaData[materiaId].materiaAttributes[1]);
     }
 }
 
 static void SysAddPairMagicWithMagicCounter(u8 stars, u8 materiaId, s32 ap) {
-    s32 count;
+    s32 spellRank;
 
-    for (count = SysGetMateriaActivatedStars(materiaId, ap); count > 0; count--) {
-        if (g_MateriaData[materiaId].materiaAttributes[count - 1] == MAGIC_NONE) {
+    // The linked materia picks the highest learned spell. The support's own
+    // stars determine the chance or number of uses.
+    for (spellRank = SysGetMateriaActivatedStars(materiaId, ap); spellRank > 0; spellRank--) {
+        if (g_MateriaData[materiaId].materiaAttributes[spellRank - 1] == MAGIC_NONE) {
             continue;
         }
         if (s_CounterCount != LEN(s_Character->enabledCounters)) {
-            s_Character->enabledCounters[s_CounterCount].counterType = s_CounterTypeBase + s_CounterTypeOffset;
-            s_Character->enabledCounters[s_CounterCount].battleCommand =
-                g_MateriaData[materiaId].materiaAttributes[count - 1];
-            s_Character->enabledCounters[s_CounterCount++].chanceOrUses = s_SupportAttributes[stars - 1];
+            APPEND_LINKED_COUNTER(stars, g_MateriaData[materiaId].materiaAttributes[spellRank - 1]);
         }
         break;
     }
@@ -718,10 +718,10 @@ static void SysAddPairSummonWithMagicCounter(u8 stars, u8 materiaId, s32 ap) {
     if (s_CounterCount == LEN(s_Character->enabledCounters)) {
         return;
     }
-    s_Character->enabledCounters[s_CounterCount].counterType = s_CounterTypeBase + s_CounterTypeOffset;
-    s_Character->enabledCounters[s_CounterCount].battleCommand = g_MateriaData[materiaId].materiaAttributes[0];
-    s_Character->enabledCounters[s_CounterCount++].chanceOrUses = s_SupportAttributes[stars - 1];
+    APPEND_LINKED_COUNTER(stars, g_MateriaData[materiaId].materiaAttributes[0]);
 }
+
+#undef APPEND_LINKED_COUNTER
 
 // The attributes of a summon after the first are 1 to 5, not magic ids. With more than one star this changes
 // magic slots 1 to 4 too, which SysCopyTempMagicToUnitStructure sets again later
@@ -1251,7 +1251,9 @@ static void SysAddMateriaCounterAttack(u8 stars, u8 materiaId) {
     if (!g_MateriaInfoMode) {
         if (s_CounterCount != LEN(s_Character->enabledCounters)) {
             s_Character->enabledCounters[s_CounterCount].counterType = COUNTER_ATTACK;
-            s_Character->enabledCounters[s_CounterCount].battleCommand = COUNTER_ATTACK; // not read for this type
+            // Counter Attack duplicates the type in the action byte. BATTLE
+            // selects CMD_ATTACK directly and ignores this second copy.
+            s_Character->enabledCounters[s_CounterCount].actionId = COUNTER_ATTACK;
             s_Character->enabledCounters[s_CounterCount++].chanceOrUses =
                 g_MateriaData[materiaId].materiaAttributes[stars];
         }
@@ -1549,7 +1551,7 @@ static void SysAddMateriaHpMpSwap(u8 materiaId, s32 ap) {
         if (g_MateriaData[materiaId].materiaAttributes[0] == MATERIA_ATTR_HP_MP_SWAP) {
             s_Character->characterFlags |= CHARFLAG_HP_MP_SWAP;
         }
-#ifdef MATERIA_INTERNATIONAL
+#ifdef UNDERWATER_MATERIA
         if (g_MateriaData[materiaId].materiaAttributes[0] == MATERIA_ATTR_UNDERWATER) {
             s_Character->characterFlags |= CHARFLAG_UNDERWATER;
         }
@@ -1558,7 +1560,7 @@ static void SysAddMateriaHpMpSwap(u8 materiaId, s32 ap) {
         if (g_MateriaData[materiaId].materiaAttributes[0] == MATERIA_ATTR_HP_MP_SWAP) {
             g_MateriaInfoType = MATERIA_INFO_HP_MP_SWAP;
         }
-#ifdef MATERIA_INTERNATIONAL
+#ifdef UNDERWATER_MATERIA
         // Both independent materia use the same detail panel.
         if (g_MateriaData[materiaId].materiaAttributes[0] == MATERIA_ATTR_UNDERWATER) {
             g_MateriaInfoType = MATERIA_INFO_HP_MP_SWAP;
@@ -1716,6 +1718,7 @@ static s32 SysGetMateriaActivatedStars(u8 materiaId, s32 ap) {
         }
     }
     if (g_MateriaInfoMode) {
+        // At five stars this reads past the fourth limit before the mastery check below.
         limit = g_MateriaData[materiaId].levelUpApLimits[stars - 1];
         if (limit == 0xFFFF || stars == g_MateriaMaxStars) {
             g_MateriaApToNextStar = 0;
@@ -1762,7 +1765,7 @@ static void SysCopyBoostedStatToUnitStructure(void) {
     if (g_StatPercents[STAT_EXP] > RATE_MAX) {
         g_StatPercents[STAT_EXP] = RATE_MAX;
     }
-#ifdef MATERIA_INTERNATIONAL
+#ifdef WRAP_POSITIVE_STAT_BONUSES
     // Negative bonuses stay signed. Nonnegative bonuses wrap at 256.
     for (i = 0; i < LEN(g_StatBonuses); i++) {
         if (!(g_StatBonuses[i] & 0x8000)) {
@@ -2154,8 +2157,8 @@ static void SysInitPlayerTempStat(u8 partyId, ActiveCharacterData* chr) {
     for (i = 0; i < LEN(unit->enabledCounters); i++) {
         unit = s_Character;
         unit->enabledCounters[i].chanceOrUses = 0;
-        unit->enabledCounters[i].battleCommand = 0;
-        unit->enabledCounters[i].counterType = 0;
+        unit->enabledCounters[i].actionId = 0;
+        unit->enabledCounters[i].counterType = COUNTER_NONE;
     }
     g_TempStats.strength = s_Character->strength;
     g_TempStats.vitality = s_Character->vitality;

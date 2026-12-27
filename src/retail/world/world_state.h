@@ -20,8 +20,8 @@ extern s32 g_WorldTiltFrames;
 // world_main.c
 void WorldSubmarineFloatToPlanet(void);
 void WorldSubmarineSubmergeUnderwater(void);
-void WorldRestartFromField(s32 field);
-void WorldEnterField(s32 field);
+void WorldRestartFromField(s32 entranceCode);
+void WorldEnterField(s32 entranceCode);
 void WorldStartBattle(s32 scene);
 s32 WorldGetCamViewAndMode(void);
 void WorldSetCamViewAndMode(s32 view);

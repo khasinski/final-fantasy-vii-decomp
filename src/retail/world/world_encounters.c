@@ -5,6 +5,7 @@
 #include "world_encounters.h"
 #include "world_math.h"
 #include "world_movement.h"
+#include "world_savemap.h"
 #include "world_sound.h"
 #include "world_state.h"
 #include "world_terrain.h"
@@ -16,8 +17,6 @@
 
 #define PLACE_NAME (0x300 + BANK4_PLACE_NAME) // from the first memory bank
 #define MODELS_WITH_BATTLES (CHARACTER_MASK | 1 << MODEL_BUGGY)
-#define SAVED_RATING Savemap.memory_bank_4[BANK4_CHOCOBO_RATING]
-#define LAST_BATTLE (*(u16*)&Savemap.memory_bank_4[BANK4_LAST_WORLD_BATTLE])
 
 // WorldUpdateEncounter tests the counter before incrementing it. From zero, the check is on movement frame 17.
 #define ENCOUNTER_CHECK_STEP 16
@@ -43,9 +42,9 @@ void CopyAreaName(s16 area) {
     } while (character != terminator && (s32)to < (s32)end); // pointers would compare unsigned
 }
 
-void WorldSetChocoboRating(s32 rating) { SAVED_RATING = rating; }
+void WorldSetChocoboRating(s32 rating) { WORLD_SAVE.chocoboRating = rating; }
 
-s32 WorldGetChocoboRating(void) { return SAVED_RATING; }
+s32 WorldGetChocoboRating(void) { return WORLD_SAVE.chocoboRating; }
 
 s32 WorldIsBattleEscaped(void) { return (g_BattleParams.mode & BATTLE_RESULT_ESCAPED) != 0; }
 
@@ -251,13 +250,13 @@ s32 WorldSelectBattle(void) {
                         } else if (roll < (sum += set->normal[5])) {
                             scene = set->normal[5] & SCENE_MASK;
                         }
-                    } while (retry++ < 1 && scene == LAST_BATTLE);
+                    } while (retry++ < 1 && scene == WORLD_SAVE.lastBattle);
                 }
             }
         }
     }
     if (scene != -1) {
-        LAST_BATTLE = scene;
+        WORLD_SAVE.lastBattle = scene;
         WorldSetMusicForced(1);
         PlayMusicTrack(chocobo ? MUSIC_CHOCOBO_BATTLE : MUSIC_BATTLE);
     }

@@ -1,8 +1,6 @@
 //! PSYQ=3.3 G=0 COMM=true
 #define RETAIL_GAME
-#ifndef RETAIL_JP
-#define WORLD_BATTLE_HAS_TIMER
-#endif
+#include "../world_features.h"
 #if !defined(RETAIL_JP) && !defined(RETAIL_JP_INT)
 #define RETAIL_LICENSE_SCREEN
 #ifndef RETAIL_USA

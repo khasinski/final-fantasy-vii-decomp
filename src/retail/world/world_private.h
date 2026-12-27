@@ -214,10 +214,10 @@ extern WorldActor g_WorldSystemActor; // runs the scripts without a model
 extern WorldActor* g_WorldActors;     // the first of the list
 
 typedef struct {
-    // Bit fields give other code
-    s32 xModelDir; // x in the low 19 bits, then 5 bits of the model and 8 of the direction
-    s32 yz;        // z in the low 18 bits, then y
-} WorldSavedActor;
+    // Last position on the WORLD ground plane (X, Z) and signed height Y. Bit fields give other code.
+    /* 0x0 */ s32 xModelDir; // bits 0..18 X, 19..23 model, 24..31 upper eight bits of the 12-bit direction
+    /* 0x4 */ s32 yz;        // bits 0..17 Z, 18..31 Y (arithmetic shift on restore)
+} WorldSavedActor;           // size: 0x8
 
 enum { LOADS_MAP, LOADS_MODEL = 2, LOADS_PARTY }; // kinds of loading; a higher one stops the lower
 
@@ -281,14 +281,6 @@ typedef struct {
     /* 0x8 */ s8 vertices[NUM_BRIDGE_VERTICES]; // -1 ends the list
 } WorldBridge;                                  // size: 0x14
 
-typedef struct {
-    s16 x;
-    s16 y;
-    u16 triangle;
-    u16 field;
-    u8 directions[4]; // always the same
-} WorldEntrance;      // size: 0xC
-
 #define NUM_WORLD_LIGHTS 16
 
 typedef struct {
@@ -312,7 +304,6 @@ typedef struct {
 
 #define SECTION(file, offset) ((u32*)(file) + ((offset) >> 2))
 
-extern WorldEntrance g_WorldEntrances[]; // two places for each entrance of the map
 extern s32 g_WorldDataFiles[];
 extern s32 g_WorldRestFiles[];      // what is loaded when the textures are there already
 extern s32 g_WorldMapQuarters[];    // groups of four blocks, one for each position

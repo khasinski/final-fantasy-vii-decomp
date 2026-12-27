@@ -5,6 +5,10 @@
 
 #define FP12_ONE 0x1000 // 1.0 of a scale or a share, with 12 bits behind the point
 
+// A bit for each actor slot, including the effect model between the two teams.
+// Queue entries and pass rows store 16 bits. BattleCurrentAction works on 32-bit copies.
+typedef u16 BattleTargetMask;
+
 #define PARTY_TEAM_MASK 0x7
 #define ALLY_TEAM_MASK 0xF
 #define ENEMY_TEAM_MASK 0x3F0
@@ -463,11 +467,11 @@ typedef struct {
     u16 limitReadyMask;
     u16 pad1;
     u16 downedActors;
-    u16 aiControlledMask;        // units with UNIT_AI_CONTROLLED
-    u16 flags;                   // BattleEventType
-    u16 squareRoundsWon;         // number of Battle Square rounds won
-    u16 unitZoneMask[NUM_ZONES]; // set by BattleInitFormation; [1] is the middle in pincer/side attacks
-    u8 caitSithRolls[4];         // Dice: packed die values, 2 per byte; Slots: the 3 landed reel symbols
+    u16 aiControlledMask;                     // units with UNIT_AI_CONTROLLED
+    u16 flags;                                // BattleEventType
+    u16 squareRoundsWon;                      // number of Battle Square rounds won
+    BattleTargetMask unitZoneMask[NUM_ZONES]; // set by BattleInitFormation; [1] is the middle in pincer/side attacks
+    u8 caitSithRolls[4];                      // Dice: packed die values, 2 per byte; Slots: the 3 landed reel symbols
     u8 tifaReels[7];
     u8 pad2;
     u16 pincerClearedSide; // pincer attack: side without enemies left, 2 = both sides have some
@@ -785,12 +789,12 @@ typedef struct {
 /* one battle-usable item in the in-battle item list (built from the inventory
    by BATINI; counts are committed back when the battle ends) */
 typedef struct {
-    u16 id;
-    u8 count;
-    u8 targetFlags;
-    u8 restrictionMask;
-    u8 pad;
-} BattleItemEntry; /* size: 0x6 */
+    /* 0x00 */ u16 id;
+    /* 0x02 */ u8 count;
+    /* 0x03 */ u8 targetFlags;
+    /* 0x04 */ u8 restrictionMask;
+    /* 0x05 */ u8 pad;
+} BattleItemEntry; // size:0x6
 
 // An attack the player can choose for a manipulated enemy, written by BattleInitEnemyUnits
 typedef struct {
@@ -828,20 +832,20 @@ typedef struct {
 } BattlePartyWork;
 
 typedef struct {
-    u8 targetFlags;
-    u8 attackEffectId;
-    u8 damageFormulaId;
-    u8 hitChance;
-    u8 impactEffectId;
-    u8 criticalHitChance;
-    u8 pad0;
-    u8 pad1;
-    s16 attackSound[3]; // [0] normal hit, [1] critical, [2] miss; 0x100 set from WeaponRecord.soundIdMask
-    u16 attackElement;
-    u16 cameraMovementId;
-    u16 attackFlags;
-    s32 attackStatusMask;
-} BattleUnitAttackSetup;
+    /* 0x00 */ u8 targetFlags;
+    /* 0x01 */ u8 attackEffectId;
+    /* 0x02 */ u8 damageFormulaId;
+    /* 0x03 */ u8 hitChance;
+    /* 0x04 */ u8 impactEffectId;
+    /* 0x05 */ u8 criticalHitChance;
+    /* 0x06 */ u8 pad0;
+    /* 0x07 */ u8 pad1;
+    /* 0x08 */ s16 attackSound[3]; // [0] normal hit, [1] critical, [2] miss; 0x100 set from WeaponRecord.soundIdMask
+    /* 0x0E */ u16 attackElement;
+    /* 0x10 */ u16 cameraMovementId;
+    /* 0x12 */ u16 attackFlags;
+    /* 0x14 */ s32 attackStatusMask;
+} BattleUnitAttackSetup; // size:0x18
 
 // The rest of the rules of the battle: turns and gauges, the queue of actions, escape, and the enemies and attacks of
 // the scene. Scripts cannot address it (see BattleState) and the display does not read it (see BattleData).
@@ -897,7 +901,7 @@ typedef struct {
 } BattleWork;
 
 typedef struct BattleCurrentAction {
-    /* 0x000 */ s32 actorSlot;
+    /* 0x000 */ s32 actorSlot; // original actor through the whole sequence, including reflections
     /* 0x004 */ s32 characterLevel;
     /* 0x008 */ s32 enemyTypeIndex;
     /* 0x00C */ s32 queuedCmdIndex;

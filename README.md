@@ -20,6 +20,8 @@ FF7 itself, and are not covered.
 The releases are `USA`, `JP`, `JP_INT` (International), `PAL` (English), `PAL_FR`, `PAL_DE`, `PAL_ES` and `PAL_ES_REV1`,
 see [Disc 1 of the releases](#disc-1-of-the-releases). Discs 2 and 3 are not covered.
 
+See [battle rules and original bugs](docs/battle-rules.md) for tested differences between versions.
+
 ## What is C and what is not
 
 Nearly all of the game is C. Still assembly in the demos:
@@ -134,6 +136,7 @@ make VERSION=PREVIEWS OVERLAY=battle overlay-check # one overlay
 make VERSION=PREVIEWS verify                       # the executable and every overlay
 make verify-all                                    # both versions
 .venv/bin/python tools/scripts/test_mechanics.py    # run examples on the linked PS1 code with Clang on PATH
+.venv/bin/python tools/scripts/test_battle_rules.py # check battle and WORLD behavior across versions
 make VERSION=PREVIEWS diff FUNC=SysKernTextInit    # one function of the executable, instruction by instruction
 make check-file FILE=src/PREVIEWS/main/akao.c      # every function of a file, the static ones too; D=-d shows them
 make lint                                          # rules for names, types and headers, unexplained workarounds, outdated texts

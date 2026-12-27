@@ -1,8 +1,5 @@
 //! PSYQ=3.3 CC1=2.7.2
 
-// Versions: the demo defines nothing. RETAIL_JP is the first Japanese release, which only adds a check of the
-// inventory. RETAIL stands for all the later releases: the offsets of their font, and the fight with Ruby Weapon.
-
 #include <libetc.h>
 #include "battle/battle_private.h"
 #include "battle/battle_random.h"
@@ -42,7 +39,7 @@ void BattleInitMain(s32 sceneID) {
     s32 i;
     s32 tableIndex;
     BattleUnit* unit;
-#ifdef RETAIL
+#ifdef KERNEL_BATTLE_FONT_OFFSETS
     u8* offsets;
 #endif
 
@@ -54,7 +51,7 @@ void BattleInitMain(s32 sceneID) {
         SysInitPlayerStatFromMateria(i);
     }
     SysCalcTotalLureGilPreempVal();
-#ifdef RETAIL
+#ifdef KERNEL_BATTLE_FONT_OFFSETS
     offsets = SysGetKernBattleTextById(BATTLE_TEXT_OFFSET_ENTRY);
     g_FFTextNumberOffset = offsets[0];
     g_FFTextLetterOffset = offsets[1];
@@ -106,7 +103,7 @@ void BattleInitMain(s32 sceneID) {
     BattleInitTurnWorkHPMP();
     g_BattleTimeStopped |= 1;
     for (i = 0; i < NUM_PARTY; i++) {
-        BattleAddAutoBattleActionByChance(i, 1);
+        BattleAddAutoBattleActionByChance(i, COUNTER_TRIGGER_SNEAK_ATTACK);
     }
     if (g_BattleState.setupFlags & BATTLE_MODE_LIMIT_ONLY) {
         BattleInitSetSpeed(0x80);
@@ -729,7 +726,7 @@ static void BattleInitCharStats(ActiveCharacterData* character, BattlePartyWork*
 static const u8 s_BattleIntroMessages[] = {
     0xFF, BATTLE_TEXT_PREEMPTIVE_ATTACK, BATTLE_TEXT_BACK_ATTACK, BATTLE_TEXT_SIDE_ATTACK, BATTLE_TEXT_PINCER_ATTACK,
     0xFF,
-#if !defined(RETAIL) && !defined(RETAIL_JP)
+#ifndef FF7_RETAIL
     // Not part of the table, which has the six types of g_BattleTypeMap: garbage that the assembler left behind it.
     // Every retail release has other bytes there, see the notes on alignment in README.md.
     13, 0,
@@ -738,12 +735,12 @@ static const u8 s_BattleIntroMessages[] = {
 
 // Shows the message of the battle type, for example "Back attack!", and decides which zones the party and the enemies
 // stand in and which units start with UNIT_FACING_REVERSED. A back attack swaps the rows of the party; side attacks,
-// pincers and SETUP_FRONT_ROW_ONLY have no back row. RETAIL: the fight with Ruby Weapon shows no message, and nobody of
+// pincers and SETUP_FRONT_ROW_ONLY have no back row. The fight with Ruby Weapon shows no message, and nobody of
 // the party turns around in it.
 // BUG: SETUP_FRONT_ROW_ONLY gets the zones of a side attack although its whole party stands on one side. The first and
 // the third member then make a back attack on an enemy that faces them.
 static void BattleInitFormation(void) {
-    u16 zone[NUM_ZONES];
+    BattleTargetMask zone[NUM_ZONES];
     s32 enemyMask;
     s32 partyMask;
     s32 sideMask;
@@ -759,7 +756,7 @@ static void BattleInitFormation(void) {
         sideMask = ~5;
     }
     message = s_BattleIntroMessages[g_BattleWork.encounterType];
-#ifdef RETAIL
+#ifdef RUBY_WEAPON_FORMATION
     if (message != 0xFF && g_BattleState.sceneID != SCENE_RUBY_WEAPON) {
 #else
     if (message != 0xFF) {
@@ -792,7 +789,7 @@ static void BattleInitFormation(void) {
             }
         }
         reversedMask = zone[2] | (partyMask & 2);
-#ifdef RETAIL
+#ifdef RUBY_WEAPON_FORMATION
         if (g_BattleState.sceneID == SCENE_RUBY_WEAPON) {
             reversedMask &= ~partyMask;
         }
@@ -843,7 +840,7 @@ static void BattleInitFormation(void) {
 
 // Builds the item list of the battle from the inventory, with the target and restriction flags of the items, weapons,
 // armors and accessories. The menu shows two items in a row and scrolls down to the last used slot.
-// RETAIL_JP: the first Japanese release also empties the slots with an impossible item or count. BUG: it leaves their
+// The first Japanese release also empties the slots with an impossible item or count. BUG: it leaves their
 // entries in the list at zero, and BATRES writes them back to the inventory as zero Potions.
 static void BattleInitItemList(void) {
     BattleItemEntry* entry;
@@ -865,7 +862,7 @@ static void BattleInitItemList(void) {
         if (id != INV_EMPTY) {
             count = INV_COUNT((u32)id);
             id = INV_ID(id);
-#ifdef RETAIL_JP
+#ifdef VALIDATE_INVENTORY_ON_BATTLE_START
             if (id >= INV_TYPE_ACCESSORY_END || count > MAX_INVENTORY_STACK || count == 0) {
                 SysSetEngineErrorCode(BATTLE_ERROR_INVENTORY);
                 Savemap.inventory[i] = INV_EMPTY;

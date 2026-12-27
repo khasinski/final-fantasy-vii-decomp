@@ -37,10 +37,47 @@ def demo_gp(version):
 
 
 class LinkedGame(unittest.TestCase):
+    @classmethod
+    def load_game(cls, *overlays):
+        """Keep immutable images for the fixture. Every test starts with fresh RAM."""
+        build = Path("build", cls.version)
+        if cls.version == "PREVIEWS":
+            main = build / "main.exe"
+            if not main.exists():
+                raise unittest.SkipTest("run make verify-all first")
+            cls.gp = demo_gp(cls.version)
+            cls.images = {0x80010000: main.read_bytes()[0x800:]}
+        else:
+            main = build / "link/main/module.bin"
+            if not main.exists():
+                raise unittest.SkipTest(f"run retail_link.py {cls.version} first")
+            cls.disc = json.loads((build / "disc.json").read_text())
+            cls.gp = cls.disc["gp"]
+            cls.images = {cls.disc["modules"]["main"]["origin"]: main.read_bytes()}
+        cls.main = symbols(main.with_suffix(".elf"))
+        cls.entry = {}
+        for name in overlays:
+            origin, path = cls.overlay(name)
+            cls.images[origin] = path.read_bytes()
+            cls.entry[name] = symbols(path.with_suffix(".elf"))
+
+    @classmethod
+    def overlay(cls, name):
+        build = Path("build", cls.version)
+        if cls.version == "PREVIEWS":
+            origins = {"field": 0x800A0000, "battle": 0x800A0000, "batres": 0x801B0000, "namemenu": 0x801D0000}
+            return origins[name], build / "overlays" / name / f"{name}.bin"
+        return cls.disc["modules"][name]["origin"], build / "link" / name / "module.bin"
+
     def setUp(self):
         self.mem = m = PSXMemory()
         for address, data in self.images.items():
             m.write_bytes(address, data)
+
+    def load_overlay(self, name):
+        origin, path = self.overlay(name)
+        self.mem.write_bytes(origin, path.read_bytes())
+        return symbols(path.with_suffix(".elf"))
 
     def silence(self, address):
         # Return without entering the sound driver. Only the test's RAM image is changed.
@@ -115,31 +152,8 @@ class Mechanics(LinkedGame):
     @classmethod
     def setUpClass(cls):
         version = cls.version
-        build = Path("build", version)
-        overlays = ("batres", "namemenu")
-        if version == "PREVIEWS":
-            main = build / "main.exe"
-            paths = {name: build / "overlays" / name / f"{name}.bin" for name in overlays}
-            if not main.exists():
-                raise unittest.SkipTest("run make verify-all first")
-            cls.gp = demo_gp(version)
-            cls.images = {0x80010000: main.read_bytes()[0x800:]}
-            cls.images[0x801B0000] = paths["batres"].read_bytes()
-            cls.images[0x801D0000] = paths["namemenu"].read_bytes()
-        else:
-            main = build / "link/main/module.bin"
-            if not main.exists():
-                raise unittest.SkipTest(f"run retail_link.py {version} first")
-            paths = {name: build / "link" / name / "module.bin" for name in overlays}
-            cls.disc = json.loads((build / "disc.json").read_text())
-            cls.gp = cls.disc["gp"]
-            cls.images = {
-                cls.disc["modules"][name]["origin"]: path.read_bytes()
-                for name, path in dict(paths, main=main).items()
-            }
-
-        cls.entry = {name: symbols(path.with_suffix(".elf")) for name, path in paths.items()}
-        cls.sym = cls.entry["batres"] | symbols(main.with_suffix(".elf"))
+        cls.load_game("batres", "namemenu")
+        cls.sym = cls.entry["batres"] | cls.main
         cls.work = offsets(version, "SaveWork", "party partyID materia memory_bank_1 memory_bank_2 phs_visibility_mask")
         cls.char = offsets(version, "SavePartyMember",
                            "level limit_level kill_count limitUseCount curHP hp_base curMP mp_base exp "
@@ -179,16 +193,6 @@ class Mechanics(LinkedGame):
         m.write8(self.member + self.char.level, 1)
         # With a multiplier of ten, the first two level thresholds are 1 and 1 + 4.
         m.write8(self.sym["g_StatGrowthCurves"], 10)
-
-    def load_overlay(self, name):
-        if self.version == "PREVIEWS":
-            path = Path("build", self.version, "overlays", name, name + ".bin")
-            origin = 0x800A0000  # field and battle
-        else:
-            path = Path("build", self.version, "link", name, "module.bin")
-            origin = self.disc["modules"][name]["origin"]
-        self.mem.write_bytes(origin, path.read_bytes())
-        return symbols(path.with_suffix(".elf"))
 
     def test_limit_levels(self):
         m = self.mem

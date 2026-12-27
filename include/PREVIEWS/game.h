@@ -1003,16 +1003,42 @@ typedef struct {
     /* 0x0E */ u8 materiaAttributes[6];
 } MateriaData; // size:0x14
 
-// ActiveCharEnabledCounter.battleCommand of the counters linked to a master materia: a random action of its kind
+// MAIN packs a trigger and an action kind into one byte. BATTLE scans the
+// matching group of three, in the order of g_BattleAutoActionKindTable.
+typedef enum {
+    COUNTER_TRIGGER_FINAL_ATTACK,
+    COUNTER_TRIGGER_SNEAK_ATTACK,
+    COUNTER_TRIGGER_HIT,
+} CounterTrigger;
+
+typedef enum {
+    COUNTER_KIND_MAGIC, // spells and summons share the attack table
+    COUNTER_KIND_COMMAND,
+    COUNTER_KIND_ATTACK,
+    NUM_COUNTER_KINDS,
+} CounterActionKind;
+
+#define COUNTER_TYPE_BASE(trigger) ((trigger) * NUM_COUNTER_KINDS + 1)
+
+typedef enum {
+    COUNTER_NONE = 0,
+    COUNTER_FINAL_ATTACK = COUNTER_TYPE_BASE(COUNTER_TRIGGER_FINAL_ATTACK),
+    COUNTER_SNEAK_ATTACK = COUNTER_TYPE_BASE(COUNTER_TRIGGER_SNEAK_ATTACK),
+    COUNTER_MAGIC = COUNTER_TYPE_BASE(COUNTER_TRIGGER_HIT) + COUNTER_KIND_MAGIC,
+    COUNTER_COMMAND = COUNTER_TYPE_BASE(COUNTER_TRIGGER_HIT) + COUNTER_KIND_COMMAND,
+    COUNTER_ATTACK = COUNTER_TYPE_BASE(COUNTER_TRIGGER_HIT) + COUNTER_KIND_ATTACK,
+} CounterType;
+
+// Master materia defer the choice of action to g_BattleRndMasterJmpTbl.
 #define COUNTER_ANY_COMMAND 0xFD
 #define COUNTER_ANY_MAGIC 0xFE
 #define COUNTER_ANY_SUMMON 0xFF
 
 typedef struct {
-    u8 counterType;
-    u8 battleCommand; // command or attack id, or COUNTER_ANY_*
-    u8 chanceOrUses;
-} ActiveCharEnabledCounter;
+    /* 0x00 */ u8 counterType;  // CounterType, plus the linked kind for Final Attack and Sneak Attack
+    /* 0x01 */ u8 actionId;     // command or attack id, or COUNTER_ANY_*
+    /* 0x02 */ u8 chanceOrUses; // remaining uses for Final Attack, percent for all others
+} ActiveCharEnabledCounter;     // size:0x3
 
 typedef struct {
     u8 id;

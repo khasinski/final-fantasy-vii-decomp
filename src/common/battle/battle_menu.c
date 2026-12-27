@@ -15,7 +15,6 @@
 #endif
 
 #define OT_OVERLAY 35          // in front of every widget
-#define ENEMY_MARKER_FLAG 0x40 // Savemap.memory_bank_1[BANK1_MIXED_FLAGS], switched with R2
 #define CHAR_FULL_DIGIT_0 0x10 // the digits of the translated font
 
 // Distance between the columns of the handicap window, which depends on the translation
@@ -1469,7 +1468,7 @@ void BattleBannerUpdate(OT_TYPE* ot) {
     s32 id;
     s32 i;
 
-    if (Savemap.memory_bank_1[BANK1_MIXED_FLAGS] & ENEMY_MARKER_FLAG) {
+    if (Savemap.memory_bank_1[BANK1_MIXED_FLAGS] & BANK1_ENEMY_MARKERS) {
         for (i = START_ENEMY; i < START_ENEMY + 8; i++) {
             if ((g_BattleData.longRangeTargetMask >> i) & 1) {
                 BattleDrawEnemyMarker((u8)i);
@@ -2045,7 +2044,7 @@ void BattleMenuStatusUpdate(void) {
     g_BattlePrevLimitReadyMask = g_BattleData.limitReadyMask;
 #ifdef TRANSLATED
     if (g_Pad0KeysRepeat & PAD_R2) {
-        Savemap.memory_bank_1[BANK1_MIXED_FLAGS] ^= ENEMY_MARKER_FLAG;
+        Savemap.memory_bank_1[BANK1_MIXED_FLAGS] ^= BANK1_ENEMY_MARKERS;
     }
 #endif
     if (g_Pad0KeysRepeat & PAD_SELECT) {
@@ -2053,7 +2052,7 @@ void BattleMenuStatusUpdate(void) {
     }
 #ifdef RETAIL_JP_INT
     if (g_Pad0KeysRepeat & PAD_R2) {
-        Savemap.memory_bank_1[BANK1_MIXED_FLAGS] ^= ENEMY_MARKER_FLAG;
+        Savemap.memory_bank_1[BANK1_MIXED_FLAGS] ^= BANK1_ENEMY_MARKERS;
     }
 #endif
     BattleMenuUpdateHpMpBars();

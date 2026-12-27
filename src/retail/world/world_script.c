@@ -339,7 +339,7 @@ s32 WorldScriptOpcode300Handle(u16 opcode) {
         PlayMusicTrack(MUSIC_BATTLE);
         WorldStartBattle(WorldScriptPopStack());
         break;
-#ifndef RETAIL_JP // the first release has no countdown
+#ifdef WORLD_BATTLE_HAS_TIMER
     case SCRIPT_START_COUNTDOWN:
         WorldStartCountdown(WorldScriptPopStack());
         break;
@@ -349,7 +349,7 @@ s32 WorldScriptOpcode300Handle(u16 opcode) {
         break;
     case SCRIPT_ENTER_FIELD:
         second = WorldScriptPopStack();
-        WorldEnterField((WorldScriptPopStack() << 8) | second);
+        WorldEnterField(WORLD_ENTRANCE_CODE(WorldScriptPopStack(), second));
         break;
     case SCRIPT_RESTART_FROM_FIELD:
         WorldRestartFromField(WorldScriptPopStack());
