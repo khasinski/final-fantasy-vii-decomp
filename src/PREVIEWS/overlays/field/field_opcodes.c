@@ -9,25 +9,11 @@
 #include <libetc.h>
 #include "field/field_private.h"
 #include <field/field_opcodes.h>
-
-#define GET_PARAM_U8(offset) (*(FIELD_SCRIPT_BYTES + g_FieldScriptPC[g_CurrentEntity] + (offset)))
-// Read into a signed or unsigned destination. Use braces around both statements.
-#define GET_PARAM_16(value, offset)                                                                                    \
-    value = GET_PARAM_U8(offset);                                                                                      \
-    value |= (GET_PARAM_U8((offset) + 1) << 8)
-#define PARAM_16(offset) (GET_PARAM_U8(offset) | (GET_PARAM_U8((offset) + 1) << 8))
+#include "field_script.h"
 
 // The model of the entity whose script runs
 #define THIS_MODEL_ID g_EntityToModel[g_CurrentEntity]
 #define THIS_MODEL ENTITY_MODEL(g_CurrentEntity)
-
-#define PC_INC(x) (g_FieldScriptPC[g_CurrentEntity] += (x))
-#define PC_DEC(x) (g_FieldScriptPC[g_CurrentEntity] -= (x))
-
-// A script request packs the priority into the high three bits and the script ID into the low five.
-
-#define GET_PRIORITY(x) (((x) >> 5) & 0x7)
-#define GET_SCRIPTID(x) ((x) & 0x1F)
 
 // The bit goes through two 16 bit variables; "mask |= 1 << charId" only matches in one of the three places.
 #define ADD_PARTY_MEMBER(slot, charId)                                                                                 \
@@ -609,34 +595,9 @@ void FieldDebugPrintValue(const char* str, s32 value, s32 digits) {
 
 // Script operands and memory banks
 
-// A handler selects nibble 1 through 6, high then low in each of bytes 1 through 3.
-// The selector comes from the handler. Its four-bit value comes from the script.
 // param gives the offset of a literal (bank 0) or an address within the selected bank.
 // In SET2, the high nibble of byte 1 selects the destination bank for the address at byte 2.
 // The low nibble selects the source bank for the operand at byte 3.
-// Keep the six cases here. An inline helper with a default return changes the jump table.
-#define READ_BANK_ID(dst, nibble)                                                                                      \
-    switch (nibble) {                                                                                                  \
-    case 1:                                                                                                            \
-        (dst) = GET_PARAM_U8(1) >> 4;                                                                                  \
-        break;                                                                                                         \
-    case 2:                                                                                                            \
-        (dst) = GET_PARAM_U8(1) & 0xF;                                                                                 \
-        break;                                                                                                         \
-    case 3:                                                                                                            \
-        (dst) = GET_PARAM_U8(2) >> 4;                                                                                  \
-        break;                                                                                                         \
-    case 4:                                                                                                            \
-        (dst) = GET_PARAM_U8(2) & 0xF;                                                                                 \
-        break;                                                                                                         \
-    case 5:                                                                                                            \
-        (dst) = GET_PARAM_U8(3) >> 4;                                                                                  \
-        break;                                                                                                         \
-    case 6:                                                                                                            \
-        (dst) = GET_PARAM_U8(3) & 0xF;                                                                                 \
-        break;                                                                                                         \
-    }
-
 static u8 FieldEventReadMemoryU8(s16 bankNibble, s16 param) {
     u8 value;
     u8 bankId;
