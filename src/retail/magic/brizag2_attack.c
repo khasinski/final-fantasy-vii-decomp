@@ -12,14 +12,6 @@ extern MagicIceEffect g_BattleEffectSlots[];
 #define HIT_FRAME 62
 #define ATTACK_FRAMES 70
 
-void MagicDrawFlare(void);
-void MagicDrawBasin(void);
-void MagicDrawRock(void);
-void MagicDrawWave(void);
-void MagicSpawnSpikes(void);
-void MagicSpawnPlumes(void);
-void MagicDrawArc(void);
-
 // Bands of light, a basin of ice that grows on the ground, and spikes. Then a rock falls into the basin and both break.
 void MagicUpdateAttack(void) {
     MagicIceEffect* effect;

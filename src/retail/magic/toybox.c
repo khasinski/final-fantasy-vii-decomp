@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "toybox.h"
 #include "draw_model.h"
 #include "attack_target.h"
 #include "geometry.h"
@@ -36,15 +36,6 @@ typedef struct {
 } MagicRingEffect;
 
 extern MagicToyEffect g_BattleEffectSlots[];
-extern s32 g_MagicHammerModel[];
-extern s32 g_MagicToyModel1[];
-extern s32 g_MagicToyModel2[];
-extern s32 g_MagicToyModel3[];
-extern BattleSpriteDesc g_MagicBurst;
-extern SpriteRenderDesc g_MagicDust;
-extern s32 g_MagicTargets;
-extern SVECTOR g_MagicCasterPos;
-extern s32* g_MagicToyModel;
 
 #define LAND_FRAME 6 // of a toy
 #define HIT_FRAME 16

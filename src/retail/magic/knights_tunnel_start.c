@@ -5,22 +5,6 @@
 #define SET_GREY(c, level) (c).r = (c).g = (c).b = (level)
 
 extern MagicTileDesc g_MagicMistTile;
-extern s32 g_MagicMistScroll;
-extern ModelRenderDesc g_MagicTunnelGlow;
-extern ScaleWork* g_MagicTunnelGlowWork;
-extern ModelRenderDesc g_MagicTunnelCoreA;
-extern ModelRenderDesc g_MagicTunnelCoreB;
-extern ScaleWork* g_MagicTunnelCoreWork;
-extern ModelRenderDesc* g_MagicTunnelCore;
-extern ModelRenderDesc g_MagicPulse;
-extern ModelWork* g_MagicPulseWork;
-extern KnightTunnel g_MagicTunnelsA[2];
-extern KnightTunnel g_MagicTunnelsB[2];
-extern KnightTunnel g_MagicTunnelRays;
-extern KnightTunnel g_MagicTunnelMist;
-extern KnightTunnel g_MagicTunnelPulse;
-extern KnightTunnelCore g_MagicCorePulse;
-extern KnightTunnelCore g_MagicCoreLast;
 
 // Three tiles side by side that scroll over the whole screen.
 void MagicDrawTunnelMist(void) {

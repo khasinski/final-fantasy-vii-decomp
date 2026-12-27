@@ -10,18 +10,6 @@
 #define SHARDS_FRAMES 20
 #define FRAMES_PER_LETTER 3
 
-extern SpriteRenderDesc g_MagicExplosion;
-extern s32 g_MagicExplosionFrames;
-extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];
-extern SVECTOR g_MagicShardVelocities[SHARD_COUNT];
-extern ModelRenderDesc g_MagicBlast;
-extern SVECTOR g_MagicBlastAngles;
-extern ModelRenderDesc g_MagicShards;
-extern VECTOR g_MagicShardsScale;
-extern SVECTOR g_MagicShardsAngles;
-extern s16 g_MagicLettersDone;
-extern ModelRenderDesc g_MagicLetter;
-
 void MagicDrawExplosion(void) {
     MagicCurseEffect* effect = CURRENT_DETACHED;
 

@@ -6,4 +6,6 @@
 extern s32 g_MagicTargetMask;
 extern SVECTOR g_MagicCenter;
 
+void MagicUpdateAttack(void);
+
 #endif

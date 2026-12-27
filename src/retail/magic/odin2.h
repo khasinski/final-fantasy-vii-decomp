@@ -45,4 +45,33 @@ extern u16 g_MagicPalettes[PALETTE_PIXELS]; // the palettes of the stage
 extern POLY_FT4 g_MagicHalves[2][2];        // by frame
 extern SpriteAnim g_MagicGlintFrames;
 
+void MagicToggleTargets(void);
+void MagicDrawClouds(void);
+void MagicDrawMoon(void);
+void MagicDrawHorizon(void);
+void MagicDrawFog(void);
+void MagicCutTargets(void);
+void MagicUpdateRide(void);
+void MagicUpdateHalves(void);
+void MagicDrawUnitPicture(s32 actor, RECT* rect, SVECTOR* place);
+void* MagicAddGlowPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer);
+void MagicSpawnGlints(s32 count);
+void MagicSpawnGhosts(void);
+
+// Positions and transforms
+extern CVECTOR g_MagicEdgeColor;
+extern SVECTOR g_MagicSwordEnds[2];
+extern SVECTOR g_MagicEdges[][2];
+extern SVECTOR g_MagicRiderPos;
+extern MATRIX g_MagicShadowMatrix;
+
+// Scene state and timing
+extern s32 g_MagicSwordGlows;
+extern s32 g_MagicSwordPulse;
+extern BattleModel* g_MagicRider;
+
+// Models, sprites and animation frames
+extern ModelRenderDesc g_MagicSword;
+extern ModelRenderDesc g_MagicShadow;
+
 #endif

@@ -12,330 +12,7 @@
 #define READ_S8(addr) ((s8)(*(addr)++))
 #define READ_S16(addr) ((s16)(*(addr)++ | (*(addr)++ << 8)))
 
-void AkaoUpdateChannelParamsToSpu(s32 voiceIdx, AkaoVoiceAttr* attr);
-void AkaoUpdateNoiseVoices(void);
-void AkaoUpdateReverbVoices(void);
-void AkaoUpdatePitchLfoVoices(void);
-void AkaoInstrInit(AkaoChannel* channel, u16 instrument);
-void AkaoStreamInit(AkaoCmd* cmd);
-static void AkaoUpdateCdVolume(void);
-static u8 AkaoScanSequenceTerminator(u8** seqPtr);
-void AkaoOp_A0_FinishChannel(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoCmd_Null(AkaoCmd* cmd);
-void AkaoCmd_10_PlayMusic(AkaoCmd* cmd);
-void AkaoCmd_14_PlayMusicSaveCurrent(AkaoCmd* cmd);
-void AkaoCmd_B8_SetAllVolBalance(AkaoCmd* cmd);
-void AkaoCmd_BC_SetAllPitch(AkaoCmd* cmd);
-void AkaoOp_AE_SetDr(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoOp_AF_SetSl(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_C3_ReverbOff(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_C4_NoiseOn(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_C5_NoiseOff(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_C6_PitchLfoOn(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_C7_PitchLfoOff(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoCmd_15_PlayMusicSwapSaved(AkaoCmd* cmd);
-void AkaoCmd_18_FadePlayMusic(AkaoCmd* cmd);
-void AkaoCmd_19_FadePlayMusicSaveCurrent(AkaoCmd* cmd);
-void AkaoCmd_20_PlaySound(AkaoCmd* cmd);
-void AkaoCmd_21_PlayTwoSounds(AkaoCmd* cmd);
-void AkaoCmd_22_PlayThreeSounds(AkaoCmd* cmd);
-void AkaoCmd_23_PlayFourSounds(AkaoCmd* cmd);
-void AkaoCmd_29_PlaySlot1(AkaoCmd* cmd);
-void AkaoCmd_2A_PlaySlot0(AkaoCmd* cmd);
-void AkaoCmd_2B_PlaySlot3(AkaoCmd* cmd);
-void AkaoCmd_30_PlayMenuSound(AkaoCmd* cmd);
-void AkaoCmd_34_PlayDirect(AkaoCmd* cmd);
-static void AkaoCmd_80_SetStereoMode(AkaoCmd* cmd);
-static void AkaoCmd_81_SetMonoMode(AkaoCmd* cmd);
-void AkaoCmd_82_SetStereoChannels(AkaoCmd* cmd);
-void AkaoCmd_90_SetMuteMusicMask(AkaoCmd* cmd);
-void AkaoCmd_92_SetCondition(AkaoCmd* cmd);
-void AkaoCmd_9A_ResumeMusic(void);
-void AkaoCmd_9B_PauseMusic(AkaoCmd* cmd);
-void AkaoCmd_9C_ResumeSfx(void);
-void AkaoCmd_9D_PauseSfx(void);
-void AkaoCmd_A0_SetVolBalanceSlot2(AkaoCmd* cmd);
-void AkaoCmd_A1_SetVolBalanceSlot1(AkaoCmd* cmd);
-void AkaoCmd_A2_SetVolBalanceSlot0(AkaoCmd* cmd);
-void AkaoCmd_A3_SetVolBalanceSlot3(AkaoCmd* cmd);
-void AkaoCmd_A4_SlideVolBalanceSlot2(AkaoCmd* cmd);
-void AkaoCmd_A5_SlideVolBalanceSlot1(AkaoCmd* cmd);
-void AkaoCmd_A6_SlideVolBalanceSlot0(AkaoCmd* cmd);
-void AkaoCmd_A7_SlideVolBalanceSlot3(AkaoCmd* cmd);
-void AkaoCmd_A8_SetPanSlot2(AkaoCmd* cmd);
-void AkaoCmd_A9_SetPanSlot1(AkaoCmd* cmd);
-void AkaoCmd_AA_SetPanSlot0(AkaoCmd* cmd);
-void AkaoCmd_AB_SetPanSlot3(AkaoCmd* cmd);
-void AkaoCmd_AC_SlidePanSlot2(AkaoCmd* cmd);
-void AkaoCmd_AD_SlidePanSlot1(AkaoCmd* cmd);
-void AkaoCmd_AE_SlidePanSlot0(AkaoCmd* cmd);
-void AkaoCmd_AF_SlidePanSlot3(AkaoCmd* cmd);
-void AkaoCmd_B0_SetPitchSlot2(AkaoCmd* cmd);
-void AkaoCmd_B1_SetPitchSlot1(AkaoCmd* cmd);
-void AkaoCmd_B2_SetPitchSlot0(AkaoCmd* cmd);
-void AkaoCmd_B3_SetPitchSlot3(AkaoCmd* cmd);
-void AkaoCmd_B4_SlidePitchSlot2(AkaoCmd* cmd);
-void AkaoCmd_B5_SlidePitchSlot1(AkaoCmd* cmd);
-void AkaoCmd_B6_SlidePitchSlot0(AkaoCmd* cmd);
-void AkaoCmd_B7_SlidePitchSlot3(AkaoCmd* cmd);
-void AkaoCmd_B9_SlideAllVolBalance(AkaoCmd* cmd);
-void AkaoCmd_BA_SetAllPan(AkaoCmd* cmd);
-void AkaoCmd_BB_SlideAllPan(AkaoCmd* cmd);
-void AkaoCmd_BD_SlideAllPitch(AkaoCmd* cmd);
-void AkaoCmd_C0_VolumeSet(AkaoCmd* cmd);
-void AkaoCmd_C1_VolSlideFromCurr(AkaoCmd* cmd);
-void AkaoCmd_C2_VolSlideBetweenTargets(AkaoCmd* cmd);
-void AkaoCmd_C8_SetCdVol(AkaoCmd* cmd);
-void AkaoCmd_C9_CdVolSlideFromCurr(AkaoCmd* cmd);
-void AkaoCmd_CA_CdVolSlideBetweenTargets(AkaoCmd* cmd);
-void AkaoCmd_D0_SetTempo(AkaoCmd* cmd);
-void AkaoCmd_D1_TempoSlideFromCurr(AkaoCmd* cmd);
-void AkaoCmd_D2_TempoSlideBetweenTargets(AkaoCmd* cmd);
-void AkaoCmd_D4_SetPitch(AkaoCmd* cmd);
-void AkaoCmd_D5_PitchSlideFromCurr(AkaoCmd* cmd);
-void AkaoCmd_D6_PitchSlideBetweenTargets(AkaoCmd* cmd);
-static void AkaoCmd_E0_SetReverbPan(AkaoCmd* cmd);
-static void AkaoCmd_E4_SetReverbMul(AkaoCmd* cmd);
-static void AkaoCmd_F0_StopMusic(void);
-static void AkaoCmd_F1_StopAllSounds(void);
-static void AkaoCmd_F2_ClearSavedMusic0(void);
-static void AkaoCmd_F3_ClearSavedMusic1(void);
-void AkaoCmd_F4_SaveState(AkaoCmd* cmd);
-void AkaoCmd_F5_RestoreState(AkaoCmd* cmd);
-static void AkaoCmd_F8_PlayStream(AkaoCmd* cmd);
-static void AkaoCmd_F9_PlayStreamReverb(AkaoCmd* cmd);
-static void AkaoCmd_FA_StopStream(void);
-void AkaoOp_A1_LoadInstrument(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_A2_NextNoteLength(AkaoChannel* track);
-static void AkaoOp_A3_MasterVol(AkaoChannel* track);
-void AkaoOp_A4_PitchBendSlide(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_A5_SetOctave(AkaoChannel* track);
-static void AkaoOp_A6_IncOctave(AkaoChannel* track);
-static void AkaoOp_A7_DecOctave(AkaoChannel* track);
-static void AkaoOp_A8_SetVol(AkaoChannel* track);
-void AkaoOp_A9_SetVolSlide(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_AA_SetPan(AkaoChannel* track);
-static void AkaoOp_AB_SetPanSlide(AkaoChannel* track);
-void AkaoOp_AC_NoiseClockFreq(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoOp_AD_SetAr(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_B0_SetVoiceDrSl(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoOp_B1_SetSr(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoOp_B2_SetRr(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoOp_B3_ResetAdsr(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoOp_B4_Vibrato(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoOp_B5_VibratoDepth(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_B6_VibratoOff(AkaoChannel* track);
-void AkaoOp_B7_AttackMode(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoOp_B8_Tremolo(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_B9_TremoloDepth(AkaoChannel* track);
-static void AkaoOp_BA_TremoloOff(AkaoChannel* track);
-void AkaoOp_BB_SustainMode(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_BC_SetPanLfo(AkaoChannel* track);
-static void AkaoOp_BD_PanLfoDepth(AkaoChannel* track);
-static void AkaoOp_BE_PanLfoOff(AkaoChannel* track);
-void AkaoOp_BF_ReleaseMode(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_C0_TransposeAbsolute(AkaoChannel* track);
-static void AkaoOp_C1_TransposeRelative(AkaoChannel* track);
-static void AkaoOp_C2_ReverbOn(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoOp_C8_LoopPoint(AkaoChannel* track);
-void AkaoOp_C9_LoopReturnTimes(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoOp_CA_LoopReturn(AkaoChannel* track);
-static void AkaoOp_CB_SfxReset(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_CC_LegatoOn(AkaoChannel* track);
-static void AkaoOp_CD_LegatoOff(void);
-static void AkaoOp_CE_NoiseSwitch(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_CF_NoiseToggleDelayed(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_D0_FullLengthOn(AkaoChannel* track);
-static void AkaoOp_D1_FullLengthOff(void);
-static void AkaoOp_D2_PitchLfoSwitch(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_D3_PitchLfoToggleDelayed(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_D4_SideChainPitchOn(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_D5_SideChainPitchOff(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_D6_SideChainVolOn(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_D7_SideChainVolOff(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_D8_FineTuningAbsolute(AkaoChannel* track);
-static void AkaoOp_D9_FineTuningRelative(AkaoChannel* track);
-static void AkaoOp_DA_PortamentoOn(AkaoChannel* track);
-static void AkaoOp_DB_PortamentoOff(AkaoChannel* track);
-static void AkaoOp_DC_FixNoteLength(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoOp_DD_VibratoDepthSlide(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_DE_TremoloDepthSlideFromCurr(AkaoChannel* track);
-static void AkaoOp_DF_PanLfoDepthSlideFromCurr(AkaoChannel* track);
-static void AkaoOp_Null(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoOp_E8_Tempo(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoOp_E9_TempoSlide(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_EA_ReverbDepth(AkaoChannel* track, AkaoChannelConfig* config);
-void AkaoOp_EB_ReverbDepthSlide(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_EC_DrumModeOn(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_ED_DrumModeOff(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_EE_Jump(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_EF_JumpConditional(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoOp_F0_LoopJumpTimes(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoOp_F1_LoopBreakTimes(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoOp_F2_LoadInstrumentLoop(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_F3_PauseMusic(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoOp_F4_OverlayVoiceOn(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoOp_F5_OverlayVoiceOff(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_F6_OverlayVolBalance(AkaoChannel* track);
-void AkaoOp_F7_OverlayVolBalanceSlide(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoOp_F8_AltVoiceOn(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-void AkaoOp_F9_AltVoiceOff(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_FD_TimeSignature(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-static void AkaoOp_FE_MeasureNumber(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
-
 s32 g_AkaoUpdateTimes[4] = {0, 0, 0, 0}; // root counter 2 ticks taken by the last four calls of AkaoMain
-AkaoCommandHandler g_AkaoCommandHandler[0x100] = {
-    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_10_PlayMusic, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_14_PlayMusicSaveCurrent,
-    AkaoCmd_15_PlayMusicSwapSaved, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_18_FadePlayMusic,
-    AkaoCmd_19_FadePlayMusicSaveCurrent, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_Null, AkaoCmd_20_PlaySound, AkaoCmd_21_PlayTwoSounds, AkaoCmd_22_PlayThreeSounds,
-    AkaoCmd_23_PlayFourSounds, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_20_PlaySound,
-    AkaoCmd_29_PlaySlot1, AkaoCmd_2A_PlaySlot0, AkaoCmd_2B_PlaySlot3, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_Null, AkaoCmd_30_PlayMenuSound, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_34_PlayDirect,
-    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_80_SetStereoMode, AkaoCmd_81_SetMonoMode,
-    AkaoCmd_82_SetStereoChannels, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_90_SetMuteMusicMask, AkaoCmd_Null, AkaoCmd_92_SetCondition, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_9A_ResumeMusic,
-    AkaoCmd_9B_PauseMusic, AkaoCmd_9C_ResumeSfx, AkaoCmd_9D_PauseSfx,
-    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_A0_SetVolBalanceSlot2, AkaoCmd_A1_SetVolBalanceSlot1,
-    AkaoCmd_A2_SetVolBalanceSlot0, AkaoCmd_A3_SetVolBalanceSlot3, AkaoCmd_A4_SlideVolBalanceSlot2,
-    AkaoCmd_A5_SlideVolBalanceSlot1, AkaoCmd_A6_SlideVolBalanceSlot0, AkaoCmd_A7_SlideVolBalanceSlot3,
-    AkaoCmd_A8_SetPanSlot2, AkaoCmd_A9_SetPanSlot1, AkaoCmd_AA_SetPanSlot0, AkaoCmd_AB_SetPanSlot3,
-    AkaoCmd_AC_SlidePanSlot2, AkaoCmd_AD_SlidePanSlot1, AkaoCmd_AE_SlidePanSlot0, AkaoCmd_AF_SlidePanSlot3,
-    AkaoCmd_B0_SetPitchSlot2, AkaoCmd_B1_SetPitchSlot1, AkaoCmd_B2_SetPitchSlot0, AkaoCmd_B3_SetPitchSlot3,
-    AkaoCmd_B4_SlidePitchSlot2, AkaoCmd_B5_SlidePitchSlot1, AkaoCmd_B6_SlidePitchSlot0, AkaoCmd_B7_SlidePitchSlot3,
-    AkaoCmd_B8_SetAllVolBalance, AkaoCmd_B9_SlideAllVolBalance, AkaoCmd_BA_SetAllPan, AkaoCmd_BB_SlideAllPan,
-    AkaoCmd_BC_SetAllPitch, AkaoCmd_BD_SlideAllPitch, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_C0_VolumeSet,
-    AkaoCmd_C1_VolSlideFromCurr, AkaoCmd_C2_VolSlideBetweenTargets, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_C8_SetCdVol, AkaoCmd_C9_CdVolSlideFromCurr,
-    AkaoCmd_CA_CdVolSlideBetweenTargets, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_D0_SetTempo, AkaoCmd_D1_TempoSlideFromCurr, AkaoCmd_D2_TempoSlideBetweenTargets, AkaoCmd_Null,
-    AkaoCmd_D4_SetPitch, AkaoCmd_D5_PitchSlideFromCurr, AkaoCmd_D6_PitchSlideBetweenTargets, AkaoCmd_Null,
-    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_E0_SetReverbPan, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_E4_SetReverbMul, AkaoCmd_Null,
-    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_F0_StopMusic, AkaoCmd_F1_StopAllSounds, AkaoCmd_F2_ClearSavedMusic0,
-    AkaoCmd_F3_ClearSavedMusic1, AkaoCmd_F4_SaveState, AkaoCmd_F5_RestoreState, AkaoCmd_Null, AkaoCmd_Null,
-    AkaoCmd_F8_PlayStream, AkaoCmd_F9_PlayStreamReverb, AkaoCmd_FA_StopStream, AkaoCmd_Null,
-    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
-};
-// Bytes of the opcodes 0xA0..0xFF, the opcode itself included; 0 where AkaoGetNextNote has a case or ends the channel.
-u8 g_AkaoOpcodeLength[0x60] = {
-    0, 2, 2, 2, 3, 2, 1, 1, 2, 3, 2, 3, 2, 2, 2, 2, 3, 2, 2, 1, 4, 2, 1, 2, 4, 2, 1, 2, 3, 2, 1, 2, 2, 2, 1, 1, 1, 1,
-    1, 1, 1, 0, 0, 0, 1, 0, 2, 2, 1, 0, 2, 2, 1, 1, 1, 1, 2, 2, 2, 0, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 4, 3, 4,
-    3, 1, 0, 0, 0, 0, 2, 1, 3, 1, 2, 3, 2, 1, 0, 0, 0, 3, 3, 0,
-};
-// Bytes of a note or opcode; 0 where AkaoScanSequenceTerminator stops, which includes all opcodes from 0xE0.
-u8 g_AkaoOpcodeSize[0x100] = {
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-    1, 1, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 3, 2, 1, 1, 2, 3, 2, 3, 2, 2, 2, 2, 3, 2, 2, 1, 4, 2, 1, 2, 4, 2, 1, 2, 3, 2,
-    1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 2, 0, 1, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 1, 1, 2, 2, 2, 1, 2, 3, 3, 3, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-};
-void (*g_AkaoOpcodeHandler[96])() = {
-    AkaoOp_A0_FinishChannel, AkaoOp_A1_LoadInstrument, AkaoOp_A2_NextNoteLength, AkaoOp_A3_MasterVol,
-    AkaoOp_A4_PitchBendSlide, AkaoOp_A5_SetOctave, AkaoOp_A6_IncOctave, AkaoOp_A7_DecOctave, AkaoOp_A8_SetVol,
-    AkaoOp_A9_SetVolSlide, AkaoOp_AA_SetPan, AkaoOp_AB_SetPanSlide, AkaoOp_AC_NoiseClockFreq, AkaoOp_AD_SetAr,
-    AkaoOp_AE_SetDr, AkaoOp_AF_SetSl, AkaoOp_B0_SetVoiceDrSl, AkaoOp_B1_SetSr, AkaoOp_B2_SetRr, AkaoOp_B3_ResetAdsr,
-    AkaoOp_B4_Vibrato, AkaoOp_B5_VibratoDepth, AkaoOp_B6_VibratoOff, AkaoOp_B7_AttackMode, AkaoOp_B8_Tremolo,
-    AkaoOp_B9_TremoloDepth, AkaoOp_BA_TremoloOff, AkaoOp_BB_SustainMode, AkaoOp_BC_SetPanLfo, AkaoOp_BD_PanLfoDepth,
-    AkaoOp_BE_PanLfoOff, AkaoOp_BF_ReleaseMode, AkaoOp_C0_TransposeAbsolute, AkaoOp_C1_TransposeRelative,
-    AkaoOp_C2_ReverbOn, AkaoOp_C3_ReverbOff, AkaoOp_C4_NoiseOn, AkaoOp_C5_NoiseOff, AkaoOp_C6_PitchLfoOn,
-    AkaoOp_C7_PitchLfoOff, AkaoOp_C8_LoopPoint, AkaoOp_C9_LoopReturnTimes, AkaoOp_CA_LoopReturn, AkaoOp_CB_SfxReset,
-    AkaoOp_CC_LegatoOn, AkaoOp_CD_LegatoOff, AkaoOp_CE_NoiseSwitch, AkaoOp_CF_NoiseToggleDelayed,
-    AkaoOp_D0_FullLengthOn, AkaoOp_D1_FullLengthOff, AkaoOp_D2_PitchLfoSwitch,
-    AkaoOp_D3_PitchLfoToggleDelayed,
-    AkaoOp_D4_SideChainPitchOn, AkaoOp_D5_SideChainPitchOff, AkaoOp_D6_SideChainVolOn,
-    AkaoOp_D7_SideChainVolOff, AkaoOp_D8_FineTuningAbsolute, AkaoOp_D9_FineTuningRelative,
-    AkaoOp_DA_PortamentoOn, AkaoOp_DB_PortamentoOff, AkaoOp_DC_FixNoteLength, AkaoOp_DD_VibratoDepthSlide,
-    AkaoOp_DE_TremoloDepthSlideFromCurr, AkaoOp_DF_PanLfoDepthSlideFromCurr, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null,
-    AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_E8_Tempo, AkaoOp_E9_TempoSlide,
-    AkaoOp_EA_ReverbDepth, AkaoOp_EB_ReverbDepthSlide, AkaoOp_EC_DrumModeOn, AkaoOp_ED_DrumModeOff, AkaoOp_EE_Jump,
-    AkaoOp_EF_JumpConditional, AkaoOp_F0_LoopJumpTimes, AkaoOp_F1_LoopBreakTimes, AkaoOp_F2_LoadInstrumentLoop,
-    AkaoOp_F3_PauseMusic, AkaoOp_F4_OverlayVoiceOn, AkaoOp_F5_OverlayVoiceOff, AkaoOp_F6_OverlayVolBalance,
-    AkaoOp_F7_OverlayVolBalanceSlide, AkaoOp_F8_AltVoiceOn, AkaoOp_F9_AltVoiceOff, AkaoOp_Null, AkaoOp_Null,
-    AkaoOp_Null, AkaoOp_FD_TimeSignature, AkaoOp_FE_MeasureNumber, AkaoOp_Null,
-};
-u16 g_AkaoLengthTable[11] = {
-    AKAO_LENGTH(192, 192), AKAO_LENGTH(96, 96), AKAO_LENGTH(48, 48), AKAO_LENGTH(24, 24),
-    AKAO_LENGTH(12, 12),   AKAO_LENGTH(6, 6),   AKAO_LENGTH(3, 3),   AKAO_LENGTH(32, 32),
-    AKAO_LENGTH(16, 16),   AKAO_LENGTH(8, 8),   AKAO_LENGTH(4, 4),
-};
-u8 g_AkaoDummyStopSequence[] = {AKAO_OP_FINISH_CHANNEL, 0, 0, 0};
-// Volume of each side by pan. The second half is for a pan that the LFO takes over either edge.
-s16 g_AkaoLeftVolumeTable[0x100] = {
-    32640, 32384, 32128, 31872, 31616, 31360, 31104, 30848, 30592, 30336, 30080, 29824, 29568, 29312, 29056, 28800,
-    28544, 28288, 28032, 27776, 27520, 27264, 27008, 26752, 26496, 26240, 25984, 25728, 25472, 25216, 24960, 24704,
-    24448, 24192, 23936, 23680, 23424, 23168, 22912, 22656, 22400, 22144, 21888, 21632, 21376, 21120, 20864, 20608,
-    20352, 20096, 19840, 19584, 19328, 19072, 18816, 18560, 18304, 18048, 17792, 17536, 17280, 17024, 16768, 16512,
-    16256, 16000, 15744, 15488, 15232, 14976, 14720, 14464, 14208, 13952, 13696, 13440, 13184, 12928, 12672, 12416,
-    12160, 11904, 11648, 11392, 11136, 10880, 10624, 10368, 10112, 9856, 9600, 9344, 9088, 8832, 8576, 8320, 8064,
-    7808, 7552, 7296, 7040, 6784, 6528, 6272, 6016, 5760, 5504, 5248, 4992, 4736, 4480, 4224, 3968, 3712, 3456, 3200,
-    2944, 2688, 2432, 2176, 1920, 1664, 1408, 1152, 896, 640, 384, 128, 0, -1, -4, -9, -16, -25, -36, -49, -64, -81,
-    -100, -121, -144, -169, -196, -225, -256, -289, -324, -361, -400, -441, -484, -529, -576, -625, -676, -729, -784,
-    -841, -900, -961, -1024, -1089, -1156, -1225, -1296, -1369, -1444, -1521, -1600, -1681, -1764, -1849, -1936,
-    -2025, -2116, -2209, -2304, -2401, -2500, -2601, -2704, -2809, -2916, -3025, -3136, -3249, -3364, -3481, -3600,
-    -3721, -3844, -3969, 4096, 4225, 4356, 4489, 4624, 4761, 4900, 5041, 5184, 5329, 5476, 5625, 5776, 5929, 6084,
-    6241, 6400, 6561, 6724, 6889, 7056, 7225, 7396, 7569, 7744, 7921, 8100, 8281, 8464, 8649, 8836, 9025, 9216, 9409,
-    9604, 9801, 10000, 10201, 10404, 10609, 10816, 11025, 11236, 11449, 11664, 11881, 12100, 12321, 12544, 12769,
-    12996, 13225, 13456, 13689, 13924, 14161, 14400, 14641, 14884, 15129, 15376, 15625, 15876, 16129,
-};
-//! @bug 5084 and -1981 should be 5041 and -1681, the squares of 71 and 41, as on the left
-s16 g_AkaoRightVolumeTable[0x100] = {
-    128, 384, 640, 896, 1152, 1408, 1664, 1920, 2176, 2432, 2688, 2944, 3200, 3456, 3712, 3968, 4224, 4480, 4736,
-    4992, 5248, 5504, 5760, 6016, 6272, 6528, 6784, 7040, 7296, 7552, 7808, 8064, 8320, 8576, 8832, 9088, 9344, 9600,
-    9856, 10112, 10368, 10624, 10880, 11136, 11392, 11648, 11904, 12160, 12416, 12672, 12928, 13184, 13440, 13696,
-    13952, 14208, 14464, 14720, 14976, 15232, 15488, 15744, 16000, 16256, 16512, 16768, 17024, 17280, 17536, 17792,
-    18048, 18304, 18560, 18816, 19072, 19328, 19584, 19840, 20096, 20352, 20608, 20864, 21120, 21376, 21632, 21888,
-    22144, 22400, 22656, 22912, 23168, 23424, 23680, 23936, 24192, 24448, 24704, 24960, 25216, 25472, 25728, 25984,
-    26240, 26496, 26752, 27008, 27264, 27520, 27776, 28032, 28288, 28544, 28800, 29056, 29312, 29568, 29824, 30080,
-    30336, 30592, 30848, 31104, 31360, 31616, 31872, 32128, 32384, 32640, 16129, 15876, 15625, 15376, 15129, 14884,
-    14641, 14400, 14161, 13924, 13689, 13456, 13225, 12996, 12769, 12544, 12321, 12100, 11881, 11664, 11449, 11236,
-    11025, 10816, 10609, 10404, 10201, 10000, 9801, 9604, 9409, 9216, 9025, 8836, 8649, 8464, 8281, 8100, 7921, 7744,
-    7569, 7396, 7225, 7056, 6889, 6724, 6561, 6400, 6241, 6084, 5929, 5776, 5625, 5476, 5329, 5184, 5084, 4900, 4761,
-    4624, 4489, 4356, 4225, 4096, -3969, -3844, -3721, -3600, -3481, -3364, -3249, -3136, -3025, -2916, -2809, -2704,
-    -2601, -2500, -2401, -2304, -2209, -2116, -2025, -1936, -1849, -1764, -1981, -1600, -1521, -1444, -1369, -1296,
-    -1225, -1156, -1089, -1024, -961, -900, -841, -784, -729, -676, -625, -576, -529, -484, -441, -400, -361, -324,
-    -289, -256, -225, -196, -169, -144, -121, -100, -81, -64, -49, -36, -25, -16, -9, -4, -1, 0,
-};
-#include "akao_waves.inc"
-s16* g_AkaoWaveTableKey[0x10] = {
-    s_LfoWaveSquareFadeIn,
-    s_LfoWaveSquare,
-    s_LfoWaveSquareUpFadeIn,
-    s_LfoWaveSquareUp,
-    s_LfoWaveSquareDownFadeIn,
-    s_LfoWaveSquareDown,
-    s_LfoWaveSineFadeIn,
-    s_LfoWaveSine,
-    s_LfoWaveTriangleFadeIn,
-    s_LfoWaveTriangle,
-    s_LfoWaveFastSineFadeIn,
-    s_LfoWaveFastSine,
-    s_LfoWaveRandom,
-    s_LfoWaveTriangle,
-    s_LfoWaveTriangleFadeIn,
-    s_LfoWaveTriangle,
-};
-u8 g_AkaoDefaultSound[0x20] = {
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-};
-u32 g_AkaoStreamWork[] = {0x80138250, 1}; // unused in the original
 
 static void AkaoStreamStop(void) {
     SpuSetTransferCallback(NULL);
@@ -860,6 +537,8 @@ void AkaoMusicSyncKeyStatus(void) {
     }
 }
 
+static u8 AkaoScanSequenceTerminator(u8** seqPtr);
+
 // Same for the sound effects; those that do not loop are dropped altogether, except the menu ones.
 void AkaoSoundSyncKeyStatus(void) {
     AkaoChannel* channel;
@@ -1268,6 +947,8 @@ void AkaoCmd_C2_VolSlideBetweenTargets(AkaoCmd* cmd) {
     g_AkaoVolMulMusicSlideStep = (targetVol - startVol) / effectiveSteps;
     AkaoMusicVolUpdate();
 }
+
+static void AkaoUpdateCdVolume(void);
 
 void AkaoCmd_C8_SetCdVol(AkaoCmd* cmd) {
     g_AkaoCdVolSlideSteps = 0;
@@ -2276,6 +1957,7 @@ static void AkaoExecuteCommandsQueue(void) {
     }
 }
 
+// Only the voice parameters marked dirty since the last update are sent to the SPU.
 void AkaoUpdateChannelParamsToSpu(s32 voiceIdx, AkaoVoiceAttr* attr) {
     if (attr->mask & SPU_VOICE_PITCH) {
         SpuSetVoicePitch(voiceIdx, attr->pitch);
@@ -3117,8 +2799,6 @@ void AkaoUpdatePitchLfoVoices(void) {
     SpuSetPitchLFOVoice(SPU_OFF, voices);
 }
 
-void AkaoMainUpdate(void);
-
 // Root counter 2 interrupt handler: runs one update per elapsed tick, twice as many with AKAO_CONTROL_FAST_FORWARD.
 long AkaoMain(void) {
     s32 rcnt;
@@ -3293,8 +2973,6 @@ void AkaoUpdateGlobalSlides(void) {
     }
 }
 
-void AkaoExecuteSequence(AkaoChannel* channel, AkaoChannelConfig* config, u32 mask);
-
 // One sequencer update: sends the voices and keys on of the previous one, advances the music and the sound effects by a
 // tick when their tempo says so, runs the queued commands and the global slides, then sends the keys off.
 void AkaoMainUpdate(void) {
@@ -3441,8 +3119,6 @@ void AkaoMainUpdate(void) {
     AkaoUpdateGlobalSlides();
     AkaoUpdateKeysOff();
 }
-
-u8 AkaoGetNextNote(AkaoChannel* channel);
 
 void AkaoExecuteSequence(AkaoChannel* channel, AkaoChannelConfig* config, u32 mask) {
     AkaoDrumKey* drum;
@@ -4654,3 +4330,157 @@ void AkaoOp_A0_FinishChannel(AkaoChannel* track, AkaoChannelConfig* config, u32 
 static void AkaoOp_Null(AkaoChannel* track, AkaoChannelConfig* config, u32 mask) {
     AkaoOp_A0_FinishChannel(track, config, mask);
 }
+
+// Commands use the full byte as an index. Sequence handlers start at opcode 0xA0.
+AkaoCommandHandler g_AkaoCommandHandler[0x100] = {
+    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_10_PlayMusic, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_14_PlayMusicSaveCurrent,
+    AkaoCmd_15_PlayMusicSwapSaved, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_18_FadePlayMusic,
+    AkaoCmd_19_FadePlayMusicSaveCurrent, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_Null, AkaoCmd_20_PlaySound, AkaoCmd_21_PlayTwoSounds, AkaoCmd_22_PlayThreeSounds,
+    AkaoCmd_23_PlayFourSounds, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_20_PlaySound,
+    AkaoCmd_29_PlaySlot1, AkaoCmd_2A_PlaySlot0, AkaoCmd_2B_PlaySlot3, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_Null, AkaoCmd_30_PlayMenuSound, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_34_PlayDirect,
+    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_80_SetStereoMode, AkaoCmd_81_SetMonoMode,
+    AkaoCmd_82_SetStereoChannels, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_90_SetMuteMusicMask, AkaoCmd_Null, AkaoCmd_92_SetCondition, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_9A_ResumeMusic,
+    AkaoCmd_9B_PauseMusic, AkaoCmd_9C_ResumeSfx, AkaoCmd_9D_PauseSfx,
+    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_A0_SetVolBalanceSlot2, AkaoCmd_A1_SetVolBalanceSlot1,
+    AkaoCmd_A2_SetVolBalanceSlot0, AkaoCmd_A3_SetVolBalanceSlot3, AkaoCmd_A4_SlideVolBalanceSlot2,
+    AkaoCmd_A5_SlideVolBalanceSlot1, AkaoCmd_A6_SlideVolBalanceSlot0, AkaoCmd_A7_SlideVolBalanceSlot3,
+    AkaoCmd_A8_SetPanSlot2, AkaoCmd_A9_SetPanSlot1, AkaoCmd_AA_SetPanSlot0, AkaoCmd_AB_SetPanSlot3,
+    AkaoCmd_AC_SlidePanSlot2, AkaoCmd_AD_SlidePanSlot1, AkaoCmd_AE_SlidePanSlot0, AkaoCmd_AF_SlidePanSlot3,
+    AkaoCmd_B0_SetPitchSlot2, AkaoCmd_B1_SetPitchSlot1, AkaoCmd_B2_SetPitchSlot0, AkaoCmd_B3_SetPitchSlot3,
+    AkaoCmd_B4_SlidePitchSlot2, AkaoCmd_B5_SlidePitchSlot1, AkaoCmd_B6_SlidePitchSlot0, AkaoCmd_B7_SlidePitchSlot3,
+    AkaoCmd_B8_SetAllVolBalance, AkaoCmd_B9_SlideAllVolBalance, AkaoCmd_BA_SetAllPan, AkaoCmd_BB_SlideAllPan,
+    AkaoCmd_BC_SetAllPitch, AkaoCmd_BD_SlideAllPitch, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_C0_VolumeSet,
+    AkaoCmd_C1_VolSlideFromCurr, AkaoCmd_C2_VolSlideBetweenTargets, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_C8_SetCdVol, AkaoCmd_C9_CdVolSlideFromCurr,
+    AkaoCmd_CA_CdVolSlideBetweenTargets, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_D0_SetTempo, AkaoCmd_D1_TempoSlideFromCurr, AkaoCmd_D2_TempoSlideBetweenTargets, AkaoCmd_Null,
+    AkaoCmd_D4_SetPitch, AkaoCmd_D5_PitchSlideFromCurr, AkaoCmd_D6_PitchSlideBetweenTargets, AkaoCmd_Null,
+    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_E0_SetReverbPan, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_E4_SetReverbMul, AkaoCmd_Null,
+    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_F0_StopMusic, AkaoCmd_F1_StopAllSounds, AkaoCmd_F2_ClearSavedMusic0,
+    AkaoCmd_F3_ClearSavedMusic1, AkaoCmd_F4_SaveState, AkaoCmd_F5_RestoreState, AkaoCmd_Null, AkaoCmd_Null,
+    AkaoCmd_F8_PlayStream, AkaoCmd_F9_PlayStreamReverb, AkaoCmd_FA_StopStream, AkaoCmd_Null,
+    AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
+};
+// Bytes of the opcodes 0xA0..0xFF, the opcode itself included; 0 where AkaoGetNextNote has a case or ends the channel.
+u8 g_AkaoOpcodeLength[0x60] = {
+    0, 2, 2, 2, 3, 2, 1, 1, 2, 3, 2, 3, 2, 2, 2, 2, 3, 2, 2, 1, 4, 2, 1, 2, 4, 2, 1, 2, 3, 2, 1, 2, 2, 2, 1, 1, 1, 1,
+    1, 1, 1, 0, 0, 0, 1, 0, 2, 2, 1, 0, 2, 2, 1, 1, 1, 1, 2, 2, 2, 0, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 4, 3, 4,
+    3, 1, 0, 0, 0, 0, 2, 1, 3, 1, 2, 3, 2, 1, 0, 0, 0, 3, 3, 0,
+};
+// Bytes of a note or opcode; 0 where AkaoScanSequenceTerminator stops, which includes all opcodes from 0xE0.
+u8 g_AkaoOpcodeSize[0x100] = {
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 1, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 3, 2, 1, 1, 2, 3, 2, 3, 2, 2, 2, 2, 3, 2, 2, 1, 4, 2, 1, 2, 4, 2, 1, 2, 3, 2,
+    1, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 2, 0, 1, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 1, 1, 2, 2, 2, 1, 2, 3, 3, 3, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+};
+void (*g_AkaoOpcodeHandler[96])() = {
+    AkaoOp_A0_FinishChannel, AkaoOp_A1_LoadInstrument, AkaoOp_A2_NextNoteLength, AkaoOp_A3_MasterVol,
+    AkaoOp_A4_PitchBendSlide, AkaoOp_A5_SetOctave, AkaoOp_A6_IncOctave, AkaoOp_A7_DecOctave, AkaoOp_A8_SetVol,
+    AkaoOp_A9_SetVolSlide, AkaoOp_AA_SetPan, AkaoOp_AB_SetPanSlide, AkaoOp_AC_NoiseClockFreq, AkaoOp_AD_SetAr,
+    AkaoOp_AE_SetDr, AkaoOp_AF_SetSl, AkaoOp_B0_SetVoiceDrSl, AkaoOp_B1_SetSr, AkaoOp_B2_SetRr, AkaoOp_B3_ResetAdsr,
+    AkaoOp_B4_Vibrato, AkaoOp_B5_VibratoDepth, AkaoOp_B6_VibratoOff, AkaoOp_B7_AttackMode, AkaoOp_B8_Tremolo,
+    AkaoOp_B9_TremoloDepth, AkaoOp_BA_TremoloOff, AkaoOp_BB_SustainMode, AkaoOp_BC_SetPanLfo, AkaoOp_BD_PanLfoDepth,
+    AkaoOp_BE_PanLfoOff, AkaoOp_BF_ReleaseMode, AkaoOp_C0_TransposeAbsolute, AkaoOp_C1_TransposeRelative,
+    AkaoOp_C2_ReverbOn, AkaoOp_C3_ReverbOff, AkaoOp_C4_NoiseOn, AkaoOp_C5_NoiseOff, AkaoOp_C6_PitchLfoOn,
+    AkaoOp_C7_PitchLfoOff, AkaoOp_C8_LoopPoint, AkaoOp_C9_LoopReturnTimes, AkaoOp_CA_LoopReturn, AkaoOp_CB_SfxReset,
+    AkaoOp_CC_LegatoOn, AkaoOp_CD_LegatoOff, AkaoOp_CE_NoiseSwitch, AkaoOp_CF_NoiseToggleDelayed,
+    AkaoOp_D0_FullLengthOn, AkaoOp_D1_FullLengthOff, AkaoOp_D2_PitchLfoSwitch,
+    AkaoOp_D3_PitchLfoToggleDelayed,
+    AkaoOp_D4_SideChainPitchOn, AkaoOp_D5_SideChainPitchOff, AkaoOp_D6_SideChainVolOn,
+    AkaoOp_D7_SideChainVolOff, AkaoOp_D8_FineTuningAbsolute, AkaoOp_D9_FineTuningRelative,
+    AkaoOp_DA_PortamentoOn, AkaoOp_DB_PortamentoOff, AkaoOp_DC_FixNoteLength, AkaoOp_DD_VibratoDepthSlide,
+    AkaoOp_DE_TremoloDepthSlideFromCurr, AkaoOp_DF_PanLfoDepthSlideFromCurr, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null,
+    AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_E8_Tempo, AkaoOp_E9_TempoSlide,
+    AkaoOp_EA_ReverbDepth, AkaoOp_EB_ReverbDepthSlide, AkaoOp_EC_DrumModeOn, AkaoOp_ED_DrumModeOff, AkaoOp_EE_Jump,
+    AkaoOp_EF_JumpConditional, AkaoOp_F0_LoopJumpTimes, AkaoOp_F1_LoopBreakTimes, AkaoOp_F2_LoadInstrumentLoop,
+    AkaoOp_F3_PauseMusic, AkaoOp_F4_OverlayVoiceOn, AkaoOp_F5_OverlayVoiceOff, AkaoOp_F6_OverlayVolBalance,
+    AkaoOp_F7_OverlayVolBalanceSlide, AkaoOp_F8_AltVoiceOn, AkaoOp_F9_AltVoiceOff, AkaoOp_Null, AkaoOp_Null,
+    AkaoOp_Null, AkaoOp_FD_TimeSignature, AkaoOp_FE_MeasureNumber, AkaoOp_Null,
+};
+u16 g_AkaoLengthTable[11] = {
+    AKAO_LENGTH(192, 192), AKAO_LENGTH(96, 96), AKAO_LENGTH(48, 48), AKAO_LENGTH(24, 24),
+    AKAO_LENGTH(12, 12),   AKAO_LENGTH(6, 6),   AKAO_LENGTH(3, 3),   AKAO_LENGTH(32, 32),
+    AKAO_LENGTH(16, 16),   AKAO_LENGTH(8, 8),   AKAO_LENGTH(4, 4),
+};
+u8 g_AkaoDummyStopSequence[] = {AKAO_OP_FINISH_CHANNEL, 0, 0, 0};
+// Volume of each side by pan. The second half is for a pan that the LFO takes over either edge.
+s16 g_AkaoLeftVolumeTable[0x100] = {
+    32640, 32384, 32128, 31872, 31616, 31360, 31104, 30848, 30592, 30336, 30080, 29824, 29568, 29312, 29056, 28800,
+    28544, 28288, 28032, 27776, 27520, 27264, 27008, 26752, 26496, 26240, 25984, 25728, 25472, 25216, 24960, 24704,
+    24448, 24192, 23936, 23680, 23424, 23168, 22912, 22656, 22400, 22144, 21888, 21632, 21376, 21120, 20864, 20608,
+    20352, 20096, 19840, 19584, 19328, 19072, 18816, 18560, 18304, 18048, 17792, 17536, 17280, 17024, 16768, 16512,
+    16256, 16000, 15744, 15488, 15232, 14976, 14720, 14464, 14208, 13952, 13696, 13440, 13184, 12928, 12672, 12416,
+    12160, 11904, 11648, 11392, 11136, 10880, 10624, 10368, 10112, 9856, 9600, 9344, 9088, 8832, 8576, 8320, 8064,
+    7808, 7552, 7296, 7040, 6784, 6528, 6272, 6016, 5760, 5504, 5248, 4992, 4736, 4480, 4224, 3968, 3712, 3456, 3200,
+    2944, 2688, 2432, 2176, 1920, 1664, 1408, 1152, 896, 640, 384, 128, 0, -1, -4, -9, -16, -25, -36, -49, -64, -81,
+    -100, -121, -144, -169, -196, -225, -256, -289, -324, -361, -400, -441, -484, -529, -576, -625, -676, -729, -784,
+    -841, -900, -961, -1024, -1089, -1156, -1225, -1296, -1369, -1444, -1521, -1600, -1681, -1764, -1849, -1936,
+    -2025, -2116, -2209, -2304, -2401, -2500, -2601, -2704, -2809, -2916, -3025, -3136, -3249, -3364, -3481, -3600,
+    -3721, -3844, -3969, 4096, 4225, 4356, 4489, 4624, 4761, 4900, 5041, 5184, 5329, 5476, 5625, 5776, 5929, 6084,
+    6241, 6400, 6561, 6724, 6889, 7056, 7225, 7396, 7569, 7744, 7921, 8100, 8281, 8464, 8649, 8836, 9025, 9216, 9409,
+    9604, 9801, 10000, 10201, 10404, 10609, 10816, 11025, 11236, 11449, 11664, 11881, 12100, 12321, 12544, 12769,
+    12996, 13225, 13456, 13689, 13924, 14161, 14400, 14641, 14884, 15129, 15376, 15625, 15876, 16129,
+};
+//! @bug 5084 and -1981 should be 5041 and -1681, the squares of 71 and 41, as on the left
+s16 g_AkaoRightVolumeTable[0x100] = {
+    128, 384, 640, 896, 1152, 1408, 1664, 1920, 2176, 2432, 2688, 2944, 3200, 3456, 3712, 3968, 4224, 4480, 4736,
+    4992, 5248, 5504, 5760, 6016, 6272, 6528, 6784, 7040, 7296, 7552, 7808, 8064, 8320, 8576, 8832, 9088, 9344, 9600,
+    9856, 10112, 10368, 10624, 10880, 11136, 11392, 11648, 11904, 12160, 12416, 12672, 12928, 13184, 13440, 13696,
+    13952, 14208, 14464, 14720, 14976, 15232, 15488, 15744, 16000, 16256, 16512, 16768, 17024, 17280, 17536, 17792,
+    18048, 18304, 18560, 18816, 19072, 19328, 19584, 19840, 20096, 20352, 20608, 20864, 21120, 21376, 21632, 21888,
+    22144, 22400, 22656, 22912, 23168, 23424, 23680, 23936, 24192, 24448, 24704, 24960, 25216, 25472, 25728, 25984,
+    26240, 26496, 26752, 27008, 27264, 27520, 27776, 28032, 28288, 28544, 28800, 29056, 29312, 29568, 29824, 30080,
+    30336, 30592, 30848, 31104, 31360, 31616, 31872, 32128, 32384, 32640, 16129, 15876, 15625, 15376, 15129, 14884,
+    14641, 14400, 14161, 13924, 13689, 13456, 13225, 12996, 12769, 12544, 12321, 12100, 11881, 11664, 11449, 11236,
+    11025, 10816, 10609, 10404, 10201, 10000, 9801, 9604, 9409, 9216, 9025, 8836, 8649, 8464, 8281, 8100, 7921, 7744,
+    7569, 7396, 7225, 7056, 6889, 6724, 6561, 6400, 6241, 6084, 5929, 5776, 5625, 5476, 5329, 5184, 5084, 4900, 4761,
+    4624, 4489, 4356, 4225, 4096, -3969, -3844, -3721, -3600, -3481, -3364, -3249, -3136, -3025, -2916, -2809, -2704,
+    -2601, -2500, -2401, -2304, -2209, -2116, -2025, -1936, -1849, -1764, -1981, -1600, -1521, -1444, -1369, -1296,
+    -1225, -1156, -1089, -1024, -961, -900, -841, -784, -729, -676, -625, -576, -529, -484, -441, -400, -361, -324,
+    -289, -256, -225, -196, -169, -144, -121, -100, -81, -64, -49, -36, -25, -16, -9, -4, -1, 0,
+};
+#include "akao_waves.inc"
+s16* g_AkaoWaveTableKey[0x10] = {
+    s_LfoWaveSquareFadeIn,
+    s_LfoWaveSquare,
+    s_LfoWaveSquareUpFadeIn,
+    s_LfoWaveSquareUp,
+    s_LfoWaveSquareDownFadeIn,
+    s_LfoWaveSquareDown,
+    s_LfoWaveSineFadeIn,
+    s_LfoWaveSine,
+    s_LfoWaveTriangleFadeIn,
+    s_LfoWaveTriangle,
+    s_LfoWaveFastSineFadeIn,
+    s_LfoWaveFastSine,
+    s_LfoWaveRandom,
+    s_LfoWaveTriangle,
+    s_LfoWaveTriangleFadeIn,
+    s_LfoWaveTriangle,
+};
+u8 g_AkaoDefaultSound[0x20] = {
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+};
+u32 g_AkaoStreamWork[] = {0x80138250, 1}; // unused in the original

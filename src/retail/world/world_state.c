@@ -1,13 +1,16 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "world_private.h"
+#include "world_actor.h"
+#include "world_camera.h"
+#include "world_encounters.h"
+#include "world_light.h"
+#include "world_movement.h"
+#include "world_render.h"
+#include "world_savemap.h"
+#include "world_script.h"
+#include "world_state.h"
+#include <main/main_private.h>
 #include <libetc.h>
 
-void CopyAreaName(s16 area);
-void WorldSyncPartyAndPcModel(void);
-void WorldWriteSavemap(void);
-void SysMenuLoadParty(void);
-void SysMenuLoadPartyLimits(void);
-s32 SysMenuShow(u8* tutorial);
 int BreakDraw(void);
 int IsIdleGPU(int max_count);
 

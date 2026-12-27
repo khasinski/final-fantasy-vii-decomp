@@ -22,6 +22,7 @@ DEMOS = ("SAMPLER", "PREVIEWS")
 INCLUDE = re.compile(r'^\s*(?:#\s*|\.)include\s*["<]([\w./-]+)[">]', re.M)
 MACRO = re.compile(r"^#define\s+([A-Z][A-Z_0-9]+)\b", re.M)
 LABEL = re.compile(r"^(?:glabel|\.globl|\.global)\s+(\w+)", re.M)
+PROTOTYPE = re.compile(r"^(?!typedef\b|static\b)[A-Za-z_][\w* ]*?[ *](\w+)\([^;{}]*?\)\s*;", re.M)
 IDENTIFIER = re.compile(r"\b[A-Za-z_]\w*\b")
 NON_CODE = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|//[^\n]*|/\*.*?\*/', re.S)
 
@@ -47,6 +48,30 @@ def symbols(text, suffix):
                 body = code[m.start():m.end()]
                 for value in re.finditer(r"^\s*([A-Z][A-Z_0-9]+)\b", body, re.M):
                     yield "enum", value[1], code.count("\n", 0, m.start() + value.start(1)) + 1
+
+
+def prototypes(text):
+    """External function declarations in a header, including multiline declarations."""
+    code = NON_CODE.sub(blank, text)
+    for match in PROTOTYPE.finditer(code):
+        yield match[1], code.count("\n", 0, match.start(1)) + 1, " ".join(match[0].split())
+
+
+def included_prototypes(path, names, headers, includes):
+    """Follow direct and indirect includes once, even when headers include each other."""
+    found = defaultdict(list)
+    seen = {path}
+    pending = list(includes.get(path, ()))
+    while pending:
+        child = pending.pop()
+        if child in seen:
+            continue
+        seen.add(child)
+        pending.extend(includes.get(child, ()))
+        for name, line, text in headers.get(child, ()):
+            if name in names:
+                found[name].append([str(child), line, text])
+    return {name: sorted(found[name]) for name in sorted(found)}
 
 
 def fields(path, lines):
@@ -95,11 +120,14 @@ def catalogue():
     paths = {Path(p) for p in tracked if "/psxsdk/" not in p and p.endswith((".c", ".h", ".s", ".inc"))}
     profiles = defaultdict(lambda: defaultdict(set))
     includes, uses = defaultdict(set), defaultdict(set)
-    directives = {}
+    directives, headers = {}, {}
+    functions = defaultdict(set)
     rows = []
     for path in sorted(paths):
         text = path.read_text()
         directives[path] = INCLUDE.findall(text)
+        if path.suffix == ".h":
+            headers[path] = list(prototypes(text))
         lines = text.splitlines()
         definitions = list(symbols(text, path.suffix))
         definitions.extend(fields(path, lines))
@@ -107,6 +135,8 @@ def catalogue():
             # Thin wrappers and data-only files are entrances to the include tree.
             rows.append([path.name, "file", str(path), 1, ""])
         for kind, name, line in definitions:
+            if kind == "function" and not lines[line - 1].startswith("static "):
+                functions[path].add(name)
             start = line - 1
             while start and lines[start - 1].startswith("// ") and line - start < 5:
                 start -= 1
@@ -143,6 +173,10 @@ def catalogue():
             "builds": {v: sorted(names) for v, names in profiles[path].items()},
             "includes": [str(child) for child in sorted(includes[path])],
         }
+        if functions.get(path):
+            found = included_prototypes(path, functions[path], headers, includes)
+            if found:
+                files[str(path)]["prototypes"] = found
     names = {row[0] for row in rows}
     refs = {name: sorted(uses[name]) for name in sorted(names) if uses[name]}
     count = sum(row[1] != "file" for row in rows)

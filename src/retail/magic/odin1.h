@@ -44,5 +44,41 @@ extern SpriteAnim g_MagicSplashFrames;
 extern SpriteAnim g_MagicSmokeFrames;
 
 void MagicStartZoom(s32 from, s32 to, s32 frames);
+void MagicDrawPortal(void);
+void MagicUpdateRain(void);
+void MagicDrawLightning(void);
+void MagicUpdateSwirl(void);
+void MagicUpdateRider(void);
+void MagicDrawSpear(void);
+void MagicUpdateMist(void);
+void MagicSpawnDust(void);
+void MagicUpdateMorph(void);
+void MagicDrawBeam(void);
+void MagicUpdateFade(void);
+void MagicDrawRay(void);
+void MagicDrawRing(void);
+void MagicDrawShockwave(void);
+void MagicDrawGlare(void);
+void MagicDrawSplash(void);
+void* MagicAddPortalPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer);
+void MagicClearParticles(void);
+MagicParticle* MagicAddParticle(void (*task)(MagicParticle* particle));
+void MagicUpdateParticles(void);
+
+// Models, sprites and animation frames
+extern SpriteRenderDesc g_MagicSwirl;
+extern SpriteRenderDesc g_MagicMist;
+extern SpriteRenderDesc g_MagicDust;
+
+// Positions and transforms
+extern MATRIX g_MagicSwirlMatrix;
+extern MATRIX g_MagicMistMatrix;
+extern MATRIX g_MagicDustMatrix;
+
+// Drawing buffers and scratchpad pointers
+extern VectorWork* g_MagicSwirlWork;
+
+// Scene state and timing
+extern s32 g_MagicJetAngle;
 
 #endif

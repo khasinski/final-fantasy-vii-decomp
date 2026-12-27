@@ -2,31 +2,6 @@
 #include "lasboss2.h"
 #include "view.h"
 
-extern SpriteRenderDesc g_MagicBackdrop;
-extern SVECTOR g_MagicBackdropRotation;
-extern ModelRenderDesc g_MagicBlast;
-extern SVECTOR g_MagicBlastRotation;
-extern ModelRenderDesc g_MagicCore;
-extern SVECTOR g_MagicCoreRotation;
-extern SpriteRenderDesc g_MagicGlow;
-extern SVECTOR g_MagicGlowRotation;
-extern ModelRenderDesc g_MagicBubble;
-extern SVECTOR g_MagicBubbleRotation;
-extern ModelRenderDesc g_MagicBurst;
-extern SVECTOR g_MagicBurstRotation;
-extern ModelRenderDesc g_MagicFlash;
-extern SVECTOR g_MagicFlashRotation;
-extern SpriteRenderDesc g_MagicSwirl;
-extern SVECTOR g_MagicSwirlRotation;
-extern SpriteRenderDesc g_MagicSky;
-extern SVECTOR g_MagicSkyRotation;
-extern SpriteRenderDesc g_MagicGalaxy;
-extern SVECTOR g_MagicGalaxyRotation;
-extern SpriteRenderDesc g_MagicPlanet;
-extern SVECTOR g_MagicPlanetRotation;
-extern SpriteAnim* g_MagicBackdropFrames[2];
-extern SpriteAnim* g_MagicGlowFrames[2];
-
 #ifdef RETAIL_JP
 #define STAR_TOP 2500
 #else
@@ -59,12 +34,6 @@ extern SpriteAnim* g_MagicGlowFrames[2];
 #define SCENE_Y -300
 #define SCENE_NEAR 4800
 #define SCENE_FAR 5000
-
-extern MATRIX g_MagicStarView;
-extern s16 g_MagicBurstIndex;
-extern s16 g_MagicBurstX[];
-extern s16 g_MagicSavedFlags[NUM_BATTLE_ACTOR];
-extern s32 g_MagicTargets;
 
 void MagicDrawBackdrop(void) {
     MagicSceneEffect* effect = CURRENT_EFFECT;

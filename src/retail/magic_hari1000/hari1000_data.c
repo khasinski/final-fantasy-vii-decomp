@@ -2,6 +2,7 @@
 // The animations, descriptors and settings of the effect hari1000, after its pictures and models.
 #define PALETTE_ROW 481
 #include "../magic/effect_data.h"
+#include "../magic/hari1000.h"
 
 #define TEXTURE_PAGE PAGE(1, 768, 0)
 

@@ -251,6 +251,19 @@ extern u8 g_AkaoSpuMallocRec[SPU_MALLOC_RECSIZ * (4 + 1)];
 extern s32 g_AkaoUpdateTimeTotal;
 extern u16 g_AkaoSlideTick;
 
+// Voice setup and SPU updates
+void AkaoUpdateChannelParamsToSpu(s32 voiceIdx, AkaoVoiceAttr* attr);
+void AkaoUpdateNoiseVoices(void);
+void AkaoUpdateReverbVoices(void);
+void AkaoUpdatePitchLfoVoices(void);
+void AkaoInstrInit(AkaoChannel* channel, u16 instrument);
+void AkaoStreamInit(AkaoCmd* cmd);
+
+// Sequencer
+void AkaoOp_A0_FinishChannel(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
+void AkaoMainUpdate(void);
+void AkaoExecuteSequence(AkaoChannel* channel, AkaoChannelConfig* config, u32 mask);
+u8 AkaoGetNextNote(AkaoChannel* channel);
 long AkaoMain(void);
 
 #endif

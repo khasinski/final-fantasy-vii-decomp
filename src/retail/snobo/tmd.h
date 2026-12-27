@@ -82,4 +82,6 @@ extern s16 g_SnowTmdQueueCount;
 
 void* SnowDrawTmdQueue(SnowTmdHeader* tmdData, u_long* ot, void* primBuf);
 
+void SnowRelocateTmd(SnowTmdHeader* model);
+
 #endif

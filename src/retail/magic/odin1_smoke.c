@@ -20,21 +20,9 @@ typedef struct {
     s16 particlesLeft;
 } MagicJet;
 
-extern SpriteRenderDesc g_MagicSwirl;
-extern MATRIX g_MagicSwirlMatrix;
-extern VectorWork* g_MagicSwirlWork;
-extern s32 g_MagicJetAngle;
 extern MagicJet g_MagicJets[JET_COUNT];
-extern SpriteRenderDesc g_MagicMist;
-extern MATRIX g_MagicMistMatrix;
 extern MagicSmokeWork* g_MagicMistWork;
-extern SpriteRenderDesc g_MagicDust;
-extern MATRIX g_MagicDustMatrix;
 extern MagicSmokeWork* g_MagicDustWork;
-
-void MagicClearParticles(void);
-MagicParticle* MagicAddParticle(void (*task)(MagicParticle* particle));
-void MagicUpdateParticles(void);
 
 // Fades with the whole swirl, whenever it was made.
 void MagicDrawSwirl(MagicParticle* particle) {

@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "kakusan.h"
 #include "targets.h"
 
 // A scattered beam: twenty rays of dashes that run outwards, a line through their middle and a glowing ball at the
@@ -31,26 +31,7 @@ enum MagicRayKind {
 };
 
 extern MagicBeamEffect g_BattleEffectSlots[];
-extern s32 g_MagicLineFrameCount;
-extern SpriteAnim g_MagicShortDashes;
-extern SpriteAnim g_MagicLongDashes;
-extern SpriteRenderDesc g_MagicGlow;
-extern s32 g_MagicGlowLevel;
-extern SpriteRenderDesc g_MagicRay;
-extern VECTOR g_MagicRayScale;
 extern s16* g_MagicRaySteps[RAY_KINDS];
-extern SpriteRenderDesc g_MagicFlare;
-extern ModelRenderDesc g_MagicMuzzle;
-extern s32* g_MagicMuzzleModels[4];
-extern s16 g_MagicMuzzleLevel;
-extern SVECTOR g_MagicMuzzleAngles;
-extern VECTOR g_MagicMuzzleScale;
-extern SpriteRenderDesc g_MagicLine;
-extern SVECTOR g_MagicLineAngles;
-extern s16 g_MagicTargets;
-extern SVECTOR g_MagicTargetPos;
-extern MATRIX g_MagicBeamMatrix;
-extern s16 g_MagicBeamLength;
 
 // The light on the ground under the muzzle.
 void MagicDrawGlow(void) {

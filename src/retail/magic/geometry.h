@@ -16,4 +16,6 @@ s16 MagicVerticalDistance(SVECTOR* point, SVECTOR* origin, VECTOR* normal);
 // From the space of a bone, which holds the view, to the battle's
 void MagicGetBonePoint(MATRIX* bone, SVECTOR* point, SVECTOR* out);
 
+void MagicRotateScale(SVECTOR* rotation, MATRIX* matrix, VECTOR* scale);
+
 #endif

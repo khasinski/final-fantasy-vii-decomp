@@ -2,7 +2,7 @@
 
 #include <game.h>
 #include <akao.h>
-#include "snow.h"
+#include "script.h"
 
 // Mixes two rows of numbers. A weight of 4096 gives the second one.
 static inline void SnowBlend(s16* from, s16* to, s16* dst, s32 count, s32 weight) {

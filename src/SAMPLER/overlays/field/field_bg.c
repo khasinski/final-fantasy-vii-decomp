@@ -41,9 +41,6 @@ typedef struct {
 #define BG_GROUP (NUM_BG_GROUPS - 1) // index into FieldState.backgroundGroupStates, 0 is always visible
 #define BG_SEMI_TRANS 0x80
 
-// field_entity.c returns s16; the result is used as s32 here.
-s32 FieldEntityGetDirVectorY(u8 angle);
-
 s32 g_PlayerScreenDepth; // only written
 s32 g_FieldBgWork;       // not used
 FieldRenderData g_FieldRenderData[2];

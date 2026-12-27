@@ -163,4 +163,27 @@ void MagicSpawnDebris(void);
 void MagicSpawnFallingRocks(void);
 void MagicSpawnFallRays(void);
 
+// Models, sprites and animation frames
+extern ModelRenderDesc g_MagicTerrainPatchDesc;
+extern ModelRenderDesc g_MagicShadowDesc;
+
+// Positions and transforms
+extern MATRIX g_MagicShadowMatrix;
+extern MATRIX g_MagicTerrainMatrix;
+extern CVECTOR g_MagicSkyColor;
+extern CVECTOR g_MagicHorizonColor;
+extern SVECTOR g_MagicHorizonPoint;
+extern SVECTOR g_MagicSkyTopPoint;
+extern SVECTOR g_MagicSkyBottomPoint;
+
+// Drawing buffers and scratchpad pointers
+extern ModelWork* g_MagicTerrainWork;
+extern TILE g_MagicSkyTiles[2];
+extern POLY_G4 g_MagicSkyUpper[2];
+extern POLY_G4 g_MagicSkyLower[2];
+extern Vahamut2SkyWork* g_MagicSkyWork;
+
+// Scene state and timing
+extern s32 g_MagicSkyPage;
+
 #endif

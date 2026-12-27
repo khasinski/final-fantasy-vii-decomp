@@ -1,11 +1,12 @@
-"""check_declarations.py [-v VERSION]... [name...]: do the sources of a module declare a variable alike?
+"""check_declarations.py [-v VERSION]... [name...]: do the sources of a module agree on variables and function signatures?
 
 Every source declares or includes what it shares with others, the compiler never sees two of them together, and the
-linker only compares names. Prints every variable whose type or number of elements differs between the sources of a
+linker only compares names. Reports differences in variable types, array sizes and function prototypes between the sources of a
 module and of the executable, with the files, and exits with 1 if there is one. A battle effect is a module of its
 units in configs/retail/effects.txt and the files in src/retail/magic_<effect>, compared with those of the battle too.
 A name is one of a module or an effect, with or without magic_.
-Run it from the root; the disc is not needed.
+Run from the root without a disc. Use --strict-functions to report even the reviewed caller and callee differences.
+Only external functions belong to the check. Declarations with no parameter list give no parameter information.
 
 Types are compared by their layout, with the typedefs resolved, and by their name. An array without a number agrees
 with every number, and a struct that a file only knows by its name with every layout. Left out are
@@ -29,6 +30,7 @@ from itertools import combinations
 from pathlib import Path
 
 from overlay_io import overlay_sources
+from function_signatures import reviewed_signatures
 
 from pycparser import c_ast, c_parser
 
@@ -209,9 +211,12 @@ class Types:
             count = "" if node.dim is None else self.count(node.dim)
             return tuple(f"{text}[{count}]" for text in self.describe(node.type, around))
         if isinstance(node, c_ast.FuncDecl):
-            params = [p for p in (node.args.params if node.args else ()) if not isinstance(p, c_ast.EllipsisParam)]
-            columns = zip(self.describe(node.type, around), *(self.describe(p, around) for p in params))
-            return tuple(f"{result}({', '.join(rest) if node.args else '?'})" for result, *rest in columns)
+            params = node.args.params if node.args else ()
+            # K&R definitions list identifiers here, with types declared separately.
+            if not params or isinstance(params[0], c_ast.ID):
+                return tuple(result + "(?)" for result in self.describe(node.type, around))
+            columns = zip(self.describe(node.type, around), *(self.parameter(p, around) for p in params))
+            return tuple(f"{result}({', '.join(rest)})" for result, *rest in columns)
         if isinstance(node, c_ast.Enum):
             return "int", "int"
         if isinstance(node, c_ast.IdentifierType):
@@ -223,6 +228,16 @@ class Types:
             name = "unsigned int" if words == ["unsigned"] else " ".join(words) or "int"
             return name, name
         return self.describe_struct(node, around, typedef)
+
+    def parameter(self, param, around):
+        """In a parameter list C adjusts arrays and function designators to pointers."""
+        if isinstance(param, c_ast.EllipsisParam):
+            return "...", "..."
+        if isinstance(param.type, c_ast.ArrayDecl):
+            return tuple(text + "*" for text in self.describe(param.type.type, around))
+        if isinstance(param.type, c_ast.FuncDecl):
+            return tuple(text + "*" for text in self.describe(param.type, around))
+        return self.describe(param, around)
 
     def describe_struct(self, node, around, typedef):
         kind = "union" if isinstance(node, c_ast.Union) else "struct"
@@ -254,8 +269,8 @@ def count_of(types, node):
     return len(items) if nested or single and len(items) > 1 else None
 
 
-def declarations(text):
-    """(name, whether extern, name of the type, layout, number of elements) of the variables of a source.
+def declarations(text, *, functions=False):
+    """(name, whether extern, name of the type, layout, number of elements) of symbols in one source.
 
     An array has the type of its elements with [] behind it. text: the result of preprocess"""
     types = Types()
@@ -266,6 +281,9 @@ def declarations(text):
             types.typedefs[node.name] = node.type
         elif isinstance(node, c_ast.Decl) and node.name and "static" not in node.storage:
             if isinstance(node.type, c_ast.FuncDecl):
+                if functions:
+                    shown, layout = types.describe(node.type)
+                    found.append((node.name, "function", shown, layout, None))
                 continue
             count = None
             if isinstance(node.type, c_ast.ArrayDecl):
@@ -284,7 +302,7 @@ def read_source(path, version):
         kept = CACHE / hashlib.sha1(Path(__file__).read_bytes() + text.encode()).hexdigest()
         if kept.exists():
             return [tuple(row) for row in json.loads(kept.read_text())]
-        found = declarations(text)
+        found = declarations(text, functions=True)
     except (ValueError, KeyError, c_parser.ParseError) as error:
         return f"{path}: cannot read it: {error}"
     write_whole(kept, json.dumps(found))
@@ -391,7 +409,7 @@ def chosen(groups, names):
     return found or groups
 
 
-def check(version, names):
+def check(version, names, *, strict_functions=False):
     """Print the differences in a version and return their number."""
     groups = chosen(all_sources(version), names)
     paths = sorted({path for files in groups.values() for path in files})
@@ -401,29 +419,40 @@ def check(version, names):
     for error in sorted(seen):
         print(error)
     for group, files in groups.items():
-        variables = defaultdict(lambda: defaultdict(list))  # name -> declaration -> files
+        symbols = defaultdict(lambda: defaultdict(list))  # name -> declaration -> examples
         for path in files:
             for name, *row in [] if isinstance(read[path], str) else read[path]:
-                if path.stem not in variables[name][tuple(row)]:
-                    variables[name][tuple(row)].append(path.stem)
-        for name, rows in sorted(variables.items()):
-            found = [] if name in LEFT_OUT else differences(list(rows))
+                examples = symbols[name][tuple(row)]
+                if len(examples) < 3 and path.stem not in examples:
+                    examples.append(path.stem)
+        for name, rows in sorted(symbols.items()):
+            if len(rows) == 1:
+                continue
+            kinds = {kind for kind, *_ in rows}
+            if "function" not in kinds and name in LEFT_OUT:
+                continue
+            found = differences(list(rows))
+            if found and kinds == {"function"} and not strict_functions:
+                if reviewed_signatures(name, rows, group):
+                    continue
             if not found or (name, *sorted(map(str, rows))) in seen:  # those of the executable are in every module
                 continue
             seen.add((name, *sorted(map(str, rows))))
             print(f"{version} {group} {name}: {' and '.join(found)}")
             for (extern, shown, _, count), stems in rows.items():
                 shown = shown if count is None else f"{shown[:-1]}{count}]"
-                print(f"    {'extern' if extern else '      '} {shown:32} {' '.join(stems)}")
+                label = "extern" if extern is True else ""
+                print(f"    {label:6} {shown:32} {' '.join(stems)}")
     return len(seen)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("-v", "--version", action="append", help="also a demo; USA without this option")
+    parser.add_argument("--strict-functions", action="store_true", help="include reviewed calling conventions")
     parser.add_argument("names", nargs="*")
     options = parser.parse_args()
-    return sum([check(version, options.names) for version in options.version or ["USA"]]) > 0
+    return sum(check(v, options.names, strict_functions=options.strict_functions) for v in options.version or ["USA"]) > 0
 
 
 if __name__ == "__main__":

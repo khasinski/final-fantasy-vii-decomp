@@ -1,9 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "dispatch.h"
+#include "queik.h"
 
 extern EffectSlot g_BattleEffectSlots[];
-
-void MagicSpawnCrater(s32 target, s32 caster);
 
 void MagicStart(s32 targets, s32 caster) {
     START_PAGE_TASK();

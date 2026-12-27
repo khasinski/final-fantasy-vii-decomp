@@ -3,7 +3,7 @@
 import unittest
 from pathlib import Path
 
-from source_index import BOOT, catalogue, dependency, symbols
+from source_index import BOOT, catalogue, dependency, included_prototypes, prototypes, symbols
 
 
 class SourceIndex(unittest.TestCase):
@@ -28,6 +28,28 @@ class SourceIndex(unittest.TestCase):
         shared = files["src/common/battle/battle_anim_read.c"]
         self.assertEqual(set(shared["builds"]), {"SAMPLER", "PREVIEWS", *BOOT})
         self.assertIn("src/common/battle/battle_turn.c", self.data["references"]["ACTION_EFFECT_POWER_FROM_AP"])
+
+    def test_prototypes(self):
+        text = """// void Comment(void);
+/* void Ignored(void); */
+typedef void Callback(int);
+static void Local(void);
+void Shared(int a,
+            int b);
+void Call(void) { Shared(1, 2); }
+"""
+        rows = list(prototypes(text))
+        self.assertEqual(rows, [("Shared", 5, "void Shared(int a, int b);")])
+        graph = {"a.c": ["a.h"], "a.h": ["api.h"], "api.h": ["a.h"]}
+        headers = {"api.h": rows, "another.h": rows}
+        self.assertEqual(included_prototypes("a.c", {"Shared"}, headers, graph),
+                         {"Shared": [["api.h", 5, "void Shared(int a, int b);"]]})
+
+    def test_dispatch_header(self):
+        files = self.data["files"]
+        header, line, signature = files["src/retail/magic/knights_sequence.c"]["prototypes"]["MagicStart"][0]
+        self.assertEqual(header, "src/retail/magic/dispatch.h")
+        self.assertEqual(signature, Path(header).read_text().splitlines()[line - 1])
 
     def test_thin_wrappers_have_a_search_result(self):
         path = "src/SAMPLER/overlays/battle/battle_anim_read.c"

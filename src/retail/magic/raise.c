@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "raise.h"
 #include "attack_target.h"
 
 // Raise, Arise, Angel Whisper and the enemy version of Raise. The spell brings an angel model along.
@@ -39,13 +39,6 @@ typedef struct {
 #define ARISE_SOUND 0x1A7
 
 extern MagicRaiseEffect g_BattleEffectSlots[];
-extern s32 g_MagicEntryData[];
-extern s32 g_MagicRingModel[];
-extern BattleSpriteDesc g_MagicSmoke;
-extern BattleSpriteDesc g_MagicVapour;
-extern SpriteRenderDesc g_MagicLight;
-extern s32 g_MagicTargets;
-extern s32 g_MagicTarget;
 // 1: the smoke of Raise has another colour, and the angel of Arise comes down from above if there is one target
 extern s32 g_MagicVariant;
 extern MagicSavedLook g_MagicSavedLooks[NUM_BATTLE_ACTOR];

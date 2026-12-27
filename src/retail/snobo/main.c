@@ -5,8 +5,6 @@
 #include "tmd.h"
 #include <libgpu.h>
 
-void SnowSaveCourseLocation(void);
-
 // Entry of the module: the ride down the mountain in the story.
 void MINI_Snobo(void) {
     g_AkaoCmd.opcode = AKAO_SET_ALL_PAN;

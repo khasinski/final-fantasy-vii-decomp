@@ -1,9 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "world_actor.h"
+#include "world_movement.h"
 #include "world_probe.h"
 
 #define MAX_STEP_HEIGHT 200 // when getting off a chocobo
-
-WorldStoredTriangle* WorldPlayerGetTriangles(void);
 
 // Fills the places inside a chunk, up to the first direction when that one is free.
 // Returns the first one that waits for another chunk

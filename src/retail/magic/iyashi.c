@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "iyashi.h"
 #include "attack_target.h"
 #include "effect_prims.h"
 
@@ -53,18 +53,7 @@ typedef struct {
 } MagicRibbon;
 
 extern MagicHealEffect g_BattleEffectSlots[];
-extern BattleModel* g_MagicCasterModel; // set, but nothing reads it
-extern SVECTOR* g_MagicCasterPos;
-extern s32 g_MagicTargets;
 extern MagicRibbon g_MagicRibbons[RIBBON_COUNT];
-extern SVECTOR g_MagicHandOffset;
-extern ModelRenderDesc g_MagicGlow;
-extern SpriteAnim g_MagicSparkleFrames1;
-extern SpriteAnim g_MagicSparkleFrames2;
-extern SpriteRenderDesc g_MagicSparkle;
-extern SVECTOR g_MagicSparkleRotation;
-extern BattleSpriteDesc g_MagicShine;
-extern SVECTOR g_MagicRibbonRotation;
 extern u8 g_MagicPages[2][MAGIC_PAGE_SIZE];
 
 void MagicDrawGlow(void) {

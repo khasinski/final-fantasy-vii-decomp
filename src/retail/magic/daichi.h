@@ -5,4 +5,6 @@
 
 extern SpriteAnim g_MagicSparkles;
 
+void MagicSpawnLight(s32 target, s32 caster);
+
 #endif

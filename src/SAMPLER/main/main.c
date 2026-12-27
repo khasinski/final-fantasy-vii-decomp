@@ -16,9 +16,6 @@
 #define INSTR_DAT_ADDR ((void*)0x801B8000)
 #define SOUND_EFFECT_ADDR ((void*)0x801B0000)
 
-void _96_init(void);
-s32 LoadExec(char* name, u32 stack, u32 stackSize);
-
 // Loads the field and runs it until a battle starts or the game is over
 static void HandleField(void) {
     SystemLoadFileBySector(LBA_NARITA_FIELD_BIN, FIELD_SIZE, FIELD_PACKED_ADDR, NULL);

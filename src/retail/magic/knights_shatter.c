@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
+#include "knights_shatter.h"
 #include "model_prims.h"
 
 // All faces of the model. Original bug: only its 244 triangles become shards, the 29 quads are never drawn.
@@ -28,17 +29,7 @@ typedef struct {
 extern EffectSlot g_BattleEffectSlots[];
 extern KnightShardBuffer g_MagicShardBuffer;
 extern KnightPiece* g_MagicShards;
-extern MATRIX* g_MagicShardMats;
-extern u32* g_MagicShardColors;
 extern u_long (*g_MagicShardOt)[0x1000];
-extern ScaleWork* g_MagicShardWaveWork;
-extern ScaleWork* g_MagicShardFlyWork;
-extern ModelRenderDesc g_MagicShardRender;
-extern s32 g_MagicShardPage;
-extern TILE g_MagicShardTiles[2];
-extern ModelWork* g_MagicShatterWork;
-
-void* MagicAddShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim, MATRIX* mats, u32* colors);
 
 void MagicInitShards(void) {
     VECTOR edgeA;

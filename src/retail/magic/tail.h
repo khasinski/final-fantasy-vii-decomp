@@ -31,4 +31,20 @@ extern MagicTailEffect g_BattleDetachedSlots[];
 
 void MagicDrawDust(void);
 
+// Models, sprites and animation frames
+extern ModelRenderDesc g_MagicBeam;
+extern ModelRenderDesc g_MagicFunnel;
+extern SpriteRenderDesc g_MagicMuzzle;
+extern ModelRenderDesc g_MagicMuzzleGlow;
+
+// Positions and transforms
+extern VECTOR g_MagicBeamScale;
+extern SVECTOR g_MagicBeamAngles;
+extern VECTOR g_MagicFunnelScale;
+extern SVECTOR g_MagicOrigin;
+
+// Scene state and timing
+extern s32 g_MagicMuzzleFrames;
+extern s16 g_MagicTargets;
+
 #endif

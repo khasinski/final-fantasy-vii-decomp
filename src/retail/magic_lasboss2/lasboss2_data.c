@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect lasboss2, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/lasboss2.h"
 
 extern s32 g_Lasboss2BlastModel[];
 extern s32 g_Lasboss2CoreModel[];

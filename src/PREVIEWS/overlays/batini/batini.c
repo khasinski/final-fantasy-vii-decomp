@@ -5,7 +5,9 @@
 
 #include <libetc.h>
 #include "battle/battle_private.h"
+#include "battle/battle_random.h"
 #include "main/main_private.h"
+#include "main/overlay.h"
 #include "unzip.h"
 
 // SCENE.BIN is read in packs. A pack starts with the offsets of its files, counted in words, and a packed file has
@@ -20,34 +22,19 @@
 
 #define ATB_ALMOST_FULL 0xFFFE // one below ATB_FULL: the next tick fills the gauge and lets the unit act
 
+// Scene and formation data
 static void BattleInitLoadSceneData(s32 sceneID, void (*cb)(void));
 static void BattleInitEnemyAI(void);
-static void BattleInitPartyFromSavemap(void);
-static void BattleInitCharStats(ActiveCharacterData* character, BattlePartyWork* party, BattleUnit* unit);
 static void BattleInitFormation(void);
+
+// Inventory, scripts and turn order
 static void BattleInitItemList(void);
 static void BattleInitPartyScripts(void);
 static void BattleInitSetSpeed(s32 speed);
 static void BattleInitResetExtraCmds(s32 unitSlot);
 static void BattleInitATBTimers(void);
-static s32 BattleGetScenePackId(s32 sceneFileID);
-static s32 BattleBoostVal25Percent(s32 value);
 static void BattleInitPlayer(void);
-static void BattleInitApplyAccStatus(s32 unitSlot, s32 accessory);
-static void BattleInitCharCmdMenu(s32 unitSlot);
-static s32 BattleInitApplyStartFX(s32 unitSlot);
-static void BattleInitLimits(s32 charId, s32 learnedLimits, BattleLimitData* data);
-static s32 BattleGetEquipEnemySkillMask(SavePartyMember* member);
 void BattleInitEnemyUnits(void);
-
-// in BATTLE
-void BattleInitCharCmdState(s32 unitSlot);
-u16 BattleGetRndU16(void);
-
-// in the main program
-s32 SystemGetFileLBA(s32 fileNo);
-u8 SysGetRandomByteFromTable(void);
-u8 SysGetRandomByteRange(s32 upperBound);
 
 // Sets up the first battle after the overlay is loaded.
 void BattleInitMain(s32 sceneID) {
@@ -158,6 +145,8 @@ void BattleInitMain(s32 sceneID) {
         BattleUpdateUnitMasks();
     }
 }
+
+static void BattleInitPartyFromSavemap(void);
 
 // Sets up the next battle while the last one still runs: another scene with the same party, or the next round of the
 // Battle Square, which also takes the party over from the save data again.
@@ -270,6 +259,12 @@ static void BattleInitATBTimers(void) {
 }
 
 static void BattleInitSetSpeed(s32 speed) { g_BattleWork.battleSpeed = 0x10000 / ((speed * 480 / 256 + 0x78) * 2); }
+
+static void BattleInitCharStats(ActiveCharacterData* character, BattlePartyWork* party, BattleUnit* unit);
+static void BattleInitApplyAccStatus(s32 unitSlot, s32 accessory);
+static void BattleInitCharCmdMenu(s32 unitSlot);
+static void BattleInitLimits(s32 charId, s32 learnedLimits, BattleLimitData* data);
+static s32 BattleGetEquipEnemySkillMask(SavePartyMember* member);
 
 static void BattleInitPlayer(void) {
     s32 i;
@@ -424,6 +419,8 @@ static void BattleInitPlayer(void) {
         g_BattleWork.avgPartyDexterity = (dexTotal + (memberCount - 1)) / memberCount + 0x32;
     }
 }
+
+static s32 BattleInitApplyStartFX(s32 unitSlot);
 
 // Takes over the level, HP, MP and accessory of the party from the save data and its stats and commands from
 // g_ActiveCharacters for the next round of the Battle Square. BattleHandicapApply has put most handicaps into these
@@ -1077,6 +1074,9 @@ const u8 g_BattleTypeMap[NUM_SETUP] = {
     SETUP_SIDE_ATTACK, // SETUP_SIDE_ATTACK_4
     SETUP_MAPPED_FRONT_ROW_ONLY,
 };
+
+static s32 BattleGetScenePackId(s32 sceneFileID);
+static s32 BattleBoostVal25Percent(s32 value);
 
 // Loads a scene from SCENE.BIN, while `cb` keeps running, and adapts it to the flags of the battle.
 static void BattleInitLoadSceneData(s32 sceneID, void (*cb)(void)) {

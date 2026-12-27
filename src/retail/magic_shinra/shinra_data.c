@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Descriptors and settings of the effect shinra.
 #include "../magic/effect_data.h"
+#include "../magic/shinra.h"
 
 extern s32 g_ShinraRingModel[];
 extern s32 g_ShinraBeamModel[];

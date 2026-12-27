@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "track.h"
+#include "rider.h"
 #include <inline_o.h>
 
 // What becomes of a move, see g_SnowZoneHandlers. Left and right are those of the rider, whose right is towards smaller
@@ -54,8 +55,6 @@ u8 g_SnowTileZones[4 * 16] = {
     RIGHT, RIGHT, LEFT, LEFT,
 };
 extern s32 (*g_SnowZoneHandlers[])(SnowTrackWork* work);
-
-void SnowHandleCollision(SnowRider* rider, s32 impact);
 
 void SnowTransformToSegment(SnowTrackWork* work, s16 segment);
 void SnowHitTrackSide(SnowTrackWork* work, VECTOR* position, VECTOR* previous);

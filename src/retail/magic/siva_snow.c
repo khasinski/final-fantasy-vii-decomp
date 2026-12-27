@@ -6,19 +6,6 @@
 #define FROST_LIFE 20
 #define SPARKLES_PER_FRAME 160 // of an ice shard, in 1/256 (ONE_PIECE)
 
-extern SpriteRenderDesc g_MagicSnow;
-extern SVECTOR g_MagicSnowVelocity;
-extern SVECTOR* g_MagicSnowWork; // this and the others below: in the scratchpad
-extern ModelRenderDesc g_MagicVeil;
-extern ModelRenderDesc g_MagicGlow;
-extern ModelRenderDesc g_MagicFlash;
-extern ScaleWork* g_MagicFlashWork;
-extern s32 g_MagicSparkleTimer; // for all ice shards together
-extern SpriteRenderDesc g_MagicSparkle;
-extern u8 g_MagicSparkleFrames[]; // the frameCount of its animation
-extern ModelRenderDesc g_MagicIceShard;
-extern ModelWork* g_MagicIceShardWork; // the rotation is not used
-
 // The drawing functions of the particles share their parameters; `lastPos` and `life` are not needed here.
 void MagicDrawSnow(SVECTOR* pos, SVECTOR* lastPos, s32 life) {
     MagicSetSpriteMatrix(pos, 0x1000, 0);

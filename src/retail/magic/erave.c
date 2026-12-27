@@ -11,19 +11,6 @@
 #define RED_FADE_FRAMES 16
 #define RED_END 119 // the last frame at the full level
 
-extern s32 g_MagicTargets; // set, but not read
-extern s32 g_MagicSource;
-extern s32 g_MagicMoveFrames[HIT_COUNT];
-extern s32 g_MagicHitFrames[HIT_COUNT];
-extern s32 g_MagicFootDustFrames[];
-extern s32 g_MagicSoundFrames[];
-extern s32 g_MagicSounds[];
-extern SVECTOR g_MagicSourcePos;
-extern SVECTOR g_MagicNextPos; // pad: the yaw there
-extern SVECTOR g_MagicStep;
-extern SVECTOR g_MagicSavedPos;
-extern SVECTOR g_MagicSavedRotation;
-
 // Puts the place in front of a target into g_MagicNextPos and returns the target.
 s32 MagicFaceTarget(s32 index) {
     s32 target = g_BattleTargetSlots[index];

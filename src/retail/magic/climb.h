@@ -34,5 +34,6 @@ extern SpriteAnim g_MagicFlashFrames;
 
 void MagicDrawTrail(void);
 void MagicUpdateTrail(void);
+void MagicUpdateAttack(void);
 
 #endif

@@ -39,75 +39,6 @@ s32 g_MateriaApToNextStar;
 u8 g_MateriaInfoType;
 MateriaInfo* g_MateriaInfo;
 
-static void SysAddPairWithElemental(); // no prototype: the callers pass a whole materia as the id
-static void SysAddPairWithAddedEffect();
-
-static void SysAddPairMateriaWithSlotCheck(u8 slot1, u8 slot2, u32 materia1, u32 materia2, u8 unused1, u8 unused2,
-                                           u8 isArmor);
-static void SysAddPairMateriaUnordered(u32 materia1, u32 materia2, u8 unused1, u8 unused2, u8 isArmor);
-static void SysAddPairMateriaOrdered(u32 supportMateria, u32 pairedMateria, u8 unused, u8 isArmor);
-static void SysAddPairWithCounter(s32 supportId, s32 stars, u32 materia);
-static void SysAddPairWithMagicCounter(s32 supportId, s32 stars, u32 materia);
-static void SysAddPairWithSneakFinalAttack(s32 supportId, s32 stars, u32 materia);
-static void SysAddPairMasterMateriaWithCounter(u8 stars, u8 battleCommand);
-static void SysAddPairCommandWithCounter(u8 stars, u8 materiaId, s32 ap);
-static void SysAddPairMagicWithMagicCounter(u8 stars, u8 materiaId, s32 ap);
-static void SysAddPairSummonWithMagicCounter(u8 stars, u8 materiaId, s32 ap);
-static void SysAddPairWithMpTurbo(s32 stars, u32 materia);
-static void SysAddPairFlagToCommandMagicSummon(u32 materia);
-static void SysAddPairFlagToSummon(u8 materiaId, s32 ap);
-static void SysAddPairFlagToAllSummons(void);
-static void SysAddPairFlagToActiveCommand(u8 materiaId);
-static void SysAddPairFlagToAllActiveCommands(void);
-static void SysAddPairFlagToAllMagics(void);
-static void SysAddPairFlagToMagic(u8 materiaId, s32 ap);
-static void SysAddPairWithQuadraMagic(s32 supportId, s32 stars, u32 materia);
-static void SysAddPairMagicWithQuadraMagic(u8 quadCount, u8 materiaId, s32 ap);
-static void SysAddPairMasterMagicWithQuadraMagic(u8 quadCount);
-static void SysAddPairSummonWithQuadraMagic(u8 quadCount, u8 materiaId);
-static void SysAddPairMasterSummonWithQuadraMagic(u8 quadCount);
-static void SysAddPairWithAll(s32 supportId, s32 stars, u32 materia);
-static void SysAddPairMasterMagicWithAll(u8 allCount, u8 materiaId, s32 ap);
-static void SysAddPairMagicWithAll(u8 allCount, u8 materiaId, s32 ap);
-static s32 SysSearchExistedCommand(u8 commandId);
-static s32 SysSearchExistedMagic(u8 magicId);
-static void SysParseMegaallMateria(u32 materia);
-static void SysAddMateriaEquipStatBonus(u8 materiaId);
-static void SysAddMateriaCommandReplace(u8 subType, u8 materiaId, s32 ap);
-static void SysAddMateriaLongRange(u8 stars);
-static void SysAddMateriaAttackCommand(u8 stars, u8 materiaId);
-static void SysAddMateriaWCommand(u8 subType, u8 id, s32 ap);
-static void SysAddMateriaSupport(u8 subType, u8 materiaId, s32 ap);
-static void SysAddMateriaSupportCount(u8 materiaId, s32 ap);
-static void SysAddMateriaSupportPercent(u8 materiaId, s32 ap);
-static void SysAddMateriaMegaAll(u8 materiaId, s32 ap);
-static void SysAddMateriaEnemySkill(s32 subType, s32 materiaId, s32 ap);
-static void SysAddMateriaMasterCommand(void);
-static void SysAddMateriaMasterMagic(void);
-static void SysAddMateriaMasterSummon(void);
-static void SysAddMateriaStat(u8 subType, u8 materiaId, s32 ap);
-static void SysAddMateriaHpMpSwap(u8 materiaId, s32 ap);
-static void SysAddMateriaStatPlus(u8 id, s32 ap);
-static void SysAddMateriaStatValue(u8 materiaId, s32 ap);
-static void SysAddMateriaField(u8 subType, u8 materiaId, s32 ap);
-static void SysAddMateriaPreEmptive(u8 materiaId, s32 ap);
-static void SysAddMateriaGilEncounter(u8 materiaId, s32 ap);
-static s32 SysGetMateriaActivatedStars(u8 materiaId, s32 ap);
-static void SysApplyFieldBonuses(void);
-static void SysCopyBoostedStatToUnitStructure(void);
-static void SysAddMateriaSummon(u8 materiaId, s32 ap);
-static void SysCopySummonToUnitStructure(void);
-static void SysAddMateriaMagic(u8 materiaId, s32 ap);
-static void SysAddMateriaCommand(u8 materiaId, s32 ap);
-static s32 SysAddCommandToTemp(u8 id);
-static void SysCopyAndSortCommand(void);
-static s32 SysGetCommandOrder(s32 command);
-static void SysCopyCommandToUnitStructure(u8 commandId, u8 order);
-static void SysCopyTempMagicToUnitStructure(void);
-static void SysAddMagicToTemp(u8 id);
-static void SysAddMagicSummonSkillToUnitStructure(u8 id, u8 slot, u8 attack);
-static void SysInitPlayerTempStat(u8 partyId, ActiveCharacterData* chr);
-
 #ifdef RETAIL_GAME
 #include "../../retail/main/menu_files.inc"
 #else
@@ -205,6 +136,8 @@ static CurrentCharBattleMenuCommand g_TempCommands[NUM_BATTLE_COMMANDS];
 static CurrentCharStats g_TempStats;
 static CurrentCharMagicCommand g_TempMagics[NUM_MAGICS];
 static u32 g_EquippedMateria[NUM_MATERIA_ROW * 2];
+
+static s32 SysGetMateriaActivatedStars(u8 materiaId, s32 ap);
 
 // Splits a materia into its id and AP and returns its stars
 static s32 SysUnpackMateria(u32 materia, u32* ap, u8* id) {
@@ -344,6 +277,17 @@ void SysCalcTotalLureGilPreempVal(void) {
     }
 }
 
+// Build one party member in scratch space, then transfer the finished commands, magic and stats.
+static void SysAddPairMateriaWithSlotCheck(u8 slot1, u8 slot2, u32 materia1, u32 materia2, u8 unused1, u8 unused2,
+                                           u8 isArmor);
+static void SysParseMegaallMateria(u32 materia);
+static void SysApplyFieldBonuses(void);
+static void SysCopyBoostedStatToUnitStructure(void);
+static void SysCopySummonToUnitStructure(void);
+static void SysCopyAndSortCommand(void);
+static void SysCopyTempMagicToUnitStructure(void);
+static void SysInitPlayerTempStat(u8 partyId, ActiveCharacterData* chr);
+
 void SysInitPlayerStatFromMateria(s32 slot) {
     u32 materia1;
     u32 materia2;
@@ -467,6 +411,8 @@ void SysInitPlayerStatFromMateria(s32 slot) {
     Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].mp_max = s_Character->maxMp;
 }
 
+static void SysAddPairMateriaUnordered(u32 materia1, u32 materia2, u8 unused1, u8 unused2, u8 isArmor);
+
 // Pairs two materia if their slots are linked
 static void SysAddPairMateriaWithSlotCheck(u8 slot1, u8 slot2, u32 materia1, u32 materia2, u8 unused1, u8 unused2,
                                            u8 isArmor) {
@@ -477,6 +423,8 @@ static void SysAddPairMateriaWithSlotCheck(u8 slot1, u8 slot2, u32 materia1, u32
         SysAddPairMateriaUnordered(materia1, materia2, unused1, unused2, isArmor);
     }
 }
+
+static void SysAddPairMateriaOrdered(u32 supportMateria, u32 pairedMateria, u8 unused, u8 isArmor);
 
 static void SysAddPairMateriaUnordered(u32 materia1, u32 materia2, u8 unused1, u8 unused2, u8 isArmor) {
     u8 types[2];
@@ -503,6 +451,18 @@ static void SysAddPairMateriaUnordered(u32 materia1, u32 materia2, u8 unused1, u
         SysAddPairMateriaOrdered(materia2, materia1, unused1, isArmor);
     }
 }
+
+// Support materia chooses the effect. The linked slot supplies its target.
+// The callers pass the packed materia. The two old-style definitions take its low byte as the id.
+static void SysAddPairWithElemental();
+static void SysAddPairWithAddedEffect();
+static void SysAddPairWithCounter(s32 supportId, s32 stars, u32 materia);
+static void SysAddPairWithMagicCounter(s32 supportId, s32 stars, u32 materia);
+static void SysAddPairWithSneakFinalAttack(s32 supportId, s32 stars, u32 materia);
+static void SysAddPairWithMpTurbo(s32 stars, u32 materia);
+static void SysAddPairFlagToCommandMagicSummon(u32 materia);
+static void SysAddPairWithQuadraMagic(s32 supportId, s32 stars, u32 materia);
+static void SysAddPairWithAll(s32 supportId, s32 stars, u32 materia);
 
 static void SysAddPairMateriaOrdered(u32 supportMateria, u32 pairedMateria, u8 unused, u8 isArmor) {
     s32 i;
@@ -611,6 +571,9 @@ u8 materiaId, isArmor;
     }
 }
 
+static void SysAddPairMasterMateriaWithCounter(u8 stars, u8 battleCommand);
+static void SysAddPairCommandWithCounter(u8 stars, u8 materiaId, s32 ap);
+
 static void SysAddPairWithCounter(s32 supportId, s32 stars, u32 materia) {
     s32 materiaId;
     s32 ap;
@@ -629,6 +592,9 @@ static void SysAddPairWithCounter(s32 supportId, s32 stars, u32 materia) {
         break;
     }
 }
+
+static void SysAddPairMagicWithMagicCounter(u8 stars, u8 materiaId, s32 ap);
+static void SysAddPairSummonWithMagicCounter(u8 stars, u8 materiaId, s32 ap);
 
 static void SysAddPairWithMagicCounter(s32 supportId, s32 stars, u32 materia) {
     s32 materiaId;
@@ -695,6 +661,8 @@ static void SysAddPairMasterMateriaWithCounter(u8 stars, u8 battleCommand) {
     s_Character->enabledCounters[s_CounterCount].battleCommand = battleCommand;
     s_Character->enabledCounters[s_CounterCount++].chanceOrUses = s_SupportAttributes[stars - 1];
 }
+
+static s32 SysSearchExistedCommand(u8 commandId);
 
 static void SysAddPairCommandWithCounter(u8 stars, u8 materiaId, s32 ap) {
     u8 command;
@@ -792,6 +760,8 @@ static void SysAddPairMasterSummonWithMpTurbo(u8 stars) {
     }
 }
 
+static s32 SysSearchExistedMagic(u8 magicId);
+
 static void SysAddPairMasterMagicWithMpTurbo(s32 stars) {
     s32 i;
     s32 idx;
@@ -853,6 +823,14 @@ static void SysAddPairWithMpTurbo(s32 stars, u32 materia) {
         break;
     }
 }
+
+// Apply the current support flag to the entries unlocked by the paired materia.
+static void SysAddPairFlagToSummon(u8 materiaId, s32 ap);
+static void SysAddPairFlagToAllSummons(void);
+static void SysAddPairFlagToActiveCommand(u8 materiaId);
+static void SysAddPairFlagToAllActiveCommands(void);
+static void SysAddPairFlagToAllMagics(void);
+static void SysAddPairFlagToMagic(u8 materiaId, s32 ap);
 
 static void SysAddPairFlagToCommandMagicSummon(u32 materia) {
     u8 materiaId;
@@ -962,6 +940,11 @@ static void SysAddPairFlagToMagic(u8 materiaId, s32 ap) {
     }
 }
 
+static void SysAddPairMagicWithQuadraMagic(u8 quadCount, u8 materiaId, s32 ap);
+static void SysAddPairMasterMagicWithQuadraMagic(u8 quadCount);
+static void SysAddPairSummonWithQuadraMagic(u8 quadCount, u8 materiaId);
+static void SysAddPairMasterSummonWithQuadraMagic(u8 quadCount);
+
 static void SysAddPairWithQuadraMagic(s32 supportId, s32 stars, u32 materia) {
     s32 materiaId;
     s32 ap;
@@ -1026,6 +1009,9 @@ static void SysAddPairMasterSummonWithQuadraMagic(u8 quadCount) {
         g_TempSummonQuadraLeft[i] += quadCount;
     }
 }
+
+static void SysAddPairMasterMagicWithAll(u8 allCount, u8 materiaId, s32 ap);
+static void SysAddPairMagicWithAll(u8 allCount, u8 materiaId, s32 ap);
 
 static void SysAddPairWithAll(s32 supportId, s32 stars, u32 materia) {
     u8 id;
@@ -1094,6 +1080,8 @@ static s32 SysSearchExistedMagic(u8 magicId) {
     return -1;
 }
 
+static void SysCopyCommandToUnitStructure(u8 commandId, u8 order);
+
 static void SysParseMegaallMateria(u32 materia) {
     s32 i;
     s32 stars;
@@ -1129,6 +1117,24 @@ static void SysParseMegaallMateria(u32 materia) {
         SysCopyCommandToUnitStructure(CMD_SLASH_ALL, 0);
     }
 }
+
+// Equipment effects of one materia, selected by its type in KERNEL.BIN.
+static void SysAddMateriaEquipStatBonus(u8 materiaId);
+static void SysAddMateriaStat(u8 subType, u8 materiaId, s32 ap);
+static void SysAddMateriaField(u8 subType, u8 materiaId, s32 ap);
+static void SysAddMateriaCommandReplace(u8 subType, u8 materiaId, s32 ap);
+static void SysAddMateriaWCommand(u8 subType, u8 id, s32 ap);
+static void SysAddMateriaMegaAll(u8 materiaId, s32 ap);
+static void SysAddMateriaSupport(u8 subType, u8 materiaId, s32 ap);
+
+// Commands, spells and summons available in the battle menu.
+static void SysAddMateriaCommand(u8 materiaId, s32 ap);
+static void SysAddMateriaEnemySkill(s32 subType, s32 materiaId, s32 ap);
+static void SysAddMateriaMasterCommand(void);
+static void SysAddMateriaMagic(u8 materiaId, s32 ap);
+static void SysAddMateriaMasterMagic(void);
+static void SysAddMateriaSummon(u8 materiaId, s32 ap);
+static void SysAddMateriaMasterSummon(void);
 
 void SysParseMateriaEquip(u32 materia) {
     MateriaInfo* info;
@@ -1218,6 +1224,8 @@ static void SysAddMateriaEquipStatBonus(u8 materiaId) {
     }
 }
 
+static void SysAddMateriaAttackCommand(u8 stars, u8 materiaId);
+
 static void SysAddMateriaCommandReplace(u8 subType, u8 materiaId, s32 ap) {
     u8 stars;
     u8 id;
@@ -1228,6 +1236,8 @@ static void SysAddMateriaCommandReplace(u8 subType, u8 materiaId, s32 ap) {
         SysAddMateriaAttackCommand(stars, id);
     }
 }
+
+static void SysAddMateriaLongRange(u8 stars);
 
 static void SysAddMateriaAbility(u8 stars, u8 materiaId) {
     if (materiaId == MATERIA_LONG_RANGE) {
@@ -1286,6 +1296,8 @@ static void SysAddMateriaAttackCommand(u8 stars, u8 materiaId) {
     }
 }
 
+static s32 SysAddCommandToTemp(u8 id);
+
 // Double Magic, Summon and Item
 static void SysAddMateriaWCommand(u8 subType, u8 id, s32 ap) {
     s32 stars;
@@ -1331,6 +1343,9 @@ static void SysAddMateriaWCommand(u8 subType, u8 id, s32 ap) {
         info->attributes[0].unlockedOrValue = stars;
     }
 }
+
+static void SysAddMateriaSupportCount(u8 materiaId, s32 ap);
+static void SysAddMateriaSupportPercent(u8 materiaId, s32 ap);
 
 static void SysAddMateriaSupport(u8 subType, u8 materiaId, s32 ap) {
     switch (subType) {
@@ -1419,6 +1434,8 @@ static void SysAddMateriaMegaAll(u8 materiaId, s32 ap) {
     }
 }
 
+static void SysAddMagicSummonSkillToUnitStructure(u8 id, u8 slot, u8 attack);
+
 // Enemy Skill, whose AP hold a bit for each skill learned
 static void SysAddMateriaEnemySkill(s32 subType, s32 materiaId, s32 ap) {
     u8 attack;
@@ -1458,6 +1475,8 @@ static void SysAddMateriaMasterCommand(void) {
     g_MateriaInfoType = MATERIA_INFO_MASTER_COMMAND;
 }
 
+static void SysAddMagicToTemp(u8 id);
+
 // Master Magic
 static void SysAddMateriaMasterMagic(void) {
     s32 i;
@@ -1494,6 +1513,10 @@ static void SysAddMateriaMasterSummon(void) {
         g_MateriaInfoType = MATERIA_INFO_MASTER_SUMMON;
     }
 }
+
+static void SysAddMateriaHpMpSwap(u8 materiaId, s32 ap);
+static void SysAddMateriaStatPlus(u8 id, s32 ap);
+static void SysAddMateriaStatValue(u8 materiaId, s32 ap);
 
 static void SysAddMateriaStat(u8 subType, u8 materiaId, s32 ap) {
     u8 id;
@@ -1584,6 +1607,9 @@ static void SysAddMateriaStatValue(u8 materiaId, s32 ap) {
         g_MateriaInfoType = MATERIA_INFO_VALUE;
     }
 }
+
+static void SysAddMateriaPreEmptive(u8 materiaId, s32 ap);
+static void SysAddMateriaGilEncounter(u8 materiaId, s32 ap);
 
 static void SysAddMateriaField(u8 subType, u8 materiaId, s32 ap) {
     switch (subType) {
@@ -1951,6 +1977,8 @@ static void SysRemoveStealIfMug(void) {
         }
     }
 }
+
+static s32 SysGetCommandOrder(s32 command);
 
 static void SysCopyAndSortCommand(void) {
     s32 i;

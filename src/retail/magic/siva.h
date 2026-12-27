@@ -115,4 +115,53 @@ void MagicUpdateGather(void);
 void MagicUpdateRelease(void);
 void MagicDrawIceShard(void);
 
+// Positions and transforms
+extern SVECTOR g_MagicSceneRotation;
+extern MATRIX g_MagicScene; // where the scene plays: 5000 before the targets, on the side of the caster
+extern MATRIX g_MagicIceMatrices[ICE_COUNT];
+extern SVECTOR g_MagicBurstRotation;
+extern MATRIX g_MagicBurstMatrices[];
+extern SVECTOR g_MagicSwirlAxis; // in the space of the finger
+extern MATRIX* g_MagicFingerWork;
+extern SVECTOR g_MagicHandOffset;
+extern SVECTOR g_MagicSummonOffset;
+extern SVECTOR* g_MagicSummonWork;
+extern MATRIX g_MagicShardMatrices[];
+extern SVECTOR g_MagicSnowVelocity;
+extern SVECTOR* g_MagicSnowWork; // this and the others below: in the scratchpad
+
+// Camera scripts
+extern s16 g_MagicCameraScript1[];
+extern s16 g_MagicCameraScript2[];
+
+// Scene state and timing
+extern MagicForce g_MagicSnowForces[];
+extern MagicForce g_MagicHandForces[];
+extern MagicForce g_MagicReleaseForces[];
+extern u8 g_MagicBurstFrames[]; // the frameCount of its animation
+extern s32 g_MagicBurstCursor;
+extern s32 g_MagicTargets;
+extern MagicShard g_MagicShards[];
+extern s32 g_MagicSparkleTimer;   // for all ice shards together
+extern u8 g_MagicSparkleFrames[]; // the frameCount of its animation
+
+// Drawing buffers and scratchpad pointers
+extern FaceWork* g_MagicFaceWork;
+extern IceWork* g_MagicIceWork;
+extern ScaleWork* g_MagicBurstWork;
+extern VectorWork* g_MagicBurstsWork;
+extern VectorWork* g_MagicHandWork;
+extern ScaleWork* g_MagicFlashWork;
+extern ModelWork* g_MagicIceShardWork; // the rotation is not used
+
+// Models, sprites and animation frames
+extern ModelRenderDesc g_MagicIce;
+extern SpriteRenderDesc g_MagicBurst;
+extern SpriteRenderDesc g_MagicSnow;
+extern ModelRenderDesc g_MagicVeil;
+extern ModelRenderDesc g_MagicGlow;
+extern ModelRenderDesc g_MagicFlash;
+extern SpriteRenderDesc g_MagicSparkle;
+extern ModelRenderDesc g_MagicIceShard;
+
 #endif

@@ -4,19 +4,6 @@
 #include "satan_ground.h"
 #include "geometry.h"
 
-extern s32 g_MagicSpiritModel[];
-extern s32 g_MagicGlowModel[];
-extern VECTOR g_MagicSpiritFront;
-extern SpriteRenderDesc g_MagicTrailSprite;
-extern SVECTOR g_MagicTrails[SATAN_SPIRITS][SATAN_TRAIL_LENGTH];
-
-extern POLY_FT4 g_MagicGroundMask;
-extern POLY_F4 g_MagicGroundClear;
-extern DR_ENV g_MagicDrawEnv;
-extern DR_AREA g_MagicDrawArea;
-extern DR_OFFSET g_MagicDrawOffset;
-extern u16 g_MagicDrawOffsetPos[2];
-
 // Draws a spirit and its trail. When it gets near its first target it turns towards the second, level at first and then
 // slowly upwards.
 void MagicDrawSpirit(void) {

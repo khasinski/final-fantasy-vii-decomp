@@ -11,8 +11,6 @@
 #define SNOW_FAST_HIT_SPEED 0x100
 #define SNOW_TUMBLE_SPEED 0x280
 
-void SnowRestorePosition(void);
-
 // The second game rotates its props in the X, Y, Z order, and lets some of them
 // stay after their section is passed.
 #ifdef SNOW_SECOND_COURSE

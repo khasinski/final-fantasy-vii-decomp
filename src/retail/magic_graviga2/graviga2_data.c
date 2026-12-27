@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect graviga2, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/graviga2.h"
 
 extern s32 g_Graviga2TunnelModel[];
 extern s32 g_Graviga2DiscModel[];

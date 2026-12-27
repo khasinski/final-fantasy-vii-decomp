@@ -34,4 +34,21 @@ extern SpriteAnim g_MagicFlashFrames;
 extern MATRIX g_MagicBeamView;
 extern MATRIX g_MagicScene; // in catastro_wave.c t[2] is the z of the centre of the targets
 
+void MagicAddSparkles(void);
+s32 MagicAimBeam(SVECTOR* from, SVECTOR* to, MATRIX* matrix);
+s32 MagicMoveBeam(SVECTOR* pos);
+void MagicPushWave(SVECTOR* pos);
+void MagicDrawGlow(void);
+void MagicDrawFlash(void);
+void MagicDrawSmoke(void);
+void MagicDrawLine(void);
+void MagicAddTrail(void);
+void MagicUpdateRipple(void);
+void MagicUpdateBeam(void);
+void MagicDrawFlare(void);
+void MagicShakeScreen(void);
+void MagicFadeStage(void);
+void MagicMoveCaster(void);
+void MagicRenderStage(SVECTOR* pos, RECT* rect);
+
 #endif

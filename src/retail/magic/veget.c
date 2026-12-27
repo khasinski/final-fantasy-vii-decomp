@@ -32,19 +32,8 @@ typedef struct {
 } MagicThrowWork;
 
 extern MagicThrowEffect g_BattleEffectSlots[];
-extern ModelRenderDesc g_MagicItem;
-extern ModelRenderDesc g_MagicShadow;
-extern MATRIX g_MagicShadowMatrix;
 extern MagicThrowWork* g_MagicScratch;
 extern MagicThrowPath* g_MagicThrowPath;
-extern s32* g_MagicItemModel;
-extern s32 g_MagicItem1[];
-extern s32 g_MagicItem2[];
-extern s32 g_MagicItem3[];
-extern s32 g_MagicItem4[];
-extern s32 g_MagicItem5[];
-extern s32 g_MagicItem6[];
-extern s32 g_MagicItem7[];
 
 void MagicStart(); // called without a prototype: the targets and the caster pass through
 

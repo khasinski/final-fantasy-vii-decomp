@@ -9,19 +9,6 @@
 #define SNOW_SCORE_COLOR 0x808080
 #define SNOW_RECORD_COLOR 0x707070
 
-extern s16 g_SnowDigitX[SNOW_TIME_DIGITS];
-extern u16 g_SnowRunTimeUv[3];
-extern u32 g_SnowRunTimeWh[3];
-extern u16 g_SnowTimeX[3];
-extern u16 g_SnowBestTimeUv[3];
-extern u32 g_SnowBestTimeWh[3];
-extern SnowMenuItem g_SnowFinishItems[2];
-extern SnowMenuItem g_SnowRunItems[3];
-extern SnowMenuItem g_SnowTrialItems[4];
-extern SnowMenuItem g_SnowGhostItems[3];
-extern u32 g_SnowScoreLabels[SNOW_SCORE_LINES][6]; // a name and the most points: XY, UV with the CLUT, size
-extern u8 g_SnowRecordDigitX[SNOW_TIME_DIGITS];
-
 void SnowDrawSprite(SnowSprite* sprite, u32 uv, u32 wh, u32 xy);
 void SnowDrawPicture(u32 color, u32 xy, u32 uvClut, u32 wh);
 void SnowDrawPictureAlone(u32 color, u32 xy, u32 uvClut, u32 wh);

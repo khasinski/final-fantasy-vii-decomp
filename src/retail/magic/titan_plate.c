@@ -2,17 +2,6 @@
 #include "titan.h"
 #include "titan_shards.h"
 
-extern SpriteRenderDesc g_MagicDust;
-extern SVECTOR g_MagicDustRotation;
-extern SVECTOR g_MagicDustTilt;
-extern VECTOR g_MagicDustScale;
-extern ModelRenderDesc g_MagicRock;
-extern MATRIX g_MagicBurstMatrix;
-extern SVECTOR g_MagicPlateAngles;
-extern MATRIX g_MagicHoleMatrix;
-extern ModelRenderDesc g_MagicPlate;
-extern ModelRenderDesc g_MagicHole;
-
 // What each of the functions keeps in the scratchpad
 typedef struct {
     MATRIX matrix;

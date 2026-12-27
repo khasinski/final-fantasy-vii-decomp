@@ -30,5 +30,31 @@ extern s32 g_MagicTargets;
 extern SpriteAnim g_MagicExplosionFrames;
 
 void MagicDrawSpark(void);
+void MagicUpdateHits(void);
+
+// Models, sprites and animation frames
+extern ModelRenderDesc g_MagicHit;
+extern SpriteRenderDesc g_MagicExplosion;
+extern ModelRenderDesc g_MagicMuzzle;
+extern ModelRenderDesc g_MagicMuzzleTip;
+
+// Drawing buffers and scratchpad pointers
+extern ProjectWork* g_MagicProjectWork;
+
+// Positions and transforms
+extern SVECTOR g_MagicFloorCorner0;
+extern SVECTOR g_MagicFloorCorner1;
+extern SVECTOR g_MagicFloorCorner2;
+extern SVECTOR g_MagicFloorCorner3;
+extern MATRIX g_MagicFloorMatrix;
+extern SVECTOR g_MagicFloorRotation;
+extern SVECTOR g_MagicTipOffset;
+extern MATRIX g_MagicMuzzleMatrix;
+extern MATRIX g_MagicMuzzleTipMatrix;
+extern MATRIX* g_MagicMuzzleWork;
+
+// Scene state and timing
+extern s32 g_MagicTarget;
+extern s16 g_MagicHitFrames[];
 
 #endif

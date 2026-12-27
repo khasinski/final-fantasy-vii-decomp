@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect gaishu, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/gaishu.h"
 
 extern s32 g_GaishuCylinderModel[];
 extern s32 g_GaishuRingModel[];

@@ -1,26 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Reads the blocks of the map from the disc and unpacks the chunks in them.
 #include "world_chunk.h"
+#include "world_render.h"
+#include "world_script.h"
+#include "world_stream.h"
+#include "world_terrain.h"
 
-#define CHUNK_BYTES 0x1200
 #define NUM_BLOCKS 9
-#define NUM_BLOCK_REQUESTS 20
-#define NUM_CHUNKS 32
-#define NUM_CHUNK_REQUESTS 64
+
 #define MAX_CHUNK_AGE 150
-
-typedef struct WorldChunkRequest {
-    struct WorldChunkRequest* next;
-    WorldChunk* chunk;
-} WorldChunkRequest;
-
-extern WorldBlock g_WorldBlockRequests[NUM_BLOCK_REQUESTS];
-extern s32 g_WorldFileBlock;
-extern WorldChunkRequest g_WorldChunkRequests[NUM_CHUNK_REQUESTS];
-extern WorldChunkRequest* g_WorldFreeChunkRequests;
-extern WorldChunkRequest* g_WorldWaitingChunkRequests;
-extern u8 g_WorldChunkData[NUM_CHUNKS][CHUNK_BYTES];
-extern WorldChunk g_WorldChunkPool[NUM_CHUNKS];
 
 WorldBlock* WorldAllocBlock(void);
 void WorldMapLoadFinishedCallback(void);

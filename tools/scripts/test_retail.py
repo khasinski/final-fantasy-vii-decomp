@@ -18,6 +18,7 @@ from check_data_names import is_model, shared_addresses, wrong_models
 from check_declarations import agree, chosen, declarations, differences
 from check_retail_names import reference_names
 from effect_progress import function_bytes
+from function_signatures import reviewed_signatures
 from extract_assets import (
     in_version,
     model_size,
@@ -1504,6 +1505,46 @@ class DeclarationsTest(unittest.TestCase):
         rows = [row for source in sources for row in declarations(self.TYPES + source)]
         self.assertEqual({row[0] for row in rows}, {"g_Test"})
         return differences([row[1:] for row in rows])
+
+    def signatures(self, *sources):
+        return [row[1:] for s in sources for row in declarations(self.TYPES + s, functions=True)]
+
+    def test_external_functions(self):
+        rows = self.signatures("static void Local(int a); static void Local(int a) {}",
+                               "s32 Shared(s32 a);", "long Shared(long b) { return b; }")
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(rows[0][0], "function")
+        self.assertEqual(differences(rows), [])
+        for other in ("long Shared(u_long);", "short Shared(s32);", "long Shared(s32, ...);",
+                      "long Shared(void);", "long Shared(long, long);"):
+            with self.subTest(other=other):
+                self.assertEqual(differences(rows + self.signatures(other)), ["type"])
+
+    def test_argument_adjustment(self):
+        a = "void Apply(s32 points[10], int draw(s32));"
+        b = "void Apply(s32* points, int (*draw)(long));"
+        self.assertEqual(differences(self.signatures(a, b)), [])
+        self.assertEqual(differences(self.signatures(a, b.replace("long", "short"))), ["type"])
+
+    def test_unspecified_arguments(self):
+        self.assertEqual(differences(self.signatures("int Read();", "int Read(short);")), [])
+        self.assertEqual(differences(self.signatures("int Read();", "short Read(short);")), ["type"])
+        self.assertEqual(differences(self.signatures("int Read();", "int Read(short);", "int Read(int);")), ["type"])
+
+    def test_reviewed_signatures(self):
+        rows = self.signatures("void SysMenuAddItem(int);", "void SysMenuAddItem(unsigned short);")
+        self.assertTrue(reviewed_signatures("SysMenuAddItem", rows, "bginmenu"))
+        self.assertFalse(reviewed_signatures("Other", rows, "bginmenu"))
+        rows += self.signatures("void SysMenuAddItem(short);")
+        self.assertFalse(reviewed_signatures("SysMenuAddItem", rows, "bginmenu"))
+
+    def test_effect_work_areas(self):
+        decl = "typedef struct { SVECTOR* points[20]; } MagicTrail; void MagicTrailPush(MagicTrail*, SVECTOR*);"
+        rows = self.signatures(decl, decl.replace("20", "8"))
+        self.assertTrue(reviewed_signatures("MagicTrailPush", rows, "magic_lgirl"))
+        self.assertFalse(reviewed_signatures("MagicTrailPush", rows, "magic_tifa"))
+        rows = self.signatures(decl, decl.replace("20", "8").replace("SVECTOR* points", "int a; SVECTOR* points"))
+        self.assertFalse(reviewed_signatures("MagicTrailPush", rows, "magic_lgirl"))
 
     def test_types(self):
         self.assertEqual(self.compare("extern s32 g_Test[];", "long g_Test[] = {1, 2};"), [])

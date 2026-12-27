@@ -10,9 +10,6 @@
 #endif
 
 s32 SnowFindSurfacePoly();
-void SnowClearSpray(void);
-void SnowResetEvents(void);
-void SnowClearProps(void);
 
 // Puts the rider in the middle of a segment. The first game starts the music here too.
 void SnowStartRun(s32 courseId, s32 segment, s32 state) {

@@ -2,14 +2,6 @@
 #include "battle/battle_menu.h"
 #include <libetc.h>
 
-static void BattleDamagePopupStart(s32 slotIndex);
-static void BattleDamagePopupStep(s32 slotIndex);
-static void BattleDrawDamagePopup(s16 x, s16 y, s16 damage, s16 height, s16 flags);
-static u8 BattleGetDamageDigits(s16 number, s16* digits);
-static POLY_G4* BattleAddGradientBand(s16 x, s16 y, s16 w, s16 h, u8* colors);
-static u_long* BattleAddScreenDarken(u8 r, u8 g, u8 b);
-static u_long* BattleAddScreenFill(u8 r, u8 g, u8 b, s32 abr, OT_TYPE* ot);
-
 u8 g_BattlePopupHeights[20] = {
     0, 2, 4, 6, 7, 8, 8, 7, 6, 4, 2, 0, 2, 4, 4, 2, 0, 0, 0, 0,
 };
@@ -128,6 +120,11 @@ static POLY_FT4* BattleAddPopupSprite(OT_TYPE* ot, s16 x, s16 y, s16 u, u16 v, u
     poly++;
     return poly;
 }
+
+static void BattleDamagePopupStart(s32 slotIndex);
+static void BattleDamagePopupStep(s32 slotIndex);
+static void BattleDrawDamagePopup(s16 x, s16 y, s16 damage, s16 height, s16 flags);
+static u8 BattleGetDamageDigits(s16 number, s16* digits);
 
 void BattleDamagePopupTick(void) {
     switch (g_BattleEffectSlots[g_BattleEffectCursor].damagePopup.state) {
@@ -319,6 +316,10 @@ void BattleDeathBreakApartTick(void) {
         break;
     }
 }
+
+static u_long* BattleAddScreenDarken(u8 r, u8 g, u8 b);
+static POLY_G4* BattleAddGradientBand(s16 x, s16 y, s16 w, s16 h, u8* colors);
+static u_long* BattleAddScreenFill(u8 r, u8 g, u8 b, s32 abr, OT_TYPE* ot);
 
 void BattleFadeToBlackTick(void) {
     switch (g_BattleEffectSlots[g_BattleEffectCursor].screenFade.state) {

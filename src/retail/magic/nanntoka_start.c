@@ -3,8 +3,6 @@
 
 extern s32 g_MagicActive; // set, never read
 
-void MagicUpdateScene(void);
-
 void MagicBeginAnimation(void) {
     MagicPart* effect = CURRENT_EFFECT;
     MagicPart* child;

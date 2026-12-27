@@ -8,8 +8,6 @@
 #include "finish.h"
 #include "records.h"
 
-SnowTime SnowTickTimer(SnowTime time, u16 step);
-
 s16 g_SnowParTimes[SNOW_COURSES] = {90, 105, 120}; // seconds
 
 void SnowCalcRunScore(void) {

@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect nadare, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/nadare.h"
 
 extern s32 g_NadareIceModel[]; // g_MagicIceSize of the code
 extern s32 g_NadareWaveModel[];

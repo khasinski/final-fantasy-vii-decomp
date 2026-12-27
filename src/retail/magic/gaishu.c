@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "gaishu.h"
 
 // Rays of light run in to the middle of the targets, fewer and fewer. There a ring opens and a dome of light swells and
 // rises away.
@@ -28,16 +28,6 @@ typedef struct {
 } MagicGlowEffect;
 
 extern MagicGlowEffect g_BattleEffectSlots[];
-extern s16 g_MagicTargets;
-extern SVECTOR g_MagicCenter;
-
-extern SVECTOR g_MagicDomeRotation;
-extern ModelRenderDesc g_MagicCylinder;
-extern s16 g_MagicCylinderLevel;
-extern s16 g_MagicDomeScale;
-extern SVECTOR g_MagicRingRotation;
-extern ModelRenderDesc g_MagicRing;
-extern s16 g_MagicRingLevel;
 
 void MagicDrawCylinder(void) {
     MATRIX matrix;

@@ -106,5 +106,15 @@ extern SVECTOR g_MagicCenter;
 void* MagicAddIce(MagicIceWork* work, s32 depth);
 void* MagicAddShards(MagicIceWork* work, s32 depth);
 void MagicInitShards(MagicIceWork* work);
+void MagicDrawFlare(void);
+void MagicDrawBasin(void);
+void MagicDrawRock(void);
+void MagicDrawWave(void);
+void MagicSpawnSpikes(void);
+void MagicSpawnPlumes(void);
+void MagicDrawArc(void);
+void MagicUpdateAttack(void);
+void MagicDrawPlume(void);
+void MagicBeginAnimation(void);
 
 #endif

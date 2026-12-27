@@ -31,4 +31,36 @@ void MagicDrawCharge(void);
 void MagicDrawSparks(void);
 void MagicDrawRings(void);
 
+// Models, sprites and animation frames
+extern ModelRenderDesc g_MagicOrb;
+extern s32 g_MagicOrbModel[];
+extern s32 g_MagicOrbGlowModel[];
+extern SpriteRenderDesc g_MagicOrbHalo;
+extern SpriteRenderDesc g_MagicSpark;
+extern ModelRenderDesc g_MagicRing;
+extern ModelRenderDesc g_MagicShockwave;
+extern ModelRenderDesc g_MagicBeam;
+extern s32 g_MagicBeamModel[];
+extern s32* g_MagicBeamGlowModels[8];
+extern ModelRenderDesc g_MagicPillar;
+extern s32* g_MagicPillarModels[8];
+extern s32 g_MagicPillarGlowModel[];
+extern ModelRenderDesc g_MagicStreak;
+
+// Positions and transforms
+extern SVECTOR g_MagicOrbRotation;
+extern SVECTOR g_MagicRingSpin;
+extern VECTOR g_MagicRingOuterScale;
+extern SVECTOR g_MagicShockwaveRotation;
+extern SVECTOR g_MagicBeamRotation;
+extern SVECTOR g_MagicPillarRotation;
+extern SVECTOR g_MagicStreakRotation;
+extern VECTOR g_MagicStreakScale;
+
+// Scene state and timing
+extern s16 g_MagicOrbScale;
+extern s16 g_MagicSparkScale;
+extern s16 g_MagicRingLevel;
+extern s16 g_MagicBeamLevel;
+
 #endif

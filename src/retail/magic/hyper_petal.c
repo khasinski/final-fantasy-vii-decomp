@@ -3,17 +3,6 @@
 
 #define PETAL_GROW_FRAMES 20 // then it fades
 
-extern SpriteRenderDesc g_MagicPuff;
-extern s32 g_MagicPuffFrames;
-extern SVECTOR g_MagicRingAngles;
-extern ModelRenderDesc g_MagicRing;
-extern s32* g_MagicRingModels[2];
-extern ModelRenderDesc g_MagicPetal;
-extern VECTOR g_MagicPetalScale;
-extern ModelRenderDesc g_MagicShards;
-extern VECTOR g_MagicShardsScale;
-extern SVECTOR g_MagicShardsAngles;
-
 void MagicDrawPuff(void) {
     MagicJumpEffect* effect = CURRENT_EFFECT;
 

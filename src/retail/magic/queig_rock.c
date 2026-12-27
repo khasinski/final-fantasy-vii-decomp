@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "queig.h"
+#include "geometry.h"
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
@@ -71,8 +72,6 @@ void MagicBreakRock(RockWork* work) {
     BreakFacesFT4(work, pool, list);
     ResetSpadStack();
 }
-
-void MagicRotateScale(SVECTOR* rotation, MATRIX* matrix, VECTOR* scale);
 
 #define MOVE_SHARD()                                                                                                   \
     work->matrix.t[0] = ((work->middle.vx * scale) >> 12) + work->pos.vx;                                              \

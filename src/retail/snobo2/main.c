@@ -10,7 +10,7 @@
 #include "../snobo/tmd.h"
 #include "finish.h"
 #include "ghost.h"
-#include "menu_ids.h"
+#include "menu.h"
 #include "records.h"
 
 #ifdef RETAIL_JP
@@ -40,16 +40,6 @@ enum {
 extern s32 g_SnowGoalMusicOffset;
 extern s16 g_SnowPauseMenu;
 extern s16 g_SnowPauseChoice;
-
-void SnowLoadRecords(void);
-void SnowStoreRecords(void);
-void SnowUpdateMusicTempo(void);
-#ifdef RETAIL_JP
-void SnowDrawRunMenu(s16 choice);
-void SnowDrawTrialMenu(s16 choice);
-void SnowDrawGhostMenu(s16 choice);
-#endif
-void SnowFinishRunTime(void);
 
 void SnowMainInit(void);
 void SnowUpdatePause(void);

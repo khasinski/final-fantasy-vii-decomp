@@ -1,41 +1,23 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The Midgar Zolom: its way through the marsh, its sprites and the bite.
+#include "world_actor.h"
 #include "world_chunk.h"
+#include "world_math.h"
+#include "world_model.h"
+#include "world_movement.h"
+#include "world_render.h"
+#include "world_script.h"
+#include "world_stream.h"
+#include "world_zolom.h"
 
-#define NUM_SEGMENTS 12
 #define SEGMENT_SIZE 15 // from the first to the last texel of a picture
 
-typedef struct {
-    u16 x;
-    u16 z;
-    s16 angle;
-    s16 height;
-} WorldZolomPoint;
-
-#define TRAIL_SIZE 48
 #define STEP 100
 #define MAP_X 0x34000 // corner of the marsh
 #define MAP_Z 0x20000
 
-extern WorldZolomPoint g_WorldZolomTrail[TRAIL_SIZE];
-extern WorldZolomPoint* g_WorldZolomHead;
-extern s16 g_WorldZolomAngle;
-extern POLY_FT4 g_WorldZolomPrims[2][NUM_SEGMENTS];
-extern s16 g_WorldZolomTurnFrames;
-extern s16 g_WorldZolomTurn;
-extern s32 g_WorldZolomHit; // the head is over the marsh
-extern s32 g_WorldZolomActive;
-extern s32 g_WorldZolomSide; // of the marsh, on which the player came in: 1 for the larger x
-extern WorldStoredTriangle g_WorldZolomTriangles[NUM_STORED_TRIANGLES];
-
 #define MARSH_MIDDLE_X 0x36000
 #define MARSH_MIDDLE_Z 0x23A97
-
-extern s32 g_WorldPlayerTerrain; // of the last frame
-extern s32 g_WorldPlayerModel;
-
-s32 IsChunkLoaded(s16 x, s16 z);
-void WorldDrawGroundQuad(s16 halfX, s16 halfZ, s16 y, s16 angle, POLY_FT4* prim, s32 offsetY);
 
 // The first segment is the end of the tail, the last one is the head. Four pictures for the tail
 // and four for the head; the segments between them all have the first one of the head

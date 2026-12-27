@@ -18,14 +18,6 @@ extern MATRIX g_MagicBeamPlace;
 extern VECTOR g_MagicBeamScale;
 extern ModelRenderDesc g_MagicBeam;
 
-s32 MagicAimBeam(SVECTOR* from, SVECTOR* to, MATRIX* matrix);
-s32 MagicMoveBeam(SVECTOR* pos);
-void MagicPushWave(SVECTOR* pos);
-void MagicDrawGlow(void);
-void MagicDrawFlash(void);
-void MagicDrawSmoke(void);
-void MagicDrawLine(void);
-
 // The beam leaves the weapon and widens, then its end runs over the ground from target to target.
 void MagicUpdateBeam(void) {
     MagicCatastroEffect* effect = CURRENT_EFFECT;

@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "dispatch.h"
 #include "queir.h"
 #include "draw_model.h"
 #include "effect_data.h"
@@ -28,8 +29,6 @@ extern s32 g_MagicRayModel1[];
 extern s32 g_MagicRayModel2[];
 extern s32 g_MagicGroundModel[];
 extern s32 g_MagicTargets;
-
-void MagicDrawDust(void);
 
 // The hollow under several targets; it widens, and from BREAK_FRAME on its pieces fly up, the middle ones first.
 void MagicDrawBreakingGround(void) {
@@ -394,7 +393,7 @@ void MagicBeginAnimation(void) {
     }
 }
 
-void MagicStart(s32 targetMask) {
+void MagicStart(s32 targetMask, s32 unusedCaster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAnimation);

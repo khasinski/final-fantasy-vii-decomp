@@ -7,9 +7,6 @@
 
 extern s16 g_SnowCameraMode;
 
-void SnowScoreBeforeFork(void);
-void SnowStepRun(s32 move, s32 draw);
-
 void SnowMainFadeOut(void);
 
 void SnowMainFadeIn(void) {

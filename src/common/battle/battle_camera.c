@@ -10,30 +10,6 @@
 #define NEXT_POS_BYTE (scratch->sequence[g_BattleCameraPosStates[variant].cursor++])
 #define NEXT_TARGET_BYTE (scratch->sequence[g_BattleCameraTargetStates[variant].cursor++])
 
-static void BattleApplyCameraVariant(s16 variant);
-static void BattleExecuteCameraPositionScript(u8 variant, s16 attackEffectId, s16 scriptId);
-static void BattleCameraOrbitTick(void);
-static void BattleCameraMoveToBone(s16 actor, u8 variant, u8* sequence, u8 focused);
-static void BattleExecuteCameraTargetScript(u8 variant, s16 attackEffectId, s16 scriptId);
-static s16 BattleCameraReadS16(u8* sequence, u8 variant);
-static s16 BattleCameraTargetReadS16(u8* sequence, u8 variant);
-static void BattleCameraFollowTick(void);
-static void BattleCameraTargetFollowTick(void);
-static void BattleCameraSetToBone(s16 actor, s16 bone, s16 variant, u8 focused);
-static void BattleCameraTargetSetToBone(s16 actor, s16 bone, s16 variant);
-static void BattleCameraAddBonePosition(s16 actor, s16 bone, u8 variant, u8 focused);
-static void BattleCameraTargetAddBonePosition(s16 actor, s16 bone);
-static s32 BattleCameraAdjustTargetHeight(s32 y, u8 actor);
-static void BattleCameraMoveTick(void);
-static void BattleCameraMoveStart(s16 slotIndex);
-static void BattleCameraMoveStep(s16 slotIndex);
-static void BattleCameraTargetMoveTick(void);
-static void BattleCameraTargetMoveStart(s16 slotIndex);
-static void BattleCameraTargetMoveStep(s16 slotIndex);
-static void BattleCameraScaleOffset(s16 actor, u8 variant, u8 focused);
-static void BattleCameraReturnToDefault(void);
-static s32 BattleEaseCosine(s32 from, s32 to, s32 duration, s32 elapsed);
-
 // Nothing reads these two.
 u8** g_BattleOpeningCameraTable = g_BattleOpeningCameraScripts;
 u8** g_BattleOpeningTargetTable = g_BattleOpeningTargetScripts;
@@ -357,6 +333,11 @@ u8 g_BattleCameraFocusSlot;
 u8 g_BattleCameraPlacement;
 BattleCameraFile g_BattleCameraFile;
 
+static void BattleApplyCameraVariant(s16 variant);
+static void BattleCameraReturnToDefault(void);
+static void BattleExecuteCameraPositionScript(u8 variant, s16 attackEffectId, s16 scriptId);
+static void BattleExecuteCameraTargetScript(u8 variant, s16 attackEffectId, s16 scriptId);
+
 static void BattleUpdateReturnCamera(void) {
     BattleCameraReturnToDefault();
     BattleApplyCameraVariant(CAMERA_VARIANT_RETURN);
@@ -442,6 +423,13 @@ static void BattleApplyCameraVariant(s16 variant) {
     g_BattleCameraTarget.vy = g_BattleCameraTargetStates[variant].y;
     g_BattleCameraTarget.vz = g_BattleCameraTargetStates[variant].z;
 }
+
+static void BattleCameraOrbitTick(void);
+static void BattleCameraMoveToBone(s16 actor, u8 variant, u8* sequence, u8 focused);
+static s16 BattleCameraReadS16(u8* sequence, u8 variant);
+static void BattleCameraFollowTick(void);
+static void BattleCameraSetToBone(s16 actor, s16 bone, s16 variant, u8 focused);
+static void BattleCameraMoveTick(void);
 
 static void BattleExecuteCameraPositionScript(u8 variant, s16 attackEffectId, s16 scriptId) {
     BattleCameraMoveSlot* slot;
@@ -762,6 +750,8 @@ static void BattleCameraOrbitTick(void) {
     g_BattleCameraSlots[slot].orbit.framesLeft--;
 }
 
+static void BattleCameraAddBonePosition(s16 actor, s16 bone, u8 variant, u8 focused);
+
 static void BattleCameraMoveToBone(s16 actor, u8 variant, u8* sequence, u8 focused) {
     BattleCameraMoveSlot* slot;
 
@@ -780,6 +770,12 @@ static void BattleCameraMoveToBone(s16 actor, u8 variant, u8* sequence, u8 focus
     slot->fromZ = g_BattleCameraPosStates[variant].z;
     slot->variant = variant;
 }
+
+static s16 BattleCameraTargetReadS16(u8* sequence, u8 variant);
+static void BattleCameraTargetAddBonePosition(s16 actor, s16 bone);
+static void BattleCameraTargetMoveTick(void);
+static void BattleCameraTargetFollowTick(void);
+static void BattleCameraTargetSetToBone(s16 actor, s16 bone, s16 variant);
 
 static void BattleCameraTargetMoveToBone(s16 actor, u8 variant, u8* sequence) {
     BattleCameraMoveSlot* slot;
@@ -1046,6 +1042,9 @@ static s16 BattleCameraTargetReadS16(u8* sequence, u8 variant) {
     return (high << 8) + low;
 }
 
+static void BattleCameraScaleOffset(s16 actor, u8 variant, u8 focused);
+static s32 BattleCameraAdjustTargetHeight(s32 y, u8 actor);
+
 static void BattleCameraFollowTick(void) {
     SVECTOR pos;
     s16 actor;
@@ -1172,6 +1171,10 @@ static inline void BattleCameraMoveSetSteps(BattleCameraMoveSlot* slot) {
         ((BattleApplySign(slot->toZ - slot->fromZ, BattleAbsDiff(slot->toZ, slot->fromZ)) + 1) * 16) / slot->framesLeft;
 }
 
+static void BattleCameraMoveStart(s16 slotIndex);
+static void BattleCameraMoveStep(s16 slotIndex);
+static s32 BattleEaseCosine(s32 from, s32 to, s32 duration, s32 elapsed);
+
 static void BattleCameraMoveTick(void) {
     switch (g_BattleCameraSlots[g_BattleCameraCursor].move.state) {
     case 0:
@@ -1225,6 +1228,9 @@ static void BattleCameraMoveStep(s16 slotIndex) {
     }
     slot->framesLeft--;
 }
+
+static void BattleCameraTargetMoveStart(s16 slotIndex);
+static void BattleCameraTargetMoveStep(s16 slotIndex);
 
 static void BattleCameraTargetMoveTick(void) {
     switch (g_BattleCameraSlots[g_BattleCameraCursor].move.state) {

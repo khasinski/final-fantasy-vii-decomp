@@ -2,6 +2,7 @@
 // Animations, descriptors and settings of the effect tail.
 #define PALETTE_ROW 483
 #include "../magic/effect_data.h"
+#include "../magic/tail.h"
 #include "../magic/debris_anim.h"
 
 extern s32 g_TailBeamModel[];

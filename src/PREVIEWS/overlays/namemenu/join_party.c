@@ -1,12 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2
-#include "menu/menu.h"
+#include "namemenu.h"
 #include "menu/levelup.h"
-
-static void LoadLevelUpRow(LevelUpRow* p, SavePartyMember* c);
-static void StoreLevelUpRow(LevelUpRow* p, SavePartyMember* c);
-static void InitLevelUpRow(LevelUpRow* p);
-static void GiveExp(LevelUpRow* p);
-static s32 CalcTotalExp(LevelUpRow* p, s32 level);
 
 // Brings a new member to the average level of the others, shifted by half of the
 // character's own bias. An odd bias starts from level 1 up to the level the field

@@ -56,23 +56,13 @@ s16 g_SnowSideTrees[SNOW_SIDE_TREES] = {0, 14, 28, 13, 27, 41};
 #endif
 
 void SnowDispatchEvent(); // takes a halfword, but the original passes the whole word
-void SnowUpdateProps(SnowDrawWork* work);
-
-void SnowNoteDrawnTile(SnowDrawWork* work);
-void SnowSetupSegMatrix(SnowDrawWork* work);
-s32 SnowTransformSegVertsStitch(SnowDrawWork* work, u32* prevSxy, u32* prevSz, u32* prevColors);
-void SnowDrawTile(SnowDrawWork* work);
-void SnowTransformSegVerts(SnowDrawWork* work);
-void SnowSubdivideRow(SnowDrawWork* work);
-void SnowQueueTileModels(SnowDrawWork* work);
-void SnowTriggerSegmentEvents(SnowDrawWork* work);
 
 // Draws the tiles around the rider, starting some tiles further back. Where the
 // course splits, the tiles of both branches are drawn.
 #if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
-void SnowDrawCourse(s32 behind, s16 count) {
+void SnowDrawCourse(s32 behind, s32 count) {
 #else
-void SnowDrawCourse(u8 checkered, s32 behind, s16 count) {
+void SnowDrawCourse(s32 checkered, s32 behind, s32 count) {
 #endif
     SnowDrawWork* work = SNOW_DRAW_WORK;
     s16 segment;

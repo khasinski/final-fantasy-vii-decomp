@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "renbaku.h"
 
 #define PUFF_COUNT 311
 #define PUFFS_PER_FRAME 4
@@ -21,15 +21,7 @@ typedef struct {
 } MagicBlastEffect;
 
 extern MagicBlastEffect g_BattleEffectSlots[];
-extern SpriteRenderDesc g_MagicPuff;
-extern s32 g_MagicTargets;
-extern s32 g_MagicNextPuff;
 extern SVECTOR g_MagicPuffs[PUFF_COUNT]; // pad: scale
-extern SVECTOR g_MagicCenter;
-extern SVECTOR g_MagicPathPos;
-extern VECTOR g_MagicFromCamera;
-extern VECTOR g_MagicSideways;
-extern VECTOR g_MagicPathStep;
 
 // The puffs of one frame. Each frame takes them 1/32 of the way to the blast, which moves on.
 void MagicDrawPuffs(void) {

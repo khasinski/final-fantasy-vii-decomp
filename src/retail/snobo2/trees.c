@@ -2,14 +2,13 @@
 #include <game.h>
 #include <akao.h>
 #include "sections.h"
+#include "menu.h"
 #include "../snobo/tmd.h"
 
 #define SNOW_BANNER_FRAMES 60
 
 extern SnowPropInit g_SnowBannerInit;
 
-void SnowDrawTimeAttackBanner(s32 frame);
-void SnowDrawSpeedUpBanner(s32 frame);
 void SnowTimeAttackBanner(SnowProp* prop);
 void SnowSpeedUpBanner(SnowProp* prop);
 void SnowTreeFallPlusZ(SnowProp* prop);

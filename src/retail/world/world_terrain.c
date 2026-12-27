@@ -1,5 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "world_actor.h"
+#include "world_camera.h"
 #include "world_chunk.h"
+#include "world_math.h"
+#include "world_movement.h"
+#include "world_render.h"
+#include "world_state.h"
+#include "world_terrain.h"
 
 #define TERRAINS_BRIDGE 0x20006000
 #define TERRAINS_ON_FOOT 0x721B6F83
@@ -9,14 +16,6 @@
 #define TERRAINS_BUGGY 0x331B6F13
 #define TERRAINS_SUBMARINE 0x4048008
 #define TERRAINS_CARGO_SHIP 0x4040008
-
-extern s32 g_WorldChocoboTerrains[5]; // for each kind
-
-s32 WorldGetChocoboKind(void);
-
-extern s16 g_WorldViewPitch;
-
-s16 WorldUpdateCameraTransition(void);
 
 // Can a model stand on this kind of ground?
 s32 WorldIsTerrainPassableByModel(s32 ground, u8 model) {
@@ -86,8 +85,6 @@ s32 WorldIsTerrainPassableByModel(s32 ground, u8 model) {
 
 #define POSITION ((SVECTOR*)0x1F8003F8)
 #define GROUND(triangle) ((triangle)->ground | ((triangle)->flags << 8))
-
-s32 WorldTriangleContains(WorldTriangle* triangle, SVECTOR* position, s32* height);
 
 // Finds the triangle under a model, first among the last ones it stood on. Of a few it takes the nearest
 // in height, for what flies and under water the lowest. If one of the last ones is there, but the model

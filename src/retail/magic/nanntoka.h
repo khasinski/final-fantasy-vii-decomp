@@ -135,5 +135,8 @@ void MagicAddPieces(MagicSceneWork* work);
 void MagicAddStars(MagicSceneWork* work, s32 frame);
 void MagicUpdateStars(void);
 void MagicClearStars(void);
+void MagicDrawBreak(void);
+void MagicCopyScreen(s32 otz);
+void MagicUpdateScene(void);
 
 #endif

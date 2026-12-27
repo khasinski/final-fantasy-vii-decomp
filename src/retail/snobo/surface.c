@@ -1,6 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 
-#include "tile.h"
+#include "camera.h"
 
 s32 SnowPlaneHeight(SVECTOR* p, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2) {
     s32 dy1;

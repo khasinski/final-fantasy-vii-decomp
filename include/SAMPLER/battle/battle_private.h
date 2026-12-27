@@ -732,6 +732,8 @@ typedef union {
     u8 bytes[0xA044];
 } BattleStageFile;
 extern BattleStageFile g_BattleStage;
+// The second word of g_BattleStage. The compiler must not know that, see undefined_syms_manual.txt.
+extern s32 g_BattleStageLayoutOffset;
 
 typedef struct {
     MATRIX* parent;
@@ -1070,6 +1072,8 @@ typedef struct {
 
 // battle.c
 void BattleTurnOrderRemove(s32 unitSlot);
+s16 BattleTurnOrderGetFirst(void);
+void BattleSyncActiveCharHpMp(void);
 void BattleDisableLimitForPlayer();
 void BattleUpdateUnits(void);
 
@@ -1132,6 +1136,29 @@ void BattleShowMessageTick(void);
 void BattleGetModelBoneNumAndInitBones(s16* count, u8* data, s16 actor);
 void BattleGetWeaponBoneNumAndInitBones();
 
+// battle_anim_read.c
+s32 BattleModelReadAnimStream(BattleModelSub* bones, s32 streamPos, s16 numBones, u8* stream);
+s32 BattleModelReadPackedAnimStream(BattleModelSub* bones, s32 streamPos, s16 numBones, u8* stream);
+
+// battle_flash.c
+void BattleSpawnBurstTrail(s32 actor);
+void BattleSpawnPillarTrail(s32 actor);
+
+// battle_hit.c
+void BattleSpawnGunFire(s32 target, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 count);
+void BattleSpawnGunFireAtMuzzle1(s32 target, s32 actor, s32 delay, s32 count);
+void BattleSpawnGunFireAtMuzzle2(s32 target, s32 actor, s32 delay, s32 count);
+void BattleSpawnGunFireAtWeapon(s32 target, s32 actor);
+
+// battle_hit_sprite.c
+void BattleSpawnHitSprite(s32 actor, s32 type, s32 scale);
+
+// battle_glitter.c
+void BattleMagicCure(s32 targetMask, s32 callbackArg);
+void BattleItemHiPotion(s32 targetMask, s32 callbackArg);
+void BattleMagicCura(s32 targetMask, s32 callbackArg);
+void BattleItemEther(s32 targetMask, s32 callbackArg);
+
 // battle_model.c
 void BattleStoreUnitClut(u_long* pTim, s32 unit);
 void BattleUpdateModelCluts(void);
@@ -1155,6 +1182,9 @@ void BattleSpawnDustCloud(SVECTOR* pos, s16 scaleX, s16 scaleY);
 void BattleLookAt(MATRIX*, SVECTOR*, SVECTOR*, VECTOR*);
 void BattleBackdropInit(s32 enable, s16 tpage, s16 clut);
 void BattleBackdropDraw(s32 enable);
+void BattleBackdropAddTiles(u16* layout, SPRT* sprite, u16 clut, u_long* ot);
+void BattleTileSheetLink(BattleTileSheet* parent, BattleTileSheet* sheet);
+void BattleTileSheetSetSize(u16* layout, BattleTileSheet* sheet);
 void BattleBuildPositionGrid(void);
 
 // battle_menu.c
@@ -1189,6 +1219,7 @@ void BattleMenuDrawManipulate(OT_TYPE* ot);
 
 // battle_sys.c
 void BattleSetVsyncMode(u8 mode);
+void BattleInitDisplayNoop(void);
 void BattleFlipDoubleBuffer(void);
 void BattleEventLogPush(s32 event);
 void BattleEndPause(void);

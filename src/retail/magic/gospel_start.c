@@ -9,15 +9,6 @@
 #define ANGELS 3
 #define FLARES 5
 
-void MagicAddRain(void);
-void MagicUpdateDome(void);
-void MagicDrawPuddles(void); // the puddles, which mirror the sky
-void MagicDrawSky(void);     // the whirl of clouds in the sky
-void MagicDrawAngel(void);
-void MagicAddShafts(void);
-void MagicDrawFlare(void);
-void MagicAddColumns(void);
-
 // The rain starts at frame 0, the darkness at 40, the puddles at 65, the sky with the angels at 105 and the columns
 // at 135. The other steps of the original have nothing to do.
 void MagicUpdateSequence(void) {
@@ -108,9 +99,6 @@ extern u8 g_MagicPages[2][PAGE_SIZE];
 extern SVECTOR g_MagicSceneAngles;
 extern s16 g_MagicCameraScriptA[];
 extern s16 g_MagicCameraScriptB[];
-
-void MagicClearParticles(void);
-void MagicUpdateParticles(void);
 
 // As flip.c, but frame is the page of the last frame, and the effect is over when only this task and
 // MagicUpdateParticles are left.

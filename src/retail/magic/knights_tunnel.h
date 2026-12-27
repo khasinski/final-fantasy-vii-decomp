@@ -62,4 +62,35 @@ void MagicSpawnTunnel(KnightTunnel* tunnel);
 void MagicEmitInwardRays(void);
 void MagicEmitOutwardRays(void);
 
+// Positions and transforms
+extern MATRIX g_MagicTunnelPlace;
+
+// Models, sprites and animation frames
+extern ModelRenderDesc g_MagicInwardRay;
+extern ModelRenderDesc g_MagicOutwardRay;
+extern ModelRenderDesc g_MagicTunnelGlow;
+extern ModelRenderDesc g_MagicTunnelCoreA;
+extern ModelRenderDesc g_MagicTunnelCoreB;
+extern ModelRenderDesc* g_MagicTunnelCore;
+extern ModelRenderDesc g_MagicPulse;
+
+// Drawing buffers and scratchpad pointers
+extern ModelWork* g_MagicInwardRayWork;
+extern ModelWork* g_MagicOutwardRayWork;
+extern ScaleWork* g_MagicTunnelGlowWork;
+extern ScaleWork* g_MagicTunnelCoreWork;
+extern ModelWork* g_MagicPulseWork;
+
+// Scene state and timing
+extern s32 g_MagicInwardRayRest;
+extern s32 g_MagicOutwardRayRest;
+extern s32 g_MagicMistScroll;
+extern KnightTunnel g_MagicTunnelsA[2];
+extern KnightTunnel g_MagicTunnelsB[2];
+extern KnightTunnel g_MagicTunnelRays;
+extern KnightTunnel g_MagicTunnelMist;
+extern KnightTunnel g_MagicTunnelPulse;
+extern KnightTunnelCore g_MagicCorePulse;
+extern KnightTunnelCore g_MagicCoreLast;
+
 #endif

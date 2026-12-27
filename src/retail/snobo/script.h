@@ -50,10 +50,42 @@ enum {
 // Handlers return zero to keep interpreting commands and one to yield.
 typedef s32 (*SnowHandler)(const u8* cmd);
 
+extern u8 g_SnowLoopStart[4];
+extern u8 g_SnowLoopCount[4];
+extern u8 g_SnowTriggerTarget[4];
 extern SnowCurve g_SnowCurves[SNOW_CURVE_COUNT];
 extern SnowHandler g_SnowScriptHandlers[SNOW_SCRIPT_COMMANDS];
 extern u16 g_SnowButtonMasks[SNOW_BUTTON_COUNT];
 extern u16 g_SnowSounds[SNOW_SCRIPT_SOUNDS];
 extern SnowCommand g_SnowScripts[SNOW_SCRIPT_STATES][SNOW_SCRIPT_LENGTH]; // of Cloud
+
+// Commands indexed by the SNOW_SCRIPT_* opcodes.
+s32 SnowScriptStop(const u8* cmd);
+s32 SnowScriptSetPose(const u8* cmd);
+s32 SnowScriptLoop(const u8* cmd);
+s32 SnowScriptRepeat(const u8* cmd);
+s32 SnowScriptGoto(const u8* cmd);
+s32 SnowScriptArmTrigger(const u8* cmd);
+s32 SnowScriptYield(const u8* cmd);
+s32 SnowScriptSetState(const u8* cmd);
+s32 SnowScriptJump(const u8* cmd);
+s32 SnowScriptWaitButton(const u8* cmd);
+s32 SnowScriptBranch(const u8* cmd);
+s32 SnowScriptDisarmTrigger(const u8* cmd);
+s32 SnowScriptSetFlag(const u8* cmd);
+s32 SnowScriptSound(const u8* cmd);
+
+// Curves indexed by SNOW_CURVE_*.
+s32 SnowLinear(s32 t);
+s32 SnowEaseInOut(s32 t);
+s32 SnowEaseIn(s32 t);
+s32 SnowEaseOut(s32 t);
+
+void SnowUpdatePose(void);
+#ifdef SNOW_VARIABLE_POSE
+void SnowBeginPose(s32 frames, s32 curve);
+#else
+void SnowBeginPose(s32 step, s32 frames, s32 curve);
+#endif
 
 #endif

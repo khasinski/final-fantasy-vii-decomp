@@ -1,21 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "dispatch.h"
 #include "queig.h"
 #include "draw_model.h"
 #include "effect_data.h"
 
 #define RAY_RADIUS 2500 // of the models, about: `radius` of a ray is their scale
 #define RAY_GROW_FRAMES 7
-
-extern s32* g_MagicRayModels[4];
-extern s16 g_MagicRayFramesAll[12];
-extern s16 g_MagicRayAnglesAll[12];
-extern s16 g_MagicRaySizesAll[12];
-extern s16 g_MagicFlashFrames[7];
-extern s16 g_MagicFlashX[7];
-extern s16 g_MagicFlashZ[7];
-extern s16 g_MagicRayFrames[8];
-extern s16 g_MagicRayAngles[8];
-extern s16 g_MagicRaySizes[8];
 
 // A flash on the ground, for a single frame.
 void MagicDrawFlash(void) {
@@ -260,7 +250,7 @@ void MagicBeginAnimation(void) {
     MagicSetRockShape(g_MagicRockStart);
 }
 
-void MagicStart(s32 targetMask) {
+void MagicStart(s32 targetMask, s32 unusedCaster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAnimation);

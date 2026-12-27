@@ -53,19 +53,6 @@ typedef struct {
 #define SHOCKWAVES_FRAMES 16
 
 extern MagicGravityEffect g_BattleEffectSlots[];
-extern ModelRenderDesc g_MagicTunnel;
-extern SVECTOR g_MagicTunnelRotation;
-extern BattleSpriteDesc g_MagicSpark;
-extern CVECTOR g_MagicSparkColor;
-extern ModelRenderDesc g_MagicSphere;
-extern SpriteRenderDesc g_MagicLightning;
-extern VECTOR g_MagicLightningScale;
-extern VECTOR g_MagicLightningTurned; // by half a circle
-extern ModelRenderDesc g_MagicShockwave;
-extern s32 g_MagicLightningFrames[]; // the frameCount of its animation
-extern s32 g_MagicDepth;             // brings the sphere forward by its radius
-
-void* MagicAddDarkModel(ModelRenderDesc* desc, u_long* ot, s32 otLen, void* prim);
 
 void MagicDrawTunnel(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;

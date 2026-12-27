@@ -1,9 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 #include "battle/battle_menu.h"
 
-extern u16 g_BattleFlags; // bit 0 stops the ATB gauges
-extern s32 g_BattleMessageTimer;
-extern s16 g_BattleSelectableMask;
 #define ATB_LIMIT_INCREMENT 0x400 // when a Limit has become ready
 #define LIMIT_FILL_INCREMENT 0x400
 // Messages of BattleBannerSetMessage
@@ -14,23 +11,7 @@ typedef struct {
     s32 effectId;
 } BattleImpactIds;
 
-void SysMenuInitBattleResult(void);
-void BattleQueuePendingAction();
-void BattleSyncActiveCharHpMp(void);
-static void BattleTurnOrderAdd(s32 unitSlot);
-static void BattleEnableLimitToPlayerWithSpeed();
-static void BattleResultsMain(void);
-static void BattleInitMain(void);
-static void BattleAddUnitReservedItem(s16 unitSlot, s16 itemId);
-static void BattleReleaseUnitReservedItems();
-static void BattleProcessIncomingItems(void);
-static u16 BattleAddSaturated(u16 a, u16 b);
-static void BattleUpdateUnitMasks(void);
-static void BattleActionQueueReset(void);
-static void BattleActionQueueAdd(s32 actorSlot, s32 type, s32 animId, s32 cmdIndex, s32 attackEffectId, s32 cameraId);
-static void BattleUpdateActionQueue(void);
 s32 SysGetRandomByteFromTable(void); // returns a u8, but with that type the callers here would mask it again
-s32 SysRandomTwoBytes(void);
 
 s32 g_BattleLimitFillOff = 0;
 u8 g_BattleTurnFlags[4] = {0, 0, 84, 32}; // unused
@@ -71,6 +52,13 @@ BattleData g_BattleData;
 s32 g_BattleMessageUnit;
 BattleAttackInfo g_BattleAttackInfo;
 BattleItemEntry g_BattleItemList[MAX_INVENTORY_COUNT];
+
+static void BattleResultsMain(void);
+static void BattleInitMain(void);
+static void BattleReleaseUnitReservedItems();
+static void BattleUpdateUnitMasks(void);
+static void BattleActionQueueReset(void);
+static void BattleUpdateActionQueue(void);
 
 void BATTLE_Main(void) {
     s32 i;
@@ -138,6 +126,11 @@ void BATTLE_Main(void) {
     BattleResultsMain();
     g_GameState = GAMESTATE_FIELD;
 }
+
+static void BattleTurnOrderAdd(s32 unitSlot);
+static void BattleEnableLimitToPlayerWithSpeed();
+static void BattleProcessIncomingItems(void);
+static u16 BattleAddSaturated(u16 a, u16 b);
 
 // Called at every VSync
 void BattleUpdateAtbGauges(void) {
@@ -255,14 +248,10 @@ static void BattleQueueLimit(s32 unitSlot, s32 attackIndex) {
     g_BattleState.pending.writeIdx = (g_BattleState.pending.writeIdx + 1) & (NUM_PENDING_ACTIONS - 1);
 }
 
-void BattleQueuePendingAction(unitSlot, cmdIndex, attackIndex, targetMask, multiTarget, menuIndex)
-s16 unitSlot;
-s16 cmdIndex;
-s16 attackIndex;
-s16 targetMask;
-u16 multiTarget;
-u16 menuIndex;
-{
+static void BattleAddUnitReservedItem(s16 unitSlot, s16 itemId);
+
+void BattleQueuePendingAction(s16 unitSlot, s16 cmdIndex, s16 attackIndex, u16 targetMask, u16 multiTarget,
+                              s16 menuIndex) {
     BattlePendingAction* action = &g_BattleState.pending.actions[g_BattleState.pending.writeIdx];
 
     action->queue = cmdIndex != CMD_LIMIT;
@@ -399,6 +388,8 @@ void BattleTurnOrderPass(void) {
 }
 
 void BattleUnusedNop(void) {}
+
+static void BattleActionQueueAdd(s32 actorSlot, s32 type, s32 animId, s32 cmdIndex, s32 attackEffectId, s32 cameraId);
 
 // Shows how the battle ended, hands out the rewards and saves the party
 static void BattleResultsMain(void) {

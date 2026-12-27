@@ -22,15 +22,7 @@ typedef struct {
 #define HEART_MODEL_COUNT 7
 
 extern MagicCharmEffect g_BattleEffectSlots[];
-extern s32 g_MagicHeartGlowSphere[];
-extern s32 g_MagicBubbleFrameCount;
-extern SpriteRenderDesc g_MagicBubble;
-extern SpriteRenderDesc g_MagicStar;
-extern SpriteRenderDesc g_MagicFallingStar;
-extern ModelRenderDesc g_MagicHeart;
 extern s32* g_MagicHeartModels[HEART_MODEL_COUNT];
-extern s16 g_MagicFlashLevel; // goes up and down, but nothing reads it
-extern s16 g_MagicFallingStarAngle;
 
 void MagicDrawBubble(void) {
     MagicCharmEffect* effect = CURRENT_EFFECT;

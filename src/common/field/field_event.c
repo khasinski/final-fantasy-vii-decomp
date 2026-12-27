@@ -5,14 +5,6 @@
 #include "field/field_private.h"
 #include <field/field_opcodes.h>
 
-static void FieldEventOpcodeCycle(void);
-static void FieldUpdateAnimationState(void);
-static void FieldInitDefaultValues(void);
-static void FieldEventRunInit(void);
-static void ResetPositionCursorPrimitives(void);
-static void UpdatePositionCursor(OT_TYPE* ot);
-static void DrawPositionCursor(OT_TYPE* ot);
-
 // The versions of the scripts that this code reads, and the numbers of SystemError for all others
 #define EVENT_DATA_VERSION 2
 #define EVENT_VERSION 5
@@ -104,6 +96,9 @@ s16 g_PosCursorX;
 s16 g_PosCursorY;
 u8 g_PosCursorPrimId;
 
+static void FieldInitDefaultValues(void);
+static void FieldEventRunInit(void);
+
 void FieldEventInit(FieldState* fieldState, FieldEntity* fieldEntities, FieldScriptHeader* fieldScripts) {
     g_FieldStatePtr = fieldState;
     g_FieldEntityPtr = fieldEntities;
@@ -133,6 +128,10 @@ void FieldEventInit(FieldState* fieldState, FieldEntity* fieldEntities, FieldScr
         AkaoExec();
     }
 }
+
+static void FieldEventOpcodeCycle(void);
+static void ResetPositionCursorPrimitives(void);
+static void UpdatePositionCursor(OT_TYPE* ot);
 
 void FieldEventUpdate(OT_TYPE* ot) {
     if (g_FieldEventReinit) {
@@ -398,6 +397,8 @@ void FieldEnablePartyModels(void) {
     (g_FieldDebugRunMode == DEBUG_RUN_STEP && (debugFlags) & DEBUG_PAGE &&                                             \
      (!(g_DebugActorFlags & DEBUG_TRACED_ONLY) || g_DebugActorTraced[g_CurrentEntity]))
 #endif
+
+static void FieldUpdateAnimationState(void);
 
 static void FieldEventOpcodeCycle(void) {
     s32 i, j, count;
@@ -703,6 +704,8 @@ static void ResetPositionCursorPrimitives(void) {
     g_PosCursorPrims[0].b0 = 0;
     g_PosCursorPrims[1].b0 = 0;
 }
+
+static void DrawPositionCursor(OT_TYPE* ot);
 
 static void UpdatePositionCursor(OT_TYPE* ot) {
     if (g_FieldStatePtr->pressedKeys & PAD_SELECT) {

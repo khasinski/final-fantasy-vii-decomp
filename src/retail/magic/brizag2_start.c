@@ -1,13 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "dispatch.h"
 #include "brizag2.h"
 
 extern MagicIceEffect g_BattleEffectSlots[];
 extern s32 g_MagicArcCount; // not read
 extern u_long g_MagicTim[];
 
-void MagicBeginAnimation(void);
-
-void MagicStart(s32 targets) {
+void MagicStart(s32 targets, s32 unusedCaster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTim, 0, 0, 0);
     BattleEffectRegister(MagicBeginAnimation);

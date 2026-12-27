@@ -62,20 +62,6 @@ typedef struct {
 #define FLAKE_WORK ((MagicFlakeWork*)0x1F800000)
 
 extern MagicFreezeEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicCenter;
-extern s32 g_MagicTarget;
-extern SpriteRenderDesc g_MagicFlake;
-extern ModelRenderDesc g_MagicIce;
-extern MATRIX g_MagicIceMatrix;
-extern ModelRenderDesc g_MagicFlare;
-extern MATRIX g_MagicFlareMatrix;
-extern SpriteRenderDesc g_MagicPuff;
-extern ModelRenderDesc g_MagicWave;
-extern MATRIX g_MagicWaveMatrix;
-extern ModelRenderDesc g_MagicSpikes;
-extern MATRIX g_MagicPillarMatrix;
-extern ModelRenderDesc g_MagicRing;
-extern MATRIX g_MagicRingMatrix;
 
 void MagicDrawFlake(void) {
     MagicFreezeEffect* effect = CURRENT_EFFECT;

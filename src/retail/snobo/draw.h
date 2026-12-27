@@ -61,4 +61,23 @@ extern SnowDrawnTile g_SnowDrawnTiles[];
 
 #define SNOW_DRAW_WORK ((SnowDrawWork*)SNOW_SCRATCH)
 
+// The scratchpad keeps one byte of the flag and a halfword of the tile count.
+#if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
+void SnowDrawCourse(s32 behind, s32 count);
+#else
+void SnowDrawCourse(s32 checkered, s32 behind, s32 count);
+#endif
+
+void SnowUpdateProps(SnowDrawWork* work);
+
+// Tile projection, stitching and event dispatch in draw.c.
+void SnowNoteDrawnTile(SnowDrawWork* work);
+void SnowSetupSegMatrix(SnowDrawWork* work);
+s32 SnowTransformSegVertsStitch(SnowDrawWork* work, u32* prevSxy, u32* prevSz, u32* prevColors);
+void SnowDrawTile(SnowDrawWork* work);
+void SnowTransformSegVerts(SnowDrawWork* work);
+void SnowSubdivideRow(SnowDrawWork* work);
+void SnowQueueTileModels(SnowDrawWork* work);
+void SnowTriggerSegmentEvents(SnowDrawWork* work);
+
 #endif

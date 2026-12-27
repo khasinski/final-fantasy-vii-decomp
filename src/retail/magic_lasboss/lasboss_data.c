@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect lasboss, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/lasboss.h"
 #include "../magic/camera_script.h"
 
 extern s32 g_LasbossPrimBuffer[];

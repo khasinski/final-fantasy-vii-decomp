@@ -41,11 +41,6 @@
         result = -8;                                                                                                   \
     }
 
-static void FieldEntityVectorSub(VECTOR* res, SVECTOR* v1, SVECTOR* v2);
-static s32 FieldEntityCalculateZ(VECTOR* edge1, VECTOR* edge2, VECTOR* point, SVECTOR* anchor);
-static void FieldEntityMove(s16 modelId);
-static s32 FieldEntityWalkmeshCross(u16* triangleId, VECTOR* testPoint, VECTOR* testProbe, VECTOR* blockedEdge);
-
 FieldModelData* g_FieldModelData = FIELD_MODELS;
 void* g_FieldMovieBuffer = (void*)0x80110000;
 // arcsin(x / 128), 256 to the full turn, for angles up to 45 degrees.
@@ -67,6 +62,9 @@ DRAWENV g_FieldUnusedDrawEnvs[2] = {
 DISPENV g_FieldUnusedDispEnvs[2] = {{{0}}};
 u32 g_FieldKeyState;
 FieldWalkmeshAccess* g_WalkmeshAccesses;
+
+static void FieldEntityVectorSub(VECTOR* res, SVECTOR* v1, SVECTOR* v2);
+static s32 FieldEntityCalculateZ(VECTOR* edge1, VECTOR* edge2, VECTOR* point, SVECTOR* anchor);
 
 void FieldEntityInitPos(void) {
     VECTOR edge1;
@@ -102,7 +100,7 @@ void FieldEntityInitPos(void) {
 
 static s16 FieldEntityGetDirVectorX(u8 angle) { return g_FieldSinCosTable[angle][0]; }
 
-s16 FieldEntityGetDirVectorY(u8 angle) { return g_FieldSinCosTable[angle][1]; }
+s32 FieldEntityGetDirVectorY(u8 angle) { return g_FieldSinCosTable[angle][1]; }
 
 static s32 FieldEntityAutoMove(FieldEntity* entity, s16 range) {
     s32 angle;
@@ -177,6 +175,8 @@ static void FieldEntityAnimationUpdate(s32 modelId) {
         }
     }
 }
+
+static void FieldEntityMove(s16 modelId);
 
 void FieldEntityMovementUpdate(u32 activeKeys, s32 id) {
     s16 modelId = id;
@@ -330,6 +330,8 @@ void FieldEntityMovementUpdate(u32 activeKeys, s32 id) {
     }
 }
 
+static s32 FieldEntityWalkmeshCross(u16* triangleId, VECTOR* testPoint, VECTOR* testProbe, VECTOR* blockedEdge);
+
 static void FieldEntityMove(s16 modelId) {
     VECTOR edge1;
     VECTOR edge2;
@@ -395,9 +397,9 @@ static void FieldEntityMove(s16 modelId) {
         }
         step.vx =
             FieldEntityGetDirVectorX(g_FieldEntity[modelId].moveDir + g_FieldEntity[modelId].moveDirAdd) * absNx / 4096;
-        step.vy =
-            -(FieldEntityGetDirVectorY(g_FieldEntity[modelId].moveDir + g_FieldEntity[modelId].moveDirAdd) * absNy) /
-            4096;
+        step.vy = -((s16)FieldEntityGetDirVectorY(g_FieldEntity[modelId].moveDir + g_FieldEntity[modelId].moveDirAdd) *
+                    absNy) /
+                  4096;
         step.vx = g_FieldEntity[modelId].moveSpeed * step.vx / 256;
         step.vy = g_FieldEntity[modelId].moveSpeed * step.vy / 256;
         pos.vx = g_FieldEntity[modelId].posX + step.vx;
@@ -405,8 +407,9 @@ static void FieldEntityMove(s16 modelId) {
 
         probe.vx = FieldEntityGetDirVectorX(g_FieldEntity[modelId].moveDir + g_FieldEntity[modelId].moveDirAdd + 32) *
                    g_FieldEntity[modelId].solidRange;
-        probe.vy = -FieldEntityGetDirVectorY(g_FieldEntity[modelId].moveDir + g_FieldEntity[modelId].moveDirAdd + 32) *
-                   g_FieldEntity[modelId].solidRange;
+        probe.vy =
+            -(s16)FieldEntityGetDirVectorY(g_FieldEntity[modelId].moveDir + g_FieldEntity[modelId].moveDirAdd + 32) *
+            g_FieldEntity[modelId].solidRange;
         point.vx = pos.vx + probe.vx;
         point.vy = pos.vy + probe.vy;
         point.vz = 0;
@@ -415,8 +418,9 @@ static void FieldEntityMove(s16 modelId) {
 
         probe.vx = FieldEntityGetDirVectorX(g_FieldEntity[modelId].moveDir + g_FieldEntity[modelId].moveDirAdd - 32) *
                    g_FieldEntity[modelId].solidRange;
-        probe.vy = -FieldEntityGetDirVectorY(g_FieldEntity[modelId].moveDir + g_FieldEntity[modelId].moveDirAdd - 32) *
-                   g_FieldEntity[modelId].solidRange;
+        probe.vy =
+            -(s16)FieldEntityGetDirVectorY(g_FieldEntity[modelId].moveDir + g_FieldEntity[modelId].moveDirAdd - 32) *
+            g_FieldEntity[modelId].solidRange;
         point.vx = pos.vx + probe.vx;
         point.vy = pos.vy + probe.vy;
         point.vz = 0;
@@ -425,7 +429,7 @@ static void FieldEntityMove(s16 modelId) {
 
         probe.vx = FieldEntityGetDirVectorX(g_FieldEntity[modelId].moveDir + g_FieldEntity[modelId].moveDirAdd) *
                    g_FieldEntity[modelId].solidRange;
-        probe.vy = -FieldEntityGetDirVectorY(g_FieldEntity[modelId].moveDir + g_FieldEntity[modelId].moveDirAdd) *
+        probe.vy = -(s16)FieldEntityGetDirVectorY(g_FieldEntity[modelId].moveDir + g_FieldEntity[modelId].moveDirAdd) *
                    g_FieldEntity[modelId].solidRange;
         point.vx = pos.vx + probe.vx;
         point.vy = pos.vy + probe.vy;

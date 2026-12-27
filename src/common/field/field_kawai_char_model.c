@@ -164,28 +164,27 @@ enum { KAWAI_START, KAWAI_RUN, KAWAI_STOP };
 #define GRADIENT_AXIS_Z 8
 #define GRADIENT_VIEW 0x10
 
-typedef s32 (*FieldKawaiHandler)(FieldModel* model, u8* params);
+// Every entry in the KAWAI opcode table takes the same model and parameter block.
+typedef s32 FieldKawaiCommand(FieldModel* model, u8* params);
+typedef FieldKawaiCommand* FieldKawaiHandler;
 
-static s32 KawaiSetModelTransparency(FieldModel* model, u8* params);
+static FieldKawaiCommand KawaiSetModelTransparency, KawaiFadeModelColor, KawaiColorFadeBelowLvl;
+static FieldKawaiCommand KawaiSetCustomLightToModelPkts, KawaiSetLightingToModelPkts, KawaiSetCustomLighting;
+static FieldKawaiCommand KawaiDirectionalColorGradient, KawaiAnimatedPointLight;
+static FieldKawaiCommand KawaiSetColorToPktsBelowLvl, KawaiSetSplashToPktsBelowLvl;
+static FieldKawaiCommand KawaiSetPartAttribute, KawaiClipByPlane;
+
+// Lighting and vertex colours
 static void KawaiAddColorToPart(FieldModelPart* part, s16 r, s16 g, s16 b);
 static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, s16 b);
 static void KawaiSetLightingToPartPkts(FieldModelPart* part, s16* light);
-static s32 KawaiSetCustomLightToModelPkts(FieldModel* model, u8* params);
 static void KawaiSetVertexColorFromLighting(FieldModelPart* part);
 static void KawaiLightingApplyToPolyColor(FieldModelPart* part, s32 force);
-static s32 KawaiSetColorToPktsBelowLvl(FieldModel* model, u8* params);
-static s32 KawaiSetLightingToModelPkts(FieldModel* model, u8* params);
-static s32 KawaiFadeModelColor(FieldModel* model, u8* params);
-static s32 KawaiSetCustomLighting(FieldModel* model, u8* params);
-static s32 KawaiColorFadeBelowLvl(FieldModel* model, u8* params);
-static s32 KawaiSetPartAttribute(FieldModel* model, u8* params);
-static s32 KawaiClipByPlane(FieldModel* model, u8* params);
+
+// Clipping, splashes and gradients
 static void KawaiRenderClippedPart(FieldModelPart* part, SVECTOR* normal, MATRIX* toPlane, MATRIX* fromPlane);
 static void KawaiInitSplashPkts(FieldModel* model, s32 slot);
-static s32 KawaiSetSplashToPktsBelowLvl(FieldModel* model, u8* params);
-static s32 KawaiDirectionalColorGradient(FieldModel* model, u8* params);
 static void KawaiGradientColor(FieldModelPart* part);
-static s32 KawaiAnimatedPointLight(FieldModel* model, u8* params);
 
 #ifdef KAWAI_PART // the world map takes only the parts for models and lights
 extern SVECTOR g_KawaiNormals[240];

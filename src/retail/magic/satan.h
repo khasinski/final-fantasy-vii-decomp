@@ -98,5 +98,30 @@ void MagicRenderGround(RECT* rect);
 void MagicInitSatanScene(void);
 void MagicWaitScenePart(void);
 void MagicSelectSatanPage(void);
+void MagicStartSatan(s32 targetMask, s32 casterIndex);
+void MagicStartSatanAlt(s32 targetMask, s32 casterIndex);
+void MagicCopySkullVerts(SVECTOR* src);
+void MagicDiffSkullVerts(SVECTOR* a, SVECTOR* b, SVECTOR* out);
+void MagicInitSatanSpirits(void);
+void MagicInitSatanQueues(void);
+
+// Models, sprites and animation frames
+extern s32 g_MagicSpiritModel[];
+extern s32 g_MagicGlowModel[];
+extern SpriteRenderDesc g_MagicTrailSprite;
+
+// Positions and transforms
+extern VECTOR g_MagicSpiritFront;
+extern SVECTOR g_MagicTrails[SATAN_SPIRITS][SATAN_TRAIL_LENGTH];
+
+// Drawing buffers and scratchpad pointers
+extern POLY_FT4 g_MagicGroundMask;
+extern POLY_F4 g_MagicGroundClear;
+extern DR_ENV g_MagicDrawEnv;
+extern DR_AREA g_MagicDrawArea;
+extern DR_OFFSET g_MagicDrawOffset;
+
+// Scene state and timing
+extern u16 g_MagicDrawOffsetPos[2];
 
 #endif

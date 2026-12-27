@@ -96,31 +96,7 @@ SVECTOR g_JetPopupRot;
 u16 g_JetSpriteClut[12];
 void* g_JetScratchpad;
 
-static void JetDrawEnergyGauge(void);
-static void JetDrawNumber(s32 value, s32 x, s32 y, s16 zeroPad, u16 textureV);
-static void JetDrawScorePopup(JetBuffer* db, s16 modelId, s32 rotationX, s32 rotationY, s32 rotationZ);
-static void JetDrawSprite(s16 spriteId, s16 x, s16 y, s16 w, s16 h, u8 u, u8 v, u8 textureWidth, u8 textureHeight,
-                          u8 semiTrans);
-static void JetDrawTrack(void);
-static void JetDrawTriangleList(void);
-static void JetSetWorldMatrix(void);
-static void JetQueueTPageResets(void);
-static void JetInitialize(void);
-static void JetSpriteTablesInit(void);
-static void JetAudioInit(void);
-static void JetAudioUpdateVolumes(void);
-static void JetTrackInit(void);
-static void JetCameraUpdate(void);
-static void JetTrackPathLoad(s32 pathIndex, s32 unused);
 static void JetInputUpdate(void);
-static void JetDrawListsInit(void);
-static void JetTrackListsAdvance(s32 speed);
-static void JetTrackListsClean(s32 speed);
-static void JetTriangleListAppend(u16 triangleId);
-static void JetTriangleListRemove(u16 triangleId);
-static void JetTrackListAppend(u16 trackId);
-static void JetTrackListRemove(u16 trackId);
-static void JetLoadAssets(void);
 
 static Yamada g_JetAssetFiles[4] = {
     MINI_DISC_FILE(TEXADR_BIN),
@@ -144,6 +120,28 @@ VECTOR g_JetCameraPosCopy = {0, 0, 0, 0};
 static VECTOR g_JetInitialOffset = {0, 0, 0, 0};
 static VECTOR g_JetDebugOffset = {0, 0, 0, 0};
 static s32 g_JetUnusedPair[2] = {0, 0}; // No code reads these eight bytes; the type is a guess.
+
+// HUD and score popups
+static void JetDrawEnergyGauge(void);
+static void JetDrawNumber(s32 value, s32 x, s32 y, s16 zeroPad, u16 textureV);
+static void JetDrawScorePopup(JetBuffer* db, s16 modelId, s32 rotationX, s32 rotationY, s32 rotationZ);
+static void JetDrawSprite(s16 spriteId, s16 x, s16 y, s16 w, s16 h, u8 u, u8 v, u8 textureWidth, u8 textureHeight,
+                          u8 semiTrans);
+
+// Track geometry and draw queues
+static void JetDrawTrack(void);
+static void JetDrawTriangleList(void);
+static void JetSetWorldMatrix(void);
+static void JetQueueTPageResets(void);
+
+// Initialization and per-frame updates
+static void JetInitialize(void);
+static void JetAudioInit(void);
+static void JetAudioUpdateVolumes(void);
+static void JetCameraUpdate(void);
+static void JetTrackPathLoad(s32 pathIndex, s32 unused);
+static void JetTrackListsAdvance(s32 speed);
+static void JetTrackListsClean(s32 speed);
 
 u16 MINI_Jet(void) {
     RECT unused; // Only the size of the stack frame shows these 8 bytes, so the type is a guess.
@@ -619,6 +617,10 @@ static void JetQueueTPageResets(void) {
     g_JetBufferPtr->prims.ft4Cursor = poly;
 }
 
+static void JetTrackInit(void);
+static void JetDrawListsInit(void);
+static void JetLoadAssets(void);
+
 // Put the two matrices into the scratchpad, load the files and build the world. Only the matrices of the scratchpad
 // are used: g_JetScratch50 to g_JetScratch64 are never read.
 static void JetInitialize(void) {
@@ -675,6 +677,8 @@ static void JetInitialize(void) {
     g_JetLaserVolume = 0;
     g_JetPopupTimer = 0;
 }
+
+static void JetSpriteTablesInit(void);
 
 static void JetLoadAssets(void) {
     RECT viewport = {0, 0, 320, 200}; // No code reads it, but the function fills it.
@@ -1023,6 +1027,11 @@ static void JetDrawListsInit(void) {
     g_JetTrackListCount = 0;
     g_JetInitialTrackSegmentPending = 1;
 }
+
+static void JetTriangleListAppend(u16 triangleId);
+static void JetTriangleListRemove(u16 triangleId);
+static void JetTrackListAppend(u16 trackId);
+static void JetTrackListRemove(u16 trackId);
 
 // Unused: JetTrackListsAdvance and JetTrackListsClean in one pass.
 static void JetTrackListsAdvanceAndClean(s32 advance) {

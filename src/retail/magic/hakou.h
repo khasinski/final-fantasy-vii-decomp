@@ -44,4 +44,20 @@ void MagicDrawStreaks(void);
 void MagicDrawPuffs(void);
 void MagicUpdateHit(void);
 
+// Models, sprites and animation frames
+extern SpriteRenderDesc g_MagicWake;
+extern SpriteRenderDesc g_MagicSpark;
+extern ModelRenderDesc g_MagicWave;
+extern SpriteRenderDesc g_MagicBurst;
+extern SpriteRenderDesc g_MagicPuff;
+extern SpriteRenderDesc g_MagicFlame;
+
+// Positions and transforms
+extern SVECTOR g_MagicSparkRotation;
+extern VECTOR g_MagicFlameScale;
+extern MATRIX* g_MagicFlameMatrix;
+
+// Scene state and timing
+extern u8 g_MagicFlameFrames[]; // the frameCount of its animation
+
 #endif

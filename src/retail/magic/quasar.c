@@ -1,18 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "quasar.h"
 
-extern SpriteAnim g_MagicBoltFrames;
-extern SpriteAnim g_MagicThinBoltFrames;
-extern SpriteRenderDesc g_MagicBolt;
-extern VECTOR g_MagicBoltScale;
-extern u16* g_MagicBoltOrder[2];
-extern SpriteRenderDesc g_MagicBall;
-extern VECTOR g_MagicRingScale;
-extern ModelRenderDesc g_MagicRing;
-extern VECTOR g_MagicRockScale;
-extern ModelRenderDesc g_MagicRock;
-extern s32* g_MagicRockModels[6];
-
 // Repeats its last four pictures until it has faded out.
 void MagicDrawBolt(void) {
     MagicQuasarEffect* effect = CURRENT_EFFECT;

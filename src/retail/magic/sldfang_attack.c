@@ -9,12 +9,6 @@ extern s32 g_MagicTarget;
 extern s32 g_MagicNextSpark;
 extern u_long g_MagicTextures[];
 
-void MagicDrawRibbon(void);
-void MagicDrawShortRibbon(void);
-void MagicAddHitSparks(void);
-void MagicAddBigHitSparks(void);
-void MagicClearTrails(void);
-
 void MagicUpdateAttack(void) {
     SVECTOR center;
     MagicRibbonEffect* effect;

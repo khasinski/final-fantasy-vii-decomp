@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "debucho.h"
 #include "summon_camera.h"
 #include "view.h"
 
@@ -41,22 +41,8 @@ typedef struct {
     s16 pad16[5];
 } MagicDebuchoEffect;
 
-extern ModelRenderDesc g_MagicShadow;
-extern MATRIX g_MagicShadowMatrix;
-extern MATRIX* g_MagicShadowView;
-extern ModelRenderDesc g_MagicRing;
-extern MATRIX g_MagicRingMatrix;
-extern MATRIX* g_MagicRingView;
 extern MagicDebuchoEffect g_BattleEffectSlots[];
-extern SpriteRenderDesc g_MagicDust;
 extern SpriteAnim* g_MagicDustFrames[DUST_FRAMES];
-extern TILE g_MagicBackdrop[2];
-extern s32 g_MagicBackdropIndex;
-extern MATRIX g_MagicScene;
-extern SVECTOR g_MagicSceneRotation;
-extern s16 g_MagicCameraNear[];
-extern s16 g_MagicCameraFar[];
-extern s32 g_MagicTargets;
 
 // The statement macro ends a scheduling region: written out, the arguments of CompMatrix are loaded too early.
 #define INTERPOLATE(value, frame, frames, from, change)                                                                \

@@ -1,10 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "world_camera.h"
+#include "world_effects.h"
+#include "world_model.h"
+#include "world_render.h"
 #include "world_sprite.h"
+#include "world_stream.h"
+#include "world_terrain.h"
 #include <psxsdk/inline_o.h>
 
 #define MIN(a, b) ((b) < (a) ? (b) : (a))
-
-s16 WorldGetViewPitch(void);
 
 void InitEffectPool(void) {
     s32 i;
@@ -70,8 +74,6 @@ void WorldSpriteCreate(s16 offsetAngle, s16 speedAngle, s16 kind, u8 gravity) {
             ((g_WorldSpriteFrames[sprite->frame].flags & FRAME_KIND) != FRAME_LIGHT_UP) << 7;
     }
 }
-
-void WorldApplyViewMatrix(void);
 
 // Draws a rectangle around a position. A flat one lies on the ground
 void WorldSpriteDraw(POLY_FT4* prim, WorldSpriteFrame* frame, SVECTOR* position, s16 flat) {

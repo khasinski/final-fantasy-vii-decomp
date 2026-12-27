@@ -1,19 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The fade of the screen, and two layers of snow which are drawn before it.
-#include "world_private.h"
+#include "world_light.h"
+#include "world_render.h"
 #include <libetc.h>
-
-typedef union {
-    TILE tile;
-    SPRT sprt;
-} WorldFadePrim;
-
-extern WorldFadePrim g_WorldFadePrims[2][NUM_FADES];
-extern DR_MODE g_WorldFadeModes[2][NUM_FADES];
-extern s32 g_WorldFadeSteps[NUM_FADES];
-extern s32 g_WorldFadeLevels[NUM_FADES];
-extern s32 g_WorldFadeMaxima[NUM_FADES]; // the highest levels; the way back ends at 0
-extern s32 g_WorldFadeTimers[NUM_FADES]; // frames until a layer of snow fades out
 
 void WorldFadeOutSnow(s32 layer);
 

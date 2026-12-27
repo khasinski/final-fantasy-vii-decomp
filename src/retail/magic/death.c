@@ -41,15 +41,6 @@ typedef struct {
 } MagicDeathEffect;
 
 extern MagicDeathEffect g_BattleEffectSlots[];
-extern s32 g_MagicTargets;
-extern s32 g_MagicPuffCursor;
-extern SVECTOR g_MagicPuffs[DEATH_PUFFS]; // pad: size
-extern VECTOR g_MagicDeathDirection;
-extern SVECTOR g_MagicDeathCenter;
-extern VECTOR g_MagicDeathForward;
-extern SpriteRenderDesc g_MagicPuffOut;
-extern SpriteRenderDesc g_MagicPuffRing;
-extern SpriteRenderDesc g_MagicPuffIn;
 
 // The reaper stands before a single target. Unlike the smoke he does not stop while the battle is paused.
 void MagicUpdateDeathOne(void) {

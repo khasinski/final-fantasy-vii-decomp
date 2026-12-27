@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bioga2.h"
 
-void MagicUpdateBioga(void);
-
 void MagicStart(s32 targets, s32 caster) {
     if (!g_BattleEffectOnlyAction) {
         BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);

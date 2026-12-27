@@ -54,9 +54,6 @@ s16 g_JetPopupPoints;
 
 static s16 RideObjectIndexAlloc(void);
 static void RideObjectIndexFree(s16 index);
-static void JetObjectCreate(s16 x, s16 y, s16 z, s16 type, s16 modelId);
-static void JetObjectDamage(JetObject* object);
-static void JetObjectAwardPoints(JetObject* obj);
 
 const u8 g_JetObjectRotOrder = RIDE_ROT_YXZ;
 
@@ -201,6 +198,8 @@ static s16 JetObjectAlloc(JetObject* spawn, s16 parentIndex) {
 
 #include "../ride_objects.inc"
 
+static void JetObjectCreate(s16 x, s16 y, s16 z, s16 type, s16 modelId);
+
 // Spawn the objects scheduled for every track segment reached this frame.
 static void JetObjectsSpawnScheduled(void) {
     JetObjectSpawn* spawns;
@@ -305,6 +304,8 @@ inline void JetObjectCreateUnscheduled(s16 x, s16 y, s16 z, s16 type, s16 modelI
         tpagePrim++;                                                                                                   \
         db->prims.ft4Cursor = tpagePrim;                                                                               \
     }
+
+static void JetObjectDamage(JetObject* object);
 
 // Step every live object through its behaviour, then queue its model.
 void JetObjectsUpdate(JetBuffer* db) {
@@ -997,6 +998,8 @@ void JetObjectsUpdate(JetBuffer* db) {
         }
     }
 }
+
+static void JetObjectAwardPoints(JetObject* obj);
 
 static void JetObjectDamage(JetObject* object) {
     JetObjectState* objState = &object->state;

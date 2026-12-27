@@ -276,7 +276,8 @@ extern s32 g_BattleDebugDumpFrames;
 extern s32 g_BattleEventVectorCount;
 extern BattleEventVector g_BattleEventVectors[];
 
-void BattleQueuePendingAction(s16 unit, s16 command, s16 action, u16 targets, u16 allTargets, s16 listIndex);
+void BattleQueuePendingAction(s16 unitSlot, s16 cmdIndex, s16 attackIndex, u16 targetMask, u16 multiTarget,
+                              s16 menuIndex);
 
 extern u16 g_BattleAtbPaused;
 extern u8 g_BattleTargetCountKind;
@@ -290,6 +291,7 @@ extern s16 g_BattleLimitCount;
 extern BattleManipulateAttack g_BattleManipulateAttacks[256];
 
 // battle_menu.c
+void BattleMenuSetListClip(OT_TYPE* ot, s16 id);
 void BattleBannerUpdate(OT_TYPE* ot);
 void BattleDrawHpMpBar(OT_TYPE* ot, MenuHpMpBar* bar);
 void BattleDrawScrollbar(OT_TYPE* ot, MenuScrollbar* bar);

@@ -29,4 +29,21 @@ extern SVECTOR g_MagicTrail[TRAIL_LENGTH];
 extern s32* g_MagicSegmentModels[SEGMENT_COUNT];
 extern s16 g_MagicSegmentScales[SEGMENT_COUNT];
 
+// Models, sprites and animation frames
+extern SpriteRenderDesc g_MagicSparkle;
+extern SpriteAnim* g_MagicSparkleAnims[3];
+extern ModelRenderDesc g_MagicSegment;
+extern s32* g_MagicHeadModels[4];
+extern ModelRenderDesc g_MagicGlow;
+extern SpriteRenderDesc g_MagicStreak;
+extern SpriteAnim* g_MagicStreakAnims[2];
+
+// Scene state and timing
+extern s16 g_MagicTrailCursor;
+extern s32* g_MagicTongues[3];
+extern s16 g_MagicSegmentLevel;
+
+// Positions and transforms
+extern SVECTOR g_MagicGlowAngles;
+
 #endif

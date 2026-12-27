@@ -33,5 +33,22 @@ extern SpriteAnim g_MagicDustFrames;
 void MagicDrawPuff(void);
 void MagicLiftTargets(SVECTOR* rotation, s32 frame);
 void MagicRenderGround(SVECTOR* pos, RECT* area);
+void MagicBreakGround(void);
+void MagicTurnGround(void);
+void MagicSetShake(s32 height, s32 decay);
+
+// Models, sprites and animation frames
+extern SpriteRenderDesc g_MagicDust;
+extern ModelRenderDesc g_MagicRock;
+extern ModelRenderDesc g_MagicPlate;
+extern ModelRenderDesc g_MagicHole;
+
+// Positions and transforms
+extern SVECTOR g_MagicDustRotation;
+extern SVECTOR g_MagicDustTilt;
+extern VECTOR g_MagicDustScale;
+extern MATRIX g_MagicBurstMatrix;
+extern SVECTOR g_MagicPlateAngles;
+extern MATRIX g_MagicHoleMatrix;
 
 #endif

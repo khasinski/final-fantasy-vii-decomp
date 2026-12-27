@@ -13,17 +13,6 @@
 
 #define FACE_TEXTURE_SIZE 512
 
-static void KawaiAddColorToPart(FieldModelPart* part, s16 r, s16 g, s16 b);
-static u32 KawaiAddColorClamped(u32 color, s32 r, s32 g, s32 b);
-static void KawaiColorBelowLevelToPart(FieldModelPart* part, s16 level, s16 r, s16 g, s16 b);
-static u32 KawaiColorBelowLevelAdd(u32 color, s32 r, s32 g, s32 b);
-static void KawaiLoadFaceTexToVram(s32 textureId, s32 slot);
-static void KawaiAddColorWrapToPart(FieldModelPart* part, u8 r, u8 g, u8 b);
-static u32 KawaiAddColorWrap(u32 color, s32 r, s32 g, s32 b);
-static void KawaiLightingApplyToPart(FieldModelPart* part);
-static void KawaiScaleColorToPart(FieldModelPart* part, u8 r, u8 g, u8 b);
-static u32 KawaiScaleColor(u32 color, u32 r, u32 g, u32 b);
-
 SVECTOR g_FieldNormals[240] = {
     {4012, -69, 818, 0},
     {4012, -700, 428, 0},
@@ -360,6 +349,8 @@ static MATRIX s_IdentityMatrix = {
     {0, 0, 0},
 };
 
+static void KawaiAddColorToPart(FieldModelPart* part, s16 r, s16 g, s16 b);
+
 // Sets the packets to the source colours of the model plus the colour of g_KawaiState, clamped.
 void KawaiAddColorToModel(FieldModel* model) {
     u32 i;
@@ -372,6 +363,8 @@ void KawaiAddColorToModel(FieldModel* model) {
         }
     }
 }
+
+static u32 KawaiAddColorClamped(u32 color, s32 r, s32 g, s32 b);
 
 static void KawaiAddColorToPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
     u8* packets = part->packets[g_KawaiState.bufferIndex];
@@ -548,6 +541,8 @@ static u32 KawaiAddColorClamped(u32 color, s32 r, s32 g, s32 b) {
     return color;
 }
 
+static void KawaiColorBelowLevelToPart(FieldModelPart* part, s16 level, s16 r, s16 g, s16 b);
+
 // Compares the z of the vertices, after the matrix of the part, with the level of g_KawaiState. Despite the name the
 // colour is added below the level only in the gouraud polygons with a texture, and only with LEVEL_PER_VERTEX. The ones
 // without a texture get it above the level. The other textured polygons above the level lose the address of the next
@@ -566,6 +561,8 @@ void KawaiColorBelowLevelToModel(FieldModel* model) {
         }
     }
 }
+
+static u32 KawaiColorBelowLevelAdd(u32 color, s32 r, s32 g, s32 b);
 
 static void KawaiColorBelowLevelToPart(FieldModelPart* part, s16 level, s16 r, s16 g, s16 b) {
     s32* levels = (s32*)getScratchAddr(4);
@@ -944,6 +941,8 @@ static u32 KawaiColorBelowLevelAdd(u32 color, s32 r, s32 g, s32 b) {
     return color;
 }
 
+static void KawaiLoadFaceTexToVram(s32 textureId, s32 slot);
+
 // Loads the pictures of the eyes and of the mouth. The lowest byte of faces picks the eyes, the third byte
 // the mouth.
 void KawaiLoadEyesMouthTexToVram(s32 modelId, u32 faces) {
@@ -973,6 +972,8 @@ static void KawaiLoadFaceTexToVram(s32 textureId, s32 slot) {
     LoadImage(rect, (u_long*)(g_FieldFaceTextureData + textureId * FACE_TEXTURE_SIZE));
 }
 
+static void KawaiAddColorWrapToPart(FieldModelPart* part, u8 r, u8 g, u8 b);
+
 // Like KawaiAddColorToModel, but the channels wrap around.
 void KawaiAddColorWrapToModel(FieldModel* model) {
     u32 i;
@@ -985,6 +986,8 @@ void KawaiAddColorWrapToModel(FieldModel* model) {
         }
     }
 }
+
+static u32 KawaiAddColorWrap(u32 color, s32 r, s32 g, s32 b);
 
 static void KawaiAddColorWrapToPart(FieldModelPart* part, u8 r, u8 g, u8 b) {
     u8* packets = part->packets[g_KawaiState.bufferIndex];
@@ -1109,6 +1112,8 @@ static void KawaiAddColorWrapToPart(FieldModelPart* part, u8 r, u8 g, u8 b) {
 static u32 KawaiAddColorWrap(u32 color, s32 r, s32 g, s32 b) {
     return ((color + r) & 0xFF) | ((color + g) & 0xFF00) | ((color + b) & 0xFF0000);
 }
+
+static void KawaiLightingApplyToPart(FieldModelPart* part);
 
 // Sets the packets to the source colours of the model, lit by the lights of g_KawaiState.
 // Matrix 0 is taken for the camera, which it is only in a model with a parent.
@@ -1334,6 +1339,8 @@ static void KawaiLightingApplyToPart(FieldModelPart* part) {
     }
 }
 
+static void KawaiScaleColorToPart(FieldModelPart* part, u8 r, u8 g, u8 b);
+
 // Sets the packets to the source colours of the model times the colour of g_KawaiState, 256 = 1.0.
 void KawaiScaleColorToModel(FieldModel* model) {
     u32 i;
@@ -1346,6 +1353,8 @@ void KawaiScaleColorToModel(FieldModel* model) {
         }
     }
 }
+
+static u32 KawaiScaleColor(u32 color, u32 r, u32 g, u32 b);
 
 static void KawaiScaleColorToPart(FieldModelPart* part, u8 r, u8 g, u8 b) {
     u8* packets = part->packets[g_KawaiState.bufferIndex];

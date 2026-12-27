@@ -1,5 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "world_private.h"
+#include "world_camera.h"
+#include "world_light.h"
+#include "world_math.h"
+#include "world_render.h"
+#include "world_terrain.h"
 #include <psxsdk/inline_o.h>
 
 #define SCREEN_WIDTH 320
@@ -9,15 +13,6 @@
 // Upper corners of the quads, the lower one follows each. The horizon draws two quads, or a third when the texture
 // wraps twice on screen
 enum { LEFT = 0, REPEAT = 2, MIDDLE = 4, RIGHT = 6, METEOR_LEFT = 8, METEOR_RIGHT = 10, NUM_CORNERS = 12 };
-
-extern s32 g_WorldHorizonY;
-extern POLY_FT4 g_WorldHorizon[2][3];
-extern POLY_FT4 g_WorldMeteor[2];
-extern s32 g_WorldMeteorVisible;
-extern s32 g_WorldHorizonScroll;
-extern s32 g_WorldHorizonAngle;
-
-OT_TYPE* WorldGetSkyOt(void);
 
 #define SET_CORNERS(poly, left, right)                                                                                 \
     (poly)->x0 = out[left].vx;                                                                                         \

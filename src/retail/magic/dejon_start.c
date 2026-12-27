@@ -4,8 +4,6 @@
 #define PALETTE_OFFSET 11 // the first colour in the TIM of the texture, in halfwords
 #define COLOR_COUNT 15    // without the transparent one
 
-void MagicUpdateAttack(void);
-
 // Makes fifteen copies of the palette of the texture, each turned by one more colour.
 void MagicStart(s32 targets, s32 caster) {
     u16* source;

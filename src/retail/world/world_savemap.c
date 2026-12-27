@@ -1,6 +1,16 @@
 //! PSYQ=3.3 CC1=2.6.3
 // What the world map takes over from the saved game and leaves there, and where the player goes from here.
-#include "world_private.h"
+#include "world_actor.h"
+#include "world_camera.h"
+#include "world_math.h"
+#include "world_model.h"
+#include "world_movement.h"
+#include "world_render.h"
+#include "world_savemap.h"
+#include "world_script.h"
+#include "world_terrain.h"
+#include "world_ui.h"
+#include <main/cd.h>
 #include <savevars.h>
 
 #define CAMERA_ANGLE_MASK 0xFFF
@@ -37,26 +47,8 @@ typedef struct {
     u16 z;
 } WorldFlag; // planted on the snow map to find the way
 
-extern s32 g_WorldExit;
-extern s32 g_WorldExitField;
-extern s32 g_WorldExitBattle;
-extern s32 g_WorldCountdownOn;
-
-void SystemCdromAbortLoading(void);
-void WorldInitAllEntityStructs(WorldSavedActor* saved);
-void WorldBuildPartyChangeLists(u32 before, u32 after);
-s32 WorldScriptIsDataInStoreStack(void);
-void WorldScriptSetFirstToStoreStack(u8 model);
-void WorldSetPcEntityModelId(s8 model);
 void WorldSyncPartyMembers(u8* slots, u8* next, s32 notify);
-void WorldRandomInit(s32 seed);
-void WorldBridgesRestore(u32 state);
-s32 WorldBridgesSave(void);
-void WorldBridgeSetBlocked(s32 frames);
-void WorldSnowReset(s16 flag);
-s16 WorldSnowGetNextFlag(void);
-u8 WorldScriptGetTopFromStoreStack(void);
-void WorldActorsSave(void);
+
 void WorldCountdownReset(void);
 
 void WorldAbortModelLoading(void) {

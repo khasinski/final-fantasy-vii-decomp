@@ -1,13 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Random numbers, distances and directions.
-#include "world_private.h"
+#include "world_math.h"
 #include <psxsdk/inline_o.h>
 
-#define NUM_RANDOM 521
 #define RANDOM_LAG 32
-
-extern s32 g_WorldRandomIndex;
-extern u8 g_WorldRandom[NUM_RANDOM];
 
 void WorldRandomTwiddle(void) {
     s32 i;

@@ -4,6 +4,7 @@
 #include <libetc.h>
 #include "battle/battle_menu.h"
 #include "main/main_private.h"
+#include "main/overlay.h"
 #include "unzip.h"
 
 // The battle ROM: a debug screen that picks a battle scene by number.
@@ -25,8 +26,6 @@ typedef struct {
     u16 pixels[1];
 } RawImage;
 
-void SysLoadNextModule(void);
-void SysMenuTestLauncher(void);
 static void ScenePickerMain(void);
 static void RawImageConvert(RawImage* img);
 static u16 RawImageLoad(RawImage* img, s32 x, s32 y);

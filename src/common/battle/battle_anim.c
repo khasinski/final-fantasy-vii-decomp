@@ -127,34 +127,6 @@ enum UnitAnimOp {
     ANIM_OP_END_2 = 0xFF,
 };
 
-static s16 BattleUnitAnimScriptReadS16(s16 actor, u8* script);
-static void BattleModelGoHome(u8 actor);
-static void BattleHoldCameraTick(void);
-static void BattleResetUnitAnimScript(s16 actor);
-static void BattleStartPillarTick(void);
-static void BattleDelayedFlashTick(void);
-static void BattlePrepareActorDeath(s16 actor);
-static void BattleStartDeath(s16 actor, u8 type, u8 playSound);
-static void BattleStartUnitDeath(s16 actor, u8 playSound);
-static void BattleTextureScriptTick(void);
-static void BattleImpactDamageTick(void);
-static void BattleModelRiseTick(void);
-static void BattleModelTurnTick(void);
-static void BattleModelSlideTick(void);
-static void BattleModelApproachTick(void);
-static void BattleModelReturnHome(s16 actor, s16 frames, s16 delay);
-static void BattleModelReturnHomeTick(void);
-static void BattleModelHopTick(void);
-static void BattleModelJumpTick(void);
-static void BattleModelJumpAcrossTick(void);
-static void BattleDelayedIconTick(void);
-static void BattleDelayedSoundTick(void);
-static void BattleDelayedMagicTick(void);
-static void BattleActionNameTick(void);
-static void BattleDelayedMusicFadeTick(void);
-static void BattleRunItemEffect(u8 actor);
-static void BattleLoadActionEffect(u8 actor);
-
 BattleWeaponModel g_BattleWeaponModels[NUM_BATTLE_ACTOR];
 short g_BattleEffectCursor;
 BattleModel g_BattleModels[NUM_BATTLE_ACTOR];
@@ -1716,6 +1688,8 @@ static s32 BattleModelReadAnimFrame(s16 actor, s16 numBones, u8* anim) {
     return g_BattleModels[actor].animBitPos == 0;
 }
 
+static s16 BattleUnitAnimScriptReadS16(s16 actor, u8* script);
+
 static void BattleWeaponReadAnimFrame(s16 actor, s16 numBones, u8* anim) {
     g_BattleWeaponModels[actor].animBitPos = BattleModelReadAnimStream(
         g_BattleWeaponModels[actor].bones, g_BattleWeaponModels[actor].animBitPos, numBones, anim);
@@ -1724,6 +1698,36 @@ static void BattleWeaponReadAnimFrame(s16 actor, s16 numBones, u8* anim) {
 #define READ_U8() (work->script[g_BattleModels[actor].scriptPc++])
 
 #define READ_S16() BattleUnitAnimScriptReadS16(actor, work->script)
+
+// Helpers of the unit animation interpreter
+static void BattleModelGoHome(u8 actor);
+static void BattleResetUnitAnimScript(s16 actor);
+static void BattlePrepareActorDeath(s16 actor);
+static void BattleStartDeath(s16 actor, u8 type, u8 playSound);
+static void BattleStartUnitDeath(s16 actor, u8 playSound);
+static void BattleRunItemEffect(u8 actor);
+static void BattleLoadActionEffect(u8 actor);
+
+// Model movement and camera callbacks
+static void BattleHoldCameraTick(void);
+static void BattleModelRiseTick(void);
+static void BattleModelTurnTick(void);
+static void BattleModelSlideTick(void);
+static void BattleModelApproachTick(void);
+static void BattleModelReturnHome(s16 actor, s16 frames, s16 delay);
+static void BattleModelHopTick(void);
+static void BattleModelJumpTick(void);
+static void BattleModelJumpAcrossTick(void);
+
+// Scheduled effects, sound and action labels
+static void BattleStartPillarTick(void);
+static void BattleDelayedFlashTick(void);
+static void BattleTextureScriptTick(void);
+static void BattleImpactDamageTick(void);
+static void BattleDelayedIconTick(void);
+static void BattleDelayedSoundTick(void);
+static void BattleDelayedMagicTick(void);
+static void BattleActionNameTick(void);
 
 // Reads the next frame of a unit's animation. Once the animation is over, its script runs first, up to the next
 // animation. While the script waits (ANIM_OP_WAIT) no frame is read: the unit keeps its pose.
@@ -3338,6 +3342,8 @@ static void BattleModelApproachTick(void) {
     g_BattleMovementSlots[g_BattleMovementCursor].move.delay--;
 }
 
+static void BattleModelReturnHomeTick(void);
+
 static void BattleModelReturnHome(s16 actor, s16 frames, s16 delay) {
     u8 slot;
 
@@ -3567,6 +3573,8 @@ void BattleRestorePlayerEffectAnims(actor) u8 actor;
 
 // unused
 void BattleEffectNop(void) {}
+
+static void BattleDelayedMusicFadeTick(void);
 
 void BattleStartSummonByEnemy(void) {
     s32 slot;

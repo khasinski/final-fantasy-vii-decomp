@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect hyper, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/hyper.h"
 
 extern SpriteAnim g_HyperBattleImpactAnim;
 extern SpriteAnim g_HyperPuffAnim;

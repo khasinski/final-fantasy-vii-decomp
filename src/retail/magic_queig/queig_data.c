@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Descriptors and settings of the effect queig.
 #include "../magic/effect_data.h"
+#include "../magic/queig.h"
 
 extern s32 g_QueigRayModel[];
 extern s32 g_QueigRayModel2[];

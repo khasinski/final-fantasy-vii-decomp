@@ -27,22 +27,8 @@ typedef struct {
 #define RUN_SWING_FRAME (RUN_LENGTH - STROKE_LENGTH) // he strikes in the last part of the run
 #define LEAVE_JUMP_FRAME 8                           // he takes off and fades
 
-extern CVECTOR g_MagicEdgeColor;
-extern SVECTOR g_MagicSwordEnds[2];
 extern MagicSwordWork* g_MagicSwordWork;
-extern SVECTOR g_MagicEdges[][2];
-extern s32 g_MagicSwordGlows;
-extern s32 g_MagicSwordPulse;
-extern ModelRenderDesc g_MagicSword;
-extern BattleModel* g_MagicRider;
-extern SVECTOR g_MagicRiderPos;
-extern MATRIX g_MagicShadowMatrix;
-extern ModelRenderDesc g_MagicShadow;
 extern MagicRideWork* g_MagicRideWork; // in the scratchpad
-
-void* MagicAddGlowPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer);
-void MagicSpawnGlints(s32 count);
-void MagicSpawnGhosts(void);
 
 // A strip of the sword's trail, between one edge and the one before. The trail fades towards its end. When the
 // sword has stopped, it keeps its shades until the stroke is over, and is gone at once.

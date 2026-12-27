@@ -6,10 +6,6 @@
 #define DIAL_MODEL_RADIUS 1120
 #define SHRINK_FRAMES (CLOCK_FRAMES - CLOCK_STRIKE_FRAME)
 
-void MagicDrawClockBody(void);
-void MagicDrawClockDial(void);
-void MagicDrawClockHand(void);
-
 // Put a clock sized to the target in front of it: the body, and a dial and a hand on
 // either side.
 void MagicAttachTarget(s32 target, s32 caster) {

@@ -20,21 +20,6 @@ extern RECT g_MagicGroundRect;
 extern SVECTOR g_MagicCameraOffsets[2]; // from CAMERA_BONE: of the target and of the eye
 extern MagicWork* g_MagicWork;
 
-void MagicRenderGround(SVECTOR* pos, RECT* rect);
-void MagicBuildGround(void);
-void MagicDrawGround(void);
-void MagicDrawBall(void);
-void MagicDrawPillar(void);
-void MagicAddEmbers(void);
-void MagicAddBeams(void);
-void MagicRaiseModel(void);
-void MagicDrawHalo(void);
-void MagicDrawBurst(void);
-void MagicDrawRainbowRing(void);
-void MagicAddRays(void);
-void MagicDrawTunnel(void);
-void MagicAddLights(void);
-
 // Runs the summon. Most parts only start their tasks, in their first frame.
 void MagicUpdateSequence(void) {
     MagicPhoenixEffect* effect = CURRENT_EFFECT;

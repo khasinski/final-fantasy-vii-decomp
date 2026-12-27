@@ -34,4 +34,6 @@ typedef struct {
 
 extern SnowGhost g_SnowGhosts[4];
 
+void SnowSaveGhost(void);
+
 #endif

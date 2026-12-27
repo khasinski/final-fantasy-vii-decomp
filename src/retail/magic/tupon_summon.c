@@ -5,18 +5,6 @@
 #define OT_LENGTH 0x1000
 
 extern TuponEffect g_BattleEffectSlots[];
-extern ModelRenderDesc g_MagicBoneDesc;
-extern s32 g_MagicBoneOtFlip;
-extern MATRIX* g_MagicBoneWork;
-extern SVECTOR g_MagicPassAngles;
-extern s32 g_MagicPassAnimPos;
-extern SVECTOR g_MagicPassStart;
-extern SVECTOR g_MagicPassMiddle;
-extern SVECTOR g_MagicPassEnd;
-extern u8 g_MagicPassAnim[];
-extern TILE g_MagicSkyTiles[2];
-extern CVECTOR g_MagicSkyColor;
-extern s32 g_MagicSkyFlip;
 
 // Brings the summon down to its place, black and faded out, and fades it in over 10 frames.
 void MagicShowSummon(void) {

@@ -20,9 +20,6 @@ extern s32* g_MagicRockModels[];
 extern s32 g_MagicStarfieldModel[];
 extern s32 g_MagicWipeFanModel[];
 
-void MagicDrawBreak(void);
-void MagicCopyScreen(s32 otz);
-
 void MagicDrawQuestion(void) {
     SVECTOR angles;
     MATRIX matrix;

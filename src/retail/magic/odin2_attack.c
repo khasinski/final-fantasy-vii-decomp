@@ -10,14 +10,6 @@ extern u_long g_MagicTim[];
 extern s16 g_MagicCameraScriptB[];
 extern s16 g_MagicCameraScriptA[];
 
-void MagicToggleTargets(void);
-void MagicDrawClouds(void);
-void MagicDrawMoon(void);
-void MagicDrawHorizon(void);
-void MagicDrawFog(void);
-void MagicCutTargets(void);
-void MagicUpdateRide(void);
-
 // The palettes of the stage, grey and inverted.
 void MagicInvertPalettes(void) {
     s32 i;

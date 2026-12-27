@@ -8,8 +8,6 @@ extern u8 g_MagicBeamTaken[BEAMS];
 // although only MagicAddBeams uses it.
 extern s32 g_MagicBeamAngle;
 
-void MagicDrawBeam(void);
-
 // One beam of light a frame, every time at another place round the bird until all are taken.
 void MagicAddBeams(void) {
     MagicPhoenixEffect* effect = CURRENT_EFFECT;

@@ -25,5 +25,24 @@ typedef struct {
 extern MagicShotEffect g_BattleEffectSlots[];
 
 void MagicDrawShot(void);
+void MagicDrawOrb(void);
+void MagicDrawSpark(void);
+
+// Models, sprites and animation frames
+extern SpriteRenderDesc g_MagicShot;
+extern SpriteAnim g_MagicShotHead;
+extern SpriteAnim g_MagicShotStar;
+extern SpriteAnim g_MagicShotRing;
+extern SpriteAnim g_MagicShotGlow;
+extern SpriteAnim g_MagicShotFlare0;
+extern SpriteAnim g_MagicShotFlare1;
+extern SpriteAnim g_MagicShotFlare2;
+extern SpriteAnim g_MagicShotFlare3;
+extern SpriteAnim g_MagicShotFlare4;
+extern SpriteAnim g_MagicShotFlare5;
+extern SpriteAnim g_MagicShotFlare6;
+extern SpriteAnim g_MagicShotFlare7;
+extern SpriteAnim g_MagicShotFlare8;
+extern SpriteAnim g_MagicShotFlare9;
 
 #endif

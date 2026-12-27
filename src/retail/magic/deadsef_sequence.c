@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "dispatch.h"
 #include "deadsef.h"
 #include "summon_camera.h"
 
@@ -63,7 +64,7 @@ void MagicUpdateSequence(void) {
     }
 }
 
-void MagicStart(void) {
+void MagicStart(s32 unusedTargets, s32 unusedCaster) {
     s32 i;
 
     BattleGetPartPosition(DEAD_ACTOR, FIRST_BONE(DEAD_ACTOR), &g_MagicActorPos);

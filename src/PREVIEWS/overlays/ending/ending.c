@@ -122,56 +122,6 @@ typedef struct {
     u16 clut;
 } EndingFramePart;
 
-s32 EndingOpHalt(void);
-s32 EndingOpLoadFile(void);
-s32 EndingOpLoadFileLzsAsync(void);
-s32 EndingOpWaitCdIdle(void);
-s32 EndingOpLoadTim(void);
-s32 EndingOpLoadTimLzs(void);
-s32 EndingOpPlayMovie(void);
-s32 EndingOpWaitMovieEnd(void);
-s32 EndingOpSetResolution(void);
-s32 EndingOpSetDispMask(void);
-s32 EndingOpWaitFrames(void);
-s32 EndingOpStartFixedSprites(void);
-s32 EndingOpStopSpriteTask(void);
-s32 EndingOpSetLoopingSprite(void);
-s32 EndingOpJumpBack(void);
-s32 EndingOpFadeSprite(void);
-s32 EndingOpSetVSyncMode(void);
-s32 EndingOpStartStaffRoll(void);
-s32 EndingOpAddStaffRollLine(void);
-s32 EndingOpEnd(void);
-s32 EndingOpStartMovingSprites(void);
-s32 EndingOpSetSprite(void);
-s32 EndingOpHideSprite(void);
-s32 EndingOpMoveSprite(void);
-s32 EndingOpPlayMusic(void);
-s32 EndingOpWaitMoviePlaying(void);
-s32 EndingOpAkaoCommand(void);
-s32 EndingOpWaitMovieFrame(void);
-#ifdef RETAIL_ENDING
-s32 EndingOpInitStarfield(void);
-s32 EndingOpDrawStarfield(void);
-#endif
-static void EndingLoadTim(void* addr, s16* tpage, s16* clut);
-static s32 EndingSpriteStepToward(EndingObj* obj, VECTOR* target, VECTOR* out, s32 speed);
-static void EndingInsertNode(EndingNode* newNode, s16 id, u8 prio, void (*fn)(EndingNode*));
-static void EndingTaskFixedSprites(EndingNode* node);
-void SetGameResolution(s32 w, s32 h, s32 dist, u8 r, u8 g, u8 b);
-s32 StartFrame(s32 sync);
-static void EndingInitNodes(void);
-static void EndingInitScriptPc(s16* script);
-static void EndingExecuteScript(void);
-static void EndingRunNodes(void);
-static void EndingSpriteMove(EndingSprite* spr);
-static void EndingSpriteFade(EndingSprite* spr);
-static POLY_FT4* EndingSpriteDraw(OT_TYPE* ot, s32 unused, POLY_FT4* prim, EndingSprite* spr);
-static void EndingTaskStaffRoll(EndingNode* node);
-static void EndingSpriteAnimate(EndingSprite* spr);
-static void EndingRemoveNodeFromList(EndingNode* node);
-static EndingNode* EndingFindNodeById(s16 id);
-
 #include "script.h"
 
 s16 g_EndingIntroCredits[] = {
@@ -198,40 +148,7 @@ s32 g_EndingWaitFrames = 0;
 #ifdef RETAIL_ENDING
 #include "../../../retail/ending/star_data.inc"
 #endif
-s32 (*g_EndingOpcodeHandlers[])(void) = {
-    EndingOpHalt,
-    EndingOpLoadFile,
-    EndingOpLoadFileLzsAsync,
-    EndingOpWaitCdIdle,
-    EndingOpLoadTim,
-    EndingOpLoadTimLzs,
-    EndingOpPlayMovie,
-    EndingOpWaitMovieEnd,
-    EndingOpSetResolution,
-    EndingOpSetDispMask,
-    EndingOpWaitFrames,
-    EndingOpStartFixedSprites,
-    EndingOpStopSpriteTask,
-    EndingOpSetLoopingSprite,
-    EndingOpJumpBack,
-    EndingOpFadeSprite,
-    EndingOpSetVSyncMode,
-    EndingOpStartStaffRoll,
-    EndingOpAddStaffRollLine,
-    EndingOpEnd,
-    EndingOpStartMovingSprites,
-    EndingOpSetSprite,
-    EndingOpHideSprite,
-    EndingOpMoveSprite,
-    EndingOpPlayMusic,
-    EndingOpWaitMoviePlaying,
-    EndingOpAkaoCommand,
-    EndingOpWaitMovieFrame,
-#ifdef RETAIL_ENDING
-    EndingOpInitStarfield,
-    EndingOpDrawStarfield,
-#endif
-};
+extern s32 (*g_EndingOpcodeHandlers[])(void);
 OT_TYPE g_EndingFadeOutOT[2];
 TILE g_EndingFadeOutTile[2];
 DR_MODE g_EndingFadeOutDrMode[2];
@@ -258,6 +175,13 @@ OT_TYPE g_EndingOT[2];
 s32 g_EndingDbIndex;
 s32 g_EndingVSyncMode;
 s32 g_EndingInProgress;
+
+void SetGameResolution(s32 w, s32 h, s32 dist, u8 r, u8 g, u8 b);
+s32 StartFrame(s32 sync);
+static void EndingInitNodes(void);
+static void EndingInitScriptPc(s16* script);
+static void EndingExecuteScript(void);
+static void EndingRunNodes(void);
 
 void ENDING_Loop(s32 isEndCredits) {
     u8 unused[0x100];
@@ -364,6 +288,10 @@ fade_out:
     ResetGraph(1);
 }
 
+static void EndingSpriteFade(EndingSprite* spr);
+static POLY_FT4* EndingSpriteDraw(OT_TYPE* ot, s32 unused, POLY_FT4* prim, EndingSprite* spr);
+static void EndingSpriteAnimate(EndingSprite* spr);
+
 static void EndingTaskFixedSprites(EndingNode* node) {
     u8 unused[0x100];
     s32 i;
@@ -382,6 +310,8 @@ static void EndingTaskFixedSprites(EndingNode* node) {
         }
     }
 }
+
+static void EndingInsertNode(EndingNode* newNode, s16 id, u8 prio, void (*fn)(EndingNode*));
 
 s32 EndingOpStartFixedSprites(void) {
     s32 i;
@@ -535,6 +465,8 @@ s32 EndingOpAddStaffRollLine(void) {
     return 0;
 }
 
+static void EndingSpriteMove(EndingSprite* spr);
+
 static void EndingTaskMovingSprites(EndingNode* node) {
     s32 i;
 
@@ -648,6 +580,8 @@ s32 EndingOpLoadFileLzsAsync(void) {
 
 s32 EndingOpWaitCdIdle(void) { return SysCdromGetOp() == CDOP_IDLE; }
 
+static void EndingLoadTim(void* addr, s16* tpage, s16* clut);
+
 s32 EndingOpLoadTim(void) {
     s16 tpage;
     s16 clut;
@@ -706,6 +640,9 @@ s32 EndingOpWaitFrames(void) {
     }
     return --g_EndingWaitFrames == 0;
 }
+
+static void EndingRemoveNodeFromList(EndingNode* node);
+static EndingNode* EndingFindNodeById(s16 id);
 
 s32 EndingOpStopSpriteTask(void) {
     EndingRemoveNodeFromList(EndingFindNodeById(SPRITE_TASK_ID));
@@ -978,6 +915,8 @@ static EndingNode* EndingFindNodeById(s16 id) {
     return NULL;
 }
 
+static s32 EndingSpriteStepToward(EndingObj* obj, VECTOR* target, VECTOR* out, s32 speed);
+
 static void EndingSpriteMove(EndingSprite* spr) {
     VECTOR d;
 
@@ -1137,3 +1076,39 @@ static s32 EndingSpriteStepToward(EndingObj* obj, VECTOR* target, VECTOR* out, s
     out->vz = (out->vz * speed) / 4096;
     return 0;
 }
+
+// Script opcodes in bytecode order. Retail adds the two starfield commands.
+s32 (*g_EndingOpcodeHandlers[])(void) = {
+    EndingOpHalt,
+    EndingOpLoadFile,
+    EndingOpLoadFileLzsAsync,
+    EndingOpWaitCdIdle,
+    EndingOpLoadTim,
+    EndingOpLoadTimLzs,
+    EndingOpPlayMovie,
+    EndingOpWaitMovieEnd,
+    EndingOpSetResolution,
+    EndingOpSetDispMask,
+    EndingOpWaitFrames,
+    EndingOpStartFixedSprites,
+    EndingOpStopSpriteTask,
+    EndingOpSetLoopingSprite,
+    EndingOpJumpBack,
+    EndingOpFadeSprite,
+    EndingOpSetVSyncMode,
+    EndingOpStartStaffRoll,
+    EndingOpAddStaffRollLine,
+    EndingOpEnd,
+    EndingOpStartMovingSprites,
+    EndingOpSetSprite,
+    EndingOpHideSprite,
+    EndingOpMoveSprite,
+    EndingOpPlayMusic,
+    EndingOpWaitMoviePlaying,
+    EndingOpAkaoCommand,
+    EndingOpWaitMovieFrame,
+#ifdef RETAIL_ENDING
+    EndingOpInitStarfield,
+    EndingOpDrawStarfield,
+#endif
+};

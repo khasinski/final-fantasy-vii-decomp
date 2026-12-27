@@ -6,10 +6,7 @@
 #include <kernel.h>
 #include <libapi.h>
 #include <romio.h>
-
-void AddSIO(void);
-void DelSIO(void);
-s32 printf(char* fmt, ...);
+#include <libc.h>
 
 s32 g_DebugConsoleReady = 0;
 u8* g_HexDigits = "0123456789abcdef";

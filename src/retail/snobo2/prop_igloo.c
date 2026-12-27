@@ -2,10 +2,6 @@
 #include "sections.h"
 #include "../snobo/tmd.h"
 
-void SnowSpawnAmbusher(SnowProp* prop);
-void SnowSpawnThrownRacer(SnowProp* prop);
-void SnowSpawnHiddenRacer(SnowProp* prop, s32 right);
-
 SnowPropInit g_SnowIglooInit = SNOW_PROP(SNOW_MODEL_IGLOO, 0, 0, SNOW_DRAW_G3, 0x100, 0x80, 0x60,
                                          SNOW_HITS(0, 0, SNOW_EFFECT_STOP, SNOW_STATE_CRASH), SnowPropIgloo);
 

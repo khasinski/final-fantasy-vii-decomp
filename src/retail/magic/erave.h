@@ -50,4 +50,20 @@ extern MagicEraveEffect g_BattleEffectSlots[];
 
 void MagicUpdateHit(void);
 
+// Scene state and timing
+extern s32 g_MagicTargets; // set, but not read
+extern s32 g_MagicSource;
+extern s32 g_MagicMoveFrames[HIT_COUNT];
+extern s32 g_MagicHitFrames[HIT_COUNT];
+extern s32 g_MagicFootDustFrames[];
+extern s32 g_MagicSoundFrames[];
+extern s32 g_MagicSounds[];
+
+// Positions and transforms
+extern SVECTOR g_MagicSourcePos;
+extern SVECTOR g_MagicNextPos; // pad: the yaw there
+extern SVECTOR g_MagicStep;
+extern SVECTOR g_MagicSavedPos;
+extern SVECTOR g_MagicSavedRotation;
+
 #endif

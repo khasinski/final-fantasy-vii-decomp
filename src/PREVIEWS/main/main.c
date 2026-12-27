@@ -19,8 +19,6 @@
 #define INSTR_DAT_ADDR ((void*)0x801BC800)
 #define NEXT_MODULE_PACKED_ADDR ((void*)0x801C0000)
 
-extern s32 g_WorldMapExitAction; // WorldMapExitAction
-
 #ifdef RETAIL_GAME
 #include "../../retail/main/module_files.inc"
 #else
@@ -85,8 +83,6 @@ static void LoadInstr2(void) {
 }
 
 #ifdef RETAIL_GAME
-extern s32 g_WorldFieldId;
-
 // Runs the world map. After a battle its packed module is in memory already, see SysLoadNextModule.
 void HandleWorld(void) {
     if (g_PrevGameState == GAMESTATE_BATTLE) {

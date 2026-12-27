@@ -5,6 +5,7 @@
 
 #include "battle/battle_private.h"
 #include "main/main_private.h"
+#include "main/overlay.h"
 #include "menu/levelup.h"
 
 // statuses that the party still shows after the end of the battle, until the results screen
@@ -16,23 +17,11 @@
 // in BATTLE
 void BattleGiveApToEquippedMateria(s32 partyId, s32 ap); // s16 and u16 there, but no conversion is made here
 
-// in the main program
-s32 SysCountActiveBits(u32 mask);
-void SysLoadNextModule(void);
-void SysResetObtainedMateria(void);
-void SysMenuInitBattleResult(void);
-void SysResultsExpInit(s32 absentMask);
-u8 SysGetRandomByteFromTable(void);
-
 static void CommitBattleResults(s32 sharedHp, s32 sharedMp);
 static void LearnEnemySkills(SavePartyMember* c, u32 skills);
 static void GiveReserveExp(s32 mask);
 static void ResetBattleResults(void);
 static void GivePartyMemberExp(SavePartyMember* c, s32 exp, s32 slot);
-static void LoadLevelUpRow(LevelUpRow* p, SavePartyMember* c);
-static void StoreLevelUpRow(LevelUpRow* p, SavePartyMember* c);
-static void InitLevelUpRow(LevelUpRow* p);
-static void GiveExp(LevelUpRow* p);
 s32 LearnLimitBreaks(SavePartyMember* c, s32 kills, s32 limits);
 
 // Ends the battle: plays its last pose and music, writes the inventory and the state of the party back to the save

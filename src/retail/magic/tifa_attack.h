@@ -73,4 +73,14 @@ static inline void MagicShortenTrail(MagicTrail* middle, MagicTrail* left, Magic
     }
 }
 
+void MagicRenderGround(RECT* source, RECT* area);
+void MagicDrawChargeLine(void);
+void MagicDrawDebrisRock(void);
+void MagicDrawFinalHeavenTrail(void);
+void MagicDrawGlint(void);
+void MagicDrawHeavenPillar(void);
+void MagicDrawHeavenRing(void);
+void MagicTifaChargeOrb(void);
+void MagicTifaHeavenTarget(void);
+
 #endif

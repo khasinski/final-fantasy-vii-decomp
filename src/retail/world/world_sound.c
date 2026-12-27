@@ -1,15 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The music and the sounds of the world map.
-#include "world_private.h"
+#include "world_sound.h"
 #include <akao.h>
-
-#define MUSIC_WORDS 0x2000
-
-extern u32 g_WorldMusic[MUSIC_WORDS];
-extern s32 g_WorldMusicTracks[NUM_WORLD_TRACKS];
-extern s32 g_WorldMusicForced; // without it PlayMusicTrack only stores the track
-extern s32 g_WorldMusicTrack;
-extern s32 g_WorldAmbientSound;
 
 void WorldInitMusicData(WorldDataHeader* file) {
     u32* music;

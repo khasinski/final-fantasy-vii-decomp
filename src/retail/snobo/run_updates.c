@@ -10,15 +10,6 @@
 
 // What moves with every frame of a run: the camera, the clock and the music.
 
-// Left over: nothing sets the targets, and only SnowUpdateCameraAngles reads the angles.
-extern s16 g_SnowCameraTargetPitch;
-extern s16 g_SnowCameraPitch;
-extern s16 g_SnowCameraTargetYaw;
-extern s16 g_SnowCameraYaw;
-extern MATRIX g_SnowTrackMatrix; // never read
-
-s32 SnowCalcCourseHeading(SVECTOR* position, SnowTile* tile);
-
 // Moves the pitch an eighth and the yaw a quarter of the way to the target.
 void SnowUpdateCameraAngles(void) {
     s32 delta;
@@ -59,10 +50,6 @@ void SnowUpdateCameraAngles(void) {
 #else
 #define SNOW_FRAME_DIGITS 0x167
 #endif
-
-SnowTime SnowTickTimer(SnowTime time, u16 step);
-void SnowDrawTimes(SnowTime time, s16 x, s16 y);
-void SnowDrawSpeed(u16 speed, s16 x, s16 y);
 
 // Moves the clock and the speedometer and draws both.
 void SnowUpdateHud(void) {
@@ -106,15 +93,6 @@ void SnowUpdateMusicTempo(void) {
 #else
 #define SNOW_SPEED_X 0x5C
 #endif
-
-#ifdef SNOW_PAL
-SnowTime SnowTickTimer(SnowTime time, u16 step); // the step is the length of a frame
-#else
-SnowTime SnowTickTimer(SnowTime time);
-#endif
-void SnowDrawTimer(SnowTime time, s32 x, s32 y);
-void SnowDrawSpeed(u16 speed, s32 x, s32 y);
-void SnowDrawPauseSign(void);
 
 void SnowUpdateHud(void) {
 #ifdef SNOW_PAL

@@ -4,8 +4,6 @@
 
 extern SVECTOR g_MagicDirection;
 
-s32 MagicDrawSight(void);
-
 // The beams reach for the target, a pulse and coloured flares cover it, and a rock closes around it and breaks.
 void MagicUpdatePath(void) {
     MagicStoneEffect* effect = CURRENT_EFFECT;

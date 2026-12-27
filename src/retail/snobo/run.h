@@ -2,23 +2,27 @@
 #define RETAIL_SNOW_RUN_H
 
 #include "camera.h"
+#include "draw.h"
 #include <libgpu.h>
 
 // What the states of both games call to move and draw a run. The work areas are in the scratchpad.
 
-// Draws the course as smooth snow or as a checkerboard. The first game has only the snow. The first release of the
-// second one shows every trial on the checkerboard and passes a whole word, although the function takes a byte. In the
-// later ones the player chooses between them for the trials, and the function looks for itself.
+// Icicle Inn always uses snow. The first Gold Saucer game passes the trial flag to draw every time trial on
+// a checkerboard. Later versions read the player's choice inside SnowDrawCourse.
 #ifndef SNOW_SECOND_COURSE
-void SnowDrawCourse(u8 checkered, s32 behind, s16 count);
 #define SNOW_DRAW_COURSE(behind, count) SnowDrawCourse(0, behind, count)
 #elif defined(RETAIL_JP)
-void SnowDrawCourse(s32 checkered, s32 behind, s32 count);
 #define SNOW_DRAW_COURSE(behind, count) SnowDrawCourse(g_SnowTimeTrial, behind, count)
 #else
-void SnowDrawCourse(s32 behind, s32 count);
 #define SNOW_DRAW_COURSE SnowDrawCourse
 #endif
+
+#ifndef SNOW_SECOND_COURSE
+void SnowSaveCourseLocation(void);
+void SnowScoreBeforeFork(void);
+void SnowStepRun(s32 move, s32 draw);
+#endif
+
 void SnowCalcSurfaceNormal(s32 segment, s32 poly, SVECTOR* normal, SnowWork* work);
 void SnowDrawFadeToWhite(u32 level, u_long* ot);
 void SnowDrawRider(SVECTOR* position, SnowWork* work, s32 update, s32 shadow);

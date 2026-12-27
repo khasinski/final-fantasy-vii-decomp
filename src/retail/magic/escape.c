@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "dispatch.h"
 #include "escape.h"
 
 // The party flees: the picture on the screen swells in rings, then breaks into tiles that tumble towards the camera,
@@ -252,7 +253,7 @@ void MagicHideModels(void) {
     effect->startFrame = EFFECT_DONE;
 }
 
-void MagicStart(void) {
+void MagicStart(s32 unusedTargets, s32 unusedCaster) {
     MagicInitEscape();
     MagicCopyScreen();
     BattleEffectRegister(MagicUpdateEscape);

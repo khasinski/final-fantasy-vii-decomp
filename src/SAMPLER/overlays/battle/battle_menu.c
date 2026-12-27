@@ -1,49 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 // The battle menu: windows, lists, target cursor and banner. See battle_menu.h.
 #include "battle/battle_menu.h"
+#include "battle_menu_widgets.h"
 
 #define OT_OVERLAY 35 // in front of every widget
-
-s32 BattleTurnOrderGetFirst(void);
-void BattleMenuManipulateInit(void);
-void BattleMenuManipulateUpdate(void);
-void BattleMenuManipulateClose(void);
-void BattleMenuNullInit(void);
-void BattleMenuNullClose(void);
-void BattleMenuNullUpdate(void);
-void BattleMenuTargetStatusInit(void);
-void BattleMenuTargetStatusUpdate(void);
-void BattleMenuTargetStatusClose(void);
-void BattleMenuStatusInit(void);
-void BattleMenuStatusUpdate(void);
-void BattleMenuStatusClose(void);
-void BattleMenuTargetCountInit(void);
-void BattleMenuTargetCountUpdate(void);
-void BattleMenuTargetCountClose(void);
-void BattleMenuCommandInit(void);
-void BattleMenuCommandUpdate(void);
-void BattleMenuCommandClose(void);
-void BattleMenuItemInit(void);
-void BattleMenuItemUpdate(void);
-void BattleMenuItemClose(void);
-void BattleMenuMagicInit(void);
-void BattleMenuMagicUpdate(void);
-void BattleMenuMagicClose(void);
-void BattleMenuChangeInit(void);
-void BattleMenuChangeUpdate(void);
-void BattleMenuChangeClose(void);
-void BattleMenuDefendInit(void);
-void BattleMenuDefendUpdate(void);
-void BattleMenuDefendClose(void);
-void BattleMenuSummonInit(void);
-void BattleMenuSummonUpdate(void);
-void BattleMenuSummonClose(void);
-void BattleMenuEnemySkillInit(void);
-void BattleMenuEnemySkillUpdate(void);
-void BattleMenuEnemySkillClose(void);
-void BattleMenuLimitInit(void);
-void BattleMenuLimitUpdate(void);
-void BattleMenuLimitClose(void);
 
 ActiveCharacterData g_ActiveCharacters[NUM_PARTY];
 volatile s32 g_DbIndex;
@@ -2274,6 +2234,7 @@ static void BattleMenuInitTarget(void) {
     g_BattleTargetCursorUnit = g_BattleTargetUnit;
 }
 
+// Widget callbacks. The three dispatch tables use the same widget ID for init, update and close.
 void BattleMenuManipulateInit(void) {
     MenuTable* table = &g_BattleMenuTables[0][BATTLE_TABLE_MANIPULATE];
 
@@ -2521,6 +2482,7 @@ void BattleMenuTargetCountUpdate(void) {
 
 void BattleMenuTargetCountClose(void) {}
 
+// Command selection. Each list refines the command into the action sent to the battle queue.
 void BattleMenuCommandInit(void) {
     MenuTable* table;
     s16 columns;

@@ -11,10 +11,6 @@
 
 extern SVECTOR g_MagicGroundBurstVertices[GROUND_BURST_VERTICES]; // of the model that is drawn
 extern SVECTOR* g_MagicGroundBurstShapes[GROUND_BURST_SHAPES];    // what it turns into, one after another
-extern SVECTOR* g_MagicGroundBurstSteps;                          // how far each vertex moves in a frame
-extern ModelRenderDesc g_MagicGroundBurst;
-extern ModelRenderDesc g_MagicGroundBurstShadow;
-extern MATRIX g_MagicGroundBurstMat;
 
 // Scratchpad work areas
 
@@ -38,13 +34,8 @@ typedef struct {
 #define INNER_SCALE 0x1A00
 #define OUTER_SCALE 0x1C00
 
-extern ModelRenderDesc g_MagicShell;
-extern SVECTOR g_MagicShellAngles;
-
 #define CHARGE_VERTICES 137
 
-extern ModelRenderDesc g_MagicCharge;
-extern MATRIX g_MagicChargeMat;
 extern SVECTOR g_MagicChargeVertices[CHARGE_VERTICES]; // of the model
 
 #define STRIP_HEIGHT 8
@@ -58,11 +49,7 @@ extern SVECTOR g_MagicChargeVertices[CHARGE_VERTICES]; // of the model
 #define STRIP_COUNT (LEFT_STRIPS + RIGHT_TOP_STRIPS + RIGHT_BOTTOM_STRIPS)
 #define FADE_LENGTH 5
 
-extern POLY_FT4* g_MagicStripBuffer; // two pages of STRIP_COUNT
-extern RECT g_MagicHeatTextureRect;
 extern MagicMovePrim g_MagicScreenMoves[2][3];
-extern POLY_FT4* g_MagicStrip;
-extern POLY_FT4 g_MagicHeatVeil[2]; // adds black: only sets the transparency bit in the picture, for the copy
 
 #define MOVE_BY(px, py, pz, x, y, z)                                                                                   \
     px += x;                                                                                                           \
@@ -75,14 +62,6 @@ extern POLY_FT4 g_MagicHeatVeil[2]; // adds black: only sets the transparency bi
 // The two parts of the dive.
 #define DRAW_BACK_LENGTH 15
 #define STRIKE_LENGTH 3
-
-extern SVECTOR g_MagicIfritPos;
-extern RotTransWork* g_MagicFlightWork;
-extern ModelRenderDesc g_MagicFireball;
-extern SVECTOR g_MagicFireballAngles;
-extern VECTOR g_MagicFireballScale;
-extern MATRIX g_MagicFireballMat;
-extern MATRIX* g_MagicFireballView;
 
 #define MOUTH_BONE 5
 #define BREATH_COUNT 2 // puffs in a frame, one to each side
@@ -107,15 +86,7 @@ extern MATRIX* g_MagicFireballView;
 #define RING_LENGTH 10 // twice: fading in, then out
 #define SPARK_LENGTH 15
 
-extern s16 g_MagicCameraScript1[];
-extern s16 g_MagicCameraScript2[];
-extern SVECTOR g_MagicPlaceAngle;
-extern s32 g_MagicTargets;
-extern SpriteRenderDesc g_MagicBreath;
-extern SVECTOR* g_MagicBreathWork;
 extern SVECTOR g_MagicBreathVelocities[BREATH_COUNT];
-extern SVECTOR g_MagicMouthOffset;
-extern PlaceWork* g_MagicMouthWork;
 
 // A spark between red and yellow that slows down.
 void MagicDrawSpark(void) {

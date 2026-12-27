@@ -16,26 +16,6 @@
 #define STARBURST_FRAMES (TUNNEL_FRAME - CHARGED_FRAME)
 #define BEAM_FRAMES (TUNNEL_FRAME - BEAM_FRAME)
 
-extern SpriteRenderDesc g_MagicBolt;
-extern s32 g_MagicBoltFrameCount; // of its animation
-extern ModelRenderDesc g_MagicCharge;
-extern SVECTOR g_MagicSparkVelocity;
-extern SpriteRenderDesc g_MagicSmoke;
-extern s32 g_MagicSmokeFrameCount; // of its animation
-extern SpriteRenderDesc g_MagicDust;
-extern s32 g_MagicDustFrameCount;
-extern VECTOR g_MagicStarburstScale;
-extern ModelRenderDesc g_MagicStarburst;
-extern VECTOR g_MagicBeamScale;
-extern SVECTOR g_MagicBeamRotation;
-extern ModelRenderDesc g_MagicBeam;
-extern SVECTOR g_MagicTunnelRotation;
-extern ModelRenderDesc g_MagicTunnel;
-extern s16 g_MagicShake;
-extern SVECTOR g_MagicCenter; // of the targets: set, but nothing reads it
-extern SVECTOR g_MagicCameraRotation;
-extern MATRIX g_MagicCameraMatrix;
-
 void MagicDrawBolt(void) {
     MATRIX turn;
     MATRIX matrix;

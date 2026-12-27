@@ -4,16 +4,6 @@
 extern SVECTOR g_MagicDashStep;
 extern RECT g_MagicGroundArea;
 
-void MagicRenderGround(RECT* source, RECT* area);
-void MagicDrawChargeLine(void);
-void MagicDrawDebrisRock(void);
-void MagicDrawFinalHeavenTrail(void);
-void MagicDrawGlint(void);
-void MagicDrawHeavenPillar(void);
-void MagicDrawHeavenRing(void);
-void MagicTifaChargeOrb(void);
-void MagicTifaHeavenTarget(void);
-
 // Final Heaven: the fist gathers light, Tifa darts to the target and the ground bursts under it.
 void MagicTifaFinalHeaven(void) {
     VECTOR dir;

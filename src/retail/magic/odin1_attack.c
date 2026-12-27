@@ -10,23 +10,6 @@ extern s32 g_MagicBeamAngle;
 extern SVECTOR g_MagicRingPos[4];
 extern s16 g_MagicRingScales[4];
 
-void MagicDrawPortal(void);
-void MagicUpdateRain(void);
-void MagicDrawLightning(void);
-void MagicUpdateSwirl(void);
-void MagicUpdateRider(void);
-void MagicDrawSpear(void);
-void MagicUpdateMist(void);
-void MagicSpawnDust(void);
-void MagicUpdateMorph(void);
-void MagicDrawBeam(void);
-void MagicUpdateFade(void);
-void MagicDrawRay(void);
-void MagicDrawRing(void);
-void MagicDrawShockwave(void);
-void MagicDrawGlare(void);
-void MagicDrawSplash(void);
-
 extern s16 g_MagicCameraScriptB[];
 extern s16 g_MagicCameraScriptA[];
 

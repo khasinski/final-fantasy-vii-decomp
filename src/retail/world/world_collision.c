@@ -1,5 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "world_actor.h"
 #include "world_chunk.h"
+#include "world_stream.h"
+#include "world_terrain.h"
+#include "world_track.h"
+#include "world_zolom.h"
 
 #define WRAP_DISTANCE(distance, size)                                                                                  \
     if ((distance) > (size) / 2) {                                                                                     \
@@ -7,12 +12,6 @@
     } else if ((distance) < -(size) / 2) {                                                                             \
         (distance) += (size);                                                                                          \
     }
-
-s32 WorldGetModelYOffset(s32 walkmesh, s32 model);
-void UpdateZolomGroundHeight(WorldChunk* chunk);
-void WorldTrackEnterChunk(WorldChunk* chunk);
-
-extern u8 g_WorldModelShapes[NUM_COLLIDING_MODELS][8]; // a bit for each part of the ground a model stands on
 
 // 0: apart, 1: they touch, 2: they touch, but the first one's last step brought it no nearer
 s32 WorldActorsCollide(WorldActor* actor, WorldActor* other) {

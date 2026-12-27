@@ -3,8 +3,6 @@
 
 extern MagicIceEffect g_BattleEffectSlots[];
 
-void MagicUpdateAttack(void);
-
 void MagicBeginAnimation(void) {
     MagicIceEffect* effect;
 

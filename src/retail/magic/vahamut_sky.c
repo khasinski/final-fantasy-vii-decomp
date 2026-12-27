@@ -6,20 +6,9 @@
 #define SKY_HEIGHT -20000
 #define SHAPE_FRAMES 40 // the shape stops after 30 of them
 
-extern SpriteRenderDesc* g_MagicCloud;
-extern SpriteAnim g_MagicCloudFrames;
-extern SpriteAnim g_MagicFirstCloudFrames;
 extern SVECTOR g_MagicShape[SHAPE_POINTS]; // the vertices in the model of the sky
 extern SVECTOR g_MagicShapeTarget[SHAPE_POINTS];
 extern SVECTOR g_MagicShapeStep[SHAPE_POINTS];
-extern ModelRenderDesc g_MagicSky;
-extern SVECTOR g_MagicSkyAngle;
-extern ModelRenderDesc g_MagicGlow;
-extern ModelRenderDesc g_MagicRing;
-extern ModelRenderDesc g_MagicBurstSphere;
-extern ModelWork* g_MagicBurstSphereWork; // the rotation is not used
-extern SpriteAnim* g_MagicBlastFrames[];
-extern SpriteRenderDesc g_MagicBlast;
 
 // A bright cloud in the sky lights up and fades.
 void MagicDrawCloud(void) {

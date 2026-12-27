@@ -442,6 +442,7 @@ void SysFadeInitPoly(void);
 void SysFadeUpdate(void);
 
 // field_entity.c
+s32 FieldEntityGetDirVectorY(u8 angle);
 void FieldEntityInitPos(void);
 void FieldEntityMovementUpdate(u32 activeKeys, s32 id);
 

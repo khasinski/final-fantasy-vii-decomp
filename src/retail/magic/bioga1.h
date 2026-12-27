@@ -10,5 +10,6 @@
 
 void MagicDrawBlob(void);
 void MagicDrawSphere(void);
+void MagicSpawnPoison(s32 target, s32 caster);
 
 #endif

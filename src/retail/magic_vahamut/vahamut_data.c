@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect vahamut, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/vahamut.h"
 #include "../magic/camera_script.h"
 #include "../magic/work_types.h"
 

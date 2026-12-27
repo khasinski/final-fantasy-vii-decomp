@@ -16,8 +16,6 @@ extern s32 g_MagicDolphinModel[];
 extern s32 g_MagicFlashFrames[FLASH_COUNT];
 extern s32 g_MagicFlashHeights[FLASH_COUNT];
 
-void* MagicDrawG3Model(TifaDrawCtx* ctx, s32 depthCue);
-
 // A drop of water that shoots up, slows down and fades out.
 void MagicDrawRiseDrop(void) {
     TifaBlowDrop* effect = &CURRENT_EFFECT->drop;

@@ -23,60 +23,6 @@
 #define FIRST_ENEMY_FILE 20
 #define MODEL_ID_SOUL_FIRE (FIRST_ENEMY_FILE + 138)
 
-// Defined further down
-static void BattleResetDisplay(void);
-static void BattleStartMenu(void);
-static void BattleLoadStage(void);
-static void BattleLoadFirstEnemy(void);
-static void BattleLoadSecondEnemy(void);
-static void BattleLoadThirdPlayer(void);
-static void BattleLoadPlayerFinish(void);
-static void BattleLoadSeffects(void);
-static void BattleEnemyInitBonesAndAnims(void);
-static void BattlePlayersInitBonesAndAnims(void);
-static void BattleResetState(void);
-static void BattleSetupEnemyModelFiles(void);
-static void BattleInitStageTransforms(void);
-static void BattleInitPlayerModels(void);
-static void BattleParseEnemyModels(void);
-static void BattleEnemyModelsUpdateBonesPosClut(void);
-static s32 BattleLoadEnemyModel(s32 slot);
-static void BattleLoadEnemyTexture(s32 slot);
-static void BattleModelFadeOutTick(void);
-static void BattleModelFadeInTick(void);
-static void BattleInitModelsAnimAndColor(s32 first, s32 end);
-static void BattleQueue1InitPlayAnim(void);
-static void BattleClearActionTargets(void);
-static void BattleQueue1AddNewTarg(void);
-static void BattleQueue1UpdateTargMasks(void);
-static void BattleUpdateRender(void);
-static void BattleAddSemiTransMode(s32 abr);
-static void BattleUpdateScene(void);
-static void BattleCheckEnd(void);
-static void BattleInitImpactSlot(s32 target, s32 slot);
-static void BattleProcessEffectEvents(void);
-static void BattleUpdatePartyAnims(void);
-static void BattleUpdateEnemyAnims(void);
-static void BattleUpdateScreenPositions(void);
-static void BattleCommitScreenPositions(void);
-static void BattleDrawStage(void);
-static void BattleDrawScrollingStagePart(u8 bone, s32 step, s16 initial, s16 reset);
-static void BattleUpdateStageJolt(void);
-static void BattleUpdateStageBob(s32 index);
-static void BattleDrawStagePart(s32 index, OT_TYPE* ot, s32 otLen, s32 flags);
-static void BattleDrawParty(void);
-static void BattleDrawEnemies(void);
-static void BattleUpdateModelMatrixesWithSelfAndParent(s32 actor);
-static void BattleUpdateMatrixWithScaleAndSetToGte(MATRIX* m, VECTOR* v);
-static void BattleDrawWeapon(s16 actor);
-static void BattleUpdateUltimaWeaponColor(u8 actor);
-static void BattleModelSetTexturePages(s16 actor, s16 page);
-static void BattleLoadStageTexture(void);
-static void BattleUpdateCameraMatrix(BattleWorldView* view, MATRIX* camera, SVECTOR* cameraPos, SVECTOR* cameraTarget);
-static void BattleLoadVictoryMusic(void);
-static void BattleLoadGameOverMusic(void);
-static void BattlePlayLoadedMusic(void);
-
 SVECTOR g_BattleOrigin = {0, 0, 0, 0};
 VECTOR g_BattleCameraUp = {0, -FP12_ONE, 0, 0};
 VECTOR g_BattleWorldScale = {FP12_ONE, FP12_ONE, FP12_ONE, 0};
@@ -345,6 +291,21 @@ u8 g_BattlePlayerWeaponData[NUM_PARTY][0x100C];
 u8 g_BattleLoadStep;
 BattleWorldView g_BattleWorldView;
 
+// Scene startup. Load the stage and actors while the opening camera and screen effect run.
+static void BattleResetDisplay(void);
+static void BattleStartMenu(void);
+static void BattleLoadStage(void);
+static void BattleLoadFirstEnemy(void);
+static void BattleLoadSeffects(void);
+
+// Prepare the stage before the first rendered frame.
+static void BattleEnemyInitBonesAndAnims(void);
+static void BattlePlayersInitBonesAndAnims(void);
+static void BattleResetState(void);
+static void BattleInitStageTransforms(void);
+static void BattleParseEnemyModels(void);
+static void BattleUpdateRender(void);
+
 void BattleNormalStartSeq(void) {
     s32 i;
 
@@ -415,6 +376,8 @@ void BattleNormalStartSeq(void) {
         }
     }
 }
+
+static void BattleSetupEnemyModelFiles(void);
 
 // Start of a battle that directly follows another: the last enemies finish
 // dying, then the next ones are loaded in their place.
@@ -518,6 +481,8 @@ static void BattleStartMenu(void) {
     g_VSyncRenderMode = VSYNC_RENDER_BATTLE;
 }
 
+static void BattleLoadStageTexture(void);
+
 static void BattleLoadStage(void) {
     BattleSetupEnemyModelFiles();
     SysCdromLoadLzs(g_BattleCameraFiles[g_BattleSetupType * 2 + FILE_SECTOR],
@@ -529,6 +494,10 @@ static void BattleLoadStage(void) {
     SysMemCopy(&g_BattleStage, BATTLE_UNPACK_BUFFER, sizeof(g_BattleStage));
     DrawSync(0);
 }
+
+static void BattleLoadSecondEnemy(void);
+static s32 BattleLoadEnemyModel(s32 slot);
+static void BattleLoadEnemyTexture(s32 slot);
 
 // The enemy model files are read one after another into a work buffer. Each
 // read's callback loads the texture, copies the model and starts the next read.
@@ -575,6 +544,9 @@ static void BattleLoadSecondEnemy(void) {
         BattleCdromReadChain();
     }
 }
+
+static void BattleLoadThirdPlayer(void);
+static void BattleLoadPlayerFinish(void);
 
 static void BattleLoadSecondPlayer(void) {
     g_BattleModelFiles[g_BattlePlayerModelFiles[0].actor] =
@@ -628,6 +600,10 @@ static void BattleLoadSeffects(void) {
     SysCdromStartLoadLzs(DISC_FILE_SECTORS(ENEMY6_SEFFECT), BATTLE_UNPACK_BUFFER, BattleLoadFirstPlayer);
     BattleCdromReadChain();
 }
+
+static void BattleInitPlayerModels(void);
+static void BattleEnemyModelsUpdateBonesPosClut(void);
+static void BattleInitModelsAnimAndColor(s32 first, s32 end);
 
 static void BattleEnemyInitBonesAndAnims(void) {
     BattleEnemyModelsUpdateBonesPosClut();
@@ -868,6 +844,8 @@ static void BattlePlayerSetDefaultRot(void) {
         g_BattleModels[i].rootRot.vx = g_BattleModels[i].rootRot.vz = 0;
     }
 }
+
+static void BattleModelSetTexturePages(s16 actor, s16 page);
 
 static void BattleInitPlayerModels(void) {
     s32 i;
@@ -1277,6 +1255,9 @@ void BattleModelSetSemiTransparent(s16 actor) {
     }
 }
 
+static void BattleModelFadeOutTick(void);
+static void BattleModelFadeInTick(void);
+
 void BattleModelStartFades(s16 actor) {
     if (g_BattleModels[actor].animControlFlags & ANIM_CTRL_FADE_OUT) {
         g_BattleModels[actor].animControlFlags &= ~ANIM_CTRL_FADE_OUT;
@@ -1383,6 +1364,12 @@ static void BattleInitModelsAnimAndColor(s32 first, s32 end) {
         g_BattleActorStates[i].animSpeed = ANIM_SPEED_NORMAL;
     }
 }
+
+// Action playback. The queue orders the animations, their targets and the messages shown between them.
+static void BattleQueue1InitPlayAnim(void);
+static void BattleClearActionTargets(void);
+static void BattleQueue1AddNewTarg(void);
+static void BattleQueue1UpdateTargMasks(void);
 
 void BattleQueue1Execute(void) {
     s32 actor;
@@ -1596,6 +1583,10 @@ static void BattleWaitPauseEnd(void) {
 
 void BattleCdromReadChain(void) { g_BattleCdromBusy = SystemCdromReadChain(); }
 
+static void BattleAddSemiTransMode(s32 abr);
+static void BattleUpdateScene(void);
+static void BattleCommitScreenPositions(void);
+
 // One frame of the battle: draws the scene, runs a step of the battle logic and
 // shows the result. The actors are ready for the next action of the queue once
 // none of them is moving and no effect is left.
@@ -1676,6 +1667,9 @@ static void BattleAddSemiTransMode(s32 abr) {
     AddPrim(g_CurrentDb->otShadow, drMode);
 }
 
+static void BattleDrawParty(void);
+static void BattleDrawEnemies(void);
+
 static void BattleDrawUnits() {
     s32 i;
 
@@ -1689,6 +1683,14 @@ static void BattleDrawUnits() {
     BattleDrawParty();
     BattleDrawEnemies();
 }
+
+static void BattleCheckEnd(void);
+static void BattleProcessEffectEvents(void);
+static void BattleUpdatePartyAnims(void);
+static void BattleUpdateEnemyAnims(void);
+static void BattleUpdateScreenPositions(void);
+static void BattleDrawStage(void);
+static void BattleUpdateCameraMatrix(BattleWorldView* view, MATRIX* camera, SVECTOR* cameraPos, SVECTOR* cameraTarget);
 
 static void BattleUpdateScene(void) {
     BattleDrawStage();
@@ -1731,6 +1733,9 @@ static void BattleUpdateScene(void) {
     BattleUpdateCameraMatrix(&g_BattleWorldView, &g_BattleCameraMatrix, &g_BattleCameraPos, &g_BattleCameraTarget);
     BattleUpdateModelCluts();
 }
+
+static void BattleLoadVictoryMusic(void);
+static void BattleLoadGameOverMusic(void);
 
 static void BattleCheckEnd() {
     s32 i;
@@ -1783,6 +1788,8 @@ s16 BattleFindTargetIndex(s32 actor) {
         }
     }
 }
+
+static void BattleInitImpactSlot(s32 target, s32 slot);
 
 static void BattleSpawnTargetImpact(s32 actor) {
     s32 slot = BattleEffectRegister(BattleImpactTick);
@@ -1983,6 +1990,12 @@ static void BattleCommitScreenPositions(void) {
         g_BattleModelScreenPos[i].prevY = g_BattleModelScreenPos[i].y;
     }
 }
+
+// Stage rendering. Scrolling parts and moving backgrounds change their transforms each frame.
+static void BattleDrawScrollingStagePart(u8 bone, s32 step, s16 initial, s16 reset);
+static void BattleUpdateStageJolt(void);
+static void BattleUpdateStageBob(s32 index);
+static void BattleDrawStagePart(s32 index, OT_TYPE* ot, s32 otLen, s32 flags);
 
 static void BattleDrawStage(void) {
     s32 i;
@@ -2216,6 +2229,10 @@ static void BattleDrawStagePart(s32 index, OT_TYPE* ot, s32 otLen, s32 flags) {
     g_BattlePrim = BattleModelAddPrims(desc, ot, otLen, g_BattlePrim);
 }
 
+// Actor rendering. Party members can also have a weapon model attached to a bone.
+static void BattleDrawWeapon(s16 actor);
+static void BattleUpdateUltimaWeaponColor(u8 actor);
+
 static void BattleDrawParty(void) {
     s32 i;
     u8 param;
@@ -2248,6 +2265,9 @@ static void BattleDrawEnemies(void) {
         }
     }
 }
+
+static void BattleUpdateModelMatrixesWithSelfAndParent(s32 actor);
+static void BattleUpdateMatrixWithScaleAndSetToGte(MATRIX* m, VECTOR* v);
 
 void BattleDrawModel(s16 actor) {
     s32 i;
@@ -2519,6 +2539,9 @@ static void BattleUpdateCameraMatrix(BattleWorldView* view, MATRIX* camera, SVEC
     RotTrans(&view->u.trans, (VECTOR*)&view->m.t, &flag);
     BattleUpdateMatrixWithScaleAndSetToGte(&view->m, &g_BattleWorldScale);
 }
+
+// Victory and game over music, followed by the sound effects of menus and actors.
+static void BattlePlayLoadedMusic(void);
 
 static void BattleLoadVictoryMusic(void) {
     if (!(g_BattleData.flags & EVENT_BATTLE_NO_VICTORY_MUSIC)) {

@@ -5,21 +5,6 @@
 #define BEAM_FRAMES 30
 #define PILLAR_FRAMES 60
 
-extern SVECTOR g_MagicShockwaveRotation;
-extern ModelRenderDesc g_MagicShockwave;
-extern s16 g_MagicBeamLevel;
-extern SVECTOR g_MagicBeamRotation;
-extern ModelRenderDesc g_MagicBeam;
-extern s32 g_MagicBeamModel[];
-extern s32* g_MagicBeamGlowModels[8];
-extern SVECTOR g_MagicPillarRotation;
-extern ModelRenderDesc g_MagicPillar;
-extern s32* g_MagicPillarModels[8];
-extern s32 g_MagicPillarGlowModel[];
-extern SVECTOR g_MagicStreakRotation;
-extern VECTOR g_MagicStreakScale;
-extern ModelRenderDesc g_MagicStreak;
-
 // A flat ring that spreads over the ground from the middle of the targets and fades.
 void MagicDrawShockwave(void) {
     MATRIX matrix;

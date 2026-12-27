@@ -190,4 +190,9 @@ void MagicDrawShatter(void);
         }                                                                                                              \
     }
 
+// The renderers select the primitive type internally and return the next free byte.
+void* MagicAddScrolledModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim, s32 offset, s32 flip);
+void* MagicAddShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim, MATRIX* mats, u32* colors);
+void* MagicAddShiftedModel(MovedModelRenderDesc* desc, u_long* ot, s32 shift, void* prim);
+
 #endif

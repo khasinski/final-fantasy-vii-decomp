@@ -1,11 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "world_actor.h"
 #include "world_chunk.h"
-
-typedef struct {
-    WorldChunk* chunk;
-    WorldTriangle* triangle;
-    u8 tried;      // edges, a bit for each
-} WorldTrackPoint; // size: 0xC
+#include "world_math.h"
+#include "world_model.h"
+#include "world_movement.h"
+#include "world_render.h"
+#include "world_script.h"
+#include "world_state.h"
+#include "world_terrain.h"
+#include "world_track.h"
 
 #define TRACK_SIZE 40
 #define CRATER_X 0x3A681
@@ -23,33 +26,7 @@ enum { BORDER_BLOCKED = -1, BORDER_NONE, BORDER_LEFT, BORDER_TOP, BORDER_RIGHT, 
 enum { MOVE_NEXT = 1, MOVE_FORWARD = 2, MOVE_PLACE = 4, MOVE_WALK = 8 };
 enum { TRACK_EXTENDED, TRACK_BLOCKED, TRACK_NEXT_CHUNK, TRACK_COMPLETE, TRACK_IMPOSSIBLE };
 
-extern WorldTrackPoint g_WorldTrack[];
-extern WorldTrackPoint* g_WorldTrackCurrent;
-extern WorldChunk* g_WorldTrackChunks[20]; // where the track has been
-extern WorldChunk** g_WorldTrackChunksEnd;
-extern s32 g_WorldTrackRequested;
-extern WorldTrackPoint* g_WorldTrackEnd;
-extern s32 g_WorldTrackState;
-extern s32 g_WorldTrackAroundCrater;
-extern WorldTrackPoint* g_WorldTrackPositions[3];
-extern s32 g_WorldTrackMoves[3];
-extern VECTOR g_WorldTrackTargets[3];
-extern s32 g_WorldTrackDirections[3];
-extern s32 g_WorldTrackDistances[3];
-extern s32 g_WorldTrackEvent;
-extern s32 g_WorldTrackBorder; // the track waits for a chunk behind this border
-extern s16 g_WorldTrackNextX;
-extern s16 g_WorldTrackNextZ;
-extern SVECTOR g_WorldTrackNextPosition;
-extern WorldTriangle* g_WorldTrackLastTriangle; // cleared when it is drawn
-
-s32 WorldActorHasRider(void);
-void WorldActorRemoveRider(void);
-void WorldPlayerStartLeaving(void);
-void WorldSetCameraTransitionPitch(s32 pitch);
-void WorldSetCameraTransitionDistance(s32 distance);
 s32 WorldTrackGetBestEdge(WorldTrackPoint* point);
-void GetTriangleCenter(WorldTrackPoint* point, VECTOR* center);
 
 // Distance between a position and the middle of an edge, along one axis
 #define EDGE_DISTANCE(a, b, axis, chunkAxis)                                                                           \

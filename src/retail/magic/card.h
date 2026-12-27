@@ -35,5 +35,6 @@ void MagicCardStrike(void);
 void MagicCardSequence(void);
 void MagicCardSetOrigin(void);
 void MagicCardTrigger(void);
+void MagicCardResolve(s32 target, s32 caster);
 
 #endif

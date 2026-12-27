@@ -81,7 +81,11 @@ extern DISPENV g_MenuDispEnvs[2]; // active display environments (double-buffere
 extern s32 g_NextModuleLoc;       // LBA loc for SysLoadNextModule
 extern u_long* g_NextModuleDst;   // RAM address for SysLoadNextModule
 extern s32 g_NextModuleLen;       // byte length for SysLoadNextModule
-extern s32 g_WorldBattleParams;   // battle asked for by the world map: scene id and WORLD_BATTLE_ flags
+extern s32 g_WorldMapExitAction;  // WorldMapExitAction
+#ifdef RETAIL_GAME
+extern s32 g_WorldFieldId;
+#endif
+extern s32 g_WorldBattleParams; // battle asked for by the world map: scene id and WORLD_BATTLE_ flags
 
 // Entry points of the modules loaded over each other
 void BROM_Main(void);

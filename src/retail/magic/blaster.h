@@ -41,4 +41,25 @@ void MagicDrawBeam(void);
 void MagicDrawBeamHead(void);
 void MagicDrawBlast(void);
 
+// Models, sprites and animation frames
+extern SpriteRenderDesc g_MagicPuff;
+extern SpriteAnim* g_MagicPuffFrames[PUFF_KINDS];
+extern ModelRenderDesc g_MagicRing;
+extern ModelRenderDesc g_MagicCore;
+extern s32 g_MagicCoreModel[];
+extern s32 g_MagicCoreGlowModel[];
+extern SpriteRenderDesc g_MagicCoreLight;
+extern ModelRenderDesc g_MagicHit;
+extern s32 g_MagicHitModel[];
+extern ModelRenderDesc g_MagicSmoke;
+
+// Positions and transforms
+extern SVECTOR g_MagicRingRotation;
+extern VECTOR g_MagicRingScale;
+extern VECTOR g_MagicCoreScale;
+extern SVECTOR g_MagicSmokeRotation;
+
+// Scene state and timing
+extern s16 g_MagicCoreLevel;
+
 #endif

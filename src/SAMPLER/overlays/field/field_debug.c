@@ -14,11 +14,6 @@ s16 g_FieldDebugRLines;
 s16 g_FieldDebugRDm;
 u16 g_FieldDebugClut;
 
-static void FieldDebugPageSetCursorRow(s16 pageId, s16 row);
-static void FieldDebugPageHide(s16 pageId);
-static void FieldDebugRenderPage(s16 pageId);
-static void FieldDebugRenderString(s16 pageId, char* str, s32 x, s32 y);
-
 // Next free primitives of the buffer being filled.
 #define CUR_CHAR (&g_FieldDebugChars[g_FieldDebugRb][g_FieldDebugRChars])
 #define CUR_LINE (&g_FieldDebugLines[g_FieldDebugRb][g_FieldDebugRLines])
@@ -53,6 +48,9 @@ void FieldDebugInitBuffers(void) {
         SetDrawMode(&g_FieldDebugModes[1][i], 0, 0, tpage, NULL);
     }
 }
+
+static void FieldDebugPageSetCursorRow(s16 pageId, s16 row);
+static void FieldDebugPageHide(s16 pageId);
 
 void InitFieldDebugPages(void) {
     FieldDebugPageInit(DEBUG_PAGE_MENU, 200, 150, 116, 62);
@@ -163,6 +161,8 @@ inline void FieldDebugRenderClear(void) {
     g_FieldDebugRb ^= 1;
 }
 
+static void FieldDebugRenderPage(s16 pageId);
+
 void FieldDebugRender(OT_TYPE* ot) {
     s32 i;
 
@@ -178,6 +178,8 @@ void FieldDebugRender(OT_TYPE* ot) {
     }
     addPrims(ot, &g_FieldDebugOt[g_FieldDebugRb][0], &g_FieldDebugOt[g_FieldDebugRb][NUM_DEBUG_PAGES]);
 }
+
+static void FieldDebugRenderString(s16 pageId, char* str, s32 x, s32 y);
 
 static void FieldDebugRenderPage(s16 pageId) {
     s16 y;

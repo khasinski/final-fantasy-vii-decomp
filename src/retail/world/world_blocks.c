@@ -1,10 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "world_private.h"
+#include "world_actor.h"
+#include "world_stream.h"
+#include "world_terrain.h"
 
 #define NUM_LOADED_BLOCKS 4
-
-extern u8 g_WorldMapColumns[]; // in blocks, for each map
-extern u8 g_WorldMapRows[];
 
 // Loads the four blocks around the player. Parts of the map change with the progress of the story
 void WorldLoadFirstBlocks(void) {

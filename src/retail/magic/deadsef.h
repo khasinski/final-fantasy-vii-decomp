@@ -47,4 +47,21 @@ void MagicSplitActor(void);
 void MagicDrawShards(void);
 void MagicDrawWhite(void);
 
+// Scene state and timing
+extern s16 g_MagicFlickerFrames[]; // up to -1
+extern s32 g_MagicRayTimer;
+extern s32 g_MagicRayAngle;
+extern s32 g_MagicFlashTimer;
+
+// Models, sprites and animation frames
+extern ModelRenderDesc g_MagicRayDesc;
+extern ModelRenderDesc g_MagicFlashDesc;
+
+// Positions and transforms
+extern MATRIX g_MagicRayView;
+extern MATRIX g_MagicRayScale;
+
+// Drawing buffers and scratchpad pointers
+extern ScaleWork* g_MagicRayWork; // the scale is not used
+
 #endif

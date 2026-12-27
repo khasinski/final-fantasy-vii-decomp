@@ -2,8 +2,6 @@
 
 #include "card.h"
 
-void MagicCardResolve(s32 target, s32 caster);
-
 // Waits until the card has flown through the target, then starts what the card does.
 void MagicCardTrigger(void) {
     MagicCardEffect* effect = CURRENT_EFFECT;

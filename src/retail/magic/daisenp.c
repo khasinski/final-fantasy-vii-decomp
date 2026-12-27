@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "daisenp.h"
 
 // A whirlwind stands over the target, or wanders over the targets, whirling up dust from the ground on its way.
 typedef struct {
@@ -27,18 +27,7 @@ typedef struct {
 #define PATH_RANGE 4032 // a third of the side of the square the path begins in
 
 extern MagicWindEffect g_BattleEffectSlots[];
-extern s32 g_MagicWandering;
 extern SVECTOR g_MagicDust[DUST_COUNT]; // pad: size
-extern SVECTOR g_MagicWindPos;
-extern s32 g_MagicTargets;
-extern s32 g_MagicNextDust;
-extern SVECTOR g_MagicPathPos;
-extern VECTOR g_MagicPathSide;
-extern VECTOR g_MagicPathStep;
-
-extern VECTOR g_MagicPathDirection;
-extern SpriteRenderDesc g_MagicPuff;
-extern SpriteRenderDesc g_MagicDustSprite;
 
 void MagicStart(s32 targets);
 

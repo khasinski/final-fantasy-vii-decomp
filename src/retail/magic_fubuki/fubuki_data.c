@@ -2,6 +2,7 @@
 // The animations, descriptors and settings of the effect fubuki, after its pictures and models.
 #define PALETTE_ROW 482
 #include "../magic/effect_data.h"
+#include "../magic/fubuki.h"
 
 extern s32 g_FubukiConeModel[];
 extern s32 g_FubukiCrystalModel[];

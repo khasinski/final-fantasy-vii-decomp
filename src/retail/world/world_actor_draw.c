@@ -1,21 +1,17 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "world_actor.h"
+#include "world_camera.h"
 #include "world_chunk.h"
+#include "world_effects.h"
+#include "world_math.h"
+#include "world_model.h"
+#include "world_render.h"
+#include "world_stream.h"
+#include "world_terrain.h"
 #include <psxsdk/inline_o.h>
 
-extern s16 g_WorldPlayerTilt;
-extern s16 g_WorldPlayerTurn;
-extern s16 g_WorldPlayerRoll;
 // None of those where the feet are hidden: water, forests and the marsh
 #define TERRAINS_WITH_SHADOW 0x311B6F05
-
-extern s32 g_WorldBuggyAnimation;
-
-void WorldGetGroundNormal(VECTOR* normal);
-void WorldUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 animation, s16 frame,
-                                      SVECTOR* rotation);
-void WorldActorStartSprites(WorldActor* actor, s32 isMoving);
-
-void WorldActorDrawShadow(WorldActor* actor);
 
 void WorldMoveActiveEntity(s32 dx, s32 dz) {
     if ((g_WorldActiveActor != NULL) && ((dx != 0) || (dz != 0))) {

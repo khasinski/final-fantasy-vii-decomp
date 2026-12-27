@@ -1,21 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Runs the scripts, stores what they need to know, and decides which loading may run.
-#include "world_private.h"
+#include "world_actor.h"
+#include "world_movement.h"
+#include "world_render.h"
+#include "world_savemap.h"
+#include "world_script.h"
 
 #define NUM_SAVED_ACTORS 6
 #define FIRST_GROUND_EVENT 3
 #define GROUND_BLOCKED 7 // SCRIPT_BLOCKED of the triangle, shifted down
-
-extern u8 g_WorldSavedSlots[]; // of the models
-extern s32 g_WorldMutex;       // a bit for each kind of loading
-
-void WorldAbortModelLoading(void);
-void WorldActiveActorTurnTo(s16 direction);
-void WorldScriptOpcode000Handle(u16 opcode);
-void WorldScriptOpcode100Handle(u16 opcode);
-s32 WorldScriptOpcode200Handle(u16 opcode);
-s32 WorldScriptOpcode300Handle(u16 opcode);
-void WorldStartGroundEvent(s16 kind, s16 group);
 
 void WorldScriptRunOne(WorldActor* actor) {
     s32 stops;

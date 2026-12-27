@@ -224,6 +224,8 @@ void AkaoUpdateCdVolume(void);
 void AkaoUpdateNoiseVoices(void);
 void AkaoUpdateReverbVoices(void);
 void AkaoUpdatePitchLfoVoices(void);
+void AkaoSoundVolUpdate(void);
+void AkaoInitData(void);
 void AkaoMain(void);
 void AkaoMainUpdate(void);
 void AkaoExecuteSequence(AkaoChannel* channel);

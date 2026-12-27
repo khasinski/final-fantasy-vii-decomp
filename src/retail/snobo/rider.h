@@ -14,4 +14,32 @@ extern u8 g_SnowScriptFlag; // set by the script, for the code of the state
 void SnowRunScript(void);
 void SnowAlignYawToVel(SnowRider* rider);
 
+// State handlers. Only a few use all three arguments passed by the rider.
+void SnowStateScript(SnowRider* rider, s32 init);
+void SnowStateIdle(SnowRider* rider);
+void SnowStatePush(SnowRider* rider, s32 init, SnowWork* work);
+void SnowStateJump(SnowRider* rider);
+void SnowStateTrick(SnowRider* rider);
+void SnowStateTumble(SnowRider* rider, s32 init, SnowWork* work);
+void SnowStateCrash(SnowRider* rider, s32 init);
+void SnowStateFall(SnowRider* rider, s32 init);
+void SnowStateDown(SnowRider* rider, s32 init);
+void SnowStateReady(SnowRider* rider);
+void SnowStateTurnLeft(SnowRider* rider, s32 init, SnowWork* work);
+void SnowStateTurnRight(SnowRider* rider, s32 init, SnowWork* work);
+void SnowStateRise(SnowRider* rider, s32 init);
+void SnowStateCrouch(SnowRider* rider, s32 init);
+void SnowStateSpinLeft(SnowRider* rider, s32 init, SnowWork* work);
+void SnowStateSpinRight(SnowRider* rider, s32 init, SnowWork* work);
+#ifdef SNOW_SECOND_COURSE
+void SnowStateStopped(SnowRider* rider);
+void SnowStateTurnToStop(SnowRider* rider, s32 init);
+#else
+void SnowStateNone(void);
+#endif
+
+void SnowUpdateSlideSfx(SnowRider* rider);
+
+void SnowHandleCollision(SnowRider* rider, s32 impact);
+
 #endif

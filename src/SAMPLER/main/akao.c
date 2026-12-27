@@ -32,105 +32,6 @@ s16* g_AkaoWaveTableKey[0x10] = {
     s_LfoWaveTriangle,
 };
 
-inline void AkaoOp_A0_FinishChannel(AkaoChannel* track);
-void AkaoOp_A1_LoadInstrument(AkaoChannel* track);
-void AkaoOp_A2_NextNoteLength(AkaoChannel* track);
-void AkaoOp_A3_MasterVol(AkaoChannel* track);
-void AkaoOp_A4_PitchBendSlide(AkaoChannel* track);
-void AkaoOp_A5_SetOctave(AkaoChannel* track);
-void AkaoOp_A6_IncOctave(AkaoChannel* track);
-void AkaoOp_A7_DecOctave(AkaoChannel* track);
-void AkaoOp_A8_SetVol(AkaoChannel* track);
-void AkaoOp_A9_SetVolSlide(AkaoChannel* track);
-void AkaoOp_AA_SetPan(AkaoChannel* track);
-void AkaoOp_AB_SetPanSlide(AkaoChannel* track);
-void AkaoOp_AC_NoiseClockFreq(AkaoChannel* track);
-void AkaoOp_AD_SetAr(AkaoChannel* track);
-void AkaoOp_AE_SetDr(AkaoChannel* track);
-void AkaoOp_AF_SetSl(AkaoChannel* track);
-void AkaoOp_B0_SetVoiceDrSl(AkaoChannel* track);
-void AkaoOp_B1_SetSr(AkaoChannel* track);
-void AkaoOp_B2_SetRr(AkaoChannel* track);
-void AkaoOp_B3_ResetAdsr(AkaoChannel* track);
-void AkaoOp_B4_Vibrato(AkaoChannel* track);
-void AkaoOp_B5_VibratoDepth(AkaoChannel* track);
-void AkaoOp_B6_VibratoOff(AkaoChannel* track);
-void AkaoOp_B7_AttackMode(AkaoChannel* track);
-void AkaoOp_B8_Tremolo(AkaoChannel* track);
-void AkaoOp_B9_TremoloDepth(AkaoChannel* track);
-void AkaoOp_BA_TremoloOff(AkaoChannel* track);
-void AkaoOp_BB_SustainMode(AkaoChannel* track);
-void AkaoOp_BC_SetPanLfo(AkaoChannel* track);
-void AkaoOp_BD_PanLfoDepth(AkaoChannel* track);
-void AkaoOp_BE_PanLfoOff(AkaoChannel* track);
-void AkaoOp_BF_ReleaseMode(AkaoChannel* track);
-void AkaoOp_C0_TransposeAbsolute(AkaoChannel* track);
-void AkaoOp_C1_TransposeRelative(AkaoChannel* track);
-void AkaoOp_C2_ReverbOn(AkaoChannel* track);
-inline void AkaoOp_C3_ReverbOff(AkaoChannel* track);
-inline void AkaoOp_C4_NoiseOn(AkaoChannel* track);
-inline void AkaoOp_C5_NoiseOff(AkaoChannel* track);
-inline void AkaoOp_C6_PitchLfoOn(AkaoChannel* track);
-inline void AkaoOp_C7_PitchLfoOff(AkaoChannel* track);
-void AkaoOp_C8_LoopPoint(AkaoChannel* track);
-void AkaoOp_C9_LoopReturnTimes(AkaoChannel* track);
-void AkaoOp_CA_LoopReturn(AkaoChannel* track);
-void AkaoOp_CB_SfxReset(AkaoChannel* track);
-void AkaoOp_CC_LegatoOn(AkaoChannel* track);
-void AkaoOp_CD_LegatoOff(AkaoChannel* track);
-void AkaoOp_CE_NoiseSwitch(AkaoChannel* track);
-void AkaoOp_CF_NoiseToggleDelayed(AkaoChannel* track);
-void AkaoOp_D0_FullLengthOn(AkaoChannel* track);
-void AkaoOp_D1_FullLengthOff(AkaoChannel* track);
-void AkaoOp_D2_PitchLfoSwitch(AkaoChannel* track);
-void AkaoOp_D3_PitchLfoToggleDelayed(AkaoChannel* track);
-void AkaoOp_D4_SideChainPitchOn(AkaoChannel* track);
-void AkaoOp_D5_SideChainPitchOff(AkaoChannel* track);
-void AkaoOp_D6_SideChainVolOn(AkaoChannel* track);
-void AkaoOp_D7_SideChainVolOff(AkaoChannel* track);
-void AkaoOp_D8_FineTuningAbsolute(AkaoChannel* track);
-void AkaoOp_D9_FineTuningRelative(AkaoChannel* track);
-void AkaoOp_DA_NextNoteLengthRelative(AkaoChannel* track);
-void AkaoOp_Null(AkaoChannel* track);
-void AkaoOp_E8_Tempo(AkaoChannel* track);
-void AkaoOp_E9_TempoSlide(AkaoChannel* track);
-void AkaoOp_EA_ReverbDepth(AkaoChannel* track);
-void AkaoOp_EB_ReverbDepthSlide(AkaoChannel* track);
-void AkaoOp_EC_ReverbPan(AkaoChannel* track);
-void AkaoOp_ED_ReverbPanSlide(AkaoChannel* track);
-void AkaoOp_EE_Jump(AkaoChannel* track);
-void AkaoOp_EF_JumpConditional(AkaoChannel* track);
-void AkaoOp_F0_JumpOrFinish(AkaoChannel* track);
-void AkaoOp_F1_LoopJumpTimes(AkaoChannel* track);
-void AkaoOp_F2_DrumModeOn(AkaoChannel* track);
-void AkaoOp_F3_DrumModeOff(AkaoChannel* track);
-void AkaoOp_F4_MuteMusic(AkaoChannel* track);
-void AkaoOp_FD_TimeSignature(AkaoChannel* track);
-void AkaoOp_FE_MeasureNumber(AkaoChannel* track);
-
-void (*g_AkaoOpcodeHandler[96])() = {
-    AkaoOp_A0_FinishChannel, AkaoOp_A1_LoadInstrument, AkaoOp_A2_NextNoteLength, AkaoOp_A3_MasterVol,
-    AkaoOp_A4_PitchBendSlide, AkaoOp_A5_SetOctave, AkaoOp_A6_IncOctave, AkaoOp_A7_DecOctave, AkaoOp_A8_SetVol,
-    AkaoOp_A9_SetVolSlide, AkaoOp_AA_SetPan, AkaoOp_AB_SetPanSlide, AkaoOp_AC_NoiseClockFreq, AkaoOp_AD_SetAr,
-    AkaoOp_AE_SetDr, AkaoOp_AF_SetSl, AkaoOp_B0_SetVoiceDrSl, AkaoOp_B1_SetSr, AkaoOp_B2_SetRr, AkaoOp_B3_ResetAdsr,
-    AkaoOp_B4_Vibrato, AkaoOp_B5_VibratoDepth, AkaoOp_B6_VibratoOff, AkaoOp_B7_AttackMode, AkaoOp_B8_Tremolo,
-    AkaoOp_B9_TremoloDepth, AkaoOp_BA_TremoloOff, AkaoOp_BB_SustainMode, AkaoOp_BC_SetPanLfo, AkaoOp_BD_PanLfoDepth,
-    AkaoOp_BE_PanLfoOff, AkaoOp_BF_ReleaseMode, AkaoOp_C0_TransposeAbsolute, AkaoOp_C1_TransposeRelative,
-    AkaoOp_C2_ReverbOn, AkaoOp_C3_ReverbOff, AkaoOp_C4_NoiseOn, AkaoOp_C5_NoiseOff, AkaoOp_C6_PitchLfoOn,
-    AkaoOp_C7_PitchLfoOff, AkaoOp_C8_LoopPoint, AkaoOp_C9_LoopReturnTimes, AkaoOp_CA_LoopReturn, AkaoOp_CB_SfxReset,
-    AkaoOp_CC_LegatoOn, AkaoOp_CD_LegatoOff, AkaoOp_CE_NoiseSwitch, AkaoOp_CF_NoiseToggleDelayed,
-    AkaoOp_D0_FullLengthOn, AkaoOp_D1_FullLengthOff, AkaoOp_D2_PitchLfoSwitch,
-    AkaoOp_D3_PitchLfoToggleDelayed,
-    AkaoOp_D4_SideChainPitchOn, AkaoOp_D5_SideChainPitchOff, AkaoOp_D6_SideChainVolOn,
-    AkaoOp_D7_SideChainVolOff, AkaoOp_D8_FineTuningAbsolute, AkaoOp_D9_FineTuningRelative,
-    AkaoOp_DA_NextNoteLengthRelative, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null,
-    AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_E8_Tempo,
-    AkaoOp_E9_TempoSlide, AkaoOp_EA_ReverbDepth, AkaoOp_EB_ReverbDepthSlide, AkaoOp_EC_ReverbPan,
-    AkaoOp_ED_ReverbPanSlide, AkaoOp_EE_Jump, AkaoOp_EF_JumpConditional, AkaoOp_F0_JumpOrFinish,
-    AkaoOp_F1_LoopJumpTimes, AkaoOp_F2_DrumModeOn, AkaoOp_F3_DrumModeOff, AkaoOp_F4_MuteMusic, AkaoOp_Null,
-    AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null,
-    AkaoOp_FD_TimeSignature, AkaoOp_FE_MeasureNumber, AkaoOp_Null,
-};
 u16 g_AkaoSlideTick = 0; // the CD and music volumes slide on every fourth tick
 u16 g_AkaoPrevTick = 0;  // unused
 u16 g_AkaoLastHcount = 0;
@@ -1595,3 +1496,28 @@ inline void AkaoOp_A0_FinishChannel(AkaoChannel* track) {
 }
 
 void AkaoOp_Null(AkaoChannel* track) { AkaoOp_A0_FinishChannel(track); }
+
+// The sequence dispatcher subtracts 0xA0 from the opcode to index this table.
+void (*g_AkaoOpcodeHandler[96])() = {
+    AkaoOp_A0_FinishChannel, AkaoOp_A1_LoadInstrument, AkaoOp_A2_NextNoteLength, AkaoOp_A3_MasterVol,
+    AkaoOp_A4_PitchBendSlide, AkaoOp_A5_SetOctave, AkaoOp_A6_IncOctave, AkaoOp_A7_DecOctave, AkaoOp_A8_SetVol,
+    AkaoOp_A9_SetVolSlide, AkaoOp_AA_SetPan, AkaoOp_AB_SetPanSlide, AkaoOp_AC_NoiseClockFreq, AkaoOp_AD_SetAr,
+    AkaoOp_AE_SetDr, AkaoOp_AF_SetSl, AkaoOp_B0_SetVoiceDrSl, AkaoOp_B1_SetSr, AkaoOp_B2_SetRr, AkaoOp_B3_ResetAdsr,
+    AkaoOp_B4_Vibrato, AkaoOp_B5_VibratoDepth, AkaoOp_B6_VibratoOff, AkaoOp_B7_AttackMode, AkaoOp_B8_Tremolo,
+    AkaoOp_B9_TremoloDepth, AkaoOp_BA_TremoloOff, AkaoOp_BB_SustainMode, AkaoOp_BC_SetPanLfo, AkaoOp_BD_PanLfoDepth,
+    AkaoOp_BE_PanLfoOff, AkaoOp_BF_ReleaseMode, AkaoOp_C0_TransposeAbsolute, AkaoOp_C1_TransposeRelative,
+    AkaoOp_C2_ReverbOn, AkaoOp_C3_ReverbOff, AkaoOp_C4_NoiseOn, AkaoOp_C5_NoiseOff, AkaoOp_C6_PitchLfoOn,
+    AkaoOp_C7_PitchLfoOff, AkaoOp_C8_LoopPoint, AkaoOp_C9_LoopReturnTimes, AkaoOp_CA_LoopReturn, AkaoOp_CB_SfxReset,
+    AkaoOp_CC_LegatoOn, AkaoOp_CD_LegatoOff, AkaoOp_CE_NoiseSwitch, AkaoOp_CF_NoiseToggleDelayed,
+    AkaoOp_D0_FullLengthOn, AkaoOp_D1_FullLengthOff, AkaoOp_D2_PitchLfoSwitch,
+    AkaoOp_D3_PitchLfoToggleDelayed,
+    AkaoOp_D4_SideChainPitchOn, AkaoOp_D5_SideChainPitchOff, AkaoOp_D6_SideChainVolOn,
+    AkaoOp_D7_SideChainVolOff, AkaoOp_D8_FineTuningAbsolute, AkaoOp_D9_FineTuningRelative,
+    AkaoOp_DA_NextNoteLengthRelative, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null,
+    AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_E8_Tempo,
+    AkaoOp_E9_TempoSlide, AkaoOp_EA_ReverbDepth, AkaoOp_EB_ReverbDepthSlide, AkaoOp_EC_ReverbPan,
+    AkaoOp_ED_ReverbPanSlide, AkaoOp_EE_Jump, AkaoOp_EF_JumpConditional, AkaoOp_F0_JumpOrFinish,
+    AkaoOp_F1_LoopJumpTimes, AkaoOp_F2_DrumModeOn, AkaoOp_F3_DrumModeOff, AkaoOp_F4_MuteMusic, AkaoOp_Null,
+    AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null,
+    AkaoOp_FD_TimeSignature, AkaoOp_FE_MeasureNumber, AkaoOp_Null,
+};

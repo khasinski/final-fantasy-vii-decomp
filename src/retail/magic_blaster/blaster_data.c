@@ -2,6 +2,7 @@
 // The animations, descriptors and settings of the effect blaster, after its pictures and models.
 #define PALETTE_ROW 481
 #include "../magic/effect_data.h"
+#include "../magic/blaster.h"
 
 extern s32 g_BlasterRingModel[];
 extern s32 g_BlasterSmokeRingModel[];

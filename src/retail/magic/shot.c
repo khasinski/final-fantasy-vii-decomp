@@ -6,22 +6,6 @@
 #define SHOT_FLIGHT_TIME SHOT_FLIGHT
 #endif
 
-extern SpriteRenderDesc g_MagicShot;
-extern SpriteAnim g_MagicShotHead;
-extern SpriteAnim g_MagicShotStar;
-extern SpriteAnim g_MagicShotRing;
-extern SpriteAnim g_MagicShotGlow;
-extern SpriteAnim g_MagicShotFlare0;
-extern SpriteAnim g_MagicShotFlare1;
-extern SpriteAnim g_MagicShotFlare2;
-extern SpriteAnim g_MagicShotFlare3;
-extern SpriteAnim g_MagicShotFlare4;
-extern SpriteAnim g_MagicShotFlare5;
-extern SpriteAnim g_MagicShotFlare6;
-extern SpriteAnim g_MagicShotFlare7;
-extern SpriteAnim g_MagicShotFlare8;
-extern SpriteAnim g_MagicShotFlare9;
-
 // A star with a ring, a glow and the discs and rings of a lens flare. They lie on the line from the place of the shot
 // through the origin, each a sixth of that distance further on: the last four are beyond the origin.
 void MagicDrawShot(void) {

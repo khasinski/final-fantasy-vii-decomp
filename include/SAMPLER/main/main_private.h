@@ -8,6 +8,12 @@
 #define IMAGE_ADDR ((u8*)0x80180000) // unpacked images of WINDOW.BIN and TITLE.BIN
 #define MODULE_ADDR ((u8*)0x800A0000)
 
+// BIOS calls for returning to the demo disc menu and opening the debug console.
+void _96_init(void);
+s32 LoadExec(char* name, u32 stack, u32 stackSize);
+void AddSIO(void);
+void DelSIO(void);
+
 extern u16 g_Pad0KeysPrev;
 extern volatile u16 g_Pad1Keys;
 extern u16 g_Pad1KeysPrev;
@@ -67,7 +73,6 @@ void DebugDrawString(const char* text, s32 unused); // empty in this version
 // menu.c
 void SysMenuRunBattleResult(void);
 void SysMenuDrawBattleResult(void);
-void SysMenuInitBattleResult(void);
 
 // The battle messages of KERNEL.BIN
 typedef struct {

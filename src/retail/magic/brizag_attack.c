@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "dispatch.h"
 #include "brizag.h"
 #include "brizag_arc.h"
 
@@ -8,9 +9,6 @@ extern MagicIceEffect g_BattleEffectSlots[];
 #define MAX_ICE_SIZE 0x66C
 
 extern u_long g_MagicTim[];
-
-void MagicSpawnSpikes(void);
-void MagicDrawArc(void);
 
 // On several targets: arcs of light around them first, then the spikes.
 void MagicUpdateAttack(void) {
@@ -92,7 +90,7 @@ void MagicBeginAnimation(void) {
     }
 }
 
-void MagicStart(s32 targets) {
+void MagicStart(s32 targets, s32 unusedCaster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTim, 0, 0, 0);
     BattleEffectRegister(MagicBeginAnimation);

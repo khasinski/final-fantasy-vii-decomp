@@ -1,21 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The small and the large map in the corner of the screen.
-#include "world_private.h"
+#include "world_actor.h"
+#include "world_render.h"
+#include "world_terrain.h"
+#include "world_ui.h"
 #include <libetc.h>
 #include <psxsdk/inline_o.h>
 
 #define SMALL_SCALE 8 // pixels for a block
 #define LARGE_SCALE 24
-
-extern POLY_FT4 g_WorldUiLargeMaps[2];
-extern SPRT g_WorldUiSmallMaps[2];
-extern POLY_G3 g_WorldUiArrows[2];
-extern s32 g_WorldUiMarkerColors[NUM_MARKERS];
-extern u8 g_WorldUiMarkerModels[NUM_MARKERS]; // the first is the player
-extern SPRT_8 g_WorldUiMarkers[2][NUM_MARKERS];
-extern DR_MODE g_WorldUiMapModes[2];
-extern DR_MODE g_WorldUiMarkerModes[2];
-extern DR_MODE g_WorldUiArrowModes[2];
 
 void WorldUiMapCreate(void) {
     s32 i;

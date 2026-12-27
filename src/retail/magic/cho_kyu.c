@@ -24,20 +24,6 @@ typedef struct {
 
 extern MagicShotEffect g_BattleEffectSlots[];
 extern MagicShotEffect g_BattleDetachedSlots[];
-extern s16 g_MagicShotLevel;
-extern VECTOR g_MagicShotScale;
-extern ModelRenderDesc g_MagicShot;
-extern SpriteRenderDesc g_MagicShotGlow;
-extern SVECTOR g_MagicShotRotation;
-extern SpriteRenderDesc g_MagicSpark;
-extern s16 g_MagicShotAngle; // not of the shot: a random one for what it throws off
-extern s16 g_MagicTargets;
-extern s32 g_MagicShotModel1[];
-extern s32 g_MagicShotModel2[];
-extern s32 g_MagicShotModel3[];
-
-void MagicDrawHalo(void);
-void MagicDrawBall(void);
 
 // The shot flies to the targets. It throws up debris while it is above the ground.
 void MagicDrawShot(void) {

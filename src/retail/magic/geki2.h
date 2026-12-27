@@ -47,5 +47,9 @@ void MagicDrawPuff(void);
 void MagicDrawColumn(void);
 void MagicDrawRing(void);
 void MagicDrawTube(void);
+void MagicUpdateQuake(void);
+void MagicDrawFocus(void);
+void MagicDrawRock(void);
+void MagicDrawStone(void);
 
 #endif

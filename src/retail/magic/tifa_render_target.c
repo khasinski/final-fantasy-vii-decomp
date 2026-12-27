@@ -8,8 +8,6 @@ extern DR_AREA g_MagicStageArea;
 extern DR_OFFSET g_MagicStageOffset;
 extern u16 g_MagicOffset[2];
 
-void* MagicDrawTexturedModel(TifaDrawCtx* ctx, s32 depthCue);
-
 // Draws a part of the ground of the stage from above into the video memory, as the texture of the rocks of Final
 // Heaven. x and y of `source` are its middle (x and z in the battle). The primitives go into the list in reverse.
 void MagicRenderGround(RECT* source, RECT* area) {

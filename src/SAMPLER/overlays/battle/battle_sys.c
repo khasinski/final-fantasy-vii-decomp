@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 #include "battle/battle_menu.h"
 
-void BattleInitDisplayNoop(void);
-
 DB g_Db[2];
 volatile u8 g_BattlePaused = 0;
 volatile u8 g_SavemapBusy = 0;

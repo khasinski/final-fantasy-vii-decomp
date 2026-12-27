@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "geometry.h"
 #include "sine_table.h"
 
 // Like RotMatrix and then ScaleMatrix of the SDK: each column of the rotation is multiplied by its scale.

@@ -2,12 +2,11 @@
 #include "brizag_spike.h"
 #include "brizag_rounds.h"
 
-#define FLASH_FRAME 24
-
 #ifndef SPIKES_ONLY
-void MagicDrawRisingIce(void);
-void MagicDrawBurstingIce(void);
+#include "brizag.h"
 #endif
+
+#define FLASH_FRAME 24
 
 // Six rounds of six spikes. Those of the last three stay until the flash. In brizag the ice follows; brizag2, which
 // includes this file with SPIKES_ONLY, draws its ice elsewhere.

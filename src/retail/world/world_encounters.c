@@ -1,6 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The random battles of the world map.
+#include "world_actor.h"
 #include "world_battles.h"
+#include "world_encounters.h"
+#include "world_math.h"
+#include "world_movement.h"
+#include "world_sound.h"
+#include "world_state.h"
+#include "world_terrain.h"
+#include "world_track.h"
 #include <battle/battle.h>
 #include <savevars.h>
 #include <main/sysmenu.h>
@@ -10,14 +18,8 @@
 #define MODELS_WITH_BATTLES (CHARACTER_MASK | 1 << MODEL_BUGGY)
 #define SAVED_RATING Savemap.memory_bank_4[0xFC]
 #define LAST_BATTLE (*(u16*)&Savemap.memory_bank_4[0xB4])
-extern s32 g_WorldBattleSteps;  // frames of movement since the last check, negative for a while after entering
-extern s32 g_WorldBattleDanger; // grows until there is a battle
-extern s32 g_WorldEncountersOn;
 
 s32 SysGetCloudLevel(s32 unused); // always the level of Cloud, even when somebody else leads
-u32 WorldGetPcEntityWalkmeshFlag(void);
-void WorldSetPcEntityPos(VECTOR* position);
-u8* WorldGetAreaName(s16 area);
 
 void CopyAreaName(s16 area) {
     u8* from;

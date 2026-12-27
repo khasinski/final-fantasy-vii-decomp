@@ -28,21 +28,6 @@
 #define SnowDrawFinishMenu(choice) SnowDrawMenu(SNOW_MENU_FINISH, choice)
 #endif
 
-void SnowDrawScore(SnowPanel* panel, s32 frame, u_long* ot);
-void SnowDrawRecords(s32 course, s32 newRank, s32 frame);
-#ifdef RETAIL_JP
-void SnowDrawFinishMenu(s16 choice);
-#endif
-void SnowDrawRankPicture(s32 rank);
-void SnowDrawFadeToBlack(s32 level, u_long* ot);
-void SnowRunFrameFinish(void);
-void SnowStartFadeOut(void);
-void SnowSaveGhost(void);
-void SnowMainRestart(void);
-s32 SnowRecordTrial(void);
-void SnowRecordRun(void);
-s32 SnowGetRank(void);
-
 void SnowMainScore(void);
 void SnowMainRecords(void);
 void SnowMainMenu(void);

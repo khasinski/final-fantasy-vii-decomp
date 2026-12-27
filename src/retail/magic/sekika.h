@@ -29,5 +29,6 @@ void MagicUpdatePath(void);
 void MagicDrawPuff(void);
 void MagicDrawRock(void);
 void MagicUpdateSparks(void);
+s32 MagicDrawSight(void);
 
 #endif

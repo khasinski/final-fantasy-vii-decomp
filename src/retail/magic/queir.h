@@ -35,5 +35,6 @@ extern MagicShard g_MagicShards[];
 
 void MagicBreakGround(GroundWork* work);
 void* MagicAddShards(GroundWork* work, s32 frame);
+void MagicDrawDust(void);
 
 #endif

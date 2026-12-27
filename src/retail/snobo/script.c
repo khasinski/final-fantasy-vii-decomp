@@ -5,17 +5,6 @@
 #include "rider.h"
 #include "script.h"
 
-extern u8 g_SnowLoopStart[4];
-extern u8 g_SnowLoopCount[4];
-extern u8 g_SnowTriggerTarget[4];
-
-void SnowUpdatePose(void);
-#ifdef SNOW_VARIABLE_POSE
-void SnowBeginPose(s32 frames, s32 curve);
-#else
-void SnowBeginPose(s32 step, s32 frames, s32 curve);
-#endif
-
 // Runs the script of the state while no pose is on its way, and moves the pose. The first armed trigger with a pending
 // signal interrupts the pose and lets the script go on at its target.
 void SnowRunScript(void) {

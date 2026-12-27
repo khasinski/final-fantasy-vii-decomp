@@ -39,9 +39,6 @@ typedef struct {
 #define BG_GROUP 0x3F // index into FieldState.backgroundGroupStates, 0 is always visible
 #define BG_SEMI_TRANS 0x80
 
-// field_entity.c returns s16; the result is used as s32 here.
-s32 FieldEntityGetDirVectorY(u8 angle);
-
 u8 g_RandomTable[256];
 s32 g_PlayerScreenDepth; // only written
 DRAWENV g_SceneDrawEnvs[2];

@@ -1,5 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Moves the player and the camera, and draws the ground around them.
+#include "world_actor.h"
+#include "world_camera.h"
+#include "world_math.h"
+#include "world_movement.h"
+#include "world_render.h"
+#include "world_state.h"
+#include "world_stream.h"
+#include "world_terrain.h"
+#include "world_track.h"
+#include <main/cd.h>
 #include "world_probe.h"
 #include <psxsdk/inline_o.h>
 
@@ -17,44 +27,9 @@
 #define MAX_WAITING_BLOCKS 3
 #define MAX_WAITING_FRAMES 300
 
-extern s32 g_WorldPaletteDistance;
-extern s32 g_WorldCenterDistance;
-extern WorldTriangle* g_WorldPlayerDrawnTriangle;
-extern s32 g_WorldBridgeBlocked; // frames left
-extern s32 g_WorldProbeSide;     // to which the player turns first when the way is not free
-extern s32 g_WorldProbeFrames;   // since the side changed
-extern VECTOR g_WorldPlayerPosition;
-
 void ReadRotMatrix(MATRIX* m);
-void SystemCdromAbortLoading(void);
-void WorldQueueBlocksAroundPos(VECTOR* position);
-void WorldRequestVisibleChunks(VECTOR* position, s16 angle);
-void WorldLoadClosestMapFileBlock(s16 chunkX, s16 chunkZ);
-void UpdateRegionLoad(void);
-void WorldChunksFill(void);
-s16 WorldGetNumberOfMapToLoad(void);
-void WorldWaitForBlocks(s32 state);
-void WorldMovePcEntityByDistance(s32 distance);
+
 void WorldPlayerMove(VECTOR* start, VECTOR* player, VECTOR* end, s16 angle);
-s32 WorldInputHasNoDelay(void);
-void WorldPlayerMoved(void);
-void WorldInitLoadMapFileStruct(void);
-void InitChunkNodePool(void);
-void InitChunkPool(void);
-void WorldPlayerShow(void);
-void WorldPlayerHide(void);
-void WorldPlayerSetPosition(VECTOR* position);
-void WorldSetPcEntityTerrainData(s16 walkmesh);
-void WorldActorBlendTurn(s16 turn);
-void WorldTrackFind(WorldChunk* chunk, WorldTriangle* triangle);
-s32 WorldGetChunkOffset(WorldChunk* chunk, s16 x, s16 z, s16* dx, s16* dz);
-void WorldFindVisibleChunks(VECTOR* position, s32 angle, s32 (*visible)[5]);
-void WorldTransformVertices(SVECTOR* vertices, s32 distance);
-void WorldBridgeSwing(s16 chunkX, s16 chunkZ);
-void WorldActorsUpdateInChunk(WorldChunk* chunk);
-void WorldProjectVertices(void);
-void WorldDrawTriangles(WorldTriangle* triangles, WorldTriangle* end, SVECTOR* normals, u_long* prims);
-POLY_GT3* WorldAllocPrims(s32 count);
 
 // Sets the place to which the move leads after a turn, and its four neighbours
 void WorldSetMapPosAndNeighbors(WorldProbe* probes, SVECTOR* moved, SVECTOR* turn, s32 distance) {

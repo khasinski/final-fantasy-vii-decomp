@@ -16,15 +16,6 @@
 #define RAYS_PER_FRAME 160
 #define FLASHES_PER_FRAME 128
 
-extern s16 g_MagicFlickerFrames[]; // up to -1
-extern ModelRenderDesc g_MagicRayDesc;
-extern MATRIX g_MagicRayView;
-extern MATRIX g_MagicRayScale;
-extern ScaleWork* g_MagicRayWork; // the scale is not used
-extern s32 g_MagicRayTimer;
-extern s32 g_MagicRayAngle;
-extern ModelRenderDesc g_MagicFlashDesc;
-extern s32 g_MagicFlashTimer;
 extern MagicEffectSlot g_BattleDetachedSlots[];
 
 // The screen flashes white at the listed frames, which startFrame counts. One that comes while the last flash still

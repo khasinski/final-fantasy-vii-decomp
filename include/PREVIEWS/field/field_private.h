@@ -415,7 +415,7 @@ void SysFadeCopyScreen(void);
 void SysFadeUpdate(void);
 void SysMenuAddItem(u16 item);
 u16 SysMenuRemoveItem(u16 item);
-u16 SysMenuSearchItem(u16 item);
+u16 SysMenuSearchItem(s32 item);
 void SysMenuRemoveMateria(s32 materia, u8 mode); // empty, like SysMenuSearchMateria
 u8 SysMenuSearchMateria(s32 materia, u8 mode);
 void SystemMenuAddPartyGold(u32 amount);
@@ -444,6 +444,7 @@ void FieldBGShakeUpdate(FieldShakeData* data);
 void FieldBGUpdateDrawenv(FieldRenderData* renderData);
 
 // field_entity.c
+s32 FieldEntityGetDirVectorY(u8 angle);
 void FieldEntityInitPos(void);
 void FieldEntityBgTriggerInit(FieldBgTrigger* triggers);
 void FieldEntityLineClear(FieldLine* lines);

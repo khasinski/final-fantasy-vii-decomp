@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "shinra.h"
 
 // All Creation, a limit break of Yuffie.
 
@@ -16,19 +16,9 @@ typedef struct {
 } MagicBeamEffect;
 
 extern MagicBeamEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicRingRotation;
-extern ModelRenderDesc g_MagicRing;
-extern s16 g_MagicBeamFade; // stays 0
-extern VECTOR g_MagicBeamScale;
-extern SVECTOR g_MagicBeamRotation;
-extern ModelRenderDesc g_MagicBeam;
-extern s16 g_MagicFlashRed;
-extern s16 g_MagicFlashLevel;
 extern SVECTOR g_MagicBeamShort[BEAM_VERTICES]; // a dome, the shape that the model has at first
 extern SVECTOR g_MagicBeamLong[BEAM_VERTICES];
 extern SVECTOR g_MagicBeamVertices[BEAM_VERTICES]; // those of the model
-extern s16 g_MagicTargets;
-extern SVECTOR g_MagicTargetPos;
 
 // A ring on the ground around the caster that shrinks and gets brighter.
 void MagicDrawRing(void) {

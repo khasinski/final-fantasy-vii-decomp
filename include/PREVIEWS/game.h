@@ -1765,6 +1765,7 @@ s32 SetGraphDebug(s32);
 
 void SystemError(char c, long n);
 void SysNextRndTablePos(void);
+void SysShowEngineError(void);
 u16 SysRandomTwoBytes(void);
 u8* SysGetKernBattleTextById(s32 textId);
 u8* SysGetKernBattleTextPtr(s32 textId);

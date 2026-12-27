@@ -177,4 +177,20 @@ void SnowPropIgloo(SnowProp* prop);
 void SnowPropSway(SnowProp* prop);
 void SnowPropWobble(SnowProp* prop);
 
+#ifndef SNOW_SECOND_COURSE
+void SnowSpawnThrown(s16 section, s32 angle, VECTOR* pos, VECTOR* velocity);
+
+// Moving obstacles on the way down from Icicle Inn.
+void SnowPropWalkBounce(SnowProp* prop);
+void SnowPropWalkWait(SnowProp* prop);
+void SnowPropHitSpinFly(SnowProp* prop);
+void SnowPropWalkerFade(SnowProp* prop);
+void SnowPropWalkTurnDir(SnowProp* prop);
+void SnowPropWalkPatrol(SnowProp* prop);
+void SnowPropWalkTurnHop(SnowProp* prop);
+void SnowPropHopWait(SnowProp* prop);
+void SnowPropWalkBlock(SnowProp* prop);
+void SnowPropWalkTurnWait(SnowProp* prop);
+#endif
+
 #endif

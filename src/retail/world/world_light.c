@@ -1,9 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "world_private.h"
-
-extern MATRIX g_WorldLight;
-extern MATRIX g_WorldUnderwaterLight;
-extern MATRIX g_WorldLightColor;
+#include "world_light.h"
+#include "world_math.h"
+#include "world_render.h"
+#include "world_terrain.h"
 
 #define MIX(from, to) ((distance * (from) + closeness * (to)) / range)
 #define MIX_LIGHT(from, to) (distance * (from) / range + closeness * (to) * 7 / range)

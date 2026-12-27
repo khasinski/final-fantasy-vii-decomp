@@ -4,21 +4,6 @@
 
 // The rider and what the commands of the scripts use.
 
-s32 SnowScriptStop(const u8* cmd);
-s32 SnowScriptSetPose(const u8* cmd);
-s32 SnowScriptLoop(const u8* cmd);
-s32 SnowScriptRepeat(const u8* cmd);
-s32 SnowScriptGoto(const u8* cmd);
-s32 SnowScriptArmTrigger(const u8* cmd);
-s32 SnowScriptYield(const u8* cmd);
-s32 SnowScriptSetState(const u8* cmd);
-s32 SnowScriptJump(const u8* cmd);
-s32 SnowScriptWaitButton(const u8* cmd);
-s32 SnowScriptBranch(const u8* cmd);
-s32 SnowScriptDisarmTrigger(const u8* cmd);
-s32 SnowScriptSetFlag(const u8* cmd);
-s32 SnowScriptSound(const u8* cmd);
-
 SnowRider g_SnowRider = {
     0, 0, 0, 0, 0, {0}, 0, 0, 0, 0, 0, 0, 0, 0, // up to pad20
     {0}, {0, 0, 0, 4096}, {0, 0, 0, 4096}, {0}, // the movement

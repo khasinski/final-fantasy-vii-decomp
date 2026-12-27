@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "fubuki.h"
 #include "hit_draw.h"
 
 // A blizzard: snow streams over the screen, a white cone blows at the target and clouds of snow roll over it from
@@ -39,17 +39,7 @@ typedef struct {
 
 extern MagicSnowEffect g_BattleEffectSlots[];
 extern MagicSnowEffect g_BattleDetachedSlots[];
-extern MATRIX g_MagicUnitMatrix;
-extern SpriteRenderDesc g_MagicFog;
-extern s16 g_MagicFogLevel;
-extern s16 g_MagicSnowLevel;
-extern VECTOR g_MagicConeScale;
-extern ModelRenderDesc g_MagicCone;
-extern SVECTOR g_MagicConeAngles;
-extern ModelRenderDesc g_MagicCrystal;
-extern s16 g_MagicWindAngle;
 extern MagicFlake g_MagicFlakes[FLAKE_COUNT];
-extern MATRIX g_MagicWindMatrix;
 
 void MagicDrawFog(void) {
     MagicSnowEffect* effect = CURRENT_EFFECT;

@@ -1,9 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "world_actor.h"
+#include "world_effects.h"
+#include "world_math.h"
 #include "world_sprite.h"
-
-void WorldSpritesDraw(void);
-WorldActor* WorldGetActiveEntity(s32 model);
-void WorldSpritesUpdate(void);
+#include "world_terrain.h"
 
 // The sprite which grows below the Highwind when the player boards it
 void WorldEffectStartGrowing(void) {

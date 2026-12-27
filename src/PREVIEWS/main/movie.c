@@ -1,7 +1,7 @@
 //! PSYQ=3.3 COMM=true
 
 #include <game.h>
-#include <libcd.h>
+#include "../../retail/main/psxsdk/libcd/libcd_private.h"
 #include <libetc.h>
 #include <libpress.h>
 #include "main/cd.h"
@@ -67,16 +67,6 @@ typedef union {
 MovieCameraData g_MovieCameraData;
 MovieState g_Movie;
 MovieInfo g_MovieInfo[128];
-extern s32 StCdIntrFlag;
-
-void StCdInterrupt(void);
-static void MovieRestartStream(CdlLOC* loc);
-static void MovieStartStream(void);
-static u_long* MovieGetNextFrame(void);
-static s32 MovieDecodeNextFrame(void);
-static void MovieStreamSliceCallback(void);
-static void MovieWaitFrameDrawn(void);
-static void MoviePackSliceCallback(void);
 
 #if defined(RETAIL_DISC) && !defined(RETAIL_JP)
 #define MOVIE_INITIAL_HEADER
@@ -116,6 +106,10 @@ void SysMovieLoadMovieSettings(void) {
         } while (status > 0);
     } while (status);
 }
+
+static void MovieStartStream(void);
+static void MovieStreamSliceCallback(void);
+static void MoviePackSliceCallback(void);
 
 // Starts movie number `movie` with its buffers at `buffer`; returns the first free address after them,
 // or NULL if the drive is busy or there is no such movie.
@@ -239,6 +233,8 @@ void CdOpMovieBuffer(void) {
     g_Movie.rgb24 = 0;
 }
 
+static u_long* MovieGetNextFrame(void);
+
 // Decodes the first frame once enough is buffered; returns the CD step, CDOP_MOVIE_PLAY when playing,
 // or 0 if no frame came.
 s32 SysMovieStartPlay(void) {
@@ -306,6 +302,10 @@ inline void SysMovieAbortPlay(void) {
         DrawSync(0);
     }
 }
+
+static void MovieRestartStream(CdlLOC* loc);
+static s32 MovieDecodeNextFrame(void);
+static void MovieWaitFrameDrawn(void);
 
 void CdOpMoviePlay(void) {
     CdlLOC loc;

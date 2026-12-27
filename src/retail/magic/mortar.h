@@ -29,4 +29,18 @@ void MagicDrawArc(void);
 void MagicDrawBurst(void);
 void MagicUpdateMortar(void);
 
+// Models, sprites and animation frames
+extern SpriteRenderDesc g_MagicBlast;
+extern SpriteRenderDesc g_MagicShard;
+extern SpriteAnim* g_MagicShardAnimations[3];
+extern ModelRenderDesc g_MagicArc;
+extern ModelRenderDesc g_MagicBurst;
+extern s32 g_MagicBurstDomeModel[];
+extern s32 g_MagicBurstRingModel[];
+extern s32 g_MagicBurstDomeGlowModel[];
+extern s32 g_MagicBurstGroundGlowModel[];
+
+// Scene state and timing
+extern s32 g_MagicBlastFrames; // the count at the head of the sprite's data
+
 #endif

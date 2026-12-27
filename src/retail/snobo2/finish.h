@@ -2,6 +2,7 @@
 #define RETAIL_SNOW_FINISH_H
 
 #include <common.h>
+#include <psxsdk/types.h>
 
 typedef struct {
     /* 0x00 */ s32 timer;     // of every state, also before the run
@@ -17,6 +18,13 @@ typedef struct {
 extern SnowFinish g_SnowFinish;
 extern u8 g_SnowRunEnded; // the rider has passed the goal
 
+void SnowRunFrameFinish(void);
+void SnowFinishRunTime(void);
+s32 SnowGetRank(void);
+void SnowMainRestart(void);
+
 void SnowDrawCourseRecordBanner(s32 frame);
+void SnowDrawFadeToBlack(s32 level, u_long* ot);
+void SnowStartFadeOut(void);
 
 #endif

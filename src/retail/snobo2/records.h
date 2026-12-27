@@ -36,4 +36,9 @@ extern u8 g_SnowBestScores[SNOW_COURSES];
 extern SnowTime g_SnowBestTimes[SNOW_COURSES];
 extern SnowTime g_SnowRecords[SNOW_COURSES][SNOW_RANKS];
 
+void SnowLoadRecords(void);
+void SnowStoreRecords(void);
+s32 SnowRecordTrial(void);
+void SnowRecordRun(void);
+
 #endif

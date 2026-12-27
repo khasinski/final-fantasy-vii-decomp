@@ -1,24 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tbreath.h"
 
-extern ModelRenderDesc g_MagicBurst;
-extern s32 g_MagicBurstDomeModel[];
-extern s32 g_MagicBurstRingModel[];
-extern SpriteRenderDesc g_MagicBurstGlow;
-extern s32 g_MagicBurstLevel;
-extern VECTOR g_MagicBurstScale;
-extern SpriteRenderDesc g_MagicSpark;
-extern SpriteAnim* g_MagicSparkAnims[2];
-extern ModelRenderDesc g_MagicBall;
-extern s32 g_MagicBallShade[];
-extern s32* g_MagicBallModels[8];
-extern SpriteRenderDesc g_MagicBallGlow;
-extern s16 g_MagicBoltDirections[12];
-extern s16 g_MagicBallLevel;
-extern VECTOR g_MagicBallScale;
-
-void MagicDrawBolt(void);
-
 // A dome and the ring around its foot grow on the ground, with a flickering glow in the middle, and fade.
 void MagicDrawBurst(void) {
     MATRIX world;

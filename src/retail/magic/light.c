@@ -25,10 +25,12 @@ extern u_long g_MagicImpactTexture[];
 #ifndef LIGHT_FADE_IN
 #define LIGHT_FADE_IN BattleScreenFlashIn
 #define LIGHT_FADE_OUT BattleScreenFlashOut
-#endif
-
 void LIGHT_FADE_IN(s32 frames);
 void LIGHT_FADE_OUT(s32 frames);
+#else
+void LIGHT_FADE_IN(s16 frames);
+void LIGHT_FADE_OUT(s16 frames);
+#endif
 
 // A flash at the caster, two frames of a black stage without units. Then light covers the screen, and as it goes out,
 // the target is hit. The flash is pushed towards the place in .rotation, but the original never sets that: it is what

@@ -1,24 +1,23 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "world_private.h"
+#include "world_actor.h"
+#include "world_camera.h"
+#include "world_light.h"
+#include "world_math.h"
+#include "world_model.h"
+#include "world_movement.h"
+#include "world_render.h"
+#include "world_script.h"
+#include "world_sound.h"
+#include "world_state.h"
+#include "world_stream.h"
+#include "world_terrain.h"
+#include "world_ui.h"
 
 #define NO_DIRECTION -1
 
 #define IS_NEW(button) ((buttons & (button)) && !(g_WorldLastButtons & (button)))
 
 #define MODELS_WITH_MENU (CHARACTER_MASK | 1 << MODEL_BUGGY)
-
-extern s32 g_WorldPitch;
-extern u32 g_WorldLastButtons;
-extern s16 g_WorldDirection;
-extern s16 g_WorldFlightSpeed;
-
-s32 WorldActorIsMoving(void);
-s32 WorldSnowUpdate(s32 isMoving, s32 leavesFlags); // returns s16, but the call matches only with s32
-void WorldAddToActiveEntityY(s32 y);
-void WorldSlideSoundPitch(u32 time, s32 pitch);
-void WorldSubmarineSubmergeUnderwater(void);
-void WorldBridgePush(s32* x, s32* z);
-WorldActor* WorldActorCollide(void);
 
 // The reason must be the same one for which the controls were turned off, unless it was INPUT_OFF_CHOCOBO
 void WorldSetInputOn(s32 on, s32 reason) {

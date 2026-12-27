@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-
-void MagicStart(s32 targets, s32 caster);
+#include "dispatch.h"
 
 // Like dispatch.c, but with a result.
 s32 MagicDispatch(s32 targets, s32 caster) {

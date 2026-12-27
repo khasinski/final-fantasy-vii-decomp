@@ -7,19 +7,6 @@
 
 #define CAMERA_MODEL ((ModelRenderDesc*)CAMERA_SCRATCH_PTR(model))
 
-static void BattleAddStatusIconToRender(s32 actorArg, s16 v);
-static void BattleAddStatusDigitsToRender(s32 actorArg, u8 value);
-static POLY_FT4* BattleCreateStatusDigitsPackets(OT_TYPE** ot, SVECTOR* pos, u8 digit1, u8 digit2);
-static void BattleDrawDamagePopup(s16 x, s16 y, s16 number, s16 height, s16 flags);
-static u8 BattleGetDamageDigits(s32 number, s16* digits);
-static POLY_G4* BattleAddGradientBand(s16 x, s16 y, s16 w, s16 h, u8* colors);
-static u_long* BattleAddScreenDarken(u8 r, u8 g, u8 b);
-static u_long* BattleAddScreenFill(u8 r, u8 g, u8 b, s32 abr, OT_TYPE* ot);
-static void BattleUpdateFrogModel(u8 actor);
-static void BattleUpdateSmallScale(u8 actor);
-static void* BattleAddRainSplash(OT_TYPE* ot, s16 u);
-static void* BattleAddRainDrop(OT_TYPE** ot);
-
 BattleStatusTint g_BattleStatusTints[11] = {
     {0},
     {1, 0, 255},
@@ -98,6 +85,10 @@ static void BattleDrawUnitCursor(s32 actorArg) {
     g_BattlePrim = BattleModelAddPrims(CAMERA_MODEL, g_CurrentDb->ot, 12, g_BattlePrim);
 }
 
+static void BattleAddStatusIconToRender(s32 actorArg, s16 v);
+static void BattleAddStatusDigitsToRender(s32 actorArg, u8 value);
+static POLY_FT4* BattleCreateStatusDigitsPackets(OT_TYPE** ot, SVECTOR* pos, u8 digit1, u8 digit2);
+
 void BattleDrawUnitMarkers(u8 actor) {
     if (actor == EFFECT_MODEL_SLOT) {
         return;
@@ -171,6 +162,9 @@ static void BattleSetModelTint(s32 actor, s32 tint) {
     g_BattleModels[actor].colorB = g_BattleStatusTints[tint].b;
     g_BattleModels[actor].pulsePhase = 0;
 }
+
+static void BattleUpdateFrogModel(u8 actor);
+static void BattleUpdateSmallScale(u8 actor);
 
 void BattleUpdateUnitStatus(u8 actor) {
     if (g_BattleModels[actor].animControlFlags & ANIM_CTRL_STATUS_CHANGED) {
@@ -406,6 +400,9 @@ void BattleDrawEnemyMarker(s32 slot) {
     }
 }
 #endif
+
+static void BattleDrawDamagePopup(s16 x, s16 y, s16 number, s16 height, s16 flags);
+static u8 BattleGetDamageDigits(s32 number, s16* digits);
 
 void BattleDamagePopupTick(void) {
     BattleDamagePopupSlot* slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].damagePopup;
@@ -832,6 +829,10 @@ void BattleDeathRiseTick(void) {
     }
 }
 
+static u_long* BattleAddScreenDarken(u8 r, u8 g, u8 b);
+static POLY_G4* BattleAddGradientBand(s16 x, s16 y, s16 w, s16 h, u8* colors);
+static u_long* BattleAddScreenFill(u8 r, u8 g, u8 b, s32 abr, OT_TYPE* ot);
+
 void BattleFadeToBlackTick(void) {
     switch (g_BattleDetachedSlots[g_BattleDetachedCursor].screenFade.state) {
     case 0:
@@ -1064,6 +1065,9 @@ void BattleInitRain(void) {
         state[1] = 0;
     }
 }
+
+static void* BattleAddRainSplash(OT_TYPE* ot, s16 u);
+static void* BattleAddRainDrop(OT_TYPE** ot);
 
 void BattleDrawRain(void) {
     StageParticles* particles = &g_BattleStage.stage.particles;

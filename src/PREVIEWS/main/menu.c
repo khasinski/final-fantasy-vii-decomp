@@ -3,6 +3,7 @@
 #include "game.h"
 #include <savevars.h>
 #include "main/main_private.h"
+#include "main/overlay.h"
 #include "main/cd.h"
 #include "menu/menu_overlays.h"
 
@@ -91,9 +92,6 @@ s32 g_MenuRenderBufferIndex;
 s32 g_PartyMenuSelectedMenuId; // row of the main menu, one less than its YamadaOvl
 s32 g_PartyMenuPreviousMenuId; // the same
 s32 g_PartyMenuListTransitionFactor;
-
-// It gets plain ints
-void SysMenuDrawProgressBar();
 
 #ifdef MENU_LOCALIZED
 #define PARTY_LEVEL_DIGITS 2
@@ -1041,6 +1039,9 @@ static void SysMenuDrawNewLimit(s32 x, s32 y, s32 partyId, s32 limitIndex) {
     SysMenuSetWindowRect(&window, x, y, 130, 35);
     SysMenuDrawWindow(&window);
 }
+
+// The two menus pass promoted integers. menudraw.c narrows the coordinates and colour components on entry.
+void SysMenuDrawProgressBar();
 
 // One frame of the results page with the exp and AP won
 static void SysMenuUpdateExpResult(void) {
@@ -2160,8 +2161,9 @@ void SysAddMateriaReplacingLowest(s32 materia) {
     }
 }
 
-// Empty in every version (demo and retail).
-void SysMenuRemoveMateria(void) {}
+// Both FIELD opcodes pass the packed materia and a mode. Every build ignores them.
+// FIELD reads the return register of the empty search as a byte. Its value is undefined.
+void SysMenuRemoveMateria(s32 materia, u8 mode) {}
 
 void SysMenuSearchMateria(void) {}
 

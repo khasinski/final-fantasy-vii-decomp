@@ -5,8 +5,8 @@
 // interpreter at BattleOpcodeCycle, which can schedule commands of its own.
 #include "battle_version.h"
 #include "battle/battle_private.h"
-
-s32 BattleCheckActionBlocked(void);
+#include "battle/battle_random.h"
+#include "battle_turn_handlers.h"
 
 // g_BattleBacklogState
 #define BACKLOG_RUNNING 1 // a turn is being carried out
@@ -31,119 +31,8 @@ typedef enum {
 } StatusChangeKind;
 
 typedef void (*BattleEventHandler)();
-extern u16 g_PartyAIScripts[];
-extern const u8 g_StatusBitTable[16];
 
-void SysShowEngineError(void);
-static s32 BattleSetOrGetBacklogState(s32 state);
-static s32 BattleUnitGetManipulatorSlot(s32 unitSlot);
-static s32 BattleIsSceneBusy(void);
-static void BattleTurnOrderRemove(s32 unitSlot);
-static void BattleAddUnitReservedItem(s16 unitSlot, s16 itemId);
-void BattleUnitResetAtbGauge(s32 unitSlot, s32 param);
-void BattleUnitCloseCommandMenu(s32 unitSlot, s32 param);
-void BattleUnitResetLimit(s32 unitSlot, s32 param);
-void BattleUnitChkClearActiveTurn(s32 unitSlot, s32 param);
-void BattleUnitResetAtbLimitTurn(s32 unitSlot, s32 param);
-void BattleReceiveItem(s32 unitSlot, s32 itemId);
-void BattleUnitResetTurn(s32 unitSlot, s32 param);
-void BattleUnitSetBacklogState(s32 unitSlot, s32 param);
-void BattleUnitSetDisabledTurn(s32 unitSlot, s32 param);
-void BattleUnitClrDisabledTurn(s32 unitSlot, s32 param);
-void BattleUnitSetManipulated(s32 unitSlot, s32 isManipulated);
-void BattleUnitStealRndPartyItem(s32 unitSlot, s32 param);
-void BattleUnitAddMenuListFlags(s32 unitSlot, s32 menuListFlags);
-void BattleUnitAddEnemySkill(s32 unitSlot, s32 param);
-void BattleUnitFlushEnemyTurnMasks(s32 unitSlot, s32 param);
-void BattleTurnSchedUpdateParty(s32 unitSlot, s32 param);
-void BattleSearchAndRemoveItemFromSlot(s32 unitSlot, s32 itemId);
-void BattleFrameEventNop(void);
-void BattleSetLimitBreakStringToDisplay(s32 unitSlot, s32 param);
-void BattleUnitSetStolenItem(s32 unitSlot, s32 itemId);
-void BattleClearStatusBit(s32 unitSlot, s32 param);
-void BattleExpireDeathSentence(s32 unitSlot, s32 param);
-void BattleChangeSlownumbToPetrify(s32 unitSlot, s32 param);
-void BattleTickPoison(s32 unitSlot, s32 param);
-void BattleStatusTimerNop(void);
-void BattleMainEventNop(void);
-void BattleHudResetLimit(s32 unitSlot, s32 param);
-void BattleUnitQueueEnemySkill(s32 unitSlot, s32 param);
-void BattleRemovePlayersFromBattle(s32 unitSlot, s32 mask);
-void BattleSetItemWasStolenStringToDisplay(s32 unitSlot, s32 itemId);
-void BattleUnitQueueMenuListFlags(s32 unitSlot, s32 param);
-void BattleUnitMarkSensed(s32 unitSlot, s32 param);
-void BattleUnitPlayAttackEffect(s32 unitSlot, s32 param);
-void BattleUnitSetMenuMaxHpMp(s32 unitSlot, s32 param);
-void BattleMainEventLastNop(void);
-void BattleActionDefend(void);
-static void BattleDropUnreachableTargets(void);
-static void BattleApplyPendingAbsorb(s32 unitSlot, s32 isMp);
-static void BattleMainDmgCalculation(s32 sourceSlot, s32 targetSlot);
-void BattleLowerFunc12(void);
-void BattleLowerFunc13(void);
-void BattleLowerFunc14(void);
-void BattleLowerFunc15(void);
-void BattleLowerFunc16(void);
-void BattleLowerFunc17(void);
-void BattleSetDamageAsNumOfEscapes(void);
-#ifdef BATTLE_POST_JP
-void BattleSetDamageAsMateriaCount(void);
-#endif
-void BattleUnitInitStatusTimer(s32 unitSlot, s32 statusBit, s32 gained);
-void BattleUnitClearStatusTimer(s32 unitSlot, s32 statusBit, s32 gained);
-void BattlePostChangeSpeed(s32 unitSlot, s32 statusBit, s32 gained);
-void BattlePostAddDeath(s32 unitSlot, s32 statusBit, s32 gained);
-void BattlePostRemoveDeath(s32 unitSlot, s32 statusBit, s32 gained);
-void BattleRestoreBattleActionIfCan(s32 unitSlot, s32 statusBit, s32 gained);
-void BattlePostAddConfuseBerserk(s32 unitSlot, s32 statusBit, s32 gained);
-void BattlePostRemoveConfuseBerserk(s32 unitSlot, s32 statusBit, s32 gained);
-void BattlePostAddIncapacity(s32 unitSlot, s32 statusBit, s32 gained);
-void BattlePostRemoveIncapacity(s32 unitSlot, s32 statusBit, s32 gained);
-void BattlePostRefreshMenus(s32 unitSlot, s32 statusBit, s32 gained);
-void BattleUnitSetHpChangeRate(s32 unitSlot, s32 statusBit, s32 gained);
-void BattlePostAddReflect(s32 unitSlot, s32 statusBit, s32 gained);
-void BattlePostChangeImprisoned(s32 unitSlot, s32 statusBit, s32 gained);
-void BattlePostChangeManipulate(s32 unitSlot, s32 statusBit, s32 gained);
-void BattlePostShowStatus(s32 unitSlot, s32 statusBit, s32 gained);
-static s32 BattleStatusBitToTimerIndex(s32 statusBit);
-void BattleRollPhysicalHit(void);
-void BattleRollMagicalHit(void);
-static void BattleRollCriticalHit(void);
-static void BattleRollLevelHit(void);
-void BattleRollManipulateHit(void);
-void BattleUpperFunc03(void);
-static s32 BattleUnitIsNearDeath(s32 unitSlot);
-static u32 BattleCanChangeRow(void);
-void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx);
-static AttackData* BattleGetAttackData(s32 id);
-u16 BattleGetRndU16(void);
-static void BattleTurnOrderAdd(s32 unitSlot);
-static s32 BattleRefreshMagicMenu(s32 unitSlot, u32 status, s32 start, s32 count);
-static void BattleRefreshCmdMenu(s32 unitSlot, u32 status);
-static s32 BattleAddMessageToStringBuffer(u8* src, u16* args);
-static void BattleSetDefaultTargetFlags(s32 targetFlags);
-static void BattleSetActionEffect(s32 effectId, s32 effectModifier);
-static void BattleSetActionStatusChange(u32 change, s32 statusMask);
-static void BattleResolveCaitSithSlotsResult(void);
-static void BattleApplyCaitSithTransform(void);
-static void BattleApplyStatusCountDmgBonus(void);
-static void BattleApplyNearDeathDmgBonus(void);
-static void BattleApplyKoAllyDmgBonus(void);
-static void BattleLearnEnemySkill(void);
-static s32 BattleIsDamageNullified(s32);
-static void BattleQueueUnassignedResultDisplay(BattleQueueTargetEntry*);
-static void BattleApplyDefaultAbsorbEffect(void);
-static s32 BattleUnitGetFirstAffinityIndex(s32, s32, s32);
-static s32 BattleUnitGetPendingConstTicks(s32 unitSlot);
-static void BattleApplyTargetFacing(void);
-static s32 BattleApplyFuryHitChanceReduction(s32);
-static s32 BattleGetAttackMpCost(s32 attackId);
-static void BattleScriptCopySavemapByte(s32 isWrite, s32 index);
-static s32 BattleGetRndPercent(void);
-static s32 BattleOpcodeCountActiveBits(u16 mask);
-static s32 BattleApplyStatMult(s32 unitSlot, s32 value, s32 statIndex);
-static void BattleAddStatMult(s32 unitSlot, s32 deltaPct, s32 statMask);
-static s32 BattleAskNextSquareRound(void);
+extern const u8 g_StatusBitTable[16];
 
 // Dispatch tables. Each event queue has its own callback numbers, while command
 // scripts use g_BattleActionHandlers to build and execute g_CurrentAction.
@@ -363,6 +252,11 @@ s32 g_BattleScriptArg;
 u16 g_BattleTimeStopped;
 BattleItemEntry g_BattleItemList[342];
 u8 g_BattleItemMenuRowCount;
+
+static s32 BattleSetOrGetBacklogState(s32 state);
+static s32 BattleIsSceneBusy(void);
+static s32 BattleAskNextSquareRound(void);
+static void BattleTurnOrderAdd(s32 unitSlot);
 
 // Frames and turn scheduling
 //
@@ -723,6 +617,12 @@ void BattleQueueImmediateAction(s32 unitSlot, s32 prio, s32 type, s32 index, s32
     battleAction.targetMask = targetMask;
     BattleScheduleAction(&battleAction);
 }
+
+static s32 BattleAddMessageToStringBuffer(u8* src, u16* args);
+static s32 BattleUnitGetPendingConstTicks(s32 unitSlot);
+static s32 BattleUnitGetManipulatorSlot(s32 unitSlot);
+static void BattleTurnOrderRemove(s32 unitSlot);
+static void BattleAddUnitReservedItem(s16 unitSlot, s16 itemId);
 
 // Per-frame battle update, called from BattleUpdateRender
 void BattleFrameUpdate(void) {
@@ -1182,6 +1082,9 @@ static void BattleDisableLimitSpeed(s32 unitSlot) {
     g_BattleWork.turn[unitSlot].limitSpeedFlag &= ~1;
     g_BattleWork.turn[unitSlot].menuListFlags |= MENU_LIST_DIRTY_COMMAND;
 }
+
+static s32 BattleRefreshMagicMenu(s32 unitSlot, u32 status, s32 start, s32 count);
+static void BattleRefreshCmdMenu(s32 unitSlot, u32 status);
 
 // Refreshes the character menu for the given type (command, magic, summon, enemy skill)
 void BattleRefreshMenu(s32 unitSlot, s32 menuType) {
@@ -2314,6 +2217,8 @@ void BattleResolveEnemySkillActionIndex(void) {
     g_CurrentAction->absoluteActionIndex = ENEMY_SKILL_START + g_CurrentAction->relativeActionIndex;
 }
 
+static u32 BattleCanChangeRow(void);
+
 void BattleActionChangeRow(void) {
     s32 animId;
 
@@ -2393,6 +2298,10 @@ void BattleActionTargetSelf(void) {
     g_CurrentAction->targetFlags = 0;
     g_CurrentAction->allowedTargetsMask = 1 << g_CurrentAction->actorSlot;
 }
+
+static void BattleSetDefaultTargetFlags(s32 targetFlags);
+static void BattleSetActionEffect(s32 effectId, s32 effectModifier);
+static void BattleSetActionStatusChange(u32 change, s32 statusMask);
 
 // Loads the AttackData for a Magic/Summon/E.Skill/Limit/enemy attack action into g_CurrentAction
 void BattleActionLoadAttack(void) {
@@ -2703,6 +2612,8 @@ void BattleActionEnemyDeath(void) {
     }
 }
 
+static s32 BattleUnitGetFirstAffinityIndex(s32 unitSlot, s32 elementMask, s32 statusMask);
+
 // Sense command handler
 void BattleActionSense(void) {
     s32 weakElemMasks[NUM_BATTLE_ACTOR];
@@ -2977,6 +2888,13 @@ void BattleSetQuadraMagic(s32 level) {
         g_CurrentAction->quadraHitsLeft = MAX_QUADRA_CASTS;
     }
 }
+
+static void BattleResolveCaitSithSlotsResult(void);
+static void BattleApplyCaitSithTransform(void);
+static void BattleApplyStatusCountDmgBonus(void);
+static void BattleApplyNearDeathDmgBonus(void);
+static void BattleApplyKoAllyDmgBonus(void);
+static void BattleAddStatMult(s32 unitSlot, s32 deltaPct, s32 statMask);
 
 // Additional attack effects
 //
@@ -3575,6 +3493,8 @@ void BattleApplyVincentLimitTransform(void) {
     BattleQueueEvent(EVENT_QUEUE_MAIN, unitSlot, MAIN_EVENT_MAX_HP_MP, 1);
 }
 
+static s32 BattleUnitIsNearDeath(s32 unitSlot);
+
 static void BattleApplyStatusCountDmgBonus(void) {
     const u32 statusMask =
         STATUS_DARKNESS | STATUS_SLOW | STATUS_SILENCE | STATUS_SADNESS | STATUS_POISON | STATUS_NEAR_DEATH;
@@ -3787,6 +3707,10 @@ void BattleResolveCover(BattleQueueTargetEntry* entry) {
         g_BattleState.combatant[entry->targetSlot].coverTargetId = g_BattleState.combatant[targetSlot].unitLetterIndex;
     }
 }
+
+static void BattleDropUnreachableTargets(void);
+static void BattleApplyPendingAbsorb(s32 unitSlot, s32 isMp);
+static void BattleMainDmgCalculation(s32 sourceSlot, s32 targetSlot);
 
 // Action resolution
 //
@@ -4150,6 +4074,11 @@ static void BattleLearnEnemySkill(void) {
         }
     }
 }
+
+static s32 BattleIsDamageNullified(s32 unitSlot);
+static void BattleQueueUnassignedResultDisplay(BattleQueueTargetEntry* entry);
+static void BattleApplyDefaultAbsorbEffect(void);
+static s32 BattleApplyStatMult(s32 unitSlot, s32 value, s32 statIndex);
 
 void BattleResolvePendingAbsorb(s32 targetSlot, s32 isMp) {
     BattleQueueTargetEntry* entry;
@@ -5528,6 +5457,10 @@ void BattleUnitCalcSpeed(s32 unitSlot) {
 // The last two are not used
 const u8 g_StatusTimerInitValues[18] = {30, 20, 60, 30, 127, 127, 10, 100, 127, 127, 64, 64, 0, 0, 0, 0, 0x8B, 0x0D};
 
+static s32 BattleStatusBitToTimerIndex(s32 statusBit);
+static void BattleRollCriticalHit(void);
+static void BattleRollLevelHit(void);
+
 void BattleUnitInitStatusTimer(s32 unitSlot, s32 statusBit, s32 gained) {
     s32 index = BattleStatusBitToTimerIndex(statusBit);
     if (index >= 0) {
@@ -5887,7 +5820,7 @@ s32 BattleGetStatusProtectionMask(s32 unitSlot, s32 inAction, s32 isRevive) {
     return statusProtectionMask;
 }
 
-// Target selection, timer updates and hit rolls
+// Target selection. An action can lose targets to range or formation and pick replacements.
 
 void BattleSelectTargets(void) {
     const u8 invalidSlot = -1;
@@ -6021,6 +5954,7 @@ void BattleSelectTargets(void) {
     }
 }
 
+// Timer updates. VSync accumulates fractions in one buffer while the main loop consumes the other.
 static s32 BattleUnitGetPendingConstTicks(s32 unitSlot) {
     return BATTLE_CONST_TICKS(g_BattleConstTimerAccum[g_BattleTimerBufferIndex][unitSlot]);
 }
@@ -6172,6 +6106,11 @@ void BattleUpdatePartyGauges(void) {
         g_ActiveCharacters[i].mBarrierGauge = mbarrierTimer * 2;
     }
 }
+
+// Hit rolls. The formula script chooses which tests to run against the current target.
+static void BattleApplyTargetFacing(void);
+static s32 BattleApplyFuryHitChanceReduction(s32 hitChance);
+static s32 BattleGetRndPercent(void);
 
 void BattleRollPhysicalHit(void) {
     BattleUnit* attacker = &g_BattleState.combatant[g_CurrentAction->actorSlot];
@@ -6975,6 +6914,11 @@ static s32 BattleScriptCollapseSet(s32 index) {
 
 static void BattleQueueOpcodeAction(s16 unitSlot, s16 cmdIndex, s16 attackIndex);
 
+static s32 BattleGetAttackMpCost(s32 attackId);
+static void BattleScriptCopySavemapByte(s32 isWrite, s32 index);
+static s32 BattleOpcodeCountActiveBits(u16 mask);
+static AttackData* BattleGetAttackData(s32 id);
+
 // Run a script until opcode 0x73. The high nibble selects an instruction
 // group. A scalar applies to every unit. A set carries one value per
 // selected unit. Comparing sets produces a mask of matches.
@@ -7519,6 +7463,7 @@ static AttackData* BattleGetAttackData(s32 id) {
     return attack;
 }
 
+// Random choices. The script opcode that selects a bit draws from the set bits of its mask.
 static u8 BattleGetRndByte(void) { return SysGetRandomByteFromTable(); }
 
 u16 BattleGetRndU16(void) { return SysRandomTwoBytes(); }

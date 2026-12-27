@@ -1,7 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include <game.h>
 #include <akao.h>
-#include "sections.h"
+#include "racers.h"
 #include "../snobo/tmd.h"
 
 // Where those who cross the course start to turn, and where they leave it, by X. The course goes to +Z here, so
@@ -13,24 +13,7 @@
 // Two fields of the props have uses of their own here. The timer of a racer who crosses is the direction, 1 to the
 // left, and that of one who races or slips the angle of the swing. The bounces of one who slips are how fast he turns.
 
-void SnowSnowboarderAcross(SnowProp* prop);
 inline void SnowSnowboarderCrash(SnowProp* prop);
-void SnowSnowboarderTumble(SnowProp* prop);
-void SnowRacerLeave(SnowProp* prop);
-void SnowSnowboarderRace(SnowProp* prop);
-void SnowSnowboarderSlip(SnowProp* prop);
-void SnowSleigherAcross(SnowProp* prop);
-void SnowSleigherCrash(SnowProp* prop);
-void SnowSleigherTumble(SnowProp* prop);
-void SnowSleigherRace(SnowProp* prop);
-void SnowSleigherSlip(SnowProp* prop);
-void SnowLostBoardFall(SnowProp* prop);
-void SnowSnowboarderAcrossWait(SnowProp* prop);
-void SnowStuckSnowboarder(SnowProp* prop);
-void SnowSnowboarderWait(SnowProp* prop);
-void SnowSleigherAcrossWait(SnowProp* prop);
-void SnowLostSleighFall(SnowProp* prop);
-void SnowSleigherWait(SnowProp* prop);
 
 SnowPropInit g_SnowSnowboarderAcrossInit =
     SNOW_PROP_TILTED(SNOW_MODEL_SNOWBOARDER, SNOW_MODEL_SNOWBOARDER_2, 0, SNOW_DRAW_G3, 0, 0x80, 0x60,

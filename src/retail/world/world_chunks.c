@@ -1,18 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "world_actor.h"
 #include "world_chunk.h"
+#include "world_render.h"
+#include "world_stream.h"
+#include "world_terrain.h"
 
 #define HALF_VIEW 0x380 // angle
 #define MAX_WAITING_CHUNKS 16
 
-extern VECTOR g_WorldCameraTarget;
-extern s32 g_WorldCameraMoving;
-
 WorldChunk* AllocChunk(void);
-s32 ExpireChunks(void);
-s32 IsRegionLoading(s16 id);
-WorldBlock* WorldGetElementWithBlockIdAndSetItFirst(s16 id);
-void WorldActorsForgetChunk(s16 x, s16 z);
-void WorldRequestChunk(WorldChunk* chunk);
 
 // Marks the chunks around a position that are inside the angle of view. The nearest nine always are
 void WorldFindVisibleChunks(VECTOR* position, s32 angle, s32 (*visible)[5]) {

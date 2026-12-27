@@ -35,22 +35,12 @@ typedef struct {
 #define SWELL_FRAME 57
 
 extern MagicMeteorEffect g_BattleEffectSlots[];
-extern s16 g_MagicTargets;
-extern SVECTOR g_MagicCenter;
-extern SVECTOR g_MagicRestPositions[NUM_BATTLE_ACTOR];
-extern s16 g_MagicNearestVertices[NUM_BATTLE_ACTOR];
-extern s32 g_MagicGroundModel[]; // its shape moves from g_MagicGroundFrom to g_MagicGroundTo
 
-extern SpriteRenderDesc g_MagicSmoke;
 #ifdef RETAIL_JP
 #define SMOKE_ANIMS smoke.anims
 #else
 #define SMOKE_ANIMS g_MagicSmokeAnims
 #endif
-extern SVECTOR g_MagicBlastAngles;
-extern ModelRenderDesc g_MagicBlast;
-extern SVECTOR g_MagicGlowAngles;
-extern ModelRenderDesc g_MagicGlow;
 
 void MagicDrawSmoke(void) {
 #ifdef RETAIL_JP
@@ -258,17 +248,6 @@ extern ModelRenderDesc g_MagicSplash;
 extern SVECTOR g_MagicPuffAngles;
 extern SVECTOR g_MagicPuffOffset;
 #endif
-extern VECTOR g_MagicGroundScale;
-extern SVECTOR g_MagicGroundAngles;
-extern ModelRenderDesc g_MagicGround;
-extern SVECTOR g_MagicGroundVertices[];
-extern SVECTOR g_MagicGroundFrom[];
-extern SVECTOR g_MagicGroundTo[];
-extern s16 g_MagicFlashLevel;
-extern RECT g_MagicPageArea;
-extern RECT g_MagicPageSource;
-extern RECT g_MagicPicture;
-extern u16 g_MagicPicturePixels[2];
 
 #ifdef RETAIL_JP
 #define SHARD_SPEED -200

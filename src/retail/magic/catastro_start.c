@@ -23,14 +23,6 @@ extern u8 g_MagicPages[2][PAGE_SIZE];
 extern SVECTOR g_MagicSceneAngles;
 extern s16 g_MagicCameraScript[];
 
-void MagicAddTrail(void);
-void MagicUpdateRipple(void);
-void MagicUpdateBeam(void);
-void MagicDrawFlare(void);
-void MagicShakeScreen(void);
-void MagicFadeStage(void);
-void MagicMoveCaster(void);
-
 // Runs the phases beside MagicMoveCaster, and keeps the start of the beam at the end of the weapon.
 void MagicUpdateSequence(void) {
     MagicCatastroEffect* effect = CURRENT_EFFECT;

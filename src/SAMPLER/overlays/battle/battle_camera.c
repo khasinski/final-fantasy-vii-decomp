@@ -11,26 +11,6 @@
 #define NEXT_POS_BYTE (scratch->sequence[g_BattleCameraPosStates[variant].cursor++])
 #define NEXT_TARGET_BYTE (scratch->sequence[g_BattleCameraTargetStates[variant].cursor++])
 
-static void BattleApplyCameraVariant(s16 variant);
-static void BattleExecuteCameraPositionScript(u8 variant, s16 unused, s16 scriptId);
-static void BattleCameraOrbitTick(void);
-static void BattleCameraMoveToBone(s16 actor, u8 variant, u8* sequence);
-static void BattleExecuteCameraTargetScript(u8 variant, s16 unused, s16 scriptId);
-static s16 BattleCameraReadS16(u8* sequence, u8 variant);
-static s16 BattleCameraTargetReadS16(u8* sequence, u8 variant);
-static void BattleCameraFollowTick(void);
-static void BattleCameraTargetFollowTick(void);
-static void BattleCameraSetToBone(s16 actor, s16 bone, s16 variant);
-static void BattleCameraTargetSetToBone(s16 actor, s16 bone, s16 variant);
-static void BattleCameraAddBonePosition(s16 actor, s16 bone);
-static void BattleCameraMoveTick(void);
-static void BattleCameraMoveStart(s16 slotIndex);
-static void BattleCameraMoveStep(s16 slotIndex);
-static void BattleCameraTargetMoveTick(void);
-static void BattleCameraTargetMoveStart(s16 slotIndex);
-static void BattleCameraTargetMoveStep(s16 slotIndex);
-static void BattleCameraReturnToDefault(void);
-
 s32 g_BattleOpeningCamera;
 BattleCameraSlot g_BattleCameraSlots[16];
 s16 g_BattleCameraCursor;
@@ -1388,6 +1368,11 @@ u8 s_VictoryTarget2[8] = {250, 0, 0, 208, 254, 0, 0, 255};
 u8* g_BattleVictoryCameraScripts[3] = {s_VictoryCamera0, s_VictoryCamera1, s_VictoryCamera2};
 u8* g_BattleVictoryTargetScripts[3] = {s_VictoryTarget0, s_VictoryTarget1, s_VictoryTarget2};
 
+static void BattleApplyCameraVariant(s16 variant);
+static void BattleCameraReturnToDefault(void);
+static void BattleExecuteCameraPositionScript(u8 variant, s16 unused, s16 scriptId);
+static void BattleExecuteCameraTargetScript(u8 variant, s16 unused, s16 scriptId);
+
 static void BattleUpdateReturnCamera(void) {
     BattleCameraReturnToDefault();
     BattleApplyCameraVariant(CAM_STATE_DEFAULT);
@@ -1435,6 +1420,13 @@ static void BattleApplyCameraVariant(s16 variant) {
     g_BattleCameraTarget.vy = g_BattleCameraTargetStates[variant].y;
     g_BattleCameraTarget.vz = g_BattleCameraTargetStates[variant].z;
 }
+
+static void BattleCameraOrbitTick(void);
+static void BattleCameraMoveToBone(s16 actor, u8 variant, u8* sequence);
+static s16 BattleCameraReadS16(u8* sequence, u8 variant);
+static void BattleCameraFollowTick(void);
+static void BattleCameraSetToBone(s16 actor, s16 bone, s16 variant);
+static void BattleCameraMoveTick(void);
 
 static void BattleExecuteCameraPositionScript(u8 variant, s16 unused, s16 scriptId) {
     BattleCameraMoveSlot* slot;
@@ -1653,6 +1645,8 @@ static void BattleCameraOrbitTick(void) {
     g_BattleCameraSlots[slot].orbit.framesLeft--;
 }
 
+static void BattleCameraAddBonePosition(s16 actor, s16 bone);
+
 static void BattleCameraMoveToBone(s16 actor, u8 variant, u8* sequence) {
     BattleCameraMoveSlot* slot;
 
@@ -1671,6 +1665,11 @@ static void BattleCameraMoveToBone(s16 actor, u8 variant, u8* sequence) {
     slot->fromZ = g_BattleCameraPosStates[variant].z;
     slot->variant = variant;
 }
+
+static s16 BattleCameraTargetReadS16(u8* sequence, u8 variant);
+static void BattleCameraTargetMoveTick(void);
+static void BattleCameraTargetFollowTick(void);
+static void BattleCameraTargetSetToBone(s16 actor, s16 bone, s16 variant);
 
 static void BattleCameraTargetMoveToBone(s16 actor, u8 variant, u8* sequence) {
     BattleCameraMoveSlot* slot;
@@ -1964,6 +1963,9 @@ static inline void BattleCameraMoveSetSteps(BattleCameraMoveSlot* slot) {
         ((BattleApplySign(slot->toZ - slot->fromZ, BattleAbsDiff(slot->toZ, slot->fromZ)) + 1) * 16) / slot->framesLeft;
 }
 
+static void BattleCameraMoveStart(s16 slotIndex);
+static void BattleCameraMoveStep(s16 slotIndex);
+
 static void BattleCameraMoveTick(void) {
     switch (g_BattleCameraSlots[g_BattleCameraCursor].move.state) {
     case 0:
@@ -2002,6 +2004,9 @@ static void BattleCameraMoveStep(s16 slotIndex) {
     g_BattleCameraPosStates[slot->variant].z = (slot->stepZ + CAMERA_SCRATCH(z)) >> 4;
     slot->framesLeft--;
 }
+
+static void BattleCameraTargetMoveStart(s16 slotIndex);
+static void BattleCameraTargetMoveStep(s16 slotIndex);
 
 static void BattleCameraTargetMoveTick(void) {
     switch (g_BattleCameraSlots[g_BattleCameraCursor].move.state) {

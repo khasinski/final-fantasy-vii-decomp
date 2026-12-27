@@ -12,19 +12,6 @@
 #define SPARKS 16 // in a circle
 #define RINGS 3
 
-extern ModelRenderDesc g_MagicOrb;
-extern s32 g_MagicOrbModel[];
-extern s32 g_MagicOrbGlowModel[];
-extern SpriteRenderDesc g_MagicOrbHalo;
-extern SVECTOR g_MagicOrbRotation;
-extern s16 g_MagicOrbScale;
-extern SpriteRenderDesc g_MagicSpark;
-extern s16 g_MagicSparkScale;
-extern ModelRenderDesc g_MagicRing;
-extern SVECTOR g_MagicRingSpin;
-extern VECTOR g_MagicRingOuterScale;
-extern s16 g_MagicRingLevel;
-
 // The orb that grows while streaks fly into it from all sides, and shrinks again at the end.
 void MagicDrawCharge(void) {
     MATRIX matrix;

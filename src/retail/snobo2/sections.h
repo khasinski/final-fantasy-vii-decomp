@@ -138,4 +138,10 @@ static inline void SnowCheckArch(s32 section) {
     }
 }
 
+void SnowSpawnAmbusher(SnowProp* prop);
+void SnowSpawnThrownRacer(SnowProp* prop);
+void SnowSpawnHiddenRacer(SnowProp* prop, s32 right);
+
+s16 SnowRunFrame(s32 step);
+
 #endif

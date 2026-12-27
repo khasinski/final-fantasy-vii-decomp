@@ -26,4 +26,21 @@ extern s32* g_MagicLetterModels[LETTER_COUNT];
 
 void MagicInitShards(void);
 
+// Models, sprites and animation frames
+extern SpriteRenderDesc g_MagicExplosion;
+extern ModelRenderDesc g_MagicBlast;
+extern ModelRenderDesc g_MagicShards;
+extern ModelRenderDesc g_MagicLetter;
+
+// Scene state and timing
+extern s32 g_MagicExplosionFrames;
+extern s16 g_MagicLettersDone;
+
+// Positions and transforms
+extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];
+extern SVECTOR g_MagicShardVelocities[SHARD_COUNT];
+extern SVECTOR g_MagicBlastAngles;
+extern VECTOR g_MagicShardsScale;
+extern SVECTOR g_MagicShardsAngles;
+
 #endif

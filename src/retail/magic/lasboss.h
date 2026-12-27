@@ -25,4 +25,29 @@ extern s16 g_MagicCameraScript[];
 void MagicDrawFlash(void);
 void MagicDrawSpark(void);
 
+// Models, sprites and animation frames
+extern SpriteRenderDesc g_MagicBolt;
+extern ModelRenderDesc g_MagicCharge;
+extern SpriteRenderDesc g_MagicSmoke;
+extern SpriteRenderDesc g_MagicDust;
+extern ModelRenderDesc g_MagicStarburst;
+extern ModelRenderDesc g_MagicBeam;
+extern ModelRenderDesc g_MagicTunnel;
+
+// Scene state and timing
+extern s32 g_MagicBoltFrameCount;  // of its animation
+extern s32 g_MagicSmokeFrameCount; // of its animation
+extern s32 g_MagicDustFrameCount;
+extern s16 g_MagicShake;
+
+// Positions and transforms
+extern SVECTOR g_MagicSparkVelocity;
+extern VECTOR g_MagicStarburstScale;
+extern VECTOR g_MagicBeamScale;
+extern SVECTOR g_MagicBeamRotation;
+extern SVECTOR g_MagicTunnelRotation;
+extern SVECTOR g_MagicCenter; // of the targets: set, but nothing reads it
+extern SVECTOR g_MagicCameraRotation;
+extern MATRIX g_MagicCameraMatrix;
+
 #endif

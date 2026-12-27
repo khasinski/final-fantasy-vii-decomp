@@ -113,7 +113,10 @@ static inline void* AddScrolledModel(ModelRenderDesc* desc, ModelPrimPtr prim, s
 }
 
 // The original passes `unused` and `shift`, but the function does not use them.
-void* MagicAddScrolledModel(ModelRenderDesc* desc, u_long* unused, s32 shift, ModelPrimPtr prim, s32 offset, s32 flip) {
+void* MagicAddScrolledModel(ModelRenderDesc* desc, u_long* unused, s32 shift, void* buffer, s32 offset, s32 flip) {
+    ModelPrimPtr prim;
+
+    prim.next = buffer;
     return AddScrolledModel(desc, prim, offset, flip);
 }
 
@@ -175,7 +178,10 @@ static inline void* AddShards(ModelRenderDesc* desc, u_long* ot, s32 shift, Shar
     return prim.next;
 }
 
-void* MagicAddShards(ModelRenderDesc* desc, u_long* ot, s32 shift, ShardPtr prim, MATRIX* matrix, u32* color) {
+void* MagicAddShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MATRIX* matrix, u32* color) {
+    ShardPtr prim;
+
+    prim.next = buffer;
     return AddShards(desc, ot, shift, prim, matrix, color);
 }
 
@@ -303,6 +309,9 @@ static inline void* AddShiftedModel(MovedModelRenderDesc* desc, u_long* ot, s32 
     return prim.next;
 }
 
-void* MagicAddShiftedModel(MovedModelRenderDesc* desc, u_long* ot, s32 shift, ModelPrimPtr prim) {
+void* MagicAddShiftedModel(MovedModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer) {
+    ModelPrimPtr prim;
+
+    prim.next = buffer;
     return AddShiftedModel(desc, ot, shift, prim);
 }

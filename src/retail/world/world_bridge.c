@@ -1,28 +1,19 @@
 //! PSYQ=3.3 CC1=2.6.3
 // In the snow storm gusts turn the camera, and the player leaves flags. The rope bridges swing.
-#include "world_private.h"
+#include "world_actor.h"
+#include "world_light.h"
+#include "world_math.h"
+#include "world_movement.h"
+#include "world_sound.h"
+#include "world_stream.h"
+#include "world_terrain.h"
 #include <psxsdk/inline_o.h>
 
 #define BRIDGE_HEIGHT 20000 // of the point the bridge hangs from
 #define BRIDGE_REACH 3500   // from the middle, along both axes; the player does not swing farther away
-#define NUM_BRIDGES 3
+
 #define SOUND_BRIDGE SFX_0CB
 #define CHUNK_VERTICES ((SVECTOR*)0x1F800000) // of the chunk that is being drawn
-
-extern s32 g_WorldBridgeTime;
-extern s32 g_WorldBridgePushX; // moves the player along with the bridge
-extern s32 g_WorldBridgePushZ;
-
-extern WorldBridge g_WorldBridges[NUM_BRIDGES];
-extern s16 g_WorldSnowFlag; // the next to leave
-extern s16 g_WorldSnowTurn; // of the camera in each frame of a gust
-extern s16 g_WorldSnowTimer;
-extern s16 g_WorldSnowGustTime; // at the end of the timer
-extern s16 g_WorldSnowPeriod;   // only written
-extern s16 g_WorldSnowDirection;
-
-void WorldFadeStartSnow(s32 layer);
-void WorldActorSetAngle(s16 angle);
 
 void WorldSnowReset(s16 flag) {
     g_WorldSnowFlag = flag;
@@ -33,7 +24,7 @@ void WorldSnowReset(s16 flag) {
     g_WorldSnowTurn = 0;
 }
 
-s16 WorldSnowUpdate(s32 isMoving, s32 leavesFlags) {
+s32 WorldSnowUpdate(s32 isMoving, s32 leavesFlags) {
     VECTOR position;
     SVECTOR step;
     s32 camera;

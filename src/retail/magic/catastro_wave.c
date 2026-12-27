@@ -26,8 +26,6 @@ extern SVECTOR g_MagicWavePos;
 extern SVECTOR g_MagicWavePoints[WAVE_COLUMNS + 1][WAVE_ROWS + 1];
 extern MagicTileGT4 g_MagicWaveTiles[WAVE_COLUMNS][WAVE_ROWS];
 
-void MagicRenderStage(SVECTOR* pos, RECT* rect);
-
 // Takes the picture of the stage and lays it on a flat grid.
 void MagicInitWave(SVECTOR* pos, RECT* picture) {
     MagicTileGT4* tile;

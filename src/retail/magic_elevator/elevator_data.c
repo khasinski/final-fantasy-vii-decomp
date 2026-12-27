@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The flash of the effect elevator and its settings. It has no pictures and models of its own.
 #include "../magic/effect_data.h"
+#include "../magic/elevator.h"
 
 static SPRITE_ANIM(8) s_FlashAnim = {
     SPRITE_ANIM_MARK, 8, {

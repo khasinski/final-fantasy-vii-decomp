@@ -8,33 +8,7 @@
 #define FLOOR_FRAMES 100
 #define FADE_STEPS 8
 
-extern ModelRenderDesc g_MagicBlast;
-extern s32 g_MagicBlastLevel;
-extern VECTOR g_MagicBlastScale;
-extern s32 g_MagicBlastModel[];
-extern s32 g_MagicBlastRingModel[];
-extern s32 g_MagicBlastDiscModel[];
-extern SpriteRenderDesc g_MagicBlastLight;
-extern SpriteRenderDesc g_MagicLightning;
-extern SpriteAnim* g_MagicLightningFrames[2];
 extern s16 g_MagicLightningOrder[LIGHTNING_FRAMES];
-extern VECTOR g_MagicPillarScale;
-extern ModelRenderDesc g_MagicPillar;
-extern s16 g_MagicBallLevel;
-extern s16 g_MagicBallStep;
-extern VECTOR g_MagicBallScale;
-extern VECTOR g_MagicBallStarScale;
-extern ModelRenderDesc g_MagicBallShell;
-extern s32* g_MagicBallShellModels[5];
-extern s16 g_MagicBallShellOrder[];
-extern ModelRenderDesc g_MagicBall;
-extern s32 g_MagicBallModel[];
-extern s32 g_MagicBallCoreModel[];
-extern s32 g_MagicBallStarModel[];
-extern s16 g_MagicFloorLevel;
-extern VECTOR g_MagicFloorScale;
-extern ModelRenderDesc g_MagicFloor;
-extern MATRIX g_MagicIdentity;
 
 // A blast on the ground where lightning strikes: a dome, a ring around it and a flat disc below.
 void MagicDrawBlast(void) {

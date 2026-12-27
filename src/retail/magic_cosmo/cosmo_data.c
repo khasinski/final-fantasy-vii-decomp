@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect cosmo, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/cosmo.h"
 
 extern SpriteAnim g_CosmoBattleImpactAnim;
 extern SpriteAnim g_CosmoGlintAnim;

@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect grenade, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/grenade.h"
 
 extern s32 g_GrenadeFireModel[];
 extern s32 g_GrenadeFireShadeModel[];

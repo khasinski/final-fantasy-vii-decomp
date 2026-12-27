@@ -4,8 +4,6 @@
 #define JUMP_HEIGHT 10000
 #define WHITEN_FRAMES 4
 
-void MagicAddSparkles(void);
-
 // The caster jumps out of the picture, waits there and falls back at the end.
 void MagicMoveCaster(void) {
     MagicCatastroEffect* effect = CURRENT_EFFECT;

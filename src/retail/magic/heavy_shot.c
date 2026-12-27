@@ -1,6 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include "effect.h"
+#include "heavy_shot.h"
 
 // Heavy Shot (Hvshot): energy gathers at the caster's gun, then hits the target and throws up
 // debris and sparks.
@@ -35,14 +35,6 @@ typedef struct {
 } MagicTumble;
 
 extern MagicHeavyShotEffect g_BattleEffectSlots[];
-extern MATRIX g_MagicChargeMatrix;
-extern ModelRenderDesc g_MagicCharge;
-extern SVECTOR g_MagicChargeRotation1;
-extern SVECTOR g_MagicChargeRotation2;
-extern VECTOR g_MagicChargeScale;
-extern BattleSpriteDesc g_MagicSparks[3];
-extern BattleSpriteDesc g_MagicDebris[3];
-extern BattleSpriteDesc g_MagicHitSparks[3];
 extern MagicTumble g_MagicDebrisTumble[100]; // one per effect slot
 
 // Two copies of the charge model on the gun, growing and turning against each

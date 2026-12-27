@@ -1,7 +1,16 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Tables of the world map: cameras, colors, sprites, models and regions.
+#include "world_actor.h"
 #include "world_battles.h"
+#include "world_camera.h"
+#include "world_light.h"
+#include "world_model.h"
+#include "world_render.h"
+#include "world_script.h"
 #include "world_sprite.h"
+#include "world_state.h"
+#include "world_stream.h"
+#include "world_terrain.h"
 
 #define NOT_SAVED 9
 

@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "tsol.h"
 #include "attack_target.h"
 
 #define SPARK_COUNT 6 // one for each soldier
@@ -18,15 +18,8 @@ typedef struct {
 } MagicSoldiersEffect;
 
 extern MagicSoldiersEffect g_BattleEffectSlots[];
-extern BattleSpriteDesc g_MagicSpark;
 extern s32 g_MagicSparkStates[SPARK_COUNT]; // 0: over, 1: not begun, else the column of the texture and the frame
 extern s32 g_MagicSparkOffsets[SPARK_COUNT];
-extern MATRIX g_MagicSparkMatrix;
-extern s32 g_MagicTargets;
-extern SVECTOR g_MagicTargetPos;
-extern SVECTOR g_MagicCasterPos;
-extern MATRIX g_MagicMatrix;
-extern MATRIX g_MagicView;
 
 // A spark at the gun of each soldier: it begins by chance, in frame 3 at the latest, and shows one picture for two
 // frames. One that begins in frame 3 is cut off after the first.

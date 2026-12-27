@@ -81,14 +81,14 @@ typedef struct {
 
 static u8* KawaiInitModel(FieldModel* model, u8* nextFree, s32 modelId);
 static u8* KawaiCreatePartPackets(FieldModelPart* part, u8* nextFree, s32 relocate, s32 modelId);
-static void FieldModelLoadBsxTexToVram(FieldBsxTextures* textures);
-static void FieldModelBsxTdbModify(u8* data);
-static u8* FieldModelLoadBcx(FieldModelLoaderHeader* header, FieldModelData* models, u8* nextFree, u32 modelIndex);
 
 u8 g_KawaiBufferIndex[1];
 FieldFaceTextureHeader* g_FieldFaceTextureData;
 FieldSplashEntry* g_FieldKawaiSplashEntries;
 u8* g_FieldModelLoadCursor;
+
+static void FieldModelLoadBsxTexToVram(FieldBsxTextures* textures);
+static void FieldModelBsxTdbModify(u8* data);
 
 u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData* models, const u8* options,
                                   void* data) {
@@ -392,6 +392,8 @@ u8* FieldModelStructInit(FieldModelLoaderHeader* header, FieldModelData* modelDa
     g_FieldModelLoadCursor = NULL;
     return buffer;
 }
+
+static u8* FieldModelLoadBcx(FieldModelLoaderHeader* header, FieldModelData* models, u8* nextFree, u32 modelIndex);
 
 u8* FieldModelLoadGlobalModels(FieldModelLoaderHeader* header, FieldModelData* modelData, u8* buffer,
                                s32 loadTextures) {

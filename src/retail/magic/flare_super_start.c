@@ -1,7 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "dispatch.h"
 #include "flare_super.h"
 
-void MagicStart(s32 targets) {
+void MagicStart(s32 targets, s32 unusedCaster) {
     s32 count;
     s32 i;
 

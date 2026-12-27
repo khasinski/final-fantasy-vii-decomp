@@ -1,12 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-void MagicTifaCarryTarget(void);
-void MagicDrawFallShell(void);
-void MagicDrawImpactDome(void);
-void MagicDrawImpactCrown(void);
-void MagicDrawShockwaveDamped(void);
-
 // Meteor Strike: Tifa carries the target up and throws it down;
 // a crown, two domes and waves rise where it hits the ground.
 void MagicTifaMeteorStrike(void) {

@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Descriptors of the effect raise.
 #include "../magic/effect_data.h"
+#include "../magic/raise.h"
 
 extern SpriteAnim g_RaiseLightAnim;
 

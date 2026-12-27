@@ -326,6 +326,7 @@ void SnowNormalToAngles(SVECTOR* normal, SVECTOR* angles);
 void SnowPullTrigger(s32 trigger); // lets a script go on that waits for SNOW_TRIGGER_*
 void SnowResetScript(void);
 void SnowSavePosition(void);
+void SnowRestorePosition(void);
 void SnowSpawnSpray(SnowRider* rider);
 void SnowUpdateJump(SnowRider* rider);
 
@@ -358,5 +359,10 @@ void SnowLoadSounds(void);
 void SnowPlaySfx(s32 channel, s32 id, s32 volume);
 void SnowStartAmbience(void);
 void SnowUpdateMusicVolume(void);
+
+// Clear the effects and section history at the start of a run.
+void SnowClearSpray(void);
+void SnowResetEvents(void);
+void SnowClearProps(void);
 
 #endif

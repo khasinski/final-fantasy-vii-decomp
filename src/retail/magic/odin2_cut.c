@@ -12,8 +12,6 @@ extern ModelRenderDesc g_MagicGhost;
 extern MATRIX* g_MagicGhostView; // in the scratchpad
 extern MATRIX g_MagicGhostMatrices[GHOST_COUNT];
 
-void MagicUpdateHalves(void);
-
 // One target after another: looks at it from somewhere above, and cuts it in two if it was hit.
 void MagicCutTargets(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;

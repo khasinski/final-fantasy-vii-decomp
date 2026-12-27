@@ -38,4 +38,37 @@ void MagicDrawBurstSphere(void);
 void MagicDrawRing(void);
 void MagicDrawGlow(void);
 
+// Positions and transforms
+extern VECTOR g_MagicPillarScale;
+extern SVECTOR g_MagicPillarAngle;
+extern MATRIX g_MagicStormMatrix;
+extern MATRIX g_MagicHaloPlace;
+extern MATRIX g_MagicBeamPlace;
+extern MATRIX g_MagicBeamHeadPlace;
+extern VECTOR g_MagicBeamHeadScale;
+extern VECTOR g_MagicBeamScale;
+extern SVECTOR g_MagicSkyAngle;
+
+// Models, sprites and animation frames
+extern ModelRenderDesc g_MagicPillar;
+extern ModelRenderDesc g_MagicStorm;
+extern ModelRenderDesc g_MagicHalo;
+extern ModelRenderDesc g_MagicBeamHead;
+extern ModelRenderDesc g_MagicBeam;
+extern SpriteRenderDesc* g_MagicCloud;
+extern SpriteAnim g_MagicCloudFrames;
+extern SpriteAnim g_MagicFirstCloudFrames;
+extern ModelRenderDesc g_MagicSky;
+extern ModelRenderDesc g_MagicGlow;
+extern ModelRenderDesc g_MagicRing;
+extern ModelRenderDesc g_MagicBurstSphere;
+extern SpriteAnim* g_MagicBlastFrames[];
+extern SpriteRenderDesc g_MagicBlast;
+
+// Scene state and timing
+extern s32 g_MagicStormFlicker;
+
+// Drawing buffers and scratchpad pointers
+extern ModelWork* g_MagicBurstSphereWork; // the rotation is not used
+
 #endif

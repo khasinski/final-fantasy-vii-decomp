@@ -6,22 +6,6 @@
 #define CORE_SHRINK_FRAME 23
 #define SMOKE_FRAMES 10
 
-extern SpriteRenderDesc g_MagicPuff;
-extern SpriteAnim* g_MagicPuffFrames[PUFF_KINDS];
-extern SVECTOR g_MagicRingRotation;
-extern VECTOR g_MagicRingScale;
-extern ModelRenderDesc g_MagicRing;
-extern s16 g_MagicCoreLevel;
-extern ModelRenderDesc g_MagicCore;
-extern VECTOR g_MagicCoreScale;
-extern s32 g_MagicCoreModel[];
-extern s32 g_MagicCoreGlowModel[];
-extern SpriteRenderDesc g_MagicCoreLight;
-extern ModelRenderDesc g_MagicHit;
-extern s32 g_MagicHitModel[];
-extern SVECTOR g_MagicSmokeRotation;
-extern ModelRenderDesc g_MagicSmoke;
-
 // A spark or a cloud of the explosion
 void MagicDrawPuff(void) {
     MagicBlastEffect* effect = CURRENT_EFFECT;

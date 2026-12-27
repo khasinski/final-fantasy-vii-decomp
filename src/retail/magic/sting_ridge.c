@@ -6,19 +6,7 @@
 #define SHAPE_FRAMES 4
 #define RIDGE_DISTANCE 1000 // of each piece of ground from the middle
 
-extern SpriteRenderDesc g_MagicDust;
 extern SpriteAnim g_MagicDustFrames;
-extern MATRIX g_MagicPictureView;
-extern MATRIX g_MagicPicturePlace;
-extern RECT g_MagicPictureRect;
-extern s32 g_MagicRidgeDustRest; // of the clouds that are due, for the next frame
-extern s32 g_MagicRidgeSide;
-extern SVECTOR g_MagicRidgeDustAngles;
-extern VECTOR g_MagicRidgeDustScale;
-extern ModelRenderDesc g_MagicRidge;
-extern SVECTOR g_MagicRidgeAngles;
-extern VECTOR g_MagicRidgeScale;
-extern SVECTOR g_MagicRidgeDeltas[RIDGE_VERTICES];
 
 void MagicAddDustSprite(SVECTOR* pos, s32 frame, s16 scale) {
     MagicSetSpriteMatrix(pos, scale, -1000);

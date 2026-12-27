@@ -9,19 +9,10 @@ typedef struct {
     s32 offsetY;
 } KnightTunnelWork;
 
-extern MATRIX g_MagicTunnelPlace;
 extern MovedModelRenderDesc g_MagicTunnelA;
 extern MovedModelRenderDesc g_MagicTunnelB;
 extern MovedModelRenderDesc g_MagicTunnelC;
 extern KnightTunnelWork* g_MagicTunnelWork;
-extern ModelRenderDesc g_MagicInwardRay;
-extern ModelWork* g_MagicInwardRayWork;
-extern s32 g_MagicInwardRayRest;
-extern ModelRenderDesc g_MagicOutwardRay;
-extern ModelWork* g_MagicOutwardRayWork;
-extern s32 g_MagicOutwardRayRest;
-
-void* MagicAddShiftedModel(MovedModelRenderDesc* desc, u_long* ot, s32 shift, void* prim);
 
 // Draws the segments one behind the other; every second one is mirrored.
 void MagicDrawTunnelSegments(MATRIX* view, s32 scroll, s32 startZ, s32 segments, s32 style) {

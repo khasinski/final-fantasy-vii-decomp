@@ -10,4 +10,6 @@ extern u_long g_MagicSmokeTexture[];
 #define SMOKE_SHAPES 15
 extern SVECTOR* g_MagicSmokeShapes[SMOKE_SHAPES];
 
+void MagicUpdateBioga(void);
+
 #endif

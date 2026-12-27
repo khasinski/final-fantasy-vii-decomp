@@ -12,10 +12,6 @@ extern u_long g_MagicMaskTexel[];
 extern s16 g_MagicCameraScriptA[];
 extern s16 g_MagicCameraScriptB[];
 
-void MagicBreakGround(void);
-void MagicTurnGround(void);
-void MagicSetShake(s32 height, s32 decay);
-
 #define SUMMON_DISTANCE 3000
 
 #define FACE_WORK ((FaceWork*)0x1F800000)

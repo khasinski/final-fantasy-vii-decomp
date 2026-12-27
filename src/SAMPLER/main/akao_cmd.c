@@ -291,8 +291,6 @@ inline void AkaoSoundChannelsClear(u16 firstChannel, u16 size) {
     }
 }
 
-void AkaoSoundVolUpdate(void);
-
 inline void AkaoCmd_80_SetStereoMode(void) {
     g_AkaoConfig->stereoMono = AKAO_STEREO;
     AkaoMusicVolUpdate();

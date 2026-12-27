@@ -130,4 +130,24 @@ void MagicShowSummon(void);
 void MagicBlackenSky(void);
 void MagicDrawDebrisModel(MATRIX* mat, s32 index, u16 uvOffset);
 
+// Models, sprites and animation frames
+extern ModelRenderDesc g_MagicBoneDesc;
+
+// Scene state and timing
+extern s32 g_MagicBoneOtFlip;
+extern s32 g_MagicPassAnimPos;
+extern u8 g_MagicPassAnim[];
+extern s32 g_MagicSkyFlip;
+
+// Positions and transforms
+extern MATRIX* g_MagicBoneWork;
+extern SVECTOR g_MagicPassAngles;
+extern SVECTOR g_MagicPassStart;
+extern SVECTOR g_MagicPassMiddle;
+extern SVECTOR g_MagicPassEnd;
+extern CVECTOR g_MagicSkyColor;
+
+// Drawing buffers and scratchpad pointers
+extern TILE g_MagicSkyTiles[2];
+
 #endif

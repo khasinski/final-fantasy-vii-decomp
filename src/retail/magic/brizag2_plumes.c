@@ -2,7 +2,6 @@
 #include "brizag2.h"
 
 extern MagicIceEffect g_BattleEffectSlots[];
-void MagicDrawPlume(void);
 
 // Eight per frame on frames 1..9, scattered over the upper hemisphere around the middle of the targets.
 void MagicSpawnPlumes(void) {

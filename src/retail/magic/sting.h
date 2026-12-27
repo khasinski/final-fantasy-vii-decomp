@@ -25,4 +25,24 @@ void MagicDrawPicture(void);
 void MagicDrawRidges(void);
 void* MagicAddMirroredPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim);
 
+// Models, sprites and animation frames
+extern SpriteRenderDesc g_MagicDust;
+extern ModelRenderDesc g_MagicRidge;
+
+// Positions and transforms
+extern MATRIX g_MagicPictureView;
+extern MATRIX g_MagicPicturePlace;
+extern SVECTOR g_MagicRidgeDustAngles;
+extern VECTOR g_MagicRidgeDustScale;
+extern SVECTOR g_MagicRidgeAngles;
+extern VECTOR g_MagicRidgeScale;
+extern SVECTOR g_MagicRidgeDeltas[RIDGE_VERTICES];
+
+// Drawing buffers and scratchpad pointers
+extern RECT g_MagicPictureRect;
+
+// Scene state and timing
+extern s32 g_MagicRidgeDustRest; // of the clouds that are due, for the next frame
+extern s32 g_MagicRidgeSide;
+
 #endif

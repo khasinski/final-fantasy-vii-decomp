@@ -222,6 +222,7 @@ typedef struct {
 #define HANDICAP_ID(symbol) ((symbol) >> 24)
 
 extern BattleMenuFrame g_BattleMenuFrames[];
+extern u8 g_BattleGilText[]; // "Gil" in the translated menus, supplied by main
 extern void (*g_BattleMenuWidgetInit[NUM_WIDGETS])(void);
 extern void (*g_BattleMenuWidgetUpdate[NUM_WIDGETS])(void);
 extern u8 g_BattleWidgetState[NUM_WIDGETS]; // BattleMenuWidgetState

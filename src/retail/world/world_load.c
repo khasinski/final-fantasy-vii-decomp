@@ -1,6 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Loads the models: one of the leader and a set for each state of the map. Nothing loads those of the other members.
-#include "world_private.h"
+#include "world_actor.h"
+#include "world_light.h"
+#include "world_model.h"
+#include "world_movement.h"
+#include "world_render.h"
+#include "world_savemap.h"
+#include "world_script.h"
 #include "../kawai_model.h"
 
 #define NOT_LOADED -1
@@ -13,39 +19,11 @@
     KAWAI_WRITE_S16(packet, 4, 0);                                                                                     \
     packet[6] = KAWAI_COLOR_ALL
 
-typedef struct {
-    /* 0x00 */ u32 count;    // of the offsets
-    /* 0x04 */ u32 models;   // offsets from here
-    /* 0x08 */ u32 textures; // a size, then the images
-    /* 0x0C */ FieldModelFile header;
-} WorldModelPack;
-
 #define CHARACTER_FILE ((WorldModelPack*)WORLD_CHARACTER_FILE)
 #define MODEL_FILE ((FieldModelFile*)WORLD_MODELS)
 
-extern WorldModelPack* g_WorldMemberModels;
-extern u8* g_WorldMemberPackets;
-extern s8 g_WorldModelIndexes[NUM_WORLD_MODELS];
-extern s8 g_WorldModelsUnpacked[NUM_WORLD_MODELS];
-extern s8 g_WorldModelNumbers[][NUM_MAP_MODELS]; // for each set
-extern s32 g_WorldModelSet;
-extern s32 g_WorldModelsReady;
-extern s32 g_WorldMembersReady;
-extern s32 g_WorldModelsUnused; // only cleared
-extern s32 g_WorldMapDelay;     // until the blocks of the map take the memory again
-extern s32 g_WorldCharacterReady;
-extern s32 g_WorldCharacterModel;
-extern KawaiClippedVertex* g_KawaiClippedVertices;
-extern KawaiClippedVertex g_WorldClippedVertices[];
-
-void KawaiLightingApplyToModel(FieldModel* model, u8* packet);
-s32 WorldGetModelTotalRenderPacketSize(FieldModel* model);
-void WorldLoadPcCharModelFile(s16 model);
 void WorldPackModelLoadFileCallback(void);
 void WorldPcCharModelLoadFileCallback(void);
-u8* WorldReserveMapBuffer(s16 slot);
-void WorldUpdatePartTransparency(FieldModelPart* part, s32 on);
-s32 WorldHasMembers(void);
 
 void WorldInitModelVariablesAndArray(void) {
     s32 i;

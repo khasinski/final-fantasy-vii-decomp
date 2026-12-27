@@ -23,8 +23,6 @@ u16 g_AkaoLengthTable[11] = {49344, 24672, 12336, 6168, 3084, 1542, 771, 8224, 4
 u8 g_AkaoDummyStopSequence[] = {AKAO_OP_FINISH_CHANNEL, 0, 0, 0};
 s32 g_AkaoCommandQueueCount = 0;
 
-void AkaoInitData(void);
-
 // Uploads the samples of INSTR.ALL to the SPU, copies the instrument table of INSTR.DAT and starts the sequencer.
 void AkaoStart(u32* instrAll, u32* instrDat) {
     u32* dst;

@@ -39,4 +39,41 @@ extern ModelRenderDesc g_MagicRingModel;
 extern MatrixScaleWork* g_MagicRingWork;
 extern u_long g_MagicHeatTexture[1];
 
+// Positions and transforms
+extern SVECTOR* g_MagicGroundBurstSteps; // how far each vertex moves in a frame
+extern MATRIX g_MagicGroundBurstMat;
+extern SVECTOR g_MagicShellAngles;
+extern MATRIX g_MagicChargeMat;
+extern SVECTOR g_MagicIfritPos;
+extern SVECTOR g_MagicFireballAngles;
+extern VECTOR g_MagicFireballScale;
+extern MATRIX g_MagicFireballMat;
+extern MATRIX* g_MagicFireballView;
+extern SVECTOR g_MagicPlaceAngle;
+extern SVECTOR* g_MagicBreathWork;
+extern SVECTOR g_MagicMouthOffset;
+
+// Models, sprites and animation frames
+extern ModelRenderDesc g_MagicGroundBurst;
+extern ModelRenderDesc g_MagicGroundBurstShadow;
+extern ModelRenderDesc g_MagicShell;
+extern ModelRenderDesc g_MagicCharge;
+extern ModelRenderDesc g_MagicFireball;
+extern SpriteRenderDesc g_MagicBreath;
+
+// Drawing buffers and scratchpad pointers
+extern POLY_FT4* g_MagicStripBuffer; // two pages of STRIP_COUNT
+extern RECT g_MagicHeatTextureRect;
+extern POLY_FT4* g_MagicStrip;
+extern POLY_FT4 g_MagicHeatVeil[2]; // adds black: only sets the transparency bit in the picture, for the copy
+extern RotTransWork* g_MagicFlightWork;
+extern PlaceWork* g_MagicMouthWork;
+
+// Camera scripts
+extern s16 g_MagicCameraScript1[];
+extern s16 g_MagicCameraScript2[];
+
+// Scene state and timing
+extern s32 g_MagicTargets;
+
 #endif

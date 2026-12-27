@@ -6,39 +6,6 @@
 #define DROPLET_FRAMES (GATHER_LENGTH - DROPLET_LIFETIME) // the last ones reach the sphere when it bursts
 #define RISE_PART 30                                      // RISE_LENGTH comes in two parts
 
-extern MATRIX g_MagicScene; // where the scene plays: 5000 from the targets, on the side of the caster
-extern SVECTOR g_MagicSceneRotation;
-extern MagicSplash* g_MagicSplashes; // in the memory of the texture, like the steps
-extern SVECTOR* g_MagicTidalSteps;
-extern SVECTOR* g_MagicTidalShapes[7];
-extern SVECTOR g_MagicTidalVertices[TIDAL_VERTEX_COUNT];
-extern BattleSpriteDesc g_MagicDroplet;
-extern MATRIX g_MagicDropletMatrix;
-extern SVECTOR g_MagicDropletRotation;
-extern SVECTOR g_MagicDropletOffset;
-extern BattleSpriteDesc g_MagicSplash;
-extern MATRIX g_MagicSplashMatrix;
-extern ModelRenderDesc g_MagicSea;
-extern MATRIX g_MagicSeaMatrix;
-extern ModelRenderDesc g_MagicWave;
-extern ModelRenderDesc g_MagicWaveBack;
-extern SVECTOR g_MagicWaveRotation1;
-extern SVECTOR g_MagicWaveRotation2;
-extern SVECTOR g_MagicWaveOrigin;
-extern ModelRenderDesc g_MagicTidalWave;
-extern SVECTOR g_MagicTidalRotation;
-extern SpriteRenderDesc g_MagicSpray;
-extern s32 g_MagicSprayFrames; // the count at the head of the sprite's data
-extern MagicRivaEffect* g_MagicSeaEffect;
-extern MagicRivaEffect* g_MagicWaveEffect;
-extern s16 g_MagicTargets;
-extern s16 g_MagicCaster;
-extern s16 g_MagicSummon;
-extern BattleModel* g_MagicCasterModel;
-extern BattleModel* g_MagicSummonModel;
-extern s16 g_MagicCameraScript1[];
-extern s16 g_MagicCameraScript2[];
-
 // A droplet that flies into the sphere on an arc, wobbling.
 void MagicDrawDroplet(void) {
     SVECTOR pos;

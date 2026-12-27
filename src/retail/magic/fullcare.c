@@ -45,17 +45,6 @@ typedef void (*MagicParticleTask)(MagicParticle* spark);
 
 extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
 extern MagicParticleTask g_MagicParticleTasks[PARTICLE_COUNT]; // NULL: the record is free
-extern ModelRenderDesc g_MagicRing;
-extern MATRIX g_MagicRingMatrix;
-extern MATRIX* g_MagicRingWork;
-extern BattleSpriteDesc g_MagicRisingSpark;
-extern BattleSpriteDesc g_MagicCirclingSpark;
-extern VectorWork* g_MagicSparkWork;
-extern ModelRenderDesc g_MagicPillar;
-extern MATRIX g_MagicPillarMatrix;
-extern RECT g_MagicPalette;
-extern s32 g_MagicPausedFrames;
-extern MATRIX* g_MagicPillarWork;
 
 #include "particle_pool.c"
 

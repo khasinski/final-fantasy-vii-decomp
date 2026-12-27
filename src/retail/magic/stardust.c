@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include "effect.h"
+#include "dispatch.h"
+#include "stardust.h"
 #include "draw_model.h"
 #include "effect_prims.h"
 #include <psxsdk/inline_c.h>
@@ -56,22 +57,10 @@ typedef struct {
 #define STARDUST_WORK ((MagicStardustWork*)0x1F800000)
 
 extern MagicStardustEffect g_BattleEffectSlots[];
-extern SpriteRenderDesc g_MagicHit;
-extern s32 g_MagicShootingStarModel[];
-extern VECTOR g_MagicShootingStarDirection;
-extern s32 g_MagicRingModel[];
-extern s32 g_MagicRandom[256];
-extern SpriteRenderDesc g_MagicGrain;
-extern SpriteRenderDesc g_MagicStar;
-extern SpriteRenderDesc g_MagicSlowingStar;
-extern SpriteRenderDesc g_MagicGlow;
-extern SpriteRenderDesc g_MagicSlowingGlow;
-extern s32 g_MagicTargets;
 extern MagicStardustParticle g_MagicGrains[GRAIN_COUNT];
 extern MagicStardustParticle g_MagicStars[STAR_COUNT];
 extern MagicStardustParticle g_MagicGlows[GLOW_COUNT];
 extern MagicStardustParticle g_MagicSkyTiles[SKY_TILE_COUNT];
-extern s32 g_MagicRandomIndex;
 
 #define NEXT_INDEX() (g_MagicRandomIndex = (g_MagicRandomIndex + 1) & 0xFF)
 
@@ -871,7 +860,7 @@ void MagicBeginAnimation(void) {
     BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0x128);
 }
 
-void MagicStart(s32 targetMask) {
+void MagicStart(s32 targetMask, s32 unusedCaster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAnimation);

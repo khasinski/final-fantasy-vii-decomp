@@ -30,4 +30,39 @@ typedef struct {
 
 extern MagicStar g_MagicStars[STAR_COUNT];
 
+// Models, sprites and animation frames
+extern SpriteRenderDesc g_MagicBackdrop;
+extern ModelRenderDesc g_MagicBlast;
+extern ModelRenderDesc g_MagicCore;
+extern SpriteRenderDesc g_MagicGlow;
+extern ModelRenderDesc g_MagicBubble;
+extern ModelRenderDesc g_MagicBurst;
+extern ModelRenderDesc g_MagicFlash;
+extern SpriteRenderDesc g_MagicSwirl;
+extern SpriteRenderDesc g_MagicSky;
+extern SpriteRenderDesc g_MagicGalaxy;
+extern SpriteRenderDesc g_MagicPlanet;
+extern SpriteAnim* g_MagicBackdropFrames[2];
+extern SpriteAnim* g_MagicGlowFrames[2];
+
+// Positions and transforms
+extern SVECTOR g_MagicBackdropRotation;
+extern SVECTOR g_MagicBlastRotation;
+extern SVECTOR g_MagicCoreRotation;
+extern SVECTOR g_MagicGlowRotation;
+extern SVECTOR g_MagicBubbleRotation;
+extern SVECTOR g_MagicBurstRotation;
+extern SVECTOR g_MagicFlashRotation;
+extern SVECTOR g_MagicSwirlRotation;
+extern SVECTOR g_MagicSkyRotation;
+extern SVECTOR g_MagicGalaxyRotation;
+extern SVECTOR g_MagicPlanetRotation;
+extern MATRIX g_MagicStarView;
+
+// Scene state and timing
+extern s16 g_MagicBurstIndex;
+extern s16 g_MagicBurstX[];
+extern s16 g_MagicSavedFlags[NUM_BATTLE_ACTOR];
+extern s32 g_MagicTargets;
+
 #endif

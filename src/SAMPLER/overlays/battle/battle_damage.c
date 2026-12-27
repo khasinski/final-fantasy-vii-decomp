@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 #include "battle/battle_menu.h"
 
-s32 SysRandomTwoBytes(void);
 u8 SysGetRandomByteFromTable(void);
 static s32 BattleGetNextEventQueueIndex(s32 idx);
 

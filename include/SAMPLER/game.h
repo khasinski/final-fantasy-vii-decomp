@@ -666,6 +666,8 @@ extern volatile u16 g_Pad0Keys;
 extern u16 g_Pad0KeysPressed;
 extern u16 g_Pad0KeysRepeat;
 extern volatile s16 g_RenderBufferIndex;
+s32 SysRandomTwoBytes(void);
+void SysMenuInitBattleResult(void);
 void InputUpdateKeyStates(void);
 void InputUpdateBattleKeyStates(void);
 void DebugTextInit(void);

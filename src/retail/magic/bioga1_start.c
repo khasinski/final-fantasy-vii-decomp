@@ -4,8 +4,6 @@
 extern u16 g_MagicShades[SHADE_COUNT][16];
 extern u16 g_MagicClut[16];
 
-void MagicSpawnPoison(s32 target, s32 caster);
-
 void MagicStart(s32 targets, s32 caster) {
     u16* clut;
     s32 shade;

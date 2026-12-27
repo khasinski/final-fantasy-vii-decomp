@@ -62,32 +62,7 @@ typedef union {
 #define DISC_RADIUS 1600
 
 extern SVECTOR g_MagicGroundVertices[GROUND_VERTEX_COUNT];
-extern BattleSpriteDesc g_MagicGlint;
-extern SpriteRenderDesc g_MagicArc;
-extern VECTOR g_MagicArcScale;
-extern ModelRenderDesc g_MagicStone;
-extern SpriteRenderDesc g_MagicDust;
-extern ModelRenderDesc g_MagicGround;
-extern MATRIX g_MagicGroundMatrix;
-extern SpriteRenderDesc g_MagicSpark;
 extern SVECTOR g_MagicGroundSteps[GROUND_VERTEX_COUNT];
-
-extern SpriteAnim g_MagicBoltFramesA;
-extern SpriteAnim g_MagicBoltFramesB;
-extern SVECTOR g_MagicSceneRotation;
-extern SVECTOR g_MagicStaff;
-extern s16 g_MagicCameraScript1[];
-extern s16 g_MagicCameraScript2[];
-extern SpriteRenderDesc g_MagicBolt;
-extern BattleSpriteDesc g_MagicHalo;
-extern MATRIX g_MagicHaloMatrix;
-extern SpriteRenderDesc g_MagicHit;
-extern SpriteRenderDesc g_MagicFlash;
-extern MATRIX g_MagicFlashMatrix;
-extern SVECTOR g_MagicStaffTip;
-extern MagicLamuEffect* g_MagicTargetShake;
-extern s32 g_MagicTargets;
-extern SVECTOR g_MagicTargetPos[NUM_BATTLE_ACTOR];
 
 void MagicShakeCamera(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;

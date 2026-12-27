@@ -30,34 +30,6 @@
 #define FREEZE_LENGTH 35
 #define SHATTER_LENGTH 20 // the ice breaks up from about 10 frames before it on
 
-extern SVECTOR g_MagicSceneRotation;
-extern MATRIX g_MagicScene; // where the scene plays: 5000 before the targets, on the side of the caster
-extern s16 g_MagicCameraScript1[];
-extern s16 g_MagicCameraScript2[];
-extern MagicForce g_MagicSnowForces[];
-extern MagicForce g_MagicHandForces[];
-extern MagicForce g_MagicReleaseForces[];
-extern FaceWork* g_MagicFaceWork;
-extern ModelRenderDesc g_MagicIce;
-extern IceWork* g_MagicIceWork;
-extern MATRIX g_MagicIceMatrices[ICE_COUNT];
-extern SpriteRenderDesc g_MagicBurst;
-extern u8 g_MagicBurstFrames[]; // the frameCount of its animation
-extern ScaleWork* g_MagicBurstWork;
-extern s32 g_MagicBurstCursor;
-extern SVECTOR g_MagicBurstRotation;
-extern VectorWork* g_MagicBurstsWork;
-extern MATRIX g_MagicBurstMatrices[];
-extern SVECTOR g_MagicSwirlAxis; // in the space of the finger
-extern MATRIX* g_MagicFingerWork;
-extern SVECTOR g_MagicHandOffset;
-extern VectorWork* g_MagicHandWork;
-extern SVECTOR g_MagicSummonOffset;
-extern SVECTOR* g_MagicSummonWork;
-extern s32 g_MagicTargets;
-extern MATRIX g_MagicShardMatrices[];
-extern MagicShard g_MagicShards[];
-
 // Sets up a shard for every triangle of a model; returns the next free one.
 s32 MagicSetupShards(s32* model, s32 shard) {
     u8* pool = MODEL_POOL(model);

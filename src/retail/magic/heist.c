@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "dispatch.h"
 #include "heist.h"
 #include "draw_model.h"
 #include "vertex_morph.h"
@@ -278,7 +279,7 @@ void MagicBeginAnimation(void) {
     MagicSetShape(g_MagicTriangleShape);
 }
 
-void MagicStart(s32 targets) {
+void MagicStart(s32 targets, s32 unusedCaster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAnimation);

@@ -1,6 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The random battles of the world map and the state in front of them.
 #include "world_battles.h"
+#include "world_camera.h"
+#include "world_math.h"
+#include "world_movement.h"
+#include "world_render.h"
+#include "world_track.h"
 
 OT_TYPE* g_WorldOt = NULL;
 s32 g_WorldCenterDistance = 0;

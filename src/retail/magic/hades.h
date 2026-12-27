@@ -414,4 +414,20 @@ extern s32 g_MagicRibbonColor;
 extern s32 g_MagicRibbonFarColor;
 extern SpriteAnim g_MagicFlowFrames;
 
+void MagicFadeStageOut(void);
+void MagicFadeStageIn(void);
+void MagicSpawnFires(void);
+void MagicSpawnWaves(void);
+void MagicSpawnDisc(void);
+void MagicSpawnPillars(void);
+void MagicSpawnChandelier(void);
+void MagicSpawnRibbons(void);
+void MagicSpawnLightRing(void);
+void MagicSpawnModel(void);
+void MagicSpawnBursts(void);
+void MagicStartBlast(void);
+void MagicStartStageSparks(void);
+void MagicStartHits(void);
+void MagicQueueImpacts(void);
+
 #endif

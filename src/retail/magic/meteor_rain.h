@@ -35,4 +35,19 @@ extern MagicMeteorEffect g_BattleEffectSlots[];
 
 void MagicDrawMeteor(void);
 
+// Models, sprites and animation frames
+extern s32 g_MagicDomeModel[];
+extern s32 g_MagicFlameConeModel[];
+extern s32 g_MagicShockModel[];
+extern s32 g_MagicGatherModel[];
+extern s32 g_MagicPillarModel[];
+extern SpriteRenderDesc g_MagicBlastSprite;
+extern BattleSpriteDesc g_MagicGlint;
+
+// Scene state and timing
+extern s32 g_MagicTargets;
+
+// Positions and transforms
+extern SVECTOR g_MagicSource; // pad: size of the caster
+
 #endif

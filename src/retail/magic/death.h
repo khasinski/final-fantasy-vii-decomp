@@ -59,4 +59,19 @@ void MagicAddDeathRibbon(MagicDeathTrail* trail, s32 color, s32 lastColor);
 void MagicUpdateDeathTrail(s32 swinging);
 void MagicUpdateDeathFan(s32 swinging);
 
+// Scene state and timing
+extern s32 g_MagicTargets;
+extern s32 g_MagicPuffCursor;
+
+// Positions and transforms
+extern SVECTOR g_MagicPuffs[DEATH_PUFFS]; // pad: size
+extern VECTOR g_MagicDeathDirection;
+extern SVECTOR g_MagicDeathCenter;
+extern VECTOR g_MagicDeathForward;
+
+// Models, sprites and animation frames
+extern SpriteRenderDesc g_MagicPuffOut;
+extern SpriteRenderDesc g_MagicPuffRing;
+extern SpriteRenderDesc g_MagicPuffIn;
+
 #endif

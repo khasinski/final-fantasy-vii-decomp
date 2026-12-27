@@ -25,26 +25,8 @@ typedef struct {
 } MagicBlowEffect;
 
 extern MagicBlowEffect g_BattleEffectSlots[];
-extern s32 g_MagicTarget;
-extern SVECTOR g_MagicTargetRoot;
-extern u8 g_MagicTargetFlags;
-extern MATRIX g_MagicView;
-
-extern ModelRenderDesc g_MagicBurst;
-extern ScaleWork* g_MagicBurstWork;
-extern ModelRenderDesc g_MagicRing;
-extern ScaleWork* g_MagicRingWork;
-extern SpriteRenderDesc g_MagicFlame;
-extern ModelWork* g_MagicFlameWork;
 
 #define FLAME_RATE 0x200 // a frame, in 1/256
-
-extern ModelRenderDesc g_MagicShadow;
-extern MATRIX g_MagicShadowMatrix;
-extern VectorWork* g_MagicThrownWork;
-
-extern MATRIX g_MagicMatrix;
-extern SVECTOR* g_MagicCasterPos;
 
 void MagicDrawBurst(void) {
     MagicBlowEffect* effect = CURRENT_EFFECT;

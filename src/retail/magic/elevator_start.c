@@ -5,9 +5,6 @@
 #define LIFT_RADIUS 3000
 #define ENEMY_BONES g_BattleModels[START_ENEMY].bones
 
-void MagicUpdateSplinters(void);
-void MagicUpdateVolley(void);
-
 void MagicStart(s32 targets, s32 caster) {
     s32 x = -g_MagicLiftCenter.vx;
     s32 z = GUN_Z - g_MagicLiftCenter.vz;

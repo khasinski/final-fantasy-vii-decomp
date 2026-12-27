@@ -20,7 +20,6 @@ SnowPropInit g_SnowIgloo = SNOW_PROP(SNOW_MODEL_IGLOO, 0, 0, SNOW_DRAW_G3, 0x1A0
 #endif
 
 void SNOW_IGLOO_AFTER_HIT(SnowProp* prop);
-void SnowSpawnThrown(s16 section, s32 angle, VECTOR* pos, VECTOR* velocity);
 
 // An igloo breaks into three pieces and may have something inside.
 void SnowPropIgloo(SnowProp* prop) {

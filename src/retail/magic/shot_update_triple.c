@@ -2,9 +2,6 @@
 
 #include "shot.h"
 
-void MagicDrawOrb(void);
-void MagicDrawSpark(void);
-
 // Three stars in a row, then a disc of light and a shower of sparks and coloured orbs from the target.
 void MagicUpdatePath(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;

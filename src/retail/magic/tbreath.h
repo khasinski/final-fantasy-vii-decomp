@@ -26,5 +26,27 @@ extern s32 g_MagicBlastUpperRing[];
 
 void MagicDrawSpark(void);
 void MagicDrawBall(void);
+void MagicDrawBolt(void);
+
+// Models, sprites and animation frames
+extern ModelRenderDesc g_MagicBurst;
+extern s32 g_MagicBurstDomeModel[];
+extern s32 g_MagicBurstRingModel[];
+extern SpriteRenderDesc g_MagicBurstGlow;
+extern SpriteRenderDesc g_MagicSpark;
+extern SpriteAnim* g_MagicSparkAnims[2];
+extern ModelRenderDesc g_MagicBall;
+extern s32* g_MagicBallModels[8];
+extern SpriteRenderDesc g_MagicBallGlow;
+
+// Scene state and timing
+extern s32 g_MagicBurstLevel;
+extern s32 g_MagicBallShade[];
+extern s16 g_MagicBoltDirections[12];
+extern s16 g_MagicBallLevel;
+
+// Positions and transforms
+extern VECTOR g_MagicBurstScale;
+extern VECTOR g_MagicBallScale;
 
 #endif

@@ -1,11 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "world_actor.h"
+#include "world_camera.h"
 #include "world_chunk.h"
+#include "world_effects.h"
+#include "world_model.h"
+#include "world_savemap.h"
 #include "world_sprite.h"
+#include "world_terrain.h"
 #include <psxsdk/inline_o.h>
 
 #define CHOCOBO_TRACK_TERRAINS 0x01110701 // where its feet throw up dust or snow, a bit for each terrain
-
-void WorldGetBuggyTilt(SVECTOR* rotation);
 
 // Smoke, dust, footprints and splashes behind an actor
 void WorldActorStartSprites(WorldActor* actor, s32 isMoving) {

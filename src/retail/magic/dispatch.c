@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-
-void MagicStart(s32 targetMask, s32 caster);
+#include "dispatch.h"
 
 // The entry point of an overlay, which the battle calls. Some overlays return a block of data of their own.
 #ifdef MAGIC_RETURN_DATA

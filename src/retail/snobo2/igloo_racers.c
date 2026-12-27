@@ -1,23 +1,11 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
-#include "sections.h"
-#include "../snobo/draw.h"
+#include "racers.h"
 #include "../snobo/tmd.h"
 #include <libc.h>
 #include <sfx.h>
 
 // The racers who hide in igloos.
 enum { AMBUSHER_MARK, AMBUSHER_TABLE, AMBUSHER_CUP };
-
-s16 SnowRunFrame(s32 step);
-void SnowSleigherTumble(SnowProp* prop);
-void SnowAmbusherMark(SnowProp* prop);
-void SnowAmbusherAim(SnowProp* prop);
-void SnowAmbusherStand(SnowProp* prop);
-void SnowAmbusherLeave(SnowProp* prop);
-void SnowAmbusherTable(SnowProp* prop);
-void SnowAmbusherCup(SnowProp* prop);
-void SnowHiddenRacerRun(SnowProp* prop, SnowDrawWork* work);
-void SnowHiddenRacerFly(SnowProp* prop);
 
 SnowPropInit g_SnowAmbusherInit = SNOW_PROP_TILTED(
     0, 0, 0, SNOW_DRAW_G3, 0, 0, 0, SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), SNOW_SLOPE_TILT, NULL);

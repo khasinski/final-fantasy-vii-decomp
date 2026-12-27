@@ -13,18 +13,24 @@ original bytes, keep it minimal, document why in a comment, and let `tools/scrip
   `#include`d into another `.c` file do not carry `//!`, and files that only hold data can do without.
 - **Header guards:** standard `#ifndef <GUARD>` / `#define <GUARD>` / `#endif` (never `#pragma once`). Data/template
   fragments in `src/retail/magic/*.h` that are meant to be included inside a single `.c` file may omit guards.
-- **Module headers:** shared types and prototypes live in `include/<VERSION>/<module>/<module>_private.h` or
-  `src/retail/<module>/<module>_private.h`. In `src/retail/magic/`, per-effect code units declare the variables of a
-  `*_data.c` file at the top of the `.c` file. A variable that several files of an effect use is declared once, in the
-  header of the effect or in a small local one.
+- **Module headers:** declare a shared function in the header for its subsystem. Include it from the definition
+  and callers so that the compiler can check both. Keep private interfaces near their sources, for example
+  `src/retail/world/world_camera.h`. Use the version's `include/` tree for interfaces shared across overlays.
+  Group related prototypes by responsibility. Document any different declarations needed to match the original
+  calling convention where the caller uses them.
+- **Shared data:** declare external data in the header that describes its use. For MAGIC, keep the declarations
+  of related tables in the effect's header. A declaration used in only one source can stay next to its use.
+  Keep storage and initializers in the owning source.
 
 ## Order inside a file
 
 1. `//!` compiler options and short file-level comment (what the file does).
 2. `#include` directives (keep order as written; `.clang-format` sets `SortIncludes: Never`).
 3. Local `#define` constants, `enum`s, and `typedef struct` / `union` definitions.
-4. `extern` declarations, global and `static` definitions, and forward declarations of `static` helpers.
-5. Functions, in link order.
+4. Global and `static` definitions in the order required by their sections.
+5. Functions in link order. Put necessary forward declarations of local helpers near their first caller.
+   When a dispatch table needs many forward declarations, try placing its initializer after the handlers.
+   Preserve the order within each data section and verify the linked output in every affected profile.
 
 ## Types
 
@@ -107,5 +113,7 @@ Always verify byte-for-byte matching after any formatting change.
 `make lint` checks the names of files, functions and types, the header guards, the integer types and, with
 `check_debt.py`, the workarounds. `check_unused.py` looks for declarations that nothing uses (`--stats` counts the
 constants as well), and `check_docs.py` for names, files, links and counts in these texts that no longer agree with the
-sources. `check_declarations.py` compares the type and the size of every variable between the files of a module, which
-neither the compiler nor the linker does.
+sources. `check_declarations.py` compares external variable types, array lengths and function signatures between
+translation units after preprocessing. It checks declarations and definitions. It skips function bodies, local
+symbols and argument lists that an old-style declaration leaves unspecified. Run it with `--strict-functions` to
+audit the caller and callee differences recorded in `tools/scripts/function_signatures.py`.

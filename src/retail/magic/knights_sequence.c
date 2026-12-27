@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "dispatch.h"
 #include "knights.h"
 
 enum {
@@ -327,7 +328,8 @@ void MagicUpdateKnights(void) {
 }
 
 // Units at the place of a target fall together with it, all other enemies are only hidden.
-void MagicStart(s16 targets, s32 caster) {
+void MagicStart(s32 targetMask, s32 caster) {
+    s16 targets = targetMask;
     SVECTOR center;
     s32 i;
     s32 j;

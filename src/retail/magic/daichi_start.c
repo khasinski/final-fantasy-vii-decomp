@@ -1,9 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "dispatch.h"
+#include "daichi.h"
 
 // The start of the two ribbons of light: see daichi.c.
-
-void MagicSpawnLight(s32 target, s32 caster);
 
 void MagicStart(s32 targets, s32 caster) {
     s32 unused[2]; // the original reserves this space

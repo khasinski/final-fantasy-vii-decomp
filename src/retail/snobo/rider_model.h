@@ -100,4 +100,6 @@ extern SnowBodyPart* g_SnowBodies[SNOW_RIDER_COUNT];
 extern SnowBone g_SnowBones[SNOW_BONE_COUNT];
 #endif
 
+void SnowDrawRiderModel(MATRIX* matrix, MATRIX* camera);
+
 #endif

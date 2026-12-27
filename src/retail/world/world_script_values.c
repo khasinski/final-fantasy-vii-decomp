@@ -1,5 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "world_private.h"
+#include "world_actor.h"
+#include "world_encounters.h"
+#include "world_light.h"
+#include "world_math.h"
+#include "world_render.h"
+#include "world_savemap.h"
+#include "world_script.h"
+#include "world_state.h"
+#include "world_stream.h"
+#include "world_ui.h"
+#include "world_zolom.h"
 
 #define MAX_PRIORITY 3
 #define SCRIPTS_OF_MODELS 0x4000
@@ -58,25 +68,6 @@ enum {
     SCRIPT_OR = 0xC0,
     SCRIPT_STORE = 0xE0
 };
-
-typedef struct {
-    s32 value;
-    u16 kind; // the opcode which pushed it: a literal or one of the memory banks
-} WorldScriptValue;
-
-extern WorldScripts* g_WorldScripts;
-extern WorldScriptValue* g_WorldScriptStack;
-extern WorldScriptValue g_WorldScriptValues[];
-extern u8* g_WorldScriptBanks[4];
-extern u8 g_WorldScriptMemory[64];
-
-s32 WorldGetCamViewAndMode(void);
-s32 WorldGetDistanceToActivePoint(VECTOR* position);
-s32 WorldGetChocoboRating(void);
-s32 WorldGetExitField(void);
-s32 WorldGetExitKind(void);
-s32 WorldIsBattleEscaped(void);
-s32 WorldZolomGetSide(void);
 
 void WorldScriptInitVariables(WorldScripts* scripts) {
     s32 i;

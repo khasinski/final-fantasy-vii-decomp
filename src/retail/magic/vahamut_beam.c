@@ -16,21 +16,7 @@ typedef struct {
 
 #define BEAM_LENGTH 15000
 
-extern VECTOR g_MagicPillarScale;
-extern SVECTOR g_MagicPillarAngle;
-extern ModelRenderDesc g_MagicPillar;
-extern MATRIX g_MagicStormMatrix;
-extern ModelRenderDesc g_MagicStorm;
-extern s32 g_MagicStormFlicker;
-extern ModelRenderDesc g_MagicHalo;
-extern MATRIX g_MagicHaloPlace;
 extern MagicHaloWork* g_MagicHaloWork;
-extern ModelRenderDesc g_MagicBeamHead;
-extern ModelRenderDesc g_MagicBeam;
-extern MATRIX g_MagicBeamPlace;
-extern MATRIX g_MagicBeamHeadPlace;
-extern VECTOR g_MagicBeamHeadScale;
-extern VECTOR g_MagicBeamScale;
 extern MagicBeamWork* g_MagicBeamWork;
 
 // The pillar of light above the dragon, which gets longer as it comes down, and a storm of clouds that turns and

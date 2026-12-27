@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The model engine of the field.
+#include "world_model.h"
 #include "../kawai_packets.inc"
-#include "world_private.h"
 
 // Copies the images of a file to the video memory
 void WorldLoadTexturesToVram(WorldTextures* file) {

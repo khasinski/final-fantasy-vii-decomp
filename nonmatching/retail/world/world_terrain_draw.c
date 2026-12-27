@@ -1,7 +1,11 @@
 // C equivalent of src/retail/world/world_terrain_draw.s (4 functions).
 // Uses real WORLD types and PsyQ GTE macros from inline_c.h.
 #include <inline_c.h>
-#include "../../../src/retail/world/world_private.h"
+#include "../../../src/retail/world/world_camera.h"
+#include "../../../src/retail/world/world_movement.h"
+#include "../../../src/retail/world/world_render.h"
+#include "../../../src/retail/world/world_terrain.h"
+#include "../../../src/retail/world/world_track.h"
 #include "../../../src/retail/world/world_chunk.h"
 
 #define SCRATCH_VERTS ((SVECTOR*)0x1F800000)
@@ -17,11 +21,6 @@ typedef struct {
 } WorldProjectedVertex;
 
 #define SCRATCH_PROJ ((WorldProjectedVertex*)0x1F800000)
-
-extern WorldTriangle* g_WorldTrackLastTriangle;
-extern s32 g_WorldCenterDistance;
-extern s32 g_WorldPaletteDistance;
-extern u32 g_WorldPalettes[512];
 
 // Copies 122 vertices to scratchpad and lowers distant ones for the curved horizon.
 // Matches the 1-vertex pipeline of the assembly: iteration i adjusts vertex i-1 using

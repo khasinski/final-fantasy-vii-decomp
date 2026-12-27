@@ -1,6 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include "effect.h"
+#include "volley.h"
 #include "hit_draw.h"
 
 typedef struct {
@@ -14,15 +14,6 @@ typedef struct {
 } MagicVolleyEffect;
 
 extern MagicVolleyEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicVolleyRotation;
-extern VECTOR g_MagicVolleyScale;
-extern ModelRenderDesc g_MagicVolleyModel;
-extern s32 g_MagicVolleyShell[];
-extern s32 g_MagicVolleyFlame[];
-extern s32 g_MagicVolleyCore[];
-extern SpriteRenderDesc g_MagicVolleyGlow;
-extern s16 g_MagicVolleyFade;  // what is left of the brightness
-extern s16 g_MagicVolleyAngle; // about the vertical axis: the way the newest piece of debris flies
 
 void MagicDrawRing(void);
 

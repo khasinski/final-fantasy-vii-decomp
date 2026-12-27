@@ -30,4 +30,23 @@ void MagicDrawSnow(void);
 
 void MagicDrawWave(void);
 
+// Scene state and timing
+extern s32 g_MagicIceSize; // of the vertex pool
+extern s16 g_MagicShardOrder[SHARD_COUNT];
+extern s16 g_MagicShardFalls[SHARD_COUNT];
+extern s16 g_MagicNextShard;
+extern s32 g_MagicIceMistFrames;
+extern s32 g_MagicSnowFrames;
+
+// Positions and transforms
+extern SVECTOR g_MagicIceVertices[]; // the pool, the count of shards and the shards
+extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];
+extern SVECTOR g_MagicIceAngles;
+extern VECTOR g_MagicIceScale;
+
+// Models, sprites and animation frames
+extern SpriteRenderDesc g_MagicIceMist;
+extern ModelRenderDesc g_MagicIce;
+extern SpriteRenderDesc g_MagicSnow;
+
 #endif

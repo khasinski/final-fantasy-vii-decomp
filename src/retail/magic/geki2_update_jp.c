@@ -17,10 +17,6 @@
 
 #define IS_TARGET(slot) ((g_MagicTargets >> (slot)) & 1)
 
-void MagicDrawFocus(void);
-void MagicDrawRock(void);
-void MagicDrawStone(void);
-
 void MagicUpdateQuake(void) {
     MagicQuakeEffect* effect = CURRENT_EFFECT;
     MagicQuakeEffect* child;

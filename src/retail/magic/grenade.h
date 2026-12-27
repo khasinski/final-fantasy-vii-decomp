@@ -25,4 +25,24 @@ typedef struct {
 extern MagicGrenadeEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;
 
+void MagicUpdateAttack(void);
+
+// Models, sprites and animation frames
+extern ModelRenderDesc g_MagicFire;
+extern ModelRenderDesc g_MagicFireShade;  // a plain dome over the textured one
+extern ModelRenderDesc g_MagicGroundGlow; // a flat disc
+extern ModelRenderDesc g_MagicBlastWave;
+extern SpriteRenderDesc g_MagicSplinter;
+extern SpriteRenderDesc g_MagicSmoke;
+extern ModelRenderDesc g_MagicShockwave;
+
+// Positions and transforms
+extern VECTOR g_MagicGroundGlowScale;
+extern MATRIX g_MagicBlastWaveMatrix;
+extern MATRIX g_MagicShockwaveMatrix;
+
+// Scene state and timing
+extern u8 g_MagicSmokeFrames[]; // the frameCount of its animation
+extern s32 g_MagicDomeScale;
+
 #endif

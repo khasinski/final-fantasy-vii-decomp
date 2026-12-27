@@ -3,17 +3,6 @@
 
 // With MORTAR_SINGLE (hakugek2) nothing sets the far colour of the depth cue here: it stays as the last user left it.
 
-extern SpriteRenderDesc g_MagicBlast;
-extern s32 g_MagicBlastFrames; // the count at the head of the sprite's data
-extern SpriteRenderDesc g_MagicShard;
-extern SpriteAnim* g_MagicShardAnimations[3];
-extern ModelRenderDesc g_MagicArc;
-extern ModelRenderDesc g_MagicBurst;
-extern s32 g_MagicBurstDomeModel[];
-extern s32 g_MagicBurstRingModel[];
-extern s32 g_MagicBurstDomeGlowModel[];
-extern s32 g_MagicBurstGroundGlowModel[];
-
 // A ball of fire that turns into smoke, at a foot or the mouth of the caster, upright in the plane of the
 // attack and tilted by 45 degrees.
 void MagicDrawBlast(void) {

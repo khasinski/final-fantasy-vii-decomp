@@ -7,22 +7,6 @@ extern s16 g_MagicCameraScript[];
 #define TEXTURE_CLUT(row) ((u16*)g_MagicTexture + 10 + (row) * 16) // behind the header of the TIM
 #define BREW_CLUT 4 // of the surface in the cauldron that the model of Hades has
 
-void MagicFadeStageOut(void);
-void MagicFadeStageIn(void);
-void MagicSpawnFires(void);
-void MagicSpawnWaves(void);
-void MagicSpawnDisc(void);
-void MagicSpawnPillars(void);
-void MagicSpawnChandelier(void);
-void MagicSpawnRibbons(void);
-void MagicSpawnLightRing(void);
-void MagicSpawnModel(void);
-void MagicSpawnBursts(void);
-void MagicStartBlast(void);
-void MagicStartStageSparks(void);
-void MagicStartHits(void);
-void MagicQueueImpacts(void);
-
 // The course of the summon: starts every part at its time. An empty branch is a pause.
 void MagicUpdateSequence(void) {
     HadesSequenceEffect* slot;

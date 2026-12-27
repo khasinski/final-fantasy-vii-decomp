@@ -1898,6 +1898,8 @@ void BattleClearLastEntryCamera(void);
 
 // battle_turn.c
 void BattleQueueMessage(s32 stringId);
+s32 BattleCheckActionBlocked(void);
+void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx);
 void BattleQueuePendingAction(s16, s16, s16, u16);
 void BattleRunFrameIfActionQueued(void);
 void BattleCommitImpactHpMp(s32 targetIndex, s16 index);
@@ -1961,6 +1963,7 @@ s32 BattleGetAttackCommandId(s32 unitSlot);
 void BattleRunUnitScript(s32 unitSlot, s32 scriptType, s32 priority);
 extern u16 g_BattleVictoryMusicPending;
 extern u16 g_BattleGameOverMusicPending;
+extern u16 g_PartyAIScripts[];
 s32 BattleGetSceneAttackIndex(s32 attackId);
 void BattleProcessUnitKilled(s32 attackerSlot, s32 victimSlot, s32 byTimer);
 // BattleCmdScriptDispatch's opcode handlers
@@ -1972,6 +1975,7 @@ void BattleSetupThrowAction(void);
 void BattleSetupCoinThrowAction(void);
 void BattleResolveEnemySkillActionIndex(void);
 void BattleActionChangeRow(void);
+void BattleActionDefend(void);
 void BattleResolveLimitActionIndex(void);
 void BattleActionResolveEnemyAttack(void);
 void BattleActionManipulate(void);
@@ -1998,6 +2002,7 @@ void BattleQueueFailedAction(s32 textId);
 void BattleSetFormulaAndAttackStat(void);
 s32 BattleOpcodeLoadVal(s32);
 void BattleTurnOrderPass(void);
+void BattleInitCharCmdState(s32 unitSlot);
 void BattleInitTurnWorkHPMP(void);
 void BattleUpdateUnitMasks(void);
 void BattleAddAutoBattleActionByChance(s32 unitSlot, s32 mode);

@@ -1,18 +1,18 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "world_actor.h"
+#include "world_camera.h"
 #include "world_chunk.h"
+#include "world_light.h"
+#include "world_model.h"
+#include "world_render.h"
+#include "world_terrain.h"
 #include "../kawai_model.h"
 #include <psxsdk/inline_o.h>
-
-extern SVECTOR g_WorldModelColors[];
 
 void MulRotMatrix0(MATRIX* m0, MATRIX* m1); // in no header of the library
 
 // Water, forests and the marsh: what is below the ground is not drawn
 #define TERRAINS_HIDING_FEET 0x060400FA
-
-void WorldSetModelTransformMatrix(FieldModel* model, SVECTOR* rotation, MATRIX* m, s32 isPlayer);
-void KawaiClipByPlane(FieldModel* model, u8* packet);
-void KawaiSetCustomLightToModelPkts(FieldModel* model, u8* packet);
 
 void WorldCreateShadowPacket(POLY_FT4* shadow, RECT* rect) {
     s32 i;

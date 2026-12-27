@@ -32,4 +32,36 @@ extern SpriteAnim g_MagicFlashFrames;
 void* MagicAddArc(SpriteRenderDesc* desc, u_long** ot, s32 otLen, void* prim);
 void* MagicAddSpark(SpriteRenderDesc* desc, u_long** ot, s32 otLen, void* prim);
 
+// Models, sprites and animation frames
+extern BattleSpriteDesc g_MagicGlint;
+extern SpriteRenderDesc g_MagicArc;
+extern ModelRenderDesc g_MagicStone;
+extern SpriteRenderDesc g_MagicDust;
+extern ModelRenderDesc g_MagicGround;
+extern SpriteRenderDesc g_MagicSpark;
+extern SpriteAnim g_MagicBoltFramesA;
+extern SpriteAnim g_MagicBoltFramesB;
+extern SpriteRenderDesc g_MagicBolt;
+extern BattleSpriteDesc g_MagicHalo;
+extern SpriteRenderDesc g_MagicHit;
+extern SpriteRenderDesc g_MagicFlash;
+
+// Positions and transforms
+extern VECTOR g_MagicArcScale;
+extern MATRIX g_MagicGroundMatrix;
+extern SVECTOR g_MagicSceneRotation;
+extern SVECTOR g_MagicStaff;
+extern MATRIX g_MagicHaloMatrix;
+extern MATRIX g_MagicFlashMatrix;
+extern SVECTOR g_MagicStaffTip;
+extern SVECTOR g_MagicTargetPos[NUM_BATTLE_ACTOR];
+
+// Camera scripts
+extern s16 g_MagicCameraScript1[];
+extern s16 g_MagicCameraScript2[];
+
+// Scene state and timing
+extern MagicLamuEffect* g_MagicTargetShake;
+extern s32 g_MagicTargets;
+
 #endif

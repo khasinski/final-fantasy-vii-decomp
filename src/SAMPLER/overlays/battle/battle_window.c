@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 #include "battle/battle_menu.h"
 
-void BattleMenuSetListClip(OT_TYPE* ot, s16 id);
-
 s32 g_BattleAllUsesLeft = 0;
 s32 g_BattleQuadUsesLeft = 0;
 s16 g_AtbBarPulseColor = 0;

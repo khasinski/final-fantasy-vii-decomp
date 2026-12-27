@@ -1,10 +1,9 @@
-// Levels a character up. Shared by BATRES and the name menu (JoinParty), which include it after menu/levelup.h and
-// declare the functions they call before it.
+// BATRES and JoinParty include these helpers after the code that uses them.
+// Each overlay has a private copy and shares the declarations in menu/levelup.h.
 
 // The first index of g_StatGrowthRolls
 enum { ROLLS_STAT, ROLLS_HP, ROLLS_MP };
 
-static s32 CalcTotalExp(LevelUpRow* p, s32 level);
 static void GrowStat(LevelUpRow* p, s32 stat);
 static void GrowMaxHp(LevelUpRow* p);
 static void GrowMaxMp(LevelUpRow* p);

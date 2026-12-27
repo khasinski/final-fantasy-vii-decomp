@@ -2,6 +2,7 @@
 
 #include <libetc.h>
 #include "main/main_private.h"
+#include "main/yamada.h"
 #include "unzip.h"
 
 #define TIM_HAS_CLUT 8
@@ -239,6 +240,7 @@ s32 SysCountActiveBits(u32 mask) {
     return count;
 }
 
+// This caller receives a full register. The u8 declaration in overlay.h would add a second mask.
 s32 SysSelectRandomBit(u32 mask) {
     s32 bit = 0;
     s32 count = SysCountActiveBits(mask);

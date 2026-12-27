@@ -17,8 +17,6 @@ extern ModelRenderDesc g_MagicPillar;
 extern MATRIX g_MagicPillarScale;
 extern KnightPillarWork* g_MagicPillarWork;
 
-void* MagicAddScrolledModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim, s32 offset, s32 flip);
-
 // A turning pillar grows out of the portal; then copies of it, every other one with its texture upside down, move
 // upwards and fade at the end.
 void MagicUpdatePillar(void) {

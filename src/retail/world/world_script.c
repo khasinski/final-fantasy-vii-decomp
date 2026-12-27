@@ -1,5 +1,21 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "world_private.h"
+#include "world_actor.h"
+#include "world_camera.h"
+#include "world_effects.h"
+#include "world_encounters.h"
+#include "world_light.h"
+#include "world_math.h"
+#include "world_model.h"
+#include "world_movement.h"
+#include "world_render.h"
+#include "world_savemap.h"
+#include "world_script.h"
+#include "world_sound.h"
+#include "world_state.h"
+#include "world_terrain.h"
+#include "world_track.h"
+#include "world_ui.h"
+#include "world_zolom.h"
 
 #define CHUNK_MASK (CHUNK_SIZE - 1)
 
@@ -86,43 +102,6 @@ enum {
     SCRIPT_SET_ENTERABLE = 0x354,
     SCRIPT_START_COUNTDOWN = 0x355
 };
-
-void WorldScriptPushToStoreStack(u8 model);
-void WorldSetActivePointMeshCoords(u32 x, u32 z);
-void WorldSetActivePointCoordsInMesh(s32 x, s32 z);
-void WorldSetActivePointColour(s32 r, s32 g, s32 b);
-void WorldLightSetRange(s32 distance);
-void WorldLightSetRadius(s32 distance);
-void WorldLightSetSkyTop(s32 r, s32 g, s32 b);
-void WorldLightSetSkyBottom(s32 r, s32 g, s32 b);
-void WorldSetDesiredCamRot(s32 angle);
-void WorldSetCameraTurnSpeed(s32 speed);
-void WorldSetCameraTiltSpeed(s32 speed);
-void WorldSetCameraZoomSpeed(s32 speed);
-void WorldSetShaking(s32 on);
-void WorldPlaySound(u32 sound);
-void WorldZolomStart(void);
-void WorldStartCountdown(s32 seconds);
-void WorldEnterField(s32 field);
-void WorldRestartFromField(s32 field);
-void WorldSetCamViewAndMode(s32 view);
-void WorldPlayerLeaveVehicle(void);
-void WorldTrackSetEvent(s32 event);
-void WorldSetBroncoFlies(s32 flies);
-void WorldSetChocoboKind(s32 kind);
-void WorldSetProgress(s32 progress);
-void WorldEffectStart(WorldActor* actor, s32 effect);
-void WorldSmokeStart(s32 slot, s32 model, s32 effect, s32 interval);
-void WorldSmokeStop(s32 slot);
-void WorldSetMeteorVisible(s32 on);
-void WorldDialogSetPosAndSize(RECT* window);
-void WorldDialogSetStyle(s32 mode, s32 permanent);
-void WorldDialogShowMessage(s16 message);
-void WorldDialogShowQuestion(s16 message, s16 first, s16 last);
-s32 WorldDialogClose(void);
-s32 WorldDialogIsOpen(void);
-s32 WorldTrackGetState(void);
-void WorldTrackStart(s32 event);
 
 // Runs one of the commands 0x300 to 0x355 of the scripts; returns 1 when the script has to wait
 s32 WorldScriptOpcode300Handle(u16 opcode) {

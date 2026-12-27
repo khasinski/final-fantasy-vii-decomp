@@ -9,19 +9,9 @@
 #define FUNNEL_DISTANCE radius
 #endif
 
-extern ModelRenderDesc g_MagicBeam;
-extern VECTOR g_MagicBeamScale;
-extern SVECTOR g_MagicBeamAngles;
-extern ModelRenderDesc g_MagicFunnel;
-extern VECTOR g_MagicFunnelScale;
 #ifndef RETAIL_JP
 extern SVECTOR g_MagicFunnelAngles;
 #endif
-extern SpriteRenderDesc g_MagicMuzzle;
-extern s32 g_MagicMuzzleFrames;
-extern ModelRenderDesc g_MagicMuzzleGlow;
-extern SVECTOR g_MagicOrigin;
-extern s16 g_MagicTargets;
 
 // From the middle of the targets. The sweep covers twice as much, but the last beam is a step short of its end.
 #define SWEEP_START 0x1000

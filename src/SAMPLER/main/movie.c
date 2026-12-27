@@ -2,7 +2,7 @@
 
 #include <game.h>
 #include <akao.h>
-#include <libcd.h>
+#include "../../retail/main/psxsdk/libcd/libcd_private.h"
 #include <libpress.h>
 
 #include "main/cd.h"
@@ -66,15 +66,6 @@ MovieCameraData g_MovieCameraData;
 MovieState g_Movie;
 s32 g_MovieRgb24; // g_Movie.rgb24 by itself
 
-extern s32 StCdIntrFlag;
-
-void StCdInterrupt(void);
-static void MovieStartStream(void);
-static u_long* MovieGetNextFrame(void);
-static void MovieDecodeNextFrame(void);
-static void MovieStreamSliceCallback(void);
-static void MovieWaitFrameDrawn(void);
-
 MovieInfo g_MovieInfo[NUM_MOVIES] = {
     {LBA_MORIYA_OPENING_MOV, 1790, 1, 0, 0},
     {LBA_MORIYA_MD1_ANIM_STR, 133, 0, 0, 0},
@@ -98,6 +89,9 @@ static inline void MovieSetRgb24(MovieState* movie, s32 rgb24) { movie->rgb24 = 
 static inline void MovieSetDispRgb24(DISPENV* env, s32 rgb24) { env->isrgb24 = rgb24; }
 
 static inline void MovieSwapBuffers(MovieState* movie) { movie->bufferIndex = !movie->bufferIndex; }
+
+static void MovieStartStream(void);
+static void MovieStreamSliceCallback(void);
 
 // Starts movie number `movie` with its buffers at `buffer`. Returns the step of the request in progress, if any
 s32 SysMoviePlay(u8* buffer, s32 movie) {
@@ -180,6 +174,8 @@ static void MovieStartStream(void) {
     g_CdRequest.op = CDOP_MOVIE_BUFFER;
 }
 
+static u_long* MovieGetNextFrame(void);
+
 // Decodes the first frame
 void CdOpMovieBuffer(void) {
     u32 i = MOVIE_TIMEOUT;
@@ -210,6 +206,9 @@ s32 SysMovieStartPlay(void) {
     }
     return g_CdRequest.op;
 }
+
+static void MovieDecodeNextFrame(void);
+static void MovieWaitFrameDrawn(void);
 
 void CdOpMoviePlay(void) {
     u16 x;

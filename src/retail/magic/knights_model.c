@@ -11,8 +11,6 @@ typedef struct {
 extern ModelRenderDesc g_MagicKnightRender;
 extern KnightModelWork* g_MagicKnightWork;
 
-void MagicDrawKnightSpark(void);
-
 void MagicDrawKnight(KnightModel* knight) {
     KnightEffect* spark;
     s32 i;

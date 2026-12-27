@@ -1,17 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hyper.h"
 
-extern VECTOR g_MagicShellScale;
-extern SVECTOR g_MagicShellAngles;
-extern ModelRenderDesc g_MagicShell;
-extern s32 g_MagicShellCore[];
-extern s32 g_MagicShellInner[];
-extern s32 g_MagicShellOuter[];
-extern SVECTOR g_MagicInnerFrom[VERTEX_COUNT];
-extern SVECTOR g_MagicInnerTo[VERTEX_COUNT];
-extern SVECTOR g_MagicOuterFrom[VERTEX_COUNT];
-extern SVECTOR g_MagicOuterTo[VERTEX_COUNT];
-
 // Moves the vertices of a model from one shape towards another.
 #define MORPH_MODEL(model, fromShape, toShape)                                                                         \
     from = fromShape;                                                                                                  \

@@ -33,4 +33,10 @@ extern MagicTrail g_MagicTrails[TRAILS];
 extern SVECTOR g_MagicTrailPoints[TRAILS][TRAIL_LENGTH];
 extern MagicRibbonLook g_MagicRibbonLooks[2];
 
+void MagicDrawRibbon(void);
+void MagicDrawShortRibbon(void);
+void MagicAddHitSparks(void);
+void MagicAddBigHitSparks(void);
+void MagicClearTrails(void);
+
 #endif

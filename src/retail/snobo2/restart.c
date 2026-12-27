@@ -3,8 +3,6 @@
 #include "../snobo/run.h"
 #include "finish.h"
 
-void SnowStartAmbience(void);
-
 void SnowMainRestart(void) {
     SnowInitSound();
     SnowStartAmbience();

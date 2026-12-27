@@ -6,9 +6,6 @@
 // param[2] counts the frames of a turn, and is the height of the ground while a walker hops. param[3] counts the frames
 // of the steps, and those up to the next hop.
 
-void SnowPropWalkBounce(SnowProp* prop);
-void SnowPropWalkWait(SnowProp* prop);
-
 SnowPropInit g_SnowWalker = SNOW_PROP(SNOW_MODEL_WALKER, SNOW_MODEL_LEGS_STAND + 1, 0, SNOW_DRAW_G3, 0x50, 0x80, 0,
                                       SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), SnowPropWalkBounce);
 
@@ -19,15 +16,6 @@ u16 g_SnowWalkFrames[6] = {
 
 SnowPropInit g_SnowPatrol = SNOW_PROP(SNOW_MODEL_WALKER, SNOW_MODEL_LEGS_STAND, 0, SNOW_DRAW_G3, 0x50, 0x80, 0,
                                       SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), SnowPropWalkWait);
-
-void SnowPropHitSpinFly(SnowProp* prop);
-void SnowPropWalkerFade(SnowProp* prop);
-void SnowPropWalkTurnDir(SnowProp* prop);
-void SnowPropWalkPatrol(SnowProp* prop);
-void SnowPropWalkTurnHop(SnowProp* prop);
-void SnowPropHopWait(SnowProp* prop);
-void SnowPropWalkBlock(SnowProp* prop);
-void SnowPropWalkTurnWait(SnowProp* prop);
 
 static inline void SnowCheckWalkerHit(SnowProp* prop) {
     if (prop->hitFlags) {

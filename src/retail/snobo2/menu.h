@@ -4,6 +4,7 @@
 #define SNOW_SECOND_COURSE
 #include "menu_ids.h"
 #include "records.h"
+#include "finish.h"
 #include "../snobo/snow.h"
 #include "../snobo/prims.h"
 #include <libgte.h>
@@ -76,5 +77,32 @@ typedef struct {
 extern SnowPicture g_SnowRankPictures[];
 
 void SnowDrawPanel(SnowPanel* panel, s32 scale, u_long* ot);
+
+void SnowDrawScore(SnowPanel* panel, s32 frame, u_long* ot);
+void SnowDrawRecords(s32 course, s32 newRank, s32 frame);
+void SnowDrawRankPicture(s32 rank);
+void SnowDrawTimeAttackBanner(s32 frame);
+void SnowDrawSpeedUpBanner(s32 frame);
+
+#ifdef RETAIL_JP
+// Only the first Japanese release draws its menu choices from pictures.
+void SnowDrawFinishMenu(s16 choice);
+void SnowDrawRunMenu(s16 choice);
+void SnowDrawTrialMenu(s16 choice);
+void SnowDrawGhostMenu(s16 choice);
+
+extern s16 g_SnowDigitX[SNOW_TIME_DIGITS];
+extern u16 g_SnowRunTimeUv[3];
+extern u32 g_SnowRunTimeWh[3];
+extern u16 g_SnowTimeX[3];
+extern u16 g_SnowBestTimeUv[3];
+extern u32 g_SnowBestTimeWh[3];
+extern SnowMenuItem g_SnowFinishItems[2];
+extern SnowMenuItem g_SnowRunItems[3];
+extern SnowMenuItem g_SnowTrialItems[4];
+extern SnowMenuItem g_SnowGhostItems[3];
+extern u32 g_SnowScoreLabels[SNOW_SCORE_LINES][6]; // a name and the most points: XY, UV with the CLUT, size
+extern u8 g_SnowRecordDigitX[SNOW_TIME_DIGITS];
+#endif
 
 #endif

@@ -19,9 +19,6 @@ extern s32* g_MagicRingModels[4];
 extern SpriteRenderDesc g_MagicFlash;
 extern s16 g_MagicBoltDirections[12];
 
-void MagicDrawBolt(void);
-void MagicDrawTriangle(void);
-
 // Two columns of lightning, one inside the other, that stand on the ground and turn against each other. The level rises
 // in eight frames and falls in seven, so it ends at 1 instead of 0.
 void MagicDrawRings(void) {

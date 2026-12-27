@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "play_sound.h"
+#include "hiwind.h"
 
 // The bombs of the airship fly from above the caster to the targets, then a last charge goes off in a white flash.
 typedef struct {
@@ -29,22 +30,6 @@ typedef struct {
      ((frame) >= SECOND_PASS + (delay) && (frame) < SECOND_PASS + (delay) + (frames)))
 
 extern MagicBombEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicTargetPos;
-extern s16 g_MagicTargets;
-extern s16 g_MagicFlashLevel;
-extern SpriteRenderDesc g_MagicFlame;
-extern VECTOR g_MagicFlameScale;
-extern s32 g_MagicFlameFrameCount;
-extern SpriteRenderDesc g_MagicSmoke;
-extern s32 g_MagicSmokeFrameCount;
-extern VECTOR g_MagicBombScale;
-extern ModelRenderDesc g_MagicBomb;
-extern SVECTOR g_MagicBombAngles;
-extern ModelRenderDesc g_MagicBlast;
-extern SVECTOR g_MagicBlastAngles;
-extern VECTOR g_MagicBlastScale;
-
-extern s16 g_MagicHits;
 
 void MagicDrawFlash(void) {
     MagicBombEffect* effect = CURRENT_EFFECT;

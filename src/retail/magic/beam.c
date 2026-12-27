@@ -34,18 +34,6 @@ typedef struct {
 #define ATTACK_LAST_FRAME 40
 
 extern MagicBeamEffect g_BattleEffectSlots[];
-extern SpriteRenderDesc g_MagicBurst;
-extern s32 g_MagicBeamBlue[];
-extern s32 g_MagicBeamYellow[];
-extern s32 g_MagicGlowBlue[];
-extern s32 g_MagicGlowYellow[];
-extern VECTOR g_MagicUp;
-extern s32 g_MagicTargets;       // never read
-extern SVECTOR g_MagicTargetPos; // pad: the target's radius + 0x100
-extern SVECTOR g_MagicCasterPos; // pad: the same of the caster, never read
-extern VECTOR g_MagicDirection;  // from the caster to the target; never read
-
-void MagicDrawSpark(void);
 
 // A cloud that swells and darkens at the target, after a delay of its own.
 void MagicDrawBurst(void) {

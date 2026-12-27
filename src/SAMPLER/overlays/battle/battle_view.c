@@ -2,13 +2,6 @@
 #include "battle/battle_menu.h"
 #include <psxsdk/inline_o.h>
 
-// The second word of g_BattleStage. The compiler must not know that, see undefined_syms_manual.txt.
-extern s32 g_BattleStageLayoutOffset;
-
-void BattleBackdropAddTiles(u16* layout, SPRT* sprite, u16 clut, u_long* ot);
-void BattleTileSheetLink(BattleTileSheet* parent, BattleTileSheet* sheet);
-void BattleTileSheetSetSize(u16* layout, BattleTileSheet* sheet);
-
 static BattleTileSheet g_BattleBackdrop;
 static SPRT g_BattleBackdropSprites[2][BACKDROP_MAX_SPRITES];
 static DR_OFFSET g_BattleBackdropOffsetPrims[2];

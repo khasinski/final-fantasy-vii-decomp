@@ -18,29 +18,6 @@
 
 static void CdPlayErrorSound(u32 soundId);
 static s32 ReadDiskNo(void);
-static void CdOpIdle(void);
-static void CdOpSeek(void);
-static void CdOpSeekWait(void);
-static void CdOpReadSeek(void);
-static void CdOpReadSeekWait(void);
-static void CdOpRead(void);
-static void CdOpReadWait(void);
-static void CdOpStopped(void);
-static void CdOpLzsSeek(void);
-static void CdOpLzsSeekWait(void);
-static void CdOpLzsRead(void);
-static void CdOpLzsReadWait(void);
-static void CdOpCallback(void);
-static void CdOpComplete(void);
-static void CdOpPause(void);
-static void CdOpPauseWait(void);
-
-// indexed by CdOp
-void (*g_CdOpHandlers[21])(void) = {
-    CdOpIdle, CdOpSeek, CdOpSeekWait, CdOpReadSeek, CdOpReadSeekWait, CdOpRead, CdOpReadWait, CdOpStopped,
-    CdOpMoviePlay, CdOpMovieBuffer, CdOpIdle, CdOpLzsSeek, CdOpLzsSeekWait, CdOpLzsRead, CdOpLzsReadWait, CdOpIdle,
-    CdOpCallback, CdOpComplete, CdOpIdle, CdOpPause, CdOpPauseWait,
-};
 
 static CdlATV s_CdVolume;
 static s32 s_LzsSector;
@@ -605,6 +582,13 @@ static void CdOpPauseWait(void) {
         return;
     }
 }
+
+// indexed by CdOp
+void (*g_CdOpHandlers[21])(void) = {
+    CdOpIdle, CdOpSeek, CdOpSeekWait, CdOpReadSeek, CdOpReadSeekWait, CdOpRead, CdOpReadWait, CdOpStopped,
+    CdOpMoviePlay, CdOpMovieBuffer, CdOpIdle, CdOpLzsSeek, CdOpLzsSeekWait, CdOpLzsRead, CdOpLzsReadWait, CdOpIdle,
+    CdOpCallback, CdOpComplete, CdOpIdle, CdOpPause, CdOpPauseWait,
+};
 
 // Runs the handler of the current step; call it every frame until it returns CDOP_IDLE.
 u32 SystemCdromReadChain(void) {

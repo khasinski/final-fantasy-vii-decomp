@@ -1,5 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "../kawai_model.h"
 #include "world_animations.h"
+#include "world_math.h"
+#include "world_render.h"
 #include <libetc.h>
 
 typedef struct {
@@ -9,16 +12,6 @@ typedef struct {
 } WorldImage;
 
 #define SCREEN_CENTER_X 160
-
-extern u8 g_WorldKawaiParam0; // only written
-extern OT_TYPE* g_KawaiOt;
-
-void WorldSetRenderBuffers(void);
-
-extern DR_MODE g_WorldDrawModes[2];
-
-POLY_G4* WorldGetSkyboxOverlayCurrRenderBuffer(void);
-DR_MODE* WorldGetSkyDrawMode(void);
 
 void WorldPrimitivesInit(void) {
     POLY_GT3* triangle;

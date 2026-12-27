@@ -1,5 +1,17 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "world_private.h"
+#include "world_actor.h"
+#include "world_camera.h"
+#include "world_effects.h"
+#include "world_encounters.h"
+#include "world_math.h"
+#include "world_model.h"
+#include "world_movement.h"
+#include "world_savemap.h"
+#include "world_script.h"
+#include "world_sound.h"
+#include "world_stream.h"
+#include "world_terrain.h"
+#include "world_ui.h"
 
 #define SHORT_PRESS 15 // frames
 // one bit for each terrain on which the player can get off
@@ -11,33 +23,6 @@
 #define TERRAINS_BRONCO_STOPS 0x70
 #define TERRAINS_BUGGY_STOPS 0x221B0F83
 #define ANIMATION_ON_CHOCOBO 2 // of the rider who gets off, until the script changes it
-
-#define NUM_STORED_MODELS 8
-
-extern u8 g_WorldStoredModels[NUM_STORED_MODELS]; // of the player before getting on
-extern u8* g_WorldStoredModelsEnd;
-extern s32 g_WorldBroncoFlies;
-extern s32 g_WorldEnterState;
-extern s32 g_WorldEnterDelay; // always 0
-extern s32 g_WorldEnterHeld;  // frames for which the button is held
-
-void WorldSetBoarding(s32 boarding);
-void WorldEffectStartGrowing(void);
-s16 WorldGetPcEntityTotalRot(void);
-void WorldPlayerFree(void);
-void WorldPlayerRemoveRider(void);
-void WorldSetCollidingActorAsActiveEntity(void);
-s32 WorldIsBeforeHighwindMusic(void);
-void WorldGetPos2FromActiveEntity(VECTOR* position);
-void WorldEncounterDelay(void);
-void WorldScriptDisableForPcEntity(s32 disabled);
-void WorldSetCameraRoll(s32 roll);
-s32 WorldActorIsChocobo(void);
-void WorldActorPutDownRider(void);
-void WorldSetActiveEntityAnimId(s8 animation);
-void WorldStoreChocoboPosition(VECTOR* position);
-void WorldLinkPcToActiveEntity(void);
-void WorldUiMapRestoreMode(void);
 
 #define IS_BUTTON_HELD(buttons)                                                                                        \
     (!WorldIsPlayerOnChocobo() ? (buttons) & PAD_CROSS : (buttons) & (PAD_ARROWS | PAD_CROSS))

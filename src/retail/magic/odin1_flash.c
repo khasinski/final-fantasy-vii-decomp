@@ -9,8 +9,6 @@ extern ModelRenderDesc g_MagicPortal;
 extern MATRIX g_MagicPortalMatrix;
 extern MATRIX* g_MagicPortalView;
 
-void* MagicAddPortalPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer);
-
 #define RING_WORK ((MatrixScaleWork*)0x1F800000)
 
 // A ring that grows, rises and turns while it fades in and out.

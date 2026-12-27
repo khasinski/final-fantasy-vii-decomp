@@ -104,9 +104,6 @@ u16 g_SnowSeparatorX[3] = {0, SNOW_TIME_SHIFT + 51, SNOW_TIME_SHIFT + 72};
 SNOW_TIME_DIGITS;
 #endif
 
-void SnowDrawTimer(SnowTime time, s32 x, s32 y);
-void SnowDrawSpeed(u16 speed, s32 x, s32 y);
-void SnowDrawPauseSign(void);
 void SnowDrawHudSprite(u32* sprite, s32 u, s32 width, s32 xy);
 
 void SnowDrawTimer(SnowTime time, s32 x, s32 y) {

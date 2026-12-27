@@ -69,4 +69,18 @@ void MagicSetRockChange(SVECTOR* from, SVECTOR* to, SVECTOR* change);
 void MagicDrawRockAll(void);
 void MagicDrawRock(void);
 
+// Models, sprites and animation frames
+extern s32* g_MagicRayModels[4];
+
+// Scene state and timing
+extern s16 g_MagicRayFramesAll[12];
+extern s16 g_MagicRayAnglesAll[12];
+extern s16 g_MagicRaySizesAll[12];
+extern s16 g_MagicFlashFrames[7];
+extern s16 g_MagicFlashX[7];
+extern s16 g_MagicFlashZ[7];
+extern s16 g_MagicRayFrames[8];
+extern s16 g_MagicRayAngles[8];
+extern s16 g_MagicRaySizes[8];
+
 #endif

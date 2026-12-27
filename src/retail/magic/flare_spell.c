@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "dispatch.h"
 #include "flare_spell.h"
 
 // Frames of the attack, after the common ones
@@ -160,7 +161,7 @@ void MagicBeginAnimation(void) {
     explosion->size = effect->size << 1;
 }
 
-void MagicStart(s32 targets) {
+void MagicStart(s32 targets, s32 unusedCaster) {
     s32 count;
     s32 i;
 

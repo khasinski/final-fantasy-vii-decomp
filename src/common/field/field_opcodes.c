@@ -104,28 +104,6 @@ enum {
     SPECIAL_CLEAR_ITEMS
 };
 
-static u32 IfCheck(void);
-static u32 If2CheckSigned(void);
-static u32 If2CheckUnsigned(void);
-static s32 FieldEventRequest(s16 type, u8 target, u8 priority, u8 scriptId);
-static s32 FieldMoveToEntityUpdate(u8 entityId);
-static s32 FieldEventSetDirByEntityId(s16 entityId);
-static s32 FieldEntityTurnToEntity(s16 entityId);
-static void FieldEventRectClear(RECT* rect);
-static s32 KeyCheck(u16 keys);
-static u32 GetExtraBlockOffset(s16 extraId); // music or tutorial
-static s32 SetAndApplyAkao(void);
-static void PartyReplace(u8* newParty);
-static void PartyFromBank2ToSave(s32 changed);
-static void PartyRemove(u8* party, u8* toRemove);
-static void PartyAdd(u8* party, u8* toAdd);
-static s32 FieldEventJoinUpdate(s16 entityId, s16 numSteps);
-static s32 FieldEventSplitUpdate(s16 entityId, s16 x, s16 y, u8 direction, s16 numSteps);
-static s32 FieldEventSplitJoinEndMove(s16 entityId);
-static void FieldEventSplitJoinSetTurn(s16 entityId, u8 startDirection, u8 endDirection);
-static s32 FieldEventSplitJoinEndTurn(s16 entityId);
-static void FieldEventSplitJoinSetMove(s16 entityId, s16 x, s16 y, s16 numSteps, s16 copyPcPos);
-
 #ifndef NO_EVENT_DEBUGGER
 char g_FieldDebugWordLabel[8] = "Word:";
 #endif
@@ -1369,6 +1347,8 @@ s32 OpcodeFuncSlip(void) {
 
 // Conditional branches
 
+static u32 IfCheck(void);
+
 // On failure, count from the displacement itself (byte 5 or 7). Short displacements are unsigned.
 // 0x14  IF compares two unsigned bytes.
 s32 OpcodeFuncIf(void) {
@@ -1465,6 +1445,8 @@ static u32 IfCheck(void) {
     return result;
 }
 
+static u32 If2CheckSigned(void);
+
 // 0x16  IF2 compares signed 16-bit operands.
 s32 OpcodeFuncIf2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -1515,6 +1497,8 @@ static u32 If2CheckSigned(void) {
     CHECK_CONDITION(result, ope, FieldEventReadMemoryS16(1, 2), FieldEventReadMemoryS16(2, 4), s16);
     return result;
 }
+
+static u32 If2CheckUnsigned(void);
 
 // 0x18  IF2U compares unsigned 16-bit operands.
 s32 OpcodeFuncIf2u(void) {
@@ -1567,6 +1551,8 @@ static u32 If2CheckUnsigned(void) {
 }
 
 // Controller input
+
+static s32 KeyCheck(u16 keys);
 
 // 0x30  KEY! tests the buttons held on controller 1. None of the selected buttons means branch.
 s32 OpcodeFuncKeyEx(void) {
@@ -1624,6 +1610,8 @@ static s32 KeyCheck(u16 keys) {
 }
 
 // Script requests and returns
+
+static s32 FieldEventRequest(s16 type, u8 target, u8 priority, u8 scriptId);
 
 // 0x01 to 0x03 select an entity, 0x04 to 0x06 a party member. Byte 2 packs priority and script ID.
 s32 OpcodeFuncReq(void) {
@@ -2130,6 +2118,8 @@ s32 OpcodeFuncSe(void) {
     return 0;
 }
 
+static s32 SetAndApplyAkao(void);
+
 s32 OpcodeFuncMusic(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("music", 1);
@@ -2171,6 +2161,8 @@ s32 OpcodeFuncCmusc(void) {
     PC_INC(6);
     return result;
 }
+
+static u32 GetExtraBlockOffset(s16 extraId); // music or tutorial
 
 static s32 SetAndApplyAkao(void) {
     // Index of the song among the extra blocks of the script file, which are the songs and tutorials of the map.
@@ -2895,6 +2887,8 @@ s32 OpcodeFuncLader(void) {
     return 1;
 }
 
+static s32 FieldMoveToEntityUpdate(u8 entityId);
+
 s32 OpcodeFuncPmova(void) {
     u8 entityId;
 
@@ -2964,6 +2958,8 @@ static s32 FieldMoveToEntityUpdate(u8 entityId) {
     return 1;
 }
 
+static s32 FieldEventSetDirByEntityId(s16 entityId);
+
 s32 OpcodeFuncDira(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("dira", 1);
@@ -3005,6 +3001,8 @@ static s32 FieldEventSetDirByEntityId(s16 entityId) {
     PC_INC(2);
     return 1;
 }
+
+static s32 FieldEntityTurnToEntity(s16 entityId);
 
 s32 OpcodeFuncTura(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4293,6 +4291,8 @@ s32 OpcodeFuncScrlw(void) {
 
 // Palette transfers and colour operations
 
+static void FieldEventRectClear(RECT* rect);
+
 // StoreImage reads a row of VRAM into RAM. LoadImage sends it back. Lengths encode count minus one.
 s32 OpcodeFuncStpal(void) {
     RECT rect;
@@ -4670,6 +4670,8 @@ s32 OpcodeFuncPc(void) {
     return 0;
 }
 
+static void PartyFromBank2ToSave(s32 changed);
+
 s32 OpcodeFuncPrtyp(void) {
     s32 i;
     u8 charId;
@@ -4737,6 +4739,8 @@ s32 OpcodeFuncPrtym(void) {
     PC_INC(2);
     return 0;
 }
+
+static void PartyReplace(u8* newParty);
 
 s32 OpcodeFuncPrtye(void) {
     u8 newParty[NUM_PARTY];
@@ -4862,6 +4866,9 @@ static void PartyCompare(u8* party1, u8* party2, u8* party2Only, u8* party1Only)
     foundInParty2:;
     }
 }
+
+static void PartyRemove(u8* party, u8* toRemove);
+static void PartyAdd(u8* party, u8* toAdd);
 
 // Transfers party from bank 2 to save while preserving order in save of
 // characters existing in both parties. The parameter is not used.
@@ -5042,6 +5049,8 @@ s32 OpcodeFuncVwoft(void) {
 
 // Joining and splitting the party
 
+static s32 FieldEventJoinUpdate(s16 entityId, s16 numSteps);
+
 s32 OpcodeFuncJoin(void) {
     s16 i;
     s16 partyChar2, partyChar3;
@@ -5096,6 +5105,8 @@ s32 OpcodeFuncJoin(void) {
     }
     return 1;
 }
+
+static s32 FieldEventSplitUpdate(s16 entityId, s16 x, s16 y, u8 direction, s16 numSteps);
 
 s32 OpcodeFuncSplit(void) {
     s16 i;
@@ -5154,6 +5165,11 @@ s32 OpcodeFuncSplit(void) {
     }
     return 1;
 }
+
+static s32 FieldEventSplitJoinEndMove(s16 entityId);
+static void FieldEventSplitJoinSetTurn(s16 entityId, u8 startDirection, u8 endDirection);
+static s32 FieldEventSplitJoinEndTurn(s16 entityId);
+static void FieldEventSplitJoinSetMove(s16 entityId, s16 x, s16 y, s16 numSteps, s16 copyPcPos);
 
 static s32 FieldEventJoinUpdate(s16 entityId, s16 numSteps) {
     VECTOR start, target;
@@ -5565,7 +5581,7 @@ s32 OpcodeFuncCkitm(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("ckitm", 4);
     }
-    item = SysMenuSearchItem(FieldEventReadMemoryS16(1, 2));
+    item = SysMenuSearchItem((u16)FieldEventReadMemoryS16(1, 2));
     if (g_DebugLevel & DEBUG_ANY) {
         FieldDebugPrintValue("C item=", item, 4);
     }

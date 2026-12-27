@@ -4,11 +4,6 @@
 
 // The scripts that move the rider, with what their commands use.
 
-s32 SnowLinear(s32 t);
-s32 SnowEaseInOut(s32 t);
-s32 SnowEaseIn(s32 t);
-s32 SnowEaseOut(s32 t);
-
 SnowCurve g_SnowCurves[SNOW_CURVE_COUNT] = {
     [SNOW_CURVE_LINEAR] = SnowLinear,
     [SNOW_CURVE_EASE_IN_OUT] = SnowEaseInOut,

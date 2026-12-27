@@ -27,4 +27,22 @@ extern s32 g_MagicTargets;
 extern s32 g_MagicPillarOutside[];
 extern SpriteAnim g_MagicSparkleFrames;
 
+void MagicDrawSparkle(void);
+void MagicDrawBeam(void);
+void MagicRenderGround(SVECTOR* pos, RECT* rect);
+void MagicBuildGround(void);
+void MagicDrawGround(void);
+void MagicDrawBall(void);
+void MagicDrawPillar(void);
+void MagicAddEmbers(void);
+void MagicAddBeams(void);
+void MagicRaiseModel(void);
+void MagicDrawHalo(void);
+void MagicDrawBurst(void);
+void MagicDrawRainbowRing(void);
+void MagicAddRays(void);
+void MagicDrawTunnel(void);
+void MagicAddLights(void);
+void MagicUpdateSequence(void);
+
 #endif

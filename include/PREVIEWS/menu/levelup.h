@@ -26,4 +26,11 @@ typedef struct {
     u32 expLevelEnd;
 } LevelUpRow;
 
+// Each overlay compiles its own copy of level_up.inc.
+static void LoadLevelUpRow(LevelUpRow* p, SavePartyMember* c);
+static void StoreLevelUpRow(LevelUpRow* p, SavePartyMember* c);
+static void InitLevelUpRow(LevelUpRow* p);
+static void GiveExp(LevelUpRow* p);
+static s32 CalcTotalExp(LevelUpRow* p, s32 level);
+
 #endif

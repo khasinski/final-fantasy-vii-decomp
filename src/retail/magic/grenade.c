@@ -18,19 +18,6 @@
 #define FIRE_FRAME 43
 #define HIT_FRAME 65
 
-extern ModelRenderDesc g_MagicFire;
-extern ModelRenderDesc g_MagicFireShade;  // a plain dome over the textured one
-extern ModelRenderDesc g_MagicGroundGlow; // a flat disc
-extern VECTOR g_MagicGroundGlowScale;
-extern ModelRenderDesc g_MagicBlastWave;
-extern MATRIX g_MagicBlastWaveMatrix;
-extern SpriteRenderDesc g_MagicSplinter;
-extern SpriteRenderDesc g_MagicSmoke;
-extern u8 g_MagicSmokeFrames[]; // the frameCount of its animation
-extern ModelRenderDesc g_MagicShockwave;
-extern MATRIX g_MagicShockwaveMatrix;
-extern s32 g_MagicDomeScale;
-
 void MagicDrawDome(void) {
     MagicGrenadeEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix = SCRATCH_MATRIX;

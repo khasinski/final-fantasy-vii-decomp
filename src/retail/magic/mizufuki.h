@@ -31,4 +31,20 @@ extern MagicWaterEffect g_BattleDetachedSlots[];
 
 void MagicDrawSplash(void);
 
+// Models, sprites and animation frames
+extern SpriteRenderDesc g_MagicStream;
+extern SpriteRenderDesc g_MagicFoam;
+extern SpriteAnim* g_MagicFoamAnims[2];
+extern SpriteRenderDesc g_MagicDrop;
+extern ModelRenderDesc g_MagicFountain;
+extern SpriteRenderDesc g_MagicJet;
+
+// Scene state and timing
+extern s32 g_MagicStreamFrames;
+extern s16 g_MagicFountainLevel;
+extern s16 g_MagicTarget;
+
+// Positions and transforms
+extern VECTOR g_MagicFountainScale;
+
 #endif

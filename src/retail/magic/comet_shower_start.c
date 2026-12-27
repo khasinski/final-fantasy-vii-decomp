@@ -4,8 +4,6 @@
 
 extern s32 g_MagicTargets;
 
-void MagicUpdateShower(void);
-
 void MagicStart(s32 targetMask, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     g_MagicTargets = targetMask;

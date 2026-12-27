@@ -23,4 +23,21 @@ void MagicDrawStorm(void);
 void MagicDrawBall(void);
 void MagicDrawRock(void);
 
+// Models, sprites and animation frames
+extern SpriteAnim g_MagicBoltFrames;
+extern SpriteAnim g_MagicThinBoltFrames;
+extern SpriteRenderDesc g_MagicBolt;
+extern SpriteRenderDesc g_MagicBall;
+extern ModelRenderDesc g_MagicRing;
+extern ModelRenderDesc g_MagicRock;
+extern s32* g_MagicRockModels[6];
+
+// Positions and transforms
+extern VECTOR g_MagicBoltScale;
+extern VECTOR g_MagicRingScale;
+extern VECTOR g_MagicRockScale;
+
+// Scene state and timing
+extern u16* g_MagicBoltOrder[2];
+
 #endif

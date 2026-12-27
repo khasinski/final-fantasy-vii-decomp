@@ -11,18 +11,6 @@
 // Of the serpent: until then its level is 0 and it adds nothing to the picture
 #define APPEAR_FRAME 24
 
-extern SpriteRenderDesc g_MagicSparkle;
-extern SpriteAnim* g_MagicSparkleAnims[3];
-extern s16 g_MagicTrailCursor;
-extern ModelRenderDesc g_MagicSegment;
-extern s32* g_MagicHeadModels[4];
-extern s32* g_MagicTongues[3];
-extern s16 g_MagicSegmentLevel;
-extern ModelRenderDesc g_MagicGlow;
-extern SVECTOR g_MagicGlowAngles;
-extern SpriteRenderDesc g_MagicStreak;
-extern SpriteAnim* g_MagicStreakAnims[2];
-
 void MagicDrawSparkle(void) {
     MagicSerpentEffect* effect = CURRENT_EFFECT;
 

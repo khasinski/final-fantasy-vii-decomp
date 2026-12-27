@@ -22,11 +22,6 @@ extern SVECTOR g_MagicSkullDiff[SKULL_VERTICES];
 extern RECT g_MagicGroundRect;
 extern s16 g_MagicCameraScript[];
 
-void MagicCopySkullVerts(SVECTOR* src);
-void MagicDiffSkullVerts(SVECTOR* a, SVECTOR* b, SVECTOR* out);
-void MagicInitSatanSpirits(void);
-void MagicInitSatanQueues(void);
-
 // Stands the models on the face that rises out of the ground; "scale" is the scale of its height.
 void MagicPlaceModels(GroundWork* work, s32 scale) {
     s32 minX;

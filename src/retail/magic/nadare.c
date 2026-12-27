@@ -1,20 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nadare.h"
 
-extern s32 g_MagicIceSize;           // of the vertex pool
-extern SVECTOR g_MagicIceVertices[]; // the pool, the count of shards and the shards
-extern s16 g_MagicShardOrder[SHARD_COUNT];
-extern s16 g_MagicShardFalls[SHARD_COUNT];
-extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];
-extern s16 g_MagicNextShard;
-extern SpriteRenderDesc g_MagicIceMist;
-extern s32 g_MagicIceMistFrames;
-extern SVECTOR g_MagicIceAngles;
-extern VECTOR g_MagicIceScale;
-extern ModelRenderDesc g_MagicIce;
-extern SpriteRenderDesc g_MagicSnow;
-extern s32 g_MagicSnowFrames;
-
 #define SHARDS_SORT_RESULT s32 // that is never set
 #include "shards_sort.c"
 

@@ -7,11 +7,6 @@
 #define SPARKS 15
 #define FIRE_SOUND_FRAME 8
 
-extern ModelRenderDesc g_MagicHit;
-extern SpriteRenderDesc g_MagicExplosion;
-
-extern ProjectWork* g_MagicProjectWork;
-
 // A single frame of light on the target.
 void MagicDrawHit(void) {
     MagicAngermaxEffect* effect = CURRENT_EFFECT;
@@ -107,19 +102,6 @@ void MagicSpawnHit(s32 target) {
     }
 }
 
-extern SVECTOR g_MagicFloorCorner0;
-extern SVECTOR g_MagicFloorCorner1;
-extern SVECTOR g_MagicFloorCorner2;
-extern SVECTOR g_MagicFloorCorner3;
-extern MATRIX g_MagicFloorMatrix;
-extern SVECTOR g_MagicFloorRotation;
-extern SVECTOR g_MagicTipOffset;
-extern MATRIX g_MagicMuzzleMatrix;
-extern MATRIX g_MagicMuzzleTipMatrix;
-extern ModelRenderDesc g_MagicMuzzle;
-extern ModelRenderDesc g_MagicMuzzleTip;
-extern MATRIX* g_MagicMuzzleWork;
-
 // Nothing starts this. The light on the ground under the tip of the weapon, flickering;
 // startFrame tells whether it is dim.
 void MagicDrawGroundLight(void) {
@@ -176,9 +158,6 @@ void MagicDrawMuzzleFlash(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMuzzleTip, g_CurrentDb->ot, 12, g_MagicPrimBuffer);
     effect->startFrame = EFFECT_DONE;
 }
-
-extern s32 g_MagicTarget;
-extern s16 g_MagicHitFrames[];
 
 // Walks through the frames of the hits until there is no target left.
 void MagicUpdateHits(void) {

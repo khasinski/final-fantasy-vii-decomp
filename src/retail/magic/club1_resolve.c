@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "queik.h"
 #include "attack_target.h"
-
-void MagicSpawnCrater(s32 target, s32 caster);
 
 void MagicCardResolve(s32 target, s32 caster) {
     MagicSpawnCrater(target, caster);

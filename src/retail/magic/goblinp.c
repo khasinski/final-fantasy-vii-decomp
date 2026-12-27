@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "dispatch.h"
 #include "effect.h"
 #include "effect_prims.h"
 
@@ -254,7 +255,7 @@ void MagicBeginAnimation(void) {
     effect->speed = size / 8 + 55;
 }
 
-void MagicStart(s32 targets) {
+void MagicStart(s32 targets, s32 unusedCaster) {
     s32 i;
     s32 count;
 

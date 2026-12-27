@@ -35,8 +35,6 @@
 #define ITEM_AT_CURSOR items[table->column + table->row * 2 + table->rowOffset * 2]
 #endif
 
-extern u8 g_BattleGilText[]; // of the translations, in main: "Gil"
-
 static void BattleMenuWidgetClose(s16 id);
 
 u8 g_BattleItemListDirty;
@@ -1950,6 +1948,7 @@ static void BattleMenuCommitWCommandPair(void) {
     BattleMenuConfirmAction();
 }
 
+// Widget callbacks. The three dispatch tables use the same widget ID for init, update and close.
 void BattleMenuManipulateInit(void) {
     MenuTable* table = &g_BattleMenuTables[0][BATTLE_TABLE_MANIPULATE];
 
@@ -2148,6 +2147,7 @@ void BattleMenuCoinUpdate(void) {
 
 void BattleMenuCoinClose(void) {}
 
+// Command selection. Each list refines the command into the action sent to the battle queue.
 void BattleMenuCommandInit(void) {
     MenuTable* table;
     s16 columns;
@@ -2715,6 +2715,7 @@ void BattleMenuLimitUpdate(void) {
 
 void BattleMenuLimitClose(void) {}
 
+// Slot reels for limits and the Battle Square handicap.
 void BattleMenuTifaSlotsInit(void) { BattleTifaSlotsReset(); }
 
 void BattleMenuTifaSlotsUpdate(void) {

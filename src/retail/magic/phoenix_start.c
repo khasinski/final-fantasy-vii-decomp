@@ -7,8 +7,6 @@
 extern s16 g_MagicCameraScriptA[];
 extern s16 g_MagicCameraScriptB[];
 
-void MagicUpdateSequence(void);
-
 void MagicStart(s32 targets, s32 caster) {
     SVECTOR center;
 

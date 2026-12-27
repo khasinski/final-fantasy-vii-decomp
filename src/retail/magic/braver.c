@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect_data.h"
+#include "braver.h"
 #include "effect_prims.h"
 
 // Braver: the blade flashes, leaves a trail on its way down, and hits one target.
@@ -21,15 +22,7 @@ typedef struct {
 } MagicBraverEffect;
 
 extern MagicBraverEffect g_BattleEffectSlots[];
-extern s32 g_MagicTrailIndex;
 extern MagicBladeEdge g_MagicTrail[TRAIL_LENGTH];
-extern SVECTOR g_MagicTipOffset;
-extern SVECTOR g_MagicFlashOffset;
-extern MATRIX g_MagicFlashMatrix;
-extern SpriteRenderDesc g_MagicFlash;
-extern s32 g_MagicFlashFrames; // the count at the head of the sprite's data
-extern SpriteRenderDesc g_MagicHit;
-extern s32 g_MagicHitFrames;
 
 // A flash on the raised blade.
 void MagicDrawFlash(void) {

@@ -21,17 +21,6 @@ typedef struct {
 
 #define WAKE_WORK ((MagicWakeWork*)0x1F800000)
 
-extern SpriteRenderDesc g_MagicWake;
-extern SpriteRenderDesc g_MagicSpark;
-extern SVECTOR g_MagicSparkRotation;
-extern ModelRenderDesc g_MagicWave;
-extern SpriteRenderDesc g_MagicBurst;
-extern SpriteRenderDesc g_MagicPuff;
-extern SpriteRenderDesc g_MagicFlame;
-extern VECTOR g_MagicFlameScale;
-extern MATRIX* g_MagicFlameMatrix;
-extern u8 g_MagicFlameFrames[]; // the frameCount of its animation
-
 // Flames on both sides of the wave.
 void MagicDrawWake(void) {
     SVECTOR left = {0, 0, 0x200};

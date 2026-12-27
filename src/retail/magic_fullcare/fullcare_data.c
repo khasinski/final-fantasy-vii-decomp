@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect fullcare, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/fullcare.h"
 
 extern s32 g_FullcareRingModel[];
 extern s32 g_FullcarePillarModel[];

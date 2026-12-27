@@ -1,12 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The only window of the world map.
-#include "world_private.h"
+#include "world_render.h"
+#include "world_ui.h"
 #include <main/sysmenu.h>
 #include "world_field.h"
-
-extern s16 g_WorldQuestionFirst; // lines which can be chosen
-extern s16 g_WorldQuestionLast;
-extern s16 g_WorldQuestionAnswer;
 
 void WorldDialogInit(FieldScriptHeader* scripts) {
     g_WindowToEntity[0] = NO_ENTITY;

@@ -2,23 +2,6 @@
 #include "vahamut2.h"
 #include "effect_prims.h"
 
-extern ModelRenderDesc g_MagicTerrainPatchDesc;
-extern ModelRenderDesc g_MagicShadowDesc;
-extern MATRIX g_MagicShadowMatrix;
-extern MATRIX g_MagicTerrainMatrix;
-extern ModelWork* g_MagicTerrainWork;
-
-extern TILE g_MagicSkyTiles[2];
-extern POLY_G4 g_MagicSkyUpper[2];
-extern POLY_G4 g_MagicSkyLower[2];
-extern CVECTOR g_MagicSkyColor;
-extern CVECTOR g_MagicHorizonColor;
-extern s32 g_MagicSkyPage;
-extern SVECTOR g_MagicHorizonPoint;
-extern SVECTOR g_MagicSkyTopPoint;
-extern SVECTOR g_MagicSkyBottomPoint;
-extern Vahamut2SkyWork* g_MagicSkyWork;
-
 // Darkens the sky of this page by three quarters of the fade.
 #define FADE_SKY(fade)                                                                                                 \
     fade = (fade * 0xC00) >> 12;                                                                                       \

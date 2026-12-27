@@ -1,11 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag.h"
+#include "geometry.h"
 #include "effect_prims.h"
 #include "model_prims.h"
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
-
-void MagicRotateScale(SVECTOR* rotation, MATRIX* matrix, VECTOR* scale);
 
 // The higher a face is, the sooner it comes loose; the later ones rise faster.
 void* MagicInitRisingFaces(MagicIceWork* work, u8* vertices, s32* list) {

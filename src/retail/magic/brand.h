@@ -17,4 +17,7 @@ typedef struct {
 extern MagicBrandEffect g_BattleEffectSlots[];
 extern SpriteAnim g_MagicSparkA;
 
+void MagicSpawnBrand(s32 target, s32 caster);
+void MagicUpdateSounds(void);
+
 #endif

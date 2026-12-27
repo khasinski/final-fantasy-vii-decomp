@@ -207,7 +207,9 @@ enum {
 #define BLOCK_ROWS 7
 #define BLOCK_PAUSE 5 // after a block until the next one is read, times g_WorldFrameSteps: in frames
 
+extern WorldActor* g_WorldActiveActor;
 extern WorldActor* g_WorldPlayer;
+extern s16 g_WorldPlayerEvent;        // of the ground below the player
 extern WorldActor g_WorldSystemActor; // runs the scripts without a model
 extern WorldActor* g_WorldActors;     // the first of the list
 
@@ -265,44 +267,9 @@ enum { UI_MAP_SMALL, UI_MAP_LARGE, UI_MAP_OFF }; // g_WorldUiMode
 extern WorldBuffer* g_WorldBuffer;
 extern OT_TYPE* g_WorldOt; // the nearest entry of this frame
 extern s32 g_WorldState;
-extern s32 g_WorldBoarding; // 1: a vehicle takes off, -1: it lands, 0: neither
+extern s32 g_WorldProgress;
 extern s32 g_WorldFrameSteps;
 extern s32 g_WorldMapId;
-extern s32 g_WorldUiMode;
-extern s32 g_WorldUiModeSaved;
-extern s32 g_WorldUiScale; // 8 for the small map, 24 for the large one
-
-s32 WorldAddMutexPriority(s16 priority);
-s32 WorldRandom(void);
-s32 WorldIsPcEntityMoving(void);
-s32 WorldGetCurrRenderBufferId(void);
-s32 WorldGetMapId(void);
-s32 WorldGetPcEntityTerrainId(void);
-s32 WorldGetCameraView(void);
-s32 WorldGetModelIdFromPcEntity(void);
-void WorldSetPcEntityAsActiveEntity(void);
-s32 WorldSetActiveEntityWithModelId(s32 model);
-void WorldGetPosFromActiveEntity(VECTOR* position);
-void WorldGetPosFromPcEntity(VECTOR* position);
-void WorldDebugError(s32 code);
-void WorldExtractLoopCoordsTopBottomParts(VECTOR* position, SVECTOR* inChunk, s16* chunkX, s16* chunkZ);
-void WorldSetInputOn(s32 on, s32 reason);
-s32 WorldGetControlMode(void);
-s32 WorldIsHighwindRefitted(void);
-void WorldResumeMapLoading(void);
-s32 WorldGetModelIdFromActiveEntity(void);
-s16 WorldGetRotFromVector(s32 x, s32 z);
-s32 WorldIsModelIdInMask(s32 mask, u8 model);
-s32 WorldIsPcEntityModelInMask(s32 mask);
-s32 WorldPlayerIsFlying(void);
-void WorldRotateVectorByYAngle(SVECTOR* vector, s16 angle);
-void WorldSetFadeOut(s32 speed, s32 kind);
-void WorldSubmarineFloatToPlanet(void);
-s32 WorldGetFogDistance(void);
-s32 WorldGetCameraRoll(void);
-void WorldGetCameraTarget(VECTOR* position);
-s32 WorldGetEnterState(void);
-s32 WorldIsPlayerOnChocobo(void);
 
 #define NUM_BRIDGE_VERTICES 12
 
@@ -332,8 +299,6 @@ typedef struct {
     /* 0x1C */ s32 range;  // how far behind the radius the light ends, in units of 1024
     /* 0x20 */ s32 radius; // where it starts to fade, in the same units
 } WorldLight;              // size: 0x24
-
-extern WorldLight g_WorldLights[NUM_WORLD_LIGHTS];
 
 // Every word is an offset in bytes from the header. The short file, which follows a preload, lacks some of the images
 typedef struct {
@@ -366,94 +331,6 @@ typedef struct WorldBlock {
     s16 index; // of a request: its place in g_WorldBlocks
 } WorldBlock;
 
-extern WorldBlock g_WorldBlocks[];
-extern u8* g_WorldBlockData; // a place of BLOCK_BYTES for each of g_WorldBlocks
-extern WorldBlock* g_WorldFreeBlocks;
-extern VECTOR g_WorldScriptPoints[NUM_WORLD_POINTS];
-extern WorldActor* g_WorldActiveActor;
-extern WorldActor* g_WorldScriptActor;
-extern s32 g_WorldScriptMoved; // only one step in each frame
-extern s32 g_WorldScriptSkipsWaits;
-extern u16* g_WorldScriptCode;
-extern VECTOR g_WorldSavedPosition;
-extern s32 g_WorldPartyJoined[2]; // models of the members who came
-extern s32 g_WorldPartyLeft[2];
-extern s16 g_WorldPlayerEvent; // of the ground below the player
-extern s32 g_WorldCameraAngle;
-extern s32 g_WorldCameraTransitionPitch;
-extern s32 g_WorldCameraRoll;
-extern s32 g_WorldCameraRotation; // only written
-extern s32 g_WorldCameraTargetAngle;
-extern s32 g_WorldCameraTilt;
-extern s32 g_WorldCameraView;
-extern s32 g_WorldCanRise;
-extern s32 g_WorldControlMode;
-extern s32 g_WorldFlightCeiling;
-extern s32 g_WorldCameraTargetHeight; // height of what the camera looks at, follows the player
-extern s32 g_WorldInputDelay;         // always 0
-extern s32 g_WorldInputOn;
-extern s32 g_WorldPlayerDirection;
-extern s32 g_WorldPreloadedTextures;
-extern s32 g_WorldScreenShift;
-extern s32 g_WorldScreenTargetShift;
-extern s32 g_WorldSkyVisible;
-extern s32 g_WorldTiltInput;
-
-WorldActor* WorldInsertInEntityStructList(void);
-s32 WorldGetDistanceBetweenPoints(VECTOR* a, VECTOR* b);
-s32 WorldGetPcCharModelIdFromParty(void);
-s32 WorldScriptPopStack(void);
-s32 WorldPlayerIsReady(void);
-void PlayMusicTrack(s32 track);
-void ToggleAmbientSound(s32 sound);
-void WorldInitActiveEntityStruct(s32 model);
-void WorldSetActiveEntityAsPcEntity(void);
-void WorldSetActiveEntityDirectionAndRot(s16 direction);
-void WorldSetActiveEntityPos(VECTOR* position);
-void WorldSetCamRot(s32 angle);
-void WorldSetCamView(s32 view);
-void WorldSetMusicVolume(u32 volume);
-void WorldSetPcEntityPosAndAltPos(VECTOR* position);
-void WorldActorStartScript(s32 model, s32 function);
-void WorldActorStepBack(void);
-void WorldLightSelect(u32 index, s32 on);
-void WorldPlayerEnter(s32 active);
-void WorldPlayerGetOff(void);
-void WorldPlayerSetFlying(s32 flies);
-void WorldTrackRequestRestart(void);
-void WorldStartEvent(s32 event);
-
-FieldModel* WorldGetModelDataByModelId(s16 model);
-s16 WorldGetDirectionToLight(VECTOR* position);
-void WorldUiMapSetMode(s16 mode);
-void WorldSetEncounters(s32 on);
-void WorldSetMusicForced(s32 on);
-
-s16 WorldUiMapGetMode(void);
-s32 WorldBridgeIsBlocked(void);
-s32 WorldModelIsChocobo(u8 model);
-void WorldSetPlayerDirection(s16 direction);
-
-void WorldPlayerBoard(void);
-
-void WorldSetControlMode(s32 mode);
-
-extern s32 g_WorldCameraDistance;
-extern s32 g_WorldInputReason;
-extern s32 g_WorldScreenDistance;
-extern s32 g_WorldShaking;
-
-void WorldSetGteColourSettings(void);
-void WorldCameraFollow(VECTOR* position, s32 mode);
-
-extern s32 g_WorldMapLoadingOn;
-extern s32 g_WorldPlayerReady;
-extern s32 g_WorldPlayerStep;
-extern s32 g_WorldPlayerStepDistance;
-extern s32 g_WorldTrackRestart;
-
-void WorldPlayerStepBack(void);
-
 typedef struct {
     u16 width;
     u16 height;
@@ -480,82 +357,5 @@ typedef struct {
     WorldScriptFunction functions[256]; // sorted by the id
     u16 code[0x3600];                   // 0x3A00 in the first release
 } WorldScripts;
-
-// Shared by several files
-extern WorldLight* g_WorldActiveLight;
-extern s32 g_WorldBlockTimer; // full while a block is read, then runs down until the next one
-extern WorldBuffer g_WorldBuffers[2];
-#define NUM_ARC_TANGENTS 512 // for the ratios from 0 to 2, in steps of 1 / 256
-extern u16 g_WorldArcTangents[NUM_ARC_TANGENTS];
-extern s32 g_WorldBuggyPitch;
-extern s32 g_WorldBuggyRoll;
-extern s32 g_WorldCameraDistances[];
-extern s32 g_WorldCameraPitch;
-extern s32 g_WorldCameraPitches[];
-extern s32 g_WorldCameraPreviousView;
-extern s32 g_WorldCameraTiltSpeed;
-extern s32 g_WorldCameraTransitionDistance;
-extern s32 g_WorldCameraTurnSpeed;
-extern s32 g_WorldCameraZoomSpeed;
-extern s32 g_WorldCharacterLoading; // or of the members
-extern s32 g_WorldChocoboKind;
-extern s32 g_WorldChunksFilled; // 0 until WorldChunksFill has run for the first time
-extern s32 g_WorldSkippedBattleFrames;
-extern s32 g_WorldDiveSpeed;
-extern s32 g_WorldHeightStep;
-extern s32 g_WorldFogDistance;
-extern WorldBlock* g_WorldFreeBlockRequests;
-extern s32 g_WorldHighwindRefitted;
-extern WorldBlock* g_WorldLoadedBlocks;
-extern s32 g_WorldLoadingBlock; // place of the block being read, -1 when there is none
-extern s32 g_WorldPreviousMusic;
-extern s32 g_WorldProgress;
-extern s32 g_WorldRise; // 0 on the ground to 256 at the height of the flight
-extern s32 g_WorldRiseSpeed;
-extern WorldSavedActor* g_WorldSavedActors;
-extern POLY_G4 g_WorldSky[2];
-extern CVECTOR g_WorldSkyBottom;
-extern DR_MODE g_WorldSkyModes[2];
-extern CVECTOR g_WorldSkyTop;
-extern MATRIX g_WorldViewOffset;
-extern MATRIX g_WorldViewRotation;
-extern WorldBlock* g_WorldWaitingBlockRequests;
-extern WorldBlock* g_WorldWaitingBlocks;
-extern s32 g_WorldWaitingFrames;
-
-void WorldAbortMapLoading(void);
-void WorldApplyModelLightingById(s16 id, s16 color);
-WorldBlock* WorldAssignRegionToNode(WorldBlock* request);
-void WorldCreateSkyboxOverlayRenderBuffers(void);
-s16 WorldDialogGetAnswer(void);
-s32 WorldFadeIsStopped(void);
-s16 WorldGetActiveEntityTotalRot(void);
-s32 WorldGetCurrentMusicTrack(void);
-s32 WorldGetHorizonCurveDrop(s32 x, s32 z);
-s32 WorldGetPcEntityOriginalY(void);
-s32 WorldGetPcEntityWalkmeshKind(void);
-s32 WorldGetPcEntityWalkmeshRegion(void);
-void WorldGetPos2FromPcEntity(VECTOR* position);
-s32 WorldGetRealCamRot(void);
-s16 WorldGetRotBetweenPoints(VECTOR* from, VECTOR* to);
-s32 WorldIsActiveEntitySeparateFromPcEntity(void);
-void WorldLoadTexturesToVram(WorldTextures* file);
-void WorldMoveActiveEntity(s32 dx, s32 dz);
-void WorldPrepareForRender(void);
-void WorldRemoveMutexPriority(s16 priority);
-void WorldScriptInitVariables(WorldScripts* scripts);
-void WorldSetActiveEntityDirection(s16 angle);
-void WorldSetFadeIn(s32 speed, s32 kind);
-void WorldSetPcEntityY(s32 y);
-void WorldSetTranslationVectorInViewSpace(SVECTOR* point);
-void WorldActiveActorFree(void);
-void WorldUnlinkEntityFromAll(WorldActor* actor);
-s32 WorldGetBoarding(void);
-s32 WorldIsInputOn(void);
-void WorldPlayerSetTilt(s16 tilt, s16 turn, s16 roll);
-void WorldPrimitivesInit(void);
-void WorldResetStepsAfterEntering(void);
-void WorldStartBattle(s32 scene);
-s32 WorldTrackIsMoving(void);
 
 #endif

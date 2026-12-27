@@ -1,12 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "world_private.h"
+#include "world_actor.h"
+#include "world_camera.h"
+#include "world_movement.h"
+#include "world_render.h"
+#include "world_sound.h"
+#include "world_state.h"
+#include "world_terrain.h"
 #include <psxsdk/inline_o.h>
 
 #define RISE_MAX 256
-
-extern s32 g_WorldBoardingAngle; // of the camera, from half a turn to the left to half a turn to the right
-
-void WorldPlayerSetY(s32 y);
 
 void WorldSetPlayerDirection(s16 direction) {
     g_WorldPlayerDirection = direction - HALF_TURN + g_WorldCameraTargetAngle;

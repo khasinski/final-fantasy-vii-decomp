@@ -36,17 +36,6 @@ typedef struct {
 #define WALL_Z_MAX 700
 
 extern MagicVolleyEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicSplinterShape[3];
-extern SpriteRenderDesc g_MagicFlash;
-extern SVECTOR g_MagicOrigin;
-extern SVECTOR g_MagicSplinterAngles;
-extern VECTOR g_MagicSplinterScale;
-extern s32 g_MagicGlassBroken;
-extern SVECTOR g_MagicEntry;
-extern SVECTOR g_MagicExit;
-extern SVECTOR g_MagicShot;
-extern s32 g_MagicMissed;    // what MagicFindHoles returned
-extern s32 g_MagicShotSlope; // twice the way along the shot from the middle of the lift to the gun
 
 void MagicDrawSplinter(MagicSplinter* splinter) {
     long* otz = &SPLINTER_WORK->otz;

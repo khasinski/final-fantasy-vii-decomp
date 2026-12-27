@@ -71,5 +71,9 @@ void MagicInitRising(MagicIceWork* work);
 void MagicInitBurst(MagicIceWork* work);
 void* MagicAddRising(MagicIceWork* work, s32 frame);
 void* MagicAddBurst(MagicIceWork* work, s32 frame);
+void MagicSpawnSpikes(void);
+void MagicDrawArc(void);
+void MagicDrawRisingIce(void);
+void MagicDrawBurstingIce(void);
 
 #endif

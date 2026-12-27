@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "hari1000.h"
 #include "targets.h"
 
 typedef struct {
@@ -24,17 +24,6 @@ extern MagicNeedleEffect g_BattleEffectSlots[];
 #define PUFF_END 12
 #define ATTACK_FRAMES 40
 #define NEEDLE_FADE 18 // the frame in which a needle begins to fade
-
-extern s32 g_MagicPuffFrameCount; // of its animation
-extern SpriteRenderDesc g_MagicPuff;
-extern s32 g_MagicDebrisFrameCount; // of its animation
-extern SpriteRenderDesc g_MagicDebris;
-extern SVECTOR g_MagicTurn;
-extern VECTOR g_MagicNeedleScale;
-extern s32 g_MagicNeedleModel[];
-extern u_long g_MagicNeedleTexture[];
-extern u_long g_MagicDebrisTexture[];
-extern u_long g_MagicPuffTexture[];
 
 void MagicDrawPuff(void) {
     MagicNeedleEffect* effect = CURRENT_EFFECT;

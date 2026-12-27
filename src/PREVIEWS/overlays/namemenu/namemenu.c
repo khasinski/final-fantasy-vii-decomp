@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.7.2
-#include "menu/menu.h"
+#include "namemenu.h"
 
 #ifdef NAME_MENU_LATIN
 #define NAME_LEN 9
@@ -37,8 +37,6 @@ typedef enum {
     NAME_COMMAND_DEFAULT,
     NUM_NAME_COMMANDS,
 } NameCommand;
-
-void JoinParty(SavePartyMember* member);
 
 s32 g_NameFadeLevel = 255;
 u8 s_CloudTim[] = {

@@ -1,4 +1,5 @@
 //! PSYQ=3.6 CC1=2.6.3
+#include "dispatch.h"
 #include "sting.h"
 #include "draw_model.h"
 #include "summon_camera.h"
@@ -235,7 +236,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_BattleMenuLocked = 1;
 }
 
-void MagicStartAlternate(void) {
+void MagicStartAlternate(s32 unusedTargets, s32 unusedCaster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     RotMatrixYXZ(&g_MagicSceneAngles, &g_MagicScene);
     BattleEffectRegister(MagicUpdateDeparture);

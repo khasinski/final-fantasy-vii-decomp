@@ -41,4 +41,6 @@ void MagicDrawStarCircle(void);
     (knight)->pos.vy = (work)->v.vy;                                                                                   \
     (knight)->pos.vz = (work)->v.vz + (z)
 
+void MagicDrawKnightSpark(void);
+
 #endif

@@ -2,6 +2,7 @@
 
 #include "models.h"
 #include "rider.h"
+#include "rider_model.h"
 #include "tmd.h"
 #include <gtemac.h>
 #include <inline_o.h>
@@ -13,29 +14,6 @@ extern s16 g_SnowModelMatrix[3][3];
 extern u8 g_SnowShadowVisible;
 #ifdef SNOW_VARIABLE_POSE
 extern SnowScriptData g_SnowRiderScripts[];
-#endif
-
-void SnowStateScript();
-void SnowStateIdle();
-void SnowStatePush();
-void SnowStateJump();
-void SnowStateTrick();
-void SnowStateTumble();
-void SnowStateCrash();
-void SnowStateFall();
-void SnowStateDown();
-void SnowStateReady();
-void SnowStateTurnLeft();
-void SnowStateTurnRight();
-void SnowStateRise();
-void SnowStateCrouch();
-void SnowStateSpinLeft();
-void SnowStateSpinRight();
-#ifdef SNOW_SECOND_COURSE
-void SnowStateStopped();
-void SnowStateTurnToStop();
-#else
-void SnowStateNone();
 #endif
 
 SnowRiderState g_SnowRiderStates[SNOW_STATE_COUNT] = {
@@ -107,8 +85,6 @@ s16 g_SnowShadowHeights[SNOW_STATE_COUNT] = {
     [SNOW_STATE_SPIN_RIGHT] = 64,
 };
 
-void SnowUpdateSlideSfx(SnowRider* rider);
-void SnowDrawRiderModel(MATRIX* matrix, MATRIX* camera);
 void SnowDrawPlayerShadow(SnowWork* work);
 
 #if defined(SNOW_SECOND_COURSE) && defined(RETAIL_JP)

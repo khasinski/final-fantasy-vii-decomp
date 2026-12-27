@@ -1,16 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "dispatch.h"
 #include "tifa.h"
 
 extern RECT g_MagicMaskRect;
 extern u_long g_MagicMaskTexel[];
-
-void MagicUpdateBeatRush(void);
-void MagicUpdateSomersault(void);
-void MagicTifaWaterkick(void);
-void MagicTifaMeteodrive(void);
-void MagicTifaDolphinBlow(void);
-void MagicTifaMeteorStrike(void);
-void MagicTifaFinalHeaven(void);
 
 // Has the texture for the pillar of Final Heaven read from the disc, in the sixth frame. Nothing starts it: Final
 // Heaven asks for the file itself.
@@ -38,7 +31,7 @@ s32 MagicTifaFirstTarget(s32 mask) {
 }
 
 // Loads the pictures and builds the circles of the discs and rings.
-void MagicStart(void) {
+void MagicStart(s32 unusedTargets, s32 unusedCaster) {
     u_long* tex = g_MagicTexture;
 
     g_MagicPrimBase = (u8*)tex;

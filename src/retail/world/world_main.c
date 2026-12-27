@@ -1,5 +1,22 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "world_actor.h"
+#include "world_camera.h"
+#include "world_effects.h"
+#include "world_encounters.h"
+#include "world_light.h"
 #include "world_messages.h"
+#include "world_model.h"
+#include "world_movement.h"
+#include "world_render.h"
+#include "world_savemap.h"
+#include "world_script.h"
+#include "world_sound.h"
+#include "world_state.h"
+#include "world_stream.h"
+#include "world_terrain.h"
+#include "world_track.h"
+#include "world_ui.h"
+#include "world_zolom.h"
 #include <libetc.h>
 
 #define FIRST_FRAME (-15) // the scripts and the camera settle before the picture is shown
@@ -18,73 +35,6 @@
 
 #define DIVE_SPEED 20
 #define SKIPPED_BATTLE_FRAMES 30 // the player is drawn twice as near, then the music of before returns
-
-extern u32 g_WorldScript[];
-extern DR_MODE g_WorldWaitDrawModes[2];
-extern SPRT g_WorldWaitSprites[2];
-extern s32 g_WorldWaitState;
-extern s32 g_WorldWaitTime;
-extern s32 g_WorldTiltOn;
-extern s32 g_WorldTiltMoving;
-extern s32 g_WorldTiltWasOn;
-extern s32 g_WorldTiltAverage;
-extern s32 g_WorldTiltDelay;
-extern s32 g_WorldTiltFrames;
-
-s32 WorldGetSavedMap(void);
-s32 WorldGetDataFile(void);
-void WorldLoadTxzDataAndInit(s32 file);
-void WorldStopSounds(void);
-void WorldSetHighwindRefitted(s32 on);
-void WorldUiMapCreate(void);
-void WorldUiMapUpdate(s16 angle);
-void WorldMapLoadingInit(void);
-void WorldReadSavemap(s32* exit, s32* field, s32 isNotSnow);
-void WorldUpdateCameraAndFog(void);
-void WorldMutexInit(void);
-void WorldLightInit(void);
-void WorldFadeInit(void);
-void WorldTrackInit(void);
-void WorldEncounterInit(void);
-void WorldDialogInit(FieldScriptHeader* messages);
-void WorldZolomInit(void);
-void WorldInitOverlayTexturePrims(void);
-void InitEffectPool(void);
-void WorldActorsResetKawai(void);
-void WorldPlayerEnterInit(void);
-void WorldScriptRunAll(void);
-void WorldRestoreVehicle(void);
-void WorldPlayerStepForward(s32 distance);
-void WorldLoadFirstBlocks(void);
-void WorldPlayCurrentMusicTrack(void);
-void WorldHandleButtons(void);
-void WorldPrepareEntities(void);
-void WorldUpdateLightingFromPoints(VECTOR* position);
-void WorldCalcViewMatrix(s16 angle);
-void WorldUpdateStreamingAndPlayer(s16 angle, s32 isDrawn);
-void WorldUpdateGroundEvent(void);
-void WorldDialogUpdate(void);
-void WorldBridgesUpdate(void);
-void WorldUpdateSkyboxOverlayVertexes(s16 angle);
-void WorldHorizonDraw(s16 angle);
-void WorldFadeRender(void);
-void WorldTrackRun(void);
-void WorldDrawActors(void);
-void WorldUpdateEffects(void);
-void WorldUpdateZolom(void);
-void WorldUpdateLoading(void);
-void WorldUpdateEncounter(void);
-void WorldRenderAll(s16 frames);
-s32 WorldScriptIsAnyScriptRuns(void);
-void WorldAbortMapLoadingWrapper(void);
-void WorldGetExit(s32* exit, s32* field, s32* battle);
-
-void WorldSetFieldToLoad(s32 field);
-void WorldUpdateState(void);
-void WorldStopDrawing(void);
-void WorldUpdateParty(void);
-void WorldSetBattleToLoad(s32 scene);
-void WorldExitToTitle(void);
 
 // Tilts the camera when the ground hides the player for a while, and back when it does not. WorldDrawTriangles sets the
 // input for a near triangle around the point 160, 160 of the screen

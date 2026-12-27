@@ -3,8 +3,6 @@
 
 extern SpriteRenderDesc g_MagicBall;
 
-void MagicDrawSparkle(void);
-
 // The falling ball leaves three sparks every four frames.
 void MagicDrawBall(void) {
     MagicPhoenixEffect* effect = CURRENT_EFFECT;

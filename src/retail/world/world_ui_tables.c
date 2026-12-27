@@ -1,6 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The primitives of the maps in the corner of the screen.
-#include "world_private.h"
+#include "world_ui.h"
 
 POLY_FT4 g_WorldUiLargeMaps[] = {
     {0, 0x80, 0x80, 0x80, 0x00, 0, 0, 0, 0, 0x7A8F, 0, 0, 216, 0, 0x0, 0, 0, 0, 168, 0x0, 0, 0, 216, 168, 0x0},

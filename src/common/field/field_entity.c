@@ -45,15 +45,6 @@
     g_BlockedTriangle = *triangleId;                                                                                   \
     g_BlockedEdge = edge
 
-static void FieldEntityVectorSub(VECTOR* res, SVECTOR* v1, SVECTOR* v2);
-static s32 FieldEntityCalculateZ(VECTOR* edge1, VECTOR* edge2, VECTOR* point, SVECTOR* anchor);
-static s32 FieldEntityCollisionCheck(s16 modelId, VECTOR* pos);
-static s32 FieldEntityLineCheck(FieldEntity* entity, FieldLine* lines, VECTOR* pos);
-static void FieldEntityGatewayCheck(FieldEntity* entity, FieldGateway* gateways, VECTOR* pos);
-static void FieldEntityTriggerCheck(FieldEntity* entity, FieldBgTrigger* triggers, VECTOR* pos);
-static s32 FieldEntityMove(s16 modelId);
-static s32 FieldEntityAutoMove(FieldEntity* data, s16 targetRadius);
-
 // arcsin(x / 128), 256 to the full turn, for angles up to 45 degrees.
 s16 g_DirAngleTable[130] = {
     0,  0,  1,  1,  1,  2,  2,  2,  3,  3,  3,  4,  4,  4,  4,  5,  5,  5,  6,  6,  6,  7,  7,  7,  8,  8,
@@ -68,6 +59,9 @@ SVECTOR* g_WalkmeshTriangles;
 u16 g_BlockedTriangle; // only written, like g_BlockedEdge
 FieldWalkmeshAccess* g_WalkmeshAccesses;
 s16 g_BlockedEdge;
+
+static void FieldEntityVectorSub(VECTOR* res, SVECTOR* v1, SVECTOR* v2);
+static s32 FieldEntityCalculateZ(VECTOR* edge1, VECTOR* edge2, VECTOR* point, SVECTOR* anchor);
 
 void FieldEntityInitPos(void) {
     VECTOR edge1;
@@ -154,6 +148,9 @@ static void FieldEntityAnimationUpdate(s32 modelId) {
         }
     }
 }
+
+static s32 FieldEntityMove(s16 modelId);
+static s32 FieldEntityAutoMove(FieldEntity* data, s16 targetRadius);
 
 void FieldEntityMovementUpdate(u32 activeKeys) {
     s16 i;
@@ -522,7 +519,7 @@ void FieldEntityCheckTalk(void) {
 
 static s16 FieldEntityGetDirVectorX(u8 angle) { return g_FieldSinCosTable[angle][0]; }
 
-s16 FieldEntityGetDirVectorY(u8 angle) { return g_FieldSinCosTable[angle][1]; }
+s32 FieldEntityGetDirVectorY(u8 angle) { return g_FieldSinCosTable[angle][1]; }
 
 u8 FieldEntityDirByVec(VECTOR* start, VECTOR* target, s32* distance) {
     u8 angle;
@@ -679,6 +676,11 @@ static s32 FieldEntityCalculateZ(VECTOR* edge1, VECTOR* edge2, VECTOR* point, SV
            normal.vz;
 }
 
+static s32 FieldEntityCollisionCheck(s16 modelId, VECTOR* pos);
+static s32 FieldEntityLineCheck(FieldEntity* entity, FieldLine* lines, VECTOR* pos);
+static void FieldEntityGatewayCheck(FieldEntity* entity, FieldGateway* gateways, VECTOR* pos);
+static void FieldEntityTriggerCheck(FieldEntity* entity, FieldBgTrigger* triggers, VECTOR* pos);
+
 static s32 FieldEntityMove(s16 modelId) {
     VECTOR* vectors = (VECTOR*)getScratchAddr(sizeof(VECTOR) / 4 * 4);
     u16 triangleId;
@@ -744,7 +746,7 @@ static s32 FieldEntityMove(s16 modelId) {
         }
 
         vectors[3].vx = FieldEntityGetDirVectorX(g_FieldEntity[modelId].moveDir) * slopeCosX / 4096;
-        vectors[3].vy = -(FieldEntityGetDirVectorY(g_FieldEntity[modelId].moveDir) * slopeCosY) / 4096;
+        vectors[3].vy = -((s16)FieldEntityGetDirVectorY(g_FieldEntity[modelId].moveDir) * slopeCosY) / 4096;
         vectors[3].vx = g_FieldEntity[modelId].moveSpeed * vectors[3].vx / 256;
         vectors[3].vy = g_FieldEntity[modelId].moveSpeed * vectors[3].vy / 256;
         vectors[3].vx = g_FieldEntity[modelId].posX + vectors[3].vx;
@@ -754,7 +756,7 @@ static s32 FieldEntityMove(s16 modelId) {
         vectors[5].vx =
             FieldEntityGetDirVectorX(g_FieldEntity[modelId].moveDir + 32) * g_FieldEntity[modelId].solidRange;
         vectors[5].vy =
-            -FieldEntityGetDirVectorY(g_FieldEntity[modelId].moveDir + 32) * g_FieldEntity[modelId].solidRange;
+            -(s16)FieldEntityGetDirVectorY(g_FieldEntity[modelId].moveDir + 32) * g_FieldEntity[modelId].solidRange;
         vectors[4].vx = vectors[3].vx + vectors[5].vx;
         vectors[4].vy = vectors[3].vy + vectors[5].vy;
         vectors[4].vz = vectors[3].vz;
@@ -765,7 +767,7 @@ static s32 FieldEntityMove(s16 modelId) {
         vectors[5].vx =
             FieldEntityGetDirVectorX(g_FieldEntity[modelId].moveDir - 32) * g_FieldEntity[modelId].solidRange;
         vectors[5].vy =
-            -FieldEntityGetDirVectorY(g_FieldEntity[modelId].moveDir - 32) * g_FieldEntity[modelId].solidRange;
+            -(s16)FieldEntityGetDirVectorY(g_FieldEntity[modelId].moveDir - 32) * g_FieldEntity[modelId].solidRange;
         vectors[4].vx = vectors[3].vx + vectors[5].vx;
         vectors[4].vy = vectors[3].vy + vectors[5].vy;
         vectors[4].vz = vectors[3].vz;
@@ -774,7 +776,8 @@ static s32 FieldEntityMove(s16 modelId) {
         triangleId = g_FieldEntity[modelId].posI;
 
         vectors[5].vx = FieldEntityGetDirVectorX(g_FieldEntity[modelId].moveDir) * g_FieldEntity[modelId].solidRange;
-        vectors[5].vy = -FieldEntityGetDirVectorY(g_FieldEntity[modelId].moveDir) * g_FieldEntity[modelId].solidRange;
+        vectors[5].vy =
+            -(s16)FieldEntityGetDirVectorY(g_FieldEntity[modelId].moveDir) * g_FieldEntity[modelId].solidRange;
         vectors[4].vx = vectors[3].vx + vectors[5].vx;
         vectors[4].vy = vectors[3].vy + vectors[5].vy;
         vectors[4].vz = vectors[3].vz;

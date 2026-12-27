@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect deadsef, after its models.
 #include "../magic/effect_data.h"
+#include "../magic/deadsef.h"
 #include "../magic/camera_script.h"
 
 typedef struct MagicSplitWork MagicSplitWork; // of deadsef_shards.c

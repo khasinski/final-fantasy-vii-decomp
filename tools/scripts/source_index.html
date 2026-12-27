@@ -26,7 +26,7 @@ main{display:grid;grid-template-columns:45% minmax(0,1fr);gap:24px;margin-top:12
 #results small,article a{display:block}
 article{border:1px solid var(--line);border-radius:8px;padding:20px}
 code{display:block;padding:12px;color:var(--gold);background:#081014;white-space:pre-wrap}
-p{margin:8px 0}footer{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+article button{margin-top:12px}p{margin:8px 0}footer{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
 @media(max-width:760px){body{padding:16px}main{display:block}#results{max-height:29vh}article{margin-top:12px;max-height:none;padding:14px}h1{font-size:32px}h2{font-size:16px}}
 </style>
 <header><small>FINAL FANTASY VII / PLAYSTATION</small><small id="totals"></small></header>
@@ -71,6 +71,22 @@ const describe = (item,button) => {
     source(detail,path,type==='file'?path:path+':'+line);
     add(detail,'p','');
     if(excerpt) add(detail,'code',excerpt);
+    const declarations = type === 'function' ? files[path].prototypes?.[name] : null;
+    if (declarations?.length) {
+        add(detail,'h3','Declarations in included headers');
+        for (const [header,number,sig] of declarations) {
+            source(detail,header,header+':'+number);
+            add(detail,'code',sig);
+        }
+    }
+    if (type === 'function' && path.endsWith('.c')) {
+        const outline = add(detail,'button','Show functions in source order');
+        outline.onclick = () => {
+            kind.value = 'function';
+            query.value = path;
+            search(item);
+        };
+    }
     const groups = new Map();
     for (const [v,modules] of Object.entries(files[path].builds)) {
         const label = modules.join(', ');
@@ -118,23 +134,29 @@ function selectBuild() {
         if (modules) modulesFor.set(path,[path,...new Set(modules)].join(' ').toLowerCase());
     }
 }
-const keys = symbols.map(([name])=>name.toLowerCase());
-function search() {
+const keys = symbols.map(([name,type,path])=>{
+    const decls = type === 'function' && files[path].prototypes?.[name];
+    return (decls ? [name,...decls.map(([header])=>header)].join(' ') : name).toLowerCase();
+});
+function search(selected) {
     const q=query.value.toLowerCase().trim(), words=q.split(/\s+/);
+    const outline = kind.value === 'function' && query.value.endsWith('.c') && files[query.value]?.builds;
     const matches=symbols.filter(([,k,p],i)=>
         (!kind.value||kind.value===k) && modulesFor.has(p) &&
-        words.every(w=>keys[i].includes(w)||modulesFor.get(p).includes(w)));
-    if(q) matches.sort((a,b)=>Number(b[0].toLowerCase()===q)-Number(a[0].toLowerCase()===q));
+        (outline ? p === query.value : words.every(w=>keys[i].includes(w)||modulesFor.get(p).includes(w))));
+    if(outline) matches.sort((a,b)=>a[3]-b[3]);
+    else if(q) matches.sort((a,b)=>Number(b[0].toLowerCase()===q)-Number(a[0].toLowerCase()===q));
     results.replaceChildren();
     detail.replaceChildren();
+    const active = Math.max(0, matches.indexOf(selected));
     let shown=0;
     function more() {
-        for(const entry of matches.slice(shown,shown+80)) {
+        for(const entry of matches.slice(shown,Math.max(shown+80,active+1))) {
             const [name,k,path,line]=entry;
             const button=add(results,'button',name,'mono');
             add(button,'small',path+':'+line+' · '+k);
             button.onclick=()=>describe(entry,button);
-            if(shown === 0) describe(entry,button);
+            if(shown === active) describe(entry,button);
             shown++;
         }
         if(shown<matches.length) {
@@ -144,13 +166,14 @@ function search() {
     }
     more();
     results.scrollTop=0;
+    if(active) results.querySelector('[aria-current=true]').scrollIntoView({block:'nearest'});
     byId('count').textContent=matches.length === 1 ? '1 match' : matches.length+' matches';
     if(!matches.length) add(detail,'p','Try a shorter name or clear the profile filter.');
 }
 query.value=location.hash.slice(1) || 'BattleSetPowerFromWeaponMateriaAp';
 document.querySelector('form').onsubmit=e=>e.preventDefault();
 version.addEventListener('input',selectBuild);
-for(const node of [query,version,kind]) node.addEventListener('input',search);
+for(const node of [query,version,kind]) node.addEventListener('input',()=>search());
 selectBuild();
 search();
 </script>

@@ -52,7 +52,9 @@ The releases have a few more handwritten modules, all of them in `configs/retail
 ## Finding a function or a field
 
 Run `make source-index` and open `docs/local/sources.html` in a browser. It works offline and needs no disc.
-Search by symbol, filename or module. Try `BattleUnit.curHP` in SAMPLER and PREVIEWS, or
+Search by symbol, filename or module. The browser also finds functions by the path of a declaring header.
+Select a function to see its prototypes in direct and indirect includes or list the functions of its source in
+line order. Try `BattleUnit.curHP` in SAMPLER and PREVIEWS, or
 `ACTION_EFFECT_POWER_FROM_AP` and the files that use it. The terminal version prints paths with line numbers.
 
 ```sh
@@ -263,8 +265,9 @@ limit. Those header and descriptor bytes are excluded from code coverage.
    that of its function. `.venv/bin/python tools/scripts/check_retail_names.py` compares the names with the symbols of
    the reference checkout. `.venv/bin/python tools/scripts/check_data_names.py` looks at the names in tables of
    pointers, whose bytes are equal whatever the targets are called.
-   `.venv/bin/python tools/scripts/check_declarations.py -v USA` finds variables that the sources of a module
-   or a battle effect declare with different types or sizes. `make lint` runs it for the demos and USA.
+   `.venv/bin/python tools/scripts/check_declarations.py -v USA` compares external function signatures, variable types and
+   array lengths across each module or battle effect. Add `--strict-functions` to see the reviewed differences too.
+   `make lint` runs the default check for both demos and USA.
 4. After review, copy the candidate to `configs/retail/USA.json`. The two Spanish profiles use `PAL_ES.json`. Run
    `make VERSION=USA verify` for a fresh build with the saved addresses. Repeat for each affected release. Use
    `report` to update the site from verified outputs.

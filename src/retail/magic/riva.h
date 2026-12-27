@@ -59,4 +59,44 @@ extern s32 g_MagicSphereModel[];
 void MagicSetupBurst(void);
 void MagicDrawSphere(void);
 
+// Positions and transforms
+extern MATRIX g_MagicScene; // where the scene plays: 5000 from the targets, on the side of the caster
+extern SVECTOR g_MagicSceneRotation;
+extern SVECTOR* g_MagicTidalSteps;
+extern SVECTOR* g_MagicTidalShapes[7];
+extern SVECTOR g_MagicTidalVertices[TIDAL_VERTEX_COUNT];
+extern MATRIX g_MagicDropletMatrix;
+extern SVECTOR g_MagicDropletRotation;
+extern SVECTOR g_MagicDropletOffset;
+extern MATRIX g_MagicSplashMatrix;
+extern MATRIX g_MagicSeaMatrix;
+extern SVECTOR g_MagicWaveRotation1;
+extern SVECTOR g_MagicWaveRotation2;
+extern SVECTOR g_MagicWaveOrigin;
+extern SVECTOR g_MagicTidalRotation;
+
+// Scene state and timing
+extern MagicSplash* g_MagicSplashes; // in the memory of the texture, like the steps
+extern s32 g_MagicSprayFrames;       // the count at the head of the sprite's data
+extern MagicRivaEffect* g_MagicSeaEffect;
+extern MagicRivaEffect* g_MagicWaveEffect;
+extern s16 g_MagicTargets;
+extern s16 g_MagicCaster;
+extern s16 g_MagicSummon;
+
+// Models, sprites and animation frames
+extern BattleSpriteDesc g_MagicDroplet;
+extern BattleSpriteDesc g_MagicSplash;
+extern ModelRenderDesc g_MagicSea;
+extern ModelRenderDesc g_MagicWave;
+extern ModelRenderDesc g_MagicWaveBack;
+extern ModelRenderDesc g_MagicTidalWave;
+extern SpriteRenderDesc g_MagicSpray;
+extern BattleModel* g_MagicCasterModel;
+extern BattleModel* g_MagicSummonModel;
+
+// Camera scripts
+extern s16 g_MagicCameraScript1[];
+extern s16 g_MagicCameraScript2[];
+
 #endif

@@ -29,5 +29,7 @@ extern MagicTriangleEffect g_BattleEffectSlots[];
 extern MagicTriangleEffect g_BattleDetachedSlots[];
 
 void MagicDrawBurst(void);
+void MagicDrawBolt(void);
+void MagicDrawTriangle(void);
 
 #endif

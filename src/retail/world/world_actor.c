@@ -1,24 +1,21 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "world_actor.h"
 #include "world_chunk.h"
+#include "world_model.h"
+#include "world_movement.h"
+#include "world_render.h"
+#include "world_savemap.h"
+#include "world_script.h"
+#include "world_stream.h"
 
 #define HEIGHT_FRAMES 30
 #define MIN_HEIGHT_CHANGE 50
-#define NUM_ACTORS 16
+
 #define IS_CHOCOBO(model)                                                                                              \
     ((model) == MODEL_WILD_CHOCOBO || (model) == MODEL_CHOCOBO || (model) == MODEL_FIRST_CHOCOBO ||                    \
      (model) == MODEL_SECOND_CHOCOBO)
 
-extern WorldActor g_WorldActorPool[NUM_ACTORS];
-extern WorldActor* g_WorldFreeActors;
-extern WorldActor g_WorldPropellers; // of the Highwind
-extern s32 g_WorldHeightFrames;
-extern s32 g_WorldFloatDepth; // of a chocobo in the water, 0 or less
-
 void WorldCleanEntityStruct(WorldActor* actor);
-void WorldCreateShadowPacket(POLY_FT4* shadow, RECT* rect);
-void WorldLoopCoordsAroundWorld(VECTOR* position);
-void WorldRestoreEntityPosAndDirFromSavemap(WorldActor* actor);
-void WorldShowAllModelParts(FieldModel* model);
 
 // Forgets the loaded blocks from slot on and all that wait, and returns the memory from slot on
 u8* WorldReserveMapBuffer(s16 slot) {

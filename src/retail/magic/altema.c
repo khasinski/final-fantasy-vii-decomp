@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "dispatch.h"
 #include "altema.h"
 
 #define PATTERN_STARS 24
@@ -149,7 +150,7 @@ void MagicBeginAnimation(void) {
     BattleEffectRegister(MagicUpdateAttack);
 }
 
-void MagicStart(s32 targets) {
+void MagicStart(s32 targets, s32 unusedCaster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAnimation);

@@ -1,13 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "mizufuki.h"
 
-extern SpriteRenderDesc g_MagicStream;
-extern s32 g_MagicStreamFrames;
-extern SpriteRenderDesc g_MagicFoam;
-extern SpriteAnim* g_MagicFoamAnims[2];
-
-extern SpriteRenderDesc g_MagicDrop;
-
 #define HIT_FRAME 55
 #ifdef RETAIL_JP
 #define SPLASH_END 18
@@ -15,13 +8,8 @@ extern SpriteRenderDesc g_MagicDrop;
 #define SPLASH_END 19
 #endif
 
-extern VECTOR g_MagicFountainScale;
-extern ModelRenderDesc g_MagicFountain;
-extern s16 g_MagicFountainLevel;
-extern SpriteRenderDesc g_MagicJet;
 // Original bug: each target of the attack overwrites them, while sprites to the one before may still fly.
 extern s16 g_MagicFlightFrames;
-extern s16 g_MagicTarget;
 
 #ifndef RETAIL_JP
 void MagicDrawSpray(void) {

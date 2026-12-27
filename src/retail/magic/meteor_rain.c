@@ -16,15 +16,6 @@
 #define LIGHTEN_FRAME 67
 #define ATTACK_FRAMES 75
 
-extern s32 g_MagicDomeModel[];
-extern s32 g_MagicFlameConeModel[];
-extern s32 g_MagicShockModel[];
-extern s32 g_MagicGatherModel[];
-extern s32 g_MagicPillarModel[];
-extern SpriteRenderDesc g_MagicBlastSprite;
-extern BattleSpriteDesc g_MagicGlint;
-extern s32 g_MagicTargets;
-extern SVECTOR g_MagicSource; // pad: size of the caster
 extern MagicSprayParticle g_MagicBlasts[][BLAST_COUNT];
 
 // Smaller explosions all over the place a meteor fell on.

@@ -40,5 +40,16 @@ extern SpriteAnim g_MagicBurstFrames;
 extern SpriteAnim g_MagicSplashFrames;
 
 MagicParticle* MagicAddParticle(MagicParticleTask task);
+void MagicAddRain(void);
+void MagicUpdateDome(void);
+void MagicDrawAngel(void);
+void MagicAddShafts(void);
+void MagicDrawFlare(void);
+void MagicAddColumns(void);
+void MagicClearParticles(void);
+void MagicUpdateParticles(void);
+
+void MagicDrawPuddles(void); // the puddles, which mirror the sky
+void MagicDrawSky(void);     // the whirl of clouds in the sky
 
 #endif

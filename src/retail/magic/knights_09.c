@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights_attack.h"
+#include "knights_09.h"
 
 // A rock that flies along `path` and shrinks, or a flash that uses only pos and size. knights_attack.h declares
 // the slots as KnightEffect, hence the casts.
@@ -14,13 +15,7 @@ typedef struct {
     s16 pad1E;
 } KnightRock;
 
-extern ModelRenderDesc g_MagicRock;
 extern KnightOrbitWork* g_MagicRockWork;
-extern SVECTOR g_MagicRockFrom;
-extern SVECTOR g_MagicRockTo;
-extern SVECTOR* g_MagicRockVec;
-extern ModelRenderDesc g_MagicBurst;
-extern SVECTOR g_MagicKnight9Orbit;
 extern KnightTrailDesc g_MagicTrail9A;
 extern KnightTrailDesc g_MagicTrail9B;
 extern KnightOrbitWork* g_MagicKnight9Work;

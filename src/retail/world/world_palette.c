@@ -1,23 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The darker and bluer palettes for the fog under water, made from the one of the ground. Also the rest of the fade.
-#include "world_private.h"
+#include "world_light.h"
+#include "world_math.h"
 
-#define PALETTE_SIZE 256
 #define PALETTE_X 0
 #define PALETTE_Y 480
 
-extern SVECTOR g_WorldPaletteColors[PALETTE_SIZE];
-extern s32 g_WorldPaletteNoise[PALETTE_SIZE]; // less than one step of a colour, rounds at random
-extern u16 g_WorldPalette[PALETTE_SIZE];
-extern s32 g_WorldPaletteScales[];
-extern s32 g_WorldPaletteOffsets[];
-
 #define SNOW_FRAMES 100 // until the snow fades out again
-
-extern s32 g_WorldFadeSteps[];
-extern s32 g_WorldFadeTimers[];
-
-void WorldFadeInSnow(s32 layer);
 
 void WorldFadeStartSnow(s32 layer) {
     WorldFadeInSnow(layer);

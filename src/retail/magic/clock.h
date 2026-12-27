@@ -31,4 +31,8 @@ extern MagicClockEffect g_BattleEffectSlots[];
 extern s16 g_MagicClockTrailAngles[HAND_IMAGES];
 extern s16 g_MagicClockTrailFades[HAND_IMAGES];
 
+void MagicDrawClockBody(void);
+void MagicDrawClockDial(void);
+void MagicDrawClockHand(void);
+
 #endif

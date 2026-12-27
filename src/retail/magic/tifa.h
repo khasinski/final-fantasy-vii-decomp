@@ -131,6 +131,8 @@ extern SVECTOR g_MagicInnerRing[];
 // The first writes to g_MagicCircleVerts.
 void MagicBuildCircle(s32 count, s32 radius);
 void MagicBuildCircleTo(s32 count, s32 radius, SVECTOR* out);
+void* MagicDrawG3Model(TifaDrawCtx* ctx, s32 depthCue);
+void* MagicDrawTexturedModel(TifaDrawCtx* ctx, s32 depthCue);
 void MagicProjectTri(TifaDrawCtx* ctx, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
 void MagicAddBladeSegment(TifaDrawCtx* ctx, s32 step, s32 count);
 void MagicAddRibbonSegment(TifaDrawCtx* ctx, s32 step, s32 count);
@@ -148,5 +150,17 @@ void MagicDrawFlash(void);
 void MagicTifaFlashRing(void);
 void MagicDrawShockwave(void);
 void MagicTifaThrowTarget(void);
+void MagicTifaCarryTarget(void);
+void MagicDrawFallShell(void);
+void MagicDrawImpactDome(void);
+void MagicDrawImpactCrown(void);
+void MagicDrawShockwaveDamped(void);
+void MagicUpdateBeatRush(void);
+void MagicUpdateSomersault(void);
+void MagicTifaWaterkick(void);
+void MagicTifaMeteodrive(void);
+void MagicTifaDolphinBlow(void);
+void MagicTifaMeteorStrike(void);
+void MagicTifaFinalHeaven(void);
 
 #endif

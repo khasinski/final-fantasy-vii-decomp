@@ -6,4 +6,6 @@
 
 extern SVECTOR g_MagicCenter;
 
+void MagicUpdateShower(void);
+
 #endif

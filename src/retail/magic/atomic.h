@@ -31,4 +31,36 @@ void MagicDrawPillar(void);
 void MagicDrawBall(void);
 void MagicDrawFloor(void);
 
+// Models, sprites and animation frames
+extern ModelRenderDesc g_MagicBlast;
+extern s32 g_MagicBlastModel[];
+extern s32 g_MagicBlastRingModel[];
+extern s32 g_MagicBlastDiscModel[];
+extern SpriteRenderDesc g_MagicBlastLight;
+extern SpriteRenderDesc g_MagicLightning;
+extern SpriteAnim* g_MagicLightningFrames[2];
+extern ModelRenderDesc g_MagicPillar;
+extern ModelRenderDesc g_MagicBallShell;
+extern s32* g_MagicBallShellModels[5];
+extern ModelRenderDesc g_MagicBall;
+extern s32 g_MagicBallModel[];
+extern s32 g_MagicBallCoreModel[];
+extern s32 g_MagicBallStarModel[];
+extern ModelRenderDesc g_MagicFloor;
+
+// Scene state and timing
+extern s32 g_MagicBlastLevel;
+extern s16 g_MagicBallLevel;
+extern s16 g_MagicBallStep;
+extern s16 g_MagicBallShellOrder[];
+extern s16 g_MagicFloorLevel;
+
+// Positions and transforms
+extern VECTOR g_MagicBlastScale;
+extern VECTOR g_MagicPillarScale;
+extern VECTOR g_MagicBallScale;
+extern VECTOR g_MagicBallStarScale;
+extern VECTOR g_MagicFloorScale;
+extern MATRIX g_MagicIdentity;
+
 #endif

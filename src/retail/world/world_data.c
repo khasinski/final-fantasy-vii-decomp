@@ -1,13 +1,20 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "../kawai_model.h"
+#include "world_camera.h"
+#include "world_light.h"
+#include "world_model.h"
+#include "world_movement.h"
+#include "world_render.h"
+#include "world_sound.h"
+#include "world_state.h"
+#include "world_stream.h"
+#include "world_track.h"
+#include <main/cd.h>
 #include "world_animations.h"
 #include <libetc.h>
 
 #define FIRST_FILE_WITHOUT_PRELOAD 11 // under water and the snow
-#ifdef RETAIL_JP
-#define SCRIPT_WORDS 0x1E00
-#else
-#define SCRIPT_WORDS 0x1C00
-#endif
+
 #define NUM_WATER_PALETTES 16
 #define LOAD_TRIES 10000 // vertical syncs
 
@@ -15,24 +22,6 @@
     defined(RETAIL_PAL_ES_REV1)
 #define WORLD_PAL
 #endif
-
-void SysCdromInit(void);
-
-extern u32 g_WorldPalettes[PALETTE_WORDS];
-extern u32 g_WorldScript[SCRIPT_WORDS];
-extern WorldTriangle* g_WorldTrackLastTriangle;
-extern s32 g_WorldBufferIndex;
-extern u8 g_KawaiBufferIndex[1]; // the same for the functions which draw models
-extern POLY_GT3* g_WorldTriangles;
-extern POLY_GT3* g_WorldNextTriangle;
-extern s32 g_WorldUnusedState; // only cleared
-
-void WorldLzsDecompress(u32* source, u8* target);
-void WorldInitMusicData(WorldDataHeader* file);
-void WorldInitModelVariablesAndArray(void);
-void WorldModelsLoad(s16 set);
-void WorldPaletteInit(void);
-void WorldPaletteUpdate(s32 row);
 
 // Does nothing in the releases
 void WorldDebugError(s32 code) {}

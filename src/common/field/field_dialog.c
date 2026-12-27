@@ -29,19 +29,6 @@
 #define WINDOW_BUFFER_LENGTH 16
 #endif
 
-static void DialogPlayPointerSound(void);
-static s32 DialogInitWindow(s16 window, s16 stringId);
-static void DialogGrowWindow(s16 window);
-static void DialogCopyText(s16 window);
-static void DialogScrollText(s16 window);
-static void DialogScrollTextDuringOk(s16 window);
-static void DialogStartNextPage(s16 window);
-static s32 DialogShrinkWindow(s16 window);
-static u16 DialogGetVariableFromBank(s16 window);
-static void ConvertNumToString(u16 value, u8* dst);
-static void ConvertNumToStrWithSpace(u16 value, u8* dst);
-static void ConvertHexToString(u16 value, u8* dst);
-
 // 0 to 9 and A to F in the font
 #ifdef FIELD_LATIN_TEXT
 u8 g_DialogDigitCharacters[16] = {16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 33, 34, 35, 36, 37, 38};
@@ -202,6 +189,14 @@ void DialogMove(s16 window, s16 dx, s16 dy) {
 
 void DialogSetHeight(s16 window, s16 height) { g_WindowData[window].height = height; }
 
+static s32 DialogInitWindow(s16 window, s16 stringId);
+static void DialogGrowWindow(s16 window);
+static void DialogCopyText(s16 window);
+static void DialogScrollText(s16 window);
+static void DialogScrollTextDuringOk(s16 window);
+static void DialogStartNextPage(s16 window);
+static s32 DialogShrinkWindow(s16 window);
+
 s32 DialogUpdateMessage(u8 window, u8 message) {
     switch (g_WindowData[window].state) {
     case WSTATE_INIT:
@@ -274,6 +269,8 @@ s32 DialogUpdateMessage(u8 window, u8 message) {
 
     return 0;
 }
+
+static void DialogPlayPointerSound(void);
 
 s32 DialogUpdateAsk(u8 window, u8 message, u8 first, u8 last, s16* selectedLine) {
     switch (g_WindowData[window].state) {
@@ -468,6 +465,11 @@ static void DialogGrowWindow(s16 window) {
         g_WindowData[window].state = WSTATE_TXT;
     }
 }
+
+static u16 DialogGetVariableFromBank(s16 window);
+static void ConvertNumToString(u16 value, u8* dst);
+static void ConvertNumToStrWithSpace(u16 value, u8* dst);
+static void ConvertHexToString(u16 value, u8* dst);
 
 static void DialogCopyText(s16 window) {
     u8 opcode;

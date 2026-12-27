@@ -9,8 +9,6 @@ extern u32 g_SnowPrevButtons;
 extern u32 g_SnowRepeatButtons; // never read
 extern s32 g_SnowRepeatTimer;
 
-void SnowRelocateTmd(SnowTmdHeader* model);
-
 void SnowReadPad(void) {
     u32 buttons;
     u32 prev;

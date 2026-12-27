@@ -1,6 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #define SNOW_SECOND_COURSE
 #include "../snobo/run.h"
+#include "finish.h"
 
 extern SVECTOR g_SnowGroundVerts[3];
 extern SVECTOR* g_SnowTileEdge;

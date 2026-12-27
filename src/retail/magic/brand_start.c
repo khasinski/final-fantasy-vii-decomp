@@ -1,9 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brand.h"
 
-void MagicSpawnBrand(s32 target, s32 caster);
-void MagicUpdateSounds(void);
-
 void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicFlipPage);

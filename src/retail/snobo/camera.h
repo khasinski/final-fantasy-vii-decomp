@@ -40,4 +40,13 @@ void SnowPlaceGoalCamera(SnowWork* work);
 void SnowUpdateCamLookAt(SnowWork* work);
 #endif
 
+// Left over: nothing sets the targets, and only SnowUpdateCameraAngles reads the angles.
+extern s16 g_SnowCameraTargetPitch;
+extern s16 g_SnowCameraPitch;
+extern s16 g_SnowCameraTargetYaw;
+extern s16 g_SnowCameraYaw;
+extern MATRIX g_SnowTrackMatrix; // never read
+
+s32 SnowCalcCourseHeading(SVECTOR* position, SnowTile* tile);
+
 #endif

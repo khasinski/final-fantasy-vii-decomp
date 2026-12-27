@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect cho_kyu, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/cho_kyu.h"
 
 extern s32 g_ChoKyuPulseDiscModel[];
 extern s32 g_ChoKyuShardModel1[];

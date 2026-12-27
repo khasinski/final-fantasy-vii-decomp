@@ -27,29 +27,6 @@ enum {
     SUMMON_RIVA = 10, // CMD_SUMMON
 };
 
-s32 BattleMovementRegister(void (*callback)(void));
-static s16 BattleUnitAnimScriptReadS16(s16 actor, u8* script);
-static void BattleResetUnitAnimScript(s16 actor);
-static void BattleKnockbackTick(void);
-static void BattleModelSlideTick(void);
-static void BattleModelHopTick(void);
-static void BattleDelayedSoundTick(void);
-static void BattleDelayedMagicTick(void);
-static void BattleActionNameTick(void);
-void BattleSpawnBurstTrail(s32 actor);
-void BattleSpawnPillarTrail(s32 actor);
-void BattleSpawnGunFire(s32 target, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 count);
-void BattleSpawnGunFireAtMuzzle1(s32 target, s32 actor, s32 delay, s32 count);
-void BattleSpawnGunFireAtMuzzle2(s32 target, s32 actor, s32 delay, s32 count);
-void BattleSpawnGunFireAtWeapon(s32 target, s32 actor);
-s32 BattleModelReadAnimStream(BattleModelSub* bones, s32 streamPos, s16 numBones, u8* stream);
-s32 BattleModelReadPackedAnimStream(BattleModelSub* bones, s32 streamPos, s16 numBones, u8* stream);
-void BattleMagicCure(s32 targetMask, s32 callbackArg);
-void BattleItemHiPotion(s32 targetMask, s32 callbackArg);
-void BattleMagicCura(s32 targetMask, s32 callbackArg);
-void BattleItemEther(s32 targetMask, s32 callbackArg);
-void BattleSpawnHitSprite(s32 actor, s32 type, s32 scale);
-
 u8 g_BattleCameraFocusSlot;
 BattleWeaponModel g_BattleWeaponModels[NUM_BATTLE_ACTOR];
 short g_BattleEffectCursor;
@@ -155,6 +132,14 @@ static s32 BattleModelReadAnimFrame(s16 actor, s16 numBones, u8* anim) {
     }
     return g_BattleModels[actor].animBitPos == 0;
 }
+
+static s16 BattleUnitAnimScriptReadS16(s16 actor, u8* script);
+static void BattleResetUnitAnimScript(s16 actor);
+static void BattleModelSlideTick(void);
+static void BattleModelHopTick(void);
+static void BattleDelayedSoundTick(void);
+static void BattleDelayedMagicTick(void);
+static void BattleActionNameTick(void);
 
 static void BattleWeaponReadAnimFrame(s16 actor, s16 numBones, u8* anim) {
     g_BattleWeaponModels[actor].animBitPos = BattleModelReadAnimStream(
@@ -599,6 +584,8 @@ static void BattleResetUnitAnimScript(s16 actor) {
     g_BattleModels[actor].scriptWaitFrames = 0;
     g_BattleModels[actor].animControlFlags &= ~ANIM_CTRL_RESTART;
 }
+
+static void BattleKnockbackTick(void);
 
 // Lands a hit: its flash, damage number, sound, effect and the target's reaction.
 void BattleImpactTick(void) {
