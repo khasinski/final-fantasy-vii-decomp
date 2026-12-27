@@ -277,31 +277,31 @@ typedef struct {
 } MenuTable;
 
 typedef struct {
-    u8 char_id;
-    u8 level;
-    u8 pad0[4];
-    u8 dexterity;
-    u8 luck;
-    u8 pad1[6];
-    u8 status_flags; // SavedStatusFlags, inverted: a clear bit means yes
-    u8 limit_level;  // from 1
-    u8 limit_charge;
-    u8 pad2[3];
-    u8 name[32];
-    s16 hp;
-    s16 hp_max;
-    s16 mp;
-    s16 mp_max;
-    s32 exp;
-} SavePartyMember;
+    /* 0x00 */ u8 char_id;
+    /* 0x01 */ u8 level;
+    /* 0x02 */ u8 pad0[4];
+    /* 0x06 */ u8 dexterity;
+    /* 0x07 */ u8 luck;
+    /* 0x08 */ u8 pad1[6];
+    /* 0x0E */ u8 status_flags; // SavedStatusFlags, inverted: a clear bit means yes
+    /* 0x0F */ u8 limit_level;  // from 1
+    /* 0x10 */ u8 limit_charge;
+    /* 0x11 */ u8 pad2[3];
+    /* 0x14 */ u8 name[32];
+    /* 0x34 */ s16 hp;
+    /* 0x36 */ s16 hp_max;
+    /* 0x38 */ s16 mp;
+    /* 0x3A */ s16 mp_max;
+    /* 0x3C */ s32 exp;
+} SavePartyMember; // size:0x40
 
 typedef struct {
-    SavePartyMember party[NUM_CHARACTERS];
-    u8 partyID[4];
-    u16 inventory[MAX_INVENTORY_COUNT]; // count << 9 | item id
-    u8 pad[0x400];
-    s32 gil;
-} SaveWork;
+    /* 0x000 */ SavePartyMember party[NUM_CHARACTERS];
+    /* 0x240 */ u8 partyID[4];
+    /* 0x244 */ u16 inventory[MAX_INVENTORY_COUNT]; // count << 9 | item id
+    /* 0x644 */ u8 pad[0x400];
+    /* 0xA44 */ s32 gil;
+} SaveWork; // size:0xA48
 
 typedef struct {
     u8 id;

@@ -542,106 +542,106 @@ typedef union {
 } Gpu;
 
 typedef struct {
-    u32 checksum;
-    u8 leader_level;
-    u8 party_portraits[3]; // lead, 2nd and 3rd character ids, 0xFF = empty
-    s8 leader_name[0x10];
-    u16 leader_hp;
-    u16 leader_hp_max;
-    u16 leader_mp;
-    u16 leader_mp_max;
-    s32 gil;
-    s32 time;
-    s8 place_name[0x20];
-    u8 menu_color[NUM_MENU_COLOR]; // 4 corners x RGB
-} SaveHeader;
+    /* 0x00 */ u32 checksum;
+    /* 0x04 */ u8 leader_level;
+    /* 0x05 */ u8 party_portraits[3]; // lead, 2nd and 3rd character ids, 0xFF = empty
+    /* 0x08 */ s8 leader_name[0x10];
+    /* 0x18 */ u16 leader_hp;
+    /* 0x1A */ u16 leader_hp_max;
+    /* 0x1C */ u16 leader_mp;
+    /* 0x1E */ u16 leader_mp_max;
+    /* 0x20 */ s32 gil;
+    /* 0x24 */ s32 time;
+    /* 0x28 */ s8 place_name[0x20];
+    /* 0x48 */ u8 menu_color[NUM_MENU_COLOR]; // 4 corners x RGB
+} SaveHeader;                                 // size:0x54
 
 // partially inspired by Q-Gears 'VI. The Save game format'
 typedef struct {
-    u8 char_id;
-    u8 level;
-    u8 strength;
-    u8 vitality;
-    u8 magic;
-    u8 spirit;
-    u8 dexterity;
-    u8 luck;
-    u8 strength_bonus;
-    u8 vitality_bonus;
-    u8 magic_bonus;
-    u8 spirit_bonus;
-    u8 dexterity_bonus;
-    u8 luck_bonus;
-    u8 limit_level;
-    u8 limit_charge;
-    u8 name[12];
-    u8 weapon;
-    u8 armor;
-    u8 accessory;
-    u8 status_flags;       // Status effects that remain after battle. 0x10 = Sadness,
-                           // 0x20 = Fury.
-    u8 order;              // 0xFF = front row, 0xFE = back row
-    u8 level_progress_bar; // way to the next level, 0 to LEVEL_BAR_WIDTH
-    u16 limit_learn;
-    u16 kill_count;
-    u16 limit_lv1_count;
-    u16 limit_lv2_count;
-    u16 limit_lv3_count;
-    u16 curHP;
-    u16 hp_base;
-    u16 curMP;
-    u16 mp_base;
-    u32 pad;
-    u16 hp_max;
-    u16 mp_max;
-    u32 exp;
-    u32 materia_weapon[8];
-    u32 materia_armor[8];
-    u32 exp_to_next_level;
-} SavePartyMember;
+    /* 0x00 */ u8 char_id;
+    /* 0x01 */ u8 level;
+    /* 0x02 */ u8 strength;
+    /* 0x03 */ u8 vitality;
+    /* 0x04 */ u8 magic;
+    /* 0x05 */ u8 spirit;
+    /* 0x06 */ u8 dexterity;
+    /* 0x07 */ u8 luck;
+    /* 0x08 */ u8 strength_bonus;
+    /* 0x09 */ u8 vitality_bonus;
+    /* 0x0A */ u8 magic_bonus;
+    /* 0x0B */ u8 spirit_bonus;
+    /* 0x0C */ u8 dexterity_bonus;
+    /* 0x0D */ u8 luck_bonus;
+    /* 0x0E */ u8 limit_level;
+    /* 0x0F */ u8 limit_charge;
+    /* 0x10 */ u8 name[12];
+    /* 0x1C */ u8 weapon;
+    /* 0x1D */ u8 armor;
+    /* 0x1E */ u8 accessory;
+    /* 0x1F */ u8 status_flags;       // Status effects that remain after battle. 0x10 = Sadness,
+                                      // 0x20 = Fury.
+    /* 0x20 */ u8 order;              // 0xFF = front row, 0xFE = back row
+    /* 0x21 */ u8 level_progress_bar; // way to the next level, 0 to LEVEL_BAR_WIDTH
+    /* 0x22 */ u16 limit_learn;
+    /* 0x24 */ u16 kill_count;
+    /* 0x26 */ u16 limit_lv1_count;
+    /* 0x28 */ u16 limit_lv2_count;
+    /* 0x2A */ u16 limit_lv3_count;
+    /* 0x2C */ u16 curHP;
+    /* 0x2E */ u16 hp_base;
+    /* 0x30 */ u16 curMP;
+    /* 0x32 */ u16 mp_base;
+    /* 0x34 */ u32 pad;
+    /* 0x38 */ u16 hp_max;
+    /* 0x3A */ u16 mp_max;
+    /* 0x3C */ u32 exp;
+    /* 0x40 */ u32 materia_weapon[8];
+    /* 0x60 */ u32 materia_armor[8];
+    /* 0x80 */ u32 exp_to_next_level;
+} SavePartyMember; // size:0x84
 
 // https://ff7-mods.github.io/ff7-flat-wiki/FF7/Savemap
 typedef struct {
-    SaveHeader header;
-    SavePartyMember party[NUM_CHARACTERS];
-    u8 partyID[4];
-    u16 inventory[MAX_INVENTORY_COUNT];
-    s32 materia[MAX_MATERIA_COUNT];
-    s32 yuffie_stolen_materia[48];
-    u8 pad_b5c[32];
-    u32 gil;
-    volatile u32 time;
-    volatile u32 countdown_timer_seconds;
-    volatile u32 game_timer_fraction;
-    volatile u32 countdown_timer_fraction;
-    s32 worldmap_exit_action;
-    u16 current_module;
-    u16 current_location_id;
-    u16 padding2;
-    s16 field_x;
-    s16 field_y;
-    u16 field_triangle;
-    u8 field_direction;
-    u8 step_id;
-    u8 step_offset;
-    u8 padding3;
-    u8 memory_bank_1[256];
-    u8 memory_bank_2[256];
-    u8 memory_bank_3[256];
-    u8 memory_bank_4[256];
-    u8 memory_bank_5[256];
-    u16 phs_locking_mask;
-    u16 phs_visibility_mask;
-    u8 pad_10a8[48];
-    u8 battle_speed; // higher is slower, like the two message speeds
-    u8 battle_msg_speed;
-    u16 config;
-    u8 button_config[16];
-    u8 field_msg_speed;
-    u8 pad_10ed;
-    u16 pad_10ee;
-    u32 pad_10f0;
-} SaveWork;
+    /* 0x0000 */ SaveHeader header;
+    /* 0x0054 */ SavePartyMember party[NUM_CHARACTERS];
+    /* 0x04F8 */ u8 partyID[4];
+    /* 0x04FC */ u16 inventory[MAX_INVENTORY_COUNT];
+    /* 0x077C */ s32 materia[MAX_MATERIA_COUNT];
+    /* 0x0A9C */ s32 yuffie_stolen_materia[48];
+    /* 0x0B5C */ u8 pad_b5c[32];
+    /* 0x0B7C */ u32 gil;
+    /* 0x0B80 */ volatile u32 time;
+    /* 0x0B84 */ volatile u32 countdown_timer_seconds;
+    /* 0x0B88 */ volatile u32 game_timer_fraction;
+    /* 0x0B8C */ volatile u32 countdown_timer_fraction;
+    /* 0x0B90 */ s32 worldmap_exit_action;
+    /* 0x0B94 */ u16 current_module;
+    /* 0x0B96 */ u16 current_location_id;
+    /* 0x0B98 */ u16 padding2;
+    /* 0x0B9A */ s16 field_x;
+    /* 0x0B9C */ s16 field_y;
+    /* 0x0B9E */ u16 field_triangle;
+    /* 0x0BA0 */ u8 field_direction;
+    /* 0x0BA1 */ u8 step_id;
+    /* 0x0BA2 */ u8 step_offset;
+    /* 0x0BA3 */ u8 padding3;
+    /* 0x0BA4 */ u8 memory_bank_1[256];
+    /* 0x0CA4 */ u8 memory_bank_2[256];
+    /* 0x0DA4 */ u8 memory_bank_3[256];
+    /* 0x0EA4 */ u8 memory_bank_4[256];
+    /* 0x0FA4 */ u8 memory_bank_5[256];
+    /* 0x10A4 */ u16 phs_locking_mask;
+    /* 0x10A6 */ u16 phs_visibility_mask;
+    /* 0x10A8 */ u8 pad_10a8[48];
+    /* 0x10D8 */ u8 battle_speed; // higher is slower, like the two message speeds
+    /* 0x10D9 */ u8 battle_msg_speed;
+    /* 0x10DA */ u16 config;
+    /* 0x10DC */ u8 button_config[16];
+    /* 0x10EC */ u8 field_msg_speed;
+    /* 0x10ED */ u8 pad_10ed;
+    /* 0x10EE */ u16 pad_10ee;
+    /* 0x10F0 */ u32 pad_10f0;
+} SaveWork; // size:0x10F4
 
 // Savemap.config: each setting is a field of two bits, the magic order has three.
 #define CONFIG_SOUND(config) ((config) & 3)
@@ -793,44 +793,44 @@ typedef enum {
 } BattleAttackCameraIndex;
 
 typedef struct {
-    u8 accuracyRate;
-    u8 impactEffectID;
-    u8 impactAnimID;
-    u8 unused;
-    u16 mpCost;
-    s16 impactSfxID;
-    u16 cameraIDs[NUM_BATTLE_ATK_CAMERAS]; // Use BattleAttackCameraIndex
-    u8 targetFlags;
-    u8 attackEffectID;
-    u8 damageCalcID; // Packed byte contains hit and damage formulas (hit formula << 4 | damage formula)
-    u8 strength;
-    u8 conditionSubmenu;
-    u8 statusChange;
-    u8 additionalEffects;
-    u8 effectsModifier;
-    u32 statuses;
-    u16 elements;
-    u16 attackFlags;
-} AttackData;
+    /* 0x00 */ u8 accuracyRate;
+    /* 0x01 */ u8 impactEffectID;
+    /* 0x02 */ u8 impactAnimID;
+    /* 0x03 */ u8 unused;
+    /* 0x04 */ u16 mpCost;
+    /* 0x06 */ s16 impactSfxID;
+    /* 0x08 */ u16 cameraIDs[NUM_BATTLE_ATK_CAMERAS]; // Use BattleAttackCameraIndex
+    /* 0x0C */ u8 targetFlags;
+    /* 0x0D */ u8 attackEffectID;
+    /* 0x0E */ u8 damageCalcID; // Packed byte contains hit and damage formulas (hit formula << 4 | damage formula)
+    /* 0x0F */ u8 strength;
+    /* 0x10 */ u8 conditionSubmenu;
+    /* 0x11 */ u8 statusChange;
+    /* 0x12 */ u8 additionalEffects;
+    /* 0x13 */ u8 effectsModifier;
+    /* 0x14 */ u32 statuses;
+    /* 0x18 */ u16 elements;
+    /* 0x1A */ u16 attackFlags;
+} AttackData; // size:0x1C
 
 // Kernel item record, one per item id below 0x80 (g_ItemTable). From 0x0C on it
 // has AttackData's layout and field names.
 typedef struct {
-    u8 unused[8]; // unused, filled with 0xFF
-    u16 cameraID;
-    u16 restrictionMask; // same bits as WeaponRecord.restrictionMask
-    u8 targetFlags;
-    u8 attackEffectID;
-    u8 damageCalcID; // Packed byte contains hit and damage formulas (hit formula << 4 | damage formula)
-    u8 strength;
-    u8 conditionSubmenu;
-    u8 statusChange;
-    u8 additionalEffects;
-    u8 effectsModifier;
-    u32 statuses;
-    u16 elements;
-    u16 attackFlags;
-} ItemRecord;
+    /* 0x00 */ u8 unused[8]; // unused, filled with 0xFF
+    /* 0x08 */ u16 cameraID;
+    /* 0x0A */ u16 restrictionMask; // same bits as WeaponRecord.restrictionMask
+    /* 0x0C */ u8 targetFlags;
+    /* 0x0D */ u8 attackEffectID;
+    /* 0x0E */ u8 damageCalcID; // Packed byte contains hit and damage formulas (hit formula << 4 | damage formula)
+    /* 0x0F */ u8 strength;
+    /* 0x10 */ u8 conditionSubmenu;
+    /* 0x11 */ u8 statusChange;
+    /* 0x12 */ u8 additionalEffects;
+    /* 0x13 */ u8 effectsModifier;
+    /* 0x14 */ u32 statuses;
+    /* 0x18 */ u16 elements;
+    /* 0x1A */ u16 attackFlags;
+} ItemRecord; // size:0x1C
 
 // Kernel armor record, one per armor id (g_ArmorTable).
 typedef struct {
@@ -865,43 +865,43 @@ typedef struct {
 
 // Kernel weapon record, one per weapon id (g_WeaponTable).
 typedef struct {
-    u8 targetFlags;       // 0x23 = melee, 0x03 = long-range (hits back row)
-    u8 attackEffectId;    // always 0xFF (unused by weapons)
-    u8 damageCalcID;      // 0x11 = physical; 0xA0-0xA8 select a special formula
-                          // (HP/MP/AP/Limit/kills/status/dead-allies), shared by
-                          // formula across weapons
-    u8 unused0;           // always 0xFF (unused)
-    u8 attack;            // attack power
-    u8 statusAttack;      // index of the status this attack inflicts; 0xFF (none)
-                          // on every weapon (cf. ArmorRecord.statusDefense)
-    u8 materiaGrowth;     // 0=None, 1=Normal, 2=Double, 3=Triple
-    u8 criticalPercent;   // bonus critical-hit %
-    u8 attackPercent;     // hit rate
-    u8 weaponModel;       // lo nibble = model index, hi nibble = kind of gun: picks
-                          // the model file of Barret and Vincent
-    u8 alignmentA;        // always 0xFF (alignment padding)
-    u8 soundIdMask;       // bit i adds 0x100 to attackSound[i]
-    u16 cameraMovementId; // attack camera; always 0xFFFF
-    u16 equipMask;        // equippable-by-character bitmask (see ArmorRecord);
-                          // Cloud weapons add bit9 (Young Cloud) = 0x0201,
-                          // Masamune = 0x0400 (Sephiroth)
-    u16 attackElement;    // 0x0400=Cut,0x0800=Hit,0x1000=Punch,0x2000=Shoot
-    u16 unused1;          // unknown, always 0xFFFF
-    u8 statBonusId[4];    // stat each slot boosts: 0=Str,1=Vit,2=Mag,3=Spr,
-                          // 4=Dex,5=Lck; 0xFF = unused (the Mag column is id 2)
-    u8 statBonusValue[4]; // bonus amount, paired with statBonusId; 0xFF unused
-    u8 materiaSlot[8];    // one byte per slot; same encoding as ArmorRecord
-                          // (5=single/6,7=linked-pair when materiaGrowth!=None;
-                          //  1=single/2,3=linked-pair when materiaGrowth==None)
-    u8 attackSound[3];    // sound-effect ids: [0] normal hit (by weapon class,
-                          // three of them for Barret), [1] critical hit, [2] miss (0x2F on firearms,
-                          // else 0x05)
-    u8 impactEffect;      // impact-effect id (varies per weapon)
-    u16 attackFlags;      // always 0xFFFF
-    u16 restrictionMask;  // a set bit forbids: see ItemRestrictionFlags (0xFFF6 if it
-                          // can be sold and thrown, 0xFFFE on gloves and clips: no throwing,
-                          // 0xFFFF on a few: neither)
-} WeaponRecord;
+    /* 0x00 */ u8 targetFlags;       // 0x23 = melee, 0x03 = long-range (hits back row)
+    /* 0x01 */ u8 attackEffectId;    // always 0xFF (unused by weapons)
+    /* 0x02 */ u8 damageCalcID;      // 0x11 = physical; 0xA0-0xA8 select a special formula
+                                     // (HP/MP/AP/Limit/kills/status/dead-allies), shared by
+                                     // formula across weapons
+    /* 0x03 */ u8 unused0;           // always 0xFF (unused)
+    /* 0x04 */ u8 attack;            // attack power
+    /* 0x05 */ u8 statusAttack;      // index of the status this attack inflicts; 0xFF (none)
+                                     // on every weapon (cf. ArmorRecord.statusDefense)
+    /* 0x06 */ u8 materiaGrowth;     // 0=None, 1=Normal, 2=Double, 3=Triple
+    /* 0x07 */ u8 criticalPercent;   // bonus critical-hit %
+    /* 0x08 */ u8 attackPercent;     // hit rate
+    /* 0x09 */ u8 weaponModel;       // lo nibble = model index, hi nibble = kind of gun: picks
+                                     // the model file of Barret and Vincent
+    /* 0x0A */ u8 alignmentA;        // always 0xFF (alignment padding)
+    /* 0x0B */ u8 soundIdMask;       // bit i adds 0x100 to attackSound[i]
+    /* 0x0C */ u16 cameraMovementId; // attack camera; always 0xFFFF
+    /* 0x0E */ u16 equipMask;        // equippable-by-character bitmask (see ArmorRecord);
+                                     // Cloud weapons add bit9 (Young Cloud) = 0x0201,
+                                     // Masamune = 0x0400 (Sephiroth)
+    /* 0x10 */ u16 attackElement;    // 0x0400=Cut,0x0800=Hit,0x1000=Punch,0x2000=Shoot
+    /* 0x12 */ u16 unused1;          // unknown, always 0xFFFF
+    /* 0x14 */ u8 statBonusId[4];    // stat each slot boosts: 0=Str,1=Vit,2=Mag,3=Spr,
+                                     // 4=Dex,5=Lck; 0xFF = unused (the Mag column is id 2)
+    /* 0x18 */ u8 statBonusValue[4]; // bonus amount, paired with statBonusId; 0xFF unused
+    /* 0x1C */ u8 materiaSlot[8];    // one byte per slot; same encoding as ArmorRecord
+                                     // (5=single/6,7=linked-pair when materiaGrowth!=None;
+                                     //  1=single/2,3=linked-pair when materiaGrowth==None)
+    /* 0x24 */ u8 attackSound[3];    // sound-effect ids: [0] normal hit (by weapon class,
+                                     // three of them for Barret), [1] critical hit, [2] miss (0x2F on firearms,
+                                     // else 0x05)
+    /* 0x27 */ u8 impactEffect;      // impact-effect id (varies per weapon)
+    /* 0x28 */ u16 attackFlags;      // always 0xFFFF
+    /* 0x2A */ u16 restrictionMask;  // a set bit forbids: see ItemRestrictionFlags (0xFFF6 if it
+                                     // can be sold and thrown, 0xFFFE on gloves and clips: no throwing,
+                                     // 0xFFFF on a few: neither)
+} WeaponRecord;                      // size:0x2C
 
 // Kernel accessory record, one per accessory id (g_AccessoryTable).
 typedef struct {
@@ -996,13 +996,13 @@ typedef enum {
 } BattleMateriaEffects;
 
 typedef struct {
-    u16 levelUpApLimits[4];
-    u8 equipEffect;
-    u8 statusEffects[3];
-    u8 elementIndex;
-    u8 materiaType;
-    u8 materiaAttributes[6];
-} MateriaData;
+    /* 0x00 */ u16 levelUpApLimits[4];
+    /* 0x08 */ u8 equipEffect;
+    /* 0x09 */ u8 statusEffects[3];
+    /* 0x0C */ u8 elementIndex;
+    /* 0x0D */ u8 materiaType;
+    /* 0x0E */ u8 materiaAttributes[6];
+} MateriaData; // size:0x14
 
 // ActiveCharEnabledCounter.battleCommand of the counters linked to a master materia: a random action of its kind
 #define COUNTER_ANY_COMMAND 0xFD

@@ -53,60 +53,60 @@ typedef enum {
 } UnitEventFlags;
 
 typedef struct {
-    s16 actorId; // party: character ID; enemies: enemy ID; -1 = empty slot
-    s16 level;
-    s32 curHP;
-    s32 maxHP;
-    s16 curMP;
-    s16 maxMP;
-    u16 atbIncrement;
-    u16 atbGauge;
-    u8 pad[4];
-    u16 physAttack;
-    u16 magAttack;
-    u16 physDefence;
-    u16 magDefence;
-    u16 accuracy;
-    u16 evade;
-    s16 backRow;
-    u16 limitSpeedFlag; // bit 0: the next fill of the gauge is faster, set when a limit becomes ready
-    u16 animId;
-    s32 events; // UnitEventFlags
-    u32 status; // UnitStatusFlags
-    u8 dexterity;
-    u8 luck;
-    u16 limitBar;
-    u16 limitBarUI;
-    u16 stopTimer;
-} BattleUnit;
+    /* 0x00 */ s16 actorId; // party: character ID; enemies: enemy ID; -1 = empty slot
+    /* 0x02 */ s16 level;
+    /* 0x04 */ s32 curHP;
+    /* 0x08 */ s32 maxHP;
+    /* 0x0C */ s16 curMP;
+    /* 0x0E */ s16 maxMP;
+    /* 0x10 */ u16 atbIncrement;
+    /* 0x12 */ u16 atbGauge;
+    /* 0x14 */ u8 pad[4];
+    /* 0x18 */ u16 physAttack;
+    /* 0x1A */ u16 magAttack;
+    /* 0x1C */ u16 physDefence;
+    /* 0x1E */ u16 magDefence;
+    /* 0x20 */ u16 accuracy;
+    /* 0x22 */ u16 evade;
+    /* 0x24 */ s16 backRow;
+    /* 0x26 */ u16 limitSpeedFlag; // bit 0: the next fill of the gauge is faster, set when a limit becomes ready
+    /* 0x28 */ u16 animId;
+    /* 0x2C */ s32 events; // UnitEventFlags
+    /* 0x30 */ u32 status; // UnitStatusFlags
+    /* 0x34 */ u8 dexterity;
+    /* 0x35 */ u8 luck;
+    /* 0x36 */ u16 limitBar;
+    /* 0x38 */ u16 limitBarUI;
+    /* 0x3A */ u16 stopTimer;
+} BattleUnit; // size:0x3C
 
 // An action that waits for its turn
 typedef struct {
-    s16 queue; // PendingActionQueue
-    s16 unitSlot;
-    s16 targetMask;
-    u16 multiTarget;
-    s16 cmdIndex;    // BattleCommand
-    s16 menuIndex;   // position in the magic menu
-    s16 attackIndex; // relative to the first attack of the command
-    s16 pad;
-} BattlePendingAction;
+    /* 0x00 */ s16 queue; // PendingActionQueue
+    /* 0x02 */ s16 unitSlot;
+    /* 0x04 */ s16 targetMask;
+    /* 0x06 */ u16 multiTarget;
+    /* 0x08 */ s16 cmdIndex;    // BattleCommand
+    /* 0x0A */ s16 menuIndex;   // position in the magic menu
+    /* 0x0C */ s16 attackIndex; // relative to the first attack of the command
+    /* 0x0E */ s16 pad;
+} BattlePendingAction; // size:0x10
 
 // Limits run before any other action
 typedef enum {
-    PENDING_LIMIT,
-    PENDING_OTHER,
-    NUM_PENDING_QUEUES,
+    /* 0x00 */ PENDING_LIMIT,
+    /* 0x01 */ PENDING_OTHER,
+    /* 0x02 */ NUM_PENDING_QUEUES,
 } PendingActionQueue;
 
 #define NUM_PENDING_ACTIONS 32
 
 // Both queues share the ring and skip the actions of the other one
 typedef struct {
-    BattlePendingAction actions[NUM_PENDING_ACTIONS];
-    s16 readIdx[NUM_PENDING_QUEUES];
-    s16 writeIdx;
-} BattlePendingActions;
+    /* 0x000 */ BattlePendingAction actions[NUM_PENDING_ACTIONS];
+    /* 0x200 */ s16 readIdx[NUM_PENDING_QUEUES];
+    /* 0x204 */ s16 writeIdx;
+} BattlePendingActions; // size:0x206
 
 // BattleState.cycleFlags: why the battle is over
 typedef enum {
@@ -116,11 +116,11 @@ typedef enum {
 
 // The units with their HP and abilities, and their actions that wait. BattleData has what the display reads.
 typedef struct {
-    BattleUnit units[NUM_UNIT_SLOTS];
-    u16 pad;
-    u16 cycleFlags;
-    BattlePendingActions pending;
-} BattleState;
+    /* 0x000 */ BattleUnit units[NUM_UNIT_SLOTS];
+    /* 0x294 */ u16 pad;
+    /* 0x296 */ u16 cycleFlags;
+    /* 0x298 */ BattlePendingActions pending;
+} BattleState; // size:0x4A0
 
 // https://github.com/petfriendamy/ff7-scarlet/blob/main/src/SceneEditor/CameraPlacementData.cs
 typedef struct {
@@ -146,27 +146,27 @@ typedef struct {
 } ActiveEncounterData;
 
 typedef struct {
-    u8 name[16];
-    u8 level;
-    u8 dexterity;
-    u8 luck;
-    u16 mp;
-    u16 ap;
-    u16 affinityElements[4];
-    u16 affinityTypes[4]; // bit numbers of BattleAffinityFlags
-    u16 physAttack;
-    u16 physDefence;
-    u16 magAttack;
-    u16 magDefence;
-    u16 evade;
-    u16 dropItem;
-    u16 attackIDs[NUM_ENEMY_ATTACKS]; // 0xFFFF if none
-    u16 attackAnims[NUM_ENEMY_ATTACKS];
-    u8 unused[4];
-    s32 hp;
-    s32 exp;
-    s32 gil;
-} EnemyRecord;
+    /* 0x00 */ u8 name[16];
+    /* 0x10 */ u8 level;
+    /* 0x11 */ u8 dexterity;
+    /* 0x12 */ u8 luck;
+    /* 0x14 */ u16 mp;
+    /* 0x16 */ u16 ap;
+    /* 0x18 */ u16 affinityElements[4];
+    /* 0x20 */ u16 affinityTypes[4]; // bit numbers of BattleAffinityFlags
+    /* 0x28 */ u16 physAttack;
+    /* 0x2A */ u16 physDefence;
+    /* 0x2C */ u16 magAttack;
+    /* 0x2E */ u16 magDefence;
+    /* 0x30 */ u16 evade;
+    /* 0x32 */ u16 dropItem;
+    /* 0x34 */ u16 attackIDs[NUM_ENEMY_ATTACKS]; // 0xFFFF if none
+    /* 0x3C */ u16 attackAnims[NUM_ENEMY_ATTACKS];
+    /* 0x44 */ u8 unused[4];
+    /* 0x48 */ s32 hp;
+    /* 0x4C */ s32 exp;
+    /* 0x50 */ s32 gil;
+} EnemyRecord; // size:0x54
 
 // What the equipment of a character gives it in battle
 typedef struct {
@@ -190,48 +190,48 @@ typedef struct {
 
 // Kernel attack record, one per magic, summon, enemy skill, limit and enemy attack
 typedef struct {
-    u8 targetFlags; // TargetFlags
-    u8 attackEffectID;
-    u8 mpCost;
-    u8 flags;                              // AttackRecordFlags
-    u16 cameraIDs[NUM_BATTLE_ATK_CAMERAS]; // Use BattleAttackCameraIndex
-    u16 menuPos;                           // row << 5 | column in the magic menu, 0xFFFF if none
-    u8 unused[8];
-    u16 damageFormula; // DamageFormula
-    s16 conditionSubmenu;
-    u16 accuracy; // ACCURACY_ALWAYS never misses
-    u16 power;    // in 1/16
-    s16 impactSfxID;
-    s16 impactEffectID;
-    u16 element; // 0xFFFF if none
-} AttackRecord;
+    /* 0x00 */ u8 targetFlags; // TargetFlags
+    /* 0x01 */ u8 attackEffectID;
+    /* 0x02 */ u8 mpCost;
+    /* 0x03 */ u8 flags;                              // AttackRecordFlags
+    /* 0x04 */ u16 cameraIDs[NUM_BATTLE_ATK_CAMERAS]; // Use BattleAttackCameraIndex
+    /* 0x08 */ u16 menuPos;                           // row << 5 | column in the magic menu, 0xFFFF if none
+    /* 0x0A */ u8 unused[8];
+    /* 0x12 */ u16 damageFormula; // DamageFormula
+    /* 0x14 */ s16 conditionSubmenu;
+    /* 0x16 */ u16 accuracy; // ACCURACY_ALWAYS never misses
+    /* 0x18 */ u16 power;    // in 1/16
+    /* 0x1A */ s16 impactSfxID;
+    /* 0x1C */ s16 impactEffectID;
+    /* 0x1E */ u16 element; // 0xFFFF if none
+} AttackRecord;             // size:0x20
 
 // Kernel item record
 typedef struct {
-    u8 targetFlags;    // TargetFlags
-    u8 attackEffectID; // not read here: the effect has the number of the item, as in these records
-    u8 flags;          // AttackRecordFlags
-    u8 unused1[3];
-    u16 cameraID;
-    u16 damageFormula; // DamageFormula
-    u16 power;         // in 1/16
-    s16 conditionSubmenu;
-    u8 unused2[10];
-} ItemRecord;
+    /* 0x00 */ u8 targetFlags;    // TargetFlags
+    /* 0x01 */ u8 attackEffectID; // not read here: the effect has the number of the item, as in these records
+    /* 0x02 */ u8 flags;          // AttackRecordFlags
+    /* 0x03 */ u8 unused1[3];
+    /* 0x06 */ u16 cameraID;
+    /* 0x08 */ u16 damageFormula; // DamageFormula
+    /* 0x0A */ u16 power;         // in 1/16
+    /* 0x0C */ s16 conditionSubmenu;
+    /* 0x0E */ u8 unused2[10];
+} ItemRecord; // size:0x18
 
 // The unpacked kernel files
 typedef struct {
-    ItemRecord items[MAX_INVENTORY_COUNT];
-    AttackRecord attacks[NUM_ATTACKS];
-    CharacterBattleData characters[3];
-    EnemyRecord enemies[NUM_ENEMY_RECORDS];
-    s16 descriptionOffsets[NUM_DESCRIPTIONS];
-    u8 descriptions[0x19D0];
-    ActiveEncounterData formations[NUM_FORMATIONS];
-    BattleCommandData commands[NUM_COMMANDS];
-    u8 pad[0x1D60];
-    u8 limits[NUM_CHARACTERS * NUM_LIMIT_LEVELS][4]; // techniques of each level, 0xFF if none
-} KernelData;
+    /* 0x0000 */ ItemRecord items[MAX_INVENTORY_COUNT];
+    /* 0x3000 */ AttackRecord attacks[NUM_ATTACKS];
+    /* 0x5000 */ CharacterBattleData characters[3];
+    /* 0x506C */ EnemyRecord enemies[NUM_ENEMY_RECORDS];
+    /* 0x530C */ s16 descriptionOffsets[NUM_DESCRIPTIONS];
+    /* 0x593C */ u8 descriptions[0x19D0];
+    /* 0x730C */ ActiveEncounterData formations[NUM_FORMATIONS];
+    /* 0x78CC */ BattleCommandData commands[NUM_COMMANDS];
+    /* 0x794C */ u8 pad[0x1D60];
+    /* 0x96AC */ u8 limits[NUM_CHARACTERS * NUM_LIMIT_LEVELS][4]; // techniques of each level, 0xFF if none
+} KernelData;                                                     // size:0x9760
 
 #define OFFSET_OF(type, field) ((s32)&((type*)0)->field)
 

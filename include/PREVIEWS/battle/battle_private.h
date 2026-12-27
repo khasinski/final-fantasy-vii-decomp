@@ -54,28 +54,28 @@ enum QueueMethod {
 
 // low nibble of a stack entry's header byte; also the width of memory reads/writes
 typedef enum {
-    WIDTH_BIT,  // 1 bit
-    WIDTH_BYTE, // 8 bits
-    WIDTH_HALF, // 16 bits
-    WIDTH_WORD  // 32 bits in memory; stack entries and script constants keep the low 24 bits
+    /* 0x00 */ WIDTH_BIT,  // 1 bit
+    /* 0x01 */ WIDTH_BYTE, // 8 bits
+    /* 0x02 */ WIDTH_HALF, // 16 bits
+    /* 0x03 */ WIDTH_WORD  // 32 bits in memory; stack entries and script constants keep the low 24 bits
 } ScriptVmValueWidth;
 
 // Opcodes of BattleOpcodeMakeMath and BattleScriptCompare
 typedef enum {
-    SCRIPT_OP_ADD = 0x30,
-    SCRIPT_OP_SUB,
-    SCRIPT_OP_MUL,
-    SCRIPT_OP_DIV,
-    SCRIPT_OP_MOD,
-    SCRIPT_OP_AND,
-    SCRIPT_OP_OR,
-    SCRIPT_OP_NOT,
-    SCRIPT_OP_EQ = 0x40,
-    SCRIPT_OP_NE,
-    SCRIPT_OP_GE,
-    SCRIPT_OP_LE,
-    SCRIPT_OP_GT,
-    SCRIPT_OP_LT,
+    /* 0x30 */ SCRIPT_OP_ADD = 0x30,
+    /* 0x31 */ SCRIPT_OP_SUB,
+    /* 0x32 */ SCRIPT_OP_MUL,
+    /* 0x33 */ SCRIPT_OP_DIV,
+    /* 0x34 */ SCRIPT_OP_MOD,
+    /* 0x35 */ SCRIPT_OP_AND,
+    /* 0x36 */ SCRIPT_OP_OR,
+    /* 0x37 */ SCRIPT_OP_NOT,
+    /* 0x40 */ SCRIPT_OP_EQ = 0x40,
+    /* 0x41 */ SCRIPT_OP_NE,
+    /* 0x42 */ SCRIPT_OP_GE,
+    /* 0x43 */ SCRIPT_OP_LE,
+    /* 0x44 */ SCRIPT_OP_GT,
+    /* 0x45 */ SCRIPT_OP_LT,
 } ScriptVmOpcode;
 
 // Start of the script addresses of g_BattleState and of a unit's BattleUnit; below are the unit's own variables
@@ -91,26 +91,26 @@ typedef enum {
 
 // BattleActionQueueEntry.type
 typedef enum {
-    QUEUE_ENTRY_FADE_OUT,
-    QUEUE_ENTRY_ACTION,
-    QUEUE_ENTRY_MESSAGE,
-    QUEUE_ENTRY_EFFECT_ONLY, // no animation of the unit: a reflected spell, or one repeated by Quadra Magic
-    QUEUE_ENTRY_SCALE,
-    QUEUE_ENTRY_SHOW_STATUS,
+    /* 0x00 */ QUEUE_ENTRY_FADE_OUT,
+    /* 0x01 */ QUEUE_ENTRY_ACTION,
+    /* 0x02 */ QUEUE_ENTRY_MESSAGE,
+    /* 0x03 */ QUEUE_ENTRY_EFFECT_ONLY, // no animation of the unit: a reflected spell, or one repeated by Quadra Magic
+    /* 0x04 */ QUEUE_ENTRY_SCALE,
+    /* 0x05 */ QUEUE_ENTRY_SHOW_STATUS,
 } BattleQueueEntryType;
 
 // What the actors do on the screen, drained by BattleQueue1Execute
 typedef struct {
-    s8 actorSlot;      // -1 ends the queue
-    s8 type;           // BattleQueueEntryType
-    s8 attackEffectId; // message: not 0 = with sound
-    s8 cmdIndex;       // message: frames on the screen, 0 = as BattleGetMessageDuration has it
-    s8 reserved4;      // always 0
-    s8 animId;         // message: delay; scale: target scale, 16 = full size
-    s16 param;         // action: displayed action index; message: string ID; scale: frames
-    s16 cameraId;
-    s16 targetIndex; // first g_BattleQueueTargets entry, -1 = none
-} BattleActionQueueEntry;
+    /* 0x00 */ s8 actorSlot;      // -1 ends the queue
+    /* 0x01 */ s8 type;           // BattleQueueEntryType
+    /* 0x02 */ s8 attackEffectId; // message: not 0 = with sound
+    /* 0x03 */ s8 cmdIndex;       // message: frames on the screen, 0 = as BattleGetMessageDuration has it
+    /* 0x04 */ s8 reserved4;      // always 0
+    /* 0x05 */ s8 animId;         // message: delay; scale: target scale, 16 = full size
+    /* 0x06 */ s16 param;         // action: displayed action index; message: string ID; scale: frames
+    /* 0x08 */ s16 cameraId;
+    /* 0x0A */ s16 targetIndex; // first g_BattleQueueTargets entry, -1 = none
+} BattleActionQueueEntry;       // size:0xC
 
 // The start of every slot; an id of -1 frees it
 typedef struct {
@@ -617,15 +617,15 @@ typedef enum {
 
 // Scripts of a unit's AI (BattleRunUnitScript)
 typedef enum {
-    AI_SCRIPT_START,
-    AI_SCRIPT_MAIN,
-    AI_SCRIPT_HIT,
-    AI_SCRIPT_KO,
-    AI_SCRIPT_PHYS_HIT,
-    AI_SCRIPT_MAG_HIT,
-    AI_SCRIPT_BATTLE_END, // run by BATRES
-    AI_SCRIPT_BEFORE_ACTION,
-    NUM_AI_SCRIPTS,
+    /* 0x00 */ AI_SCRIPT_START,
+    /* 0x01 */ AI_SCRIPT_MAIN,
+    /* 0x02 */ AI_SCRIPT_HIT,
+    /* 0x03 */ AI_SCRIPT_KO,
+    /* 0x04 */ AI_SCRIPT_PHYS_HIT,
+    /* 0x05 */ AI_SCRIPT_MAG_HIT,
+    /* 0x06 */ AI_SCRIPT_BATTLE_END, // run by BATRES
+    /* 0x07 */ AI_SCRIPT_BEFORE_ACTION,
+    /* 0x08 */ NUM_AI_SCRIPTS,
 } BattleAiScriptType;
 
 // AttackData.flags as loaded into g_CurrentAction->attackFlags
@@ -933,18 +933,18 @@ typedef enum {
 
 // Places in g_BattleDmgFormulaJmpTbl. g_BattleFormulaModifierFlagsTable gives access to 16 more.
 typedef enum {
-    DMG_FORMULA_NONE,
-    DMG_FORMULA_PHYSICAL,
-    DMG_FORMULA_MAGICAL,
-    DMG_FORMULA_CURRENT_PERCENT, // of the target's HP or MP
-    DMG_FORMULA_MAX_PERCENT,
-    DMG_FORMULA_CURE,
-    DMG_FORMULA_FIXED,
-    DMG_FORMULA_ITEM,
-    DMG_FORMULA_FULL_CURE,
-    DMG_FORMULA_THROW,
-    DMG_FORMULA_COIN,
-    DMG_FORMULA_SPECIAL = 0x10,
+    /* 0x00 */ DMG_FORMULA_NONE,
+    /* 0x01 */ DMG_FORMULA_PHYSICAL,
+    /* 0x02 */ DMG_FORMULA_MAGICAL,
+    /* 0x03 */ DMG_FORMULA_CURRENT_PERCENT, // of the target's HP or MP
+    /* 0x04 */ DMG_FORMULA_MAX_PERCENT,
+    /* 0x05 */ DMG_FORMULA_CURE,
+    /* 0x06 */ DMG_FORMULA_FIXED,
+    /* 0x07 */ DMG_FORMULA_ITEM,
+    /* 0x08 */ DMG_FORMULA_FULL_CURE,
+    /* 0x09 */ DMG_FORMULA_THROW,
+    /* 0x0A */ DMG_FORMULA_COIN,
+    /* 0x10 */ DMG_FORMULA_SPECIAL = 0x10,
 } BattleDmgFormulaId;
 
 extern u8 g_BattleFormulaModifierFlagsTable[16];
@@ -1381,18 +1381,18 @@ extern void (*g_BattleMovementCallbacks[10])(void);
 extern s16 g_BattleMovementCount;
 extern void (*g_BattleDetachedCallbacks[60])(void);
 typedef enum {
-    BATTLE_PHASE_LOAD_ENEMIES,
-    BATTLE_PHASE_WAIT_ENEMIES,
-    BATTLE_PHASE_WAIT_PLAYERS,
-    BATTLE_PHASE_INTRO,
-    BATTLE_PHASE_RUNNING,
-    BATTLE_PHASE_ENDED,
-    BATTLE_PHASE_INIT_ENEMIES,
+    /* 0x00 */ BATTLE_PHASE_LOAD_ENEMIES,
+    /* 0x01 */ BATTLE_PHASE_WAIT_ENEMIES,
+    /* 0x02 */ BATTLE_PHASE_WAIT_PLAYERS,
+    /* 0x03 */ BATTLE_PHASE_INTRO,
+    /* 0x04 */ BATTLE_PHASE_RUNNING,
+    /* 0x05 */ BATTLE_PHASE_ENDED,
+    /* 0x06 */ BATTLE_PHASE_INIT_ENEMIES,
     // a battle that directly follows another one
-    BATTLE_PHASE_NEXT_LOAD_ENEMIES,
-    BATTLE_PHASE_NEXT_WAIT_ENEMIES,
-    BATTLE_PHASE_NEXT_INIT_ENEMIES,
-    BATTLE_PHASE_NEXT_INTRO,
+    /* 0x07 */ BATTLE_PHASE_NEXT_LOAD_ENEMIES,
+    /* 0x08 */ BATTLE_PHASE_NEXT_WAIT_ENEMIES,
+    /* 0x09 */ BATTLE_PHASE_NEXT_INIT_ENEMIES,
+    /* 0x0A */ BATTLE_PHASE_NEXT_INTRO,
 } BattlePhase;
 extern u8 g_BattlePhase;
 extern u8 g_BattleEnemyMarkerHidden;     // retail only
@@ -1419,52 +1419,52 @@ extern u16 g_BattleScreenFadeR;
 
 // Additional effects of the attacks: g_CurrentAction->effectId, -1 = none
 typedef enum {
-    ACTION_EFFECT_RANDOM_HITS,         // hits [modifier] times at random targets (Comet2, Stardust)
-    ACTION_EFFECT_GUNGE_LANCE,         // Gunge Lance follows if no hit lands (Odin)
-    ACTION_EFFECT_FAT_CHOCOBO,         // [modifier]/256 chance to become Fat Chocobo (Choco/Mog)
-    ACTION_EFFECT_VINCENT_TRANSFORM,   // Vincent's Limits
-    ACTION_EFFECT_BACK_ATTACK,         // back attack on targets facing [modifier] (Sewer Tsunami)
-    ACTION_EFFECT_ESCAPE,              // the party flees (Escape, Smoke Bomb)
-    ACTION_EFFECT_STEAL_GIL,           // up to level * 20 gil (Hold-up)
-    ACTION_EFFECT_STEAL_ITEM,          // one random item per enemy (Mug, Gimme)
-    ACTION_EFFECT_TOY_BOX,             // one of 7 random toys
-    ACTION_EFFECT_SAME_LEVEL,          // damage x8 if both levels match (Goblin Punch)
-    ACTION_EFFECT_STATUS_COUNT,        // damage x (1 + bad statuses of the actor, two count double) (Master Fist)
-    ACTION_EFFECT_NEAR_DEATH,          // damage x2 near death, x4 under Death Sentence (Powersoul)
-    ACTION_EFFECT_KO_ALLIES,           // damage x (1 + KO'd party members) (Princess Guard)
-    ACTION_EFFECT_TARGET_LEVEL,        // power = average level of the targeted enemies (Conformer)
-    ACTION_EFFECT_REVIVE_PARTY,        // revives the party at full HP (Phoenix)
-    ACTION_EFFECT_SLOTS,               // Cait Sith's Slots
-    ACTION_EFFECT_CAIT_SITH_TRANSFORM, // merges the party into Cait Sith, fails with one member
-    ACTION_EFFECT_REMOVE_PLAYER,       // takes a party member out as if KO'd (Eat, Whirlsand)
-    ACTION_EFFECT_BLOW_AWAY,           // takes a party member out as escaped (Blown Away)
-    ACTION_EFFECT_TIFA_REELS,          // one attack per reel (Tifa's Limits)
-    ACTION_EFFECT_FILL_LIMITS,         // fills the other members' Limit bars (Fury Brand)
-    ACTION_EFFECT_TARGET_STATS,        // target's attack and defence +[modifier - 100]% (Hero Drink)
-    ACTION_EFFECT_ACTOR_EVADE,         // actor's evade +[modifier - 100]% (Lunatic High)
-    ACTION_EFFECT_ACTOR_ATTACK,        // actor's attack +[modifier - 100]% (Howling Moon)
-    ACTION_EFFECT_FOLLOW_UP_SAME,      // attack [modifier] follows on the same targets (Finishing Touch)
-    ACTION_EFFECT_SWITCH_ROW,          // switches a party member's row (Electromag)
-    ACTION_EFFECT_FOLLOW_UP_OTHERS,    // attack [modifier] follows on the other enemies (Blade Beam)
-    ACTION_EFFECT_ENEMY_ESCAPE,        // an enemy leaves as escaped
-    ACTION_EFFECT_TARGET_DEFENCE,      // target's defence and magic defence +[modifier - 100]% (Dragon Force)
-    ACTION_EFFECT_BRING_BACK,          // can target units that left, bringing them back (Free Character)
-    ACTION_EFFECT_POWER_FROM_HP,       // HP Shout
-    ACTION_EFFECT_POWER_FROM_MP,       // Limited Moon
-    ACTION_EFFECT_POWER_FROM_AP,       // the weapon's materia (Missing Score)
-    ACTION_EFFECT_POWER_FROM_KILLS,    // Death Penalty
-    ACTION_EFFECT_POWER_FROM_LIMIT,    // the Limit bar and level (Premium Heart)
-    ACTION_EFFECT_REMOVE_ENEMY,        // no gil or items from the enemy (Remove)
+    /* 0x00 */ ACTION_EFFECT_RANDOM_HITS,       // hits [modifier] times at random targets (Comet2, Stardust)
+    /* 0x01 */ ACTION_EFFECT_GUNGE_LANCE,       // Gunge Lance follows if no hit lands (Odin)
+    /* 0x02 */ ACTION_EFFECT_FAT_CHOCOBO,       // [modifier]/256 chance to become Fat Chocobo (Choco/Mog)
+    /* 0x03 */ ACTION_EFFECT_VINCENT_TRANSFORM, // Vincent's Limits
+    /* 0x04 */ ACTION_EFFECT_BACK_ATTACK,       // back attack on targets facing [modifier] (Sewer Tsunami)
+    /* 0x05 */ ACTION_EFFECT_ESCAPE,            // the party flees (Escape, Smoke Bomb)
+    /* 0x06 */ ACTION_EFFECT_STEAL_GIL,         // up to level * 20 gil (Hold-up)
+    /* 0x07 */ ACTION_EFFECT_STEAL_ITEM,        // one random item per enemy (Mug, Gimme)
+    /* 0x08 */ ACTION_EFFECT_TOY_BOX,           // one of 7 random toys
+    /* 0x09 */ ACTION_EFFECT_SAME_LEVEL,        // damage x8 if both levels match (Goblin Punch)
+    /* 0x0A */ ACTION_EFFECT_STATUS_COUNT, // damage x (1 + bad statuses of the actor, two count double) (Master Fist)
+    /* 0x0B */ ACTION_EFFECT_NEAR_DEATH,   // damage x2 near death, x4 under Death Sentence (Powersoul)
+    /* 0x0C */ ACTION_EFFECT_KO_ALLIES,    // damage x (1 + KO'd party members) (Princess Guard)
+    /* 0x0D */ ACTION_EFFECT_TARGET_LEVEL, // power = average level of the targeted enemies (Conformer)
+    /* 0x0E */ ACTION_EFFECT_REVIVE_PARTY, // revives the party at full HP (Phoenix)
+    /* 0x0F */ ACTION_EFFECT_SLOTS,        // Cait Sith's Slots
+    /* 0x10 */ ACTION_EFFECT_CAIT_SITH_TRANSFORM, // merges the party into Cait Sith, fails with one member
+    /* 0x11 */ ACTION_EFFECT_REMOVE_PLAYER,       // takes a party member out as if KO'd (Eat, Whirlsand)
+    /* 0x12 */ ACTION_EFFECT_BLOW_AWAY,           // takes a party member out as escaped (Blown Away)
+    /* 0x13 */ ACTION_EFFECT_TIFA_REELS,          // one attack per reel (Tifa's Limits)
+    /* 0x14 */ ACTION_EFFECT_FILL_LIMITS,         // fills the other members' Limit bars (Fury Brand)
+    /* 0x15 */ ACTION_EFFECT_TARGET_STATS,        // target's attack and defence +[modifier - 100]% (Hero Drink)
+    /* 0x16 */ ACTION_EFFECT_ACTOR_EVADE,         // actor's evade +[modifier - 100]% (Lunatic High)
+    /* 0x17 */ ACTION_EFFECT_ACTOR_ATTACK,        // actor's attack +[modifier - 100]% (Howling Moon)
+    /* 0x18 */ ACTION_EFFECT_FOLLOW_UP_SAME,      // attack [modifier] follows on the same targets (Finishing Touch)
+    /* 0x19 */ ACTION_EFFECT_SWITCH_ROW,          // switches a party member's row (Electromag)
+    /* 0x1A */ ACTION_EFFECT_FOLLOW_UP_OTHERS,    // attack [modifier] follows on the other enemies (Blade Beam)
+    /* 0x1B */ ACTION_EFFECT_ENEMY_ESCAPE,        // an enemy leaves as escaped
+    /* 0x1C */ ACTION_EFFECT_TARGET_DEFENCE,   // target's defence and magic defence +[modifier - 100]% (Dragon Force)
+    /* 0x1D */ ACTION_EFFECT_BRING_BACK,       // can target units that left, bringing them back (Free Character)
+    /* 0x1E */ ACTION_EFFECT_POWER_FROM_HP,    // HP Shout
+    /* 0x1F */ ACTION_EFFECT_POWER_FROM_MP,    // Limited Moon
+    /* 0x20 */ ACTION_EFFECT_POWER_FROM_AP,    // the weapon's materia (Missing Score)
+    /* 0x21 */ ACTION_EFFECT_POWER_FROM_KILLS, // Death Penalty
+    /* 0x22 */ ACTION_EFFECT_POWER_FROM_LIMIT, // the Limit bar and level (Premium Heart)
+    /* 0x23 */ ACTION_EFFECT_REMOVE_ENEMY,     // no gil or items from the enemy (Remove)
 } BattleActionEffect;
 
 // When BattleApplyActionEffect runs during an action
 typedef enum {
-    EFFECT_PHASE_BEFORE_FORMULA, // T0: before the damage formula (only when power != 0)
-    EFFECT_PHASE_AFTER_FORMULA,  // T1: after the damage formula (only when power != 0)
-    EFFECT_PHASE_SETUP,          // T2: when the effect is assigned (BattleSetActionEffect)
-    EFFECT_PHASE_AFTER_DAMAGE,   // T3: per target, after the damage step
-    EFFECT_PHASE_LANDED_HIT,     // T4: per target, when the hit lands
-    EFFECT_PHASE_ACTION_END,     // T5: after each attacking unit's hits, every pass
+    /* 0x00 */ EFFECT_PHASE_BEFORE_FORMULA, // T0: before the damage formula (only when power != 0)
+    /* 0x01 */ EFFECT_PHASE_AFTER_FORMULA,  // T1: after the damage formula (only when power != 0)
+    /* 0x02 */ EFFECT_PHASE_SETUP,          // T2: when the effect is assigned (BattleSetActionEffect)
+    /* 0x03 */ EFFECT_PHASE_AFTER_DAMAGE,   // T3: per target, after the damage step
+    /* 0x04 */ EFFECT_PHASE_LANDED_HIT,     // T4: per target, when the hit lands
+    /* 0x05 */ EFFECT_PHASE_ACTION_END,     // T5: after each attacking unit's hits, every pass
 } BattleEffectPhase;
 
 // battle_turn.c
@@ -1477,19 +1477,19 @@ s32 AkaoDispatchCommand(AkaoCmd* cmd);
    at `sp` then postincrements it. Instructions address two operand slots by
    index, hence the [2] arrays. */
 typedef struct {
-    s32 unitSlot;
-    s32 pc;
-    s32 sp;
-    s32 opcode;
-    s32 opcodeParam;
-    s32 opcodeGroup;
-    s32 operandKind[2];  // ScriptVmOperandKind
-    s32 operandWidth[2]; // ScriptVmValueWidth
-    u16 operandMask[2];  // units with a value in operandValues[slot]
-    u32 operandValues[2][NUM_BATTLE_ACTOR];
+    /* 0x000 */ s32 unitSlot;
+    /* 0x004 */ s32 pc;
+    /* 0x008 */ s32 sp;
+    /* 0x00C */ s32 opcode;
+    /* 0x010 */ s32 opcodeParam;
+    /* 0x014 */ s32 opcodeGroup;
+    /* 0x018 */ s32 operandKind[2];  // ScriptVmOperandKind
+    /* 0x020 */ s32 operandWidth[2]; // ScriptVmValueWidth
+    /* 0x028 */ u16 operandMask[2];  // units with a value in operandValues[slot]
+    /* 0x02C */ u32 operandValues[2][NUM_BATTLE_ACTOR];
     /* variable length: indexed by `sp`, size inferred from sp initialization */
-    u8 stack[512];
-} BattleScriptVm;
+    /* 0x07C */ u8 stack[512];
+} BattleScriptVm; // size:0x27C
 
 // Used for selecting an action with auto-battle units
 typedef struct {

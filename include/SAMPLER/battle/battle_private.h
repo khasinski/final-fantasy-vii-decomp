@@ -9,23 +9,23 @@
 
 // BattleActionQueueEntry.type
 typedef enum {
-    QUEUE_ENTRY_END = -1,
-    QUEUE_ENTRY_FADE_OUT,
-    QUEUE_ENTRY_ACTION,
-    QUEUE_ENTRY_MESSAGE, // actorSlot is the message
+    /* -0x01 */ QUEUE_ENTRY_END = -1,
+    /* 0x00 */ QUEUE_ENTRY_FADE_OUT,
+    /* 0x01 */ QUEUE_ENTRY_ACTION,
+    /* 0x02 */ QUEUE_ENTRY_MESSAGE, // actorSlot is the message
 } BattleQueueEntryType;
 
 // What the model code still has to show
 typedef struct {
-    s16 actorSlot; // -1 marks the end
-    s16 type;      // BattleQueueEntryType
-    s16 animId;
-    s16 cameraId;
-    s16 targetIndex; // first target, in g_BattleQueueTargets
-    s16 param;
-    u8 attackEffectId;
-    u8 cmdIndex; // BattleCommand
-} BattleActionQueueEntry;
+    /* 0x00 */ s16 actorSlot; // -1 marks the end
+    /* 0x02 */ s16 type;      // BattleQueueEntryType
+    /* 0x04 */ s16 animId;
+    /* 0x06 */ s16 cameraId;
+    /* 0x08 */ s16 targetIndex; // first target, in g_BattleQueueTargets
+    /* 0x0A */ s16 param;
+    /* 0x0C */ u8 attackEffectId;
+    /* 0x0D */ u8 cmdIndex; // BattleCommand
+} BattleActionQueueEntry;   // size:0xE
 
 // The start of every slot
 typedef struct {
@@ -480,13 +480,13 @@ typedef union {
 extern BattleWeaponFile g_BattlePlayerWeaponData[NUM_PARTY];
 
 typedef enum {
-    BATTLE_PHASE_LOAD_ENEMIES,
-    BATTLE_PHASE_WAIT_ENEMIES,
-    BATTLE_PHASE_WAIT_PLAYERS,
-    BATTLE_PHASE_INTRO,
-    BATTLE_PHASE_RUNNING,
-    BATTLE_PHASE_ENDED,
-    BATTLE_PHASE_INIT_ENEMIES,
+    /* 0x00 */ BATTLE_PHASE_LOAD_ENEMIES,
+    /* 0x01 */ BATTLE_PHASE_WAIT_ENEMIES,
+    /* 0x02 */ BATTLE_PHASE_WAIT_PLAYERS,
+    /* 0x03 */ BATTLE_PHASE_INTRO,
+    /* 0x04 */ BATTLE_PHASE_RUNNING,
+    /* 0x05 */ BATTLE_PHASE_ENDED,
+    /* 0x06 */ BATTLE_PHASE_INIT_ENEMIES,
 } BattlePhase;
 
 // Moves the camera, or its target, to a point. Steps are in 1/16 of a unit.
@@ -1010,11 +1010,11 @@ enum BattleCameraScriptId {
 
 // The action that runs
 typedef struct {
-    s32 targetCount;
-    s32 targetFlags; // TargetFlags
-    s32 elements;    // 1 << element
-    s32 affinity;    // BattleAffinityFlags of the target
-} BattleAttackInfo;
+    /* 0x00 */ s32 targetCount;
+    /* 0x04 */ s32 targetFlags; // TargetFlags
+    /* 0x08 */ s32 elements;    // 1 << element
+    /* 0x0C */ s32 affinity;    // BattleAffinityFlags of the target
+} BattleAttackInfo;             // size:0x10
 extern BattleAttackInfo g_BattleAttackInfo;
 
 #define BACKDROP_MAX_SPRITES 512
