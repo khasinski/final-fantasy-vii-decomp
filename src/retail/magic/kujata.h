@@ -19,6 +19,16 @@ typedef struct {
     MATRIX rotMat;
 } KujataCrystalWork;
 
+// MagicUpdateAttack advances the timeline. Child slots keep their own frame counters and may outlive a phase.
+// Lightning breaks up into shards, which first gather near the crystal, then turn into its faces.
+#define KUJATA_STRIKE_FRAMES 10
+#define KUJATA_SWAY_FRAMES 35
+#define KUJATA_GATHER_FRAMES 15
+#define KUJATA_ASSEMBLE_FRAMES 15
+#define KUJATA_ICE_FRAMES 20
+#define KUJATA_SHATTER_FRAMES 20
+#define KUJATA_PILLAR_FRAMES 30
+
 #define KUJATA_SUMMON_Z -5000 // where the summon appears: on the side of the caster, the targets are at 0
 #define KUJATA_WAVE_RINGS 32
 #define KUJATA_WAVE_SECTORS 16
@@ -73,8 +83,10 @@ typedef struct {
     VECTOR toCenter;
 } KujataFlameWork;
 
-#define KUJATA_SMOKE_COUNT 160
+// Every flame emits one puff per frame. The ring holds one full lifetime of all ten trails.
+#define KUJATA_FLAMES 10
 #define KUJATA_SMOKE_FRAMES 16
+#define KUJATA_SMOKE_COUNT (KUJATA_FLAMES * KUJATA_SMOKE_FRAMES)
 
 // The texture of the lightning on a shard: three corners.
 typedef struct {
@@ -91,8 +103,10 @@ typedef struct {
     u16 uv3;
 } KujataQuadUv;
 
-#define KUJATA_NODES 150  // of ten bolts of lightning
-#define KUJATA_SHARDS 280 // faces of the crystal
+#define KUJATA_BOLTS 10
+#define KUJATA_BOLT_SEGMENTS 14
+#define KUJATA_NODES (KUJATA_BOLTS * (1 + KUJATA_BOLT_SEGMENTS)) // each bolt has its own root
+#define KUJATA_SHARDS 280                                        // faces of the crystal
 
 // The bolts of lightning are trees: a node swings around x, z.
 typedef struct {
@@ -220,7 +234,7 @@ void MagicDrawDome(void);
 void MagicDrawRay(void);
 void MagicSpawnRays(void);
 void MagicUpdateWave(void);
-void MagicStartFloatOnWave(s16 actor);
+void MagicStartFloatOnWave(s16 unitSlot);
 void MagicDrawIceRay(void);
 void MagicMoveLightningNodes(void);
 void MagicDrawLightningNodes(void);

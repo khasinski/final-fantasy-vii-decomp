@@ -13,7 +13,13 @@ typedef struct {
     s16 pad18[4];
 } KujataLightningEffect;
 
-#define LIGHTNING_NODES 14 // of a bolt, and its root
+#define BOLT_HEIGHT 10000
+#define BOLT_GROUND_SEGMENTS 10 // four more segments are available for branches
+#define BOLT_TEXTURE_MASK 0xF
+#define BOLT_TIP 0x10 // second half of the UV table
+#define SPARK_ACTIVE 0x80
+#define SPARK_FRAME_MASK 0x7F
+#define SPARK_INTERVAL 3
 
 // A spark where the lightning hits the ground.
 void MagicDrawSpark(void) {
@@ -77,14 +83,14 @@ void MagicDrawLightningNodes(void) {
             }
         }
         if (node->sparkle && !g_BattlePaused) {
-            if ((node->sparkle & 0x7F) % 3 == 0) {
+            if ((node->sparkle & SPARK_FRAME_MASK) % SPARK_INTERVAL == 0) {
                 spark = (KujataLightningEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
                 spark->pos.vx = (g_MagicLightningQuad->v[2].vx + g_MagicLightningQuad->v[3].vx) / 2;
                 spark->pos.vy = g_MagicLightningQuad->v[2].vy;
                 spark->pos.vz = g_MagicLightningQuad->v[2].vz;
                 spark->scale = rand() % 0x1000 + 0x6000;
             }
-            node->sparkle = (node->sparkle + 1) | 0x80;
+            node->sparkle = (node->sparkle + 1) | SPARK_ACTIVE;
         }
     }
     g_BattlePrim = poly;
@@ -108,7 +114,7 @@ void MagicMoveLightningNodes(void) {
             sway->radius += (rsin(sway->radiusSpeed) * 256) >> 12;
             sway->widthSpeed += rand() % 32 - 16;
             sway->width += (rsin(sway->widthSpeed) * 256) >> 12;
-            node->frame = rand() & 0xF;
+            node->frame = rand() & BOLT_TEXTURE_MASK;
             node->angle += (rsin(sway->angleSpeed) * 256) >> 12;
             node->angle2 += (rsin(sway->angleSpeed2) * 256) >> 12;
             node->radius = ((rsin(sway->radius) * 250) >> 12) + 250;
@@ -119,7 +125,7 @@ void MagicMoveLightningNodes(void) {
             node->angle2 = parent->angle2;
             node->radius = parent->radius + 100;
             node->width = parent->width;
-            node->frame = (node->frame & 0x10) | (parent->frame & 0xF);
+            node->frame = (node->frame & BOLT_TIP) | (parent->frame & BOLT_TEXTURE_MASK);
         }
     }
 }
@@ -140,7 +146,7 @@ void MagicGrowLightning(void) {
     node = &g_MagicLightningNodes[g_MagicLightningNodeCount];
     if (slot->frame == 0) {
         node->parent = 0;
-        node->frame = (rand() & 0xF) + 0x10;
+        node->frame = (rand() & BOLT_TEXTURE_MASK) + BOLT_TIP;
         node->sway = g_MagicLightningSwayCount;
         node->x = slot->pos.vx;
         node->y = slot->pos.vy;
@@ -164,7 +170,7 @@ void MagicGrowLightning(void) {
         slot->vel.vx = (slot->vel.vx * 7) >> 3;
         slot->vel.vz = (slot->vel.vz * 7) >> 3;
         node->parent = slot->state;
-        node->frame = (rand() & 0xF) | 0x10;
+        node->frame = (rand() & BOLT_TEXTURE_MASK) | BOLT_TIP;
         node->x = slot->pos.vx;
         node->y = slot->pos.vy;
         node->z = slot->pos.vz;
@@ -172,20 +178,20 @@ void MagicGrowLightning(void) {
         node->radius = rand() % 500;
         node->width = rand() % 300 + 1200;
         node->sparkle = 0;
-        g_MagicLightningNodes[slot->state].frame &= 0xF;
+        g_MagicLightningNodes[slot->state].frame &= BOLT_TEXTURE_MASK;
         slot->state = g_MagicLightningNodeCount++;
         slot->frame++;
-        if (slot->frame >= LIGHTNING_NODES) {
+        if (slot->frame >= KUJATA_BOLT_SEGMENTS) {
             slot->state = EFFECT_DONE;
             return;
         }
         slot->life--;
         if (slot->life == 0) {
-            if (slot->frame == 10) {
-                node->frame &= 0xF;
-                node->sparkle = 0x80;
+            if (slot->frame == BOLT_GROUND_SEGMENTS) {
+                node->frame &= BOLT_TEXTURE_MASK;
+                node->sparkle = SPARK_ACTIVE;
             }
-            back = rand() % (LIGHTNING_NODES - slot->frame) + 1;
+            back = rand() % (KUJATA_BOLT_SEGMENTS - slot->frame) + 1;
             for (i = 0; i < back + 1; i++) { // original quirk: reuses outer loop counter i, ending outer loop
                 slot->state = g_MagicLightningNodes[slot->state].parent;
             }
@@ -220,13 +226,13 @@ void MagicSpawnLightning(void) {
         for (i = 0; i < 2; i++) {
             child = (KujataLightningEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicGrowLightning)];
             child->pos.vx = child->pos.vz = 0;
-            child->pos.vy = -10000;
+            child->pos.vy = -BOLT_HEIGHT;
             g_MagicLightningAngle += (rand() & 0x3FF) + 0x200;
             radius = rand() % 700 + 100;
             child->vel.vx = (radius * rsin(g_MagicLightningAngle)) >> 12;
-            child->vel.vy = 1000;
+            child->vel.vy = BOLT_HEIGHT / BOLT_GROUND_SEGMENTS;
             child->vel.vz = (radius * rcos(g_MagicLightningAngle)) >> 12;
-            child->life = 10;
+            child->life = BOLT_GROUND_SEGMENTS;
             slot->state--;
             if (slot->state == 0) {
                 slot->state = EFFECT_DONE;
@@ -237,9 +243,8 @@ void MagicSpawnLightning(void) {
     }
 }
 
-// Breaks the lightning into the pieces that gather to the crystal: two for every node with a parent, which start where
-// the node is. That makes 278: the last two faces of the crystal take what the buffer holds, see
-// MagicDrawLightningNodes.
+// Each visible segment contributes two crystal faces. Parent index zero also means "no parent", so
+// MagicDrawLightningNodes skips the first segment. Only 139 * 2 of the 280 faces get fresh data here.
 void MagicStartGatheringShards(void) {
     SVECTOR unused[KUJATA_NODES]; // the original reserves the stack for it
     SVECTOR* origin;

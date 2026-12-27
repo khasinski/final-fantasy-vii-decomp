@@ -1,7 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-// The lightning strikes and sways for 45 frames, then it breaks up and the pieces gather to the crystal.
+#define LIGHTNING_FRAMES (KUJATA_STRIKE_FRAMES + KUJATA_SWAY_FRAMES)
+
+// The bolts keep swaying until the shards inherit their positions and texture coordinates.
 void MagicGatherCrystal(void) {
     KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
@@ -9,18 +11,18 @@ void MagicGatherCrystal(void) {
     s32 fade;
     s32 eased;
 
-    if (frame < 45) {
+    if (frame < LIGHTNING_FRAMES) {
         if (!g_BattlePaused) {
             MagicMoveLightningNodes();
         }
         MagicDrawLightningNodes();
     } else {
-        frame -= 45;
-        if (frame < 15) {
+        frame -= LIGHTNING_FRAMES;
+        if (frame < KUJATA_GATHER_FRAMES) {
             if (frame == 0) {
                 MagicStartGatheringShards();
             }
-            t = (frame << 12) / 15;
+            t = (frame << 12) / KUJATA_GATHER_FRAMES;
             eased = MagicEaseCamera(t, 0x3C0);
             fade = t < 0x800 ? 0 : t - 0x800;
             CompMatrix(&g_MagicView, &g_MagicCrystalBase, &g_MagicGatherWork->view);
@@ -28,7 +30,7 @@ void MagicGatherCrystal(void) {
             g_MagicGatherWork->rot.vy = t;
             g_MagicGatherWork->rot.vz = 0;
             RotMatrixYXZ(&g_MagicGatherWork->rot, &g_MagicGatherWork->rotMat);
-            g_MagicGatherWork->scale.vx = g_MagicGatherWork->scale.vy = g_MagicGatherWork->scale.vz = 0x1000;
+            g_MagicGatherWork->scale.vx = g_MagicGatherWork->scale.vy = g_MagicGatherWork->scale.vz = FP12_ONE;
             ScaleMatrix(&g_MagicGatherWork->rotMat, &g_MagicGatherWork->scale);
             g_BattlePrim = MagicAddGatheringShards(&g_MagicCrystalModel, g_CurrentDb->ot, 12, g_BattlePrim,
                                                    g_MagicShardOrigins, g_MagicShardPlaces, g_MagicShardUvs, eased,

@@ -2,56 +2,64 @@
 #include "kujata.h"
 #include "effect_data.h"
 
-// The texture is the picture of the ground that MagicCopyGround took.
+// MagicCopyGround captures a 256 x 256 image. Each of the 32 rings covers four texels along its radius.
+// Clamp the outer edge to 127 so the farthest UV is 255. Shorten the last ring in world space to match.
+#define UV_CENTER 128
+#define UV_RING_WIDTH (UV_CENTER / KUJATA_WAVE_RINGS)
+#define UNITS_PER_TEXEL (KUJATA_WAVE_RING_WIDTH / UV_RING_WIDTH)
+#define SECTOR_ANGLE (0x1000 / KUJATA_WAVE_SECTORS)
+
 void MagicInitWaveGrid(void) {
-    s32 i;
-    s32 j;
-    s32 k;
+    s32 ring;
+    s32 sector;
+    s32 page;
     s32 radius;
     s32 outerRadius;
     s32 angle;
     s32 nextAngle;
 
-    for (i = 0; i < KUJATA_WAVE_RINGS; i++) {
-        radius = i * 4;
-        outerRadius = radius + 4;
-        if (outerRadius >= 128) {
-            outerRadius = 127;
+    for (ring = 0; ring < KUJATA_WAVE_RINGS; ring++) {
+        radius = ring * UV_RING_WIDTH;
+        outerRadius = radius + UV_RING_WIDTH;
+        if (outerRadius >= UV_CENTER) {
+            outerRadius = UV_CENTER - 1;
         }
-        for (j = 0; j < KUJATA_WAVE_SECTORS; j++) {
-            MagicTileFT4* quad = &g_MagicWaveGrid->quads[i][j];
+        for (sector = 0; sector < KUJATA_WAVE_SECTORS; sector++) {
+            MagicTileFT4* quad = &g_MagicWaveGrid->quads[ring][sector];
 
-            quad->corners[0] = &g_MagicWaveGrid->verts[i][j];
-            quad->corners[1] = &g_MagicWaveGrid->verts[i][(j + 1) % KUJATA_WAVE_SECTORS];
-            quad->corners[2] = &g_MagicWaveGrid->verts[i + 1][j];
-            quad->corners[3] = &g_MagicWaveGrid->verts[i + 1][(j + 1) % KUJATA_WAVE_SECTORS];
-            angle = j << 8;
-            nextAngle = (j + 1) << 8;
-            for (k = 0; k < 2; k++) {
-                quad->prims[k].tag = PRIM_LENGTH(9);
-                quad->prims[k].u0 = ((radius * rsin(angle)) >> 12) + 128;
-                quad->prims[k].v0 = ((radius * rcos(angle)) >> 12) + 128;
-                quad->prims[k].u1 = ((radius * rsin(nextAngle)) >> 12) + 128;
-                quad->prims[k].v1 = ((radius * rcos(nextAngle)) >> 12) + 128;
-                quad->prims[k].u2 = ((outerRadius * rsin(angle)) >> 12) + 128;
-                quad->prims[k].v2 = ((outerRadius * rcos(angle)) >> 12) + 128;
-                quad->prims[k].u3 = ((outerRadius * rsin(nextAngle)) >> 12) + 128;
-                quad->prims[k].v3 = ((outerRadius * rcos(nextAngle)) >> 12) + 128;
-                quad->prims[k].tpage = TPAGE(2, 1, 768, 0);
+            quad->corners[0] = &g_MagicWaveGrid->verts[ring][sector];
+            quad->corners[1] = &g_MagicWaveGrid->verts[ring][(sector + 1) % KUJATA_WAVE_SECTORS];
+            quad->corners[2] = &g_MagicWaveGrid->verts[ring + 1][sector];
+            quad->corners[3] = &g_MagicWaveGrid->verts[ring + 1][(sector + 1) % KUJATA_WAVE_SECTORS];
+            angle = sector * SECTOR_ANGLE;
+            nextAngle = (sector + 1) * SECTOR_ANGLE;
+            for (page = 0; page < 2; page++) {
+                quad->prims[page].tag = PRIM_LENGTH(9);
+                quad->prims[page].u0 = ((radius * rsin(angle)) >> 12) + UV_CENTER;
+                quad->prims[page].v0 = ((radius * rcos(angle)) >> 12) + UV_CENTER;
+                quad->prims[page].u1 = ((radius * rsin(nextAngle)) >> 12) + UV_CENTER;
+                quad->prims[page].v1 = ((radius * rcos(nextAngle)) >> 12) + UV_CENTER;
+                quad->prims[page].u2 = ((outerRadius * rsin(angle)) >> 12) + UV_CENTER;
+                quad->prims[page].v2 = ((outerRadius * rcos(angle)) >> 12) + UV_CENTER;
+                quad->prims[page].u3 = ((outerRadius * rsin(nextAngle)) >> 12) + UV_CENTER;
+                quad->prims[page].v3 = ((outerRadius * rcos(nextAngle)) >> 12) + UV_CENTER;
+                quad->prims[page].tpage = TPAGE(2, 1, 768, 0);
             }
         }
     }
-    for (i = 0; i < KUJATA_WAVE_RINGS + 1; i++) {
-        if (i < KUJATA_WAVE_RINGS) {
-            radius = i * KUJATA_WAVE_RING_WIDTH;
+
+    // The grid has one more row of vertices than quads.
+    for (ring = 0; ring < KUJATA_WAVE_RINGS + 1; ring++) {
+        if (ring < KUJATA_WAVE_RINGS) {
+            radius = ring * KUJATA_WAVE_RING_WIDTH;
         } else {
-            radius = 12192; // a ring is 4 texels wide, and the last texel is 127 instead of 128
+            radius = (UV_CENTER - 1) * UNITS_PER_TEXEL;
         }
-        for (j = 0; j < KUJATA_WAVE_SECTORS; j++) {
-            angle = j << 8;
-            g_MagicWaveGrid->verts[i][j].vx = (radius * rsin(angle)) >> 12;
-            g_MagicWaveGrid->verts[i][j].vy = 0;
-            g_MagicWaveGrid->verts[i][j].vz = ((-radius * rcos(angle)) >> 12) + KUJATA_SUMMON_Z;
+        for (sector = 0; sector < KUJATA_WAVE_SECTORS; sector++) {
+            angle = sector * SECTOR_ANGLE;
+            g_MagicWaveGrid->verts[ring][sector].vx = (radius * rsin(angle)) >> 12;
+            g_MagicWaveGrid->verts[ring][sector].vy = 0;
+            g_MagicWaveGrid->verts[ring][sector].vz = ((-radius * rcos(angle)) >> 12) + KUJATA_SUMMON_Z;
         }
     }
 }
@@ -73,9 +81,12 @@ void MagicShiftWaveGrid(s32 height) {
 
 #define WAVE_DELAY 13
 #define WAVE_FRAMES 30
+#define WAVE_CYCLES 5
+#define WAVE_AMPLITUDE 1000
 #define FLOAT_FRAMES (WAVE_DELAY + WAVE_FRAMES + KUJATA_WAVE_RINGS)
 
-// Five waves, each lower than the one before, run outwards through the ground and leave it ring by ring.
+// The wave starts at frame 260 of MagicUpdateAttack. After the delay, drive the inner ring for 30 frames,
+// then feed it zeroes until the last crest has reached the edge. The enemy models follow for all 75 frames.
 void MagicUpdateWave(void) {
     KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
@@ -96,8 +107,8 @@ void MagicUpdateWave(void) {
             if (frame < WAVE_FRAMES) {
                 for (i = 0; i < 1; i++) {
                     t = ((frame + i) << 12) / WAVE_FRAMES;
-                    amplitude = 1000 + ((t * -1000) >> 12);
-                    MagicShiftWaveGrid((-((rsin(t * 5) + 0x1000) / 2) * amplitude) >> 12);
+                    amplitude = WAVE_AMPLITUDE + ((t * -WAVE_AMPLITUDE) >> 12);
+                    MagicShiftWaveGrid((-((rsin(t * WAVE_CYCLES) + FP12_ONE) / 2) * amplitude) >> 12);
                 }
             } else {
                 frame -= WAVE_FRAMES;
@@ -158,6 +169,7 @@ void MagicFloatOnWave(void) {
         g_MagicFloatWork->offset.vy = 0;
         g_MagicFloatWork->offset.vz = model->rootTrans.vz - (g_MagicFloatWork->center.vz + g_MagicPlace.t[2]);
         distance = SquareRoot0(VectorNormal(&g_MagicFloatWork->offset, &g_MagicFloatWork->offset));
+        // All vertices of a ring share their height. Interpolate between two rings in the first sector.
         ring = distance / KUJATA_WAVE_RING_WIDTH;
         t = ((distance % KUJATA_WAVE_RING_WIDTH) << 12) / KUJATA_WAVE_RING_WIDTH;
         model->rootTrans.vy =
@@ -175,4 +187,6 @@ void MagicFloatOnWave(void) {
     }
 }
 
-void MagicStartFloatOnWave(s16 actor) { g_BattleEffectSlots[BattleEffectRegister(MagicFloatOnWave)].state = actor; }
+void MagicStartFloatOnWave(s16 unitSlot) {
+    g_BattleEffectSlots[BattleEffectRegister(MagicFloatOnWave)].state = unitSlot;
+}
