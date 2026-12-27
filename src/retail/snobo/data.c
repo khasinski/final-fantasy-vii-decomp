@@ -70,16 +70,15 @@ SnowCamRig g_SnowDefaultCamPreset = {{64, 2048, 0, 0}, {0, 128, 320, 0}};
 
 #ifdef SNOW_SECOND_COURSE
 #ifdef RETAIL_JP
-#define SNOW_GHOST(number) {0, 0, 0, 0, (SnowGhostFrame*)(0x80100000 + (number) * 0x20000)}
+#define SNOW_GHOST(number) {0, 0, 0, 0, SNOW_GHOST_BUFFER(number)}
 SnowGhost g_SnowGhosts[4] = {SNOW_GHOST(0), SNOW_GHOST(1), SNOW_GHOST(2), SNOW_GHOST(3)};
-s16 g_SnowGhostStyle = 0;
 #else
+// All nines let the first completed trial beat the empty slot, even if a faster time was loaded from the save.
 #define SNOW_GHOST(number, digit) \
-    {0, 0, 0, 0, (SnowGhostFrame*)(0x80110000 + (number) * 0x1A000), \
-     {{digit, digit, digit, digit, digit, digit, digit, digit}}}
+    {0, 0, 0, 0, SNOW_GHOST_BUFFER(number), {{digit, digit, digit, digit, digit, digit, digit, digit}}}
 SnowGhost g_SnowGhosts[4] = {SNOW_GHOST(0, 0), SNOW_GHOST(1, 9), SNOW_GHOST(2, 9), SNOW_GHOST(3, 9)};
-s16 g_SnowGhostStyle = 1;
 #endif
+s16 g_SnowGhostStyle = SNOW_GHOST_BOARD;
 #else
 s32 g_SnowBgmOffset = 0;
 s32 g_SnowAmbienceOffset = 0x1C;

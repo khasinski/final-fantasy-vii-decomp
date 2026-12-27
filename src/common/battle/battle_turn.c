@@ -6592,85 +6592,83 @@ static u16 BattleScriptReadU16(void) {
 // Finds the memory of a script address and returns the bit offset in it.
 // For example, 0x2008 reads g_BattleState.lastActionRelIndex at byte 1,
 // and 0x4160 reads the unit's curHP at byte 0x2C (0x4000 + 0x2C * 8).
-static s32 BattleScriptResolveAddr(s32 unitSlot, s32 addr, void** data) {
-    if (addr < SCRIPT_ADDR_BATTLE) {
-        *data = &g_BattleState.scriptUnitVars[unitSlot];
-    } else if (addr < SCRIPT_ADDR_UNIT) {
-        *data = &g_BattleState;
-        addr -= SCRIPT_ADDR_BATTLE;
+static s32 BattleScriptResolveAddr(s32 unitSlot, s32 bitAddress, void** base) {
+    if (bitAddress < SCRIPT_ADDR_BATTLE) {
+        *base = &g_BattleState.scriptUnitVars[unitSlot];
+    } else if (bitAddress < SCRIPT_ADDR_UNIT) {
+        *base = &g_BattleState;
+        bitAddress -= SCRIPT_ADDR_BATTLE;
     } else {
-        *data = &g_BattleState.combatant[unitSlot];
-        addr -= SCRIPT_ADDR_UNIT;
+        *base = &g_BattleState.combatant[unitSlot];
+        bitAddress -= SCRIPT_ADDR_UNIT;
     }
-    return addr;
+    return bitAddress;
 }
 
-// Writes `value` to the battle-script VM's variable storage at the
-// specified bit offset with the specified access width type.
-void BattleOpcodeWriteVal(s32 unitSlot, s32 widthType, s32 addr, s32 value) {
-    void* buffer;
+// Only WIDTH_BIT uses the low three address bits. Wider accesses select the containing byte, halfword or word.
+void BattleOpcodeWriteVal(s32 unitSlot, s32 width, s32 bitAddress, s32 value) {
+    void* base;
     s32 bitOffset;
-    u8 bitmask;
-    u8* u8buffer;
-    u16* u16buffer;
+    u8 bitMask;
+    u8* bytes;
+    u16* halfwords;
 
-    bitOffset = BattleScriptResolveAddr(unitSlot, addr, &buffer);
-    switch (widthType) {
+    bitOffset = BattleScriptResolveAddr(unitSlot, bitAddress, &base);
+    switch (width) {
     case WIDTH_BIT:
-        u8buffer = (u8*)buffer;
-        u8buffer += bitOffset >> 3;
-        bitmask = 1 << (bitOffset & 7);
+        bytes = (u8*)base;
+        bytes += bitOffset >> 3;
+        bitMask = 1 << (bitOffset & 7);
 
         // Clear the bit before setting it
-        *u8buffer = *u8buffer & ~bitmask;
+        *bytes = *bytes & ~bitMask;
         if (value != 0) {
-            *u8buffer |= bitmask;
+            *bytes |= bitMask;
         }
         break;
     case WIDTH_BYTE:
-        u8buffer = (u8*)buffer;
-        u8buffer += bitOffset / 8;
-        *u8buffer = value;
+        bytes = (u8*)base;
+        bytes += bitOffset / 8;
+        *bytes = value;
         break;
     case WIDTH_HALF:
-        u16buffer = (u16*)buffer;
-        u16buffer += bitOffset / 16;
-        *u16buffer = value;
+        halfwords = (u16*)base;
+        halfwords += bitOffset / 16;
+        *halfwords = value;
         break;
     case WIDTH_WORD:
-        buffer = (u32*)buffer + (bitOffset / 32);
-        *((u32*)buffer) = value;
+        base = (u32*)base + (bitOffset / 32);
+        *((u32*)base) = value;
         break;
     }
 }
 
-// Reads a value from the battle-script VM's variable storage at the
-// specified bit offset with the specified access width type.
-s32 BattleOpcodeReadVal(s32 unitSlot, s32 widthType, s32 addr) {
+// WIDTH_WORD reads all 32 bits here. The top byte is lost if the result goes onto the operand stack.
+s32 BattleOpcodeReadVal(s32 unitSlot, s32 width, s32 bitAddress) {
     s32 result;
-    void* buffer;
+    void* base;
     s32 bitOffset;
-    u8* u8buffer;
-    u16* u16buffer;
-    u32* u32buffer;
+    u8* bytes;
+    u16* halfwords;
+    u32* words;
 
-    bitOffset = BattleScriptResolveAddr(unitSlot, addr, &buffer);
-    switch (widthType) {
+    bitOffset = BattleScriptResolveAddr(unitSlot, bitAddress, &base);
+    switch (width) {
     case WIDTH_BIT:
-        u8buffer = (u8*)buffer;
-        result = (u8buffer[bitOffset >> 3] >> (bitOffset & 7)) & 1;
+        bytes = (u8*)base;
+        result = (bytes[bitOffset >> 3] >> (bitOffset & 7)) & 1;
         break;
     case WIDTH_BYTE:
-        u8buffer = (u8*)buffer;
-        result = u8buffer[bitOffset >> 3];
+        bytes = (u8*)base;
+        result = bytes[bitOffset >> 3];
         break;
     case WIDTH_HALF:
-        u16buffer = (u16*)buffer;
-        result = u16buffer[bitOffset >> 4];
+        halfwords = (u16*)base;
+        result = halfwords[bitOffset >> 4];
         break;
     case WIDTH_WORD:
-        u32buffer = (u32*)buffer;
-        result = u32buffer[bitOffset >> 5];
+        words = (u32*)base;
+        result = words[bitOffset >> 5];
         break;
     }
     return result;
@@ -6694,16 +6692,14 @@ static void BattleOpcodePushToStack(s32 widthType, u32 value) {
     }
 }
 
-// Pushes operandValues[0] onto the operand stack, followed by the header byte. The
-// header encodes the type and width of the payload to be stored.
+// The stack grows downward. Pushing a set in reverse leaves the header at sp, then a 16-bit mask,
+// then one value per set bit in ascending unit order. A scalar has one value and no stored mask.
 void BattleOpcodeStoreVal(s32 header) {
-    // header >> 4 represents the type of payload layout,
-    // while the lower nibble represents the width of the payload (if applicable).
-    s32 selector = header >> 4;
+    s32 kind = header >> 4;
     s32 width = header & 0xF;
     s32 i;
 
-    switch (selector) {
+    switch (kind) {
     case OPERAND_VALUE:
         BattleOpcodePushToStack(width, g_BattleScriptVm->operandValues[0][0]);
         break;
@@ -6712,7 +6708,7 @@ void BattleOpcodeStoreVal(s32 header) {
         break;
     case OPERAND_SET:
         for (i = LEN(g_BattleScriptVm->operandValues[0]); i > 0; --i) {
-            if ((g_BattleScriptVm->operandMask[0] >> i - 1) & 1) {
+            if ((g_BattleScriptVm->operandMask[0] >> (i - 1)) & 1) {
                 BattleOpcodePushToStack(width, g_BattleScriptVm->operandValues[0][i - 1]);
             }
         }
@@ -6747,39 +6743,37 @@ static s32 BattleOpcodePopFromStack(s32 widthType) {
     return value;
 }
 
-// Loads a value from the battle-script VM's operand stack into operandValues[index].
-// Returns the header byte that was popped from the stack.
-s32 BattleOpcodeLoadVal(s32 index) {
+// Pop into one operand row and return its header. Scalars fill every slot so a scalar and a set
+// can be compared slot by slot. Reading a set leaves all slots outside its mask untouched.
+s32 BattleOpcodeLoadVal(s32 row) {
     s32 header = g_BattleScriptVm->stack[g_BattleScriptVm->sp++];
-    s32 payload;
-    s32 selector;
+    s32 scalar;
+    s32 kind;
     s32 width;
     s32 i;
 
-    // Header byte: upper nibble represents the type of payload stored,
-    // while the lower nibble represents the width of the payload (if applicable).
-    selector = header >> 4;
+    kind = header >> 4;
     width = header & 0xF;
 
-    g_BattleScriptVm->operandKind[index] = selector;
-    g_BattleScriptVm->operandWidth[index] = width;
+    g_BattleScriptVm->operandKind[row] = kind;
+    g_BattleScriptVm->operandWidth[row] = width;
 
-    switch (selector) {
+    switch (kind) {
     case OPERAND_VALUE:
-        g_BattleScriptVm->operandMask[index] = ALL_UNITS_MASK;
-        payload = BattleOpcodePopFromStack(width);
+        g_BattleScriptVm->operandMask[row] = ALL_UNITS_MASK;
+        scalar = BattleOpcodePopFromStack(width);
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            g_BattleScriptVm->operandValues[index][i] = payload;
+            g_BattleScriptVm->operandValues[row][i] = scalar;
         }
         break;
     case OPERAND_ADDRESS:
-        g_BattleScriptVm->operandValues[index][0] = BattleOpcodePopFromStack(WIDTH_HALF);
+        g_BattleScriptVm->operandValues[row][0] = BattleOpcodePopFromStack(WIDTH_HALF);
         break;
     case OPERAND_SET:
-        g_BattleScriptVm->operandMask[index] = BattleOpcodePopFromStack(WIDTH_HALF);
+        g_BattleScriptVm->operandMask[row] = BattleOpcodePopFromStack(WIDTH_HALF);
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((g_BattleScriptVm->operandMask[index] >> i) & 1) {
-                g_BattleScriptVm->operandValues[index][i] = BattleOpcodePopFromStack(width);
+            if ((g_BattleScriptVm->operandMask[row] >> i) & 1) {
+                g_BattleScriptVm->operandValues[row][i] = BattleOpcodePopFromStack(width);
             }
         }
         break;
@@ -6790,17 +6784,17 @@ s32 BattleOpcodeLoadVal(s32 index) {
 // Evaluate the operand on top of the operand stack without consuming it: run the
 // normal operand fetch, then rewind the stack pointer to where it started so
 // the operand bytes it popped stay available to the next read.
-static s32 BattleOpcodeLoadValWithoutPop(s32 index) {
+static s32 BattleOpcodeLoadValWithoutPop(s32 row) {
     s32 sp = g_BattleScriptVm->sp;
-    s32 result = BattleOpcodeLoadVal(index);
+    s32 result = BattleOpcodeLoadVal(row);
 
     g_BattleScriptVm->sp = sp;
     return result;
 }
 
-u32 BattleOpcodeMakeMath(s32 lhs, s32 rhs) {
-    s32 a = g_BattleScriptVm->operandValues[0][lhs];
-    s32 b = g_BattleScriptVm->operandValues[1][rhs];
+u32 BattleOpcodeMakeMath(s32 leftSlot, s32 rightSlot) {
+    s32 a = g_BattleScriptVm->operandValues[0][leftSlot];
+    s32 b = g_BattleScriptVm->operandValues[1][rightSlot];
     u32 result = 0;
 
     switch (g_BattleScriptVm->opcode) {
@@ -6832,9 +6826,9 @@ u32 BattleOpcodeMakeMath(s32 lhs, s32 rhs) {
     return result;
 }
 
-static s32 BattleScriptCompare(s32 lhs, s32 rhs) {
-    u32 a = g_BattleScriptVm->operandValues[0][lhs];
-    u32 b = g_BattleScriptVm->operandValues[1][rhs];
+static s32 BattleScriptCompare(s32 leftSlot, s32 rightSlot) {
+    u32 a = g_BattleScriptVm->operandValues[0][leftSlot];
+    u32 b = g_BattleScriptVm->operandValues[1][rightSlot];
     s32 result = 0;
 
     switch (g_BattleScriptVm->opcode) {
@@ -6873,43 +6867,44 @@ static s32 BattleScriptCompare(s32 lhs, s32 rhs) {
     return result;
 }
 
-static s32 BattleOpcodeValueConvertToBool(s32 index) {
-    u16 mask = g_BattleScriptVm->operandMask[index];
-    u16 result = 0;
-    s32 i;
+static s32 BattleOpcodeValueConvertToBool(s32 row) {
+    u16 mask = g_BattleScriptVm->operandMask[row];
+    u16 nonzeroMask = 0;
+    s32 unitSlot;
 
-    for (i = 0; i < LEN(g_BattleScriptVm->operandValues[index]); i++) {
-        if (((mask >> i) & 1) && (g_BattleScriptVm->operandValues[index][i] != 0)) {
-            result |= 1 << i;
+    for (unitSlot = 0; unitSlot < LEN(g_BattleScriptVm->operandValues[row]); unitSlot++) {
+        if (((mask >> unitSlot) & 1) && (g_BattleScriptVm->operandValues[row][unitSlot] != 0)) {
+            nonzeroMask |= 1 << unitSlot;
         }
     }
 
-    return result != 0;
+    return nonzeroMask != 0;
 }
 
-// Turns a set of values into the value of its first unit, for all units. Returns whether it was a set
-static s32 BattleScriptCollapseSet(s32 index) {
-    s32 i;
-    s32 v;
+// Jumps and stores take the first selected unit's value, or zero for an empty set. Boolean operators
+// instead test whether any selected unit has a nonzero value. Opcode 83 also needs to know which form it popped.
+static s32 BattleScriptCollapseSet(s32 row) {
+    s32 unitSlot;
+    s32 firstValue;
     s32 mask;
-    s32 result = 0;
+    s32 wasSet = 0;
 
-    if (g_BattleScriptVm->operandKind[index] == OPERAND_SET) {
-        v = 0;
-        mask = g_BattleScriptVm->operandMask[index];
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((mask >> i) & 1) {
-                v = g_BattleScriptVm->operandValues[index][i];
+    if (g_BattleScriptVm->operandKind[row] == OPERAND_SET) {
+        firstValue = 0;
+        mask = g_BattleScriptVm->operandMask[row];
+        for (unitSlot = 0; unitSlot < NUM_BATTLE_ACTOR; unitSlot++) {
+            if ((mask >> unitSlot) & 1) {
+                firstValue = g_BattleScriptVm->operandValues[row][unitSlot];
                 break;
             }
         }
-        g_BattleScriptVm->operandMask[index] = ALL_UNITS_MASK;
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            g_BattleScriptVm->operandValues[index][i] = v;
+        g_BattleScriptVm->operandMask[row] = ALL_UNITS_MASK;
+        for (unitSlot = 0; unitSlot < NUM_BATTLE_ACTOR; unitSlot++) {
+            g_BattleScriptVm->operandValues[row][unitSlot] = firstValue;
         }
-        result = 1;
+        wasSet = 1;
     }
-    return result;
+    return wasSet;
 }
 
 static void BattleQueueOpcodeAction(s16 unitSlot, s16 cmdIndex, s16 attackIndex);
@@ -6929,15 +6924,15 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
     } debug;
 
     u8 buffer[0x100]; // unused stack space for opcode A0. The game reads the format and arguments but never prints.
-    s32 width;
-    s32 dst;
+    s32 storeWidth;
+    s32 fieldAddress;
     s32 unitMask;
     s32 done;
-    u8 data;
-    s32 value;
-    s32 addr;
+    u8 messageByte;
+    s32 extraBytes;
+    s32 bitAddress;
     s32 header;
-    s32 result;
+    s32 matchingUnits;
     s32 i;
     s32 j;
 
@@ -6958,16 +6953,17 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
 
         switch (g_BattleScriptVm->opcodeGroup) {
         case 0: // 0W aaaa: Pushes value at address aaaa with a width of W
-            addr = BattleScriptReadU16();
-            if (addr >= SCRIPT_ADDR_UNIT) {
+            bitAddress = BattleScriptReadU16();
+            if (bitAddress >= SCRIPT_ADDR_UNIT) {
                 // BattleUnit field: push it for every unit as a set
                 for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                    g_BattleScriptVm->operandValues[0][i] = BattleOpcodeReadVal(i, g_BattleScriptVm->opcode, addr);
+                    g_BattleScriptVm->operandValues[0][i] =
+                        BattleOpcodeReadVal(i, g_BattleScriptVm->opcode, bitAddress);
                 }
                 g_BattleScriptVm->operandMask[0] = ALL_UNITS_MASK;
                 BattleOpcodeStoreVal(g_BattleScriptVm->opcodeParam + (OPERAND_SET << 4));
             } else {
-                s32 value = BattleOpcodeReadVal(g_BattleScriptVm->unitSlot, g_BattleScriptVm->opcode, addr);
+                s32 value = BattleOpcodeReadVal(g_BattleScriptVm->unitSlot, g_BattleScriptVm->opcode, bitAddress);
                 g_BattleScriptVm->operandValues[0][0] = value;
                 BattleOpcodeStoreVal(g_BattleScriptVm->opcode);
             }
@@ -7011,24 +7007,24 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
             BattleOpcodeStoreVal(header);
             break;
 
-        case 4: // 4X: comparison on the top two values; result is a bool, or mask of matching units if either is a set
-            result = 0;
+        case 4: // 4X: Two scalars give a truth value. A comparison involving a set gives a mask of matching units.
+            matchingUnits = 0;
             BattleOpcodeLoadVal(1);
             BattleOpcodeLoadVal(0);
 
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 s32 mask = g_BattleScriptVm->operandMask[0] & g_BattleScriptVm->operandMask[1];
                 if (((mask >> i) & 1) && BattleScriptCompare(i, i)) {
-                    result |= 1 << i;
+                    matchingUnits |= 1 << i;
                 }
             }
 
             if (g_BattleScriptVm->operandKind[0] == OPERAND_VALUE &&
                 g_BattleScriptVm->operandKind[1] == OPERAND_VALUE) {
-                g_BattleScriptVm->operandValues[0][0] = result != 0;
+                g_BattleScriptVm->operandValues[0][0] = matchingUnits != 0;
                 BattleOpcodeStoreVal(WIDTH_BIT);
             } else {
-                g_BattleScriptVm->operandValues[0][0] = result;
+                g_BattleScriptVm->operandValues[0][0] = matchingUnits;
                 BattleOpcodeStoreVal(WIDTH_HALF);
             }
             break;
@@ -7061,19 +7057,19 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
             break;
 
         case 6: // 60 b, 61 bb, 62 bbb: push a 1, 2, or 3 byte constant
-            value = 0;
+            extraBytes = 0;
             g_BattleScriptVm->operandValues[0][0] = 0;
             switch (g_BattleScriptVm->opcodeParam) {
             case 2:
-                value = 1;
+                extraBytes = 1;
                 g_BattleScriptVm->operandValues[0][0] = g_BattleScript[g_BattleScriptVm->pc + 2] << 16;
             case 1:
-                value++;
+                extraBytes++;
                 g_BattleScriptVm->operandValues[0][0] |= g_BattleScript[g_BattleScriptVm->pc + 1] << 8;
             case 0:
                 g_BattleScriptVm->operandValues[0][0] |= g_BattleScript[g_BattleScriptVm->pc];
-                g_BattleScriptVm->pc += 1 + value;
-                BattleOpcodeStoreVal(g_BattleOpcodeConstHeaders[value]);
+                g_BattleScriptVm->pc += 1 + extraBytes;
+                BattleOpcodeStoreVal(g_BattleOpcodeConstHeaders[extraBytes]);
                 break;
             }
             break;
@@ -7118,7 +7114,12 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
             }
             break;
 
-        case 8: // random subops
+        case 8: // 8X: unit selection, random numbers and MP cost
+            // Example of targeting the living opponents with the least HP, including ties
+            // 12 70 20   push the address of scriptTargetMask (0x2070)
+            // 02 A0 20   read scriptOpponentAliveMask (0x20A0)
+            // 03 60 41   read curHP (0x4160) for every slot
+            // 80 85 90   filter by the mask, select the minimum HP, store the resulting mask
             switch (g_BattleScriptVm->opcodeParam) {
             case 0: // 80: Restrict a set to the units in a mask (does nothing when the top value is an address)
                 BattleOpcodeLoadValWithoutPop(0);
@@ -7153,45 +7154,45 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
             }
             case 4: { // 84: Mask of the units holding the maximum value (ties included)
                 u32 max = 0;
-                s32 result = 0;
-                s32 i;
+                s32 maxMask = 0;
+                s32 candidateSlot;
 
                 BattleOpcodeLoadVal(0);
 
-                for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                    if ((g_BattleScriptVm->operandMask[0] >> i) & 1) {
-                        if (g_BattleScriptVm->operandValues[0][i] == max) {
-                            result |= 1 << i;
-                        } else if (max < g_BattleScriptVm->operandValues[0][i]) {
-                            max = g_BattleScriptVm->operandValues[0][i];
-                            result = 1 << i;
+                for (candidateSlot = 0; candidateSlot < NUM_BATTLE_ACTOR; candidateSlot++) {
+                    if ((g_BattleScriptVm->operandMask[0] >> candidateSlot) & 1) {
+                        if (g_BattleScriptVm->operandValues[0][candidateSlot] == max) {
+                            maxMask |= 1 << candidateSlot;
+                        } else if (max < g_BattleScriptVm->operandValues[0][candidateSlot]) {
+                            max = g_BattleScriptVm->operandValues[0][candidateSlot];
+                            maxMask = 1 << candidateSlot;
                         }
                     }
                 }
 
-                g_BattleScriptVm->operandValues[0][0] = (u16)result;
+                g_BattleScriptVm->operandValues[0][0] = (u16)maxMask;
                 BattleOpcodeStoreVal(WIDTH_HALF);
                 break;
             }
             case 5: {               // 85: Mask of the units holding the minimum value (ties included)
                 u32 min = 0xFFFFFF; // the largest value in the stack
-                s32 result = 0;
-                s32 i;
+                s32 minMask = 0;
+                s32 candidateSlot;
 
                 BattleOpcodeLoadVal(0);
 
-                for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                    if ((g_BattleScriptVm->operandMask[0] >> i) & 1) {
-                        if (g_BattleScriptVm->operandValues[0][i] == min) {
-                            result |= 1 << i;
-                        } else if (g_BattleScriptVm->operandValues[0][i] < min) {
-                            min = g_BattleScriptVm->operandValues[0][i];
-                            result = 1 << i;
+                for (candidateSlot = 0; candidateSlot < NUM_BATTLE_ACTOR; candidateSlot++) {
+                    if ((g_BattleScriptVm->operandMask[0] >> candidateSlot) & 1) {
+                        if (g_BattleScriptVm->operandValues[0][candidateSlot] == min) {
+                            minMask |= 1 << candidateSlot;
+                        } else if (g_BattleScriptVm->operandValues[0][candidateSlot] < min) {
+                            min = g_BattleScriptVm->operandValues[0][candidateSlot];
+                            minMask = 1 << candidateSlot;
                         }
                     }
                 }
 
-                g_BattleScriptVm->operandValues[0][0] = (u16)result;
+                g_BattleScriptVm->operandValues[0][0] = (u16)minMask;
                 BattleOpcodeStoreVal(WIDTH_HALF);
                 break;
             }
@@ -7210,15 +7211,17 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
 
         case 9: // 9x: stores, actions and messages
             switch (g_BattleScriptVm->opcodeParam) {
-            case 0: // 90: Pop a value and an address, then write; for a BattleUnit field also pop a mask address
+            case 0: // 90: Pop the value, then the destination address and its access width.
                 BattleOpcodeLoadVal(0);
                 BattleScriptCollapseSet(0);
                 BattleOpcodeLoadVal(1);
 
-                width = g_BattleScriptVm->operandWidth[1];
+                storeWidth = g_BattleScriptVm->operandWidth[1];
 
                 if (g_BattleScriptVm->operandValues[1][0] >= SCRIPT_ADDR_UNIT) {
-                    dst = g_BattleScriptVm->operandValues[1][0];
+                    // A unit field needs a third operand, the address of the mask of units to update.
+                    // Preserve the destination before popping that address into the same row.
+                    fieldAddress = g_BattleScriptVm->operandValues[1][0];
                     BattleOpcodeLoadVal(1);
 
                     unitMask = BattleOpcodeReadVal(g_BattleScriptVm->unitSlot, g_BattleScriptVm->operandWidth[1],
@@ -7226,12 +7229,12 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
 
                     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                         if ((1 << i) & unitMask) {
-                            BattleOpcodeWriteVal(i, width, dst, g_BattleScriptVm->operandValues[0][0]);
+                            BattleOpcodeWriteVal(i, storeWidth, fieldAddress, g_BattleScriptVm->operandValues[0][0]);
                         }
                     }
                 } else {
                     s32 value = g_BattleScriptVm->operandValues[0][0];
-                    BattleOpcodeWriteVal(g_BattleScriptVm->unitSlot, width, g_BattleScriptVm->operandValues[1][0],
+                    BattleOpcodeWriteVal(g_BattleScriptVm->unitSlot, storeWidth, g_BattleScriptVm->operandValues[1][0],
                                          value);
                 }
                 break;
@@ -7254,9 +7257,9 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
                     BattleAddMessageToStringBuffer(&g_BattleScript[g_BattleScriptVm->pc], g_BattleState.messageArgs);
 
                 BattleQueueOpcodeAction(g_BattleScriptVm->unitSlot, CMD_SHOW_MESSAGE, BATTLE_STRING(msgId));
-                while ((data = g_BattleScript[g_BattleScriptVm->pc++]) != TEXT_END) {
+                while ((messageByte = g_BattleScript[g_BattleScriptVm->pc++]) != TEXT_END) {
                     // these control codes are followed by 2 operand bytes
-                    if (data >= BATTLE_MSG_ARG_START && data <= BATTLE_MSG_ARG_END) {
+                    if (messageByte >= BATTLE_MSG_ARG_START && messageByte <= BATTLE_MSG_ARG_END) {
                         g_BattleScriptVm->pc += 2;
                     }
                 }
@@ -7383,6 +7386,7 @@ static void BattleQueueOpcodeAction(s16 unitSlot, s16 cmdIndex, s16 attackIndex)
         attackIndex = BattleGetSceneAttackIndex(attackIndex);
     }
 
+    // The script may have replaced the initial living-opponent mask. Capture its choice when queuing the action.
     mask = g_BattleState.scriptTargetMask;
     g_BattleState.combatant[unitSlot].attackMask = mask;
     action.priority = g_BattleScriptActionPriority;

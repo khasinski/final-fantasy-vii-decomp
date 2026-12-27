@@ -23,6 +23,13 @@ class Layouts(unittest.TestCase):
         expressions.extend(["sizeof(BattleCurrentAction)", "__builtin_offsetof(BattleScriptVm, stack)"])
         self.assertEqual(measure("PREVIEWS", "PREVIEWS", expressions), [0x68, 0x2C, 0x94C, 0xB7C, 0x264, 0x7C])
 
+    def test_limit_counters_end_before_hp(self):
+        expressions = [
+            f"__builtin_offsetof(SavePartyMember, limitUseCount[{i}])" for i in range(3)
+        ]
+        expressions.extend(["__builtin_offsetof(SavePartyMember, curHP)", "sizeof(SavePartyMember)"])
+        self.assertEqual(measure("PREVIEWS", "PREVIEWS", expressions), [0x26, 0x28, 0x2A, 0x2C, 0x84])
+
     def test_profile_dependent_layout_rejected(self):
         # The localized names of the attacks and enemies shift the AI script.
         with self.assertRaisesRegex(ValueError, "formationAI.*varies across profiles"):

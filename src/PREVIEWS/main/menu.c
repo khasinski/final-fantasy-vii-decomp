@@ -1112,6 +1112,8 @@ static void SysMenuUpdateExpResult(void) {
             g_ResultSlots[i].level = g_BattleRewards.levels[i].level;
             if (g_BattleResultCounting) {
                 if (g_ResultSlots[i].materiaTimer == 0) {
+                    // The mask lists weapon then armor slots. Advance past the chosen bit before displaying
+                    // its notice, so the drawing code below uses materiaIndex - 1.
                 nextMateria: // a loop here and below compiles to other code
                     if (g_ResultSlots[i].materiaIndex != NUM_MATERIA_ROW * 2) {
                         if ((g_MateriaLevelUpMasks[i] >> g_ResultSlots[i].materiaIndex) & 1) {
@@ -2168,7 +2170,7 @@ void SysMenuRemoveMateria(s32 materia, u8 mode) {}
 void SysMenuSearchMateria(void) {}
 
 // Always Cloud, whoever leads the party. Only the retail world map calls it.
-static s32 SysGetCloudLevel(void) { return Savemap.party[CHAR_CLOUD].level; }
+s32 SysGetCloudLevel(s32 unused) { return Savemap.party[CHAR_CLOUD].level; }
 
 // Returns the materia slots of the armor worn in a party slot, (u8*)0xFF if the slot is empty
 u8* GetPartySlotArmorMateriaSlots(s32 partyId) {

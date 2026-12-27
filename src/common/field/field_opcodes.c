@@ -3533,6 +3533,8 @@ s32 OpcodeFuncXyi(void) {
 
 // Dialogue and windows
 
+// 0x40 MES and 0x48 ASK both yield while the window is open. The final update advances the PC
+// and lets FieldEventOpcodeCycle run the next instruction in the same frame if it has time left.
 s32 OpcodeFuncMes(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("mes", 2);
@@ -3553,20 +3555,24 @@ s32 OpcodeFuncMpnam(void) {
     return 0;
 }
 
+// The low nibble of byte 1 selects the bank. Byte 6 addresses the live cursor position in that bank.
+// The script can set the initial line and observe changes before confirmation.
 s32 OpcodeFuncAsk(void) {
+    enum { ASK_BANK_NIBBLE = 2, ASK_LINE_PARAM = 6 };
     s16 selectedLine;
 
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("ask", 6);
     }
-    selectedLine = FieldEventReadMemoryU8(2, 6);
+    selectedLine = FieldEventReadMemoryU8(ASK_BANK_NIBBLE, ASK_LINE_PARAM);
     if (DialogUpdateAsk(GET_PARAM_U8(2), GET_PARAM_U8(3), GET_PARAM_U8(4), GET_PARAM_U8(5), &selectedLine)) {
-        FieldEventWriteMemoryU8(2, 6, selectedLine);
+        FieldEventWriteMemoryU8(ASK_BANK_NIBBLE, ASK_LINE_PARAM, selectedLine);
+        // Restore the lock set by UC, which can keep player control disabled after the window closes.
         g_FieldStatePtr->characterLock = g_CharacterLock;
         PC_INC(7);
         return 0;
     }
-    FieldEventWriteMemoryU8(2, 6, selectedLine);
+    FieldEventWriteMemoryU8(ASK_BANK_NIBBLE, ASK_LINE_PARAM, selectedLine);
     g_FieldStatePtr->characterLock = 1;
     return 1;
 }

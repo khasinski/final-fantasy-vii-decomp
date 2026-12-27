@@ -206,10 +206,14 @@ enum {
 #define MATERIA_EMPTY (-1)
 #define MATERIA_ID(materia) ((materia) & 0xFF)
 #define MATERIA_AP(materia) ((u32)(materia) >> 8)
-#define MATERIA_AP_MASTER 0xFFFFFF
+#define MATERIA_AP_MASK 0xFFFFFFU
+#define MATERIA_AP_MASTER MATERIA_AP_MASK // all 24 AP bits set
 #define MATERIA_NONE 0xFF
 #define MAGIC_NONE 0xFF
 #define SPELL_COUNT_INFINITE 0xFF // MagicRecord.allAttacksLeft, quadraAttacksLeft
+
+// AP multiplier of a weapon or armor. Its linked slots work even at zero growth.
+enum { AP_GROWTH_NONE, AP_GROWTH_NORMAL, AP_GROWTH_DOUBLE, AP_GROWTH_TRIPLE };
 
 // Materia slot types of WeaponRecord and ArmorRecord. A linked pair is a left
 // slot followed by a right one.

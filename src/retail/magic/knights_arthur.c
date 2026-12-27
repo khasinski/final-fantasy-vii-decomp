@@ -63,7 +63,8 @@ s32 MagicUpdateArthur(void) {
     if (effect->frame != 0) {
         MagicDrawKnight(knight);
     } else {
-        MagicSpawnSwordTrail(knight, 120, &g_MagicArthurTrail);
+        MagicSpawnSwordTrail(knight, ARTHUR_RISE_FRAMES + ARTHUR_HOLD_FRAMES + ARTHUR_STRIKE_FRAMES,
+                             &g_MagicArthurTrail);
     }
     if (!g_BattlePaused) {
         if (effect->frame == 110) {
@@ -75,17 +76,17 @@ s32 MagicUpdateArthur(void) {
             MagicQueueKnightDamage();
         }
         frame = effect->frame;
-        if (frame < 48) {
+        if (frame < ARTHUR_RISE_FRAMES) {
             if (frame == 0) {
                 knight->pos.vz = -5000;
                 knight->pos.vx = 0;
                 knight->rot.vy = 0x800;
             }
-            t = MagicEaseCamera((frame << 12) / 48, 0x180);
+            t = MagicEaseCamera((frame << 12) / ARTHUR_RISE_FRAMES, 0x180);
             knight->pos.vy = LERP(10000, -2000, t);
             knight->fade = 0x1000 - t;
             knight->scale = t;
-        } else if ((frame -= 48) < 18) {
+        } else if ((frame -= ARTHUR_RISE_FRAMES) < ARTHUR_HOLD_FRAMES) {
             if (frame == 0) {
                 knight->pos.vy = -2000;
                 knight->fade = 0;
@@ -94,11 +95,12 @@ s32 MagicUpdateArthur(void) {
             if (frame == 5) {
                 BattleEffectRegister(MagicDrawArthurBeams);
             }
-        } else if ((frame -= 18) >= 54) {
+        } else if ((frame -= ARTHUR_HOLD_FRAMES) >= ARTHUR_STRIKE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        if (effect->frame < 48 || effect->frame >= 48 + 18) { // he stands still while his eyes flash
+        // His skeleton stands still while his eyes flash.
+        if (effect->frame < ARTHUR_RISE_FRAMES || effect->frame >= ARTHUR_RISE_FRAMES + ARTHUR_HOLD_FRAMES) {
             MagicStepKnightSkeleton(knight);
         }
         effect->frame++;

@@ -6,12 +6,14 @@
 
 #define NUM_REGIONS 16 // the first messages of the world map have their names in the same order
 #define NUM_REGION_TERRAINS 4
-#define SCENE(id, chance) ((chance) << 10 | (id)) // the chance is out of 64
-#define RARITY(on, rarity) ((rarity) << 8 | (on)) // the higher, the longer it takes until a battle
+#define SCENE_ID_BITS 10
+#define SCENE_MASK ((1 << SCENE_ID_BITS) - 1)
+#define SCENE(id, chance) ((chance) << SCENE_ID_BITS | (id)) // the chance is out of 64
+#define RARITY(on, rarity) ((rarity) << 8 | (on))            // the higher, the longer it takes until a battle
 
 typedef struct {
-    u16 level; // of Cloud, the highest one for this battle
-    u16 scene;
+    u16 maxCloudLevel;
+    u16 forestScene; // the jungle uses the next scene
 } WorldYuffieBattle;
 
 typedef struct {

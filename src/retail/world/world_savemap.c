@@ -16,7 +16,7 @@
 #define CAMERA_ANGLE_MASK 0xFFF
 #define FIRST_CHECKED_BYTE 0x380 // of the memory banks: the part of the world map
 #define NUM_CHECKED_BYTES 0x80
-#define FIELD_AFTER_BATTLE 0x2100 // for WorldSetFieldToLoad
+#define YUFFIE_ENTRANCE 0x2100 // first position of entrance 33, field 573
 
 enum { MODEL_HIGHWIND_WITH_CHOCOBO = 43 };
 // From PROGRESS_HIGHWIND on the Highwind is on the map, its own music only comes with PROGRESS_HIGHWIND_MUSIC
@@ -270,7 +270,8 @@ void WorldSetFieldToLoad(s32 field) {
 
 void WorldSetBattleToLoad(s32 battle) {
     if (battle & WORLD_BATTLE_YUFFIE) {
-        WorldSetFieldToLoad(FIELD_AFTER_BATTLE);
+        // Leave the field spawn ready for MAIN on victory. The immediate exit still leads to BATTLE.
+        WorldSetFieldToLoad(YUFFIE_ENTRANCE);
     }
     g_WorldExit = WORLD_EXIT_BATTLE;
     g_WorldExitBattle = battle;

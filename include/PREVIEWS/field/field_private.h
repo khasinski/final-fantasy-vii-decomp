@@ -503,8 +503,9 @@ void DialogResetTextAll(void);
 void DialogSetPosAndSize(s16 window, s16 x, s16 y, s16 width, s16 height);
 void DialogMove(s16 window, s16 dx, s16 dy);
 void DialogSetHeight(s16 window, s16 height);
-s32 DialogUpdateMessage(u8 window, u8 message);
-s32 DialogUpdateAsk(u8 window, u8 message, u8 first, u8 last, s16* selectedLine);
+// A nonzero result releases the waiting script. The message ID is read only when the window opens.
+s32 DialogUpdateMessage(u8 window, u8 messageId);
+s32 DialogUpdateAsk(u8 window, u8 messageId, u8 firstLine, u8 lastLine, s16* selectedLine);
 s32 CopyDialogToMapName(s16 stringId);
 void CopyDialogToCharName(s16 battleCharId, s16 stringId);
 

@@ -33,6 +33,7 @@
 // memory_bank_2
 #define BANK2_FIELD_PARTY 9 // 3 bytes: the party of the field scripts
 #define BANK2_HIGHWAY_ARCADE 0x73
+#define BANK2_YUFFIE_ENCOUNTER 0x85 // bit 0 allows the forest and jungle battles with Yuffie
 
 // memory_bank_3
 #define BANK3_CHOCOBO_NAME 0          // 6 bytes; NAMEMENU also writes an end mark to the next one
@@ -45,7 +46,9 @@
 #define BANK4_DISC_NUMBER 0
 #define BANK4_SAVE_CRYSTAL_FLAGS 0x60
 #define BANK4_PLACE_NAME 104
-#define PLACE_NAME_LENGTH 24 // with the end mark
+#define PLACE_NAME_LENGTH 24         // with the end mark
+#define BANK4_LAST_WORLD_BATTLE 0xB4 // scene id, two bytes without the battle flags
+#define BANK4_CHOCOBO_RATING 0xFC
 
 // memory_bank_5
 #define BANK5_MASTER_MATERIA_READY 111 // answer of BGINMENU_CheckMasterMateria

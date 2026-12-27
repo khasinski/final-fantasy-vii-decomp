@@ -142,84 +142,87 @@ static s32 SysGetMateriaActivatedStars(u8 materiaId, s32 ap);
 // Splits a materia into its id and AP and returns its stars
 static s32 SysUnpackMateria(u32 materia, u32* ap, u8* id) {
     *id = materia;
-    *ap = materia >> 8;
+    *ap = MATERIA_AP(materia);
     return SysGetMateriaActivatedStars(*id, *ap);
 }
 
-void SysGiveApToEquippedMateria(s16 partyId, u16 ap) {
+void SysGiveApToEquippedMateria(s16 partySlot, u16 earnedAp) {
     ArmorRecord* armor;
-    u32* materia_weapon;
-    u32* materia_armor;
+    u32* weaponMateria;
+    u32* armorMateria;
     u32 materiaAp;
     u8 materiaId;
-    s32 stars;
-    s32 grownStars;
-    s32 i;
+    s32 starsBefore;
+    s32 starsAfter;
+    s32 slot;
 
+    // Weapon bits occupy the low byte, armor bits the high byte. MAIN consumes them in that order.
     g_MateriaInfoMode = 0;
-    g_MateriaLevelUpMasks[partyId] = 0;
-    if (Savemap.partyID[partyId] == CHAR_EMPTY) {
+    g_MateriaLevelUpMasks[partySlot] = 0;
+    if (Savemap.partyID[partySlot] == CHAR_EMPTY) {
         return;
     }
-    s_Character = SysGetPartyPlayerStructureAddressByPartyId(partyId);
-    materia_weapon = Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].materia_weapon;
-    for (i = 0; i < NUM_MATERIA_ROW; i++) {
-        stars = SysUnpackMateria(materia_weapon[i], &materiaAp, &materiaId);
+    s_Character = SysGetPartyPlayerStructureAddressByPartyId(partySlot);
+    weaponMateria = Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partySlot]]].materia_weapon;
+    // Enemy Skill stores learned skills in the AP bits. A newly mastered orb stays equipped
+    // and gives the inventory a second copy with zero AP.
+    for (slot = 0; slot < NUM_MATERIA_ROW; slot++) {
+        starsBefore = SysUnpackMateria(weaponMateria[slot], &materiaAp, &materiaId);
         if (materiaId == MATERIA_NONE || materiaId == MATERIA_ENEMY_SKILL || materiaAp == MATERIA_AP_MASTER) {
             continue;
         }
         switch (s_Character->weapon.materiaGrowth) {
-        case 0:
+        case AP_GROWTH_NONE:
             break;
-        case 1:
+        case AP_GROWTH_NORMAL:
         default:
-            materiaAp += ap;
+            materiaAp += earnedAp;
             break;
-        case 2:
-            materiaAp += ap * 2;
+        case AP_GROWTH_DOUBLE:
+            materiaAp += earnedAp * 2;
             break;
-        case 3:
-            materiaAp += ap * 3;
+        case AP_GROWTH_TRIPLE:
+            materiaAp += earnedAp * 3;
             break;
         }
-        materia_weapon[i] = ((materiaAp & MATERIA_AP_MASTER) << 8) | materiaId;
-        grownStars = SysUnpackMateria(materia_weapon[i], &materiaAp, &materiaId);
-        if (stars < grownStars) {
-            g_MateriaLevelUpMasks[partyId] |= 1 << i;
-            if (grownStars == g_MateriaMaxStars) {
+        weaponMateria[slot] = ((materiaAp & MATERIA_AP_MASK) << 8) | materiaId;
+        starsAfter = SysUnpackMateria(weaponMateria[slot], &materiaAp, &materiaId);
+        if (starsBefore < starsAfter) {
+            g_MateriaLevelUpMasks[partySlot] |= 1 << slot;
+            if (starsAfter == g_MateriaMaxStars) {
                 SysAddMateriaReplacingLowest(materiaId);
-                materia_weapon[i] = materiaId | MATERIA_AP_MASTER << 8;
+                weaponMateria[slot] = materiaId | MATERIA_AP_MASTER << 8;
             }
         }
     }
-    armor = SysGetArmorAddressById(Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].armor);
-    materia_armor = Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].materia_armor;
-    for (i = 0; i < NUM_MATERIA_ROW; i++) {
-        stars = SysUnpackMateria(materia_armor[i], &materiaAp, &materiaId);
+    armor = SysGetArmorAddressById(Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partySlot]]].armor);
+    armorMateria = Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partySlot]]].materia_armor;
+    for (slot = 0; slot < NUM_MATERIA_ROW; slot++) {
+        starsBefore = SysUnpackMateria(armorMateria[slot], &materiaAp, &materiaId);
         if (materiaId == MATERIA_NONE || materiaId == MATERIA_ENEMY_SKILL || materiaAp == MATERIA_AP_MASTER) {
             continue;
         }
         switch (armor->materiaGrowth) {
-        case 0:
+        case AP_GROWTH_NONE:
             break;
-        case 1:
+        case AP_GROWTH_NORMAL:
         default:
-            materiaAp += ap;
+            materiaAp += earnedAp;
             break;
-        case 2:
-            materiaAp += ap * 2;
+        case AP_GROWTH_DOUBLE:
+            materiaAp += earnedAp * 2;
             break;
-        case 3:
-            materiaAp += ap * 3;
+        case AP_GROWTH_TRIPLE:
+            materiaAp += earnedAp * 3;
             break;
         }
-        materia_armor[i] = ((materiaAp & MATERIA_AP_MASTER) << 8) | materiaId;
-        grownStars = SysUnpackMateria(materia_armor[i], &materiaAp, &materiaId);
-        if (stars < grownStars) {
-            g_MateriaLevelUpMasks[partyId] |= 1 << (i + NUM_MATERIA_ROW);
-            if (grownStars == g_MateriaMaxStars) {
+        armorMateria[slot] = ((materiaAp & MATERIA_AP_MASK) << 8) | materiaId;
+        starsAfter = SysUnpackMateria(armorMateria[slot], &materiaAp, &materiaId);
+        if (starsBefore < starsAfter) {
+            g_MateriaLevelUpMasks[partySlot] |= 1 << (slot + NUM_MATERIA_ROW);
+            if (starsAfter == g_MateriaMaxStars) {
                 SysAddMateriaReplacingLowest(materiaId);
-                materia_armor[i] = materiaId | MATERIA_AP_MASTER << 8;
+                armorMateria[slot] = materiaId | MATERIA_AP_MASTER << 8;
             }
         }
     }
@@ -278,8 +281,7 @@ void SysCalcTotalLureGilPreempVal(void) {
 }
 
 // Build one party member in scratch space, then transfer the finished commands, magic and stats.
-static void SysAddPairMateriaWithSlotCheck(u8 slot1, u8 slot2, u32 materia1, u32 materia2, u8 unused1, u8 unused2,
-                                           u8 isArmor);
+static void SysApplyLinkedSlots(u8 slot1, u8 slot2, u32 materia1, u32 materia2, u8 unused1, u8 unused2, u8 isArmor);
 static void SysParseMegaallMateria(u32 materia);
 static void SysApplyFieldBonuses(void);
 static void SysCopyBoostedStatToUnitStructure(void);
@@ -316,6 +318,7 @@ void SysInitPlayerStatFromMateria(s32 slot) {
     for (i = NUM_MATERIA_ROW; i < NUM_MATERIA_ROW * 2; i++) {
         g_EquippedMateria[i] = *materia++;
     }
+    // Build the member's commands and spells before applying support effects to linked pairs.
     for (i = 0; i < NUM_MATERIA_ROW * 2; i++) {
         SysParseMateriaEquip(g_EquippedMateria[i]);
     }
@@ -324,8 +327,8 @@ void SysInitPlayerStatFromMateria(s32 slot) {
     for (i = 0; i < NUM_MATERIA_ROW / 2; i++) {
         materia1 = *materia++;
         materia2 = *materia++;
-        SysAddPairMateriaWithSlotCheck(s_Character->weapon.materiaSlot[i * 2],
-                                       s_Character->weapon.materiaSlot[i * 2 + 1], materia1, materia2, 0, 0, 0);
+        SysApplyLinkedSlots(s_Character->weapon.materiaSlot[i * 2], s_Character->weapon.materiaSlot[i * 2 + 1],
+                            materia1, materia2, 0, 0, 0);
     }
     materia = &g_EquippedMateria[NUM_MATERIA_ROW];
     for (i = 0; i < NUM_MATERIA_ROW / 2; i++) {
@@ -333,7 +336,7 @@ void SysInitPlayerStatFromMateria(s32 slot) {
         slot2 = *armorSlots++;
         materia1 = *materia++;
         materia2 = *materia++;
-        SysAddPairMateriaWithSlotCheck(slot1, slot2, materia1, materia2, 0, 0, 1);
+        SysApplyLinkedSlots(slot1, slot2, materia1, materia2, 0, 0, 1);
     }
     SysCopyTempMagicToUnitStructure();
     SysCopyAndSortCommand();
@@ -411,22 +414,21 @@ void SysInitPlayerStatFromMateria(s32 slot) {
     Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].mp_max = s_Character->maxMp;
 }
 
-static void SysAddPairMateriaUnordered(u32 materia1, u32 materia2, u8 unused1, u8 unused2, u8 isArmor);
+static void SysResolveSupportPair(u32 materia1, u32 materia2, u8 unused1, u8 unused2, u8 isArmor);
 
 // Pairs two materia if their slots are linked
-static void SysAddPairMateriaWithSlotCheck(u8 slot1, u8 slot2, u32 materia1, u32 materia2, u8 unused1, u8 unused2,
-                                           u8 isArmor) {
+static void SysApplyLinkedSlots(u8 slot1, u8 slot2, u32 materia1, u32 materia2, u8 unused1, u8 unused2, u8 isArmor) {
     if (slot1 == SLOT_LINK_LEFT && slot2 == SLOT_LINK_RIGHT) {
-        SysAddPairMateriaUnordered(materia1, materia2, unused1, unused2, isArmor);
+        SysResolveSupportPair(materia1, materia2, unused1, unused2, isArmor);
     }
     if (slot1 == SLOT_GROWTH_LINK_LEFT && slot2 == SLOT_GROWTH_LINK_RIGHT) {
-        SysAddPairMateriaUnordered(materia1, materia2, unused1, unused2, isArmor);
+        SysResolveSupportPair(materia1, materia2, unused1, unused2, isArmor);
     }
 }
 
-static void SysAddPairMateriaOrdered(u32 supportMateria, u32 pairedMateria, u8 unused, u8 isArmor);
+static void SysApplySupportMateria(u32 supportMateria, u32 pairedMateria, u8 unused, u8 isArmor);
 
-static void SysAddPairMateriaUnordered(u32 materia1, u32 materia2, u8 unused1, u8 unused2, u8 isArmor) {
+static void SysResolveSupportPair(u32 materia1, u32 materia2, u8 unused1, u8 unused2, u8 isArmor) {
     u8 types[2];
     u8 ids[2];
 
@@ -446,9 +448,9 @@ static void SysAddPairMateriaUnordered(u32 materia1, u32 materia2, u8 unused1, u
         return;
     }
     if (types[0] == MATERIA_TYPE_SUPPORT) {
-        SysAddPairMateriaOrdered(materia1, materia2, unused2, isArmor);
+        SysApplySupportMateria(materia1, materia2, unused2, isArmor);
     } else {
-        SysAddPairMateriaOrdered(materia2, materia1, unused1, isArmor);
+        SysApplySupportMateria(materia2, materia1, unused1, isArmor);
     }
 }
 
@@ -464,7 +466,7 @@ static void SysAddPairFlagToCommandMagicSummon(u32 materia);
 static void SysAddPairWithQuadraMagic(s32 supportId, s32 stars, u32 materia);
 static void SysAddPairWithAll(s32 supportId, s32 stars, u32 materia);
 
-static void SysAddPairMateriaOrdered(u32 supportMateria, u32 pairedMateria, u8 unused, u8 isArmor) {
+static void SysApplySupportMateria(u32 supportMateria, u32 pairedMateria, u8 unused, u8 isArmor) {
     s32 i;
     u8 stars;
     u8 id;
@@ -1392,7 +1394,7 @@ static void SysAddMateriaSupportPercent(u8 materiaId, s32 ap) {
     info->attributes[0].abilityId = g_MateriaData[materiaId].materiaAttributes[0];
     info->attributes[0].unlockedOrValue = stars * 10;
     switch (g_MateriaData[materiaId].materiaAttributes[0]) {
-    case 0x64: // SysAddPairMateriaOrdered has no such ability
+    case 0x64: // SysApplySupportMateria has no such ability
         g_MateriaInfoType = MATERIA_INFO_SUPPORT;
         break;
     case MATERIA_SUPPORT_MP_TURBO:
@@ -1689,7 +1691,8 @@ static void SysAddMateriaGilEncounter(u8 materiaId, s32 ap) {
     }
 }
 
-// The AP limits are kept in hundreds, 0xFFFF for a star the materia does not have
+// Limits are in hundreds of AP. 0xFFFF marks a missing star. The AP award reads g_MateriaMaxStars
+// immediately after unpacking the updated orb. Only the menu also needs the distance to the next star.
 static s32 SysGetMateriaActivatedStars(u8 materiaId, s32 ap) {
     s32 i;
     s32 stars;

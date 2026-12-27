@@ -1471,11 +1471,9 @@ typedef enum {
 void BattleInitScriptContext(); // the callers leave out the third argument
 s32 AkaoDispatchCommand(AkaoCmd* cmd);
 
-/* State of the battle-script VM interpreted by BattleOpcodeCycle. Operands are
-   fetched from the script buffer g_BattleScript at `pc` and evaluated on `stack`,
-   which grows downwards: a push predecrements `sp` before storing, a pop reads
-   at `sp` then postincrements it. Instructions address two operand slots by
-   index, hence the [2] arrays. */
+// BattleOpcodeCycle reads little-endian instructions at pc. The operand stack grows down from its end.
+// Each decoded operand has a row indexed by unit slot. Binary operators pop the right operand into
+// row 1 and the left into row 0. BattleOpcodeStoreVal pushes the result from row 0.
 typedef struct {
     /* 0x000 */ s32 unitSlot;
     /* 0x004 */ s32 pc;
@@ -1485,11 +1483,10 @@ typedef struct {
     /* 0x014 */ s32 opcodeGroup;
     /* 0x018 */ s32 operandKind[2];  // ScriptVmOperandKind
     /* 0x020 */ s32 operandWidth[2]; // ScriptVmValueWidth
-    /* 0x028 */ u16 operandMask[2];  // units with a value in operandValues[slot]
+    /* 0x028 */ u16 operandMask[2];  // valid unit slots in each row, ignored for addresses
     /* 0x02C */ u32 operandValues[2][NUM_BATTLE_ACTOR];
-    /* variable length: indexed by `sp`, size inferred from sp initialization */
-    /* 0x07C */ u8 stack[512];
-} BattleScriptVm; // size:0x27C
+    /* 0x07C */ u8 stack[512]; // sp starts at 512, then points at the top operand's header
+} BattleScriptVm;              // size:0x27C
 
 // Used for selecting an action with auto-battle units
 typedef struct {
@@ -2000,7 +1997,7 @@ void BattleActionSetWeaponTargets(void);
 void BattleActionExecute(void);
 void BattleQueueFailedAction(s32 textId);
 void BattleSetFormulaAndAttackStat(void);
-s32 BattleOpcodeLoadVal(s32);
+s32 BattleOpcodeLoadVal(s32 row);
 void BattleTurnOrderPass(void);
 void BattleInitCharCmdState(s32 unitSlot);
 void BattleInitTurnWorkHPMP(void);

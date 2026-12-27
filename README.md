@@ -53,6 +53,10 @@ The releases have a few more handwritten modules, all of them in `configs/retail
 
 Run `make source-index` and open `docs/local/sources.html` in a browser. It works offline and needs no disc.
 Search by symbol, filename or module. The browser also finds functions by the path of a declaring header.
+Choose a mechanic for a suggested reading order across files. For example, **Joining the party** leads from
+`JoinParty` to the growth routines shared with BATRES. **Battle rewards and Limits** lets you compare the
+two versions of `SysResultsExpUpdate`. The [worked examples](docs/layouts.md#following-a-level-up) use the
+same names as the source index.
 Select a function to see its prototypes in direct and indirect includes or list the functions of its source in
 line order. Try `BattleUnit.curHP` in SAMPLER and PREVIEWS, or
 `ACTION_EFFECT_POWER_FROM_AP` and the files that use it. The terminal version prints paths with line numbers.
@@ -129,6 +133,7 @@ make VERSION=PREVIEWS check                        # build the executable and co
 make VERSION=PREVIEWS OVERLAY=battle overlay-check # one overlay
 make VERSION=PREVIEWS verify                       # the executable and every overlay
 make verify-all                                    # both versions
+.venv/bin/python tools/scripts/test_mechanics.py    # run examples on the linked PS1 code with Clang on PATH
 make VERSION=PREVIEWS diff FUNC=SysKernTextInit    # one function of the executable, instruction by instruction
 make check-file FILE=src/PREVIEWS/main/akao.c      # every function of a file, the static ones too; D=-d shows them
 make lint                                          # rules for names, types and headers, unexplained workarounds, outdated texts

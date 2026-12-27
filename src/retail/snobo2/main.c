@@ -182,8 +182,7 @@ void SnowUpdatePause(void) {
             return;
         }
         g_SnowPaused = 1;
-        g_SnowPauseChoice = g_SnowPauseMenu =
-            g_SnowTimeTrial && g_SnowCourseChoice && g_SnowGhosts[g_SnowCourseChoice].valid;
+        g_SnowPauseChoice = g_SnowPauseMenu = g_SnowTimeTrial && g_SnowCourseChoice && SNOW_COURSE_GHOST.valid;
         g_AkaoCmd.opcode = AKAO_PAUSE_ALL;
         AkaoExec();
         return;
@@ -284,10 +283,10 @@ void SnowUpdatePause(void) {
     case SNOW_PAUSE_GHOST:
         if (g_SnowBestTimes[0].value > SNOW_THIRD_GHOST_TIME) {
             menu = SNOW_MENU_TWO_GHOSTS;
-            last = 2;
+            last = SNOW_GHOST_SLEIGH;
         } else {
             menu = SNOW_MENU_THREE_GHOSTS;
-            last = 3;
+            last = SNOW_GHOST_CACTUAR;
         }
         break;
     case SNOW_PAUSE_SURFACE:

@@ -197,11 +197,15 @@ static void DialogScrollTextDuringOk(s16 window);
 static void DialogStartNextPage(s16 window);
 static s32 DialogShrinkWindow(s16 window);
 
-s32 DialogUpdateMessage(u8 window, u8 message) {
+// A window takes several updates to open, print and close. FIELD retries MES or ASK at the same PC.
+// WORLD drives these same states from WorldDialogUpdate, passing 0 for the message after the first call.
+enum { DIALOG_PENDING, DIALOG_FINISHED };
+
+s32 DialogUpdateMessage(u8 window, u8 messageId) {
     switch (g_WindowData[window].state) {
     case WSTATE_INIT:
-        if (DialogInitWindow(window, message)) {
-            return 1;
+        if (DialogInitWindow(window, messageId)) {
+            return DIALOG_FINISHED;
         }
         break;
     case WSTATE_SHOW:
@@ -262,34 +266,27 @@ s32 DialogUpdateMessage(u8 window, u8 message) {
     case WSTATE_CLOSE:
     case WSTATE_CLOSING:
         if (DialogShrinkWindow(window)) {
-            return 1;
+            return DIALOG_FINISHED;
         }
         break;
     }
 
-    return 0;
+    return DIALOG_PENDING;
 }
 
 static void DialogPlayPointerSound(void);
 
-s32 DialogUpdateAsk(u8 window, u8 message, u8 first, u8 last, s16* selectedLine) {
+// The answer is a line number in the window, including any lines above the first choice.
+s32 DialogUpdateAsk(u8 window, u8 messageId, u8 firstLine, u8 lastLine, s16* selectedLine) {
     switch (g_WindowData[window].state) {
-    // Clears window, sets width/height to 1/4 of what was previously set
-    // with DialogSetPosAndSize, and sets state = WSTATE_SHOW.
     case WSTATE_INIT:
-        if (DialogInitWindow(window, message)) {
-            return 1;
+        if (DialogInitWindow(window, messageId)) {
+            return DIALOG_FINISHED;
         }
         break;
-
-    // Increases window to full size and sets state WSTATE_TXT.
     case WSTATE_SHOW:
         DialogGrowWindow(window);
         break;
-
-    // Renders text gradually. Can transition to other states to pause or scroll
-    // text or open new window. Sets state = WSTATE_TXT_DONE when all text is
-    // displayed.
     case WSTATE_TXT:
         DialogCopyText(window);
         break;
@@ -322,34 +319,35 @@ s32 DialogUpdateAsk(u8 window, u8 message, u8 first, u8 last, s16* selectedLine)
         }
         break;
 
-    // Displays all text and pointer for user to choose an option.
     case WSTATE_TXT_DONE:
         if (!(g_WindowData[window].flags & WINDOW_KEEP_OPEN)) {
             g_WindowData[window].pointerEnabled = 1;
 
+            // FIELD moves the pointer with the raw pad and confirms with the mapped button.
+            // Both directions are processed before clamping. Only moves within the choices play a sound.
             if (g_FieldStatePtr->pressedKeysRaw & PAD_UP) {
-                if (first < *selectedLine) {
+                if (firstLine < *selectedLine) {
                     DialogPlayPointerSound();
                 }
                 (*selectedLine)--;
             }
             if (g_FieldStatePtr->pressedKeysRaw & PAD_DOWN) {
-                if (*selectedLine < last) {
+                if (*selectedLine < lastLine) {
                     DialogPlayPointerSound();
                 }
                 (*selectedLine)++;
             }
-            if (*selectedLine < first) {
-                *selectedLine = first;
+            if (*selectedLine < firstLine) {
+                *selectedLine = firstLine;
             }
-            if (last < *selectedLine) {
-                *selectedLine = last;
+            if (lastLine < *selectedLine) {
+                *selectedLine = lastLine;
             }
 
             g_WindowData[window].pointerX = 5;
             g_WindowData[window].pointerY = *selectedLine * DIALOG_LINE_HEIGHT + 6;
 
-            // User has pressed OK to choose an option.
+            // Confirmation starts closing. The script waits for the pointer to stop blinking.
             if (g_FieldStatePtr->pressedKeys & PAD_CIRCLE) {
                 DialogPlayPointerSound();
                 g_WindowData[window].state = WSTATE_CLOSING;
@@ -376,14 +374,14 @@ s32 DialogUpdateAsk(u8 window, u8 message, u8 first, u8 last, s16* selectedLine)
     case WSTATE_CLOSING:
         if (DialogShrinkWindow(window)) {
             g_WindowData[window].pointerEnabled = 0;
-            return 1;
+            return DIALOG_FINISHED;
         }
         // Make pointer blink while window is closing.
         g_WindowData[window].pointerEnabled ^= 1;
         break;
     }
 
-    return 0;
+    return DIALOG_PENDING;
 }
 
 static void DialogPlayPointerSound(void) {
@@ -396,15 +394,16 @@ static void DialogPlayPointerSound(void) {
     AkaoExec();
 }
 
+// A missing text block ends this instruction immediately. A busy window leaves it pending for a retry.
 static s32 DialogInitWindow(s16 window, s16 stringId) {
     if (g_FieldText == NULL) {
         FieldEventDebugError("No mes data!");
-        return 1;
+        return DIALOG_FINISHED;
     }
 
     if (g_WindowToEntity[window] != NO_ENTITY) {
         PRINT_WINDOW_BUSY();
-        return 0;
+        return DIALOG_PENDING;
     }
 
     g_WindowToEntity[window] = g_CurrentEntity;
@@ -435,7 +434,7 @@ static s32 DialogInitWindow(s16 window, s16 stringId) {
     g_WindowReplaceParam[window] = 0;
     g_WindowBufferPos[window] = -1;
     g_WindowData[window].state = WSTATE_SHOW;
-    return 0;
+    return DIALOG_PENDING;
 }
 
 static void DialogGrowWindow(s16 window) {
@@ -899,7 +898,7 @@ static s32 DialogShrinkWindow(s16 window) {
     if (g_WindowToEntity[window] != g_CurrentEntity) {
         PRINT_WINDOW_BUSY();
 #ifdef WORLD_DIALOG
-        return 1;
+        return DIALOG_FINISHED;
 #else
         return; // the caller gets whatever is in the register
 #endif
@@ -922,9 +921,9 @@ static s32 DialogShrinkWindow(s16 window) {
         g_WindowData[window].state = WSTATE_INIT;
         g_WindowToEntity[window] = NO_ENTITY;
         g_WindowCount--;
-        return 1;
+        return DIALOG_FINISHED;
     }
-    return 0;
+    return DIALOG_PENDING;
 }
 
 // The banks of the savemap follow each other, 0x100 bytes each: all are reached from the first.

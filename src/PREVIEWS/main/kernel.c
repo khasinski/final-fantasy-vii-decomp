@@ -59,7 +59,7 @@ static s32 g_KernelTextBlockCount;
 static s32 g_KernelTextSize;
 static s32 g_ResultsExpFrame;
 static s32 g_ResultsExpDoneMask;
-static s32 g_ResultsAbsentMask;
+static s32 g_ResultsEmptySlotMask;
 #ifndef KERNEL_TEXT_CAPACITY
 #define KERNEL_TEXT_CAPACITY 0x6800
 #endif
@@ -423,91 +423,94 @@ void SysShowEngineError(void) {
     }
 }
 
-// Starts the exp count of the results screen; absentMask has a bit for each empty party slot
-void SysResultsExpInit(s32 absentMask) {
+// Starts the exp count of the results screen; emptySlotMask has a bit for each empty party slot
+void SysResultsExpInit(s32 emptySlotMask) {
     g_ResultsExpFrame = 0;
     g_ResultsExpDoneMask = 0;
-    g_ResultsAbsentMask = absentMask;
+    g_ResultsEmptySlotMask = emptySlotMask;
 }
 
 // Counts the exp up towards its new total and works out the levels to show.
 // Returns 0 when every member is done, which finishAll asks for at once
 s32 SysResultsExpUpdate(s32 finishAll) {
-    s32 i;
-    s32 j;
-    s32 lvl;
-    s32 row;
-    u32 prev;
-    u32 next;
-    u32 t;
-    s32 id;
+    s32 slot;
+    s32 saveSlot;
+    s32 thresholdIndex;
+    s32 thresholdRow;
+    u32 levelStart;
+    u32 levelEnd;
+    u32 progress256;
+    s32 charId;
 
     if (finishAll) {
         g_ResultsExpDoneMask |= ALL_COUNTED;
     }
-    for (i = 0; i < NUM_PARTY; i++) {
-        id = Savemap.partyID[i];
-        if (id == CHAR_EMPTY) {
-            g_ResultsExpDoneMask |= 1 << i;
+    for (slot = 0; slot < NUM_PARTY; slot++) {
+        charId = Savemap.partyID[slot];
+        if (charId == CHAR_EMPTY) {
+            g_ResultsExpDoneMask |= 1 << slot;
             continue;
         }
 
-        for (j = 0; j < NUM_CHARACTERS; j++) {
-            if (Savemap.party[j].char_id == id) {
-                lvl = 1;
-                prev = g_ResultsExp.levelExp[i][0];
-                next = g_ResultsExp.levelExp[i][lvl];
-                row = i;
-                while (lvl < EXP_LEVELS) {
-                    if (g_ResultsExp.exp[i] < next) {
+        for (saveSlot = 0; saveSlot < NUM_CHARACTERS; saveSlot++) {
+            if (Savemap.party[saveSlot].char_id == charId) {
+                thresholdIndex = 1;
+                levelStart = g_ResultsExp.levelExp[slot][0];
+                levelEnd = g_ResultsExp.levelExp[slot][thresholdIndex];
+                thresholdRow = slot;
+                while (thresholdIndex < EXP_LEVELS) {
+                    if (g_ResultsExp.exp[slot] < levelEnd) {
                         break;
                     }
-                    prev = next;
-                    lvl++;
-                    next = g_ResultsLevelExp[row][lvl];
+                    levelStart = levelEnd;
+                    thresholdIndex++;
+                    levelEnd = g_ResultsLevelExp[thresholdRow][thresholdIndex];
                 }
-                if (lvl == EXP_LEVELS) {
-                    g_ResultsExp.exp[i] = g_ResultsExp.target[i];
+                if (thresholdIndex == EXP_LEVELS) {
+                    g_ResultsExp.exp[slot] = g_ResultsExp.target[slot];
                 }
+                // Frame zero displays the old total. Carry the low byte between frames to spread one
+                // level over 256 steps. Stop at a threshold for the level-up notice.
                 if (g_ResultsExpFrame) {
-                    if (g_ResultsExp.target[i] > g_ResultsExp.exp[i]) {
-                        if (g_ResultsExp.exp[i] < next) {
-                            t = g_ResultsExp.fraction[i] + (next - prev);
-                            g_ResultsExp.exp[i] += t >> 8;
-                            g_ResultsExp.fraction[i] = t;
-                            if (g_ResultsExp.exp[i] >= next) {
-                                g_ResultsExp.exp[i] = next;
-                                g_ResultsExp.fraction[i] = 0;
+                    if (g_ResultsExp.target[slot] > g_ResultsExp.exp[slot]) {
+                        if (g_ResultsExp.exp[slot] < levelEnd) {
+                            progress256 = g_ResultsExp.fraction[slot] + (levelEnd - levelStart);
+                            g_ResultsExp.exp[slot] += progress256 >> 8;
+                            g_ResultsExp.fraction[slot] = progress256;
+                            if (g_ResultsExp.exp[slot] >= levelEnd) {
+                                g_ResultsExp.exp[slot] = levelEnd;
+                                g_ResultsExp.fraction[slot] = 0;
                             }
                         } else {
-                            g_ResultsExp.exp[i] = next;
-                            g_ResultsExp.fraction[i] = 0;
+                            g_ResultsExp.exp[slot] = levelEnd;
+                            g_ResultsExp.fraction[slot] = 0;
                         }
                     } else {
-                        g_ResultsExpDoneMask |= 1 << i;
-                        g_ResultsExp.exp[i] = g_ResultsExp.target[i];
+                        g_ResultsExpDoneMask |= 1 << slot;
+                        g_ResultsExp.exp[slot] = g_ResultsExp.target[slot];
                     }
                 }
-                if (((g_ResultsExpDoneMask >> i) & 1) || g_ResultsExp.startLevel[i] + lvl - 1 >= MAX_LEVEL) {
-                    g_BattleRewards.levels[i].level = Savemap.party[j].level;
-                    g_BattleRewards.levels[i].xp = Savemap.party[j].exp;
-                    g_BattleRewards.levels[i].xpNextLevel = Savemap.party[j].exp_to_next_level;
-                    g_BattleRewards.levels[i].levelProgressBar = Savemap.party[j].level_progress_bar;
+                if (((g_ResultsExpDoneMask >> slot) & 1) ||
+                    g_ResultsExp.startLevel[slot] + thresholdIndex - 1 >= MAX_LEVEL) {
+                    g_BattleRewards.levels[slot].level = Savemap.party[saveSlot].level;
+                    g_BattleRewards.levels[slot].xp = Savemap.party[saveSlot].exp;
+                    g_BattleRewards.levels[slot].xpNextLevel = Savemap.party[saveSlot].exp_to_next_level;
+                    g_BattleRewards.levels[slot].levelProgressBar = Savemap.party[saveSlot].level_progress_bar;
                 } else {
-                    g_BattleRewards.levels[i].level = g_ResultsExp.startLevel[i] + lvl - 1;
-                    g_BattleRewards.levels[i].xp = g_ResultsExp.exp[i];
-                    g_BattleRewards.levels[i].xpNextLevel = next - g_ResultsExp.exp[i];
-                    g_BattleRewards.levels[i].levelProgressBar = 0;
-                    if (next != prev) {
-                        g_BattleRewards.levels[i].levelProgressBar =
-                            (g_ResultsExp.exp[i] - prev) * LEVEL_BAR_WIDTH / (next - prev);
+                    g_BattleRewards.levels[slot].level = g_ResultsExp.startLevel[slot] + thresholdIndex - 1;
+                    g_BattleRewards.levels[slot].xp = g_ResultsExp.exp[slot];
+                    g_BattleRewards.levels[slot].xpNextLevel = levelEnd - g_ResultsExp.exp[slot];
+                    g_BattleRewards.levels[slot].levelProgressBar = 0;
+                    if (levelEnd != levelStart) {
+                        g_BattleRewards.levels[slot].levelProgressBar =
+                            (g_ResultsExp.exp[slot] - levelStart) * LEVEL_BAR_WIDTH / (levelEnd - levelStart);
                     }
                 }
                 break;
             }
         }
-        if ((g_ResultsAbsentMask >> i) & 1) {
-            g_BattleRewards.levels[i].level = 0;
+        if ((g_ResultsEmptySlotMask >> slot) & 1) {
+            g_BattleRewards.levels[slot].level = 0;
         }
     }
     g_ResultsExpFrame++;

@@ -11,15 +11,17 @@
 #include "world_track.h"
 #include <battle/battle.h>
 #include <savevars.h>
+#include <main/overlay.h>
 #include <main/sysmenu.h>
 
-#define SCENE_MASK 0x3FF
 #define PLACE_NAME (0x300 + BANK4_PLACE_NAME) // from the first memory bank
 #define MODELS_WITH_BATTLES (CHARACTER_MASK | 1 << MODEL_BUGGY)
-#define SAVED_RATING Savemap.memory_bank_4[0xFC]
-#define LAST_BATTLE (*(u16*)&Savemap.memory_bank_4[0xB4])
+#define SAVED_RATING Savemap.memory_bank_4[BANK4_CHOCOBO_RATING]
+#define LAST_BATTLE (*(u16*)&Savemap.memory_bank_4[BANK4_LAST_WORLD_BATTLE])
 
-s32 SysGetCloudLevel(s32 unused); // always the level of Cloud, even when somebody else leads
+// WorldUpdateEncounter tests the counter before incrementing it. From zero, the check is on movement frame 17.
+#define ENCOUNTER_CHECK_STEP 16
+#define CATS_BELL_STEP 8
 
 void CopyAreaName(s16 area) {
     u8* from;
@@ -72,7 +74,7 @@ s32 WorldHasLessBackAttacks(void) { return PREEMPTIVE_MASTERED(g_PreemptiveRate)
 
 s32 WorldGetChocoboRate(void) { return g_ChocoboRate; }
 
-s32 WorldCanMeetYuffie(void) { return Savemap.memory_bank_2[0x85] & 1; }
+s32 WorldCanMeetYuffie(void) { return Savemap.memory_bank_2[BANK2_YUFFIE_ENCOUNTER] & 1; }
 
 s32 WorldAllowsBackAttacks(void) { return 1; }
 
@@ -100,14 +102,19 @@ void WorldEncounterDelay(void) { g_WorldBattleSteps = -30; }
 
 void WorldSetEncounters(s32 on) { g_WorldEncountersOn = on; }
 
-// Returns the scene with the flags of WORLD_BATTLE_ (game.h), or -1. The sums of the chances also hold the numbers of
-// the scenes, so each chance is a little higher, by less than 1 of 64. In a full list the last one loses as much
+// Returns the scene with the flags of WORLD_BATTLE_ (game.h), or -1. Add the entire packed SCENE word to each
+// threshold. The low ten bits of each scene id bias the roll, leaving less of the range for the last entry.
 s32 WorldSelectBattle(void) {
     WorldBattles* set;
-    s32 terrain;
+    // Reuse the terrain register for the selected list. Separate locals change the branches and delay slots.
+    union {
+        s32 id;
+        s32 setIndex;
+    } terrain;
     s32 region;
     s32 rarity;
-    s32 level;
+    s32 cloudLevel;
+    s32 forestScene;
     s32 roll;
     s32 sum;
     s32 i;
@@ -121,7 +128,7 @@ s32 WorldSelectBattle(void) {
     chocobo = 0;
     yuffie = 0;
     scene = -1;
-    terrain = WorldGetPcEntityTerrainId();
+    terrain.id = WorldGetPcEntityTerrainId();
     region = WorldGetPcEntityWalkmeshRegion();
     if (WorldGetEncounterRate()) {
         if (region < 0) {
@@ -129,25 +136,25 @@ s32 WorldSelectBattle(void) {
         } else if (region >= NUM_REGIONS) {
             region = NUM_REGIONS - 1;
         }
-        if (terrain == 16) {
-            terrain = TERRAIN_GRASS;
+        if (terrain.id == 16) {
+            terrain.id = TERRAIN_GRASS;
         }
-        if (terrain == TERRAIN_QUICKSAND) {
-            terrain = TERRAIN_DESERT;
+        if (terrain.id == TERRAIN_QUICKSAND) {
+            terrain.id = TERRAIN_DESERT;
         }
-        // From here on, the list of the terrain
-        if (g_WorldBattleTerrains[region][0] == terrain) {
-            terrain = 0;
-        } else if (g_WorldBattleTerrains[region][1] == terrain) {
-            terrain = 1;
-        } else if (g_WorldBattleTerrains[region][2] == terrain) {
-            terrain = 2;
-        } else if (g_WorldBattleTerrains[region][3] == terrain) {
-            terrain = 3;
+        // The first match wins. Unlisted terrain falls back to the region's grass encounters.
+        if (g_WorldBattleTerrains[region][0] == terrain.id) {
+            terrain.setIndex = 0;
+        } else if (g_WorldBattleTerrains[region][1] == terrain.id) {
+            terrain.setIndex = 1;
+        } else if (g_WorldBattleTerrains[region][2] == terrain.id) {
+            terrain.setIndex = 2;
+        } else if (g_WorldBattleTerrains[region][3] == terrain.id) {
+            terrain.setIndex = 3;
         } else {
-            terrain = 0;
+            terrain.setIndex = 0;
         }
-        set = &g_WorldBattles[region][terrain];
+        set = &g_WorldBattles[region][terrain.setIndex];
         rarity = set->rarity >> 8;
         if (rarity) {
             g_WorldBattleDanger += (WorldGetEncounterRate() << 10) / rarity;
@@ -155,24 +162,25 @@ s32 WorldSelectBattle(void) {
             g_WorldBattleDanger += 0x7FFF;
         }
         if (WorldRandom() < g_WorldBattleDanger >> 8 && (set->rarity & 1)) {
+            // The Yuffie roll consumes a random byte even outside forests and jungles.
             if (WorldRandom() < g_WorldYuffieChances[region] &&
                 (WorldGetPcEntityTerrainId() == TERRAIN_FOREST || WorldGetPcEntityTerrainId() == TERRAIN_JUNGLE) &&
                 WorldCanMeetYuffie()) {
-                level = SysGetCloudLevel(0);
+                cloudLevel = SysGetCloudLevel(0);
                 for (i = 0; i < LEN(g_WorldYuffieBattles); i++) {
-                    if (level <= g_WorldYuffieBattles[i].level) {
+                    if (cloudLevel <= g_WorldYuffieBattles[i].maxCloudLevel) {
                         break;
                     }
                 }
                 if (i >= LEN(g_WorldYuffieBattles)) {
                     i = LEN(g_WorldYuffieBattles) - 1;
                 }
-                roll = g_WorldYuffieBattles[i].scene;
-                roll &= SCENE_MASK;
+                forestScene = g_WorldYuffieBattles[i].forestScene;
+                forestScene &= SCENE_MASK;
                 if (WorldGetPcEntityTerrainId() == TERRAIN_JUNGLE) {
-                    scene = roll + 1;
+                    scene = forestScene + 1;
                 } else {
-                    scene = roll;
+                    scene = forestScene;
                 }
                 yuffie = 1;
             } else {
@@ -200,6 +208,7 @@ s32 WorldSelectBattle(void) {
                     }
                     chocobo = scene != -1;
                 }
+                // A chocobo battle still gets a preemptive roll. Only a missing scene can draw a special formation.
                 preemptive = WorldRandom() < WorldGetPreemptiveRate();
                 if (!preemptive) {
                     if (WorldAllowsBackAttacks() && scene < 0) {
@@ -224,6 +233,7 @@ s32 WorldSelectBattle(void) {
                     }
                 }
                 if (scene < 0) {
+                    // Only normal encounters reroll a repeat, and only once.
                     retry = 0;
                     do {
                         roll = WorldRandom() << 8;
@@ -259,7 +269,7 @@ void WorldUpdateEncounter(void) {
     VECTOR previous;
     s32 map;
     s32 kind;
-    s32 isEarly;
+    s32 beforeCheckStep;
     s32 battle;
 
     map = WorldGetMapId();
@@ -269,12 +279,12 @@ void WorldUpdateEncounter(void) {
         WorldGetPos2FromPcEntity(&previous);
         if (WorldIsPcEntityModelInMask(MODELS_WITH_BATTLES) && g_WorldEncountersOn) {
             if ((kind == 0) && (position.vx != previous.vx || position.vz != previous.vz)) {
-                if ((g_WorldBattleSteps == 8) || (g_WorldBattleSteps == 16)) {
+                if ((g_WorldBattleSteps == CATS_BELL_STEP) || (g_WorldBattleSteps == ENCOUNTER_CHECK_STEP)) {
                     SysUpdateCatsBell();
                 }
-                isEarly = g_WorldBattleSteps < 16;
+                beforeCheckStep = g_WorldBattleSteps < ENCOUNTER_CHECK_STEP;
                 g_WorldBattleSteps += 1;
-                if (isEarly == 0) {
+                if (beforeCheckStep == 0) {
                     g_WorldBattleSteps = 0;
                     battle = WorldSelectBattle();
                     if (battle != -1) {

@@ -33,6 +33,7 @@ article button{margin-top:12px}p{margin:8px 0}footer{margin-top:22px;border-top:
 <h1>Source index</h1>
 <form role="search">
 <input autofocus type="search" id="query" placeholder="Name, source path or module" aria-label="Search">
+<select id="guide" aria-label="Mechanic in reading order"><option value="">All mechanics</option></select>
 <select id="version" aria-label="Build profile"><option value="">All profiles</option></select>
 <select id="kind" aria-label="Definition kind"><option value="">All kinds</option></select>
 </form>
@@ -46,6 +47,9 @@ const data = @@INDEX@@;
 const byId = id => document.getElementById(id);
 const {symbols,files,references} = data;
 const query = byId('query'), version = byId('version'), kind = byId('kind');
+const guide = byId('guide');
+for (const name of Object.keys(data.guides)) guide.add(new Option(name,name));
+const hasOutline = path => path.endsWith('.c') || path.endsWith('.inc');
 const results = byId('results'), detail = byId('detail');
 const add = (parent,tag,text,cls='') => {
     const node = document.createElement(tag);
@@ -79,9 +83,11 @@ const describe = (item,button) => {
             add(detail,'code',sig);
         }
     }
-    if (type === 'function' && path.endsWith('.c')) {
+    if (type === 'function' && hasOutline(path)) {
         const outline = add(detail,'button','Show functions in source order');
         outline.onclick = () => {
+            guide.value = '';
+            kind.disabled = false;
             kind.value = 'function';
             query.value = path;
             search(item);
@@ -140,11 +146,14 @@ const keys = symbols.map(([name,type,path])=>{
 });
 function search(selected) {
     const q=query.value.toLowerCase().trim(), words=q.split(/\s+/);
-    const outline = kind.value === 'function' && query.value.endsWith('.c') && files[query.value]?.builds;
-    const matches=symbols.filter(([,k,p],i)=>
+    const steps = data.guides[guide.value];
+    const outline = !steps && kind.value === 'function' && hasOutline(query.value) && files[query.value]?.builds;
+    const matches=symbols.filter(([name,k,p],i)=>
+        (!steps || (k === 'function' && steps.includes(name))) &&
         (!kind.value||kind.value===k) && modulesFor.has(p) &&
         (outline ? p === query.value : words.every(w=>keys[i].includes(w)||modulesFor.get(p).includes(w))));
-    if(outline) matches.sort((a,b)=>a[3]-b[3]);
+    if(steps) matches.sort((a,b)=>steps.indexOf(a[0])-steps.indexOf(b[0]));
+    else if(outline) matches.sort((a,b)=>a[3]-b[3]);
     else if(q) matches.sort((a,b)=>Number(b[0].toLowerCase()===q)-Number(a[0].toLowerCase()===q));
     results.replaceChildren();
     detail.replaceChildren();
@@ -167,14 +176,28 @@ function search(selected) {
     more();
     results.scrollTop=0;
     if(active) results.querySelector('[aria-current=true]').scrollIntoView({block:'nearest'});
-    byId('count').textContent=matches.length === 1 ? '1 match' : matches.length+' matches';
-    if(!matches.length) add(detail,'p','Try a shorter name or clear the profile filter.');
+    const count = matches.length === 1 ? '1 match' : matches.length+' matches';
+    byId('count').textContent = steps ? count+' · Suggested reading order across modules' : count;
+    if(!matches.length) add(detail,'p','Try a shorter name or clear the filters.');
 }
-query.value=location.hash.slice(1) || 'BattleSetPowerFromWeaponMateriaAp';
+function chooseGuide() {
+    query.value = '';
+    kind.value = guide.value ? 'function' : '';
+    kind.disabled = Boolean(guide.value);
+    search();
+}
+guide.addEventListener('input',chooseGuide);
 document.querySelector('form').onsubmit=e=>e.preventDefault();
 version.addEventListener('input',selectBuild);
 for(const node of [query,version,kind]) node.addEventListener('input',()=>search());
 selectBuild();
-search();
+const hash = new URLSearchParams(location.hash.slice(1));
+if (Object.hasOwn(data.guides,hash.get('guide'))) {
+    guide.value = hash.get('guide');
+    chooseGuide();
+} else {
+    query.value=location.hash.slice(1) || 'BattleSetPowerFromWeaponMateriaAp';
+    search();
+}
 </script>
 </html>

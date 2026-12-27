@@ -23,6 +23,46 @@ Use the separate limits for units and animated actors in that header when readin
 For save data, compare the [SAMPLER](../include/SAMPLER/game.h) and
 [PREVIEWS](../include/PREVIEWS/game.h) definitions of `SavePartyMember` and `SaveWork`.
 
+## Following a level-up
+
+[JoinParty](../src/PREVIEWS/overlays/namemenu/join_party.c) looks up each visible PHS character by ID
+and leaves the joining character out of the average. Two visible members at levels 3 and 5 give an
+average of 4. A starting bias of 2 raises the target to 5. An odd bias takes the level from the field
+script and starts the calculation from level 1 with zero EXP.
+
+Both NAMEMENU and [BATRES](../src/PREVIEWS/overlays/batres/batres.c) compile their own copy of
+[level_up.inc](../src/PREVIEWS/overlays/level_up.inc). With a test curve multiplier of 10 the cost of
+reaching level 5 is 1 + 4 + 9 + 16 = 30 EXP. On the average-level path an existing point of EXP survives,
+so the member ends up with 31. Four level-ups consume 32 random bytes, one per primary stat followed by
+one each for HP and MP at every level.
+
+The save and the display can disagree for several frames.
+
+- In [SAMPLER](../src/SAMPLER/main/results.c) the displayed total stops at a fixed value for each slot.
+  At 7998 EXP a gain of 10 displays 8000 on the fifth update. The [battle code](../src/SAMPLER/overlays/battle/battle.c)
+  has already added all 10 to the save.
+- In [PREVIEWS and retail](../src/PREVIEWS/main/kernel.c) the display starts at the old total and follows
+  the thresholds from BATRES. The empty-slot mask applies to these three rows. The reserve mask uses
+  character IDs. Reserve members receive half the EXP, rounded down.
+- In PREVIEWS and the first Japanese release, a KO'd reserve member can regain HP on level-up. In
+  [later releases](../src/retail/batres/batres.c) the base stats still grow, but current HP and MP stay
+  unchanged while the member is KO'd.
+
+The three Limit use counters in `SavePartyMember` occupy bytes 0x26 through 0x2B. Level 4 has no
+counter. At 0x2C the next field is current HP.
+
+## Running the examples
+
+Run `make verify-all` for the demos and, for example, `make VERSION=USA link` for a retail build.
+Then run `.venv/bin/python tools/scripts/test_mechanics.py -v` from the root with Clang on PATH.
+The [tests](../tools/scripts/test_mechanics.py) skip profiles with no linked executable. Rebuild after
+editing C. The interpreter reads the existing binaries and resolves function addresses from their ELF files.
+
+The fixtures supply small save, kernel and script records in PS1 RAM. They also cover linked materia,
+the AI's lowest-HP selection, the ASK cursor, Yuffie encounters, the Knights damage queue and snowboard
+ghost playback. The FIELD and WORLD tests return immediately from the audio calls in the test copy of RAM.
+These cases check the selected routines in isolation. Disc comparison remains a separate step.
+
 ## Reading addresses shared by several names
 
 After a retail build, run `python3 tools/scripts/check_data_names.py`. Check the **module and

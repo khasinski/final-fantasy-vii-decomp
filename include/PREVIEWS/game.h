@@ -508,7 +508,8 @@ typedef struct {
     u16 newLimitBreaks;
 } CharacterLevelData;
 
-// Exp count of the battle results screen, a row or an entry per party slot
+// BATRES writes the new EXP to the save immediately. MAIN animates this copy from the old total to the new one.
+// Indexed by active party slot. Column 0 is the threshold of the starting level, followed by up to 11 more.
 typedef struct {
     u32 exp[4];          // shown now
     u32 target[4];       // shown at the end
@@ -584,9 +585,7 @@ typedef struct {
     /* 0x21 */ u8 level_progress_bar; // way to the next level, 0 to LEVEL_BAR_WIDTH
     /* 0x22 */ u16 limit_learn;
     /* 0x24 */ u16 kill_count;
-    /* 0x26 */ u16 limit_lv1_count;
-    /* 0x28 */ u16 limit_lv2_count;
-    /* 0x2A */ u16 limit_lv3_count;
+    /* 0x26 */ u16 limitUseCount[3]; // uses at Limit levels 1 through 3, compared with KernelCharRecord.limitUses
     /* 0x2C */ u16 curHP;
     /* 0x2E */ u16 hp_base;
     /* 0x30 */ u16 curMP;
@@ -1772,7 +1771,7 @@ u8* SysGetKernBattleTextPtr(s32 textId);
 const char* SysKernGetString(s32 type, s32 index, s32 blockOffset);
 void SysSetEngineErrorCode(); // battle passes values the function ignores
 u32 SysAddSubWithMaxMinBound(u32 value, u32 addend, u32 max, u32 isAdd);
-void SysGiveApToEquippedMateria(s16 partyId, u16 ap);
+void SysGiveApToEquippedMateria(s16 partySlot, u16 earnedAp);
 void SysLoadYamadaFile(s32 fileNo, void* dst, void (*cb)(void));
 void SystemCdWaitCallback(void (*cb)(void));
 void SysGzipBinDecompress(GzHeader* src, u8* dst);

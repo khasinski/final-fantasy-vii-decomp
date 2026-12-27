@@ -94,8 +94,8 @@ void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     g_SnowGhosts[1].frame = -1;
     g_SnowGhosts[2].frame = -1;
     g_SnowGhosts[3].frame = -1;
-    g_SnowGhosts[0].frame = 0;
-    g_SnowGhosts[0].frameCount = 0;
+    SNOW_RECORDING.frame = 0;
+    SNOW_RECORDING.frameCount = 0;
     g_SnowTrackYaw = 0;
     g_SnowSegYaw = 0;
     g_SnowRunEnded = 0;

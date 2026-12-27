@@ -478,6 +478,8 @@ static void BattleResultsMain(void) {
     }
 
     for (i = 0; i < NUM_PARTY; i++) {
+        // The results screen starts at the old total. MAIN animates the gain up to the
+        // fixed threshold for this slot, while the save gets the full amount immediately.
         CharacterLevelData* level = &g_BattleRewards.levels[i];
         s32 exp = Savemap.party[i].exp;
 

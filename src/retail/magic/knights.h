@@ -74,6 +74,13 @@ typedef struct {
 
 #define KNIGHTS 13
 
+// The sequence waits through these phases while Arthur and the shattering dome run their own clocks.
+#define ARTHUR_RISE_FRAMES 48
+#define ARTHUR_HOLD_FRAMES 18
+#define ARTHUR_STRIKE_FRAMES 54
+#define SHARD_SHAKE_FRAMES 30
+#define SHARD_FLIGHT_FRAMES 45
+
 // Where a knight stands: the scene is seen from eye to target.
 typedef struct {
     SVECTOR target;

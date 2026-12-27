@@ -61,6 +61,30 @@ void Call(void) { Shared(1, 2); }
         self.assertTrue({"chocobo", "field", "highway"} <= set(renderer["builds"]["USA"]))
         self.assertIn("include/macro.inc", renderer["includes"])
 
+    def test_mechanics(self):
+        names = {name for name, kind, *_ in self.data["symbols"] if kind == "function"}
+        for guide, steps in self.data["guides"].items():
+            with self.subTest(guide=guide):
+                self.assertFalse(set(steps) - names)
+                self.assertEqual(len(steps), len(set(steps)))
+        shared = "src/PREVIEWS/overlays/level_up.inc"
+        self.assertIn(shared, self.data["references"]["SysGetRandomByteFromTable"])
+        self.assertEqual(self.data["files"][shared]["builds"]["USA"], ["batres", "namemenu"])
+
+    def test_empty_body_and_old_style_parameters(self):
+        text = """void Empty(void) {}
+s32 Level(s32 unused) { return 1; }
+static void Pair();
+static void Pair(stars, id, armor)
+s32 stars;
+u8 id, armor;
+{
+}
+"""
+        self.assertEqual(list(symbols(text, ".c")), [
+            ("function", "Empty", 1), ("function", "Level", 2), ("function", "Pair", 4),
+        ])
+
     def test_shared_effect(self):
         modules = self.data["files"]["src/retail/magic/kujata_ground_wave.c"]["builds"]["USA"]
         self.assertIn("magic_antlion", modules)

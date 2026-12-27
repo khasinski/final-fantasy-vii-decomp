@@ -7,11 +7,9 @@
 #include "../snobo/yaw.h"
 
 #ifdef RETAIL_JP
-#define SNOW_GHOST_BYTES 0x20000
-#define SNOW_GHOST_SHOWN() (g_SnowGhostStyle < 2)
+#define SNOW_GHOST_SHOWN() (g_SnowGhostStyle < SNOW_GHOST_OFF)
 #else
-#define SNOW_GHOST_BYTES 0x1A000
-#define SNOW_GHOST_SHOWN() (g_SnowGhostStyle)
+#define SNOW_GHOST_SHOWN() (g_SnowGhostStyle != SNOW_GHOST_OFF)
 #endif
 
 #define SNOW_GHOST_WORK ((SnowWork*)SNOW_SCRATCH)
@@ -33,25 +31,25 @@ static inline void SnowCopyWords(s32* dst, s32* src, s32 count) {
     }
 }
 
-// Keeps the run that has just ended as the best one.
+// SnowMainFadeToRestart has already decided whether the trial replaces the course ghost.
 void SnowSaveGhost(void) {
-    SnowGhost* ghost = &g_SnowGhosts[g_SnowCourseChoice];
+    SnowGhost* ghost = &SNOW_COURSE_GHOST;
 
     ghost->valid = 1;
-    ghost->frameCount = g_SnowGhosts[0].frame;
+    ghost->frameCount = SNOW_RECORDING.frame;
 #ifndef RETAIL_JP
     ghost->time = g_SnowRunTime;
 #endif
-    SnowCopyWords((s32*)ghost->frames, (s32*)g_SnowGhosts[0].frames, SNOW_GHOST_BYTES / 4);
+    SnowCopyWords((s32*)ghost->frames, (s32*)SNOW_RECORDING.frames, SNOW_GHOST_BYTES / 4);
 }
 
 void SnowRecordGhostFrame(void) {
     SnowGhostFrame* frame;
-    s32 value;
+    s32 value; // Reuse the frame index for the packed components to keep the original register allocation.
 
-    if (g_SnowCourseChoice && g_SnowRunActive && (value = g_SnowGhosts[0].frame) < SNOW_GHOST_FRAMES) {
-        frame = &g_SnowGhosts[0].frames[value];
-        g_SnowGhosts[0].frame = value + 1;
+    if (g_SnowCourseChoice && g_SnowRunActive && (value = SNOW_RECORDING.frame) < SNOW_GHOST_FRAMES) {
+        frame = &SNOW_RECORDING.frames[value];
+        SNOW_RECORDING.frame = value + 1;
         value = g_SnowRider.position.vx;
         frame->x[0] = value >> 24;
         frame->x[1] = value >> 16;
@@ -92,19 +90,20 @@ static inline void SnowQueueGhost(MATRIX* mat, s32 kind) {
     second->flags = 0;
 }
 
-// Draws the rider of the best run at the place of this moment.
+// Advance even when hidden so that changing style during a pause keeps playback in sync.
+// The ghost stays on its last pose once the recording runs out.
 void SnowUpdateGhost(void) {
     SnowWork* work;
     SVECTOR unused; // the original reserves this space, though the angles are in the work area
     SnowGhost* ghost;
     SnowGhostFrame* data;
     s32 style;
-    s32 value; // the frame, then a coordinate
+    s32 value; // Reuse the frame index for the packed components to keep the original register allocation.
 
     if (!g_SnowCourseChoice) {
         return;
     }
-    ghost = &g_SnowGhosts[g_SnowCourseChoice];
+    ghost = &SNOW_COURSE_GHOST;
     if (!ghost->valid) {
         return;
     }
@@ -134,8 +133,8 @@ void SnowUpdateGhost(void) {
     SnowQueueGhost(&work->matrix, g_SnowGhostStyle);
 #else
     style = g_SnowGhostStyle;
-    if (style < 3) {
-        SnowQueueGhost(&work->matrix, style - 1);
+    if (style < SNOW_GHOST_CACTUAR) {
+        SnowQueueGhost(&work->matrix, style - SNOW_GHOST_BOARD);
     } else {
         SnowTmdQueueItem* first = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
         SnowTmdQueueItem* second;

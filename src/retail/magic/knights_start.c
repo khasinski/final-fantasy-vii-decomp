@@ -7,7 +7,10 @@ extern s32 g_MagicKnightParams[];
 extern KnightView g_MagicKnightViews[KNIGHTS];
 extern s32 g_MagicKnightCount;
 
-// Sets the next knight up. The file starts with the offsets of its parts, in words.
+// Word offsets in the file header. The model keeps pointers into this buffer for the whole attack.
+enum { KNIGHT_SKELETON_OFFSET = 1, KNIGHT_ANIMATION_OFFSET = 2 };
+
+// The two model slots alternate, but the view, sword bone and parameter tables advance through all 13 knights.
 void MagicStartKnight(s32* file, KnightModel* knight, void (*update)()) {
     SVECTOR target;
     SVECTOR eye;
@@ -15,8 +18,8 @@ void MagicStartKnight(s32* file, KnightModel* knight, void (*update)()) {
     KnightEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(update)];
 
     BattleWaitCdrom();
-    MagicInitKnightSkeleton((KnightSkeletonInit*)(file + file[1]), knight);
-    knight->animData = file + file[2];
+    MagicInitKnightSkeleton((KnightSkeletonInit*)(file + file[KNIGHT_SKELETON_OFFSET]), knight);
+    knight->animData = file + file[KNIGHT_ANIMATION_OFFSET];
     knight->animCursor = 0;
     knight->rot.vx = knight->rot.vy = knight->rot.vz = 0;
     knight->aim = KNIGHT_AIM_ROTATION;

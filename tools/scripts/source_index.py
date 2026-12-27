@@ -14,7 +14,7 @@ from functools import cache
 from pathlib import Path
 
 from check_layouts import HEADERS, TYPES, declarations
-from lint import FUNCTION, TYPE
+from lint import TYPE
 from overlay_io import overlay_sources
 from retail import BOOT, ROOT, address_map
 
@@ -23,8 +23,54 @@ INCLUDE = re.compile(r'^\s*(?:#\s*|\.)include\s*["<]([\w./-]+)[">]', re.M)
 MACRO = re.compile(r"^#define\s+([A-Z][A-Z_0-9]+)\b", re.M)
 LABEL = re.compile(r"^(?:glabel|\.globl|\.global)\s+(\w+)", re.M)
 PROTOTYPE = re.compile(r"^(?!typedef\b|static\b)[A-Za-z_][\w* ]*?[ *](\w+)\([^;{}]*?\)\s*;", re.M)
+# Stop at the first body, even when it contains no semicolon. In old-style
+# definitions the declarations of the parameters follow the closing parenthesis.
+FUNCTION = re.compile(
+    r"^(?!typedef\b|else\b)[A-Za-z_][\w* ]*?[ *](\w+)\([^;{}]*\)"
+    r"(?:[ \t]*\n[A-Za-z_][\w*, \t]*;)*\s*\{", re.M
+)
 IDENTIFIER = re.compile(r"\b[A-Za-z_]\w*\b")
 NON_CODE = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|//[^\n]*|/\*.*?\*/', re.S)
+
+
+# A reading order across modules. Each entry is a function, not an inferred call edge.
+GUIDES = {
+    "Joining the party": [
+        "JoinParty", "LoadLevelUpRow", "InitLevelUpRow", "SelectGrowthTierAndCalcExp", "GiveExp",
+        "RollGrowthRank", "GrowStat", "GrowMaxHp", "GrowMaxMp", "StoreLevelUpRow",
+    ],
+    "Battle rewards and Limits": [
+        "BattleResultsMain", "LearnLimitBreaks", "GivePartyMemberExp", "GiveReserveExp",
+        "SysResultsExpInit", "SysResultsExpUpdate", "CommitBattleResults", "SysAddBattleEarnedItems",
+    ],
+    "Linked materia": [
+        "SysInitPlayerStatFromMateria", "SysApplyLinkedSlots", "SysResolveSupportPair",
+        "SysApplySupportMateria", "SysAddPairWithElemental", "SysAddPairWithAddedEffect",
+    ],
+    "AP and mastery": [
+        "LearnEnemySkills", "SysGiveApToEquippedMateria", "SysUnpackMateria",
+        "SysGetMateriaActivatedStars", "SysAddMateriaReplacingLowest", "SysPushObtainedMateria",
+    ],
+    "Yuffie encounters": [
+        "WorldUpdateEncounter", "WorldSelectBattle", "WorldRandom", "WorldCanMeetYuffie",
+        "SysGetCloudLevel", "WorldStartBattle", "WorldSetBattleToLoad", "WorldSetFieldToLoad",
+    ],
+    "Dialogue and choices": [
+        "FieldEventOpcodeCycle", "OpcodeFuncMes", "DialogUpdateMessage", "OpcodeFuncAsk",
+        "FieldEventReadMemoryU8", "DialogUpdateAsk", "FieldEventWriteMemoryU8", "DialogShrinkWindow",
+    ],
+    "AI target selection": [
+        "BattleOpcodeCycle", "BattleScriptResolveAddr", "BattleOpcodeReadVal", "BattleOpcodeStoreVal",
+        "BattleOpcodeLoadVal", "BattleScriptCollapseSet", "BattleOpcodeWriteVal", "BattleQueueOpcodeAction",
+    ],
+    "Knights of the Round": [
+        "MagicUpdateKnights", "MagicLoadKnightFile", "MagicStartKnight", "MagicUpdateKnight3",
+        "MagicCastKnight3", "MagicUpdateKnight4", "MagicQueueKnightDamage", "MagicUpdateArthur", "MagicDrawShatter",
+    ],
+    "Snowboard ghost": [
+        "SnowRecordGhostFrame", "SnowRecordTrial", "SnowMainFadeToRestart", "SnowSaveGhost", "SnowUpdateGhost",
+    ],
+}
 
 
 def blank(match):
@@ -142,7 +188,7 @@ def catalogue():
                 start -= 1
             excerpt = "\n".join(lines[start:line]).strip()
             rows.append([name, kind, str(path), line, excerpt])
-        if path.suffix in (".c", ".h"):
+        if path.suffix in (".c", ".h") or (path.suffix == ".inc" and not LABEL.search(text)):
             for word in set(IDENTIFIER.findall(NON_CODE.sub(blank, text))):
                 uses[word].add(str(path))
 
@@ -180,7 +226,7 @@ def catalogue():
     names = {row[0] for row in rows}
     refs = {name: sorted(uses[name]) for name in sorted(names) if uses[name]}
     count = sum(row[1] != "file" for row in rows)
-    return {"symbols": sorted(rows), "files": files, "references": refs, "definitions": count}
+    return {"symbols": sorted(rows), "files": files, "references": refs, "definitions": count, "guides": GUIDES}
 
 
 def main():

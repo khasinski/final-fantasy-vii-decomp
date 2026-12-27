@@ -192,10 +192,10 @@ void MagicDrawShatter(void) {
     g_MagicShatterWork->matrix.t[1] = -2000;
     CompMatrix(&g_MagicView, &g_MagicShatterWork->matrix, &g_MagicShatterWork->matrix);
     frame = effect->frame;
-    if (frame < 30) {
+    if (frame < SHARD_SHAKE_FRAMES) {
         MagicShakeShards(&g_MagicShatterWork->matrix, frame);
         PRIM_WORD(g_MagicShardTiles[g_MagicShardPage].r0) = (PRIM_TILE | PRIM_TRANS) << 24 | 0x808080;
-    } else if ((frame -= 30) < 45) {
+    } else if ((frame -= SHARD_SHAKE_FRAMES) < SHARD_FLIGHT_FRAMES) {
         if (frame == 0) {
             for (i = 0; i < SHARD_COUNT; i++) {
                 g_MagicShards[i].spin.vx = rand() % 512 - 256;
@@ -203,11 +203,11 @@ void MagicDrawShatter(void) {
                 g_MagicShards[i].spin.vz = rand() % 512 - 256;
             }
         }
-        t = (frame << 12) / 45;
+        t = (frame << 12) / SHARD_FLIGHT_FRAMES;
         MagicFlyShards(&g_MagicShatterWork->matrix, frame, 0x1000);
         g_MagicShardTiles[g_MagicShardPage].r0 = g_MagicShardTiles[g_MagicShardPage].g0 =
             g_MagicShardTiles[g_MagicShardPage].b0 = ((FP12_ONE - t) * 0x80) >> 12;
-        if (frame == 44) {
+        if (frame == SHARD_FLIGHT_FRAMES - 1) {
             effect->startFrame = EFFECT_DONE;
         }
     }

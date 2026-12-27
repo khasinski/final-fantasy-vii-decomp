@@ -5,7 +5,9 @@
 #define SINK_FRAMES 39
 #define FALL_FRAMES 30
 #define FLOAT_FRAMES 955
-#define HIDE_FRAMES 75
+// Hide the normal model one frame before the dome appears. On the final frame of the
+// shatter effect this callback restores the model and its original shadow flags.
+#define HIDE_FRAMES (SHARD_SHAKE_FRAMES + SHARD_FLIGHT_FRAMES)
 
 #define FALL_DEPTH 25000 // the target falls no deeper
 

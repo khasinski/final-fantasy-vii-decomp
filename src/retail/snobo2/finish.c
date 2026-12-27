@@ -22,9 +22,11 @@
 #define SNOW_SFX_NEW_RECORD 0x1B9
 
 #ifdef RETAIL_JP
-#define SNOW_KEEPS_GHOST() (!g_SnowFinish.newRank || !g_SnowGhosts[g_SnowCourseChoice].valid)
+// Rank zero beats the best time, including the time loaded from the save. An empty slot accepts any rank.
+#define SNOW_REPLACE_GHOST() (!g_SnowFinish.newRank || !SNOW_COURSE_GHOST.valid)
 #else
-#define SNOW_KEEPS_GHOST() (g_SnowRunTime.value < g_SnowGhosts[g_SnowCourseChoice].time.value)
+// Later releases race the fastest recording in this session independently of the records table.
+#define SNOW_REPLACE_GHOST() (g_SnowRunTime.value < SNOW_COURSE_GHOST.time.value)
 #define SnowDrawFinishMenu(choice) SnowDrawMenu(SNOW_MENU_FINISH, choice)
 #endif
 
@@ -153,8 +155,9 @@ void SnowMainFadeToRestart(void) {
         g_SnowRunActive = 0;
         SnowRunFrameActive();
     } else {
-        if (g_SnowRunEnded != 0 && g_SnowTimeTrial != 0 && g_SnowGhosts[0].frame < SNOW_GHOST_FRAMES &&
-            SNOW_KEEPS_GHOST()) {
+        // A full buffer disqualifies the run, even if the last recorded frame was enough to reach the goal.
+        if (g_SnowRunEnded != 0 && g_SnowTimeTrial != 0 && SNOW_RECORDING.frame < SNOW_GHOST_FRAMES &&
+            SNOW_REPLACE_GHOST()) {
             SnowSaveGhost();
         }
         SnowFillScreen(0xFFFFFF, g_SnowOt);
