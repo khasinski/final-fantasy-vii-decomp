@@ -3,6 +3,9 @@
 
 #include "../menu_layout.h"
 
+// Label and message sizes are byte strides in the on-disc string tables. The fit switches instead
+// measure rendered text in pixels. Title and Save use separate slot windows, so French adjusts
+// only the latter. Spanish Rev 1 inherits RETAIL_PAL_ES from menu_layout.h.
 #ifdef MENU_LOCALIZED
 #if defined(RETAIL_PAL_DE)
 #define SAVE_LABEL_SIZE 40
