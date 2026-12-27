@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FFVII · Source index</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f1f3ea;--mint:#83e5c4;--dim:#a8b7c1;--line:#314149;--gold:#ffca85}
+body{margin:0 auto;max-width:1280px;padding:32px;background:#0d151a;color:var(--ink);font:15px/1.5 system-ui}
+small,.mono,code{font:13px/1.5 ui-monospace,Menlo,monospace}
+h1{font:42px Georgia;margin:6px 0 16px}
+h2{font-size:21px;margin:6px 0}
+h3{font-size:15px;margin:22px 0 6px}
+small,.dim{color:var(--dim)}
+b,a{color:var(--mint)}
+a:hover{color:var(--gold)}
+input,select,button{padding:10px 12px;font:inherit;color:inherit;background:#18272e;border:1px solid var(--line);border-radius:5px}
+button{cursor:pointer;text-align:left}
+button:hover,button[aria-current=true]{border-color:var(--mint);background:#173932}
+form,header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+input{flex:1;min-width:220px}
+header{justify-content:space-between}
+main{display:grid;grid-template-columns:45% minmax(0,1fr);gap:24px;margin-top:12px}
+#results,article{overflow:auto;max-height:68vh;overflow-wrap:anywhere}
+#results button{display:block;width:100%;margin-bottom:5px}
+#results small,article a{display:block}
+article{border:1px solid var(--line);border-radius:8px;padding:20px}
+code{display:block;padding:12px;color:var(--gold);background:#081014;white-space:pre-wrap}
+p{margin:8px 0}footer{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:760px){body{padding:16px}main{display:block}#results{max-height:29vh}article{margin-top:12px;max-height:none;padding:14px}h1{font-size:32px}h2{font-size:16px}}
+</style>
+<header><small>FINAL FANTASY VII / PLAYSTATION</small><small id="totals"></small></header>
+<h1>Source index</h1>
+<form role="search">
+<input autofocus type="search" id="query" placeholder="Name, source path or module" aria-label="Search">
+<select id="version" aria-label="Build profile"><option value="">All profiles</option></select>
+<select id="kind" aria-label="Definition kind"><option value="">All definitions</option></select>
+</form>
+<p class="dim" id="count" aria-live="polite"></p>
+<main><div id="results"></div><article id="detail"></article></main>
+<footer class="dim">Profiles describe source files in a build. A definition inside a conditional may be absent from the binary.
+Headers and textual matches include inactive branches. Identical names can refer to different local symbols.
+The index skips Sony SDK sources. Regenerate with <span class="mono">make source-index</span>.</footer>
+<script>
+const data = @@INDEX@@;
+const byId = id => document.getElementById(id);
+const {symbols,files,references} = data;
+const query = byId('query'), version = byId('version'), kind = byId('kind');
+const results = byId('results'), detail = byId('detail');
+const add = (parent,tag,text,cls='') => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    node.className = cls;
+    parent.append(node);
+    return node;
+};
+const source = (parent,path,label=path) => {
+    const link = add(parent,'a',label,'mono');
+    link.href = '../../' + path;
+    link.target = '_blank';
+    link.rel = 'noopener';
+};
+const describe = (item,button) => {
+    const [name,type,path,line,excerpt] = item;
+    const prev = results.querySelector('[aria-current=true]');
+    if (prev) prev.removeAttribute('aria-current');
+    button.setAttribute('aria-current','true');
+    detail.replaceChildren();
+    add(detail,'small',type.toUpperCase());
+    add(detail,'h2',name);
+    source(detail,path,path+':'+line);
+    add(detail,'p','');
+    add(detail,'code',excerpt);
+    const groups = new Map();
+    for (const [v,modules] of Object.entries(files[path].builds)) {
+        const label = modules.join(', ');
+        if (!groups.has(label)) groups.set(label,[]);
+        groups.get(label).push(v);
+    }
+    for (const [modules,versions] of groups) {
+        if (modules.split(', ').length > 8) {
+            const block=add(detail,'details','');
+            add(block,'summary',modules.split(', ').length+' modules');
+            add(block,'p',modules,'mono');
+        } else {
+            add(detail,'h3',modules);
+        }
+        add(detail,'b',versions.join(' · '),'mono');
+    }
+    const lists = [
+        ['Includes', files[path].includes],
+        ['Included by', parents.get(path) || []],
+        ['Same identifier in other files', (references[name] || []).filter(p => p !== path)]
+    ];
+    for (const [title,paths] of lists) {
+        if (!paths.length) continue;
+        add(detail,'h3',title+' · '+paths.length);
+        for (const p of paths) source(detail,p);
+    }
+    detail.scrollTop=0;
+};
+const parents = new Map(), profiles = new Set();
+for (const [path,file] of Object.entries(files)) {
+    for(const child of file.includes) {
+        if(!parents.has(child)) parents.set(child,[]);
+        parents.get(child).push(path);
+    }
+    Object.keys(file.builds).forEach(v=>profiles.add(v));
+}
+for(const v of profiles) version.add(new Option(v,v));
+for(const k of new Set(symbols.map(s=>s[1]))) kind.add(new Option(k,k));
+byId('totals').textContent = symbols.length.toLocaleString('en')+' definitions · '+profiles.size+' profiles';
+const modulesFor = new Map(Object.entries(files).map(([path,file])=>
+    [path,[path,...new Set(Object.values(file.builds).flat())].join(' ').toLowerCase()]));
+const keys = symbols.map(([name])=>name.toLowerCase());
+function search() {
+    const q=query.value.toLowerCase().trim(), words=q.split(/\s+/);
+    const matches=symbols.filter(([,k,p],i)=>
+        (!kind.value||kind.value===k) && (!version.value||files[p].builds[version.value]) &&
+        words.every(w=>keys[i].includes(w)||modulesFor.get(p).includes(w)));
+    if(q) matches.sort((a,b)=>Number(b[0].toLowerCase()===q)-Number(a[0].toLowerCase()===q));
+    results.replaceChildren();
+    detail.replaceChildren();
+    let shown=0;
+    function more() {
+        for(const entry of matches.slice(shown,shown+80)) {
+            const [name,k,path,line]=entry;
+            const button=add(results,'button',name,'mono');
+            add(button,'small',path+':'+line+' · '+k);
+            button.onclick=()=>describe(entry,button);
+            if(shown === 0) describe(entry,button);
+            shown++;
+        }
+        if(shown<matches.length) {
+            const next=add(results,'button','Show more');
+            next.onclick=()=>{next.remove(); more()};
+        }
+    }
+    more();
+    results.scrollTop=0;
+    byId('count').textContent=matches.length === 1 ? '1 match' : matches.length+' matches';
+    if(!matches.length) add(detail,'p','Try a shorter name or clear the profile filter.');
+}
+query.value=location.hash.slice(1) || 'BattleSetPowerFromWeaponMateriaAp';
+document.querySelector('form').onsubmit=e=>e.preventDefault();
+for(const node of [query,version,kind]) node.addEventListener('input',search);
+search();
+</script>
+</html>

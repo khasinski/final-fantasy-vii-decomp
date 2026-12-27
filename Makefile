@@ -298,3 +298,7 @@ lint:
 check-layouts:
 	@$(PY) tools/scripts/check_layouts.py
 	@$(PY) tools/scripts/test_layouts.py
+
+.PHONY: source-index
+source-index:
+	@$(PY) tools/scripts/source_index.py --html

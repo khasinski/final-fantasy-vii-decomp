@@ -49,6 +49,23 @@ The releases have a few more handwritten modules, all of them in `configs/retail
 
 `nonmatching/` holds C that does the same as most of the assembly. It is not built.
 
+## Finding a function or a field
+
+Run `make source-index` and open `docs/local/sources.html` in a browser. It works offline and needs no disc.
+Search by symbol, filename or module. Try `BattleUnit.curHP` in SAMPLER and PREVIEWS, or
+`ACTION_EFFECT_POWER_FROM_AP` and the files that use it. The terminal version prints paths with line numbers.
+
+```sh
+.venv/bin/python tools/scripts/source_index.py BattleUnit.curHP
+.venv/bin/python tools/scripts/source_index.py -v JP BattleSetPowerFromWeaponMateriaAp
+make check-layouts
+```
+
+The index follows the demo source directories, retail maps and literal includes. It lists C function definitions,
+named records and enums, the checked fields, macros and assembly labels. The profile filter narrows the **files**
+to a build. It still shows both sides of conditional code. A use means a file mentions that identifier, even
+if it binds to a different local name in another overlay. Use the linker map to check which definition was built.
+
 ## Layout
 
 - `src/<VERSION>/main/`: the executable. `globals.c` holds the variables that several files share.
