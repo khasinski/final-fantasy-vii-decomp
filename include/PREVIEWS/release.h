@@ -8,6 +8,10 @@
 #define RETAIL_AFTER_JP // every release after the first Japanese one
 #endif
 
+#if defined(RETAIL_AFTER_JP) || defined(RETAIL_JP)
+#define FF7_RETAIL
+#endif
+
 #ifdef RETAIL_AFTER_JP
 #define ENEMY_NAME_SIZE 32
 #else

@@ -6,7 +6,7 @@
 static u8* KawaiCreatePartPackets(FieldModelPart* part, FieldModelTexture* textures, u8* buffer);
 
 s16 g_FieldSinCosTable[256][2] = {
-#include "../../../PREVIEWS/overlays/field/field_kawai_sin_cos.inc"
+#include "../../../common/field/field_kawai_sin_cos.inc"
 };
 
 void FieldModelLoadBsxTexToVram(FieldModelTexture* textures, u32 count) {

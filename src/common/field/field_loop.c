@@ -34,7 +34,7 @@ s32 g_ScanlineAfterDrawSync;
 
 // Returns nothing, but the code matches only if it is declared to.
 s32 FieldMainLoop(void) {
-#ifndef RETAIL
+#ifndef RETAIL_AFTER_JP
     u8 unused[0x100]; // room in the stack frame, not in the releases after the first
 #endif
     RECT wideTop = {0, 0, 480, 8};
@@ -90,7 +90,7 @@ s32 FieldMainLoop(void) {
         FieldBGShakeUpdate(&g_FieldState.shakeY);
         FieldBGUpdateDrawenv(renderData);
         PreloadNextFieldMap(&g_FieldEntity[g_PlayerModelId], g_FieldTriggers->gateways);
-#if defined(RETAIL) || defined(RETAIL_JP)
+#ifdef FF7_RETAIL
         if ((g_FieldState.activeKeysRaw & SOFT_RESET_BUTTONS) == SOFT_RESET_BUTTONS) {
             g_FieldState.eventCmd = EVTCMD_TITLE_SCREEN;
             SysMovieAbortPlay();
@@ -133,7 +133,7 @@ s32 FieldMainLoop(void) {
             StopFieldMapPreload();
             return;
         }
-#if defined(RETAIL) || defined(RETAIL_JP)
+#ifdef FF7_RETAIL
         if ((g_FieldKeyState & PAD_TRIANGLE) && !g_FieldState.menuDisabled && !g_FieldMovieLoaded &&
             !g_FieldMoviePlaying) {
             g_GameState = GAMESTATE_MENU;
@@ -164,7 +164,7 @@ s32 FieldMainLoop(void) {
         FieldModelsUpdateAndRender(renderData);
         FieldRainUpdate();
         FieldRainAddToRender(renderData->ot, renderData->rain, &g_FieldCamera->lookAt, &renderData->rainDm);
-#ifdef RETAIL
+#ifdef RETAIL_AFTER_JP
         FieldArrowsAddToRender(renderData, &g_FieldCamera->lookAt, g_FieldTriggers->gateways);
 #endif
         SysFadeUpdate();

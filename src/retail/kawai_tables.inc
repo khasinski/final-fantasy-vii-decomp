@@ -8,10 +8,10 @@ typedef struct {
 
 KawaiTables KAWAI_TABLES = {
     {
-#include "../PREVIEWS/overlays/field/field_kawai_sin_cos.inc"
+#include "../common/field/field_kawai_sin_cos.inc"
     },
     {
-#include "../PREVIEWS/overlays/field/field_kawai_normals.inc"
+#include "../common/field/field_kawai_normals.inc"
     },
     FACE_TEXTURE_DATA, // where FIELD loads the texture data of the faces, not used by these modules
 };

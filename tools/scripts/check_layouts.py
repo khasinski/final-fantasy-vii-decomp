@@ -9,6 +9,7 @@ import os
 import re
 import subprocess
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 # Only flat declarations that readers need when following script addresses,
@@ -39,8 +40,23 @@ FIELD = re.compile(r"(?:volatile )?\w+\** (\w+)(?:\[[^]]+\])*;")
 ENUM = re.compile(r"(\w+)(?: = [^,]+)?,?")
 
 
+@dataclass
+class Declaration:
+    kind: str
+    name: str
+    closing: int
+    members: dict[int, str]  # source line -> field or enumerator name
+
+    def expressions(self):
+        if self.kind == "enum":
+            return self.members
+        offsets = {i: f"__builtin_offsetof({self.name}, {field})" for i, field in self.members.items()}
+        offsets[self.closing] = f"sizeof({self.name})"
+        return offsets
+
+
 def declarations(lines, names):
-    """Yield the name, closing line and (line, expression) pairs for each selected typedef."""
+    """Keep member names intact for source navigation and layout measurements."""
     start = None
     for i, line in enumerate(lines):
         match = START.fullmatch(line)
@@ -64,12 +80,10 @@ def declarations(lines, names):
             match = (FIELD if kind == "struct" else ENUM).fullmatch(code)
             if not match:
                 raise ValueError(f"{name}: unsupported declaration {code!r}")
-            members[j] = f"__builtin_offsetof({name}, {match[1]})" if kind == "struct" else match[1]
+            members[j] = match[1]
         if not members:
             raise ValueError(f"{name}: no declarations")
-        if kind == "struct":
-            members[i] = f"sizeof({name})"
-        yield name, i, members
+        yield Declaration(kind, name, i, members)
         start = None
 
 
@@ -85,7 +99,7 @@ def measure(demo, version, expressions):
         f"-DVERSION_{demo}", f"-Iinclude/{demo}", "-Iinclude", "-Iinclude/psxsdk",
     ]
     if version != demo:
-        args.extend(["-DFF7_RETAIL", f"-DRETAIL_{version}"])
+        args.append(f"-DRETAIL_{version}")
     # Nonzero first word prevents clang from folding an all-zero array into zeroinitializer.
     source = '#include "battle/battle_private.h"\nconst int ff7_layout[] = { sizeof(void*),\n'
     source += ",\n".join(expressions) + "\n};\n"
@@ -129,10 +143,11 @@ def annotated_headers(demo):
     for header in HEADERS:
         path = Path("include", demo, header)
         lines = files[path] = path.read_text().splitlines()
-        for name, closing, members in declarations(lines, names):
+        for decl in declarations(lines, names):
+            name = decl.name
             if name in blocks:
                 raise ValueError(f"{demo}: duplicate type {name}")
-            blocks[name] = (lines, closing, members)
+            blocks[name] = (lines, decl.closing, decl.expressions())
     missing = names - blocks.keys()
     if missing:
         raise ValueError(f"{demo}: missing declarations for {', '.join(sorted(missing))}")

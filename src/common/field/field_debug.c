@@ -4,6 +4,9 @@
 #include <libetc.h>
 #include "field/field_private.h"
 
+// International omits the debugger, including its page buffers.
+#ifndef NO_EVENT_DEBUGGER
+
 // FieldDebugPage.state
 enum { PAGE_SHOWN, PAGE_FREE, PAGE_HIDDEN };
 
@@ -556,3 +559,5 @@ void FieldDebugIntToString(s32 value, char* msgOut) {
     msgOut[len] = g_FieldDebugDigits[value];
     msgOut[len + 1] = '\0';
 }
+
+#endif // NO_EVENT_DEBUGGER

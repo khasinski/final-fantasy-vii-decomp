@@ -1524,7 +1524,7 @@ def verify_field(trials, seed, version="PREVIEWS"):
         }
         trace = set()
         with tempfile.TemporaryDirectory() as td:
-            a_bin, a_sym = assemble_and_link(ROOT / "src/PREVIEWS/overlays/field/field_model_draw.s", td, base_addr=base, syms=syms)
+            a_bin, a_sym = assemble_and_link(ROOT / "src/common/field/field_model_draw.s", td, base_addr=base, syms=syms)
             c_bin, c_sym = compile_and_link_many(
                 [
                     ROOT / "nonmatching/PREVIEWS/field/KawaiDrawModel.c",

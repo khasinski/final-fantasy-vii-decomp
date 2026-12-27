@@ -29,6 +29,16 @@ class SourceIndex(unittest.TestCase):
         self.assertEqual(set(shared["builds"]), {"SAMPLER", "PREVIEWS", *BOOT})
         self.assertIn("src/common/battle/battle_turn.c", self.data["references"]["ACTION_EFFECT_POWER_FROM_AP"])
 
+    def test_thin_wrappers_have_a_search_result(self):
+        path = "src/SAMPLER/overlays/battle/battle_anim_read.c"
+        self.assertIn(["battle_anim_read.c", "file", path, 1, ""], self.data["symbols"])
+        self.assertIn("src/common/battle/battle_anim_read.c", self.data["files"][path]["includes"])
+
+    def test_nested_assembly_includes(self):
+        renderer = self.data["files"]["src/common/field/field_model_draw.s"]
+        self.assertTrue({"chocobo", "field", "highway"} <= set(renderer["builds"]["USA"]))
+        self.assertIn("include/macro.inc", renderer["includes"])
+
     def test_shared_effect(self):
         modules = self.data["files"]["src/retail/magic/kujata_ground_wave.c"]["builds"]["USA"]
         self.assertIn("magic_antlion", modules)

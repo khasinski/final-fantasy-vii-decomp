@@ -1,6 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 
 #include <game.h>
+
+// The world map shares the window code but supplies its own name limit and text buffer.
+#if defined(RETAIL_AFTER_JP) && !defined(RETAIL_JP_INT) && !defined(WORLD_DIALOG)
+#define FIELD_LATIN_TEXT
+#define NAME_LENGTH 9
+#endif
+
 #include <libetc.h>
 #include "field/field_private.h"
 
@@ -36,7 +43,7 @@ static void ConvertNumToStrWithSpace(u16 value, u8* dst);
 static void ConvertHexToString(u16 value, u8* dst);
 
 // 0 to 9 and A to F in the font
-#ifdef RETAIL
+#ifdef FIELD_LATIN_TEXT
 u8 g_DialogDigitCharacters[16] = {16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 33, 34, 35, 36, 37, 38};
 #else
 u8 g_DialogDigitCharacters[16] = {51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 180, 181, 182, 183, 184, 185};
@@ -558,7 +565,7 @@ static void DialogCopyText(s16 window) {
             g_WindowTextBudget[window] = 0;
             break;
 
-#ifdef RETAIL
+#ifdef FIELD_LATIN_TEXT
         case TEXT_INDENT:
             g_WindowStringPtr[window]++;
             for (i = 0; i < 4; i++) {
@@ -1086,7 +1093,7 @@ s32 CopyDialogToMapName(s16 stringId) {
         case TEXT_END:
             break;
 
-#ifdef RETAIL
+#ifdef FIELD_LATIN_TEXT
         case TEXT_COMMA_SPACE:
             str++;
             Savemap.memory_bank_4[BANK4_PLACE_NAME + i] = TEXT_COMMA;

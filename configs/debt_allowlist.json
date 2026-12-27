@@ -1,6 +1,6 @@
 {
   "asm": {
-    "src/PREVIEWS/overlays/field/field_kawai_char_model.c": {
+    "src/common/field/field_kawai_char_model.c": {
       "count": 7,
       "reason": "GTE loads and stores interleaved with the loops of KawaiSetColorToPartPktsBelowLvl and KawaiGradientColor (see docs/remaining-workarounds.md)."
     },
@@ -18,7 +18,7 @@
       "count": 1,
       "reason": "AI script table is indexed as u16 offsets and stepped in bytes to reach bytecode."
     },
-    "src/PREVIEWS/overlays/field/field_model.c": {
+    "src/common/field/field_model.c": {
       "count": 6,
       "reason": "BSX binary format stores relative byte offsets in four nested header structs (wrapping all 4 in unions hurts readability)."
     },
@@ -56,11 +56,11 @@
       "count": 1,
       "reason": "Duplicating the two SysMenuDrawWindow calls adds +24 B (1,113 insns shift)."
     },
-    "src/PREVIEWS/overlays/field/field_event.c": {
+    "src/common/field/field_event.c": {
       "count": 2,
       "reason": "Replacing goto done with break + outer check adds +124 B (1,001 insns shift)."
     },
-    "src/PREVIEWS/overlays/field/field_opcodes.c": {
+    "src/common/field/field_opcodes.c": {
       "count": 2,
       "reason": "Replacing goto foundInParty2 with break + j == NUM_PARTY check adds +8 B (5,275 insns shift)."
     },
@@ -82,7 +82,7 @@
     }
   },
   "pin": {
-    "src/PREVIEWS/overlays/field/field_kawai_char_model.c": {
+    "src/common/field/field_kawai_char_model.c": {
       "count": 6,
       "reason": "Register-pinned temporaries required by cc1 2.6.3 register allocation (see docs/remaining-workarounds.md)."
     },

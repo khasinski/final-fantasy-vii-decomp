@@ -79,7 +79,7 @@ class Repository:
                 self.targets.update(line.split())
 
     def has_file(self, name):
-        """The path, or its end, or a short form that leaves folders out: PREVIEWS/battle/battle_draw2.s."""
+        """The path, or its end, or a short form that leaves folders out: SAMPLER/battle/battle_draw2.s."""
         base = name.rsplit("/", 1)[-1]
         if name == "docs/local/sources.html" or base in FILES or name.startswith(("build/", "assets/", "decomp/", "psyz/")):
             return True

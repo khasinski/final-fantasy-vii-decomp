@@ -17,7 +17,7 @@
 // Retail: map 0 is a dummy, maps 1 to 64 are the exits to the world map
 #define NUM_WORLD_EXITS 64
 
-#if !defined(RETAIL) && !defined(RETAIL_JP)  // see field_files.c
+#ifndef FF7_RETAIL                           // see field_files.c
 Yamada g_WorldTexturesFile = {733, 0x4469E}; // not on this disc
 u32 g_FieldFileInfo[13 * 6] = {
     DISC_FILE(FIELD_STARTMAP_DAT), DISC_FILE(FIELD_STARTMAP_MIM), DISC_FILE(FIELD_STARTMAP_BSX),
@@ -108,7 +108,7 @@ void PreloadNextFieldMap(FieldEntity* player, FieldGateway* gateways) {
 
     StopFieldMapPreload();
     g_FieldPreloadedMapId = g_FieldPreloadMapId;
-#if defined(RETAIL) || defined(RETAIL_JP)
+#ifdef FF7_RETAIL
     if (g_FieldPreloadedMapId > NUM_WORLD_EXITS) {
         SystemLoadFileBySector(FIELD_FILE_SECTOR(g_FieldPreloadedMapId, FILE_MIM),
                                FIELD_FILE_SIZE(g_FieldPreloadedMapId, FILE_MIM), FIELD_LOAD_BUFFER, NULL);
@@ -246,7 +246,7 @@ void FIELD_Main(void) {
         FieldEnablePartyModels();
         FieldEntityLineClear(g_FieldLines);
         g_BattleModeFlags = 0;
-#ifdef RETAIL
+#ifdef RETAIL_AFTER_JP
         FieldArrowsInit(g_FieldRenderData[0].arrows, &g_FieldRenderData[0].arrowsDm);
         FieldArrowsInit(g_FieldRenderData[1].arrows, &g_FieldRenderData[1].arrowsDm);
 #endif
@@ -280,7 +280,7 @@ void FIELD_Main(void) {
             if (g_FieldCurrentMap != g_FieldPreloadedMapId) {
                 StopFieldMapPreload();
             }
-#if defined(RETAIL) || defined(RETAIL_JP)
+#ifdef FF7_RETAIL
             if (g_FieldCurrentMap >= 1 && g_FieldCurrentMap <= NUM_WORLD_EXITS) {
                 g_GameState = GAMESTATE_WORLD;
                 START_BG_FADE(FFT_SYS_FADE_TO_BLACK_FIELD_CHANGE);

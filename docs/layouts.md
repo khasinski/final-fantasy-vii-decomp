@@ -23,6 +23,30 @@ Use the separate limits for units and animated actors in that header when readin
 For save data, compare the [SAMPLER](../include/SAMPLER/game.h) and
 [PREVIEWS](../include/PREVIEWS/game.h) definitions of `SavePartyMember` and `SaveWork`.
 
+## Reading addresses shared by several names
+
+After a retail build, run `python3 tools/scripts/check_data_names.py`. Check the **module and
+release** before combining names. The same address can have several uses.
+
+- [BATRES](../include/PREVIEWS/battle/battle.h) overlays the experience summary and saved enemy HP
+  in `BatresShared`. `g_ResultsExp` starts at the same address as the union.
+- [CHOCOBO](../src/retail/chocobo/gpu_buffer.c) passes the first member of its draw state to Kawai
+  as the buffer index. [CONDOR](../src/retail/condor/condor.h) addresses the opcode of `g_AkaoCmd`
+  separately as `g_CondorSoundCmd`.
+- [Gospel](../src/retail/magic/gospel_start.c) uploads the texture before registering
+  `MagicFlipPage`. Later frames select a primitive buffer in the same space.
+- Both battle message lookups point to `0x800150EC` in JP. In JP International the raw pointer
+  lookup is at `0x800151D0` and the lookup by ID is at `0x800151F8`. Keep the distinction at
+  the [call sites](../src/common/battle/battle_turn.c).
+- The Spanish [name menu](../src/PREVIEWS/overlays/namemenu/namemenu.c) has two unused kana
+  paths that both resolve to the Latin table. Combining them changes the generated switch.
+
+Zero-initialized data can also be ambiguous during discovery. For example, the
+[save menu](../src/PREVIEWS/overlays/savemenu/savemenu.c) stores a four-byte `g_SaveNameLength`
+between the filename and title tables. Check the addresses used by `SetNameLength` and `CopyName`
+against `build/<version>/link/savemenu/module.map` before accepting a new candidate. The variable
+is at `0x801E2E50` in JP International and `0x801E2D48` in PAL German.
+
 ## Maintaining the comments
 
 Run `make check-layouts` from the root with Clang on PATH, or set `CLANG` to its executable. No disc or MIPS backend

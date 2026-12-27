@@ -5,7 +5,7 @@
 
 // Control codes of the FF7 text encoding. Plain characters are glyph indices.
 enum {
-#ifdef RETAIL // the font of the releases with Latin letters
+#if defined(RETAIL) || defined(FIELD_LATIN_TEXT) // the font of the releases with Latin letters
     TEXT_SPACE = 0x00,
     TEXT_QUOTE = 0x02,
     TEXT_COMMA = 0x0C,

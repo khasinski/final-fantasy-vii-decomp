@@ -1623,6 +1623,22 @@ class MergeMapsTest(unittest.TestCase):
 class ReleaseTest(unittest.TestCase):
     """Settings that differ in some releases."""
 
+    def test_shared_field_record(self):
+        from check_declarations import preprocess
+
+        shared = Path("src/common/field/field_battle.c")
+        self.assertNotIn("arrows[24]", preprocess(shared, "PREVIEWS"))
+        self.assertNotIn("arrows[24]", preprocess(shared, "JP"))
+        self.assertIn("arrows[24]", preprocess(shared, "USA"))
+
+    def test_international_omits_field_debugger(self):
+        from check_declarations import preprocess
+
+        debug = Path("src/common/field/field_debug.c")
+        definition = "void InitFieldDebugPages(void) {"
+        self.assertIn(definition, preprocess(debug, "JP"))
+        self.assertNotIn(definition, preprocess(debug, "JP_INT"))
+
     def test_places_in_a_list(self):
         with TemporaryDirectory() as tmp:
             Path(tmp, "data.txt").write_text(

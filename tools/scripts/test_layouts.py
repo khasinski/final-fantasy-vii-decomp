@@ -37,8 +37,9 @@ class Layouts(unittest.TestCase):
             "} Unit;   // size:0x10",
         ]
         for _ in range(2):
-            (_, closing, members), = declarations(lines, {"Unit"})
-            annotate(lines, closing, members, {
+            (decl,) = declarations(lines, {"Unit"})
+            self.assertEqual(decl.members, {1: "status", 3: "work"})
+            annotate(lines, decl.closing, decl.expressions(), {
                 "__builtin_offsetof(Unit, status)": 0,
                 "__builtin_offsetof(Unit, work)": 4,
                 "sizeof(Unit)": 0x24,

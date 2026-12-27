@@ -351,7 +351,7 @@ extern FieldCamera* g_FieldCamera;
 extern FieldCamera** g_FieldCameraP;
 extern u32 g_FieldFileInfo[]; // sector and size of the three files of each map
 extern Yamada g_WorldTexturesFile;
-#ifdef RETAIL
+#ifdef RETAIL_AFTER_JP
 extern DVECTOR g_FieldPlayerScreenPos; // only written
 #endif
 
@@ -464,7 +464,7 @@ void FieldRainInit(FieldRenderData* renderData);
 void FieldRainUpdate(void);
 void FieldRainAddToRender(u_long* ot, LINE_F2* rain, MATRIX* matrix, DR_MODE* rainDm);
 
-#ifdef RETAIL
+#ifdef RETAIL_AFTER_JP
 // field_arrow.c
 void FieldArrowsInit(SPRT_16* arrows, DR_MODE* drawMode);
 void FieldArrowsAddToRender(FieldRenderData* renderData, MATRIX* matrix, FieldGateway* gateways);

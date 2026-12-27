@@ -34,7 +34,7 @@ p{margin:8px 0}footer{margin-top:22px;border-top:1px solid var(--line);padding-t
 <form role="search">
 <input autofocus type="search" id="query" placeholder="Name, source path or module" aria-label="Search">
 <select id="version" aria-label="Build profile"><option value="">All profiles</option></select>
-<select id="kind" aria-label="Definition kind"><option value="">All definitions</option></select>
+<select id="kind" aria-label="Definition kind"><option value="">All kinds</option></select>
 </form>
 <p class="dim" id="count" aria-live="polite"></p>
 <main><div id="results"></div><article id="detail"></article></main>
@@ -68,9 +68,9 @@ const describe = (item,button) => {
     detail.replaceChildren();
     add(detail,'small',type.toUpperCase());
     add(detail,'h2',name);
-    source(detail,path,path+':'+line);
+    source(detail,path,type==='file'?path:path+':'+line);
     add(detail,'p','');
-    add(detail,'code',excerpt);
+    if(excerpt) add(detail,'code',excerpt);
     const groups = new Map();
     for (const [v,modules] of Object.entries(files[path].builds)) {
         const label = modules.join(', ');
@@ -109,14 +109,20 @@ for (const [path,file] of Object.entries(files)) {
 }
 for(const v of profiles) version.add(new Option(v,v));
 for(const k of new Set(symbols.map(s=>s[1]))) kind.add(new Option(k,k));
-byId('totals').textContent = symbols.length.toLocaleString('en')+' definitions · '+profiles.size+' profiles';
-const modulesFor = new Map(Object.entries(files).map(([path,file])=>
-    [path,[path,...new Set(Object.values(file.builds).flat())].join(' ').toLowerCase()]));
+byId('totals').textContent = data.definitions.toLocaleString('en')+' definitions · '+profiles.size+' profiles';
+const modulesFor = new Map();
+function selectBuild() {
+    modulesFor.clear();
+    for (const [path,{builds}] of Object.entries(files)) {
+        const modules = version.value ? builds[version.value] : Object.values(builds).flat();
+        if (modules) modulesFor.set(path,[path,...new Set(modules)].join(' ').toLowerCase());
+    }
+}
 const keys = symbols.map(([name])=>name.toLowerCase());
 function search() {
     const q=query.value.toLowerCase().trim(), words=q.split(/\s+/);
     const matches=symbols.filter(([,k,p],i)=>
-        (!kind.value||kind.value===k) && (!version.value||files[p].builds[version.value]) &&
+        (!kind.value||kind.value===k) && modulesFor.has(p) &&
         words.every(w=>keys[i].includes(w)||modulesFor.get(p).includes(w)));
     if(q) matches.sort((a,b)=>Number(b[0].toLowerCase()===q)-Number(a[0].toLowerCase()===q));
     results.replaceChildren();
@@ -143,7 +149,9 @@ function search() {
 }
 query.value=location.hash.slice(1) || 'BattleSetPowerFromWeaponMateriaAp';
 document.querySelector('form').onsubmit=e=>e.preventDefault();
+version.addEventListener('input',selectBuild);
 for(const node of [query,version,kind]) node.addEventListener('input',search);
+selectBuild();
 search();
 </script>
 </html>

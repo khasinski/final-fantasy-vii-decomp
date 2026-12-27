@@ -2,4 +2,4 @@
 // The model engine of the field.
 #define KAWAI_PART KAWAI_PART_CLIP
 #include "world_model_part.h"
-#include "../../PREVIEWS/overlays/field/field_kawai_char_model.c"
+#include "../../common/field/field_kawai_char_model.c"

@@ -10,4 +10,4 @@
 #define g_FieldText g_WorldDialogText
 
 #include "world_field.h"
-#include "../../PREVIEWS/overlays/field/field_dialog.c"
+#include "../../common/field/field_dialog.c"

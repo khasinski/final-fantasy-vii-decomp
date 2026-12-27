@@ -33,7 +33,7 @@ from overlay_io import overlay_sources
 from pycparser import c_ast, c_parser
 
 from retail import address_map
-from retail_match import module_for
+from retail_match import module_for, release_define
 
 EFFECTS = Path("configs/retail/effects.txt")
 CACHE = Path("build/declarations")  # parsed sources, a complete run without them takes minutes
@@ -81,7 +81,7 @@ def preprocess(path, version):
         raise SystemExit("needs a GNU cpp (brew install gcc)")
     demo = version if version in DEMOS else "PREVIEWS"  # the releases use the headers of this demo
     folders = [Path("include") / demo, Path("include"), Path("include/psxsdk"), PLACEHOLDERS]
-    release = [] if version in DEMOS else ["-DFF7_RETAIL", f"-DRETAIL_{version}"]
+    release = [] if version in DEMOS else [release_define(version)]
     options = [*release, f"-DVERSION_{demo}", *DEFINES, *(f"-I{folder}" for folder in folders)]
     tried = set()
     while True:

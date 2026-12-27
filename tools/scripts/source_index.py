@@ -19,7 +19,7 @@ from overlay_io import overlay_sources
 from retail import BOOT, ROOT, address_map
 
 DEMOS = ("SAMPLER", "PREVIEWS")
-INCLUDE = re.compile(r'^\s*#\s*include\s*["<]([\w./-]+)[">]', re.M)
+INCLUDE = re.compile(r'^\s*(?:#\s*|\.)include\s*["<]([\w./-]+)[">]', re.M)
 MACRO = re.compile(r"^#define\s+([A-Z][A-Z_0-9]+)\b", re.M)
 LABEL = re.compile(r"^(?:glabel|\.globl|\.global)\s+(\w+)", re.M)
 IDENTIFIER = re.compile(r"\b[A-Za-z_]\w*\b")
@@ -33,7 +33,7 @@ def blank(match):
 def symbols(text, suffix):
     """Definition kind, name and line. Keep each overlay's local definitions separate."""
     code = NON_CODE.sub(blank, text)
-    if suffix == ".s":
+    if suffix == ".s" or (suffix == ".inc" and LABEL.search(code)):
         patterns = [("assembly", LABEL)]
     else:
         patterns = [("function", FUNCTION), ("type", TYPE), ("macro", MACRO)]
@@ -54,12 +54,10 @@ def fields(path, lines):
     demo = path.parts[1]
     if path.parts[0] != "include" or demo not in TYPES or str(path.relative_to(Path("include", demo))) not in HEADERS:
         return
-    for name, end, members in declarations(lines, TYPES[demo].split()):
-        if end in members:
-            for i in members:
-                if i != end:
-                    field = members[i].split(", ")[1].removesuffix(")")
-                    yield "field", f"{name}.{field}", i + 1
+    for decl in declarations(lines, TYPES[demo].split()):
+        if decl.kind == "struct":
+            for i, field in decl.members.items():
+                yield "field", f"{decl.name}.{field}", i + 1
 
 
 def build_units():
@@ -84,7 +82,10 @@ def build_units():
 def dependency(path, name, demo, paths):
     """Resolve direct project includes against the header tree for the build."""
     local = Path(os.path.normpath(path.parent / name))
-    for candidate in (local, Path("include", demo, name), Path("include", name)):
+    search = (local, Path("include", demo, name), Path("include", name))
+    if path.suffix in (".s", ".inc"):
+        search = (Path(name), *search)
+    for candidate in search:
         if candidate in paths:
             return candidate
 
@@ -102,6 +103,9 @@ def catalogue():
         lines = text.splitlines()
         definitions = list(symbols(text, path.suffix))
         definitions.extend(fields(path, lines))
+        if not definitions:
+            # Thin wrappers and data-only files are entrances to the include tree.
+            rows.append([path.name, "file", str(path), 1, ""])
         for kind, name, line in definitions:
             start = line - 1
             while start and lines[start - 1].startswith("// ") and line - start < 5:
@@ -141,7 +145,8 @@ def catalogue():
         }
     names = {row[0] for row in rows}
     refs = {name: sorted(uses[name]) for name in sorted(names) if uses[name]}
-    return {"symbols": sorted(rows), "files": files, "references": refs}
+    count = sum(row[1] != "file" for row in rows)
+    return {"symbols": sorted(rows), "files": files, "references": refs, "definitions": count}
 
 
 def main():
@@ -160,7 +165,7 @@ def main():
         page.parent.mkdir(parents=True, exist_ok=True)
         payload = json.dumps(data, separators=(",", ":")).replace("<", "\\u003c")
         page.write_text(template.replace("@@INDEX@@", payload))
-        print(f"{page} · {len(data['symbols'])} definitions")
+        print(f"{page} · {data['definitions']} definitions")
     if args.query:
         found = False
         for name, kind, path, line, _ in data["symbols"]:

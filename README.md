@@ -64,18 +64,25 @@ make check-layouts
 The index follows the demo source directories, retail maps and literal includes. It lists C function definitions,
 named records and enums, the checked fields, macros and assembly labels. The profile filter narrows the **files**
 to a build. It still shows both sides of conditional code. A use means a file mentions that identifier, even
-if it binds to a different local name in another overlay. Use the linker map to check which definition was built.
+if the same spelling names a different object in another overlay. The index reads source text directly. It
+does not expand macros, resolve indirect calls or enumerate anonymous enums. Use the linker map to check which
+definition was built.
 
 ## Layout
 
 - `src/<VERSION>/main/`: the executable. `globals.c` holds the variables that several files share.
-- `src/<VERSION>/overlays/<name>/`: one directory per overlay. Field, battle, brom and the magic effects are on
-  both discs; the menus, batini, batres, dschange and ending only on Previews.
+- `src/<VERSION>/overlays/<name>/`: sources specific to a demo. Both demos have field, battle, brom and magic
+  effects. PREVIEWS builds battle and field from the shared directories and adds menus, batini,
+  batres, dschange and ending.
+- `src/common/field/`: field code for PREVIEWS and all releases. [Field scripts](src/common/field/field_opcodes.c)
+  use [the same operand decoding](include/field_script.h) as SAMPLER. [The world map](src/retail/world/world_dialog.c)
+  also uses the field dialog code with a single window.
 - `src/common/battle/`: the shared BATTLE sources of PREVIEWS and all eight releases.
   Start in [battle.c](src/common/battle/battle.c) for the frame loop, [battle_turn.c](src/common/battle/battle_turn.c)
   for actions, damage and AI, or [battle_queue.c](src/common/battle/battle_queue.c) for the actions on screen.
   [Version switches](src/common/battle/battle_version.h) and [record layouts](docs/layouts.md) explain the differences.
-  SAMPLER has its own battle module and shares the animation reader and movement callbacks.
+  SAMPLER has its own battle module and shares the animation reader and movement callbacks. The releases
+  use [their own assembly file](src/retail/battle/battle_draw2.s) for effect models at different addresses.
 - `src/retail/<module>/`: code that only the releases have, or that differs there too much. The releases also compile
   most files of the demos; `configs/retail/sources.txt` lists what they use.
 - `include/<VERSION>/`: headers of the game. `game.h` is the savemap, the kernel data and what every module
@@ -241,9 +248,9 @@ limit. Those header and descriptor bytes are excluded from code coverage.
    | Textures, models and the like | an `#include` in the C file that defines the variable | `assets.txt`: a row with its place, see [below](#extracted-content) |
 
    `<module>` is the name of the overlay in small letters, `main` for the executable. The first line of a C file has
-   the `//!` options of its [compiler](#compiler). The retail build defines `RETAIL_<VERSION>` for files in
-   `src/retail` and `src/common`. Shared modules also receive `FF7_RETAIL` on all eight releases. A demo uses
-   the same source directory through `src_path` in its overlay YAML, with its own flags and linker script.
+   the `//!` options of its [compiler](#compiler). The retail build defines `RETAIL_<VERSION>` for
+   every source, even one shared with PREVIEWS. [release.h](include/PREVIEWS/release.h) uses it to select
+   the sizes of records and buffers. A demo selects the shared directory with `src_path` in its overlay YAML.
 2. Run `make VERSION=USA discover`. It writes `build/USA/candidate.json`, the new map, and `build/USA/discovery.json`,
    what matched where. Check that the new file is there, the placement of each new range, the inferred symbols and
    the existing coverage. A file that is missing did not match. Discovery prefers complete object sections. Where a

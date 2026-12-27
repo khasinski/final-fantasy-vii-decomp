@@ -10,6 +10,8 @@ import struct
 import zlib
 from pathlib import Path
 
+from overlay_io import overlay_sources
+
 ROOT = Path(__file__).resolve().parents[2]
 S, P, R = [ROOT / "disc/extracted" / v for v in ("SAMPLER", "PREVIEWS", "RETAIL")]
 FIELDS = [
@@ -99,7 +101,7 @@ def dialogs(b):
 
 @functools.lru_cache(None)
 def opcodes(root):
-    folder = ROOT / "src" / root.name / "overlays/field"
+    folder = ROOT / overlay_sources(root.name, "field")
     src = (folder / "field_event.c").read_text()
     ops = re.findall(
         r"OpcodeFunc(\w+)", src.split("g_FieldOpcodes[256]")[1].split("};")[0]

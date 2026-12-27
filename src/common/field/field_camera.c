@@ -6,12 +6,14 @@
 
 // Loads, moves and draws the models of the map, chooses the camera and feeds the movie stream.
 
-#ifndef RETAIL_FIELD
+#ifdef FF7_RETAIL
+#include "retail_files.h"
+#else
 #include "disc_files.h"
 #endif
 const u8 g_FieldModelLoadOptions[] = {
     0, // the file is in memory already
-#ifndef RETAIL_FIELD
+#ifndef FF7_RETAIL
     // left behind the byte by the assembler, other bytes in every release
     6, 117, 1,
 #endif

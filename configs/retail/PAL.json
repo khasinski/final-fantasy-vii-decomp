@@ -856,7 +856,7 @@
         "printf": "0x80042cbc"
       }
     },
-    "src/retail/field/field_dialog.c": {
+    "src/common/field/field_dialog.c": {
       "size": 13620,
       "addresses": {
         ".data": "0x800e0750",
@@ -918,7 +918,7 @@
         "g_FieldTriggers": "0x800715a8"
       }
     },
-    "src/retail/field/field_loop.c": {
+    "src/common/field/field_loop.c": {
       "size": 3340,
       "addresses": {
         ".rodata": "0x800a0024",
@@ -1015,7 +1015,7 @@
         "g_WalkmeshTriangles": "0x800e428c"
       }
     },
-    "src/retail/field/field_bg.c": {
+    "src/common/field/field_bg.c": {
       "size": 12180,
       "addresses": {
         ".rodata": "0x800a0054",
@@ -1070,7 +1070,7 @@
         "g_SceneDrawEnvs": "0x80113f44"
       }
     },
-    "src/retail/field/field_rain.c": {
+    "src/common/field/field_rain.c": {
       "size": 1308,
       "addresses": {
         ".text": "0x800ab4ac",
@@ -1092,7 +1092,7 @@
         "g_RandomTable": "0x800e0650"
       }
     },
-    "src/retail/field/field_main.c": {
+    "src/common/field/field_main.c": {
       "size": 4012,
       "addresses": {
         ".rodata": "0x800a0000",
@@ -1170,7 +1170,7 @@
         "g_WorldTexturesFile": "0x800def98"
       }
     },
-    "src/retail/field/field_opcodes.c": {
+    "src/common/field/field_opcodes.c": {
       "size": 97852,
       "addresses": {
         ".data": "0x800e0648",
@@ -1291,7 +1291,7 @@
         "rsin": "0x80039940"
       }
     },
-    "src/PREVIEWS/overlays/field/field_battle.c": {
+    "src/common/field/field_battle.c": {
       "size": 1348,
       "addresses": {
         ".text": "0x800ab9c8",
@@ -1316,7 +1316,7 @@
         "g_RandomTable": "0x800e0650"
       }
     },
-    "src/retail/field/field_camera.c": {
+    "src/common/field/field_camera.c": {
       "size": 2940,
       "addresses": {
         ".data": "0x800df0a4",
@@ -1359,7 +1359,7 @@
         "g_RenderBufferIndex": "0x80075ccc"
       }
     },
-    "src/PREVIEWS/overlays/field/field_debug.c": {
+    "src/common/field/field_debug.c": {
       "size": 10316,
       "addresses": {
         ".rodata": "0x800a12a8",
@@ -1395,7 +1395,7 @@
         "g_FieldScripts": "0x8009c5a8"
       }
     },
-    "src/PREVIEWS/overlays/field/field_entity.c": {
+    "src/common/field/field_entity.c": {
       "size": 18812,
       "addresses": {
         ".data": "0x800defa0",
@@ -1425,7 +1425,7 @@
         "g_WalkmeshTriangles": "0x800e428c"
       }
     },
-    "src/PREVIEWS/overlays/field/field_event.c": {
+    "src/common/field/field_event.c": {
       "size": 9416,
       "addresses": {
         ".data": "0x800e0220",
@@ -1500,7 +1500,7 @@
         "g_FieldStatePtr": "0x8009c5ac"
       }
     },
-    "src/PREVIEWS/overlays/field/field_kawai_char_model.c": {
+    "src/common/field/field_kawai_char_model.c": {
       "size": 42832,
       "addresses": {
         ".data": "0x800df0f4",
@@ -1516,7 +1516,7 @@
         "g_KawaiPointLightState": "0x80099f18"
       }
     },
-    "src/PREVIEWS/overlays/field/field_model.c": {
+    "src/common/field/field_model.c": {
       "size": 7904,
       "addresses": {
         ".rodata": "0x800a00e0",
@@ -1538,7 +1538,7 @@
         "memcpy": "0x80042c8c"
       }
     },
-    "src/PREVIEWS/overlays/field/field_model_scale.c": {
+    "src/common/field/field_model_scale.c": {
       "size": 1784,
       "addresses": {
         ".text": "0x800af6ec"
@@ -33478,7 +33478,7 @@
         ".text": "0x800d4d90"
       }
     },
-    "src/PREVIEWS/overlays/field/field_model_draw.s": {
+    "src/common/field/field_model_draw.s": {
       "size": 5296,
       "addresses": {
         ".text": "0x800ae23c",
@@ -37634,7 +37634,7 @@
         "symbols": {}
       }
     ],
-    "src/retail/field/field_bg.c": [
+    "src/common/field/field_bg.c": [
       {
         "section": ".rodata",
         "address": "0x800a0054",
@@ -38316,7 +38316,7 @@
         }
       }
     ],
-    "src/retail/field/field_dialog.c": [
+    "src/common/field/field_dialog.c": [
       {
         "section": ".rodata",
         "address": "0x800a0ff8",
@@ -38398,7 +38398,7 @@
         "symbols": {}
       }
     ],
-    "src/retail/field/field_loop.c": [
+    "src/common/field/field_loop.c": [
       {
         "section": ".rodata",
         "address": "0x800a0024",
@@ -38431,7 +38431,7 @@
         "symbols": {}
       }
     ],
-    "src/retail/field/field_main.c": [
+    "src/common/field/field_main.c": [
       {
         "section": ".rodata",
         "address": "0x800a0000",
@@ -38450,7 +38450,7 @@
         }
       }
     ],
-    "src/retail/field/field_opcodes.c": [
+    "src/common/field/field_opcodes.c": [
       {
         "section": ".rodata",
         "address": "0x800a01d4",
@@ -41652,7 +41652,7 @@
         }
       }
     ],
-    "src/retail/field/field_camera.c": [
+    "src/common/field/field_camera.c": [
       {
         "section": ".rodata",
         "address": "0x800a00dc",
@@ -41680,7 +41680,7 @@
         "symbols": {}
       }
     ],
-    "src/PREVIEWS/overlays/field/field_debug.c": [
+    "src/common/field/field_debug.c": [
       {
         "section": ".rodata",
         "address": "0x800a12a8",
@@ -41723,7 +41723,7 @@
         }
       }
     ],
-    "src/PREVIEWS/overlays/field/field_entity.c": [
+    "src/common/field/field_entity.c": [
       {
         "section": ".rodata",
         "address": "0x800a00a4",
@@ -41757,7 +41757,7 @@
         "symbols": {}
       }
     ],
-    "src/PREVIEWS/overlays/field/field_event.c": [
+    "src/common/field/field_event.c": [
       {
         "section": ".rodata",
         "address": "0x800a013c",
@@ -42074,7 +42074,7 @@
         }
       }
     ],
-    "src/PREVIEWS/overlays/field/field_kawai_char_model.c": [
+    "src/common/field/field_kawai_char_model.c": [
       {
         "section": ".rodata",
         "address": "0x800a0104",
@@ -42171,7 +42171,7 @@
         }
       }
     ],
-    "src/PREVIEWS/overlays/field/field_model.c": [
+    "src/common/field/field_model.c": [
       {
         "section": ".rodata",
         "address": "0x800a00e0",

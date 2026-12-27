@@ -643,7 +643,7 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
             pos.vy = FROM_FIXED(g_FieldEntity[g_PlayerModelId].posY);
             pos.vz = FROM_FIXED(g_FieldEntity[g_PlayerModelId].posZ) + g_FieldState.viewOffset;
             g_PlayerScreenDepth = FieldCalcWorldToScreenPos(&pos, &screenPos);
-#ifdef RETAIL
+#ifdef RETAIL_AFTER_JP
             g_FieldPlayerScreenPos.vx = screenPos.vx;
             g_FieldPlayerScreenPos.vy = screenPos.vy;
 #endif

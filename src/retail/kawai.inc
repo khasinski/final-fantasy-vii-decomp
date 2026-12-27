@@ -18,4 +18,4 @@
 .set g_FieldCurrentRenderData, g_KawaiOt
 .set g_FieldSinCosTable, g_KawaiSinCos
 
-.include "src/PREVIEWS/overlays/field/field_model_draw.s"
+.include "src/common/field/field_model_draw.s"

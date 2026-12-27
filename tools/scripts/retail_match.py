@@ -30,6 +30,11 @@ JR_RA = struct.pack("<I", 0x03E00008)
 MIN_FIXED = 24  # bytes besides the addresses that a search needs
 
 
+def release_define(version):
+    """The selected disc controls record layouts in every source, including files shared with PREVIEWS."""
+    return f"-DRETAIL_{version}"
+
+
 def module_for(src):
     """The folder of a source is named after its module. Sony's library belongs to the executable."""
     if "psxsdk" in src.parts:
@@ -456,10 +461,7 @@ def compile_unit(src, version, folder, info, target, plan=None, refresh=False):
     cpp = f"-Iassets/{version}"
     if src.parts[1] == "retail":
         folder = folder / "retail"
-    if src.parts[1] in ("retail", "common"):
-        cpp += f" -DRETAIL_{version}"
-    if src.parts[1] == "common":
-        cpp += " -DFF7_RETAIL"
+    cpp += " " + release_define(version)
     if not src.is_file():
         raise RuntimeError(f"{src} does not exist. If the map of {version} still names it, run discover.")
     module = module_for(src)
