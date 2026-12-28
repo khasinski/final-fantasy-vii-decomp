@@ -14,6 +14,8 @@ watch [FIELD](src/common/field/field_battle.c) choose a formation, then see how
 - [Battle rules and original bugs](docs/battle-rules.md) · [Regional differences](docs/regions.html)
 - [Build and test](docs/build.md) · [Matching reference](docs/matching.md) · [Coding style](docs/STYLE.md)
 
+Partial builds cover [Super Nova on Disc 3](docs/cross-disc.md) and the [Perfect Guide on Disc 4](docs/perfect-guide.md).
+
 ## Quick start
 
 With the [prerequisites](docs/build.md#setup) installed, explore the code without a disc.

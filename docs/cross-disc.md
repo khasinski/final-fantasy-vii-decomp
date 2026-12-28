@@ -11,13 +11,22 @@ exception matters for decompilation. The international version of the final batt
   executable under its new name. Each comparison found 3,301 identical files outside `MOVIE`.
 - **English PAL**, Discs 2 and 3. The same 318 modules match their PAL reference.
   Each comparison found 3,306 identical files outside `MOVIE`.
-- **Original Japan**, Disc 2. All 312 shared modules match. 3,274 files outside `MOVIE` match.
+- **Original Japan**, Discs 2 and 3. All 312 shared modules match. Outside `MOVIE`, 3,274 files
+  match on Disc 2 and 3,273 on Disc 3. Neither disc adds the international Super Nova overlay.
 
-In those comparisons the only changed files outside `MOVIE` were the boot configuration
+The changes common to all these comparisons include the boot configuration
 `SYSTEM.CNF`, the movie index `MINT/MOVIE_ID.BIN` and the disc marker. The marker is
 `MINT/DISKNUM.CNF` in Japan International and `MINT/DISKINFO.CNF` in the other two releases.
 On Japan International Disc 1 the marker also includes a Japanese tip about cleaning the CD lens
 if movies skip frames. The text is absent on Discs 2 and 3.
+
+## Two different pixels in Japan
+
+Original Japanese Disc 3 changes one bit in `STAGE1/STAGE32.LZS` at file offset `0x280C6`.
+The packed file is 197,801 bytes on all three discs. After decompression, two palette indices
+change from 254 to 255 at offsets `0x2C94F` and `0x2C9E0`. The stage's TIM starts at `0x6A08`.
+Its 8-bit image is 768 × 256 pixels. The two indices are on row 197 at x = 39 and 184, counting
+from zero. Which colors they produce depends on the selected palette. The stage geometry is unchanged.
 
 ## Following Super Nova into RAM
 
@@ -31,6 +40,12 @@ of 313,116 bytes, rounded up to 153 sectors. The next 16 entries in the
 The overlay loads at `0x801B0000`. It starts with camera jump tables. Entering at
 `0x801B0040` dispatches to `0x801BA85C` on Japan International. The two regional files have
 different hashes even though they have the same size.
+
+The [partial build](../tools/scripts/extra_discs.py) checks the dispatch, camera script,
+easing, parameter reads, spawning and [primitive buffer swap](../src/retail/magic/snova_flip.c).
+The swap uses two pointers prepared by the effect. Each frame toggles the selector, and the task
+ends once fewer than two tasks remain. Use `make verify-extra PROFILES="JP_INT PAL"` to check both
+layouts. The rest of the attack is still under study.
 
 ## Reproduce
 

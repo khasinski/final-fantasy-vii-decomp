@@ -37,7 +37,7 @@ Both Spanish revisions use the same serials, so check the CRC32 for each disc.
 - [ ] `Final Fantasy VII (USA) (Disc 2).bin` — `A997A8CC`
 - [ ] `Final Fantasy VII (USA) (Disc 3).bin` — `1C27B277`
 - [x] `Final Fantasy VII (Japan) (Disc 2).bin` — `CC395BF9`
-- [ ] `Final Fantasy VII (Japan) (Disc 3).bin` — `8F7C1D37`
+- [x] `Final Fantasy VII (Japan) (Disc 3).bin` — `8F7C1D37`
 - [x] `Final Fantasy VII International (Japan) (Disc 2).bin` — `C9A14FFF`
 - [x] `Final Fantasy VII International (Japan) (Disc 3).bin` — `AA2C49E3`
 - [x] `Final Fantasy VII (Europe) (Disc 2).bin` — `F6CF67CF`
@@ -51,6 +51,10 @@ Both Spanish revisions use the same serials, so check the CRC32 for each disc.
 - [ ] `Final Fantasy VII (Spain) (Disc 2) (Rev 1).bin` — `2FB8FA1F`
 - [ ] `Final Fantasy VII (Spain) (Disc 3) (Rev 1).bin` — `521C27EB`
 
+## Separate programs
+
+- [Perfect Guide](perfect-guide.md) · Japan International Disc 4, SLPS-01060. Partial C build.
+
 ## Not covered
 
 The Japanese demos are the most interesting ones, for content that the game does not use:
@@ -60,7 +64,6 @@ The Japanese demos are the most interesting ones, for content that the game does
 
 Extra material:
 
-- [ ] Final Fantasy VII International (Japan) (Disc 4) (Perfect Guide), SLPS-01060
 - [ ] Final Fantasy Extra Collection (Japan), SLPM-80073
 
 No archived image of these was found on Redump (December 2026):

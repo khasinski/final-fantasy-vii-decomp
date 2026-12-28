@@ -1,0 +1,73 @@
+{
+  "sha1": "f12ab40f40a9fe41d7c7b094f93a0bb05ad95409",
+  "units": {
+    "dispatch": {
+      "size": 32,
+      "addresses": {
+        ".text": "0x801b0040",
+        "MagicStart": "0x801ba85c"
+      }
+    },
+    "duration": {
+      "size": 60,
+      "addresses": {
+        ".text": "0x801b1254",
+        "g_MagicCameraVars": "0x801fc708"
+      }
+    },
+    "ease": {
+      "size": 240,
+      "addresses": {
+        ".text": "0x801b1290",
+        "rsin": "0x800398ac"
+      }
+    },
+    "script_ifleet": {
+      "size": 4136,
+      "addresses": {
+        ".rodata": "0x801b0000",
+        ".text": "0x801b1380",
+        "ApplyRotMatrix": "0x8003ab1c",
+        "BattleGetPartPosition": "0x800d3994",
+        "MagicEaseCamera": "0x801b1290",
+        "MagicReadScriptValue": "0x801b1254",
+        "RotTrans": "0x8003baa4",
+        "SetRotMatrix": "0x8003b2c4",
+        "SetTransMatrix": "0x8003b354",
+        "SquareRoot0": "0x80039d94",
+        "VectorNormalS": "0x80039eb0",
+        "g_BattleCameraPos": "0x801590fc",
+        "g_BattleCameraTarget": "0x801035e4",
+        "g_BattleEffectCursor": "0x80151a98",
+        "g_BattleEffectSlots": "0x80162d74",
+        "g_BattleModels": "0x80151ce0",
+        "g_BattlePaused": "0x80062be8",
+        "g_BattleProjection": "0x80162480",
+        "g_MagicEye": "0x801bbcdc",
+        "g_MagicOther": "0x801bbd38",
+        "g_MagicPath": "0x801bbd34",
+        "g_MagicTarget": "0x801bbd08"
+      }
+    },
+    "camera": {
+      "size": 100,
+      "addresses": {
+        ".text": "0x801b23a8",
+        "BattleEffectRegister": "0x800bbeac",
+        "MagicUpdateCamera": "0x801b1380",
+        "g_BattleEffectSlots": "0x80162d74"
+      }
+    },
+    "snova_flip": {
+      "size": 96,
+      "addresses": {
+        ".text": "0x801b240c",
+        "g_BattleEffectCount": "0x8016247c",
+        "g_BattleEffectCursor": "0x80151a98",
+        "g_BattleEffectSlots": "0x80162d74",
+        "g_MagicPrimBuffer": "0x801bc6fc",
+        "g_SuperNovaPages": "0x801bc6f4"
+      }
+    }
+  }
+}

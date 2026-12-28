@@ -283,6 +283,17 @@ test-mechanics:
 	@PYTHONPATH=tools/scripts $(PY) -m unittest -v test_mechanics test_battle_rules test_equipment test_turns \
 		test_systems test_minigames test_sampler_damage
 
+# Partial builds from the two later discs. The ten full builds remain independent.
+.PHONY: verify-extra test-guide compare-discs
+verify-extra: tools/str
+	@$(PY) tools/scripts/extra_discs.py $(PROFILES)
+
+test-guide: tools/str
+	@$(PY) tools/scripts/test_guide.py -v
+
+compare-discs:
+	@$(PY) tools/scripts/disc_compare.py $(PROFILES)
+
 # docs/coverage.md, from the results of verify-all and verify-retail.
 .PHONY: coverage
 coverage:
