@@ -26,23 +26,22 @@ comparisons, including code used late in the story. For example, the
 
 [FF7Tools](https://github.com/cebix/ff7tools#readme) documents the main differences between the three
 discs of a release. The movies vary, Disc 3 includes the `SNOVA` directory and some control files differ.
-We have not independently compared Discs 2 and 3 against Disc 1.
+The [cross-disc comparison](cross-disc.md) distinguishes the shared modules from additional code on Disc 3.
 
 ### Optional cross-disc checks
 
-Start with the USA pair to compare one full set against its Disc 1. Checking all eight releases
-independently takes the 16 images below. The CRC32 values identify raw `.bin` files in the
+A check mark means that we compared this image with its Disc 1. The CRC32 values identify raw `.bin` files in the
 [Libretro Redump catalog](https://github.com/libretro/libretro-database/blob/master/metadat/redump/Sony%20-%20PlayStation.dat).
 Both Spanish revisions use the same serials, so check the CRC32 for each disc.
 
 - [ ] `Final Fantasy VII (USA) (Disc 2).bin` — `A997A8CC`
 - [ ] `Final Fantasy VII (USA) (Disc 3).bin` — `1C27B277`
-- [ ] `Final Fantasy VII (Japan) (Disc 2).bin` — `CC395BF9`
+- [x] `Final Fantasy VII (Japan) (Disc 2).bin` — `CC395BF9`
 - [ ] `Final Fantasy VII (Japan) (Disc 3).bin` — `8F7C1D37`
-- [ ] `Final Fantasy VII International (Japan) (Disc 2).bin` — `C9A14FFF`
-- [ ] `Final Fantasy VII International (Japan) (Disc 3).bin` — `AA2C49E3`
-- [ ] `Final Fantasy VII (Europe) (Disc 2).bin` — `F6CF67CF`
-- [ ] `Final Fantasy VII (Europe) (Disc 3).bin` — `7AB00A42`
+- [x] `Final Fantasy VII International (Japan) (Disc 2).bin` — `C9A14FFF`
+- [x] `Final Fantasy VII International (Japan) (Disc 3).bin` — `AA2C49E3`
+- [x] `Final Fantasy VII (Europe) (Disc 2).bin` — `F6CF67CF`
+- [x] `Final Fantasy VII (Europe) (Disc 3).bin` — `7AB00A42`
 - [ ] `Final Fantasy VII (France) (Disc 2).bin` — `A46C7AC1`
 - [ ] `Final Fantasy VII (France) (Disc 3).bin` — `B812F8F7`
 - [ ] `Final Fantasy VII (Germany) (Disc 2).bin` — `30EFFACA`
