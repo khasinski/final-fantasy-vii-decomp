@@ -47,6 +47,28 @@ The swap uses two pointers prepared by the effect. Each frame toggles the select
 ends once fewer than two tasks remain. Use `make verify-extra PROFILES="JP_INT PAL"` to check both
 layouts. The rest of the attack is still under study.
 
+### When does the camera start?
+
+[MagicStart](../src/retail/magic/snova_start.c) records the targets and caster, saves the special flags
+of all ten battle models and locks the battle menu. It registers two tasks. One swaps the
+primitive pages at offsets `0x18000` and `0x1C000` from the work buffer. The other
+[waits for the stage](../src/retail/magic/snova_wait.c).
+
+While the battle is running, the waiting task compares Z rotations for stage bones 1, 2 and 3.
+It uses the shorter arc on a circle of 4,096 units. A difference of exactly 256 still waits.
+As soon as any pair exceeds that threshold it starts the camera, registers the timeline
+at `0x801B7FF4` and releases its own slot. Pausing suspends the check. The
+[R3000 tests](../tools/scripts/test_snova.py) exercise the boundary across zero on both builds.
+The triple 4095, 0, 255 waits. Changing 255 to 256 triggers the handoff after unpausing.
+The timeline itself has yet to be matched.
+
+### A dedication in the overlay
+
+On both Japan International and English PAL Disc 3, the bytes just past the end of
+`MagicStart` contain a message to **ARIKO** signed **HIDEJI**. Look at file offsets
+`0xA9B4` and `0xA9D8` of `SNOVA/LASBOSS3.BIN`. Neither string has a literal 32-bit pointer
+to its start in either overlay. We have no evidence of an on-screen appearance.
+
 ## Reproduce
 
 Place the raw tracks in `disc/` next to the corresponding Disc 1. Run

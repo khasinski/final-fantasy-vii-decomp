@@ -68,6 +68,45 @@
         "g_MagicPrimBuffer": "0x801bc6fc",
         "g_SuperNovaPages": "0x801bc6f4"
       }
+    },
+    "snova_wait": {
+      "size": 436,
+      "addresses": {
+        ".text": "0x801ba6a8",
+        "BattleEffectRegister": "0x800bbeac",
+        "MagicRunSuperNova": "0x801b7ff4",
+        "MagicSpawnCamera": "0x801b23a8",
+        "g_BattleEffectCursor": "0x801516b0",
+        "g_BattleEffectSlots": "0x8016298c",
+        "g_BattlePaused": "0x80062c64",
+        "g_BattleStageBones": "0x800f816c",
+        "g_MagicCameraMatrix": "0x801bbd4c",
+        "g_MagicCameraScript": "0x801bb4a8",
+        "g_MagicCaster": "0x801bbd70"
+      }
+    },
+    "snova_start": {
+      "size": 340,
+      "addresses": {
+        ".text": "0x801ba85c",
+        "BattleEffectRegister": "0x800bbeac",
+        "MagicFlipPage": "0x801b240c",
+        "MagicWaitForSuperNova": "0x801ba6a8",
+        "RotMatrixYXZ": "0x8003c0e8",
+        "g_BattleMenuLocked": "0x800faff0",
+        "g_BattleModels": "0x801518f8",
+        "g_MagicCameraMatrix": "0x801bbd4c",
+        "g_MagicCameraRotation": "0x801bbcd4",
+        "g_MagicCaster": "0x801bbd70",
+        "g_MagicTargets": "0x801bbd6c",
+        "g_SuperNovaBanks": "0x801bc700",
+        "g_SuperNovaBuffer": "0x801bc708",
+        "g_SuperNovaFlags": "0x801bbed4",
+        "g_SuperNovaFrame": "0x801bbd74",
+        "g_SuperNovaPages": "0x801bc6f4",
+        "g_SuperNovaEndState": "0x801bbd78",
+        "g_SuperNovaWork": "0x801bbd48"
+      }
     }
   }
 }
