@@ -222,6 +222,117 @@ class SuperNova(LinkedGame):
             self.assertEqual(m.read32(age), 0)
             self.assertEqual(m.read16(slot), 0xFFFF)
 
+    def test_fragment_velocity_and_damping(self):
+        s, m = self.sym, self.mem
+        _, age, offset, velocity = self.face_buffers()
+        model = 0x80022000
+        m.write32(model, 16)
+        m.write_bytes(model + 4, struct.pack("<8h", 7, -9, 0, 0, -43, 41, 19, 0))
+        m.write16(model + 20, 2)
+        m.write16(model + 24, 8)
+        m.write16(model + 40, 0)
+        self.call(s["MagicSetSuperNovaFaceVelocities"], model, 2)
+        self.assertEqual(m.read32(s["g_SuperNovaModel"]), model)
+        self.assertEqual(struct.unpack("<8h", m.read_bytes(velocity, 16)), (-21, 20, 9, 0, 3, -4, 0, 0))
+        m.write16(s["g_SuperNovaFaceCount"], 2)
+        m.write16(age, 1)
+        self.call(s["MagicDampSuperNovaFaces"])
+        self.assertEqual(struct.unpack("<8h", m.read_bytes(offset, 16)), (-21, 20, 9, 0, 0, 0, 0, 0))
+        self.assertEqual(struct.unpack("<8h", m.read_bytes(velocity, 16)), (-19, 18, 9, 0, 3, -4, 0, 0))
+        self.assertEqual(m.read32(age), 2)
+
+    def test_spawn_intervals(self):
+        s, m = self.sym, self.mem
+        slot = s["g_BattleEffectSlots"]
+        for name, interval, heights in (("Glow", 5, (-300, -160, -20, 260)),
+                                        ("Streak", 10, (-800, -700, -600, -500))):
+            with self.subTest(name=name):
+                self.callbacks = [None]  # slot zero belongs to the parent
+                m.write_bytes(slot, bytes(5 * 32))
+                spawn = s["MagicSpawnSuperNova" + name + "s"]
+                m.write8(s["g_BattlePaused"], 1)
+                self.call(spawn)
+                self.assertEqual((len(self.callbacks), m.read16(slot + 2)), (1, 0))
+                m.write8(s["g_BattlePaused"], 0)
+                for frame in range(3 * interval + 1):
+                    self.call(spawn)
+                    self.assertEqual(len(self.callbacks), 2 + frame // interval)
+                self.assertEqual(m.read16(slot), 0xFFFF)
+                self.assertEqual(self.callbacks[1:], [s["MagicDrawSuperNova" + name]] * 4)
+                for i, height in enumerate(heights):
+                    child = slot + (i + 1) * 32
+                    x = 200 if name == "Glow" else -3000
+                    self.assertEqual(struct.unpack("<3h", m.read_bytes(child + 4, 6)), (x, height, 4000))
+                    self.assertEqual(m.read16(child + 22), i)
+                    if name == "Streak":
+                        self.assertEqual((m.read16(child + 2), m.read16(child + 12)), (10 * i, 350))
+
+    def test_particle_motion_and_fade(self):
+        s, m = self.sym, self.mem
+        slot = s["g_BattleEffectSlots"]
+        draws, angles = [], []
+        for name in ("RotMatrix", "ScaleMatrix", "SetRotMatrix", "SetTransMatrix", "BattleSetBillboardMatrix"):
+            self.services[s[name]] = lambda *_: 0
+        self.services[s["BattleSpriteAnimAdd"]] = lambda desc, *_: draws.append(desc) or 0
+        self.services[s["rsin"]] = self.services[s["rcos"]] = lambda angle, *_: angles.append(angle) or 2048
+        m.write_bytes(slot + 12, struct.pack("<3h", 350, 45, -3))
+        m.write16(slot + 2, 19)
+        m.write8(s["g_BattlePaused"], 1)
+        self.call(s["MagicDrawSuperNovaParticle"])
+        self.assertEqual((draws, m.read16(slot + 2)), ([s["g_SuperNovaParticle"]], 19))
+        m.write8(s["g_BattlePaused"], 0)
+        self.call(s["MagicDrawSuperNovaParticle"])
+        self.assertEqual(struct.unpack("<3h", m.read_bytes(slot + 4, 6)), (350, 45, -3))
+        self.assertEqual((m.read16(slot + 14), m.read16(slot)), (0xFFFB, 0xFFFF))
+        m.write_bytes(slot, bytes(32))
+        m.write16(slot + 12, 350)
+        for _ in range(8):
+            self.call(s["MagicDrawSuperNovaStreak"])
+        x = m.read16(slot + 4)
+        self.assertGreater(x, 350)
+        self.call(s["MagicDrawSuperNovaStreak"])
+        self.assertEqual((m.read16(slot + 4), m.read16(slot + 26)), (x, 9))
+        self.assertEqual(angles[-1], 160)
+        m.write16(slot + 22, 1)
+        m.write32(s["g_SuperNovaPulseVariants"] + 4, 0x80023000)
+        m.write32(0x80023000, 0x80024000)
+        for name, duration, angle in (("Glow", 30, 29 * 68), ("Pulse", 7, 6 * (2048 // 7))):
+            m.write16(slot, 0)
+            m.write16(slot + 2, duration - 1)
+            m.write16(slot + 20, duration)
+            self.call(s["MagicDrawSuperNova" + name])
+            self.assertEqual((angles[-1], m.read16(slot)), (angle, 0xFFFF))
+            self.assertEqual(m.read_bytes(draws[-1] + 4, 3), bytes([64] * 3))
+        self.assertEqual(m.read32(s["g_SuperNovaPulse"]), 0x80024000)
+
+    def test_rotating_layers(self):
+        s, m = self.sym, self.mem
+        slot = s["g_BattleEffectSlots"]
+        angles, brightness, offsets = [], [], []
+
+        def read_offset(x, y, *_):
+            m.write32(x, 123)
+            m.write32(y, 97)
+            return 0
+
+        self.services[s["ReadGeomOffset"]] = read_offset
+        self.services[s["SetGeomOffset"]] = lambda x, y, *_: offsets.append((x, y)) or 0
+        self.services[s["RotMatrix"]] = lambda rot, *_: angles.append(m.read16(rot + 4)) or 0
+        for name in ("ScaleMatrix", "SetRotMatrix", "SetTransMatrix", "BattleModelAddPrims"):
+            self.services[s[name]] = lambda *_: 0
+        self.services[s["BattleSpriteAnimAdd"]] = lambda desc, *_: brightness.append(m.read8(desc + 4)) or 0
+        self.services[s["rcos"]] = lambda *_: 2048
+        m.write8(s["g_SuperNovaPair"] + 4, 99)
+        for name in ("Spin", "Pair", "Layer"):
+            m.write16(slot, 0)
+            m.write16(slot + 2, 69)
+            self.call(s["MagicDrawSuperNova" + name])
+            self.assertEqual(m.read16(slot), 0xFFFF)
+            self.assertEqual(offsets[-2:], [(160, 90), (123, 97)])
+        self.assertEqual(angles[:3], [276, 552, (-552) & 0xFFFF])
+        self.assertEqual(brightness, [99, 64, 64])
+        self.assertEqual(m.read16(s["g_SuperNovaSpinningModel"] + 10), 64)
+
     def test_break_rings(self):
         s, m = self.sym, self.mem
         order, age, offset, velocity = self.face_buffers()

@@ -69,10 +69,10 @@ The [partial build](../tools/scripts/extra_discs.py) checks the dispatch, camera
 easing, parameter reads, spawning and [primitive buffer swap](../src/retail/magic/snova_flip.c).
 The swap uses two pointers prepared by the effect. Each frame toggles the selector, and the task
 ends once fewer than two tasks remain. Run `make verify-extra PROFILES="USA JP_INT PAL"`.
-Each build matches 25 functions covering 11,808 bytes. Between the dispatch at file offset
+Each build matches 36 functions covering 15,756 bytes. Between the dispatch at file offset
 `0x40` and the end of `MagicStart` at `0xA9B0` (exclusive), three ranges remain outside the
-matched functions. They span `[0x57C, 0x1254)`, `[0x2E4C, 0x7610)` and `[0x7FF4, 0xA6A8)`,
-31,568 bytes in total.
+matched functions. They span `[0x57C, 0x1254)`, `[0x3DB8, 0x7610)` and `[0x7FF4, 0xA6A8)`,
+27,620 bytes in total.
 This measures gaps in that range. The full 313,116-byte file also contains data.
 
 ### When does the camera start?
@@ -119,6 +119,22 @@ even on pause. For 40 unpaused steps, two more faces begin moving each step, sta
 −30 depth units per step for the first pair and ending at −1,200 for the last. They continue
 moving for 20 more steps. The test checks the bone rotations and face motion with the
 low-level polygon renderer stubbed out.
+
+### How the fragments slow down
+
+[Fragment motion](../src/retail/magic/snova_motion.c) uses just the first vertex of each triangle.
+All three calls divide its coordinates by two. An active fragment moves by its velocity, then loses
+one tenth of that velocity on each axis. Integer division rounds toward zero, so a component of
+−21 becomes −19 while a component of 9 stays at 9. Inactive fragments keep their current speed.
+
+Two [particle effects](../src/retail/magic/snova_particles.c) spawn four sprites each. The glows
+appear five frames apart at heights −300, −160, −20 and 260. The last one skips a row. The streaks
+appear ten frames apart. Each moves for eight updates, but they start their animation clocks at
+0, 10, 20 and 30 and all finish at 50. A separate age counter controls movement.
+
+The [counter-rotating pair](../src/retail/magic/snova_spin.c) draws twice with the same descriptor.
+The first sprite uses the previous brightness. The second gets the new value. The linked test starts
+at brightness 99, supplies a cosine sample of 2048 and observes 99 followed by 64 at the draw calls.
 
 ### Drawing while paused
 
