@@ -1,6 +1,6 @@
 # FIELD · how a map becomes playable
 
-[Engine walkthrough](../engine.md) · [Runtime and loading](runtime.md)
+[Engine walkthrough](../engine.md) · [Decode ASK](scripts.md) · [Runtime and loading](runtime.md)
 
 Stand next to a character, start a conversation, choose an answer and walk away. That short sequence
 involves a script interpreter, a dialogue window, a player model and a walkmesh. Start with

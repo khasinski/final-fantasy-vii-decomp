@@ -14,7 +14,7 @@ Those coordinates describe where the party will appear **after** the minigame. T
 `MODULE_ADDR` and calls its entry point. On return it records the previous mode, selects FIELD
 and requests a map change. Each overlay has its own way to leave the result behind.
 
-| Overlay | Entry | What FIELD can read afterwards |
+| Overlay | Start reading here | What FIELD can read afterwards |
 |---|---|---|
 | CHOCOBO | [`MINI_Chocobo`](../../src/retail/chocobo/main.c) | Bank 3 stores the first racer's finishing place minus one |
 | HIGHWAY | [`MINI_Highway`](../../src/retail/highway/highway.c) | Five HP gauges in bank 1 for the story, or score and high score in bank 3 for G-Bike |

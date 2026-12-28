@@ -1,6 +1,6 @@
 # BATTLE · from a menu choice to an impact
 
-[Engine walkthrough](../engine.md) · [Battle rules by version](../battle-rules.md) · [Data layouts](../layouts.md)
+[Engine walkthrough](../engine.md) · [Decode a targeting script](scripts.md) · [Battle rules by version](../battle-rules.md) · [Data layouts](../layouts.md)
 
 Try following a spell that costs seven MP. There are several moments when the game can say
 whether the spell is allowed. Its menu slot, scheduled order, active calculation and on-screen effect
