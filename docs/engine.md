@@ -12,6 +12,8 @@ The [retail entry file](../src/retail/main/main.c) sets version flags and includ
 |---|---|
 | How does code reach RAM and get time on the CPU? | [Runtime, CD and overlays](engine/runtime.md) |
 | What makes a map interactive? | [Field scripts, dialogue and movement](engine/field.md) |
+| How can a large landscape fit in memory? | [World map, terrain and encounters](engine/world.md) |
+| How does a command become damage and an animation? | [Battle, AI and effects](engine/battle.md) |
 
 ## 1. Boot and build a party
 
