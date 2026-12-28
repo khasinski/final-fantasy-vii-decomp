@@ -101,6 +101,26 @@
         "g_View": "0x801e5718",
         "strstr": "0x80056578"
       }
+    },
+    "chunks": {
+      "size": 476,
+      "addresses": {
+        ".text": "0x80058a14",
+        "_gp": "0x800bab30",
+        "g_ChunkCount": "0x800bb850",
+        "g_ChunkIndex": "0x800bba98",
+        "g_ChunkSizes": "0x800bb854",
+        "g_StreamOutput": "0x800bba90",
+        "g_StreamSize": "0x800bba94",
+        "g_UnpackState": "0x800bbb5c"
+      }
+    },
+    "unpack": {
+      "size": 308,
+      "addresses": {
+        ".text": "0x8006d2ec",
+        "g_UnpackState": "0x800bbb5c"
+      }
     }
   }
 }

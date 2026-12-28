@@ -34,6 +34,26 @@ little-endian offset and length pairs. The first offset is also the table size. 
 `FF_SYS.LPK` begins with 80, so the first ten pairs occupy bytes 0 through 79. Do not apply that
 rule indiscriminately to everything with the same extension. `TEXT/MLIST.LPK` has a different layout.
 
+### Two LZSS readers
+
+[GuideUnpack](../src/GUIDE/unpack.c) expands a single member. A call at `0x8006ADB4` passes the
+member's length, the archive base plus its offset and the output pointer. The ten members of
+`FF_SYS.LPK` all expand to TIM images. A flag byte describes up to eight tokens, low bit first.
+A set bit copies a literal. Otherwise, a 12-bit window position and a four-bit length encode a
+copy of 3 to 18 bytes. The 4 KiB history starts at slot 4078. A forward byte copy lets a token
+repeat data that it has just written.
+
+[GuideUnpackChunk](../src/GUIDE/chunks.c) reads a stream in 1,024-byte blocks. At offset 0 a
+32-bit countdown includes the current block. The halfword at 4 gives the end position within
+this block, including its eight-byte header. The halfword at 6 contributes to the total output
+length. It can differ from the actual output of an individual block. In `TEXT/MLIST.LPK` the
+first block says 5,071 bytes but produces 4,988. The sums agree at 214,304 bytes after 42 blocks.
+Reset the flags for each block and keep the output history. The next stream starts on a 2 KiB
+sector boundary.
+
+The [independent decoder](../tools/scripts/guide_assets.py) checks this format. The R3000 tests
+compare every decoded byte of the first monster stream and all ten system textures to its output.
+
 ## Verification boundary
 
 Run `make verify-extra PROFILES=GUIDE` and `make test-guide` after [setup](build.md#setup).

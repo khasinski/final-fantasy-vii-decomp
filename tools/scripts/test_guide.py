@@ -1,11 +1,13 @@
 """Run the linked Guide startup, file index and page transitions in R3000 memory."""
 
 import unittest
+import json
 from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
 from extra_discs import images, verify
+from guide_assets import chunks, expand, members
 from ps1_test import LinkedGame
 from retail import ROOT, header, read_directory, read_extent
 
@@ -18,10 +20,11 @@ class Guide(LinkedGame):
         with path.open("rb") as f:
             boot, entries = read_directory(f)
             exe = read_extent(f, *entries[boot])
+            cls.resources = {k: read_extent(f, *entries[k]) for k in ("FF_SYS.LPK", "TEXT/MLIST.LPK")}
         base, _, cls.gp = header(exe)
         # Keep the original data. Only enter code from checked, linked objects.
         image = bytearray(exe[0x800:])
-        for unit in ("main", "files", "pages"):
+        for unit in json.loads(Path("configs/GUIDE/main.json").read_text())["units"]:
             with Path(f"build/GUIDE/main/{unit}.elf").open("rb") as f:
                 text = ELFFile(f).get_section_by_name(".text")
                 offset = text["sh_addr"] - base
@@ -40,6 +43,30 @@ class Guide(LinkedGame):
         self.assertEqual(self.mem.read_bytes(signature, 7), b"FFPDIS\0")
         pos = self.mem.read_bytes(text, 16).find(b"FFPDIS")
         return 0 if pos < 0 else text + pos
+
+    def test_packed_icons(self):
+        for packed in members(self.resources["FF_SYS.LPK"]):
+            expected = bytearray()
+            expand(packed, expected)
+            self.assertEqual(expected[:4], b"\x10\0\0\0")
+            self.mem.write_bytes(0x80100000, packed)
+            size = self.call(self.sym["GuideUnpack"], len(packed), 0x80100000, 0x80120000)
+            self.assertEqual(size, len(expected))
+            self.assertEqual(self.mem.read_bytes(0x80120000, size), expected)
+
+    def test_monster_stream(self):
+        s, m = self.sym, self.mem
+        data = self.resources["TEXT/MLIST.LPK"]
+        expected, end = chunks(data)
+        self.assertEqual(end, 0xA800)
+        self.assertEqual(len(expected), 296 * 724)
+        self.call(s["GuideBeginStream"], 0x8017FE90)
+        for i in range(42):
+            m.write_bytes(0x80100000, data[i * 1024:(i + 1) * 1024])
+            left = self.call(s["GuideUnpackChunk"], 0x80100000)
+            self.assertEqual(left, 41 - i)
+        self.assertEqual(self.call(s["GuideStreamSize"]), len(expected))
+        self.assertEqual(m.read_bytes(0x8017FE90, len(expected)), expected)
 
     def test_startup(self):
         s, m = self.sym, self.mem
