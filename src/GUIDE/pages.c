@@ -22,7 +22,6 @@ s32 g_PageChange;
 GuidePage* g_PreviousPage;
 s32 g_TriggerMask;
 s32 g_ButtonChord;
-extern u8 g_View[];
 
 void GuideSavePage(void) {
     s32 i;
@@ -105,7 +104,7 @@ GuideConfig* GuideConfigure(GuideConfig* config, GuidePage* first, GuideCallback
 void GuideUpdateFrame(void) { GuideUpdate(1); }
 
 void GuideDrawFrame(void) {
-    GuideSetView(g_View);
+    GuideSetView(&g_View);
     GuideDraw(g_CurrentPage, 1);
 }
 

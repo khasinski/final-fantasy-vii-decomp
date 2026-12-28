@@ -39,6 +39,48 @@ restores the state and counters, and **requests** the saved page. The current pa
 until the transition runs. The test saves two words in reverse address order and clears the
 live state before restarting, so a contiguous copy or immediate page switch would fail.
 
+## From input to the GPU
+
+The linked range from `0x80058E74` through `0x80059E77` covers the frame loop and its
+input, timer and buffer helpers. Follow one frame in this order.
+
+1. [GuideInitRenderer](../src/GUIDE/renderer.c) clears 640 × 480 pixels in VRAM. It splits
+   the work area at `0x800BE218` into two ordering tables of 4,096 four-byte tags followed
+   by two packet buffers of `0x21000` bytes each. The 12 passed by `GuideInit` is the
+   exponent for the table size. The last entry is index 4,095.
+2. [GuideFrameLoop](../src/GUIDE/frames.c) pairs each draw rectangle with the opposite
+   display rectangle. One starts at y = 0 and the other at y = 240. The loop applies pair
+   zero, flips to pair one and calls [GuideBeginFrame](../src/GUIDE/input.c) to reset the
+   packet cursor and clear that pair's ordering table.
+3. `GuidePollInput` reads two 32-byte port reports. It accepts a digital pad (type 4) or a
+   mouse (type 1). The pad buttons are active low. Newly pressed bits are computed before
+   optional repeats. At the first repeat, the held counter advances to `0x10000`, putting
+   subsequent repeats on their own interval. Mouse reports pack the two buttons and both
+   movement bytes into one word. The same edge calculation applies to the whole word.
+4. The update callback runs before the draw callback. Only then does the loop advance two
+   counters and decrease two others. It divides the **previous** frame's timer sample by
+   260, discards the remainder and caps the result at four. The first step is zero.
+   In the test, samples of 259, 520 and 1,300 give steps of 0, 2 and 4 on the next three frames.
+5. The loop reads root counter 1 before and after `DrawSync`, then again after `VSync`.
+   [GuideSwapBuffers](../src/GUIDE/buffers.c) flips the active buffer and increments a
+   separate frame number that skips zero on wraparound. The loop submits the ordering table
+   from its last tag and applies the new display and draw environments.
+
+### Dormant controls on controller 2
+
+The startup call at `0x800195E8` passes zero as the fourth argument of `GuideInitRenderer`.
+The normal boot therefore leaves the debug font and controls off. The interpreter test
+explicitly passes one. No retail button sequence to enable this flag has been established.
+
+- Hold Select to wait in the pad polling loop. A new Start press advances one iteration
+  with Select still down. Releasing Select also leaves the wait.
+- With all four face buttons released, the D-pad moves the display by four pixels per
+  frame. X wraps at 1,024 and Y at 512. While either offset is nonzero, both buffers
+  use the **first** saved rectangle. R1 resets the offsets and restores the two origins.
+- A new Square press by itself toggles the stats display. The loop prints timings, current
+  and peak packet usage and a countdown. The first timing print has no prior CPU or GPU
+  sample, so the test checks the second print.
+
 ## Disc layout
 
 The 39 indexed paths include 13 NPK files, 12 LPK files, five FFD files, one APK, three S1G files
@@ -108,7 +150,10 @@ Run `make verify-extra PROFILES=GUIDE` and `make test-guide` after [setup](build
 The [map](../configs/GUIDE/main.json) pins the addresses and lengths before linking.
 The [tests](../tools/scripts/test_guide.py) run the linked routines on an R3000 interpreter
 with original data, simulating external calls including CD searches, BIOS string operations,
-audio, graphics and the frame loop. They check all 39 filenames against the actual directory.
+audio, GPU operations and the hardware timer. The startup test stops at the frame loop and
+checks all 39 filenames against the actual directory. Separate runs execute the linked loop
+with a stop callback and controlled timer samples. They check ordering-table addresses,
+controller input and debug display arguments without rendering pixels.
 
-This is a partial build. Unverified functions, including the frame loop itself, are outside the
-reported C byte count. Neither the EXE header nor data and jump tables count as C code.
+This is a partial build. Unverified functions, including the page update and draw engines, are
+outside the reported C byte count. Neither the EXE header nor data and jump tables count as C code.

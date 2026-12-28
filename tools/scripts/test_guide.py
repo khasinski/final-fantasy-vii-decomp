@@ -39,6 +39,11 @@ class Guide(LinkedGame):
         for name, addr in self.sym.items():
             if name.startswith("Guide") and name not in self.functions:
                 self.services[addr] = lambda *args, n=name: self.calls.append((n, args)) or 0
+        for name in ("ClearImage", "ClearOTagR", "DrawOTag", "DrawSync", "FntFlush", "FntLoad", "FntOpen",
+                     "FntPrint", "GsSetDrawBuffClip", "GsSetDrawBuffOffset", "GsSortClear", "PutDispEnv",
+                     "PutDrawEnv", "ResetGraph", "ResetRCnt", "SetDefDispEnv", "SetDefDrawEnv", "SetDispMask",
+                     "SetDumpFnt", "SetRCnt", "StartRCnt", "VSync"):
+            self.services[self.sym[name]] = lambda *args, n=name: self.calls.append((n, args)) or 0
         self.services[self.sym["strstr"]] = self.find_signature
 
     def find_signature(self, text, signature, *_):
@@ -103,7 +108,13 @@ class Guide(LinkedGame):
 
     def test_startup(self):
         s, m = self.sym, self.mem
+        # GuideRun passes a null stop callback. Check the loop separately with a bounded run.
+        self.services[s["GuideFrameLoop"]] = lambda *args: self.calls.append(("GuideFrameLoop", args)) or 0
         self.call(s["GuideMain"])
+        self.assertEqual(m.read32(s["g_FrameDebug"]), 0)
+        self.assertEqual(m.read32(s["g_Packets"]), s["g_RenderBuffer"] + 0x8000)
+        self.assertEqual(m.read32(s["g_PacketCapacity"]), 0x21000)
+        self.assertNotIn("FntOpen", [name for name, _ in self.calls])
         files = [args for name, args in self.calls if name == "GuideFindFile"]
         self.assertEqual(len(files), 39)
         indexed = set()
@@ -120,6 +131,108 @@ class Guide(LinkedGame):
         self.assertEqual(m.read32(s["g_Resuming"]), 0)
         self.assertIn("GuideInitAudio", [name for name, _ in self.calls])
         self.assertEqual(self.calls[-1], ("GuideFrameLoop", (512, 240, 0, s["GuideUpdateFrame"])))
+
+    def test_frame_loop(self):
+        s, m = self.sym, self.mem
+        self.call(s["GuideInitRenderer"], 12, 0x21000, s["g_RenderBuffer"], 0)
+        m.write32(s["g_MaxDepth"], 4095)
+        m.write32(s["g_FrameNumber"], 0xFFFFFFFF)
+        m.write16(s["g_Sync"], 1)
+        for key in ("g_CountdownA", "g_CountdownB"):
+            m.write32(s[key], 10)
+        readings = iter([10, 20, 259, 10, 20, 520, 10, 20, 1300, 10, 20, 0])
+        events = []
+
+        def read_clock(counter, *_):
+            self.assertEqual(counter, 0xF2000001)
+            return next(readings)
+
+        def update(*_):
+            events.append(("update", m.read32(s["g_Buffer"]), m.read32(s["g_TicksA"])))
+            return 0
+
+        def draw(*_):
+            events.append(("draw", m.read32(s["g_Buffer"]), m.read32(s["g_TicksA"])))
+            return 0
+
+        def running(*_):
+            return int(m.read32(s["g_FrameNumber"]) < 4)
+
+        self.services[s["GetRCnt"]] = read_clock
+        self.services[0x801F8000] = running
+        self.services[0x801F8010] = update
+        self.services[0x801F8020] = draw
+        self.calls.clear()
+        self.call(s["GuideFrameLoop"], 512, 240, 0, 0x801F8010, 0x801F8020, 0x801F8000)
+        self.assertEqual(events, [(name, buff, tick) for buff, tick in ((1, 0), (0, 0), (1, 0), (0, 2))
+                                  for name in ("update", "draw")])
+        self.assertEqual(m.read32(s["g_FrameNumber"]), 4)
+        self.assertEqual([m.read32(s[key]) for key in ("g_TicksA", "g_TicksB", "g_CountdownA", "g_CountdownB")],
+                         [6, 6, 4, 4])
+
+        def arguments(name):
+            return [args[0] for service, args in self.calls if service == name]
+
+        base = s["g_RenderBuffer"]
+        self.assertEqual(arguments("ClearOTagR"), [base + 0x4000, base] * 2)
+        self.assertEqual(arguments("DrawOTag"), [base + 0x7FFC, base + 0x3FFC] * 2)
+        self.assertEqual(arguments("PutDrawEnv"), [s["g_Draw"] + i * 92 for i in (0, 1, 0, 1, 0)])
+        self.assertEqual(arguments("VSync"), [0] * 4)
+        self.assertEqual(arguments("FntPrint"), [])
+        self.assertEqual(self.call(s["GuidePacketCursor"]), base + 0x8000)
+
+    def test_pad_repeat_and_mouse(self):
+        s, m = self.sym, self.mem
+        packet = s["g_PadPackets"]
+        # Digital pad holding Up and Cross, mouse holding left with dx=-2 and dy=3.
+        m.write_bytes(packet, bytes.fromhex("00 41 ef bf"))
+        m.write_bytes(packet + 32, bytes.fromhex("00 12 ff f7 fe 03"))
+        self.call(s["GuideEnableRepeat"], 0, 2, 1, 0x1000)
+        for i, pressed in enumerate((0x1040, 0, 0, 0x1000, 0, 0x1000)):
+            self.call(s["GuidePollInput"])
+            self.assertEqual(m.read16(s["g_Input1"]), pressed)
+            self.assertEqual(m.read16(s["g_Input2"]), 0)
+            self.assertEqual(m.read32(s["g_Mouse2"]), 0x03FE0008)
+            self.assertEqual(m.read32(s["g_MouseInput2"]), 0 if i else 0x03FE0008)
+        self.call(s["GuideDisableRepeat"], 0)
+        m.write8(packet, 1)
+        m.write8(packet + 32, 1)
+        self.call(s["GuidePollInput"])
+        self.assertEqual(m.read16(s["g_Pad1"]), 0)
+        self.assertEqual(m.read32(s["g_Mouse2"]), 0)
+
+    def test_debug_controls_on_second_port(self):
+        s, m = self.sym, self.mem
+        self.call(s["GuideInitRenderer"], 12, 0x21000, s["g_RenderBuffer"], 1)
+        self.assertIn("FntOpen", [name for name, _ in self.calls])
+        # Holding Select with a fresh Start edge passes the debug wait.
+        m.write_bytes(s["g_PadPackets"] + 32, bytes.fromhex("00 41 f6 ff"))
+        self.call(s["GuidePollInput"])
+        self.assertEqual(m.read16(s["g_Input2"]), 0x0900)
+        # Square alone toggles the stats once even if held for both frames.
+        m.write_bytes(s["g_PadPackets"] + 32, bytes.fromhex("00 41 ff 7f"))
+        samples = iter((18, 30, 265, 22, 38, 290))
+        self.services[s["GetRCnt"]] = lambda *_: next(samples)
+        self.services[0x801F8000] = lambda *_: int(m.read32(s["g_FrameNumber"]) < 2)
+        self.call(s["GuideFrameLoop"], 512, 240, 0, 0, 0, 0x801F8000)
+        self.assertEqual(m.read32(s["g_ShowStats"]), 0)
+        self.assertNotIn("FntFlush", [name for name, _ in self.calls])
+        timing = [args[1:] for name, args in self.calls if name == "FntPrint" and args[0] == s["g_TimingFormat"]]
+        self.assertEqual(len(timing), 2)
+        # Only the second print has a previous frame's CPU and GPU samples.
+        self.assertEqual(timing[1], (18, 30, 265))
+
+    def test_debug_display_uses_first_rectangle_while_offset(self):
+        s, m = self.sym, self.mem
+        saved = s["g_SavedDisplay"]
+        m.write_bytes(saved, struct.pack("<4h12x4h12x", 0, 240, 512, 240, 0, 0, 512, 240))
+        for buttons, positions in ((0x8000, [(1020, 240)] * 2),  # left wraps in VRAM
+                                   (0x2010, [(1020, 240)] * 2),  # face button blocks movement
+                                   (0x0008, [(0, 240), (0, 0)])):  # R1 resets both offsets
+            m.write16(s["g_Pad2"], buttons)
+            self.calls.clear()
+            self.call(s["GuideAdjustDisplay"], s["g_Display"], saved)
+            self.assertEqual([args[1:3] for name, args in self.calls if name == "SetDefDispEnv"], positions)
 
     def test_resume_only_at_start_of_block(self):
         s, m = self.sym, self.mem

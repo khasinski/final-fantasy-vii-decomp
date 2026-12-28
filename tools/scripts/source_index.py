@@ -36,8 +36,10 @@ NON_CODE = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|//[^\n]*|/\*.
 # A reading order across modules. Each entry is a function, not an inferred call edge.
 GUIDES = {
     "Perfect Guide": [
-        "GuideMain", "GuideInit", "GuideIndexFiles", "GuideConfigure", "GuideStart",
-        "GuideSavePage", "GuideRestorePage", "GuideRequestPage", "GuideRun", "GuideUnpackChunk", "GuideListMonsters",
+        "GuideMain", "GuideInit", "GuideIndexFiles", "GuideInitRenderer", "GuideConfigure", "GuideStart",
+        "GuideSavePage", "GuideRestorePage", "GuideRequestPage", "GuideRun",
+        "GuideFrameLoop", "GuideBeginFrame", "GuidePollInput", "GuideAdjustDisplay", "GuideSwapBuffers",
+        "GuideUnpackChunk", "GuideListMonsters",
     ],
     "Super Nova": [
         "MagicWaitForSuperNova", "MagicFlipPage", "MagicStartSuperNovaSort", "MagicSortSuperNovaFaces",
