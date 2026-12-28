@@ -17,16 +17,23 @@ The PlayStation discs with Final Fantasy VII code, and which of them this reposi
 
 Both Spanish revisions have the same executable. The SHA-1 of `INIT/KERNEL.BIN` tells them apart.
 
+## Retail discs
+
+We count the game code once per release. Disc 1 supplies the executable and code overlays for byte
+comparisons, including code used late in the story. For example, the
+[retail battle file table](../src/retail/battle/battle_scene_files.inc) already references
+`MAGIC/LASTBOSS.LZS` on Disc 1.
+
+[FF7Tools](https://github.com/cebix/ff7tools#readme) documents the main differences between the three
+discs of a release. The movies vary, Disc 3 includes the `SNOVA` directory and some control files differ.
+We have not independently compared Discs 2 and 3 against Disc 1.
+
 ## Not covered
 
 The Japanese demos are the most interesting ones, for content that the game does not use:
 
 - [ ] Square's Preview (Japan), SLPS-00401
 - [ ] Square's Preview Extra - FF VII Sample & SIGGRAPH '95 Works (Japan), SLPM-80048
-
-Discs 2 and 3 of every release:
-
-- [ ] USA, Japan, International (Japan), Europe, France, Germany, Spain, Spain (Rev 1)
 
 Extra material:
 

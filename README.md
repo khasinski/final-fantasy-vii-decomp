@@ -1,6 +1,6 @@
 # Final Fantasy VII · PS1 decompilation
 
-This project rebuilds the two US demos and Disc 1 of eight retail releases. **All 2,589 game executables
+This project rebuilds the game code of two US demos and eight retail releases. **All 2,589 game executables
 and unpacked code overlays match the originals byte for byte.** [C coverage](docs/coverage.md) ranges
 from 95.79% to 98.93% of game code. Some routines remain in assembly.
 
@@ -25,7 +25,8 @@ make source-index
 
 Open `docs/local/sources.html` in a browser. To rebuild the game, supply your own
 [disc images](docs/build.md#setup). The [gameplay suite](docs/build.md#gameplay-tests) runs 1,221 tests
-across the ten linked profiles. The demo disc launchers and retail Discs 2 and 3 are outside the build.
+across the ten linked profiles. Each retail build uses [Disc 1 as its reference](docs/disc-wishlist.md#retail-discs).
+The builds exclude the demo disc launchers.
 
 Based in part on [Xeeynamo/ff7-decomp](https://github.com/Xeeynamo/ff7-decomp).
 [AGPL-3.0](LICENSE) · [Source credits](docs/source-tree.md#names)

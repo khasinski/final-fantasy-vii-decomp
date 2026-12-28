@@ -139,9 +139,9 @@ def page(counts):
 
 Written by `make coverage` from the results of `make verify-all` and `make verify-retail`. All sizes are in bytes.
 
-The builds of both demos and of all eight releases of disc 1 are identical to the files of the game: the executable and
-every overlay that is code, unpacked. Movies, sound, field maps, texts and other files of the disc are not part of this,
-and neither are discs 2 and 3.
+The game executable and every unpacked code overlay match byte for byte in both demos and all eight retail
+builds. We count each retail release once, using [Disc 1 as the reference](disc-wishlist.md#retail-discs).
+The comparison excludes movies, sound, field maps, text and other disc assets.
 
 ## Code
 
