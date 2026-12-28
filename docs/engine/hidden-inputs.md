@@ -25,7 +25,8 @@ selection. Both shoulders together select Tifa because the R2 write comes last.
 
 The shortcut writes byte 6 of field bank 3. It does not make the player enter a race.
 When the player races, the model index is 6 plus this byte. Values 0, 1 and 2 give Cloud,
-Cid and Tifa. A spectator sees a jockey instead. In the US emulator test the three
+Cid and Tifa. The [wiki comparison](../wiki-comparison.md#who-rides-the-chocobo) explains the
+different labels for this byte. A spectator sees a jockey instead. In the US emulator test the three
 runs used the same player and bird settings. Only the buttons on port 2 changed.
 
 ### Move the preview at the betting screen
@@ -151,8 +152,8 @@ pause state. The SAMPLER branch does not carry over.
 ## Verification and addresses
 
 Run `make test-mechanics` after [building](../build.md). The
-[48 retail cases](../../tools/scripts/test_hidden_inputs.py) cover the FIELD gate,
-battle acknowledgment, BROM menu dispatch, rider choice, preview controls and JET speed.
+[56 retail cases](../../tools/scripts/test_hidden_inputs.py) cover the FIELD gate,
+battle acknowledgment, BROM menu dispatch, rider choice, race participation, preview controls and JET speed.
 They use R3000 execution with synthetic pad reports or battle-key samples and intercept
 services outside the tested path. The full-emulator observations above are from US Disc 1
 with PCSX-ReARMed. No disc image or memory card was changed. The other regions have
