@@ -6,6 +6,7 @@
 #define MATERIA_ATTR_UNDERWATER 0x0C
 #define MATERIA_ATTR_HP_MP_SWAP 0x62
 #define MP_TURBO_MAX 5
+#define MP_TURBO_LEVEL(flags) (((flags) & MATERIA_EFFECT_POWER) >> 5)
 #define RATE_MAX 32
 #define PREEMPTIVE_MAX 85
 #ifdef MP_TURBO_PRESERVES_SUPPORT_EFFECTS
@@ -70,29 +71,31 @@ s32 g_AvatarFiles[30] = {
     51425, 4096,
 };
 #endif
-// By MateriaData.equipEffect, in the order of StatIndex up to luck, then percent of HP and of MP
-s16 g_EquipEffectTable[21][8] = {
-    {0},
-    {-2, -1, 2, 1, 0, 0, -5, 5},
-    {-4, -2, 4, 2, 0, 0, -10, 10},
-    {0, 0, 0, 0, 2, -2},
-    {-1, -1, 1, 1},
-    {1, 1, -1, -1},
-    {0, 1},
-    {0, 0, 0, 0, 0, 1},
-    {0, 0, 0, 0, 0, -1},
-    {0, 0, 0, 0, -2},
-    {0, 0, 0, 0, 2},
-    {-1, 0, 1, 0, 0, 0, -2, 2},
-    {0, 0, 1, 0, 0, 0, -2, 2},
-    {0, 0, 1, 1, 0, 0, -5, 5},
-    {0, 0, 2, 2, 0, 0, -10, 10},
-    {0, 0, 4, 4, 0, 0, -10, 15},
-    {0, 0, 8, 8, 0, 0, -10, 20},
-    {0},
-    {0},
-    {0},
-    {0},
+// Level-independent effects. HP and MP are percentages, even on a materia
+// whose learned ability has nothing to do with stats.
+MateriaEquipEffect g_EquipEffectTable[21] = {
+    // Str, Vit, Mag, Spr, Dex, Luck     HP%, MP%
+    {{0}},
+    {{-2, -1, 2, 1, 0, 0}, -5, 5},
+    {{-4, -2, 4, 2, 0, 0}, -10, 10},
+    {{0, 0, 0, 0, 2, -2}},
+    {{-1, -1, 1, 1}},
+    {{1, 1, -1, -1}},
+    {{0, 1}},
+    {{0, 0, 0, 0, 0, 1}},
+    {{0, 0, 0, 0, 0, -1}},
+    {{0, 0, 0, 0, -2}},
+    {{0, 0, 0, 0, 2}},
+    {{-1, 0, 1, 0, 0, 0}, -2, 2},
+    {{0, 0, 1, 0, 0, 0}, -2, 2},
+    {{0, 0, 1, 1, 0, 0}, -5, 5},
+    {{0, 0, 2, 2, 0, 0}, -10, 10},
+    {{0, 0, 4, 4, 0, 0}, -10, 15},
+    {{0, 0, 8, 8, 0, 0}, -10, 20},
+    {{0}},
+    {{0}},
+    {{0}},
+    {{0}},
 };
 u16 g_ElementIdToBitmask[16] = {
     1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768,
@@ -122,7 +125,7 @@ static u8 g_TempSummonAllLeft[NUM_SUMMONS];
 static u8 g_TempSummonQuadraLevel[NUM_SUMMONS];
 static u8 g_TempSummonQuadraLeft[NUM_SUMMONS];
 static s16 g_StatPercents[NUM_STATS];
-static s16 g_StatBonuses[6];
+static s16 g_StatBonuses[NUM_PRIMARY_STATS];
 static CurrentCharBattleMenuCommand g_TempCommands[NUM_BATTLE_COMMANDS];
 static CurrentCharStats g_TempStats;
 static CurrentCharMagicCommand g_TempMagics[NUM_MAGICS];
@@ -250,6 +253,7 @@ void SysCalcTotalLureGilPreempVal(void) {
 #endif
         }
     }
+    // A tie gives zero. Only a strictly negative rate falls back to 2/16.
     if (encounterUp + RATE_NORMAL < encounterDown) {
         g_EncounterRate = 2;
     } else {
@@ -283,30 +287,30 @@ static void SysCopyTempMagicToUnitStructure(void);
 static void SysInitPlayerTempStat(u8 partyId, ActiveCharacterData* chr);
 
 void SysInitPlayerStatFromMateria(s32 slot) {
-    u32 materia1;
-    u32 materia2;
+    u32 leftMateria;
+    u32 rightMateria;
     s32 mpCost;
     s32 i;
-    u8 slot2;
+    u8 rightSocket;
     u32* materia;
-    u8 slot1;
+    u8 leftSocket;
     u8* armorSlots;
-    u8* slots;
-    u8 partyId;
+    u8* armorLayout;
+    u8 partySlot;
 
-    partyId = slot;
-    if (Savemap.partyID[partyId] == CHAR_EMPTY) {
+    partySlot = slot;
+    if (Savemap.partyID[partySlot] == CHAR_EMPTY) {
         return;
     }
-    slots = GetPartySlotArmorMateriaSlots(partyId);
-    s_Character = SysGetPartyPlayerStructureAddressByPartyId(partyId);
-    SysInitPlayerTempStat(partyId, s_Character);
+    armorLayout = GetPartySlotArmorMateriaSlots(partySlot);
+    s_Character = SysGetPartyPlayerStructureAddressByPartyId(partySlot);
+    SysInitPlayerTempStat(partySlot, s_Character);
     g_MateriaInfoMode = 0;
-    materia = Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].materia_weapon;
+    materia = Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partySlot]]].materia_weapon;
     for (i = 0; i < NUM_MATERIA_ROW; i++) {
         g_EquippedMateria[i] = *materia++;
     }
-    materia = Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].materia_armor;
+    materia = Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partySlot]]].materia_armor;
     for (i = NUM_MATERIA_ROW; i < NUM_MATERIA_ROW * 2; i++) {
         g_EquippedMateria[i] = *materia++;
     }
@@ -314,22 +318,25 @@ void SysInitPlayerStatFromMateria(s32 slot) {
     for (i = 0; i < NUM_MATERIA_ROW * 2; i++) {
         SysParseMateriaEquip(g_EquippedMateria[i]);
     }
-    armorSlots = slots;
+    armorSlots = armorLayout;
     materia = g_EquippedMateria;
     for (i = 0; i < NUM_MATERIA_ROW / 2; i++) {
-        materia1 = *materia++;
-        materia2 = *materia++;
+        leftMateria = *materia++;
+        rightMateria = *materia++;
         SysApplyLinkedSlots(s_Character->weapon.materiaSlot[i * 2], s_Character->weapon.materiaSlot[i * 2 + 1],
-                            materia1, materia2, 0, 0, 0);
+                            leftMateria, rightMateria, 0, 0, 0);
     }
     materia = &g_EquippedMateria[NUM_MATERIA_ROW];
     for (i = 0; i < NUM_MATERIA_ROW / 2; i++) {
-        slot1 = *armorSlots++;
-        slot2 = *armorSlots++;
-        materia1 = *materia++;
-        materia2 = *materia++;
-        SysApplyLinkedSlots(slot1, slot2, materia1, materia2, 0, 0, 1);
+        leftSocket = *armorSlots++;
+        rightSocket = *armorSlots++;
+        leftMateria = *materia++;
+        rightMateria = *materia++;
+        SysApplyLinkedSlots(leftSocket, rightSocket, leftMateria, rightMateria, 0, 0, 1);
     }
+
+    // Apply primary stat bonuses before adding them to the equipment's attack and defence.
+    // The equipment contributes zero to both magic stats, even for armor with magic defence.
     SysCopyTempMagicToUnitStructure();
     SysCopyAndSortCommand();
     SysCopySummonToUnitStructure();
@@ -366,16 +373,20 @@ void SysInitPlayerStatFromMateria(s32 slot) {
     s_Character->physDefence = g_TempStats.physDefence;
     s_Character->magAttack = g_TempStats.magAttack;
     s_Character->magDefence = g_TempStats.magDefence;
+
     SysApplyFieldBonuses();
     for (i = 0; i < NUM_MATERIA_ROW * 2; i++) {
         SysParseMegaallMateria(g_EquippedMateria[i]);
     }
-    SysSortMagicInUnitStructure(partyId);
+    SysSortMagicInUnitStructure(partySlot);
+
+    // MP Turbo affects magic and summons only. The extra point is unconditional,
+    // even when ten percent of the cost is an integer.
     for (i = MAGIC_START; i < SUMMON_END; i++) {
         if (s_Character->enabledMagic[i].materiaEffectFlags & MATERIA_EFFECT_POWER) {
             mpCost = s_Character->enabledMagic[i].mpCost +
                      (s_Character->enabledMagic[i].mpCost *
-                          ((s_Character->enabledMagic[i].materiaEffectFlags & MATERIA_EFFECT_POWER) >> 5) / 10 +
+                          MP_TURBO_LEVEL(s_Character->enabledMagic[i].materiaEffectFlags) / 10 +
                       1);
             if (mpCost > 255) {
                 mpCost = 255;
@@ -383,6 +394,9 @@ void SysInitPlayerStatFromMateria(s32 slot) {
             s_Character->enabledMagic[i].mpCost = mpCost;
         }
     }
+
+    // HP <-> MP exchanges the capped maxima. Apply the minimum afterwards and
+    // write lost HP/MP through to the save, without healing on a later increase.
     if (s_Character->characterFlags & CHARFLAG_HP_MP_SWAP) {
         i = s_Character->maxHp;
         s_Character->maxHp = s_Character->maxMp;
@@ -396,14 +410,14 @@ void SysInitPlayerStatFromMateria(s32 slot) {
     }
     if (s_Character->maxHp < s_Character->hp) {
         s_Character->hp = s_Character->maxHp;
-        Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].curHP = s_Character->hp;
+        Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partySlot]]].curHP = s_Character->hp;
     }
     if (s_Character->maxMp < s_Character->mp) {
         s_Character->mp = s_Character->maxMp;
-        Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].curMP = s_Character->mp;
+        Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partySlot]]].curMP = s_Character->mp;
     }
-    Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].hp_max = s_Character->maxHp;
-    Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partyId]]].mp_max = s_Character->maxMp;
+    Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partySlot]]].hp_max = s_Character->maxHp;
+    Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[partySlot]]].mp_max = s_Character->maxMp;
 }
 
 static void SysResolveSupportPair(u32 materia1, u32 materia2, u8 unused1, u8 unused2, u8 isArmor);
@@ -1202,29 +1216,35 @@ void SysParseMateriaEquip(u32 materia) {
 }
 
 // Adds the stat changes that come with the materia, or shows them in the menu
+// Keep the table lookup at each access as in the original code.
+#define EQUIP_EFFECT(id) g_EquipEffectTable[g_MateriaData[id].equipEffect]
+
 static void SysAddMateriaEquipStatBonus(u8 materiaId) {
+    // Equipping accumulates across both rows. Inspecting one orb fills only the menu panel.
     if (!g_MateriaInfoMode) {
-        if (g_MateriaData[materiaId].equipEffect != 0xFF) {
-            g_StatBonuses[0] += g_EquipEffectTable[g_MateriaData[materiaId].equipEffect][0];
-            g_StatBonuses[1] += g_EquipEffectTable[g_MateriaData[materiaId].equipEffect][1];
-            g_StatBonuses[2] += g_EquipEffectTable[g_MateriaData[materiaId].equipEffect][2];
-            g_StatBonuses[3] += g_EquipEffectTable[g_MateriaData[materiaId].equipEffect][3];
-            g_StatBonuses[4] += g_EquipEffectTable[g_MateriaData[materiaId].equipEffect][4];
-            g_StatBonuses[5] += g_EquipEffectTable[g_MateriaData[materiaId].equipEffect][5];
-            g_StatPercents[STAT_HP] += g_EquipEffectTable[g_MateriaData[materiaId].equipEffect][6];
-            g_StatPercents[STAT_MP] += g_EquipEffectTable[g_MateriaData[materiaId].equipEffect][7];
+        if (g_MateriaData[materiaId].equipEffect != EQUIP_EFFECT_NONE) {
+            g_StatBonuses[STAT_STRENGTH] += EQUIP_EFFECT(materiaId).points[STAT_STRENGTH];
+            g_StatBonuses[STAT_VITALITY] += EQUIP_EFFECT(materiaId).points[STAT_VITALITY];
+            g_StatBonuses[STAT_MAGIC] += EQUIP_EFFECT(materiaId).points[STAT_MAGIC];
+            g_StatBonuses[STAT_SPIRIT] += EQUIP_EFFECT(materiaId).points[STAT_SPIRIT];
+            g_StatBonuses[STAT_DEXTERITY] += EQUIP_EFFECT(materiaId).points[STAT_DEXTERITY];
+            g_StatBonuses[STAT_LUCK] += EQUIP_EFFECT(materiaId).points[STAT_LUCK];
+            g_StatPercents[STAT_HP] += EQUIP_EFFECT(materiaId).hpPercent;
+            g_StatPercents[STAT_MP] += EQUIP_EFFECT(materiaId).mpPercent;
         }
-    } else if (g_MateriaData[materiaId].equipEffect != 0xFF) {
-        g_MateriaInfo->statBonus[0] = g_EquipEffectTable[g_MateriaData[materiaId].equipEffect][0];
-        g_MateriaInfo->statBonus[1] = g_EquipEffectTable[g_MateriaData[materiaId].equipEffect][1];
-        g_MateriaInfo->statBonus[2] = g_EquipEffectTable[g_MateriaData[materiaId].equipEffect][2];
-        g_MateriaInfo->statBonus[3] = g_EquipEffectTable[g_MateriaData[materiaId].equipEffect][3];
-        g_MateriaInfo->statBonus[4] = g_EquipEffectTable[g_MateriaData[materiaId].equipEffect][4];
-        g_MateriaInfo->statBonus[5] = g_EquipEffectTable[g_MateriaData[materiaId].equipEffect][5];
-        g_MateriaInfo->statBonus[6] = g_EquipEffectTable[g_MateriaData[materiaId].equipEffect][6];
-        g_MateriaInfo->statBonus[7] = g_EquipEffectTable[g_MateriaData[materiaId].equipEffect][7];
+    } else if (g_MateriaData[materiaId].equipEffect != EQUIP_EFFECT_NONE) {
+        g_MateriaInfo->statBonus[STAT_STRENGTH] = EQUIP_EFFECT(materiaId).points[STAT_STRENGTH];
+        g_MateriaInfo->statBonus[STAT_VITALITY] = EQUIP_EFFECT(materiaId).points[STAT_VITALITY];
+        g_MateriaInfo->statBonus[STAT_MAGIC] = EQUIP_EFFECT(materiaId).points[STAT_MAGIC];
+        g_MateriaInfo->statBonus[STAT_SPIRIT] = EQUIP_EFFECT(materiaId).points[STAT_SPIRIT];
+        g_MateriaInfo->statBonus[STAT_DEXTERITY] = EQUIP_EFFECT(materiaId).points[STAT_DEXTERITY];
+        g_MateriaInfo->statBonus[STAT_LUCK] = EQUIP_EFFECT(materiaId).points[STAT_LUCK];
+        g_MateriaInfo->statBonus[MATERIA_PANEL_HP] = EQUIP_EFFECT(materiaId).hpPercent;
+        g_MateriaInfo->statBonus[MATERIA_PANEL_MP] = EQUIP_EFFECT(materiaId).mpPercent;
     }
 }
+
+#undef EQUIP_EFFECT
 
 static void SysAddMateriaAttackCommand(u8 stars, u8 materiaId);
 
@@ -1753,7 +1773,9 @@ static void SysApplyFieldBonuses(void) {
     s_Character->preemptiveChance += g_FieldBonuses[FIELD_BONUS_PREEMPTIVE];
 }
 
-// Adds the percentages and the points that come with the materia to the stats, which hold the equipment already
+// Bonuses scale the equipment-adjusted base. Truncate the percentage term
+// before adding flat points. The integer order matters for negative bonuses.
+#define BOOSTED_STAT(field, stat) (g_TempStats.field + g_TempStats.field * g_StatPercents[stat] / 100)
 static void SysCopyBoostedStatToUnitStructure(void) {
     s32 i;
 
@@ -1773,21 +1795,17 @@ static void SysCopyBoostedStatToUnitStructure(void) {
         }
     }
 #endif
-    g_TempStats.strength = g_TempStats.strength + g_TempStats.strength * g_StatPercents[STAT_STRENGTH] / 100 +
-                           g_StatBonuses[STAT_STRENGTH];
-    g_TempStats.vitality = g_TempStats.vitality + g_TempStats.vitality * g_StatPercents[STAT_VITALITY] / 100 +
-                           g_StatBonuses[STAT_VITALITY];
-    g_TempStats.magic =
-        g_TempStats.magic + g_TempStats.magic * g_StatPercents[STAT_MAGIC] / 100 + g_StatBonuses[STAT_MAGIC];
-    g_TempStats.spirit =
-        g_TempStats.spirit + g_TempStats.spirit * g_StatPercents[STAT_SPIRIT] / 100 + g_StatBonuses[STAT_SPIRIT];
-    g_TempStats.dexterity = g_TempStats.dexterity + g_TempStats.dexterity * g_StatPercents[STAT_DEXTERITY] / 100 +
-                            g_StatBonuses[STAT_DEXTERITY];
-    g_TempStats.luck = g_TempStats.luck + g_TempStats.luck * g_StatPercents[STAT_LUCK] / 100 + g_StatBonuses[STAT_LUCK];
-    g_TempStats.maxHp = g_TempStats.maxHp + g_TempStats.maxHp * g_StatPercents[STAT_HP] / 100;
-    g_TempStats.physAttack = g_TempStats.physAttack + g_TempStats.physAttack * g_StatPercents[STAT_ATTACK] / 100;
-    g_TempStats.physDefence = g_TempStats.physDefence + g_TempStats.physDefence * g_StatPercents[STAT_DEFENCE] / 100;
-    g_TempStats.maxMp = g_TempStats.maxMp + g_TempStats.maxMp * g_StatPercents[STAT_MP] / 100;
+    g_TempStats.strength = BOOSTED_STAT(strength, STAT_STRENGTH) + g_StatBonuses[STAT_STRENGTH];
+    g_TempStats.vitality = BOOSTED_STAT(vitality, STAT_VITALITY) + g_StatBonuses[STAT_VITALITY];
+    g_TempStats.magic = BOOSTED_STAT(magic, STAT_MAGIC) + g_StatBonuses[STAT_MAGIC];
+    g_TempStats.spirit = BOOSTED_STAT(spirit, STAT_SPIRIT) + g_StatBonuses[STAT_SPIRIT];
+    g_TempStats.dexterity = BOOSTED_STAT(dexterity, STAT_DEXTERITY) + g_StatBonuses[STAT_DEXTERITY];
+    g_TempStats.luck = BOOSTED_STAT(luck, STAT_LUCK) + g_StatBonuses[STAT_LUCK];
+    g_TempStats.maxHp = BOOSTED_STAT(maxHp, STAT_HP);
+    g_TempStats.physAttack = BOOSTED_STAT(physAttack, STAT_ATTACK);
+    g_TempStats.physDefence = BOOSTED_STAT(physDefence, STAT_DEFENCE);
+    g_TempStats.maxMp = BOOSTED_STAT(maxMp, STAT_MP);
+
     if (g_TempStats.strength > STAT_MAX) {
         g_TempStats.strength = STAT_MAX;
     }
@@ -1836,6 +1854,7 @@ static void SysCopyBoostedStatToUnitStructure(void) {
     if (g_TempStats.maxMp < 0) {
         g_TempStats.maxMp = 0;
     }
+
     s_Character->magAttack = g_TempStats.magAttack;
     s_Character->magDefence = g_TempStats.magDefence;
     s_Character->strength = g_TempStats.strength;
@@ -1849,6 +1868,8 @@ static void SysCopyBoostedStatToUnitStructure(void) {
     s_Character->expRate = g_StatPercents[STAT_EXP];
     s_Character->coverChance = g_StatPercents[STAT_COVER];
 }
+
+#undef BOOSTED_STAT
 
 // Summons
 static void SysAddMateriaSummon(u8 materiaId, s32 ap) {

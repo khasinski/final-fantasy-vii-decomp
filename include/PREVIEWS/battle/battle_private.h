@@ -1105,18 +1105,22 @@ extern s32 g_BattleFrameCount;   // frames since the battle started
 extern volatile s32 g_BattleDialogAnswer; // 0 until the player answers
 extern ActiveCharCommandMenu g_BattleOriginalAttackCmd[NUM_PARTY];
 extern ActiveCharCommandMenu g_BattleFallbackAttackCmd[NUM_PARTY];
+// Reservations are searched by owner and item. Returns use a separate ring.
+#define NUM_ITEM_RESERVATIONS 16
+#define ITEM_RETURN_QUEUE_SIZE 16
+#define ITEM_RESERVATION_EMPTY (-1) // signed, unlike the inventory's u16 ITEM_NONE
 extern s32 g_BattleIncomingItemReadIdx;
 extern s32 g_BattleIncomingItemWriteIdx;
-extern s16 g_BattleIncomingItemQueue[16];
+extern s16 g_BattleIncomingItemQueue[ITEM_RETURN_QUEUE_SIZE];
 
 // Items out of the list: used by queued actions, or received (BATTLE_UNIT_NONE) and not yet added. itemId -1 marks a
 // free entry, see BattleReleaseUnitReservedItems
 typedef struct {
-    s16 unitSlot;
-    s16 itemId;
-} BattleReservedItem;
+    /* 0x00 */ s16 unitSlot;
+    /* 0x02 */ s16 itemId;
+} BattleReservedItem; // size:0x4
 
-extern BattleReservedItem g_BattleReservedItems[16];
+extern BattleReservedItem g_BattleReservedItems[NUM_ITEM_RESERVATIONS];
 
 extern s8 g_BattleStringBuffer[];
 extern u16 g_BattleStringOffsets[];

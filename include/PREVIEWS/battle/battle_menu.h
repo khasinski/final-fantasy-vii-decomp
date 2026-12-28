@@ -253,8 +253,16 @@ extern u8 g_BattleTargetZone;
 extern s16 g_BattleTargetInvalid;
 extern s16 g_BattleTargetStatusKind;
 
-// First half of a W-Magic, W-Summon or W-Item turn
-extern u8 g_WCommandStep; // 0 = not a W command, 1 = first pick, 2 = second pick
+// W-Magic, W-Summon and W-Item share the same two steps.
+// The first choice stays in g_WCommandFirst* until the second target
+// is confirmed and the menu can queue both actions.
+typedef enum {
+    W_COMMAND_INACTIVE,
+    W_COMMAND_FIRST_PICK,
+    W_COMMAND_SECOND_PICK,
+} BattleDoubleCommandStep;
+
+extern u8 g_WCommandStep; // BattleDoubleCommandStep
 extern u16 g_WCommandFirstActionId;
 extern u16 g_WCommandFirstListIndex;
 extern u8 g_WCommandFirstTargetMode;

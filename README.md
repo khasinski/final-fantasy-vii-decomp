@@ -137,6 +137,7 @@ make VERSION=PREVIEWS verify                       # the executable and every ov
 make verify-all                                    # both versions
 .venv/bin/python tools/scripts/test_mechanics.py    # run examples on the linked PS1 code with Clang on PATH
 .venv/bin/python tools/scripts/test_battle_rules.py # check battle and WORLD behavior across versions
+.venv/bin/python tools/scripts/test_equipment.py    # check character stats, linked materia and battle inventory
 make VERSION=PREVIEWS diff FUNC=SysKernTextInit    # one function of the executable, instruction by instruction
 make check-file FILE=src/PREVIEWS/main/akao.c      # every function of a file, the static ones too; D=-d shows them
 make lint                                          # rules for names, types and headers, unexplained workarounds, outdated texts

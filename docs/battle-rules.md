@@ -11,11 +11,48 @@ Run from the root after `make verify-all` and the retail links described in the
 ```sh
 make check-layouts
 .venv/bin/python tools/scripts/test_battle_rules.py -v
+.venv/bin/python tools/scripts/test_equipment.py -v
 ```
 
 Check for skipped profiles if a build is missing. The common tests cover PREVIEWS, JP, USA, JP_INT, PAL,
-PAL_DE, PAL_FR, PAL_ES and PAL_ES_REV1. The WORLD and inventory tests use the eight retail builds.
+PAL_DE, PAL_FR, PAL_ES and PAL_ES_REV1. WORLD and BATINI inventory validation use the eight retail builds.
 SAMPLER has a separate battle engine. Its results routines are tested in [test_mechanics.py](../tools/scripts/test_mechanics.py).
+
+## From the save record to the party
+
+[The equipment tests](../tools/scripts/test_equipment.py) put character 3 in party slot 1.
+[Equipment setup](../src/PREVIEWS/main/menu.c) reads the save record by character ID and builds
+the live stats by slot. Strength starts at 31, gains 2 from the save bonus and 4 from the weapon.
+[Materia setup](../src/PREVIEWS/main/materia.c) adds half of 37 rounded down, then subtracts 2,
+giving 53 Strength and 70 Attack with a 17-power weapon. The Curse Ring test reaches the equipment
+cap of 255 before the same two-point penalty. Armor with 29 magic defense contributes nothing
+to Magic Defense. Spirit 12 plus one point from materia gives 13.
+
+- The detail panel shows six point adjustments followed by HP and MP percentages. The live
+  percentage array has two more slots for Attack and Defense before HP and MP.
+- At one star, MP Turbo adds one tenth of the base cost rounded down **plus one**, even for an
+  exact multiple of ten. Costs 0, 10, 19 and 250 become 1, 12, 21 and 255.
+- With a mastered Pre-Emptive bonus of 50 on the first character, the party rate is 66.
+  Rebuilding that character last sets the high bit (`0xC2`). Rebuilding the other character
+  last clears it (`0x42`). The numeric bonus survives both orders.
+- Enemy Away canceling the base encounter rate of 16 exactly gives zero. A reduction of 17 gives 2.
+
+## W-Item and returned inventory
+
+The tests drive the [item and target menus](../src/common/battle/battle_menu.c) using button flags.
+Only the sound dispatch is stubbed in the test image. Confirming the first target removes one item.
+The [action queue](../src/common/battle/battle_turn.c) receives both choices on the second confirmation.
+
+- In USA, JP_INT and all PAL builds, canceling the second target refunds the first slot and leaves
+  the menu on the second pick. Start with one item and confirm its target. The stack is now empty.
+  Select another item and cancel at the target cursor to restore the first item. Repeat that
+  selection and cancellation to get a second copy, up to a stack limit of 99. If a different item
+  filled the empty slot, its count grows instead. PREVIEWS and JP leave the slot empty in this test.
+- Queuing two copies, using one and interrupting the actor returns one copy through the incoming
+  item list. With only one free action slot, both picks leave the inventory but only the first
+  gets a reservation. Interrupting before either use then returns only the first item.
+- Returning 16 items before processing wraps the write index back to the read index. The consumer
+  sees an empty list. A seventeenth return overwrites the first entry and reaches the inventory.
 
 ## From materia to the action queue
 

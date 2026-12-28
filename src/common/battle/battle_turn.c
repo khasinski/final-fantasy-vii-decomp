@@ -246,8 +246,8 @@ ActiveCharCommandMenu g_BattleOriginalAttackCmd[NUM_PARTY];
 ActiveCharCommandMenu g_BattleFallbackAttackCmd[NUM_PARTY];
 s32 g_BattleIncomingItemReadIdx;
 s32 g_BattleIncomingItemWriteIdx;
-s16 g_BattleIncomingItemQueue[16];
-BattleReservedItem g_BattleReservedItems[16];
+s16 g_BattleIncomingItemQueue[ITEM_RETURN_QUEUE_SIZE];
+BattleReservedItem g_BattleReservedItems[NUM_ITEM_RESERVATIONS];
 s8 g_BattleStringBuffer[2048];
 u16 g_BattleStringOffsets[64];
 s32 g_BattleStringBufferPos;
@@ -787,7 +787,7 @@ void BattleQueuePendingAction(s16 unitSlot, s16 cmdIndex, s16 attackIndex, u16 t
     entry->attackIndex = attackIndex;
     entry->targetMask = targetMask;
 
-    // The menu has taken the item out of the list. It goes back there if the command doesn't run
+    // Item commands reserve what the menu already removed, in case the action is canceled.
     switch (cmdIndex) {
     case CMD_THROW:
     case CMD_ITEM:
@@ -1330,17 +1330,18 @@ void BattleResetReservedItems(void) {
 
     for (i = 0; i < LEN(g_BattleReservedItems); i++) {
         g_BattleReservedItems[i].unitSlot = -1;
-        g_BattleReservedItems[i].itemId = -1;
+        g_BattleReservedItems[i].itemId = ITEM_RESERVATION_EMPTY;
     }
 }
 
+// Only consume the first match. W-Item can reserve the same ID twice.
 static void BattleRemoveUnitReservedItem(s16 unitSlot, s16 itemId) {
     s32 i;
 
     for (i = 0; i < LEN(g_BattleReservedItems); i++) {
         if (g_BattleReservedItems[i].unitSlot == unitSlot && g_BattleReservedItems[i].itemId == itemId) {
             g_BattleReservedItems[i].unitSlot = -1;
-            g_BattleReservedItems[i].itemId = -1;
+            g_BattleReservedItems[i].itemId = ITEM_RESERVATION_EMPTY;
             return;
         }
     }
@@ -1350,7 +1351,7 @@ static void BattleAddUnitReservedItem(s16 unitSlot, s16 itemId) {
     s32 i;
 
     for (i = 0; i < LEN(g_BattleReservedItems); i++) {
-        if (g_BattleReservedItems[i].itemId == -1) {
+        if (g_BattleReservedItems[i].itemId == ITEM_RESERVATION_EMPTY) {
             g_BattleReservedItems[i].unitSlot = unitSlot;
             g_BattleReservedItems[i].itemId = itemId;
             return;
@@ -1358,18 +1359,19 @@ static void BattleAddUnitReservedItem(s16 unitSlot, s16 itemId) {
     }
 }
 
-// Gives the items reserved by unitSlot back to the battle item list
+// Move every remaining reservation for this unit to the return queue.
+// No full check: 16 writes to an empty ring make it look empty again.
 void BattleReleaseUnitReservedItems(s16 unitSlot) {
     s32 i;
-    s16 entry;
+    s16 itemId;
 
     for (i = 0; i < LEN(g_BattleReservedItems); i++) {
-        entry = g_BattleReservedItems[i].itemId;
-        if ((entry != -1) && (g_BattleReservedItems[i].unitSlot == unitSlot)) {
-            g_BattleIncomingItemQueue[g_BattleIncomingItemWriteIdx++] = entry;
+        itemId = g_BattleReservedItems[i].itemId;
+        if ((itemId != ITEM_RESERVATION_EMPTY) && (g_BattleReservedItems[i].unitSlot == unitSlot)) {
+            g_BattleIncomingItemQueue[g_BattleIncomingItemWriteIdx++] = itemId;
             g_BattleIncomingItemWriteIdx &= LEN(g_BattleIncomingItemQueue) - 1;
             g_BattleReservedItems[i].unitSlot = -1;
-            g_BattleReservedItems[i].itemId = -1;
+            g_BattleReservedItems[i].itemId = ITEM_RESERVATION_EMPTY;
         }
     }
 }
@@ -1377,60 +1379,61 @@ void BattleReleaseUnitReservedItems(s16 unitSlot) {
 // Adds the items in g_BattleIncomingItemQueue to the battle item list: one more of an
 // item already listed (up to 99), otherwise a new entry in the first empty slot. Materia are left out
 void BattleProcessIncomingItems(void) {
-    BattleItemEntry* list;
-    BattleItemEntry* item;
+    BattleItemEntry* inventory;
+    BattleItemEntry* newStack;
     s16 itemId;
     s32 firstEmptySlot;
-    s32 rows;
+    s32 requiredRows;
     s32 i;
 
     while (g_BattleIncomingItemWriteIdx != g_BattleIncomingItemReadIdx) {
-        list = g_BattleItemList;
+        inventory = g_BattleItemList;
         firstEmptySlot = -1;
         itemId = g_BattleIncomingItemQueue[g_BattleIncomingItemReadIdx++];
 
         if (itemId < MATERIA_ID_START) {
-            rows = 0;
+            requiredRows = 0;
 
+            // A matching stack wins over an earlier hole, even at 99.
             for (i = 0; i < MAX_INVENTORY_COUNT; i++) {
-                if (list[i].id == itemId) {
-                    if (list[i].count < MAX_INVENTORY_STACK) {
-                        list[i].count++;
+                if (inventory[i].id == itemId) {
+                    if (inventory[i].count < MAX_INVENTORY_STACK) {
+                        inventory[i].count++;
                     }
                     break;
                 }
 
-                if (list[i].id == ITEM_NONE && firstEmptySlot == -1) {
+                if (inventory[i].id == ITEM_NONE && firstEmptySlot == -1) {
                     firstEmptySlot = i;
                 }
             }
 
             if (i == MAX_INVENTORY_COUNT && firstEmptySlot != -1) {
-                item = &g_BattleItemList[firstEmptySlot];
-                item->count = 1;
-                item->targetFlags = TARGET_ENABLE_SELECTION | TARGET_START_ENEMY_ROW;
-                item->id = itemId;
+                newStack = &g_BattleItemList[firstEmptySlot];
+                newStack->count = 1;
+                newStack->targetFlags = TARGET_ENABLE_SELECTION | TARGET_START_ENEMY_ROW;
+                newStack->id = itemId;
 
                 if (itemId < INV_TYPE_ITEM_END) {
-                    item->targetFlags = g_ItemTable[itemId].targetFlags;
-                    item->restrictionMask = g_ItemTable[itemId].restrictionMask;
+                    newStack->targetFlags = g_ItemTable[itemId].targetFlags;
+                    newStack->restrictionMask = g_ItemTable[itemId].restrictionMask;
                 } else if (itemId < INV_TYPE_WEAPON_END) {
-                    item->targetFlags = g_WeaponTable[itemId - INV_TYPE_WEAPON_START].targetFlags;
-                    item->restrictionMask = g_WeaponTable[itemId - INV_TYPE_WEAPON_START].restrictionMask;
+                    newStack->targetFlags = g_WeaponTable[itemId - INV_TYPE_WEAPON_START].targetFlags;
+                    newStack->restrictionMask = g_WeaponTable[itemId - INV_TYPE_WEAPON_START].restrictionMask;
                 } else if (itemId < INV_TYPE_ARMOR_END) {
-                    item->restrictionMask = g_ArmorTable[itemId - INV_TYPE_ARMOR_START].restrictionMask;
+                    newStack->restrictionMask = g_ArmorTable[itemId - INV_TYPE_ARMOR_START].restrictionMask;
                 } else if (itemId < INV_TYPE_ACCESSORY_END) {
-                    item->restrictionMask = g_AccessoryTable[itemId - INV_TYPE_ACCESSORY_START].restrictionMask;
+                    newStack->restrictionMask = g_AccessoryTable[itemId - INV_TYPE_ACCESSORY_START].restrictionMask;
                 }
 
-                item->restrictionMask &= BATTLE_ITEM_RESTRICT_MASK;
+                newStack->restrictionMask &= BATTLE_ITEM_RESTRICT_MASK;
                 // Bug: one row too few for an even slot (a row has two items), the list can't be scrolled to it
-                rows = (firstEmptySlot + 1) / 2;
+                requiredRows = (firstEmptySlot + 1) / 2;
             }
 
             g_BattleItemListDirty = -1;
-            if (g_BattleItemMenuRowCount < rows) {
-                g_BattleItemMenuRowCount = rows;
+            if (g_BattleItemMenuRowCount < requiredRows) {
+                g_BattleItemMenuRowCount = requiredRows;
             }
         }
 
@@ -1440,26 +1443,27 @@ void BattleProcessIncomingItems(void) {
 
 // Returns ITEM_NONE when nothing can be thrown or the picked item isn't a weapon
 static s32 BattlePickRandomThrowItem(void) {
-    u16 list[MAX_INVENTORY_COUNT];
+    u16 candidates[MAX_INVENTORY_COUNT];
     s32 count;
     s32 i;
     s32 itemId;
     s32 pick;
-    s32 id;
+    s32 slotId;
     s32 flags;
 
     itemId = ITEM_NONE;
     count = 0;
     for (i = 0; i < MAX_INVENTORY_COUNT; i++) {
-        id = g_BattleItemList[i].id;
+        slotId = g_BattleItemList[i].id;
         flags = g_BattleItemList[i].restrictionMask;
-        if (id != ITEM_NONE && !(flags & (ITEM_RESTRICT_SELL | ITEM_RESTRICT_THROW))) {
-            list[count] = id;
+        if (slotId != ITEM_NONE && !(flags & (ITEM_RESTRICT_SELL | ITEM_RESTRICT_THROW))) {
+            candidates[count] = slotId;
             count++;
         }
     }
+    // Validate the weapon range after the roll, without retrying a bad pick.
     if (count != 0) {
-        pick = list[SysGetRandomByteRange(count)];
+        pick = candidates[SysGetRandomByteRange(count)];
         if (pick >= INV_TYPE_WEAPON_START && pick < INV_TYPE_WEAPON_END) {
             BattleQueueEvent(EVENT_QUEUE_VSYNC, 0, VSYNC_EVENT_REMOVE_ITEM, pick);
             itemId = pick;
@@ -1914,29 +1918,28 @@ void BattleUnitSetManipulated(s32 unitSlot, s32 isManipulated) {
     }
 }
 
-// Takes one random item from the battle inventory and queues it as stolen by the given unit
-// Does nothing if player has no eligible items to steal
+// Enemies pick among sellable slots. A stack of 99 has the same weight as a single item.
 void BattleUnitStealRndPartyItem(s32 unitSlot, s32 param) {
-    s32 count = 0;
+    s32 eligibleSlots = 0;
     u16 itemId = ITEM_NONE;
-    s32 n;
+    s32 selection;
     s32 i;
 
     for (i = 0; i < MAX_INVENTORY_COUNT; i++) {
         if (g_BattleItemList[i].id != ITEM_NONE && !(g_BattleItemList[i].restrictionMask & ITEM_RESTRICT_SELL)) {
-            count++;
+            eligibleSlots++;
         }
     }
 
-    if (count == 0) {
+    if (eligibleSlots == 0) {
         return;
     }
 
-    // Walk the eligible list and pick the n-th item
-    n = g_BattleWork.frameRnd % count;
+    // The frame roll picks a zero-based position among those slots.
+    selection = g_BattleWork.frameRnd % eligibleSlots;
     for (i = 0; i < MAX_INVENTORY_COUNT; i++) {
         if (g_BattleItemList[i].id != ITEM_NONE && !(g_BattleItemList[i].restrictionMask & ITEM_RESTRICT_SELL) &&
-            --n < 0) {
+            --selection < 0) {
             itemId = BattleTakeItemFromSlot(i);
             break;
         }

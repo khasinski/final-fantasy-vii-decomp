@@ -27,6 +27,8 @@
 #define MIME_CHAINED_TURNS
 // Copies use the original command's materia effects without spending another All.
 #define MIME_SKIP_COMMAND_MENU
+// Backing out of the second target restores the first item without leaving step two.
+#define W_ITEM_REFUND_ON_TARGET_CANCEL
 #endif
 
 #endif

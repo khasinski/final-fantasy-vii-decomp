@@ -486,7 +486,11 @@ static void SysAddStatusProtect(s32 partyId, s32 statusMask) {
     g_ActiveCharacters[partyId].immuneStatuses |= statusMask;
 }
 
-void SysInitPlayerStatFromEquip(s32 partyId) {
+// The save is indexed by character, equipment bonuses by current party slot.
+#define EQUIPPED_STAT(id, slot, stat) \
+    ((Savemap.party[id].stat + Savemap.party[id].stat##_bonus) + g_ActiveCharacters[slot].stat)
+
+void SysInitPlayerStatFromEquip(s32 partySlot) {
     ArmorRecord* armor;
     AccessoryRecord* accessory;
     s32 charId;
@@ -498,65 +502,64 @@ void SysInitPlayerStatFromEquip(s32 partyId) {
     s32 magic;
     s32 luck;
 
-    if (Savemap.partyID[partyId] == CHAR_EMPTY) {
+    if (Savemap.partyID[partySlot] == CHAR_EMPTY) {
         return;
     }
 
-    charId = g_BattleCharIdToCharId[Savemap.partyID[partyId]];
+    charId = g_BattleCharIdToCharId[Savemap.partyID[partySlot]];
 
-    g_ActiveCharacters[partyId].physicalAttackElements = 0;
-    g_ActiveCharacters[partyId].halvedElements = 0;
-    g_ActiveCharacters[partyId].nullifiedElements = 0;
-    g_ActiveCharacters[partyId].absorbedElements = 0;
-    g_ActiveCharacters[partyId].physicalAttackStatuses = 0;
-    g_ActiveCharacters[partyId].immuneStatuses = 0;
-    g_ActiveCharacters[partyId].weapon = g_WeaponTable[Savemap.party[charId].weapon];
-    g_ActiveCharacters[partyId].hp = Savemap.party[charId].curHP;
-    g_ActiveCharacters[partyId].mp = Savemap.party[charId].curMP;
-    g_ActiveCharacters[partyId].maxHp = Savemap.party[charId].hp_base;
-    g_ActiveCharacters[partyId].maxMp = Savemap.party[charId].mp_base;
-    g_ActiveCharacters[partyId].strength = 0;
-    g_ActiveCharacters[partyId].dexterity = 0;
-    g_ActiveCharacters[partyId].vitality = 0;
-    g_ActiveCharacters[partyId].spirit = 0;
-    g_ActiveCharacters[partyId].magic = 0;
-    g_ActiveCharacters[partyId].luck = 0;
+    g_ActiveCharacters[partySlot].physicalAttackElements = 0;
+    g_ActiveCharacters[partySlot].halvedElements = 0;
+    g_ActiveCharacters[partySlot].nullifiedElements = 0;
+    g_ActiveCharacters[partySlot].absorbedElements = 0;
+    g_ActiveCharacters[partySlot].physicalAttackStatuses = 0;
+    g_ActiveCharacters[partySlot].immuneStatuses = 0;
+    g_ActiveCharacters[partySlot].weapon = g_WeaponTable[Savemap.party[charId].weapon];
+    g_ActiveCharacters[partySlot].hp = Savemap.party[charId].curHP;
+    g_ActiveCharacters[partySlot].mp = Savemap.party[charId].curMP;
+    g_ActiveCharacters[partySlot].maxHp = Savemap.party[charId].hp_base;
+    g_ActiveCharacters[partySlot].maxMp = Savemap.party[charId].mp_base;
+    // SysAddStats accumulates equipment bonuses in byte fields. The wider
+    // totals below then include the base stats and permanent Source bonuses.
+    g_ActiveCharacters[partySlot].strength = 0;
+    g_ActiveCharacters[partySlot].dexterity = 0;
+    g_ActiveCharacters[partySlot].vitality = 0;
+    g_ActiveCharacters[partySlot].spirit = 0;
+    g_ActiveCharacters[partySlot].magic = 0;
+    g_ActiveCharacters[partySlot].luck = 0;
 
-    for (i = 0; i < 4; i++) {
-        SysAddStats(partyId, g_ActiveCharacters[partyId].weapon.statBonusId[i],
-                    g_ActiveCharacters[partyId].weapon.statBonusValue[i]);
+    for (i = 0; i < LEN(g_ActiveCharacters[partySlot].weapon.statBonusId); i++) {
+        SysAddStats(partySlot, g_ActiveCharacters[partySlot].weapon.statBonusId[i],
+                    g_ActiveCharacters[partySlot].weapon.statBonusValue[i]);
     }
-    SysAddAttackType(partyId, g_ActiveCharacters[partyId].weapon.attackElement);
-    SysAddStatusAttackBit(partyId, g_ActiveCharacters[partyId].weapon.statusAttack);
+    SysAddAttackType(partySlot, g_ActiveCharacters[partySlot].weapon.attackElement);
+    SysAddStatusAttackBit(partySlot, g_ActiveCharacters[partySlot].weapon.statusAttack);
 
     armor = SysGetArmorAddressById(Savemap.party[charId].armor);
-    for (i = 0; i < 4; i++) {
-        SysAddStats(partyId, armor->statBonusId[i], armor->statBonusValue[i]);
+    for (i = 0; i < LEN(armor->statBonusId); i++) {
+        SysAddStats(partySlot, armor->statBonusId[i], armor->statBonusValue[i]);
     }
-    SysAddElementalDefense(partyId, armor->elementalEffect, armor->elementalMask);
-    SysAddStatusProtectBit(partyId, armor->statusDefense);
+    SysAddElementalDefense(partySlot, armor->elementalEffect, armor->elementalMask);
+    SysAddStatusProtectBit(partySlot, armor->statusDefense);
 
     if (Savemap.party[charId].accessory != ACCESSORY_NONE) {
         accessory = SysGetAccessoryAddressById(Savemap.party[charId].accessory);
-        for (i = 0; i < 2; i++) {
-            SysAddStats(partyId, accessory->statBonusId[i], accessory->statBonusValue[i]);
+        for (i = 0; i < LEN(accessory->statBonusId); i++) {
+            SysAddStats(partySlot, accessory->statBonusId[i], accessory->statBonusValue[i]);
         }
-        SysAddElementalDefense(partyId, accessory->elementalEffect, accessory->elementalMask);
-        SysAddStatusProtect(partyId, accessory->statusProtect);
+        SysAddElementalDefense(partySlot, accessory->elementalEffect, accessory->elementalMask);
+        SysAddStatusProtect(partySlot, accessory->statusProtect);
     }
 
-    strength =
-        (Savemap.party[charId].strength + Savemap.party[charId].strength_bonus) + g_ActiveCharacters[partyId].strength;
-    dexterity = (Savemap.party[charId].dexterity + Savemap.party[charId].dexterity_bonus) +
-                g_ActiveCharacters[partyId].dexterity;
-    vitality =
-        (Savemap.party[charId].vitality + Savemap.party[charId].vitality_bonus) + g_ActiveCharacters[partyId].vitality;
-    spirit = (Savemap.party[charId].spirit + Savemap.party[charId].spirit_bonus) + g_ActiveCharacters[partyId].spirit;
-    magic = (Savemap.party[charId].magic + Savemap.party[charId].magic_bonus) + g_ActiveCharacters[partyId].magic;
-    luck = (Savemap.party[charId].luck + Savemap.party[charId].luck_bonus) + g_ActiveCharacters[partyId].luck;
+    strength = EQUIPPED_STAT(charId, partySlot, strength);
+    dexterity = EQUIPPED_STAT(charId, partySlot, dexterity);
+    vitality = EQUIPPED_STAT(charId, partySlot, vitality);
+    spirit = EQUIPPED_STAT(charId, partySlot, spirit);
+    magic = EQUIPPED_STAT(charId, partySlot, magic);
+    luck = EQUIPPED_STAT(charId, partySlot, luck);
 
     if ((Savemap.party[charId].accessory + INV_TYPE_ACCESSORY_START) == ITEM_CURSE_RING) {
-        // Curse Ring stat boost
+        // The ring adds these on top of its two ordinary accessory bonuses.
         strength += 15;
         dexterity += 15;
         vitality += 15;
@@ -565,6 +568,7 @@ void SysInitPlayerStatFromEquip(s32 partyId) {
         luck += 10;
     }
 
+    // Cap these totals before SysInitPlayerStatFromMateria applies percentages.
     if (strength > STAT_MAX) {
         strength = STAT_MAX;
     }
@@ -584,13 +588,15 @@ void SysInitPlayerStatFromEquip(s32 partyId) {
         luck = STAT_MAX;
     }
 
-    g_ActiveCharacters[partyId].strength = strength;
-    g_ActiveCharacters[partyId].dexterity = dexterity;
-    g_ActiveCharacters[partyId].vitality = vitality;
-    g_ActiveCharacters[partyId].spirit = spirit;
-    g_ActiveCharacters[partyId].magic = magic;
-    g_ActiveCharacters[partyId].luck = luck;
+    g_ActiveCharacters[partySlot].strength = strength;
+    g_ActiveCharacters[partySlot].dexterity = dexterity;
+    g_ActiveCharacters[partySlot].vitality = vitality;
+    g_ActiveCharacters[partySlot].spirit = spirit;
+    g_ActiveCharacters[partySlot].magic = magic;
+    g_ActiveCharacters[partySlot].luck = luck;
 }
+
+#undef EQUIPPED_STAT
 
 // Draws the status block of a character: name, level, HP and MP with their bars, and the
 // Fury and Sadness tags. Low values are yellow, the name and the numbers are red when the character is down

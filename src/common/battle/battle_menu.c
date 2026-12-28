@@ -28,12 +28,6 @@
 #define HANDICAP_COLUMN_WIDTH 72
 #endif
 
-#ifdef TRANSLATED
-#define ITEM_AT_CURSOR items[table->row + table->rowOffset]
-#else
-#define ITEM_AT_CURSOR items[table->column + table->row * 2 + table->rowOffset * 2]
-#endif
-
 static void BattleMenuWidgetClose(s16 id);
 
 u8 g_BattleItemListDirty;
@@ -1951,7 +1945,7 @@ static void BattleMenuCommitWCommandPair(void) {
 void BattleMenuManipulateInit(void) {
     MenuTable* table = &g_BattleMenuTables[0][BATTLE_TABLE_MANIPULATE];
 
-    g_WCommandStep = 0;
+    g_WCommandStep = W_COMMAND_INACTIVE;
     table->column = 0;
     table->row = 0;
     table->colOffset = 0;
@@ -2234,7 +2228,7 @@ void BattleMenuCommandUpdate(void) {
                 g_BattleMenuCursorAction = commands[table->column * 4 + table->row].initialCursorAction;
                 g_BattleMenuCommandId = commands[table->column * 4 + table->row].id;
                 g_BattleTargetMask = g_BattleData.longRangeTargetMask;
-                g_WCommandStep = 0;
+                g_WCommandStep = W_COMMAND_INACTIVE;
                 switch (g_BattleMenuCursorAction) {
                 case CURSOR_ACTION_TARGET:
                     g_BattleTargetMaskType = TARGET_MASK_ALL;
@@ -2251,16 +2245,16 @@ void BattleMenuCommandUpdate(void) {
                     BattleMenuInitTarget();
                     break;
                 case CURSOR_ACTION_W_MAGIC:
-                    g_WCommandStep = 1;
+                    g_WCommandStep = W_COMMAND_FIRST_PICK;
                 case CURSOR_ACTION_MAGIC:
                     g_BattleMenuModalWidgetId = WIDGET_MAGIC;
                     BattleMenuWidgetOpen(-1, -1, WIDGET_MAGIC);
                     break;
                 case CURSOR_ACTION_W_ITEM:
-                    g_WCommandStep = 1;
+                    g_WCommandStep = W_COMMAND_FIRST_PICK;
                     goto item; // a copy of the item case or a fall through compiles to other code
                 case CURSOR_ACTION_W_SUMMON:
-                    g_WCommandStep = 1;
+                    g_WCommandStep = W_COMMAND_FIRST_PICK;
                 case CURSOR_ACTION_SUMMON:
                     g_BattleMenuModalWidgetId = WIDGET_SUMMON;
                     g_BattleMenuInputLocked = 1;
@@ -2318,6 +2312,12 @@ void BattleMenuCommandUpdate(void) {
 
 void BattleMenuCommandClose(void) {}
 
+#ifdef TRANSLATED
+#define ITEM_COLUMNS 1
+#else
+#define ITEM_COLUMNS 2
+#endif
+
 void BattleMenuItemInit(void) {
     MenuTable* table = &g_BattleMenuTables[g_BattleMenuPartySlot][BATTLE_TABLE_ITEM];
 
@@ -2327,20 +2327,13 @@ void BattleMenuItemInit(void) {
         table->colOffset = 0;
         table->rowOffset = 0;
     }
-#ifdef TRANSLATED
-    table->numColumns = 1;
-#else
-    table->numColumns = 2;
-#endif
+    // The logical row count always measures pairs. The translated list
+    // displays the same storage as twice as many rows of one item each.
+    table->numColumns = ITEM_COLUMNS;
     table->numRowsPerPage = 3;
     // Without the casts the compiler reads g_BattleItemMenuRowCount before this store. The original does not.
-#ifdef TRANSLATED
-    *(u16*)&table->numTotalColumns = 1;
-    table->numTotalRows = g_BattleItemMenuRowCount * 2;
-#else
-    *(u16*)&table->numTotalColumns = 2;
-    table->numTotalRows = g_BattleItemMenuRowCount;
-#endif
+    *(u16*)&table->numTotalColumns = ITEM_COLUMNS;
+    table->numTotalRows = g_BattleItemMenuRowCount * (2 / ITEM_COLUMNS);
     table->wrapModeX = WRAP_NEXT;
     table->wrapModeY = WRAP_NONE;
     table->scrollAnimX = 0;
@@ -2370,11 +2363,7 @@ void BattleMenuItemUpdate(void) {
     }
     if (g_Pad0KeysRepeat & PAD_CIRCLE) {
         g_BattleMenuInputLocked = 1;
-#ifdef TRANSLATED
-        index = table->column + table->row + table->rowOffset;
-#else
-        index = table->column + table->row * 2 + table->rowOffset * 2;
-#endif
+        index = table->column + table->row * ITEM_COLUMNS + table->rowOffset * ITEM_COLUMNS;
         if (g_BattleMenuCursorAction == CURSOR_ACTION_ITEM || g_BattleMenuCursorAction == CURSOR_ACTION_W_ITEM) {
             disabled = items[index].restrictionMask & ITEM_RESTRICT_BATTLE;
         } else {
@@ -2914,6 +2903,24 @@ static void BattleMenuCloseAllWidgets(void) {
     }
 }
 
+// Confirmation reads the live cursor again. In the single-column menu the
+// column is assumed to be zero. Unlike BattleTakeItemFromSlot, this does not
+// mark the list dirty or change the restrictions when the last item is used.
+#ifdef TRANSLATED
+#define ITEM_AT_CURSOR(list, cursor) list[(cursor)->row + (cursor)->rowOffset]
+#else
+#define ITEM_AT_CURSOR(list, cursor)                                                                                   \
+    list[(cursor)->column + (cursor)->row * ITEM_COLUMNS + (cursor)->rowOffset * ITEM_COLUMNS]
+#endif
+static inline void BattleMenuTakeSelectedItem(BattleItemEntry* items, MenuTable* table) {
+    ITEM_AT_CURSOR(items, table).count--;
+    if (ITEM_AT_CURSOR(items, table).count == 0) {
+        ITEM_AT_CURSOR(items, table).id = ITEM_NONE;
+    }
+}
+
+#undef ITEM_AT_CURSOR
+
 // One step of the menu: opens and closes widgets, lets the open ones handle the buttons, then does the
 // picking of a target. Items are taken off the list as soon as their target is confirmed.
 void BattleMenuUpdate(void) {
@@ -3001,25 +3008,20 @@ void BattleMenuUpdate(void) {
                     g_BattleMenuInputLocked = 1;
                     return;
                 }
-                if (g_WCommandStep) {
-                    if (g_WCommandStep == 2) {
+                if (g_WCommandStep != W_COMMAND_INACTIVE) {
+                    if (g_WCommandStep == W_COMMAND_SECOND_PICK) {
                         if (g_BattleMenuCursorAction == CURSOR_ACTION_W_ITEM) {
-                            ITEM_AT_CURSOR.count--;
-                            if (ITEM_AT_CURSOR.count == 0) {
-                                ITEM_AT_CURSOR.id = ITEM_NONE;
-                            }
+                            BattleMenuTakeSelectedItem(items, table);
                         }
                         BattleMenuCommitWCommandPair();
                         return;
                     }
                     if (g_BattleMenuCursorAction == CURSOR_ACTION_W_ITEM) {
-                        ITEM_AT_CURSOR.count--;
-                        if (ITEM_AT_CURSOR.count == 0) {
-                            ITEM_AT_CURSOR.id = ITEM_NONE;
-                        }
+                        BattleMenuTakeSelectedItem(items, table);
                     }
                     g_TargetCursorErase = 1;
                     g_BattleMenuInputLocked = 1;
+                    // Keep the first choice out of the action queue until the second target is confirmed.
                     g_WCommandStep++;
                     g_WCommandFirstActionId = g_BattleMenuActionId;
                     g_WCommandFirstListIndex = g_BattleMenuListIndex;
@@ -3036,16 +3038,15 @@ void BattleMenuUpdate(void) {
                 if (g_BattleMenuCursorAction == CURSOR_ACTION_ITEM ||
                     g_BattleMenuCursorAction == CURSOR_ACTION_W_ITEM ||
                     g_BattleMenuCursorAction == CURSOR_ACTION_THROW) {
-                    ITEM_AT_CURSOR.count--;
-                    if (ITEM_AT_CURSOR.count == 0) {
-                        ITEM_AT_CURSOR.id = ITEM_NONE;
-                    }
+                    BattleMenuTakeSelectedItem(items, table);
                 }
                 BattleMenuConfirmAction();
-#ifdef BATTLE_POST_JP
             } else if (g_Pad0KeysRepeat & PAD_CROSS) {
-                // the first of the two items goes back to its place
-                if (g_WCommandStep == 2 && g_BattleMenuCursorAction == CURSOR_ACTION_W_ITEM) {
+#ifdef W_ITEM_REFUND_ON_TARGET_CANCEL
+                // W-Item duplication: the first item is returned but the step
+                // stays at SECOND_PICK. Canceling again repeats the refund.
+                // A different item now in that slot keeps its own ID.
+                if (g_WCommandStep == W_COMMAND_SECOND_PICK && g_BattleMenuCursorAction == CURSOR_ACTION_W_ITEM) {
                     if (items[g_WCommandFirstListIndex].count == 0) {
                         items[g_WCommandFirstListIndex].id = g_WCommandFirstActionId;
                     }
@@ -3054,11 +3055,8 @@ void BattleMenuUpdate(void) {
                         items[g_WCommandFirstListIndex].count = MAX_INVENTORY_STACK;
                     }
                 }
-                BattlePlayMenuSound(MENU_SOUND_BACK);
-#else
-            } else if (g_Pad0KeysRepeat & PAD_CROSS) {
-                BattlePlayMenuSound(MENU_SOUND_BACK);
 #endif
+                BattlePlayMenuSound(MENU_SOUND_BACK);
                 g_TargetCursorErase = 1;
                 g_BattleMenuInputLocked = 1;
                 g_BattleMenuModalWidgetId = g_BattleTargetReturnWidget;
@@ -3069,6 +3067,8 @@ void BattleMenuUpdate(void) {
         }
     }
 }
+
+#undef ITEM_COLUMNS
 
 void BattleMenuInit(void) {
     g_MenuDrawModePerString = 1;

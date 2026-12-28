@@ -30,6 +30,9 @@ TYPES = {
         BattleScriptVm ScriptVmValueWidth ScriptVmOpcode BattleAiScriptType
         BattleActionEffect BattleEffectPhase BattleDmgFormulaId
         ActiveCharEnabledCounter BattleQueueTargetEntry BattleImpactData
+        CurrentCharStats CurrentCharMagicCommand CurrentCharBattleMenuCommand
+        ActiveCharacterData ActiveCharCommandMenu MagicRecord MateriaInfo
+        MateriaInfoAttribute MateriaEquipEffect StatIndex BattleReservedItem
         BattleAutoAction BattleUnitAttackSetup BattleItemEntry
     """,
 }

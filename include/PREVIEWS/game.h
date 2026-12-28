@@ -678,15 +678,15 @@ typedef enum {
 } BattleMenuOptionFlags;
 
 typedef struct {
-    u8 id;
-    u8 mpCost;
-    u8 allAttacksLeft;
-    u8 quadraLevel; // number of linked Quadra Magic, 0 = none
-    u8 quadraAttacksLeft;
-    u8 targetFlags;
-    u8 menuOptionFlags;
-    u8 materiaEffectFlags;
-} MagicRecord;
+    /* 0x00 */ u8 id;
+    /* 0x01 */ u8 mpCost;
+    /* 0x02 */ u8 allAttacksLeft;
+    /* 0x03 */ u8 quadraLevel; // number of linked Quadra Magic, 0 = none
+    /* 0x04 */ u8 quadraAttacksLeft;
+    /* 0x05 */ u8 targetFlags;
+    /* 0x06 */ u8 menuOptionFlags;
+    /* 0x07 */ u8 materiaEffectFlags;
+} MagicRecord; // size:0x8
 
 // Battle command ids. The "All" versions of Steal, Sense and so on keep the id of the
 // command. 0x0E to 0x10 and the ones past 0x1B do nothing
@@ -725,40 +725,40 @@ typedef enum {
 } BattleCommand;
 
 typedef struct {
-    u8 abilityId;
-    u8 unlockedOrValue; // 0/1 unlocked for magic and commands; stars or percent bonus for others
-} MateriaInfoAttribute;
+    /* 0x00 */ u8 abilityId;
+    /* 0x01 */ u8 unlockedOrValue; // 0/1 unlocked for magic and commands; stars or percent bonus for others
+} MateriaInfoAttribute;            // size:0x2
 
 typedef struct {
-    u8 id;
-    u8 allCount;
-    u8 quadraLevel; // number of linked Quadra Magic
-    u8 quadCount;   // uses in a battle
-    u8 materiaEffectFlags;
-} CurrentCharMagicCommand;
+    /* 0x00 */ u8 id;
+    /* 0x01 */ u8 allCount;
+    /* 0x02 */ u8 quadraLevel; // number of linked Quadra Magic
+    /* 0x03 */ u8 quadCount;   // uses in a battle
+    /* 0x04 */ u8 materiaEffectFlags;
+} CurrentCharMagicCommand; // size:0x5
 
 typedef struct {
-    s16 expRate;
-    s16 coverChance;
-    s16 strength;
-    s16 vitality;
-    s16 magic;
-    s16 spirit;
-    s16 dexterity;
-    s16 luck;
-    s16 physAttack;
-    s16 physDefence;
-    s16 magAttack;
-    s16 magDefence;
-    s16 maxHp;
-    s16 maxMp;
-} CurrentCharStats;
+    /* 0x00 */ s16 expRate;
+    /* 0x02 */ s16 coverChance;
+    /* 0x04 */ s16 strength;
+    /* 0x06 */ s16 vitality;
+    /* 0x08 */ s16 magic;
+    /* 0x0A */ s16 spirit;
+    /* 0x0C */ s16 dexterity;
+    /* 0x0E */ s16 luck;
+    /* 0x10 */ s16 physAttack;
+    /* 0x12 */ s16 physDefence;
+    /* 0x14 */ s16 magAttack;
+    /* 0x16 */ s16 magDefence;
+    /* 0x18 */ s16 maxHp;
+    /* 0x1A */ s16 maxMp;
+} CurrentCharStats; // size:0x1C
 
 typedef struct {
-    u8 id;
-    u8 allCount;
-    u8 materiaEffectFlags;
-} CurrentCharBattleMenuCommand;
+    /* 0x00 */ u8 id;
+    /* 0x01 */ u8 allCount;
+    /* 0x02 */ u8 materiaEffectFlags;
+} CurrentCharBattleMenuCommand; // size:0x3
 
 // What picking a command does: BattleCommandData.initialCursorAction
 typedef enum {
@@ -970,20 +970,36 @@ typedef enum {
 
 // Indexes of g_StatPercents; the first six are also the ones of g_StatBonuses
 typedef enum {
-    STAT_STRENGTH,
-    STAT_VITALITY,
-    STAT_MAGIC,
-    STAT_SPIRIT,
-    STAT_DEXTERITY,
-    STAT_LUCK,
-    STAT_ATTACK,
-    STAT_DEFENCE,
-    STAT_HP,
-    STAT_MP,
-    STAT_EXP,
-    STAT_COVER,
-    NUM_STATS,
+    /* 0x00 */ STAT_STRENGTH,
+    /* 0x01 */ STAT_VITALITY,
+    /* 0x02 */ STAT_MAGIC,
+    /* 0x03 */ STAT_SPIRIT,
+    /* 0x04 */ STAT_DEXTERITY,
+    /* 0x05 */ STAT_LUCK,
+    /* 0x06 */ STAT_ATTACK,
+    /* 0x07 */ STAT_DEFENCE,
+    /* 0x08 */ STAT_HP,
+    /* 0x09 */ STAT_MP,
+    /* 0x0A */ STAT_EXP,
+    /* 0x0B */ STAT_COVER,
+    /* 0x0C */ NUM_STATS,
 } StatIndex;
+
+// In the equipment table, the two percentages follow the six point bonuses.
+// STAT_HP and STAT_MP index a different table which also contains Attack and Defence.
+#define NUM_PRIMARY_STATS (STAT_LUCK + 1)
+#define EQUIP_EFFECT_NONE 0xFF
+typedef struct {
+    /* 0x00 */ s16 points[NUM_PRIMARY_STATS];
+    /* 0x0C */ s16 hpPercent;
+    /* 0x0E */ s16 mpPercent;
+} MateriaEquipEffect; // size:0x10
+
+enum {
+    MATERIA_PANEL_HP = NUM_PRIMARY_STATS,
+    MATERIA_PANEL_MP,
+    NUM_MATERIA_PANEL_STATS,
+};
 
 // ActiveCharCommandMenu.materiaEffectFlags and MagicRecord.materiaEffectFlags
 typedef enum {
@@ -996,7 +1012,7 @@ typedef enum {
 
 typedef struct {
     /* 0x00 */ u16 levelUpApLimits[4];
-    /* 0x08 */ u8 equipEffect;
+    /* 0x08 */ u8 equipEffect; // index in g_EquipEffectTable or EQUIP_EFFECT_NONE
     /* 0x09 */ u8 statusEffects[3];
     /* 0x0C */ u8 elementIndex;
     /* 0x0D */ u8 materiaType;
@@ -1041,13 +1057,13 @@ typedef struct {
 } ActiveCharEnabledCounter;     // size:0x3
 
 typedef struct {
-    u8 id;
-    u8 initialCursorAction;
-    u8 targetFlags;
-    u8 menuOptionFlags;
-    u8 allCount;
-    u8 materiaEffectFlags;
-} ActiveCharCommandMenu;
+    /* 0x00 */ u8 id;
+    /* 0x01 */ u8 initialCursorAction;
+    /* 0x02 */ u8 targetFlags;
+    /* 0x03 */ u8 menuOptionFlags;
+    /* 0x04 */ u8 allCount;
+    /* 0x05 */ u8 materiaEffectFlags;
+} ActiveCharCommandMenu; // size:0x6
 
 // The character's three limit techniques: their ids, the learned-limit filter
 // applied by BattleInitLimits, and the 0x1C-byte record behind each one.
@@ -1070,63 +1086,63 @@ typedef enum {
 // Field names and offsets per the "Active Character Data" table in
 // https://ff7-mods.github.io/ff7-flat-wiki/FF7/Battle/Battle_Mechanics.html
 typedef struct {
-    u8 expRate;     // in 1/16, 0 = unchanged
-    u8 coverChance; // percent
-    u8 strength;
-    u8 vitality;
-    u8 magic;
-    u8 spirit;
-    u8 dexterity;
-    u8 luck;
-    u16 physAttack;
-    u16 physDefence;
-    u16 magAttack;
-    u16 magDefence;
-    s16 hp;
-    s16 maxHp;
-    s16 mp;
-    s16 maxMp;
-    u16 atbGauge;   // seeded from BattleWork.turn[].atbGauge
-    u16 limitGauge; // limitBar << 8
-    u16 barrierGauge;
-    u16 mBarrierGauge;
-    s8 limitLevel; // 1-based, unlike BattlePartyWork.limitLevel
-    u8 commandColumns;
-    s8 reserved;
-    u8 characterFlags;
-    ActiveCharEnabledCounter enabledCounters[8];
-    u16 physicalAttackElements;
-    u16 halvedElements;
-    u16 nullifiedElements;
-    u16 absorbedElements;
-    u32 physicalAttackStatuses;
-    u32 immuneStatuses;
-    ActiveCharCommandMenu commandMenu[NUM_BATTLE_COMMANDS];
-    BattleLimitData limits;
-    MagicRecord enabledMagic[NUM_MAGICS_ALL];
-    WeaponRecord weapon;
-    s16 pad0;
-    u8 pad1;
-    u8 encounterDownRate;
-    s16 pad2;
-    s16 pad3;
+    /* 0x000 */ u8 expRate;     // in 1/16, 0 = unchanged
+    /* 0x001 */ u8 coverChance; // percent
+    /* 0x002 */ u8 strength;
+    /* 0x003 */ u8 vitality;
+    /* 0x004 */ u8 magic;
+    /* 0x005 */ u8 spirit;
+    /* 0x006 */ u8 dexterity;
+    /* 0x007 */ u8 luck;
+    /* 0x008 */ u16 physAttack;
+    /* 0x00A */ u16 physDefence;
+    /* 0x00C */ u16 magAttack;
+    /* 0x00E */ u16 magDefence;
+    /* 0x010 */ s16 hp;
+    /* 0x012 */ s16 maxHp;
+    /* 0x014 */ s16 mp;
+    /* 0x016 */ s16 maxMp;
+    /* 0x018 */ u16 atbGauge;   // seeded from BattleWork.turn[].atbGauge
+    /* 0x01A */ u16 limitGauge; // limitBar << 8
+    /* 0x01C */ u16 barrierGauge;
+    /* 0x01E */ u16 mBarrierGauge;
+    /* 0x020 */ s8 limitLevel; // 1-based, unlike BattlePartyWork.limitLevel
+    /* 0x021 */ u8 commandColumns;
+    /* 0x022 */ s8 reserved;
+    /* 0x023 */ u8 characterFlags;
+    /* 0x024 */ ActiveCharEnabledCounter enabledCounters[8];
+    /* 0x03C */ u16 physicalAttackElements;
+    /* 0x03E */ u16 halvedElements;
+    /* 0x040 */ u16 nullifiedElements;
+    /* 0x042 */ u16 absorbedElements;
+    /* 0x044 */ u32 physicalAttackStatuses;
+    /* 0x048 */ u32 immuneStatuses;
+    /* 0x04C */ ActiveCharCommandMenu commandMenu[NUM_BATTLE_COMMANDS];
+    /* 0x0AC */ BattleLimitData limits;
+    /* 0x108 */ MagicRecord enabledMagic[NUM_MAGICS_ALL];
+    /* 0x408 */ WeaponRecord weapon;
+    /* 0x434 */ s16 pad0;
+    /* 0x436 */ u8 pad1;
+    /* 0x437 */ u8 encounterDownRate;
+    /* 0x438 */ s16 pad2;
+    /* 0x43A */ s16 pad3;
     // added to the rates of the party by SysCalcTotalLureGilPreempVal
-    u8 gilBonus;
-    u8 encounterUpRate;
-    u8 chocoboChance;
-    u8 preemptiveChance;
-} ActiveCharacterData;
+    /* 0x43C */ u8 gilBonus;
+    /* 0x43D */ u8 encounterUpRate;
+    /* 0x43E */ u8 chocoboChance;
+    /* 0x43F */ u8 preemptiveChance;
+} ActiveCharacterData; // size:0x440
 
 // What the menu shows about a materia, filled by SysParseMateriaEquip
 typedef struct {
-    u8 stars;
-    u8 maxStars;
-    u8 pad0[2];
-    s32 apToNextStar;
-    u16 pad1;
-    s16 statBonus[8]; // order of the equip effect table: the six primary stats, HP and MP percent
-    MateriaInfoAttribute attributes[5];
-} MateriaInfo;
+    /* 0x00 */ u8 stars;
+    /* 0x01 */ u8 maxStars;
+    /* 0x02 */ u8 pad0[2];
+    /* 0x04 */ s32 apToNextStar;
+    /* 0x08 */ u16 pad1;
+    /* 0x0A */ s16 statBonus[NUM_MATERIA_PANEL_STATS]; // six points, then HP and MP percentages
+    /* 0x1A */ MateriaInfoAttribute attributes[5];
+} MateriaInfo; // size:0x24
 
 typedef enum {
     CAMRAIL_NONE = 0,

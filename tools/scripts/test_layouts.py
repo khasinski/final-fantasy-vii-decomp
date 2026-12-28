@@ -37,6 +37,24 @@ class Layouts(unittest.TestCase):
         }
         self.assertEqual(shared_values("PREVIEWS", list(expected)), expected)
 
+    def test_equipment_and_item_layouts(self):
+        expected = {
+            "sizeof(ActiveCharacterData)": 0x440,
+            "sizeof(CurrentCharStats)": 0x1C,
+            "sizeof(MagicRecord)": 8,
+            "sizeof(MateriaEquipEffect)": 16,
+            "__builtin_offsetof(MateriaEquipEffect, hpPercent)": 12,
+            "__builtin_offsetof(MateriaEquipEffect, mpPercent)": 14,
+            "sizeof(((MateriaInfo*)0)->statBonus)": 16,
+            "MATERIA_PANEL_HP": 6,
+            "MATERIA_PANEL_MP": 7,
+            "STAT_HP": 8,
+            "STAT_MP": 9,
+            "sizeof(BattleReservedItem)": 4,
+            "__builtin_offsetof(BattleReservedItem, itemId)": 2,
+        }
+        self.assertEqual(shared_values("PREVIEWS", list(expected)), expected)
+
     def test_world_save_and_entrance(self):
         expected = {
             "sizeof(WorldMapSave)": 0x4C,
