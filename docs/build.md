@@ -124,11 +124,11 @@ a filename from the table. Individual suites skip profiles with missing main ima
 
 | Suite | What it exercises |
 |---|---|
-| [test_mechanics.py](../tools/scripts/test_mechanics.py) | Party growth, rewards, dialogue, encounters and the snowboard ghost |
+| [test_mechanics.py](../tools/scripts/test_mechanics.py) | Camera tracks, Knights of the Round, party growth, rewards, dialogue, encounters and the snowboard ghost |
 | [test_battle_rules.py](../tools/scripts/test_battle_rules.py) | Damage, counters, AI and WORLD transitions |
 | [test_equipment.py](../tools/scripts/test_equipment.py) | Equipment stats, linked materia and inventory reservations |
 | [test_turns.py](../tools/scripts/test_turns.py) | Spell charges, queued commands and pre-action AI |
-| [test_systems.py](../tools/scripts/test_systems.py) | Shops, memory cards, CD seeks and FIELD and WORLD encounters |
+| [test_systems.py](../tools/scripts/test_systems.py) | Shops, full card saves and previews, CD seeks and FIELD and WORLD encounters |
 | [test_minigames.py](../tools/scripts/test_minigames.py) | Chocobo racing, Highway, Fort Condor and snowboard scoring |
 | [test_sampler_damage.py](../tools/scripts/test_sampler_damage.py) | SAMPLER hit rolls, critical hits and damage |
 

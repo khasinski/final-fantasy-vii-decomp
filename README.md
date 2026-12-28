@@ -24,7 +24,7 @@ make source-index
 ```
 
 Open `docs/local/sources.html` in a browser. To rebuild the game, supply your own
-[disc images](docs/build.md#setup). The [gameplay suite](docs/build.md#gameplay-tests) runs 1,211 tests
+[disc images](docs/build.md#setup). The [gameplay suite](docs/build.md#gameplay-tests) runs 1,221 tests
 across the ten linked profiles. The demo disc launchers and retail Discs 2 and 3 are outside the build.
 
 Based in part on [Xeeynamo/ff7-decomp](https://github.com/Xeeynamo/ff7-decomp).

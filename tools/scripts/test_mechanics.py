@@ -56,6 +56,35 @@ class SamplerResults(LinkedGame):
 
 
 
+class SamplerCamera(LinkedGame):
+    version = "SAMPLER"
+
+    @classmethod
+    def setUpClass(cls):
+        cls.load_game("battle")
+
+    def test_opening_stops_at_first_end(self):
+        # Table entry 1 selects opening 0. Both tracks have an extra shot
+        # after END. A few more frames must leave the cursors on the first END.
+        m, s = self.mem, self.sym
+        m.write32(s["g_BattleOpeningCamera"], 1)
+        m.write8(s["g_BattleCameraVariant"], 0)
+        eye = s["g_BattleCameraPosStates"]
+        target = s["g_BattleCameraTargetStates"]
+        for frame in range(66):
+            self.call(s["BattleRunCameraScripts"], -2, 0)
+            if frame == 0:
+                self.assertEqual(struct.unpack("<hhh", m.read_bytes(eye, 6)), (5471, -4501, 11571))
+                self.assertEqual(m.read16(s["g_BattleCameraCount"]), 3)
+            if frame >= 62:
+                # X, Y, Z, cursor and wait counter of the selected variant.
+                self.assertEqual(struct.unpack("<hhhxxHH", m.read_bytes(eye, 12)), (1500, -2000, 3300, 46, 0))
+                self.assertEqual(struct.unpack("<hhhxxHH", m.read_bytes(target, 12)), (1500, -800, 0, 35, 0))
+                self.assertEqual(m.read16(s["g_BattleCameraCount"]), 0)
+            # SAMPLER's caller advances the callbacks after executing the scripts.
+            self.call(s["BattleCameraUpdate"])
+
+
 class Mechanics(LinkedGame):
     version = "PREVIEWS"
 
@@ -244,6 +273,28 @@ class Mechanics(LinkedGame):
         self.call(self.sym["SysAddMateriaReplacingLowest"], 3)
         self.assertEqual(m.read_bytes(inventory, 12), struct.pack("<3I", 0, 3, 2))
         self.assertEqual(m.read8(self.sym["g_ObtainedMateriaCount"]), 0)
+
+    def test_opening_reaches_formation_camera(self):
+        s = self.load_overlay("battle")
+        m = self.mem
+        camera, = measure("PREVIEWS", self.version, ["__builtin_offsetof(BattleData, activeEncounter.camera[1])"])
+        placement = s["g_BattleData"] + camera
+        m.write_bytes(placement, struct.pack("<6h", 600, -200, 3200, 40, 300, -70))
+        m.write8(s["g_BattleOpeningCamera"], 0)
+        m.write8(s["g_BattleCameraPlacement"], 1)
+        eye, target = s["g_BattleCameraPosStates"], s["g_BattleCameraTargetStates"]
+        for frame in range(61):
+            # PREVIEWS and the releases advance the callbacks inside this function.
+            self.call(s["BattleRunCameraScripts"], -2, 0)
+            if frame == 0:
+                self.assertEqual(struct.unpack("<hhh", m.read_bytes(eye, 6)), (1000, -32000, 1000))
+                self.assertEqual(struct.unpack("<hhh", m.read_bytes(target, 6)), (-1000, -1000, -1000))
+                self.assertEqual(m.read16(s["g_BattleCameraCount"]), 6)
+            if frame == 30:
+                self.assertEqual(struct.unpack("<hhh", m.read_bytes(eye, 6)), (800, -16100, 2100))
+        self.assertEqual(m.read16(s["g_BattleCameraCount"]), 0)
+        self.assertEqual(m.read_bytes(eye, 6), m.read_bytes(placement, 6))
+        self.assertEqual(m.read_bytes(target, 6), m.read_bytes(placement + 6, 6))
 
     def test_ai_lowest_living_hp(self):
         battle = self.load_overlay("battle")
@@ -438,6 +489,7 @@ class RetailMechanics(Mechanics):
 
 def load_tests(loader, tests, pattern):
     tests = loader.loadTestsFromTestCase(SamplerResults)
+    tests.addTests(loader.loadTestsFromTestCase(SamplerCamera))
     tests.addTests(profile_suite(loader, Mechanics, RetailMechanics))
     return tests
 
