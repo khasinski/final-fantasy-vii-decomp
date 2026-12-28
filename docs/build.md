@@ -101,6 +101,7 @@ is unnecessary for these tests.
 
 ```sh
 make compare-discs                   # compare available Disc 2 and 3 images against their Disc 1
+make stage-report                    # compare STAGE32 on all three original Japanese discs
 make verify-extra PROFILES=GUIDE      # Japan International Disc 4 only
 make test-guide                      # run the guide routines with original data
 make guide-report                    # generate docs/local/perfect-guide.html

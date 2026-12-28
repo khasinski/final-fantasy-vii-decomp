@@ -81,7 +81,9 @@ class Repository:
     def has_file(self, name):
         """The path, or its end, or a short form that leaves folders out: SAMPLER/battle/battle_draw2.s."""
         base = name.rsplit("/", 1)[-1]
-        if name in ("docs/local/sources.html", "docs/local/perfect-guide.html") or base in FILES or name.startswith(("build/", "assets/", "decomp/", "psyz/")):
+        if name in ("docs/local/sources.html", "docs/local/perfect-guide.html", "docs/local/stage32.html"):
+            return True  # generated locally from the checkout or the user's discs
+        if base in FILES or name.startswith(("build/", "assets/", "decomp/", "psyz/")):
             return True
         if name.endswith(".inc") and base[:-4] in self.words:
             return True  # content that the build extracts, named after its variable

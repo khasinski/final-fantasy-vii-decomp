@@ -2,28 +2,7 @@
 
 import struct
 
-
-def expand(data, out):
-    """LZSS tokens with a fresh flag byte and a shared 4 KiB history."""
-    pos = 0
-    while pos < len(data):
-        flags = data[pos]
-        pos += 1
-        for bit in range(8):
-            if pos == len(data):
-                break
-            if flags & (1 << bit):
-                out.append(data[pos])
-                pos += 1
-            else:
-                if pos + 2 > len(data):
-                    raise ValueError("truncated Guide back-reference")
-                lo, hi = data[pos:pos + 2]
-                pos += 2
-                slot = lo | ((hi & 0xF0) << 4)
-                distance = 1 + ((len(out) - 19 - slot) & 4095)
-                for _ in range((hi & 15) + 3):
-                    out.append(out[-distance] if distance <= len(out) else 0)
+from ff7_lzss import expand
 
 
 def chunks(data, start=0):

@@ -10,6 +10,7 @@ import struct
 import zlib
 from pathlib import Path
 
+from ff7_lzss import lzs_bytes
 from overlay_io import overlay_sources
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -36,27 +37,7 @@ def u16(b, i=0):
 
 
 def lzs(path):
-    data = path.read_bytes()
-    assert len(data) == 4 + int.from_bytes(data[:4], "little"), path
-    out = bytearray()
-    i = 4
-    while i < len(data):
-        flags = data[i]
-        i += 1
-        for bit in range(8):
-            if i >= len(data):
-                break
-            if flags & (1 << bit):
-                out.append(data[i])
-                i += 1
-            else:
-                lo, hi = data[i : i + 2]
-                i += 2
-                src = lo + ((hi & 240) << 4)
-                start = len(out) - 1 - ((len(out) - 19 - src) & 4095)
-                for j in range(start, start + (hi & 15) + 3):
-                    out.append(out[j] if j >= 0 else 0)
-    return bytes(out)
+    return lzs_bytes(path.read_bytes())
 
 
 def kernel(path):

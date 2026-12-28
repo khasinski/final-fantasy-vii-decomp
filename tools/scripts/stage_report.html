@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FFVII · Two pixels on Disc 3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101721;color:#eff4fc;font:16px/1.5 system-ui,sans-serif}
+main{max-width:980px;padding:24px;margin:auto}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header,small,code,footer{font:13px/1.55 ui-monospace,monospace;color:#bccce1}
+header{letter-spacing:.08em;border-bottom:1px solid #394758;padding-bottom:12px}h1{font-size:clamp(28px,5vw,46px);margin:18px 0 6px;letter-spacing:-.04em;line-height:1.13}
+p{color:#c3d1e4;max-width:82ch;margin:8px 0 18px}button{background:#1b273b;color:inherit;border:1px solid #42526d;border-radius:6px;min-width:36px;padding:6px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#98e6d3;border-color:#98e6d3;color:#0b2625;font-weight:650}button:hover{border-color:white}
+#choices{display:flex;gap:5px;flex-wrap:wrap}nav{margin:18px 0 12px}b{color:#98e6d3}canvas{display:block;width:100%;image-rendering:pixelated}
+#map{border:1px solid #475569;border-radius:6px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+article{border:1px solid #364860;padding:14px;background:#172233;border-radius:10px}
+h2{font-size:17px;margin:0 0 10px}.pair{display:flex;gap:12px}figure{margin:0;flex:1;min-width:0}
+figcaption{margin-bottom:5px;font-size:14px}small{display:block;margin-top:7px}.swatch{display:inline-block;width:20px;height:20px;vertical-align:middle;border:1px solid #8494a9;margin-right:6px}
+footer{padding-top:16px}#result{color:#fbd393;font-weight:600;font-size:14px}#legend{margin-top:7px}
+@media(max-width:680px){main{padding:14px}.cards{grid-template-columns:1fr}#choices{gap:3px}button{min-width:31px}}
+</style>
+<main>
+<header><span>FFVII &nbsp; / &nbsp; JAPAN 1997</span><span>STAGE1/STAGE32.LZS</span></header>
+<h1>One bit changes two pixels</h1>
+<p>Discs 1 and 2 have identical stage files. Disc 3 changes the literal at <code>0x280C6</code>
+from <b>FE</b> to <b>FF</b>. The LZSS token at <code>0x2815D</code> copies it 145 pixels to the right.</p>
+<nav aria-label="Color lookup table"><span>Palette</span><div id="choices"></div><span id="result" aria-live="polite"></span></nav>
+<canvas id="map" width="768" height="256" aria-label="Disc 1 texture with both affected locations marked"></canvas>
+<small id="legend">Disc 1 · 768 × 256 indexed texture · Outlines mark the two enlarged areas below.</small>
+<div class="cards"></div>
+<footer>Each crop covers 15 × 15 pixels. The center pixel is outlined. The viewer applies one palette to the entire texture for inspection.
+The battle renderer can select different palettes per polygon. A zero color word is shown as a checkerboard.</footer>
+</main>
+<script>
+const data=/*DATA*/;
+const pixels=Uint8Array.from(atob(data.pixels), c=>c.charCodeAt(0));
+const byId=id=>document.getElementById(id);
+const rgb=word=>[0,5,10].map(shift=>Math.round(((word>>shift)&31)*255/31));
+const hex=word=>'0x'+word.toString(16).padStart(4,'0').toUpperCase();
+const cards=data.points.map(([y,x],i)=>{
+    const card=document.createElement('article');
+    card.innerHTML='<h2>'+(i?'LZSS copy':'Literal')+' &nbsp; <code>x '+x+' · y '+y+'</code></h2><div class="pair"></div>';
+    document.querySelector('.cards').appendChild(card);
+    return ['Discs 1 & 2','Disc 3'].map((name,k)=>{
+        const figure=document.createElement('figure');
+        figure.innerHTML='<figcaption>'+name+'</figcaption><canvas width="225" height="225"></canvas><small></small>';
+        card.lastChild.appendChild(figure);
+        return {x,y,k,canvas:figure.querySelector('canvas'),label:figure.lastChild};
+    });
+});
+function show(i){
+    const palette=data.palettes[i];
+    [...byId('choices').children].forEach((el,k)=>el.setAttribute('aria-pressed',i===k));
+    byId('result').textContent=palette[254]===palette[255]?'Same color word':palette[255]===0?'Disc 3 becomes transparent':'Different colors';
+    const map=byId('map'), ctx=map.getContext('2d');
+    const frame=ctx.createImageData(768,256);
+    const colors=palette.map(word=>[...rgb(word),255]);
+    for(let n=0;n<pixels.length;n++){
+        const idx=pixels[n], x=n%768, y=Math.floor(n/768);
+        const shade=((x>>1)^(y>>1))&1 ? 66 : 100;
+        frame.data.set(palette[idx]===0?[shade,shade,shade,255]:colors[idx],4*n);
+    }
+    ctx.putImageData(frame,0,0);
+    for(const {x,y,k,canvas,label} of cards.flat()){
+        const crop=canvas.getContext('2d');
+        crop.imageSmoothingEnabled=false;
+        crop.drawImage(map,x-7,y-7,15,15,0,0,225,225);
+        const word=palette[254+k];
+        const color='rgb('+rgb(word).join(',')+')';
+        if(word===0){
+            for(let a=0;a<3;a++)for(let b=0;b<3;b++){
+                crop.fillStyle=(a+b)%2?'#424242':'#646464';
+                crop.fillRect(105+5*a,105+5*b,5,5);
+            }
+        }else{
+            crop.fillStyle=color;
+            crop.fillRect(105,105,15,15);
+        }
+        crop.lineWidth=2;crop.strokeStyle='#ffda65';crop.strokeRect(104,104,17,17);
+        label.innerHTML='<span class="swatch"></span>'+(254+k)+' · '+hex(word);
+        label.firstChild.style.background=word===0?'repeating-conic-gradient(#424242 0 25%,#646464 0 50%) 0 0/10px 10px':color;
+    }
+    for(const [y,x] of data.points){
+        ctx.lineWidth=4;ctx.strokeStyle='#101721';ctx.strokeRect(x-8.5,y-8.5,18,18);
+        ctx.lineWidth=2;ctx.strokeStyle='#ffda65';ctx.strokeRect(x-8.5,y-8.5,18,18);
+    }
+}
+data.palettes.forEach((_,i)=>{
+    const button=document.createElement('button');
+    button.textContent=i;button.onclick=()=>show(i);
+    byId('choices').appendChild(button);
+});
+show(0);
+</script>
+</html>

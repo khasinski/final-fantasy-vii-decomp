@@ -26,7 +26,15 @@ Original Japanese Disc 3 changes one bit in `STAGE1/STAGE32.LZS` at file offset 
 The packed file is 197,801 bytes on all three discs. After decompression, two palette indices
 change from 254 to 255 at offsets `0x2C94F` and `0x2C9E0`. The stage's TIM starts at `0x6A08`.
 Its 8-bit image is 768 × 256 pixels. The two indices are on row 197 at x = 39 and 184, counting
-from zero. Which colors they produce depends on the selected palette. The stage geometry is unchanged.
+from zero. The first is a literal. The LZSS back-reference at file offset `0x2815D` copies it
+145 bytes further along the same row. The stage geometry is unchanged.
+
+Run `make stage-report` with the three Japanese discs and open `docs/local/stage32.html`.
+The [generator](../tools/scripts/stage_report.py) verifies the complete packed and unpacked
+differences and the copy source before drawing the crops. Try all eight palettes. Rows 0 and 4
+give different shades, rows 1 through 3 change to a transparent texel, and rows 5 through 7
+map both indices to `0x8000`. These are texture comparisons. They do not establish which
+palette the renderer selects for the affected polygons.
 
 ## Following Super Nova into RAM
 

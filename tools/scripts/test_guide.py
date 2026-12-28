@@ -8,7 +8,8 @@ from pathlib import Path
 from elftools.elf.elffile import ELFFile
 
 from extra_discs import images, verify
-from guide_assets import chunks, expand, members, monster_tables
+from ff7_lzss import expand
+from guide_assets import chunks, members, monster_tables
 from ps1_test import LinkedGame
 from retail import ROOT, header, read_directory, read_extent
 
