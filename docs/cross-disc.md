@@ -7,6 +7,8 @@ exception matters for decompilation. The international version of the final batt
 
 ## Measurements
 
+- **USA**, Discs 2 and 3. All 318 shared modules match Disc 1, including the executable renamed
+  to `SCUS_941.64` and `SCUS_941.65`. Each disc has 3,301 identical files outside `MOVIE`.
 - **Japan International**, Discs 2 and 3. All 318 shared modules match Disc 1, including the
   executable under its new name. Each comparison found 3,301 identical files outside `MOVIE`.
 - **English PAL**, Discs 2 and 3. The same 318 modules match their PAL reference.
@@ -16,9 +18,23 @@ exception matters for decompilation. The international version of the final batt
 
 The changes common to all these comparisons include the boot configuration
 `SYSTEM.CNF`, the movie index `MINT/MOVIE_ID.BIN` and the disc marker. The marker is
-`MINT/DISKNUM.CNF` in Japan International and `MINT/DISKINFO.CNF` in the other two releases.
+`MINT/DISKNUM.CNF` in Japan International and `MINT/DISKINFO.CNF` in the other three releases.
 On Japan International Disc 1 the marker also includes a Japanese tip about cleaning the CD lens
 if movies skip frames. The text is absent on Discs 2 and 3.
+
+## Six empty sectors in the US tunnel background
+
+On all three US discs, `FIELD/TUNNEL_6.MIM` starts at sector 126028 and occupies 86,147 bytes.
+On Disc 1 (raw CRC32 `1459CBEF`), its payload at offsets `0x10000` through `0x12FFF` is all
+zeros. That is six complete data sectors, 126060 through 126065. The files on Discs 2 and 3
+are identical to each other. They differ from Disc 1 at 12,062 bytes, all within that span.
+The same packed file as on Discs 2 and 3 appears on Disc 1 of every other retail profile here.
+
+The [LZSS decoder](../tools/scripts/ff7_lzss.py) produces 211,351 bytes from Disc 1 and 234,012
+from either later disc. The palette and texture headers agree. The texture block declares an end
+at byte 234,008, beyond the Disc 1 output. The first decoded difference is at `0x25615`.
+This establishes a difference in the stored field graphics. We have not established whether the
+game reads the affected pixels during play.
 
 ## Two different pixels in Japan
 
@@ -39,21 +55,24 @@ palette the renderer selects for the affected polygons.
 ## Following Super Nova into RAM
 
 The [magic table](../src/retail/battle/battle_magic_files.inc) requests 153 sectors at
-[the start of the final battle files](../src/retail/battle/battle_files.h). On Japan International
-Disc 3 the first sector is 127101. On English PAL it is 127391. Both directories give a length
+[the start of the final battle files](../src/retail/battle/battle_files.h). On US and Japan International
+Disc 3 the first sector is 127101. On English PAL it is 127391. All three directories give a length
 of 313,116 bytes, rounded up to 153 sectors. The next 16 entries in the
 [scene file table](../src/retail/battle/battle_scene_files.inc) point to `SNOVA0.LZS` through
 `SNOVA15.LZS`. These 17 files are additions, with no files removed outside `MOVIE`.
 
 The overlay loads at `0x801B0000`. It starts with camera jump tables. Entering at
-`0x801B0040` dispatches to `0x801BA85C` on Japan International. The two regional files have
-different hashes even though they have the same size.
+`0x801B0040` dispatches to `0x801BA85C` in all three builds. The executable has a different hash
+in each release. All 16 compressed scene files match across the three discs.
 
 The [partial build](../tools/scripts/extra_discs.py) checks the dispatch, camera script,
 easing, parameter reads, spawning and [primitive buffer swap](../src/retail/magic/snova_flip.c).
 The swap uses two pointers prepared by the effect. Each frame toggles the selector, and the task
-ends once fewer than two tasks remain. Use `make verify-extra PROFILES="JP_INT PAL"` to check both
-layouts. The rest of the attack is still under study.
+ends once fewer than two tasks remain. Run `make verify-extra PROFILES="USA JP_INT PAL"`.
+Each build matches eight functions covering 5,440 bytes. Between the dispatch at file offset
+`0x40` and the end of `MagicStart` at `0xA9B0` (exclusive), two ranges remain outside the
+matched functions. They span `[0x60, 0x1254)` and `[0x246C, 0xA6A8)`, 37,936 bytes in total.
+This measures gaps in that range. The full 313,116-byte file also contains data.
 
 ### When does the camera start?
 
@@ -66,16 +85,16 @@ While the battle is running, the waiting task compares Z rotations for stage bon
 It uses the shorter arc on a circle of 4,096 units. A difference of exactly 256 still waits.
 As soon as any pair exceeds that threshold it starts the camera, registers the timeline
 at `0x801B7FF4` and releases its own slot. Pausing suspends the check. The
-[R3000 tests](../tools/scripts/test_snova.py) exercise the boundary across zero on both builds.
+[R3000 tests](../tools/scripts/test_snova.py) exercise the boundary across zero on all three builds.
 The triple 4095, 0, 255 waits. Changing 255 to 256 triggers the handoff after unpausing.
 The timeline itself has yet to be matched.
 
 ### A dedication in the overlay
 
-On both Japan International and English PAL Disc 3, the bytes just past the end of
+On US, Japan International and English PAL Disc 3, the bytes just past the end of
 `MagicStart` contain a message to **ARIKO** signed **HIDEJI**. Look at file offsets
 `0xA9B4` and `0xA9D8` of `SNOVA/LASBOSS3.BIN`. Neither string has a literal 32-bit pointer
-to its start in either overlay. We have no evidence of an on-screen appearance.
+to its start in any of the three overlays. We have no evidence of an on-screen appearance.
 
 ## Reproduce
 

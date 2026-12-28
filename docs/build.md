@@ -105,11 +105,11 @@ make stage-report                    # compare STAGE32 on all three original Jap
 make verify-extra PROFILES=GUIDE      # Japan International Disc 4 only
 make test-guide                      # run the guide routines with original data
 make guide-report                    # generate docs/local/perfect-guide.html
-make verify-extra PROFILES="JP_INT PAL"  # both supported Disc 3 overlays
-make test-snova                      # run camera and buffer tests on both releases
+make verify-extra PROFILES="USA JP_INT PAL"  # all three supported Disc 3 overlays
+make test-snova                      # run camera and buffer tests on all three releases
 ```
 
-With all three extra builds available, `make verify-extra` checks them together. These partial
+With all four extra builds available, `make verify-extra` checks them together. These partial
 builds compare only the ranges listed in their maps. See [the cross-disc measurements](cross-disc.md)
 and [Perfect Guide](perfect-guide.md) for what each check covers.
 

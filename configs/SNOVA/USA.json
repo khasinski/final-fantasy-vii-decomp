@@ -1,0 +1,112 @@
+{
+  "sha1": "4037c07ed8a599557d9206628e6f0dd6e128aab6",
+  "units": {
+    "dispatch": {
+      "size": 32,
+      "addresses": {
+        ".text": "0x801b0040",
+        "MagicStart": "0x801ba85c"
+      }
+    },
+    "duration": {
+      "size": 60,
+      "addresses": {
+        ".text": "0x801b1254",
+        "g_MagicCameraVars": "0x801fc708"
+      }
+    },
+    "ease": {
+      "size": 240,
+      "addresses": {
+        ".text": "0x801b1290",
+        "rsin": "0x80039a74"
+      }
+    },
+    "script_ifleet": {
+      "size": 4136,
+      "addresses": {
+        ".rodata": "0x801b0000",
+        ".text": "0x801b1380",
+        "ApplyRotMatrix": "0x8003ace4",
+        "BattleGetPartPosition": "0x800d3994",
+        "MagicEaseCamera": "0x801b1290",
+        "MagicReadScriptValue": "0x801b1254",
+        "RotTrans": "0x8003bc6c",
+        "SetRotMatrix": "0x8003b48c",
+        "SetTransMatrix": "0x8003b51c",
+        "SquareRoot0": "0x80039f5c",
+        "VectorNormalS": "0x8003a078",
+        "g_BattleCameraPos": "0x80158d00",
+        "g_BattleCameraTarget": "0x801031e8",
+        "g_BattleEffectCursor": "0x8015169c",
+        "g_BattleEffectSlots": "0x80162978",
+        "g_BattleModels": "0x801518e4",
+        "g_BattlePaused": "0x80062d98",
+        "g_BattleProjection": "0x80162084",
+        "g_MagicEye": "0x801bbcdc",
+        "g_MagicOther": "0x801bbd38",
+        "g_MagicPath": "0x801bbd34",
+        "g_MagicTarget": "0x801bbd08"
+      }
+    },
+    "camera": {
+      "size": 100,
+      "addresses": {
+        ".text": "0x801b23a8",
+        "BattleEffectRegister": "0x800bbeac",
+        "MagicUpdateCamera": "0x801b1380",
+        "g_BattleEffectSlots": "0x80162978"
+      }
+    },
+    "snova_flip": {
+      "size": 96,
+      "addresses": {
+        ".text": "0x801b240c",
+        "g_BattleEffectCount": "0x80162080",
+        "g_BattleEffectCursor": "0x8015169c",
+        "g_BattleEffectSlots": "0x80162978",
+        "g_MagicPrimBuffer": "0x801bc6fc",
+        "g_SuperNovaPages": "0x801bc6f4"
+      }
+    },
+    "snova_wait": {
+      "size": 436,
+      "addresses": {
+        ".text": "0x801ba6a8",
+        "BattleEffectRegister": "0x800bbeac",
+        "MagicRunSuperNova": "0x801b7ff4",
+        "MagicSpawnCamera": "0x801b23a8",
+        "g_BattleEffectCursor": "0x8015169c",
+        "g_BattleEffectSlots": "0x80162978",
+        "g_BattlePaused": "0x80062d98",
+        "g_BattleStageBones": "0x800f8158",
+        "g_MagicCameraMatrix": "0x801bbd4c",
+        "g_MagicCameraScript": "0x801bb4a8",
+        "g_MagicCaster": "0x801bbd70"
+      }
+    },
+    "snova_start": {
+      "size": 340,
+      "addresses": {
+        ".text": "0x801ba85c",
+        "BattleEffectRegister": "0x800bbeac",
+        "MagicFlipPage": "0x801b240c",
+        "MagicWaitForSuperNova": "0x801ba6a8",
+        "RotMatrixYXZ": "0x8003c21c",
+        "g_BattleMenuLocked": "0x800fafdc",
+        "g_BattleModels": "0x801518e4",
+        "g_MagicCameraMatrix": "0x801bbd4c",
+        "g_MagicCameraRotation": "0x801bbcd4",
+        "g_MagicCaster": "0x801bbd70",
+        "g_MagicTargets": "0x801bbd6c",
+        "g_SuperNovaBanks": "0x801bc700",
+        "g_SuperNovaBuffer": "0x801bc708",
+        "g_SuperNovaFlags": "0x801bbed4",
+        "g_SuperNovaFrame": "0x801bbd74",
+        "g_SuperNovaPages": "0x801bc6f4",
+        "g_SuperNovaEndState": "0x801bbd78",
+        "g_SuperNovaWork": "0x801bbd48"
+      }
+    }
+  }
+}

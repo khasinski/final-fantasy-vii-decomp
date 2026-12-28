@@ -53,7 +53,7 @@ void Call(void) { Shared(1, 2); }
     def test_later_discs(self):
         files = self.data["files"]
         self.assertEqual(files["src/GUIDE/monsters.c"]["builds"], {"GUIDE": ["main"]})
-        for version in ("JP_INT", "PAL"):
+        for version in ("USA", "JP_INT", "PAL"):
             for unit in ("snova_wait", "dispatch"):
                 self.assertIn("snova", files[f"src/retail/magic/{unit}.c"]["builds"][version])
 

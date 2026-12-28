@@ -26,7 +26,7 @@ comparisons, including code used late in the story. For example, the
 
 [FF7Tools](https://github.com/cebix/ff7tools#readme) documents the main differences between the three
 discs of a release. Movies and control files vary. We found a new `SNOVA` directory on Disc 3 of
-Japan International and English PAL. It is absent from the original Japanese release.
+USA, Japan International and English PAL. It is absent from the original Japanese release.
 The [cross-disc comparison](cross-disc.md) distinguishes the shared modules from additional code on Disc 3.
 
 ### Optional cross-disc checks
@@ -35,8 +35,8 @@ A check mark means that we compared this image with its Disc 1. The CRC32 values
 [Libretro Redump catalog](https://github.com/libretro/libretro-database/blob/master/metadat/redump/Sony%20-%20PlayStation.dat).
 Both Spanish revisions use the same serials, so check the CRC32 for each disc.
 
-- [ ] `Final Fantasy VII (USA) (Disc 2).bin` — `A997A8CC`
-- [ ] `Final Fantasy VII (USA) (Disc 3).bin` — `1C27B277`
+- [x] `Final Fantasy VII (USA) (Disc 2).bin` — `A997A8CC`
+- [x] `Final Fantasy VII (USA) (Disc 3).bin` — `1C27B277`
 - [x] `Final Fantasy VII (Japan) (Disc 2).bin` — `CC395BF9`
 - [x] `Final Fantasy VII (Japan) (Disc 3).bin` — `8F7C1D37`
 - [x] `Final Fantasy VII International (Japan) (Disc 2).bin` — `C9A14FFF`

@@ -76,6 +76,10 @@ class SuperNova(LinkedGame):
         self.assertEqual(m.read16(slots + 64 + 20), 3)
 
 
+class SuperNovaUSA(SuperNova):
+    version = "USA"
+
+
 class SuperNovaPAL(SuperNova):
     version = "PAL"
 
