@@ -79,6 +79,12 @@ typedef struct {
     u32 pad;
 } FieldTdbHeader;
 
+// The loader copies records one word at a time. Struct assignment changes the generated loads.
+// The data pointers in the file are relative to 0x80000000. Only the initial load relocates them.
+typedef u32 BsxPartWords[sizeof(FieldModelPart) / sizeof(u32)];
+typedef u32 BsxAnimationWords[sizeof(FieldModelAnimation) / sizeof(u32)];
+enum { BSX_PART_DATA = 6, BSX_ANIMATION_DATA = 3 };
+
 static u8* KawaiInitModel(FieldModel* model, u8* nextFree, s32 modelId);
 static u8* KawaiCreatePartPackets(FieldModelPart* part, u8* nextFree, s32 relocate, s32 modelId);
 
@@ -89,6 +95,26 @@ u8* g_FieldModelLoadCursor;
 
 static void FieldModelLoadBsxTexToVram(FieldBsxTextures* textures);
 static void FieldModelBsxTdbModify(u8* data);
+
+#define COPY_BSX_PART(dst, src)                                                                                        \
+    {                                                                                                                  \
+        (dst)[0] = (src)[0];                                                                                           \
+        (dst)[1] = (src)[1];                                                                                           \
+        (dst)[2] = (src)[2];                                                                                           \
+        (dst)[3] = (src)[3];                                                                                           \
+        (dst)[4] = (src)[4];                                                                                           \
+        (dst)[5] = (src)[5];                                                                                           \
+        (dst)[BSX_PART_DATA] = (src)[BSX_PART_DATA];                                                                   \
+        (dst)[7] = (src)[7];                                                                                           \
+    }
+
+#define COPY_BSX_ANIMATION(dst, src)                                                                                   \
+    {                                                                                                                  \
+        (dst)[0] = (src)[0];                                                                                           \
+        (dst)[1] = (src)[1];                                                                                           \
+        (dst)[2] = (src)[2];                                                                                           \
+        (dst)[BSX_ANIMATION_DATA] = (src)[BSX_ANIMATION_DATA];                                                         \
+    }
 
 u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData* models, const u8* options,
                                   void* data) {
@@ -109,9 +135,8 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
     u32* copyDst;
     u32 byteSize;
     u32* bones;
-    // The structs as words, assigning them does not match. Word 6 of a part and 3 of an animation is "data".
-    u32 (*parts)[8];
-    u32 (*anims)[4];
+    BsxPartWords* parts;
+    BsxAnimationWords* anims;
     u8* nextFree;
     u8* params = (u8*)getScratchAddr(0);
     u8* bufferIndex;
@@ -176,28 +201,18 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
                 bones[model->boneStart + j] = *src++;
             }
             count = model->partCount;
-            parts = (u32 (*)[8])(entry->modelData + entry->partsOffset);
+            parts = (BsxPartWords*)(entry->modelData + entry->partsOffset);
             for (j = 0; j < count; j++) {
-                parts[model->partStart + j][0] = src[0];
-                parts[model->partStart + j][1] = src[1];
-                parts[model->partStart + j][2] = src[2];
-                parts[model->partStart + j][3] = src[3];
-                parts[model->partStart + j][4] = src[4];
-                parts[model->partStart + j][5] = src[5];
-                parts[model->partStart + j][6] = src[6];
-                parts[model->partStart + j][7] = src[7];
-                parts[model->partStart + j][6] = relocation + src[6];
-                src += 8;
+                COPY_BSX_PART(parts[model->partStart + j], src);
+                parts[model->partStart + j][BSX_PART_DATA] = relocation + src[BSX_PART_DATA];
+                src += sizeof(BsxPartWords) / sizeof(u32);
             }
             count = model->animationCount;
-            anims = (u32 (*)[4])(entry->modelData + entry->animationOffset);
+            anims = (BsxAnimationWords*)(entry->modelData + entry->animationOffset);
             for (j = 0; j < count; j++) {
-                anims[model->animationStart + j][0] = src[0];
-                anims[model->animationStart + j][1] = src[1];
-                anims[model->animationStart + j][2] = src[2];
-                anims[model->animationStart + j][3] = src[3];
-                anims[model->animationStart + j][3] = relocation + src[3];
-                src += 4;
+                COPY_BSX_ANIMATION(anims[model->animationStart + j], src);
+                anims[model->animationStart + j][BSX_ANIMATION_DATA] = relocation + src[BSX_ANIMATION_DATA];
+                src += sizeof(BsxAnimationWords) / sizeof(u32);
             }
         }
     }
@@ -430,11 +445,10 @@ static u8* FieldModelLoadBcx(FieldModelLoaderHeader* header, FieldModelData* mod
     FieldModel* model;
     u32* sourceBones;
     u32* bones;
-    // The structs as words, assigning them does not match. Word 6 of a part and 3 of an animation is "data".
-    u32 (*partSrc)[8];
-    u32 (*partDst)[8];
-    u32 (*animationSrc)[4];
-    u32 (*animationDst)[4];
+    BsxPartWords* partSrc;
+    BsxPartWords* partDst;
+    BsxAnimationWords* animationSrc;
+    BsxAnimationWords* animationDst;
 
     if (entry->used) {
         globalModelId = entry->globalModelId;
@@ -487,30 +501,20 @@ static u8* FieldModelLoadBcx(FieldModelLoaderHeader* header, FieldModelData* mod
                     bones[i] = sourceBones[i];
                 }
                 count = source->partCount;
-                partDst = (u32 (*)[8])(model->modelData + model->partsOffset);
-                partSrc = (u32 (*)[8])(source->modelData + source->partsOffset);
+                partDst = (BsxPartWords*)(model->modelData + model->partsOffset);
+                partSrc = (BsxPartWords*)(source->modelData + source->partsOffset);
                 for (i = 0; i < count; i++) {
-                    partDst[i][0] = partSrc[i][0];
-                    partDst[i][1] = partSrc[i][1];
-                    partDst[i][2] = partSrc[i][2];
-                    partDst[i][3] = partSrc[i][3];
-                    partDst[i][4] = partSrc[i][4];
-                    partDst[i][5] = partSrc[i][5];
-                    partDst[i][6] = partSrc[i][6];
-                    partDst[i][7] = partSrc[i][7];
+                    COPY_BSX_PART(partDst[i], partSrc[i]);
 
-                    partDst[i][6] = relocation + partSrc[i][6];
+                    partDst[i][BSX_PART_DATA] = relocation + partSrc[i][BSX_PART_DATA];
                 }
                 count = source->animationCount;
-                animationDst = (u32 (*)[4])(model->modelData + model->animationOffset);
-                animationSrc = (u32 (*)[4])(source->modelData + source->animationOffset);
+                animationDst = (BsxAnimationWords*)(model->modelData + model->animationOffset);
+                animationSrc = (BsxAnimationWords*)(source->modelData + source->animationOffset);
                 for (i = 0; i < count; i++) {
-                    animationDst[i][0] = animationSrc[i][0];
-                    animationDst[i][1] = animationSrc[i][1];
-                    animationDst[i][2] = animationSrc[i][2];
-                    animationDst[i][3] = animationSrc[i][3];
+                    COPY_BSX_ANIMATION(animationDst[i], animationSrc[i]);
 
-                    animationDst[i][3] = relocation + animationSrc[i][3];
+                    animationDst[i][BSX_ANIMATION_DATA] = relocation + animationSrc[i][BSX_ANIMATION_DATA];
                 }
                 g_FieldModelLoadCursor = (u8*)source;
                 return (u8*)source;
@@ -527,26 +531,16 @@ static u8* FieldModelLoadBcx(FieldModelLoaderHeader* header, FieldModelData* mod
                         bones[j] = sourceBones[j];
                     }
                     copyCount = source->partCount;
-                    partDst = (u32 (*)[8])(model->modelData + model->partsOffset);
-                    partSrc = (u32 (*)[8])(source->modelData + source->partsOffset);
+                    partDst = (BsxPartWords*)(model->modelData + model->partsOffset);
+                    partSrc = (BsxPartWords*)(source->modelData + source->partsOffset);
                     for (j = 0; j < copyCount; j++) {
-                        partDst[j][0] = partSrc[j][0];
-                        partDst[j][1] = partSrc[j][1];
-                        partDst[j][2] = partSrc[j][2];
-                        partDst[j][3] = partSrc[j][3];
-                        partDst[j][4] = partSrc[j][4];
-                        partDst[j][5] = partSrc[j][5];
-                        partDst[j][6] = partSrc[j][6];
-                        partDst[j][7] = partSrc[j][7];
+                        COPY_BSX_PART(partDst[j], partSrc[j]);
                     }
                     copyCount = source->animationCount;
-                    animationDst = (u32 (*)[4])(model->modelData + model->animationOffset);
-                    animationSrc = (u32 (*)[4])(source->modelData + source->animationOffset);
+                    animationDst = (BsxAnimationWords*)(model->modelData + model->animationOffset);
+                    animationSrc = (BsxAnimationWords*)(source->modelData + source->animationOffset);
                     for (j = 0; j < copyCount; j++) {
-                        animationDst[j][0] = animationSrc[j][0];
-                        animationDst[j][1] = animationSrc[j][1];
-                        animationDst[j][2] = animationSrc[j][2];
-                        animationDst[j][3] = animationSrc[j][3];
+                        COPY_BSX_ANIMATION(animationDst[j], animationSrc[j]);
                     }
                     break;
                 }
