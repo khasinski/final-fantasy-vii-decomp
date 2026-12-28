@@ -475,8 +475,8 @@
       <p>
         <strong>On the first disc, only one of 3381 files differs.</strong>
         <code>INIT/KERNEL.BIN</code> shrank from 22,082 to 21,629 bytes. The program
-        <code>SCES_009.00</code>, maps and walk files are identical. Profiles <code>PAL_ES</code>
-        i <code>PAL_ES_REV1</code> are identified by the SHA-1 of the KERNEL file. For discs 2 and 3 I have only catalog checksums.
+        <code>SCES_009.00</code>, maps and battle files are identical. Profiles <code>PAL_ES</code>
+        and <code>PAL_ES_REV1</code> are identified by the SHA-1 of the KERNEL file. For Spanish discs 2 and 3, only catalog checksums are available here.
       </p>
       <h3>Rev 1 changes 100 descriptions</h3>
       <p>
@@ -520,7 +520,7 @@
           <h3>V Jump · SLPM-80040</h3>
           <p>
             A prize in a magazine contest. <a href="https://atirl.blog.fc2.com/blog-entry-673.html">The Japanese demo list</a>
-            i <a href="https://www.suruga-ya.jp/product/detail/140005659">Suruga-ya catalog</a>
+            and the <a href="https://www.suruga-ya.jp/product/detail/140005659">Suruga-ya catalog</a>
             list the same four games as on the Tobal disc, including FFVII.
             <a href="https://wiki.redump.info/Sony_PlayStation_-_Japan_Undumped_Discs">Redump has no image</a>, so it is unknown whether the disc contains a different version of the demo.
           </p>
@@ -549,9 +549,9 @@
       <footer>
         <strong>How I counted versions</strong>
         <p>
-          Z <a href="https://github.com/libretro/libretro-database/blob/c6f7d24ccfaa0c5b39014ba2bce9fb67ef3ae7e7/metadat/redump/Sony%20-%20PlayStation.dat">the Redump database in Libretro dated November 14, 2026</a>
+          From <a href="https://github.com/libretro/libretro-database/blob/c6f7d24ccfaa0c5b39014ba2bce9fb67ef3ae7e7/metadat/redump/Sony%20-%20PlayStation.dat">the Redump database in Libretro dated November 14, 2026</a>
           I selected BIN images of discs 1–3 of FFVII and International, plus four demo discs. I counted repeated SHA-1 checksums once. I left out the guide, releases without checksums and trailer-only discs. Both PAL ES revisions are also listed by
-          <a href="https://github.com/stenzek/duckstation/blob/master/data/resources/discdb.yaml#L39324-L39353">DuckStation</a>. Ten checksums match locally. We have both USA demos and all eight first game discs. The Japanese demos SLPS-00401 and SLPM-80048 and all discs 2 and 3 are missing.
+          <a href="https://github.com/stenzek/duckstation/blob/master/data/resources/discdb.yaml#L39324-L39353">DuckStation</a>. We compared both US demos and eight Disc 1 builds. We also checked discs 2 and 3 of USA, Japan, JP International and English PAL. See the <a href="disc-wishlist.md">disc checklist</a> for coverage by release.
         </p>
         <a href="#code">Return to the code comparison</a>
       </footer>
@@ -611,7 +611,7 @@
       <section id="cameras">
         <small class="tag">MAGIC · camera scripts</small>
         <h2>What does command 8 do?</h2>
-        <p>W <code>LAMU</code> ends the effect like any unknown opcode. In <code>ALEX</code> it allows waiting without overwriting the camera position or target. In <code>RIVA</code> it sets a projection parameter, and waiting moves to opcode 9. In <code>KNIGHTS</code> command 8 attaches the camera or its target to a model.</p>
+        <p>In <code>LAMU</code>, command 8 ends the effect like any unknown opcode. In <code>ALEX</code> it allows waiting without overwriting the camera position or target. In <code>RIVA</code> it sets a projection parameter, and waiting moves to opcode 9. In <code>KNIGHTS</code> command 8 attaches the camera or its target to a model.</p>
         <label for="camera-file">Compare interpreters</label>
         <select id="camera-file"></select>
         <div id="camera-data" aria-live="polite">
@@ -623,7 +623,7 @@
         <p><b>SATAN.</b> The camera runs in a separate task queue. The flag <code>0x80</code>
           ends it even before the pause check.</p>
         <p><b>IFLEET and SIVA.</b> In both effects, the later code is 12 B smaller than in JP. The same C statements match when the PSYQ tools version is changed from 3.3 to 3.6. In <code>SIVA</code> and <code>ODIN1</code> the game checks for a pause again before writing the view.</p>
-        <p><b>Attachment to a model.</b> W <code>ANTLION</code>, <code>STING</code>,
+        <p><b>Attachment to a model.</b> In <code>ANTLION</code>, <code>STING</code>,
           <code>DEADSEF</code> and <code>VAHAMUT0</code> the function <code>MagicGetCameraAnchor</code>
           converts the position of a model or its part to the local coordinates of the effect.</p>
         <p>Addresses are offsets from the start of the unpacked file. The comparison covers files with a matching function <code>MagicUpdateCamera</code>. We verify both jump tables after linking. Code size includes only instructions.</p>
@@ -656,7 +656,7 @@
         <p><code>SnowBeginPose</code> can change the index by a given step. In each module examined, we found only one direct call to this function. It passes a step of zero. We checked the instructions <code>j</code>, <code>jal</code>
           and full addresses in aligned words. Indirect references are still possible. Confirming that the game never uses this data would require analyzing the remaining paths and observing reads during gameplay.</p>
       </details>
-      <p><b>The jump also changed.</b> W <code>SNOBO2</code> the command <code>SnowScriptJump</code>
+      <p><b>The jump also changed.</b> In <code>SNOBO2</code> the command <code>SnowScriptJump</code>
         sets the initial vertical velocity to −256 × power in JP and −512 × power in later releases. The multiplier alone does not determine the jump height.</p>
     </article>
     <h2>Disc change in three layouts</h2>

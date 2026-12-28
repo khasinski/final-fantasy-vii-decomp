@@ -15,6 +15,7 @@ watch [FIELD](src/common/field/field_battle.c) choose a formation, then see how
 
 - [Source tree and symbol search](docs/source-tree.md) · [Data layouts](docs/layouts.md)
 - [Battle rules and original bugs](docs/battle-rules.md) · [Regional differences](docs/regions.html)
+- [FF7 wiki comparison](docs/wiki-comparison.md) · [Hidden controls](docs/engine/hidden-inputs.md)
 - [Build and test](docs/build.md) · [Matching reference](docs/matching.md) · [Coding style](docs/STYLE.md)
 
 Partial builds cover [Super Nova on Disc 3](docs/cross-disc.md) and the [Perfect Guide on Disc 4](docs/perfect-guide.md).
@@ -31,7 +32,7 @@ make source-index
 ```
 
 Open `docs/local/sources.html` in a browser. To rebuild the game, supply your own
-[disc images](docs/build.md#setup). The [gameplay suite](docs/build.md#gameplay-tests) runs 1,269 tests
+[disc images](docs/build.md#setup). The [gameplay suite](docs/build.md#gameplay-tests) runs 1,277 tests
 across the ten linked profiles. Each retail build uses [Disc 1 as its reference](docs/disc-wishlist.md#retail-discs).
 The builds exclude the demo disc launchers.
 

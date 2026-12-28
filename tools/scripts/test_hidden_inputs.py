@@ -159,6 +159,18 @@ class Race(Pads):
             self.call(s["ChocoboRaceInit"])
             self.assertEqual(m.read8(rider), expected)
 
+    def test_race_participation_flag(self):
+        # Absolute offsets in the save record let us compare with the published Savemap.
+        m, s = self.mem, self.sym
+        self.assertEqual(self.rider, 0xDAA)
+        self.pads(0, 0)
+        for no_betting, initial, stored in ((0, 0, 0), (0, 1, 1), (1, 0, 0xFF), (1, 1, 0xFF)):
+            m.write8(s["Savemap"] + 0xDAC, no_betting)
+            m.write8(s["Savemap"] + 0xDAD, initial)
+            self.call(s["ChocoboRaceInit"])
+            self.assertEqual(m.read8(s["Savemap"] + 0xDAD), stored)
+            self.assertEqual(m.read32(s["g_ChocoboPlayerRacing"]), 0xFFFFFFFF if stored else 0)
+
     def test_preview_requires_first_pad_r2(self):
         m, s = self.mem, self.sym
         self.stub("""RotMatrix TransMatrix SetRotMatrix SetTransMatrix PushMatrix KawaiBuildBoneMatrices

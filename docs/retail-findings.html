@@ -71,7 +71,7 @@ select{width:100%;font:inherit;line-height:1.6;border:1px solid var(--sub);paddi
 <tr><td>PAL ES</td><td>0x800AA344</td><td>768 B</td></tr>
 <tr><td>PAL ES rev. 1</td><td>0x800AA344</td><td>768 B</td></tr>
 </tbody></table>
-<p>Recompiling and linking the C code reproduced all 768 bytes in each release. In MAIN and CHOCOBO we checked <code>j</code> and <code>jal</code>instructions, aligned pointers and instruction pairs that construct the address. We also checked relative branches to the function entry in the overlay. The lack of references suggests a leftover test tool. A computed call remains possible.</p>
+<p>Recompiling and linking the C code reproduced all 768 bytes in each release. In MAIN and CHOCOBO we checked <code>j</code> and <code>jal</code> instructions, aligned pointers and instruction pairs that construct the address. We also checked relative branches to the function entry in the overlay. The lack of references suggests a leftover test tool. A computed call remains possible.</p>
 </details>
 </section>
 <section>

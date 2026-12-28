@@ -196,7 +196,7 @@ td,th{padding:10px 4px;font-size:.85rem}
 <p>At startup the program passes zero as the fourth argument of <code>GuideInitRenderer</code>. The diagnostic test used 1. <code>0x800195E8</code> is the call site. We found no button combination to enable diagnostics at normal startup.</p>
 <div class="photos" data-group="guide"></div>
 <h3>Controller 2 with diagnostics enabled</h3>
-<p>Press only <kbd>□</kbd>to toggle the counters. Hold <kbd>Select</kbd>to stop the polling loop. Each new press of <kbd>Start</kbd> with Select held advances one iteration. Release Select to continue.</p>
+<p>Press only <kbd>□</kbd> to toggle the counters. Hold <kbd>Select</kbd> to stop the polling loop. Each new press of <kbd>Start</kbd> with Select held advances one iteration. Release Select to continue.</p>
 <div class="photos pair" data-group="cursor"></div>
 <p>Release all four face buttons. The D-pad moves the display by four pixels per frame. Coordinates wrap at 1,024 pixels horizontally and 512 vertically. <kbd>R1</kbd> restores both buffer positions.</p>
 <div class="photos" data-group="map"></div>
@@ -211,7 +211,7 @@ td,th{padding:10px 4px;font-size:.85rem}
 </section>
 <section id="verification">
 <h2><span>09 / Method</span>What did we verify?</h2>
-<p><b>48 tests on an emulated R3000.</b> Six cases in each of eight retail builds covered FIELD, battle errors, BROM menus, rider selection, betting preview and Speed Square. The tests supplied controlled inputs and intercepted external services.</p>
+<p><b>56 tests on an emulated R3000.</b> Seven cases in each of eight retail builds covered FIELD, battle errors, BROM menus, rider selection, race participation, betting preview and Speed Square. The tests supplied controlled inputs and intercepted external services.</p>
 <p><b>22 US Disc 1 captures.</b> I ran the visual tests in PCSX-ReARMed and changed emulator RAM. The disc image and memory card stayed intact. Other releases had function-level tests. Eight additional captures come from a separate Perfect Guide run on JP International Disc 4.</p>
 <p><b>Limitations.</b> I found no universal diagnostic shortcut or equivalent world map switch. Some controls depend on the screen, others on an error, a memory value or the program version.</p>
 <p class="ref"><a href="engine/hidden-inputs.md">Analysis and addresses</a><a href="../tools/scripts/test_hidden_inputs.py">R3000 tests</a><a href="engine.md">Engine walkthrough</a></p>
