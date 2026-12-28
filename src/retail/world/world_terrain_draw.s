@@ -36,7 +36,7 @@ glabel WorldTransformVertices
     mtc2       $t2, $1
     sw         $t1, 0x0($t0)
     sw         $t2, 0x4($t0)
-    .word 0x4A180001 # rtps
+    rtps
     addiu      $a0, $a0, 0x8
     subu       $t4, $t4, $a1
     addiu      $t0, $t0, 0x8
@@ -86,7 +86,7 @@ glabel WorldProjectVertices
     lwc2       $5, 0x14($t0)
     addiu      $t1, $t1, -0x1
     andi       $t2, $t0, 0xFFFF
-    .word 0x4A280030 # rtpt
+    rtpt
     beqz       $t2, .LWorldProjectVertices_2
      nop
     lw         $t2, -0x18($t0)
@@ -154,7 +154,7 @@ glabel WorldDrawTriangles
     or         $t7, $t1, $t2
     andi       $t1, $t1, 0xFFFF
     or         $t7, $t7, $t3
-    .word 0x4B400006 # nclip
+    nclip
     srl        $t7, $t7, 16
     andi       $t2, $t2, 0xFFFF
     andi       $t0, $t7, 0xFF
@@ -252,7 +252,7 @@ glabel WorldDrawTriangles
     swc2       $12, 0x8($a3)
     swc2       $13, 0x14($a3)
     swc2       $14, 0x20($a3)
-    .word 0x4AD80420 # nct
+    nct
     lui        $t0, %hi(g_WorldPaletteDistance)
     lw         $t0, %lo(g_WorldPaletteDistance)($t0)
     ori        $t6, $zero, 0x0
@@ -358,7 +358,7 @@ glabel WorldTriangleContains
     mtc2       $t5, $9
     lh         $t3, 0x0($t2)
     lh         $t4, 0x0($t1)
-    .word 0x4B70000C # op
+    op0
     lh         $t5, 0x4($t2)
     mfc2       $t7, $26
     lh         $t6, 0x4($t1)
@@ -377,7 +377,7 @@ glabel WorldTriangleContains
     mtc2       $t5, $9
     lh         $t3, 0x0($t0)
     lh         $t4, 0x0($t2)
-    .word 0x4B70000C # op
+    op0
     lh         $t5, 0x4($t0)
     mfc2       $t7, $26
     lh         $t6, 0x4($t2)
@@ -396,7 +396,7 @@ glabel WorldTriangleContains
     mtc2       $t5, $9
     nop
     nop
-    .word 0x4B70000C # op
+    op0
     mfc2       $t3, $26
     nop
     bgtz       $t3, .LWorldTriangleContains_3
@@ -424,7 +424,7 @@ glabel WorldTriangleContains
     mtc2       $t5, $11
     nop
     nop
-    .word 0x4B70000C # op
+    op0
     nop
     mfc2       $t3, $26
     nop
