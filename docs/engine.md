@@ -6,6 +6,13 @@ Follow a random battle from a field map and back. This path uses PREVIEWS and th
 The [retail entry file](../src/retail/main/main.c) sets version flags and includes the
 [PREVIEWS main loop](../src/PREVIEWS/main/main.c). Start there even if you are reading the US release.
 
+## Pick a subsystem
+
+| Question | Walkthrough |
+|---|---|
+| How does code reach RAM and get time on the CPU? | [Runtime, CD and overlays](engine/runtime.md) |
+| What makes a map interactive? | [Field scripts, dialogue and movement](engine/field.md) |
+
 ## 1. Boot and build a party
 
 The executable stays in RAM while the game replaces large blocks of code called **overlays**.
