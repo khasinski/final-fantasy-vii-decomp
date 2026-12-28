@@ -1,5 +1,6 @@
 """Run CD, card, menu and encounter code against the linked PS1 images."""
 
+import binascii
 import struct
 import unittest
 
@@ -127,6 +128,62 @@ class Card(CardImage):
         self.assertTrue(self.paths[0].startswith(b"bu10:"))
         self.assertTrue(self.paths[0].endswith(b"-S15"))
         self.assertEqual(self.closed, [7])
+
+    def test_save_preview_and_restore(self):
+        # Only the card device is simulated. The linked menu builds the block,
+        # populates the preview cache and restores both the save and live colors.
+        s, m = self.sym, self.mem
+        work = offsets(self.version, "SaveWork", "partyID gil time inventory")
+        header = offsets(self.version, "SaveHeader", "party_portraits gil time menu_color")
+        save_size, header_size = measure("PREVIEWS", self.version, ["sizeof(SaveWork)", "sizeof(SaveHeader)"])
+        save, block = s["Savemap"], s["g_SaveFile"]
+        slot = 2
+        preview = s["g_SaveHeaders"] + slot * header_size
+        colors = bytes(range(12, 24))
+        party = bytes([1, 0xFF, 2])
+        m.write_bytes(save + work.partyID, party)
+        m.write32(save + work.gil, 123456)
+        m.write32(save + work.time, 6543)
+        m.write16(save + work.inventory, (7 << 9) | 42)
+        m.write_bytes(s["g_MenuColors"], colors)
+        card = bytearray()
+
+        def write_block(fd, address, count, _):
+            self.assertEqual((fd, count), (7, 8192))
+            card.extend(m.read_bytes(address, count))
+            return count
+
+        def read_block(fd, address, count, _):
+            self.assertEqual(fd, 7)
+            m.write_bytes(address, bytes(card[:count]))
+            return count
+
+        modes = iter([-1] * 10 + [6, 7])
+        self.services[s["open"]] = lambda *_: next(modes)
+        self.services[s["write"]] = write_block
+        self.assertEqual(self.call(s["SaveGameToCard"], slot), 0)
+        payload = card[512:512 + save_size]
+        self.assertEqual(struct.unpack_from("<I", payload)[0], binascii.crc_hqx(payload[4:], 0xFFFF) ^ 0xFFFF)
+        self.assertEqual(payload[header.party_portraits:header.party_portraits + 3], party)
+        self.assertEqual(struct.unpack_from("<I", payload, header.gil)[0], 123456)
+        self.assertEqual(struct.unpack_from("<I", payload, header.time)[0], 6543)
+        self.assertEqual(payload[header.menu_color:header.menu_color + len(colors)], colors)
+        self.assertEqual(m.read_bytes(preview, header_size), payload[:header_size])
+
+        self.services[s["open"]] = self.open_file
+        self.services[s["read"]] = read_block
+        m.write_bytes(block, bytes(8192))
+        m.write_bytes(preview, bytes(header_size))
+        m.write_bytes(save, bytes(save_size))
+        m.write_bytes(s["g_MenuColors"], bytes(len(colors)))
+        self.assertEqual(self.call(s["LoadSaveHeader"], slot), 0)
+        self.assertEqual(m.read_bytes(preview, header_size), payload[:header_size])
+        self.assertEqual(m.read_bytes(save, save_size), bytes(save_size))
+        m.write_bytes(block, bytes(8192))
+        self.assertEqual(self.call(s["LoadSaveFile"], slot), 0)
+        self.assertEqual(m.read_bytes(save, save_size), payload)
+        self.assertEqual(m.read16(save + work.inventory), (7 << 9) | 42)
+        self.assertEqual(m.read_bytes(s["g_MenuColors"], len(colors)), colors)
 
     def test_preview_retry_limit(self):
         reads = self.transfer("read", [-1] * 30)

@@ -304,6 +304,66 @@ class Mechanics(LinkedGame):
 
 
 class RetailMechanics(Mechanics):
+    def test_knight_sequence(self):
+        # Run the parent timeline. Leave file requests in BATTLE's ring and
+        # record the handoff to each model without loading textures or skeletons.
+        s = self.load_overlay("battle") | self.load_overlay("magic_knights")
+        m = self.mem
+        slot = s["g_BattleEffectSlots"]
+        queued = s["g_BattleEventWriteIndex"]
+        m.write16(s["g_BattleEffectCursor"], 0)
+        m.write32(s["g_BattleEffectCallbacks"], s["MagicUpdateKnights"])
+        m.write32(queued, 0)
+        m.write32(slot, 0)
+        m.write8(s["g_BattlePaused"], 0)
+        for name in ("CompMatrix", "MagicAnimationRegister", "MagicSpawnShake", "BattleAkaoCommand",
+                     "BattleStartStageFade", "BattleWaitCdrom", "BattleSetLoadTimToVram"):
+            self.services[s[name]] = lambda *_: 0
+
+        starts, fades = [], []
+
+        def start(file, model, callback, _):
+            starts.append((m.read16(slot + 2), file, model, callback, m.read32(queued)))
+            return 0
+
+        self.services[s["MagicStartKnight"]] = start
+        self.services[s["BattleDetachedRegister"]] = lambda fn, *_: fades.append((m.read16(slot + 2), fn)) or 0
+        for frame in range(1131):
+            if frame == 169:
+                m.write8(s["g_BattlePaused"], 1)
+                self.call(s["MagicUpdateKnights"])
+                self.assertEqual(m.read16(slot + 2), frame)
+                self.assertEqual(len(starts), 1)
+                m.write8(s["g_BattlePaused"], 0)
+            self.call(s["MagicUpdateKnights"])
+
+        buffers = struct.unpack("<II", m.read_bytes(s["g_MagicKnightFiles"], 8))
+        self.assertNotEqual(*buffers)
+        self.assertEqual(m.read32(queued), 15)
+        file_id, buffer, load = measure("PREVIEWS", self.version, [
+            "__builtin_offsetof(BattleEvent, u.file)", "__builtin_offsetof(BattleEvent, buffer)",
+            "BATTLE_EVENT_LOAD_FILE",
+        ])
+        for i in range(15):
+            event = s["g_BattleEventArgs"] + i * self.event_size
+            self.assertEqual(m.read32(s["g_BattleEventTypes"] + i * 4), load)
+            self.assertEqual(m.read16(event + file_id), 0xB + i)
+            # Scene and final textures use A. The 13 models alternate A, B, A...
+            self.assertEqual(m.read32(event + buffer), buffers[0 if i in (0, 14) else (i - 1) % 2])
+
+        frames = [115, 169, 228, 272, 336, 387, 429, 493, 536, 652, 718, 779, 895]
+        self.assertEqual(len(starts), len(frames))
+        models = [starts[0][2], starts[1][2]]
+        self.assertEqual(models[0], s["g_MagicKnightModels"])
+        self.assertNotEqual(*models)
+        knights = ["FirstKnight", *(f"Knight{i}" for i in range(2, 13)), "Arthur"]
+        self.assertEqual(starts, [
+            (frame, buffers[i % 2], models[i % 2], s["MagicUpdate" + knights[i]], i + 2)
+            for i, frame in enumerate(frames)
+        ])
+        self.assertEqual(fades, [(1130, s["BattleFadeInAfterSummon"])])
+        self.assertEqual(m.read16(slot), 0xFFFF)
+
     def test_knight_damage(self):
         battle = self.load_overlay("battle")
         magic = self.load_overlay("magic_knights")
