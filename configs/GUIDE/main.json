@@ -72,12 +72,11 @@
       }
     },
     "pages": {
-      "size": 580,
+      "size": 1092,
       "addresses": {
-        ".text": "0x8006d0a8",
+        ".text": "0x8006cea8",
         "GuideDraw": "0x8006b820",
         "GuideFrameLoop": "0x80059440",
-        "GuideRestorePage": "0x8006cfc0",
         "GuideSetView": "0x80043408",
         "GuideUpdate": "0x8006c484",
         "_gp": "0x800bab30",
@@ -89,16 +88,20 @@
         "g_PageChange": "0x800bbafc",
         "g_PageCounter": "0x800bbbac",
         "g_PageFlags": "0x800bbb32",
+        "g_PageState": "0x801ef898",
         "g_PageTimer": "0x800bbc40",
         "g_PreviousPage": "0x800bbaf8",
         "g_RequestedPage": "0x800bbaf0",
         "g_ResumeBlock": "0x800bb8e8",
+        "g_ResumeCount": "0x800bb8cc",
+        "g_ResumeFields": "0x800bb8d0",
         "g_ResumePage": "0x800bb8f0",
         "g_ResumeValues": "0x800bb8ec",
         "g_Resuming": "0x800bb8c8",
         "g_SavedFirstByte": "0x800bb8f8",
         "g_TriggerMask": "0x800bb8c0",
         "g_View": "0x801e5718",
+        "strcpy": "0x8003b5c8",
         "strstr": "0x80056578"
       }
     },

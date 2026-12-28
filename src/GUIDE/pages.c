@@ -1,4 +1,4 @@
-//! PSYQ=4.0 G=8 COMM=true O=1
+//! PSYQ=4.0 G=8 COMM=true O=1 CC1=2.6.3
 #include "guide.h"
 
 GuidePage* g_CurrentPage;
@@ -10,9 +10,49 @@ s32 g_PageTimer;
 s32 g_FrameCounter;
 u8* g_ResumeBlock;
 s32* g_ResumeValues;
-u8* g_ResumePage;
+GuideResumePage* g_ResumePage;
 s32 g_ExternalBlock;
 u8 g_SavedFirstByte;
+s32 g_ResumeCount;
+s32** g_ResumeFields;
+GuidePageState g_PageState;
+
+GuidePage* g_RequestedPage;
+s32 g_PageChange;
+GuidePage* g_PreviousPage;
+s32 g_TriggerMask;
+s32 g_ButtonChord;
+extern u8 g_View[];
+
+void GuideSavePage(void) {
+    s32 i;
+    s32* values = g_ResumeValues;
+
+    for (i = 0; i < g_ResumeCount; i++) {
+        *values++ = *g_ResumeFields[i];
+    }
+    g_ResumeBlock[0] = 0;
+    if (g_ExternalBlock) {
+        strcpy((char*)g_ResumeBlock, g_GuideConfig->signature);
+    }
+    g_ResumePage->state = g_PageState;
+    g_ResumePage->counter = g_PageCounter;
+    g_ResumePage->timer = g_PageTimer;
+    g_ResumePage->page = g_CurrentPage;
+}
+
+void GuideRestorePage(void) {
+    s32 i;
+    s32* values = g_ResumeValues;
+
+    for (i = 0; i < g_ResumeCount; i++) {
+        *g_ResumeFields[i] = *values++;
+    }
+    g_PageState = g_ResumePage->state;
+    g_PageCounter = g_ResumePage->counter;
+    g_PageTimer = g_ResumePage->timer;
+    GuideRequestPage(g_ResumePage->page);
+}
 
 s32 GuideCanResume(void) {
     if (strstr((char*)g_ResumeBlock, g_GuideConfig->signature) == (char*)g_ResumeBlock) {
@@ -44,17 +84,10 @@ void GuideStart(GuideConfig* config) {
 void GuideStartWithBlock(GuideConfig* config, u8* block) {
     g_ResumeBlock = block;
     g_ResumeValues = (s32*)(block + 16);
-    g_ResumePage = block + 128;
+    g_ResumePage = (GuideResumePage*)(block + 128);
     g_ExternalBlock = 1;
     GuideStart(config);
 }
-
-GuidePage* g_RequestedPage;
-s32 g_PageChange;
-GuidePage* g_PreviousPage;
-s32 g_TriggerMask;
-s32 g_ButtonChord;
-extern u8 g_View[];
 
 GuideConfig* GuideConfigure(GuideConfig* config, GuidePage* first, GuideCallback onFrame, GuideCallback onExit,
                             void* workspace, void* buffer, s32 capacity, GuideCallback onInit, char* signature) {

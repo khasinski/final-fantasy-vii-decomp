@@ -26,6 +26,19 @@ The cue sheet identifies Track 2 as CD audio. Only the data track is needed to v
    the current frame. The transition at `0x8006CD34` saves the current pointer as the previous
    page and promotes the request. `GuideRun` passes separate update and draw callbacks to the loop.
 
+## How the Guide remembers a page
+
+[GuideSavePage](../src/GUIDE/pages.c) follows a table of pointers. Each pointer selects one
+32-bit value to copy into consecutive slots starting at byte 16 of the resume block. There
+is room for 28 words before the page record, but the loop trusts the configured count.
+It clears byte zero and writes the signature only when the block is marked external.
+
+At byte 128 the Guide copies 20 bytes of page state, then a counter, a timer and the active
+page pointer. On startup, `GuideRestorePage` writes the words back through the pointer table,
+restores the state and counters, and **requests** the saved page. The current page stays null
+until the transition runs. The test saves two words in reverse address order and clears the
+live state before restarting, so a contiguous copy or immediate page switch would fail.
+
 ## Disc layout
 
 The 39 indexed paths include 13 NPK files, 12 LPK files, five FFD files, one APK, three S1G files
@@ -94,7 +107,7 @@ shown in the comparison. The generated page stays out of Git.
 Run `make verify-extra PROFILES=GUIDE` and `make test-guide` after [setup](build.md#setup).
 The [map](../configs/GUIDE/main.json) pins the addresses and lengths before linking.
 The [tests](../tools/scripts/test_guide.py) run the linked routines on an R3000 interpreter
-with original data, simulating external calls including CD searches, BIOS string search,
+with original data, simulating external calls including CD searches, BIOS string operations,
 audio, graphics and the frame loop. They check all 39 filenames against the actual directory.
 
 This is a partial build. Unverified functions, including the frame loop itself, are outside the

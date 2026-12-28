@@ -16,6 +16,17 @@ typedef struct {
 } GuidePage;
 
 typedef struct {
+    u8 bytes[20];
+} GuidePageState;
+
+typedef struct {
+    GuidePageState state;
+    s32 counter;
+    s32 timer;
+    GuidePage* page;
+} GuideResumePage;
+
+typedef struct {
     GuidePage* first;
     GuideCallback onFrame;
     GuideCallback onExit;
@@ -32,6 +43,7 @@ typedef struct {
     char name[16];
 } GuideFile;
 
+char* strcpy(char* dst, const char* src);
 char* strstr(char* text, char* pattern);
 s16 SsUtKeyOn(s16 vab, s16 program, s16 tone, s16 note, s16 fine, s16 left, s16 right);
 void GuideDraw(GuidePage* page, s32 active);

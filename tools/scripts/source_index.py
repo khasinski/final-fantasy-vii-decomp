@@ -37,7 +37,7 @@ NON_CODE = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|//[^\n]*|/\*.
 GUIDES = {
     "Perfect Guide": [
         "GuideMain", "GuideInit", "GuideIndexFiles", "GuideConfigure", "GuideStart",
-        "GuideRequestPage", "GuideRun", "GuideUnpackChunk", "GuideListMonsters",
+        "GuideSavePage", "GuideRestorePage", "GuideRequestPage", "GuideRun", "GuideUnpackChunk", "GuideListMonsters",
     ],
     "Super Nova": [
         "MagicWaitForSuperNova", "MagicFlipPage", "MagicStartSuperNovaSort", "MagicSortSuperNovaFaces",
