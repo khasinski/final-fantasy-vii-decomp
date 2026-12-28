@@ -1,12 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "dispatch.h"
 #include "knights.h"
-
-enum {
-    KNIGHT_FILE_SCENE = 0xB, // textures
-    KNIGHT_FILE_FIRST = 0xC, // of the 13 knights
-    KNIGHT_FILE_TEXTURES = 0x19,
-};
+#include "magic/event_files.h"
 
 typedef struct {
     s16 startFrame;
@@ -63,7 +58,8 @@ void MagicDelaySounds(s16 delay, s16 soundA, s16 soundB, s16 soundC) {
     );                                                                                                                 \
     g_MagicKnightSlot ^= 1
 
-#define LOAD_KNIGHT(number) MagicLoadKnightFile(KNIGHT_FILE_FIRST + (number) - 1, g_MagicKnightFiles[g_MagicKnightSlot])
+#define LOAD_KNIGHT(number) \
+    MagicLoadKnightFile(EVENT_FILE_KNIGHT2 + (number) - 1, g_MagicKnightFiles[g_MagicKnightSlot])
 
 // Frame numbers below count unpaused updates from effect->frame == 0. Each subtraction starts a new
 // phase at zero. Empty phases let the other effects run, and a zero-length phase takes no time.
@@ -119,7 +115,7 @@ void MagicUpdateKnights(void) {
                 }
             }
             if (frame == 0) {
-                MagicLoadKnightFile(KNIGHT_FILE_SCENE, g_MagicKnightFileA);
+                MagicLoadKnightFile(EVENT_FILE_KNIGHT1, g_MagicKnightFileA);
             }
             if (frame == 28) {
                 BattleWaitCdrom();
@@ -320,7 +316,7 @@ void MagicUpdateKnights(void) {
         } else if ((frame -= SHARD_FLIGHT_FRAMES) < 15) {
             // 1115..1129. Read the final textures at 1116 and send them to VRAM at 1128.
             if (frame == 1) {
-                MagicLoadKnightFile(KNIGHT_FILE_TEXTURES, g_MagicKnightFileA);
+                MagicLoadKnightFile(EVENT_FILE_KNIGHT15, g_MagicKnightFileA);
             }
             if (frame == 13) {
                 BattleWaitCdrom();

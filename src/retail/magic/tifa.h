@@ -89,9 +89,7 @@ typedef struct {
 
 #define TIFA_CTX ((TifaDrawCtx*)0x1F800000)
 
-#define TIFA_FILE 0x1A // TIFATIFA.LZS, the texture for the pillar of Final Heaven
-
-// The memory of g_MagicTexture is used again when its picture is in the VRAM: room for TIFA_FILE, the sparks of a hit,
+// After the upload, g_MagicTexture holds TIFATIFA.LZS, the sparks of a hit and
 // a page of primitives for each display buffer.
 #define TIFA_FILE_ROOM 0x9000
 #define PRIM_PAGES 0x9960
@@ -122,7 +120,7 @@ extern s32 g_MagicFlashModel[];
 extern MagicTrail g_MagicTrails[TRAIL_COUNT];
 extern SVECTOR g_MagicTrailPoints[TRAIL_COUNT][TRAIL_CAPACITY];
 extern s32 g_MagicNextTrail;
-extern TifaSpark* g_MagicSparks; // behind the room for TIFA_FILE
+extern TifaSpark* g_MagicSparks; // behind the room for TIFATIFA.LZS
 extern SVECTOR g_MagicBurstPos;  // where the rays of a hit start; the middle of the drops and flashes of Dolphin Blow
 extern SVECTOR g_MagicCircleVerts[];
 extern SVECTOR g_MagicOuterRing[];

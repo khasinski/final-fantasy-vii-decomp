@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "lasboss2.h"
 #include "view.h"
+#include "magic/event_files.h"
 
 #ifdef RETAIL_JP
 #define STAR_TOP 2500
@@ -29,7 +30,6 @@
 // Of what is seen during the flight
 #define FLIGHT_FRAMES 120
 #define FLIGHT_FADE_FRAME 88
-#define FLIGHT_PICTURES_FILE 27
 
 #define SCENE_Y -300
 #define SCENE_NEAR 4800
@@ -317,7 +317,7 @@ void MagicUpdateScene(void) {
         }
         // The pictures of the flight are loaded meanwhile.
         event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-        event->u.file = FLIGHT_PICTURES_FILE;
+        event->u.file = EVENT_FILE_LASTBOSS;
         event->buffer = g_MagicTexture;
     }
     if (effect->frame == SPACE_FRAME) {

@@ -297,5 +297,5 @@ MATRIX* g_MagicSummonShadowWork = (MATRIX*)getScratchAddr(0);
 CVECTOR g_MagicStageColors[3] = {{0, 48, 128, 0}, {128, 0, 0, 0}, {0, 0, 0, 0}};
 SVECTOR g_MagicBodyStart = {0, 0, KUJATA_SUMMON_Z};
 RotTransWork* g_MagicBodyStartWork = (RotTransWork*)getScratchAddr(0);
-// not used
-char g_MagicUnusedTimPath[] = "j:/data/kujata/kujata2.tim";
+// Unused source image path. The effect requests KUJATA1.LZS on disc.
+char g_MagicKujata2TimPath[] = "j:/data/kujata/kujata2.tim";

@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "dispatch.h"
 #include "tifa.h"
+#include "magic/event_files.h"
 
 extern RECT g_MagicMaskRect;
 extern u_long g_MagicMaskTexel[];
@@ -13,7 +14,7 @@ void MagicQueuePillarFile(void) {
 
     if (effect->frame >= 5) {
         event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-        event->u.file = TIFA_FILE;
+        event->u.file = EVENT_FILE_TIFATIFA;
         event->buffer = g_MagicTexture;
         effect->startFrame = EFFECT_DONE;
     }

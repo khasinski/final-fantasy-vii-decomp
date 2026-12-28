@@ -23,6 +23,18 @@ it received. Check the first mask to find out whether the attack selected it.
 
 ## Follow two buffers and two clocks
 
+The [event file IDs](../../include/PREVIEWS/magic/event_files.h) use the order of
+[`g_BattleEventFiles`](../../src/retail/battle/battle_scene_files.inc).
+`KNIGHT1.LZS` supplies the scene textures. The thirteen attackers occupy `KNIGHT2.LZS`
+through `KNIGHT14.LZS`, so the second knight actually arrives in `KNIGHT3.LZS`.
+The last archive, `KNIGHT15.LZS`, supplies textures again.
+
+The [Kujata data](../../src/retail/magic_kujata/kujata_data.c) illustrates why the distinction
+between a development path and a disc file matters. The unused string ends in `kujata2.tim`.
+The [load request](../../src/retail/magic/kujata_main.c) selects `KUJATA1.LZS`.
+The [disc test](../../tools/scripts/test_retail_findings.py) reconstructs the table from
+sector positions and file lengths and compares it with the unpacked battle overlay.
+
 `MagicUpdateKnights` schedules the scene. Each knight also has a local frame counter.
 The [callback loop](../../src/common/battle/battle_callback.c) visits 100 slots in ascending order.
 A running callback registers children in later free slots, so a new knight can process local frame

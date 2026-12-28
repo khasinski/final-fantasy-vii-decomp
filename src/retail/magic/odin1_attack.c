@@ -1,8 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin1.h"
 #include "summon_camera.h"
-
-#define ODIN_CLOUDS_FILE 2 // the pictures of the two layers of clouds
+#include "magic/event_files.h"
 
 extern s32 g_MagicVictim;
 extern u_long g_MagicTim[];
@@ -80,7 +79,7 @@ void MagicUpdateAttack(void) {
     } else if ((frame -= 12) < 18) {
         if (frame == 0) {
             event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-            event->u.file = ODIN_CLOUDS_FILE;
+            event->u.file = EVENT_FILE_ODIN1;
             event->buffer = g_MagicTim;
         }
         if (frame == 17) {

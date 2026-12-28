@@ -185,8 +185,8 @@ CVECTOR g_MagicSkyColor = {0, 0, 0, PRIM_TILE | PRIM_TRANS};
 s32 g_MagicSkyFlip = 0;
 SVECTOR g_MagicFlarePosA = {-400, -4400, 400};
 SVECTOR g_MagicFlarePosB = {400, -4400, 400};
-// not used
-char g_MagicSourcePath[] = "x:/master/battle/data/magic/read/tupon1.lzs";
+// Unused development path for the archive requested by the effect.
+char g_MagicTupon1LzsPath[] = "x:/master/battle/data/magic/read/tupon1.lzs";
 // not used
 RECT g_MagicUnusedArea = {896, 0, 128, 127};
 // not used

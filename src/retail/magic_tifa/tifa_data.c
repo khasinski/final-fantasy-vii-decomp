@@ -64,8 +64,8 @@ RECT g_MagicGroundArea = {768, 0, 128, 128};
 // The scale of a rock is the second number divided by the first.
 s32 g_MagicRockSizes[ROCK_MODELS] = {600, 550, 750};
 s32 g_MagicRockScales[ROCK_MODELS] = {400, 350, 550};
-// not used: where the developers kept the pictures
-char g_MagicUnusedPath1[] = "x:/master/battle/data/magic/read/tifatifa.lzs";
-char g_MagicUnusedPath2[] = "x:/master/battle/data/magic/read/tifatifa.lzs";
+// Both unused copies name the Final Heaven texture archive.
+char g_MagicTifaTifaLzsPath[] = "x:/master/battle/data/magic/read/tifatifa.lzs";
+char g_MagicTifaTifaLzsPathCopy[] = "x:/master/battle/data/magic/read/tifatifa.lzs";
 u_long g_MagicMaskTexel[] = {0x80008000};
 RECT g_MagicMaskRect = {1022, 255, 2, 1};

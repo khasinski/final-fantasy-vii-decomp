@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut2.h"
-
-#define DRAGON_FILE_SKY 5  // the texture of the sky plane and the flares
-#define DRAGON_FILE_LAND 6 // those of the land below and the orbs
+#include "magic/event_files.h"
 
 extern SVECTOR g_MagicPlaceAngle;
 extern u8 g_MagicSavedFlags[NUM_BATTLE_ACTOR];
@@ -105,7 +103,7 @@ void MagicUpdateSequence(void) {
             if (frame == 0) {
                 BattleEffectRegister(MagicSpawnBolts);
                 event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->u.file = DRAGON_FILE_SKY;
+                event->u.file = EVENT_FILE_VAHA2_1;
                 event->buffer = g_MagicTextures;
                 MagicSpawnShake(50, 0, 20, 0);
             }
@@ -141,7 +139,7 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicDrawSkyPlane);
                 BattleEffectRegister(MagicDrawFlareOverlay);
                 event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->u.file = DRAGON_FILE_LAND;
+                event->u.file = EVENT_FILE_VAHA2_2;
                 event->buffer = g_MagicTextures;
             }
             if (frame == 15) {

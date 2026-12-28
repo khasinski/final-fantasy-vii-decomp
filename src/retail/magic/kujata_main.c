@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
-
-#define KUJATA_FILE 4 // with the textures of the last acts
+#include "magic/event_files.h"
 
 #define STAGE_FADE_FRAMES 5
 #define COLOR_LERP_FRAMES 5
@@ -96,7 +95,7 @@ void MagicUpdateAttack(void) {
             }
             if (frame == 0) {
                 event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->u.file = KUJATA_FILE;
+                event->u.file = EVENT_FILE_KUJATA1;
                 event->buffer = g_MagicTimData;
             }
             if (frame == 15) {

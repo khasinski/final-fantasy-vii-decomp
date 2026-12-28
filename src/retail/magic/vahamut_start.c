@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut.h"
+#include "magic/event_files.h"
 
 #define SUMMON_DISTANCE 10000 // from the dragon to the middle of the targets
 
@@ -49,7 +50,7 @@ void MagicUpdateScene(void) {
         } else if ((frame -= 60) < 55) {
             if (frame == 0) {
                 event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->u.file = 0;
+                event->u.file = EVENT_FILE_VAHAMUT1;
                 event->buffer = g_MagicTexture;
             }
             if (frame == 54) {

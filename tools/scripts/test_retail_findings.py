@@ -1,18 +1,20 @@
-"""Reproduce the Earth Harp and track display list comparisons in retail-findings.html.
+"""Check retail event filenames, the Earth Harp and the track display lists.
 
 Run from the repository root after make verify-retail with the original discs available.
 """
 
 import json
 import math
+import re
 import struct
 import unittest
 from dataclasses import dataclass
 from pathlib import Path
 
 from demo_atlas import kernel, lzs
+from disc_compare import images
 from extract_iso import read_extent
-from retail import BOOT, address_map, pick, read_directory
+from retail import BOOT, ROOT, address_map, pick, read_directory, unpack
 
 
 @dataclass
@@ -68,6 +70,31 @@ def has_area(points):
 
 
 class Findings(unittest.TestCase):
+    def test_event_file_index(self):
+        # Reconstruct the table from the ISO entries alone, without the game's LBA macros.
+        def records(files, paths):
+            data = bytearray()
+            for path in paths:
+                lba, size = files[path]
+                data += struct.pack("<II", lba, (size + 2047) // 2048 * 2048)
+            return data
+
+        header = (ROOT / "include/PREVIEWS/magic/event_files.h").read_text()
+        names = re.findall(r"^\s*EVENT_FILE_(\w+),", header, re.M)
+        self.assertEqual(len(names), 29)
+        discs = images(ROOT / "disc")
+        for version in BOOT:
+            with self.subTest(version=version):
+                with discs[version, 1].open("rb") as disc:
+                    _, files = read_directory(disc)
+                    battle = unpack(read_extent(disc, *files["BATTLE/BATTLE.X"]))
+                table = records(files, (f"MAGIC/{name}.LZS" for name in names))
+                if version != "JP" and (version, 3) in discs:
+                    with discs[version, 3].open("rb") as third:
+                        _, files = read_directory(third)
+                    table += records(files, (f"SNOVA/SNOVA{i}.LZS" for i in range(16)))
+                self.assertEqual(battle.count(table), 1)
+
     def test_harp(self):
         for version in BOOT:
             with self.subTest(version=version):

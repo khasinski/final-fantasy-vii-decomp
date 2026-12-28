@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "alex.h"
+#include "magic/event_files.h"
 
 // The phases, one after the other
 #define START_FRAMES 5
@@ -121,7 +122,7 @@ void MagicUpdateAlexander(void) {
         if (frame == 1) {
             // The texture of the whiteout; it goes to the video memory at the end of the pillar.
             event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-            event->u.file = 1;
+            event->u.file = EVENT_FILE_ALEX1;
             event->buffer = g_MagicTexture;
         }
         if (frame == 0) {

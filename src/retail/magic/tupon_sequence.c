@@ -1,8 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tupon.h"
 #include "summon_camera.h"
-
-#define TUPON_FILE 3 // TUPON1.LZS, the textures from the turn of the world on
+#include "magic/event_files.h"
 
 extern TuponEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicFlarePosA;
@@ -47,7 +46,7 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicSpawnTuponSpirals);
                 BattleEffectRegister(MagicSpawnTuponWhirl);
                 event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->u.file = TUPON_FILE;
+                event->u.file = EVENT_FILE_TUPON1;
                 event->buffer = g_MagicTextures;
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x21A, 0x21B, 0x21C);
             }

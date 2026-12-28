@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa_attack.h"
+#include "magic/event_files.h"
 
 extern SVECTOR g_MagicDashStep;
 extern RECT g_MagicGroundArea;
@@ -85,7 +86,7 @@ void MagicTifaFinalHeaven(void) {
         g_MagicDashStep.vx = (effect->pos.vx - g_MagicCasterPos.vx) / 3;
         g_MagicDashStep.vz = (effect->pos.vz - g_MagicCasterPos.vz) / 3;
         event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-        event->u.file = TIFA_FILE;
+        event->u.file = EVENT_FILE_TIFATIFA;
         event->buffer = g_MagicTexture;
     }
     if (effect->frame >= 68 && effect->frame < 71) {

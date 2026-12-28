@@ -1,11 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
-
-// Files of this effect that are loaded while it runs, all but the cloud hole over the first one
-#define VAHAMUT0_FILE_SPACE 7 // the pictures of the stars, the nebulae and the lens flares
-#define VAHAMUT0_FILE_HOLE 8
-#define VAHAMUT0_FILE_BLAST_TEXTURES 9 // of the smoke and the wave
-#define VAHAMUT0_FILE_BLAST 10         // the models and one more picture
+#include "magic/event_files.h"
 
 extern MATRIX g_MagicPlace;
 extern SVECTOR g_MagicPlaceAngle;
@@ -65,7 +60,7 @@ void MagicUpdateSequence(void) {
         } else if ((frame -= 5) < 30) {
             if (frame == 0) {
                 event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->u.file = VAHAMUT0_FILE_SPACE;
+                event->u.file = EVENT_FILE_VAHA0_1;
                 event->buffer = g_MagicFile;
             }
             if (frame == 28) {
@@ -147,7 +142,7 @@ void MagicUpdateSequence(void) {
             }
             if (frame == 35) {
                 event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->u.file = VAHAMUT0_FILE_HOLE;
+                event->u.file = EVENT_FILE_VAHA0_2;
                 event->buffer = g_MagicHoleFile;
             }
             if (frame == 46) {
@@ -160,7 +155,7 @@ void MagicUpdateSequence(void) {
         } else if ((frame -= 55) < 70) {
             if (frame == 0) {
                 event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->u.file = VAHAMUT0_FILE_BLAST_TEXTURES;
+                event->u.file = EVENT_FILE_VAHA0_3;
                 event->buffer = g_MagicFile;
                 BattleScreenFlashOut(6);
                 BattleEffectRegister(MagicDrawCloudHole);
@@ -176,7 +171,7 @@ void MagicUpdateSequence(void) {
             }
             if (frame == 57) {
                 event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->u.file = VAHAMUT0_FILE_BLAST;
+                event->u.file = EVENT_FILE_VAHA0_4;
                 event->buffer = g_MagicFile;
             }
             if (frame == 10) {
