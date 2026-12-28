@@ -69,9 +69,9 @@ The [partial build](../tools/scripts/extra_discs.py) checks the dispatch, camera
 easing, parameter reads, spawning and [primitive buffer swap](../src/retail/magic/snova_flip.c).
 The swap uses two pointers prepared by the effect. Each frame toggles the selector, and the task
 ends once fewer than two tasks remain. Run `make verify-extra PROFILES="USA JP_INT PAL"`.
-Each build matches eight functions covering 5,440 bytes. Between the dispatch at file offset
+Each build matches 16 functions covering 8,184 bytes. Between the dispatch at file offset
 `0x40` and the end of `MagicStart` at `0xA9B0` (exclusive), two ranges remain outside the
-matched functions. They span `[0x60, 0x1254)` and `[0x246C, 0xA6A8)`, 37,936 bytes in total.
+matched functions. They span `[0x57C, 0x1254)` and `[0x2A08, 0xA6A8)`, 35,192 bytes in total.
 This measures gaps in that range. The full 313,116-byte file also contains data.
 
 ### When does the camera start?
@@ -88,6 +88,22 @@ at `0x801B7FF4` and releases its own slot. Pausing suspends the check. The
 [R3000 tests](../tools/scripts/test_snova.py) exercise the boundary across zero on all three builds.
 The triple 4095, 0, 255 waits. Changing 255 to 256 triggers the handoff after unpausing.
 The timeline itself has yet to be matched.
+
+### Drawing while paused
+
+The [white flashes](../src/retail/magic/snova_flash.c) sample a sine curve before updating its
+phase. One starts near full white and fades during its last 20 frames. The other ramps up for 20
+frames, holds, then ramps down. Both still draw on pause. Their phase and frame counters stop.
+
+The [star field](../src/retail/magic/snova_stars.c) saves the projection center, sets it to
+(160, 90), draws visible points, then restores the previous center. Only then does it spawn
+eight stars and advance the pool. Each spawn discards one random number and uses the next two
+for X and Y. A new star moves from depth 12,000 to 11,400 before its first draw. Stars expire
+at age 20. The field fades over the final ten frames of its 70-frame lifetime.
+
+The [target helpers](../src/retail/magic/snova_targets.c) share the Disc 1 source with different
+compiler settings. The [view transforms](../src/retail/magic/snova_view.c) move the origin along
+the view ray before applying either uniform or per-axis scaling.
 
 ### A dedication in the overlay
 

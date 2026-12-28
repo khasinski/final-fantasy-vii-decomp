@@ -107,6 +107,67 @@
         "g_SuperNovaEndState": "0x801bbd78",
         "g_SuperNovaWork": "0x801bbd48"
       }
+    },
+    "snova_targets": {
+      "size": 728,
+      "addresses": {
+        ".text": "0x801b0060",
+        "ApplyMatrixSV": "0x8003b2cc",
+        "BattleGetPartPosition": "0x800d3994",
+        "RotMatrix": "0x8003bf8c",
+        "g_BattleModels": "0x801518e4",
+        "rand": "0x80042da8"
+      }
+    },
+    "snova_view": {
+      "size": 580,
+      "addresses": {
+        ".text": "0x801b0338",
+        "RotMatrixYXZ": "0x8003c21c",
+        "RotTrans": "0x8003bc6c",
+        "ScaleMatrix": "0x8003b35c",
+        "SetRotMatrix": "0x8003b48c",
+        "SetTransMatrix": "0x8003b51c",
+        "VectorNormal": "0x8003a08c",
+        "g_BattleWorldView": "0x800fa63c"
+      }
+    },
+    "snova_stars": {
+      "size": 940,
+      "addresses": {
+        ".text": "0x801b265c",
+        "AddPrim": "0x80046794",
+        "ReadGeomOffset": "0x8003b64c",
+        "RotTransPers": "0x8003bbdc",
+        "SetGeomOffset": "0x8003b6bc",
+        "SetRotMatrix": "0x8003b48c",
+        "SetSemiTrans": "0x80046848",
+        "SetTile1": "0x80046974",
+        "SetTransMatrix": "0x8003b51c",
+        "g_BattleEffectCursor": "0x8015169c",
+        "g_BattleEffectSlots": "0x80162978",
+        "g_BattlePaused": "0x80062d98",
+        "g_CurrentDb": "0x801517c0",
+        "g_MagicPrimBuffer": "0x801bc6fc",
+        "g_SuperNovaStarMatrix": "0x801bb7d4",
+        "g_SuperNovaWork": "0x801bbd48",
+        "rand": "0x80042da8",
+        "rcos": "0x80039b40"
+      }
+    },
+    "snova_flash": {
+      "size": 496,
+      "addresses": {
+        ".text": "0x801b246c",
+        "BattleAddScreenFlash": "0x800c4fc8",
+        "g_BattleEffectCursor": "0x8015169c",
+        "g_BattleEffectSlots": "0x80162978",
+        "g_BattlePaused": "0x80062d98",
+        "g_BattlePrim": "0x80163c74",
+        "g_SuperNovaPulsePhase": "0x801bb7d2",
+        "g_SuperNovaWhitePhase": "0x801bb7d0",
+        "rsin": "0x80039a74"
+      }
     }
   }
 }
