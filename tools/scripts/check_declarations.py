@@ -40,9 +40,10 @@ from retail_match import module_for, release_define
 EFFECTS = Path("configs/retail/effects.txt")
 CACHE = Path("build/declarations")  # parsed sources, a complete run without them takes minutes
 PLACEHOLDERS = CACHE / "disc"
+# Task-specific structs share the same 32-byte slots. Check each view at
+# declaration time, including effects that only declare an unsized array.
+SLOT_COUNTS = {"g_BattleEffectSlots": 100, "g_BattleDetachedSlots": 60}
 LEFT_OUT = {
-    "g_BattleEffectSlots": "every kind of task sees its own struct in the entries",
-    "g_BattleDetachedSlots": "like g_BattleEffectSlots",
     "CD_status": "sys.c of the library reads the low byte of this int",
     "g_SnowSegYaw": "one function reads it like the member of a structure",
 }
@@ -291,6 +292,16 @@ def declarations(text, *, functions=False):
                 count = count_of(types, node)
             else:
                 shown, layout = types.describe(node.type)
+            if node.name in SLOT_COUNTS:
+                if not isinstance(node.type, c_ast.ArrayDecl):
+                    raise ValueError(f"{node.name} must be an array of task slots")
+                stride, _ = types.size(node.type.type)
+                if stride != 32:
+                    raise ValueError(f"{node.name}: {shown} has a {stride}-byte stride, expected 32")
+                if count is not None and count != SLOT_COUNTS[node.name]:
+                    raise ValueError(f"{node.name}: {count} slots, expected {SLOT_COUNTS[node.name]}")
+                # Different views can give the same four bytes different names and types.
+                shown = layout = "BattleTask[32 bytes][]"
             found.append((node.name, "extern" in node.storage, shown, layout, count))
     return found
 

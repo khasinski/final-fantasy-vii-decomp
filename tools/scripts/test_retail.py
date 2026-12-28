@@ -1509,6 +1509,21 @@ class DeclarationsTest(unittest.TestCase):
     def signatures(self, *sources):
         return [row[1:] for s in sources for row in declarations(self.TYPES + s, functions=True)]
 
+    def test_task_slot_views(self):
+        source = self.TYPES + """
+            typedef struct { short start, frame; Part part; long extra[4]; } Effect;
+            extern Effect g_BattleEffectSlots[];
+            s32 g_BattleEffectSlots[100][8];
+            extern s32 g_BattleDetachedSlots[60][8];
+        """
+        views = declarations(source)
+        self.assertEqual(differences([row[1:] for row in views[:2]]), [])
+        for bad, reason in (("s32 g_BattleEffectSlots[100][7];", "28-byte stride"),
+                            ("s32 g_BattleDetachedSlots[100][8];", "expected 60"),
+                            ("s32 *g_BattleDetachedSlots;", "must be an array")):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, reason):
+                declarations(self.TYPES + bad)
+
     def test_external_functions(self):
         rows = self.signatures("static void Local(int a); static void Local(int a) {}",
                                "s32 Shared(s32 a);", "long Shared(long b) { return b; }")

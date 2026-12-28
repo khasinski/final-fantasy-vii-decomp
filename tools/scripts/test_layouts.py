@@ -6,6 +6,29 @@ from check_layouts import RELEASES, TYPES, annotate, annotated_headers, declarat
 
 
 class Layouts(unittest.TestCase):
+    def test_bsx_word_copies(self):
+        expected = {
+            "sizeof(FieldModelPart)": 8 * 4,
+            "__builtin_offsetof(FieldModelPart, data)": 6 * 4,
+            "sizeof(FieldModelAnimation)": 4 * 4,
+            "__builtin_offsetof(FieldModelAnimation, data)": 3 * 4,
+        }
+        self.assertEqual(shared_values("PREVIEWS", list(expected)), expected)
+
+    def test_battle_task_arrays(self):
+        expected = {
+            "sizeof(BattleEffectSlot)": 32,
+            "sizeof(BattleDetachedSlot)": 32,
+            "sizeof(g_BattleEffectSlots)": 100 * 32,
+            "sizeof(g_BattleDetachedSlots)": 60 * 32,
+            "__builtin_offsetof(BattleEffectSlot, base.id)": 0,
+            "__builtin_offsetof(BattleEffectSlot, base.state)": 2,
+            "__builtin_offsetof(BattleDetachedSlot, base.id)": 0,
+            "__builtin_offsetof(BattleDetachedSlot, base.state)": 2,
+        }
+        for demo in TYPES:
+            self.assertEqual(shared_values(demo, list(expected)), expected)
+
     def test_committed_annotations(self):
         for demo in TYPES:
             for path, expected in annotated_headers(demo).items():
