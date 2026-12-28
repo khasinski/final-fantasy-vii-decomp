@@ -1,19 +1,17 @@
+#include <common.h>
+
+// SAMPLER keeps the meshes of a unit as word pointers. The first word
+// gives the number of vertex bytes before the primitive header.
 typedef struct {
-    s16 parent;
-    s16 height;
-} BattleModelBone;
+    s16 triangleCount;
+    s16 tpage;
+} BattleModelPrimHeader;
 
-typedef struct {
-    s32 boneOffset; // from data
-    u8 data[1];
-} BattleModelBones;
+s32 BattleModelAddTexturePage(s32* model, s32 page) {
+    u8* vertices = (u8*)(model + 1);
+    BattleModelPrimHeader* header = (BattleModelPrimHeader*)(vertices + model[0]);
+    s32 result = page + header->tpage;
 
-// Moves the first bone of a model file up or down; returns its new height.
-s32 BattleModelAddTexturePage(BattleModelBones* model, s32 delta) {
-    u8* base = model->data;
-    BattleModelBone* bone = (BattleModelBone*)(base + model->boneOffset);
-    s32 height = delta + bone->height;
-
-    *(volatile s16*)&bone->height = height;
-    return height;
+    *(volatile s16*)&header->tpage = result;
+    return result;
 }

@@ -1925,9 +1925,7 @@ class NonmatchingCompileTest(unittest.TestCase):
         if not (root / "tools/old-gcc/cc1").exists() or not (root / "tools/old-gcc-2.6.3/cc1").exists():
             self.skipTest("no compiler")
 
-        # Pending BattleModelBone/BattleModelBones fix from claude/shared-types.
-        pending = {"BattleModelAddTexturePage.c"}
-        sources = sorted(p for p in (root / "nonmatching").rglob("*.c") if p.name not in pending)
+        sources = sorted((root / "nonmatching").rglob("*.c"))
         self.assertGreater(len(sources), 0)
 
         with TemporaryDirectory() as tmp:
@@ -1957,6 +1955,24 @@ class NonmatchingCompileTest(unittest.TestCase):
 
 
 class NonmatchingEquivalenceTest(unittest.TestCase):
+    def test_texture_page_in_both_renderers(self):
+        import verify_nonmatching_equiv as vne
+
+        if not (vne.ROOT / "tools/old-gcc/cc1").exists() or not shutil.which("mipsel-linux-gnu-as"):
+            self.skipTest("no compiler or cross binutils")
+        name = "BattleModelAddTexturePage"
+        for version, base in (("PREVIEWS", 0x800D2E4C), ("SAMPLER", 0x800B4230)):
+            with self.subTest(version=version), TemporaryDirectory() as tmp:
+                renderer = vne.ROOT / vne.overlay_sources(version, "battle") / "battle_draw.s"
+                source = vne.ROOT / "nonmatching" / version / "battle" / (name + ".c")
+                original, labels = vne.assemble_and_link(renderer, tmp, base_addr=base)
+                compiled, symbols = vne.compile_and_link(source, tmp, version=version)
+                # Nine instructions through the return delay slot. The next
+                # bytes of the assembly file belong to the renderer's counters.
+                offset = labels[name] - base
+                start = symbols[name] - 0x80020000
+                self.assertEqual(compiled[start:start + 36], original[offset:offset + 36])
+
     def test_gte_psx_spx_ops(self):
         import verify_nonmatching_equiv as vne
 
