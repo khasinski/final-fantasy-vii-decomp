@@ -281,7 +281,7 @@ test-mechanics:
 		test -f build/$$release/link/main/module.bin || { echo "Run make VERSION=$$release link first."; exit 1; }; \
 	done
 	@PYTHONPATH=tools/scripts $(PY) -m unittest -v test_mechanics test_battle_rules test_equipment test_turns \
-		test_systems test_minigames test_sampler_damage
+		test_systems test_minigames test_hidden_inputs test_sampler_damage
 
 # Partial builds from the two later discs. The ten full builds remain independent.
 .PHONY: verify-extra test-guide test-snova guide-report stage-report compare-discs
