@@ -1,7 +1,58 @@
 //! PSYQ=4.0 G=8 COMM=true
 #include "guide.h"
 
-u8 g_FileOpen;
+// The disc build still passes the development directory to GuideSetSource.
+s16 g_Source = 2;
+u8 g_FileOpen = 0;
+char* g_RootPath = "E:\\WORK\\FF\\FFDATA\\";
+
+u8 g_GuideMasterVolume = 100;
+s16 g_GuideAudioState = -1;
+s16 g_GuideVab = -1;
+s16 g_GuideSequence = -1;
+
+// GuideIndexFiles uses this order for the file handles passed to the page loaders.
+char* g_Paths[] = {
+    "\\FF_SYS.LPK;1",
+    "\\FF_OPN.LPK;1",
+    "\\FFANM.APK;1",
+    "\\S1G\\TITLE.S1G;1",
+    "\\S1G\\INST_M.S1G;1",
+    "\\S1G\\INST_P.S1G;1",
+    "\\NPK_MAIN.NPK;1",
+    "\\NPK_WM.NPK;1",
+    "\\NPK_DF.NPK;1",
+    "\\NPK_MAKE.NPK;1",
+    "\\NPK_DF2.NPK;1",
+    "\\NPK_ACC.NPK;1",
+    "\\NPK_BOU.NPK;1",
+    "\\NPK_ETC.NPK;1",
+    "\\NPK_MON.NPK;1",
+    "\\NPK_WEP.NPK;1",
+    "\\CG.FFD;1",
+    "\\BG\\DATF001.LPK;1",
+    "\\BG\\DATF002.LPK;1",
+    "\\BG\\DATF003.LPK;1",
+    "\\BG\\DATF004.LPK;1",
+    "\\BG\\DATF005.LPK;1",
+    "\\BG\\DATF006.LPK;1",
+    "\\BG\\DATF007.LPK;1",
+    "\\BG\\DATF008.LPK;1",
+    "\\BG\\DATF009.LPK;1",
+    "\\HERO\\HERO.FFD;1",
+    "\\ITEM\\MATER\\MATER.FFD;1",
+    "\\MAKINGCG\\MAKINGCG.NPK;1",
+    "\\R3D\\RIDE_0.NPK;1",
+    "\\SM\\SM000.FFD;1",
+    "\\SM\\SM001.FFD;1",
+    "\\TEXT\\MLIST.LPK;1",
+    "\\TOWN\\FF_TTOWN.NPK;1",
+    "\\STR\\PP07FFA.STR;1",
+    "\\STR\\PP07FFB.STR;1",
+    "\\STR\\PP07FFC.STR;1",
+    "\\STR\\PP07FFD.STR;1",
+    "\\STR\\PP07FFE.STR;1",
+};
 
 void GuideCloseIfOpen(void) {
     if (g_FileOpen == 1) {
@@ -15,12 +66,9 @@ void GuideNoOp(void) {}
 
 void GuideInitServices(void) { GuideInitAudio(); }
 
-s16 g_GuideVab;
-
 extern GuideConfig g_Config;
 extern GuidePage g_OpeningPage;
-extern char* g_Paths[39];
-extern GuideFile g_FileIndex[39];
+extern GuideFile g_FileIndex[LEN(g_Paths)];
 extern u8 g_RenderBuffer[];
 extern u8 g_PageWork[];
 extern u8 g_ImageBuffer[];
@@ -40,8 +88,6 @@ extern s32 g_MaxDepth;
 extern GuideCallback g_UpdateInput;
 extern char g_Signature[];
 
-s16 g_Source;
-char* g_RootPath;
 u8 g_InputEnabled;
 
 void GuideInit(void) {

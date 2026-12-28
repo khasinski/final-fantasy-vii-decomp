@@ -227,18 +227,14 @@ def infer_beside(code, neighbours, target, info, gp, ranges):
     raise ValueError("does not fit beside its neighbours")
 
 
-def link(obj, entry, output_path=None, *, check_rodata=False):
+def link(obj, entry, output_path=None, *, load_sections=()):
     """Link the code of an object at the addresses of a map entry and return it.
 
-    Its data is left out, but the sections that the code refers to need their addresses."""
+    Only emit code and the data sections requested for comparison. Other sections still need addresses."""
     lines = ["SECTIONS {"]
     for name, value in entry["addresses"].items():
         if name.startswith("."):
-            attr = (
-                ""
-                if name == ".text" or (name == ".rodata" and check_rodata)
-                else "(NOLOAD)"
-            )
+            attr = "" if name == ".text" or name in load_sections else "(NOLOAD)"
             lines.append(f"  {name} {value} {attr} : SUBALIGN(4) {{ *({name}) }}")
         else:
             lines.append(f"  {name} = {value};")
@@ -858,7 +854,7 @@ def link_effect(module, compiled, entry, common, info, target, ranges, output):
     start = int(addresses[".text"], 16) - info["origin"]
     size = entry["size"]
     check_range(module, start, size, len(target), ranges)
-    linked = link(obj, {"addresses": addresses}, output, check_rodata=True)
+    linked = link(obj, {"addresses": addresses}, output, load_sections=(".rodata",))
     if size != len(text) or linked != target[start : start + size]:
         raise ValueError(f"linked effect differs at {start:#x}")
     # The camera dispatcher uses two adjacent jump tables. Check the

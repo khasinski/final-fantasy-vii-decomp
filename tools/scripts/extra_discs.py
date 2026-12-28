@@ -13,6 +13,8 @@ from disc_compare import images
 from retail import ROOT, header, read_directory, read_extent
 from retail_match import link, object_code
 
+DATA_SECTIONS = (".rodata", ".data", ".sdata")
+
 
 def verify_units(folder, source, version, units, image, base):
     symbols = {}
@@ -46,7 +48,7 @@ def verify_units(folder, source, version, units, image, base):
         for name, value in addresses.items():
             if not name.startswith("."):
                 record(name, value)
-        text = link(obj, entry, check_rodata=True)
+        text = link(obj, entry, load_sections=DATA_SECTIONS)
         if len(text) != entry["size"]:
             raise ValueError(f"{src} changed size")
         start = addresses[".text"]
@@ -55,14 +57,21 @@ def verify_units(folder, source, version, units, image, base):
         for name, (offset, size) in object_code(obj)[2].items():
             record(name, start + offset)
             functions[name] = size
-        # The camera switch tables contain relocations. The small viewport initializer does not.
-        for section, path in ((".rodata", obj.with_suffix(".elf")), (".sdata", obj)):
-            if section in addresses:
-                with path.open("rb") as f:
-                    elf = ELFFile(f)
-                    if elf.get_section_by_name(".rel" + section):
-                        raise ValueError(f"unresolved {section} relocations")
-                    check(unit + section, addresses[section], elf.get_section_by_name(section).data())
+        # Both jump tables and filenames have pointers that only resolve at link time.
+        with obj.with_suffix(".elf").open("rb") as f:
+            elf = ELFFile(f)
+            for section in DATA_SECTIONS:
+                if section not in addresses:
+                    continue
+                data = elf.get_section_by_name(section)
+                if data is None or data["sh_type"] == "SHT_NOBITS" or elf.get_section_by_name(".rel" + section):
+                    raise ValueError(f"{unit}: missing or unresolved {section}")
+                check(unit + section, addresses[section], data.data())
+            for sym in elf.get_section_by_name(".symtab").iter_symbols():
+                index = sym["st_shndx"]
+                if isinstance(index, int) and sym["st_info"]["bind"] == "STB_GLOBAL":
+                    if elf.get_section(index).name in DATA_SECTIONS:
+                        record(sym.name, sym["st_value"])
     if not functions or sum(functions.values()) != total:
         raise ValueError("function sizes do not account for the verified code")
     return symbols, functions

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
-from extra_discs import images, verify
+from extra_discs import DATA_SECTIONS, images, verify
 from ff7_lzss import expand
 from guide_assets import chunks, members, monster_tables
 from ps1_test import LinkedGame
@@ -24,13 +24,16 @@ class Guide(LinkedGame):
             exe = read_extent(f, *entries[boot])
             cls.resources = {k: read_extent(f, *entries[k]) for k in ("FF_SYS.LPK", "TEXT/MLIST.LPK")}
         base, _, cls.gp = header(exe)
-        # Keep the original data. Only enter code from checked, linked objects.
+        # Use the linked code and data, retaining the disc image for the remaining ranges.
         image = bytearray(exe[0x800:])
         for unit in json.loads(Path("configs/GUIDE/main.json").read_text())["units"]:
             with Path(f"build/GUIDE/main/{unit}.elf").open("rb") as f:
-                text = ELFFile(f).get_section_by_name(".text")
-                offset = text["sh_addr"] - base
-                image[offset:offset + text.data_size] = text.data()
+                elf = ELFFile(f)
+                for name in (".text", *DATA_SECTIONS):
+                    section = elf.get_section_by_name(name)
+                    if section is not None:
+                        offset = section["sh_addr"] - base
+                        image[offset:offset + section.data_size] = section.data()
         cls.images = {base: image}
 
     def setUp(self):
@@ -117,9 +120,14 @@ class Guide(LinkedGame):
         self.assertNotIn("FntOpen", [name for name, _ in self.calls])
         files = [args for name, args in self.calls if name == "GuideFindFile"]
         self.assertEqual(len(files), 39)
+        source, root, *_ = next(args for name, args in self.calls if name == "GuideSetSource")
+        self.assertEqual(source, 2)
+        self.assertEqual(root, m.read32(s["g_RootPath"]))
+        self.assertEqual(m.read_bytes(root, 19), b"E:\\WORK\\FF\\FFDATA\\\0")
         indexed = set()
         for i, (entry, path, *_) in enumerate(files):
             self.assertEqual(entry, s["g_FileIndex"] + i * 24)
+            self.assertEqual(path, m.read32(s["g_Paths"] + i * 4))
             raw = m.read_bytes(path, 64).split(b"\0")[0].decode("ascii")
             self.assertTrue(raw.endswith(";1"))
             indexed.add(raw[1:-2].replace("\\", "/"))

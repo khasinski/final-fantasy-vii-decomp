@@ -15,6 +15,10 @@ The cue sheet identifies Track 2 as CD audio. Only the data track is needed to v
 3. [GuideIndexFiles](../src/GUIDE/files.c) walks 39 pointers at `0x80075394`. Each name includes
    the ISO version suffix `;1`. Its destination record holds a CD position, byte count and filename.
    The index covers every ISO file except the boot executable, `SYSTEM.CNF` and `DUMMY3M.DA`.
+   [The original list](../src/GUIDE/main.c) starts with `FF_SYS.LPK` and ends with
+   `STR/PP07FFE.STR`. The string at the image base is a separate development directory,
+   `E:\WORK\FF\FFDATA\`. After indexing the disc, startup passes source 2 and a pointer
+   to this directory to `GuideSetSource`. The string alone does not establish a host connection.
 4. [GuideConfigure](../src/GUIDE/pages.c) builds a 32-byte configuration. The first page lives
    at `0x8009C3AC`. Its signed halfwords at offsets 92 and 94 provide the frame dimensions.
    The eight-byte slot at `0x800BAB48` contains the resume signature `FFPDIS`.
