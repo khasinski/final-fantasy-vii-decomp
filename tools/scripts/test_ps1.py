@@ -1,9 +1,35 @@
 """Interpreter checks independent of game discs and compiler outputs."""
 
+import random
 import struct
 import unittest
 
-from verify_nonmatching_equiv import GTE, HALT_PC, PSXMemory, R3000
+from verify_nonmatching_equiv import GTE, HALT_PC, PSXMemory, R3000, field_animation
+
+
+class FieldAnimation(unittest.TestCase):
+    def test_tracks_end_before_the_value_tables(self):
+        rng = random.Random(7)
+        seen = 0
+        for bones in range(5):
+            header, data = field_animation(rng, bones, 6, 0x80062000)
+            animated, fixed, angles = struct.unpack_from("<3H", header, 6)
+            self.assertEqual(animated, 4 + 8 * bones)
+            self.assertEqual(fixed - animated, 3 * 6 * 2)
+            self.assertEqual(angles - fixed, 3 * 2)
+            self.assertEqual(len(data) - angles, 3 * 6)
+            for i in range(bones):
+                flags, *channels = struct.unpack_from("<7B", data, 4 + 8 * i)
+                self.assertEqual(flags & ~0x77, 0)
+                seen |= flags
+                for axis in range(3):
+                    if flags & (1 << axis):
+                        self.assertLess(channels[axis], 3)
+                    if flags & (0x10 << axis):
+                        self.assertLess(channels[3 + axis], 3)
+                    else:
+                        self.assertIn(channels[3 + axis], (0, 1, 2, 0xFF))
+        self.assertEqual(seen, 0x77)
 
 
 class Interpreter(unittest.TestCase):

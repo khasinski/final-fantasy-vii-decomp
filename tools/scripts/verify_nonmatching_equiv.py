@@ -1533,6 +1533,31 @@ def verify_battle_models(trials, seed, version="PREVIEWS"):
     return "\n".join(res)
 
 
+def field_animation(rng, bones, frames, data_address):
+    """Build the PREVIEWS eight-byte bone tracks and their three value tables."""
+    # The first word precedes the tracks. Each track stores flags followed by
+    # three rotations, three translation indices and a pad byte.
+    tracks = bytearray(4)
+    for _ in range(bones):
+        flags = rng.randrange(8) | (rng.randrange(8) << 4)
+        angles = [rng.randrange(3 if flags & (1 << axis) else 256) for axis in range(3)]
+        translations = [rng.randrange(3) if flags & (0x10 << axis) else rng.choice((0, 1, 2, 0xFF))
+                        for axis in range(3)]
+        tracks.extend((flags, *angles, *translations, 0))
+
+    # Animated channels are indexed by track * frameCount + frame. Static
+    # translations are halfwords, and a static angle is already in its track.
+    animated = len(tracks)
+    for _ in range(3 * frames):
+        tracks.extend(struct.pack("<h", rng.randint(-512, 512)))
+    fixed = len(tracks)
+    tracks.extend(struct.pack("<3h", *(rng.randint(-512, 512) for _ in range(3))))
+    rotation = len(tracks)
+    tracks.extend(rng.randrange(256) for _ in range(3 * frames))
+    header = struct.pack("<HBBBBHHHI", frames, bones, 3, 3, 3, animated, fixed, rotation, data_address)
+    return header, tracks
+
+
 def verify_field(trials, seed, version="PREVIEWS"):
     rng = random.Random(seed)
     res = []
@@ -1628,6 +1653,14 @@ def verify_field(trials, seed, version="PREVIEWS"):
                 assert m1.read_bytes(ot_addr, 0x1002 * 4) == m2.read_bytes(ot_addr, 0x1002 * 4), f"PREVIEWS FieldModelPrepare/Add OT mismatch trial {t}"
 
             # 2. KawaiBuildBoneMatrices
+            table = ROOT / "src/common/field/field_kawai_sin_cos.inc"
+            sincos = bytearray()
+            for line in table.read_text().splitlines():
+                if line.strip().startswith("{"):
+                    # At the two quarter turns the C initializer omits the zero cosine.
+                    sine, _, cosine = line.strip().strip("{},").partition(",")
+                    sincos.extend(struct.pack("<hh", int(sine), int(cosine or 0)))
+            assert len(sincos) == 256 * 4
             for t in range(trials):
                 m1, m2 = PSXMemory(), PSXMemory()
                 m1.write_bytes(base, a_bin)
@@ -1639,8 +1672,6 @@ def verify_field(trials, seed, version="PREVIEWS"):
                 nbones = rng.choice([0, rng.randint(1, 4)])
                 nframes = rng.randint(2, 6)
                 frame = rng.randint(0, nframes - 1)
-                # Build sin/cos table (256 s32 pairs or s16 pairs — 0x400 bytes)
-                sincos = struct.pack("<256i", *(rng.randint(-4096, 4096) for _ in range(256)))
                 # Build modelData: bones[nbones] (4B each) + anim at offset 0x20
                 mdata = bytearray(0x80)
                 for bi in range(nbones):
@@ -1648,22 +1679,8 @@ def verify_field(trials, seed, version="PREVIEWS"):
                     parent = -1 if bi == 0 else rng.randint(-1, bi - 1)
                     has_part = rng.randint(0, 1)
                     struct.pack_into("<hbb", mdata, bi * 4, length, parent, has_part)
-                # FieldModelAnimation at mdata+0x20: frameCount, boneCount, trCnt, stCnt, rotCnt, transOff, staticOff, rotOff, data
-                tracks_off = 4
-                trans_off = 4 + nbones * 4
-                static_off = trans_off + 32 * nframes
-                rot_off = static_off + 32
-                struct.pack_into("<HBBBBHHHI", mdata, 0x20, nframes, nbones, 3, 3, 3, trans_off, static_off, rot_off, anim_data_addr)
-                adata = bytearray(rot_off + 32 * nframes + 32)
-                for bi in range(nbones):
-                    # track word: bits for animated/static channels
-                    rx = rng.choice([0, 0x80 | rng.randint(0, 2)])
-                    ry = rng.choice([0, 0x80 | rng.randint(0, 2)])
-                    rz = rng.choice([0, 0x80 | rng.randint(0, 2)])
-                    tr = rng.choice([0, rng.randint(0, 3), 0x80 | rng.randint(0, 3)])
-                    struct.pack_into("<4B", adata, tracks_off + bi * 4, rx, ry, rz, tr)
-                for off in range(trans_off, len(adata) - 1, 2):
-                    struct.pack_into("<h", adata, off, rng.randint(-512, 512))
+                animation, adata = field_animation(rng, nbones, nframes, anim_data_addr)
+                mdata[0x20:0x30] = animation
                 cam = struct.pack("<9hh3i", *(rng.randint(-4096, 4096) for _ in range(9)), 0, rng.randint(-500, 500), rng.randint(-500, 500), rng.randint(500, 4000))
                 model_hdr = struct.pack("<BBBBBBBB3iBBhHHII", visible, 0, nbones, nbones, 1, rng.randint(0, 255), rng.randint(0, 255), rng.randint(0, 255), rng.randint(-500, 500), rng.randint(-500, 500), rng.randint(-500, 500), 0, 0, 0x1000, 0, 0x20, mdata_addr, mats_addr)
                 scr_flags = rng.randint(0, 3)
@@ -1676,6 +1693,10 @@ def verify_field(trials, seed, version="PREVIEWS"):
                     m.write32(0x1F800000, scr_flags)
                 call_fn(m1, g1, a_sym["KawaiBuildBoneMatrices"], (model_addr, cam_addr, 0, frame), branch_trace=trace)
                 call_fn(m2, g2, c_sym["KawaiBuildBoneMatrices"], (model_addr, cam_addr, 0, frame))
+                # The renderer also computes matrices for bones without geometry.
+                size = (1 + nbones) * 32
+                assert m1.read_bytes(0x1F800020, size) == m2.read_bytes(0x1F800020, size), (
+                    f"PREVIEWS KawaiBuildBoneMatrices scratch mismatch trial {t}")
                 assert m1.read_bytes(mats_addr, max(nbones, 1) * 32) == m2.read_bytes(mats_addr, max(nbones, 1) * 32), f"PREVIEWS KawaiBuildBoneMatrices mats mismatch trial {t}"
             res.append(f"PREVIEWS/field/field_model_draw: 3 functions x {trials} trials OK | {summarize_coverage('PREVIEWS/field_model_draw', a_bin, base, trace)}")
     else:
