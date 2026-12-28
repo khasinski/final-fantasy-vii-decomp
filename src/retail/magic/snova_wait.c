@@ -1,5 +1,5 @@
 //! PSYQ=3.6
-#include "effect.h"
+#include "snova.h"
 #include "summon_camera.h"
 
 typedef struct {
@@ -8,12 +8,9 @@ typedef struct {
 } SuperNovaWait;
 
 extern SuperNovaWait g_BattleEffectSlots[];
-extern BattleModelSub g_BattleStageBones[10];
 extern s16 g_MagicCaster;
 extern MATRIX g_MagicCameraMatrix;
 extern s16 g_MagicCameraScript[];
-
-void MagicRunSuperNova(void);
 
 // Compare the three stage bones around the Z axis. A full turn wraps at 4096.
 #define RING(index) (g_BattleStageBones[index].rot.vz & 0xFFF)

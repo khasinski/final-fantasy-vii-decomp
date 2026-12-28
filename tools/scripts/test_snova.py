@@ -1,5 +1,6 @@
-"""Run the linked Super Nova helpers in isolated PS1 memory."""
+"""Run linked Super Nova helpers and characterize the original timeline in isolated PS1 memory."""
 
+import json
 import struct
 import unittest
 from pathlib import Path
@@ -7,8 +8,10 @@ from pathlib import Path
 from elftools.elf.elffile import ELFFile
 
 from extra_discs import images, verify
+from ff7_lzss import lzs_bytes
 from ps1_test import LinkedGame
-from retail import ROOT
+from verify_nonmatching_equiv import GTE, HALT_PC, R3000
+from retail import ROOT, read_extent
 
 
 class SuperNova(LinkedGame):
@@ -17,11 +20,15 @@ class SuperNova(LinkedGame):
     @classmethod
     def setUpClass(cls):
         path = images(ROOT / "disc")[cls.version, 3]
-        cls.sym, functions, _ = verify(cls.version, path)
+        cls.sym, functions, files = verify(cls.version, path)
+        with path.open("rb") as f:
+            overlay = read_extent(f, *files["SNOVA/LASBOSS3.BIN"])
+            cls.timeline = overlay[0x7FF4:0xA6A8]
+            cls.scenes = [lzs_bytes(read_extent(f, *files[f"SNOVA/SNOVA{i}.LZS"])) for i in range(16)]
         cls.gp = 0
         cls.images = {}
-        for unit in ("dispatch", "snova_start", "snova_wait", "snova_flip", "camera",
-                     "snova_targets", "snova_view", "snova_flash", "snova_stars"):
+        plan = json.loads((ROOT / "configs/SNOVA" / f"{cls.version}.json").read_text())
+        for unit in plan["units"]:
             with Path("build/SNOVA", cls.version, f"{unit}.elf").open("rb") as f:
                 text = ELFFile(f).get_section_by_name(".text")
                 cls.images[text["sh_addr"]] = text.data()
@@ -183,6 +190,148 @@ class SuperNova(LinkedGame):
         self.call(s["MagicDrawSuperNovaStars"])
         self.assertEqual(angles, [918])
         self.assertEqual((m.read16(pool), m.read16(slot)), (0, 0xFFFF))
+
+    def face_buffers(self):
+        names = ("Order", "Age", "Offset", "Velocity")
+        buffers = (0x801F8000, 0x801F8400, 0x801F8800, 0x801F9800)
+        for name, address in zip(names, buffers):
+            self.mem.write32(self.sym["g_SuperNovaFace" + name], address)
+        return buffers
+
+    def test_face_order_uses_scratchpad(self):
+        s, m = self.sym, self.mem
+        order, age, _, _ = self.face_buffers()
+        model, origin = 0x80022000, 0x80023000
+        # Both faces have the same three vertices but a different first vertex.
+        m.write32(model, 24)
+        for i, x in enumerate((0, 300, 600)):
+            m.write16(model + 4 + 8 * i, x)
+        m.write16(model + 28, 2)
+        m.write_bytes(model + 32, struct.pack("<3h", 0, 8, 16))
+        m.write_bytes(model + 48, struct.pack("<3h", 8, 16, 0))
+        slot = s["g_BattleEffectSlots"]
+        for residue, expected in ((0, (0, 1)), (-300, (1, 0))):
+            self.callbacks.clear()
+            m.write32(slot, 0)
+            m.write16(0x1F800008, residue)
+            self.call(s["MagicStartSuperNovaSort"], model, origin)
+            self.assertEqual(self.callbacks, [s["MagicSortSuperNovaFaces"]])
+            self.call(self.callbacks[0])  # clear offsets and velocities
+            self.call(self.callbacks[0])  # fill the first batch of up to 64 entries
+            self.assertEqual(struct.unpack("<2h", m.read_bytes(order, 4)), expected)
+            self.assertEqual(m.read32(age), 0)
+            self.assertEqual(m.read16(slot), 0xFFFF)
+
+    def test_break_rings(self):
+        s, m = self.sym, self.mem
+        order, age, offset, velocity = self.face_buffers()
+        m.write16(s["g_SuperNovaFaceCount"], 80)
+        m.write_bytes(order, struct.pack("<80h", *reversed(range(80))))
+        for name in ("MulMatrix2", "SetRotMatrix", "SetTransMatrix", "RotTrans"):
+            self.services[s[name]] = lambda *_: 0
+        drawn = []
+        self.services[s["MagicAddRingFaces"]] = lambda desc, *_: drawn.append(m.read32(desc)) or 0
+        for model in (6, 7, 8):
+            m.write32(s["g_BattleStage"] + (model + 1) * 4, model * 256)
+        slot = s["g_BattleEffectSlots"]
+        m.write8(s["g_BattlePaused"], 1)
+        self.call(s["MagicBreakSuperNovaRings"])
+        bones = s["g_BattleStageBones"]
+        self.assertEqual([m.read16(bones + 52 * i + 36) for i in (1, 2, 3)], [8, 6, 4])
+        self.assertEqual(drawn, [s["g_BattleStage"] + i * 256 for i in (6, 7, 8)])
+        self.assertEqual((m.read16(slot + 2), m.read16(age + 158)), (0, 0))
+        m.write8(s["g_BattlePaused"], 0)
+        for _ in range(40):
+            self.call(s["MagicBreakSuperNovaRings"])
+        self.assertEqual(m.read16(age), 2)
+        self.assertEqual(m.read16(age + 158), 41)
+        self.assertEqual(m.read16(velocity + 4), (-1200) & 0xFFFF)
+        self.assertEqual(m.read16(offset + 79 * 8 + 4), (-1200) & 0xFFFF)
+        for _ in range(20):
+            self.call(s["MagicBreakSuperNovaRings"])
+        self.assertEqual(m.read16(slot), 0xFFFF)
+
+    def test_disc_timeline(self):
+        # This one routine still comes from the disc. Use the original as a behavioral
+        # reference for its replacement. Do not count it as a matched function.
+        s, m = self.sym, self.mem
+        self.call(s["MagicStart"], 0b101, 4)
+        timeline = s["MagicRunSuperNova"]
+        m.write_bytes(timeline, self.timeline)
+        slots = s["g_BattleEffectSlots"]
+        m.write16(s["g_BattleEffectCursor"], 3)
+        current = slots + 3 * 32
+        event = 0x80022000
+        banks = [m.read32(s["g_SuperNovaBanks"] + i * 4) for i in range(2)]
+        queued, completed, uploads, hits, fades, flashes = [], [], [], [], [], []
+        pending = None
+
+        def request(kind, *_):
+            self.assertEqual(kind, 7)
+            self.assertIsNone(pending)
+            queued.append(frame)
+            return event
+
+        def wait_cd(*_):
+            nonlocal pending
+            self.assertIsNotNone(pending)
+            file, bank = pending
+            self.assertLessEqual(len(self.scenes[file]), 0x20000)
+            m.write_bytes(bank, self.scenes[file])
+            completed.append((frame, file, banks.index(bank)))
+            pending = None
+            return 0
+
+        def upload(tim, *_):
+            self.assertEqual(m.read32(tim), 0x10)
+            uploads.append(frame)
+            return 0
+
+        # The same battle service entry points are used by all three Disc 3 builds.
+        self.services.update({
+            0x800D4FA8: request, 0x800C610C: wait_cd, 0x800D2980: upload,
+            0x800D5774: lambda target, *_: hits.append((frame, target)) or 0,
+            0x800D52A0: lambda level, time, *_: fades.append((frame, level, time)) or 0,
+        })
+        for addr in (0x800D55F4, s["RotMatrix"], s["ApplyMatrixSV"], s["rand"]):
+            self.services[addr] = lambda *_: 0
+
+        # Keep the emulated stack clear of the second 128 KiB scene bank.
+        def step():
+            cpu = R3000(m, GTE())
+            cpu.r[29], cpu.r[31] = 0x80080000, HALT_PC
+            cpu.run(timeline, services=self.services)
+
+        for frame in range(1718):
+            # Child callbacks are recorded but not executed. Reuse their slots each pass.
+            self.callbacks = [None] * 4
+            if frame in (1, 11, 1678, 1717):
+                m.write8(s["g_BattlePaused"], 1)
+                step()
+                self.assertEqual(m.read16(current + 2), frame)
+                self.assertEqual(len(self.callbacks), 4)
+                m.write8(s["g_BattlePaused"], 0)
+            step()
+            if m.read32(event + 12):
+                pending = m.read16(event + 16) - 29, m.read32(event + 12)
+                m.write32(event + 12, 0)
+            for i, callback in enumerate(self.callbacks):
+                if callback in (s["MagicPulseWhite"], s["MagicFadeFromWhite"]):
+                    flashes.append((frame, callback == s["MagicPulseWhite"], m.read16(slots + i * 32 + 22)))
+            self.assertEqual(m.read16(current + 2), frame + 1)
+            self.assertEqual(m.read8(s["g_BattleMenuLocked"]), int(frame < 1717))
+
+        self.assertEqual(queued, [1, 11, 461, 471, 546, 596, 851, 861, 873, 993, 1007, 1021, 1378, 1388, 1638, 1708])
+        self.assertEqual([t for t, _, _ in completed],
+                         [11, 20, 470, 480, 565, 615, 861, 870, 990, 1007, 1012, 1031, 1388, 1397, 1647, 1717])
+        self.assertEqual([k for _, k, _ in completed], list(range(16)))
+        self.assertEqual([b for _, _, b in completed], [0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1])
+        self.assertEqual(len(uploads), 33)
+        self.assertEqual(flashes, [(441, True, 60), (850, False, 40), (961, False, 20),
+                                   (1358, True, 60), (1618, True, 50)])
+        self.assertEqual(hits, [(1678, 0), (1678, 2)])
+        self.assertEqual(fades, [(1648, 4096, 1), (1717, 0, 30)])
+        self.assertEqual(m.read16(current), 0xFFFF)
 
 
 class SuperNovaUSA(SuperNova):

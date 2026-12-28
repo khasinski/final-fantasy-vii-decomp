@@ -39,7 +39,12 @@ GUIDES = {
         "GuideMain", "GuideInit", "GuideIndexFiles", "GuideConfigure", "GuideStart",
         "GuideRequestPage", "GuideRun", "GuideUnpackChunk", "GuideListMonsters",
     ],
-    "Super Nova": ["MagicWaitForSuperNova", "MagicFlipPage"],
+    "Super Nova": [
+        "MagicWaitForSuperNova", "MagicFlipPage", "MagicStartSuperNovaSort", "MagicSortSuperNovaFaces",
+        "MagicSeedSuperNovaSky", "MagicDrawSuperNovaSky", "MagicDrawSuperNovaBackdrop",
+        "MagicBreakSuperNovaRings", "MagicMoveSuperNovaFaces", "MagicPulseWhite",
+        "MagicFadeFromWhite", "MagicSpawnSuperNovaStar", "MagicDrawSuperNovaStars",
+    ],
     "Joining the party": [
         "JoinParty", "LoadLevelUpRow", "InitLevelUpRow", "SelectGrowthTierAndCalcExp", "GiveExp",
         "RollGrowthRank", "GrowStat", "GrowMaxHp", "GrowMaxMp", "StoreLevelUpRow",

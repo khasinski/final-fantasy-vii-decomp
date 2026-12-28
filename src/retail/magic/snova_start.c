@@ -1,5 +1,5 @@
 //! PSYQ=3.6
-#include "effect.h"
+#include "snova.h"
 
 extern u8 g_SuperNovaBuffer[];
 extern u8* g_SuperNovaPages[2];
@@ -7,13 +7,10 @@ extern u8* g_SuperNovaWork;
 extern u8* g_SuperNovaBanks[2];
 extern s16 g_MagicTargets;
 extern s16 g_MagicCaster;
-extern s16 g_SuperNovaFrame;
 extern s16 g_SuperNovaEndState;
 extern s16 g_SuperNovaFlags[];
 extern MATRIX g_MagicCameraMatrix;
 extern SVECTOR g_MagicCameraRotation;
-
-void MagicWaitForSuperNova(void);
 
 void MagicStart(s32 targets, s32 caster) {
     s16 i;

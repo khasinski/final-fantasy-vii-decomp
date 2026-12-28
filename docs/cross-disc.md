@@ -69,9 +69,10 @@ The [partial build](../tools/scripts/extra_discs.py) checks the dispatch, camera
 easing, parameter reads, spawning and [primitive buffer swap](../src/retail/magic/snova_flip.c).
 The swap uses two pointers prepared by the effect. Each frame toggles the selector, and the task
 ends once fewer than two tasks remain. Run `make verify-extra PROFILES="USA JP_INT PAL"`.
-Each build matches 16 functions covering 8,184 bytes. Between the dispatch at file offset
-`0x40` and the end of `MagicStart` at `0xA9B0` (exclusive), two ranges remain outside the
-matched functions. They span `[0x57C, 0x1254)` and `[0x2A08, 0xA6A8)`, 35,192 bytes in total.
+Each build matches 25 functions covering 11,808 bytes. Between the dispatch at file offset
+`0x40` and the end of `MagicStart` at `0xA9B0` (exclusive), three ranges remain outside the
+matched functions. They span `[0x57C, 0x1254)`, `[0x2E4C, 0x7610)` and `[0x7FF4, 0xA6A8)`,
+31,568 bytes in total.
 This measures gaps in that range. The full 313,116-byte file also contains data.
 
 ### When does the camera start?
@@ -88,6 +89,36 @@ at `0x801B7FF4` and releases its own slot. Pausing suspends the check. The
 [R3000 tests](../tools/scripts/test_snova.py) exercise the boundary across zero on all three builds.
 The triple 4095, 0, 255 waits. Changing 255 to 256 triggers the handoff after unpausing.
 The timeline itself has yet to be matched.
+
+### The attack clock
+
+Run `make test-snova` to trace the original timeline from the three overlays. The test loads all
+16 actual scene archives into the two 128 KiB banks when the code calls the CD wait routine.
+It records the child callbacks without running them and intercepts the external services. It
+checks texture headers at the upload addresses. It cannot measure disc seek time or wall time.
+
+- Step 1 requests `SNOVA0.LZS`. Step 11 waits for that file and requests `SNOVA1.LZS`.
+- Step 21 seeds [200 stars](../src/retail/magic/snova_sky.c). The [sky renderer](../src/retail/magic/snova_sky_draw.c)
+  reuses their positions at four quarter turns. Each style selects one of five textures and three palettes.
+- Step 1648 starts the final star field and requests a one-step stage fade. On step 1678 the attack queues
+  the target impacts. In the test, a mask of 5 queues actors 0 and 2.
+- Step 1708 requests `SNOVA15.LZS`. Step 1717 waits for it, queues the 33rd texture upload, unlocks
+  the menu and ends the task. This makes 1,718 unpaused updates counting from zero.
+
+### How the rings break up
+
+The [sorter](../src/retail/magic/snova_faces.c) clears the motion arrays on its first call,
+then selects up to 64 faces per call by increasing squared distance from the origin. There is
+a catch in the center calculation. Only the first vertex comes from the triangle. The other
+two vectors come from scratchpad addresses `0x1F800008` and `0x1F800010`, without a write
+by this routine. In a two-face fixture, changing just the first of those scratchpad X values
+from 0 to −300 reverses the order. The effect on an actual playthrough depends on prior writes.
+
+The [three rings](../src/retail/magic/snova_rings.c) turn by 8, 6 and 4 angle units per call,
+even on pause. For 40 unpaused steps, two more faces begin moving each step, starting at
+−30 depth units per step for the first pair and ending at −1,200 for the last. They continue
+moving for 20 more steps. The test checks the bone rotations and face motion with the
+low-level polygon renderer stubbed out.
 
 ### Drawing while paused
 
