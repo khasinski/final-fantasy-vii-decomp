@@ -38,7 +38,9 @@ definition was built.
   also uses the field dialog code with a single window.
 - `src/common/battle/`: the shared BATTLE sources of PREVIEWS and all eight releases.
   Start in [battle.c](../src/common/battle/battle.c) for the frame loop, [battle_turn.c](../src/common/battle/battle_turn.c)
-  for actions, damage and AI, or [battle_queue.c](../src/common/battle/battle_queue.c) for the actions on screen.
+  for scheduling, [commands](../src/common/battle/battle_commands.inc),
+  [damage](../src/common/battle/battle_formulas.inc), [AI](../src/common/battle/battle_ai.inc)
+  or [battle_queue.c](../src/common/battle/battle_queue.c) for the actions on screen.
   [Version switches](../src/common/battle/battle_version.h) and [record layouts](layouts.md) explain the differences.
   SAMPLER has its own battle module and shares the animation reader and movement callbacks. The releases
   use [their own assembly file](../src/retail/battle/battle_draw2.s) for effect models at different addresses.

@@ -39,26 +39,24 @@ void RideFrustumInit(void) {
     br.vz = brCorner.vz >> 2;
     OuterProduct0(&tl, &bl, &g_RideLeftPlaneNormal);
     OuterProduct0(&tr, &br, &g_RideRightPlaneNormal);
-    g_RideLeftPlaneDistance =
-        -(g_RideLeftPlaneNormal.vx * (tlCorner.vx >> 2)) - g_RideLeftPlaneNormal.vy * (tlCorner.vy >> 2) -
-        g_RideLeftPlaneNormal.vz * (tlCorner.vz >> 2);
-    g_RideRightPlaneDistance =
-        -(g_RideRightPlaneNormal.vx * (trCorner.vx >> 2)) - g_RideRightPlaneNormal.vy * (trCorner.vy >> 2) -
-        g_RideRightPlaneNormal.vz * (trCorner.vz >> 2);
-    g_RideLeftPlaneInsideRef =
-        g_RideLeftPlaneNormal.vx * (trCorner.vx >> 2) + g_RideLeftPlaneNormal.vy * (trCorner.vy >> 2) +
-        g_RideLeftPlaneNormal.vz * (trCorner.vz >> 2) + g_RideLeftPlaneDistance;
-    g_RideRightPlaneInsideRef =
-        g_RideRightPlaneNormal.vx * (tlCorner.vx >> 2) + g_RideRightPlaneNormal.vy * (tlCorner.vy >> 2) +
-        g_RideRightPlaneNormal.vz * (tlCorner.vz >> 2) + g_RideRightPlaneDistance;
-    g_RideLeftNormalLength = SquareRoot0(
-        g_RideLeftPlaneNormal.vx * g_RideLeftPlaneNormal.vx +
-        g_RideLeftPlaneNormal.vy * g_RideLeftPlaneNormal.vy +
-        g_RideLeftPlaneNormal.vz * g_RideLeftPlaneNormal.vz);
-    g_RideRightNormalLength = SquareRoot0(
-        g_RideRightPlaneNormal.vx * g_RideRightPlaneNormal.vx +
-        g_RideRightPlaneNormal.vy * g_RideRightPlaneNormal.vy +
-        g_RideRightPlaneNormal.vz * g_RideRightPlaneNormal.vz);
+    g_RideLeftPlaneDistance = -(g_RideLeftPlaneNormal.vx * (tlCorner.vx >> 2)) -
+                              g_RideLeftPlaneNormal.vy * (tlCorner.vy >> 2) -
+                              g_RideLeftPlaneNormal.vz * (tlCorner.vz >> 2);
+    g_RideRightPlaneDistance = -(g_RideRightPlaneNormal.vx * (trCorner.vx >> 2)) -
+                               g_RideRightPlaneNormal.vy * (trCorner.vy >> 2) -
+                               g_RideRightPlaneNormal.vz * (trCorner.vz >> 2);
+    g_RideLeftPlaneInsideRef = g_RideLeftPlaneNormal.vx * (trCorner.vx >> 2) +
+                               g_RideLeftPlaneNormal.vy * (trCorner.vy >> 2) +
+                               g_RideLeftPlaneNormal.vz * (trCorner.vz >> 2) + g_RideLeftPlaneDistance;
+    g_RideRightPlaneInsideRef = g_RideRightPlaneNormal.vx * (tlCorner.vx >> 2) +
+                                g_RideRightPlaneNormal.vy * (tlCorner.vy >> 2) +
+                                g_RideRightPlaneNormal.vz * (tlCorner.vz >> 2) + g_RideRightPlaneDistance;
+    g_RideLeftNormalLength = SquareRoot0(g_RideLeftPlaneNormal.vx * g_RideLeftPlaneNormal.vx +
+                                         g_RideLeftPlaneNormal.vy * g_RideLeftPlaneNormal.vy +
+                                         g_RideLeftPlaneNormal.vz * g_RideLeftPlaneNormal.vz);
+    g_RideRightNormalLength = SquareRoot0(g_RideRightPlaneNormal.vx * g_RideRightPlaneNormal.vx +
+                                          g_RideRightPlaneNormal.vy * g_RideRightPlaneNormal.vy +
+                                          g_RideRightPlaneNormal.vz * g_RideRightPlaneNormal.vz);
 }
 
 // The body of the next two functions, for a VECTOR or an SVECTOR
@@ -124,7 +122,7 @@ s32 RideSphereInsidePlanes(VECTOR* center, s16 radius) {
     leftOk = 0;
     rightOk = 0;
     sideLeft = g_RideLeftPlaneNormal.vx * (center->vx >> 2) + g_RideLeftPlaneNormal.vy * (center->vy >> 2) +
-             g_RideLeftPlaneNormal.vz * (center->vz >> 2) + g_RideLeftPlaneDistance;
+               g_RideLeftPlaneNormal.vz * (center->vz >> 2) + g_RideLeftPlaneDistance;
     if (g_RideLeftPlaneInsideRef > 0 && sideLeft >= 0) {
         leftOk = 1;
     }
@@ -139,7 +137,7 @@ s32 RideSphereInsidePlanes(VECTOR* center, s16 radius) {
         }
     }
     sideRight = g_RideRightPlaneNormal.vx * (center->vx >> 2) + g_RideRightPlaneNormal.vy * (center->vy >> 2) +
-              g_RideRightPlaneNormal.vz * (center->vz >> 2) + g_RideRightPlaneDistance;
+                g_RideRightPlaneNormal.vz * (center->vz >> 2) + g_RideRightPlaneDistance;
     if (g_RideRightPlaneInsideRef > 0 && sideRight >= 0) {
         rightOk = 1;
     }
@@ -163,7 +161,7 @@ s32 RideSphereInsideLeftPlane(s32 x, s32 y, s32 z, s16 radius) {
 
     ok = 0;
     side = g_RideLeftPlaneNormal.vx * (x >> 2) + g_RideLeftPlaneNormal.vy * (y >> 2) +
-         g_RideLeftPlaneNormal.vz * (z >> 2) + g_RideLeftPlaneDistance;
+           g_RideLeftPlaneNormal.vz * (z >> 2) + g_RideLeftPlaneDistance;
     if (g_RideLeftPlaneInsideRef > 0 && side >= 0) {
         ok = 1;
     }
@@ -189,7 +187,7 @@ s32 RideSphereInsideRightPlane(s32 x, s32 y, s32 z, s16 radius) {
 
     ok = 0;
     side = g_RideRightPlaneNormal.vx * (x >> 2) + g_RideRightPlaneNormal.vy * (y >> 2) +
-         g_RideRightPlaneNormal.vz * (z >> 2) + g_RideRightPlaneDistance;
+           g_RideRightPlaneNormal.vz * (z >> 2) + g_RideRightPlaneDistance;
     if (g_RideRightPlaneInsideRef > 0 && side >= 0) {
         ok = 1;
     }

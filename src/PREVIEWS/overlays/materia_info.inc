@@ -166,8 +166,7 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
                     color = g_MateriaMenuInfo->attributes[i].unlockedOrValue ? TEXT_WHITE : TEXT_GREY;
                     SysMenuDrawString(
                         24, line * 12 + 152,
-                        SysKernGetString(STRING_MAGIC, g_MateriaMenuInfo->attributes[i].abilityId, KERNEL_NAME),
-                        color);
+                        SysKernGetString(STRING_MAGIC, g_MateriaMenuInfo->attributes[i].abilityId, KERNEL_NAME), color);
                     line++;
                 }
             }
@@ -281,10 +280,9 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
                     row = i * 12;
                     scroll = frame % 12 - 144;
                     if ((skills >> (skill % NUM_ENEMY_SKILLS)) & 1) {
-                        SysMenuDrawString(
-                            j != 0 ? 122 : 29, row - scroll,
-                            SysKernGetString(STRING_ENEMY_SKILL, skill % NUM_ENEMY_SKILLS, KERNEL_NAME),
-                            TEXT_WHITE);
+                        SysMenuDrawString(j != 0 ? 122 : 29, row - scroll,
+                                          SysKernGetString(STRING_ENEMY_SKILL, skill % NUM_ENEMY_SKILLS, KERNEL_NAME),
+                                          TEXT_WHITE);
                     }
                 }
             }

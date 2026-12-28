@@ -108,6 +108,8 @@ def opcodes(root):
     )
     assert len(ops) == 256
     code = (folder / "field_opcodes.c").read_text()
+    # PREVIEWS groups its handlers in source order inside the same translation unit.
+    code = re.sub(r'^#include "(field_\w+\.inc)"', lambda m: (folder / m[1]).read_text(), code, flags=re.M)
     sizes = {}
     for name, body in re.findall(
         r"OpcodeFunc(\w+)\(void\) \{(.*?)\n\}", code, re.DOTALL

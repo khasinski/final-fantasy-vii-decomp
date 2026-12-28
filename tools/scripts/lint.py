@@ -9,7 +9,7 @@ import sys
 
 from format import ROOT, sources
 
-FILE_NAME = re.compile(r"[a-z0-9_]+\.[ch]")
+FILE_NAME = re.compile(r"[a-z0-9_]+\.(?:[ch]|inc)")
 FUNCTION = re.compile(r"^(?!typedef\b|else\b)[A-Za-z_][\w* ]*?[ *](\w+)\([^;]*\)\s*\{", re.M)
 TYPE = re.compile(r"^(?:typedef (?:struct|union|enum)\b[^;{]*\{.*?^)\} (\w+);", re.M | re.S)
 RAW_TYPE = re.compile(r"\b(?:un)?signed (?:char|short|int)\b")

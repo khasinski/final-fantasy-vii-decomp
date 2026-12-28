@@ -1,10 +1,15 @@
 import unittest
 
-from format import ranges
+from format import ranges, sources
 from lint import problems
 
 
 class Format(unittest.TestCase):
+    def test_function_fragments(self):
+        names = ["src/common/battle/battle_ai.inc", "src/common/field/field_windows.inc",
+                 "src/common/battle/camera_opening.inc", "src/retail/kawai.inc"]
+        self.assertEqual([path.name for path in sources(names)], ["battle_ai.inc", "field_windows.inc"])
+
     def test_tables_and_macros_keep_their_layout(self):
         text = """s32 a;
 s16 g_Table[] = {

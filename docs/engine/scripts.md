@@ -13,7 +13,7 @@ They use controlled inputs so you can predict the result before stepping through
 
 Read `48 01 00 00 02 04 0C` as a single instruction. The bytes are hexadecimal.
 
-| Offset | Bytes | Meaning in [`OpcodeFuncAsk`](../../src/common/field/field_opcodes.c) |
+| Offset | Bytes | Meaning in [`OpcodeFuncAsk`](../../src/common/field/field_windows.inc) |
 |---|---|---|
 | 0 | `48` | Ask the player to choose a line |
 | 1 | `01` | The low nibble selects memory bank 1 |
@@ -38,7 +38,7 @@ control disabled. On exit, the handler restores the previous lock in both cases.
 
 ## BATTLE · which opponent has the least HP?
 
-Find `BattleOpcodeCycle` in [battle_turn.c](../../src/common/battle/battle_turn.c).
+Find `BattleOpcodeCycle` in [battle_ai.inc](../../src/common/battle/battle_ai.inc).
 `test_ai_lowest_living_hp` runs this example for actor slot 4. Imagine four opponents with
 8, 41, 8 and 0 HP. Only the first three are alive.
 

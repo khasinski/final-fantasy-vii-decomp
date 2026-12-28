@@ -39,14 +39,17 @@ order number. A lower array index does not guarantee an earlier turn.
 
 ## 3. Run scripts and calculate the result
 
-Look for `BattleRunUnitScript`, `BattleActionRunScript` and `g_CurrentAction` in
-[battle_turn.c](../../src/common/battle/battle_turn.c). Unit scripts can make choices and react to
-events. The current action holds the actor, command, targets, power and flags while the game resolves
-the command. `SysLoadKernel` points this record at the PS1 scratchpad.
+[`BattleActionRunScript`](../../src/common/battle/battle_commands.inc) calls
+[`BattleRunUnitScript`](../../src/common/battle/battle_turn.c) for selected units.
+Follow the [AI interpreter](../../src/common/battle/battle_ai.inc) with `g_CurrentAction` in view.
+Unit scripts can make choices and react to events. The current action holds the actor, command,
+targets, power and flags while the game resolves the command.
+`SysLoadKernel` points this record at the PS1 scratchpad.
 
-For a damage discrepancy, follow the applicable formula, such as `BattleSetDamageAsMagical`,
-then check affinity handling and `BattleApplyDamageAndChargeLimitGauge`. A missed hit, absorbed
-element and lethal hit can share an animation but change the target in different ways.
+For a damage discrepancy, follow [the applicable formula](../../src/common/battle/battle_formulas.inc),
+such as `BattleSetDamageAsMagical`, then check affinity handling and
+[`BattleApplyDamageAndChargeLimitGauge`](../../src/common/battle/battle_impact.inc).
+A missed hit, absorbed element and lethal hit can share an animation but change the target in different ways.
 
 **Why the seven-MP spell can fail.** A character can afford it at selection time and have only six MP
 when the dispatcher reaches the order. The multi-target use can already be spent at that point.

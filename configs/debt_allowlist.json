@@ -60,7 +60,7 @@
       "count": 2,
       "reason": "Replacing goto done with break + outer check adds +124 B (1,001 insns shift)."
     },
-    "src/common/field/field_opcodes.c": {
+    "src/common/field/field_party.inc": {
       "count": 2,
       "reason": "Replacing goto foundInParty2 with break + j == NUM_PARTY check adds +8 B (5,275 insns shift)."
     },

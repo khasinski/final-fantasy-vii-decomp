@@ -4,7 +4,7 @@
 
 ## How a script launches a game
 
-Start at [`OpcodeFuncMgame`](../../src/common/field/field_opcodes.c). This eleven-byte instruction
+Start at [`OpcodeFuncMgame`](../../src/common/field/field_transitions_audio.inc). This eleven-byte instruction
 encodes the return map, X and Y coordinates, walkmesh triangle, facing direction and minigame ID.
 Those coordinates describe where the party will appear **after** the minigame. The handler sets
 `EVTCMD_LOAD_MINIGAME` and yields.

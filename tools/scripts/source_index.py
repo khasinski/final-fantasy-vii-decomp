@@ -103,11 +103,11 @@ def prototypes(text):
         yield match[1], code.count("\n", 0, match.start(1)) + 1, " ".join(match[0].split())
 
 
-def included_prototypes(path, names, headers, includes):
+def included_prototypes(path, names, headers, includes, parents=()):
     """Follow direct and indirect includes once, even when headers include each other."""
     found = defaultdict(list)
     seen = {path}
-    pending = list(includes.get(path, ()))
+    pending = [*includes.get(path, ()), *parents]
     while pending:
         child = pending.pop()
         if child in seen:
@@ -213,6 +213,12 @@ def catalogue():
                 continue
             profiles[current][version].add(module)
             pending.extend(children(current, demo))
+    # Function fragments see declarations from the enclosing compilation unit.
+    parents = defaultdict(set)
+    for parent, children_used in includes.items():
+        for child in children_used:
+            if child.suffix == ".inc" and functions.get(child):
+                parents[child].add(parent)
     files = {}
     for path in sorted(paths):
         files[str(path)] = {
@@ -220,7 +226,7 @@ def catalogue():
             "includes": [str(child) for child in sorted(includes[path])],
         }
         if functions.get(path):
-            found = included_prototypes(path, functions[path], headers, includes)
+            found = included_prototypes(path, functions[path], headers, includes, parents[path])
             if found:
                 files[str(path)]["prototypes"] = found
     names = {row[0] for row in rows}

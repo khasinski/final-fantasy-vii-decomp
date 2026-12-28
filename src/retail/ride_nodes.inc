@@ -44,9 +44,8 @@ void RideNodeInit(RideNode* node, s16 index) {
 }
 
 // The callers pass 0, 0 and 1 for the unused parameters.
-RideNode* RideNodeAlloc(
-    s16 modelId, s32 unused1, s32 unused2, s32 unused3, RideNode* parent, s32 x, s32 y, s32 z, s16 rotX, s16 rotY,
-    s16 rotZ) {
+RideNode* RideNodeAlloc(s16 modelId, s32 unused1, s32 unused2, s32 unused3, RideNode* parent, s32 x, s32 y, s32 z,
+                        s16 rotX, s16 rotY, s16 rotZ) {
     SVECTOR rot;
     RideNode* node;
     s16 index;

@@ -29,13 +29,13 @@ through the 256 entries of `g_FieldOpcodes`. An eligible entity can execute up t
 per pass. Returning one yields the rest of that turn. Whether the interpreter retries the same opcode
 depends on what the handler did to the program counter.
 
-Two handlers in [field_opcodes.c](../../src/common/field/field_opcodes.c) illustrate the difference.
+Two handlers illustrate the difference.
 
-- **WAIT.** `OpcodeFuncWait` reads a little-endian count from the two bytes after the opcode.
+- **WAIT.** [`OpcodeFuncWait`](../../src/common/field/field_opcodes.c) reads a little-endian count from the two bytes after the opcode.
   A nonzero wait leaves the program counter in place while the counter runs down. At one, it clears
   the counter, advances three bytes and lets the script continue. A zero wait advances immediately
   but still yields the turn.
-- **ASK.** `OpcodeFuncAsk` reads the selected line from a script variable and calls
+- **ASK.** [`OpcodeFuncAsk`](../../src/common/field/field_windows.inc) reads the selected line from a script variable and calls
   [`DialogUpdateAsk`](../../src/common/field/field_dialog.c). It writes the selection back on every
   pass. While the question is open, it locks movement and yields. On completion it restores the prior
   lock and advances seven bytes. A script that disabled player control before the question can keep

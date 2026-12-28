@@ -11,8 +11,8 @@ static void DrawMateriaSlots(s32 x, s32 y, u8* slots, Materia* materia) {
     for (i = 0; i < NUM_MATERIA_ROW; i++) {
         if (slots[i] != SLOT_NONE) {
             if (materia[i].materiaId != MATERIA_NONE) {
-                SysMenuDrawTexturedRect(x + i * 16, y, 128, 32, 16, 16,
-                                        SysMenuGetMateriaColor(materia[i].materiaId), 1);
+                SysMenuDrawTexturedRect(x + i * 16, y, 128, 32, 16, 16, SysMenuGetMateriaColor(materia[i].materiaId),
+                                        1);
             }
             if (slots[i] >= SLOT_GROWTH) {
                 SysMenuDrawTexturedRect(x + i * 16, y, 128, 48, 16, 16, 1, 0);

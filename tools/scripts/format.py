@@ -80,13 +80,20 @@ def ignored_patterns():
     return [line for line in lines if line and not line.startswith("#")]
 
 
+def function_fragment(path):
+    """Include C function bodies, leaving assembler and data-only .inc files alone."""
+    return path.suffix == ".inc" and bool(re.search(
+        r"^[A-Za-z_]\w*[\w *]*\s+\w+\([^;{}]*\)\s*\{", path.read_text(), re.M))
+
+
 def sources(names):
     if not names:
         command = ["git", "ls-files", "src", "include"]
         names = subprocess.run(command, capture_output=True, text=True, check=True, cwd=ROOT).stdout.split("\n")
-    paths = [Path(os.path.abspath(ROOT / name)) for name in names if name.endswith((".c", ".h"))]
+    paths = (Path(os.path.abspath(ROOT / name)) for name in names)
     patterns = ignored_patterns()
-    return [path for path in paths if not any(path.relative_to(ROOT).match(pattern) for pattern in patterns)]
+    return [path for path in paths if (path.suffix in (".c", ".h") or function_fragment(path))
+            and not any(path.relative_to(ROOT).match(pattern) for pattern in patterns)]
 
 
 def main():

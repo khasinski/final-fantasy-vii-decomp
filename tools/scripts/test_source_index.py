@@ -27,7 +27,12 @@ class SourceIndex(unittest.TestCase):
         self.assertNotIn("include/SAMPLER/battle/battle_private.h", battle["includes"])
         shared = files["src/common/battle/battle_anim_read.c"]
         self.assertEqual(set(shared["builds"]), {"SAMPLER", "PREVIEWS", *BOOT})
-        self.assertIn("src/common/battle/battle_turn.c", self.data["references"]["ACTION_EFFECT_POWER_FROM_AP"])
+        effects = "src/common/battle/battle_action_effects.inc"
+        self.assertIn(effects, self.data["references"]["ACTION_EFFECT_POWER_FROM_AP"])
+        self.assertEqual(files[effects]["builds"], battle["builds"])
+        self.assertIn("BattleApplyActionEffect", files[effects]["prototypes"])
+        windows = files["src/common/field/field_windows.inc"]
+        self.assertIn("OpcodeFuncAsk", windows["prototypes"])
 
     def test_prototypes(self):
         text = """// void Comment(void);

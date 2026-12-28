@@ -11,6 +11,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from format import function_fragment
+
 ROOT = Path(__file__).resolve().parents[2]
 NOT_CODE = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|//[^\n]*|/\*.*?\*/', re.S)
 INC_RE = re.compile(r'^\s*#\s*include\s+[<"]([^>"]+)[>"]', re.M)
@@ -128,7 +130,11 @@ def run_checks(print_stats=False):
         return seen
 
     errors = []
-    for p in sorted((ROOT / "src").rglob("*.c")):
+    sources = sorted((ROOT / "src").rglob("*.c"))
+    fragments = {p for p in (ROOT / "src").rglob("*.inc") if function_fragment(p)}
+    enclosing_headers = defaultdict(set)
+    enclosing_macros = defaultdict(set)
+    for p in [*sources, *sorted(fragments)]:
         rel = p.relative_to(ROOT).as_posix()
         if "/psxsdk/" in rel or rel.endswith("_assets.c"):
             continue
@@ -138,6 +144,20 @@ def run_checks(print_stats=False):
         lines = code.splitlines()
         grp = scope_group(rel)
         trans_hdrs = collect_transitive_headers(rel, raw)
+        if p in fragments:
+            trans_hdrs.update(enclosing_headers[p])
+        elif ".inc" in raw:
+            visible_macros = extract_macro_text(raw)
+            for name in INC_RE.findall(raw):
+                if not name.endswith(".inc"):
+                    continue
+                child = (p.parent / name).resolve()
+                if child in fragments:
+                    enclosing_headers[child].update(trans_hdrs)
+                    enclosing_macros[child].add(visible_macros)
+                    # A later section can use macros from earlier ones. For
+                    # example, FIELD uses START_ANIM when splitting the party.
+                    visible_macros += "\n" + extract_macro_text(child.read_text())
 
         # 1. static function contradicting a non-static header prototype
         for m in STATIC_FN_RE.finditer(code):
@@ -154,7 +174,7 @@ def run_checks(print_stats=False):
 
         # 2. Dead forward function declarations in .c (only when file does not #include .c/.inc)
         includes_code = any(inc.endswith((".c", ".inc")) for inc in INC_RE.findall(raw))
-        if not includes_code:
+        if not includes_code and p not in fragments:
             for m in PROTO_RE.finditer(code):
                 fn = m.group(1)
                 if fn in ("if", "while", "for", "switch"):
@@ -186,6 +206,8 @@ def run_checks(print_stats=False):
 
         # 5. Unused local variables (macro-aware, #ifdef-safe via top-level `}`)
         macro_blob = extract_macro_text(raw) + "\n" + "\n".join(hdr_macros[h] for h in trans_hdrs)
+        if p in fragments:
+            macro_blob += "\n" + "\n".join(enclosing_macros[p])
         i, n = 0, len(lines)
         while i < n:
             if (

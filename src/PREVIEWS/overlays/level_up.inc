@@ -36,7 +36,8 @@ static void StoreLevelUpRow(LevelUpRow* p, SavePartyMember* c) {
     c->exp_to_next_level = p->nextLevelThreshold - p->exp;
     c->level_progress_bar = 0;
     if (p->nextLevelThreshold != p->currentLevelThreshold) {
-        c->level_progress_bar = (p->exp - p->currentLevelThreshold) * LEVEL_BAR_WIDTH / (p->nextLevelThreshold - p->currentLevelThreshold);
+        c->level_progress_bar =
+            (p->exp - p->currentLevelThreshold) * LEVEL_BAR_WIDTH / (p->nextLevelThreshold - p->currentLevelThreshold);
     }
     if (p->level >= MAX_LEVEL) {
         c->exp_to_next_level = 0;
