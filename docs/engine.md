@@ -14,6 +14,7 @@ The [retail entry file](../src/retail/main/main.c) sets version flags and includ
 | What makes a map interactive? | [Field scripts, dialogue and movement](engine/field.md) |
 | How can a large landscape fit in memory? | [World map, terrain and encounters](engine/world.md) |
 | How does a command become damage and an animation? | [Battle, AI and effects](engine/battle.md) |
+| How does a summon coordinate thirteen attacks? | [MAGIC and Knights of the Round](engine/magic.md) |
 | How do I decode a script by hand? | [Dialogue and enemy AI, byte by byte](engine/scripts.md) |
 | Where do stats, money and progress live? | [Party, menus and memory cards](engine/menus.md) |
 | How do frames, movies and music reach the player? | [Rendering, movies and audio](engine/presentation.md) |

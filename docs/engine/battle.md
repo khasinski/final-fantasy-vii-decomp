@@ -67,7 +67,7 @@ For a late damage number, compare the combatant's current HP, the queued impact 
 before changing a damage formula.
 
 For a summon, start at `BattleDispatchModelRunMagic` and `BattleLoadActionEffect`. Follow the
-[effect map](../../configs/retail/effects.txt) to the shared MAGIC sources, such as the [Knights camera](../../src/retail/magic/camera_knights.c).
+[effect map](../../configs/retail/effects.txt) to the shared MAGIC sources, then follow [Knights of the Round from disc to impact](magic.md).
 Several overlays reuse the same code at different addresses. Their
 [camera scripts](../matching.md#shared-battle-effects) can assign different meanings to a command number.
 
