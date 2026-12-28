@@ -655,7 +655,7 @@ s32 OpcodeFuncIf2(void) {
     return 0;
 }
 
-// 0x30/0x31/0x32  KEY!, KEYON and KEYOF test held, newly pressed and newly released buttons on controller 1.
+// 0x30/0x31/0x32  KEY!, KEY+ and KEY- test held, newly pressed and newly released buttons on controller 1.
 s32 OpcodeFuncKey(void) {
     u16 keys;
     u16 param;
@@ -1584,8 +1584,8 @@ s32 OpcodeFuncAxyzi(void) {
     return 0;
 }
 
-// 0xA4  VISI shows the model only for a value of 1.
-s32 OpcodeFuncVisi(void) {
+// 0xA4  SHOW (VISI in PREVIEWS and retail) displays the model only for a value of 1.
+s32 OpcodeFuncShow(void) {
     if (g_EntityToModel[g_CurrentEntity] != NO_MODEL) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("show", 1);

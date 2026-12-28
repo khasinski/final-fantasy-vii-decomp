@@ -24,6 +24,18 @@ A script entity has a program counter in `g_FieldScriptPC`. A visible model has 
 and animation data in `g_FieldEntity`. The entity and model indices can differ. Look up
 `g_EntityToModel` when an opcode affects the wrong character in a trace.
 
+The [map comparison](../index.html#mapy) reads the original eight-byte author, event and entity
+names. For example, the file stem `MD1_1` identifies event `md1_1e` in SAMPLER and `md1_1`
+in PREVIEWS. Both carry the author tag `kita`. Empty and repeated names occupy real entity slots.
+Opcode 0xA4 prints [show in SAMPLER](../../src/SAMPLER/overlays/field/field_opcodes.c)
+and [visi in PREVIEWS](../../src/common/field/field_actor_commands.inc).
+
+On `NMKIN_4`, PREVIEWS still creates a model for entity 4 (`save`) with CHAR 1, then hides it with
+`A4 00` at event offset 0x3E3. The US release positions it with XYZI and adds entity 5
+(`savel0`). Its first script sets up a line at 0x437. The touch handler in slot 5 starts
+at 0x447 and can display message 26 at 0x460. The [atlas verification](../../tools/scripts/demo_atlas.py)
+finds these scripts by name and follows their entry offsets in both files.
+
 [`FieldEventOpcodeCycle`](../../src/common/field/field_event.c) visits entities and dispatches a byte
 through the 256 entries of `g_FieldOpcodes`. An eligible entity can execute up to eight opcodes
 per pass. Returning one yields the rest of that turn. Whether the interpreter retries the same opcode

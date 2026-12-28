@@ -63,7 +63,7 @@ s32 OpcodeFuncRandm(void);
 s32 OpcodeFuncChar(void);
 s32 OpcodeFuncDfanm(void);
 s32 OpcodeFuncAnime(void);
-s32 OpcodeFuncVisi(void);
+s32 OpcodeFuncShow(void);
 s32 OpcodeFuncXyzi(void);
 s32 OpcodeFuncXyi(void);
 s32 OpcodeFuncXyz(void);

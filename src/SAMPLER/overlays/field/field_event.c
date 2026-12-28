@@ -39,7 +39,7 @@ s32 (*g_FieldOpcodes[256])(void) = {
     OpcodeFuncMul2, OpcodeFuncDiv, OpcodeFuncDiv2, OpcodeFuncRemai, OpcodeFuncRema2, OpcodeFuncAnd, OpcodeFuncAnd2,
     OpcodeFuncOr, OpcodeFuncOr2, OpcodeFuncXor, OpcodeFuncXor2, OpcodeFuncInc, OpcodeFuncInc2, OpcodeFuncDec,
     OpcodeFuncDec2, OpcodeFuncRandm, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad,
-    OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncChar, OpcodeFuncDfanm, OpcodeFuncAnime, OpcodeFuncVisi, OpcodeFuncXyzi,
+    OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncChar, OpcodeFuncDfanm, OpcodeFuncAnime, OpcodeFuncShow, OpcodeFuncXyzi,
     OpcodeFuncXyi, OpcodeFuncXyz, OpcodeFuncMove, OpcodeFuncBad, OpcodeFuncMova, OpcodeFuncBad, OpcodeFuncBad,
     OpcodeFuncFmove, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncMsped, OpcodeFuncDir,
     OpcodeFuncBad, OpcodeFuncBad, OpcodeFuncTura, OpcodeFuncBad, OpcodeFuncGetaxy, OpcodeFuncGetai, OpcodeFuncAnimEx,

@@ -9,6 +9,7 @@ import re
 import struct
 import zlib
 from pathlib import Path
+from typing import NamedTuple
 
 from ff7_lzss import lzs_bytes
 from overlay_io import overlay_sources
@@ -101,7 +102,30 @@ def opcodes(root):
     return ops, sizes
 
 
-def instructions(root, b):
+class ScriptDirectory(NamedTuple):
+    author: str
+    event: str
+    actors: list[tuple[str, tuple[int, ...]]]
+    code_start: int
+
+
+def script_directory(root, b):
+    """Keep the original entity IDs, including empty and repeated eight-byte names."""
+    header, slots = (24, 16) if root == S else (32, 32)
+    names_end = header + 8 * b[2]
+    start = names_end + 4 * u16(b, 6)
+    end = start + 2 * slots * b[2]
+    if end > u16(b, 4) or end > len(b):
+        raise ValueError("script table extends past the code")
+    names = [
+        b[pos:pos + 8].split(b"\0", 1)[0].decode("cp932")
+        for pos in range(header - 16, names_end, 8)
+    ]
+    scripts = list(struct.iter_unpack(f"<{slots}H", b[start:end]))
+    return ScriptDirectory(names[0], names[1], list(zip(names[2:], scripts, strict=True)), end)
+
+
+def instructions(root, b, directory=None):
     # PC_INC covers fixed handlers. Shared helpers, branches and variable-length
     # instructions are decoded separately from field_opcodes.c.
     early = root == S
@@ -130,10 +154,10 @@ def instructions(root, b):
             Tura=4,
             Dira=2,
         )
-    start = (24 if early else 32) + 8 * b[2] + 4 * u16(b, 6)
-    count = b[2] * (16 if early else 32)
-    entries = set(struct.unpack_from(f"<{count}H", b, start))
-    pc = start + count * 2
+    if directory is None:
+        directory = script_directory(root, b)
+    pc = directory.code_start
+    entries = {offset for _, slots in directory.actors for offset in slots}
     end = u16(b, 4)
     while pc < end:
         entries.discard(pc)
@@ -190,7 +214,8 @@ def walkmesh(root, name):
 def analyze_field(root, name):
     parts = field(root, name)
     b = parts[0]
-    code = list(instructions(root, b))
+    directory = script_directory(root, b)
+    code = list(instructions(root, b, directory))
     jumps = check_branches(code)
     messages, battles, exits, movies, parties = [], [], [], [], []
     for pc, op, d in code:
@@ -213,6 +238,9 @@ def analyze_field(root, name):
                     x & 1023 for x in struct.unpack_from("<10H", t, 2) if x >> 10
                 )
     return {
+        "author": directory.author,
+        "event": directory.event,
+        "actors": [[label, slots[0]] for label, slots in directory.actors],
         "entities": b[2],
         "models": b[3],
         "ops": len(code),
@@ -244,7 +272,7 @@ def listing(root):
 def raw_scan(root, files):
     # MODE2 Form 2 movie payload extends beyond the extractor's first 2048 bytes.
     key = {S: "Sampler", P: "Previews", R: "Disc 1"}[root]
-    (image,) = (ROOT / "disc").glob(f"*{key}*/*.bin")
+    (image,) = (ROOT / "disc").glob(f"*USA*{key}*/*.bin")
     gaps, movies = [], {}
     with image.open("rb") as f:
         last = 0
@@ -444,6 +472,26 @@ def verify_sampler(k):
     )
 
 
+def verify_save_point():
+    """Follow named entry points, since the instruction bank also contains unreachable code."""
+    for root in (P, R):
+        data = field(root, "NMKIN_4")[0]
+        directory = script_directory(root, data)
+        code = {pc: (name, raw) for pc, name, raw in instructions(root, data, directory)}
+        (save,) = [slots for name, slots in directory.actors if name == "save"]
+        lines = [slots for name, slots in directory.actors if name == "savel0"]
+        assert code[save[0]] == ("Char", b"\xa1\x01")
+        if root == P:
+            assert code[save[0] + 6] == ("Visi", b"\xa4\x00")
+            assert not lines
+        else:
+            assert code[save[0] + 2][0] == "Xyzi"
+            (line,) = lines
+            assert code[line[0]][0] == "Line"
+            # Slot 5 is SCRIPT_TOUCH_ON. The IF can skip this message.
+            assert code[line[5] + 25] == ("Mes", b"\x40\x00\x1a")
+
+
 def verify_minigames(files):
     source = (ROOT / "src/PREVIEWS/main/main.c").read_text()
     targets = re.findall(r"Yamada yama_mini_(\w+) = {(\d+), (\d+)}", source)
@@ -465,6 +513,9 @@ def audit():
         sorted(p.stem for p in (R / "FIELD").glob("*.DAT") if p.stat().st_size != 2048),
     ]
     maps = [{n: analyze_field(r, n) for n in ns} for r, ns in zip(roots, names)]
+    assert [m["MD1_1"]["event"] for m in maps] == ["md1_1e", "md1_1", "md1_1"]
+    assert all(m["MD1_1"]["author"] == "kita" for m in maps)
+    assert [opcodes(root)[0][0xA4] for root in (S, P)] == ["Show", "Visi"]
     banks = [bank_scan(r, m) for r, m in zip(roots, maps)]
     rows = [sampler_rows(kernel(S / "BATTLE/KERNEL.BIN")), scene_rows(P), scene_rows(R)]
     links = []
@@ -482,13 +533,13 @@ def audit():
     for r, f in zip(roots, files):
         sectors = {v[0]: name for name, v in f.items()}
         if r == S:
-            source = (
-                (ROOT / "src/SAMPLER/main/movie.c")
-                .read_text()
-                .split("g_MovieInfo[6] = {")[1]
-                .split("};")[0]
-            )
-            table = [(int(a), int(b)) for a, b in re.findall(r"{(\d+), (\d+),", source)]
+            # Six MovieInfo records in the Sampler EXE, before the separate MOVIE_ID.BIN format.
+            exe = (S / "FF7/PSX.EXE").read_bytes()
+            symbols = (ROOT / "configs/SAMPLER/sym.main.txt").read_text()
+            address = int(re.search(r"^g_MovieInfo = (0x[0-9A-Fa-f]+);", symbols, re.M)[1], 16)
+            start = 0x800 + address - struct.unpack_from("<I", exe, 0x18)[0]
+            table = [struct.unpack_from("<II", exe, start + i * 20) for i in range(6)]
+            assert all(sector in sectors for sector, _ in table)
         else:
             table = [
                 (x[0], x[-2])
@@ -503,6 +554,7 @@ def audit():
         kernel(R / "INIT/KERNEL.BIN"),
     ]
     verify_sampler(ks[0])
+    verify_save_point()
     verify_minigames(files[1])
     assert all(walkmesh(P, n) == walkmesh(R, n) for n in FIELDS[3:])
     assert [n for n in FIELDS[3:] if walkmesh(S, n) != walkmesh(R, n)] == [
