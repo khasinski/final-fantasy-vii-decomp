@@ -6,7 +6,7 @@ without replacing game routines. A forced boundary case proves what the routine 
 It does not establish that an unmodified save or an ordinary encounter can produce the state.
 
 Run from the root after `make verify-all` and the retail links described in the
-[build instructions](../README.md#disc-1-of-the-releases).
+[build instructions](build.md#gameplay-tests).
 
 ```sh
 make check-layouts
@@ -17,7 +17,7 @@ make check-layouts
 
 Check for skipped profiles if a build is missing. The common tests cover PREVIEWS, JP, USA, JP_INT, PAL,
 PAL_DE, PAL_FR, PAL_ES and PAL_ES_REV1. WORLD and BATINI inventory validation use the eight retail builds.
-SAMPLER has a separate battle engine. Its results routines are tested in [test_mechanics.py](../tools/scripts/test_mechanics.py).
+SAMPLER has a separate battle engine. Its [damage tests](../tools/scripts/test_sampler_damage.py) and [results tests](../tools/scripts/test_mechanics.py) run separately.
 
 ## From the save record to the party
 
