@@ -1,4 +1,4 @@
-# ff7-demos-decomp - matching decompilation of the Final Fantasy VII (USA)
+# final-fantasy-vii-decomp - matching decompilation of the Final Fantasy VII (USA)
 # PlayStation demo discs.
 #
 #   VERSION=SAMPLER   Interactive Sampler CD             FF7/PSX.EXE

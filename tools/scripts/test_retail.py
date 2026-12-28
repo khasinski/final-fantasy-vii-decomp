@@ -29,7 +29,6 @@ from extract_assets import (
     write_assets,
 )
 from magic_assets import ASSET_LIST, Asset, Overlay, check, describe, find_assets, stale_rows
-from merge_retail_maps import drop_missing
 from retail_data import (
     Ranges,
     agrees,
@@ -1627,53 +1626,6 @@ class DeclarationsTest(unittest.TestCase):
             extern s32 g_Test[2] __attribute__((aligned(8)));
             """
         self.assertEqual(self.compare(source, "s32 g_Test[] = {1, 2};"), [])
-
-
-class MergeMapsTest(unittest.TestCase):
-    def test_files_that_are_gone(self):
-        gone = "src/retail/test/gone.c"
-        effects = {"magic_x": {"gone_unit": {}}}
-        plan = {"units": {gone: {}, "other": {}}, "data": {gone: []}, "effects": effects}
-        with patch("builtins.print"):
-            drop_missing(plan, "USA")
-        self.assertEqual(plan, {"units": {"other": {}}, "data": {}, "effects": {"magic_x": {}}})
-
-    def test_conflicting_map_is_not_staged(self):
-        """A map with a contradiction stays unmerged in git, so that nobody commits one side of it."""
-        script = Path(__file__).resolve().with_name("merge_retail_maps.py")
-        with TemporaryDirectory() as folder:
-            maps = Path(folder) / "configs/retail"
-            maps.mkdir(parents=True)
-
-            def git(*args, check=True):
-                command = ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args]
-                return subprocess.run(
-                    command, cwd=folder, check=check, capture_output=True, text=True
-                ).stdout
-
-            def commit(usa, jp):
-                for name, units in (("USA", usa), ("JP", jp)):
-                    text = json.dumps({"exe": "x", "units": units}, indent=2)
-                    (maps / f"{name}.json").write_text(text + "\n")
-                git("add", ".")
-                git("commit", "-qm", "maps")
-
-            git("init", "-qb", "ours")
-            commit({"a": 1}, {"a": 1})
-            git("checkout", "-qb", "theirs")
-            commit({"a": 1, "b": 2}, {"a": 2})
-            git("checkout", "-q", "ours")
-            commit({"a": 1, "c": 3}, {"a": 3})
-            git("merge", "theirs", check=False)
-            merged = subprocess.run(
-                [sys.executable, script], cwd=folder, capture_output=True, text=True
-            )
-            self.assertNotEqual(merged.returncode, 0)
-            self.assertIn("JP/units/a", merged.stderr)
-            usa = json.loads((maps / "USA.json").read_text())
-            self.assertEqual(usa["units"], {"a": 1, "b": 2, "c": 3})
-            unmerged = git("diff", "--name-only", "--diff-filter=U").split()
-            self.assertEqual(unmerged, ["configs/retail/JP.json"])
 
 
 class ReleaseTest(unittest.TestCase):

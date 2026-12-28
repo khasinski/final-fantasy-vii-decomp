@@ -51,7 +51,7 @@ in each of the others. `verify` compiles every source file and compares it at it
 together and compares their SHA-1, [see below](matching.md#whole-modules). The only code that the build takes from the disc is
 Sony's assembly in the PsyQ library; [sdk-sources.md](sdk-sources.md) says where its C is from. The Spanish
 releases have the same code and differ in `INIT/KERNEL.BIN`. The [disc checklist](disc-wishlist.md) lists all
-known discs, and the [regional report](regions.html#kod) (in Polish) shows the differences between the releases.
+known discs, and the [regional report](regions.html#code) shows the differences between the releases.
 
 Some functions of the submarine game match only with inline assembly or fixed registers: `SubDrawColumns` and
 `SubDrawSeaFloor` load some values through the macros of `loads.h`, `SubDrawMines` keeps a register free in
@@ -88,7 +88,7 @@ writes local PNGs under `docs/local/`. The USA tunnel preview uses zeroes for mi
 texture bytes in the decoded stream.
 
 With all eight verified profiles, the report also checks the [snowboard pose
-comparison](regions.html#pozy). `tools/scripts/snow_poses.py` checks the
+comparison](regions.html#poses-comparison). `tools/scripts/snow_poses.py` checks the
 dispatch tables and direct calls against the linked symbols, counts every static
 SetPose operand and compares the 116-byte records. The counts do not establish
 runtime reachability. Later SNOBO2 modules use a separate script layout.

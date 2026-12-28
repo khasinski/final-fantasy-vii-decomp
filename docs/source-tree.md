@@ -31,6 +31,18 @@ if the same spelling names a different object in another overlay. The index read
 does not expand macros, resolve indirect calls or enumerate anonymous enums. Use the linker map to check which
 definition was built.
 
+## Assembly and include files
+
+In the demo YAML, `hasm` tells splat to assemble a handwritten [source file](../src/PREVIEWS/main/memcopy.s)
+from `src/`. Retail maps list these files under `assembly`. Both build paths count the resulting instructions
+as assembly, including the projection routines that HIGHWAY and JET store in a data section.
+
+An `.inc` file takes its meaning from the source that includes it. The [Chocobo table](../src/retail/chocobo/acos.inc)
+provides numeric initializers. The [ending script](../src/PREVIEWS/overlays/ending/script_intro.inc) supplies
+commands for an interpreter. The [Kawai include](../src/retail/kawai.inc) binds two symbols and includes the
+shared MIPS renderer. Only the last of these contributes assembly instructions. Generated asset includes under
+`assets/` stay local and count separately from reconstructed game data.
+
 ## Layout
 
 - `src/<VERSION>/main/`: the executable. `globals.c` holds the variables that several files share.

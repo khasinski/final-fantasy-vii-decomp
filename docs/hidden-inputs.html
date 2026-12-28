@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ukryte sterowanie · Final Fantasy VII na PlayStation</title>
+<title>Hidden controls · Final Fantasy VII on PlayStation</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#162333;--navy:#101c30;--muted:#506072;--line:#c8ced3;--blue:#1748b9;--teal:#80e6cc;--mono:ui-monospace,Menlo,monospace}
@@ -100,168 +100,168 @@ td,th{padding:10px 4px;font-size:.85rem}
 <header>
 <div class="wrap">
 <nav><b>FINAL FANTASY VII　/　PS1</b>
-<div class="row"><a href="#skroty">Kombinacje</a><a href="#ram">Adresy RAM</a><a href="#testy">Weryfikacja</a><a href="index.html">Archiwum ↗</a></div>
+<div class="row"><a href="#shortcuts">Shortcuts</a><a href="#ram">RAM addresses</a><a href="#verification">Verification</a><a href="index.html">Archive ↗</a></div>
 </nav>
 <div class="hero">
 <div>
-<div class="eyebrow">Sterowanie · Wydania sklepowe i dema</div>
-<h1>Ukryte kombinacje przycisków</h1>
-<p>Drugi pad potrafi zmienić jeźdźca, a silnik walki sam podpowiada skrót po błędzie. Sprawdź, co działa podczas zwykłej gry, kiedy potrzebny jest konkretny stan silnika i które opcje odblokowaliśmy w pamięci.</p>
-<a class="jump" href="#skroty">Znajdź kombinację ↓</a>
+<div class="eyebrow">Controls · Retail releases and demos</div>
+<h1>Hidden button combinations</h1>
+<p>The second controller can change riders. The battle engine even displays its own shortcut after an error. See which controls work in normal play, which require a particular engine state and which we enabled in memory.</p>
+<a class="jump" href="#shortcuts">Find a shortcut ↓</a>
 </div>
-<figure><button class="shot" type="button"><img src="local/hidden-inputs/chord.png" alt="Gra wyświetla instrukcję L1 + R1 + Select podczas walki"></button>
-<figcaption>USA · Scena 1 po wymuszeniu błędu 40. <a href="#walka">Co robi „Reset”? ↘</a></figcaption></figure>
+<figure><button class="shot" type="button"><img src="local/hidden-inputs/chord.png" alt="The battle screen displays L1 + R1 + Select"></button>
+<figcaption>USA · Scene 1 after injecting error 40. <a href="#battle">What does “Reset” do? ↘</a></figcaption></figure>
 </div>
 </div>
 </header>
 <main class="wrap">
-<section id="skroty">
-<h2><span>00 / Indeks</span>Ściąga z kombinacjami</h2>
-<p>P1 i P2 oznaczają pierwszy i drugi port konsoli. Znak + oznacza jednoczesne przytrzymanie przycisków. Kliknij nazwę modułu, aby zobaczyć przebieg próby.</p>
+<section id="shortcuts">
+<h2><span>00 / Index</span>Controller reference</h2>
+<p>P1 and P2 refer to the first and second controller ports. Hold buttons joined by + together. Select a module to see the test.</p>
 <div class="tools">
-<div class="filters" role="group" aria-label="Warunek działania"></div>
-<input type="search" id="search" aria-label="Szukaj kombinacji" placeholder="Szukaj np. R2, Tifa, BROM">
+<div class="filters" role="group" aria-label="Activation condition"></div>
+<input type="search" id="search" aria-label="Search shortcuts" placeholder="Search for R2, Tifa, BROM">
 </div>
-<table id="list"><thead><tr><th>Moduł</th><th>Sterowanie</th><th>Warunek</th><th>Efekt</th></tr></thead><tbody></tbody></table>
+<table id="list"><thead><tr><th>Module</th><th>Input</th><th>Condition</th><th>Effect</th></tr></thead><tbody></tbody></table>
 <p class="sub" id="count" role="status"></p>
-<noscript>Włącz JavaScript, aby przeszukiwać skróty i oglądać galerię. Szczegóły są w rozdziałach poniżej.</noscript>
-<p id="offline" class="sub" hidden>Zrzuty z emulatora są dostępne wyłącznie w lokalnym archiwum. Opisy i adresy działają także bez plików PNG.</p>
+<noscript>Enable JavaScript for search and the gallery. The sections below contain the details.</noscript>
+<p id="offline" class="sub" hidden>Emulator captures are available only in the local archive. The descriptions and addresses work without PNG files.</p>
 </section>
 <section id="chocobo">
-<h2><span>01 / Gold Saucer</span>Chocobo i drugi kontroler</h2>
-<p>Przystąp do wyścigu jako gracz. Jeszcze przed wczytaniem modeli przytrzymaj na <b>drugim padzie</b> wszystkie cztery symbole i dodaj <kbd>R1</kbd> dla Cida albo <kbd>R2</kbd> dla Tify. Trzymaj je przez ładowanie. Jeśli wciśniesz oba, wygra Tifa.</p>
+<h2><span>01 / Gold Saucer</span>Chocobo and controller 2</h2>
+<p>Enter a race as a rider. Before the models load, use <b>controller 2</b> to hold all four face buttons and press <kbd>R1</kbd> for Cid or <kbd>R2</kbd> for Tifa. Hold through loading. If you hold both, Tifa wins.</p>
 <div class="photos" data-group="riders"></div>
-<p>Gra zapisuje wybór w bajcie 6 trzeciego banku FIELD. Do numeru 6 dodaje wartość 0, 1 lub 2. Drugi odczyt przed startem może zmienić ten bajt już po wyborze modelu. Jeśli tylko obstawiasz zakład, gra pokazuje dżokeja.</p>
-<aside><b>Warunki porównania.</b> Do zdjęć wybrałem w RAM moduł 7, udział gracza i parametry ptaka. Numer jeźdźca ustaliła gra na podstawie przycisków. Sama kombinacja działa w odpowiednim wyścigu bez zmiany flagi diagnostycznej.</aside>
-<h3>Podgląd zakładów</h3>
-<p>Trzymaj <kbd>R2</kbd> na P1. Model przestaje obracać się automatycznie. Teraz użyj drugiego pada. Jeśli zakłady są wyłączone, gra pomija ten ekran.</p>
-<table><thead><tr><th>P2</th><th>Zmiana na aktualizację</th></tr></thead><tbody>
-<tr><td>← / → oraz ↑ / ↓</td><td>Obrót w poziomie i pionie o +1 lub −1.</td></tr>
-<tr><td>L1 / L2</td><td>Przechył o +1 lub −1.</td></tr>
-<tr><td>R1 / R2</td><td>Głębokość Z o −20 lub +20 w zakresie 150–2048.</td></tr>
-<tr><td>□ / ○ oraz △ / ×</td><td>Pozycja X i Y o −20 lub +20 w zakresie od −1024 do 1024.</td></tr>
-<tr><td>Select</td><td>Powrót do X = 320, Y = 240, Z = 900 z zachowaniem kątów obrotu.</td></tr>
+<p>The game stores the choice in byte 6 of FIELD bank 3 and adds 0, 1 or 2 to model index 6. A second read before the race can change the byte after model selection. Spectators see a jockey.</p>
+<aside><b>Test conditions.</b> For the captures I selected module 7, player participation and bird stats in RAM. The game chose the rider from controller input. The shortcut works in a player race without a debug flag.</aside>
+<h3>Betting preview</h3>
+<p>Hold <kbd>R2</kbd> on P1. Automatic rotation stops. Use P2 to control the model. The game skips this screen when betting is disabled.</p>
+<table><thead><tr><th>P2</th><th>Change per update</th></tr></thead><tbody>
+<tr><td>← / → and ↑ / ↓</td><td>Yaw and pitch by +1 or −1.</td></tr>
+<tr><td>L1 / L2</td><td>Roll by +1 or −1.</td></tr>
+<tr><td>R1 / R2</td><td>Z depth by −20 or +20, limited to 150–2048.</td></tr>
+<tr><td>□ / ○ and △ / ×</td><td>X and Y position by −20 or +20, limited to −1024 through 1024.</td></tr>
+<tr><td>Select</td><td>Reset to X = 320, Y = 240, Z = 900. Keep all rotation angles.</td></tr>
 </tbody></table>
 <div class="photos" data-group="preview"></div>
-<h3>Odzyskiwanie wytrzymałości</h3>
-<p>Podczas wyścigu trzymaj <kbd>R1</kbd> + <kbd>R2</kbd> na P1. Kod sprawdza te przyciski na przemian. Po jedenastu zaliczonych odczytach gracz odzyskuje zaokrągloną w dół 1/150 maksymalnej wytrzymałości. Działa również przy automatycznym sterowaniu. Ten mechanizm sprawdziłem w kodzie.</p>
-<p class="ref"><a href="../src/retail/chocobo/init.c">Wybór jeźdźca</a><a href="../src/retail/chocobo/models.c">Modele</a><a href="../src/retail/chocobo/bet.c">Podgląd</a></p>
+<h3>Stamina recovery</h3>
+<p>During the race hold <kbd>R1</kbd> + <kbd>R2</kbd> on P1. The code checks the buttons alternately. After eleven accepted samples, you recover 1/150 of maximum stamina, rounded down. This also applies to automatic steering. Verified in code.</p>
+<p class="ref"><a href="../src/retail/chocobo/init.c">Rider selection</a><a href="../src/retail/chocobo/models.c">Models</a><a href="../src/retail/chocobo/bet.c">Preview</a></p>
 </section>
-<section id="walka">
-<h2><span>02 / Battle</span>Co naprawdę robi „Reset”?</h2>
-<p>Przy aktywnym błędzie walki naciśnij na P1 dokładnie <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd>. Gra ustawia bit ucieczki i kończy starcie. Konsola pracuje dalej.</p>
+<section id="battle">
+<h2><span>02 / Battle</span>What does “Reset” actually do?</h2>
+<p>With a pending battle error, press exactly these buttons on P1 <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd>. The game sets the escape bit and ends the battle. The console keeps running.</p>
 <div class="photos" data-group="error"></div>
 <div class="photos pair" data-group="confirm"></div>
-<p>Podczas testu w scenie 1 ustawiłem kod błędu na <code>0x28</code> (40). To kod pełnej kolejki akcji. Sama kolejka miała wolne miejsca. Przy dodatkowym <kbd>□</kbd> maska wynosiła <code>0x018C</code> i komunikat pozostał. Po zwolnieniu kwadratu gra odczytała <code>0x010C</code> i ustawiła bit <code>0x0008</code>.</p>
-<p class="ref"><a href="../src/PREVIEWS/main/kernel.c">Obsługa błędu</a><a href="../src/common/battle/battle_queue.c">Kolejka akcji</a><a href="../src/common/battle/battle_turn.c">Komunikaty</a></p>
+<p>During the scene 1 test I set the error code to <code>0x28</code> (40). This is the queue-full code. The queue still had room. While I also held <kbd>□</kbd> the mask was <code>0x018C</code> and the message remained. After I released Square the game read <code>0x010C</code> and set bit <code>0x0008</code>.</p>
+<p class="ref"><a href="../src/PREVIEWS/main/kernel.c">Error handler</a><a href="../src/common/battle/battle_queue.c">Action queue</a><a href="../src/common/battle/battle_turn.c">Messages</a></p>
 </section>
 <section id="brom">
-<h2><span>03 / BROM</span>Selektor walk i menu testowe</h2>
-<p>Stan gry 4 ładuje BROM. W amerykańskim wydaniu podmieniłem w RAM stałą modułu nowej gry z 1 na 4 pod adresem <code>0x80011BC4</code>. Nie znalazłem skrótu uruchamiającego ten moduł w zwykłej rozgrywce.</p>
-<aside class="warn"><b>Użyj osobnej sesji.</b> Po powrocie z ekranu tytułowego ścieżka △ + R1 nadpisuje ostatnie 30 miejsc ekwipunku pięcioma zestawami sześciu przedmiotów podnoszących statystyki. Każdy stos ma 99 sztuk. Następnie otwiera okno zapisu. Sam trójkąt też zmienia dane bieżącej gry.</aside>
-<p>Na ekranie z japońskim logo użyj P1. Strzałki ↑ i ↓ zmieniają scenę o +1 i −1, a ← i → o +10 i −10. <kbd>Start</kbd> lub <kbd>○</kbd> rozpoczyna walkę. <kbd>Select</kbd> wychodzi. W USA numeru sceny nie widać. Jedno ↑ i ○ uruchomiły scenę 1.</p>
-<p>Trójkąt przekazuje sterowanie do osobnej funkcji, która ponownie czyta pad. Przytrzymaj przycisk naramienny do drugiego odczytu. Gra sprawdza kolejno L1, R1, L2 i R2.</p>
+<h2><span>03 / BROM</span>Scene picker and test menus</h2>
+<p>Game state 4 loads BROM. In the US build I changed the new-game module constant from 1 to 4 in RAM at <code>0x80011BC4</code>. I found no shortcut to this module during normal play.</p>
+<aside class="warn"><b>Use a disposable session.</b> After the title screen, △ + R1 overwrites the last 30 inventory slots with five sets of six stat sources, 99 of each. It then opens the save menu. Triangle alone also changes live game data.</aside>
+<p>Use P1 at the Japanese logo. ↑ and ↓ change the scene by +1 and −1, ← and → by +10 and −10. <kbd>Start</kbd> or <kbd>○</kbd> starts a fight. <kbd>Select</kbd> exits. The US build shows no scene number. One tap of ↑ followed by ○ started scene 1.</p>
+<p>Triangle calls a separate function that reads the controller again. Hold the shoulder button through this second read. The game checks L1, R1, L2 and R2 in that order.</p>
 <div class="photos" data-group="brom"></div>
-<p class="sub">W demie SAMPLER trójkąt i kółko mają puste gałęzie. Walkę uruchamia Start.</p>
-<p class="ref"><a href="../src/PREVIEWS/overlays/brom/brom.c">Selektor</a><a href="../src/PREVIEWS/main/menu.c">Obsługa menu</a><a href="../src/SAMPLER/overlays/brom/brom.c">Wariant demo</a></p>
+<p class="sub">In SAMPLER the Triangle and Circle branches are empty. Start launches a battle.</p>
+<p class="ref"><a href="../src/PREVIEWS/overlays/brom/brom.c">Picker</a><a href="../src/PREVIEWS/main/menu.c">Menu dispatch</a><a href="../src/SAMPLER/overlays/brom/brom.c">Demo variant</a></p>
 </section>
 <section id="jet">
-<h2><span>04 / Speed Square</span>Ręczna regulacja prędkości</h2>
-<p>Gra ustawia <code>g_JetAimMode</code> na 1. Po zmianie na 0 w RAM i zwolnieniu pauzy <kbd>L1</kbd> dodaje 1024 jednostki prędkości na odczyt. <kbd>L2</kbd> odejmuje 1024, jeśli prędkość na to pozwala. <kbd>Start</kbd> zeruje prędkość i przełącza pauzę.</p>
+<h2><span>04 / Speed Square</span>Manual speed control</h2>
+<p>The game sets <code>g_JetAimMode</code> to 1. After setting it to 0 in RAM and unpausing, <kbd>L1</kbd> adds 1,024 speed units per read. <kbd>L2</kbd> subtracts 1,024 when speed is high enough. <kbd>Start</kbd> stops the car and toggles pause.</p>
 <div class="photos pair" data-group="jet"></div>
-<p>Obie próby zaczęły się z prędkością 16 384. Po 21 aktualizacjach z wciśniętym L1 tryb ręczny osiągnął 37 888. Dalej prędkość zmienia też kod trasy. Strzałki modyfikują zapisane odległości mgły, a pozostałe przyciski przesunięcie w trzech osiach. Nie potwierdziłem wpływu tych ostatnich zmian na obraz.</p>
-<p class="ref"><a href="../src/retail/jet/jet.c">Obsługa pada i flagi trybu</a></p>
+<p>Both runs started at 16,384. After 21 updates holding L1, manual mode reached 37,888. Track logic also affects speed later. The D-pad changes stored fog distances and other buttons change a three-axis offset. I saw no visual effect from those last changes.</p>
+<p class="ref"><a href="../src/retail/jet/jet.c">Controller and mode flag</a></p>
 </section>
 <section id="condor">
-<h2><span>05 / Fort Condor</span>Trójkąty pod mapą</h2>
-<p>Podczas rozstawiania jednostek zmieniłem <code>g_CondorDebugMode</code>. Wartość 2 odsłania samą siatkę nawigacji, a 3 nakłada ją na mapę. Po powrocie do 0 siatka znika. Nie znalazłem przycisku zmieniającego tę flagę.</p>
+<h2><span>05 / Fort Condor</span>Triangles beneath the map</h2>
+<p>During unit placement I changed <code>g_CondorDebugMode</code>. Value 2 shows the navigation mesh alone and 3 overlays it on the map. Value 0 hides it again. I found no button to change the flag.</p>
 <div class="photos" data-group="condor"></div>
-<p class="ref"><a href="../src/retail/condor/screen.c">Wybór widoku</a><a href="../src/retail/condor/frame.c">Wybór trójkąta</a><a href="../src/retail/condor/draw.c">Rysowanie sąsiadów</a></p>
+<p class="ref"><a href="../src/retail/condor/screen.c">View selection</a><a href="../src/retail/condor/frame.c">Triangle selection</a><a href="../src/retail/condor/draw.c">Drawing neighbors</a></p>
 </section>
 <section id="field">
-<h2><span>06 / FIELD i SAMPLER</span>Ślady trybu krokowego</h2>
+<h2><span>06 / FIELD and SAMPLER</span>Traces of single stepping</h2>
 <div class="split">
-<div><h3>FIELD · Select na P2</h3>
-<p>Inicjalizacja sprawdza zapamiętany stan pada. Jeśli widzi Select, zapisuje błąd i STOP (4). W siedmiu wydaniach pierwszy przebieg przywraca GO (3). W JP International usunięto debugger i skrypty wykonują się mimo STOP.</p>
-<p>W siedmiu wydaniach po inicjalizacji można ustawić <code>g_FieldDebugRunMode</code> na STEP (5). Interpreter czeka wtedy, aż <code>g_DebugStepRequest</code> będzie różne od zera. Cykl skryptów kasuje żądanie. Sam Select nie otwiera menu.</p>
-<p class="ref"><a href="../src/common/field/field_event.c">Zdarzenia FIELD</a><a href="../src/common/field/field_debug.c">Inicjalizacja debuggera</a></p></div>
-<div id="sampler"><h3>SAMPLER · ○ na P2</h3>
-<p>W kodzie walki dema kółko na drugim padzie może zwolnić symulację na jedną aktualizację. Jednocześnie muszą być ustawione <code>g_BattlePaused</code> i <code>g_SavemapBusy</code>. Druga flaga pozostaje aktywna.</p>
-<p>Nie ustaliłem, jak doprowadzić do tego stanu podczas zwykłej gry w demo. Wspólny kod walki wydań sklepowych kopiuje stan pauzy i pomija tę obsługę drugiego pada.</p>
-<p class="ref"><a href="../src/SAMPLER/overlays/battle/battle_sys.c">Kod dema</a><a href="../src/common/battle/battle_sys.c">Kod wydania sklepowego</a></p></div>
+<div><h3>FIELD · Select on P2</h3>
+<p>Initialization checks the stored pad state. Select sets an error marker and STOP (4). In seven releases the first update restores GO (3). JP International omits the debugger and runs scripts even in STOP.</p>
+<p>After initialization in seven releases you can set <code>g_FieldDebugRunMode</code> to STEP (5). The interpreter waits until <code>g_DebugStepRequest</code> is nonzero. The script cycle clears the request. Select alone does not open a menu.</p>
+<p class="ref"><a href="../src/common/field/field_event.c">FIELD events</a><a href="../src/common/field/field_debug.c">Debugger setup</a></p></div>
+<div id="sampler"><h3>SAMPLER · ○ on P2</h3>
+<p>In the demo, Circle on P2 can release the battle simulation for one update. This requires both <code>g_BattlePaused</code> and <code>g_SavemapBusy</code>. The second flag stays active.</p>
+<p>I found no normal way to enter this state in the demo. The shared retail battle code copies the pause state and omits the P2 check.</p>
+<p class="ref"><a href="../src/SAMPLER/overlays/battle/battle_sys.c">Demo code</a><a href="../src/common/battle/battle_sys.c">Retail code</a></p></div>
 </div>
 </section>
 <section id="guide">
-<h2><span>07 / JP International · Disc 4</span>Perfect Guide i podgląd pamięci obrazu</h2>
-<p>Przy starcie program podaje zero jako czwarty argument <code>GuideInitRenderer</code>. W próbie z włączoną diagnostyką argument otrzymał wartość 1. <code>0x800195E8</code> to miejsce wywołania funkcji w kodzie. Nie znaleźliśmy kombinacji uruchamiającej diagnostykę podczas zwykłego startu.</p>
+<h2><span>07 / JP International · Disc 4</span>Perfect Guide and the VRAM viewer</h2>
+<p>At startup the program passes zero as the fourth argument of <code>GuideInitRenderer</code>. The diagnostic test used 1. <code>0x800195E8</code> is the call site. We found no button combination to enable diagnostics at normal startup.</p>
 <div class="photos" data-group="guide"></div>
-<h3>Drugi pad po włączeniu diagnostyki</h3>
-<p>Naciśnij sam <kbd>□</kbd>, aby przełączyć liczniki. Trzymaj <kbd>Select</kbd>, aby zatrzymać pętlę odczytu. Każde nowe naciśnięcie <kbd>Start</kbd> przy wciśniętym Select przepuszcza jedną iterację. Zwolnienie Select wznawia pracę.</p>
+<h3>Controller 2 with diagnostics enabled</h3>
+<p>Press only <kbd>□</kbd>to toggle the counters. Hold <kbd>Select</kbd>to stop the polling loop. Each new press of <kbd>Start</kbd> with Select held advances one iteration. Release Select to continue.</p>
 <div class="photos pair" data-group="cursor"></div>
-<p>Puść wszystkie cztery symbole. Strzałki przesuwają okno o cztery piksele na klatkę. Współrzędne zawijają się po 1024 pikselach w poziomie i 512 w pionie. <kbd>R1</kbd> przywraca położenia obu buforów.</p>
+<p>Release all four face buttons. The D-pad moves the display by four pixels per frame. Coordinates wrap at 1,024 pixels horizontally and 512 vertically. <kbd>R1</kbd> restores both buffer positions.</p>
 <div class="photos" data-group="map"></div>
-<p class="ref"><a href="../src/GUIDE/input.c">Odczyt kontrolerów</a><a href="../src/GUIDE/renderer.c">Renderer</a><a href="perfect-guide.md">Dokumentacja płyty</a></p>
+<p class="ref"><a href="../src/GUIDE/input.c">Controller polling</a><a href="../src/GUIDE/renderer.c">Renderer</a><a href="perfect-guide.md">Disc documentation</a></p>
 </section>
 <section id="ram">
-<h2><span>08 / Pamięć PS1</span>Adresy według wydania</h2>
-<p>Wybierz wersję pierwszej płyty gry. Adresy są szesnastkowe. Zmienne minigier mają znaczenie tylko po załadowaniu odpowiedniego modułu. Inny moduł może korzystać z tego samego obszaru pamięci.</p>
-<label><b>Wydanie</b>　<select id="edition" aria-label="Wydanie gry"></select></label>
-<table><thead><tr><th>Pole</th><th>Adres</th><th>Rozmiar i znaczenie</th></tr></thead><tbody id="addresses"></tbody></table>
-<p class="sub">Adres zapisanego modułu wskazuje na pole w danych gry. W próbie USA zmieniałem osobną stałą startową opisaną w <a href="#brom">sekcji BROM</a>. Obie wersje hiszpańskie używają tych samych adresów.</p>
+<h2><span>08 / PS1 memory</span>Addresses by release</h2>
+<p>Select a Disc 1 build. Addresses are hexadecimal. Minigame variables apply only while that module is loaded. Another module can reuse the same memory.</p>
+<label><b>Release</b>　<select id="edition" aria-label="Game release"></select></label>
+<table><thead><tr><th>Field</th><th>Address</th><th>Size and meaning</th></tr></thead><tbody id="addresses"></tbody></table>
+<p class="sub">The saved module address refers to a field in the save data. The US test used the separate startup constant described in the <a href="#brom">BROM section</a>. Both Spanish releases use the same addresses.</p>
 </section>
-<section id="testy">
-<h2><span>09 / Metoda</span>Co zostało potwierdzone?</h2>
-<p><b>48 prób na procesorze R3000 w emulacji.</b> W każdym z ośmiu wydań sprawdziłem sześć przypadków z kontrolowanym wejściem. Obejmowały FIELD, obsługę błędu walki, wybór menu BROM, jeźdźca, podgląd zakładów i prędkość w Speed Square. Funkcje zewnętrzne poza badaną ścieżką zastąpiłem na czas testu.</p>
-<p><b>22 zrzuty z USA, Disc 1.</b> Próby wizualne wykonałem w PCSX-ReARMed. Modyfikowałem stan emulatora w RAM. Obraz płyty i karta pamięci pozostały bez zmian. Pozostałe wydania gry sprawdziłem na poziomie funkcji. Osiem dodatkowych zrzutów pochodzi z osobnej próby Perfect Guide na czwartej płycie JP International.</p>
-<p><b>Granice ustaleń.</b> Nie znalazłem wspólnej kombinacji włączającej wszystkie narzędzia diagnostyczne ani takiego przełącznika na mapie świata. Niektóre skróty zależą od ekranu, inne od błędu, wartości w pamięci albo wersji programu.</p>
-<p class="ref"><a href="engine/hidden-inputs.md">Analiza i adresy źródłowe</a><a href="../tools/scripts/test_hidden_inputs.py">Testy R3000</a><a href="engine.md">Opis silnika</a></p>
+<section id="verification">
+<h2><span>09 / Method</span>What did we verify?</h2>
+<p><b>48 tests on an emulated R3000.</b> Six cases in each of eight retail builds covered FIELD, battle errors, BROM menus, rider selection, betting preview and Speed Square. The tests supplied controlled inputs and intercepted external services.</p>
+<p><b>22 US Disc 1 captures.</b> I ran the visual tests in PCSX-ReARMed and changed emulator RAM. The disc image and memory card stayed intact. Other releases had function-level tests. Eight additional captures come from a separate Perfect Guide run on JP International Disc 4.</p>
+<p><b>Limitations.</b> I found no universal diagnostic shortcut or equivalent world map switch. Some controls depend on the screen, others on an error, a memory value or the program version.</p>
+<p class="ref"><a href="engine/hidden-inputs.md">Analysis and addresses</a><a href="../tools/scripts/test_hidden_inputs.py">R3000 tests</a><a href="engine.md">Engine walkthrough</a></p>
 </section>
 </main>
-<footer class="wrap"><a href="index.html">← Archiwum FFVII</a><a href="#top">Wróć na górę ↑</a></footer>
-<dialog id="zoom" aria-label="Powiększenie zrzutu">
-<div class="row"><b id="photoName"></b><button type="button" id="close">Zamknij ×</button></div>
+<footer class="wrap"><a href="index.html">← FFVII archive</a><a href="#top">Back to top ↑</a></footer>
+<dialog id="zoom" aria-label="Enlarged capture">
+<div class="row"><b id="photoName"></b><button type="button" id="close">Close ×</button></div>
 <img id="large" alt="">
-<div class="row"><button id="back" aria-label="Poprzedni zrzut">←</button><a id="raw" target="_blank" rel="noopener">Oryginalny PNG ↗</a><button id="next" aria-label="Następny zrzut">→</button></div>
+<div class="row"><button id="back" aria-label="Previous capture">←</button><a id="raw" target="_blank" rel="noopener">Original PNG ↗</a><button id="next" aria-label="Next capture">→</button></div>
 </dialog>
 <script>
 const byId = id => document.getElementById(id);
 const modules = {
-  chocobo:"Chocobo", walka:"Walka", brom:"BROM", jet:"Speed Square", condor:"Fort Condor",
+  chocobo:"Chocobo", battle:"Battle", brom:"BROM", jet:"Speed Square", condor:"Fort Condor",
   field:"FIELD", sampler:"SAMPLER", guide:"Perfect Guide"
 };
-const filters = ["Wszystko", "Zwykła gra", "Stan silnika", "Zmiana w RAM", "Demo"];
+const filters = ["All", "Normal play", "Engine state", "RAM edit", "Demo"];
 const entries = [
-  ["chocobo",1,"P2 △ ○ × □ R1","Ładowanie własnego wyścigu","Cid zamiast Clouda"],
-  ["chocobo",1,"P2 △ ○ × □ R2","Ładowanie własnego wyścigu","Tifa zamiast Clouda"],
-  ["chocobo",1,"P1 R2|P2 strzałki","Podgląd zakładów","Obrót modelu"],
-  ["chocobo",1,"P1 R2|P2 L1 / L2","Podgląd zakładów","Przechył modelu"],
-  ["chocobo",1,"P1 R2|P2 R1 / R2","Podgląd zakładów","Przybliżenie lub oddalenie"],
-  ["chocobo",1,"P1 R2|P2 □ / ○ / △ / ×","Podgląd zakładów","Przesunięcie w poziomie lub pionie"],
-  ["chocobo",1,"P1 R2|P2 Select","Podgląd zakładów","Przywrócenie pozycji bez zmiany kątów"],
-  ["chocobo",1,"P1 R1 R2","Własny wyścig","Odzyskiwanie wytrzymałości"],
-  ["walka",2,"P1 L1 R1 Select","Aktywny błąd walki","Koniec walki przez ucieczkę"],
-  ["brom",3,"P1 strzałki","Moduł 4 · selektor walk","Zmiana sceny o 1 lub 10"],
-  ["brom",3,"P1 Start / ○","Moduł 4 · selektor walk","Rozpoczęcie walki"],
-  ["brom",3,"P1 Select","Moduł 4 · selektor walk","Wyjście z selektora"],
-  ["brom",3,"P1 △ L1","Moduł 4 · selektor walk","Sklep nr 0"],
-  ["brom",3,"P1 △ R1","Moduł 4 · selektor walk","Ekran tytułowy, nadpisanie 30 miejsc ekwipunku i menu zapisu"],
-  ["brom",3,"P1 △ L2","Moduł 4 · selektor walk","Wybór składu drużyny"],
-  ["brom",3,"P1 △ R2","Moduł 4 · selektor walk","Nadawanie imion"],
-  ["brom",3,"P1 △","Moduł 4 · selektor walk","Odblokowanie menu drużyny"],
-  ["jet",3,"P1 L1 / L2","Tryb celowania 0, bez pauzy","Zmiana prędkości o ±1024"],
-  ["jet",3,"P1 Start","Tryb celowania 0, bez pauzy","Prędkość 0 i pauza"],
-  ["condor",3,"","Tryb diagnostyczny 2 lub 3","Siatka nawigacji osobno lub na mapie"],
-  ["field",2,"P2 Select","Zapamiętany stan przy inicjalizacji","Chwilowy STOP bez zatrzymania skryptów"],
-  ["field",3,"","STEP = 5 i żądanie kroku","Wznowienie interpretera w 7 wydaniach"],
-  ["sampler",4,"P2 ○","Pauza i aktywna flaga zajętości","Jedna aktualizacja walki"],
-  ["guide",3,"P2 □","CD 4 · diagnostyka włączona","Przełączenie liczników"],
-  ["guide",3,"P2 Select","CD 4 · diagnostyka włączona","Zatrzymanie pętli odczytu"],
-  ["guide",3,"P2 Select Start","CD 4 · nowe naciśnięcie Start przy włączonej diagnostyce","Pojedyncza iteracja"],
-  ["guide",3,"P2 strzałki","CD 4 · diagnostyka, symbole zwolnione","Przesunięcie okna VRAM"],
-  ["guide",3,"P2 R1","CD 4 · diagnostyka włączona","Przywrócenie pozycji buforów"]
+  ["chocobo",1,"P2 △ ○ × □ R1","Loading a player race","Cid replaces Cloud"],
+  ["chocobo",1,"P2 △ ○ × □ R2","Loading a player race","Tifa replaces Cloud"],
+  ["chocobo",1,"P1 R2|P2 D-pad","Betting preview","Rotate model"],
+  ["chocobo",1,"P1 R2|P2 L1 / L2","Betting preview","Tilt model"],
+  ["chocobo",1,"P1 R2|P2 R1 / R2","Betting preview","Zoom in or out"],
+  ["chocobo",1,"P1 R2|P2 □ / ○ / △ / ×","Betting preview","Move horizontally or vertically"],
+  ["chocobo",1,"P1 R2|P2 Select","Betting preview","Reset position and keep angles"],
+  ["chocobo",1,"P1 R1 R2","Player race","Stamina recovery"],
+  ["battle",2,"P1 L1 R1 Select","Pending battle error","End battle through escape"],
+  ["brom",3,"P1 D-pad","Module 4 · scene picker","Change scene by 1 or 10"],
+  ["brom",3,"P1 Start / ○","Module 4 · scene picker","Start battle"],
+  ["brom",3,"P1 Select","Module 4 · scene picker","Leave picker"],
+  ["brom",3,"P1 △ L1","Module 4 · scene picker","Shop 0"],
+  ["brom",3,"P1 △ R1","Module 4 · scene picker","Title screen, overwrite 30 inventory slots and open Save"],
+  ["brom",3,"P1 △ L2","Module 4 · scene picker","Party selection"],
+  ["brom",3,"P1 △ R2","Module 4 · scene picker","Name entry"],
+  ["brom",3,"P1 △","Module 4 · scene picker","Unlock party menu"],
+  ["jet",3,"P1 L1 / L2","Aim mode 0, unpaused","Change speed by ±1024"],
+  ["jet",3,"P1 Start","Aim mode 0, unpaused","Stop and pause"],
+  ["condor",3,"","Debug mode 2 or 3","Navigation mesh alone or on the map"],
+  ["field",2,"P2 Select","Stored pad state at startup","Brief STOP without halting scripts"],
+  ["field",3,"","STEP = 5 and step request","Resume interpreter in 7 builds"],
+  ["sampler",4,"P2 ○","Paused with busy flag set","One battle update"],
+  ["guide",3,"P2 □","Disc 4 · diagnostics enabled","Toggle counters"],
+  ["guide",3,"P2 Select","Disc 4 · diagnostics enabled","Stop polling loop"],
+  ["guide",3,"P2 Select Start","Disc 4 · fresh Start press with diagnostics enabled","Advance one iteration"],
+  ["guide",3,"P2 D-pad","Disc 4 · diagnostics, face buttons released","Shift VRAM window"],
+  ["guide",3,"P2 R1","Disc 4 · diagnostics enabled","Restore buffer positions"]
 ];
 function keys(input) {
-  if (!input) return "Brak znanego skrótu";
+  if (!input) return "No known shortcut";
   return input.split("|").map(part => {
     const [port, ...buttons] = part.split(" ");
     const labels = buttons.map(k => k === "/" ? "/" : "<kbd>" + k + "</kbd>");
@@ -269,7 +269,7 @@ function keys(input) {
   }).join(" +<br>");
 }
 let active = 0;
-const simplify = s => s.toLowerCase().replaceAll("ł","l").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const simplify = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function renderList() {
   const words = simplify(byId("search").value).split(/[+\s]+/);
   const rows = entries.filter(([id, type, pad, state, effect]) => {
@@ -279,7 +279,7 @@ function renderList() {
   document.querySelector("#list tbody").innerHTML = rows.map(([id,,pad,state,effect]) =>
     '<tr><td><a href="#' + id + '">' + modules[id] + ' ↘</a></td><td>' + keys(pad) +
     '</td><td>' + state + '</td><td>' + effect + '</td></tr>').join("");
-  byId("count").textContent = rows.length ? "Widoczne wpisy " + rows.length + " / " + entries.length : "Brak wyników. Zmień filtr lub wyszukiwany tekst.";
+  byId("count").textContent = rows.length ? "Showing " + rows.length + " / " + entries.length : "No results. Try a different filter or search term.";
   document.querySelectorAll(".filters button").forEach((b,i) => b.setAttribute("aria-pressed", i === active));
 }
 filters.forEach((text,i) => {
@@ -292,54 +292,54 @@ byId("search").oninput = renderList;
 renderList();
 const photos = {
   riders: [
-    ["cloud","Cloud · model 6","Próba kontrolna bez R1 i R2."],
+    ["cloud","Cloud · model 6","Control run without R1 or R2."],
     ["cid","Cid · model 7","P2 · △ + ○ + × + □ + R1"],
     ["tifa","Tifa · model 8","P2 · △ + ○ + × + □ + R2"]
   ],
   preview: [
-    ["preview","Pozycja początkowa","Przed przybliżeniem i przesunięciem."],
-    ["turn","Obrót","P1 trzyma R2, P2 naciska ←."],
-    ["reset","Po użyciu Select","Pozycja wróciła do początkowej. Kąt pozostał zmieniony."]
+    ["preview","Starting position","Before zooming and moving."],
+    ["turn","Rotation","Hold R2 on P1 and press ← on P2."],
+    ["reset","After Select","Position reset with rotation preserved."]
   ],
   error: [
-    ["battle","Scena 1","Przed zmianą kodu błędu."],
-    ["data-error","Data Error","Pierwszy komunikat po zmianie."],
-    ["scene-code","Scene 1 · Code 40","Gra pokazuje numer sceny i dziesiętny kod błędu."]
+    ["battle","Scene 1","Before changing the error code."],
+    ["data-error","Data Error","First message after the change."],
+    ["scene-code","Scene 1 · Code 40","Scene number and decimal error code."]
   ],
   confirm: [
-    ["chord","Instrukcja gry","Dokładna kombinacja L1 + R1 + Select."],
-    ["extra-button","Dodatkowy kwadrat","Obsługa błędu wciąż czeka na potwierdzenie."]
+    ["chord","In-game instructions","Exact input of L1 + R1 + Select."],
+    ["extra-button","Extra Square press","The error handler still awaits confirmation."]
   ],
   brom: [
-    ["brom","Selektor","Japońskie logo w amerykańskim wydaniu."],
-    ["shop","△ + L1","Sklep nr 0."],
-    ["title","△ + R1","Ekran tytułowy przed zmianą ekwipunku i otwarciem menu zapisu."],
-    ["party","△ + L2","Wybór składu drużyny."],
-    ["name","△ + R2","Nadawanie imion postaciom od 0 do 8, następnie 100."],
-    ["menu","△","Menu z odblokowanymi pozycjami."]
+    ["brom","Picker","Japanese logo in the US build."],
+    ["shop","△ + L1","Shop 0."],
+    ["title","△ + R1","Title before inventory changes and the save menu."],
+    ["party","△ + L2","Party selection."],
+    ["name","△ + R2","Naming characters 0 to 8, then 100."],
+    ["menu","△","Menu with all entries unlocked."]
   ],
   jet: [
-    ["jet-normal","Tryb 1 · klatka 2900","Zwykły tryb celowania. Prędkość 16 384."],
-    ["jet-manual","Tryb 0 · klatka 2900","Ten sam czas trzymania L1. Prędkość 37 888."]
+    ["jet-normal","Mode 1 · frame 2900","Normal aiming mode. Speed 16,384."],
+    ["jet-manual","Mode 0 · frame 2900","Same L1 duration. Speed 37,888."]
   ],
   condor: [
-    ["condor-normal","0 · Teren","Standardowe rozstawianie jednostek."],
-    ["condor-geometry","2 · Siatka","Trójkąty i interfejs na ciemnym tle."],
-    ["condor-overlay","3 · Teren i siatka","Trójkąty nałożone na oryginalną mapę."]
+    ["condor-normal","0 · Terrain","Standard unit placement."],
+    ["condor-geometry","2 · Mesh","Triangles and UI on a dark background."],
+    ["condor-overlay","3 · Terrain and mesh","Triangles over the original map."]
   ],
   guide: [
-    ["logo-debug","Logo","Liczniki widać już na ekranie SquareSoft."],
-    ["menu-normal","Zwykły start","Menu bez diagnostyki."],
-    ["menu-debug","Diagnostyka","Zielone wiersze pokazują kursor, zakres ruchu i stan pada."]
+    ["logo-debug","Logo","Counters appear at the SquareSoft logo."],
+    ["menu-normal","Normal startup","Menu without diagnostics."],
+    ["menu-debug","Diagnostics","Green rows show the cursor, movement limits and pad state."]
   ],
   cursor: [
-    ["menu-down","Naciśnięcie ↓","TGPAD1 = 0x4000. Kursor wskazuje DATA FILE, odczyt CY nadal wynosi 48."],
-    ["menu-data","Następna klatka","CY rośnie do 118. TGPAD1 wraca do zera mimo trzymania przycisku."]
+    ["menu-down","Press ↓","TGPAD1 = 0x4000. The cursor points to DATA FILE while CY still reads 48."],
+    ["menu-data","Next frame","CY rises to 118. TGPAD1 returns to zero despite the held button."]
   ],
   map: [
-    ["map-normal","Mapa","Próba kontrolna."],
-    ["map-debug","Mapa z licznikami","Białe statystyki pracy silnika."],
-    ["map-vram","Przesunięcie VRAM","Po naciśnięciu → na P2 widać sąsiedni obszar z kolejną kopią mapy."]
+    ["map-normal","Map","Control run."],
+    ["map-debug","Map with counters","White engine counters."],
+    ["map-vram","VRAM shift","Pressing → on P2 reveals a neighboring area with another copy of the map."]
   ]
 };
 document.querySelectorAll(".photos").forEach(box => {
@@ -379,12 +379,12 @@ dialog.onkeydown = e => {
   if (e.key === "ArrowLeft") move(-1);
 };
 const fields = [
-  ["Moduł w zapisie","16 bitów · 4 wybiera BROM"],
-  ["Błąd walki","32 bity · −1 oznacza brak błędu"],
-  ["Tryb FIELD","8 bitów · GO 3, STOP 4, STEP 5"],
-  ["Żądanie kroku","8 bitów · wartość różna od zera"],
-  ["Speed Square","8 bitów · 0 włącza ręczną regulację"],
-  ["Fort Condor","32 bity · siatka w trybach 2 i 3"]
+  ["Saved module","16 bits · 4 selects BROM"],
+  ["Battle error","32 bits · −1 means no error"],
+  ["FIELD mode","8 bits · GO 3, STOP 4, STEP 5"],
+  ["Step request","8 bits · nonzero value"],
+  ["Speed Square","8 bits · 0 enables manual speed"],
+  ["Fort Condor","32 bits · mesh in modes 2 and 3"]
 ];
 const editions = {
   "USA": "8009D278 80062F14 80099FFC 80070788 800D1960 8012C400",
@@ -402,9 +402,9 @@ function renderAddresses() {
   const values = editions[edition.value].split(" ");
   byId("addresses").innerHTML = fields.map(([field,info],i) => {
     const absent = values[i] === "—";
-    if (i === 2 && edition.value === "JP International") info = "8 bitów · STOP jest ignorowany";
+    if (i === 2 && edition.value === "JP International") info = "8 bits · STOP ignored";
     return "<tr><td>" + field + "</td><td>" + (absent ? "—" : "0x" + values[i]) +
-      "</td><td>" + (absent ? "Brak debuggera" : info) + "</td></tr>";
+      "</td><td>" + (absent ? "No debugger" : info) + "</td></tr>";
   }).join("");
 }
 edition.onchange = renderAddresses;

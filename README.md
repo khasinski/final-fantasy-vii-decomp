@@ -1,5 +1,8 @@
 # Final Fantasy VII · PS1 decompilation
 
+Thank you to [Xeeynamo](https://github.com/Xeeynamo) for the groundwork on FFVII.
+**Start with [Xeeynamo/ff7-decomp](https://github.com/Xeeynamo/ff7-decomp) for the clean, canonical PS1 decompilation.**
+
 This project rebuilds the game code of two US demos and eight retail releases. **All 2,589 executables and
 unpacked code overlays in these ten reference builds match the originals byte for byte.** [C coverage](docs/coverage.md) ranges
 from 95.79% to 98.93% of game code. Some routines remain in assembly.
@@ -21,14 +24,15 @@ Partial builds cover [Super Nova on Disc 3](docs/cross-disc.md) and the [Perfect
 With the [prerequisites](docs/build.md#setup) installed, explore the code without a disc.
 
 ```sh
+git clone https://github.com/khasinski/final-fantasy-vii-decomp.git
+cd final-fantasy-vii-decomp
 make setup
 make source-index
 ```
 
 Open `docs/local/sources.html` in a browser. To rebuild the game, supply your own
-[disc images](docs/build.md#setup). The [gameplay suite](docs/build.md#gameplay-tests) runs 1,221 tests
+[disc images](docs/build.md#setup). The [gameplay suite](docs/build.md#gameplay-tests) runs 1,269 tests
 across the ten linked profiles. Each retail build uses [Disc 1 as its reference](docs/disc-wishlist.md#retail-discs).
 The builds exclude the demo disc launchers.
 
-Based in part on [Xeeynamo/ff7-decomp](https://github.com/Xeeynamo/ff7-decomp).
 [AGPL-3.0](LICENSE) · [Source credits](docs/source-tree.md#names)

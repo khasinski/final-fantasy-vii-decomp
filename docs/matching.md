@@ -4,7 +4,7 @@
 
 ## Shared battle effects
 
-The [MAGIC comparison](regions.html#efekty) covers shared code in
+The [MAGIC comparison](regions.html#effects) covers shared code in
 `src/retail/magic/`. Each line in `configs/retail/effects.txt` names a disc file
 without its extension and the source stems to test in that overlay. Discovery
 accepts complete object sections only. Each profile compiles a source once and
@@ -27,7 +27,7 @@ strings, both before and after relocation. Different addresses can yield distinc
 linked bodies from the same C function. The net linked metric also excludes bodies
 present elsewhere in the verified retail code.
 
-The [camera comparison](regions.html#kamery) shows how the command set
+The [camera comparison](regions.html#cameras) shows how the command set
 varies by overlay. LAMU ends at opcode 7. ALEX, DEBUCHO, GOSPEL, ODIN1, ODIN2
 and TUPON use opcode 8 to release a camera vector. KNIGHTS inserts two arcs
 at 6 and 7, moving attach, detach, projection and release to 8–11. The other
@@ -36,7 +36,7 @@ per-effect options. IFLEET and SIVA each use the same C logic across regions
 with different PSYQ assembler versions. CATASTRO and ODIN1 use a signed pass
 count and an independent blend weight in `ease_signed.c`.
 
-The [card timeline](regions.html#karty) follows the controller in
+The [card timeline](regions.html#cards) follows the controller in
 `card_motion.c`. Its three drawing tasks each run on their own frame counter.
 For weapons, a single translation unit covers a consecutive group of entry
 points. This lets discovery distinguish the wrappers even when they differ
@@ -86,7 +86,6 @@ limit. Those header and descriptor bytes are excluded from code coverage.
 
 `verify` only checks what the map has. It lists the files that are in no map yet. After a listed file was removed, or
 its functions or variables changed their sizes, it stops with the name of the file and asks for `discover`.
-If a git merge stops at the maps, `python3 tools/scripts/merge_retail_maps.py` merges them key by key.
 
 Verification checks module hashes and links with GNU ld. For partial objects it
 retains the original instructions, symbols and addends, filtering out only the
@@ -165,20 +164,6 @@ on, copies of the `candidate.json` that `discover` writes). It recognizes the co
 code or data lies, and names it after the variable of the code. Run it again after such a variable got another name.
 Some pictures lie at the start of a larger buffer that the code fills later. There the C gives the size, and the zeros
 behind the picture are counted on their own, as `buffers`.
-
-## Remote permuting
-
-For a prepared single-function workspace containing self-contained `base.c`,
-`settings.toml` and a relocatable MIPS `target.o`, run the following command.
-The second argument supplies the original file's compiler options.
-
-```sh
-PERMUTE_HOST=<ssh-host> JOBS=4 SECONDS_LIMIT=180 tools/scripts/permute_remote.sh my-function src/retail/snobo/motion.c
-```
-
-The helper uses `env.sh`, compiler and permuter under `~/$PERMUTE_DIR` (default `ff7perm`)
-on the SSH host named in `PERMUTE_HOST`. Each run has a private temporary directory and low CPU priority. Review
-`remote.c` and `remote.log` in the workspace before integrating a candidate.
 
 ## Text
 

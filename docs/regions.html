@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>FFVII · Wydania, dema i kod regionalny PS1</title>
+  <title>FFVII · PS1 releases, demos and regional code</title>
   <style>
     * {
       box-sizing: border-box;
@@ -205,8 +205,8 @@
       border-bottom: 3px solid #006e63;
     }
     main > section { scroll-margin-top: 85px; }
-    #katalog h3 { margin: 24px 0 6px; }
-    #katalog p { margin: 8px 0 16px; }
+    #catalog h3 { margin: 24px 0 6px; }
+    #catalog p { margin: 8px 0 16px; }
     .pair, .leads {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, 345px), 1fr));
@@ -235,9 +235,9 @@
     .picker { display: flex; gap: 6px; }
     .picker button { padding: 7px 12px; }
     #maps, nav { flex-wrap: wrap; }
-    #mapy figure { margin: 0; min-width: 0; }
-    #mapy figcaption { margin: 10px 0 6px; font-weight: 650; }
-    #mapy img {
+    #map-comparison figure { margin: 0; min-width: 0; }
+    #map-comparison figcaption { margin: 10px 0 6px; font-weight: 650; }
+    #map-comparison img {
       width: 100%;
       display: block;
       background: #102a33;
@@ -247,18 +247,18 @@
     #delta, #ranch { max-width: 576px; }
     #delta { position: relative; isolation: isolate; filter: brightness(8); }
     #delta img + img { position: absolute; inset: 0; mix-blend-mode: difference; }
-    #mapy summary { cursor: pointer; color: #006e63; margin: 12px 0; font-weight: 650; }
-    #mapy .pair { align-items: start; }
-    #mapy .pair p { margin-top: 0; }
-    #mapy .pair h3 { margin-bottom: 6px; }
-    #mapy #notice { color: #953d16; }
-    #katalog details {
+    #map-comparison summary { cursor: pointer; color: #006e63; margin: 12px 0; font-weight: 650; }
+    #map-comparison .pair { align-items: start; }
+    #map-comparison .pair p { margin-top: 0; }
+    #map-comparison .pair h3 { margin-bottom: 6px; }
+    #map-comparison #notice { color: #953d16; }
+    #catalog details {
       border-block: 1px solid #b3bdb7;
       padding: 15px 0;
       margin: 20px 0;
     }
-    #katalog summary { cursor: pointer; font-weight: 650; color: #006e63; }
-    #codeSearch, #katalog input {
+    #catalog summary { cursor: pointer; font-weight: 650; color: #006e63; }
+    #codeSearch, #catalog input {
       width: min(100%, 450px);
       border: 1px solid #889995;
       padding: 10px;
@@ -278,7 +278,7 @@
     .demo i { display: block; height: 18px; background: #006e63; }
     .demo.jp i { background: #b95626; }
     .leads article { border-top: 1px solid #b3bdb7; }
-    #katalog .leads h3 { margin-top: 12px; }
+    #catalog .leads h3 { margin-top: 12px; }
     @media (max-width: 620px) {
       #editions button {
         flex-basis: 30%;
@@ -318,7 +318,7 @@
     #magic-status b { display: block; position: absolute; top: 0; bottom: 0; background: #006e63; }
     #magic-status b:nth-child(even) { background: #208f83; }
     #magic-status small { overflow-wrap: anywhere; }
-    #karty, #kamery { margin-top: 40px; padding-top: 24px; border-top: 1px solid #9faeaa; }
+    #cards, #cameras { margin-top: 40px; padding-top: 24px; border-top: 1px solid #9faeaa; }
     #card-view { background: #102a33; color: white; border-radius: 8px; padding: 18px; }
     #card-view label { display: flex; justify-content: space-between; width: 100%; }
     #card-view input { width: 100%; margin: 14px 0; accent-color: #9af4dd; cursor: pointer; }
@@ -351,10 +351,10 @@
     @media (max-width: 390px) {
       #camera-commands { grid-template-columns: repeat(2, 1fr); }
     }
-    #efekty { margin: 40px 0; border-top: 1px solid #9faeaa; padding: 24px 0 0; }
-    #efekty h2 { margin-top: 10px; }
-    #efekty summary { cursor: pointer; color: #006e63; font-weight: 600; margin-bottom: 12px; }
-    #efekty label { display: inline-block; margin: 4px 8px 4px 0; }
+    #effects { margin: 40px 0; border-top: 1px solid #9faeaa; padding: 24px 0 0; }
+    #effects h2 { margin-top: 10px; }
+    #effects summary { cursor: pointer; color: #006e63; font-weight: 600; margin-bottom: 12px; }
+    #effects label { display: inline-block; margin: 4px 8px 4px 0; }
     #effect-counts { display: flex; flex-wrap: wrap; gap: 18px; padding: 22px; background: #102a33; color: white; border-radius: 8px; }
     #effect-counts > div { flex: 1 1 205px; }
     #effect-counts strong { display: block; color: #a7f4df; font-size: clamp(24px, 3.2vw, 36px); letter-spacing: -0.035em; }
@@ -368,11 +368,11 @@
     @media (max-width: 540px) {
       #effect-bars div { grid-template-columns: 88px 1fr 23px 65px; gap: 5px; font-size: 12px; }
       #effect-bars small { font-size: 11px; }
-      #efekty code { overflow-wrap: anywhere; }
+      #effects code { overflow-wrap: anywhere; }
     }
-    #pozy { margin: 40px 0; border-top: 1px solid #9faeaa; padding: 24px 0 0; }
-    #pozy h2 { margin-top: 10px; }
-    #pozy summary { cursor: pointer; color: #006e63; font-weight: 600; }
+    #poses-comparison { margin: 40px 0; border-top: 1px solid #9faeaa; padding: 24px 0 0; }
+    #poses-comparison h2 { margin-top: 10px; }
+    #poses-comparison summary { cursor: pointer; color: #006e63; font-weight: 600; }
     .pose-key, .pose-pair { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin: 16px 0; }
     .pose-pair { align-items: start; }
     .pose-pair > div { flex: 1 1 380px; }
@@ -380,7 +380,7 @@
     .pose-key i { display: inline-block; vertical-align: middle; width: 15px; height: 15px; margin-right: 7px; }
     .pose-grid { display: grid; grid-template-columns: repeat(19, 1fr); gap: 3px; margin: 9px 0; }
     .pose-grid button, .pose-key i { border: 0; border-radius: 2px; padding: 0; background: #00756b; aspect-ratio: 1; }
-    #pozy .skipped { background: #d17726; border-radius: 50%; }
+    #poses-comparison .skipped { background: #d17726; border-radius: 50%; }
     .pose-grid button:is(:hover, :focus-visible, [aria-pressed=true]) { outline: 2px solid #152b34; outline-offset: 1px; }
     #pose-info { display: block; padding: 12px; border-radius: 5px; background: #102a33; color: white; font: 14px/1.6 monospace; }
     @media (max-width: 510px) {
@@ -401,297 +401,242 @@
       .frames figcaption { font-size: 12px; }
     }
   </style>
-  <header><a href="index.html">← Archiwum FFVII</a><span class="tag">PlayStation / FFVII</span></header>
+  <header><a href="index.html">← FFVII Archive</a><span class="tag">PlayStation / FFVII</span></header>
   <main>
-    <h1>Jedna gra, <i>różne wydania</i></h1>
-    <nav aria-label="Widok raportu">
-      <a href="#kod">Porównanie kodu</a>
-      <a href="#mapy">Tła i mapy</a>
-      <a href="#katalog">Katalog płyt i dem</a>
+    <h1>One game, <i>different releases</i></h1>
+    <nav aria-label="Report view">
+      <a href="#code">Code comparison</a>
+      <a href="#map-comparison">Backgrounds and maps</a>
+      <a href="#catalog">Disc and demo catalog</a>
     </nav>
-    <section id="mapy" hidden>
-      <span class="tag">Płyta 1 · USA / JP / JP International / PAL EN, FR, DE, ES, ES Rev 1</span>
+    <section id="map-comparison" hidden>
+      <span class="tag">Disc 1 · USA / JP / JP International / PAL EN, FR, DE, ES, ES Rev 1</span>
       <h2 id="scene-title"></h2>
       <p>
-        Wybierz mapę, by porównać statyczne warstwy tła z ośmiu wydań. Grupuję wydania,
-        gdy ich obrazy po złożeniu kafelków są identyczne piksel po pikselu.
+        Choose a map to compare static background layers from eight releases. I group releases when their images are pixel-identical after tile assembly.
       </p>
-      <div id="maps" class="picker" role="group" aria-label="Porównywana mapa"></div>
-      <p id="notice" hidden>Nie udało się odczytać lokalnych teł. Odtwórz je przez tools/scripts/region_visuals.py.</p>
+      <div id="maps" class="picker" role="group" aria-label="Compared map"></div>
+      <p id="notice" hidden>Could not load the local backgrounds. Rebuild them with tools/scripts/region_visuals.py.</p>
       <div class="pair">
         <figure><figcaption id="left-label"></figcaption><img id="left-map" /></figure>
         <figure><figcaption id="right-label"></figcaption><img id="right-map" /></figure>
       </div>
       <details>
-        <summary id="pixel-count">Pokaż zmienione piksele</summary>
-        <div id="delta" aria-label="Ośmiokrotnie wzmocnione różnice RGB">
+        <summary id="pixel-count">Show changed pixels</summary>
+        <div id="delta" aria-label="RGB differences amplified eightfold">
           <img alt="" /><img alt="" />
         </div>
-        <small>Jasność różnic zwiększona ośmiokrotnie. Czerń oznacza identyczne piksele.</small>
+        <small>Difference brightness is increased eightfold. Black means identical pixels.</small>
       </details>
       <p id="method"></p>
-      <h2>Od 780 do 788 zestawów plików</h2>
+      <h2>From 780 to 788 file sets</h2>
       <p>
-        Pierwsza wersja japońska zawiera 780 nazw z kompletem DAT, MIM i BSX. W USA i JP International
-        dochodzą <code>MDS7ST33</code>, <code>MIDGAL</code>, <code>NIVGATE4</code>,
-        <code>SININB34</code>, <code>SININB35</code>, <code>SININB36</code> i <code>ZTRUCK</code>.
-        Liczę wpisy w katalogu FIELD na pierwszej płycie. Niektóre zawierają tylko pojedynczy sektor,
-        więc z liczby zestawów nie wynika liczba grywalnych lokacji.
+        The first Japanese version contains 780 names with a complete set of DAT, MIM and BSX. USA and JP International add <code>MDS7ST33</code>, <code>MIDGAL</code>, <code>NIVGATE4</code>,
+        <code>SININB34</code>, <code>SININB35</code>, <code>SININB36</code> and <code>ZTRUCK</code>. I count entries in the FIELD directory on the first disc. Some contain only a single sector, so the number of sets does not indicate the number of playable locations.
       </p>
       <div class="pair">
         <figure>
-          <img id="ranch" alt="Wnętrze stajni na mapach FRCYO i FRCYO2" />
-          <figcaption>FRCYO i FRCYO2 · identyczne tło</figcaption>
+          <img id="ranch" alt="Stable interior on the FRCYO and FRCYO2 maps" />
+          <figcaption>FRCYO and FRCYO2 · identical background</figcaption>
         </figure>
         <div>
           <p>
-            USA i JP International mają po 787 zestawów DAT, MIM i BSX. W każdym badanym
-            wydaniu PAL jest też 788. zestaw, <code>FRCYO2</code>. W obrębie danego wydania
-            pliki MIM i BSX tej mapy są identyczne z <code>FRCYO</code>, ale DAT jest inny.
+            USA and JP International each have 787 sets of DAT, MIM and BSX. Every PAL release examined also has a 788th set, <code>FRCYO2</code>. Within a given release, the MIM and BSX files of this map are identical to <code>FRCYO</code>, but the DAT is different.
           </p>
-          <h3>Co się zmieniło w dialogach?</h3>
+          <h3>What changed in the dialogue?</h3>
           <p>
-            W angielskim PAL zgadzają się wszystkie 131 wpisów. We francuskim PAL różnią się
-            92 ze 120, w niemieckim 88 ze 120, a w obu hiszpańskich po 87 ze 120.
-            Porównuję bajty wpisów na tych samych pozycjach,
-            włącznie z kodami sterującymi. Liczby nie określają, ile kwestii przetłumaczono na nowo.
+            In PAL English, all 131 entries match. In PAL French, 92 of 120 differ, in German 88 of 120, and in both Spanish releases 87 of 120. I compare the bytes of entries at the same positions, including control codes. The numbers do not show how many lines were retranslated.
           </p>
-          <p>Nie potwierdziłem, czy gra wczytuje dodatkową mapę podczas normalnej rozgrywki.</p>
+          <p>I have not confirmed whether the game loads the additional map during normal gameplay.</p>
         </div>
       </div>
-      <h2>Co zostało z map debugowych?</h2>
+      <h2>What remains of the debug maps?</h2>
       <p>
-        Wszystkie osiem wydań zawiera <code>STARTMAP</code> i 20 map <code>BLACKBG</code>.
-        W angielskim PAL wszystkie 21 plików DAT zgadza się z USA bajt w bajt. W JP International
-        zgadzają się trzy, we francuskim PAL cztery, w niemieckim pięć, a w obu hiszpańskich po siedem.
-        W pierwotnej wersji JP każdy z tych plików różni się od USA. Na różnice mogą wpływać
-        teksty. Sama obecność map nie dowodzi, że można do nich wejść w grze.
+        All eight releases contain <code>STARTMAP</code> and 20 maps <code>BLACKBG</code>. In PAL English, all 21 DAT files match USA byte for byte. Three match in JP International, four in PAL French, five in German, and seven in each Spanish release. In the original JP version, every one of these files differs from USA. Text may account for some of the differences. The presence of the maps alone does not prove that they can be entered in the game.
       </p>
       <footer>
-        <small>Źródła · lokalne BIN ze sprawdzonym SHA-1 · FIELD/*.DAT, *.MIM, *.BSX ·
+        <small>Sources · local BINs with verified SHA-1 · FIELD/*.DAT, *.MIM, *.BSX ·
           <code>tools/scripts/region_visuals.py</code></small>
       </footer>
     </section>
-    <section id="katalog" hidden>
-      <span class="tag">Katalog PS1 · 22 grudnia 2026</span>
-      <h2>Hiszpania ma dwie rewizje</h2>
+    <section id="catalog" hidden>
+      <span class="tag">PS1 catalog · December 22, 2026</span>
+      <h2>Spain has two revisions</h2>
       <p>
-        W katalogu Redump znalazłem <strong>8 zestawów po 3 płyty gry</strong>. To USA, Japonia,
-        JP International, PAL angielski, francuski, niemiecki i dwa hiszpańskie.
-        Oba wydania PAL ES mają ten sam numer pierwszej płyty. W każdej parze zgadza się też
-        rozmiar, ale różnią się sumy kontrolne. Wybierz płytę, żeby porównać obie rewizje.
+        In the Redump catalog I found <strong>8 sets of 3 game discs</strong>. These are USA, Japan, JP International, PAL English, French, German and two Spanish sets. Both PAL ES releases have the same first disc number. The size also matches in each pair, but the checksums differ. Choose a disc to compare the two revisions.
       </p>
       <div class="row">
-        <div class="picker" id="discs" role="group" aria-label="Numer płyty hiszpańskiej">
-          <button>Płyta 1</button><button>Płyta 2</button><button>Płyta 3</button>
+        <div class="picker" id="discs" role="group" aria-label="Spanish disc number">
+          <button>Disc 1</button><button>Disc 2</button><button>Disc 3</button>
         </div>
         <small id="es-meta"></small>
       </div>
       <div class="pair" id="es-pair" aria-live="polite" style="margin-top:12px"></div>
       <p>
-        <strong>Na pierwszej płycie różni się tylko jeden z 3381 plików.</strong>
-        <code>INIT/KERNEL.BIN</code> zmalał z 22 082 do 21 629 bajtów. Program
-        <code>SCES_009.00</code>, mapy i pliki walk są identyczne. Profile <code>PAL_ES</code>
-        i <code>PAL_ES_REV1</code> rozpoznaję po SHA-1 pliku KERNEL. Dla płyt 2 i 3 mam tylko sumy katalogowe.
+        <strong>On the first disc, only one of 3381 files differs.</strong>
+        <code>INIT/KERNEL.BIN</code> shrank from 22,082 to 21,629 bytes. The program
+        <code>SCES_009.00</code>, maps and walk files are identical. Profiles <code>PAL_ES</code>
+        i <code>PAL_ES_REV1</code> are identified by the SHA-1 of the KERNEL file. For discs 2 and 3 I have only catalog checksums.
       </p>
-      <h3>Rev 1 zmienia 100 opisów</h3>
+      <h3>Rev 1 changes 100 descriptions</h3>
       <p>
-        Po rozpakowaniu 27 bloków KERNEL różnice występują tylko w blokach 12–15.
-        Po rozwinięciu odwołań <code>0xF9</code> różni się 73 ze 128 opisów przedmiotów,
-        4 ze 128 opisów broni, 5 z 32 opisów pancerzy i 18 z 32 opisów akcesoriów.
-        Porównanie można powtórzyć skryptem <code>tools/scripts/spain_revision.py</code>.
+        After unpacking the 27 KERNEL blocks, differences occur only in blocks 12–15. After expanding references with <code>0xF9</code> there are differences in 73 of 128 item descriptions, 4 of 128 weapon descriptions, 5 of 32 armor descriptions and 18 of 32 accessory descriptions. The comparison can be repeated with the script <code>tools/scripts/spain_revision.py</code>.
       </p>
       <div class="pair" lang="es">
         <article><small>PAL ES · #16</small><br />Puedes escapar durante batalla</article>
         <article><small>PAL ES Rev 1 · #16</small><br />Para escapar</article>
       </div>
       <p>
-        <a href="https://titlescreen.org/release/r6wvfrba/final-fantasy-vii">Sumy sześciu obrazów</a> ·
-        <a href="https://serialstation.com/discs/b4acc8a4-f1ba-4df1-8620-9588227debde">Oznaczenie SCES-00900#</a>
+        <a href="https://titlescreen.org/release/r6wvfrba/final-fantasy-vii">Checksums of six images</a> ·
+        <a href="https://serialstation.com/discs/b4acc8a4-f1ba-4df1-8620-9588227debde">Label SCES-00900#</a>
       </p>
-      <h3><label for="fingerprint">Rozpoznaj płytę po SHA-1</label></h3>
-      <input id="fingerprint" type="search" placeholder="Wklej 40 znaków sumy SHA-1 pliku BIN"
+      <h3><label for="fingerprint">Identify a disc by SHA-1</label></h3>
+      <input id="fingerprint" type="search" placeholder="Paste the 40-character SHA-1 checksum of the BIN file"
         spellcheck="false" autocomplete="off" aria-describedby="lookup" />
       <output id="lookup" for="fingerprint"></output>
       <details>
-        <summary>Wszystkie 28 sum kontrolnych · 24 płyty gry i 4 płyty demonstracyjne</summary>
-        <p>Porównuj pełny plik BIN. Obrazy w formacie CHD, pliki CUE i wypakowane programy mają inne sumy.</p>
-        <div class="box" tabindex="0" role="region" aria-label="Spis sum kontrolnych">
+        <summary>All 28 checksums · 24 game discs and 4 demo discs</summary>
+        <p>Compare the full BIN file. CHD images, CUE files and extracted programs have different checksums.</p>
+        <div class="box" tabindex="0" role="region" aria-label="Checksum list">
           <table>
-            <thead><tr><th>Wydanie</th><th>Płyta</th><th>Bajty</th><th>CRC32</th><th>SHA-1</th></tr></thead>
+            <thead><tr><th>Release</th><th>Disc</th><th>Bytes</th><th>CRC32</th><th>SHA-1</th></tr></thead>
             <tbody id="hash-list"></tbody>
           </table>
         </div>
       </details>
-      <h2>Cztery płyty z demem FFVII</h2>
+      <h2>Four discs with the FFVII demo</h2>
       <p>
-        Paski pokazują rozmiar całej płyty wraz z filmami i dodatkami. Rozmiar nie pozwala ocenić,
-        ile nieużywanych scen zawiera samo demo FFVII. Oba amerykańskie obrazy sprawdziłem lokalnie.
-        Dla japońskich znamy na razie dane katalogowe.
+        The bars show the size of the whole disc, including movies and extras. The size does not reveal how many unused scenes the FFVII demo itself contains. I checked both US images locally. For the Japanese ones, only catalog data is known so far.
       </p>
-      <div id="demos" aria-label="Rozmiary obrazów płyt demonstracyjnych w megabajtach"></div>
+      <div id="demos" aria-label="Demo disc image sizes in megabytes"></div>
       <p>
-        Japoński <a href="https://www.gamespark.jp/article/2020/03/09/97360.html">Square’s Preview z Tobal No. 1</a>
-        warto porównać z amerykańskim Samplerem. Druga płyta,
-        <a href="https://vgcollect.com/item/201686">Preview Extra</a>, zawiera też materiał SIGGRAPH ’95.
-        Porównanie programu FFVII i archiwów map pozwoli ustalić, czy oba japońskie dema mają wspólny kod.
+        The Japanese <a href="https://www.gamespark.jp/article/2020/03/09/97360.html">Square’s Preview from Tobal No. 1</a>
+        is worth comparing with the US Sampler. The second disc,
+        <a href="https://vgcollect.com/item/201686">Preview Extra</a>, also contains SIGGRAPH ’95 material. Comparing the FFVII program and map archives will establish whether both Japanese demos share code.
       </p>
-      <h2>Co jeszcze trafiło na PS1?</h2>
+      <h2>What else was released on PS1?</h2>
       <div class="leads">
         <article>
           <h3>V Jump · SLPM-80040</h3>
           <p>
-            Nagroda w konkursie magazynu. <a href="https://atirl.blog.fc2.com/blog-entry-673.html">Japoński spis dem</a>
-            i <a href="https://www.suruga-ya.jp/product/detail/140005659">katalog Suruga-ya</a>
-            wymieniają te same cztery gry co na płycie z Tobal, w tym FFVII.
-            <a href="https://wiki.redump.info/Sony_PlayStation_-_Japan_Undumped_Discs">Redump nie ma obrazu</a>,
-            więc nie wiadomo, czy płyta zawiera inną wersję dema.
+            A prize in a magazine contest. <a href="https://atirl.blog.fc2.com/blog-entry-673.html">The Japanese demo list</a>
+            i <a href="https://www.suruga-ya.jp/product/detail/140005659">Suruga-ya catalog</a>
+            list the same four games as on the Tobal disc, including FFVII.
+            <a href="https://wiki.redump.info/Sony_PlayStation_-_Japan_Undumped_Discs">Redump has no image</a>, so it is unknown whether the disc contains a different version of the demo.
           </p>
         </article>
         <article>
-          <h3>Azja · SCPS-45007–45009</h3>
+          <h3>Asia · SCPS-45007–45009</h3>
           <p>
-            <a href="https://psxdatacenter.com/games/J/F/SCPS-45007.html">Wydanie azjatyckie</a> ma japońskie
-            menu i dialogi. Wszystkie trzy płyty są na
-            <a href="https://wiki.redump.info/Sony_PlayStation_-_Asia_Undumped_Discs">liście braków Redump</a>.
-            Do sprawdzenia pozostaje zgodność z japońskim zestawem SLPS-00700–00702.
+            <a href="https://psxdatacenter.com/games/J/F/SCPS-45007.html">The Asian release</a> has Japanese menus and dialogue. All three discs are on the
+            <a href="https://wiki.redump.info/Sony_PlayStation_-_Asia_Undumped_Discs">Redump missing list</a>. Whether it matches the Japanese set SLPS-00700–00702 remains to be checked.
           </p>
         </article>
         <article>
-          <h3>International · cztery numery</h3>
+          <h3>International · four catalog numbers</h3>
           <p>
-            Redump przypisuje ten sam SHA-1 pierwszej płyty do SLPS-01057, SLPS-91440,
-            SLPM-84020 i SLPM-87380. Wliczam ten obraz raz. Czwarta płyta,
-            <a href="https://psxdatacenter.com/games/J/F/SLPS-01057.html">Perfect Guide</a>,
-            zawiera m.in. mapy i informacje o postaciach. To osobne źródło do badań grafiki.
+            Redump assigns the same first disc SHA-1 to SLPS-01057, SLPS-91440, SLPM-84020 and SLPM-87380. I count this image once. The fourth disc,
+            <a href="https://psxdatacenter.com/games/J/F/SLPS-01057.html">Perfect Guide</a>, contains maps and character information, among other things. It is a separate source for graphics research.
           </p>
         </article>
         <article>
           <h3>PlayStation Underground · USA</h3>
           <p>
-            Druga płyta <a href="https://www.game-rave.com/?p=18699">numeru 1.2</a> nosi ten sam numer
-            SCUS-94179 co <a href="https://www.game-rave.com/?p=20123">Previews</a>.
-            W katalogu znalazłem jeden obraz z tym numerem. Sama dodatkowa dystrybucja
-            nie potwierdza kolejnej kompilacji dema.
+            The second disc <a href="https://www.game-rave.com/?p=18699">of issue 1.2</a> carries the same number, SCUS-94179, as <a href="https://www.game-rave.com/?p=20123">Previews</a>. I found one image with this number in the catalog. Additional distribution alone does not confirm another build of the demo.
           </p>
         </article>
       </div>
       <footer>
-        <strong>Jak liczyłem wersje</strong>
+        <strong>How I counted versions</strong>
         <p>
-          Z <a href="https://github.com/libretro/libretro-database/blob/c6f7d24ccfaa0c5b39014ba2bce9fb67ef3ae7e7/metadat/redump/Sony%20-%20PlayStation.dat">bazy Redump w Libretro z 14.11.2026</a>
-          wybrałem obrazy BIN płyt 1–3 FFVII i International oraz cztery płyty z demami.
-          Powtarzające się sumy SHA-1 liczyłem raz. Pominąłem przewodnik, wydania bez sum i same zwiastuny.
-          Obie rewizje PAL ES odnotowuje także
-          <a href="https://github.com/stenzek/duckstation/blob/master/data/resources/discdb.yaml#L39324-L39353">DuckStation</a>.
-          Lokalnie zgadza się dziesięć sum. Mamy oba dema USA i wszystkie osiem pierwszych płyt gry.
-          Brakuje japońskich dem SLPS-00401 i SLPM-80048 oraz wszystkich płyt 2 i 3.
+          Z <a href="https://github.com/libretro/libretro-database/blob/c6f7d24ccfaa0c5b39014ba2bce9fb67ef3ae7e7/metadat/redump/Sony%20-%20PlayStation.dat">the Redump database in Libretro dated November 14, 2026</a>
+          I selected BIN images of discs 1–3 of FFVII and International, plus four demo discs. I counted repeated SHA-1 checksums once. I left out the guide, releases without checksums and trailer-only discs. Both PAL ES revisions are also listed by
+          <a href="https://github.com/stenzek/duckstation/blob/master/data/resources/discdb.yaml#L39324-L39353">DuckStation</a>. Ten checksums match locally. We have both USA demos and all eight first game discs. The Japanese demos SLPS-00401 and SLPM-80048 and all discs 2 and 3 are missing.
         </p>
-        <a href="#kod">Wróć do porównania kodu</a>
+        <a href="#code">Return to the code comparison</a>
       </footer>
     </section>
-    <section id="kod">
+    <section id="code">
     <p>
-      Wybierz pierwszą płytę gry, by zobaczyć, które funkcje udało się odtworzyć w C.
-      Każdy zaznaczony zakres po kompilacji i linkowaniu zgadza się bajt po bajcie z kodem na tej płycie.
+      Choose a first game disc to see which functions have been reconstructed in C. After compilation and linking, every marked range matches the code on that disc byte for byte.
     </p>
-    <a href="#efekty">Efekty walki · porównanie kodu ↓</a> ·
-    <a href="#magic-files">Pliki MAGIC ↓</a> ·
-    <a href="#karty">Animacja kart ↓</a> ·
-    <a href="#kamery">Polecenia kamery ↓</a> ·
-    <a href="#pozy">Snowboard · 92 pozy bez odwołań w skryptach JP ↓</a>
-    <div id="editions" aria-label="Wydanie do porównania"></div>
+    <a href="#effects">Battle effects · code comparison ↓</a> ·
+    <a href="#magic-files">MAGIC files ↓</a> ·
+    <a href="#cards">Card animation ↓</a> ·
+    <a href="#cameras">Camera commands ↓</a> ·
+    <a href="#poses-comparison">Snowboard · 92 poses unreferenced in JP scripts ↓</a>
+    <div id="editions" aria-label="Release to compare"></div>
     <div id="panel"></div>
-    <article id="efekty">
-      <small class="tag">MAGIC · osiem wydań PS1 · płyta 1</small>
-      <h2>Ile kodu współdzielą efekty walki?</h2>
-      <p>Każdy efekt może wczytać własną kopię procedur kamery, geometrii i buforów.
-        Ten sam kod C po linkowaniu często zawiera różne adresy funkcji lub danych.
-        Poniższe wyniki dotyczą wyłącznie nowych źródeł z <code>src/retail/magic/</code>.</p>
+    <article id="effects">
+      <small class="tag">MAGIC · eight PS1 releases · disc 1</small>
+      <h2>How much code do battle effects share?</h2>
+      <p>Each effect can load its own copy of the camera, geometry and buffer routines. After linking, the same C code often contains different function or data addresses. The results below cover only new sources from <code>src/retail/magic/</code>.</p>
       <div id="effect-counts"></div>
       <p><b id="effect-net"></b></p>
       <p id="effect-def"></p>
-      <h3>Gdzie występuje dana funkcja?</h3>
-      <label for="effect-select">Funkcja w C</label>
+      <h3>Where does a given function occur?</h3>
+      <label for="effect-select">C function</label>
       <select id="effect-select"></select>
-      <p>Każdy pasek pokazuje liczbę plików z dopasowaniem. Po prawej podano liczbę plików i sumę bajtów.</p>
+      <p>Each bar shows the number of files with a match. The number of files and total bytes are given on the right.</p>
       <div id="effect-bars"></div>
       <details>
-        <summary>Pliki i położenie funkcji w wybranym wydaniu</summary>
-        <label for="effect-version">Wydanie</label>
+        <summary>Files and function locations in the selected release</summary>
+        <label for="effect-version">Release</label>
         <select id="effect-version"></select>
-        <p>Zakres podano od początku rozpakowanego pliku. Adres końcowy jest wyłączny.</p>
+        <p>Ranges are measured from the start of the unpacked file. The end address is exclusive.</p>
         <div id="effect-list"></div>
       </details>
       <section id="magic-files">
-        <h3>Ile udało się odtworzyć w każdym pliku MAGIC?</h3>
+        <h3>How much of each MAGIC file has been reconstructed?</h3>
         <p id="magic-scope"></p>
-        <label for="magic-file">Plik do porównania</label>
+        <label for="magic-file">File to compare</label>
         <select id="magic-file"></select>
         <div id="magic-status" aria-live="polite"></div>
-        <p>Paski przedstawiają całe rozpakowane pliki, łącznie z danymi. Zielony pokazuje położenie
-          zweryfikowanego kodu C. Szary obejmuje pozostały kod, dane i wyrównanie. Krótkie funkcje
-          mogą być węższe od jednego piksela.</p>
-        <p><b>GATTAI.</b> Dwie funkcje zajmują cały plik o rozmiarze 448 B.
-          Jedna funkcja odlicza czas, druga uruchamia powiększenie jednej postaci i wygaszenie dwóch
-          pozostałych. Samo istnienie pliku na płycie nie przesądza, czy da się go wywołać w grze.</p>
+        <p>The bars represent whole unpacked files, including data. Green shows the location of verified C code. Gray covers the remaining code, data and alignment. Short functions may be narrower than one pixel.</p>
+        <p><b>GATTAI.</b> Two functions occupy the entire 448 B file. One counts down time, the other starts enlarging one character and fading out the other two. The presence of the file on the disc does not by itself establish whether it can be triggered in the game.</p>
       </section>
-      <section id="karty">
-        <small class="tag">MAGIC · animacja kart</small>
-        <h2>Od ręki do celu w trzech ruchach</h2>
-        <p>Wybierz klatkę skryptu, by sprawdzić, kiedy uruchamia się każda część animacji.
-          Numery dotyczą licznika funkcji <code>MagicCardSequence</code>. Pauza zatrzymuje licznik.</p>
+      <section id="cards">
+        <small class="tag">MAGIC · card animation</small>
+        <h2>From hand to target in three moves</h2>
+        <p>Choose a script frame to see when each part of the animation starts. The numbers refer to the counter of the function <code>MagicCardSequence</code>. Pausing stops the counter.</p>
         <div id="card-view">
-          <label for="card-frame">Klatka skryptu <output id="card-counter" for="card-frame"></output></label>
+          <label for="card-frame">Script frame <output id="card-counter" for="card-frame"></output></label>
           <input type="range" min="0" max="90" value="24" id="card-frame">
           <div id="card-stages"></div>
           <p id="card-detail" aria-live="polite"></p>
         </div>
         <p id="card-files"></p>
-        <p>Funkcja <code>MagicCardStrike</code> ma własny licznik. W swojej klatce 10
-          dobiera wariant ikony według panoramy dźwięku i odtwarza dźwięk trafienia.
-          To osobny moment od uruchomienia lotu przez główny skrypt.</p>
+        <p>The function <code>MagicCardStrike</code> has its own counter. On its frame 10 it selects an icon variant based on the sound panning and plays the hit sound. This is a separate moment from the launch of the flight by the main script.</p>
       </section>
-      <section id="kamery">
-        <small class="tag">MAGIC · skrypty kamery</small>
-        <h2>Co robi polecenie 8?</h2>
-        <p>W <code>LAMU</code> kończy działanie efektu jak każdy nieznany kod.
-          W <code>ALEX</code> pozwala odczekać bez nadpisywania pozycji kamery lub jej celu.
-          W <code>RIVA</code> ustawia parametr projekcji, a czekanie przechodzi pod kod 9.
-          W <code>KNIGHTS</code> polecenie 8 przywiązuje kamerę lub jej cel do modelu.</p>
-        <label for="camera-file">Porównaj interpreter</label>
+      <section id="cameras">
+        <small class="tag">MAGIC · camera scripts</small>
+        <h2>What does command 8 do?</h2>
+        <p>W <code>LAMU</code> ends the effect like any unknown opcode. In <code>ALEX</code> it allows waiting without overwriting the camera position or target. In <code>RIVA</code> it sets a projection parameter, and waiting moves to opcode 9. In <code>KNIGHTS</code> command 8 attaches the camera or its target to a model.</p>
+        <label for="camera-file">Compare interpreters</label>
         <select id="camera-file"></select>
         <div id="camera-data" aria-live="polite">
           <div id="camera-commands"></div>
           <div id="camera-editions"></div>
           <p id="camera-note"></p>
         </div>
-        <p><b>KNIGHTS.</b> Dwa dodatkowe polecenia wprowadzają odchylenie w bok od linii ruchu.
-          W obu przypadkach odchylenie zależy od połowy okresu sinusa. W kodzie 7 zmienia się
-          znak parametru wygładzania składowej bocznej. Kamera zajmuje bezpośrednio ostatni
-          slot efektów, o indeksie 99.</p>
-        <p><b>SATAN.</b> Kamera działa w osobnej kolejce zadań. Flaga <code>0x80</code>
-          kończy jej działanie jeszcze przed sprawdzeniem pauzy.</p>
-        <p><b>IFLEET i SIVA.</b> W obu efektach późniejszy kod zajmuje o 12 B mniej niż w JP.
-          Te same instrukcje w C pasują przy zmianie wersji narzędzi PSYQ z 3.3 na 3.6.
-          W <code>SIVA</code> i <code>ODIN1</code> gra ponownie sprawdza pauzę przed zapisem widoku.</p>
-        <p><b>Przywiązanie do modelu.</b> W <code>ANTLION</code>, <code>STING</code>,
-          <code>DEADSEF</code> i <code>VAHAMUT0</code> funkcja <code>MagicGetCameraAnchor</code>
-          przelicza pozycję modelu lub jego części na współrzędne lokalne efektu.</p>
-        <p>Adresy oznaczają przesunięcie od początku rozpakowanego pliku. Porównanie obejmuje pliki ze zgodną funkcją <code>MagicUpdateCamera</code>.
-          Obie tablice skoków sprawdzamy po linkowaniu. Do rozmiaru kodu wliczamy tylko instrukcje.</p>
+        <p><b>KNIGHTS.</b> Two additional commands introduce a sideways deviation from the line of motion. In both cases the deviation follows half a sine period. In opcode 7, the sign of the smoothing parameter for the lateral component changes. The camera directly occupies the last effect slot, at index 99.</p>
+        <p><b>SATAN.</b> The camera runs in a separate task queue. The flag <code>0x80</code>
+          ends it even before the pause check.</p>
+        <p><b>IFLEET and SIVA.</b> In both effects, the later code is 12 B smaller than in JP. The same C statements match when the PSYQ tools version is changed from 3.3 to 3.6. In <code>SIVA</code> and <code>ODIN1</code> the game checks for a pause again before writing the view.</p>
+        <p><b>Attachment to a model.</b> W <code>ANTLION</code>, <code>STING</code>,
+          <code>DEADSEF</code> and <code>VAHAMUT0</code> the function <code>MagicGetCameraAnchor</code>
+          converts the position of a model or its part to the local coordinates of the effect.</p>
+        <p>Addresses are offsets from the start of the unpacked file. The comparison covers files with a matching function <code>MagicUpdateCamera</code>. We verify both jump tables after linking. Code size includes only instructions.</p>
       </section>
     </article>
-    <article id="pozy">
-      <small class="tag">Snowboard · porównanie animacji</small>
-      <h2>92 pozy poza listą poleceń w JP</h2>
-      <p>W pierwszym japońskim wydaniu obie trasy mają po 209 rekordów pozy. Skrypty wskazują
-        tylko 117 z nich. W amerykańskim <code>SNOBO</code> zostało 117 rekordów
-        i każdy ma przynajmniej jedno odwołanie.</p>
+    <article id="poses-comparison">
+      <small class="tag">Snowboard · animation comparison</small>
+      <h2>92 poses outside the JP command list</h2>
+      <p>In the first Japanese release, both courses have 209 pose records each. The scripts reference only 117 of them. In the US <code>SNOBO</code> 117 records remain, and each has at least one reference.</p>
       <div class="pose-key">
-        <span><i></i>Wskazana w skrypcie</span>
-        <span><i class="skipped"></i>Bez odwołań</span>
-        <label>Moduł JP <select id="pose-module"><option value="JP">SNOBO</option><option value="JP2">SNOBO2</option></select></label>
+        <span><i></i>Referenced in a script</span>
+        <span><i class="skipped"></i>Unreferenced</span>
+        <label>JP module <select id="pose-module"><option value="JP">SNOBO</option><option value="JP2">SNOBO2</option></select></label>
       </div>
       <div class="pose-pair">
         <div><strong id="pose-jp-label"></strong>
@@ -699,88 +644,58 @@
         </div>
         <div><strong>USA · SNOBO · 117 / 117</strong>
           <div class="pose-grid" id="pose-usa"></div>
-          <p>Jedno pole odpowiada 116 bajtom. Indeksy rosną od zera, od lewej do prawej.
-            Kolejność póz różni się między wydaniami. Wybierz pole myszą lub strzałkami, aby sprawdzić jego adres w pliku.</p>
+          <p>One cell represents 116 bytes. Indices increase from zero, left to right. The pose order differs between releases. Select a cell with the mouse or arrow keys to see its address in the file.</p>
         </div>
       </div>
       <output id="pose-info" aria-live="polite"></output>
-      <p>Wśród 92 pominiętych rekordów jest <b>86 różnych wzorców</b>. Żadnego z nich
-        nie ma w tabeli USA. Wszystkie wzorce z USA są w tabeli JP. Porównanie dotyczy
-        samych póz, bez osobnej tabeli przesunięć.</p>
+      <p>Among the 92 omitted records there are <b>86 distinct patterns</b>. None of them appears in the USA table. All patterns from USA are in the JP table. The comparison covers only the poses themselves, without the separate offset table.</p>
       <details>
-        <summary>Jak sprawdziliśmy odwołania i czego jeszcze nie wiemy?</summary>
-        <p>Adresy tabel pochodzą z ponownie skompilowanych funkcji. W każdym module z tabelą
-          o stałym układzie sprawdziliśmy 14 adresów procedur oraz 64 bloki po 64 polecenia.
-          W 233 miejscach pierwszy bajt wynosi 1, czyli wybiera <code>SnowScriptSetPose</code>.
-          Drugi bajt jest indeksem pozy. Zliczamy także polecenia, do których gra może nigdy nie dojść.</p>
-        <p>We wszystkich siedmiu późniejszych wydaniach <code>SNOBO</code> odwołuje się
-          do wszystkich 117 rekordów. Późniejsze <code>SNOBO2</code> pobiera długość pozy
-          i adresy tabel z danych skryptu, więc pomijamy je w tym zestawieniu.</p>
-        <p><code>SnowBeginPose</code> potrafi zmienić indeks o zadany krok. W każdym z badanych
-          modułów znaleźliśmy tylko jedno bezpośrednie wywołanie tej funkcji.
-          Przekazuje krok zero. Sprawdziliśmy instrukcje <code>j</code>, <code>jal</code>
-          i pełne adresy w wyrównanych słowach. Nadal możliwe są odwołania pośrednie.
-          Do potwierdzenia, że gra nigdy nie korzysta z tych danych, brakuje analizy pozostałych
-          ścieżek i obserwacji odczytów w trakcie gry.</p>
+        <summary>How did we check references, and what do we still not know?</summary>
+        <p>The table addresses come from recompiled functions. In each module with a fixed-layout table, we checked 14 routine addresses and 64 blocks of 64 commands each. In 233 places the first byte is 1, which selects <code>SnowScriptSetPose</code>. The second byte is the pose index. We also count commands that the game may never reach.</p>
+        <p>In all seven later releases <code>SNOBO</code> references all 117 records. The later <code>SNOBO2</code> reads the pose length and table addresses from script data, so we omit it from this comparison.</p>
+        <p><code>SnowBeginPose</code> can change the index by a given step. In each module examined, we found only one direct call to this function. It passes a step of zero. We checked the instructions <code>j</code>, <code>jal</code>
+          and full addresses in aligned words. Indirect references are still possible. Confirming that the game never uses this data would require analyzing the remaining paths and observing reads during gameplay.</p>
       </details>
-      <p><b>Zmienił się też skok.</b> W <code>SNOBO2</code> polecenie <code>SnowScriptJump</code>
-        ustawia początkową prędkość pionową na −256 × siła w JP i −512 × siła
-        w późniejszych wydaniach. Sam mnożnik nie określa wysokości skoku.</p>
+      <p><b>The jump also changed.</b> W <code>SNOBO2</code> the command <code>SnowScriptJump</code>
+        sets the initial vertical velocity to −256 × power in JP and −512 × power in later releases. The multiplier alone does not determine the jump height.</p>
     </article>
-    <h2>Zmiana płyty w trzech układach</h2>
+    <h2>Disc change in three layouts</h2>
     <p>
-      Poniżej widać obszary, do których funkcja <code>DSCHANGE_WaitDiskLoop</code> kopiuje
-      podpowiedź i prośbę o włożenie płyty. Liczby wskazują kolejność rysowania w buforze
-      640 × 480. Schemat pomija przesunięcie obrazu PAL o 24 linie na wyjściu wideo.
+      Below are the areas to which the function <code>DSCHANGE_WaitDiskLoop</code> copies the hint and the prompt to insert a disc. The numbers show the drawing order in the 640 × 480 buffer. The diagram omits the 24-line PAL image offset at the video output.
     </p>
     <div class="frames" id="frames"></div>
     <p>
-      Podpowiedź zajmuje linie 32–331. W niemieckiej wersji komunikat zaczyna się o 10 linii wyżej
-      i kończy o 10 niżej. Oba obszary mają więc dwie wspólne linie. Kod ładuje komunikat jako drugi.
-      Samo nakładanie się obszarów nie przesądza, czy zasłania tekst.
+      The hint occupies lines 32–331. In the German version, the message starts 10 lines higher and ends 10 lines lower. The two areas therefore share two lines. The code loads the message second. The overlap alone does not establish whether it covers any text.
     </p>
     <div class="leads">
       <article class="insight">
-        <h3>SNOBO i SNOBO2 · lądowanie</h3>
-        <p>Obie wersje ograniczają obrót w skali 4096 jednostek na pełen obrót.
-          W SNOBO2, gdy bieżący segment ma flagę <code>0x20</code> i licznik czasu w powietrzu
-          wynosi zero, funkcja wyrównuje wysokość do poziomu podłoża jeszcze przed testem lądowania.
-          Te dodatkowe instrukcje zajmują 88 bajtów.</p>
+        <h3>SNOBO and SNOBO2 · landing</h3>
+        <p>Both versions limit rotation on a scale of 4096 units per full turn. In SNOBO2, when the current segment has the flag <code>0x20</code> and the airtime counter is zero, the function aligns the height to ground level even before the landing test. These additional instructions occupy 88 bytes.</p>
       </article>
       <article class="insight">
-        <h3>SUBMAR · licznik i ślad</h3>
-        <p>Licznik oblicza osobno dziesiątki i jedności, po czym mnoży każdą cyfrę przez 16.
-          Druga funkcja przenosi ostatni z pięciu punktów śladu na początek i wpisuje do niego
-          współrzędne przesunięte o 12 bitów w prawo. W pierwszym JP plik pochodzi z katalogu
-          <code>FIELD</code>, w późniejszych wydaniach z <code>MINI</code>.</p>
+        <h3>SUBMAR · counter and trail</h3>
+        <p>The counter computes tens and ones separately, then multiplies each digit by 16. The second function moves the last of the five trail points to the front and writes coordinates shifted right by 12 bits into it. In the first JP release the file comes from the directory
+          <code>FIELD</code>, in later releases from <code>MINI</code>.</p>
       </article>
     </div>
     <footer>
-      <h2>Jak czytać wynik?</h2>
+      <h2>How to read the result?</h2>
       <p>
-        Kolor na mapach plików pokazuje sprawdzone zakresy <code>.text</code>. Kreskowanie obejmuje pozostałe bajty pliku, w tym
-        dane i nagłówki. Każdy pasek ma skalę własnego pliku. Wielkość kolorowego obszaru nie mierzy procentu
-        ukończenia dekompilacji.
+        Color on the file maps shows verified ranges of <code>.text</code>. Hatching covers the remaining bytes of the file, including data and headers. Each bar is scaled to its own file. The size of the colored area does not measure the percentage of decompilation completed.
       </p>
       <p>
-        Każdy zakres obejmuje całą sekcję <code>.text</code> pliku wynikowego lub pojedynczą funkcję,
-        jeśli reszta sekcji nie pasuje. Liczę każdy bajt tylko raz. Przy pojedynczych funkcjach
-        wymagam jednoznacznego położenia, co najmniej 32 bajtów i ponownego linkowania
-        według zapisanej mapy adresów. Funkcje z różnych grup mogą wymagać różnych adresów symboli.
-        Całe moduły linkują się osobno: plik wykonywalny i wszystkie
-          nakładki każdego wydania są wtedy identyczne z plikami gry.
+        Each range covers an entire section <code>.text</code> of an object file, or a single function if the rest of the section does not match. I count each byte only once. For single functions I require an unambiguous location, at least 32 bytes and relinking according to a saved address map. Functions from different groups may require different symbol addresses. Whole modules link separately: the executable and all overlays of each release are then identical to the game files.
       </p>
       <p>
-        Kolory podsumowania rozróżniają pliki dema Previews i pliki <code>src/retail</code>
-        (w tym warianty źródeł dema).
-        Weryfikuję instrukcje, a dane i teksty porównuję osobno.
-        <a href="index.html#obrazy">Zobacz porównania dem z USA</a>.
+        The summary colors distinguish Previews demo files from files in <code>src/retail</code>
+        (including variants of the demo sources). I verify instructions, and compare data and text separately.
+        <a href="index.html#images">See the demo comparisons with USA</a>.
       </p>
       <p id="sources">
         <small
-          >Źródła · lokalne BIN oraz <code>configs/retail/</code> · numeracja według PSX DataCenter dla
+          >Sources · local BINs and <code>configs/retail/</code> · numbering according to PSX DataCenter for
           <a href="https://psxdatacenter.com/games/J/F/SLPS-00700.html">JP</a>,
-          <a href="https://psxdatacenter.com/games/J/F/SLPS-01057.html">International</a> i PAL (<a
+          <a href="https://psxdatacenter.com/games/J/F/SLPS-01057.html">International</a> and PAL (<a
             href="https://psxdatacenter.com/games/P/F/SCES-00867.html"
             >EN</a
           >, <a href="https://psxdatacenter.com/games/P/F/SCES-00868.html">FR</a>,
@@ -799,7 +714,7 @@
     const results = JSON.parse($("results").textContent);
     const editions = {
       USA: ["USA", "SCUS_941.63"],
-      JP: ["Japonia", "SLPS_007.00"],
+      JP: ["Japan", "SLPS_007.00"],
       JP_INT: ["JP International", "SLPS_010.57"],
       PAL: ["PAL · EN", "SCES_008.67"],
       PAL_FR: ["PAL · FR", "SCES_008.68"],
@@ -807,7 +722,7 @@
       PAL_ES: ["PAL · ES", "SCES_009.00"],
       PAL_ES_REV1: ["PAL · ES Rev 1", "SCES_009.00"],
     };
-    const fmt = (n) => n.toLocaleString("pl-PL");
+    const fmt = (n) => n.toLocaleString("en-US");
     const esc = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
     function renderPoses() {
       const poses = JSON.parse($("poses").textContent);
@@ -820,7 +735,7 @@
         refs.forEach((count, i) => {
           const cell = document.createElement("button");
           const address = "0x" + (offset + 116 * i).toString(16).toUpperCase();
-          cell.title = label + " · poza " + i + " · odwołania " + count + " · offset " + address;
+          cell.title = label + " · pose " + i + " · references " + count + " · offset " + address;
           cell.setAttribute("aria-label", cell.title);
           cell.tabIndex = i === 0 ? 0 : -1;
           cell.onkeydown = (event) => {
@@ -857,17 +772,17 @@
       const area = (start, h, color, order) =>
         `<rect x="120" y="${start}" width="400" height="${h}" fill="${color}" />
          <text x="320" y="${start + h / 2 + 10}" text-anchor="middle">${order}</text>`;
-      const hint = area(32, 300, "#6be0c3", first ? "2 · podpowiedź" : "1 · podpowiedź");
-      const disc = area(y, height, "#ffb378", first ? "1 · płyta" : "2 · płyta");
-      return `<figure><svg role="img" aria-label="${label}, najpierw ${first ? "komunikat" : "podpowiedź"}"
+      const hint = area(32, 300, "#6be0c3", first ? "2 · hint" : "1 · hint");
+      const disc = area(y, height, "#ffb378", first ? "1 · disc" : "2 · disc");
+      return `<figure><svg role="img" aria-label="${label}, first ${first ? "message" : "hint"}"
         viewBox="0 0 640 480">${first ? disc + hint : hint + disc}</svg>
-        <figcaption><strong>${label}</strong><br>Komunikat · linie ${y}–${y + height - 1}</figcaption></figure>`;
+        <figcaption><strong>${label}</strong><br>Message · lines ${y}–${y + height - 1}</figcaption></figure>`;
     }).join("");
 
     const hex = (n) => "0x" + n.toString(16);
     const sumBytes = (rows) => rows.reduce((sum, m) => sum + m.bytes, 0);
     function renderMagicFiles() {
-      const profiles = [["USA", results.USA], ["Japonia", results.JP]];
+      const profiles = [["USA", results.USA], ["Japan", results.JP]];
       const modules = r => Object.keys(r?.sizes || {}).filter(m => m.startsWith("magic_"));
       const picker = $("magic-file");
       const names = new Set(profiles.flatMap(([, r]) => modules(r)));
@@ -877,13 +792,13 @@
       $("magic-scope").textContent = profiles.map(([label, r]) => {
         const files = modules(r);
         const count = files.filter(m => r.totals[m] > 0).length;
-        return label + " · " + count + " z " + files.length + " plików z co najmniej jedną zgodną funkcją";
-      }).join(". ") + ". Porównanie uwzględnia też kod współdzielony z demami.";
+        return label + " · " + count + " z " + files.length + " files with at least one matching function";
+      }).join(". ") + ". The comparison also includes code shared with the demos.";
       function draw() {
         const m = picker.value;
         $("magic-status").innerHTML = profiles.map(([label, report]) => {
           const size = report?.sizes?.[m];
-          if (!size) return `<div><strong>${label}</strong>Brak pliku w zestawieniu</div>`;
+          if (!size) return `<div><strong>${label}</strong>File not in this comparison</div>`;
           const rows = report.matches.filter(r => r.module === m).sort((a,b) => Number(a.offset) - Number(b.offset));
           const stripes = rows.map(r => `<b style="left:${100 * Number(r.offset) / size}%;width:${100 * r.bytes / size}%"></b>`).join("");
           return `<div><strong>${label} · ${fmt(report.totals[m] || 0)} B / ${fmt(size)} B</strong>
@@ -896,10 +811,10 @@
     renderMagicFiles();
     function renderCards() {
       const moments = [
-        [2, "Wyciągnięcie", "Karta obraca się wokół punktu przy modelu postaci. Po ośmiu klatkach własnej animacji zaczyna przyspieszać w górę."],
-        [24, "Obrót", "Karta przechodzi do układu współrzędnych kamery. Po początkowym ruchu jej wysokość zmienia się sinusoidalnie."],
-        [72, "Lot do celu", "Gra ponownie odczytuje pozycję celu. Karta rusza z poziomej pozycji kamery na wysokości celu i przyspiesza w płaszczyźnie XZ."],
-        [90, "Koniec skryptu", "Zadanie sterujące zwalnia swój slot. Poszczególne animacje mają własne warunki zakończenia."],
+        [2, "Draw", "The card rotates around a point near the character model. After eight frames of its own animation, it starts accelerating upward."],
+        [24, "Rotation", "The card switches to the camera coordinate system. After the initial movement, its height changes sinusoidally."],
+        [72, "Flight to target", "The game reads the target position again. The card starts from the horizontal position of the camera at the target height and accelerates in the XZ plane."],
+        [90, "End of script", "The control task releases its slot. The individual animations have their own end conditions."],
       ];
       const slider = $("card-frame");
       const steps = moments.map(([frame, label]) => {
@@ -915,15 +830,15 @@
         moments.forEach(([start], i) => { if (frame >= start) last = i; });
         steps.forEach((button, i) => button.setAttribute("aria-pressed", i === last));
         $("card-counter").value = frame + " / 90";
-        $("card-detail").textContent = last < 0 ? "Oczekiwanie na pierwsze polecenie." : moments[last][2];
+        $("card-detail").textContent = last < 0 ? "Waiting for the first command." : moments[last][2];
       }
       slider.oninput = update;
       update();
       const files = (results.USA?.matches || []).filter(r => r.symbols?.MagicCardSequence);
       if (files.length) {
         const names = files.map(r => r.module.slice(6).toUpperCase()).sort();
-        $("card-files").textContent = "W wydaniu USA wspólny kod ruchu zajmuje " + fmt(files[0].bytes) +
-          " B w każdym z " + names.length + " plików. Są to " + names.join(", ") + ".";
+        $("card-files").textContent = "In the USA release, the shared movement code occupies " + fmt(files[0].bytes) +
+          " B in each of " + names.length + " files. These are " + names.join(", ") + ".";
       }
     }
     renderCards();
@@ -943,24 +858,24 @@
         const source = (usa.get(name) || jp.get(name)).source.split("/").pop();
         const short = source === "script_lamu.c";
         const release = ["script_alex.c", "script_gospel.c", "script_odin.c"].includes(source);
-        const codes = ["Czekaj", "Ustaw", "Ruch", "Najazd", "Przysp.", "Wygładź", "Przypnij", "Odepnij"];
+        const codes = ["Wait", "Set", "Move", "Approach", "Accel.", "Smooth", "Attach", "Detach"];
         const arcs = source === "script_knights.c";
-        if (arcs) codes.splice(6, 0, "Łuk A", "Łuk B");
-        if (!short && !release) codes.push("Projekcja");
-        if (!short) codes.push("Zwolnij");
+        if (arcs) codes.splice(6, 0, "Arc A", "Arc B");
+        if (!short && !release) codes.push("Projection");
+        if (!short) codes.push("Release");
         $("camera-commands").innerHTML = Array.from({length: 12}, (_, i) =>
-          `<div class="${!codes[i] ? "end" : i >= (arcs ? 6 : 8) ? "active" : ""}"><strong>${i}</strong>${codes[i] || "Koniec"}</div>`
+          `<div class="${!codes[i] ? "end" : i >= (arcs ? 6 : 8) ? "active" : ""}"><strong>${i}</strong>${codes[i] || "End"}</div>`
         ).join("");
         $("camera-editions").innerHTML = [["JP", jp], ["USA", usa]].map(([label, files]) => {
           const row = files.get(name);
-          const size = row ? fmt(row.symbols.MagicUpdateCamera[1]) + " B · " + hex(Number(row.offset)) : "brak dopasowania";
+          const size = row ? fmt(row.symbols.MagicUpdateCamera[1]) + " B · " + hex(Number(row.offset)) : "no match";
           return `<span><b>${label}</b> · ${size}</span>`;
         }).join("");
-        let ease = "Siła wygładzania łączy liczbę przebiegów sinusa z wagą krzywej względem ruchu liniowego.";
-        if (short || source === "script_alex.c") ease = "Gra dwukrotnie stosuje sinus do postępu ruchu. Skrypt nie podaje siły wygładzania.";
-        if (source === "script_gospel.c") ease = "Dodatkowy argument skryptu określa liczbę kolejnych przebiegów sinusa.";
-        if (["CATASTRO", "ODIN1"].includes(name)) ease = "Górny bajt to liczba przebiegów ze znakiem. Dolny bajt równy zero daje ruch liniowy.";
-        $("camera-note").textContent = "Kod 5 · " + ease;
+        let ease = "The smoothing strength combines the number of sine passes with the weight of the curve relative to linear motion.";
+        if (short || source === "script_alex.c") ease = "The game applies sine twice to the motion progress. The script does not specify a smoothing strength.";
+        if (source === "script_gospel.c") ease = "An additional script argument specifies the number of successive sine passes.";
+        if (["CATASTRO", "ODIN1"].includes(name)) ease = "The high byte is the signed number of passes. A low byte of zero gives linear motion.";
+        $("camera-note").textContent = "Opcode 5 · " + ease;
       }
       picker.onchange = compare;
       compare();
@@ -984,13 +899,13 @@
         }
       }
       $("effect-counts").innerHTML = [
-        ["Wszystkie kopie na płytach", stats.total, fmt(stats.instances) + " wystąpień funkcji"],
-        ["Po usunięciu identycznych kopii", stats.linked, fmt(stats.linkedVariants) + " wariantów po linkowaniu"],
-        ["Przed podstawieniem adresów", stats.compiled, fmt(stats.objectVariants) + " wariantów po kompilacji"],
+        ["All copies on the discs", stats.total, fmt(stats.instances) + " function occurrences"],
+        ["After removing identical copies", stats.linked, fmt(stats.linkedVariants) + " variants after linking"],
+        ["Before address substitution", stats.compiled, fmt(stats.objectVariants) + " variants after compilation"],
       ].map(([label, bytes, note]) =>
         `<div>${label}<strong>${fmt(bytes)} B</strong><small>${note}</small></div>`).join("");
-      $("effect-net").textContent = fmt(stats.overlap) + " B występuje także w pozostałym zweryfikowanym kodzie gry. Po ich odjęciu zostaje " + fmt(stats.newLinked) + " B nowych, różnych bajtowo funkcji po linkowaniu.";
-      $("effect-def").textContent = "W źródłach jest " + stats.names + " funkcji. Porównujemy całe ciała funkcji bajt po bajcie. Po linkowaniu inny adres może wystarczyć do rozróżnienia dwóch kopii. Przed linkowaniem porównujemy same instrukcje w plikach obiektowych, bez rekordów relokacji.";
+      $("effect-net").textContent = fmt(stats.overlap) + " B also occurs in the remaining verified game code. Subtracting it leaves " + fmt(stats.newLinked) + " B of new, byte-distinct functions after linking.";
+      $("effect-def").textContent = "The sources contain " + stats.names + " functions. We compare entire function bodies byte by byte. After linking, a different address can be enough to distinguish two copies. Before linking, we compare only the instructions in object files, without relocation records.";
       const picker = $("effect-select");
       const disc = $("effect-version");
       for (const name of [...functions.keys()].sort()) picker.add(new Option(name, name));
@@ -999,7 +914,7 @@
       function showFiles() {
         const files = functions.get(picker.value)[disc.value] || [];
         $("effect-list").innerHTML = files.map(({file, start, size}) =>
-          `<code>${file}<span>${hex(start)}–${hex(start + size)}</span></code>`).join("") || "Brak zgodnych zakresów.";
+          `<code>${file}<span>${hex(start)}–${hex(start + size)}</span></code>`).join("") || "No matching ranges.";
       }
       function showFunction() {
         const rows = functions.get(picker.value);
@@ -1008,7 +923,7 @@
           const files = rows[v] || [];
           const bytes = files.reduce((total, file) => total + file.size, 0);
           return `<div><span>${label}</span><i><b style="width:${files.length * 100 / max}%"></b></i>
-            <strong title="Liczba plików">${files.length}</strong><small>${fmt(bytes)} B</small></div>`;
+            <strong title="Number of files">${files.length}</strong><small>${fmt(bytes)} B</small></div>`;
         }).join("");
         showFiles();
       }
@@ -1027,7 +942,7 @@
           label +
           " · " +
           boot +
-          "</strong><p>Brak zweryfikowanego wyniku dla tej płyty. Identyfikator pochodzi z katalogu wydań. Do sprawdzenia potrzebny jest obraz pierwszego dysku.</p><code>make VERSION=" +
+          "</strong><p>No verified result for this disc. The identifier comes from the release catalog. An image of the first disc is needed for verification.</p><code>make VERSION=" +
           v +
           " discover</code></div>";
         return;
@@ -1082,28 +997,26 @@
       const partial = matches.filter((m) => m.function).length;
       const previous = $("codeSearch")?.value || "";
       $("panel").innerHTML = `
-        <div id="overview"><small>${label} · ${boot} · weryfikacja częściowa</small>
-          <div class="row"><div><b>${fmt(total)}</b><small>zgodnych bajtów</small></div>
-          <div><b>${fmt(matches.length)}</b><small>zakresów kodu</small></div>
-          <div><b>${keys.length} / ${Object.keys(r.sizes).length}</b><small>plików z dopasowaniem</small></div></div>
+        <div id="overview"><small>${label} · ${boot} · partial verification</small>
+          <div class="row"><div><b>${fmt(total)}</b><small>matching bytes</small></div>
+          <div><b>${fmt(matches.length)}</b><small>code ranges</small></div>
+          <div><b>${keys.length} / ${Object.keys(r.sizes).length}</b><small>files with a match</small></div></div>
           ${overview}
-          <small>Dwa największe wyniki · kliknij fragment, by przejść do źródła</small>
+          <small>Two largest results · click a segment to go to the source</small>
           <div class="sourcesBar" aria-hidden="true">${breakdown.map((b) =>
             `<span style="background:${b.color};width:${100 * b.bytes / total}%"></span>`).join("")}</div>
           <div class="row">${breakdown.map((b) =>
             `<small><i class="keydot" style="background:${b.color}"></i>${b.label} · ${fmt(b.bytes)} B</small>`).join("")}</div>
         </div>
-        <h2>Sprawdzone zakresy</h2>
-        <p>Całe sekcje <code>.text</code> (${matches.length - partial}) i osobno dopasowane funkcje (${fmt(partial)}).
-        Adresy liczę od początku EXE lub rozpakowanego modułu. Koniec zakresu jest wyłączny.
-        Przy wyszukiwaniu symbolu w pełnej sekcji licznik uwzględnia całą sekcję. Rozmiar funkcji widnieje przy jej nazwie.</p>
+        <h2>Verified ranges</h2>
+        <p>Whole sections <code>.text</code> (${matches.length - partial}) and individually matched functions (${fmt(partial)}). I count addresses from the start of the EXE or unpacked module. The end of a range is exclusive. When searching for a symbol in a full section, the counter includes the entire section. The function size is shown next to its name.</p>
         <div class="row"><input type="search" id="codeSearch" spellcheck="false"
-          aria-label="Filtruj po module, funkcji lub pliku" placeholder="Moduł, funkcja, ścieżka lub offset">
+          aria-label="Filter by module, function or file" placeholder="Module, function, path or offset">
           <output id="count" for="codeSearch"></output></div>
         <div class="example">${["MagicUpdateCamera", "MagicGetTargetCenter", "SnowScript", "SnowBeginPose", "SnowUpdateJump", "dschange", "world", "src/retail/"].map(
-          (name) => `<button type="button">${name}</button>`).join("")}<button type="button" value="reset">Wszystkie</button></div>
-        <div class="box ranges"><table><thead><tr><th>Moduł</th><th>Początek</th><th>Koniec</th>
-          <th>Bajty</th><th>Funkcja i źródło</th></tr></thead><tbody id="ranges"></tbody></table></div>`;
+          (name) => `<button type="button">${name}</button>`).join("")}<button type="button" value="reset">All</button></div>
+        <div class="box ranges"><table><thead><tr><th>Module</th><th>Start</th><th>End</th>
+          <th>Bytes</th><th>Function and source</th></tr></thead><tbody id="ranges"></tbody></table></div>`;
       const search = $("codeSearch");
       const symbols = matches.map((m) => Object.entries(m.symbols || {}).map(([name, [off, n]]) =>
         [name, hex(Number(m.offset) + off), n]));
@@ -1120,13 +1033,13 @@
           count++;
           bytes += m.bytes;
           const detail = m.function ? esc(m.function) : found.length ?
-            `<details ${bySymbol ? "open" : ""}><summary>Pełna .text · ${found.length} symb.</summary><ul>${found.map(
-              ([name, addr, n]) => `<li>${addr} · ${esc(name)} · ${fmt(n)} B</li>`).join("")}</ul></details>` : "Pełna .text";
+            `<details ${bySymbol ? "open" : ""}><summary>Full .text · ${found.length} symbols</summary><ul>${found.map(
+              ([name, addr, n]) => `<li>${addr} · ${esc(name)} · ${fmt(n)} B</li>`).join("")}</ul></details>` : "Full .text";
           return `<tr id="unit${i}"><td>${esc(m.module)}</td><td>${m.offset}</td>
             <td>${hex(Number(m.offset) + m.bytes)}</td><td>${fmt(m.bytes)}</td>
             <td>${detail}<small>${esc(m.source)}</small></td></tr>`;
         }).join("");
-        $("count").textContent = count ? `Zakresy · ${fmt(count)} / ${fmt(matches.length)} · ${fmt(bytes)} B` : "Brak wyników";
+        $("count").textContent = count ? `Ranges · ${fmt(count)} / ${fmt(matches.length)} · ${fmt(bytes)} B` : "No results";
         $("ranges").closest(".box").scrollTop = 0;
       }
       search.oninput = () => filter(search.value);
@@ -1139,7 +1052,7 @@
     for (const [v, [title]] of Object.entries(editions)) {
       const button = document.createElement("button");
       button.value = v;
-      button.innerHTML = title + "<small>" + (results[v] ? fmt(sumBytes(results[v].matches)) + " B" : "brak wyniku") + "</small>";
+      button.innerHTML = title + "<small>" + (results[v] ? fmt(sumBytes(results[v].matches)) + " B" : "no result") + "</small>";
       button.onclick = () => select(v);
       $("editions").append(button);
     }
@@ -1200,7 +1113,7 @@
       ],
     };
     const titles = {
-      USA: "USA", Japan: "Japonia", Japan_int: "JP International",
+      USA: "USA", Japan: "Japan", Japan_int: "JP International",
       Europe: "PAL EN", France: "PAL FR", Germany: "PAL DE",
       Spain: "PAL ES", Spain_rev: "PAL ES · Rev 1",
       Sampler: "Interactive Sampler CD", Previews: "Square Soft on PlayStation Previews",
@@ -1212,7 +1125,7 @@
     };
     function showDisc(i) {
       [...$("discs").children].forEach((button, j) => button.setAttribute("aria-pressed", i === j));
-      $("es-meta").textContent = "SCES-" + i + "0900 · po " + fmt(images.Spain[i][0]) + " B";
+      $("es-meta").textContent = "SCES-" + i + "0900 · after " + fmt(images.Spain[i][0]) + " B";
       $("es-pair").innerHTML = ["Spain", "Spain_rev"].map((id) => {
         const [, crc, sha] = images[id][i];
         return `<article><div class="row"><div><strong>${titles[id]}</strong>
@@ -1234,10 +1147,10 @@
     function lookup() {
       const hash = $("fingerprint").value.trim().toLowerCase();
       $("lookup").textContent = !hash
-        ? "Wyszukiwanie działa lokalnie. Na macOS oblicz sumę poleceniem shasum nazwa.bin."
+        ? "The search runs locally. On macOS, compute the checksum with the command shasum name.bin."
         : !/^[0-9a-f]{40}$/.test(hash)
-          ? "Pełna suma SHA-1 zawiera 40 znaków od 0 do 9 i od a do f."
-          : byHash.get(hash) || "Nie ma tej sumy wśród 28 obrazów w katalogu.";
+          ? "A full SHA-1 checksum contains 40 characters from 0 to 9 and a to f."
+          : byHash.get(hash) || "This checksum is not among the 28 images in the catalog.";
     }
     $("fingerprint").oninput = lookup;
     lookup();
@@ -1253,27 +1166,27 @@
     const changed = { NCOREL: 48483, STARTMAP: 20597, JUNONE6: 23400, JAIL4: 73828,
       TUNNEL_6: 17545, COSIN1: 13902, COSIN2: 28584, COSIN3: 279, COSMIN3: 6139 };
     const jpScenes = {
-      NCOREL: "Kiedy pojawił się drogowskaz do Gold Saucer?",
-      STARTMAP: "Logo na mapie debugowej",
-      JUNONE6: "Inna konstrukcja działa w Junon",
-      JAIL4: "Dwa układy wraków na złomowisku",
+      NCOREL: "When did the Gold Saucer signpost appear?",
+      STARTMAP: "Logo on the debug map",
+      JUNONE6: "A different structure operates in Junon",
+      JAIL4: "Two wreck layouts in the junkyard",
     };
     function compareMaps(name) {
       const tunnel = name === "TUNNEL_6";
       const jp = Object.hasOwn(jpScenes, name);
-      $("scene-title").textContent = jpScenes[name] || (tunnel ? "Sześć pustych sektorów w tunelu" : "Cosmo Canyon · " + name);
+      $("scene-title").textContent = jpScenes[name] || (tunnel ? "Six empty sectors in the tunnel" : "Cosmo Canyon · " + name);
       for (const button of $("maps").children) button.setAttribute("aria-pressed", button.value === name);
-      $("left-label").textContent = jp ? "Japonia · pierwsze wydanie" : tunnel ? "USA" : "USA · JP · JP International";
-      $("right-label").textContent = (jp ? "USA · JP International · " : tunnel ? "JP · JP International · " : "") + "PAL (5 wydań)";
+      $("left-label").textContent = jp ? "Japan · first release" : tunnel ? "USA" : "USA · JP · JP International";
+      $("right-label").textContent = (jp ? "USA · JP International · " : tunnel ? "JP · JP International · " : "") + "PAL (5 releases)";
       $("method").textContent = tunnel
-        ? "W pliku TUNNEL_6.MIM z USA bajty 0x10000–0x12FFF to same zera. Poza tym zakresem plik jest identyczny z pozostałymi wydaniami. Dekoder LZS zwraca 211 351 zamiast 234 012 bajtów. Brakujące dane w rekonstrukcji pozostawiłem wyzerowane. Efekt na sprzęcie może się różnić."
-        : name === "NCOREL" ? "Spójrz na lewy dolny róg. W pierwszym wydaniu japońskim w tym miejscu są skały. Tablica „Gold Sauce” jest widoczna już w USA i JP International."
-        : name === "STARTMAP" ? "Czarne pole po lewej to wynik dekodowania japońskiego tła. W pozostałych wydaniach widać logo, osiem symboli oraz nazwiska Takashiego Tokity i Masata Katō."
-        : "Oba tła mają wspólny układ współrzędnych. Maska pokazuje każdą różnicę RGB, także zmianę pojedynczego odcienia.";
+        ? "In the USA TUNNEL_6.MIM file, bytes 0x10000–0x12FFF are all zeros. Outside this range, the file is identical to the other releases. The LZS decoder returns 211,351 instead of 234,012 bytes. I left the missing data zeroed in the reconstruction. The effect on hardware may differ."
+        : name === "NCOREL" ? "Look at the lower left corner. In the first Japanese release, there are rocks in this spot. The Gold Sauce sign is already visible in USA and JP International."
+        : name === "STARTMAP" ? "The black area on the left is the result of decoding the Japanese background. The other releases show a logo, eight symbols and the names of Takashi Tokita and Masato Kato."
+        : "Both backgrounds share a coordinate system. The mask shows every RGB difference, even a change of a single shade.";
       const a = $("left-map"), b = $("right-map"), delta = $("delta");
 
       $("notice").hidden = true;
-      $("pixel-count").textContent = "Pokaż różnice · zmienione piksele " + fmt(changed[name]);
+      $("pixel-count").textContent = "Show differences · changed pixels " + fmt(changed[name]);
       a.onerror = b.onerror = () => { $("notice").hidden = false; };
       a.alt = name + " · " + $("left-label").textContent;
       b.alt = name + " · " + $("right-label").textContent;
@@ -1283,9 +1196,9 @@
       delta.children[1].src = b.src;
     }
     function view(hash) {
-      const active = ["#katalog", "#mapy"].includes(hash) ? hash : "#kod";
+      const active = ["#catalog", "#map-comparison"].includes(hash) ? hash : "#code";
       for (const el of document.querySelectorAll("main > section")) el.hidden = "#" + el.id !== active;
-      if (active === "#mapy" && !$("maps").children.length) {
+      if (active === "#map-comparison" && !$("maps").children.length) {
         for (const name of Object.keys(changed)) {
           const button = document.createElement("button");
           button.value = button.textContent = name;
@@ -1301,7 +1214,7 @@
       }
     }
     window.addEventListener("hashchange", () => view(location.hash));
-    view(location.hash || (window.ayaWidget ? "#mapy" : "#kod"));
+    view(location.hash || (window.ayaWidget ? "#map-comparison" : "#code"));
     if (window.ayaWidget)
       for (const a of document.querySelectorAll('a[href^="index.html"]')) a.removeAttribute("href");
   </script>

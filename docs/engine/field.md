@@ -24,7 +24,7 @@ A script entity has a program counter in `g_FieldScriptPC`. A visible model has 
 and animation data in `g_FieldEntity`. The entity and model indices can differ. Look up
 `g_EntityToModel` when an opcode affects the wrong character in a trace.
 
-The [map comparison](../index.html#mapy) reads the original eight-byte author, event and entity
+The [map comparison](../index.html#map-comparison) reads the original eight-byte author, event and entity
 names. For example, the file stem `MD1_1` identifies event `md1_1e` in SAMPLER and `md1_1`
 in PREVIEWS. Both carry the author tag `kita`. Empty and repeated names occupy real entity slots.
 Opcode 0xA4 prints [show in SAMPLER](../../src/SAMPLER/overlays/field/field_opcodes.c)

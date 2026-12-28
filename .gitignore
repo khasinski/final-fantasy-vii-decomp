@@ -35,3 +35,12 @@ objdiff.json
 
 # Local disc illustrations for docs/index.html
 /docs/local/
+
+# Local matching helpers and credentials
+/permuter_settings.toml
+/tools/scripts/permute_remote.sh
+/tools/scripts/merge_retail_maps.py
+.env
+.env.*
+*.pem
+*.key

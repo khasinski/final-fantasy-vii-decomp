@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Reaktor nr 1 · Final Fantasy VII — archiwum dem PSX</title>
+  <title>Reactor No. 1 · Final Fantasy VII — PSX demo archive</title>
   <meta
     name="description"
-    content="Porównanie Interactive Sampler CD, Square Soft on PlayStation Previews i pierwszej płyty FFVII USA. Mapy, walki, teksty i narzędzia testowe."
+    content="A comparison of Interactive Sampler CD, Square Soft on PlayStation Previews and the first disc of FFVII USA. Maps, battles, texts and test tools."
   />
   <style>
     :root {
@@ -1154,14 +1154,14 @@
               stroke-width="2"
             />
             <circle cx="20" cy="20" r="4" fill="#f6f5ee" /></svg
-          >Archiwum FFVII</a
+          >FFVII Archive</a
         >
-        <nav aria-label="Rozdziały">
-          <a href="#obrazy">Obrazy</a><a href="#films" class="local-only">Filmy</a><a href="#slady">Odkrycia</a><a href="#mapy">Mapy</a><a href="#walki">Walki</a
-          ><a href="#teksty">Teksty</a><a href="#kod">Kod i media</a><a href="#pliki">Pliki</a
-          ><a href="#metoda">Metoda</a>
+        <nav aria-label="Chapters">
+          <a href="#images">Images</a><a href="#films" class="local-only">Movies</a><a href="#findings">Discoveries</a><a href="#map-comparison">Maps</a><a href="#battles">Battles</a
+          ><a href="#text">Texts</a><a href="#code">Code and media</a><a href="#file-browser">Files</a
+          ><a href="#method">Method</a>
         </nav>
-        <a class="key" href="regions.html">Regiony PSX ↗</a>
+        <a class="key" href="regions.html">PSX regions ↗</a>
       </div>
     </header>
     <main class="wrap">
@@ -1169,92 +1169,78 @@
         <div>
           <div class="eyebrow">Final Fantasy VII &nbsp; / &nbsp; PlayStation</div>
           <h1>
-            Reaktor nr 1<br /><i>w trzech<br /> wersjach</i>
+            Reactor No. 1<br /><i>in three<br /> versions</i>
           </h1>
           <p class="lead">
-            W Samplerze nad pomostem biegną inne rury, a w filmie otwierającym pojawia się historia Shinry.
-            Na płycie Previews zostało 17 filmów spoza trasy dema. Zobacz, co zmieniło się przed premierą.
+            In Sampler, different pipes run above the walkway, and the opening movie includes the story of Shinra. The Previews disc retains 17 movies from outside the demo route. See what changed before release.
           </p>
-          <a class="button" href="#obrazy">Porównaj obrazy <span>↓</span></a>
+          <a class="button" href="#images">Compare images <span>↓</span></a>
         </div>
         <figure class="cover">
           <div id="cover"></div>
-          <figcaption><a class="tag" href="#obrazy">NMKIN_3 · Porównaj ↘</a><span>Przeciągnij linię lub użyj strzałek</span></figcaption>
+          <figcaption><a class="tag" href="#images">NMKIN_3 · Compare ↘</a><span>Drag the line or use the arrow keys</span></figcaption>
         </figure>
       </div>
-      <section id="obrazy">
-        <div class="eyebrow">Galeria &nbsp; / &nbsp; Materiał z płyt</div>
-        <h2>Od peronu do rdzenia</h2>
+      <section id="images">
+        <div class="eyebrow">Gallery &nbsp; / &nbsp; Material from the discs</div>
+        <h2>From the platform to the core</h2>
         <p class="lead local-only">
-          Dziewięć z dziesięciu teł Samplera różni się od finału. Previews i finał mają już taki sam obraz we wszystkich
-          dziesięciu lokacjach. Zestawiam je we wspólnej kolumnie.
+          Nine of the ten Sampler backgrounds differ from the final version. Previews and the final already share the same image in all ten locations. I show them in a shared column.
         </p>
         <p id="visuals-missing" hidden>
-          W tej kopii dostępne są rysunki siatek ruchu. Tła i filmy wymagają lokalnego katalogu
-          <code>docs/local/</code> z ilustracjami, który tworzy <code>python3 tools/scripts/demo_visuals.py</code>.
+          This copy includes the walkmesh drawings. Backgrounds and movies require the local directory
+          <code>docs/local/</code> with illustrations, created by <code>python3 tools/scripts/demo_visuals.py</code>.
         </p>
-        <div id="thumbs" class="thumbs" aria-label="Wybór lokacji do porównania"></div>
+        <div id="thumbs" class="thumbs" aria-label="Select a location to compare"></div>
         <div class="viewer-top">
           <h3 id="scene-title"></h3>
-          <div class="controls" id="visual-mode" aria-label="Widok lokacji">
-            <button class="local-only">Obok siebie</button><button class="local-only">Suwak</button
-            ><button class="local-only">Różnice</button><button>Siatka ruchu</button>
+          <div class="controls" id="visual-mode" aria-label="Location view">
+            <button class="local-only">Side by side</button><button class="local-only">Slider</button
+            ><button class="local-only">Differences</button><button>Walkmesh</button>
           </div>
         </div>
         <div id="views"></div>
         <p id="visual-note" aria-live="polite"></p>
         <p class="note" id="measurement"></p>
         <details>
-          <summary>Jak odtworzyłem te obrazy?</summary>
+          <summary>How did I reconstruct these images?</summary>
           <p>
-            To statyczne rekonstrukcje z płyt PSX. Z plików MIM odczytuję tekstury i palety. Z MAP Samplera lub
-            trzeciej sekcji DAT nowszych wersji biorę położenie kafelków, ich kolejność, przezroczystość i tryb
-            dodawania kolorów. Składam pierwszą warstwę i stale widoczne kafelki drugiej. Pomijam postacie,
-            interfejs i warianty uruchamiane przez skrypty. Widoczny jest cały obszar tła, również poza pojedynczym
-            kadrem kamery.
+            These are static reconstructions from the PSX discs. I read textures and palettes from the MIM files. Tile positions, order, transparency and color blending mode come from the Sampler MAP or from the third DAT section in the newer versions. I assemble the first layer and the permanently visible tiles of the second. I omit characters, the interface and variants triggered by scripts. The entire background area is visible, including parts outside a single camera frame.
           </p>
           <p>
-            Przycinam wspólne czarne marginesy. Każdy piksel o choć jednym innym kanale RGB liczę raz. Zmiana palety
-            też wpływa na wynik. Pomarańczowa maska pokazuje lokalizację różnic, bez oceny ich wielkości. Siatki to
-            ukośne rzuty trójkątów ruchu, bez perspektywy kamery i bez informacji o blokadach ze skryptu.
+            I crop shared black margins. Every pixel with at least one differing RGB channel is counted once. A palette change also affects the result. The orange mask shows where the differences are, without rating their magnitude. The meshes are oblique projections of the movement triangles, without camera perspective and without information about script-driven blocking.
           </p>
           <small class="source"
-            >SAMPLER i PREVIEWS · overlays/field/field_bg.c · FieldBackgroundInitPackets · AddBackgroundToRender ·
-            NARITA/*.ID i FIELD/*.DAT §2</small
+            >SAMPLER and PREVIEWS · overlays/field/field_bg.c · FieldBackgroundInitPackets · AddBackgroundToRender · NARITA/*.ID and FIELD/*.DAT §2</small
           >
         </details>
         <div id="films" class="local-only">
-          <div class="eyebrow">Klatka po klatce &nbsp; / &nbsp; 320 × 224</div>
-          <h2>Co widać w filmach?</h2>
-          <div id="frames" class="controls" aria-label="Wybór ujęcia"></div>
+          <div class="eyebrow">Frame by frame &nbsp; / &nbsp; 320 × 224</div>
+          <h2>What do the movies show?</h2>
+          <div id="frames" class="controls" aria-label="Select a shot"></div>
           <div id="reel" class="film-row"></div>
           <p id="film-note" aria-live="polite"></p>
           <p class="note">
-            Numery pochodzą z nagłówków sektorów wideo. To wybrane klatki z plików, bez nakładek silnika. Ten sam
-            numer może wypaść w innym momencie montażu. Kliknij obraz, aby go powiększyć.
+            The numbers come from the video sector headers. These are selected frames from the files, without engine overlays. The same number may fall at a different point in the edit. Click an image to enlarge it.
           </p>
           <div id="bonus">
-            <h3>17 filmów poza trasą dema</h3>
+            <h3>17 movies outside the demo route</h3>
             <p>
-              Te kadry pochodzą z płyty Previews. Żaden z 13 skryptów map dema nie wybiera numerów 2–18 przez PMVIE.
-              Wszystkie 17 strumieni zachowało się w finale z identycznymi danymi sektorowymi. To ślad dalszych
-              partii gry na płycie demonstracyjnej. Sam brak wywołania w mapach nie wyklucza odtwarzania z innego
-              modułu.
+              These frames come from the Previews disc. None of the 13 demo map scripts selects numbers 2–18 through PMVIE. All 17 streams survive in the final with identical sector data. This is a trace of later parts of the game on the demo disc. The absence of a call in the maps does not by itself rule out playback from another module.
             </p>
             <div class="stills" id="extras"></div>
             <small class="source"
-              >Previews · MINT/MOVIE_ID.BIN · ID 02–18 · MOVIE/*.MOV i MOVIE/*.STR · numer po # oznacza
-              klatkę</small
+              >Previews · MINT/MOVIE_ID.BIN · ID 02–18 · MOVIE/*.MOV and MOVIE/*.STR · the number after # is the frame</small
             >
           </div>
         </div>
       </section>
-      <dialog id="lightbox" aria-label="Powiększenie ilustracji">
+      <dialog id="lightbox" aria-label="Enlarged illustration">
         <figure>
           <figcaption>
             <span id="inspect-title"></span>
             <div class="controls">
-              <button id="enlarge">Powiększ</button><button id="dismiss">Zamknij ✕</button>
+              <button id="enlarge">Enlarge</button><button id="dismiss">Close ✕</button>
             </div>
           </figcaption>
           <div class="full" id="enlarged"></div>
@@ -1265,66 +1251,54 @@
           <div class="tag">01 · SCUS-94961</div>
           <h3>Interactive Sampler CD</h3>
           <p>
-            Cloud, Barret i Aeris. Do wybuchu zostają trzy minuty. Przy rdzeniu czeka Sweeper z dwoma
-            pomocnikami.
+            Cloud, Barret and Aeris. Three minutes remain until the explosion. A Sweeper with two helpers waits at the core.
           </p>
         </article>
         <article>
           <div class="tag">02 · SCUS-94179</div>
           <h3>Square Soft on PlayStation Previews</h3>
           <p>
-            Cloud zaczyna z Tifą. Później dołącza Barret. Guard Scorpion ma 1800 HP, a zegar daje dziesięć
-            minut na ucieczkę.
+            Cloud starts with Tifa. Barret joins later. Guard Scorpion has 1800 HP, and the timer allows ten minutes to escape.
           </p>
         </article>
         <article>
           <div class="tag">03 · SCUS-94163</div>
-          <h3>Wersja finalna USA · dysk 1</h3>
+          <h3>Final USA version · disc 1</h3>
           <p>
-            Cloud wysiada z pociągu sam. Razem z Barretem walczy ze skorpionem o 800 HP. Po wybuchu droga
-            prowadzi do kolejnej dzielnicy Midgaru.
+            Cloud gets off the train alone. Together with Barret, he fights a scorpion with 800 HP. After the explosion, the route leads to another district of Midgar.
           </p>
         </article>
       </div>
-      <section id="slady">
-        <div class="eyebrow">01 &nbsp; Znaleziska</div>
-        <h2>Co zostało poza trasą?</h2>
+      <section id="findings">
+        <div class="eyebrow">01 &nbsp; Findings</div>
+        <h2>What was left off the route?</h2>
         <p class="lead">
-          Więcej takich danych ma Previews. Widać to nawet po ograniczeniu porównania do samych walk. Sampler
-          ma 4 z 16 formacji bez odwołania z map, Previews ma ich 974 z 1000. Dla całego pierwszego dysku gry
-          ten sam test daje 452 z 996.
+          Previews has more such data. This is visible even when the comparison is limited to battles alone. Sampler has 4 of 16 formations with no reference from maps, while Previews has 974 of 1000. For the entire first disc of the game, the same test gives 452 of 996.
         </p>
         <div class="split findings-layout">
           <div>
-            <h3>Skąd ta różnica?</h3>
+            <h3>Why the difference?</h3>
             <p>
-              W Previews zostawiono bazę walk z dalszych partii gry i tylko 13 map. Skrypty reaktora oraz
-              tabele spotkań obejmują identyfikatory 300–324. Jeszcze jeden numer, 999, wywołuje mapa testowa
-              STARTMAP.
+              Previews kept the battle database from later parts of the game but only 13 maps. The reactor scripts and encounter tables cover IDs 300–324. One more number, 999, is called by the STARTMAP test map.
             </p>
             <p>
-              <strong>Jak wiele z tego trafiło do pełnej gry?</strong> W 980 z 996 niepustych formacji finału
-              lista numerów przeciwników jest taka sama jak w Previews. Statystyki i modele pod tymi
-              numerami mogły się zmienić. Duża część nadmiarowych danych to materiał znany z pełnej gry.
+              <strong>How much of this made it into the full game?</strong> In 980 of the 996 non-empty formations in the final, the list of enemy numbers is the same as in Previews. The stats and models behind those numbers may have changed. Much of the surplus data is material known from the full game.
             </p>
             <p>
-              Na pierwszej płycie finału jest znacznie więcej map. Osobne moduły uruchamiają też walki
-              poza lokacjami. Sam brak odwołania z mapy nie dowodzi wycięcia walki z gry.
+              The first disc of the final has far more maps. Separate modules also start battles outside field locations. The absence of a map reference does not by itself prove that a battle was cut from the game.
             </p>
             <small class="source"
-              >BATTLE/SCENE.BIN · SAMPLER/BATTLE/KERNEL.BIN §4 · BATLE oraz obie tabele FieldEncounters. Puste
-              formacje pominięto.</small
+              >BATTLE/SCENE.BIN · SAMPLER/BATTLE/KERNEL.BIN §4 · BATLE and both FieldEncounters tables. Empty formations omitted.</small
             >
             <div class="box">
-              <div class="tag">Previews · blok 4 · ID 16–19</div>
-              <h3>Cztery walki z bezimiennymi wrogami</h3>
+              <div class="tag">Previews · block 4 · ID 16–19</div>
+              <h3>Four battles with nameless enemies</h3>
               <p>
-                Nazwy obu wrogów zawierają tylko spację. Jeden ma 10 000 HP, drugi 200 HP. W bloku występują
-                m.in. Machine Gun, Matra Magic i Cure 3. W finale wszystkie cztery miejsca są puste.
+                The names of both enemies contain only a space. One has 10,000 HP, the other 200 HP. The block includes Machine Gun, Matra Magic and Cure 3, among others. In the final, all four slots are empty.
               </p>
               <div id="testFights"></div>
               <p class="note">
-                Układ przypomina próby walk na różnych tłach. Przeznaczenie tych prób pozostaje hipotezą.
+                The layout resembles battle tests on different backgrounds. The purpose of these tests remains a hypothesis.
               </p>
             </div>
           </div>
@@ -1332,7 +1306,7 @@
             <div class="plothead">
               <span class="key">SCENE.BIN &nbsp; / &nbsp; 1024 ID</span>
               <div class="controls" id="discSwitch">
-                <button aria-pressed="true">Previews</button><button aria-pressed="false">Finał</button>
+                <button aria-pressed="true">Previews</button><button aria-pressed="false">Final</button>
               </div>
             </div>
             <svg
@@ -1340,146 +1314,116 @@
               class="disc"
               id="disc"
               role="img"
-              aria-label="Wykres odwołań do formacji bitewnych"
+              aria-label="Chart of references to battle formations"
             ></svg>
             <figcaption>
               <div class="legend" id="legend"></div>
-              Każdy segment to miejsce na jedną formację. Zliczam bezpośrednie odwołania z map i tabel spotkań. Walki
-              na mapie świata i na arenie mają też inne źródła.
+              Each segment is a slot for one formation. I count direct references from maps and encounter tables. World map and arena battles also have other sources.
             </figcaption>
           </figure>
         </div>
         <div class="cards">
           <article>
-            <span class="tag">Sampler · potwierdzone</span>
-            <h3>Cztery zapasowe ustawienia</h3>
+            <span class="tag">Sampler · confirmed</span>
+            <h3>Four spare setups</h3>
             <p>
-              Skrypty zawierają 14 poleceń walki, ale tylko 12 różnych numerów. Nigdzie nie wybierają 0–3.
-              Formacje 0 i 1 łączą psa ze strażnikiem na dwóch tłach. W 2 zostaje sam pies, w 3 dochodzi
-              Hedgehog Pie.
+              The scripts contain 14 battle commands but only 12 different numbers. They never select 0–3. Formations 0 and 1 pair a dog with a guard on two backgrounds. In 2 only the dog remains, and 3 adds Hedgehog Pie.
             </p>
             <small class="source"
-              >KERNEL.BIN §4 · rekordy po 92 B<br />src/SAMPLER/overlays/battle/battle.c · BattleInitMain</small
+              >KERNEL.BIN §4 · 92 B records<br />src/SAMPLER/overlays/battle/battle.c · BattleInitMain</small
             >
           </article>
           <article>
-            <span class="tag">Previews · potwierdzone</span>
-            <h3>Pokój testowy z 40 000 gil</h3>
+            <span class="tag">Previews · confirmed</span>
+            <h3>A test room with 40,000 gil</h3>
             <p>
-              BLACKBG1 sprawdza klawisz, ustawia blokadę walk i dodaje 40 000 gil. Pytanie nr 17 ma zakres
-              0–6, lecz w skrypcie zostały tylko dwa skoki do map. Finalny BLACKBG1 zawiera aż 73 takie
-              instrukcje.
+              BLACKBG1 checks a button, sets a battle lock and adds 40,000 gil. Question No. 17 has a range of 0–6, but only two map jumps remain in the script. The final BLACKBG1 contains as many as 73 such instructions.
             </p>
             <small class="source"
               >BLACKBG1.DAT · 0x0F9–0x106, 0x165–0x199<br />KEYON · SPCAL FB · GOLD+ · ASK · MJUMP</small
             >
           </article>
           <article>
-            <span class="tag orange">Previews · myląca nazwa</span>
-            <h3>BLACKBG9 kończy demo</h3>
+            <span class="tag orange">Previews · misleading name</span>
+            <h3>BLACKBG9 ends the demo</h3>
             <p>
-              Z reaktora prowadzi tu skok. Dziewięć instrukcji wystarcza do zablokowania sterowania,
-              odtworzenia USSAMPLE.STR i zakończenia gry. W finale mapa o tej nazwie ma 76 instrukcji i
-              odwołuje się m.in. do tekstów 111–113.
+              A jump leads here from the reactor. Nine instructions are enough to lock the controls, play USSAMPLE.STR and end the game. In the final, the map with this name has 76 instructions and refers to texts 111–113, among others.
             </p>
             <small class="source"
               >NRTHMK +0x380 → ID 2 · BLACKBG9 +0x71–74<br />PMVIE 23 · MOVIE · GMOVR</small
             >
           </article>
           <article>
-            <span class="tag">Previews · potwierdzone</span>
-            <h3>STARTMAP pamięta inną numerację</h3>
+            <span class="tag">Previews · confirmed</span>
+            <h3>STARTMAP remembers a different numbering</h3>
             <p>
-              W skrypcie są przełączniki filmów i walk, reset, nadawanie imion, uzupełnianie materii, test
-              dźwięku i walka 999. Polecenie przy 0x27D celuje w mapę 68. Tablica dema kończy się na 12. W
-              finale w tym miejscu jest 116, czyli peron.
+              The script contains movie and battle toggles, a reset, character naming, a materia refill, a sound test and battle 999. The command at 0x27D targets map 68. The demo table ends at 12. The final has 116 here, which is the platform.
             </p>
             <small class="source"
-              >STARTMAP.DAT · +0x20F, +0x229, +0x243, +0x24F, +0x27D, +0x29C, +0x380 · 97 instrukcji w obu
-              wersjach</small
+              >STARTMAP.DAT · +0x20F, +0x229, +0x243, +0x24F, +0x27D, +0x29C, +0x380 · 97 instructions in both versions</small
             >
           </article>
           <article>
-            <span class="tag orange">Previews · ponowne użycie ID</span>
-            <h3>Gdzie są Ruby i Emerald?</h3>
+            <span class="tag orange">Previews · ID reuse</span>
+            <h3>Where are Ruby and Emerald?</h3>
             <p>
-              Bloki 245–246 w demie powtarzają przeciwnika 0 po sześć razy. Finał umieszcza tam Diamond, Ruby
-              i Emerald Weapon oraz ich części. Modele 13 i 14 w demie należą do innych danych. Nie ma
-              podstaw, aby nazwać walki 16–19 wczesnym Emerald Weapon.
+              Blocks 245–246 in the demo repeat enemy 0 six times each. The final places Diamond, Ruby and Emerald Weapon and their parts there. Models 13 and 14 in the demo belong to other data. There are no grounds for calling battles 16–19 an early Emerald Weapon.
             </p>
             <small class="source"
-              >SCENE.BIN · ID 980–987 i 16–19<br />ENEMY1/ENEMY013.LZS = finalny ENEMY018.LZS</small
+              >SCENE.BIN · ID 980–987 and 16–19<br />ENEMY1/ENEMY013.LZS = final ENEMY018.LZS</small
             >
           </article>
           <article>
-            <span class="tag">Sampler · kandydat</span>
-            <h3>Osobna pętla dźwiękowa</h3>
+            <span class="tag">Sampler · candidate</span>
+            <h3>A separate sound loop</h3>
             <p>
-              Plik LOOPTEST.SND ma nagłówek AKAO, numer 6 i 2904 bajty. Nie znalazłem tej sekwencji w żadnym z
-              dziesięciu rozpakowanych ATE. Dla porównania całe OA.SND występuje w MD1STIN. Możliwe pozostaje
-              użycie pętli przez menu dysku.
+              The LOOPTEST.SND file has an AKAO header, number 6 and 2904 bytes. I did not find this sequence in any of the ten unpacked ATE files. For comparison, all of OA.SND appears in MD1STIN. The loop may still be used by the disc menu.
             </p>
             <small class="source">SOUND/LOOPTEST.SND · LBA 2260<br />SOUND/OA.SND · LBA 2256</small>
           </article>
         </div>
       </section>
-      <section id="mapy">
-        <div class="eyebrow">02 &nbsp; Lokacje i scenariusz</div>
-        <h2>Ta sama droga, inne wyjście</h2>
+      <section id="map-comparison">
+        <div class="eyebrow">02 &nbsp; Locations and script</div>
+        <h2>Same route, different exit</h2>
         <p class="lead">
-          Od peronu do rdzenia występuje dziesięć wspólnych lokacji. W Previews każdy plik tła MIM i każdy
-          pakiet modeli BSX ma identyczną kopię w finale. Wszystkie trzynaście plików DAT z logiką map się
-          różni.
+          There are ten shared locations from the platform to the core. In Previews, every MIM background file and every BSX model package has an identical copy in the final. All thirteen DAT files with map logic differ.
         </p>
-        <div class="navrow" id="mapTabs" aria-label="Wybór lokacji"></div>
+        <div class="navrow" id="mapTabs" aria-label="Select a location"></div>
         <div class="panel" id="mapPanel" aria-live="polite"></div>
         <p class="note">
-          Numery map są lokalne dla danej wersji. Bramy to automatyczne przejścia, a MJUMP to skoki zapisane w
-          kodzie zdarzeń. Podane są wszystkie cele, również z gałęzi warunkowych. Każdy odczyt dotyczy jednej
-          wybranej mapy.
+          Map numbers are local to each version. Gateways are automatic transitions, while MJUMP denotes jumps written in the event code. All targets are listed, including those from conditional branches. Each readout covers one selected map.
         </p>
         <details>
-          <summary>Geometria ruchu zmienia się na pięciu mapach Samplera</summary>
+          <summary>Movement geometry changes on five Sampler maps</summary>
           <p>
-            Siatka określa, po których trójkątach można się poruszać i jak są ze sobą połączone. W NMKIN_2
-            liczba trójkątów rośnie ze 155 do 175, w NMKIN_3 spada z 51 do 46, a w NMKIN_4 z 47 do 40. W MD1_1
-            i MD1_2 pozostaje po 100, lecz zmieniają się dane. Pozostałe pięć siatek jest identycznych we
-            wszystkich wydaniach.
+            The walkmesh defines which triangles can be walked on and how they connect. In NMKIN_2 the triangle count rises from 155 to 175, in NMKIN_3 it falls from 51 to 46, and in NMKIN_4 from 47 to 40. MD1_1 and MD1_2 keep 100 each, but the data changes. The other five meshes are identical in all releases.
           </p>
           <p>
-            Previews i finał mają zgodne siatki na wszystkich dziesięciu mapach. Na MD1STIN, NRTHMK i NMKIN_2
-            porównanie całej sekcji sugerowało zmianę. Różnią się tylko bajty wyrównania po ostatnim wpisie
-            sąsiedztwa.
+            Previews and the final have matching meshes on all ten maps. On MD1STIN, NRTHMK and NMKIN_2, comparing the whole section suggested a change. Only the padding bytes after the last adjacency entry differ.
           </p>
           <small class="source"
-            >NARITA/*.ID · FIELD/*.DAT, sekcja 2 · FieldWalkmesh · 4 + 30 × liczba trójkątów (24 B
-            wierzchołków i 6 B sąsiadów na trójkąt)</small
+            >NARITA/*.ID · FIELD/*.DAT, section 2 · FieldWalkmesh · 4 + 30 × triangle count (24 B of vertices and 6 B of neighbors per triangle)</small
           >
         </details>
         <div class="pair block">
           <div>
-            <h3>Odliczanie zapisane na dwa sposoby</h3>
+            <h3>A countdown written in two ways</h3>
             <p>
-              W Samplerze tekst 47 zapowiada trzy minuty. Skrypt liczy kolejne minuty w zmiennej E5. Gdy
-              osiąga ona 2, sprawdza sekundy w E4 i wyświetla ostrzeżenia przy 30, 50 i 55–59. Przy 60 ustawia
-              bit i przenosi gracza na NRTHMK.
+              In Sampler, text 47 announces three minutes. The script counts elapsed minutes in variable E5. When it reaches 2, the script checks the seconds in E4 and displays warnings at 30, 50 and 55–59. At 60 it sets a bit and moves the player to NRTHMK.
             </p>
             <p>
-              Previews i finał przekazują 00 h, 10 min, 00 s do STTIM. W banku znajdują się także komunikaty
-              ostatnich sekund. Skrypty map obu wersji nie wywołują ich przez MES.
+              Previews and the final pass 00 h, 10 min, 00 s to STTIM. The bank also contains messages for the final seconds. The map scripts of both versions do not call them through MES.
             </p>
-            <small class="source">NMKIN_5.ATE +0x347–0x409 · NMKIN_5.DAT +0x446 · tekst 91</small>
+            <small class="source">NMKIN_5.ATE +0x347–0x409 · NMKIN_5.DAT +0x446 · text 91</small>
           </div>
           <div>
-            <h3>Co następuje po eksplozji?</h3>
+            <h3>What happens after the explosion?</h3>
             <p>
-              Sampler na NRTHMK wybiera film 5, czyli DEMO_END.MOV. Wraca do SCUS_949.61. W Previews i finale
-              ta mapa wybiera film 21, NORTHMK.MOV. Po wspólnej sekwencji przychodzi skok do BLACKBG9 w demie
-              lub do MD8_4 w finale.
+              On NRTHMK, Sampler selects movie 5, which is DEMO_END.MOV. It returns to SCUS_949.61. In Previews and the final, this map selects movie 21, NORTHMK.MOV. The shared sequence is followed by a jump to BLACKBG9 in the demo or to MD8_4 in the final.
             </p>
             <p>
-              Na obu późniejszych płytach jest też warunkowe GMOVR przed skokiem. Samo wystąpienie tej
-              instrukcji nie dowodzi, że każda ucieczka kończy się porażką.
+              Both later discs also have a conditional GMOVR before the jump. The presence of this instruction does not by itself prove that every escape ends in failure.
             </p>
             <small class="source"
               >NRTHMK.ATE +0x25A · NRTHMK.DAT +0x33B, +0x34D, +0x380 · src/PREVIEWS/main/main.c</small
@@ -1487,59 +1431,50 @@
           </div>
         </div>
       </section>
-      <section id="walki">
-        <div class="eyebrow">03 &nbsp; System walki</div>
-        <h2>Kto wysiada z pociągu?</h2>
+      <section id="battles">
+        <div class="eyebrow">03 &nbsp; Battle system</div>
+        <h2>Who gets off the train?</h2>
         <p class="lead">
-          W Samplerze imię Aeris jest wpisane w trzecim rekordzie zapisu, a model walki nosi nazwę EARITH.LZS.
-          W Previews o składzie decyduje skrypt. Na peronie wykonuje PRTYE z parametrami 00 02 FE. W finale w
-          tym samym miejscu widnieje 00 FE FE.
+          In Sampler, the name Aeris is stored in the third save record, while the battle model is named EARITH.LZS. In Previews, the script determines the party. On the platform it executes PRTYE with parameters 00 02 FE. The final has 00 FE FE in the same place.
         </p>
         <div class="split">
           <div>
-            <h3>Postacie w danych początkowych</h3>
+            <h3>Characters in the initial data</h3>
             <div id="party"></div>
             <p class="note">
-              Poziom oraz bieżące HP i MP w pliku przed przeliczeniami silnika. Obecność rekordu nie przesądza
-              o członkostwie w drużynie. FE wymusza pusty slot w PRTYE.
+              Level and current HP and MP in the file before engine recalculation. The presence of a record does not determine party membership. FE forces an empty slot in PRTYE.
             </p>
             <small class="source"
               >SAVEDATA.BIN · KERNEL.BIN §4 · MD1STIN +0x3FD · NMKIN_1 +0xC20 · PartyReplace()</small
             >
-            <h3 style="margin-top: 26px">Przywołania i zapasy</h3>
+            <h3 style="margin-top: 26px">Summons and supplies</h3>
             <p>
-              W Samplerze Aeris ma w zbroi zaklęcie 73, a obsługa przywołań ładuje RIVA, czyli Lewiatana. W
-              Previews Tifa ma Neo Bahamut, Restore i Enemy-All. Barret ma Titana i Ifrita. Cloud dostaje
-              Lightning, Enemy-All, Ice i Revive. W finale ma tylko Lightning i Ice.
+              In Sampler, Aeris has spell 73 in her armor, and the summon handler loads RIVA, which is Leviathan. In Previews, Tifa has Neo Bahamut, Restore and Enemy-All. Barret has Titan and Ifrit. Cloud gets Lightning, Enemy-All, Ice and Revive. In the final he has only Lightning and Ice.
             </p>
             <p>
-              W Previews zapas to 8 Potion, 4 Hi-Potion, 6 Ether, 5 Phoenix Down i 3 Grenade. W finale zostają
-              3 Potion, 1 Ether i 1 Phoenix Down.
+              In Previews, the supplies are 8 Potion, 4 Hi-Potion, 6 Ether, 5 Phoenix Down and 3 Grenade. The final leaves 3 Potion, 1 Ether and 1 Phoenix Down.
             </p>
           </div>
           <div class="box">
-            <div class="tag">HP przeciwników</div>
-            <h3>Skorpion z ponad dwukrotnie większym zapasem życia</h3>
+            <div class="tag">Enemy HP</div>
+            <h3>A scorpion with more than twice the health</h3>
             <div id="hp"></div>
             <p class="note">
-              Za Guard Scorpion w obu wersjach przewidziano 100 EXP i 100 gil. W Samplerze skrypt wybiera
-              formację 12, czyli Sweepera z 1500 HP i dwóch Combatants po 160 HP.
+              Guard Scorpion is worth 100 EXP and 100 gil in both versions. In Sampler, the script selects formation 12, which is a Sweeper with 1500 HP and two Combatants with 160 HP each.
             </p>
             <small class="source"
-              >SCENE.BIN · bloki 75–81 · pozycja HP w rekordzie wroga 0x94 / 0xA4 · NMKIN_5 +0x29A / +0x641 /
-              +0x63D</small
+              >SCENE.BIN · blocks 75–81 · HP position in the enemy record 0x94 / 0xA4 · NMKIN_5 +0x29A / +0x641 / +0x63D</small
             >
           </div>
         </div>
         <div class="block">
-          <h3>Sprawdź dowolną formację</h3>
+          <h3>Look up any formation</h3>
           <p>
-            Numeracja Samplera jest niezależna. Previews i finał dzielą zakres 0–1023. Można sprawdzić, którzy
-            wrogowie stoją na danej arenie i jakie mapy odwołują się do tego numeru.
+            Sampler numbering is independent. Previews and the final share the range 0–1023. You can check which enemies appear in a given arena and which maps refer to that number.
           </p>
           <div class="controls" id="fightControls">
-            <select id="fightSet" aria-label="Baza walk">
-              <option value="1">Previews i finał</option>
+            <select id="fightSet" aria-label="Battle database">
+              <option value="1">Previews and final</option>
               <option value="0">Sampler</option></select
             ><label for="fightId">ID</label
             ><input
@@ -1550,62 +1485,47 @@
               max="1023"
               step="1"
               style="max-width: 116px; min-width: 74px"
-            /><button id="prevFight" aria-label="Poprzednia formacja">←</button
-            ><button id="nextFight" aria-label="Następna formacja">→</button><span id="quick"></span>
+            /><button id="prevFight" aria-label="Previous formation">←</button
+            ><button id="nextFight" aria-label="Next formation">→</button><span id="quick"></span>
           </div>
           <div class="panel" id="fightResult" aria-live="polite"></div>
           <p class="note">
-            W tabeli HP, EXP i gil dotyczą jednego przeciwnika. Lista map uwzględnia też wpisy warunkowe i
-            testowe. Porównanie pomija aktywację przez kod walki, arenę i mapę świata.
+            In the table, HP, EXP and gil are per enemy. The map list also includes conditional and test entries. The comparison excludes activation by battle code, the arena and the world map.
           </p>
         </div>
         <div class="pair">
           <div>
-            <h3>Spotkania w korytarzach</h3>
+            <h3>Corridor encounters</h3>
             <p>
-              Sampler ma 102 pozycje w tablicy rozkazów zdarzeń z obsługą inną niż OpcodeFuncBad. W Previews
-              jest ich 243. Nowsza wersja łączy dwa jawne wywołania BATLE z tabelami spotkań. W każdej z
-              dziesięciu map zestawy numerów spotkań losowych zgadzają się z finałem.
+              Sampler has 102 entries in the event opcode table with a handler other than OpcodeFuncBad. Previews has 243. The newer version combines two explicit BATLE calls with encounter tables. On each of the ten maps, the sets of random encounter numbers match the final.
             </p>
             <p>
-              Na NMKIN_3 dzielnik przyrostu zagrożenia wynosi 31 w demie i 72 w finale. Niższa wartość przy
-              tej samej prędkości sprzyja szybszemu przyrostowi. BTLON może wyłączyć walki, a BTLTB wybrać
-              pustą tabelę. Z tych liczb nie wynika stała liczba losowych starć.
+              On NMKIN_3, the danger increment divisor is 31 in the demo and 72 in the final. At the same speed, a lower value favors a faster increase. BTLON can disable battles, and BTLTB can select an empty table. These numbers do not imply a fixed number of random battles.
             </p>
             <small class="source"
               >field_battle.c · FieldBattleCheck · field_opcodes.c · field_event.c · g_FieldOpcodes</small
             >
           </div>
           <div>
-            <h3>Co zmieniło się w bazie walk?</h3>
+            <h3>What changed in the battle database?</h3>
             <p>
-              Oba pliki SCENE.BIN mają po 270 336 bajtów. W środku są po 256 bloków. Rozpakowany blok rośnie z
-              7248 do 7808 bajtów. Różnicę 560 bajtów wyjaśniają szersze pola nazw dla 3 wrogów i 32 ataków,
-              po 16 dodatkowych bajtów każde.
+              Both SCENE.BIN files are 270,336 bytes. Each contains 256 blocks. An unpacked block grows from 7248 to 7808 bytes. The 560-byte difference is explained by wider name fields for 3 enemies and 32 attacks, with 16 extra bytes each.
             </p>
             <p>
-              Tylko w dziesięciu blokach zmienia się pierwsze 664 B obejmujące modele, ustawienia, kamery i
-              rozmieszczenie. Statystyki i skrypty znajdują się w dalszej części bloku. W bloku 71 Ultimate
-              Weapon zmienia tło pierwszej walki z 60 na 81.
+              Only ten blocks change in the first 664 B, which cover models, settings, cameras and placement. Stats and scripts are located later in the block. In block 71, Ultimate Weapon changes the background of the first battle from 60 to 81.
             </p>
             <small class="source"
-              >Zmienione bloki od zera · 4, 71, 123, 124, 203, 238, 245–248 ·
-              include/PREVIEWS/battle/battle.h · SceneContainer</small
+              >Changed blocks, zero-based · 4, 71, 123, 124, 203, 238, 245–248 · include/PREVIEWS/battle/battle.h · SceneContainer</small
             >
           </div>
         </div>
         <details>
-          <summary>Modele ENEMY000–059 i ich odpowiedniki w finale</summary>
+          <summary>Models ENEMY000–059 and their counterparts in the final</summary>
           <p>
-            Z 60 archiwów 42 są identyczne pod tym samym numerem. Po rozpakowaniu kolejnych 14 ma odpowiednik
-            gdzie indziej wśród 370 numerowanych plików finału. Archiwa 003 i 015 są wzajemnie identyczne. Ich
-            pierwszy blok o długości 6340 bajtów przetrwał w 183 i 184. To za mało, by przypisać modelowi
-            nazwę.
+            Of the 60 archives, 42 are identical under the same number. After unpacking, another 14 have a counterpart elsewhere among the 370 numbered files of the final. Archives 003 and 015 are identical to each other. Their first block, 6340 bytes long, survived in 183 and 184. That is not enough to assign a name to the model.
           </p>
           <p>
-            W Guard Scorpion (022) różnią się tylko części 0 i 1 z 34. W Ghost (041) zmieniła się tylko część
-            1 z 15. Tablica ładowania Previews wymienia bezpośrednio pliki 000–031. Samo istnienie plików
-            032–059 nie gwarantuje ich poprawnego ładowania.
+            In Guard Scorpion (022), only parts 0 and 1 of 34 differ. In Ghost (041), only part 1 of 15 changed. The Previews load table directly lists files 000–031. The mere existence of files 032–059 does not guarantee that they load correctly.
           </p>
           <div id="models"></div>
           <small class="source"
@@ -1614,121 +1534,96 @@
           >
         </details>
       </section>
-      <section id="teksty">
-        <div class="eyebrow">04 &nbsp; Dialogi i lokalizacja</div>
-        <h2>Osiem luk, dwie unikalne kwestie</h2>
+      <section id="text">
+        <div class="eyebrow">04 &nbsp; Dialogue and localization</div>
+        <h2>Eight gaps, two unique lines</h2>
         <p class="lead">
-          W Samplerze osiem z 57 indeksów banku tekstów pozostaje bez wywołania. Sześć powtarza treść innych
-          wpisów. Zostają wypowiedź Barreta o wejściu do „Makoro” i okrzyk Clouda o alarmie.
+          In Sampler, eight of the 57 text bank indices are never called. Six repeat the content of other entries. That leaves a line by Barret about entering “Makoro” and a shout by Cloud about the alarm.
         </p>
         <div class="panel">
-          <h3>Odwołania do wspólnego banku</h3>
+          <h3>References to the shared bank</h3>
           <div id="bankSwitch" class="controls">
-            <button>Sampler</button><button>Previews</button><button>Finał</button>
+            <button>Sampler</button><button>Previews</button><button>Final</button>
           </div>
           <div class="legend">
-            <span style="--c: #9dbfac">Z odwołaniem</span><span style="--c: #efa878">Bez odwołania</span
-            ><span style="--c: #829791">Pusty wpis</span>
+            <span style="--c: #9dbfac">Referenced</span><span style="--c: #efa878">Unreferenced</span
+            ><span style="--c: #829791">Empty entry</span>
           </div>
           <div id="matrix" class="matrix"></div>
           <div id="msg" class="mapchoice" aria-live="polite"></div>
           <small id="bankInfo"></small>
         </div>
         <p class="note">
-          Wybierz numer, aby sprawdzić użycie w mapach z tą samą tablicą tekstów. Porównuję MES, ASK oraz
-          MPNAM. Pusty wpis ma od razu terminator FF. Spacje i kody sterujące liczą się jako dane. Sampler ma
-          własną numerację.
+          Select a number to check its use in maps with the same text table. I compare MES, ASK and MPNAM. An empty entry starts immediately with the FF terminator. Spaces and control codes count as data. Sampler has its own numbering.
         </p>
         <div class="pair block">
           <div>
-            <h3>Ślady drugiego reaktora</h3>
+            <h3>Traces of the second reactor</h3>
             <p>
-              Bank w Previews i finale liczy po 114 pozycji. Na tych samych dziesięciu mapach użyto
-              odpowiednio 70 i 72 numerów. Finalny MD1_1 dodaje wskazówkę sterowania nr 42, a NMKIN_4 opis
-              zapisu nr 26. W Previews tekst 26 wciąż mówi o zapisie, a 42 zawiera spacje i koniec linii.
+              The bank in Previews and the final has 114 entries each. The same ten maps use 70 and 72 numbers respectively. The final MD1_1 adds control hint No. 42, and NMKIN_4 adds save description No. 26. In Previews, text 26 still talks about saving, while 42 contains spaces and a line break.
             </p>
             <p>
-              Po doliczeniu wszystkich map z identycznym bankiem wynik rośnie do 71 i 83. W Previews dochodzą
-              dwa BLACKBG, w finale również cztery SMKIN. W obu wydaniach są dialogi z udziałem Tify w
-              zakresie 102–109. Samo ich istnienie nie dowodzi udziału Tify w pierwszej misji finału.
+              After including all maps with an identical bank, the totals rise to 71 and 83. Previews adds two BLACKBG maps, and the final also adds four SMKIN maps. Both releases have dialogue involving Tifa in the range 102–109. Its existence alone does not prove that Tifa takes part in the first mission of the final.
             </p>
           </div>
           <div>
-            <h3>Co poprawiono w tłumaczeniu?</h3>
+            <h3>What was fixed in the translation?</h3>
             <p>
-              Zaledwie 45 ze 114 wpisów jest identycznych bajt po bajcie. Część zmian dotyczy wcięć i znaków
-              sterujących. W demach pojawia się „Jesse”, a w finale „Jessie”. Na peronie wersja finalna
-              zaczyna od „Ex-SOLDIER”. Previews zna imię Cloud od początku i pomija dwa wywołania nadawania
-              imion w MD1_1.
+              Only 45 of the 114 entries are identical byte for byte. Some changes concern indentation and control characters. The demos use “Jesse”, while the final uses “Jessie”. On the platform, the final version starts with “Ex-SOLDIER”. Previews knows the name Cloud from the beginning and skips two naming calls in MD1_1.
             </p>
             <p>
-              W KERNEL.BIN zmienia się 399 z 1679 pozycji tekstowych. Przykładowe nazwy z Previews i wydania
-              sklepowego pokazują, jak zmieniało się słownictwo.
+              In KERNEL.BIN, 399 of 1679 text entries change. Sample names from Previews and the retail release show how the vocabulary changed.
             </p>
             <div id="terms"></div>
           </div>
         </div>
         <div class="box">
-          <div class="tag">Sampler · nazwy w komunikatach walki</div>
-          <h3>„Yamada” i „Piccard”</h3>
+          <div class="tag">Sampler · names in battle messages</div>
+          <h3>“Yamada” and “Piccard”</h3>
           <p>
-            W dziewiątej sekcji KERNEL.BIN między etykietą doświadczenia a komunikatami o nagrodach są dwa
-            imiona. Po odczytaniu 128 wskaźników pozycje 10 i 11 prowadzą do offsetów 0x158 i 0x15F. Ekran
-            wyników korzysta z 9 i przechodzi do 16. Nie znalazłem jawnego wyboru 10 ani 11. Gra przekazuje
-            jednak część numerów dynamicznie, więc przeznaczenie obu wpisów pozostaje otwarte.
+            In the ninth section of KERNEL.BIN, two names sit between the experience label and the reward messages. After reading 128 pointers, entries 10 and 11 lead to offsets 0x158 and 0x15F. The results screen uses 9 and moves on to 16. I did not find an explicit selection of 10 or 11. However, the game passes some numbers dynamically, so the purpose of both entries remains open.
           </p>
           <small class="source"
-            >SAMPLER · include/SAMPLER/main/main_private.h · KernelBattleText · main/kernel.c · SysKernGetString · main/menu.c ·
-            alfabet A–Z od B4, a–z od 94</small
+            >SAMPLER · include/SAMPLER/main/main_private.h · KernelBattleText · main/kernel.c · SysKernGetString · main/menu.c · alphabet A–Z from B4, a–z from 94</small
           >
         </div>
         <details>
-          <summary>Wszystkie 27 sekcji KERNEL.BIN w Previews i finale</summary>
+          <summary>All 27 KERNEL.BIN sections in Previews and the final</summary>
           <p>
-            Po rozpakowaniu identyczne są sekcje 1, 2, 7 i 8. W Samplerze dziewięć sekcji ma odmienny układ, a
-            zapis początkowy jest osobnym plikiem. Indeksy tekstów w tabeli liczone są od zera.
+            After unpacking, sections 1, 2, 7 and 8 are identical. In Sampler, nine sections have a different layout, and the initial save is a separate file. Text indices in the table are zero-based.
           </p>
           <div id="kernel"></div>
         </details>
       </section>
-      <section id="kod">
-        <div class="eyebrow">05 &nbsp; Kod i multimedia</div>
-        <h2>Menu, które zostało na płycie</h2>
+      <section id="code">
+        <div class="eyebrow">05 &nbsp; Code and multimedia</div>
+        <h2>The menu that stayed on the disc</h2>
         <p class="note">
-          <a href="hidden-inputs.html">Ukryte kombinacje przycisków i flagi diagnostyczne ↗</a> ·
-          <a href="regions.html">Mapa zgodności kodu z wydaniami regionalnymi PSX ↗</a> ·
-          <a href="regions.html#katalog">Katalog płyt i dem PS1 z wyszukiwarką SHA-1 ↗</a> ·
-          <a href="regions.html#mapy">Porównanie teł USA, JP, JP International i PAL ↗</a>
+          <a href="hidden-inputs.html">Hidden button combinations and diagnostic flags ↗</a> ·
+          <a href="regions.html">Map of code matches with regional PSX releases ↗</a> ·
+          <a href="regions.html#catalog">Catalog of PS1 discs and demos with SHA-1 search ↗</a> ·
+          <a href="regions.html#map-comparison">Comparison of USA, JP, JP International and PAL backgrounds ↗</a>
         </p>
         <div class="pair">
           <div>
-            <h3>Trójkąt nie otwiera ekwipunku</h3>
+            <h3>Triangle does not open the inventory</h3>
             <p>
-              Previews zawiera wszystkie 13 plików MNU. Główna pętla obsługuje m.in. sklep, zapis i zmianę
-              drużyny. W pętli mapy brakuje obsługi trójkąta, która otwiera menu w finalnym field_loop.c.
-              Żadna z 13 map dema nie używa też rozkazu MENU. MENU2 tylko ustawia blokadę.
+              Previews contains all 13 MNU files. The main loop handles the shop, saving and party changes, among others. The map loop lacks the triangle handler that opens the menu in the final field_loop.c. None of the 13 demo maps uses the MENU opcode either. MENU2 only sets a lock.
             </p>
             <p>
-              Previews pomija ekran tytułowy i wywołuje SysInitNewGame bezpośrednio. W finale poprzedza je
-              HandleTitle. STATMENU.MNU rośnie z 6256 do 24 096 bajtów. W kodzie dema wciąż są japońskie
-              etykiety, np. ちから, czyli siła. Wszystkie 13 portretów TIM jest identycznych z finałem.
+              Previews skips the title screen and calls SysInitNewGame directly. In the final, it is preceded by HandleTitle. STATMENU.MNU grows from 6256 to 24,096 bytes. The demo code still has Japanese labels, e.g. ちから, meaning strength. All 13 TIM portraits are identical to the final.
             </p>
             <small class="source"
-              >PREVIEWS · main/main.c · SysInitNewGame · overlays/field/field_loop.c · FieldMainLoop ·
-              overlays/statmenu/statmenu.c · finał ff7-decomp, src/field/field_loop.c · FieldMainLoop</small
+              >PREVIEWS · main/main.c · SysInitNewGame · overlays/field/field_loop.c · FieldMainLoop · overlays/statmenu/statmenu.c · final ff7-decomp, src/field/field_loop.c · FieldMainLoop</small
             >
           </div>
           <div>
-            <h3>BROM i narzędzia dla testerów</h3>
+            <h3>BROM and tools for testers</h3>
             <p>
-              Oba dema i finał mają selektor walk. W Samplerze można w nim ustawić nawet 999, lecz kod walki
-              po obsłużeniu liczb ujemnych nakłada maskę 15. Tylko 16 numerów prowadzi do różnych rekordów.
+              Both demos and the final have a battle selector. In Sampler it can be set as high as 999, but after handling negative numbers the battle code applies a mask of 15. Only 16 numbers lead to different records.
             </p>
             <p>
-              W Previews selektor sięga 1023. W jego kodzie trójkąt prowadzi do SysMenuTestLauncher. L1
-              wybiera sklep, L2 skład drużyny, R2 serię ekranów imion, a R1 tytuł i zapis po wypełnieniu 30
-              pozycji ekwipunku. Nie znalazłem zwykłego przejścia z misji do stanu BROM. Te przyciski opisują
-              zachowanie wewnątrz narzędzia.
+              In Previews the selector goes up to 1023. In its code, triangle leads to SysMenuTestLauncher. L1 selects the shop, L2 the party lineup, R2 a series of naming screens, and R1 the title and save after filling 30 inventory slots. I did not find a normal transition from the mission to the BROM state. These buttons describe behavior inside the tool.
             </p>
             <small class="source"
               >overlays/brom/brom.c · ScenePickerMain · PREVIEWS/main/menu.c · SysMenuTestLauncher ·
@@ -1738,14 +1633,10 @@
         </div>
         <div class="cards">
           <article>
-            <span class="tag">Debugowanie map</span>
-            <h3>Go, Stop i Step</h3>
+            <span class="tag">Map debugging</span>
+            <h3>Go, Stop and Step</h3>
             <p>
-              Oba interpretery inicjalizują ukryte strony z nazwą autora i zdarzenia. W Samplerze są też
-              etykiety Reset i Word. SELECT w pętli pola zmienia lokalny licznik trzech trybów, bez dalszej
-              reakcji. W Previews test SELECT w górnym słowie stanu kontrolerów ustawia STOP, lecz ponowna
-              inicjalizacja stron przywraca GO. Dostęp do interfejsu w działającej grze pozostaje
-              niepotwierdzony.
+              Both interpreters initialize hidden pages with the author and event names. Sampler also has Reset and Word labels. SELECT in the field loop changes a local counter of three modes, with no further effect. In Previews, the SELECT test in the upper word of the controller state sets STOP, but reinitializing the pages restores GO. Access to the interface in the running game remains unconfirmed.
             </p>
             <small class="source"
               >overlays/field/field_debug.c · InitFieldDebugPages · field_event.c · FieldEventInit /
@@ -1753,43 +1644,33 @@
             >
           </article>
           <article>
-            <span class="tag orange">Brak modułów</span>
-            <h3>Siedem odwołań do brakujących minigier</h3>
+            <span class="tag orange">Missing modules</span>
+            <h3>Seven references to missing minigames</h3>
             <p>
-              W Previews pozostały ścieżki ładowania pościgu, wyścigu chocobo, dwóch snowboardów, Fort Condor,
-              kolejki i łodzi podwodnej. Brakuje katalogów MINI i WORLD. Adresy pościgu i wyścigu chocobo
-              (sektory 123 000 i 123 600) wypadają wewnątrz US_FFT.MOV. Pozostałe pięć leży wewnątrz US_BUSI.MOV.
+              Previews retains loading paths for the chase, the chocobo race, two snowboard games, Fort Condor, the roller coaster and the submarine. The MINI and WORLD directories are missing. The addresses of the chase and the chocobo race (sectors 123,000 and 123,600) fall inside US_FFT.MOV. The other five lie inside US_BUSI.MOV.
             </p>
             <small class="source"
-              >PREVIEWS/main/main.c · yama_mini_* · US_FFT od 106 867 · US_BUSI od 124 797 do 136 980</small
+              >PREVIEWS/main/main.c · yama_mini_* · US_FFT from 106,867 · US_BUSI from 124,797 to 136,980</small
             >
           </article>
           <article>
-            <span class="tag">Efekty</span>
-            <h3>Rycerze na zapas</h3>
+            <span class="tag">Effects</span>
+            <h3>Spare knights</h3>
             <p>
-              Sampler ma 14 plików MAGIC. Previews zawiera 283 BIN i 29 LZS. Wszystkie LZS, w tym KNIGHT1–15,
-              są identyczne z finałem. Zmienia się każdy BIN, lecz 236 zachowuje rozmiar. W FIRE.BIN różni się
-              tylko 56 z 67 076 bajtów. Różnica w kodzie może wynikać z adresów.
+              Sampler has 14 MAGIC files. Previews contains 283 BIN and 29 LZS files. All LZS files, including KNIGHT1–15, are identical to the final. Every BIN changes, but 236 keep their size. In FIRE.BIN only 56 of 67,076 bytes differ. The code difference may result from addresses.
             </p>
             <small class="source"
-              >Brak względem finału · ANTLION, BEAM, DIA, STING, WEP3, WEP4 · g_BattleEventFiles w
-              battle_scene.c</small
+              >Missing relative to the final · ANTLION, BEAM, DIA, STING, WEP3, WEP4 · g_BattleEventFiles in battle_scene.c</small
             >
           </article>
         </div>
         <details>
-          <summary>Trzy funkcje Samplera bez bezpośredniego wywołania</summary>
+          <summary>Three Sampler functions without a direct call</summary>
           <p>
-            BattleDebugDumpItems potrafi wypisać pierwsze 16 bajtów listy przedmiotów co 60 wywołań lub na
-            żądanie. DebugSetPath przechowuje ścieżki dla konsoli, a LoadImagePack czyta pakiet grafik ekranu
-            testowego. Te funkcje zachowały się w kodzie.
+            BattleDebugDumpItems can print the first 16 bytes of the item list every 60 calls or on demand. DebugSetPath stores paths for the console, and LoadImagePack reads the graphics package of the test screen. These functions survive in the code.
           </p>
           <p>
-            W programie FFVII i nakładkach Samplera nie znalazłem instrukcji MIPS J ani JAL do ich adresów,
-            ani samych adresów zapisanych w wyrównanych słowach. Dla kontroli ten sam test znajduje pojedyncze
-            wywołanie DebugHexDump w BATTLE.BIN, a w Previews pojedyncze wywołanie SysMenuTestLauncher w
-            BROM.X. Skan nie wykrywa adresów składanych z kilku instrukcji.
+            In the FFVII program and Sampler overlays, I found no MIPS J or JAL instructions to their addresses, nor the addresses themselves stored in aligned words. As a control, the same test finds a single DebugHexDump call in BATTLE.BIN and, in Previews, a single SysMenuTestLauncher call in BROM.X. The scan does not detect addresses assembled from several instructions.
           </p>
           <small class="source"
             >BattleDebugDumpItems 0x800C85A8 · DebugSetPath 0x80013538 · LoadImagePack 0x800A0184 ·
@@ -1798,159 +1679,127 @@
         </details>
         <div class="spread block">
           <div>
-            <h3>Filmy spoza Midgaru</h3>
+            <h3>Movies from outside Midgar</h3>
             <p>
-              Previews zachowuje 27 wpisów filmów. Trzynaście skryptów map wskazuje przez PMVIE tylko cztery
-              numery, od 20 do 23. Wpisy 2–18 to 17 plików MOV i STR, w tym GOLD i JUN. Ich dane sektorowe
-              zgadzają się z finałem. Odtwarzacz może też być uruchamiany przez inne moduły.
+              Previews retains 27 movie entries. Thirteen map scripts reference only four numbers through PMVIE, from 20 to 23. Entries 2–18 are 17 MOV and STR files, including GOLD and JUN. Their sector data matches the final. The player may also be started by other modules.
             </p>
             <p>
-              US_FFT, US_BUSI oraz US_SAGA to materiały promocyjne na wspólnej płycie. Nie zaliczam ich do
-              porzuconych scen FFVII. Te same zastrzeżenia dotyczą katalogów BB i LIME.
+              US_FFT, US_BUSI and US_SAGA are promotional materials on the shared disc. I do not count them as abandoned FFVII scenes. The same caveats apply to the BB and LIME directories.
             </p>
             <details>
-              <summary>Lista 27 wpisów MOVIE_ID.BIN</summary>
+              <summary>List of 27 MOVIE_ID.BIN entries</summary>
               <div id="movies"></div>
             </details>
           </div>
           <div>
-            <h3>Muzyka i intro</h3>
+            <h3>Music and intro</h3>
             <p>
-              W Previews pliki SOUND i sekwencje AKAO zawarte w dziesięciu mapach reaktora są identyczne z
-              finałem. W Samplerze jest inny układ sekwencji. Na przykład NMKIN_5 zawiera jeden blok o ID 2,
-              później trzy o ID 3, 7 i 8.
+              In Previews, the SOUND files and the AKAO sequences contained in the ten reactor maps are identical to the final. Sampler has a different sequence layout. For example, NMKIN_5 contains one block with ID 2, later three with IDs 3, 7 and 8.
             </p>
             <div id="intro"></div>
             <p class="note">
-              Długości filmów pochodzą z metadanych odtwarzacza. Pliki otwarcia w dwóch późniejszych wersjach
-              mają tyle samo deklarowanych klatek i inne rozmiary. W <a href="#films">galerii</a> można porównać sześć
-              wybranych klatek otwarcia. Nie porównywałem każdej klatki obu filmów.
+              Movie lengths come from the player metadata. The opening files in the two later versions have the same declared frame count and different sizes. In the <a href="#films">gallery</a> you can compare six selected frames of the opening. I did not compare every frame of both movies.
             </p>
             <small class="source"
-              >SAMPLER/main/movie.c · g_MovieInfo · MINT/MOVIE_ID.BIN · struktura MovieInfo w
-              PREVIEWS/main/movie.c</small
+              >SAMPLER/main/movie.c · g_MovieInfo · MINT/MOVIE_ID.BIN · MovieInfo structure in PREVIEWS/main/movie.c</small
             >
           </div>
         </div>
       </section>
-      <section id="pliki">
-        <div class="eyebrow">06 &nbsp; Indeks dowodów</div>
-        <h2>Porównaj pliki z płyt</h2>
+      <section id="file-browser">
+        <div class="eyebrow">06 &nbsp; Evidence index</div>
+        <h2>Compare files from the discs</h2>
         <p>
-          Z 693 plików Previews 624 mają odpowiednik pod tą samą ścieżką w finale. 274 są identyczne, 350
-          różni się zawartością. W Samplerze zmieniono układ katalogów. Jedyny identyczny plik pod tą samą
-          ścieżką to BATTLE/TITLE.BIN.
+          Of the 693 Previews files, 624 have a counterpart under the same path in the final. 274 are identical and 350 differ in content. Sampler uses a different directory layout. The only identical file under the same path is BATTLE/TITLE.BIN.
         </p>
         <div class="controls">
           <input
             type="search"
             id="query"
-            placeholder="Szukaj ścieżki, np. BLACKBG9 lub MAGIC/"
-            aria-label="Wyszukaj plik"
-          /><select id="version" aria-label="Wydanie">
+            placeholder="Search for a path, e.g. BLACKBG9 or MAGIC/"
+            aria-label="Search for a file"
+          /><select id="version" aria-label="Release">
             <option value="1">Previews</option>
             <option value="0">Sampler</option>
-            <option value="2">Finał</option>
-            <option value="3">Wszystkie ścieżki</option>
+            <option value="2">Final</option>
+            <option value="3">All paths</option>
           </select>
-          <select id="status" aria-label="Rodzaj różnicy">
-            <option value="all">Wszystkie wyniki</option>
-            <option value="same">Identyczne z finałem</option>
-            <option value="diff">Zmienione względem finału</option>
-            <option value="absent">Brak w finale</option>
-            <option value="only">Tylko w finale</option>
+          <select id="status" aria-label="Type of difference">
+            <option value="all">All results</option>
+            <option value="same">Identical to the final</option>
+            <option value="diff">Changed relative to the final</option>
+            <option value="absent">Missing in the final</option>
+            <option value="only">Only in the final</option>
           </select>
         </div>
         <div id="files"></div>
         <div class="page">
-          <button id="back">← Wstecz</button><small id="range" aria-live="polite"></small
-          ><button id="more">Dalej →</button>
+          <button id="back">← Back</button><small id="range" aria-live="polite"></small
+          ><button id="more">Next →</button>
         </div>
         <p class="note">
-          Wybierz nazwę pliku, aby zobaczyć jego położenie na płycie i SHA-256. Przy porównaniu obu dem
-          wystarczy zgodność filtra z jedną parą demo–finał. Porównanie ścieżek nie wykrywa zmian nazw.
+          Select a file name to see its location on the disc and its SHA-256. When comparing both demos, a filter match with one demo–final pair is enough. The path comparison does not detect renames.
         </p>
         <div id="fileData"></div>
       </section>
-      <section id="metoda">
-        <div class="eyebrow">07 &nbsp; Metoda i źródła</div>
-        <h2>Co dokładnie sprawdziłem?</h2>
+      <section id="method">
+        <div class="eyebrow">07 &nbsp; Method and sources</div>
+        <h2>What exactly did I check?</h2>
         <div class="pair">
           <div>
-            <h3>Zakres i miara pewności</h3>
+            <h3>Scope and degree of certainty</h3>
             <p>
-              Badanie statyczne trzech obrazów PSX USA. Każdy odczyt pliku, porównanie bajtów lub wskazana
-              instrukcja to wynik bezpośredni. „Bez odwołania” oznacza brak konkretnego rozkazu lub wpisu w
-              badanej tabeli. Nie symulowałem stanu flag, nie przechodziłem gry w emulatorze i nie badam wydań
-              japońskich, portów PC ani dysków 2 i 3.
+              A static study of three PSX USA images. Every file readout, byte comparison or cited instruction is a direct result. “Unreferenced” means the absence of a specific opcode or entry in the examined table. I did not simulate flag state, did not play through the game in an emulator, and do not examine Japanese releases, PC ports or discs 2 and 3.
             </p>
             <p>
-              Skrypty odczytuję liniowo, włącznie z potencjalnie martwym kodem. Długości biorę z funkcji
-              obsługi instrukcji w repozytorium i ich funkcji pomocniczych. Sprawdzam wyrównanie punktów
-              wejścia i celów skoków do granic instrukcji. Odczyt finału korzysta z tablicy Previews dla tej
-              samej wersji formatu 2/5.
+              I read scripts linearly, including potentially dead code. Lengths come from the instruction handlers in the repository and their helper functions. I check that entry points and jump targets align with instruction boundaries. Reading the final uses the Previews table for the same format version 2/5.
             </p>
             <div id="counts"></div>
             <p class="note">
-              Spośród 787 plików DAT finału pomijam 84 o rozmiarze 2048 B bez zgodnego nagłówka LZS, w tym 64
-              WM. Kolumna „skoki” dotyczy kontroli przepływu wewnątrz skryptu.
+              Of the 787 DAT files in the final, I skip 84 that are 2048 B in size and lack a matching LZS header, including 64 WM files. The “jumps” column refers to control flow within the script.
             </p>
           </div>
           <div>
-            <h3>Jak odtworzyć wynik</h3>
+            <h3>How to reproduce the result</h3>
             <p>
-              Skrypt <code>tools/scripts/demo_atlas.py</code> korzysta z biblioteki standardowej Pythona,
-              źródeł C, lokalnych obrazów, wykazów sektorów i katalogów <code>disc/extracted/</code>.
-              Polecenie <code>python3 tools/scripts/demo_atlas.py</code> odtwarza dane i sprawdza ich zgodność
-              ze stroną. Opcja <code>--write</code> odświeża osadzony zbiór. Tekst artykułu wymaga osobnej
-              weryfikacji po zmianie materiału.
+              The script <code>tools/scripts/demo_atlas.py</code> uses the Python standard library, C sources, local images, sector listings and the directories in <code>disc/extracted/</code>. The command <code>python3 tools/scripts/demo_atlas.py</code> regenerates the data and checks that it matches the page. The option <code>--write</code> refreshes the embedded dataset. The article text requires separate verification after the material changes.
             </p>
             <p>
-              Ilustracje odtwarza <code>python3 tools/scripts/demo_visuals.py</code>. Wymaga programu FFmpeg
-              z dekoderem MDEC. Dla każdej wybranej klatki łączę fragmenty z sektorów, pomijam 40 bajtów
-              danych kamery i dekoduję obraz. PNG trafiają do <code>docs/local/</code>. Identyczne obrazy
-              przechowuję raz. Opcja <code>--write</code> aktualizuje indeks i rysunki siatek na stronie.
+              The illustrations are regenerated by <code>python3 tools/scripts/demo_visuals.py</code>. It requires FFmpeg with an MDEC decoder. For each selected frame, I join the fragments from the sectors, skip 40 bytes of camera data and decode the image. The PNG files go to <code>docs/local/</code>. Identical images are stored once. The option <code>--write</code> updates the index and the mesh drawings on the page.
             </p>
             <p>
-              Numery bloków SCENE i indeksy tekstów liczę od zera, sekcje KERNEL od jedynki. Offsety zdarzeń
-              odnoszą się do początku rozpakowanego ATE lub pierwszej sekcji DAT po 28-bajtowym nagłówku. W
-              Samplerze para wersji to 1/3, a liczba wejść skryptu na obiekt wynosi 16. W nowszym formacie
-              jest ich 32.
+              I count SCENE block numbers and text indices from zero, and KERNEL sections from one. Event offsets are relative to the start of the unpacked ATE or of the first DAT section after the 28-byte header. In Sampler the version pair is 1/3, and there are 16 script entries per object. The newer format has 32.
             </p>
             <p>
-              Podstawą są lokalne dane z dysków. Pomocniczo korzystałem z
+              The basis is local data from the discs. As supporting material, I used the
               <a
                 href="https://github.com/Xeeynamo/ff7-decomp/tree/33ce78c94021b2e1705785347da58a2ca30ba705/src"
-                >dekompilacji wydania sklepowego</a
+                >decompilation of the retail release</a
               >
-              oraz opisów formatu <a href="https://wiki.ffrtt.ru/index.php/FF7/Field_Module">pól PSX</a>,
-              <a href="https://wiki.ffrtt.ru/index.php/FF7/Field/Script">skryptów i dialogów</a> oraz
+              and format descriptions for <a href="https://wiki.ffrtt.ru/index.php/FF7/Field_Module">PSX fields</a>,
+              <a href="https://wiki.ffrtt.ru/index.php/FF7/Field/Script">scripts and dialogue</a> and
               <a href="https://wiki.ffrtt.ru/index.php/FF7/Kernel/Kernel.bin">KERNEL.BIN</a>.
             </p>
           </div>
         </div>
         <details>
-          <summary>Odciski trzech obrazów i głównych programów</summary>
+          <summary>Fingerprints of the three images and main programs</summary>
           <div id="hashes"></div>
           <p class="note">
-            Pliki po ekstrakcji obejmują do 2048 B na sektor. Dla strumieni MOV/STR liczę dodatkowo SHA-256 z
-            pełnych pól danych Mode 2 po 2048 lub 2324 B, bez nagłówków i korekcji błędów.
+            Extracted files include up to 2048 B per sector. For MOV/STR streams, I additionally compute SHA-256 over the full Mode 2 data fields of 2048 or 2324 B, without headers and error correction.
           </p>
         </details>
         <details>
-          <summary>Duże przerwy między plikami na płytach demo</summary>
+          <summary>Large gaps between files on the demo discs</summary>
           <p>
-            W pięciu przerwach o długości co najmniej 500 sektorów sprawdziłem pierwsze 2048 bajtów danych
-            każdego sektora. W każdej tylko ostatni sektor jest niezerowy i zawiera strukturę katalogu ISO.
-            Nie znalazłem tam większego ukrytego pliku. NULL.DAT w Samplerze po ekstrakcji to 27 648 000
-            bajtów zer. Ten test nie obejmuje wszystkich niewykorzystanych fragmentów nośnika.
+            In five gaps of at least 500 sectors, I checked the first 2048 data bytes of every sector. In each gap only the last sector is nonzero, and it contains an ISO directory structure. I found no larger hidden file there. NULL.DAT in Sampler is 27,648,000 bytes of zeros after extraction. This test does not cover all unused areas of the medium.
           </p>
           <div id="gaps"></div>
         </details>
       </section>
       <div class="foot">
-        <span>Archiwum FFVII &nbsp; / &nbsp; PSX USA &nbsp; · &nbsp; analiza niezależna</span
-        ><a href="#top">Wróć na początek ↑</a>
+        <span>FFVII Archive &nbsp; / &nbsp; PSX USA &nbsp; · &nbsp; independent analysis</span
+        ><a href="#top">Back to top ↑</a>
       </div>
     </main>
     <script id="plates" type="application/json">{"maps":{"MD1STIN":{"w":512,"h":512,"count":0,"early":null,"late":"MD1STIN-late.png","diff":null,"mesh":["M407 338L423 351L419 361ZM407 338L419 361L401 344ZM174 127L108 148L89 129ZM202 155L108 148L174 127ZM202 155L111 160L108 148ZM130 178L111 160L202 155ZM226 177L130 178L202 155ZM226 177L155 201L130 178ZM250 201L155 201L226 177ZM250 201L179 224L155 201ZM272 222L179 224L250 201ZM272 222L204 247L179 224ZM296 245L204 247L272 222ZM296 245L226 268L204 247ZM318 266L226 268L296 245ZM318 266L250 290L226 268ZM338 286L250 290L318 266ZM338 286L273 312L250 290ZM366 310L273 312L338 286ZM366 310L295 333L273 312ZM385 328L295 333L366 310ZM385 328L314 350L295 333ZM385 328L401 344L314 350ZM401 344L332 367L314 350ZM419 361L332 367L401 344ZM419 361L349 382L332 367ZM480 341L423 351L407 338ZM419 361L433 375L349 382ZM433 375L361 394L349 382ZM440 381L361 394L433 375ZM467 328L480 341L407 338ZM324 260L318 266L296 245ZM303 242L324 260L296 245ZM303 242L385 256L324 260ZM368 236L385 256L303 242ZM108 148L38 112L89 129ZM58 132L38 112L108 148ZM58 132L20 106L38 112ZM39 125L20 106L58 132Z",null]},"MD1_1":{"w":512,"h":512,"count":6089,"early":"MD1_1-early.png","late":"MD1_1-late.png","diff":"MD1_1-diff.png","mesh":["M97 136L116 131L108 142ZM116 131L125 143L108 142ZM130 141L125 143L116 131ZM125 143L129 145L108 142ZM129 145L113 146L108 142ZM103 153L113 146L129 145ZM213 129L130 141L116 131ZM203 118L213 129L116 131ZM130 141L213 129L134 144ZM240 170L134 144L213 129ZM240 170L129 145L134 144ZM149 163L129 145L240 170ZM149 163L103 153L129 145ZM106 158L103 153L149 163ZM122 167L106 158L149 163ZM134 179L122 167L149 163ZM122 167L90 163L106 158ZM100 172L90 163L122 167ZM90 163L100 172L59 178ZM59 178L51 171L90 163ZM51 171L44 161L90 163ZM44 161L81 154L90 163ZM59 178L100 172L104 178ZM59 178L104 178L66 187ZM213 129L250 154L240 170ZM240 170L250 154L278 146ZM240 170L278 146L311 156ZM311 156L278 146L299 143ZM304 127L311 156L299 143ZM304 127L320 125L311 156ZM320 125L360 204L311 156ZM420 216L360 204L320 125ZM420 216L348 229L360 204ZM299 214L309 212L314 216ZM318 215L314 210L334 211ZM314 210L328 207L334 211ZM359 239L299 223L348 229ZM359 239L322 245L299 223ZM216 248L299 223L244 252ZM216 248L210 245L299 223ZM199 252L210 245L216 248ZM199 252L195 248L210 245ZM210 245L227 221L299 223ZM227 221L266 211L299 223ZM205 241L227 221L210 245ZM205 241L185 234L227 221ZM191 239L185 234L205 241ZM185 234L169 221L227 221ZM169 221L184 203L227 221ZM132 217L184 203L169 221ZM137 227L132 217L169 221ZM341 210L337 207L353 208ZM303 218L299 214L314 216ZM299 223L322 245L244 252ZM244 252L322 245L275 289ZM275 289L322 245L307 287ZM272 295L275 289L307 287ZM272 295L266 290L275 289ZM338 285L307 287L322 245ZM359 279L338 285L322 245ZM338 285L347 293L307 287ZM347 293L320 300L307 287ZM353 318L320 300L347 293ZM353 318L325 323L320 300ZM325 323L255 309L320 300ZM269 323L255 309L325 323ZM259 336L269 323L325 323ZM259 336L216 332L269 323ZM235 340L216 332L259 336ZM408 306L353 318L347 293ZM347 293L458 274L408 306ZM458 274L480 295L408 306ZM408 306L383 327L353 318ZM383 327L364 331L353 318ZM392 341L383 327L408 306ZM406 348L392 341L408 306ZM341 210L353 208L348 229ZM353 208L360 204L348 229ZM463 371L406 348L408 306ZM463 371L408 306L474 369ZM463 371L417 359L406 348ZM463 372L417 359L463 371ZM417 359L463 372L408 382ZM417 359L408 382L395 363ZM318 215L334 211L348 229ZM334 211L341 210L348 229ZM337 207L349 205L353 208ZM299 223L303 218L348 229ZM303 218L314 216L348 229ZM314 216L318 215L348 229ZM406 348L377 344L392 341ZM384 352L377 344L406 348ZM384 352L364 346L377 344ZM372 354L364 346L384 352ZM59 178L39 172L51 171ZM47 181L39 172L59 178ZM47 181L20 175L39 172ZM29 184L20 175L47 181ZM176 185L134 179L149 163ZM240 170L176 185L149 163Z","M97 136L116 131L108 142ZM116 131L125 143L108 142ZM130 142L125 143L116 131ZM125 143L129 145L108 142ZM129 145L113 146L108 142ZM102 153L113 146L129 145ZM213 129L130 142L116 131ZM203 118L213 129L116 131ZM130 142L213 129L134 144ZM240 170L134 144L213 129ZM240 170L129 145L134 144ZM149 163L129 145L240 170ZM149 163L102 153L129 145ZM106 158L102 153L149 163ZM122 167L106 158L149 163ZM134 179L122 167L149 163ZM122 167L90 163L106 158ZM100 172L90 163L122 167ZM90 163L100 172L59 179ZM59 179L51 171L90 163ZM51 171L44 162L90 163ZM44 162L81 154L90 163ZM59 179L100 172L104 178ZM59 179L104 178L66 187ZM213 129L250 154L240 170ZM240 170L250 154L278 146ZM240 170L278 146L311 156ZM311 156L278 146L299 143ZM304 126L311 156L299 143ZM304 126L320 125L311 156ZM320 125L360 204L311 156ZM420 216L360 204L320 125ZM420 216L348 229L360 204ZM299 214L309 212L314 216ZM318 215L314 210L334 211ZM314 210L328 208L334 211ZM359 239L299 223L348 229ZM359 239L322 246L299 223ZM216 248L299 223L244 252ZM216 248L210 246L299 223ZM199 252L210 246L216 248ZM199 252L195 248L210 246ZM210 246L227 221L299 223ZM227 221L266 211L299 223ZM205 241L227 221L210 246ZM205 241L185 234L227 221ZM191 240L185 234L205 241ZM185 234L169 221L227 221ZM169 221L185 203L227 221ZM132 217L185 203L169 221ZM137 227L132 217L169 221ZM341 210L337 207L353 208ZM303 218L299 214L314 216ZM299 223L322 246L244 252ZM244 252L322 246L275 289ZM275 289L322 246L307 287ZM272 295L275 289L307 287ZM272 295L266 290L275 289ZM338 285L307 287L322 246ZM360 278L338 285L322 246ZM338 285L350 296L307 287ZM350 296L321 301L307 287ZM353 318L321 301L350 296ZM353 318L325 323L321 301ZM325 323L256 310L321 301ZM269 323L256 310L325 323ZM259 336L269 323L325 323ZM259 336L216 332L269 323ZM235 340L216 332L259 336ZM408 307L353 318L350 296ZM350 296L461 277L408 307ZM461 277L480 295L408 307ZM408 307L383 327L353 318ZM383 327L364 331L353 318ZM393 341L383 327L408 307ZM406 348L393 341L408 307ZM341 210L353 208L348 229ZM353 208L360 204L348 229ZM463 371L406 348L408 307ZM463 371L408 307L474 369ZM463 371L417 359L406 348ZM462 372L417 359L463 371ZM417 359L462 372L408 382ZM417 359L408 382L395 363ZM318 215L334 211L348 229ZM334 211L341 210L348 229ZM337 207L349 205L353 208ZM299 223L303 218L348 229ZM303 218L314 216L348 229ZM314 216L318 215L348 229ZM406 348L377 344L393 341ZM384 352L377 344L406 348ZM384 352L364 346L377 344ZM372 354L364 346L384 352ZM59 179L39 172L51 171ZM47 181L39 172L59 179ZM47 181L20 175L39 172ZM29 184L20 175L47 181ZM176 185L134 179L149 163ZM240 170L176 185L149 163Z"]},"MD1_2":{"w":512,"h":512,"count":3204,"early":"MD1_2-early.png","late":"MD1_2-late.png","diff":"MD1_2-diff.png","mesh":["M83 156L100 152L93 161ZM100 152L107 161L93 161ZM111 160L107 161L100 152ZM107 161L110 163L93 161ZM110 163L97 164L93 161ZM88 170L97 164L110 163ZM180 150L111 160L100 152ZM171 141L180 150L100 152ZM111 160L180 150L114 162ZM202 184L114 162L180 150ZM202 184L110 163L114 162ZM127 178L110 163L202 184ZM127 178L88 170L110 163ZM91 174L88 170L127 178ZM104 182L91 174L127 178ZM114 192L104 182L127 178ZM104 182L78 178L91 174ZM86 185L78 178L104 182ZM78 178L86 185L52 191ZM52 191L46 184L78 178ZM46 184L40 177L78 178ZM40 177L70 171L78 178ZM52 191L86 185L89 191ZM52 191L89 191L58 198ZM180 150L210 170L202 184ZM202 184L210 170L233 164ZM202 184L233 164L260 173ZM260 173L233 164L250 162ZM254 148L260 173L250 162ZM254 148L267 147L260 173ZM267 147L301 212L260 173ZM350 222L301 212L267 147ZM350 222L291 233L301 212ZM250 220L258 218L262 222ZM266 221L263 217L279 218ZM263 217L274 215L279 218ZM300 241L250 228L291 233ZM300 241L269 246L250 228ZM269 246L182 249L250 228ZM182 249L177 246L250 228ZM168 252L177 246L182 249ZM168 252L165 248L177 246ZM177 246L191 226L250 228ZM191 226L223 218L250 228ZM173 242L191 226L177 246ZM173 242L156 237L191 226ZM161 241L156 237L173 242ZM156 237L143 226L191 226ZM143 226L156 211L191 226ZM112 223L156 211L143 226ZM117 231L112 223L143 226ZM285 217L281 214L295 215ZM254 223L250 220L262 222ZM199 253L182 249L269 246ZM199 253L269 246L230 282ZM230 282L269 246L257 280ZM228 287L230 282L257 280ZM228 287L223 283L230 282ZM283 279L257 280L269 246ZM300 274L283 279L269 246ZM283 279L290 286L257 280ZM290 286L267 289L257 280ZM295 306L267 289L290 286ZM295 306L271 310L267 289ZM271 310L213 297L267 289ZM225 310L213 297L271 310ZM217 321L225 310L271 310ZM217 321L181 317L225 310ZM197 324L181 317L217 321ZM340 297L295 306L290 286ZM290 286L462 256L340 297ZM462 256L480 273L340 297ZM340 297L318 316L295 306ZM318 316L304 318L295 306ZM327 325L318 316L340 297ZM338 331L327 325L340 297ZM285 217L295 215L291 233ZM295 215L301 212L291 233ZM385 350L338 331L340 297ZM385 350L340 297L395 348ZM385 350L347 340L338 331ZM385 349L347 340L385 350ZM347 340L385 349L340 357ZM347 340L340 357L329 343ZM266 221L279 218L291 233ZM279 218L285 217L291 233ZM281 214L292 213L295 215ZM250 228L254 223L291 233ZM254 223L262 222L291 233ZM262 222L266 221L291 233ZM338 331L314 327L327 325ZM320 334L314 327L338 331ZM320 334L304 329L314 327ZM310 336L304 329L320 334ZM52 191L36 186L46 184ZM42 193L36 186L52 191ZM42 193L20 188L36 186ZM27 195L20 188L42 193ZM148 196L114 192L127 178ZM202 184L148 196L127 178Z","M81 155L100 152L91 160ZM100 152L101 160L91 160ZM111 159L101 160L100 152ZM101 160L107 163L91 160ZM107 163L95 164L91 160ZM88 170L95 164L107 163ZM180 150L111 159L100 152ZM171 141L180 150L100 152ZM111 159L180 150L118 161ZM202 184L118 161L180 150ZM202 184L107 163L118 161ZM127 178L107 163L202 184ZM127 178L88 170L107 163ZM91 174L88 170L127 178ZM104 182L91 174L127 178ZM114 192L104 182L127 178ZM104 182L78 178L91 174ZM86 185L78 178L104 182ZM78 178L86 185L53 190ZM53 190L46 184L78 178ZM46 184L40 177L78 178ZM40 177L70 171L78 178ZM53 190L86 185L89 191ZM53 190L89 191L58 197ZM180 150L210 170L202 184ZM202 184L210 170L233 164ZM202 184L233 164L260 173ZM260 173L233 164L250 162ZM254 148L260 173L250 162ZM254 148L267 147L260 173ZM267 147L301 212L260 173ZM350 222L301 212L267 147ZM350 222L291 233L301 212ZM250 220L258 218L262 222ZM266 221L263 217L279 218ZM263 217L274 215L279 218ZM300 241L250 228L291 233ZM300 241L269 246L250 228ZM182 248L250 228L205 251ZM182 248L177 246L250 228ZM168 252L177 246L182 248ZM168 252L165 248L177 246ZM177 246L191 226L250 228ZM191 226L223 218L250 228ZM173 242L191 226L177 246ZM173 242L156 237L191 226ZM161 241L156 237L173 242ZM156 237L143 226L191 226ZM143 226L156 211L191 226ZM112 223L156 211L143 226ZM117 231L112 223L143 226ZM285 217L281 214L295 215ZM254 223L250 220L262 222ZM250 228L269 246L205 251ZM205 251L269 246L230 282ZM230 282L269 246L257 280ZM228 287L230 282L257 280ZM228 287L223 283L230 282ZM283 279L257 280L269 246ZM300 274L283 279L269 246ZM283 279L292 288L257 280ZM292 288L268 292L257 280ZM295 306L268 292L292 288ZM295 306L271 310L268 292ZM271 310L214 299L268 292ZM225 310L214 299L271 310ZM217 321L225 310L271 310ZM217 321L181 317L225 310ZM197 324L181 317L217 321ZM340 297L295 306L292 288ZM292 288L384 272L340 297ZM384 272L400 287L340 297ZM340 297L320 314L295 306ZM320 314L304 316L295 306ZM327 325L320 314L340 297ZM338 331L327 325L340 297ZM285 217L295 215L291 233ZM295 215L301 212L291 233ZM385 350L338 331L340 297ZM385 350L340 297L395 348ZM385 350L347 340L338 331ZM385 351L347 340L385 350ZM347 340L385 351L340 359ZM347 340L340 359L329 343ZM266 221L279 218L291 233ZM279 218L285 217L291 233ZM281 214L292 213L295 215ZM250 228L254 223L291 233ZM254 223L262 222L291 233ZM262 222L266 221L291 233ZM338 331L314 327L327 325ZM320 334L314 327L338 331ZM320 334L304 329L314 327ZM310 336L304 329L320 334ZM53 190L36 186L46 184ZM41 192L36 186L53 190ZM41 192L20 188L36 186ZM27 195L20 188L41 192ZM148 196L114 192L127 178ZM202 184L148 196L127 178Z"]},"NRTHMK":{"w":512,"h":512,"count":1728,"early":"NRTHMK-early.png","late":"NRTHMK-late.png","diff":"NRTHMK-diff.png","mesh":["M77 172L255 276L232 281ZM100 167L255 276L77 172ZM99 310L232 281L118 324ZM232 281L263 292L118 324ZM255 276L263 292L232 281ZM255 276L433 255L263 292ZM408 242L433 255L255 276ZM408 242L480 244L433 255ZM461 231L480 244L408 242ZM77 172L89 159L100 167ZM64 164L89 159L77 172ZM49 321L99 310L118 324ZM68 335L49 321L118 324ZM68 335L20 328L49 321ZM39 341L20 328L68 335Z",null]},"NMKIN_1":{"w":624,"h":400,"count":33600,"early":"NMKIN_1-early.png","late":"NMKIN_1-late.png","diff":"NMKIN_1-diff.png","mesh":["M304 161L366 157L317 168ZM356 149L366 157L304 161ZM276 250L296 248L291 260ZM356 149L381 159L366 157ZM456 327L410 337L442 317ZM381 159L356 149L419 158ZM356 149L414 155L419 158ZM385 212L324 210L330 205ZM291 260L296 248L302 254ZM465 333L418 343L410 337ZM296 248L311 253L302 254ZM262 222L296 248L276 250ZM480 344L418 343L465 333ZM480 344L434 354L418 343ZM385 316L424 310L388 318ZM385 316L421 308L424 310ZM376 309L421 308L385 316ZM376 309L411 301L421 308ZM366 284L411 301L376 309ZM366 284L402 276L411 301ZM392 268L402 276L366 284ZM352 146L414 155L356 149ZM366 284L356 277L392 268ZM356 277L389 266L392 268ZM353 274L389 266L356 277ZM353 274L311 253L389 266ZM345 276L311 253L353 274ZM124 198L257 217L199 220ZM145 232L124 198L199 220ZM389 266L311 253L395 265ZM329 235L395 265L311 253ZM395 265L329 235L344 229ZM291 260L302 254L311 262ZM246 276L291 260L311 262ZM344 229L329 235L327 234ZM303 247L329 235L311 253ZM303 247L297 242L329 235ZM303 247L311 253L296 248ZM246 276L276 250L291 260ZM246 276L211 233L276 250ZM211 233L262 222L276 250ZM145 232L109 249L124 198ZM160 237L109 249L145 232ZM168 243L211 233L246 276ZM191 282L168 243L246 276ZM191 282L143 248L168 243ZM219 289L191 282L246 276ZM253 282L219 289L246 276ZM219 289L183 286L191 282ZM191 282L183 286L180 284ZM211 233L168 243L203 230ZM203 230L168 243L160 237ZM145 232L203 230L160 237ZM145 232L199 220L203 230ZM109 249L26 191L124 198ZM124 198L26 191L38 177ZM58 172L124 198L38 177ZM31 176L38 177L26 191ZM20 192L31 176L26 191ZM58 172L60 169L124 198ZM124 198L60 169L94 162ZM94 162L60 169L65 166ZM94 162L65 166L84 160ZM94 162L127 159L124 198ZM127 159L179 161L124 198ZM179 161L241 205L124 198ZM241 205L247 209L124 198ZM124 198L247 209L257 217ZM199 220L257 217L203 230ZM59 162L84 160L65 166ZM59 162L80 157L84 160ZM51 156L80 157L59 162ZM51 156L73 152L80 157ZM241 205L300 198L247 209ZM300 198L241 205L293 193ZM293 193L339 183L300 198ZM300 198L339 183L344 186ZM351 189L300 198L344 186ZM351 189L330 205L300 198ZM330 205L317 210L300 198ZM324 210L317 210L330 205ZM386 211L330 205L351 189ZM386 211L385 212L330 205ZM357 188L386 211L351 189ZM357 188L374 184L386 211ZM353 185L374 184L357 188ZM353 185L369 181L374 184ZM374 184L385 187L386 211ZM379 183L385 187L374 184ZM385 187L431 204L386 211ZM392 186L431 204L385 187ZM392 186L394 180L431 204ZM389 180L394 180L392 186ZM382 179L389 180L392 186ZM382 179L387 178L389 180ZM394 180L445 176L431 204ZM398 178L445 176L394 180ZM398 178L419 158L445 176ZM456 327L465 333L410 337ZM437 206L431 204L445 176ZM451 181L437 206L445 176ZM389 170L419 158L398 178ZM389 170L385 161L419 158ZM385 161L381 159L419 158ZM376 164L385 161L389 170ZM356 172L376 164L389 170ZM339 183L356 172L389 170ZM339 183L331 178L356 172ZM285 187L339 183L293 193ZM285 187L331 178L339 183ZM297 174L331 178L285 187ZM297 174L317 168L331 178ZM304 161L317 168L297 174ZM424 310L395 327L388 318ZM395 327L384 319L388 318ZM442 317L395 327L424 310ZM430 309L442 317L424 310ZM442 317L410 337L395 327Z",null]},"ELEVTR1":{"w":256,"h":217,"count":3713,"early":"ELEVTR1-early.png","late":"ELEVTR1-late.png","diff":"ELEVTR1-diff.png","mesh":["M20 282L101 264L85 328ZM101 264L164 310L85 328ZM146 254L164 310L101 264ZM146 254L207 300L164 310ZM206 216L146 254L133 237ZM206 216L207 300L146 254ZM207 300L206 216L453 249ZM453 249L206 216L299 196ZM381 172L453 249L299 196ZM381 172L465 229L453 249ZM207 300L453 249L480 270ZM207 300L480 270L241 322Z",null]},"NMKIN_2":{"w":512,"h":512,"count":46890,"early":"NMKIN_2-early.png","late":"NMKIN_2-late.png","diff":"NMKIN_2-diff.png","mesh":["M234 475L215 464L231 459ZM204 161L201 171L191 168ZM226 443L349 403L362 427ZM349 403L402 402L362 427ZM363 390L402 402L349 403ZM343 396L363 390L349 403ZM343 396L311 362L363 390ZM311 362L327 358L363 390ZM327 400L311 362L343 396ZM327 400L291 365L311 362ZM291 365L299 362L311 362ZM231 332L299 362L291 365ZM231 332L162 288L269 325ZM162 288L208 277L269 325ZM160 447L184 442L165 451ZM184 442L190 446L165 451ZM226 443L190 446L184 442ZM226 443L343 454L190 446ZM343 454L249 456L190 446ZM362 427L343 454L226 443ZM212 163L201 171L204 161ZM175 434L226 443L184 442ZM175 434L216 436L222 441ZM212 163L211 172L201 171ZM219 164L211 172L212 163ZM219 164L226 173L211 172ZM379 386L402 365L402 402ZM402 365L429 384L402 402ZM344 362L402 365L379 386ZM344 362L347 341L402 365ZM344 362L321 345L347 341ZM233 167L239 172L227 164ZM227 164L226 173L219 164ZM344 362L317 358L321 345ZM317 358L299 362L321 345ZM299 362L269 325L321 345ZM269 325L299 362L231 332ZM243 466L260 462L234 475ZM343 454L260 462L249 456ZM343 454L234 475L260 462ZM227 164L239 172L226 173ZM243 466L234 475L231 459ZM306 305L283 204L317 302ZM283 204L306 305L272 207ZM272 207L262 171L283 204ZM283 204L262 171L274 169ZM252 131L274 169L262 171ZM252 131L262 171L241 134ZM241 134L228 65L252 131ZM252 131L228 65L226 54ZM228 65L192 58L226 54ZM179 73L192 58L228 65ZM179 73L171 62L192 58ZM216 436L350 337L222 441ZM350 337L216 436L345 331ZM361 333L350 337L345 331ZM361 333L345 331L356 329ZM286 225L356 329L345 331ZM356 329L286 225L297 223ZM286 225L273 219L297 223ZM297 223L273 219L287 219ZM216 236L273 219L277 225ZM292 259L216 236L277 225ZM292 259L277 225L306 261ZM306 261L277 225L333 268ZM302 267L306 261L333 268ZM302 267L333 268L280 274ZM302 267L280 274L288 265ZM288 265L216 236L292 259ZM280 274L216 236L288 265ZM285 279L280 274L333 268ZM168 236L280 274L285 279ZM168 236L285 279L172 241ZM151 240L168 236L172 241ZM151 240L172 241L159 244ZM151 240L150 230L168 236ZM150 230L238 215L169 233ZM242 205L238 215L150 230ZM242 205L261 209L238 215ZM260 201L261 209L242 205ZM260 201L264 188L313 198ZM251 194L264 188L260 201ZM243 172L260 201L242 205ZM260 201L243 172L253 170ZM264 188L264 164L313 198ZM236 168L264 164L264 188ZM236 168L250 154L264 164ZM251 194L215 199L264 188ZM230 198L215 199L251 194ZM137 218L230 198L242 205ZM143 222L137 218L242 205ZM143 222L242 205L150 230ZM143 222L116 223L137 218ZM121 227L116 223L143 222ZM137 218L215 199L230 198ZM130 213L215 199L137 218ZM130 213L187 179L215 199ZM236 168L187 179L250 154ZM187 179L161 174L250 154ZM130 213L161 174L187 179ZM130 213L112 217L161 174ZM243 172L248 170L253 170ZM239 172L248 170L243 172ZM239 172L233 167L248 170ZM233 167L241 165L248 170ZM239 165L241 165L233 167ZM232 166L239 165L233 167ZM241 165L247 160L248 170ZM247 160L261 163L248 170ZM251 155L261 163L247 160ZM251 155L265 158L261 163ZM251 151L265 158L251 155ZM251 151L266 152L265 158ZM250 148L266 152L251 151ZM250 148L263 148L266 152ZM246 145L263 148L250 148ZM246 145L256 144L263 148ZM240 142L256 144L246 145ZM240 142L244 140L256 144ZM232 140L244 140L240 142ZM232 140L230 138L244 140ZM222 139L230 138L232 140ZM222 139L218 138L230 138ZM213 139L218 138L222 139ZM213 139L204 139L218 138ZM207 141L204 139L213 139ZM207 141L194 141L204 139ZM201 143L194 141L207 141ZM201 143L186 145L194 141ZM195 146L186 145L201 143ZM195 146L180 150L186 145ZM191 149L180 150L195 146ZM191 149L177 155L180 150ZM191 153L177 155L191 149ZM191 153L178 160L177 155ZM192 156L178 160L191 153ZM192 156L183 165L178 160ZM197 159L183 165L192 156ZM197 159L191 168L183 165ZM204 161L191 168L197 159ZM110 196L161 174L112 217ZM90 201L110 196L112 217ZM90 201L71 188L110 196ZM71 188L90 184L110 196ZM168 236L150 230L169 233ZM286 225L277 225L273 219ZM226 443L175 434L222 441ZM379 386L402 402L363 390ZM260 201L313 198L261 209ZM104 226L116 223L121 227ZM110 229L104 226L121 227ZM147 450L160 447L165 451ZM152 454L147 450L165 451ZM231 459L190 446L249 456ZM215 464L190 446L231 459Z","M234 475L215 464L231 459ZM200 162L201 171L191 168ZM226 443L349 403L362 427ZM349 403L402 402L362 427ZM363 390L402 402L349 403ZM343 396L363 390L349 403ZM343 396L311 362L363 390ZM311 362L327 358L363 390ZM327 400L311 362L343 396ZM327 400L291 365L311 362ZM291 365L299 362L311 362ZM231 332L299 362L291 365ZM231 332L162 288L269 325ZM162 288L208 277L269 325ZM160 447L184 442L165 451ZM184 442L190 446L165 451ZM226 443L190 446L184 442ZM226 443L343 454L190 446ZM343 454L249 456L190 446ZM362 427L343 454L226 443ZM207 164L201 171L200 162ZM175 434L226 443L184 442ZM175 434L216 436L222 441ZM207 164L211 172L201 171ZM218 165L211 172L207 164ZM218 165L226 173L211 172ZM379 386L402 365L402 402ZM402 365L429 384L402 402ZM344 362L402 365L379 386ZM344 362L347 341L402 365ZM344 362L321 345L347 341ZM233 167L239 172L227 165ZM227 165L226 173L218 165ZM344 362L317 358L321 345ZM317 358L299 362L321 345ZM299 362L269 325L321 345ZM269 325L299 362L231 332ZM243 466L260 462L234 475ZM343 454L260 462L249 456ZM343 454L234 475L260 462ZM227 165L239 172L226 173ZM243 466L234 475L231 459ZM308 302L283 204L319 299ZM283 204L308 302L272 207ZM272 207L262 171L283 204ZM283 204L262 171L274 169ZM252 131L274 169L262 171ZM252 131L262 171L241 134ZM241 134L237 110L252 131ZM235 94L224 96L229 63ZM212 67L182 63L209 57ZM183 73L182 63L212 67ZM183 73L160 67L182 63ZM216 436L350 337L222 441ZM350 337L216 436L346 331ZM361 333L350 337L346 331ZM361 333L346 331L356 329ZM288 225L356 329L346 331ZM356 329L288 225L297 223ZM288 225L283 223L297 223ZM247 227L263 222L276 226ZM263 222L272 219L277 225ZM292 259L216 236L271 239ZM292 259L305 244L306 261ZM306 261L305 244L333 268ZM302 267L306 261L333 268ZM302 267L333 268L280 274ZM302 267L280 274L288 265ZM288 265L216 236L292 259ZM280 274L216 236L288 265ZM284 278L280 274L333 268ZM168 236L280 274L284 278ZM168 236L284 278L171 240ZM152 238L168 236L171 240ZM152 238L171 240L161 242ZM152 238L150 230L168 236ZM150 230L238 215L169 233ZM242 205L238 215L150 230ZM242 205L261 209L238 215ZM260 201L261 209L242 205ZM260 201L264 188L313 198ZM251 194L264 188L260 201ZM231 459L190 446L249 456ZM215 464L190 446L231 459ZM264 188L264 164L313 198ZM236 168L264 164L264 188ZM236 168L250 154L264 164ZM251 194L215 199L264 188ZM230 198L215 199L251 194ZM137 218L230 198L242 205ZM143 222L137 218L242 205ZM143 222L242 205L150 230ZM143 222L116 223L137 218ZM121 227L116 223L143 222ZM137 218L215 199L230 198ZM130 213L215 199L137 218ZM130 213L187 179L215 199ZM236 168L187 179L250 154ZM187 179L161 174L250 154ZM130 213L161 174L187 179ZM130 213L112 217L161 174ZM243 172L248 170L253 170ZM239 172L248 170L243 172ZM239 172L233 167L248 170ZM233 167L241 165L248 170ZM239 165L241 165L233 167ZM232 166L239 165L233 167ZM241 165L248 160L248 170ZM248 160L261 163L248 170ZM255 156L261 163L248 160ZM255 156L265 158L261 163ZM257 151L265 158L255 156ZM257 151L266 152L265 158ZM255 148L266 152L257 151ZM255 148L263 148L266 152ZM251 144L263 148L255 148ZM251 144L256 144L263 148ZM243 141L256 144L251 144ZM243 141L244 140L256 144ZM232 139L244 140L243 141ZM232 139L230 138L244 140ZM222 138L230 138L232 139ZM222 138L218 138L230 138ZM213 139L218 138L222 138ZM213 139L204 139L218 138ZM205 140L204 139L213 139ZM205 140L194 141L204 139ZM199 142L194 141L205 140ZM199 142L186 145L194 141ZM192 145L186 145L199 142ZM192 145L180 150L186 145ZM189 149L180 150L192 145ZM189 149L177 155L180 150ZM189 153L177 155L189 149ZM189 153L178 160L177 155ZM190 157L178 160L189 153ZM190 157L183 165L178 160ZM194 159L183 165L190 157ZM194 159L191 168L183 165ZM200 162L191 168L194 159ZM110 196L161 174L112 217ZM90 201L110 196L112 217ZM90 201L71 188L110 196ZM71 188L90 184L110 196ZM168 236L150 230L169 233ZM216 236L247 227L271 239ZM226 443L175 434L222 441ZM379 386L402 402L363 390ZM260 201L313 198L261 209ZM104 226L116 223L121 227ZM110 229L104 226L121 227ZM147 450L160 447L165 451ZM152 454L147 450L165 451ZM324 326L308 302L319 299ZM324 326L313 328L308 302ZM165 77L160 67L183 73ZM165 77L155 69L160 67ZM160 67L159 47L182 63ZM138 52L159 47L160 67ZM138 52L141 35L159 47ZM121 40L141 35L138 52ZM237 110L248 108L252 131ZM237 110L235 94L248 108ZM224 96L235 94L237 110ZM121 40L128 25L141 35ZM108 30L128 25L121 40ZM209 57L229 63L212 67ZM224 96L212 67L229 63ZM276 226L271 239L247 227ZM271 239L305 244L292 259ZM276 226L305 244L271 239ZM277 225L272 219L283 223ZM287 219L297 223L283 223ZM272 219L287 219L283 223ZM263 222L277 225L276 226Z"]},"NMKIN_3":{"w":512,"h":512,"count":257428,"early":"NMKIN_3-early.png","late":"NMKIN_3-late.png","diff":"NMKIN_3-diff.png","mesh":["M283 361L340 397L265 365ZM340 397L327 423L265 365ZM354 412L327 423L340 397ZM354 412L385 431L327 423ZM327 423L385 431L365 434ZM88 126L77 118L122 118ZM236 278L202 254L229 246ZM361 390L354 412L340 397ZM77 118L112 111L122 118ZM340 397L337 305L369 313ZM361 390L340 397L369 313ZM337 305L354 277L369 313ZM328 282L354 277L337 305ZM328 282L325 273L354 277ZM312 287L325 273L328 282ZM312 287L269 285L325 273ZM276 294L269 285L312 287ZM217 241L244 264L254 272ZM267 60L293 52L270 76ZM229 246L202 254L217 241ZM246 265L236 278L229 246ZM148 216L217 241L202 254ZM217 241L148 216L187 223ZM258 275L236 278L246 265ZM323 259L258 275L246 265ZM323 259L246 265L312 251ZM312 251L412 132L323 259ZM323 259L412 132L423 139ZM187 223L148 216L176 213ZM176 213L148 216L159 205ZM176 213L244 83L187 223ZM187 223L244 83L270 76ZM267 60L285 33L293 52ZM258 25L285 33L267 60ZM248 45L258 25L267 60ZM122 118L112 111L150 65ZM229 246L217 241L254 272ZM195 55L215 49L226 57ZM205 62L195 55L226 57ZM205 62L180 68L195 55ZM180 68L169 60L195 55ZM160 72L169 60L180 68ZM160 72L150 65L169 60ZM122 118L150 65L160 72ZM215 49L237 51L226 57ZM229 41L237 51L215 49ZM229 41L248 45L237 51ZM258 25L248 45L229 41ZM244 83L267 60L270 76ZM244 264L269 285L276 294ZM254 272L244 264L276 294Z","M284 363L340 397L266 368ZM340 397L327 423L266 368ZM350 404L327 423L340 397ZM350 404L380 428L339 421ZM339 421L380 428L352 429ZM88 126L77 118L122 118ZM265 286L205 243L229 240ZM257 43L266 49L240 46ZM77 118L112 111L122 118ZM354 437L344 430L363 435ZM354 437L334 445L344 430ZM339 421L327 423L350 404ZM351 304L343 306L344 299ZM343 306L337 301L344 299ZM315 295L325 285L339 296ZM315 295L291 291L325 285ZM273 295L299 298L281 301ZM218 234L245 267L255 271ZM291 291L315 295L299 298ZM229 240L205 243L218 234ZM286 281L265 286L229 240ZM344 452L334 445L354 437ZM335 471L334 445L344 452ZM335 471L326 465L334 445ZM320 475L326 465L335 471ZM320 475L311 469L326 465ZM240 46L266 49L249 53ZM240 46L249 53L208 53ZM186 213L157 210L175 206ZM363 435L352 429L380 428ZM255 271L245 267L281 301ZM245 267L273 295L281 301ZM363 435L344 430L352 429ZM122 118L112 111L150 65ZM229 240L218 234L255 271ZM205 243L186 213L218 234ZM205 243L157 210L186 213ZM284 65L259 63L275 59ZM284 65L267 69L259 63ZM160 72L171 60L182 67ZM160 72L150 65L171 60ZM122 118L150 65L160 72ZM208 53L249 53L217 60ZM312 303L299 298L315 295ZM339 296L312 303L315 295ZM273 295L291 291L299 298Z"]},"NMKIN_4":{"w":512,"h":512,"count":37107,"early":"NMKIN_4-early.png","late":"NMKIN_4-late.png","diff":"NMKIN_4-diff.png","mesh":["M294 105L228 76L247 72ZM294 105L281 118L228 76ZM304 114L281 118L294 105ZM304 114L294 105L298 34ZM304 114L298 34L311 45ZM304 114L304 133L281 118ZM336 134L304 133L304 114ZM336 134L318 146L304 133ZM422 469L396 475L407 459ZM396 475L381 465L407 459ZM219 203L276 177L286 188ZM219 203L216 191L276 177ZM189 189L216 191L219 203ZM169 199L189 189L219 203ZM100 155L189 189L169 199ZM189 189L100 155L121 142ZM100 155L90 148L121 142ZM121 142L90 148L95 136ZM121 142L95 136L122 152ZM95 136L139 126L122 152ZM139 126L142 146L122 152ZM122 152L142 146L143 291ZM122 152L143 291L124 295ZM124 295L143 291L146 304ZM124 295L146 304L126 308ZM126 308L146 304L161 313ZM168 338L126 308L161 313ZM168 338L161 313L208 342ZM208 342L161 313L173 311ZM208 342L173 311L237 335ZM237 335L173 311L190 307ZM248 345L407 459L223 350ZM223 350L407 459L381 465ZM237 335L190 307L207 303ZM237 335L207 303L253 319ZM207 303L204 285L253 319ZM187 289L204 285L207 303ZM223 350L208 342L237 335ZM223 350L237 335L248 345ZM298 34L312 25L311 45ZM312 25L328 34L311 45ZM307 152L304 133L318 146ZM307 152L293 140L304 133ZM293 170L293 140L307 152ZM293 170L282 156L293 140ZM276 177L282 156L286 188ZM282 156L293 170L286 188Z","M294 105L228 76L247 72ZM294 105L281 118L228 76ZM304 114L281 118L294 105ZM223 350L237 335L248 345ZM298 34L314 31L311 45ZM304 114L304 133L281 118ZM336 134L304 133L304 114ZM336 134L318 146L304 133ZM276 177L282 156L286 188ZM282 156L293 170L286 188ZM422 469L396 475L407 459ZM396 475L381 465L407 459ZM219 203L276 177L286 188ZM219 203L216 191L276 177ZM189 189L216 191L219 203ZM169 199L189 189L219 203ZM100 155L189 189L169 199ZM189 189L100 155L121 142ZM100 155L78 140L121 142ZM121 142L78 140L109 133ZM121 142L109 133L145 136ZM109 133L133 128L145 136ZM314 31L328 41L311 45ZM293 170L293 140L307 152ZM293 170L282 156L293 140ZM307 152L304 133L318 146ZM307 152L293 140L304 133ZM118 303L138 299L161 313ZM168 338L118 303L161 313ZM168 338L161 313L208 342ZM208 342L161 313L173 311ZM208 342L173 311L237 335ZM237 335L173 311L190 307ZM248 345L407 459L223 350ZM223 350L407 459L381 465ZM237 335L190 307L207 303ZM237 335L207 303L253 319ZM207 303L204 285L253 319ZM187 289L204 285L207 303ZM223 350L208 342L237 335Z"]},"NMKIN_5":{"w":512,"h":512,"count":27147,"early":"NMKIN_5-early.png","late":"NMKIN_5-late.png","diff":"NMKIN_5-diff.png","mesh":["M264 306L44 149L109 135ZM264 306L109 135L329 292ZM387 331L264 306L329 292ZM264 306L387 331L313 348ZM271 383L264 306L313 348ZM271 383L218 345L264 306ZM329 292L480 336L387 331ZM429 299L480 336L329 292ZM44 149L20 132L109 135ZM20 132L86 117L109 135Z",null]}},"films":{"OPENING.MOV-220":{"SAMPLER":"SAMPLER-OPENING.MOV-220.png","PREVIEWS":"PREVIEWS-OPENING.MOV-220.png"},"OPENING.MOV-400":{"SAMPLER":"SAMPLER-OPENING.MOV-400.png","PREVIEWS":"PREVIEWS-OPENING.MOV-400.png"},"OPENING.MOV-860":{"SAMPLER":"SAMPLER-OPENING.MOV-860.png","PREVIEWS":"PREVIEWS-OPENING.MOV-860.png"},"OPENING.MOV-1020":{"SAMPLER":"SAMPLER-OPENING.MOV-1020.png","PREVIEWS":"PREVIEWS-OPENING.MOV-1020.png"},"OPENING.MOV-1310":{"SAMPLER":"SAMPLER-OPENING.MOV-1310.png","PREVIEWS":"PREVIEWS-OPENING.MOV-1310.png"},"OPENING.MOV-1789":{"SAMPLER":"SAMPLER-OPENING.MOV-1789.png","PREVIEWS":"PREVIEWS-OPENING.MOV-1789.png"},"DEMO_END.MOV-115":{"SAMPLER":"SAMPLER-DEMO_END.MOV-115.png"},"DEMO_END.MOV-180":{"SAMPLER":"SAMPLER-DEMO_END.MOV-180.png"},"MD1_ANIM.STR-50":{"SAMPLER":"SAMPLER-MD1_ANIM.STR-50.png"},"NORTHMK.MOV-115":{"PREVIEWS":"PREVIEWS-NORTHMK.MOV-115.png","RETAIL":"PREVIEWS-NORTHMK.MOV-115.png"},"NORTHMK.MOV-180":{"PREVIEWS":"PREVIEWS-NORTHMK.MOV-180.png","RETAIL":"PREVIEWS-NORTHMK.MOV-180.png"},"MKUP.STR-50":{"PREVIEWS":"PREVIEWS-MKUP.STR-50.png","RETAIL":"PREVIEWS-MKUP.STR-50.png"},"USSAMPLE.STR-100":{"PREVIEWS":"PREVIEWS-USSAMPLE.STR-100.png"},"D_ROPEGO.MOV-67":{"PREVIEWS":"PREVIEWS-D_ROPEGO.MOV-67.png","RETAIL":"PREVIEWS-D_ROPEGO.MOV-67.png"},"D_ROPEIN.MOV-80":{"PREVIEWS":"PREVIEWS-D_ROPEIN.MOV-80.png","RETAIL":"PREVIEWS-D_ROPEIN.MOV-80.png"},"U_ROPEIN.MOV-72":{"PREVIEWS":"PREVIEWS-U_ROPEIN.MOV-72.png","RETAIL":"PREVIEWS-U_ROPEIN.MOV-72.png"},"U_ROPEGO.MOV-68":{"PREVIEWS":"PREVIEWS-U_ROPEGO.MOV-68.png","RETAIL":"PREVIEWS-U_ROPEGO.MOV-68.png"},"GOLD2.MOV-97":{"PREVIEWS":"PREVIEWS-GOLD2.MOV-97.png","RETAIL":"PREVIEWS-GOLD2.MOV-97.png"},"GOLD3.MOV-82":{"PREVIEWS":"PREVIEWS-GOLD3.MOV-82.png","RETAIL":"PREVIEWS-GOLD3.MOV-82.png"},"GOLD4.MOV-239":{"PREVIEWS":"PREVIEWS-GOLD4.MOV-239.png","RETAIL":"PREVIEWS-GOLD4.MOV-239.png"},"GOLD6.MOV-74":{"PREVIEWS":"PREVIEWS-GOLD6.MOV-74.png","RETAIL":"PREVIEWS-GOLD6.MOV-74.png"},"GOLD5.STR-73":{"PREVIEWS":"PREVIEWS-GOLD5.STR-73.png","RETAIL":"PREVIEWS-GOLD5.STR-73.png"},"BOOGUP.STR-29":{"PREVIEWS":"PREVIEWS-BOOGUP.STR-29.png","RETAIL":"PREVIEWS-BOOGUP.STR-29.png"},"BOOGDOWN.STR-29":{"PREVIEWS":"PREVIEWS-BOOGDOWN.STR-29.png","RETAIL":"PREVIEWS-BOOGDOWN.STR-29.png"},"JUNAIRU.STR-30":{"PREVIEWS":"PREVIEWS-JUNAIRU.STR-30.png","RETAIL":"PREVIEWS-JUNAIRU.STR-30.png"},"JUNAIRD.STR-30":{"PREVIEWS":"PREVIEWS-JUNAIRD.STR-30.png","RETAIL":"PREVIEWS-JUNAIRD.STR-30.png"},"JUNELEIN.STR-46":{"PREVIEWS":"PREVIEWS-JUNELEIN.STR-46.png","RETAIL":"PREVIEWS-JUNELEIN.STR-46.png"},"JUNELEGO.STR-46":{"PREVIEWS":"PREVIEWS-JUNELEGO.STR-46.png","RETAIL":"PREVIEWS-JUNELEGO.STR-46.png"},"JUNIN_IN.STR-54":{"PREVIEWS":"PREVIEWS-JUNIN_IN.STR-54.png","RETAIL":"PREVIEWS-JUNIN_IN.STR-54.png"},"JUNIN_GO.STR-54":{"PREVIEWS":"PREVIEWS-JUNIN_GO.STR-54.png","RETAIL":"PREVIEWS-JUNIN_GO.STR-54.png"},"OPENINGE.MOV-220":{"RETAIL":"RETAIL-OPENINGE.MOV-220.png"},"OPENINGE.MOV-400":{"RETAIL":"RETAIL-OPENINGE.MOV-400.png"},"OPENINGE.MOV-860":{"RETAIL":"RETAIL-OPENINGE.MOV-860.png"},"OPENINGE.MOV-1020":{"RETAIL":"RETAIL-OPENINGE.MOV-1020.png"},"OPENINGE.MOV-1310":{"RETAIL":"RETAIL-OPENINGE.MOV-1310.png"},"OPENINGE.MOV-1789":{"RETAIL":"RETAIL-OPENINGE.MOV-1789.png"}}}</script>
@@ -1959,8 +1808,8 @@
       "use strict";
       const $ = (id) => document.getElementById(id);
       const A = JSON.parse($("audit").textContent),
-        editions = ["Sampler", "Previews", "Finał"];
-      const fmt = (x) => x.toLocaleString("pl-PL"),
+        editions = ["Sampler", "Previews", "Final"];
+      const fmt = (x) => x.toLocaleString("en-US"),
         list = (a) => (a.length ? a.join(", ") : "—");
       const escapeHTML = (x) =>
         String(x)
@@ -2030,7 +1879,7 @@
         $("disc").innerHTML = svg;
         $("disc").setAttribute(
           "aria-label",
-          editions[k] + ". Z map " + counts[0] + ", bez odwołań " + counts[1] + ", puste " + counts[2],
+          editions[k] + ". From maps " + counts[0] + ", unreferenced " + counts[1] + ", empty " + counts[2],
         );
         $("legend").innerHTML = counts
           .map(
@@ -2040,42 +1889,42 @@
               '">' +
               n +
               " " +
-              ["z map", "bez odwołań", "pustych"][i] +
+              ["from maps", "unreferenced", "empty"][i] +
               "</span>",
           )
           .join("");
       }
       switcher("discSwitch", (i) => plot(i + 1));
       $("testFights").innerHTML = table(
-        ["ID", "Tło", "Modele przeciwników"],
+        ["ID", "Background", "Enemy models"],
         [16, 17, 18, 19].map((i) => [i, A.rows[1][i][0], list(A.rows[1][i][1])]),
       );
       const locations = {
         MD1STIN:
-          "Peron. Sampler ma już pełną drużynę. Skrypt Previews dodaje Tifę, a finał pozostawia Clouda samego. Na wszystkich trzech płytach tło MIM jest identyczne.",
+          "The platform. Sampler already has a full party. The Previews script adds Tifa, while the final leaves Cloud alone. The MIM background is identical on all three discs.",
         MD1_1:
-          "Spotkanie z AVALANCHE. W finale dochodzą dwa ekrany imion, dla Barreta i Clouda, oraz tekst nr 42. Film zmienia numer z 1 na 20.",
+          "Meeting AVALANCHE. The final adds two naming screens, for Barret and Cloud, and text No. 42. The movie changes its number from 1 to 20.",
         MD1_2:
-          "W Samplerze cztery wystąpienia BATLE wywołują formacje 5, 6, 7 i ponownie 5. Późniejsze wersje przechowują tu tabelę spotkań.",
+          "In Sampler, four occurrences of BATLE call formations 5, 6, 7 and 5 again. Later versions store an encounter table here.",
         NRTHMK:
-          "Rozwidlenie przy reaktorze. Cel po wybuchu w Previews to BLACKBG9, w finale MD8_4. Finał ma także dodatkową bramę 136.",
+          "The junction by the reactor. The destination after the explosion is BLACKBG9 in Previews and MD8_4 in the final. The final also has an additional gateway, 136.",
         NMKIN_1:
-          "W Samplerze skrypt steruje 31 obiektami. W obu późniejszych wydaniach jest ich 15. Tutaj skład zmienia się na trio w Previews oraz duet w finale.",
-        ELEVTR1: "Winda. Przejściami steruje skrypt. Finalna wersja ma dodatkowe skoki do SMKIN_1 i SMKIN_2.",
+          "In Sampler, the script controls 31 objects. Both later releases have 15. Here the party changes to a trio in Previews and a duo in the final.",
+        ELEVTR1: "The elevator. Transitions are controlled by the script. The final version has additional jumps to SMKIN_1 and SMKIN_2.",
         NMKIN_2:
-          "W Samplerze znajdują się tu dwie jawne walki i rozmowa z Biggsem. W Previews i finale pierwsza tabela obejmuje osiem różnych formacji.",
+          "Sampler has two explicit battles and a conversation with Biggs here. In Previews and the final, the first table covers eight different formations.",
         NMKIN_3:
-          "Pomoc uwięzionej Jesse lub Jessie. W nowszej wersji formatu oprócz tego skrypt zawiera wskazówkę wspinania po drabinie i nagrodę Potion.",
+          "Helping the trapped Jesse or Jessie. In the newer format version, the script also contains a ladder climbing hint and a Potion reward.",
         NMKIN_4:
-          "W Previews obiekt save istnieje, ale polecenie VISI 0 ukrywa jego model. W finale save ustawia model na mapie, a dodatkowy obiekt savel0 wyznacza linię. Po jej dotknięciu skrypt może pokazać instrukcję zapisu nr 26. Sam tekst był już w Previews.",
+          "In Previews, the save object exists, but the VISI 0 command hides its model. In the final, save places the model on the map, and an additional object, savel0, defines a line. When it is touched, the script can show save instruction No. 26. The text itself was already in Previews.",
         NMKIN_5:
-          "Rdzeń. W Previews PRTYE wstawia Tifę przed walką i usuwa ją tuż po starciu. W finale tych dwóch poleceń brak. Dodatkowe gałęzie zawierają też dialogi drugiego reaktora.",
+          "The core. In Previews, PRTYE inserts Tifa before the battle and removes her right after it. The final lacks these two commands. Additional branches also contain dialogue from the second reactor.",
         STARTMAP:
-          "Mapa narzędziowa. Jej jedyna brama w Previews prowadzi do BLACKBG1. Nie ma połączenia powrotnego z dziesięciu map misji przez MJUMP ani bramy.",
+          "A tool map. Its only gateway in Previews leads to BLACKBG1. There is no return connection from the ten mission maps through MJUMP or a gateway.",
         BLACKBG1:
-          "Pokój wyboru scen. Dwa cele Previews to peron i mapa NMKIN_4. Finał zachowuje znacznie większy zestaw skoków.",
+          "The scene selection room. The two Previews targets are the platform and map NMKIN_4. The final retains a much larger set of jumps.",
         BLACKBG9:
-          "W Previews uruchamia film końca dema. W finale zawiera m.in. skok do czterech lokacji, polecenie minigry oraz walkę 468.",
+          "In Previews it plays the demo ending movie. In the final it contains, among others, jumps to four locations, a minigame command and battle 468.",
       };
       const fields = Object.keys(locations),
         fieldIds = [
@@ -2090,22 +1939,22 @@
           const n = fields[i],
             col = i >= 10 ? [1, 2] : [0, 1, 2];
           const data = [
-            ["Numer mapy", (_, k) => fieldIds[k][i]],
-            ["Nazwa zdarzenia", (x) => escapeHTML(x.event) || "—"],
-            ["Podpis autora", (x) => escapeHTML(x.author) || "—"],
-            ["Obiekty / modele", (x) => x.entities + " / " + x.models],
-            ["Instrukcje", (x) => x.ops],
-            ["Trójkąty obszaru ruchu", (x) => x.mesh ?? "—"],
-            ["Bramy", (x) => list(x.gates)],
-            ["Skoki MJUMP", (x) => list(x.exits)],
-            ["Walki BATLE", (x) => list(x.fights)],
-            ["Spotkania z tabel", (x) => list(x.random)],
-            ["Dzielnik tabeli 1", (x) => x.rate || "—"],
-            ["Indeksy tekstów", (x) => list(x.refs)],
-            ["Filmy PMVIE", (x) => list(x.movies)],
-            ["Skład PRTYE", (x) => x.parties.join(" · ") || "—"],
+            ["Map number", (_, k) => fieldIds[k][i]],
+            ["Event name", (x) => escapeHTML(x.event) || "—"],
+            ["Author signature", (x) => escapeHTML(x.author) || "—"],
+            ["Objects / models", (x) => x.entities + " / " + x.models],
+            ["Instructions", (x) => x.ops],
+            ["Walkmesh triangles", (x) => x.mesh ?? "—"],
+            ["Gateways", (x) => list(x.gates)],
+            ["MJUMP jumps", (x) => list(x.exits)],
+            ["BATLE battles", (x) => list(x.fights)],
+            ["Table encounters", (x) => list(x.random)],
+            ["Table 1 divisor", (x) => x.rate || "—"],
+            ["Text indices", (x) => list(x.refs)],
+            ["PMVIE movies", (x) => list(x.movies)],
+            ["PRTYE party", (x) => x.parties.join(" · ") || "—"],
           ];
-          if (A.music[n]) data.push(["Sekwencje AKAO", (_, k) => list(A.music[n][k ? 1 : 0])]);
+          if (A.music[n]) data.push(["AKAO sequences", (_, k) => list(A.music[n][k ? 1 : 0])]);
           const columns = col.map((k) => A.maps[k][n].actors);
           const count = Math.max(...columns.map((actors) => actors.length));
           const actorRows = Array.from({ length: count }, (_, id) => [
@@ -2113,7 +1962,7 @@
             ...columns.map((actors) => {
               if (!actors[id]) return "—";
               const [name, offset] = actors[id];
-              return (escapeHTML(name) || "<i>bez nazwy</i>") +
+              return (escapeHTML(name) || "<i>unnamed</i>") +
                 ' <span class="mono">0x' + offset.toString(16).toUpperCase().padStart(4, "0") + "</span>";
             }),
           ]);
@@ -2124,30 +1973,30 @@
             locations[n] +
             "</p>" +
             table(
-              ["Dane", ...col.map((k) => editions[k])],
+              ["Data", ...col.map((k) => editions[k])],
               data.map(([label, fn]) => [label, ...col.map((k) => fn(A.maps[k][n], k))]),
             ) +
-            "<small>Kreska oznacza brak wpisu lub inny format. Numery PRTYE są szesnastkowe. W Samplerze geometrię ruchu odczytuję z osobnego pliku ID.</small>" +
-            "<details><summary>Oryginalne nazwy obiektów i początki skryptów</summary>" +
-            "<p>Każdy wiersz pokazuje ten sam numer obiektu w różnych wydaniach. Jego rola mogła się zmienić. Liczba po nazwie to pozycja skryptu głównego w bajtach od początku sekcji zdarzeń.</p>" +
+            "<small>A dash means no entry or a different format. PRTYE numbers are hexadecimal. In Sampler, I read the movement geometry from a separate ID file.</small>" +
+            "<details><summary>Original object names and script starts</summary>" +
+            "<p>Each row shows the same object number in different releases. Its role may have changed. The number after the name is the position of the main script in bytes from the start of the event section.</p>" +
             table(["ID", ...col.map((k) => editions[k])], actorRows) + "</details>";
         },
         3,
       );
       $("party").innerHTML = table(
-        ["Postać", "Sampler", "Previews", "Finał"],
+        ["Character", "Sampler", "Previews", "Final"],
         ["Cloud", "Barret", "Aeris / Tifa"].map((n, i) => [
           n,
           ...A.party.map((v) => {
             const [lv, hp, mp] = v[i];
-            return hp + " HP<br>" + mp + " MP<small>poz. " + lv + "</small>";
+            return hp + " HP<br>" + mp + " MP<small>lv. " + lv + "</small>";
           }),
         ]),
       );
       const enemyNames = ["MP", "Guard Hound", "Mono Drive", "Grunt", "1st Ray", "Sweeper", "Guard Scorpion"];
       $("hp").innerHTML =
         table(
-          ["Przeciwnik", "Previews", "Finał"],
+          ["Enemy", "Previews", "Final"],
           enemyNames.map((name, i) => {
             const values = [1, 2].map((k) => A.rows[k][[300, 303, 305, 310, 308, 320, 324][i]][2][16 + i][0]);
             return [
@@ -2163,7 +2012,7 @@
               ),
             ];
           }),
-        ) + "<small>Skala w każdym wierszu jest względna. Previews = 100%.</small>";
+        ) + "<small>The scale in each row is relative. Previews = 100%.</small>";
       function fight() {
         const k = +$("fightSet").value,
           i = $("fightId").valueAsNumber,
@@ -2172,18 +2021,18 @@
         $("prevFight").disabled = !(i > 0);
         $("nextFight").disabled = !(i < max);
         if (!Number.isInteger(i) || i < 0 || i > max) {
-          $("fightResult").textContent = "Podaj całkowity numer od 0 do " + max + ".";
+          $("fightResult").textContent = "Enter a whole number from 0 to " + max + ".";
           return;
         }
         const head =
-          "<h3>Formacja " +
+          "<h3>Formation " +
           i +
-          (k ? " · blok " + Math.floor(i / 4) + " · pozycja " + (i % 4) : " · KERNEL.BIN §4") +
+          (k ? " · block " + Math.floor(i / 4) + " · position " + (i % 4) : " · KERNEL.BIN §4") +
           "</h3>";
         const rows = (k ? [1, 2] : [0]).map((j) => {
           const r = A.rows[j][i],
             maps = A.links[j][i];
-          if (!r) return [editions[j], "—", "Pusta formacja", "—"];
+          if (!r) return [editions[j], "—", "Empty formation", "—"];
           const desc = Object.entries(r[2])
             .map(([id, a]) => {
               const title = j
@@ -2213,9 +2062,9 @@
               );
             })
             .join(" ");
-          return [editions[j], r[0], desc, maps ? list(maps) : "Brak odwołań"];
+          return [editions[j], r[0], desc, maps ? list(maps) : "No references"];
         });
-        $("fightResult").innerHTML = head + table(["Wersja", "Tło", "Skład", "Mapy"], rows);
+        $("fightResult").innerHTML = head + table(["Version", "Background", "Lineup", "Maps"], rows);
       }
       function quick() {
         const k = +$("fightSet").value;
@@ -2248,30 +2097,30 @@
       };
       quick();
       $("models").innerHTML = table(
-        ["ID w Previews", "Zgodne całe archiwum", "Zgodna część 0", "Rozmiar części 0"],
+        ["ID in Previews", "Entire archive matches", "Part 0 matches", "Part 0 size"],
         A.models.map(([id, same, first, count, size]) => [id, list(same), list(first), fmt(size) + " B"]),
       );
       const topics = [
         {
-          0: "Wezwanie nowego członka drużyny",
-          13: "Wedge o zabezpieczeniu drogi ucieczki",
-          18: "Barret o wejściu do Makoro",
-          19: "Barret pyta o pierwszą wizytę w elektrowni",
-          30: "Jesse potwierdza odczytanie kodu",
-          45: "Cloud zauważa alarm",
-          47: "Trzy minuty do wybuchu",
+          0: "Calling the new party member",
+          13: "Wedge on securing the escape route",
+          18: "Barret on entering Makoro",
+          19: "Barret asks about a first visit to a power plant",
+          30: "Jesse confirms the code has been read",
+          45: "Cloud notices the alarm",
+          47: "Three minutes until the explosion",
         },
         {
-          8: "Otrzymanie materii Enemy-All / All",
-          17: "Wybór scen w BLACKBG1",
-          18: "Menu scen z Vincentem i Jenovą",
-          26: "Wskazówka dotycząca zapisu",
-          42: "W Previews tylko spacje i koniec linii, w finale wskazówka sterowania",
+          8: "Receiving Enemy-All / All materia",
+          17: "Scene selection in BLACKBG1",
+          18: "Scene menu with Vincent and Jenova",
+          26: "Hint about saving",
+          42: "Only spaces and a line break in Previews, a control hint in the final",
           88: "Alarm",
-          91: "Dziesięć minut do wybuchu",
-          111: "Pytanie o człowieczeństwo",
-          112: "Wspomnienie słów Sephirotha",
-          113: "Wspomnienie eksperymentów Shinry",
+          91: "Ten minutes until the explosion",
+          111: "A question about humanity",
+          112: "Recollection of the words of Sephiroth",
+          113: "Recollection of the Shinra experiments",
         },
       ];
       switcher("bankSwitch", (k) => {
@@ -2283,9 +2132,7 @@
             (v, i) =>
               '<button class="' +
               (b.blank.includes(i) ? "gone" : v.length ? "" : "lost") +
-              '" aria-label="Wpis ' +
-              i +
-              (v.length ? ", z odwołaniem" : ", bez odwołania") +
+              '" aria-label="Entry ' + i + (v.length ? ", referenced" : ", unreferenced") +
               '">' +
               i +
               "</button>",
@@ -2293,15 +2140,15 @@
           .join("");
         $("bankInfo").textContent =
           b.names.length +
-          " map ze wspólnym bankiem · " +
+          " maps sharing the bank · " +
           len +
-          " pozycji · " +
+          " entries · " +
           b.unique +
-          " odrębnych ciągów · " +
+          " distinct strings · " +
           missing +
-          " pozycji bez odwołania, w tym " +
+          " unreferenced entries, including " +
           b.blank.filter((i) => !b.refs[i].length).length +
-          " pustych.";
+          " empty.";
         switcher(
           "matrix",
           (i) => {
@@ -2311,68 +2158,68 @@
               "<strong>#" +
               i +
               (topic ? " · " + topic : "") +
-              (b.blank.includes(i) ? " · pusty" : "") +
+              (b.blank.includes(i) ? " · empty" : "") +
               "</strong><p>" +
               (b.refs[i].length
-                ? "Odwołania w " + list(b.refs[i])
-                : "Brak MES, ASK i MPNAM dla tego indeksu.") +
-              (copies.length ? " Identyczne bajty pod numerami " + list(copies) + "." : "") +
+                ? "References in " + list(b.refs[i])
+                : "No MES, ASK or MPNAM for this index.") +
+              (copies.length ? " Identical bytes under numbers " + list(copies) + "." : "") +
               "</p>";
           },
           k ? 111 : 18,
         );
       });
       $("terms").innerHTML = table(
-        ["Kategoria / ID", "Previews", "Finał"],
+        ["Category / ID", "Previews", "Final"],
         [
           ["Materia 12", "Super Enemy-All", "Mega All"],
           ["Materia 37", "Perceive", "Sense"],
           ["Materia 86", "Hardeath", "Hades"],
-          ["Komenda 9", "Transform", "Morph"],
-          ["Przedmiot 41", "Vanpire Fang", "Vampire Fang"],
-          ["Kluczowy 27", "Luner Harp", "Lunar Harp"],
+          ["Command 9", "Transform", "Morph"],
+          ["Item 41", "Vanpire Fang", "Vampire Fang"],
+          ["Key item 27", "Luner Harp", "Lunar Harp"],
         ],
       );
       const labels = [
-        "Komendy",
-        "Ataki",
-        "Rozwój postaci",
-        "Stan początkowy",
-        "Przedmioty",
-        "Broń",
-        "Zbroje",
-        "Akcesoria",
-        "Materie",
-        "Opisy komend",
-        "Opisy ataków",
-        "Opisy przedmiotów",
-        "Opisy broni",
-        "Opisy zbroi",
-        "Opisy akcesoriów",
-        "Opisy materii",
-        "Opisy kluczowych",
-        "Komendy",
-        "Ataki",
-        "Przedmioty",
-        "Broń",
-        "Zbroje",
-        "Akcesoria",
-        "Materie",
-        "Kluczowe",
-        "Walka i interfejs",
-        "Dodatkowe teksty",
+        "Commands",
+        "Attacks",
+        "Character growth",
+        "Initial state",
+        "Items",
+        "Weapons",
+        "Armor",
+        "Accessories",
+        "Materia",
+        "Command descriptions",
+        "Attack descriptions",
+        "Item descriptions",
+        "Weapon descriptions",
+        "Armor descriptions",
+        "Accessory descriptions",
+        "Materia descriptions",
+        "Key item descriptions",
+        "Commands",
+        "Attacks",
+        "Items",
+        "Weapons",
+        "Armor",
+        "Accessories",
+        "Materia",
+        "Key items",
+        "Battle and interface",
+        "Additional texts",
       ];
       $("kernel").innerHTML = table(
-        ["Sekcja", "Previews (B)", "Finał (B)", "Porównanie"],
+        ["Section", "Previews (B)", "Final (B)", "Comparison"],
         A.kernel.map(([x, y, equal, d], i) => [
           i + 1 + " · " + labels[i],
           fmt(x),
           fmt(y),
-          equal ? "Identyczna" : i < 9 ? "Zmieniona" : d.length + " zmian <small>ID " + list(d) + "</small>",
+          equal ? "Identical" : i < 9 ? "Changed" : d.length + " changes <small>ID " + list(d) + "</small>",
         ]),
       );
       $("movies").innerHTML = table(
-        ["ID", "Plik", "Klatki", "PMVIE"],
+        ["ID", "File", "Frames", "PMVIE"],
         A.movies[1].map(([n, f], i) => [
           i,
           n.slice(6),
@@ -2381,18 +2228,18 @@
         ]),
       );
       $("intro").innerHTML = table(
-        ["Wersja", "Plik", "Klatki", "Bajty"],
+        ["Version", "File", "Frames", "Bytes"],
         [0, 22, 53].map((id, i) => {
           const [n, f] = A.movies[i][id];
           return [editions[i], n.split("/")[1], f, fmt(A.files[i][n][1])];
         }),
       );
       $("counts").innerHTML = table(
-        ["Wersja", "Mapy", "Instrukcje", "Skoki"],
+        ["Version", "Maps", "Instructions", "Jumps"],
         A.counts.map((a, i) => [editions[i], ...a.map(fmt)]),
       );
       $("hashes").innerHTML = table(
-        ["Wersja", "SHA-256 obrazu BIN", "SHA-256 programu"],
+        ["Version", "SHA-256 of the BIN image", "SHA-256 of the program"],
         ["FF7/PSX.EXE", "FF7.EXE", "SCUS_941.63"].map((n, i) => [
           editions[i],
           '<code class="hash">' + A.raw[i].image + "</code>",
@@ -2400,8 +2247,8 @@
         ]),
       );
       $("gaps").innerHTML = table(
-        ["Płyta", "Sektory LBA", "Niezerowe"],
-        A.raw.slice(0, 2).flatMap((a, i) => a.gaps.map(([x, y, z]) => [editions[i], x + "–" + y, list(z)])),
+        ["Disc", "LBA sectors", "Nonzero"],
+        A.raw.slice(0, 2).flatMap((a, i) => a.gaps.map(([x, y, of]) => [editions[i], x + "–" + y, list(of)])),
       );
       const names = [...new Set(A.files.flatMap((f) => Object.keys(f)))].sort(),
         size = 10;
@@ -2413,7 +2260,7 @@
           escapeHTML(n) +
           "</h3>" +
           table(
-            ["Płyta", "LBA", "Bajty", "SHA-256"],
+            ["Disc", "LBA", "Bytes", "SHA-256"],
             present.map((i) => {
               const [l, b, h] = A.files[i][n],
                 m = A.raw[i].movies[n];
@@ -2424,11 +2271,11 @@
                 '<code class="hash">' +
                   h +
                   "</code>" +
-                  (m ? '<small>Pełne dane strumienia</small><code class="hash">' + m + "</code>" : ""),
+                  (m ? '<small>Full stream data</small><code class="hash">' + m + "</code>" : ""),
               ];
             }),
           ) +
-          '<button id="closeFile">Zamknij szczegóły</button></div>';
+          '<button id="closeFile">Close details</button></div>';
         $("closeFile").onclick = () => {
           $("fileData").innerHTML = "";
           $("query").focus();
@@ -2455,7 +2302,7 @@
           visible = found.slice(start, start + size);
         $("files").innerHTML = visible.length
           ? table(
-              ["Plik · bajty", ...editions],
+              ["File · bytes", ...editions],
               visible.map((n, j) => [
                 '<button class="filelink file" data-j="' + j + '">' + escapeHTML(n) + "</button>",
                 ...A.files.map((f, i) => {
@@ -2469,20 +2316,20 @@
                       : '<small class="' +
                         (r && x[2] === r[2] ? "tag" : "orange") +
                         '">' +
-                        (!r ? "brak w finale" : x[2] === r[2] ? "zgodny" : "zmieniony") +
+                        (!r ? "missing in the final" : x[2] === r[2] ? "identical" : "changed") +
                         "</small>")
                   );
                 }),
               ]),
             )
-          : "<p>Brak wyników dla tej kombinacji filtrów.</p>";
+          : "<p>No results for this filter combination.</p>";
         $("files")
           .querySelectorAll("button")
           .forEach((b) => (b.onclick = () => inspect(visible[b.dataset.j])));
         $("fileData").innerHTML = "";
         $("range").textContent = found.length
-          ? start + 1 + "–" + (start + visible.length) + " z " + fmt(found.length)
-          : "0 wyników";
+          ? start + 1 + "–" + (start + visible.length) + " of " + fmt(found.length)
+          : "0 results";
         $("back").disabled = !page;
         $("more").disabled = start + size >= found.length;
       }
@@ -2517,41 +2364,41 @@
         const route = Object.keys(maps);
         const observations = [
           [
-            "Peron",
-            "Próba kontrolna. Mimo różnic w składzie drużyny obraz peronu jest taki sam we wszystkich wydaniach.",
+            "Platform",
+            "A control sample. Despite differences in party lineup, the platform image is the same in all releases.",
           ],
           [
-            "Brama",
-            "Zobacz krawędź chodnika pod zielonym światłem i zabudowania przy prawej krawędzi. Większość ulicy pozostaje bez zmian.",
+            "Gate",
+            "Look at the edge of the pavement under the green light and the buildings at the right edge. Most of the street remains unchanged.",
           ],
           [
-            "Ulica",
-            "W nowszych wersjach widać turkusową poświatę nad dwiema rurami po lewej i nad kratą u góry. Maska rozdziela te trzy plamy światła.",
+            "Street",
+            "The newer versions show a turquoise glow above the two pipes on the left and above the grate at the top. The mask separates these three patches of light.",
           ],
-          ["Most", "Różnice skupiają się przy drzwiach z żółto-czarnymi pasami i przy prawym końcu mostu."],
+          ["Bridge", "The differences cluster around the door with yellow and black stripes and at the right end of the bridge."],
           [
-            "Śluzy",
-            "Zmiany skupiają się przy prawym przejściu, barierkach i rurach u dołu. Układ trzech czerwonych świateł przy bramach pozostaje czytelny.",
-          ],
-          [
-            "Winda",
-            "Porównaj niebieskie światło u góry kabiny. Skrypt steruje tu też innymi wariantami świateł, których nie widać na statycznym tle.",
+            "Security gates",
+            "The changes cluster around the right passage, the railings and the pipes at the bottom. The arrangement of three red lights by the gates remains clear.",
           ],
           [
-            "Hala",
-            "Zobacz oświetlenie konstrukcji w prawym dolnym rogu i ściany wokół centralnego zbiornika. Zmienia się też obszar ruchu.",
+            "Elevator",
+            "Compare the blue light at the top of the car. The script also controls other light variants here that are not visible on the static background.",
           ],
           [
-            "Żółte pomosty",
-            "W Samplerze w głębi widać ścianę z rurami. W późniejszych wydaniach doszły przewody na pierwszym planie, rząd pionowych rur pod sufitem i jasne kraty za pomostem. Przy lewej drabinie widać oznaczenie 196.",
+            "Hall",
+            "Look at the lighting of the structure in the lower right corner and the walls around the central tank. The walkable area also changes.",
           ],
           [
-            "Pomost nad mako",
-            "Spójrz na górną rurę i drabinę po lewej. Zmienia się też położenie jaśniejszych fragmentów wokół dolnego pomostu.",
+            "Yellow walkways",
+            "In Sampler, a wall with pipes is visible in the background. Later releases added cables in the foreground, a row of vertical pipes below the ceiling and bright grates behind the walkway. The marking 196 is visible by the left ladder.",
           ],
           [
-            "Rdzeń",
-            "Różnice w odcieniach zieleni widać na dole po lewej. Maska ujawnia też zmiany w ciemnym prawym narożniku. Siatka ruchu jest identyczna.",
+            "Walkway above the mako",
+            "Look at the upper pipe and the ladder on the left. The position of the brighter areas around the lower walkway also changes.",
+          ],
+          [
+            "Core",
+            "Differences in shades of green are visible at the lower left. The mask also reveals changes in the dark right corner. The walkmesh is identical.",
           ],
         ];
         const versions = ["SAMPLER", "PREVIEWS", "RETAIL"];
@@ -2563,7 +2410,7 @@
         const mesh = (m, late) => {
           const c = late ? "#77e6ce" : "#ffb078";
           return (
-            '<svg role="img" aria-label="Rzut siatki ruchu" viewBox="0 0 500 500"><path d="' +
+            '<svg role="img" aria-label="Walkmesh projection" viewBox="0 0 500 500"><path d="' +
             (m.mesh[+late] || m.mesh[0]) +
             '" fill="' +
             c +
@@ -2573,7 +2420,7 @@
           );
         };
         const zoom = (body, title) =>
-          '<button class="plate" aria-label="Powiększ · ' +
+          '<button class="plate" aria-label="Enlarge · ' +
           title +
           '" data-caption="' +
           title +
@@ -2585,9 +2432,9 @@
           return (
             '<div class="sweep">' +
             last +
-            '<b class="new-tag">Finał</b><div class="old">' +
+            '<b class="new-tag">Final</b><div class="old">' +
             first +
-            '<b>Sampler</b></div><i class="blade"></i><input aria-label="Widoczna część Samplera" type="range" min="0" max="100" value="49"></div>'
+            '<b>Sampler</b></div><i class="blade"></i><input aria-label="Visible part of Sampler" type="range" min="0" max="100" value="49"></div>'
           );
         }
         document.addEventListener("input", (e) => {
@@ -2598,7 +2445,7 @@
           full = $("enlarged");
         function magnify(on) {
           full.classList.toggle("bigger", on);
-          $("enlarge").textContent = on ? "Dopasuj" : "Powiększ";
+          $("enlarge").textContent = on ? "Fit" : "Enlarge";
           full.scrollTo(0, 0);
         }
         document.addEventListener("click", (e) => {
@@ -2619,9 +2466,9 @@
             m = maps[n],
             title = observations[selected][0];
           const early = img(m.early || m.late, title + " · Sampler"),
-            late = img(m.late, title + " · Previews i finał");
+            late = img(m.late, title + " · Previews and final");
           const side = (isLate, graphic, info) => {
-            const label = isLate ? "Previews i finał" : "Sampler";
+            const label = isLate ? "Previews and final" : "Sampler";
             return (
               '<figure><figcaption class="plate-title"><strong>' +
               label +
@@ -2638,31 +2485,31 @@
             note = observations[selected][1];
           let measure =
             fmt(m.count) +
-            " z " +
+            " of " +
             fmt(m.w * m.h) +
-            " pikseli różni się między Samplerem a finałem (" +
-            ((100 * m.count) / (m.w * m.h)).toLocaleString("pl-PL", { maximumFractionDigits: 2 }) +
-            "%). Previews i finał są zgodne piksel w piksel.";
+            " pixels differ between Sampler and the final (" +
+            ((100 * m.count) / (m.w * m.h)).toLocaleString("en-US", { maximumFractionDigits: 2 }) +
+            "%). Previews and the final match pixel for pixel.";
           if (mode === 0) view = pair(side(false, early, size), side(true, late, size));
           if (mode === 1) view = sweep(early, late);
           if (mode === 2) {
             view =
               '<div class="mask">' +
-              zoom(img(m.diff || m.late, "Różnice w tle · " + title), n + " · różnice RGB") +
+              zoom(img(m.diff || m.late, "Background differences · " + title), n + " · RGB differences") +
               "</div>";
             measure =
-              (m.count ? "Pomarańczowy oznacza zmienione piksele. " : "Brak zmian do zaznaczenia. ") + measure;
+              (m.count ? "Orange marks changed pixels. " : "No changes to mark. ") + measure;
           }
           if (mode === 3) {
             const counts = m.mesh.map((d) => (d || m.mesh[0]).split("M").length - 1);
-            view = pair(...[false, true].map((late, i) => side(late, mesh(m, late), counts[i] + " trójkątów")));
+            view = pair(...[false, true].map((late, i) => side(late, mesh(m, late), counts[i] + " triangles")));
             note = m.mesh[1]
-              ? "Siatka zmieniła się między Samplerem a Previews. W finale zachowała kształt z drugiego dema."
-              : "Wszystkie trzy pliki opisują taką samą siatkę ruchu.";
+              ? "The mesh changed between Sampler and Previews. In the final it kept its shape from the second demo."
+              : "All three files describe the same walkmesh.";
             measure =
               n === "MD1_1"
-                ? "W późniejszych wydaniach zmieniły się początek układu i skala współrzędnych. Dopasowałem każdy rysunek osobno do ramki."
-                : "Oba rysunki mają tę samą skalę i układ współrzędnych. Kolory rozróżniają wydania.";
+                ? "The origin and scale of the coordinates changed in the later releases. I fitted each drawing to the frame separately."
+                : "Both drawings use the same scale and coordinate system. Colors distinguish the releases.";
           }
           $("views").innerHTML = view;
           $("visual-note").textContent = note;
@@ -2671,7 +2518,7 @@
         function init() {
           const m = maps.NMKIN_3;
           $("cover").innerHTML = available
-            ? sweep(img(m.early, "Żółte pomosty w Samplerze"), img(m.late, "Żółte pomosty w finale"))
+            ? sweep(img(m.early, "Yellow walkways in Sampler"), img(m.late, "Yellow walkways in the final"))
             : sweep(mesh(m, false), mesh(m, true));
           $("thumbs").innerHTML = route
             .map(
@@ -2707,58 +2554,58 @@
           [
             "Shinra",
             220,
-            "W Samplerze tekst na tle gwiazd objaśnia rolę Shinry i powstanie Avalanche. W Previews i finale w tym miejscu widać tylko gwiazdy.",
+            "In Sampler, text over a starfield explains the role of Shinra and the origin of Avalanche. In Previews and the final, only stars are visible at this point.",
           ],
           [
             "Cloud",
             400,
-            "Druga plansza Samplera przedstawia Clouda jako najemnika. W obu późniejszych filmach tego tekstu w tej klatce nie ma.",
+            "The second Sampler title card introduces Cloud as a mercenary. In both later movies this text is absent from this frame.",
           ],
           [
             "Aeris",
             860,
-            "Zbliżenie Aeris w zaułku. Wszystkie trzy ujęcia pokazują podobny moment. Sama różnica w kodowaniu filmu nie świadczy o usunięciu sceny.",
+            "A close-up of Aeris in the alley. All three shots show a similar moment. A difference in movie encoding alone does not indicate a removed scene.",
           ],
           [
-            "Pociąg",
+            "Train",
             1020,
-            "Spójrz na reflektor. W Previews przez światło prześwituje już następny obraz. W pozostałych dwóch kadrach światło jest jeszcze pełne.",
+            "Look at the headlight. In Previews the next image already shows through the light. In the other two frames the light is still full.",
           ],
           [
-            "Tytuł",
+            "Title",
             1310,
-            "Pod prawą częścią logo w Samplerze widnieje © 1996 SQUARE. W Previews i finale rok zmienia się na 1997.",
+            "In Sampler, © 1996 SQUARE appears under the right part of the logo. In Previews and the final, the year changes to 1997.",
           ],
           [
-            "Peron",
+            "Platform",
             1789,
-            "Końcówka otwarcia. Porównaj położenie wagonu i krawędzi peronu. Na płytach demo film nazywa się OPENING.MOV, w finale OPENINGE.MOV.",
+            "The end of the opening. Compare the position of the train car and the platform edge. On the demo discs the movie is named OPENING.MOV, in the final OPENINGE.MOV.",
           ],
           [
-            "Brama",
+            "Gate",
             50,
-            "Zmiana nazwy z MD1_ANIM na MKUP. W kadrze nadal widać ten sam napis na bramie. W Previews i finale klatka jest identyczna.",
+            "Renamed from MD1_ANIM to MKUP. The same sign on the gate is still visible in the frame. In Previews and the final the frame is identical.",
             "MD1_ANIM.STR",
             "MKUP.STR",
           ],
           [
-            "Wybuch",
+            "Explosion",
             115,
-            "Sampler przechodzi do czerwonej planszy MISSION COMPLETE. Obie nowsze wersje nadal pokazują wybuch z lotu ptaka.",
+            "Sampler cuts to a red MISSION COMPLETE card. Both newer versions still show the explosion from a bird’s-eye view.",
             "DEMO_END.MOV",
             "NORTHMK.MOV",
           ],
           [
-            "Po wybuchu",
+            "After the explosion",
             180,
-            "W Samplerze jest już zapowiedź grudniowej premiery. W Previews i finale kamera wciąż patrzy na Midgar.",
+            "Sampler already shows the announcement of the December release. In Previews and the final the camera is still looking at Midgar.",
             "DEMO_END.MOV",
             "NORTHMK.MOV",
           ],
           [
-            "Daty premiery",
+            "Release dates",
             180,
-            "Dwie różne plansze promocyjne. Sampler zapowiada grudzień, Previews pokazuje 09.07.97 w osobnym pliku. Zestawienie dotyczy tylko dem i różnych numerów klatek.",
+            "Two different promotional cards. Sampler announces December, while Previews shows 09.07.97 in a separate file. This comparison covers only the demos and different frame numbers.",
             "DEMO_END.MOV",
             "USSAMPLE.STR",
           ],
