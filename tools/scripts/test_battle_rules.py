@@ -5,20 +5,15 @@ import unittest
 from unittest.mock import patch
 
 from check_layouts import measure
-from retail import BOOT
-from test_mechanics import LinkedGame, offsets
+from ps1_test import LinkedBattle, offsets, profile_suite
 
 
-class BattleRules(LinkedGame):
-    version = "PREVIEWS"
-    scratch = 0x1F800000
+class BattleRules(LinkedBattle):
 
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         version = cls.version
-        cls.later = version not in ("PREVIEWS", "JP")
-        cls.load_game("battle")
-        cls.sym = cls.main | cls.entry["battle"]
         cls.action = offsets(
             version, "BattleCurrentAction",
             "actorSlot targetSlot materiaEffects power basePower targetCount targetStatus attackFlags damageFlags "
@@ -50,7 +45,6 @@ class BattleRules(LinkedGame):
     def setUp(self):
         super().setUp()
         s = self.sym
-        self.mem.write32(s["g_CurrentAction"], self.scratch)
         self.battle = s["g_BattleState"]
         self.first = self.battle + self.state.combatant
         self.work_base = s["g_BattleWork"]
@@ -58,13 +52,6 @@ class BattleRules(LinkedGame):
         self.queue = self.work_base + self.work.actionQueue
         self.mem.write_bytes(self.queue, b"\xff" * (64 * 8))
         self.actor = s["g_ActiveCharacters"]
-
-    def set_action(self, **fields):
-        for name, value in fields.items():
-            self.mem.write32(self.scratch + getattr(self.action, name), value)
-
-    def get_action(self, name):
-        return self.mem.read32(self.scratch + getattr(self.action, name))
 
     def test_ai_poison_and_wind(self):
         # Push the unit mask and the element mask, query affinities, end.
@@ -507,11 +494,7 @@ class RetailRules(BattleRules):
 
 
 def load_tests(loader, tests, pattern):
-    tests = loader.loadTestsFromTestCase(BattleRules)
-    for version in BOOT:
-        case = type(f"BattleRules_{version}", (RetailRules,), {"version": version})
-        tests.addTests(loader.loadTestsFromTestCase(case))
-    return tests
+    return profile_suite(loader, BattleRules, RetailRules)
 
 
 if __name__ == "__main__":

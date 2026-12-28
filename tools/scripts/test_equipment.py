@@ -5,23 +5,18 @@ Run after make verify-all and retail_link.py. SAMPLER has its own battle engine.
 
 import struct
 import unittest
-from types import SimpleNamespace
 
 from check_layouts import measure
-from retail import BOOT
-from test_mechanics import LinkedGame, offsets
+from ps1_test import LinkedBattle, constants, offsets, profile_suite
 
 
-class Equipment(LinkedGame):
-    version = "PREVIEWS"
+class Equipment(LinkedBattle):
 
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         version = cls.version
-        cls.later = version not in ("PREVIEWS", "JP")
         cls.translated = cls.later and version != "JP_INT"
-        cls.load_game("battle")
-        cls.sym = cls.main | cls.entry["battle"]
 
         names = (
             "PAD_CIRCLE PAD_CROSS WIDGET_STATUS WIDGET_ITEM CURSOR_ACTION_W_ITEM CMD_W_ITEM "
@@ -32,7 +27,7 @@ class Equipment(LinkedGame):
             "CURSOR_ACTION_ITEM CMD_ITEM CURSOR_ACTION_THROW CMD_THROW W_COMMAND_FIRST_PICK W_COMMAND_INACTIVE "
             "SLOT_GROWTH_LINK_LEFT SLOT_GROWTH_LINK_RIGHT NUM_MAGICS"
         ).split()
-        cls.k = SimpleNamespace(**dict(zip(names, measure("PREVIEWS", version, names))))
+        cls.k = constants(version, names)
         cls.cursor = offsets(version, "MenuTable", "row column rowOffset numTotalRows numTotalColumns")
         cls.action = offsets(version, "BattleCurrentAction", "relativeActionIndex")
         cls.item = offsets(version, "ItemRecord", "conditionSubmenu restrictionMask targetFlags")
@@ -59,7 +54,6 @@ class Equipment(LinkedGame):
         self.inventory = s["g_BattleItemList"]
         m.write_bytes(self.inventory, struct.pack("<H4B", 0xFFFF, 0, 0, 0, 0) * self.k.MAX_INVENTORY_COUNT)
         self.call(s["BattleResetReservedItems"])
-        m.write32(s["g_CurrentAction"], 0x1F800000)
         self.table = s["g_BattleMenuTables"] + self.k.BATTLE_TABLE_ITEM * self.menu_size
         self.party = s["Savemap"] + self.save.partyID
         m.write_bytes(self.party, bytes([0, 0xFF, 0xFF]))
@@ -178,7 +172,7 @@ class Equipment(LinkedGame):
         self.assertEqual(self.read_stack(2), (7, 1))
         self.assertEqual(m.read_bytes(s["g_BattleReservedItems"], 8), struct.pack("<4h", 0, 7, 0, 7))
         # One use runs, the other is canceled. Only the unused copy comes back.
-        m.write32(0x1F800000 + self.action.relativeActionIndex, 7)
+        m.write32(self.scratch + self.action.relativeActionIndex, 7)
         self.call(s["BattleActionUseItem"])
         self.call(s["BattleReleaseUnitReservedItems"], 0)
         self.assertEqual(self.read_stack(2), (7, 1))
@@ -466,11 +460,7 @@ class Equipment(LinkedGame):
 
 
 def load_tests(loader, tests, pattern):
-    suite = loader.loadTestsFromTestCase(Equipment)
-    for version in BOOT:
-        case = type(f"Equipment_{version}", (Equipment,), {"version": version})
-        suite.addTests(loader.loadTestsFromTestCase(case))
-    return suite
+    return profile_suite(loader, Equipment)
 
 
 if __name__ == "__main__":

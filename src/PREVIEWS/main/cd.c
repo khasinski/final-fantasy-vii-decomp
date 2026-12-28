@@ -369,38 +369,48 @@ static void CdOpSeek(void) {
     s_CdSeekRetries = 0;
 }
 
-static void CdOpSeekWait(void) {
-    s32 now;
-    s32* last;
-    s32* retries;
+// These steps must expand in the handlers. A shared call changes the
+// register saves and branch delay slots in the original CD state machine.
+#define CD_SEEK_ERROR() {                                                                                              \
+    s32* retries;                                                                                                      \
+    retries = &s_CdSeekRetries;                                                                                        \
+    (*retries)++;                                                                                                      \
+    if (*retries >= CD_MAX_RETRIES) {                                                                                  \
+        *retries = 0;                                                                                                  \
+        SysCdromStop();                                                                                                \
+        do {                                                                                                           \
+            CdPlayErrorSound(SFX_MENU_BAD);                                                                            \
+        } while (SysCdromRecover());                                                                                   \
+    }                                                                                                                  \
+}
 
+// Multiple polls during the same frame count once.
+#define CD_CHECK_TIMEOUT(retry) {                                                                                      \
+    s32 now;                                                                                                           \
+    s32* last;                                                                                                         \
+    now = VSync(-1);                                                                                                   \
+    last = &s_CdLastVSync;                                                                                             \
+    if (*last != now) {                                                                                                \
+        *last = now;                                                                                                   \
+        s_CdWaitFrames++;                                                                                              \
+        if (s_CdWaitFrames == CD_TIMEOUT_FRAMES) {                                                                     \
+            g_CdRequest.op = (retry);                                                                                  \
+            CdPlayErrorSound(SFX_MENU_BAD);                                                                            \
+        }                                                                                                              \
+    }                                                                                                                  \
+}
+
+static void CdOpSeekWait(void) {
     switch (CdSync(1, 0)) {
     case CdlComplete:
         g_CdRequest.op = CDOP_COMPLETE;
         break;
     case CdlDiskError:
-        retries = &s_CdSeekRetries;
-        (*retries)++;
-        if (*retries >= CD_MAX_RETRIES) {
-            *retries = 0;
-            SysCdromStop();
-            do {
-                CdPlayErrorSound(SFX_MENU_BAD);
-            } while (SysCdromRecover());
-        }
+        CD_SEEK_ERROR();
         g_CdRequest.op = CDOP_SEEK;
         break;
     default:
-        now = VSync(-1);
-        last = &s_CdLastVSync;
-        if (*last != now) {
-            *last = now;
-            s_CdWaitFrames++;
-            if (s_CdWaitFrames == CD_TIMEOUT_FRAMES) {
-                g_CdRequest.op = CDOP_SEEK;
-                CdPlayErrorSound(SFX_MENU_BAD);
-            }
-        }
+        CD_CHECK_TIMEOUT(CDOP_SEEK);
         break;
     }
 }
@@ -413,37 +423,16 @@ static void CdOpReadSeek(void) {
 }
 
 static void CdOpReadSeekWait(void) {
-    s32 now;
-    s32* last;
-    s32* retries;
-
     switch (CdSync(1, 0)) {
     case CdlComplete:
         g_CdRequest.op = CDOP_READ;
         break;
     case CdlDiskError:
-        retries = &s_CdSeekRetries;
-        (*retries)++;
-        if (*retries >= CD_MAX_RETRIES) {
-            *retries = 0;
-            SysCdromStop();
-            do {
-                CdPlayErrorSound(SFX_MENU_BAD);
-            } while (SysCdromRecover());
-        }
+        CD_SEEK_ERROR();
         g_CdRequest.op = CDOP_READ_SEEK;
         break;
     default:
-        now = VSync(-1);
-        last = &s_CdLastVSync;
-        if (*last != now) {
-            *last = now;
-            s_CdWaitFrames++;
-            if (s_CdWaitFrames == CD_TIMEOUT_FRAMES) {
-                g_CdRequest.op = CDOP_READ_SEEK;
-                CdPlayErrorSound(SFX_MENU_BAD);
-            }
-        }
+        CD_CHECK_TIMEOUT(CDOP_READ_SEEK);
         break;
     }
 }
@@ -477,37 +466,16 @@ static void CdOpLzsSeek(void) {
 }
 
 static void CdOpLzsSeekWait(void) {
-    s32 now;
-    s32* last;
-    s32* retries;
-
     switch (CdSync(1, 0)) {
     case CdlComplete:
         g_CdRequest.op = CDOP_LZS_READ;
         break;
     case CdlDiskError:
-        retries = &s_CdSeekRetries;
-        (*retries)++;
-        if (*retries >= CD_MAX_RETRIES) {
-            *retries = 0;
-            SysCdromStop();
-            do {
-                CdPlayErrorSound(SFX_MENU_BAD);
-            } while (SysCdromRecover());
-        }
+        CD_SEEK_ERROR();
         g_CdRequest.op = CDOP_LZS_SEEK;
         break;
     default:
-        now = VSync(-1);
-        last = &s_CdLastVSync;
-        if (*last != now) {
-            *last = now;
-            s_CdWaitFrames++;
-            if (s_CdWaitFrames == CD_TIMEOUT_FRAMES) {
-                g_CdRequest.op = CDOP_LZS_SEEK;
-                CdPlayErrorSound(SFX_MENU_BAD);
-            }
-        }
+        CD_CHECK_TIMEOUT(CDOP_LZS_SEEK);
         break;
     }
 }
@@ -558,9 +526,6 @@ static void CdOpPause(void) {
 }
 
 static void CdOpPauseWait(void) {
-    s32 now;
-    s32* last;
-
     switch (CdSync(1, 0)) {
     case CdlComplete:
         CdOpCallback();
@@ -569,16 +534,7 @@ static void CdOpPauseWait(void) {
         g_CdRequest.op = CDOP_PAUSE;
         return;
     default:
-        now = VSync(-1);
-        last = &s_CdLastVSync;
-        if (*last != now) {
-            *last = now;
-            s_CdWaitFrames++;
-            if (s_CdWaitFrames == CD_TIMEOUT_FRAMES) {
-                g_CdRequest.op = CDOP_PAUSE;
-                CdPlayErrorSound(SFX_MENU_BAD);
-            }
-        }
+        CD_CHECK_TIMEOUT(CDOP_PAUSE);
         return;
     }
 }

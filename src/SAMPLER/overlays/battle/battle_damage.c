@@ -1,7 +1,17 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 #include "battle/battle_menu.h"
 
+// This caller uses the byte result. battle.c declares a full register
+// to avoid a second mask with the original compiler.
 u8 SysGetRandomByteFromTable(void);
+
+#define DAMAGE_POWER_UNIT 16
+#define DEFENCE_SCALE 255
+#define MAGIC_BASE_MULTIPLIER 6
+#define MAGIC_POWER_MULTIPLIER 22
+#define SPLIT_MAGIC_DAMAGE                                                                                             \
+    ((g_BattleAttackInfo.targetFlags & TARGET_TOGGLE_MULTIPLE) && g_BattleAttackInfo.targetCount >= 2)
+
 static s32 BattleGetNextEventQueueIndex(s32 idx);
 
 static BattleCallbackEvent g_BattleCallbackEvent[NUM_EVENT_QUEUES][BATTLE_EVENT_QUEUE_SIZE];
@@ -31,6 +41,7 @@ s32 BattleRollPhysicalHit(s32 attacker, s32 target) {
     s32 chance;
     s32 roll;
 
+    // A guaranteed physical hit skips both the accuracy and critical rolls.
     if ((g_BattleAttackInfo.affinity & AFFINITY_ALWAYS_HITS) || (targetUnit->status & UNIT_STOPPED)) {
         return 1;
     }
@@ -55,7 +66,8 @@ s32 BattleRollPhysicalHit(s32 attacker, s32 target) {
 
 s32 BattleRollMagicalHit(s32 attacker, s32 target, s32 attackId) {
     s32 accuracy = g_KernelData.attacks[attackId].accuracy;
-    s32 levels = g_BattleState.units[attacker].level - g_BattleState.units[target].level / 2;
+    s32 levelBonus = g_BattleState.units[attacker].level - g_BattleState.units[target].level / 2;
+    // Magic consumes its roll even for a guaranteed hit.
     s32 roll = BattleGetRndPercent();
 
     if (g_BattleAttackInfo.affinity & AFFINITY_ALWAYS_HITS) {
@@ -68,7 +80,7 @@ s32 BattleRollMagicalHit(s32 attacker, s32 target, s32 attackId) {
     if (accuracy == ACCURACY_ALWAYS) {
         return 1;
     }
-    return roll < accuracy + levels;
+    return roll < accuracy + levelBonus;
 }
 
 s32 BattleCalcDamage(s32 attacker, s32 target, s32 power, s32 formula) {
@@ -84,7 +96,9 @@ s32 BattleCalcDamage(s32 attacker, s32 target, s32 power, s32 formula) {
         base = (attackerUnit->level * attackerUnit->physAttack / 32) *
                    ((attackerUnit->level + attackerUnit->physAttack) / 32) +
                attackerUnit->physAttack;
-        damage = BattleApplyRndModifier(base * (0xFF - targetUnit->physDefence) / 0xFF * power / 16);
+        // Physical variance precedes row penalties. Magic splits before variance.
+        damage = BattleApplyRndModifier(base * (DEFENCE_SCALE - targetUnit->physDefence) / DEFENCE_SCALE * power /
+                                        DAMAGE_POWER_UNIT);
         if (attackerUnit->status & UNIT_BACK_ROW) {
             if (targetUnit->status & UNIT_BACK_ROW) {
                 damage /= 3;
@@ -98,27 +112,27 @@ s32 BattleCalcDamage(s32 attacker, s32 target, s32 power, s32 formula) {
             damage /= 2;
         }
         if (g_BattleHitFlags & HIT_CRITICAL) {
-            damage += damage * 2;
+            damage += damage * 2; // triple damage in SAMPLER
         }
         if (damage == 0) {
             damage = 1;
         }
         break;
     case FORMULA_MAGICAL:
-        base = (attackerUnit->magAttack + attackerUnit->level) * 6;
-        defence = (attackerUnit->magAttack >> 1) + 0xFF;
+        base = (attackerUnit->magAttack + attackerUnit->level) * MAGIC_BASE_MULTIPLIER;
+        defence = (attackerUnit->magAttack >> 1) + DEFENCE_SCALE;
         defence -= targetUnit->magDefence;
-        damage = base * defence / 0xFF * power / 16;
-        if ((g_BattleAttackInfo.targetFlags & TARGET_TOGGLE_MULTIPLE) && g_BattleAttackInfo.targetCount >= 2) {
+        damage = base * defence / DEFENCE_SCALE * power / DAMAGE_POWER_UNIT;
+        if (SPLIT_MAGIC_DAMAGE) {
             damage *= 2;
             damage /= 3;
         }
         damage = BattleApplyRndModifier(damage);
         break;
     case FORMULA_MAGICAL_POWER:
-        base = (attackerUnit->magAttack + attackerUnit->level) * 6;
-        damage = power * 22 + base;
-        if ((g_BattleAttackInfo.targetFlags & TARGET_TOGGLE_MULTIPLE) && g_BattleAttackInfo.targetCount >= 2) {
+        base = (attackerUnit->magAttack + attackerUnit->level) * MAGIC_BASE_MULTIPLIER;
+        damage = power * MAGIC_POWER_MULTIPLIER + base;
+        if (SPLIT_MAGIC_DAMAGE) {
             damage *= 2;
             damage /= 3;
         }
@@ -131,6 +145,7 @@ s32 BattleCalcDamage(s32 attacker, s32 target, s32 power, s32 formula) {
         damage = targetUnit->curHP >> 1;
         break;
     }
+    // Only the first matching affinity applies, even for a combined mask.
     if (affinity & AFFINITY_DEATH) {
         s32 hitFlags = g_BattleHitFlags;
 

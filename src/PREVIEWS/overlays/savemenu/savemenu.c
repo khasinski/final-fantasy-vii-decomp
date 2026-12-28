@@ -740,6 +740,22 @@ u16 GetSaveFileMask(s32 cardSlot) {
 // The displayed numbers and file names start at 01. The index ranges from 0 to 14.
 #define SAVE_FILE_INDEX(saveId) ((saveId) & (CARD_PORT_STRIDE - 1))
 #define CARD_IO_RETRIES 30
+#define CARD_DELETE_ATTEMPTS 10
+#define CARD_PREVIEW_BYTES 0x80 // first transfer unit of the save after the card header
+
+// The same result number denotes different failures on reads and writes.
+typedef enum {
+    CARD_IO_OK,
+    CARD_IO_OPEN_FAILED,
+    CARD_IO_TRANSFER_FAILED,
+} CardReadResult;
+
+typedef enum {
+    CARD_WRITE_OK,
+    CARD_CREATE_FAILED,
+    CARD_WRITE_OPEN_FAILED,
+    CARD_WRITE_FAILED,
+} CardWriteResult;
 
 SaveHeader* SaveGetHeader(s32 file) { return &g_SaveHeaders[file]; }
 
@@ -780,7 +796,7 @@ s32 LoadSaveHeader(s32 saveId) {
     s32 file;
 
     // The slot preview needs only the SaveHeader, which is in the first 0x80 bytes of the save.
-    g_SaveBytesRemaining = sizeof(MemcardFileHeader) + 0x80;
+    g_SaveBytesRemaining = sizeof(MemcardFileHeader) + CARD_PREVIEW_BYTES;
 #ifdef RETAIL_JP_INT
     FormatLoadPath(path, saveId, kind);
 #else
@@ -792,7 +808,7 @@ s32 LoadSaveHeader(s32 saveId) {
 #endif
     fd = open(path, O_RDONLY);
     if (fd == -1) {
-        return 1;
+        return CARD_IO_OPEN_FAILED;
     }
     readRetry = CARD_IO_RETRIES;
     while ((readCount = read(fd, &g_SaveFile, g_SaveBytesRemaining)) != g_SaveBytesRemaining) {
@@ -803,7 +819,7 @@ s32 LoadSaveHeader(s32 saveId) {
         }
         if (readRetry == 0) {
             close(fd);
-            return 2;
+            return CARD_IO_TRANSFER_FAILED;
         }
     }
     close(fd);
@@ -812,7 +828,7 @@ s32 LoadSaveHeader(s32 saveId) {
     headerDst = (u8*)&headers[file];
     headerSrc = (u8*)&g_SaveFile.save;
     memcpy(headerDst, headerSrc, sizeof(SaveHeader));
-    return 0;
+    return CARD_IO_OK;
 }
 
 s16 LoadSaveFile(s32 saveId) {
@@ -850,7 +866,7 @@ s16 LoadSaveFile(s32 saveId) {
 #endif
     fd = open(path, O_RDONLY);
     if (fd == -1) {
-        return 1;
+        return CARD_IO_OPEN_FAILED;
     }
     readRetry = CARD_IO_RETRIES;
     while ((readCount = read(fd, &g_SaveFile, g_SaveBytesRemaining)) != g_SaveBytesRemaining) {
@@ -861,7 +877,7 @@ s16 LoadSaveFile(s32 saveId) {
         }
         if (readRetry == 0) {
             close(fd);
-            return 2;
+            return CARD_IO_TRANSFER_FAILED;
         }
     }
     close(fd);
@@ -877,7 +893,7 @@ s16 LoadSaveFile(s32 saveId) {
         g_MenuColors[i] = Savemap.header.menu_color[i];
     }
 #endif
-    return 0;
+    return CARD_IO_OK;
 }
 
 // Lead byte of a level 2 Shift-JIS kanji, except for 0x98 and 0xE0; unused in the original.
@@ -966,6 +982,14 @@ static void UpdateSaveHeader(void) {
     CopyName(Savemap.header.place_name, &Savemap.memory_bank_4[BANK4_PLACE_NAME]);
 }
 
+// The card title stores each digit as a two-byte Shift JIS glyph.
+// Leave the separator between the hours and minutes in the title template.
+#define WRITE_TITLE_DIGIT(digit, offset, value) {                                                                      \
+    digit = (value) * 2 + SHIFT_JIS_DIGITS;                                                                            \
+    g_SaveFileHeader.title[offset] = g_ShiftJisTable[digit];                                                           \
+    g_SaveFileHeader.title[(offset) + 1] = g_ShiftJisTable[digit + 1];                                                 \
+}
+
 #ifdef RETAIL_JP_INT
 // Both paths are built, but only the International file is replaced.
 static s16 WriteSaveFile(s8* originalPath, s8* path, u8* title) {
@@ -1007,19 +1031,11 @@ static s16 WriteSaveFile(s8* path, u8* title) {
     CopyShiftJisString(g_SaveFileHeader.title, title);
 #endif
     hour = SysGetHoursFromSeconds(Savemap.header.time);
-    digit = hour / 10 * 2 + SHIFT_JIS_DIGITS;
-    g_SaveFileHeader.title[SAVE_TITLE_TIME] = g_ShiftJisTable[digit];
-    g_SaveFileHeader.title[SAVE_TITLE_TIME + 1] = g_ShiftJisTable[digit + 1];
-    digit = ((hour % 10) * 2) + SHIFT_JIS_DIGITS;
-    g_SaveFileHeader.title[SAVE_TITLE_TIME + 2] = g_ShiftJisTable[digit];
-    g_SaveFileHeader.title[SAVE_TITLE_TIME + 3] = g_ShiftJisTable[digit + 1];
+    WRITE_TITLE_DIGIT(digit, SAVE_TITLE_TIME, hour / 10);
+    WRITE_TITLE_DIGIT(digit, SAVE_TITLE_TIME + 2, hour % 10);
     minute = SysGetMinutesFromSeconds(Savemap.header.time);
-    digit = ((minute / 10) * 2) + SHIFT_JIS_DIGITS;
-    g_SaveFileHeader.title[SAVE_TITLE_TIME + 6] = g_ShiftJisTable[digit];
-    g_SaveFileHeader.title[SAVE_TITLE_TIME + 7] = g_ShiftJisTable[digit + 1];
-    digit = ((minute % 10) * 2) + SHIFT_JIS_DIGITS;
-    g_SaveFileHeader.title[SAVE_TITLE_TIME + 8] = g_ShiftJisTable[digit];
-    g_SaveFileHeader.title[SAVE_TITLE_TIME + 9] = g_ShiftJisTable[digit + 1];
+    WRITE_TITLE_DIGIT(digit, SAVE_TITLE_TIME + 6, minute / 10);
+    WRITE_TITLE_DIGIT(digit, SAVE_TITLE_TIME + 8, minute % 10);
     memcpy(g_SaveFileHeader.iconPalette, &g_SaveIcons[g_SaveFileIndex * SAVE_ICON_SIZE],
            sizeof(g_SaveFileHeader.iconPalette));
     memcpy(g_SaveFileHeader.iconFrame[0], &g_SaveIcons[(g_SaveFileIndex * SAVE_ICON_SIZE) + SAVE_ICON_BITMAP],
@@ -1031,7 +1047,7 @@ static s16 WriteSaveFile(s8* path, u8* title) {
     memcpy(&g_SaveFile.save, savemapSrc, sizeof(SaveWork));
     g_SavemapBusy = 0;
 
-    for (deleteRetry = 0; deleteRetry < 10; deleteRetry++) {
+    for (deleteRetry = 0; deleteRetry < CARD_DELETE_ATTEMPTS; deleteRetry++) {
         existingFd = fd = open(path, O_RDONLY);
         if (existingFd != -1) {
             delete(path);
@@ -1042,14 +1058,14 @@ static s16 WriteSaveFile(s8* path, u8* title) {
     createRetry = CARD_IO_RETRIES;
     while ((createdFd = open(path, (g_SaveFileHeader.blockCount << 16) | O_CREAT)) == -1) {
         if (--createRetry == 0) {
-            return 1;
+            return CARD_CREATE_FAILED;
         }
     }
     close(createdFd);
     openRetry = CARD_IO_RETRIES;
     while ((fd = open(path, O_WRONLY)) == -1) {
         if (--openRetry == 0) {
-            return 2;
+            return CARD_WRITE_OPEN_FAILED;
         }
     }
     writeRetry = CARD_IO_RETRIES;
@@ -1066,12 +1082,14 @@ static s16 WriteSaveFile(s8* path, u8* title) {
         }
         if (writeRetry == 0) {
             close(createdFd);
-            return 3;
+            return CARD_WRITE_FAILED;
         }
     }
     close(createdFd);
-    return 0;
+    return CARD_WRITE_OK;
 }
+
+#undef WRITE_TITLE_DIGIT
 
 static s16 SaveGameToCard(s32 saveId) {
 #ifdef RETAIL_JP_INT

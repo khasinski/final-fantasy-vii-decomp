@@ -553,6 +553,15 @@ static inline s32 Abs(s32 x) {
     return x;
 }
 
+// All three speed checks use the same cap, including AI follow mode.
+#define MAX_TARGET_SPEED(racer) ((racer)->runSpeed * 5 / 4)
+#define SPURT_LANE_WEIGHT(racer) (((racer)->laneWeight * 7 + (racer)->spurtLane) / 8)
+#define MIN_LANE_WEIGHT 48
+#define MAX_LANE_WEIGHT 216
+#define TIRED_STAMINA 6
+#define DASH_STAMINA_DIVISOR 300
+#define SPURT_DURATION 50
+
 // Drives one racer along the course: next segment, lane, speed, place at the finish and new position.
 void ChocoboMoveRacer(s16 id) {
     VECTOR edge;
@@ -617,7 +626,7 @@ void ChocoboMoveRacer(s16 id) {
                 switch (c->raceStyle) {
                 case RACE_STYLE_SPURT:
                     if (c->spurtSegment < c->segment) {
-                        c->laneWeight = (c->laneWeight * 7 + c->spurtLane) / 8;
+                        c->laneWeight = SPURT_LANE_WEIGHT(c);
                     }
                     // fall through
                 case RACE_STYLE_FOLLOW:
@@ -630,7 +639,7 @@ void ChocoboMoveRacer(s16 id) {
                         // Never true: these are the ranks 0 to 5, a distance in segments was meant.
                         if (g_ChocoboRacers[i].rank - c->rank > 30) {
                             c->speedChange = 10;
-                        } else if (c->targetSpeed > c->runSpeed * 5 / 4) {
+                        } else if (c->targetSpeed > MAX_TARGET_SPEED(c)) {
                             c->speedChange = -5;
                         } else if (c->targetSpeed < c->runSpeed) {
                             c->speedChange = 3;
@@ -642,9 +651,9 @@ void ChocoboMoveRacer(s16 id) {
                 case RACE_STYLE_LAST:
                     if (g_ChocoboLastRacerId == id) {
                         if (!c->dashTime) {
-                            c->dashTime = rand() & 40;
+                            c->dashTime = rand() & 40; // bit mask gives 0, 8, 32 or 40
                         }
-                    } else if (c->targetSpeed > c->runSpeed * 5 / 4) {
+                    } else if (c->targetSpeed > MAX_TARGET_SPEED(c)) {
                         c->speedChange = -5;
                     } else if (c->targetSpeed < c->runSpeed * 9 / 10) {
                         c->speedChange = 3;
@@ -667,12 +676,12 @@ void ChocoboMoveRacer(s16 id) {
                 }
                 if (c->spurtSegment < c->segment && c->raceStyle != RACE_STYLE_LEAD) {
                     if (c->canSpurt) {
-                        c->dashTime = 50;
+                        c->dashTime = SPURT_DURATION;
                     }
                     if (c->dashTime) {
                         g_ChocoboFinalSpurt = -1;
                     }
-                    c->laneWeight = (c->laneWeight * 7 + c->spurtLane) / 8;
+                    c->laneWeight = SPURT_LANE_WEIGHT(c);
                 }
             }
             c->smoothLane = (c->smoothLane + c->laneWeight) / 2;
@@ -693,10 +702,11 @@ void ChocoboMoveRacer(s16 id) {
             }
         }
 
-        // The bird obeys more or less well.
+        // Consume the cooperation roll even during a dash. Speed orders
+        // decay only when the racer follows them.
         if ((rand() & 0x3F) < c->cooperation && !c->dashTime) {
             c->targetSpeed += c->targetSpeed * c->speedChange / 100;
-            value = c->runSpeed * 5 / 4;
+            value = MAX_TARGET_SPEED(c);
             if (value < c->targetSpeed) {
                 c->targetSpeed = value;
             }
@@ -713,10 +723,12 @@ void ChocoboMoveRacer(s16 id) {
             }
         }
         if (c->dashTime) {
+            // Charge the last tick as well. If it exhausts the racer,
+            // the animation changes before this segment's pace is set.
             if (--c->dashTime < 0) {
                 c->dashTime = 0;
             }
-            c->stamina -= c->maxStamina / 300;
+            c->stamina -= c->maxStamina / DASH_STAMINA_DIVISOR;
             if (c->stamina <= 0) {
                 c->dashTime = 0;
                 c->stamina = 0;
@@ -792,7 +804,7 @@ void ChocoboMoveRacer(s16 id) {
         if (!c->finished) {
             c->speed =
                 c->paceSpeed + g_ChocoboTrack->racingLines[c->segment].speed[c->racingLine] * c->paceSpeed / 1024;
-            if (c->stamina < 6) {
+            if (c->stamina < TIRED_STAMINA) {
                 c->speed -= c->speed / 4;
                 c->animation = CHOCOBO_ANIM_TIRED;
             } else if (g_ChocoboLastRacerId == id) {
@@ -814,10 +826,10 @@ void ChocoboMoveRacer(s16 id) {
         if (value) {
             c->speed -= c->speed * value / 4;
         }
-        if (c->laneWeight > 216) {
-            c->laneWeight = 216;
-        } else if (c->laneWeight < 48) {
-            c->laneWeight = 48;
+        if (c->laneWeight > MAX_LANE_WEIGHT) {
+            c->laneWeight = MAX_LANE_WEIGHT;
+        } else if (c->laneWeight < MIN_LANE_WEIGHT) {
+            c->laneWeight = MIN_LANE_WEIGHT;
         }
 
         FindWayPoints(c, &ahead);

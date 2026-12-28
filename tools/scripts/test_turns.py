@@ -5,12 +5,10 @@ Run after make verify-all and retail_link.py. SAMPLER has its own battle engine.
 
 import struct
 import unittest
-from types import SimpleNamespace
 from typing import NamedTuple
 
 from check_layouts import measure
-from retail import BOOT
-from test_mechanics import LinkedGame, offsets
+from ps1_test import LinkedBattle, constants, offsets, profile_suite
 
 
 class Order(NamedTuple):
@@ -22,15 +20,12 @@ class Order(NamedTuple):
     targets: int
 
 
-class Turns(LinkedGame):
-    version = "PREVIEWS"
-    scratch = 0x1F800000
+class Turns(LinkedBattle):
 
     @classmethod
     def setUpClass(cls):
+        super().setUpClass()
         version = cls.version
-        cls.load_game("battle")
-        cls.sym = cls.main | cls.entry["battle"]
         names = """
             CMD_MAGIC CMD_W_MAGIC CMD_SUMMON CMD_W_SUMMON CMD_ENEMY_SKILL CMD_ENEMY_ATTACK
             CMD_ATTACK CMD_DEFEND CMD_LIMIT CMD_ITEM CMD_W_ITEM CMD_STEAL CMD_FLAG_MIMED
@@ -47,7 +42,7 @@ class Turns(LinkedGame):
             AI_SCRIPT_MAIN AI_SCRIPT_BEFORE_ACTION UNIT_AI_CONTROLLED PRIORITY_AI START_ENEMY
             NUM_PRIORITIES EVENT_QUEUE_MAIN EVENT_QUEUE_VSYNC BATTLE_TEXT_NOT_ENOUGH_MP QUEUE_ENTRY_MESSAGE
         """.split()
-        cls.k = SimpleNamespace(**dict(zip(names, measure("PREVIEWS", version, names))))
+        cls.k = constants(version, names)
         cls.work = offsets(version, "BattleWork", "turn actionQueue currentAction nextOrderToAssign nextOrderToExecute "
                            "delayedActions turnReadyUnitMask formationAI aiScriptBuffer")
         cls.state = offsets(version, "BattleState", "combatant setupFlags lastActionCmdIndex")
@@ -84,18 +79,10 @@ class Turns(LinkedGame):
         m.write_bytes(self.spells, bytes([0xFF]) * (self.spell_size * k.NUM_MAGICS_ALL))
         m.write_bytes(self.commands, bytes([0xFF]) * (self.command_size * k.NUM_BATTLE_COMMANDS))
         m.write_bytes(self.queue, bytes([0xFF]) * (64 * self.entry_size))
-        m.write32(s["g_CurrentAction"], self.scratch)
         m.write32(s["g_EngineErrorCode"], -1)
         m.write8(self.current, k.PRIORITY_COMMAND)
         self.call(s["BattleEventQueueInit"])
         self.call(s["BattleResetReservedItems"])
-
-    def set_action(self, **fields):
-        for field, value in fields.items():
-            self.mem.write32(self.scratch + getattr(self.action, field), value)
-
-    def get_action(self, field):
-        return self.mem.read32(self.scratch + getattr(self.action, field))
 
     def spell(self, base, spell_id, *, slot=0, cost=7, uses=0, level=0, quadra=0, targets=0, effects=0):
         # The menu stores relative IDs in display order. The kernel uses absolute IDs.
@@ -588,11 +575,7 @@ class Turns(LinkedGame):
 
 
 def load_tests(loader, tests, pattern):
-    suite = loader.loadTestsFromTestCase(Turns)
-    for version in BOOT:
-        case = type(f"Turns_{version}", (Turns,), {"version": version})
-        suite.addTests(loader.loadTestsFromTestCase(case))
-    return suite
+    return profile_suite(loader, Turns)
 
 
 if __name__ == "__main__":

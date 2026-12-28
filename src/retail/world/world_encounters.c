@@ -21,6 +21,8 @@
 // WorldUpdateEncounter tests the counter before incrementing it. From zero, the check is on movement frame 17.
 #define ENCOUNTER_CHECK_STEP 16
 #define CATS_BELL_STEP 8
+#define ENTRY_GRACE_STEPS 140
+#define BATTLE_GRACE_STEPS 30
 
 void CopyAreaName(s16 area) {
     u8* from;
@@ -48,6 +50,8 @@ s32 WorldGetChocoboRating(void) { return WORLD_SAVE.chocoboRating; }
 
 s32 WorldIsBattleEscaped(void) { return (g_BattleParams.mode & BATTLE_RESULT_ESCAPED) != 0; }
 
+// Both Enemy Lure and Pre-emptive double the effective rate above
+// normal. Mask the mastery bit before comparing Pre-emptive.
 s32 WorldGetEncounterRate(void) {
     u32 rate;
 
@@ -95,9 +99,9 @@ void WorldEncounterInit(void) {
     WorldResetStepsAfterEntering();
 }
 
-void WorldResetStepsAfterEntering(void) { g_WorldBattleSteps = -140; }
+void WorldResetStepsAfterEntering(void) { g_WorldBattleSteps = -ENTRY_GRACE_STEPS; }
 
-void WorldEncounterDelay(void) { g_WorldBattleSteps = -30; }
+void WorldEncounterDelay(void) { g_WorldBattleSteps = -BATTLE_GRACE_STEPS; }
 
 void WorldSetEncounters(s32 on) { g_WorldEncountersOn = on; }
 
@@ -115,9 +119,9 @@ s32 WorldSelectBattle(void) {
     s32 cloudLevel;
     s32 forestScene;
     s32 roll;
-    s32 sum;
+    s32 packedThreshold;
     s32 i;
-    s32 retry;
+    s32 rerolls;
     s32 scene;
     s32 preemptive;
     s32 chocobo;
@@ -187,14 +191,14 @@ s32 WorldSelectBattle(void) {
                 if (WorldGetPcEntityWalkmeshFlag() && WorldGetChocoboRate() &&
                     WorldIsPcEntityModelInMask(CHARACTER_MASK)) {
                     roll = (WorldRandom() << 12) / WorldGetChocoboRate();
-                    sum = set->chocobo[0];
-                    if (roll < sum) {
+                    packedThreshold = set->chocobo[0];
+                    if (roll < packedThreshold) {
                         scene = set->chocobo[0] & SCENE_MASK;
-                    } else if (roll < (sum += set->chocobo[1])) {
+                    } else if (roll < (packedThreshold += set->chocobo[1])) {
                         scene = set->chocobo[1] & SCENE_MASK;
-                    } else if (roll < (sum += set->chocobo[2])) {
+                    } else if (roll < (packedThreshold += set->chocobo[2])) {
                         scene = set->chocobo[2] & SCENE_MASK;
-                    } else if (roll < (sum += set->chocobo[3])) {
+                    } else if (roll < (packedThreshold += set->chocobo[3])) {
                         scene = set->chocobo[3] & SCENE_MASK;
                     }
                     for (i = 0; i < LEN(g_WorldChocoboRatings); i++) {
@@ -212,45 +216,45 @@ s32 WorldSelectBattle(void) {
                 if (!preemptive) {
                     if (WorldAllowsBackAttacks() && scene < 0) {
                         roll = WorldRandom() << (WorldHasLessBackAttacks() + 8);
-                        sum = set->backAttack[0];
-                        if (roll < sum) {
+                        packedThreshold = set->backAttack[0];
+                        if (roll < packedThreshold) {
                             scene = set->backAttack[0] & SCENE_MASK;
-                        } else if (roll < (sum += set->backAttack[1])) {
+                        } else if (roll < (packedThreshold += set->backAttack[1])) {
                             scene = set->backAttack[1] & SCENE_MASK;
                         }
                     }
                     if (WorldAllowsSideAttacks() && scene < 0 &&
-                        (roll = WorldRandom() << 8) < (sum = set->sideAttack)) {
+                        (roll = WorldRandom() << 8) < (packedThreshold = set->sideAttack)) {
                         scene = set->sideAttack & SCENE_MASK;
                     }
                     if (WorldAllowsPincers() && scene < 0) {
                         roll = WorldRandom() << (WorldHasLessBackAttacks() + 8);
-                        sum = set->pincer;
-                        if (roll < sum) {
+                        packedThreshold = set->pincer;
+                        if (roll < packedThreshold) {
                             scene = set->pincer & SCENE_MASK;
                         }
                     }
                 }
                 if (scene < 0) {
                     // Only normal encounters reroll a repeat, and only once.
-                    retry = 0;
+                    rerolls = 0;
                     do {
                         roll = WorldRandom() << 8;
-                        sum = set->normal[0];
-                        if (roll < sum) {
+                        packedThreshold = set->normal[0];
+                        if (roll < packedThreshold) {
                             scene = set->normal[0] & SCENE_MASK;
-                        } else if (roll < (sum += set->normal[1])) {
+                        } else if (roll < (packedThreshold += set->normal[1])) {
                             scene = set->normal[1] & SCENE_MASK;
-                        } else if (roll < (sum += set->normal[2])) {
+                        } else if (roll < (packedThreshold += set->normal[2])) {
                             scene = set->normal[2] & SCENE_MASK;
-                        } else if (roll < (sum += set->normal[3])) {
+                        } else if (roll < (packedThreshold += set->normal[3])) {
                             scene = set->normal[3] & SCENE_MASK;
-                        } else if (roll < (sum += set->normal[4])) {
+                        } else if (roll < (packedThreshold += set->normal[4])) {
                             scene = set->normal[4] & SCENE_MASK;
-                        } else if (roll < (sum += set->normal[5])) {
+                        } else if (roll < (packedThreshold += set->normal[5])) {
                             scene = set->normal[5] & SCENE_MASK;
                         }
-                    } while (retry++ < 1 && scene == WORLD_SAVE.lastBattle);
+                    } while (rerolls++ < 1 && scene == WORLD_SAVE.lastBattle);
                 }
             }
         }

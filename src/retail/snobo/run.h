@@ -18,6 +18,9 @@
 #endif
 
 #ifndef SNOW_SECOND_COURSE
+extern s16 g_SnowTechScore;
+extern s16 g_SnowTimeScore;
+
 void SnowSaveCourseLocation(void);
 void SnowScoreBeforeFork(void);
 void SnowStepRun(s32 move, s32 draw);

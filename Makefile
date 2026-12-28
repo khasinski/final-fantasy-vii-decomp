@@ -270,6 +270,19 @@ verify-retail: $(addprefix verify-retail-,$(RETAIL_VERSIONS))
 $(addprefix verify-retail-,$(RETAIL_VERSIONS)): verify-retail-%:
 	@$(MAKE) --no-print-directory VERSION=$* DISC_BIN= verify
 
+# Run the complete gameplay suite on the linked images. Individual
+# test scripts also work on subsets and skip unavailable profiles.
+.PHONY: test-mechanics
+test-mechanics:
+	@for demo in SAMPLER PREVIEWS; do \
+		test -f build/$$demo/main.exe || { echo "Missing $$demo. Run make verify-all first."; exit 1; }; \
+	done
+	@for release in $(RETAIL_VERSIONS); do \
+		test -f build/$$release/link/main/module.bin || { echo "Run make VERSION=$$release link first."; exit 1; }; \
+	done
+	@PYTHONPATH=tools/scripts $(PY) -m unittest -v test_mechanics test_battle_rules test_equipment test_turns \
+		test_systems test_minigames test_sampler_damage
+
 # docs/coverage.md, from the results of verify-all and verify-retail.
 .PHONY: coverage
 coverage:

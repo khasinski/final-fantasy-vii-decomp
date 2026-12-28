@@ -20,6 +20,12 @@ HighwayBuffer* g_HighwayRidersBuffer;
 #define DIRECTION_AHEAD 0x400
 #define DIRECTION_BACK 0xC00
 
+// Rider positions are in 1/256 units. Road widths are whole units.
+#define ROAD_EDGE_MARGIN 96
+#define BOSS_EXTRA_MARGIN (120 << 8)
+#define ENEMY_SPAWN_DELAY 120
+#define ENEMY_SPAWN_ODDS 60
+
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
 inline void HighwayRiderReset(s32 index);
@@ -27,7 +33,7 @@ inline s32 HighwayRiderAngle(HighwayRider* a, HighwayRider* b);
 inline s32 HighwayRiderDistance(HighwayRider* a, HighwayRider* b);
 
 void HighwayRidersInit(void) {
-    g_HighwayEnemySpawnDelay = 0x78;
+    g_HighwayEnemySpawnDelay = ENEMY_SPAWN_DELAY;
     g_HighwayEffectModels[HIGHWAY_EFFECT_PLAYER] = HIGHWAY_MODEL_PLAYER_EFFECT;
     g_HighwayEffectModels[HIGHWAY_EFFECT_PLAYER_FLICKER] = HIGHWAY_MODEL_PLAYER_FLICKER;
     g_HighwayEffectModels[HIGHWAY_EFFECT_ENEMY] = HIGHWAY_MODEL_ENEMY_EFFECT;
@@ -253,11 +259,11 @@ void HighwayRiderClamp(s32 index) {
     VECTOR ahead;
     HighwayRiderState* state;
     s32 limit;
-    s32 i;
+    s32 roadIndex;
 
     state = &g_HighwayRiders[index].state;
-    i = (((state->common.z >> 8) + g_HighwayTrackPos) >> 8) % LEN(g_HighwayRoad);
-    limit = ((g_HighwayRoad[i].width >> 1) - 0x60) << 8;
+    roadIndex = (((state->common.z >> 8) + g_HighwayTrackPos) >> 8) % LEN(g_HighwayRoad);
+    limit = ((g_HighwayRoad[roadIndex].width >> 1) - ROAD_EDGE_MARGIN) << 8;
     if (index != HIGHWAY_BOSS) {
         if (state->common.x > limit) {
             state->common.x = limit;
@@ -266,11 +272,11 @@ void HighwayRiderClamp(s32 index) {
             state->common.x = -limit;
         }
     } else {
-        if (state->common.x > limit - 0x7800) {
-            state->common.x = limit - 0x7800;
+        if (state->common.x > limit - BOSS_EXTRA_MARGIN) {
+            state->common.x = limit - BOSS_EXTRA_MARGIN;
         }
-        if (state->common.x < -limit + 0x7800) {
-            state->common.x = -limit + 0x7800;
+        if (state->common.x < -limit + BOSS_EXTRA_MARGIN) {
+            state->common.x = -limit + BOSS_EXTRA_MARGIN;
         }
     }
     if (index == HIGHWAY_PLAYER) {
@@ -283,15 +289,20 @@ void HighwayRiderClamp(s32 index) {
     }
 }
 
+// Each slot gets an independent roll, even when occupied. Disabling
+// enemies suppresses all three rolls but the initial delay keeps ticking.
 void HighwayEnemiesSpawn(void) {
     if (!g_HighwayEnemiesDisabled && !g_HighwayEnemySpawnDelay) {
-        if (rand() % 60 == 0 && g_HighwayRiders[HIGHWAY_ENEMY0].state.common.status == HIGHWAY_RIDER_INACTIVE) {
+        if (rand() % ENEMY_SPAWN_ODDS == 0 &&
+            g_HighwayRiders[HIGHWAY_ENEMY0].state.common.status == HIGHWAY_RIDER_INACTIVE) {
             HighwayEnemySpawn(HIGHWAY_ENEMY0);
         }
-        if (rand() % 60 == 0 && g_HighwayRiders[HIGHWAY_ENEMY1].state.common.status == HIGHWAY_RIDER_INACTIVE) {
+        if (rand() % ENEMY_SPAWN_ODDS == 0 &&
+            g_HighwayRiders[HIGHWAY_ENEMY1].state.common.status == HIGHWAY_RIDER_INACTIVE) {
             HighwayEnemySpawn(HIGHWAY_ENEMY1);
         }
-        if (rand() % 60 == 0 && g_HighwayRiders[HIGHWAY_ENEMY2].state.common.status == HIGHWAY_RIDER_INACTIVE) {
+        if (rand() % ENEMY_SPAWN_ODDS == 0 &&
+            g_HighwayRiders[HIGHWAY_ENEMY2].state.common.status == HIGHWAY_RIDER_INACTIVE) {
             HighwayEnemySpawn(HIGHWAY_ENEMY2);
         }
     }

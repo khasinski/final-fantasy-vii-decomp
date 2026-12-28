@@ -1,7 +1,7 @@
 //! PSYQ=3.3
 #include "combat.h"
 
-#define CONDOR_HURT_TIME 40 // until the unit can be hurt again
+#define CONDOR_HURT_TIME 40 // area attacks require both a clear flag and an expired timer
 
 static inline void CondorAddPopup(CondorUnit* unit, u8 value) {
     s16 slot;
@@ -19,30 +19,31 @@ static inline void CondorAddPopup(CondorUnit* unit, u8 value) {
 // Takes the damage from the points of a unit and lets it fall when none are left.
 void CondorApplyDamage(CondorUnit* target) {
     u8 damage;
-    s16 hp;
+    s16 remainingHp;
 
     damage = target->damage;
     target->anim = CONDOR_ANIM_HURT;
     CondorResetUnitAnim(target);
     CondorAddPopup(target, damage);
-    hp = target->hp;
-    hp -= damage;
-    if (hp < 0) {
-        hp = 0;
+    remainingHp = target->hp;
+    remainingHp -= damage;
+    if (remainingHp < 0) {
+        remainingHp = 0;
     }
-    target->hp = hp;
+    target->hp = remainingHp;
     if (g_CondorCurUnit != -1) {
         CondorDrawUnitHpText();
     }
-    if (hp == 0) {
+    if (remainingHp == 0) {
         CondorKillUnit(target);
     } else {
         CondorPlayUnitSound(CONDOR_SOUND_HIT, target->pos.vx);
     }
 }
 
-// The unit is hurt even if it still is from the last time, but the timer does not start again.
-static inline void CondorHurt(CondorUnit* weapon, CondorUnit* target) {
+// Projectiles preserve a running timer. Arrows can hit a hurt enemy,
+// while shots at allies skip units with the hurt flag still set.
+static inline void CondorProjectileHit(CondorUnit* weapon, CondorUnit* target) {
     target->flags |= CONDOR_UNIT_HURT;
     if (target->hitTimer == 0) {
         target->hitTimer = CONDOR_HURT_TIME;
@@ -67,10 +68,11 @@ s16 CondorHitEnemies(CondorUnit* weapon) {
         switch (weapon->frame) {
         case CONDOR_FRAME_ARROW:
         case CONDOR_FRAME_ARROW + 1:
-            CondorHurt(weapon, target);
+            CondorProjectileHit(weapon, target);
             return 1;
         default:
-            // CondorHurt gives other code here.
+            // Area damage starts a fresh timer. Unlike a projectile,
+            // it continues through every eligible overlap.
             if (!(target->flags & CONDOR_UNIT_HURT) && target->hitTimer == 0) {
                 target->flags |= CONDOR_UNIT_HURT;
                 target->hitTimer = CONDOR_HURT_TIME;
@@ -96,7 +98,7 @@ s16 CondorHitAllies(CondorUnit* weapon) {
     for (i = 0; i < g_CondorHitCount; i++) {
         target = g_CondorHits[i].unit;
         if (!(target->flags & CONDOR_UNIT_HURT)) {
-            CondorHurt(weapon, target);
+            CondorProjectileHit(weapon, target);
             return 1;
         }
     }

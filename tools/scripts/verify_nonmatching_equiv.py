@@ -94,7 +94,7 @@ class PSXMemory:
 
 
 class GTE:
-    """PS1 GTE (COP2) model following psx-spx specifications for RTPS, RTPT, NCLIP, AVSZ3, DPCS, NCT, OP."""
+    """PS1 GTE (COP2) model following psx-spx specifications for RTPS, RTPT, NCLIP, AVSZ3, DPCS, NCT, OP, SQR."""
 
     def __init__(self):
         self.dr = [0] * 32
@@ -117,7 +117,13 @@ class GTE:
 
     def write_dr(self, idx, val):
         val = u32(val)
-        if idx == 15:  # SXYP pushes SXY FIFO
+        if idx == 30:  # LZCS: count leading copies of the sign bit in LZCR.
+            self.dr[30] = val
+            magnitude = val ^ 0xFFFFFFFF if val & 0x80000000 else val
+            self.dr[31] = 32 - magnitude.bit_length()
+        elif idx == 31:  # LZCR is read-only.
+            return
+        elif idx == 15:  # SXYP pushes SXY FIFO
             self.dr[12] = self.dr[13]
             self.dr[13] = self.dr[14]
             self.dr[14] = val
@@ -387,6 +393,14 @@ class GTE:
             self._nccs_v(0, sf, lm)
             self._nccs_v(1, sf, lm)
             self._nccs_v(2, sf, lm)
+        elif op == 0x28:  # SQR, used by VectorNormal on the racer's heading
+            for i in range(3):
+                value = s16(self.dr[9 + i])
+                square = (value * value) >> (12 if sf else 0)
+                self.dr[25 + i] = square
+                if square > 0x7FFF:
+                    self.cr[31] |= 1 << (24 - i)
+                self.dr[9 + i] = min(square, 0x7FFF)
         elif op == 0x0C:  # OP
             sh = 12 if sf else 0
             ir_lo = 0 if lm else -0x8000
@@ -419,12 +433,19 @@ class R3000:
         self.lo = 0
         self.pc = 0
 
-    def run(self, entry, max_steps=2000000):
+    def run(self, entry, max_steps=2000000, *, services=None):
         self.pc = u32(entry)
         next_pc = u32(self.pc + 4)
         for _ in range(max_steps):
             if self.pc == HALT_PC:
                 return
+            # Test fixtures may supply a BIOS or device call at its linked address.
+            # The caller's branch delay slot has already run. Return through $ra.
+            if services and self.pc in services:
+                self.r[2] = u32(services[self.pc](*self.r[4:8]))
+                self.pc = self.r[31]
+                next_pc = u32(self.pc + 4)
+                continue
             insn = self.mem.read32(self.pc)
             cur_pc = self.pc
             self.pc = next_pc
