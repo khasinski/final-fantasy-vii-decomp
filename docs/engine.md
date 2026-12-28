@@ -19,6 +19,7 @@ The [retail entry file](../src/retail/main/main.c) sets version flags and includ
 | Where do stats, money and progress live? | [Party, menus and memory cards](engine/menus.md) |
 | How do frames, movies and music reach the player? | [Rendering, movies and audio](engine/presentation.md) |
 | How does control pass to a minigame? | [Racing, strategy, snowboarding and other minigames](engine/minigames.md) |
+| Which buttons depend on a mode or a second controller? | [Hidden controls and debug flags](engine/hidden-inputs.md) |
 
 ## 1. Boot and build a party
 
