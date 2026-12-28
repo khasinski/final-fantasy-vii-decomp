@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ukryte sterowanie · Final Fantasy VII na PlayStation</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#162333;--navy:#101c30;--muted:#506072;--line:#c8ced3;--blue:#1748b9;--teal:#80e6cc;--mono:ui-monospace,Menlo,monospace}
+body{margin:0;color:var(--ink);background:#f8f8f4;font:16px/1.6 system-ui,sans-serif}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid #ed9446;outline-offset:3px}
+.wrap{width:min(1170px,91%);margin:auto}
+header{background:var(--navy);color:white}
+nav,.row,.tools,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+nav{padding:21px 0;border-bottom:1px solid #344256;font-size:.88rem}
+nav a,header a{color:inherit;text-decoration:none}
+nav b{letter-spacing:.025em}
+.hero{display:grid;grid-template-columns:1.26fr 1fr;gap:5%;align-items:center;padding:clamp(26px,4vw,60px) 0}
+.eyebrow,h2 span,th,small,figcaption b{font:600 .76rem/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.eyebrow{color:var(--teal)}
+h1,h2,h3{letter-spacing:-.04em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.5rem,5vw,4.7rem);margin:.23em 0;letter-spacing:-.057em}
+h2{font-size:clamp(1.9rem,3.8vw,3rem)}
+h2 span{display:block;color:var(--blue);margin-bottom:10px}
+h3{font-size:1.36rem;margin-top:1.65em}
+p{max-width:79ch;margin:.85em 0}
+header p{color:#c6d3e6;max-width:53ch}
+header .jump{display:inline-block;margin-top:10px;color:var(--teal);font-weight:650}
+.hero figure{margin:0 auto;width:min(100%,416px)}
+.hero figcaption{color:#cfdaeb}
+section{padding:clamp(32px,5vw,65px) 0;border-bottom:1px solid var(--line);scroll-margin-top:10px}
+section>p:first-of-type{font-size:1.07rem}
+.tools{margin:23px 0 12px}
+button,input,select{font:inherit;color:inherit;cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:5px;padding:8px 13px}
+input,select{background:white;max-width:100%;min-width:0}
+input{cursor:text;width:280px}
+button:hover{border-color:var(--blue)}
+button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
+.filters{display:flex;flex-wrap:wrap;gap:5px;font-size:.9rem}
+table{width:100%;border-spacing:0;border-top:2px solid var(--ink);text-align:left;font-size:.95rem}
+td,th{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th,small{color:var(--muted)}
+td:first-child{font-weight:600}
+td a{text-decoration:none}
+tbody tr:hover{background:#edf1f8}
+#list td:first-child{width:17%}
+#list td:nth-child(2){width:27%}
+#list td:nth-child(3){width:27%}
+kbd{display:inline-block;text-align:center;min-width:1.65em;border:1px solid #acb6c4;border-bottom-width:2px;border-radius:4px;background:white;padding:2px 6px;font:600 .88rem/1.4 var(--mono);margin:2px 0;color:#1c2943}
+code{font:500 .9em/1.5 var(--mono);overflow-wrap:anywhere}
+.port{font:600 .81rem var(--mono);color:var(--blue);white-space:nowrap;margin-right:.45em}
+aside{padding:14px 18px;font-size:.95rem;margin:20px 0;border-left:3px solid var(--blue);background:#e8eef9;max-width:92ch}
+.warn{background:#fff0df;border-color:#c05318}
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 15px;margin-top:24px}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+figure{margin:0;min-width:0}
+.shot{background:#0b1019;display:grid;place-items:center;cursor:zoom-in;border:none;width:100%;padding:0;border-radius:2px;overflow:hidden}
+.shot:hover{outline:3px solid #5689fb}
+img{display:block;width:100%;image-rendering:pixelated}
+.photos .shot{aspect-ratio:4/3}
+.shot img{height:100%;object-fit:contain;min-height:0}
+figcaption,.ref,footer,.sub{font-size:.88rem;color:var(--muted)}
+figcaption{margin-top:7px;line-height:1.45}
+figcaption b{display:block;color:var(--blue);margin-bottom:2px}
+.ref{margin:23px 0 0}
+.ref a{margin-right:12px;display:inline-block}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:4%}
+.split table{margin-top:16px}
+#ram table{width:min(100%,870px);margin-top:20px}
+#ram td:nth-child(2){font:600 .94rem var(--mono);white-space:nowrap;color:var(--blue)}
+footer{padding:22px 0 40px}
+dialog{background:var(--navy);border:0;color:white;max-width:96vw;padding:16px;border-radius:6px;width:fit-content}
+dialog::backdrop{background:#060d1ae6}
+dialog img{max-height:73vh;width:min(90vw,1024px);object-fit:contain;margin:12px auto}
+dialog button{padding:5px 13px}
+dialog a{color:var(--teal)}
+[hidden]{display:none!important}
+@media(max-width:800px){
+.hero,.split{grid-template-columns:1fr;gap:20px}
+.hero figure{margin-left:0}
+.photos{grid-template-columns:repeat(2,minmax(0,1fr))}
+#list thead{display:none}
+#list tr{display:block;padding:13px 0;border-bottom:1px solid var(--line)}
+#list tr td{width:100%!important;padding:2px 0;border:none;display:block}
+#list td:nth-child(3){color:var(--muted);font-size:.91rem}
+nav,.row{gap:10px}
+}
+@media(max-width:530px){
+.photos{grid-template-columns:1fr}
+input{width:100%}
+td,th{padding:10px 4px;font-size:.85rem}
+#ram td:nth-child(2){font-size:.77rem}
+}
+@media print{header{background:white;color:black}header p,.eyebrow,.hero figcaption{color:black}nav,.tools,.jump,dialog,footer{display:none!important}figure,tr{break-inside:avoid}.photos{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body id="top">
+<header>
+<div class="wrap">
+<nav><b>FINAL FANTASY VII　/　PS1</b>
+<div class="row"><a href="#skroty">Kombinacje</a><a href="#ram">Adresy RAM</a><a href="#testy">Weryfikacja</a><a href="index.html">Archiwum ↗</a></div>
+</nav>
+<div class="hero">
+<div>
+<div class="eyebrow">Sterowanie · Wydania sklepowe i dema</div>
+<h1>Ukryte kombinacje przycisków</h1>
+<p>Drugi pad potrafi zmienić jeźdźca, a silnik walki sam podpowiada skrót po błędzie. Sprawdź, co działa podczas zwykłej gry, kiedy potrzebny jest konkretny stan silnika i które opcje odblokowaliśmy w pamięci.</p>
+<a class="jump" href="#skroty">Znajdź kombinację ↓</a>
+</div>
+<figure><button class="shot" type="button"><img src="local/hidden-inputs/chord.png" alt="Gra wyświetla instrukcję L1 + R1 + Select podczas walki"></button>
+<figcaption>USA · Scena 1 po wymuszeniu błędu 40. <a href="#walka">Co robi „Reset”? ↘</a></figcaption></figure>
+</div>
+</div>
+</header>
+<main class="wrap">
+<section id="skroty">
+<h2><span>00 / Indeks</span>Ściąga z kombinacjami</h2>
+<p>P1 i P2 oznaczają pierwszy i drugi port konsoli. Znak + oznacza jednoczesne przytrzymanie przycisków. Kliknij nazwę modułu, aby zobaczyć przebieg próby.</p>
+<div class="tools">
+<div class="filters" role="group" aria-label="Warunek działania"></div>
+<input type="search" id="search" aria-label="Szukaj kombinacji" placeholder="Szukaj np. R2, Tifa, BROM">
+</div>
+<table id="list"><thead><tr><th>Moduł</th><th>Sterowanie</th><th>Warunek</th><th>Efekt</th></tr></thead><tbody></tbody></table>
+<p class="sub" id="count" role="status"></p>
+<noscript>Włącz JavaScript, aby przeszukiwać skróty i oglądać galerię. Szczegóły są w rozdziałach poniżej.</noscript>
+<p id="offline" class="sub" hidden>Zrzuty z emulatora są dostępne wyłącznie w lokalnym archiwum. Opisy i adresy działają także bez plików PNG.</p>
+</section>
+<section id="chocobo">
+<h2><span>01 / Gold Saucer</span>Chocobo i drugi kontroler</h2>
+<p>Przystąp do wyścigu jako gracz. Jeszcze przed wczytaniem modeli przytrzymaj na <b>drugim padzie</b> wszystkie cztery symbole i dodaj <kbd>R1</kbd> dla Cida albo <kbd>R2</kbd> dla Tify. Trzymaj je przez ładowanie. Jeśli wciśniesz oba, wygra Tifa.</p>
+<div class="photos" data-group="riders"></div>
+<p>Gra zapisuje wybór w bajcie 6 trzeciego banku FIELD. Do numeru 6 dodaje wartość 0, 1 lub 2. Drugi odczyt przed startem może zmienić ten bajt już po wyborze modelu. Jeśli tylko obstawiasz zakład, gra pokazuje dżokeja.</p>
+<aside><b>Warunki porównania.</b> Do zdjęć wybrałem w RAM moduł 7, udział gracza i parametry ptaka. Numer jeźdźca ustaliła gra na podstawie przycisków. Sama kombinacja działa w odpowiednim wyścigu bez zmiany flagi diagnostycznej.</aside>
+<h3>Podgląd zakładów</h3>
+<p>Trzymaj <kbd>R2</kbd> na P1. Model przestaje obracać się automatycznie. Teraz użyj drugiego pada. Jeśli zakłady są wyłączone, gra pomija ten ekran.</p>
+<table><thead><tr><th>P2</th><th>Zmiana na aktualizację</th></tr></thead><tbody>
+<tr><td>← / → oraz ↑ / ↓</td><td>Obrót w poziomie i pionie o +1 lub −1.</td></tr>
+<tr><td>L1 / L2</td><td>Przechył o +1 lub −1.</td></tr>
+<tr><td>R1 / R2</td><td>Głębokość Z o −20 lub +20 w zakresie 150–2048.</td></tr>
+<tr><td>□ / ○ oraz △ / ×</td><td>Pozycja X i Y o −20 lub +20 w zakresie od −1024 do 1024.</td></tr>
+<tr><td>Select</td><td>Powrót do X = 320, Y = 240, Z = 900 z zachowaniem kątów obrotu.</td></tr>
+</tbody></table>
+<div class="photos" data-group="preview"></div>
+<h3>Odzyskiwanie wytrzymałości</h3>
+<p>Podczas wyścigu trzymaj <kbd>R1</kbd> + <kbd>R2</kbd> na P1. Kod sprawdza te przyciski na przemian. Po jedenastu zaliczonych odczytach gracz odzyskuje zaokrągloną w dół 1/150 maksymalnej wytrzymałości. Działa również przy automatycznym sterowaniu. Ten mechanizm sprawdziłem w kodzie.</p>
+<p class="ref"><a href="../src/retail/chocobo/init.c">Wybór jeźdźca</a><a href="../src/retail/chocobo/models.c">Modele</a><a href="../src/retail/chocobo/bet.c">Podgląd</a></p>
+</section>
+<section id="walka">
+<h2><span>02 / Battle</span>Co naprawdę robi „Reset”?</h2>
+<p>Przy aktywnym błędzie walki naciśnij na P1 dokładnie <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd>. Gra ustawia bit ucieczki i kończy starcie. Konsola pracuje dalej.</p>
+<div class="photos" data-group="error"></div>
+<div class="photos pair" data-group="confirm"></div>
+<p>Podczas testu w scenie 1 ustawiłem kod błędu na <code>0x28</code> (40). To kod pełnej kolejki akcji. Sama kolejka miała wolne miejsca. Przy dodatkowym <kbd>□</kbd> maska wynosiła <code>0x018C</code> i komunikat pozostał. Po zwolnieniu kwadratu gra odczytała <code>0x010C</code> i ustawiła bit <code>0x0008</code>.</p>
+<p class="ref"><a href="../src/PREVIEWS/main/kernel.c">Obsługa błędu</a><a href="../src/common/battle/battle_queue.c">Kolejka akcji</a><a href="../src/common/battle/battle_turn.c">Komunikaty</a></p>
+</section>
+<section id="brom">
+<h2><span>03 / BROM</span>Selektor walk i menu testowe</h2>
+<p>Stan gry 4 ładuje BROM. W amerykańskim wydaniu podmieniłem w RAM stałą modułu nowej gry z 1 na 4 pod adresem <code>0x80011BC4</code>. Nie znalazłem skrótu uruchamiającego ten moduł w zwykłej rozgrywce.</p>
+<aside class="warn"><b>Użyj osobnej sesji.</b> Po powrocie z ekranu tytułowego ścieżka △ + R1 nadpisuje ostatnie 30 miejsc ekwipunku pięcioma zestawami sześciu przedmiotów podnoszących statystyki. Każdy stos ma 99 sztuk. Następnie otwiera okno zapisu. Sam trójkąt też zmienia dane bieżącej gry.</aside>
+<p>Na ekranie z japońskim logo użyj P1. Strzałki ↑ i ↓ zmieniają scenę o +1 i −1, a ← i → o +10 i −10. <kbd>Start</kbd> lub <kbd>○</kbd> rozpoczyna walkę. <kbd>Select</kbd> wychodzi. W USA numeru sceny nie widać. Jedno ↑ i ○ uruchomiły scenę 1.</p>
+<p>Trójkąt przekazuje sterowanie do osobnej funkcji, która ponownie czyta pad. Przytrzymaj przycisk naramienny do drugiego odczytu. Gra sprawdza kolejno L1, R1, L2 i R2.</p>
+<div class="photos" data-group="brom"></div>
+<p class="sub">W demie SAMPLER trójkąt i kółko mają puste gałęzie. Walkę uruchamia Start.</p>
+<p class="ref"><a href="../src/PREVIEWS/overlays/brom/brom.c">Selektor</a><a href="../src/PREVIEWS/main/menu.c">Obsługa menu</a><a href="../src/SAMPLER/overlays/brom/brom.c">Wariant demo</a></p>
+</section>
+<section id="jet">
+<h2><span>04 / Speed Square</span>Ręczna regulacja prędkości</h2>
+<p>Gra ustawia <code>g_JetAimMode</code> na 1. Po zmianie na 0 w RAM i zwolnieniu pauzy <kbd>L1</kbd> dodaje 1024 jednostki prędkości na odczyt. <kbd>L2</kbd> odejmuje 1024, jeśli prędkość na to pozwala. <kbd>Start</kbd> zeruje prędkość i przełącza pauzę.</p>
+<div class="photos pair" data-group="jet"></div>
+<p>Obie próby zaczęły się z prędkością 16 384. Po 21 aktualizacjach z wciśniętym L1 tryb ręczny osiągnął 37 888. Dalej prędkość zmienia też kod trasy. Strzałki modyfikują zapisane odległości mgły, a pozostałe przyciski przesunięcie w trzech osiach. Nie potwierdziłem wpływu tych ostatnich zmian na obraz.</p>
+<p class="ref"><a href="../src/retail/jet/jet.c">Obsługa pada i flagi trybu</a></p>
+</section>
+<section id="condor">
+<h2><span>05 / Fort Condor</span>Trójkąty pod mapą</h2>
+<p>Podczas rozstawiania jednostek zmieniłem <code>g_CondorDebugMode</code>. Wartość 2 odsłania samą siatkę nawigacji, a 3 nakłada ją na mapę. Po powrocie do 0 siatka znika. Nie znalazłem przycisku zmieniającego tę flagę.</p>
+<div class="photos" data-group="condor"></div>
+<p class="ref"><a href="../src/retail/condor/screen.c">Wybór widoku</a><a href="../src/retail/condor/frame.c">Wybór trójkąta</a><a href="../src/retail/condor/draw.c">Rysowanie sąsiadów</a></p>
+</section>
+<section id="field">
+<h2><span>06 / FIELD i SAMPLER</span>Ślady trybu krokowego</h2>
+<div class="split">
+<div><h3>FIELD · Select na P2</h3>
+<p>Inicjalizacja sprawdza zapamiętany stan pada. Jeśli widzi Select, zapisuje błąd i STOP (4). W siedmiu wydaniach pierwszy przebieg przywraca GO (3). W JP International usunięto debugger i skrypty wykonują się mimo STOP.</p>
+<p>W siedmiu wydaniach po inicjalizacji można ustawić <code>g_FieldDebugRunMode</code> na STEP (5). Interpreter czeka wtedy, aż <code>g_DebugStepRequest</code> będzie różne od zera. Cykl skryptów kasuje żądanie. Sam Select nie otwiera menu.</p>
+<p class="ref"><a href="../src/common/field/field_event.c">Zdarzenia FIELD</a><a href="../src/common/field/field_debug.c">Inicjalizacja debuggera</a></p></div>
+<div id="sampler"><h3>SAMPLER · ○ na P2</h3>
+<p>W kodzie walki dema kółko na drugim padzie może zwolnić symulację na jedną aktualizację. Jednocześnie muszą być ustawione <code>g_BattlePaused</code> i <code>g_SavemapBusy</code>. Druga flaga pozostaje aktywna.</p>
+<p>Nie ustaliłem, jak doprowadzić do tego stanu podczas zwykłej gry w demo. Wspólny kod walki wydań sklepowych kopiuje stan pauzy i pomija tę obsługę drugiego pada.</p>
+<p class="ref"><a href="../src/SAMPLER/overlays/battle/battle_sys.c">Kod dema</a><a href="../src/common/battle/battle_sys.c">Kod wydania sklepowego</a></p></div>
+</div>
+</section>
+<section id="guide">
+<h2><span>07 / JP International · Disc 4</span>Perfect Guide i podgląd pamięci obrazu</h2>
+<p>Przy starcie program podaje zero jako czwarty argument <code>GuideInitRenderer</code>. W próbie z włączoną diagnostyką argument otrzymał wartość 1. <code>0x800195E8</code> to miejsce wywołania funkcji w kodzie. Nie znaleźliśmy kombinacji uruchamiającej diagnostykę podczas zwykłego startu.</p>
+<div class="photos" data-group="guide"></div>
+<h3>Drugi pad po włączeniu diagnostyki</h3>
+<p>Naciśnij sam <kbd>□</kbd>, aby przełączyć liczniki. Trzymaj <kbd>Select</kbd>, aby zatrzymać pętlę odczytu. Każde nowe naciśnięcie <kbd>Start</kbd> przy wciśniętym Select przepuszcza jedną iterację. Zwolnienie Select wznawia pracę.</p>
+<div class="photos pair" data-group="cursor"></div>
+<p>Puść wszystkie cztery symbole. Strzałki przesuwają okno o cztery piksele na klatkę. Współrzędne zawijają się po 1024 pikselach w poziomie i 512 w pionie. <kbd>R1</kbd> przywraca położenia obu buforów.</p>
+<div class="photos" data-group="map"></div>
+<p class="ref"><a href="../src/GUIDE/input.c">Odczyt kontrolerów</a><a href="../src/GUIDE/renderer.c">Renderer</a><a href="perfect-guide.md">Dokumentacja płyty</a></p>
+</section>
+<section id="ram">
+<h2><span>08 / Pamięć PS1</span>Adresy według wydania</h2>
+<p>Wybierz wersję pierwszej płyty gry. Adresy są szesnastkowe. Zmienne minigier mają znaczenie tylko po załadowaniu odpowiedniego modułu. Inny moduł może korzystać z tego samego obszaru pamięci.</p>
+<label><b>Wydanie</b>　<select id="edition" aria-label="Wydanie gry"></select></label>
+<table><thead><tr><th>Pole</th><th>Adres</th><th>Rozmiar i znaczenie</th></tr></thead><tbody id="addresses"></tbody></table>
+<p class="sub">Adres zapisanego modułu wskazuje na pole w danych gry. W próbie USA zmieniałem osobną stałą startową opisaną w <a href="#brom">sekcji BROM</a>. Obie wersje hiszpańskie używają tych samych adresów.</p>
+</section>
+<section id="testy">
+<h2><span>09 / Metoda</span>Co zostało potwierdzone?</h2>
+<p><b>48 prób na procesorze R3000 w emulacji.</b> W każdym z ośmiu wydań sprawdziłem sześć przypadków z kontrolowanym wejściem. Obejmowały FIELD, obsługę błędu walki, wybór menu BROM, jeźdźca, podgląd zakładów i prędkość w Speed Square. Funkcje zewnętrzne poza badaną ścieżką zastąpiłem na czas testu.</p>
+<p><b>22 zrzuty z USA, Disc 1.</b> Próby wizualne wykonałem w PCSX-ReARMed. Modyfikowałem stan emulatora w RAM. Obraz płyty i karta pamięci pozostały bez zmian. Pozostałe wydania gry sprawdziłem na poziomie funkcji. Osiem dodatkowych zrzutów pochodzi z osobnej próby Perfect Guide na czwartej płycie JP International.</p>
+<p><b>Granice ustaleń.</b> Nie znalazłem wspólnej kombinacji włączającej wszystkie narzędzia diagnostyczne ani takiego przełącznika na mapie świata. Niektóre skróty zależą od ekranu, inne od błędu, wartości w pamięci albo wersji programu.</p>
+<p class="ref"><a href="engine/hidden-inputs.md">Analiza i adresy źródłowe</a><a href="../tools/scripts/test_hidden_inputs.py">Testy R3000</a><a href="engine.md">Opis silnika</a></p>
+</section>
+</main>
+<footer class="wrap"><a href="index.html">← Archiwum FFVII</a><a href="#top">Wróć na górę ↑</a></footer>
+<dialog id="zoom" aria-label="Powiększenie zrzutu">
+<div class="row"><b id="photoName"></b><button type="button" id="close">Zamknij ×</button></div>
+<img id="large" alt="">
+<div class="row"><button id="back" aria-label="Poprzedni zrzut">←</button><a id="raw" target="_blank" rel="noopener">Oryginalny PNG ↗</a><button id="next" aria-label="Następny zrzut">→</button></div>
+</dialog>
+<script>
+const byId = id => document.getElementById(id);
+const modules = {
+  chocobo:"Chocobo", walka:"Walka", brom:"BROM", jet:"Speed Square", condor:"Fort Condor",
+  field:"FIELD", sampler:"SAMPLER", guide:"Perfect Guide"
+};
+const filters = ["Wszystko", "Zwykła gra", "Stan silnika", "Zmiana w RAM", "Demo"];
+const entries = [
+  ["chocobo",1,"P2 △ ○ × □ R1","Ładowanie własnego wyścigu","Cid zamiast Clouda"],
+  ["chocobo",1,"P2 △ ○ × □ R2","Ładowanie własnego wyścigu","Tifa zamiast Clouda"],
+  ["chocobo",1,"P1 R2|P2 strzałki","Podgląd zakładów","Obrót modelu"],
+  ["chocobo",1,"P1 R2|P2 L1 / L2","Podgląd zakładów","Przechył modelu"],
+  ["chocobo",1,"P1 R2|P2 R1 / R2","Podgląd zakładów","Przybliżenie lub oddalenie"],
+  ["chocobo",1,"P1 R2|P2 □ / ○ / △ / ×","Podgląd zakładów","Przesunięcie w poziomie lub pionie"],
+  ["chocobo",1,"P1 R2|P2 Select","Podgląd zakładów","Przywrócenie pozycji bez zmiany kątów"],
+  ["chocobo",1,"P1 R1 R2","Własny wyścig","Odzyskiwanie wytrzymałości"],
+  ["walka",2,"P1 L1 R1 Select","Aktywny błąd walki","Koniec walki przez ucieczkę"],
+  ["brom",3,"P1 strzałki","Moduł 4 · selektor walk","Zmiana sceny o 1 lub 10"],
+  ["brom",3,"P1 Start / ○","Moduł 4 · selektor walk","Rozpoczęcie walki"],
+  ["brom",3,"P1 Select","Moduł 4 · selektor walk","Wyjście z selektora"],
+  ["brom",3,"P1 △ L1","Moduł 4 · selektor walk","Sklep nr 0"],
+  ["brom",3,"P1 △ R1","Moduł 4 · selektor walk","Ekran tytułowy, nadpisanie 30 miejsc ekwipunku i menu zapisu"],
+  ["brom",3,"P1 △ L2","Moduł 4 · selektor walk","Wybór składu drużyny"],
+  ["brom",3,"P1 △ R2","Moduł 4 · selektor walk","Nadawanie imion"],
+  ["brom",3,"P1 △","Moduł 4 · selektor walk","Odblokowanie menu drużyny"],
+  ["jet",3,"P1 L1 / L2","Tryb celowania 0, bez pauzy","Zmiana prędkości o ±1024"],
+  ["jet",3,"P1 Start","Tryb celowania 0, bez pauzy","Prędkość 0 i pauza"],
+  ["condor",3,"","Tryb diagnostyczny 2 lub 3","Siatka nawigacji osobno lub na mapie"],
+  ["field",2,"P2 Select","Zapamiętany stan przy inicjalizacji","Chwilowy STOP bez zatrzymania skryptów"],
+  ["field",3,"","STEP = 5 i żądanie kroku","Wznowienie interpretera w 7 wydaniach"],
+  ["sampler",4,"P2 ○","Pauza i aktywna flaga zajętości","Jedna aktualizacja walki"],
+  ["guide",3,"P2 □","CD 4 · diagnostyka włączona","Przełączenie liczników"],
+  ["guide",3,"P2 Select","CD 4 · diagnostyka włączona","Zatrzymanie pętli odczytu"],
+  ["guide",3,"P2 Select Start","CD 4 · nowe naciśnięcie Start przy włączonej diagnostyce","Pojedyncza iteracja"],
+  ["guide",3,"P2 strzałki","CD 4 · diagnostyka, symbole zwolnione","Przesunięcie okna VRAM"],
+  ["guide",3,"P2 R1","CD 4 · diagnostyka włączona","Przywrócenie pozycji buforów"]
+];
+function keys(input) {
+  if (!input) return "Brak znanego skrótu";
+  return input.split("|").map(part => {
+    const [port, ...buttons] = part.split(" ");
+    const labels = buttons.map(k => k === "/" ? "/" : "<kbd>" + k + "</kbd>");
+    return '<span class="port">' + port + '</span>' + labels.join(" + ").replaceAll(" + / + ", " / ");
+  }).join(" +<br>");
+}
+let active = 0;
+const simplify = s => s.toLowerCase().replaceAll("ł","l").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function renderList() {
+  const words = simplify(byId("search").value).split(/[+\s]+/);
+  const rows = entries.filter(([id, type, pad, state, effect]) => {
+    const haystack = simplify([modules[id],pad,state,effect,filters[type]].join(" "));
+    return (!active || active === type) && words.every(w => haystack.includes(w));
+  });
+  document.querySelector("#list tbody").innerHTML = rows.map(([id,,pad,state,effect]) =>
+    '<tr><td><a href="#' + id + '">' + modules[id] + ' ↘</a></td><td>' + keys(pad) +
+    '</td><td>' + state + '</td><td>' + effect + '</td></tr>').join("");
+  byId("count").textContent = rows.length ? "Widoczne wpisy " + rows.length + " / " + entries.length : "Brak wyników. Zmień filtr lub wyszukiwany tekst.";
+  document.querySelectorAll(".filters button").forEach((b,i) => b.setAttribute("aria-pressed", i === active));
+}
+filters.forEach((text,i) => {
+  const button = document.createElement("button");
+  button.textContent = text;
+  button.onclick = () => {active = i; renderList()};
+  document.querySelector(".filters").append(button);
+});
+byId("search").oninput = renderList;
+renderList();
+const photos = {
+  riders: [
+    ["cloud","Cloud · model 6","Próba kontrolna bez R1 i R2."],
+    ["cid","Cid · model 7","P2 · △ + ○ + × + □ + R1"],
+    ["tifa","Tifa · model 8","P2 · △ + ○ + × + □ + R2"]
+  ],
+  preview: [
+    ["preview","Pozycja początkowa","Przed przybliżeniem i przesunięciem."],
+    ["turn","Obrót","P1 trzyma R2, P2 naciska ←."],
+    ["reset","Po użyciu Select","Pozycja wróciła do początkowej. Kąt pozostał zmieniony."]
+  ],
+  error: [
+    ["battle","Scena 1","Przed zmianą kodu błędu."],
+    ["data-error","Data Error","Pierwszy komunikat po zmianie."],
+    ["scene-code","Scene 1 · Code 40","Gra pokazuje numer sceny i dziesiętny kod błędu."]
+  ],
+  confirm: [
+    ["chord","Instrukcja gry","Dokładna kombinacja L1 + R1 + Select."],
+    ["extra-button","Dodatkowy kwadrat","Obsługa błędu wciąż czeka na potwierdzenie."]
+  ],
+  brom: [
+    ["brom","Selektor","Japońskie logo w amerykańskim wydaniu."],
+    ["shop","△ + L1","Sklep nr 0."],
+    ["title","△ + R1","Ekran tytułowy przed zmianą ekwipunku i otwarciem menu zapisu."],
+    ["party","△ + L2","Wybór składu drużyny."],
+    ["name","△ + R2","Nadawanie imion postaciom od 0 do 8, następnie 100."],
+    ["menu","△","Menu z odblokowanymi pozycjami."]
+  ],
+  jet: [
+    ["jet-normal","Tryb 1 · klatka 2900","Zwykły tryb celowania. Prędkość 16 384."],
+    ["jet-manual","Tryb 0 · klatka 2900","Ten sam czas trzymania L1. Prędkość 37 888."]
+  ],
+  condor: [
+    ["condor-normal","0 · Teren","Standardowe rozstawianie jednostek."],
+    ["condor-geometry","2 · Siatka","Trójkąty i interfejs na ciemnym tle."],
+    ["condor-overlay","3 · Teren i siatka","Trójkąty nałożone na oryginalną mapę."]
+  ],
+  guide: [
+    ["logo-debug","Logo","Liczniki widać już na ekranie SquareSoft."],
+    ["menu-normal","Zwykły start","Menu bez diagnostyki."],
+    ["menu-debug","Diagnostyka","Zielone wiersze pokazują kursor, zakres ruchu i stan pada."]
+  ],
+  cursor: [
+    ["menu-down","Naciśnięcie ↓","TGPAD1 = 0x4000. Kursor wskazuje DATA FILE, odczyt CY nadal wynosi 48."],
+    ["menu-data","Następna klatka","CY rośnie do 118. TGPAD1 wraca do zera mimo trzymania przycisku."]
+  ],
+  map: [
+    ["map-normal","Mapa","Próba kontrolna."],
+    ["map-debug","Mapa z licznikami","Białe statystyki pracy silnika."],
+    ["map-vram","Przesunięcie VRAM","Po naciśnięciu → na P2 widać sąsiedni obszar z kolejną kopią mapy."]
+  ]
+};
+document.querySelectorAll(".photos").forEach(box => {
+  const group = box.dataset.group;
+  const dir = ["guide","cursor","map"].includes(group) ? "perfect-guide-debug" : "hidden-inputs";
+  box.innerHTML = photos[group].map(([file,title,description]) =>
+    '<figure><button class="shot" type="button"><img src="local/' + dir + '/' + file +
+    '.png" alt="' + title + '"></button><figcaption><b>' + title + '</b>' + description + '</figcaption></figure>'
+  ).join("");
+});
+const dialog = byId("zoom");
+let current;
+function showPhoto(img) {
+  current = img;
+  byId("large").src = byId("raw").href = img.src;
+  byId("photoName").textContent = byId("large").alt = img.alt;
+  if (!dialog.open) dialog.showModal();
+}
+document.querySelectorAll(".shot img").forEach(img => {
+  img.parentElement.onclick = () => showPhoto(img);
+  img.onerror = () => {
+    img.closest("figure").hidden = true;
+    byId("offline").hidden = false;
+  };
+  if (img.complete && !img.naturalWidth) img.onerror();
+});
+function move(delta) {
+  const images = [...document.querySelectorAll(".photos figure:not([hidden]) img")];
+  const i = images.findIndex(img => img.src === current.src);
+  if (images.length) showPhoto(images[(i + images.length + delta) % images.length]);
+}
+byId("close").onclick = () => dialog.close();
+byId("back").onclick = () => move(-1);
+byId("next").onclick = () => move(1);
+dialog.onkeydown = e => {
+  if (e.key === "ArrowRight") move(1);
+  if (e.key === "ArrowLeft") move(-1);
+};
+const fields = [
+  ["Moduł w zapisie","16 bitów · 4 wybiera BROM"],
+  ["Błąd walki","32 bity · −1 oznacza brak błędu"],
+  ["Tryb FIELD","8 bitów · GO 3, STOP 4, STEP 5"],
+  ["Żądanie kroku","8 bitów · wartość różna od zera"],
+  ["Speed Square","8 bitów · 0 włącza ręczną regulację"],
+  ["Fort Condor","32 bity · siatka w trybach 2 i 3"]
+];
+const editions = {
+  "USA": "8009D278 80062F14 80099FFC 80070788 800D1960 8012C400",
+  "JP": "8009BA10 80062CDC 80098794 8006F740 800D1940 8012C344",
+  "JP International": "8009C8C8 80062D90 80099650 — 800D1960 8012C400",
+  "PAL · EN": "8009D144 80062E0C 80099ECC 8007066C 800D1978 8012C400",
+  "PAL · FR": "8009D38C 80062EF4 8009A114 800708B4 800D1978 8012C45C",
+  "PAL · DE": "8009D34C 80062EB4 8009A0D4 80070874 800D1978 8012C45C",
+  "PAL · ES": "8009D340 80062EA8 8009A0C8 80070868 800D1978 8012C45C"
+};
+editions["PAL · ES Rev 1"] = editions["PAL · ES"];
+const edition = byId("edition");
+Object.keys(editions).forEach(name => edition.add(new Option(name,name)));
+function renderAddresses() {
+  const values = editions[edition.value].split(" ");
+  byId("addresses").innerHTML = fields.map(([field,info],i) => {
+    const absent = values[i] === "—";
+    if (i === 2 && edition.value === "JP International") info = "8 bitów · STOP jest ignorowany";
+    return "<tr><td>" + field + "</td><td>" + (absent ? "—" : "0x" + values[i]) +
+      "</td><td>" + (absent ? "Brak debuggera" : info) + "</td></tr>";
+  }).join("");
+}
+edition.onchange = renderAddresses;
+renderAddresses();
+</script>
+</body>
+</html>
