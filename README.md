@@ -1,7 +1,7 @@
 # Final Fantasy VII · PS1 decompilation
 
-This project rebuilds the game code of two US demos and eight retail releases. **All 2,589 game executables
-and unpacked code overlays match the originals byte for byte.** [C coverage](docs/coverage.md) ranges
+This project rebuilds the game code of two US demos and eight retail releases. **All 2,589 executables and
+unpacked code overlays in these ten reference builds match the originals byte for byte.** [C coverage](docs/coverage.md) ranges
 from 95.79% to 98.93% of game code. Some routines remain in assembly.
 
 ## Walk through the engine

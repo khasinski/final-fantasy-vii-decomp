@@ -5,21 +5,15 @@ import hashlib
 import json
 
 from extract_iso import read_extent
-from retail import BOOT, ROOT, identify, layout, read_directory, unpack
+from retail import BOOT, ROOT, disc_number, identify, layout, read_directory, unpack
 
 
 def release(f, boot, files):
     if "/" in boot:  # demo launcher
         return None
-    for path in ("MINT/DISKNUM.CNF", "MINT/DISKINFO.CNF"):
-        if path in files:
-            marker = read_extent(f, *files[path])[:8]
-            break
-    else:
+    number = disc_number(f, files)
+    if number is None:
         return None
-    if marker not in (b"DISK0001", b"DISK0002", b"DISK0003"):
-        raise ValueError(f"unknown disc marker {marker!r}")
-    number = int(marker[-1:])
     for version, first in BOOT.items():
         # PAL changes the hundreds digit. Some pressings keep the first boot name.
         prefix, serial = first.split("_")

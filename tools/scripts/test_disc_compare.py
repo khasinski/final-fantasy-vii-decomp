@@ -2,6 +2,11 @@
 
 import io
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+import retail
 
 from disc_compare import compare, release
 
@@ -13,6 +18,19 @@ class DiscComparison(unittest.TestCase):
             path = "MINT/DISKNUM.CNF" if name == "JP_INT" else "MINT/DISKINFO.CNF"
             f = io.BytesIO(bytes(24) + f"DISK000{number}".encode() + bytes(2040))
             self.assertEqual(release(f, boot, {path: (0, 8)}), (name, number))
+
+    def test_same_boot_cannot_replace_disc_one(self):
+        with TemporaryDirectory() as tmp, patch.object(retail, "ROOT", Path(tmp)):
+            folder = Path(tmp, "disc")
+            folder.mkdir()
+            for n in (1, 2):
+                (folder / f"{n}.bin").write_bytes(bytes(24) + f"DISK000{n}".encode() + bytes(2352 * 17))
+            entry = "SCUS_941.63", {"MINT/DISKINFO.CNF": (0, 8)}
+            with patch.object(retail, "read_directory", return_value=entry):
+                self.assertEqual(retail.scan(), {"USA": [folder / "1.bin"]})
+                with patch.object(retail, "pick", return_value=folder / "2.bin"):
+                    with self.assertRaisesRegex(ValueError, "expected Disc 1"):
+                        retail.extract("USA")
 
     def test_wrong_disc(self):
         with self.assertRaises(ValueError):

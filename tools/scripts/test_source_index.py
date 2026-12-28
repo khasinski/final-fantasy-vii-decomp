@@ -50,6 +50,13 @@ void Call(void) { Shared(1, 2); }
         self.assertEqual(included_prototypes("a.c", {"Shared"}, headers, graph),
                          {"Shared": [["api.h", 5, "void Shared(int a, int b);"]]})
 
+    def test_later_discs(self):
+        files = self.data["files"]
+        self.assertEqual(files["src/GUIDE/monsters.c"]["builds"], {"GUIDE": ["main"]})
+        for version in ("JP_INT", "PAL"):
+            for unit in ("snova_wait", "dispatch"):
+                self.assertIn("snova", files[f"src/retail/magic/{unit}.c"]["builds"][version])
+
     def test_dispatch_header(self):
         files = self.data["files"]
         header, line, signature = files["src/retail/magic/knights_sequence.c"]["prototypes"]["MagicStart"][0]

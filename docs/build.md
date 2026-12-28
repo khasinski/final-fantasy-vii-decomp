@@ -93,6 +93,25 @@ dispatch tables and direct calls against the linked symbols, counts every static
 SetPose operand and compares the 116-byte records. The counts do not establish
 runtime reachability. Later SNOBO2 modules use a separate script layout.
 
+## Additional discs
+
+Put the raw data tracks in separate directories under `disc/`. The tools read the boot filename
+and the on-disc markers. They ignore the directory names. The audio track of Perfect Guide
+is unnecessary for these tests.
+
+```sh
+make compare-discs                   # compare available Disc 2 and 3 images against their Disc 1
+make verify-extra PROFILES=GUIDE      # Japan International Disc 4 only
+make test-guide                      # run the guide routines with original data
+make guide-report                    # generate docs/local/perfect-guide.html
+make verify-extra PROFILES="JP_INT PAL"  # both supported Disc 3 overlays
+make test-snova                      # run camera and buffer tests on both releases
+```
+
+With all three extra builds available, `make verify-extra` checks them together. These partial
+builds compare only the ranges listed in their maps. See [the cross-disc measurements](cross-disc.md)
+and [Perfect Guide](perfect-guide.md) for what each check covers.
+
 ## Gameplay tests
 
 After setup, put the demo and retail images in place as described above. Run the following from the

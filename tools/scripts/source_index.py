@@ -35,6 +35,11 @@ NON_CODE = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|//[^\n]*|/\*.
 
 # A reading order across modules. Each entry is a function, not an inferred call edge.
 GUIDES = {
+    "Perfect Guide": [
+        "GuideMain", "GuideInit", "GuideIndexFiles", "GuideConfigure", "GuideStart",
+        "GuideRequestPage", "GuideRun", "GuideUnpackChunk", "GuideListMonsters",
+    ],
+    "Super Nova": ["MagicWaitForSuperNova", "MagicFlipPage"],
     "Joining the party": [
         "JoinParty", "LoadLevelUpRow", "InitLevelUpRow", "SelectGrowthTierAndCalcExp", "GiveExp",
         "RollGrowthRank", "GrowStat", "GrowMaxHp", "GrowMaxMp", "StoreLevelUpRow",
@@ -139,6 +144,11 @@ def build_units():
         for cfg in Path("configs", demo, "overlays").glob("*.yaml"):
             for path in overlay_sources(demo, cfg.stem).glob("*"):
                 yield demo, cfg.stem, path
+    for unit in json.loads(Path("configs/GUIDE/main.json").read_text())["units"]:
+        yield "GUIDE", "main", Path("src/GUIDE", unit + ".c")
+    for config in sorted(Path("configs/SNOVA").glob("*.json")):
+        for unit in json.loads(config.read_text())["units"]:
+            yield config.stem, "snova", Path("src/retail/magic", unit + ".c")
     for version in BOOT:
         plan = json.loads(address_map(version).read_text())
         for part in ("units", "assembly", "data"):
@@ -238,7 +248,7 @@ def catalogue():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("query", nargs="?", help="part of a symbol or source path, ignoring case")
-    parser.add_argument("-v", "--version", choices=[*DEMOS, *BOOT])
+    parser.add_argument("-v", "--version", choices=[*DEMOS, *BOOT, "GUIDE"])
     parser.add_argument("--html", action="store_true", help="build the offline browser in docs/local")
     args = parser.parse_args()
     if not (args.query or args.html):

@@ -20,7 +20,11 @@ line order. Try `BattleUnit.curHP` in SAMPLER and PREVIEWS, or
 make check-layouts
 ```
 
-The index follows the demo source directories, retail maps and literal includes. It lists C function definitions,
+The **Perfect Guide** reading order follows the Disc 4 app from startup to its monster list.
+Filter on `GUIDE` to see only this program. For the Disc 3 camera sequence, choose **Super Nova**
+and look for the `snova` module under `JP_INT` or `PAL`.
+
+The index follows the demo source directories, retail and extra disc maps, and literal includes. It lists C function definitions,
 named records and enums, the checked fields, macros and assembly labels. The profile filter narrows the **files**
 to a build. It still shows both sides of conditional code. A use means a file mentions that identifier, even
 if the same spelling names a different object in another overlay. The index reads source text directly. It

@@ -52,6 +52,19 @@ def named_addresses(unit):
                 yield name, value
 
 
+def disc_number(f, files):
+    """Some discs share a boot serial. Use the in-game marker when present."""
+    for path in ("MINT/DISKNUM.CNF", "MINT/DISKINFO.CNF"):
+        if path in files:
+            marker = read_extent(f, *files[path])[:8]
+            break
+    else:
+        return None
+    if marker not in (b"DISK0001", b"DISK0002", b"DISK0003"):
+        raise ValueError(f"unknown disc marker {marker!r}")
+    return int(marker[-1:])
+
+
 def identify(f, boot, entries):
     if boot == BOOT["PAL_ES"]:
         if "INIT/KERNEL.BIN" not in entries:
@@ -109,6 +122,8 @@ def scan():
         try:
             with path.open("rb") as f:
                 boot, entries = read_directory(f)
+                if disc_number(f, entries) not in (None, 1):
+                    continue
                 version = identify(f, boot, entries)
             if version:
                 paths.setdefault(version, []).append(path)
@@ -217,6 +232,8 @@ def extract(version):
         name, entries = read_directory(f)
         if name != BOOT[version]:
             raise ValueError(f"expected {BOOT[version]}, found {name} in {path}")
+        if disc_number(f, entries) not in (None, 1):
+            raise ValueError(f"expected Disc 1, found a later disc in {path}")
         actual = identify(f, name, entries)
         if actual != version:
             raise ValueError(f"expected {version}, found {actual} in {path}")

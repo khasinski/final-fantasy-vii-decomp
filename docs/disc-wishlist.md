@@ -19,13 +19,14 @@ Both Spanish revisions have the same executable. The SHA-1 of `INIT/KERNEL.BIN` 
 
 ## Retail discs
 
-We count the game code once per release. Disc 1 supplies the executable and code overlays for byte
+We count the shared game code once per release. Disc 1 supplies the executable and code overlays for byte
 comparisons, including code used late in the story. For example, the
 [retail battle file table](../src/retail/battle/battle_scene_files.inc) already references
 `MAGIC/LASTBOSS.LZS` on Disc 1.
 
 [FF7Tools](https://github.com/cebix/ff7tools#readme) documents the main differences between the three
-discs of a release. The movies vary, Disc 3 includes the `SNOVA` directory and some control files differ.
+discs of a release. Movies and control files vary. We found a new `SNOVA` directory on Disc 3 of
+Japan International and English PAL. It is absent from the original Japanese release.
 The [cross-disc comparison](cross-disc.md) distinguishes the shared modules from additional code on Disc 3.
 
 ### Optional cross-disc checks
