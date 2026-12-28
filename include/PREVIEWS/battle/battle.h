@@ -478,6 +478,25 @@ typedef struct {
     u16 pad3;
 } BattleData;
 
+// Priority tiers of g_BattleWork.actionQueue, the first one runs first
+typedef enum {
+    /* 0x00 */ PRIORITY_REACTION,  // AI scripts of hit and killed units, Final Attack
+    /* 0x01 */ PRIORITY_COUNTER,   // counter attacks, Sneak Attack, Lucky 7s
+    /* 0x02 */ PRIORITY_AI,        // AI turns
+    /* 0x03 */ PRIORITY_FOLLOW_UP, // Added Cut, poison, Death Sentence
+    /* 0x04 */ PRIORITY_MIME,
+    /* 0x05 */ PRIORITY_LIMIT,
+    /* 0x06 */ PRIORITY_COMMAND, // other commands, and turns whose command isn't chosen yet
+    /* 0x07 */ NUM_PRIORITIES,
+} BattleActionPriority;
+
+// A canceled action keeps its place until the dispatcher reaches it.
+// Only a free entry can be reused by BattleScheduleAction.
+#define PRIORITY_EMPTY 0xFF
+#define ACTION_CANCELED_SLOT (-1)
+#define CMD_DEFERRED (-1)    // signed cmdIndex, resolved by AI at dispatch
+#define MAGIC_SLOT_NONE (-1) // no matching entry in enabledMagic
+
 // One command of a unit.
 // Entries reach g_BattleWork.actionQueue (a 64-slot priority table) through BattleScheduleAction,
 // either directly (BattleQueueImmediateAction) or via the g_BattlePendingActions ring
@@ -485,15 +504,13 @@ typedef struct {
 // order into BattleCmdScriptDispatch, which runs the command as a sequence of byte
 // opcodes (g_BattleCmdOpcodeStream).
 typedef struct {
-    u8 priority;        // BattleActionPriority, 0xFF = free entry
-    s8 orderInPriority; // position within the priority band, set by BattleScheduleAction
-    s8 unitSlot;
-    s8 cmdIndex;     // BattleCommand;
-                     // -1 = the AI picks the command; CMD_FLAG_MIMED marks a mimed action
-    u16 attackIndex; // depends on the command: spell for CMD_MAGIC, gil / 10 for
-                     // CMD_COIN, item for CMD_ITEM, etc.
-    u16 targetMask;
-} BattleActionEntry;
+    /* 0x00 */ u8 priority;        // BattleActionPriority, 0xFF = free entry
+    /* 0x01 */ s8 orderInPriority; // position within the priority band, set by BattleScheduleAction
+    /* 0x02 */ s8 unitSlot;        // ACTION_CANCELED_SLOT after cancellation
+    /* 0x03 */ s8 cmdIndex;        // BattleCommand, possibly with CMD_FLAG_MIMED, or CMD_DEFERRED
+    /* 0x04 */ u16 attackIndex;    // spell or item ID, gil / 10 for CMD_COIN
+    /* 0x06 */ u16 targetMask;
+} BattleActionEntry; // size:0x8
 
 // BattleActionEntry.cmdIndex bits
 #define CMD_INDEX_MASK 0x3F
@@ -860,10 +877,10 @@ typedef struct {
 
     BattleActionEntry currentAction;
     BattleActionEntry actionQueue[64];
-    BattleActionEntry delayedActions[10];
+    BattleActionEntry delayedActions[NUM_BATTLE_ACTOR]; // one saved turn per actor
     BattleActionEntry postExecAction[2];
-    u8 nextOrderToExecute[7];
-    u8 nextOrderToAssign[7];
+    u8 nextOrderToExecute[NUM_PRIORITIES];
+    u8 nextOrderToAssign[NUM_PRIORITIES];
     u8 pad0[2];
     FormationAIScripts formationAI;
     u8 aiScriptBuffer[0x1000];
@@ -907,7 +924,7 @@ typedef struct BattleCurrentAction {
     /* 0x00C */ s32 queuedCmdIndex;
     /* 0x010 */ s32 relativeActionIndex; // index within its own category (spell #, summon
                                          // #, etc) - see MAGIC_START in game.h for range defines
-    /* 0x014 */ s32 enabledMagicIndex;   // -1 means unset
+    /* 0x014 */ s32 enabledMagicIndex;   // slot after menu sorting, or MAGIC_SLOT_NONE
     /* 0x018 */ s32 allowedTargetsMask;
     /* 0x01C */ s32 queueEntryType; // BattleQueueEntryType
     /* 0x020 */ s32 animId;         // actor's animation (copied to BattleModel.animId), -1 = none

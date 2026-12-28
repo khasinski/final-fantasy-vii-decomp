@@ -12,6 +12,7 @@ Run from the root after `make verify-all` and the retail links described in the
 make check-layouts
 .venv/bin/python tools/scripts/test_battle_rules.py -v
 .venv/bin/python tools/scripts/test_equipment.py -v
+.venv/bin/python tools/scripts/test_turns.py -v
 ```
 
 Check for skipped profiles if a build is missing. The common tests cover PREVIEWS, JP, USA, JP_INT, PAL,
@@ -53,6 +54,47 @@ The [action queue](../src/common/battle/battle_turn.c) receives both choices on 
   gets a reservation. Interrupting before either use then returns only the first item.
 - Returning 16 items before processing wraps the write index back to the read index. The consumer
   sees an empty list. A seventeenth return overwrites the first entry and reaches the inventory.
+
+## From a menu slot to a spell
+
+[The turn tests](../tools/scripts/test_turns.py) follow three different indices. A summon with ID 3
+in the second slot of the summon list has relative ID 3, menu index `SUMMON_START + 1` and kernel
+index `SUMMON_START + 3`. [The slot lookup](../src/common/battle/battle_queue.c) takes the first
+matching ID in that list. A missing slot leaves the spell with the kernel cost.
+
+- [The menu](../src/common/battle/battle_turn.c) checks the last MP update and caches its decision.
+  At 6 MP a 7 MP spell is disabled. Raising the displayed value to 7 leaves the spell disabled
+  until the list is marked for refresh. Frog permits Toad. Silence blocks it.
+- The same byte counts All uses on ordinary magic and casts on summons. With zero uses, a spell
+  loses the All toggle, a summon is disabled and an Enemy Skill remains available. Quadra Magic
+  takes precedence when loading the action. It spends its own charge and preserves the other
+  counter. A value of 255 stays at 255 for summon uses and falls to 254 for Quadra.
+- A spent Quadra charge posts a request to refresh both magic and summons. The main event queue
+  forwards the request to VSync. Processing that second queue sets the two bits in `menuListFlags`.
+- A 7 MP spell can pass the menu check and fail with 6 MP at execution. The multi-target cast
+  has already spent its All use. The actor keeps 6 MP and the game queues message `0x5B`.
+  With two W-Summon orders and one summon use, the first can fail for insufficient MP and
+  the second reports an exhausted summon (`0x79`) before checking MP.
+
+## Scheduling and pre-action AI
+
+The [pending ring](../src/common/battle/battle_turn.c) has 16 entries and holds 15 orders.
+The frame update moves them into a 64-entry table. Defend takes effect at this point. A full table
+drops the order while the ring advances. Immediate orders bypass the ring and use the same table.
+
+- Each priority has its own pair of byte counters. After order 255, order 0 in slot 1 executes
+  before order 1 in the newly free slot 0. Cancellation marks the actor as −1. The order and
+  its occupied slot survive until the [dispatcher](../src/common/battle/battle.c) reaches them.
+- An actor with zero ATB increment can hold one delayed Limit or ordinary command. A second such
+  order overwrites the first. Sleep prevents restoration. Confuse permits the order back into
+  the table with a new number while suppressing the separate turn check.
+- A synthetic before-action script copies the two bytes at bit address `0x2000` to an enemy's
+  local memory. During Defend with test index 12, PREVIEWS and JP still see the previous Attack
+  with index 7. USA, JP_INT and all PAL builds see Defend and 12. All versions record Defend
+  by the end of dispatch, so reading the history only after the turn would miss the difference.
+- When a deferred party turn runs a main AI script, the dispatcher starts again at reaction
+  priority. The action produced by the script runs before the next ordinary order. Each script
+  command captures its own target mask, even if the script changes the mask again before returning.
 
 ## From materia to the action queue
 

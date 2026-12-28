@@ -34,6 +34,7 @@ TYPES = {
         ActiveCharacterData ActiveCharCommandMenu MagicRecord MateriaInfo
         MateriaInfoAttribute MateriaEquipEffect StatIndex BattleReservedItem
         BattleAutoAction BattleUnitAttackSetup BattleItemEntry
+        BattleActionEntry BattleActionPriority BattleMenuList BattleMenuListFlags
     """,
 }
 HEADERS = ("game.h", "battle/battle.h", "battle/battle_private.h")

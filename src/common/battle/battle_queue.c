@@ -9,12 +9,14 @@ s32 g_BattleSavedActionQueueIndex;
 s32 g_BattleSavedActionQueueTargIndex;
 s32 g_BattleActionQueueIndex;
 
-// Finds the queued spell in the actor's magic, summon or enemy skill list
+// The action carries a spell ID relative to its list. The sorted menu can put
+// that ID in any slot. Use the first match for cost and charges. On a miss,
+// leave the dispatcher's MAGIC_SLOT_NONE so the attack uses its kernel cost.
 void BattleSetEnabledMagicIndex(s32 unitSlot) {
-    s32 first = 0;
+    s32 first = MAGIC_START;
     s32 count = 0;
     s32 i;
-    MagicRecord* magic = g_ActiveCharacters[unitSlot].enabledMagic;
+    MagicRecord* slots = g_ActiveCharacters[unitSlot].enabledMagic;
 
     switch (g_CurrentAction->queuedCmdIndex) {
     case CMD_MAGIC:
@@ -33,7 +35,7 @@ void BattleSetEnabledMagicIndex(s32 unitSlot) {
     }
     if (count) {
         for (i = 0; i < count; i++) {
-            if (magic[i + first].id == g_CurrentAction->relativeActionIndex) {
+            if (slots[i + first].id == g_CurrentAction->relativeActionIndex) {
                 g_CurrentAction->enabledMagicIndex = i + first;
                 return;
             }

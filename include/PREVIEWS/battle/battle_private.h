@@ -603,18 +603,6 @@ typedef struct {
 
 #define TRAIL_PRIM_CODE 0x3A // semi-transparent POLY_G4
 
-// Priority tiers of g_BattleWork.actionQueue, the first one runs first
-typedef enum {
-    PRIORITY_REACTION,  // AI scripts of hit and killed units, Final Attack
-    PRIORITY_COUNTER,   // counter attacks, Sneak Attack, Lucky 7s
-    PRIORITY_AI,        // AI turns
-    PRIORITY_FOLLOW_UP, // Added Cut, poison, Death Sentence
-    PRIORITY_MIME,
-    PRIORITY_LIMIT,
-    PRIORITY_COMMAND, // other commands, and turns whose command isn't chosen yet
-    NUM_PRIORITIES,
-} BattleActionPriority;
-
 // Scripts of a unit's AI (BattleRunUnitScript)
 typedef enum {
     /* 0x00 */ AI_SCRIPT_START,
@@ -917,24 +905,24 @@ typedef enum {
 
 // Menus refreshed on demand by BattleRefreshMenu
 typedef enum {
-    MENU_LIST_COMMAND,
-    MENU_LIST_MAGIC,
-    MENU_LIST_SUMMON,
-    MENU_LIST_ENEMY_SKILL,
+    /* 0x00 */ MENU_LIST_COMMAND,
+    /* 0x01 */ MENU_LIST_MAGIC,
+    /* 0x02 */ MENU_LIST_SUMMON,
+    /* 0x03 */ MENU_LIST_ENEMY_SKILL,
 } BattleMenuList;
 
 // BattleTurnWork.menuListFlags: lower nibble is used as "refresh"
 // flags, while the upper nibble is used as "disabled" flags
 typedef enum {
-    MENU_LIST_DIRTY_COMMAND = 1 << MENU_LIST_COMMAND,
-    MENU_LIST_DIRTY_MAGIC = 1 << MENU_LIST_MAGIC,
-    MENU_LIST_DIRTY_SUMMON = 1 << MENU_LIST_SUMMON,
-    MENU_LIST_DIRTY_ENEMY_SKILL = 1 << MENU_LIST_ENEMY_SKILL,
-    MENU_LIST_DIRTY_ALL = 0xF,
-    MENU_LIST_DISABLED_COMMAND = 0x10 << MENU_LIST_COMMAND, // unused
-    MENU_LIST_DISABLED_MAGIC = 0x10 << MENU_LIST_MAGIC,
-    MENU_LIST_DISABLED_SUMMON = 0x10 << MENU_LIST_SUMMON,
-    MENU_LIST_DISABLED_ENEMY_SKILL = 0x10 << MENU_LIST_ENEMY_SKILL,
+    /* 0x01 */ MENU_LIST_DIRTY_COMMAND = 1 << MENU_LIST_COMMAND,
+    /* 0x02 */ MENU_LIST_DIRTY_MAGIC = 1 << MENU_LIST_MAGIC,
+    /* 0x04 */ MENU_LIST_DIRTY_SUMMON = 1 << MENU_LIST_SUMMON,
+    /* 0x08 */ MENU_LIST_DIRTY_ENEMY_SKILL = 1 << MENU_LIST_ENEMY_SKILL,
+    /* 0x0F */ MENU_LIST_DIRTY_ALL = 0xF,
+    /* 0x10 */ MENU_LIST_DISABLED_COMMAND = 0x10 << MENU_LIST_COMMAND, // unused
+    /* 0x20 */ MENU_LIST_DISABLED_MAGIC = 0x10 << MENU_LIST_MAGIC,
+    /* 0x40 */ MENU_LIST_DISABLED_SUMMON = 0x10 << MENU_LIST_SUMMON,
+    /* 0x80 */ MENU_LIST_DISABLED_ENEMY_SKILL = 0x10 << MENU_LIST_ENEMY_SKILL,
 } BattleMenuListFlags;
 
 // AttackData.damageCalcID and g_CurrentAction->formulaIds: the script of the hit roll (g_BattleHitFormulaOffs)
@@ -1096,7 +1084,9 @@ extern s32 g_BattleSavedActionQueueTargIndex;
 // 16-entry ring of actions queued from the VSync interrupt (ATB fills, the battle menu) by
 // BattleQueuePendingAction; BattleFrameUpdate drains it into g_BattleWork.actionQueue once per frame.
 // The writer only advances WriteIdx and the reader only advances ReadIdx, so no locking is needed.
-extern BattleActionEntry g_BattlePendingActions[16];
+// The ring leaves one entry free to distinguish a full queue from an empty one.
+#define PENDING_ACTION_CAPACITY 16
+extern BattleActionEntry g_BattlePendingActions[PENDING_ACTION_CAPACITY];
 extern s32 g_BattlePendingActionReadIdx;
 extern s32 g_BattlePendingActionWriteIdx;
 extern s32 g_BattleBacklogState; // bit 0: an action of PRIORITY_COMMAND is running, bit 1: more turns are waiting
@@ -1924,7 +1914,7 @@ void BattleClearLastEntryCamera(void);
 void BattleQueueMessage(s32 stringId);
 s32 BattleCheckActionBlocked(void);
 void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx);
-void BattleQueuePendingAction(s16, s16, s16, u16);
+void BattleQueuePendingAction(s16 unitSlot, s16 cmdIndex, s16 attackIndex, u16 targetMask);
 void BattleRunFrameIfActionQueued(void);
 void BattleCommitImpactHpMp(s32 targetIndex, s16 index);
 s32 BattleSquareSelectNextScene(void);
@@ -1982,7 +1972,7 @@ s32 BattleOpcodeGetRndBit(u16);
 void BattleReleaseUnitReservedItems(s16 unitSlot);
 void BattleCancelQueuedActions(s32 unitSlot, s32 minPriority);
 void BattleUpdateBacklogState(s32 isBusy);
-void BattleQueueImmediateAction(s32 unitSlot, s32 prio, s32 type, s32 index, s32 targetMask);
+void BattleQueueImmediateAction(s32 unitSlot, s32 priority, s32 cmdIndex, s32 attackIndex, s32 targetMask);
 s32 BattleGetAttackCommandId(s32 unitSlot);
 void BattleRunUnitScript(s32 unitSlot, s32 scriptType, s32 priority);
 extern u16 g_BattleVictoryMusicPending;

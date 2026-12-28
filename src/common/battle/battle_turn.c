@@ -15,7 +15,6 @@
 #define SCENE_ATTACK_START 256 // the ids of the scene's own attacks start here
 
 #define SEQUENCE_ACTION_EMPTY 0xFF
-#define PRIORITY_EMPTY 0xFF
 #define TARGET_FLAGS_UNSET 0xFF
 #define CALLBACK_SLOT_EMPTY 0xFF
 #define NUM_SLOT_COMBOS 7 // excludes the assembler padding after g_BattleCaitSithSlotCombos
@@ -235,7 +234,7 @@ u8 g_BattleStatusLossHandlerIds[32] = {
 
 // stack header for a pushed constant, by its length in bytes minus one
 s32 g_BattleOpcodeConstHeaders[3] = {WIDTH_BYTE, WIDTH_HALF, WIDTH_WORD};
-BattleActionEntry g_BattlePendingActions[16];
+BattleActionEntry g_BattlePendingActions[PENDING_ACTION_CAPACITY];
 s32 g_BattlePendingActionReadIdx;
 s32 g_BattlePendingActionWriteIdx;
 s32 g_BattleBacklogState;
@@ -555,7 +554,7 @@ void BattleVSyncUpdate(void) {
 
             // A party member with UNIT_AI_CONTROLLED set will also meet this condition
             if (i >= NUM_PARTY || (g_BattleState.combatant[i].stateFlags & UNIT_AI_CONTROLLED)) {
-                BattleQueuePendingAction(i, -1, 0, 0);
+                BattleQueuePendingAction(i, CMD_DEFERRED, 0, 0);
             } else if ((g_BattleWork.disabledUnitMask >> i) & 1) {
                 BattleQueuePendingAction(i, BattleGetAttackCommandId(i), 0, 0);
             } else {
@@ -607,17 +606,20 @@ void BattleVSyncUpdate(void) {
     BattleProcessIncomingItems();
 }
 
+// Each priority has its own wrapping byte counter. The table can reuse
+// any free slot. When full, it drops the action without issuing an order.
 static void BattleScheduleAction(BattleActionEntry* action) {
-    s32 priorityTier;
-    s32 i;
+    s32 priority;
+    s32 slot;
 
-    priorityTier = action->priority;
-    for (i = 0; i < LEN(g_BattleWork.actionQueue); i++) {
-        if (g_BattleWork.actionQueue[i].priority == PRIORITY_EMPTY) {
-            action->orderInPriority = g_BattleWork.nextOrderToAssign[priorityTier];
-            g_BattleWork.actionQueue[i] = *action;
-            g_BattleWork.nextOrderToAssign[priorityTier]++;
-            g_BattleWork.pendingActionPriority = priorityTier;
+    priority = action->priority;
+    for (slot = 0; slot < LEN(g_BattleWork.actionQueue); slot++) {
+        if (g_BattleWork.actionQueue[slot].priority == PRIORITY_EMPTY) {
+            action->orderInPriority = g_BattleWork.nextOrderToAssign[priority];
+            g_BattleWork.actionQueue[slot] = *action;
+            g_BattleWork.nextOrderToAssign[priority]++;
+            g_BattleWork.pendingActionPriority = priority;
+            // Defend starts here. Reactions and counters leave the stance alone.
             if (action->priority >= PRIORITY_AI) {
                 g_BattleState.combatant[action->unitSlot].stateFlags &= ~UNIT_DEFENDING;
                 if ((action->cmdIndex & CMD_INDEX_MASK) == CMD_DEFEND) {
@@ -629,14 +631,14 @@ static void BattleScheduleAction(BattleActionEntry* action) {
     }
 }
 
-// Immediate here means it is scheduled right away, not executed
-void BattleQueueImmediateAction(s32 unitSlot, s32 prio, s32 type, s32 index, s32 targetMask) {
+// Bypass the pending ring. Dispatch still waits for this priority and order.
+void BattleQueueImmediateAction(s32 unitSlot, s32 priority, s32 cmdIndex, s32 attackIndex, s32 targetMask) {
     BattleActionEntry battleAction;
 
     battleAction.unitSlot = unitSlot;
-    battleAction.priority = prio;
-    battleAction.cmdIndex = type;
-    battleAction.attackIndex = index;
+    battleAction.priority = priority;
+    battleAction.cmdIndex = cmdIndex;
+    battleAction.attackIndex = attackIndex;
     battleAction.targetMask = targetMask;
     BattleScheduleAction(&battleAction);
 }
@@ -702,7 +704,7 @@ void BattleFrameUpdate(void) {
         g_BattleWork.bannerFramesLeft--;
     }
 
-    // Drain the pending actions into the action queue
+    // Advance the ring even if the schedule has no free slot.
     while (g_BattlePendingActionReadIdx != g_BattlePendingActionWriteIdx) {
         BattleScheduleAction(&g_BattlePendingActions[g_BattlePendingActionReadIdx]);
         g_BattlePendingActionReadIdx++;
@@ -1106,10 +1108,18 @@ static void BattleDisableLimitSpeed(s32 unitSlot) {
     g_BattleWork.turn[unitSlot].menuListFlags |= MENU_LIST_DIRTY_COMMAND;
 }
 
-static s32 BattleRefreshMagicMenu(s32 unitSlot, u32 status, s32 start, s32 count);
+static s32 BattleRefreshMagicMenu(s32 unitSlot, u32 status, s32 first, s32 count);
 static void BattleRefreshCmdMenu(s32 unitSlot, u32 status);
 
-// Refreshes the character menu for the given type (command, magic, summon, enemy skill)
+static inline void BattleRefreshSpellList(s32 unitSlot, u32 status, u8 flags, s32 disabledBit, s32 first, s32 count) {
+    g_BattleWork.turn[unitSlot].menuListFlags = flags & ~disabledBit;
+    if (BattleRefreshMagicMenu(unitSlot, status, first, count)) {
+        g_BattleWork.turn[unitSlot].menuListFlags |= disabledBit;
+    }
+}
+
+// The command window asks each submenu for its cached availability.
+// Clear this list's dirty bit before refreshing the lists it depends on.
 void BattleRefreshMenu(s32 unitSlot, s32 menuType) {
     u8 menuListFlags;
     u32 status;
@@ -1118,7 +1128,6 @@ void BattleRefreshMenu(s32 unitSlot, s32 menuType) {
         return;
     }
 
-    // Nothing to do unless this menu is marked dirty
     menuListFlags = g_BattleWork.turn[unitSlot].menuListFlags;
     if (!((menuListFlags >> menuType) & 1)) {
         return;
@@ -1134,34 +1143,27 @@ void BattleRefreshMenu(s32 unitSlot, s32 menuType) {
         break;
 
     case MENU_LIST_MAGIC:
-        g_BattleWork.turn[unitSlot].menuListFlags = menuListFlags & ~MENU_LIST_DISABLED_MAGIC;
-        if (BattleRefreshMagicMenu(unitSlot, status, MAGIC_START, NUM_MAGICS)) {
-            g_BattleWork.turn[unitSlot].menuListFlags |= MENU_LIST_DISABLED_MAGIC;
-        }
+        BattleRefreshSpellList(unitSlot, status, menuListFlags, MENU_LIST_DISABLED_MAGIC, MAGIC_START, NUM_MAGICS);
         break;
 
     case MENU_LIST_SUMMON:
-        g_BattleWork.turn[unitSlot].menuListFlags = menuListFlags & ~MENU_LIST_DISABLED_SUMMON;
-        if (BattleRefreshMagicMenu(unitSlot, status, SUMMON_START, NUM_SUMMONS)) {
-            g_BattleWork.turn[unitSlot].menuListFlags |= MENU_LIST_DISABLED_SUMMON;
-        }
+        BattleRefreshSpellList(unitSlot, status, menuListFlags, MENU_LIST_DISABLED_SUMMON, SUMMON_START, NUM_SUMMONS);
         break;
 
     case MENU_LIST_ENEMY_SKILL:
-        g_BattleWork.turn[unitSlot].menuListFlags = menuListFlags & ~MENU_LIST_DISABLED_ENEMY_SKILL;
-        if (BattleRefreshMagicMenu(unitSlot, status, ENEMY_SKILL_START, NUM_ENEMY_SKILLS)) {
-            g_BattleWork.turn[unitSlot].menuListFlags |= MENU_LIST_DISABLED_ENEMY_SKILL;
-        }
+        BattleRefreshSpellList(unitSlot, status, menuListFlags, MENU_LIST_DISABLED_ENEMY_SKILL, ENEMY_SKILL_START,
+                               NUM_ENEMY_SKILLS);
         break;
     }
 }
 
 // Refreshes the menu option flags for a range of magic.
 // Returns 1 if none can be cast (menu option is disabled).
-static s32 BattleRefreshMagicMenu(s32 unitSlot, u32 status, s32 start, s32 count) {
-    s32 prevMp = g_BattleWork.turn[unitSlot].prevMP;
-    MagicRecord* magic = &g_ActiveCharacters[unitSlot].enabledMagic[start];
-    s32 menuDisabled = 1;
+static s32 BattleRefreshMagicMenu(s32 unitSlot, u32 status, s32 first, s32 count) {
+    // The menu uses the last MP update. BattleCheckActionBlocked charges live MP later.
+    s32 displayedMp = g_BattleWork.turn[unitSlot].prevMP;
+    MagicRecord* magic = &g_ActiveCharacters[unitSlot].enabledMagic[first];
+    s32 noneCastable = 1;
     s32 isNotSilenced = !(status & STATUS_SILENCE);
     s32 isNotFrog = !(status & STATUS_FROG);
     s32 i;
@@ -1170,11 +1172,14 @@ static s32 BattleRefreshMagicMenu(s32 unitSlot, u32 status, s32 start, s32 count
         s32 optionFlags = MENU_OPTION_DISABLED;
 
         if (magic[i].id != MAGIC_NONE) {
-            s32 id = magic[i].id + start;
-            s32 targetFlags = g_AttackTable[id].targetFlags;
-            s32 blocked = 0;
+            // Spell IDs are relative to the list, even after sorting.
+            s32 attackId = magic[i].id + first;
+            s32 targetFlags = g_AttackTable[attackId].targetFlags;
+            s32 summonDepleted = 0;
 
-            if (id < MAGIC_END) {
+            // For magic, allAttacksLeft counts multi-target uses. For summons
+            // it counts casts. Enemy skills have neither restriction.
+            if (attackId < MAGIC_END) {
                 if (targetFlags & TARGET_TOGGLE_MULTIPLE) {
                     if (magic[i].allAttacksLeft == 0 && magic[i].quadraAttacksLeft == 0) {
                         targetFlags &= ~(TARGET_MULTIPLE_DEFAULT | TARGET_TOGGLE_MULTIPLE);
@@ -1183,32 +1188,34 @@ static s32 BattleRefreshMagicMenu(s32 unitSlot, u32 status, s32 start, s32 count
                         optionFlags |= MENU_OPTION_MULTI_TARGET;
                     }
                 }
+                // Quadra forces multiple targets even without a remaining All use.
                 if (magic[i].quadraAttacksLeft) {
                     optionFlags |= MENU_OPTION_MULTI_TARGET;
                     targetFlags &= ~TARGET_TOGGLE_MULTIPLE;
                     targetFlags |= TARGET_MULTIPLE_DEFAULT;
                 }
-            } else if (id < SUMMON_END && magic[i].allAttacksLeft == 0) {
-                blocked = 1;
+            } else if (attackId < SUMMON_END && magic[i].allAttacksLeft == 0) {
+                summonDepleted = 1;
             }
 
             magic[i].targetFlags = targetFlags;
 
             // Frogs can still cast Toad
-            if (prevMp >= magic[i].mpCost && !blocked && isNotSilenced && (isNotFrog || id == ATTACK_ID_TOAD)) {
+            if (displayedMp >= magic[i].mpCost && !summonDepleted && isNotSilenced &&
+                (isNotFrog || attackId == ATTACK_ID_TOAD)) {
                 optionFlags &= ~MENU_OPTION_DISABLED;
-                menuDisabled = 0;
+                noneCastable = 0;
             }
         }
 
         magic[i].menuOptionFlags = optionFlags;
     }
 
-    return menuDisabled;
+    return noneCastable;
 }
 
-// Refreshes the main command window for a character, including updating the menu option flags for each command,
-// changing the default command to "Limit" when available, and setting the target flags.
+// The first slot alternates between Limit, the equipped attack and the
+// fallback attack. Limit-only battles override Frog here.
 static void BattleRefreshCmdMenu(s32 unitSlot, u32 status) {
     ActiveCharCommandMenu* cmd = &g_ActiveCharacters[unitSlot].commandMenu[0];
     s32 isFrog;
@@ -1914,7 +1921,7 @@ void BattleUnitSetManipulated(s32 unitSlot, s32 isManipulated) {
     g_BattleWork.manipulatedUnitMask &= ~(1 << unitSlot);
     if ((g_BattleWork.activeUnitCmdMask >> unitSlot) & 1) {
         BattleTurnOrderRemove(unitSlot);
-        BattleQueuePendingAction(unitSlot, -1, 0, 0);
+        BattleQueuePendingAction(unitSlot, CMD_DEFERRED, 0, 0);
     }
 }
 
@@ -2074,7 +2081,7 @@ void BattleRemovePlayersFromBattle(s32 unitSlot, s32 mask) {
 
         for (j = 0; j < LEN(g_BattleWork.actionQueue); j++) {
             if (g_BattleWork.actionQueue[j].unitSlot == i) {
-                g_BattleWork.actionQueue[j].unitSlot = -1;
+                g_BattleWork.actionQueue[j].unitSlot = ACTION_CANCELED_SLOT;
             }
         }
 
@@ -2331,6 +2338,14 @@ static void BattleSetDefaultTargetFlags(s32 targetFlags);
 static void BattleSetActionEffect(s32 effectId, s32 effectModifier);
 static void BattleSetActionStatusChange(u32 change, s32 statusMask);
 
+// Caller handles an empty counter differently for summons and All.
+static inline void BattleSpendSpellUse(MagicRecord* spell, s32 dirtyList) {
+    if (spell->allAttacksLeft != SPELL_COUNT_INFINITE) {
+        spell->allAttacksLeft--;
+        BattleQueueEvent(EVENT_QUEUE_MAIN, g_CurrentAction->actorSlot, MAIN_EVENT_MENU_LIST_FLAGS, dirtyList);
+    }
+}
+
 // Loads the AttackData for a Magic/Summon/E.Skill/Limit/enemy attack action into g_CurrentAction
 void BattleActionLoadAttack(void) {
     s32 cameraId = 0xFFFF;
@@ -2351,7 +2366,7 @@ void BattleActionLoadAttack(void) {
             if (animId != 0xFF) {
                 g_CurrentAction->animId = animId;
             }
-            g_CurrentAction->enabledMagicIndex = -1;
+            g_CurrentAction->enabledMagicIndex = MAGIC_SLOT_NONE;
         }
     } else if (g_CurrentAction->actorSlot < NUM_PARTY) {
         s32 charId = g_BattleData.actors[g_CurrentAction->actorSlot].charId;
@@ -2388,12 +2403,16 @@ void BattleActionLoadAttack(void) {
         isDeathSentenceExpiry = 1;
     }
 
-    if (g_CurrentAction->enabledMagicIndex != -1 && !(g_CurrentAction->actionFlags & ACTION_MIMED)) {
+    // The menu slot overrides the kernel cost and spends charges before
+    // BattleCheckActionBlocked sees Silence, Frog or an MP shortage.
+    if (g_CurrentAction->enabledMagicIndex != MAGIC_SLOT_NONE && !(g_CurrentAction->actionFlags & ACTION_MIMED)) {
         s32 magicIndex = g_CurrentAction->enabledMagicIndex;
         MagicRecord* magicRecord = &g_ActiveCharacters[g_CurrentAction->actorSlot].enabledMagic[magicIndex];
 
         g_CurrentAction->mpCost = magicRecord->mpCost;
 
+        // Quadra spends its own charge instead of All or a summon use.
+        // Its counter also decrements at 0xFF.
         if (magicRecord->quadraAttacksLeft && magicRecord->quadraLevel) {
             magicRecord->quadraAttacksLeft--;
 
@@ -2402,23 +2421,13 @@ void BattleActionLoadAttack(void) {
                              MENU_LIST_DIRTY_MAGIC | MENU_LIST_DIRTY_SUMMON);
         } else if (g_CurrentAction->cmdIndex == CMD_SUMMON) {
             if (magicRecord->allAttacksLeft) {
-                if (magicRecord->allAttacksLeft != SPELL_COUNT_INFINITE) {
-                    magicRecord->allAttacksLeft--;
-
-                    BattleQueueEvent(EVENT_QUEUE_MAIN, g_CurrentAction->actorSlot, MAIN_EVENT_MENU_LIST_FLAGS,
-                                     MENU_LIST_DIRTY_SUMMON);
-                }
+                BattleSpendSpellUse(magicRecord, MENU_LIST_DIRTY_SUMMON);
             } else {
                 g_CurrentAction->failReasonTextId = BATTLE_TEXT_SUMMON_DEPLETED;
             }
         } else if (g_CurrentAction->actionFlags & ACTION_MULTI_TARGET) {
             if (magicRecord->allAttacksLeft) {
-                if (magicRecord->allAttacksLeft != SPELL_COUNT_INFINITE) {
-                    magicRecord->allAttacksLeft--;
-
-                    BattleQueueEvent(EVENT_QUEUE_MAIN, g_CurrentAction->actorSlot, MAIN_EVENT_MENU_LIST_FLAGS,
-                                     MENU_LIST_DIRTY_MAGIC);
-                }
+                BattleSpendSpellUse(magicRecord, MENU_LIST_DIRTY_MAGIC);
             } else if (attackData->targetFlags & TARGET_TOGGLE_MULTIPLE) {
                 g_CurrentAction->actionFlags |= ACTION_ALL_USED_UP;
             }
@@ -3496,7 +3505,7 @@ void BattleApplyVincentLimitTransform(void) {
     g_BattleState.combatant[unitSlot].stateFlags |= UNIT_AI_CONTROLLED;
     g_BattleState.combatant[unitSlot].status &= ~(STATUS_CONFUSE | STATUS_FROG | STATUS_BERSERK);
     g_BattleWork.turn[unitSlot].miscFlags |= BATTLE_MISC_TRANSFORMED;
-    BattleQueueImmediateAction(unitSlot, PRIORITY_REACTION, -1, 0, 0);
+    BattleQueueImmediateAction(unitSlot, PRIORITY_REACTION, CMD_DEFERRED, 0, 0);
     g_BattleState.vincentLimitLevel = g_CurrentAction->effectModifier;
 
     switch (g_CurrentAction->effectModifier) {
@@ -4616,18 +4625,17 @@ void BattleQueueFailedAction(s32 textId) {
     }
 }
 
-// Checks if an action can be performed for a unit, and deducts the required MP cost
-// UNIT_SKIP_ACTION_CHECKS skips the MP cost and various checks (also skipped when animId == ANIM_SELF_EFFECT)
-// Returns 1 if the action is cancelled due to status effects or insufficient MP, 0 otherwise
+// Check the status snapshot, then charge live MP once. A skipped check
+// also waives payment. Every path clears the cost, including failures.
 s32 BattleCheckActionBlocked(void) {
-    s32 blocked;
-    s32 result;
-    s32 msg;
+    s32 statusBlocksCast;
+    s32 failed;
+    s32 failureText;
 
-    result = 0;
+    failed = 0;
     if (!(g_BattleState.combatant[g_CurrentAction->actorSlot].stateFlags & UNIT_SKIP_ACTION_CHECKS) &&
         (g_CurrentAction->animId != ANIM_SELF_EFFECT)) {
-        blocked = 0;
+        statusBlocksCast = 0;
 
         if (g_CurrentAction->attackerStatus & STATUS_SILENCE) {
             switch (g_CurrentAction->cmdIndex) {
@@ -4636,11 +4644,11 @@ s32 BattleCheckActionBlocked(void) {
             case CMD_ENEMY_SKILL:
             case CMD_W_MAGIC:
             case CMD_W_SUMMON:
-                blocked = 1;
+                statusBlocksCast = 1;
                 break;
             case CMD_ENEMY_ATTACK:
                 if (g_CurrentAction->mpCost != 0) {
-                    blocked = 1;
+                    statusBlocksCast = 1;
                 }
                 break;
             }
@@ -4655,37 +4663,37 @@ s32 BattleCheckActionBlocked(void) {
             case CMD_W_MAGIC:
                 // Toad can still be cast while a frog
                 if (g_CurrentAction->absoluteActionIndex != ATTACK_ID_TOAD) {
-                    blocked = 1;
+                    statusBlocksCast = 1;
                 }
                 break;
             case CMD_ENEMY_ATTACK:
                 if (g_CurrentAction->mpCost != 0) {
-                    blocked = 1;
+                    statusBlocksCast = 1;
                 }
                 break;
             default:
-                blocked = 1;
+                statusBlocksCast = 1;
                 break;
             }
         }
 
-        msg = -1;
-        if (blocked == 0) {
+        failureText = -1;
+        if (statusBlocksCast == 0) {
             if (g_BattleState.combatant[g_CurrentAction->actorSlot].curMP >= g_CurrentAction->mpCost) {
                 g_BattleState.combatant[g_CurrentAction->actorSlot].curMP -= g_CurrentAction->mpCost;
             } else {
-                msg = (g_CurrentAction->actorSlot < NUM_PARTY) ? BATTLE_TEXT_NOT_ENOUGH_MP
-                                                               : BATTLE_TEXT_SKILL_POWER_USED_UP;
-                BattleQueueFailedAction(msg);
-                result = 1;
+                failureText = (g_CurrentAction->actorSlot < NUM_PARTY) ? BATTLE_TEXT_NOT_ENOUGH_MP
+                                                                       : BATTLE_TEXT_SKILL_POWER_USED_UP;
+                BattleQueueFailedAction(failureText);
+                failed = 1;
             }
         } else {
-            BattleQueueFailedAction(msg);
-            result = 1;
+            BattleQueueFailedAction(failureText);
+            failed = 1;
         }
     }
     g_CurrentAction->mpCost = 0;
-    return result;
+    return failed;
 }
 
 s32 BattleUnitIsImmuneToAttack(s32 unitSlot) {
@@ -6660,7 +6668,7 @@ static u32 BattleCanChangeRow(void) {
     return result;
 }
 
-// Cancels the unit's queued actions from tier minPriority on
+// Keep each order number until dispatch so later actions in this tier can still run.
 void BattleCancelQueuedActions(s32 unitSlot, s32 minPriority) {
     s32 i;
 
@@ -6668,7 +6676,7 @@ void BattleCancelQueuedActions(s32 unitSlot, s32 minPriority) {
         if (g_BattleWork.actionQueue[i].unitSlot == unitSlot) {
             u8 priority = g_BattleWork.actionQueue[i].priority;
             if (priority != PRIORITY_EMPTY && priority >= minPriority) {
-                g_BattleWork.actionQueue[i].unitSlot = -1;
+                g_BattleWork.actionQueue[i].unitSlot = ACTION_CANCELED_SLOT;
             }
         }
     }

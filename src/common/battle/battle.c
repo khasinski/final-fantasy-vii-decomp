@@ -411,7 +411,7 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
     g_CurrentAction->animId = g_BattleCmdDefaults[g_CurrentAction->queuedCmdIndex].animId;
     g_CurrentAction->formulaIds = g_BattleCmdDefaults[g_CurrentAction->queuedCmdIndex].formulaIds;
     g_CurrentAction->actionFlags = g_BattleCmdDefaults[g_CurrentAction->queuedCmdIndex].flags;
-    g_CurrentAction->enabledMagicIndex = -1;
+    g_CurrentAction->enabledMagicIndex = MAGIC_SLOT_NONE;
     g_CurrentAction->impactSfxIds[0] = -1;
     g_CurrentAction->impactSfxIds[1] = -1;
     g_CurrentAction->impactSfxIds[2] = -1;
@@ -687,20 +687,20 @@ void BattleClearFocusedActor(s32 unitSlot) {
     }
 }
 
-// Executes the next queued action from the lowest non-empty priority tier
-// below numPriorities, restarting from tier 0 after a unit's AI script runs.
-// Returns 1 if every tier was empty.
-s32 BattleExecuteQueuedActions(s32 numPriorities) {
-    s32 rescan;
-    s32 forceAction;
+// Search tiers below priorityLimit, restarting at reactions after a main AI script.
+// Return 1 when the scan reaches the cutoff. Consuming a canceled order
+// still returns 0, so the caller will run another pass.
+s32 BattleExecuteQueuedActions(s32 priorityLimit) {
+    s32 restartAtReaction;
+    s32 forceEnemyAttack;
     s32 unitSlot;
     s32 priority;
-    s32 i;
-    s32 j;
+    s32 slot;
+    s32 member;
 
     do {
-        rescan = 0;
-        for (priority = 0; priority < numPriorities; priority++) {
+        restartAtReaction = 0;
+        for (priority = PRIORITY_REACTION; priority < priorityLimit; priority++) {
             g_BattleWork.currentQueuePriority = priority;
             if (g_BattleWork.nextOrderToExecute[priority] == g_BattleWork.nextOrderToAssign[priority]) {
                 continue;
@@ -708,23 +708,25 @@ s32 BattleExecuteQueuedActions(s32 numPriorities) {
 
             // Each tier is a FIFO: find the entry holding this tier's next order
             // number (see BattleScheduleAction for the enqueue side)
-            for (i = 0; i < LEN(g_BattleWork.actionQueue); i++) {
-                if (g_BattleWork.actionQueue[i].priority == priority &&
-                    (u8)g_BattleWork.actionQueue[i].orderInPriority == g_BattleWork.nextOrderToExecute[priority]) {
-                    g_BattleWork.currentAction = g_BattleWork.actionQueue[i];
-                    g_BattleWork.actionQueue[i].priority = 0xFF;
+            for (slot = 0; slot < LEN(g_BattleWork.actionQueue); slot++) {
+                if (g_BattleWork.actionQueue[slot].priority == priority &&
+                    (u8)g_BattleWork.actionQueue[slot].orderInPriority == g_BattleWork.nextOrderToExecute[priority]) {
+                    g_BattleWork.currentAction = g_BattleWork.actionQueue[slot];
+                    g_BattleWork.actionQueue[slot].priority = PRIORITY_EMPTY;
                     break;
                 }
             }
 
+            // Advance even if this order is missing. A canceled entry ends
+            // the pass. A dead actor can still run a reaction.
             g_BattleWork.nextOrderToExecute[priority]++;
 
-            if (i == LEN(g_BattleWork.actionQueue)) {
+            if (slot == LEN(g_BattleWork.actionQueue)) {
                 continue;
             }
 
             unitSlot = g_BattleWork.currentAction.unitSlot;
-            if (unitSlot == -1) {
+            if (unitSlot == ACTION_CANCELED_SLOT) {
                 break;
             }
 
@@ -733,12 +735,13 @@ s32 BattleExecuteQueuedActions(s32 numPriorities) {
                     break;
                 }
 
-                if (priority > 0 && g_BattleState.combatant[unitSlot].status & STATUS_DEATH) {
+                if (priority > PRIORITY_REACTION && g_BattleState.combatant[unitSlot].status & STATUS_DEATH) {
                     break;
                 }
 
                 if (priority >= PRIORITY_LIMIT) {
                     if (g_BattleWork.turn[unitSlot].atbIncrement == 0) {
+                        // A second stopped turn for the same actor replaces the first.
                         g_BattleWork.delayedActions[unitSlot] = g_BattleWork.currentAction;
                         break;
                     }
@@ -747,8 +750,8 @@ s32 BattleExecuteQueuedActions(s32 numPriorities) {
                 }
             }
 
-            forceAction = 0;
-            if (g_BattleWork.currentAction.cmdIndex == -1) {
+            forceEnemyAttack = 0;
+            if (g_BattleWork.currentAction.cmdIndex == CMD_DEFERRED) {
                 s32 attackId = 0;
 
                 if (unitSlot >= START_ENEMY) {
@@ -756,14 +759,14 @@ s32 BattleExecuteQueuedActions(s32 numPriorities) {
                     s32 status = g_BattleState.combatant[unitSlot].status;
                     if (status & STATUS_SILENCE) {
                         if (!(enemy->silenceFlags & 1)) {
-                            forceAction = 1;
+                            forceEnemyAttack = 1;
                         }
                     }
                     if (status & STATUS_BERSERK) {
-                        forceAction = 1;
+                        forceEnemyAttack = 1;
                     }
 
-                    if (forceAction) {
+                    if (forceEnemyAttack) {
                         attackId = enemy->manipAttackIDs[0];
                     }
                 }
@@ -772,7 +775,7 @@ s32 BattleExecuteQueuedActions(s32 numPriorities) {
                     break;
                 }
 
-                if (forceAction) {
+                if (forceEnemyAttack) {
                     BattleQueueImmediateAction(unitSlot, PRIORITY_AI, CMD_ENEMY_ATTACK,
                                                BattleGetSceneAttackIndex(attackId), 0);
                 } else if (g_BattleState.combatant[unitSlot].stateFlags & UNIT_AI_CONTROLLED) {
@@ -783,12 +786,12 @@ s32 BattleExecuteQueuedActions(s32 numPriorities) {
                     if (g_BattleWork.nextOrderToExecute[PRIORITY_AI] == g_BattleWork.nextOrderToAssign[PRIORITY_AI]) {
                         BattleSetFocusedActor(unitSlot);
                     }
-                    rescan = 1;
+                    restartAtReaction = 1;
                 }
             } else {
                 if (g_BattleState.setupFlags & BATTLE_MODE_LIMIT_ONLY) {
-                    for (j = 0; j < NUM_PARTY; j++) {
-                        BattleQueueEvent(EVENT_QUEUE_VSYNC, j, VSYNC_EVENT_CLOSE_MENU, 0);
+                    for (member = 0; member < NUM_PARTY; member++) {
+                        BattleQueueEvent(EVENT_QUEUE_VSYNC, member, VSYNC_EVENT_CLOSE_MENU, 0);
                     }
                 }
 
@@ -806,12 +809,12 @@ s32 BattleExecuteQueuedActions(s32 numPriorities) {
             BattleExecFormationAIScripts();
             break;
         }
-    } while (rescan);
+    } while (restartAtReaction);
 
-    if (priority == numPriorities) {
+    if (priority == priorityLimit) {
         BattleSetFocusedActor(-1);
     }
-    return priority == numPriorities;
+    return priority == priorityLimit;
 }
 
 void BattleCmdScriptInitTbl(void) {

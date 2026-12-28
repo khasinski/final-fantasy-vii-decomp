@@ -721,7 +721,7 @@ typedef enum {
     CMD_POISON_TICK = 0x23,
     CMD_WAIT_MESSAGES = 0x24,
     CMD_KO = 0x25,   // default action of a unit killed by a timer or with a KO script
-    CMD_NONE = 0xFF, // empty slot of a menu; also queued for an enemy turn; its real command is chosen later
+    CMD_NONE = 0xFF, // empty menu slot. In a signed queue entry the same byte means CMD_DEFERRED.
 } BattleCommand;
 
 typedef struct {

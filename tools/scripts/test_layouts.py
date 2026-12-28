@@ -37,6 +37,27 @@ class Layouts(unittest.TestCase):
         }
         self.assertEqual(shared_values("PREVIEWS", list(expected)), expected)
 
+    def test_action_and_spell_layouts(self):
+        expected = {
+            "sizeof(g_BattlePendingActions)": 16 * 8,
+            "sizeof(((BattleWork*)0)->actionQueue)": 64 * 8,
+            "sizeof(((BattleWork*)0)->delayedActions)": 10 * 8,
+            "sizeof(((BattleWork*)0)->nextOrderToExecute)": 7,
+            "sizeof(((BattleWork*)0)->nextOrderToAssign)": 7,
+            "__builtin_offsetof(BattleActionEntry, orderInPriority)": 1,
+            "__builtin_offsetof(BattleActionEntry, unitSlot)": 2,
+            "__builtin_offsetof(BattleActionEntry, cmdIndex)": 3,
+            "__builtin_offsetof(BattleActionEntry, attackIndex)": 4,
+            "__builtin_offsetof(BattleActionEntry, targetMask)": 6,
+            "sizeof(BattleCallbackEvent)": 4,
+            "sizeof(ActiveCharCommandMenu)": 6,
+            "__builtin_offsetof(MagicRecord, allAttacksLeft)": 2,
+            "__builtin_offsetof(MagicRecord, quadraAttacksLeft)": 4,
+            "__builtin_offsetof(MagicRecord, menuOptionFlags)": 6,
+            "__builtin_offsetof(BattleCurrentAction, enabledMagicIndex)": 0x14,
+        }
+        self.assertEqual(shared_values("PREVIEWS", list(expected)), expected)
+
     def test_equipment_and_item_layouts(self):
         expected = {
             "sizeof(ActiveCharacterData)": 0x440,
