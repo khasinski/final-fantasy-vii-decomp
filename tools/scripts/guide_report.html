@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfect Guide · The missing monster</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1420;color:#e8effa;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1120px;padding:26px 4vw;margin:auto}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:14px;border-bottom:1px solid #334053;font:600 12px ui-monospace,monospace;letter-spacing:.1em;color:#9eb3d1}
+h1{font-size:clamp(28px,4vw,47px);line-height:1.13;letter-spacing:-.04em;margin:24px 0 10px}p{color:#bdcbdf;margin:8px 0 18px;max-width:80ch}
+h2{font-size:18px;margin:0}button{background:#1b273b;color:inherit;border:1px solid #35445c;border-radius:6px;padding:7px 13px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#98e6d3;border-color:#98e6d3;color:#0b2625;font-weight:650}button:hover{border-color:white}
+#choices{display:flex;gap:5px;flex-wrap:wrap}nav{margin:22px 0 12px}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+article{border:1px solid #33435a;border-radius:10px;background:#141f30;overflow:hidden}canvas{width:100%;display:block;image-rendering:pixelated;background:black}
+.pad{padding:14px 16px}.row{gap:4px}small,footer,code{font:12px/1.6 ui-monospace,monospace;color:#aabbd4}
+b{color:#9fe8d6}.warn{color:#ffc984}.info{margin-top:8px;border-top:1px solid #33435a;padding-top:10px}
+#finding{padding:12px 16px;margin:12px 0;background:#162939;color:#d7e8ef;border-left:3px solid #8ad5ca}
+footer{padding-top:12px}summary{cursor:pointer;color:#a9dcd4}
+#rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));font-size:13px;gap:6px;max-height:230px;overflow:auto;margin-top:8px}
+@media(max-width:670px){section{grid-template-columns:1fr}main{padding:16px}}
+</style>
+<main>
+<header><span>FFVII &nbsp; / &nbsp; PERFECT GUIDE</span><span>SLPS-01060 &nbsp; · &nbsp; DISC 04</span></header>
+<h1>One missing monster, one duplicate</h1>
+<p>Choose a list order. Both records have a picture and complete stats on the disc. Sorting by a stat makes record 49 disappear and shows record 48 twice.</p>
+<nav><div id="choices"></div><button id="reverse" aria-pressed="false">Reverse order</button></nav>
+<section id="cards"></section>
+<div id="finding" aria-live="polite"></div>
+<details><summary>Inspect all 296 positions</summary><div id="rows"></div></details>
+<footer>TEXT/MLIST.LPK · 296 × 724 bytes &nbsp; / &nbsp; NPK_MON.NPK · 512 × 240 indexed TIM<br>
+GuideListMonsters · 0x80029674 &nbsp; / &nbsp; IDs start at zero. List positions start at one.</footer>
+</main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+let key='Level', reverse=false;
+const keys=['Name','Level','EXP','HP','MP'];
+const add=(tag,container,text,cls='')=>{
+ const n=document.createElement(tag); n.className=cls;
+ if(text!==undefined)n.textContent=text; container.append(n); return n;
+};
+async function texture(canvas,encoded){
+ const packed=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+ const decoded=new Blob([packed]).stream().pipeThrough(new DecompressionStream('deflate'));
+ const bytes=new Uint8Array(await new Response(decoded).arrayBuffer());
+ const view=new DataView(bytes.buffer);
+ canvas.width=512;canvas.height=240;
+ const ctx=canvas.getContext('2d'), frame=ctx.createImageData(512,240);
+ for(let i=0;i<512*240;i++){
+  const color=view.getUint16(20+2*bytes[544+i],true);
+  for(let k=0;k<3;k++)frame.data[4*i+k]=((color>>(k*5))&31)*255/31;
+  frame.data[4*i+3]=255;
+ }
+ ctx.putImageData(frame,0,0);
+}
+for(const option of keys){
+ const btn=add('button',el('choices'),option);
+ btn.onclick=()=>{key=option;update()};
+}
+el('reverse').onclick=()=>{reverse=!reverse;update()};
+for(const card of data.cards){
+ const box=add('article',el('cards'));
+ const top=add('div',box,undefined,'pad row');
+ add('h2',top,'#'+card.id+'  '+data.names[card.id]);
+ add('b',top).id='hits'+card.id;
+ const canvas=add('canvas',box);canvas.setAttribute('aria-label',data.names[card.id]);texture(canvas,card.tim);
+ const pad=add('div',box,undefined,'pad');
+ add('div',pad,['Lv','HP','MP','EXP','AP','Gil'].map((v,i)=>v+' '+card.stats[i]).join(' · '));
+ add('div',pad,'Area '+card.areaID+' · '+card.area,'info');
+ add('small',pad,'NPK_MON.NPK + '+card.offset);
+}
+function update(){
+ const list=key==='Name'?data.names.map((_,i)=>i):[...data.tables[key]];
+ if(reverse)list.reverse();
+ [...el('choices').children].forEach(b=>b.setAttribute('aria-pressed',String(key===b.textContent)));
+ el('reverse').setAttribute('aria-pressed',String(reverse));
+ for(const {id} of data.cards){
+  const pos=list.flatMap((v,i)=>v===id?[i+1]:[]);
+  const hits=el('hits'+id);
+  hits.textContent=pos.length?'Position '+pos.join(' and '):'Missing';
+  hits.className=pos.length===1?'':'warn';
+ }
+ el('finding').textContent=key==='Name'?
+ 'The name view visits all 296 records. The area filter also finds both monsters in their respective areas.':
+ key+' uses a stored order with '+new Set(list).size+' distinct IDs. Reversing the list preserves the duplicate. The AP and Gil orders outside this routine have the same defect.';
+ el('rows').replaceChildren();
+ list.forEach((v,i)=>add('div',el('rows'),(i+1)+'.  #'+v+'  '+data.names[v],v===48||v===49?'warn':''));
+}
+update();
+</script></html>

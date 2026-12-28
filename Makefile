@@ -284,12 +284,15 @@ test-mechanics:
 		test_systems test_minigames test_sampler_damage
 
 # Partial builds from the two later discs. The ten full builds remain independent.
-.PHONY: verify-extra test-guide compare-discs
+.PHONY: verify-extra test-guide guide-report compare-discs
 verify-extra: tools/str
 	@$(PY) tools/scripts/extra_discs.py $(PROFILES)
 
 test-guide: tools/str
 	@$(PY) tools/scripts/test_guide.py -v
+
+guide-report:
+	@$(PY) tools/scripts/guide_report.py
 
 compare-discs:
 	@$(PY) tools/scripts/disc_compare.py $(PROFILES)

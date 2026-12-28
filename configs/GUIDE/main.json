@@ -121,6 +121,25 @@
         ".text": "0x8006d2ec",
         "g_UnpackState": "0x800bbb5c"
       }
+    },
+    "monsters": {
+      "size": 484,
+      "addresses": {
+        ".rodata": "0x80017150",
+        ".text": "0x80029674",
+        "_gp": "0x800bab30",
+        "g_MonsterArea": "0x800bb730",
+        "g_MonsterCount": "0x800bb9bc",
+        "g_MonsterList": "0x801ef648",
+        "g_MonsterReverse": "0x800bb72c",
+        "g_MonsterScroll": "0x800bb9c0",
+        "g_MonsterSort": "0x800bb728",
+        "g_Monsters": "0x800bbb8c",
+        "g_SortExperience": "0x801b6690",
+        "g_SortHP": "0x801b7690",
+        "g_SortLevel": "0x801b7e90",
+        "g_SortMP": "0x801b8690"
+      }
     }
   }
 }

@@ -54,6 +54,41 @@ sector boundary.
 The [independent decoder](../tools/scripts/guide_assets.py) checks this format. The R3000 tests
 compare every decoded byte of the first monster stream and all ten system textures to its output.
 
+## Why the bestiary loses a monster
+
+[GuideListMonsters](../src/GUIDE/monsters.c) at `0x80029674` has six modes. The area filter scans
+296 records of 724 bytes each, testing the count at +660 and area IDs at +664. Name order walks
+the record IDs directly, forward or backward. The other four modes read lists that someone
+prepared before the disc was pressed. They never compare the monsters' statistics at runtime.
+
+The first stream in `TEXT/MLIST.LPK` contains 296 entries with 288 distinct names. Some enemies
+have several records with the same name and different stats. The problem below is a repeated
+**ID**, independent of those shared names.
+
+- Record 48, キュルビヌュ, is level 30 with 3,200 HP. It belongs to area 71, 竜巻の迷宮.
+- Record 49, ギロフェルゴ, is level 26 with 1,600 HP. It belongs to area 54, 神羅屋敷.
+
+All six stored lists have 296 entries but just 295 distinct IDs. Each repeats 48 and omits 49.
+The level view shows 48 at positions 135 and 158, counting from one. The EXP, HP and MP views
+also repeat it, at different positions. Reversing any of these lists preserves the error. Both
+monsters appear in name order and can be found by area. The tests execute all six modes of the
+linked C function and preserve the original behavior.
+
+The loader at `0x800289A8` reads the six streams starting at file offsets `0xB800` through
+`0xE000`, spaced 2,048 bytes apart. Each expands to 296 four-byte entries. Their order on disc
+is AP, EXP, Gil, HP, level and MP. The AP and Gil lists are loaded but have no case in this
+particular routine. Area names occupy 75 records of 32 bytes in the stream at `0xB000`.
+
+### See the difference
+
+Run `make guide-report` and open `docs/local/perfect-guide.html`. Switch from Level to Name
+and reverse the order. The local page displays the two original 512 × 240 images and lists
+each position. The [reader](../tools/scripts/guide_assets.py) follows the lookup at `0x8002A81C`.
+It combines a group offset from `0x8009F6FC` (ten monsters per group) with a relative offset from
+`0x8009E19C` indexed by monster ID. Both images are still present in `NPK_MON.NPK`, at
+`0x156800` and `0x15F000`. The generator validates all 296 images and embeds only the two
+shown in the comparison. The generated page stays out of Git.
+
 ## Verification boundary
 
 Run `make verify-extra PROFILES=GUIDE` and `make test-guide` after [setup](build.md#setup).

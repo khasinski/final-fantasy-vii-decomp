@@ -58,3 +58,36 @@ def members(data, start=0):
             raise ValueError(f"invalid Guide member at {pos:#x}")
         cursor += size
         yield data[start + offset:start + cursor]
+
+
+def monster_tables(mlist):
+    records, start = chunks(mlist)
+    if len(records) != 296 * 724 or start != 0xA800:
+        raise ValueError("unexpected monster record layout")
+    areas, start = chunks(mlist, 0xB000)
+    if len(areas) != 75 * 32:
+        raise ValueError("unexpected area directory")
+    orders = {}
+    for key in ("AP", "EXP", "Gil", "HP", "Level", "MP"):
+        indices, start = chunks(mlist, start)
+        ids = struct.unpack("<296I", indices)
+        if max(ids) >= 296:
+            raise ValueError("invalid monster index")
+        orders[key] = ids
+    return records, areas, orders
+
+
+def monster_image(exe, archive, index):
+    """The reader at 0x8002A81C selects a group of ten, then a group-relative byte offset."""
+    if not 0 <= index < 296:
+        raise ValueError("invalid monster index")
+    origin = struct.unpack_from("<I", exe, 0x18)[0] - 0x800
+    group, length = struct.unpack_from("<II", exe, 0x8009F6FC - origin + 8 * (index // 10))
+    offset, packed = struct.unpack_from("<II", exe, 0x8009E19C - origin + 8 * index)
+    start = group + offset
+    if offset + packed > length or group + length > len(archive):
+        raise ValueError("monster image outside its group")
+    tim, _ = chunks(archive, start)
+    if len(tim) != 123424 or struct.unpack_from("<III", tim) != (16, 9, 524):
+        raise ValueError(f"unknown monster texture {index}")
+    return start, tim

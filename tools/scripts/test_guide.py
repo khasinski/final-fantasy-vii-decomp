@@ -1,13 +1,14 @@
 """Run the linked Guide startup, file index and page transitions in R3000 memory."""
 
-import unittest
 import json
+import struct
+import unittest
 from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
 from extra_discs import images, verify
-from guide_assets import chunks, expand, members
+from guide_assets import chunks, expand, members, monster_tables
 from ps1_test import LinkedGame
 from retail import ROOT, header, read_directory, read_extent
 
@@ -67,6 +68,37 @@ class Guide(LinkedGame):
             self.assertEqual(left, 41 - i)
         self.assertEqual(self.call(s["GuideStreamSize"]), len(expected))
         self.assertEqual(m.read_bytes(0x8017FE90, len(expected)), expected)
+
+    def test_monster_orders(self):
+        s, m = self.sym, self.mem
+        records, areas, tables = monster_tables(self.resources["TEXT/MLIST.LPK"])
+        m.write32(s["g_Monsters"], 0x8017FE90)
+        m.write_bytes(0x8017FE90, records)
+        for i, ids in enumerate(tables.values()):
+            m.write_bytes(0x801B5E90 + i * 2048, struct.pack("<296I", *ids))
+            self.assertEqual(ids.count(48), 2)
+            self.assertNotIn(49, ids)
+
+        def run(mode, reverse, length=296):
+            m.write32(s["g_MonsterSort"], mode)
+            m.write32(s["g_MonsterReverse"], reverse)
+            self.call(s["GuideListMonsters"])
+            if mode == 0:
+                length = m.read32(s["g_MonsterCount"])
+            return struct.unpack(f"<{length}H", m.read_bytes(s["g_MonsterList"], length * 2))
+
+        for mode, key in enumerate(("Name", "Level", "EXP", "HP", "MP"), 1):
+            ids = tuple(range(296)) if mode == 1 else tables[key]
+            self.assertEqual(run(mode, 0), ids)
+            self.assertEqual(run(mode, 1), ids[::-1])
+        for area, expected in ((54, 49), (71, 48)):
+            self.assertTrue(areas[32 * area])
+            m.write32(s["g_MonsterArea"], area)
+            m.write32(s["g_MonsterScroll"], 9)
+            ids = run(0, 0)
+            self.assertIn(expected, ids)
+            self.assertEqual(m.read32(s["g_MonsterScroll"]), 0)
+            self.assertEqual(run(0, 1), ids)
 
     def test_startup(self):
         s, m = self.sym, self.mem
