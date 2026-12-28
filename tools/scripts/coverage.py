@@ -122,6 +122,9 @@ def table(names, rows):
 
 
 def page(counts):
+    total = sum(counts.values(), Counter())
+    game = total["c"] + total["asm"]
+    plain_bytes = total["c"] - total["exceptions"]
     code = []
     for version, n in counts.items():
         share = n["c"] / (n["c"] + n["asm"])
@@ -146,6 +149,15 @@ The partial builds for [Super Nova on Disc 3](cross-disc.md) and [Perfect Guide 
 are tracked separately and excluded from these totals.
 
 ## Code
+
+Across these builds, C accounts for **{total["c"]:,} of {game:,} game code bytes ({total["c"] / game:.2%})**.
+Assembly accounts for {total["asm"]:,} bytes. Excluding the entire C functions with exceptions
+leaves {plain_bytes / game:.2%} in plain C, a gap of {game - plain_bytes:,} bytes. The SDK separately uses
+{total["sdk_asm"]:,} bytes of code from the discs.
+
+These totals count linked copies. The same [model renderer](../src/common/field/field_model_draw.s)
+appears in FIELD, WORLD, CHOCOBO and HIGHWAY in each retail build. A single source change can
+therefore affect several rows and several modules per row.
 
 {table(code_names, code)}
 

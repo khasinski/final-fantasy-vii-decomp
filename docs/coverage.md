@@ -10,6 +10,15 @@ are tracked separately and excluded from these totals.
 
 ## Code
 
+Across these builds, C accounts for **27,851,508 of 28,172,196 game code bytes (98.86%)**.
+Assembly accounts for 320,688 bytes. Excluding the entire C functions with exceptions
+leaves 98.29% in plain C, a gap of 482,212 bytes. The SDK separately uses
+148,956 bytes of code from the discs.
+
+These totals count linked copies. The same [model renderer](../src/common/field/field_model_draw.s)
+appears in FIELD, WORLD, CHOCOBO and HIGHWAY in each retail build. A single source change can
+therefore affect several rows and several modules per row.
+
 | Version | Game, C | with exceptions | Game, assembly | C | C without exceptions | Sony, C | Sony, from the disc |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `SAMPLER` | 355,976 | 0 | 15,644 | 95.79% | 95.79% | 58,368 | 21,712 |
