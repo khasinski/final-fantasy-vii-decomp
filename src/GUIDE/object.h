@@ -3,6 +3,17 @@
 
 #include "display.h"
 
+// An object in a TMD file
+typedef struct {
+    u8* vertices;
+    u32 vertexCount;
+    u8* normals;
+    u32 normalCount;
+    u16* primitives;
+    u32 primitiveCount;
+    s32 scale;
+} TmdModel;
+
 // A rotation with 30 fractional bits. MATRIX has 12, too few to turn an object a little in every frame.
 typedef struct {
     s32 m[3][3];

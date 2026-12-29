@@ -4042,7 +4042,34 @@
         ".text": "0x8005f9f4",
         ".rodata": "0x8001881c",
         "GsTON": "0x801ef358",
-        "g_GradientRoutines": "0x800ba290",
+        "g_LightMode": "0x801ef640",
+        "g_ModelRoutines": "0x800ba190",
+        "g_ObjectDivision": "0x801f0898",
+        "g_ObjectLight": "0x80179808",
+        "g_ObjectLightSet": "0x80179d28",
+        "g_ObjectMaterial": "0x8017fcf4",
+        "g_ObjectUnlit": "0x80179804",
+        "g_PacketCursor": "0x8017f1e8",
+        "g_ScreenHeight": "0x801ecdb0",
+        "g_ScreenWidth": "0x801ecd8c",
+        "printf": "0x8003b618"
+      }
+    },
+    "model_link": {
+      "size": 380,
+      "addresses": {
+        ".text": "0x80046284",
+        ".rodata": "0x80017f70",
+        "printf": "0x8003b618"
+      }
+    },
+    "model_sort": {
+      "size": 2196,
+      "addresses": {
+        ".text": "0x80046400",
+        ".rodata": "0x80018008",
+        "GsFCALL4": "0x80179d68",
+        "GsTON": "0x801ef358",
         "g_LightMode": "0x801ef640",
         "g_ObjectDivision": "0x801f0898",
         "g_ObjectLight": "0x80179808",
@@ -4050,10 +4077,21 @@
         "g_ObjectMaterial": "0x8017fcf4",
         "g_ObjectUnlit": "0x80179804",
         "g_PacketCursor": "0x8017f1e8",
-        "g_PolygonRoutines": "0x800ba190",
         "g_ScreenHeight": "0x801ecdb0",
         "g_ScreenWidth": "0x801ecd8c",
         "printf": "0x8003b618"
+      }
+    },
+    "model_gradient3": {
+      "size": 2756,
+      "addresses": {
+        ".text": "0x80046c94"
+      }
+    },
+    "model_gradient4": {
+      "size": 3468,
+      "addresses": {
+        ".text": "0x8004bd38"
       }
     }
   },

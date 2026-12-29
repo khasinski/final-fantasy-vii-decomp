@@ -8,7 +8,7 @@ import unittest
 from extra_discs import images, verify
 from ff7_lzss import expand
 from guide_assets import chunks, members, monster_tables
-from ps1_test import LinkedGame
+from ps1_test import GTE, LinkedGame
 from retail import ROOT, header, read_directory, read_extent
 from retail_match import object_code
 
@@ -2229,6 +2229,50 @@ class Guide(LinkedGame):
         self.assertEqual(self.read_matrix(node + 4), ((0, 0, 4096, 4096, 0, 0, 0, 4096, 0), (35, -10, 13)))
         # Each operand loses its low bits before multiplication, including negative values.
         self.assertEqual(self.call(s["GuideMulLong"], -1, 0xFFFF), 0xFFFFFFFF)
+
+    def test_tmd_run_lengths_include_flags_and_transparency(self):
+        s, m = self.sym, self.mem
+        model, objects, prim = 0x80104000, 0x80104100, 0x80104200
+        # The second object contains two flat triangles, one transparent triangle and two gradients.
+        m.write_bytes(objects + 28, struct.pack("<7I", 0, 0, 0, 0, prim, 5, 0))
+        for offset, mode, flags in ((0, 0x20, 0), (16, 0x20, 0), (32, 0x22, 0), (48, 0x22, 4), (72, 0x22, 4)):
+            m.write_bytes(prim + offset, struct.pack("<HBB", 0x1234, flags, mode))
+        self.call(s["GsLinkObject4"], objects, model, 1)
+        self.assertEqual(m.read32(model + 8), objects + 28)
+        self.assertEqual([m.read16(prim + i) for i in (0, 16, 32, 48, 72)], [2, 0x1234, 1, 2, 0x1234])
+
+    def test_gradient_triangle_to_ordering_table(self):
+        s, m = self.sym, self.mem
+        model, tmd, prim, vertices = 0x80104000, 0x80104100, 0x80104200, 0x80104300
+        packet, table, tags, scratch = 0x80105000, 0x80106000, 0x80107000, 0x1F800000
+        m.write32(model, 1 << 6)  # no lighting
+        m.write_bytes(tmd, struct.pack("<7I", vertices, 3, 0, 0, prim, 1, 0))
+        colors = (0x300000FF, 0x0000FF00, 0x00FF0000)
+        m.write_bytes(prim, struct.pack("<HBB3I6H", 0, 4, 0x30, *colors, 0, 0, 0, 1, 0, 2))
+        for i, (x, y) in enumerate(((0, 0), (32, 0), (0, 32))):
+            m.write_bytes(vertices + 8 * i, struct.pack("<4h", x, y, 256, 0))
+        self.call(s["GsLinkObject4"], tmd, model, 0)
+        m.write32(table + 4, tags)
+        # GsSortObject4J uses the program's table. Install the linked unlit gradient routine.
+        m.write32(s["GsFCALL4"] + 4 * (64 + 3 + 2), s["GsTMDfastG3GNL"])
+        gte = GTE()
+        for reg in (0, 2, 4):
+            gte.write_cr(reg, 4096)
+        gte.write_cr(26, 256)
+        gte.write_cr(29, 0x555)
+        tag = tags + 4 * (255 >> 2)
+        for last, visible in ((2, True), (1, False)):
+            # Swap the final corners to cull the back face.
+            m.write16(prim + 22, 3 - last)
+            m.write16(prim + 26, last)
+            m.write32(tag, 0x123456)
+            m.write32(s["g_PacketCursor"], packet)
+            self.call(s["GsSortObject4J"], model, table, 2, scratch, gte=gte)
+            self.assertEqual(m.read32(s["g_PacketCursor"]), packet + 28 * visible)
+            self.assertEqual(m.read32(tag), (packet & 0xFFFFFF) if visible else 0x123456)
+            if visible:
+                self.assertEqual(struct.unpack("<7I", m.read_bytes(packet, 28)),
+                                 (0x06123456, colors[0], 0, colors[1], 32, colors[2], 32 << 16))
 
     def test_sort_object_divided_gouraud_quad(self):
         s, m = self.sym, self.mem

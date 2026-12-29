@@ -30,6 +30,7 @@
 #define gte_rtv0tr()
 #define gte_nclip()
 #define gte_avsz3()
+#define gte_ncds()
 #define gte_nccs()
 #define gte_gpl0()
 #define gte_stsxy(r0)
@@ -382,6 +383,11 @@
 	"nop;"							\
 	"nop;"							\
 	".word 0x4B08041B" )
+
+#define gte_ncds() __asm__ volatile (				\
+	"nop;"							\
+	"nop;"							\
+	".word 0x4AE80413" )
 
 #define gte_intpl() __asm__ volatile (				\
 	"nop;"							\
