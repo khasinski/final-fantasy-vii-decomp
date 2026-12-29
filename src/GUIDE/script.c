@@ -12,7 +12,7 @@ s32 GuideFindBlockStart(GuideWindow* window, s32 line, GuideOpcode* opcodes, s32
         if (depth == 0) {
             for (i = 0; i < count; i++) {
                 if (script[line].opcode == opcodes[i]) {
-                    goto found;
+                    return line;
                 }
             }
         }
@@ -30,7 +30,6 @@ s32 GuideFindBlockStart(GuideWindow* window, s32 line, GuideOpcode* opcodes, s32
         }
         line--;
     }
-found:
     return line;
 }
 
@@ -40,7 +39,7 @@ s32 GuideFindBlockEnd(GuideWindow* window, s32 line) {
 
     for (;;) {
         if (depth == 0 && script[line].nesting == BLOCK_CLOSE) {
-            goto end;
+            return line;
         }
         if (line == window->lineCount - 1) {
             line = -2;
@@ -56,7 +55,6 @@ s32 GuideFindBlockEnd(GuideWindow* window, s32 line) {
         }
         line++;
     }
-end:
     return line;
 }
 

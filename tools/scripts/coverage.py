@@ -145,8 +145,9 @@ Written by `make coverage` from the results of `make verify-all` and `make verif
 The game executable and every unpacked code overlay match byte for byte in both demos and all eight retail
 builds. We count each retail release once, using [Disc 1 as the reference](disc-wishlist.md#retail-discs).
 The comparison excludes movies, sound, field maps, text and other disc assets.
-The partial builds for [Super Nova on Disc 3](cross-disc.md) and [Perfect Guide on Disc 4](perfect-guide.md)
-are tracked separately and excluded from these totals.
+Two later programs are tracked separately and excluded from these totals.
+[Super Nova on Disc 3](cross-disc.md) matches all 43,376 code bytes on each of three releases.
+[Perfect Guide on Disc 4](perfect-guide.md) is a partial build.
 
 ## Code
 

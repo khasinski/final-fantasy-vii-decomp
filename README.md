@@ -18,7 +18,8 @@ watch [FIELD](src/common/field/field_battle.c) choose a formation, then see how
 - [FF7 wiki comparison](docs/wiki-comparison.md) · [Hidden controls](docs/engine/hidden-inputs.md)
 - [Build and test](docs/build.md) · [Matching reference](docs/matching.md) · [Coding style](docs/STYLE.md)
 
-Partial builds cover [Super Nova on Disc 3](docs/cross-disc.md) and the [Perfect Guide on Disc 4](docs/perfect-guide.md).
+All 69 functions of [Super Nova on Disc 3](docs/cross-disc.md) match in USA, Japan International
+and English PAL. The [Perfect Guide on Disc 4](docs/perfect-guide.md) is a separate, partial build.
 
 ## Quick start
 

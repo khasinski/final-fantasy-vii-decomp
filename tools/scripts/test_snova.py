@@ -1,12 +1,8 @@
 """Run the linked Super Nova helpers and timeline in isolated PS1 memory."""
 
-import json
 import struct
 import unittest
 from collections import Counter, defaultdict
-from pathlib import Path
-
-from elftools.elf.elffile import ELFFile
 
 from extra_discs import images, verify
 from ff7_lzss import lzs_bytes
@@ -21,16 +17,11 @@ class SuperNova(LinkedGame):
     @classmethod
     def setUpClass(cls):
         path = images(ROOT / "disc")[cls.version, 3]
-        cls.sym, functions, files = verify(cls.version, path)
+        cls.images = {}
+        cls.sym, functions, files = verify(cls.version, path, linked=cls.images)
         with path.open("rb") as f:
             cls.scenes = [lzs_bytes(read_extent(f, *files[f"SNOVA/SNOVA{i}.LZS"])) for i in range(16)]
         cls.gp = 0
-        cls.images = {}
-        plan = json.loads((ROOT / "configs/SNOVA" / f"{cls.version}.json").read_text())
-        for unit in plan["units"]:
-            with Path("build/SNOVA", cls.version, f"{unit}.elf").open("rb") as f:
-                text = ELFFile(f).get_section_by_name(".text")
-                cls.images[text["sh_addr"]] = text.data()
         assert "MagicStart" in functions
 
     def setUp(self):

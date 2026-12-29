@@ -65,7 +65,7 @@ The overlay loads at `0x801B0000`. It starts with camera jump tables. Entering a
 `0x801B0040` dispatches to `0x801BA85C` in all three builds. The executable has a different hash
 in each release. All 16 compressed scene files match across the three discs.
 
-The [partial build](../tools/scripts/extra_discs.py) checks the dispatch, camera script,
+The [code build](../tools/scripts/extra_discs.py) checks the dispatch, camera script,
 easing, parameter reads, spawning and [primitive buffer swap](../src/retail/magic/snova_flip.c).
 The swap uses two pointers prepared by the effect. Each frame toggles the selector, and the task
 ends once fewer than two tasks remain. Run `make verify-extra PROFILES="USA JP_INT PAL"`.

@@ -15,7 +15,7 @@ extern SpriteAnim** g_SuperNovaBillboardFrames[];
 void MagicDrawSuperNovaScenery(void) {
     SuperNovaObject* effect = CURRENT_EFFECT;
     MATRIX view;
-    MATRIX rotation;
+    MATRIX rotation; // Unused. Preserves the second matrix slot in the original stack frame.
 
     RotMatrixZYX(&g_SuperNovaSceneryRotation, &view);
     ScaleMatrix(&view, &g_SuperNovaSceneryScale);

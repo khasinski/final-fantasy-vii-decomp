@@ -62,7 +62,7 @@ static inline void AdvanceLayer(SuperNovaObject* effect, s32** mesh) {
 void MagicBreakSuperNovaOuter(void) {
     SuperNovaObject* effect = CURRENT_EFFECT;
     MATRIX view;
-    MATRIX rotation;
+    MATRIX rotation; // Unused. Preserves the second matrix slot in the original stack frame.
 
     g_SuperNovaOuter.model = g_SuperNovaOuterMesh;
     RotMatrixYXZ(&g_SuperNovaOuterRotation, &view);
@@ -85,7 +85,7 @@ void MagicBreakSuperNovaOuter(void) {
 void MagicBreakSuperNovaInner(void) {
     SuperNovaObject* effect = CURRENT_EFFECT;
     MATRIX view;
-    MATRIX rotation;
+    MATRIX rotation; // Unused. Preserves the second matrix slot in the original stack frame.
 
     g_SuperNovaInner.model = g_SuperNovaInnerMesh;
     RotMatrixYXZ(&g_SuperNovaInnerRotation, &view);

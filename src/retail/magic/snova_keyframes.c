@@ -13,7 +13,7 @@ extern s16 g_SuperNovaKeyframeStep;
 void MagicDrawSuperNovaShape(void) {
     SuperNovaObject* effect = CURRENT_EFFECT;
     MATRIX view;
-    SVECTOR spare; // The scale starts eight bytes after the matrix.
+    SVECTOR spare; // Unused. The scale starts eight bytes after the matrix.
     VECTOR scale;
     s16 i;
     s16 frame;

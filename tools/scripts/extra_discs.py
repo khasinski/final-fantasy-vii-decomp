@@ -1,4 +1,4 @@
-"""Partial, fixed-address builds of the Perfect Guide and Super Nova from the later discs."""
+"""Fixed-address builds of the Perfect Guide and Super Nova from the later discs."""
 
 import argparse
 import hashlib
@@ -113,6 +113,18 @@ def verify_units(folder, source, version, units, image, base, linked):
     return symbols, functions, sdk_functions, sdk_bytes
 
 
+def check_snova_code(base, symbols, functions):
+    """Require every byte between the dispatch and the end of MagicStart exactly once."""
+    cursor = 0x40
+    for name in sorted(functions, key=symbols.get):
+        offset = symbols[name] - base
+        if offset != cursor:
+            raise ValueError(f"{name} starts at {offset:#x}, expected Super Nova code at {cursor:#x}")
+        cursor += functions[name]
+    if cursor != 0xA9B0:
+        raise ValueError(f"Super Nova code ends at {cursor:#x}, expected 0xa9b0")
+
+
 def verify(version, path, *, linked=None):
     guide = version == "GUIDE"
     config = "GUIDE/main" if guide else f"SNOVA/{version}"
@@ -132,7 +144,9 @@ def verify(version, path, *, linked=None):
     else:
         base, image = 0x801B0000, data
     symbols, functions, sdk_functions, sdk_bytes = verify_units(folder, source, version, plan["units"], image, base, linked)
-    if guide and gp != symbols["_gp"]:
+    if not guide:
+        check_snova_code(base, symbols, functions)
+    elif gp != symbols["_gp"]:
         raise ValueError("startup and map disagree about gp")
     print(f"{config} {name}: {len(functions) - sdk_functions} functions, "
           f"{sum(functions.values()) - sdk_bytes} linked C bytes match")

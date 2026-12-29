@@ -109,8 +109,9 @@ make verify-extra PROFILES="USA JP_INT PAL"  # all three supported Disc 3 overla
 make test-snova                      # run camera and buffer tests on all three releases
 ```
 
-With all four extra builds available, `make verify-extra` checks them together. These partial
-builds compare only the ranges listed in their maps. See [the cross-disc measurements](cross-disc.md)
+With all four extra builds available, `make verify-extra` checks them together. The Disc 3 builds
+require continuous coverage of the entire Super Nova code range. The Guide build checks
+the application and SDK ranges listed in its map. See [the cross-disc measurements](cross-disc.md)
 and [Perfect Guide](perfect-guide.md) for what each check covers.
 
 ## Gameplay tests
