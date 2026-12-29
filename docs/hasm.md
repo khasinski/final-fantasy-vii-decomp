@@ -29,6 +29,7 @@ as outstanding work and fail lint.
 | redundant `bgez` after negating an angle | the target is the fallthrough address, so the branch cannot change the path |
 | nop behind a jump that nothing reaches | GCC fills or pads only the delay slot |
 | only `$t` registers, with `$v0` and `$v1` free | GCC hands out the lowest free register first |
+| three or more of `$t0`–`$t7` in a leaf that uses `$v0` only to return an argument | the [matrix routines](#scalematrix-transposematrix-and-transmatrix) skip `$v1`, `$a2` and `$a3` |
 | 16 or more `nop` in a row | nothing in C asks for them |
 | variable between the functions | GCC puts variables into data sections |
 
@@ -65,9 +66,7 @@ are only valid together with an identity, because C can have them from inline as
 
 If a required demo is absent from `assets/`, the verifier reports the pending comparisons and excludes
 those entries from the verified assembly total. The C count is independent of demo availability.
-Procedures without both kinds of evidence stay unclassified. `ScaleMatrix`, `TransposeMatrix` and
-`TransMatrix` agree with the demos. Their use of temporary registers alone is inconclusive because
-they also use `$v0` for the return value.
+Procedures without both kinds of evidence stay unclassified.
 
 ### Pad driver jumps
 
@@ -101,6 +100,22 @@ each function's start. All six table references per function resolve to the same
 at `0x800A3A74` in GUIDE, `0x80039968` in SAMPLER and `0x8004BB04` in PREVIEWS.
 The [PREVIEWS battle symbols](../configs/PREVIEWS/overlays/names.battle.txt) identify
 `RotMatrixYXZ` at `0x8003BFCC`. The automated comparison uses the SAMPLER main symbols for both routines.
+
+### ScaleMatrix, TransposeMatrix and TransMatrix
+
+The Guide procedures at `0x8004D320` (292 bytes), `0x8004D680` (80) and `0x8005EDD0` (36)
+match the named procedures in both SAMPLER and PREVIEWS byte for byte. All three are leaf
+functions. They use three to six temporary registers while leaving `$v1`, `$a2` and `$a3`
+unused. Their only use of `$v0` is to copy the output pointer from `$a0` or `$a1`.
+
+The verifier calls this pattern `no_v1`. A Guide entry with this sign needs a named demo
+counterpart. When it is the only sign, the verifier compares every word with SAMPLER
+without masking addresses. The two rotation routines also show the redundant branches above.
+
+An independent scan of the demos, retail releases, SDK, Guide and Super Nova found 10,886
+distinct instruction sequences in 18,061 compiled C functions. Of these sequences, 2,226
+use at least one of `$t0`–`$t7`. None uses three while leaving `$v1` free. This observation
+applies only to the compiler output in these builds.
 
 ### SN debugger calls
 

@@ -204,6 +204,8 @@ def check_identity(name, entry, words, start, end, image, base, symbols, starts,
     kind, _, value = entry["identity"].partition(" ")
     if "angle_fallthrough" in entry["signs"] and (kind != "demo" or entry["signs"]["angle_fallthrough"] < 2):
         raise ValueError(f"{name}: redundant angle branches need repetition and a demo comparison")
+    if "no_v1" in entry["signs"] and (kind != "demo" or value.partition(":")[2] not in ("", name)):
+        raise ValueError(f"{name}: register allocation needs a same-name demo comparison")
     if number := entry["signs"].get("host"):
         if kind != "call" or HOST_CALLS[int(number, 16)][0] != name:
             raise ValueError(f"{name}: break {number} needs its own procedure and a call from matched C")
@@ -212,7 +214,11 @@ def check_identity(name, entry, words, start, end, image, base, symbols, starts,
         expected = demo_procedure(version, other or name, end - start)
         if expected is None:
             return False
-        if without_addresses(expected) != without_addresses(words):
+        # When register allocation is the only sign, require every word, including addresses.
+        if set(entry["signs"]) == {"no_v1"}:
+            if list(expected) != list(words):
+                raise ValueError(f"{name} requires an exact match to {value}")
+        elif without_addresses(expected) != without_addresses(words):
             raise ValueError(f"{name} differs from {value}")
     elif kind == "slot":  # an entry of the table of polygon routines that the program calls through
         slot = int(value, 16)

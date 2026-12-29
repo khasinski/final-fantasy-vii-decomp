@@ -40,6 +40,7 @@ SIGNS = {
     "zero_ori": "zero loaded with ori",
     "dead_nop": "nop behind a jump that nothing reaches",
     "no_v": "only $t registers, with $v0 and $v1 free",
+    "no_v1": "three or more temporaries, $v1 free and $v0 only returning an argument",
     "nops": "nop in a row",
     "data": "variable between the functions",
 }
@@ -83,6 +84,18 @@ def jump_targets(words, start):
             yield start + (i + 1 + (word & 0x7FFF) - (word & 0x8000)) * 4
 
 
+def returns_argument(words, used):
+    """Two-argument leaf using only temporaries, with one copy of a0 or a1 into v0."""
+    if not {2, 4, 5} <= used <= {0, 2, 4, 5, *range(8, 16), 24, 25, 31}:
+        return False
+    if len(words) < 2 or words[-2] != 0x03E00008:  # jr ra
+        return False
+    if any(w >> 26 == 3 or (w >> 26 == 0 and w & 63 == 9) for w in words):  # jal or jalr
+        return False
+    uses = [w for w in words if 2 in registers(w)]
+    return len(uses) == 1 and uses[0] in (0x00801021, 0x00A01021)  # addu v0, a0/a1, zero
+
+
 def count_signs(words, relocations, start):
     """The signs of one function at an offset of the section. relocations: index of the instruction -> type."""
     count = Counter()
@@ -109,7 +122,11 @@ def count_signs(words, relocations, start):
             count["angle_fallthrough"] += before == negate and words[i + 1] == mask
         count["zero_ori"] += op == 13 and rs == 0 and immediate == 0
         count["dead_nop"] += word == before == 0 and i > 1 and words[i - 2] >> 26 == 2 and start + i * 4 not in targets
-    count["no_v"] = not used & {2, 3} and len(used & set(range(8, 16))) > 2
+    if len(used & set(range(8, 16))) > 2 and 3 not in used:
+        if 2 not in used:
+            count["no_v"] = 1
+        elif returns_argument(words, used):
+            count["no_v1"] = 1
     run = longest_run(words, 0)
     count["nops"] = run if run >= 16 else 0
     return +count

@@ -5686,6 +5686,14 @@
         "gte": 23
       }
     },
+    "ScaleMatrix": {
+      "start": "0x8004d320",
+      "size": 292,
+      "identity": "demo SAMPLER",
+      "signs": {
+        "no_v1": 1
+      }
+    },
     "SetRotMatrix": {
       "start": "0x8004d450",
       "size": 48,
@@ -5874,12 +5882,21 @@
         "gte": 1
       }
     },
+    "TransposeMatrix": {
+      "start": "0x8004d680",
+      "size": 80,
+      "identity": "demo SAMPLER",
+      "signs": {
+        "no_v1": 1
+      }
+    },
     "RotMatrix": {
       "start": "0x8004d6d0",
       "size": 652,
       "identity": "demo SAMPLER",
       "signs": {
-        "angle_fallthrough": 3
+        "angle_fallthrough": 3,
+        "no_v1": 1
       }
     },
     "_patch_gte": {
@@ -6336,6 +6353,14 @@
         "host": "0x101"
       }
     },
+    "TransMatrix": {
+      "start": "0x8005edd0",
+      "size": 36,
+      "identity": "demo SAMPLER",
+      "signs": {
+        "no_v1": 1
+      }
+    },
     "ReadGeomScreen": {
       "start": "0x8005ee00",
       "size": 12,
@@ -6391,7 +6416,8 @@
       "size": 652,
       "identity": "demo SAMPLER",
       "signs": {
-        "angle_fallthrough": 3
+        "angle_fallthrough": 3,
+        "no_v1": 1
       }
     },
     "ReadSZfifo3": {

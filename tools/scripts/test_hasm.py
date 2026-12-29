@@ -64,6 +64,22 @@ endlabel Plain
         self.assertEqual(count([negate, branch, mask - 1, 0]), 0)
         self.assertEqual(count([0x00084823, branch, mask, 0]), 0)  # negu t1,t0
 
+    def test_three_temporaries_with_v1_free(self):
+        def found(*words):
+            signs = count_signs([*words, 0x03E00008, 0], {}, 0)
+            return signs["no_v"], signs["no_v1"]
+
+        t0, t1, t2, v1 = 0x8CA80000, 0x8CA90004, 0x8CAA0008, 0x8CA30000  # lw from $a1
+        result = 0x00801021  # move v0,a0
+        self.assertEqual(found(t0, t1, t2, result), (0, 1))
+        self.assertEqual(found(t0, t1, t2), (1, 0))  # both free
+        self.assertEqual(found(t0, t1, result), (0, 0))  # two are not enough
+        self.assertEqual(found(t0, t1, t2, v1, result), (0, 0))
+        self.assertEqual(found(t0, t1, t2, result, 0x8CA60000), (0, 0))  # uses a2
+        self.assertEqual(found(t0, t1, t2, result, 0xAC820000), (0, 0))  # stores v0
+        self.assertEqual(found(t0, t1, t2, result, 0x0C004000), (0, 0))  # calls another function
+        self.assertEqual(found(t0, t1, t2, 0x00851021), (0, 0))  # adds the arguments
+
     def test_target_and_overall_shares(self):
         counts = Counter(c=80, exceptions=4, hasm=20)
         report = page({"SAMPLER": counts})
@@ -127,6 +143,25 @@ class GuideProcedures(unittest.TestCase):
         with patch("guide_hasm.demo_procedure", return_value=angle * 3 + [0x03E00008, 1]):
             with self.assertRaisesRegex(ValueError, "differs from"):
                 verify(3, "demo SAMPLER")
+
+    def test_register_evidence_alone_needs_an_exact_named_demo_match(self):
+        words = [0x8CA80000, 0x8CA90004, 0x8CAA0008, 0x00801021, 0x03E00008, 0]
+        image = b"".join(w.to_bytes(4, "little") for w in words)
+
+        def verify(identity):
+            entry = {"start": hex(self.BASE), "size": len(image), "identity": identity, "signs": {"no_v1": 1}}
+            return verify_hasm({"Copy": entry}, image, self.BASE, {}, [], {})
+
+        with patch("guide_hasm.demo_procedure", return_value=words):
+            self.assertEqual(verify("demo SAMPLER"), {"Copy": 24})
+            for identity in ("call", "demo SAMPLER:Other"):
+                with self.assertRaisesRegex(ValueError, "same-name"):
+                    verify(identity)
+        with patch("guide_hasm.demo_procedure", return_value=[words[0] + 4, *words[1:]]):
+            with self.assertRaisesRegex(ValueError, "exact match"):
+                verify("demo SAMPLER")
+        with patch("guide_hasm.demo_procedure", return_value=None):
+            self.assertEqual(verify("demo SAMPLER"), {})
 
     def test_debugger_calls_need_their_number_procedure_and_caller(self):
         move_a2_a1, move_a1_a0, move_a3_a2 = 0x00A03021, 0x00802821, 0x00C03821
