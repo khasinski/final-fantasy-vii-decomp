@@ -1390,6 +1390,13 @@ class Guide(LinkedGame):
 
         # Without a closing flag the slot is free at once. With one it shrinks first.
         self.assertEqual(self.call(s["GuideCreateSprite"], spec), 1)
+        self.assertEqual(self.call(s["GuideSelectSprite"], 0), 0)
+        self.assertEqual(self.call(s["GuideSelectedSprite"]), 0)
+        # A free slot cannot be selected and leaves the selection alone.
+        self.assertEqual(self.call(s["GuideSelectSprite"], 2), 0xFFFFFFFF)
+        self.assertEqual(self.call(s["GuideSelectedSprite"]), 0)
+        self.assertEqual(self.call(s["GuideSelectSprite"], 1), 0)
+        self.assertEqual(self.call(s["GuideSelectedSprite"]), 1)
         self.call(s["GuideFreeSprite"], 1)
         self.assertEqual(m.read_bytes(slot + size, size), bytes(size))
         m.write16(slot + 8, m.read16(slot + 8) | 2)

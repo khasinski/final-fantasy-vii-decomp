@@ -4245,9 +4245,9 @@
       }
     },
     "sprite_draw": {
-      "size": 7028,
+      "size": 7200,
       "addresses": {
-        ".text": "0x80073748",
+        ".text": "0x8007369c",
         "GetClut": "0x8003c554",
         "GetTPage": "0x8003c484",
         "GuideDrawBorder": "0x80041d80",
@@ -4573,6 +4573,24 @@
         "g_DrawOffsetY": "0x801ec52a",
         "g_IdentityMatrix": "0x801ecdb8",
         "g_PacketCursor": "0x8017f1e8"
+      }
+    },
+    "sdk_libsnd_vm_vol": {
+      "sdk": "libsnd/vm_vol.c",
+      "size": 1412,
+      "addresses": {
+        ".text": "0x8005d3e0",
+        "_SsVmMaxVoice": "0x801ecd88",
+        "_SsVmVSetUp": "0x8003a478",
+        "_ss_score": "0x801efdc8",
+        "_svm_cur": "0x801ed110",
+        "_svm_pg": "0x801ec550",
+        "_svm_sreg_buf": "0x801ed540",
+        "_svm_sreg_dirty": "0x80179ea8",
+        "_svm_stereo_mono": "0x801e6fa4",
+        "_svm_tn": "0x801ec55c",
+        "_svm_vh": "0x801ec558",
+        "_svm_voice": "0x80179820"
       }
     }
   },
