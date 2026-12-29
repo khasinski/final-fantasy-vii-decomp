@@ -7,7 +7,6 @@ s32 g_ReadSectors;
 void* g_ReadDestination;
 
 void GuideSetFileReader(void);
-void GuideReadSectors(s32 count, void* dst);
 
 void GuideReadFile(s32 size, u8* dest) {
     GuideSetFileReader();

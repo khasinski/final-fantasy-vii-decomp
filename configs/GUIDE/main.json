@@ -2187,6 +2187,71 @@
         "g_ViewMatrix": "0x801ece70",
         "g_ViewMatrixCopy": "0x8017fd00"
       }
+    },
+    "disc_read": {
+      "size": 540,
+      "addresses": {
+        ".text": "0x800587f8",
+        ".rodata": "0x80018768",
+        "CdControlF": "0x800502ec",
+        "CdFlush": "0x800500a4",
+        "GuideFinishRead": "0x80057f08",
+        "GuideInstallCdCallbacks": "0x80058360",
+        "GuideRestoreCdCallbacks": "0x800583fc",
+        "GuideStopDisc": "0x80058488",
+        "VSync": "0x80052460",
+        "_gp": "0x800bab30",
+        "g_DiscCount": "0x800bba80",
+        "g_DiscCursor": "0x800bba74",
+        "g_DiscError": "0x800bba8c",
+        "g_DiscLog": "0x800bb84c",
+        "g_DiscPosition": "0x800bba70",
+        "g_DiscReadFrames": "0x800bba84",
+        "g_DiscReady": "0x800bb844",
+        "g_DiscRemaining": "0x800bba7c",
+        "g_DiscStart": "0x800bba78",
+        "g_DiscState": "0x800bb840",
+        "g_DiscRetries": "0x800bb848",
+        "g_DiscWaitFrames": "0x800bba88",
+        "printf": "0x8003b618",
+        "puts": "0x80051e54"
+      }
+    },
+    "disc_callbacks": {
+      "size": 444,
+      "addresses": {
+        ".text": "0x80058340",
+        "CdControlF": "0x800502ec",
+        "CdFlush": "0x800500a4",
+        "CdReadyCallback": "0x8005019c",
+        "CdSyncCallback": "0x80050184",
+        "EnterCriticalSection": "0x8003b420",
+        "ExitCriticalSection": "0x8003b430",
+        "GuideDiscReady": "0x800584fc",
+        "GuideDiscSync": "0x8005865c",
+        "_gp": "0x800bab30",
+        "g_DiscCount": "0x800bba80",
+        "g_DiscCursor": "0x800bba74",
+        "g_DiscRemaining": "0x800bba7c",
+        "g_DiscRetries": "0x800bb848",
+        "g_DiscStart": "0x800bba78",
+        "g_DiscState": "0x800bb840",
+        "g_PrevReady": "0x800bb838",
+        "g_PrevSync": "0x800bb83c"
+      }
+    },
+    "disc_finish": {
+      "size": 120,
+      "addresses": {
+        ".text": "0x80057f08",
+        "CdFlush": "0x800500a4",
+        "CdGetSector": "0x8005057c",
+        "GuideFlushDisc": "0x800589d8",
+        "VSync": "0x80052460",
+        "_gp": "0x800bab30",
+        "g_ArchiveSector": "0x801ec568",
+        "g_FileSource": "0x800bbb30"
+      }
     }
   }
 }

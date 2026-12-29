@@ -84,9 +84,55 @@ class Guide(LinkedGame):
         self.assertEqual(self.call(s["GuideStreamSize"]), len(expected))
         self.assertEqual(m.read_bytes(0x8017FE90, len(expected)), expected)
 
+    def test_disc_callbacks(self):
+        s, m = self.sym, self.mem
+        installed = {"Ready": 0x80100100, "Sync": 0x80100200}
+        original = installed.copy()
+
+        def swap(kind, cb):
+            old = installed[kind]
+            installed[kind] = cb
+            return old
+
+        for kind in installed:
+            self.services[s[f"Cd{kind}Callback"]] = lambda cb, *_, k=kind: swap(k, cb)
+        self.call(s["GuideBeginDisc"])
+        self.call(s["GuideBeginDisc"])
+        for kind in installed:
+            self.assertEqual(installed[kind], s[f"GuideDisc{kind}"])
+            self.assertEqual(m.read32(s[f"g_Prev{kind}"]), original[kind])
+        self.call(s["GuideEndDisc"])
+        self.assertEqual(installed, original)
+        self.assertEqual([n for n, _ in self.calls], ["EnterCriticalSection", "ExitCriticalSection"] * 3)
+
+    def test_disc_read_timeout(self):
+        s, m = self.sym, self.mem
+        m.write16(s["g_FileSource"], 2)
+        for name in ("CdFlush", "CdReadyCallback", "CdSyncCallback", "puts", "CdControlF"):
+            self.services[s[name]] = lambda *args, n=name: self.calls.append((n, args)) or 0
+        self.call(s["GuideReadSectors"], 3, 0x80100000)
+        self.assertEqual(self.call(s["GuidePollDisc"], 1), 3)
+        frames = []
+
+        def tick(*_):
+            frames.append(m.read32(s["g_DiscRemaining"]))
+            if len(frames) == 60:
+                m.write32(s["g_DiscRemaining"], 2)
+            if len(frames) == 122:
+                m.write32(s["g_DiscRemaining"], 0)
+            return 0
+
+        self.services[s["VSync"]] = tick
+        self.assertEqual(self.call(s["GuidePollDisc"], 0), 0)
+        self.assertEqual(frames, [3] * 60 + [2] * 61 + [3])
+        self.assertEqual([n for n, _ in self.calls].count("CdFlush"), 1)
+        self.assertEqual([a[0] for n, a in self.calls if n == "CdControlF"], [14, 14])
+        self.assertEqual(m.read32(s["g_DiscCursor"]), 0x80100000)
+
     def test_file_read_dispatch(self):
         s, m = self.sym, self.mem
         dst = 0x80100000
+        self.services[s["GuideReadSectors"]] = lambda *a: self.calls.append(("GuideReadSectors", a)) or 0
         self.services[s["CdRead"]] = lambda *args: self.calls.append(("CdRead", args)) or 1
         for source, size, sectors in ((0, 0, 0), (1, 2048, 1), (2, 2049, 2)):
             m.write16(s["g_FileSource"], source)
