@@ -1,5 +1,5 @@
 //! PSYQ=4.0 G=8 COMM=true
-#include "guide.h"
+#include "window.h"
 
 // The disc build still passes the development directory to GuideSetSource.
 s16 g_Source = 2;
@@ -73,12 +73,12 @@ extern u8 g_RenderBuffer[];
 extern u8 g_PageWork[];
 extern u8 g_ImageBuffer[];
 extern u8 g_TextTable[];
-extern u8 g_PrimaryWindow[];
-extern u8 g_Window0[1232];
-extern u8 g_Window1[1232];
-extern u8 g_Window2[1232];
-extern u8 g_Window3[1232];
-extern u8 g_Window4[1232];
+extern GuideWindow g_PrimaryWindow;
+extern GuideWindow g_Window0;
+extern GuideWindow g_Window1;
+extern GuideWindow g_Window2;
+extern GuideWindow g_Window3;
+extern GuideWindow g_Window4;
 extern u8 g_DialogData[];
 extern s32 g_Light[3];
 extern u16 g_PreviousButtons1, g_PreviousButtons2;
@@ -113,13 +113,13 @@ void GuideInit(void) {
                               GuideInitServices, g_Signature));
     g_MaxDepth = 4095;
     GuideSetProjection(1000);
-    GuideInitWindow(g_PrimaryWindow);
-    GuideSetWindowCallback(g_PrimaryWindow);
-    GuideInitWindow(g_Window0);
-    GuideInitWindow(g_Window1);
-    GuideInitWindow(g_Window2);
-    GuideInitWindow(g_Window3);
-    GuideInitWindow(g_Window4);
+    GuideInitWindow(&g_PrimaryWindow);
+    GuideSetWindowCallback(&g_PrimaryWindow);
+    GuideInitWindow(&g_Window0);
+    GuideInitWindow(&g_Window1);
+    GuideInitWindow(&g_Window2);
+    GuideInitWindow(&g_Window3);
+    GuideInitWindow(&g_Window4);
     GuideInitDialogs(g_DialogData);
     g_UpdateInput = GuideUpdateInput;
     g_InputEnabled = 0;

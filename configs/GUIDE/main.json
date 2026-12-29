@@ -332,6 +332,31 @@
         "GuideInitListItem": "0x8005e790",
         "_gp": "0x800bab30"
       }
+    },
+    "window": {
+      "size": 320,
+      "addresses": {
+        ".text": "0x8006da84",
+        ".rodata": "0x800188ec",
+        "GuideClearWindow": "0x8006e608",
+        "GuideFindBlockEnd": "0x8006e568",
+        "GuideFindBlockStart": "0x8006e49c",
+        "GuideFormat": "0x8006dbc4",
+        "GuideListCommand": "0x8006d62c",
+        "GuideShowError": "0x8006ff68",
+        "_gp": "0x800bab30",
+        "g_LoopOpcodes": "0x800baa94"
+      }
+    },
+    "script": {
+      "size": 1860,
+      "addresses": {
+        ".text": "0x8006e49c",
+        ".rodata": "0x800189e0",
+        "_gp": "0x800bab30",
+        "g_Input1": "0x800bbc44",
+        "g_Pad1": "0x800bbbba"
+      }
     }
   }
 }

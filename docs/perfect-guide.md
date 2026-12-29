@@ -30,6 +30,24 @@ The cue sheet identifies Track 2 as CD audio. Only the data track is needed to v
    the current frame. The transition at `0x8006CD34` saves the current pointer as the previous
    page and promotes the request. `GuideRun` passes separate update and draw callbacks to the loop.
 
+## How a window runs its script
+
+[Startup](../src/GUIDE/main.c) initializes six [windows](../src/GUIDE/window.h). Only
+the primary window receives the list callback here. Each window has room for sixteen
+saved list records, its own text buffer and the current line and frame counters.
+
+The [script interpreter](../src/GUIDE/script.c) reads a 12-byte record per line.
+It calls a function pointer with the window, the line's arguments and the elapsed
+frame count for that line. A return value of zero advances immediately, so one
+frame can run several commands. Returning 1 repeats the line on the next frame.
+Returning −1 restarts the frame counter after a jump. The loop handlers search
+past nested blocks in either direction. A missing loop start produces a runtime
+error containing the line number and returns −2 to halt the window.
+
+The wait command accepts a timeout, a press mask and a held mask. Zero disables
+the timeout. Held buttons take priority and leave the pending press intact.
+A matching press or an expired timeout consumes the press before advancing.
+
 ## How scrolling lists reuse their slots
 
 [GuideListCommand](../src/GUIDE/list.c) keeps the 48-byte entry descriptions separate from

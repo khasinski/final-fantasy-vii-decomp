@@ -1,70 +1,5 @@
 //! CC1=2.6.3 ASPSX=2.05 G=8 COMM=true O=1
-#include "guide.h"
-
-typedef struct GuideListItem GuideListItem;
-typedef struct GuideListEntry GuideListEntry;
-
-typedef struct {
-    u8 unknown00[74];
-    s16 scrollY;
-} GuideListCursor;
-
-typedef struct {
-    u8 unknown00[60];
-    s32 (*column)(GuideListCursor*);
-    s32 (*row)(GuideListCursor*);
-    s32 (*firstRow)(GuideListCursor*);
-    u8 unknown48[24];
-    s32 (*columnWidth)(GuideListCursor*);
-    s32 (*rowHeight)(GuideListCursor*);
-} GuideListOps;
-
-struct GuideListEntry {
-    s16 index;
-    s16 unknown02;
-    s16 depth;
-    u8 unknown06[6];
-    s16 frame;
-    s16 x, y;
-    s16 width, height;
-    s16 unknown16;
-    void (*init)(GuideListEntry*, GuideListItem*);
-    void (*update)(GuideListEntry*, GuideListItem*);
-    void (*draw)(GuideListEntry*, GuideListItem*);
-    s32* data;
-    GuideListItem* item;
-    u8 unknown2C[4];
-};
-
-struct GuideListItem {
-    u8 unknown00[216];
-    s16 depth;
-    s16 x, y;
-    u8 unknownDE[18];
-    void (*draw)(GuideListItem*);
-    u8 unknownF4[8];
-    void (*update)(GuideListItem*, s32);
-    u8 unknown100[4];
-    void (*setSize)(GuideListItem*, s32, s32);
-    void (*setFrame)(GuideListItem*, s32);
-    u8 unknown10C[4];
-    GuideListEntry* entry;
-    s32 row;
-    s32 column;
-};
-
-typedef struct {
-    u8 unknown00[28];
-    GuideListOps* ops;
-    s16 x, y;
-    s16 columns, rows;
-    u8 unknown28[56];
-    GuideListEntry* entries;
-    GuideListItem* items;
-    s16 count;
-    u8 unknown6A[2];
-    GuideListCursor cursor;
-} GuideList;
+#include "window.h"
 
 void GuideUpdateListItem(GuideList* list, s32 index) {
     GuideListItem* item = &list->items[index];
@@ -99,16 +34,6 @@ void GuideDrawListItem(GuideList* list, s32 index) {
         }
     }
 }
-
-void GuideInitListItem(GuideListItem* item, s32* data);
-
-enum {
-    LIST_CLEAR = -1,
-    LIST_INSERT,
-    LIST_UPDATE,
-    LIST_DRAW,
-    LIST_REMOVE
-};
 
 void GuideListCommand(GuideList* list, s32 command, s32 index) {
     s32 i;

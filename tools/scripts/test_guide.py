@@ -143,6 +143,68 @@ class Guide(LinkedGame):
         self.assertIn("GuideInitAudio", [name for name, _ in self.calls])
         self.assertEqual(self.calls[-1], ("GuideFrameLoop", (512, 240, 0, s["GuideUpdateFrame"])))
 
+    def test_window_script(self):
+        s, m = self.sym, self.mem
+        window, view, ops, script, config, args = range(0x80100000, 0x80106000, 0x1000)
+        self.call(s["GuideInitWindow"], window)
+        self.call(s["GuideSetWindowCallback"], window)
+        self.assertEqual(struct.unpack("<5I", m.read_bytes(window + 56, 20)),
+                         (window + 76, window + 332, window + 844, window + 1100, s["GuideListCommand"]))
+        m.write32(window + 8, view)
+        m.write32(view + 28, ops)
+        layouts = []
+        m.write32(ops + 132, 0x80110000)
+        self.services[0x80110000] = lambda *a: layouts.append(a) or 0
+        # The terminator tests only the low byte. The wait opcode reads three callbacks.
+        m.write_bytes(script, struct.pack("<9I", s["GuideWaitForInput"], 0, args,
+                                          0x80110100, 0, args, 0, 0x1FF, 0))
+        m.write_bytes(config, struct.pack("<4Ii", script, 3, 0x80, 0x20, -8))
+        self.call(s["GuideLoadScript"], window, config)
+        self.assertEqual(m.read16(window + 4), 2)
+        self.assertEqual(layouts, [(view + 108, 1, 8, 1)])
+        self.assertEqual(struct.unpack("<3I", m.read_bytes(window + 28, 12)), (3, 0x80, 0x20))
+        m.write32(config + 16, 6)
+        m.write32(view + 8, 0x40)
+        self.call(s["GuideLoadScript"], window, config)
+        self.assertEqual(layouts[-1], (view + 108, 6, 0, 0))
+        for i, value in enumerate((2, 0x20, 0x80)):
+            address = 0x80110200 + 4 * i
+            m.write32(args + 4 * i, address)
+            self.services[address] = lambda *_, result=value: result
+        events = []
+        self.services[0x80110100] = lambda w, a, frame, _: events.append((w, a, frame)) or 0
+        for pressed, held, frames, pending in ((0, 0, 3, 0), (0x20, 0, 1, 0), (0x20, 0x80, 1, 0x20)):
+            events.clear()
+            m.write32(window + 12, 0)
+            m.write16(s["g_Input1"], pressed)
+            m.write16(s["g_Pad1"], held)
+            for frame in range(frames):
+                self.assertEqual(events, [])
+                self.assertEqual(m.read16(window + 14), frame)
+                self.call(s["GuideRunScript"], window)
+            self.assertEqual(events, [(window, args, 0)])
+            self.assertEqual(m.read16(window + 12), 2)
+            self.assertEqual(m.read32(window + 16), pending)
+        self.call(s["GuideRunScript"], window)
+        self.assertEqual(m.read32(window), 0)
+        self.assertEqual(m.read32(window + 8), 0)
+
+    def test_nested_loop_boundaries(self):
+        s, m = self.sym, self.mem
+        window, script = 0x80100000, 0x80101000
+        m.write32(window, script)
+        m.write16(window + 4, 5)
+        for i, depth in enumerate((1, 1, 0, 2, 2)):
+            op = s["GuideCheckLoop"] if depth == 1 else s["GuideRepeatLoop"]
+            m.write_bytes(script + 12 * i, struct.pack("<3I", op, depth, 0))
+        self.assertEqual(self.call(s["GuideFindBlockEnd"], window, 1), 4)
+        self.assertEqual(self.call(s["GuideFindBlockEnd"], window, 2), 3)
+        m.write16(window + 12, 4)
+        self.assertEqual(self.call(s["GuideRepeatLoop"], window), 0xFFFFFFFF)
+        self.assertEqual(m.read16(window + 12), 0)
+        m.write16(window + 4, 3)
+        self.assertEqual(self.call(s["GuideFindBlockEnd"], window, 1), 0xFFFFFFFE)
+
     def test_scrolling_list(self):
         s, m = self.sym, self.mem
         view, ops, entries, items, data = range(0x80100000, 0x80105000, 0x1000)

@@ -3,6 +3,8 @@
 
 #include <common.h>
 
+typedef struct GuideWindow GuideWindow;
+
 typedef void (*GuideCallback)(void);
 
 typedef struct {
@@ -68,7 +70,7 @@ void GuideInitGraphics(s32 width, s32 height, s32 mode, s32 interlace, s32 flags
 void GuideInitPad(void);
 void GuideInitServices(void);
 void GuideInitSystem(void);
-void GuideInitWindow(void* window);
+void GuideInitWindow(GuideWindow* window);
 void GuideNoOp(void);
 void GuideRestorePage(void);
 void GuideRuntimeInit(void);
@@ -79,7 +81,7 @@ void GuideSetProjection(s32 distance);
 void GuideSetSource(s16 source, char* path);
 void GuideSetTextTable(s32 index, void* table);
 void GuideSetView(GuideView* view);
-void GuideSetWindowCallback(void* window);
+void GuideSetWindowCallback(GuideWindow* window);
 void GuideUpdate(s32 active);
 void GuideUpdateInput(void);
 void GuideInit(void);
