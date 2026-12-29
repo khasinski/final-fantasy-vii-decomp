@@ -1478,9 +1478,9 @@
       }
     },
     "pad": {
-      "size": 120,
+      "size": 168,
       "addresses": {
-        ".text": "0x80053330",
+        ".text": "0x80053300",
         ".rodata": "0x800183fc",
         "GuideBindPads": "0x80053454",
         "GuideStartPads": "0x800534e0",
@@ -1619,24 +1619,16 @@
     },
     "sdk_libetc_vsync": {
       "sdk": "libetc/vsync.c",
-      "groups": [
-        {
-          "addresses": {
-            ".rodata": "0x80018354",
-            ".text": "0x80052460",
-            "ChangeClearPAD": "0x80052644",
-            "ChangeClearRCnt": "0x80052654",
-            "Vcount": "0x800a8f0c",
-            "puts": "0x80051e54"
-          },
-          "functions": {
-            "v_wait": [
-              328,
-              156
-            ]
-          }
-        }
-      ]
+      "size": 484,
+      "addresses": {
+        ".text": "0x80052460",
+        ".data": "0x800a7e40",
+        ".rodata": "0x80018354",
+        "ChangeClearPAD": "0x80052644",
+        "ChangeClearRCnt": "0x80052654",
+        "Vcount": "0x800a8f0c",
+        "puts": "0x80051e54"
+      }
     },
     "sdk_libgpu_ext": {
       "sdk": "libgpu/ext.c",
@@ -1726,96 +1718,25 @@
     },
     "sdk_libpress_libpress": {
       "sdk": "libpress/libpress.c",
-      "groups": [
-        {
-          "addresses": {
-            ".text": "0x80054930",
-            "MDEC_reset": "0x80054bf8",
-            "ResetCallback": "0x80052664",
-            ".data": "0x800a8f54"
-          },
-          "functions": {
-            "DecDCTReset": [
-              0,
-              56
-            ],
-            "DecDCTGetEnv": [
-              56,
-              140
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x8005496c",
-            "MDEC_in": "0x80054cf4"
-          },
-          "functions": {
-            "DecDCTin": [
-              304,
-              124
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800549a4",
-            "DMACallback": "0x800526c4"
-          },
-          "functions": {
-            "DecDCTinCallback": [
-              524,
-              36
-            ],
-            "DecDCToutCallback": [
-              560,
-              36
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".data": "0x800a8f54",
-            ".text": "0x8005499c",
-            "MDEC_in_sync": "0x80054e18",
-            "MDEC_out_sync": "0x80054eb0",
-            ".rodata": "0x8001843c",
-            "timeout": "0x80054f60"
-          },
-          "functions": {
-            "MDEC_in": [
-              856,
-              148
-            ],
-            "MDEC_out": [
-              1004,
-              144
-            ],
-            "MDEC_in_sync": [
-              1148,
-              152
-            ],
-            "MDEC_out_sync": [
-              1300,
-              152
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".data": "0x800a8f54",
-            ".rodata": "0x8001843c",
-            ".text": "0x800549b4",
-            "printf": "0x8003b618"
-          },
-          "functions": {
-            "timeout": [
-              1452,
-              304
-            ]
-          }
-        }
-      ]
+      "size": 1888,
+      "addresses": {
+        ".text": "0x80054930",
+        ".rodata": "0x8001843c",
+        "DMACallback": "0x800526c4",
+        "ResetCallback": "0x80052664",
+        "mdec0": "0x800a908c",
+        "mdec1": "0x800a9090",
+        "mdec_coef": "0x800a8fd8",
+        "mdec_d0_bcr": "0x800a9060",
+        "mdec_d0_chcr": "0x800a9064",
+        "mdec_d0_madr": "0x800a905c",
+        "mdec_d1_bcr": "0x800a906c",
+        "mdec_d1_chcr": "0x800a9070",
+        "mdec_d1_madr": "0x800a9068",
+        "mdec_d_pcr": "0x800a9094",
+        "mdec_iq": "0x800a8f54",
+        "printf": "0x8003b618"
+      }
     },
     "sdk_libspu_s_srmp": {
       "sdk": "libspu/s_srmp.c",
@@ -4566,6 +4487,91 @@
         "StEndFrame": "0x801f07d8",
         "StSTART_FLAG": "0x801f07e0",
         "StStartFrame": "0x801e6f7c"
+      }
+    },
+    "tim": {
+      "size": 308,
+      "addresses": {
+        ".text": "0x800531cc",
+        "DrawSync": "0x8003d230",
+        "LoadImage": "0x8003d4f4",
+        "OpenTIM": "0x8003fe24",
+        "ReadTIM": "0x8003fe34"
+      }
+    },
+    "movie_stream": {
+      "size": 3736,
+      "addresses": {
+        ".text": "0x80053a80",
+        "CdControl": "0x800501b4",
+        "CdControlB": "0x80050418",
+        "CdDataCallback": "0x8005059c",
+        "CdRead": "0x8005229c",
+        "CdRead2": "0x80055458",
+        "CdReadSync": "0x8005237c",
+        "CdReadyCallback": "0x8005019c",
+        "CdSync": "0x80050144",
+        "DecDCTReset": "0x80054930",
+        "DecDCTin": "0x80054a9c",
+        "DecDCTout": "0x80054b18",
+        "DecDCToutCallback": "0x80054bd4",
+        "DecDCTvlc": "0x800550c4",
+        "DrawSync": "0x8003d230",
+        "GuideFindIndexedFile": "0x8005641c",
+        "LoadImage": "0x8003d4f4",
+        "ResetGraph": "0x8003cd70",
+        "SsSetSerialAttr": "0x80035de4",
+        "SsSetSerialVol": "0x80036750",
+        "StCdInterrupt": "0x800558bc",
+        "StCdIntrFlag": "0x8017fe48",
+        "StFreeRing": "0x800556e4",
+        "StGetNext": "0x800557d8",
+        "StSetRing": "0x80055428",
+        "StSetStream": "0x8005565c",
+        "StopCallback": "0x80052758",
+        "_gp": "0x800bab30",
+        "g_Decoder": "0x801ecde0",
+        "g_PadPackets": "0x801bfe90",
+        "g_StreamBuffer": "0x800bba4c",
+        "g_StreamData": "0x800bbc04",
+        "g_StreamDone": "0x800bbbb8",
+        "g_StreamEnd": "0x800bba34",
+        "g_StreamFrame": "0x800bbc0c",
+        "g_StreamHeader": "0x800bbb50",
+        "g_StreamHeight": "0x800bb814",
+        "g_StreamLeft": "0x800bb80c",
+        "g_StreamPart": "0x800bba30",
+        "g_StreamPartCount": "0x800bba44",
+        "g_StreamParts": "0x800bba40",
+        "g_StreamPosition": "0x800bbbb4",
+        "g_StreamRgb24": "0x800bba3c",
+        "g_StreamRight": "0x800bb80a",
+        "g_StreamRing": "0x800bba54",
+        "g_StreamSkipButtons": "0x800bba50",
+        "g_StreamSkipped": "0x800bb808",
+        "g_StreamTop": "0x800bba48",
+        "g_StreamWidth": "0x800bb810"
+      }
+    },
+    "movie_screen": {
+      "size": 720,
+      "addresses": {
+        ".text": "0x80053790",
+        "DrawSync": "0x8003d230",
+        "GuideOpenStream": "0x800541dc",
+        "GuideSetStreamTop": "0x80053abc",
+        "GuideStepStream": "0x80053bc8",
+        "GuideStreamBusy": "0x80053cb0",
+        "MoveImage": "0x8003d5bc",
+        "PutDispEnv": "0x8003dafc",
+        "PutDrawEnv": "0x8003d8a4",
+        "SetDefDispEnv": "0x8003c448",
+        "SetDefDrawEnv": "0x8003c378",
+        "SetDispMask": "0x8003d194",
+        "VSync": "0x80052460",
+        "g_StreamDone": "0x800bbbb8",
+        "s_DispEnv": "0x8010f4f8",
+        "s_DrawEnv": "0x8010f440"
       }
     }
   },

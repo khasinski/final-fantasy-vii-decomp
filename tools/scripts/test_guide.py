@@ -585,6 +585,29 @@ class Guide(LinkedGame):
         self.call(s["GuideSetPadActive"], 0)
         self.assertEqual(self.call(s["GuideGetPadActive"]), 0)
 
+    def test_stream_position(self):
+        s, m = self.sym, self.mem
+        pos = s["g_RenderBuffer"]
+        for start, sectors, end in ((bytes.fromhex("00021607"), 0, "00021607"), (bytes.fromhex("00597407"), 1, "01000007"),
+                                    (bytes.fromhex("09587007"), 160, "10010507")):
+            m.write_bytes(pos, start)
+            self.call(s["GuideSkipSectors"], pos, sectors)
+            self.assertEqual(m.read_bytes(pos, 4).hex(), end)
+
+    def test_stream_input(self):
+        s, m = self.sym, self.mem
+        packets = s["g_PadPackets"]
+        m.write_bytes(packets, bytes.fromhex("00 41 f6 7f"))
+        self.assertEqual(self.call(s["GuideReadStreamPad"]), 0x0980)
+        m.write_bytes(packets, bytes.fromhex("ff 41 f6 7f"))
+        self.assertEqual(self.call(s["GuideReadStreamPad"]), 0)
+        m.write_bytes(packets, bytes.fromhex("00 12 ff f7 05 fe"))
+        self.assertEqual(self.call(s["GuideReadStreamPad"]), 0)
+        self.assertEqual(self.call(s["GuideReadStreamMouse"], 0), 0xFE050008)
+        # The driver writes the second packet after 32 bytes, but the film looks for it after 34.
+        m.write_bytes(packets + 32, bytes.fromhex("00 00 00 12 ff fb 01 02"))
+        self.assertEqual(self.call(s["GuideReadStreamMouse"], 1), 0x02010004)
+
     def test_startup(self):
         s, m = self.sym, self.mem
         # GuideRun passes a null stop callback. Check the loop separately with a bounded run.

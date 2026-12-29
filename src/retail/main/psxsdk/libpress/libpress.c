@@ -20,6 +20,7 @@ void MDEC_in(u_long* buf, int size);
 void MDEC_out(u_long* buf, int size);
 int MDEC_in_sync(void);
 int MDEC_out_sync(void);
+u_long MDEC_status(void);
 int timeout(char* name);
 
 // MDEC set-quant-table command (0x40000001) followed by the default Y and C MPEG-1 quantization matrices.
@@ -106,6 +107,10 @@ DECDCTENV* DecDCTPutEnv(DECDCTENV* env) {
     src2 = (u32*)env->iq_c;
     for (i = 15; i != -1; i--)
         *dst2++ = *src2++;
+#ifdef RETAIL_GUIDE // the newer library sends the tables at once
+    MDEC_in((u_long*)mdec_iq, 32);
+    MDEC_in((u_long*)mdec_coef, 32);
+#endif
     return env;
 }
 
@@ -129,6 +134,25 @@ void DecDCTout(u_long* buf, int size) {
     MDEC_out(buf, size);
 }
 
+#ifdef RETAIL_GUIDE // the newer library can also read the state without waiting
+int DecDCTinSync(int mode) {
+    int result;
+    if (mode == 0)
+        result = MDEC_in_sync();
+    else
+        result = (MDEC_status() >> 29) & 1;
+    return result;
+}
+
+int DecDCToutSync(int mode) {
+    int result;
+    if (mode == 0)
+        result = MDEC_out_sync();
+    else
+        result = (MDEC_status() >> 24) & 1;
+    return result;
+}
+#else
 int DecDCTinSync(int mode) {
     return MDEC_in_sync();
 }
@@ -136,6 +160,7 @@ int DecDCTinSync(int mode) {
 int DecDCToutSync(int mode) {
     return MDEC_out_sync();
 }
+#endif
 
 DecDCCb DecDCTinCallback(DecDCCb cb) {
     return (DecDCCb)DMACallback(0, cb);
@@ -164,7 +189,9 @@ void MDEC_reset(int mode) {
         return;
     default:
         printf("MDEC_rest:bad option(%d)\n", mode);
+#ifndef RETAIL_GUIDE // the newer library goes on
         exit();
+#endif
         return;
     }
 }
@@ -208,6 +235,12 @@ int MDEC_out_sync(void) {
     }
     return 0;
 }
+
+#ifdef RETAIL_GUIDE
+u_long MDEC_status(void) {
+    return MDEC_READ_STATUS();
+}
+#endif
 
 static const char timeout_dma[] = "\t DMA=(%d,%d), ADDR=(0x%08x->0x%08x)\n";
 static const char timeout_fifo[] = "\t FIFO=(%d,%d),BUSY=%d,DREQ=(%d,%d),RGB24=%d,STP=%d\n";

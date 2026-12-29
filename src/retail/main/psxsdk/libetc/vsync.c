@@ -12,6 +12,12 @@ static int Hcount = 0;                                  // t1_count at the last 
 
 extern volatile int Vcount;
 
+#ifdef RETAIL_GUIDE
+#define GPU_INTERLACED 0x400000 // the display is interlaced
+#else
+#define GPU_INTERLACED 0x80000 // the display has 480 lines
+#endif
+
 static void v_wait(int count, int timeout);
 
 int VSync(int mode) {
@@ -28,7 +34,7 @@ int VSync(int mode) {
     v_wait(mode > 0 ? pre_vcount - (1 - mode) : pre_vcount, mode > 0 ? mode - 1 : 0);
     status = *gp1;
     v_wait(Vcount + 1, 1);
-    if ((status & 0x80000) && (int)(status ^ *gp1) >= 0) {
+    if ((status & GPU_INTERLACED) && (int)(status ^ *gp1) >= 0) {
         // Interlaced: wait until the other field is drawn.
         do {
         } while (!((status ^ *gp1) & 0x80000000));
