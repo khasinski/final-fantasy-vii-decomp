@@ -15,6 +15,12 @@ typedef struct {
     s32 id;
 } DisplayModel;
 
+// The work area of the routines that divide polygons, see libgte/tmd_divide.h. Only its head is filled in here.
+typedef struct {
+    u32 depth;
+    u32 width, height;
+} DivisionWork;
+
 typedef struct GuideObject {
     DisplayModel* model;
     s32 pad04[3];
@@ -34,6 +40,8 @@ typedef struct GuideObject {
     s32 count;
     s32 pad74[3];
 } GuideObject;
+
+void GsSortObject4(DisplayModel* model, GsOT* table, s32 shift, DivisionWork* scratch);
 
 void GuideLongRotation(SVECTOR* angles, LongMatrix* m);
 void GuideToLongMatrix(LongMatrix* dst, MATRIX* src);

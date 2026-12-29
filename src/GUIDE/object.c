@@ -11,7 +11,6 @@ void GsLinkObject4(u32* objects, DisplayModel* model, s32 index);
 void GsMapModelingData(u32* tmd);
 void GsSetLightMatrix(MATRIX* matrix);
 void GsSetLsMatrix(MATRIX* matrix);
-void GsSortObject4(DisplayModel* model, GsOT* table, s32 shift, u32* scratch);
 
 void GuideSetObjectPosition(GuideObject* object, s32 x, s32 y, s32 z) {
     object->model->node->local.t[0] = x;
@@ -117,7 +116,7 @@ void GuideDrawObject(GuideObject* object) {
     GsGetLs(object->model->node, &screen);
     GsSetLightMatrix(&screen);
     GsSetLsMatrix(&screen);
-    GsSortObject4(object->model, &g_OrderingTables[g_Buffer], 14 - g_DepthBits, (u32*)0x1F800000);
+    GsSortObject4(object->model, &g_OrderingTables[g_Buffer], 14 - g_DepthBits, (DivisionWork*)0x1F800000);
 }
 
 u32* GuideObjectTmd(GuideObject* object) { return object->model->tmd; }
