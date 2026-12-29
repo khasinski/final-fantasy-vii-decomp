@@ -36,6 +36,7 @@ SIGNS = {
     "ra": "$ra kept outside the stack",
     "frame": "stack frame that is no multiple of 8 bytes",
     "b_zero": "jump written as bgez $zero",
+    "angle_fallthrough": "redundant bgez between angle negation and masking",
     "zero_ori": "zero loaded with ori",
     "dead_nop": "nop behind a jump that nothing reaches",
     "no_v": "only $t registers, with $v0 and $v1 free",
@@ -101,6 +102,11 @@ def count_signs(words, relocations, start):
         count["ra"] += op in (35, 43) and rt == 31 and rs != 29
         count["frame"] += op == 9 and rs == rt == 29 and immediate < 0 and immediate % 8 != 0
         count["b_zero"] += op == 1 and rs == 0 and rt == 1
+        # Both outcomes of bgez reach PC+8. The delay slot masks the negated angle either way.
+        if op == 1 and rt == 1 and rs != 0 and immediate == 1 and i + 2 < len(words):
+            negate = rs << 16 | rs << 11 | 0x23  # subu r, zero, r
+            mask = 0x30000FFF | rs << 21 | rs << 16  # andi r, r, 0xfff
+            count["angle_fallthrough"] += before == negate and words[i + 1] == mask
         count["zero_ori"] += op == 13 and rs == 0 and immediate == 0
         count["dead_nop"] += word == before == 0 and i > 1 and words[i - 2] >> 26 == 2 and start + i * 4 not in targets
     count["no_v"] = not used & {2, 3} and len(used & set(range(8, 16))) > 2

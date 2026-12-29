@@ -127,6 +127,8 @@ def demo_procedure(version, name, size):
 def check_identity(name, entry, words, start, end, image, base, symbols, starts, calls):
     """Return False if the demo that has the same procedure is not here."""
     kind, _, value = entry["identity"].partition(" ")
+    if "angle_fallthrough" in entry["signs"] and (kind != "demo" or entry["signs"]["angle_fallthrough"] < 2):
+        raise ValueError(f"{name}: redundant angle branches need repetition and a demo comparison")
     if kind == "demo":
         version, _, other = value.partition(":")
         expected = demo_procedure(version, other or name, end - start)

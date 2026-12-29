@@ -46,6 +46,21 @@ endlabel Plain
         self.assertEqual(count_signs([0x04010000], {}, 0)["b_zero"], 1)  # bgez $zero
         self.assertEqual(count_signs([0x04000000], {}, 0)["b_zero"], 0)  # bltz $zero
 
+    def test_angle_branch_requires_the_same_register_and_fallthrough(self):
+        # negu t0,t0 / bgez t0,PC+8 / andi t0,t0,0xfff
+        negate, branch, mask = 0x00084023, 0x05010001, 0x31080FFF
+
+        def count(words):
+            return count_signs(words, {}, 0)["angle_fallthrough"]
+
+        self.assertEqual(count([negate, branch, mask, 0]), 1)
+        self.assertEqual(count([negate, branch, mask]), 0)  # no target in this procedure
+        # bltz, a different source register, or a target beyond the fallthrough
+        for other in (0x05000001, 0x05210001, 0x05010002):
+            self.assertEqual(count([negate, other, mask, 0, 0]), 0)
+        self.assertEqual(count([negate, branch, mask - 1, 0]), 0)
+        self.assertEqual(count([0x00084823, branch, mask, 0]), 0)  # negu t1,t0
+
     def test_target_and_overall_shares(self):
         counts = Counter(c=80, exceptions=4, hasm=20)
         report = page({"SAMPLER": counts})
@@ -89,6 +104,26 @@ class GuideProcedures(unittest.TestCase):
             self.assertEqual(self.verify(identity="demo SAMPLER"), {})
         with patch("guide_hasm.demo_procedure", return_value=self.STUB):
             self.assertEqual(self.verify(identity="demo SAMPLER"), {"printf": 12})
+
+    def test_angle_branches_need_repetition_and_a_demo(self):
+        angle = [0x00084023, 0x05010001, 0x31080FFF]
+
+        def verify(count, identity):
+            words = angle * count + [0x03E00008, 0]
+            image = b"".join(word.to_bytes(4, "little") for word in words)
+            entry = {"start": hex(self.BASE), "size": len(image), "identity": identity,
+                     "signs": {"angle_fallthrough": count}}
+            return verify_hasm({"Rotate": entry}, image, self.BASE, {}, [], {})
+
+        with self.assertRaisesRegex(ValueError, "need repetition"):
+            verify(1, "demo SAMPLER")
+        with self.assertRaisesRegex(ValueError, "demo comparison"):
+            verify(3, "call")
+        with patch("guide_hasm.demo_procedure", return_value=angle * 3 + [0x03E00008, 0]):
+            self.assertEqual(verify(3, "demo SAMPLER"), {"Rotate": 44})
+        with patch("guide_hasm.demo_procedure", return_value=angle * 3 + [0x03E00008, 1]):
+            with self.assertRaisesRegex(ValueError, "differs from"):
+                verify(3, "demo SAMPLER")
 
     def test_polygon_slot_checks_both_name_and_address(self):
         base = 0x800BA180

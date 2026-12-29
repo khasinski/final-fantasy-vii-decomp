@@ -5841,6 +5841,14 @@
         "gte": 1
       }
     },
+    "RotMatrix": {
+      "start": "0x8004d6d0",
+      "size": 652,
+      "identity": "demo SAMPLER",
+      "signs": {
+        "angle_fallthrough": 3
+      }
+    },
     "_patch_gte": {
       "start": "0x8004d960",
       "size": 160,
@@ -6287,6 +6295,14 @@
       "identity": "demo PREVIEWS",
       "signs": {
         "gte": 29
+      }
+    },
+    "RotMatrixYXZ": {
+      "start": "0x80060528",
+      "size": 652,
+      "identity": "demo SAMPLER",
+      "signs": {
+        "angle_fallthrough": 3
       }
     },
     "ReadSZfifo3": {

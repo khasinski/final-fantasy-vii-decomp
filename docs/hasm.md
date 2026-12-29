@@ -26,6 +26,7 @@ as outstanding work and fail lint.
 | `$ra` kept outside the stack | compiled functions save it in their stack frame |
 | stack frame that is no multiple of 8 bytes | GCC rounds it up |
 | jump written as `bgez $zero`, zero loaded with `ori` | GCC writes `j` and `move` |
+| redundant `bgez` after negating an angle | the target is the fallthrough address, so the branch cannot change the path |
 | nop behind a jump that nothing reaches | GCC fills or pads only the delay slot |
 | only `$t` registers, with `$v0` and `$v1` free | GCC hands out the lowest free register first |
 | 16 or more `nop` in a row | nothing in C asks for them |
@@ -63,10 +64,29 @@ are only valid together with an identity, because C can have them from inline as
 
 If a required demo is absent from `assets/`, the verifier reports the pending comparisons and excludes
 those entries from the verified assembly total. The C count is independent of demo availability.
-Procedures without both kinds of evidence stay unclassified. `RotMatrix`, `RotMatrixYXZ`, `ScaleMatrix`,
-`TransposeMatrix` and `TransMatrix` agree with the demos but show none of the signs.
+Procedures without both kinds of evidence stay unclassified. `ScaleMatrix`, `TransposeMatrix` and
+`TransMatrix` agree with the demos. Their use of temporary registers alone is inconclusive because
+they also use `$v0` for the return value.
 The pad jumps at `0x80053700` and `0x80053714` have verified callers but no distinguishing instructions.
 Their 40 bytes remain unclassified.
+
+### Rotation matrices
+
+The Guide's `RotMatrix` at `0x8004D6D0` and `RotMatrixYXZ` at `0x80060528` match their named
+SAMPLER counterparts after relocation. Each has three instances of `angle_fallthrough`, one per axis.
+After negating an angle, the code tests its sign with `bgez` and masks the same register to 12 bits
+in the delay slot. Taken or untaken, the branch executes the mask and continues at PC + 8.
+The first such branch in each routine is at `0x8004D6E4` and `0x8006053C`, respectively.
+
+The Guide verifier requires this sequence to repeat and requires a demo comparison. It checks the
+exact count in the map. Both 652-byte procedures count only towards assembly. The four bytes after
+each return and delay slot are outside these ranges.
+
+An independent check against both demos compared the three internal jump targets relative to
+each function's start. All six table references per function resolve to the same 4,096 words
+at `0x800A3A74` in GUIDE, `0x80039968` in SAMPLER and `0x8004BB04` in PREVIEWS.
+The [PREVIEWS battle symbols](../configs/PREVIEWS/overlays/names.battle.txt) identify
+`RotMatrixYXZ` at `0x8003BFCC`. The automated comparison uses the SAMPLER main symbols for both routines.
 
 ### DecDCTvlcSize
 
