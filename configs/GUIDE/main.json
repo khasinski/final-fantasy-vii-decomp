@@ -4113,6 +4113,32 @@
         "g_ObjectLightSet": "0x80179d28",
         "g_ObjectMaterial": "0x8017fcf4"
       }
+    },
+    "sdk_libsnd_ut_roff": {
+      "sdk": "libsnd/ut_roff.c",
+      "size": 32,
+      "addresses": {
+        ".text": "0x800382c4",
+        "SpuSetReverb": "0x800381f4"
+      }
+    },
+    "sdk_libsnd_ut_ron": {
+      "sdk": "libsnd/ut_ron.c",
+      "size": 32,
+      "addresses": {
+        ".text": "0x800382e4",
+        "SpuSetReverb": "0x800381f4"
+      }
+    },
+    "monster_number": {
+      "size": 368,
+      "addresses": {
+        ".text": "0x800284d0",
+        ".rodata": "0x80017138",
+        ".sdata": "0x800bb738",
+        "g_MonsterPageNumber": "0x801ecd90",
+        "_gp": "0x800bab30"
+      }
     }
   },
   "hasm": {

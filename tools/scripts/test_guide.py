@@ -1194,6 +1194,24 @@ class Guide(LinkedGame):
         self.assertEqual(m.read32(s["g_MonsterState"]), 127)
         self.assertEqual(m.read32(s["g_MonsterSubstate"]), 0)
 
+    def test_reverb_switches(self):
+        s = self.sym
+        self.stub_calls("SpuSetReverb")
+        self.call(s["SsUtReverbOff"])
+        self.call(s["SsUtReverbOn"])
+        self.assertEqual([(n, args[0]) for n, args in self.calls], [("SpuSetReverb", 0), ("SpuSetReverb", 1)])
+
+    def test_monster_page_numbers(self):
+        s, m = self.sym, self.mem
+        text = s["g_MonsterPageNumber"]
+        for kind, total in enumerate((3, 5, 15, 4, 2)):
+            for page in range(total):
+                self.call(s["GuideFormatPageNumber"], page, kind)
+                self.assertEqual(m.read_bytes(text, 6), f"{page + 1:02}/{total:02}\0".encode())
+        # Unknown lists stop immediately after the slash.
+        self.call(s["GuideFormatPageNumber"], 0, 5)
+        self.assertEqual(m.read_bytes(text, 4), b"01/\0")
+
     def test_monster_page_and_area_formatting(self):
         s, m = self.sym, self.mem
         records, areas, _ = monster_tables(self.resources["TEXT/MLIST.LPK"])
@@ -1219,7 +1237,7 @@ class Guide(LinkedGame):
             m.write_bytes(end, cstr(src) + b"\0")
             return dst
 
-        for name in ("GuideCloseWindow", "GuideOpenWindow", "GuideResetWindow", "GuideFormatPageNumber"):
+        for name in ("GuideCloseWindow", "GuideOpenWindow", "GuideResetWindow"):
             self.services[s[name]] = lambda *args, n=name: self.calls.append((n, args)) or 0
         self.services[s["memset"]] = lambda dst, val, size, *_: m.write_bytes(dst, bytes([val & 0xFF]) * size) or dst
         self.services[s["strcpy"]] = do_strcpy
@@ -1238,6 +1256,7 @@ class Guide(LinkedGame):
         self.call(s["GuideFormatAreaPage"], 2)
         self.assertEqual(m.read32(s["g_AreaPage"]), 3)
         self.assertEqual(m.read32(s["g_MonsterArea"]), 74)
+        self.assertEqual(cstr(s["g_MonsterPageNumber"]), b"04/04")
         page3 = cstr(s["g_MonsterTextBuf"]).decode("cp932")
         self.assertIn("魔晄ｷｬﾉﾝ(ｼｽﾀｰﾚｲ)", page3)
 
@@ -1258,6 +1277,7 @@ class Guide(LinkedGame):
         self.call(s["GuideFormatMonsterPage"], 2)
         self.assertEqual(m.read32(s["g_MonsterPage"]), 14)
         self.assertEqual(m.read32(s["g_MonsterCursor"]), 280)
+        self.assertEqual(cstr(s["g_MonsterPageNumber"]), b"15/15")
         self.assertEqual(cstr(s["g_MonsterTextBuf"]).count(b"\n"), 8)
 
     def make_page(self, index, flags, width=512, **fields):
@@ -1959,7 +1979,7 @@ class Guide(LinkedGame):
 
     def test_hero_and_summon_detail_formatting(self):
         s, m = self.sym, self.mem
-        for name in ("GuideOpenWindow", "GuideCloseWindow", "GuideResetWindow", "GuideFormatPageNumber"):
+        for name in ("GuideOpenWindow", "GuideCloseWindow", "GuideResetWindow"):
             self.services[s[name]] = lambda *a, n=name: self.calls.append((n, a)) or 0
 
         def cstr(addr):
