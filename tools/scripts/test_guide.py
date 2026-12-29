@@ -1192,11 +1192,72 @@ class Guide(LinkedGame):
             m.write16(s["g_Input1"], buttons)
             self.assertEqual(self.call(s["GuideHitTestBack"]), expected)
 
+    def test_window_opens_and_closes_in_steps(self):
+        s, m = self.sym, self.mem
+        slot, size = s["g_SpriteSlots"], 132
+        text = lambda a: m.read_bytes(a, 64).split(b"\0")[0]
+        self.services[s["memset"]] = lambda dst, val, n, *_: m.write_bytes(dst, bytes([val & 0xFF]) * n) or dst
+        self.services[s["strcmp"]] = lambda a, b, *_: int(text(a) != text(b))
+        self.stub_calls("GuideSortLine", "GuideDrawBorder")
+        rect = lambda: struct.unpack("<2h2H", m.read_bytes(slot + 16, 8))
+
+        self.call(s["GuideInitSprites"], 3)
+        spec = 0x80110000
+        m.write_bytes(spec, bytes(size))
+        # An opening flat pane of 160 x 64 pixels at 100, 50, with a double line around it
+        m.write_bytes(spec + 8, struct.pack("<2hI2h2H", 0x41, 0, 0, 100, 50, 160, 64))
+        self.assertEqual(self.call(s["GuideCreateSprite"], spec), 0)
+        self.assertEqual(self.call(s["GuideSelectedSprite"]), 0)
+        self.assertEqual(self.call(s["GuideSpriteOpening"], 0), 1)
+        # It starts in the middle and grows by an eighth of the size in every frame.
+        self.assertEqual(rect()[2:], (0, 0))
+        self.call(s["GuideDrawSprites"])
+        self.assertEqual(rect()[2:], (20, 8))
+        self.assertEqual([name for name, _ in self.calls].count("GuideSortLine"), 8)
+        for _ in range(7):
+            self.call(s["GuideDrawSprites"])
+        self.assertEqual(rect(), (100 - 256, 50 - 120, 160, 64))
+        self.assertEqual(self.call(s["GuideSpriteOpening"], 0), 0)
+
+        # Without a closing flag the slot is free at once. With one it shrinks first.
+        self.assertEqual(self.call(s["GuideCreateSprite"], spec), 1)
+        self.call(s["GuideFreeSprite"], 1)
+        self.assertEqual(m.read_bytes(slot + size, size), bytes(size))
+        m.write16(slot + 8, m.read16(slot + 8) | 2)
+        self.call(s["GuideFreeSprite"], 0)
+        self.assertEqual(self.call(s["GuideSpriteClosing"], 0), 1)
+        for _ in range(9):
+            self.call(s["GuideDrawSprites"])
+        self.assertEqual(m.read_bytes(slot, size), bytes(size))
+
+    def test_fade_wipe_covers_and_uncovers(self):
+        s, m = self.sym, self.mem
+        sprites = 0x80110000
+        self.services[s["malloc"]] = lambda *_: sprites
+        self.stub_calls("free", "GsSortSprite", "GuideDrawBorder")
+        level = lambda i: m.read_bytes(sprites + 36 * i + 20, 3)
+        m.write16(s["g_WipeState"], 0xFFFF)
+        m.write32(s["g_Wipe3D"], 0)
+        self.call(s["GuideStartFade"], 8, 255, 128, 0)
+        for time in range(1, 5):
+            self.call(s["GuideUpdateFade"])
+            self.assertEqual(level(0), bytes([128 - time * 32]) * 3)
+            self.assertEqual(level(1), level(0))
+        self.assertEqual(m.read_bytes(s["g_FadeBox"] + 12, 3), bytes([255, 128, 0]))
+        frames = 0
+        while self.call(s["GuideFadeRunning"]):
+            self.call(s["GuideUpdateFade"])
+            frames += 1
+        self.assertEqual(frames, 6)
+        self.assertEqual(level(2), bytes([128] * 3))
+        self.assertIn(("free", ), [call[:1] for call in self.calls])
+        self.assertEqual(m.read16(s["g_WipeState"]), 0xFFFF)
+
     def test_monster_loader_and_sort_navigation(self):
         s, m = self.sym, self.mem
         # Stub window and C string helpers so GuideLoadMonsterData runs without full window graphics.
         for name in ("GuideCloseWindow", "GuideOpenWindow", "GuideResetWindow", "GuideUpdateWindow",
-                     "GuideReadArchiveSync", "GuideOpenArchive", "GuideSeekFile", "GuideCloseFile"):
+                     "GuideCreateSprite",                      "GuideReadArchiveSync", "GuideOpenArchive", "GuideSeekFile", "GuideCloseFile"):
             self.services[s[name]] = lambda *args, n=name: self.calls.append((n, args)) or 0
         self.services[s["memset"]] = lambda dst, val, size, *_: m.write_bytes(dst, bytes([val & 0xFF]) * size) or dst
         self.services[s["strcpy"]] = lambda dst, src, *_: m.write_bytes(dst, m.read_bytes(src, 64).split(b"\0")[0] + b"\0") or dst
