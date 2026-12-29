@@ -13,8 +13,8 @@ from retail import ROOT, header, read_directory, read_extent
 from retail_match import object_code
 
 
-DISPLAY_UNITS = ("display", "display_fast", "display_matrix", "display_missing", "display_nodes", "display_prims", "display_scene",
-                 "display_sprite", "display_view")
+DISPLAY_UNITS = ("display", "display_background", "display_fast", "display_matrix", "display_missing",
+                 "display_nodes", "display_prims", "display_scene", "display_sprite", "display_view")
 IDENTITY = (4096, 0, 0, 0, 4096, 0, 0, 0, 4096)
 
 
@@ -4553,6 +4553,189 @@ class Guide(LinkedGame):
         for name in [n for n, *_ in menus] + [n for n, _ in texts]:
             self.assertEqual([self.call(s[f"Guide{name}{part}"], 0) for part in ("Loop", "Timeout", "Pressed", "Held")],
                              [1, 1, 0, 0])
+
+    def test_background_cells(self):
+        s, m = self.sym, self.mem
+        self.use_display()
+        bg, map_, cells, index, table, tags, packet = (0x80100000 + 0x100 * i for i in range(7))
+        m.write_bytes(table, struct.pack("<iIIII", 4, tags, 2, 0, 0))
+        m.write16(s["g_DrawOffsetX"], 100)
+        m.write16(s["g_DrawOffsetY"], 50)
+        # Three columns and two rows of 16x8 texels. The cell in the middle of the first row is missing.
+        m.write_bytes(map_, struct.pack("<2B2H2x2I", 16, 8, 3, 2, cells, index))
+        m.write_bytes(index, struct.pack("<6H", 0, 0xFFFF, 1, 2, 3, 4))
+        for i in range(5):
+            m.write_bytes(cells + 8 * i, struct.pack("<2B3H", 16 * i, 32, 0x7800 + i, 0, 0xFFE0 + i))
+
+        def draw(width, height, scroll_x, scroll_y, attribute=0):
+            m.write_bytes(bg, struct.pack("<I6h3BxI4hi", attribute, 10, 20, width, height, scroll_x, scroll_y, 1, 2, 3,
+                                          map_, 4, 5, 4096, 4096, 0))
+            m.write32(tags + 28, 0x00ABCDEF)  # depth 5 and the offset 2
+            m.write_bytes(packet, bytes(0x100))
+            m.write32(s["g_PacketCursor"], packet)
+            self.call(s["GsSortBg"], bg, table, 5)
+            found, address, end = [], packet, m.read32(s["g_PacketCursor"])
+            self.assertTrue(packet <= end <= packet + 0x100)
+            while address < end:
+                size = m.read8(address + 3)
+                following = address + 4 + size * 4
+                self.assertLessEqual(following, end)
+                found.append((size, m.read_bytes(address + 4, size * 4)))
+                # The packets are linked in the order of the screen, and the last one with the old entry.
+                self.assertEqual(m.read32(address) & 0xFFFFFF, (following if following != end else 0xABCDEF) & 0xFFFFFF)
+                address = following
+            self.assertEqual(m.read32(tags + 28), packet & 0xFFFFFF if found else 0x00ABCDEF)
+            return found
+
+        def box(x, y, cell, u, v, w, h, mode=0xE1000200, code=0x64):
+            return 5, struct.pack("<2I2h2B3H", mode | cell, code << 24 | 0x030201, x, y, 16 * cell + u, 32 + v,
+                                  0x7800 + cell, w, h)
+
+        self.assertEqual(draw(48, 16, 0, 0, attribute=0x80000000), [])
+        self.assertEqual(m.read_bytes(packet, 0x100), bytes(0x100))
+        # A zero in either byte of the cell dimensions encodes 256 texels.
+        m.write16(map_, 0)
+        self.assertEqual(draw(256, 256, 0, 0), [box(106, 65, 0, 0, 0, 256, 256)])
+        m.write_bytes(map_, bytes([16, 8]))
+        # Both rows, and a third one that repeats the first
+        self.assertEqual(draw(48, 20, 0, 0),
+                         [box(106, 65, 0, 0, 0, 16, 8), box(138, 65, 1, 0, 0, 16, 8), box(106, 73, 2, 0, 0, 16, 8),
+                          box(122, 73, 3, 0, 0, 16, 8), box(138, 73, 4, 0, 0, 16, 8), box(106, 81, 0, 0, 0, 16, 4),
+                          box(138, 81, 1, 0, 0, 16, 4)])
+        # The scroll wraps to the left and to the top. Bits 24, 28 and 30 choose the blending, bit 6 raw texels.
+        expected = [box(106, 65, 4, 12, 5, 4, 3, 0xE10002A0, 0x67), box(110, 65, 2, 0, 5, 16, 3, 0xE10002A0, 0x67)]
+        self.assertEqual(draw(20, 3, -4, -3, attribute=0x51000040), expected)
+        # An odd scroll draws one column of texels as a polygon.
+        polygon, rest, last = draw(20, 8, 3, 8)
+        self.assertEqual(polygon[0], 9)
+        self.assertEqual(struct.unpack("<I2h2BH2h2BH2h2BH2h2BH", polygon[1]),
+                         (0x2C030201, 106, 65, 35, 32, 0x7802, 107, 65, 35, 32, 2, 106, 73, 35, 40, 0, 107, 73, 35, 40, 0))
+        self.assertEqual([rest, last], [box(107, 65, 2, 4, 0, 12, 8), box(119, 65, 3, 0, 0, 7, 8)])
+        # The offset is added to the depth here, while GuideLinkPacket subtracts it. A negative sum is only reported.
+        self.assertEqual(self.names("printf"), [])
+        m.write32(table + 8, 0xFFFFFFF0)
+        self.call(s["GsSortBg"], bg, table, 5)
+        self.assertEqual(self.names("printf"), ["printf"])
+
+    def use_drive(self, answers):
+        """Put a drive behind its four registers. A command gets the next list of (interrupt, bytes)."""
+        m, sent = self.mem, []
+        read, write = m.read8, m.write8
+        state = {"index": 0, "params": [], "pending": [], "response": []}
+
+        def interrupt():
+            return state["pending"][0][0] if state["pending"] else 0
+
+        def arrive(items):
+            state["pending"] += items
+            if state["pending"] and not state["response"]:
+                state["response"] = list(state["pending"][0][1])
+
+        def read8(address):
+            if address == 0x1F801800:
+                return state["index"] | (0x20 if state["response"] else 0)
+            if address == 0x1F801801:
+                return state["response"].pop(0)
+            if address == 0x1F801803:
+                return 0xE0 | interrupt()
+            return read(address)
+
+        def write8(address, value):
+            index = state["index"]
+            if address == 0x1F801800:
+                state["index"] = value & 3
+            elif address == 0x1F801801 and index == 0:
+                sent.append((value, *state["params"]))
+                state["params"] = []
+                arrive(answers.pop(0))
+            elif address == 0x1F801802 and index == 0:
+                state["params"].append(value)
+            elif address == 0x1F801803 and index == 1 and value == 7:
+                state["pending"].pop(0)
+                state["response"] = []
+                arrive([])
+            elif not 0x1F801800 <= address < 0x1F801804:
+                write(address, value)
+
+        m.read8, m.write8 = read8, write8
+        self.stub_calls("puts", "printf")
+        self.services[self.sym["VSync"]] = lambda *_: 0
+        self.services[self.sym["CheckCallback"]] = lambda *_: 1
+        return sent, arrive
+
+    def test_drive_commands_and_answers(self):
+        s, m = self.sym, self.mem
+        param, result = 0x80100000, 0x80100010
+        answers = [[(3, b"\x02")], [(3, b"\x02")], [(3, b"\x02"), (2, b"\x02\x20")], [(5, b"\x11\x40")], [(3, b"\x10")]]
+        sent, arrive = self.use_drive(answers)
+        m.write_bytes(param, b"\x12\x34\x56\x01")
+
+        def command(code, wait=True):
+            m.write_bytes(result, b"\x55" * 8)
+            value = self.call(s["CD_cw"], code, param, result, not wait)
+            return value, m.read_bytes(result, 8)
+
+        self.call(s["CD_flush"])
+        # CdlSetloc sends three of its bytes and keeps four.
+        self.assertEqual(command(2), (0, b"\x02" + bytes(7)))
+        self.assertEqual(sent[-1], (2, 0x12, 0x34, 0x56))
+        self.assertEqual(m.read_bytes(s["CD_pos"], 4), b"\x12\x34\x56\x01")
+        # The mode is kept before the drive answers.
+        self.assertEqual(command(14, wait=False), (0, b"\x55" * 8))
+        self.assertEqual((sent[-1], m.read8(s["CD_mode"])), ((14, 0x12), 0x12))
+        self.assertEqual(self.call(s["CD_sync"], 0, result), 2)
+        # CdlPause first acknowledges and completes with a second interrupt.
+        self.assertEqual(command(9)[0], 0)
+        self.assertEqual(self.call(s["CD_sync"], 0, result), 2)
+        self.assertEqual(m.read32(s["CD_status1"]), 0x20)
+        # An error of the drive, and the shell that was opened. Nothing is printed without CD_debug.
+        self.assertEqual(command(1), (0xFFFFFFFF, b"\x11\x40" + bytes(6)))
+        self.assertEqual(m.read32(s["CD_nopen"]), 1)
+        self.assertEqual(command(1)[0], 0xFFFFFFFF)
+        self.assertEqual(m.read32(s["CD_nopen"]), 1)
+        self.assertEqual(self.names("puts", "printf"), [])
+        # A command without its parameters is not sent.
+        count = len(sent)
+        self.assertEqual(self.call(s["CD_cw"], 2, 0, 0, 0), 0xFFFFFFFE)
+        self.assertEqual(len(sent), count)
+
+    def test_drive_failed_setmode_keeps_requested_mode(self):
+        s, m = self.sym, self.mem
+        param, result = 0x80100000, 0x80100010
+        sent, _ = self.use_drive([[(5, b"\x01\x40")]])
+        self.call(s["CD_flush"])
+        m.write32(s["CD_debug"], 1)
+        m.write8(s["CD_mode"], 0)
+        m.write8(param, 0x80)
+        self.assertEqual(self.call(s["CD_cw"], 14, param, result, 0), 0xFFFFFFFF)
+        self.assertEqual(sent, [(14, 0x80)])
+        self.assertEqual(m.read_bytes(result, 8), b"\x01\x40" + bytes(6))
+        self.assertEqual(m.read8(s["CD_mode"]), 0x80)
+        self.assertEqual(self.names("puts", "printf"), ["printf", "printf"])
+
+    def test_drive_data_interrupts(self):
+        s, m = self.sym, self.mem
+        result = 0x80100010
+        sent, arrive = self.use_drive([])
+        ready, sync = 0x801F8000, 0x801F8010
+        self.services[ready] = lambda kind, data, *_: self.calls.append(("ready", kind, m.read_bytes(data, 2))) or 0
+        self.services[sync] = lambda kind, data, *_: self.calls.append(("sync", kind, m.read_bytes(data, 2))) or 0
+        m.write32(s["CD_cbready"], ready)
+        m.write32(s["CD_cbsync"], sync)
+        for interrupt, data, calls, kind in ((1, b"\x22", [("ready", 1)], 1), (4, b"\x02", [("ready", 4)], 4),
+                                             (1, b"\x01", [("ready", 1)], 1), (1, b"\x01\x80", [("ready", 5)], 5),
+                                             (5, b"\x05\x80", [("ready", 5), ("sync", 5)], 5)):
+            with self.subTest(interrupt=interrupt, data=data):
+                self.calls.clear()
+                arrive([(interrupt, data)])
+                self.assertEqual(self.call(s["CD_ready"], 0, result), kind)
+                self.assertEqual([c[:2] for c in self.calls], calls)
+                self.assertEqual(m.read_bytes(result, 8), data.ljust(8, b"\0"))
+        # An unknown interrupt is dropped, and the newer library does not take it for an answer.
+        self.calls.clear()
+        arrive([(6, b"\0")])
+        self.assertEqual(self.call(s["CD_ready"], 1, result), 0)
+        self.assertEqual([c[0] for c in self.calls], ["puts", "printf"])
 
 
 if __name__ == "__main__":

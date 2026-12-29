@@ -172,8 +172,13 @@ static int getintr(void) {
         CD_status1 = result[1];
         error = CD_status & (CdlStatShellOpen | CdlStatIdError | CdlStatSeekError | CdlStatError);
     }
+#ifdef RETAIL_GUIDE // the newer library is quiet without CD_debug
+    if (intr == CdlDiskError && CD_debug > 0) {
+        printf("DiskError: ");
+#else
     if (intr == CdlDiskError) {
         puts("DiskError: ");
+#endif
         if (CD_debug > 0) {
             printf("com=%s,code=(%02x:%02x)\n", CD_comstr[CD_com], CD_status, CD_status1);
         }
@@ -219,7 +224,11 @@ static int getintr(void) {
     default:
         puts("CDROM: unknown intr");
         printf("(%d)\n", intr);
+#ifdef RETAIL_GUIDE
+        return 0;
+#else
         return -1;
+#endif
     }
 }
 
@@ -290,6 +299,11 @@ int CD_cw(u_char com, u_char* param, u_char* result, s32 noWait) {
             ((u_char*)&CD_pos)[i] = param[i];
         }
     }
+#ifdef RETAIL_GUIDE // the newer library does not wait for the answer
+    if (com == CdlSetmode) {
+        CD_mode = param[0];
+    }
+#endif
     Intr.sync = 0;
     if (com_clears_ready[com]) {
         Intr.ready = 0;
@@ -313,9 +327,11 @@ int CD_cw(u_char com, u_char* param, u_char* result, s32 noWait) {
             callback_all();
         }
     }
+#ifndef RETAIL_GUIDE
     if (Intr.sync == CdlComplete && com == CdlSetmode) {
         CD_mode = param[0];
     }
+#endif
     copy_result(result, Result[0]);
     return Intr.sync == CdlDiskError ? -1 : 0;
 }
@@ -380,9 +396,12 @@ static inline void init_intr(void) {
 void CD_initintr(void) { init_intr(); }
 
 int CD_init(void) {
-    static CdTab tab = {
-        &Intr, Result, &CD_com, &CD_status, &CD_pos, "$Id: bios.c,v 1.76 1996/04/03 04:34:23 suzu Exp $",
-    };
+#ifdef RETAIL_GUIDE
+#define VERSION "$Id: bios.c,v 1.81 1996/12/16 06:24:14 makoto Exp $"
+#else
+#define VERSION "$Id: bios.c,v 1.76 1996/04/03 04:34:23 suzu Exp $"
+#endif
+    static CdTab tab = {&Intr, Result, &CD_com, &CD_status, &CD_pos, VERSION};
 
     puts("CD_init:");
     printf("addr=%08x\n", &tab);

@@ -1585,88 +1585,31 @@
     },
     "sdk_libcd_bios": {
       "sdk": "libcd/bios.c",
-      "groups": [
-        {
-          "addresses": {
-            ".bss": "0x8010f408",
-            ".data": "0x800a7afc",
-            ".rodata": "0x800180c0",
-            ".text": "0x80050778",
-            "CD_flush": "0x800516dc",
-            "CheckCallback": "0x800527b8",
-            "VSync": "0x80052460",
-            "getintr": "0x80050764",
-            "printf": "0x8003b618",
-            "puts": "0x80051e54"
-          },
-          "functions": {
-            "CD_sync": [
-              1396,
-              640
-            ],
-            "CD_ready": [
-              2036,
-              716
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".data": "0x800a7afc",
-            ".text": "0x8005074c",
-            "InterruptCallback": "0x80052694",
-            "ResetCallback": "0x80052664",
-            "callback": "0x80051d68",
-            ".rodata": "0x800180c0",
-            "CD_cw": "0x80051238",
-            "CD_sync": "0x80050cec",
-            "printf": "0x8003b618",
-            "puts": "0x80051e54",
-            ".bss": "0x8010f408",
-            "CD_flush": "0x800516dc",
-            "VSync": "0x80052460",
-            "getintr": "0x80050764"
-          },
-          "functions": {
-            "CD_vol": [
-              3848,
-              136
-            ],
-            "CD_flush": [
-              3984,
-              224
-            ],
-            "CD_initvol": [
-              4208,
-              244
-            ],
-            "CD_initintr": [
-              4452,
-              80
-            ],
-            "CD_init": [
-              4532,
-              492
-            ],
-            "CD_datasync": [
-              5024,
-              364
-            ],
-            "CD_getsector": [
-              5388,
-              256
-            ],
-            "callback": [
-              5660,
-              228
-            ],
-            "CD_set_test_parmnum": [
-              5644,
-              16
-            ]
-          }
-        }
-      ]
+      "size": 5864,
+      "addresses": {
+        ".data": "0x800a7afc",
+        ".rodata": "0x800180c0",
+        ".text": "0x80050764",
+        "Alarm": "0x8010f420",
+        "CD_cbready": "0x800a7b00",
+        "CD_cbsync": "0x800a7afc",
+        "CD_com": "0x800a7b1d",
+        "CD_comstr": "0x800a7b20",
+        "CD_debug": "0x800a7b08",
+        "CD_intstr": "0x800a7ba0",
+        "CD_mode": "0x800a7b1c",
+        "CD_nopen": "0x800a7b14",
+        "CD_pos": "0x800a7b18",
+        "CD_status": "0x800a7b0c",
+        "CD_status1": "0x800a7b10",
+        "CheckCallback": "0x800527b8",
+        "InterruptCallback": "0x80052694",
+        "ResetCallback": "0x80052664",
+        "Result": "0x8010f408",
+        "VSync": "0x80052460",
+        "printf": "0x8003b618",
+        "puts": "0x80051e54"
+      }
     },
     "sdk_libetc_intr": {
       "sdk": "libetc/intr.c",
@@ -5465,6 +5408,17 @@
         "g_RideChoices": "0x80082fe4",
         "g_RideText": "0x8017f2f0",
         "g_WindowTextPtr": "0x800bbb84"
+      }
+    },
+    "display_background": {
+      "size": 1984,
+      "addresses": {
+        ".text": "0x800415c0",
+        ".rodata": "0x80017884",
+        "g_DrawOffsetX": "0x801ec528",
+        "g_DrawOffsetY": "0x801ec52a",
+        "g_PacketCursor": "0x8017f1e8",
+        "printf": "0x8003b618"
       }
     }
   },
