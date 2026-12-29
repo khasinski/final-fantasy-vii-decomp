@@ -1,6 +1,9 @@
 # Drawing of the field models: the output of the compiler, changed by hand, like the later version in PREVIEWS.
 # No gcc makes the stack frame of 60 bytes of KawaiDrawModel. KawaiDrawPart has a second "nop" behind the delay slot of
 # eight jumps, which nothing reaches; no compiled function of the game has one.
+# hasm: written by hand. What no compiled function has (docs/hasm.md):
+#   KawaiDrawModel  stack frame that is no multiple of 8 bytes
+#   KawaiDrawPart   nop behind a jump that nothing reaches (8)
 .include "macro.inc"
 
 .set noat

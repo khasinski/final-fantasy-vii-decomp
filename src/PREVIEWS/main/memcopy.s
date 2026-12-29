@@ -1,4 +1,6 @@
 # Copies memory
+# hasm: written by hand. What no compiled function has (docs/hasm.md):
+#   SysMemCopy  load or GTE instruction in a delay slot
 .include "macro.inc"
 
 .set noat

@@ -35,7 +35,7 @@ definition was built.
 
 In the demo YAML, `hasm` tells splat to assemble a handwritten [source file](../src/PREVIEWS/main/memcopy.s)
 from `src/`. Retail maps list these files under `assembly`. Both build paths count the resulting instructions
-as assembly, including the projection routines that HIGHWAY and JET store in a data section.
+as [hasm](hasm.md), including the projection routines that HIGHWAY and JET store in a data section.
 
 An `.inc` file takes its meaning from the source that includes it. The [Chocobo table](../src/retail/chocobo/acos.inc)
 provides numeric initializers. The [ending script](../src/PREVIEWS/overlays/ending/script_intro.inc) supplies
@@ -85,12 +85,12 @@ u_long g_FireTexture[] = {
 
 ## What is C and what is not
 
-Nearly all of the game is C. Still assembly in the demos:
+All game code that came from a compiler is C. Assembly in the demos:
 
 - 18 functions of each demo and the LZSS extractor (`main/lzss.s`): the GTE render loops of battle and field,
   the small helpers next to them, a memory copy, the lookup of a sprite frame in `PREVIEWS`, a run of `nop`s that
-  empties the instruction cache. Most were certainly written in assembly: they use instructions the compiler never
-  emits, keep variables among the code, or leave wait slots empty that it would fill. The field model functions began
+  empties the instruction cache. They were written in assembly, and each file lists [the evidence](hasm.md): they use
+  instructions the compiler never emits or keep variables among the code. The field model functions began
   as compiler output and were then changed by hand: between them they have a stack frame of 60 bytes, loads in the
   delay slots of jumps and a trapping `sub`, which the compiler of the game cannot emit and none of its compiled code
   has. All of these are modules of their own, the `.s` files next to the C.

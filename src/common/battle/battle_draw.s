@@ -1,4 +1,14 @@
 # Drawing of the battle models
+# hasm: written by hand. What no compiled function has (docs/hasm.md):
+#   BattleModelAddPrims        trapping add/addi/sub (17), register saved below $sp (10), constant built in $at (4),
+#                              address of a symbol from lui/ori (6)
+#   BattleIsTriangleVisible    return through $at (4)
+#   BattleIsQuadVisible        return through $at (4)
+#   BattleModelFlipR11R21R31   no sign of its own, but stands among the others
+#   BattleModelFlipR12R22R32   trapping add/addi/sub (3)
+#   BattleModelFlipR13R23R33   trapping add/addi/sub (3)
+#   BattleModelAddTexturePage  no sign of its own, but stands among the others
+#   variable between the functions (2)
 .include "macro.inc"
 
 .set noat

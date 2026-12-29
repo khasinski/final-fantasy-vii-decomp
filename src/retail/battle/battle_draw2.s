@@ -1,4 +1,8 @@
 # Drawing of the effect models, at its place on the retail discs. The code is the same as in the demos.
+# hasm: written by hand. What no compiled function has (docs/hasm.md):
+#   BattleModelAddPrimsMoved      trapping add/addi/sub (30), register saved below $sp (9), constant built in $at (2)
+#   BattleMovedIsTriangleVisible  return through $at (4)
+#   BattleMovedIsQuadVisible      return through $at (4)
 .include "macro.inc"
 
 # The module takes the addresses of two labels with lui and ori, which no relocation can express

@@ -1,4 +1,4 @@
-# Handwritten modules, relinked and reported apart from the C code.
+# Handwritten modules, relinked and reported apart from the C code. Each has its evidence in a comment, see docs/hasm.md.
 src/PREVIEWS/main/lzss.s
 src/PREVIEWS/main/memcopy.s
 src/PREVIEWS/main/spriteframe.s

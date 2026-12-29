@@ -1,4 +1,6 @@
 # One sprite in space
+# hasm: written by hand. What no compiled function has (docs/hasm.md):
+#   BattleEffectSpriteAdd  trapping add/addi/sub (11)
 .include "macro.inc"
 
 .set noat

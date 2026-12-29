@@ -1,4 +1,9 @@
 # Drawing of the effect models
+# hasm: written by hand. What no compiled function has (docs/hasm.md):
+#   BattleModelAddPrimsMoved      trapping add/addi/sub (30), register saved below $sp (9), constant built in $at (2),
+#                                 address of a symbol from lui/ori (2)
+#   BattleMovedIsTriangleVisible  return through $at (4)
+#   BattleMovedIsQuadVisible      return through $at (4)
 .include "macro.inc"
 
 .set noat

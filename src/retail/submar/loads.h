@@ -70,7 +70,11 @@
 //   up to its store. The original has eight stores and then three lh. Something keeps them in this order, as asm does.
 //
 // Base and offset are apart, because a memory operand makes the draft of floor.c worse.
-#define gte_lh(value, base, offset) __asm__ volatile("lh %0,%2(%1)" : "=r"(value) : "r"(base), "i"(offset))
-#define gte_lhu(value, base, offset) __asm__ volatile("lhu %0,%2(%1)" : "=r"(value) : "r"(base), "i"(offset))
+//
+// value = (s16)work->field and value = (u16)work->field
+#define gte_lh(value, work, field)                                                                 \
+    __asm__ volatile("lh %0,%2(%1)" : "=r"(value) : "r"(work), "i"(OFFSET_OF(__typeof__(*(work)), field)))
+#define gte_lhu(value, work, field)                                                                \
+    __asm__ volatile("lhu %0,%2(%1)" : "=r"(value) : "r"(work), "i"(OFFSET_OF(__typeof__(*(work)), field)))
 
 #endif

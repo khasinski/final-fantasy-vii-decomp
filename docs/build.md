@@ -76,6 +76,7 @@ make VERSION=USA link                             # verify, then link whole modu
 make VERSION=USA split                            # raw disassembly of every module in asm/USA, to read
 make VERSION=USA discover                         # search for the addresses again, see matching.md
 make -j4 verify-retail                            # verify all eight releases and write the HTML report
+.venv/bin/python tools/scripts/hasm.py --control   # no compiled function has the signs of handwritten assembly, see hasm.md
 make coverage                                     # write docs/coverage.md, after verify-all and verify-retail
 .venv/bin/python tools/scripts/test_retail.py     # tests of these tools, no disc needed; also test_format.py, test_docs.py
 .venv/bin/python tools/scripts/region_visuals.py

@@ -322,6 +322,7 @@ lint:
 	@$(PY) tools/scripts/check_debt.py
 	@$(PY) tools/scripts/check_unused.py
 	@$(PY) tools/scripts/check_docs.py
+	@$(PY) tools/scripts/hasm.py
 	@$(PY) tools/scripts/check_declarations.py -v PREVIEWS -v SAMPLER -v USA
 
 -include local.mk

@@ -78,8 +78,8 @@
         u32 color0;                                                                                \
         u32 color1;                                                                                \
                                                                                                    \
-        gte_lhu(color0, work, OFFSET_OF(SeaWork, points[first].y));                                \
-        gte_lhu(color1, work, OFFSET_OF(SeaWork, points[second].y));                               \
+        gte_lhu(color0, work, points[first].y);                                                    \
+        gte_lhu(color1, work, points[second].y);                                                   \
         color0 = work->colors[color0 / SUB_DEPTH_STEP];                                            \
         color1 = work->colors[color1 / SUB_DEPTH_STEP];                                            \
         work->points[first].color = color0;                                                        \
@@ -369,11 +369,11 @@ void SubDrawSeaFloor(void) {
         work->depths[1] = y1;
         do {
             gte_ldpoints(work, 0, 1, 2);
-            gte_lh(first, work, OFFSET_OF(SeaWork, z0));
-            gte_lh(last, work, OFFSET_OF(SeaWork, z1));
+            gte_lh(first, work, z0);
+            gte_lh(last, work, z1);
             if (row >= (u32)first && row <= (u32)last) {
                 first = work->x0;
-                gte_lh(last, work, OFFSET_OF(SeaWork, x1));
+                gte_lh(last, work, x1);
                 if (column >= (u32)first && column <= (u32)last) {
                     DrawSquare(work, corners);
                     NEXT_SQUARE();

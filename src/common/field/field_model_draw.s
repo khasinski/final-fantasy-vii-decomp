@@ -11,6 +11,11 @@
 #   instructions to load one address. In SAMPLER this function is still C, in field_model.c.
 # Some GTE commands follow useful instructions, others the two "nop" of the SDK macros, in otherwise equal loops.
 #
+# hasm: written by hand. What no compiled function has (docs/hasm.md):
+#   KawaiDrawModel          stack frame that is no multiple of 8 bytes
+#   KawaiDrawPart           load or GTE instruction in a delay slot (8)
+#   KawaiBuildBoneMatrices  trapping add/addi/sub
+#
 # Scratchpad:
 #   0x1F800000  flags: 1 = the animation moves the bones, 2 = the model has a rotation and a position of its own
 #   0x1F800000  KawaiDrawModel: product of the model and the bone matrix

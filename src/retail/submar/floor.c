@@ -192,9 +192,9 @@ POLY_F4* SubDrawColumns(void) {
                 w->v[3].vx = x1;
                 w->v[3].vy = w->v[2].vy = w->v[1].vy = w->v[0].vy = w->topY;
 
-                gte_lh(dx, w->v, OFFSET_OF(ColumnWork, v[0].vx));
-                gte_lh(dy, w->v, OFFSET_OF(ColumnWork, v[0].vy));
-                gte_lh(dz, w->v, OFFSET_OF(ColumnWork, v[0].vz));
+                gte_lh(dx, w, v[0].vx);
+                gte_lh(dy, w, v[0].vy);
+                gte_lh(dz, w, v[0].vz);
                 dx -= w->lightPos.vx;
                 dx += SUB_CELL_SIZE / 2;
                 dy -= w->lightPos.vy;
@@ -476,14 +476,14 @@ POLY_F4* SubDrawColumns(void) {
 
                     // The middle of the piece
                     dx = w->v[0].vx;
-                    gte_lh(square, w->v, OFFSET_OF(ColumnWork, v[1].vx));
-                    gte_lh(dy, w->v, OFFSET_OF(ColumnWork, v[0].vy));
+                    gte_lh(square, w, v[1].vx);
+                    gte_lh(dy, w, v[0].vy);
                     dx += square;
-                    gte_lh(square, w->v, OFFSET_OF(ColumnWork, v[2].vy));
+                    gte_lh(square, w, v[2].vy);
                     dx /= 2;
-                    gte_lh(dz, w->v, OFFSET_OF(ColumnWork, v[0].vz));
+                    gte_lh(dz, w, v[0].vz);
                     dy += square;
-                    gte_lh(square, w->v, OFFSET_OF(ColumnWork, v[1].vz));
+                    gte_lh(square, w, v[1].vz);
                     dy /= 2;
                     dz += square;
                     dz /= 2;

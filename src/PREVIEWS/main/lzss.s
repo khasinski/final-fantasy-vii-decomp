@@ -1,4 +1,11 @@
 # Extracts LZSS data, all of it or a number of bytes at a time
+# hasm: written by hand. What no compiled function has (docs/hasm.md):
+#   SysCdromGetPackPointer      no sign of its own, but stands among the others
+#   SysCdromSetLzsExtract       no sign of its own, but stands among the others
+#   SysCdromContinueLzsExtract  $ra kept outside the stack
+#   SysCdromSuspendLzsExtract   $ra kept outside the stack (2)
+#   SysCdromLzsExtract          load or GTE instruction in a delay slot
+#   variable between the functions (9)
 .include "macro.inc"
 
 .set noat
