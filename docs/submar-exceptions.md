@@ -1,13 +1,13 @@
 # Exceptions in the submarine battle
 
 All functions of `src/retail/submar` match in every version that has them, but seven of them need something that plain
-C does not have: variables tied to registers, a load or a move in inline assembly, or an extra clobber. These are
+C does not have: variables tied to registers, a load in inline assembly, or an extra clobber. These are
 temporary. They are allowed only in this module, and each one should go when a form without it is found. What follows
 are conclusions from the bytes, from dumps of cc1 2.7.2 and from the source of GCC 2.7.2; they do not prove what the
 original source looked like.
 
 "Lines" are lines of the disassembly that differ from the original, and in brackets those that are left when the numbers
-of the registers are ignored. The closest forms without the exceptions are in `nonmatching/retail/submar`, with the
+of the registers are ignored. Earlier drafts without the exceptions are in `nonmatching/retail/submar`, with the
 details of what was tried. Where a function has two exceptions, the other one was in place for the count.
 
 ## Status
@@ -16,8 +16,7 @@ details of what was tried. Where a function has two exceptions, the other one wa
 |---|---|---|---|---|
 | `SubDrawSeaFloor` (`sea_draw.c`) | `gte_lh` of `loads.h` | all | 12 lines, 24 bytes too many | open, probably original |
 | `SubDrawSeaFloor` (`sea_draw.c`) | `gte_lhu` of `loads.h` | all | 24 lines (12), size right | open, no evidence |
-| `SubDrawColumns` (`floor.c`) | `gte_lh` of `loads.h` | all | 109 lines (61) | open, probably original |
-| `SubDrawColumns` (`floor.c`) | move of the result in assembly | all | 3 lines, 4 bytes too many | open, no evidence |
+| `SubDrawColumns` (`floor.c`) | `gte_lh` of `loads.h` | all | 56 bytes too many (USA) | open, probably original |
 | `SubDrawMines` (`mines_draw.c`) | `"$12"` in `gte_ldlight` of `gte.h` | all | 19 lines (0) | open, no evidence |
 | `SubAimEnemies`, `SubAimTorpedoes` through `SubLengthXZ` (`aim.h`) | 3 variables in `$12` to `$14` | all | 44 (21) and 43 (20) lines | open, probably original |
 | `SubRotPlayer` (`player.c`) | 3 variables in `$12` to `$14` | all but JP | 45 lines (11) | open, probably original |
@@ -54,20 +53,16 @@ The four heights in `SubDrawSeaFloor` are in the order of the macro. Plain loads
 differ. Nothing shows that the author had a macro here. 40 minutes of the permuter gave no usable form: its only step
 forward stores the pointer to the work area in the pointer to the cells.
 
-## The result of `SubDrawColumns`
+## How `SubDrawColumns` returns the next polygon
 
-With a plain `return poly` the compiler puts the move of the result into the delay slot of the branch at the start of
-the second loop, where the original has `sll a0,t8,6`. The reorg pass fills that slot from the place the branch goes to.
-Doing the move in assembly keeps it out.
+[The wall loop](../src/retail/submar/floor.c) now uses a plain `return poly`. With a second
+`for (z = w->zMax; z >= w->zMin; z--)`, GCC 2.7.2 moved the return value into the entry branch's
+delay slot. That left a separate shift for the row offset and made the function four bytes too long.
 
-The closest plain form has `z * 64` and the limits of the loop in variables. The slot is then right, and 5 lines are
-left. Another form has the right size and order, but `$2` and `$3` are swapped in 8 lines; the permuter ends there as
-well after 40 minutes. In the original the limit of the loop has one register before and after its sign extension, so
-it was probably no variable that is set in both places. The variables of the function used again for the limits, in 203
-combinations, do not help. Ruled out as well: other types of the result, early returns, `goto`, `while (1)`, a loop that
-runs once, and an inline function. Variables of the loops in a block of their own, shared or not between the two loops,
-and other ways to write the second loop (about 200 forms) give 3 lines at best. The only caller, `SubMain`, does
-not use the result.
+The matching C tests the first row and computes its 16-bit offset before branching. At the end of each
+row it decrements Z, tests the lower bound again and computes the next offset only if another row remains.
+Both branches now have `sll a0,t8,6` in the delay slot. The return move stays in the epilogue.
+All 3,808 bytes match in each of the eight retail builds. The signed scratchpad loads remain an exception.
 
 ## `$12` in `SubDrawMines`
 

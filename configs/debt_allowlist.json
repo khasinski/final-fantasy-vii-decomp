@@ -5,8 +5,8 @@
       "reason": "GTE loads and stores interleaved with the loops of KawaiSetColorToPartPktsBelowLvl and KawaiGradientColor (see docs/remaining-workarounds.md)."
     },
     "src/retail/submar/floor.c": {
-      "count": 2,
-      "reason": "Move of a value that the compiler keeps in a register to a GTE control register, and the return-register move for SubDrawColumns (see docs/submar-exceptions.md)."
+      "count": 1,
+      "reason": "SubDrawColumns needs the register-only input of gte_ctc2_r for the GTE background colour (see docs/remaining-workarounds.md)."
     }
   },
   "byte_cast": {

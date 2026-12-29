@@ -1,14 +1,7 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
-// NONMATCHING: SubDrawColumns, 3808 bytes, open in all 8 versions: 0x1f9c in USA and JP_INT, 0x1fb0 in the five PAL
-// versions, 0x1f74 in JP. In each of them 2 instructions differ and 4 bytes are too many (3812), and that only with
-// gte_lh of loads.h (accepted in src only as a temporary exception; see docs/submar-exceptions.md). At the start of the second loop (USA
-// 0x26b0) the target has "sll a0,t8,6" (z * 64) in the slot, and we have the "move v0,t7" of the return.
-// - Reason (reorg.c of GCC 2.7.2): the slot is first filled from the place the branch goes to, and only the first
-//   instruction there counts. The target needs one that reorg does not take, an asm or a store, but none is in the
-//   code. Tried: a store to a global after the loop, which gives the slot of the target (and the store). The guess of
-//   reorg about the branch does not matter: with the label outside of a loop the move is still taken. No effect:
-//   other types of the result, early returns, do/while/goto forms, an inline, FORCE_MEM. With z * 64 in the condition
-//   of the loop the slot is right, but the load of zMin comes too late.
+// NONMATCHING: Historical SubDrawColumns draft. The original is 3808 bytes at offset 0x1f9c in USA and JP_INT,
+// 0x1fb0 in the five PAL versions, and 0x1f74 in JP. The matched source now uses a plain C return by setting up
+// the first wall row before the loop. See docs/submar-exceptions.md. The notes below refer to the older loop here.
 // - lh: cc1 makes it in "combine" from a load and two shifts. That fails when the bits of the base are known and have
 //   none in common with the offset: with 0x1F800000 for every offset but 0. The target has lh at 0, 2, 4, 8, 0xC, 0x12
 //   and lhu with shifts at 0xB0, 0xB2, 0xB4 of the same register in the same block; no C is known that gives both.
@@ -23,13 +16,11 @@
 //   is why the target saves s3 and never uses it.
 // - Results of the GTE go into variables of the root, and some variables have a second use (see their comments).
 //
-// Exception-free draft (plain C loads, no loads.h, no return asm; matched version with temporary exceptions is in
+// Exception-free draft (plain C loads, no loads.h, no return asm; matched version with signed load macros is in
 // src/retail/submar/floor.c, see docs/submar-exceptions.md).
 // Untested ideas for cleanup:
 // - Separating the two z-loops or passing ColumnWork* from a wrapper so the scratchpad base is unknown inside
 //   the loops (producing lh) while keeping lhu+shifts for lightPos/limits.
-// - Checking whether a different compiler version (PSYQ 3.5/3.6) or different ColumnWork layout / loop condition
-//   prevents reorg.c from hoisting "move v0,t7" into the delay slot at USA 0x800a26b0 without extra nops.
 
 #include "../../../src/retail/submar/submar.h"
 #include "../../../src/retail/submar/gte.h"

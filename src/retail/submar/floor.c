@@ -1,7 +1,5 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
-// SubDrawColumns matches with two temporary exceptions: gte_lh of loads.h, which says why, and the move of the result
-// in assembly at the end, see docs/submar-exceptions.md. The closest form without them is
-// nonmatching/retail/submar/floor.c.
+// SubDrawColumns still needs signed scratchpad loads from loads.h. See docs/submar-exceptions.md.
 // What decided the rest, perhaps of use elsewhere:
 // - FORCE_ADDR, and loads of the GTE at an offset of the scratchpad ("i") in place of an address ("m").
 // - gte_ldv1_2: two statements that both compute the address, so that cc1 moves it out of the loops.
@@ -96,6 +94,8 @@ POLY_F4* SubDrawColumns(void) {
     s16 cz;
     s16 z0;
     s16 z1;
+    s16 rowOffset;
+    s32 pastLastRow;
 
     w = (ColumnWork*)0x1F800000;
     w->code = SUB_CODE_POLY_F4;
@@ -298,8 +298,15 @@ POLY_F4* SubDrawColumns(void) {
         }
     }
 
-    for (z = w->zMax; z >= w->zMin; z--) {
-        w->z = SUB_SEA_HALF - z * SUB_CELL_SIZE;
+    // Set up the first wall row before the loop. Its offset fills the branch delay slot.
+    z = w->zMax;
+    pastLastRow = z < w->zMin;
+    rowOffset = z * SUB_CELL_SIZE;
+    if (pastLastRow) {
+        return poly;
+    }
+    for (;;) {
+        w->z = SUB_SEA_HALF - rowOffset;
         for (x = w->xMax; x >= w->xMin; x--) {
             s32 zero = 0;
             u16 edge;
@@ -602,15 +609,12 @@ POLY_F4* SubDrawColumns(void) {
                 } while (y < w->wallEnd);
             } while (w->side < 4);
         }
+        z--;
+        pastLastRow = z < w->zMin;
+        if (pastLastRow) {
+            break;
+        }
+        rowOffset = z * SUB_CELL_SIZE;
     }
-    // Temporary exception: emitting the return move via asm prevents GCC 2.7.2
-    // reorg.c from hoisting "move v0,t7" into the delay slot of the second z-loop entry (USA 0x800a26b0), so it
-    // instead fills that slot with "sll a0,t8,6" as in the original (inference from reorg.c, not certainty). See
-    // docs/submar-exceptions.md.
-    {
-        POLY_F4* ret;
-        // Plain return poly moves into the second-loop delay slot (+4 B, 3 lines differ; docs/submar-exceptions.md).
-        __asm__ volatile("move %0,%1" : "=r"(ret) : "r"(poly));
-        return ret;
-    }
+    return poly;
 }
