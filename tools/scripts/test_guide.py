@@ -3422,6 +3422,112 @@ class Guide(LinkedGame):
                 self.assertEqual((m.read16(anim + 224), m.read16(anim + 228)), (0, 128) if show else (1, 0))
                 self.assertEqual(self.calls, [(anim, 1)] if show else [])
 
+    def test_monster_text_wraps_lists_and_names_missing_values(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("GuideOpenWindow", "GuideResetWindow", "GuideCloseWindow")
+        numbers = []
+        self.services[s["GuideFormatPageNumber"]] = lambda page, kind, *_: numbers.append((page, kind)) or 0
+
+        def text(address):
+            data = m.read_bytes(address, 1024)
+            return data[:data.index(0)]
+
+        self.services[s["memset"]] = lambda dst, val, size, *_: m.write_bytes(dst, bytes([val]) * size) or dst
+        self.services[s["strcat"]] = lambda dst, src, *_: m.write_bytes(dst + len(text(dst)), text(src) + b"\0") or dst
+        self.services[s["strlen"]] = lambda src, *_: len(text(src))
+        data, areas, number = 0x80130000, 0x80150000, 3
+        monster = data + 724 * number
+        m.write_bytes(monster, bytes(724))
+        m.write32(s["g_Monsters"], data)
+        m.write32(s["g_AreaNames"], areas)
+        m.write32(s["g_MonsterCursor"], 1)
+        m.write16(s["g_MonsterList"] + 2, number)
+
+        def page(index):
+            self.call(s["GuideFormatMonsterDetail"], index)
+            return text(s["g_MonsterTextBuf"]).decode("cp932")
+
+        for offset, value in ((0, b"NAME"), (32, b"12"), (36, b"300"), (46, b"40"), (52, b"55"), (60, b"6"), (66, b"70")):
+            m.write_bytes(monster + offset, value + b"\0")
+        m.write_bytes(areas + 32 * 2, b"AREA2\0")
+        m.write_bytes(areas + 32 * 5, b"AREA5\0")
+        m.write_bytes(monster + 660, struct.pack("<3i", 2, 5, 2))
+        self.assertEqual(page(0), "名前　~f\x04NAME~f\x0f　\nレベル　12　経験値　55　\nＨＰ　300　ＡＰ　6　ＭＰ　40　ギル　70　\n"
+                                  "出現地域　AREA5/AREA2")
+        self.assertEqual([page(i) for i in (2, 3, 4)], ["属性　なし", "無効ステータス　なし", "あやつり　なし"])
+        for offset, value in ((72, b"T"), (136, b"S"), (200, b"M")):
+            m.write_bytes(monster + offset, value + b"\0")
+        self.assertEqual(page(1), "お宝　T　\n盗む　S　\n変化　M")
+        # The slash at column 37 ends the line, one at column 36 does not.
+        for offset, index, head, indent in ((232, 2, "属性　", 3), (360, 3, "無効ステータス　", 8)):
+            m.write_bytes(monster + offset, b"a" * 37 + b"/b\0")
+            self.assertEqual(page(index), head + "a" * 37 + "\n" + "　" * indent + "b")
+            m.write_bytes(monster + offset, b"a" * 36 + b"/b\0")
+            self.assertEqual(page(index), head + "a" * 36 + "/b")
+        for first, between in ((14, "/"), (15, "　\n　　　　　")):
+            m.write_bytes(monster + 540, b"x" * first + b"\0")
+            m.write_bytes(monster + 580, b"y" * 16 + b"\0")
+            m.write_bytes(monster + 620, b"z\0")
+            self.assertEqual(page(4), "あやつり　" + "x" * first + "/" + "y" * 16 + between + "z")
+        self.assertEqual({kind for _, kind in numbers}, {1})
+
+    def test_monster_page_enters_and_waits_before_each_step(self):
+        s, m = self.sym, self.mem
+        steps = ("GuideLoadMonsterData", "GuideOpenMonsterSort", "GuideOpenMonsterList", "GuideFormatMonsterPage",
+                 "GuideFormatAreaPage", "GuideFormatAreaMonsters", "GuidePlayProgram11", "GuidePlayProgram13",
+                 "GuideFreeSprite", "GuideReadBank", "GuideFinishBank")
+        self.stub_calls(*steps, "GuideOpenWindow", "GuideResetWindow", "GuideCloseWindow", "GuideUpdateWindow",
+                        "GuideCreateSprite", "GuideSetSpriteRect", "GuideSetSpriteColor", "GuideSetCursorBounds",
+                        "GuidePollCursor", "GuideCloseIfOpen", "GuidePlaySequence", "GuideFreeAllSprites",
+                        "GuideSetMonsterHighlight", "GuideDrawHelpShade", "GuideInputType", "memset", "strcpy")
+
+        # From the menu everything starts anew, from a monster the lists stay as they were.
+        kept = ("g_MonsterCursor", "g_MonsterPage", "g_HeroCursor", "g_MonsterSort", "g_MonsterScroll")
+        for page, value in (("g_MonsterPageA", 5), ("g_RideMenuPage", 0)):
+            for name in kept:
+                m.write32(s[name], 5)
+            m.write32(s["g_PreviousPage"], s[page])
+            self.calls.clear()
+            self.call(s["GuideEnterMonsterPage"], 0, 0)
+            self.assertEqual([m.read32(s[name]) for name in kept], [value] * len(kept))
+            self.assertEqual([n for n, _ in self.calls if n in steps],
+                             ["GuideFormatMonsterPage"] if value else ["GuideFinishBank"])
+            self.assertEqual(m.read32(s["g_MonsterInputDelay"]), 2)
+        m.write16(s["g_GuideAudioState"], 0)
+        for i in range(3):
+            m.write32(s["g_Highlights"] + 20 * i, 1)
+        self.calls.clear()
+        self.call(s["GuideEnterMonsterPage"], 0, 0xFFFFFFFF)
+        self.assertEqual([n for n, _ in self.calls].count("GuideCreateSprite"), 3)
+        self.assertIn("GuideReadBank", [n for n, _ in self.calls])
+        self.assertEqual([m.read32(s["g_Highlights"] + 20 * i) for i in range(3)], [0, 0, 0])
+
+        # Each confirmed state shows the choice for eight frames.
+        m.write16(s["g_Input1"], 0)
+        m.write16(s["g_MenuSelection"], 0)
+        for state, substate, step, after in ((99, 1, "GuideLoadMonsterData", 99), (100, 0, "GuidePlayProgram11", 1),
+                                             (101, 0, "GuideOpenMonsterSort", 101), (102, 0, "GuideOpenMonsterList", 102),
+                                             (103, 3, "GuidePlayProgram11", 3), (126, 0, "GuideFreeSprite", 0),
+                                             (255, 1, "GuideFormatMonsterPage", 3), (511, 2, "GuideFormatAreaPage", 2)):
+            with self.subTest(state=state):
+                m.write32(s["g_MonsterState"], state)
+                m.write32(s["g_MonsterSubstate"], substate)
+                m.write32(s["g_MonsterDetailWait"], 0)
+                self.calls.clear()
+                for _ in range(8):
+                    self.call(s["GuideUpdateMonsterLists"], 0)
+                self.assertEqual([n for n, _ in self.calls if n in steps], [])
+                self.call(s["GuideUpdateMonsterLists"], 0)
+                self.assertIn(step, [n for n, _ in self.calls])
+                self.assertEqual((m.read32(s["g_MonsterState"]), m.read32(s["g_MonsterDetailWait"])), (after, 0))
+        m.write32(s["g_MonsterState"], 0)
+        m.write16(s["g_Input1"], 0x40)
+        self.stub_calls("GuideUpdateMonsterMenu")
+        self.calls.clear()
+        self.call(s["GuideUpdateMonsterLists"], 0)
+        self.assertEqual([n for n, _ in self.calls if n in ("GuideFreeAllSprites", "GuideDrawHelpShade")],
+                         ["GuideFreeAllSprites"])
+
     def test_shop_lists_take_names_from_the_item_pages(self):
         s, m = self.sym, self.mem
         self.stub_calls("GuideOpenWindow", "GuideResetWindow", "GuidePlayProgram10", "GuidePlayProgram13",

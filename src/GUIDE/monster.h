@@ -45,8 +45,12 @@ typedef struct {
     char experience[8];
     char ap[6];
     char gil[6];
-    char items[3][64];
-    char details[396];
+    char treasure[64];
+    char steal[64];
+    char morph[32];
+    char elements[128]; // lists with slashes
+    char status[180];
+    char attacks[3][40];
     s32 areaCount;
     struct {
         s32 id;
