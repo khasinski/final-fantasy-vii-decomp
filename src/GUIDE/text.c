@@ -50,8 +50,6 @@ s32 GuideTextEscape(GuideWindow* window, u8* text) {
     return length;
 }
 
-#define DOUBLE_BYTE(c) (((c) >= 0x81 && (c) <= 0x9F) || ((c) >= 0xE0 && (c) <= 0xFC))
-
 s32 GuidePutCharacter(GuideWindow* window, u8* text) {
     s32 cell;
 
@@ -66,11 +64,11 @@ s32 GuidePutCharacter(GuideWindow* window, u8* text) {
     cell = window->list->ops->put(&window->list->cursor, text);
     if (cell != -1 && window->listCommand) {
         window->listCommand(window->list, LIST_REMOVE, cell);
-        if (DOUBLE_BYTE(*text)) {
+        if (GUIDE_SJIS_LEAD(*text)) {
             window->listCommand(window->list, LIST_REMOVE, cell + 1);
         }
     }
-    if (DOUBLE_BYTE(*text) || *text == '_') {
+    if (GUIDE_SJIS_LEAD(*text) || *text == '_') {
         window->textOffset++;
     }
     if (*text == '@') {

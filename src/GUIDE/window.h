@@ -67,6 +67,10 @@ typedef struct GuideListOps {
     void (*layout)(GuideListCursor*, s32, s32, s32);
 } GuideListOps;
 
+s32 GuidePutGridCharacter(GuideListCursor* grid, u8* text);
+
+#define GUIDE_SJIS_LEAD(c) (((c) >= 0x81 && (c) <= 0x9F) || ((c) >= 0xE0 && (c) <= 0xFC))
+
 struct GuideListEntry {
     s16 index;
     s16 selection;

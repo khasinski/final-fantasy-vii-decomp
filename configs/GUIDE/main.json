@@ -415,6 +415,15 @@
         ".text": "0x8001b6f8"
       }
     },
+    "text_refresh": {
+      "size": 588,
+      "addresses": {
+        ".text": "0x8001ba7c",
+        "GuidePutGridCharacter": "0x8001b744",
+        "DrawSync": "0x8003d230",
+        "ClearImage": "0x8003d3c4"
+      }
+    },
     "cursor": {
       "size": 772,
       "addresses": {

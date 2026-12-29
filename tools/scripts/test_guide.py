@@ -154,6 +154,31 @@ class Guide(LinkedGame):
         invoke(0x28, "ClearTextGrid")
         self.assertEqual(m.read_bytes(grid + 28, 8), bytes(8))
 
+    def test_text_grid_refresh_in_display_order(self):
+        s, m = self.sym, self.mem
+        grid, invoke = self.setup_text_grid()
+        cells = 0x80105000
+        invoke(0x1C, "SetGridBuffers", 0x1C, cells)
+        # Row 1 is displayed first. The underscore and @ encodings consume two and three bytes.
+        m.write_bytes(cells, bytes([65, 0, 0, 0, 0x81, 0x40, 95, 49, 64, 0x82, 0x4F, 66]))
+        m.write_bytes(cells + 12, bytes(0x70 + i for i in range(12)))
+        m.write_bytes(cells + 24, bytes(range(12)))
+        position = struct.pack("<4h", 1, 5, 2, 1)
+        m.write_bytes(grid + 28, position)
+        calls = []
+
+        def put(cursor, text, *_):
+            self.assertEqual(cursor, grid)
+            calls.append((text - cells, *struct.unpack("<4h", m.read_bytes(cursor + 32, 8)), m.read8(cursor + 44)))
+            m.write16(cursor + 32, 99)
+            return 0xFFFFFFFF
+
+        self.services[s["GuidePutGridCharacter"]] = put
+        invoke(0x78, "RefreshTextGrid")
+        self.assertEqual(calls, [(4, 0, 0, 7, 4, 4), (6, 2, 0, 7, 6, 6), (8, 0, 1, 7, 8, 8),
+                                 (11, 3, 1, 7, 11, 11), (0, 0, 2, 7, 0, 0)])
+        self.assertEqual(m.read_bytes(grid + 28, 8), position)
+
     def test_text_grid_scroll_timing_and_colors(self):
         grid, invoke = self.setup_text_grid()
         m = self.mem
