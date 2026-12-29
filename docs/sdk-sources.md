@@ -60,6 +60,13 @@ project was read to understand the code; nothing was copied from a project witho
 | `libapi/counter.c` | `COUNTER.OBJ` | Adapted from `psyz` |
 | `libcard/card.c`, `libcard/init.c` | `CARD.OBJ`, `INIT.OBJ` | Adapted from `psyz` |
 
+| `libsnd/midibank.c`, `midibend.c`, `midicc.c`, `midicntl.c`, `mididata.c`, `midimeta.c`, `midinote.c`, `midiprog.c` | the MIDI event handlers | Written here |
+| `libsnd/*.c` (all others), `libsnd_private.h` | object of the same name | Adapted from `psyz` |
+
+`libsnd` is linked only by the [Perfect Guide](perfect-guide.md). Its version is older than the 4.0 of `psyz`: the state
+of a sequence has 172 bytes instead of 176 and another order, and the controllers for expression and damper share one
+handler. The names of the last three getters in `vm_seq.c` come from `psyz`, their bodies were written here.
+
 Paths are below `src/retail/main/psxsdk/`. Assembly of Sony, not in C: the calls of the BIOS (`A07`-`A91`, `C57`-`C173`,
 `L10`), 16 bytes each, and the corrections of the kernel in `libcard` (`PATCH.OBJ`, `END.OBJ`).
 

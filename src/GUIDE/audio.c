@@ -72,7 +72,7 @@ void GuideFinishBank(GuideAudioFiles* files, s16 reverb, s16 left, s16 right) {
     if (reverb) {
         SsUtSetReverbType(reverb);
     }
-    SsStart();
+    SsStart2();
     if (g_GuideSequence != -1) {
         SsSeqStop(g_GuideSequence);
         SsSeqClose(g_GuideSequence);
