@@ -3973,6 +3973,65 @@
         "ReadSZfifo4": "0x800634d0",
         "RotAverageNclip4": "0x800634f0"
       }
+    },
+    "object": {
+      "size": 2916,
+      "addresses": {
+        ".text": "0x8005ee90",
+        ".rodata": "0x8001880c",
+        "GsGetLs": "0x80043df0",
+        "GsInitCoordinate2": "0x8004281c",
+        "GsLinkObject4": "0x80046284",
+        "GsMapModelingData": "0x80042c8c",
+        "GsSetLightMatrix": "0x800428f4",
+        "GsSetLsMatrix": "0x800428c4",
+        "GsSortObject4": "0x8005f9f4",
+        "GuideFromLongMatrix": "0x80069134",
+        "GuideLongRotation": "0x80068f70",
+        "GuideMulLongMatrix": "0x80069170",
+        "GuideToLongMatrix": "0x800690f8",
+        "MatrixNormal": "0x80060440",
+        "RotMatrix": "0x8004d6d0",
+        "RotMatrixYXZ": "0x80060528",
+        "g_Buffer": "0x800bb868",
+        "g_DepthBits": "0x800bbb20",
+        "g_OrderingTables": "0x801ef388",
+        "memset": "0x8003b5f8",
+        "printf": "0x8003b618"
+      }
+    },
+    "long_matrix": {
+      "size": 1608,
+      "addresses": {
+        ".text": "0x80068dc4",
+        "rcos": "0x8004cb90",
+        "rsin": "0x8004cac4"
+      }
+    },
+    "page_entry": {
+      "size": 1484,
+      "addresses": {
+        ".text": "0x8006940c",
+        "CdControl": "0x800501b4",
+        "CdControlB": "0x80050418",
+        "CdSync": "0x80050144",
+        "GuideFindIndexedFile": "0x8005641c",
+        "GuideVoiceState": "0x8006a6ec",
+        "SsSetSerialAttr": "0x80035de4",
+        "SsSetSerialVol": "0x80036750",
+        "_gp": "0x800bab30",
+        "g_CaptionCenter": "0x800bb8a0",
+        "g_CaptionX": "0x800bb8a4",
+        "g_CaptionY": "0x800bb89c",
+        "g_FontX": "0x800bb884",
+        "g_FontY": "0x800bb888",
+        "g_FrameX": "0x800bb88c",
+        "g_FrameY": "0x800bb890",
+        "g_Input1": "0x800bbc44",
+        "g_PageFlags": "0x800bbb32",
+        "g_VoiceFadeIn": "0x800bb894",
+        "g_VoiceFadeOut": "0x800bb898"
+      }
     }
   },
   "hasm": {

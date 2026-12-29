@@ -35,7 +35,7 @@ typedef struct {
 
 // Narration with a caption. A page without a recording shows the caption alone.
 typedef struct {
-    s32 file;
+    char* file;
     s16 channel;
     s16 duration;
     u8* caption;
@@ -94,7 +94,7 @@ struct GuidePage {
     GuidePageImage* images;
     s16 imageCount;
     GuidePage** links; // the page behind each selection
-    u8 unknown14[4];
+    s16 selectionCount;
     s32 flags;
     GuideCallback prepare;
     void (*enter)(GuidePage*, s32);
