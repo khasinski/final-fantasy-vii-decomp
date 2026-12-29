@@ -45,13 +45,17 @@ live state before restarting, so a contiguous copy or immediate page switch woul
 
 ## From input to the GPU
 
-The linked range from `0x80058E74` through `0x80059E77` covers the frame loop and its
+The linked range from `0x80058BFC` through `0x80059E77` covers lighting, the frame loop and its
 input, timer and buffer helpers. Follow one frame in this order.
 
 1. [GuideInitRenderer](../src/GUIDE/renderer.c) clears 640 × 480 pixels in VRAM. It splits
    the work area at `0x800BE218` into two ordering tables of 4,096 four-byte tags followed
    by two packet buffers of `0x21000` bytes each. The 12 passed by `GuideInit` is the
    exponent for the table size. The last entry is index 4,095.
+   [GuideInitLights](../src/GUIDE/lights.c) sets three white directional lights at intensity
+   150. The alternate mode lights the scene in red, blue and green from three directions.
+   Both modes set ambient light to 1,024 per channel. Startup then raises it to 2,048.
+   A lighting preset holds three 16-byte lights followed by three signed ambient values.
 2. [GuideFrameLoop](../src/GUIDE/frames.c) pairs each draw rectangle with the opposite
    display rectangle. One starts at y = 0 and the other at y = 240. The loop applies pair
    zero, flips to pair one and calls [GuideBeginFrame](../src/GUIDE/input.c) to reset the

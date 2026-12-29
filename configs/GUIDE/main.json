@@ -311,6 +311,18 @@
         "g_PacketCursor": "0x8017f1e8",
         "g_ProjectionOffset": "0x801f07dc"
       }
+    },
+    "lights": {
+      "size": 644,
+      "addresses": {
+        ".text": "0x80058bf0",
+        "GuideSetAmbient": "0x80043394",
+        "GuideSetLight": "0x80042d24",
+        "_gp": "0x800bab30",
+        "g_DirectionalLights": "0x801efd98",
+        "g_Light": "0x80179810",
+        "g_UnpackState": "0x800bbb5c"
+      }
     }
   }
 }

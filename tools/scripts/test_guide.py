@@ -70,7 +70,10 @@ class Guide(LinkedGame):
         expected, end = chunks(data)
         self.assertEqual(end, 0xA800)
         self.assertEqual(len(expected), 296 * 724)
+        m.write32(s["g_UnpackState"], 7)
+        self.assertEqual(self.call(s["GuideUnpackStatus"]), 7)
         self.call(s["GuideBeginStream"], 0x8017FE90)
+        self.assertEqual(self.call(s["GuideUnpackStatus"]), 0)
         for i in range(42):
             m.write_bytes(0x80100000, data[i * 1024:(i + 1) * 1024])
             left = self.call(s["GuideUnpackChunk"], 0x80100000)
@@ -139,6 +142,37 @@ class Guide(LinkedGame):
         self.assertEqual(m.read32(s["g_Resuming"]), 0)
         self.assertIn("GuideInitAudio", [name for name, _ in self.calls])
         self.assertEqual(self.calls[-1], ("GuideFrameLoop", (512, 240, 0, s["GuideUpdateFrame"])))
+
+    def test_lighting(self):
+        s, m = self.sym, self.mem
+        lights = s["g_DirectionalLights"]
+
+        def read_lights():
+            return [struct.unpack("<iiiBBBx", m.read_bytes(lights + 16 * i, 16)) for i in range(3)]
+
+        def check_calls():
+            self.assertEqual([args[:2] for name, args in self.calls if name == "GuideSetLight"],
+                             [(i, lights + 16 * i) for i in range(3)])
+            self.calls.clear()
+
+        self.call(s["GuideInitLights"], 0, 150)
+        self.assertEqual(read_lights(), [(2, 1, 1, 150, 150, 150), (200, 0, -1, 150, 150, 150),
+                                         (-20, 20, 100, 150, 150, 150)])
+        check_calls()
+        self.call(s["GuideInitLights"], 1, 75)
+        self.assertEqual(read_lights(), [(200, 100, 0, 75, 0, 0), (-200, 100, 0, 0, 0, 75),
+                                         (0, -200, 0, 0, 75, 0)])
+        check_calls()
+
+        preset = 0x80100000
+        packed = bytes(range(48))
+        m.write_bytes(preset, packed + struct.pack("<hhh", -1, 0, 2048))
+        self.call(s["GuideApplyLighting"], preset)
+        self.assertEqual(m.read_bytes(lights, 48), packed)
+        self.assertEqual(struct.unpack("<iii", m.read_bytes(s["g_Light"], 12)), (-1, 0, 2048))
+        self.assertEqual(self.calls[-1][0], "GuideSetAmbient")
+        self.assertEqual(self.calls[-1][1][:3], (0xFFFFFFFF, 0, 2048))
+        check_calls()
 
     def test_frame_loop(self):
         s, m = self.sym, self.mem

@@ -43,6 +43,12 @@ void GuideSetOffsets(u16 x0, u16 y0, u16 x1, u16 y1);
 u8* GuidePacketCursor(void);
 
 void GuideInitClock(void);
+typedef struct {
+    s32 x, y, z;
+    u8 r, g, b, pad;
+} GuideLight;
+
+void GuideSetLight(s32 index, GuideLight* light);
 void GuideSetLightMode(s32 mode);
 void GuideInitLights(s32 mode, s32 intensity);
 void GuideSetFarClip(s32 distance);
