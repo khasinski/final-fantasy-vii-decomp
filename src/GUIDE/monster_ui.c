@@ -21,6 +21,7 @@ extern s32 g_SelectedTown;
 extern GuideMap g_TownTable[];
 extern u8 g_AlternateBody[];
 extern u8 g_FileOpen;
+extern char g_TownArchive[];
 extern GuidePage g_MonsterMainPage;
 extern GuidePage g_TownPage;
 extern GuidePageLink g_TownLink;
@@ -70,7 +71,7 @@ void GuideUpdateMonsterPage(void) {
         if (g_MonsterWait == 8) {
             g_MonsterPageState = 0;
             entry = g_TownTable[g_SelectedTown];
-            GuideOpenArchive("TOWN\\FF_TTOWN.NPK");
+            GuideOpenArchive(g_TownArchive);
             GuideSeekFile(entry.offset + entry.subOffset);
             GuideBeginPackedRead(g_AlternateBody);
             g_FileOpen = 1;
@@ -87,7 +88,7 @@ void GuideUpdateMonsterPage(void) {
         if (g_MonsterPageState == 0) {
             g_SelectedTown = g_TownIndex;
             entry = g_TownTable[g_TownIndex];
-            GuideOpenArchive("TOWN\\FF_TTOWN.NPK");
+            GuideOpenArchive(g_TownArchive);
             GuideSeekFile(entry.offset + entry.subOffset);
             GuideBeginPackedRead(g_AlternateBody);
             g_FileOpen = 1;

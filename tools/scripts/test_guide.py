@@ -2796,6 +2796,90 @@ class Guide(LinkedGame):
         self.assertEqual(self.call(s["GuideUpdateItemInput"]), 0)
         self.assertEqual(m.read32(item), 9)
 
+    def test_item_pictures_come_from_their_archives_and_turn(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("GuideCloseIfOpen", "GuidePlayProgram13", "GuideRequestPage", "GuideSetPageLink",
+                        "GuideSetTriggerMask", "GuideSeekFile", "GuideReadArchive")
+        names = []
+        self.services[s["GuideOpenArchive"]] = lambda name, *_: names.append(m.read_bytes(name, 21).split(b"\0")[0]) or 0
+        self.services[s["GuideInputType"]] = lambda *_: 0
+        # Each kind has its archive. A picture is its group of five plus its place there.
+        for kind, group, picture, archive in ((0, "g_WeaponGroups", "g_WeaponPictures", b"NPK_WEP.NPK"),
+                                              (1, "g_ArmorGroups", "g_ArmorPictures", b"NPK_BOU.NPK"),
+                                              (2, "g_AccessoryGroups", "g_AccessoryPictures", b"NPK_ACC.NPK"),
+                                              (3, None, "g_MateriaPictures", b"ITEM\\MATER\\MATER.FFD"),
+                                              (4, "g_OtherItemGroups", "g_OtherItemPictures", b"NPK_ETC.NPK")):
+            m.write16(s["g_ItemKind"], kind)
+            m.write32(s["g_ItemSelection"] + 4 * kind, 7)
+            m.write32(s["g_WeaponHero"], 1)
+            m.write32(s["g_WeaponSelection"] + 4, 3)
+            m.write32(s["g_MateriaColor"], 1)
+            m.write32(s["g_MateriaSelection"] + 4, 3)
+            index = {0: 19, 3: 25}.get(kind, 7)  # weapons and materia follow those of the lists before theirs
+            offset = m.read32(s[picture] + 8 * index) + (m.read32(s[group] + 8 * (index // 5)) if group else 0)
+            size = m.read32(s[picture] + 8 * index + 4)
+            self.calls.clear()
+            self.call(s["GuideReadItemPicture"], s["g_PreviewBuf"])
+            self.assertEqual(names.pop(), archive)
+            self.assertEqual([(n, a[0]) for n, a in self.calls], [("GuideSeekFile", offset),
+                                                                 ("GuideReadArchive", s["g_PreviewBuf"])])
+            self.assertEqual(self.calls[1][1][1], size)
+            # An item of a town has the same picture.
+            m.write32(s["g_MonsterClass"], kind)
+            m.write32(s["g_MonsterIndex"], index)
+            self.call(s["GuideMonsterFile"], 0x80100000, 0x80100040, 0x80100044)
+            self.assertEqual(m.read_bytes(0x80100000, len(archive) + 1), archive + b"\0")
+            self.assertEqual((m.read32(0x80100040), m.read32(0x80100044)), (offset, size))
+        # Turning waits eight frames, then opens the same page again with the link of the direction.
+        m.write16(s["g_ItemKind"], 1)
+        m.write32(s["g_ItemSelection"] + 4, 30)
+        m.write8(s["g_FileOpen"], 3)
+        for name in ("g_PictureDelay", "g_PictureState", "g_MonsterWait"):
+            m.write32(s[name], 0)
+        for button, selection, link in ((0x2000, 31, 1), (0x2000, 31, None), (0x8000, 30, 0)):
+            self.calls.clear()
+            m.write16(s["g_Input1"], button)
+            self.call(s["GuideUpdateItemPicture"], 0)
+            self.assertEqual(m.read32(s["g_ItemSelection"] + 4), selection)
+            self.assertEqual(m.read32(s["g_PictureState"]), 0 if link is None else 99)
+            m.write16(s["g_Input1"], 0)
+            for _ in range(9):
+                self.call(s["GuideUpdateItemPicture"], 0)
+            links = [a[0] for n, a in self.calls if n == "GuideSetPageLink"]
+            self.assertEqual(links, [] if link is None else [s["g_ItemPictureLinks"] + 28 * link])
+
+    def test_item_page_opens_the_hero_list_and_goes_back(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("GuidePollCursor", "GuideUpdateWindow", "GuideOpenWindow", "GuideCloseWindow", "GuideResetWindow",
+                        "GuideFreeSprite", "GuideShowSprite", "GuideCreateSprite", "GuideSetSpriteRect", "memset",
+                        "GuideSetSpriteColor", "GuideSetCursorPos", "GuidePlayProgram10", "GuidePlayProgram11",
+                        "GuidePlayProgram13", "GuideCloseIfOpen", "GuideUpdateCursor", "GuideDrawHelpShade",
+                        "GuideReadItemPicture", "GuideFreeAllSprites")
+        self.services[s["GuideWindowResult"]] = lambda *_: 0
+        self.services[s["GuideInputType"]] = lambda *_: 1
+        for name in ("g_MonsterPageState", "g_MonsterWait", "g_MonsterDelay", "g_WeaponHero"):
+            m.write32(s[name], 0)
+        m.write16(s["g_ItemKind"], 0)
+        m.write_bytes(s["g_Cursor"] + 4, struct.pack("<hh", 0, 0))
+
+        def press(buttons):
+            m.write16(s["g_Input1"], buttons)
+            self.call(s["GuideUpdateItemPage"], 0)
+            m.write16(s["g_Input1"], 0)
+            for _ in range(9):
+                self.call(s["GuideUpdateItemPage"], 0)
+            return m.read32(s["g_MonsterPageState"])
+
+        self.assertEqual(press(0x20), 1)
+        self.assertEqual(m.read32(s["g_WindowTextPtr"]), s["g_HeroText"])
+        self.assertEqual(press(0x20), 2)
+        self.assertEqual(m.read32(s["g_WindowTextPtr"]), s["g_CloudWeapons"])
+        self.assertEqual(press(0x40), 1)
+        self.assertEqual(m.read32(s["g_WindowTextPtr"]), s["g_HeroText"])
+        self.assertEqual(self.call(s["GuideLeaveItemPage"], 0, 0), 0)
+        self.assertEqual(press(0x40), 0)
+        self.assertEqual(self.call(s["GuideLeaveItemPage"], 0, 0), 1)
+
     def test_picture_cursor_accelerates_and_stops(self):
         s, m = self.sym, self.mem
         self.stub_calls("GuidePollCursor", "GuideSetCursorPos")

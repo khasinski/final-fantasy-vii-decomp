@@ -1,9 +1,9 @@
 //! PSYQ=4.0 G=8 COMM=true O=2 CC1=2.6.3
-#include "monster.h"
+#include "map.h"
 #include "audio.h"
 
-// The lists of the item pages. Weapons are divided by hero and materia by colour, the other kinds have pages of twenty
-// names. All lists have two columns.
+// The pages of the items: the lists, the pictures and the picture of an item found in a town. Weapons are divided by
+// hero and materia by colour, the other kinds have pages of twenty names. All lists have two columns.
 
 #define HEROES 10
 #define COLORS 5
@@ -24,8 +24,16 @@ s32 g_MonsterCursorY;
 s32 g_MonsterInput;
 s32 g_MonsterPageState;
 s32 g_MonsterNextState;
+s32 g_MonsterWait;
+s32 g_MonsterDelay;
 s32 g_ItemCursorX;
 s32 g_ItemCursorY;
+s32 g_PictureDelay;
+s32 g_PictureState;
+s32 g_PictureDirection;
+s32 g_PictureTurned; // the next picture was read ahead to its own buffer
+s32 g_MonsterIndex;
+s32 g_MonsterClass;
 
 extern s16 g_ItemKind;
 extern s32 g_WeaponSelection[HEROES], g_WeaponCount[HEROES];
@@ -51,6 +59,36 @@ extern u8 g_FileOpen;
 extern u8 g_PreviewBuf[];
 extern s16 g_GuideAudioState;
 
+extern s16 g_Sprites[], g_GuideSequence;
+extern u16 g_PageFlags;
+extern RECT g_ZoomRect;
+extern GuideArchiveEntry g_WeaponGroups[], g_ArmorGroups[], g_AccessoryGroups[], g_OtherItemGroups[];
+extern GuideArchiveEntry g_WeaponPictures[], g_ArmorPictures[], g_AccessoryPictures[], g_OtherItemPictures[],
+    g_MateriaPictures[];
+extern u8 g_BankBody[], g_AlternateBody[];
+extern char g_RandomBgPath[];
+extern u8 g_DeferBodyRead;
+extern GuideCallback g_OnMonsterBankReady;
+extern GuidePage g_RideMenuPage, g_ItemPicturePage, g_TownPage;
+extern GuidePageLink g_ItemPictureLinks[2], g_TownLink;
+extern GuideTransitionOps g_GrowWipe;
+extern GuideList g_ItemTitleScript, g_ItemKindScript;
+extern GuideWindow g_Window0, g_Window4;
+extern GuideCursorPoint g_ItemKindPoints[];
+extern GuideMap g_TownTable[];
+extern s32 g_SelectedTown;
+
+typedef struct {
+    s32 active;
+    GuideBorder border;
+} GuideHighlightBorder;
+
+extern GuideHighlightBorder g_MenuHighlight, g_Highlights[3];
+
+s32 rand(void);
+void GuideDrawHelpShade(void);
+void GuideSetMonsterHighlight(s32 row);
+void GuidePlayDataProgram18(void);
 void GuideReadItemPicture(u8* dst);
 s32 GuideUpdateMateriaColorInput(void);
 s32 GuideUpdateWeaponHeroInput(void);
@@ -617,3 +655,699 @@ void GuideTransferItemBank(void) {
         GuideTransferBank(&g_ItemBank);
     }
 }
+
+void GuidePrepareItemPage(GuidePage* page, s32 state) {
+    if (state == -1) {
+        if (GuidePreviousPage() == &g_RideMenuPage) {
+            if (g_FileOpen == 1) {
+                GuideFinishWholeFile(0);
+            } else {
+                g_RandomBgPath[10] = rand() % 9 + '1';
+                GuideReadWholeFile(g_RandomBgPath, g_AlternateBody);
+            }
+            if (g_GuideAudioState != 3) {
+                GuideOpenArchive("NPK_DF2.NPK");
+                g_DeferBodyRead = 1;
+                GuideBeginBank(&g_ItemBank);
+                g_OnMonsterBankReady = GuideTransferItemBank;
+            }
+        }
+    }
+}
+
+void GuideEnterItemPage(GuidePage* page, s32 state) {
+    GuideSpriteSpec spec;
+    RECT bounds = {0, 0, 512, 480};
+    s32 offset;
+
+    if (state == -1 && GuidePreviousPage() == &g_RideMenuPage) {
+        if (g_GuideAudioState != 3) {
+            GuideReadBank(&g_ItemBank);
+        }
+        setRECT(&bounds, 20, 10, 454, 190);
+        GuideSetCursorBounds(g_Cursor, bounds);
+        GuideOpenWindow(&g_Window0, &g_ItemTitleScript);
+        GuideResetWindow(&g_Window0);
+        GuideOpenWindow(&g_Window1, &g_ItemKindScript);
+        GuideResetWindow(&g_Window1);
+        CREATE_LIST_SPRITE(g_Sprites[0]);
+        GuideSetSpriteRect(g_Sprites[0], 16, 20, 332, 16);
+        GuideSetSpriteColor(g_Sprites[0], 0, 0, 255, 8);
+        CREATE_LIST_SPRITE(g_Sprites[1]);
+        GuideSetSpriteRect(g_Sprites[1], 16, 44, 104, 70);
+        GuideSetSpriteColor(g_Sprites[1], 0, 0, 255, 8);
+        CREATE_LIST_SPRITE(g_Sprites[4]);
+        GuideSetSpriteRect(g_Sprites[4], 356, 20, 134, 16);
+        GuideSetSpriteColor(g_Sprites[4], 0, 0, 255, 8);
+        GuideUpdateWindow(&g_Window0);
+        g_MonsterPageState = 0;
+        // The original counts the offset of the highlight, not its number.
+        for (offset = 2 * sizeof(g_Highlights[0]); offset >= 0; offset -= sizeof(g_Highlights[0])) {
+            ((GuideHighlightBorder*)((u8*)g_Highlights + offset))->active = 0;
+        }
+    } else if (GuidePreviousPage() != &g_RideMenuPage) {
+        GuideOpenWindow(&g_Window0, &g_ItemTitleScript);
+        GuideResetWindow(&g_Window0);
+        GuideOpenWindow(&g_Window1, &g_ItemKindScript);
+        GuideResetWindow(&g_Window1);
+        if (g_ItemKind != ITEM_WEAPON && g_ItemKind != ITEM_MATERIA) {
+            GuideFormatItemPage(g_ItemKind, 0);
+        } else {
+            GuideOpenWindow(&g_Window3, g_HeroWindowScript);
+            GuideResetWindow(&g_Window3);
+        }
+        GuideUpdateWindow(&g_Window0);
+        GuideUpdateWindow(&g_Window1);
+        GuideUpdateWindow(&g_Window2);
+        GuideUpdateWindow(&g_Window3);
+    } else {
+        GuideCloseWindow(&g_Window0);
+        GuideOpenWindow(&g_Window0, &g_ItemTitleScript);
+        GuideResetWindow(&g_Window0);
+        GuideCloseWindow(&g_Window1);
+        GuideOpenWindow(&g_Window1, &g_ItemKindScript);
+        GuideResetWindow(&g_Window1);
+        GuideUpdateWindow(&g_Window0);
+        if (g_GuideAudioState != 3) {
+            GuideFinishBank(&g_ItemBank, 4, 32, 32);
+            g_DeferBodyRead = 0;
+            g_GuideAudioState = 3;
+        }
+        GuidePlaySequence(g_GuideSequence, 98, 98);
+        GuideCloseIfOpen();
+        g_OnMonsterBankReady = NULL;
+    }
+    if (GuidePreviousPage() == &g_RideMenuPage) {
+        g_ItemKind = ITEM_WEAPON;
+        g_WeaponHero = CLOUD;
+        g_MateriaColor = MATERIA_MAGIC;
+        memset(g_WeaponSelection, 0, sizeof(g_WeaponSelection));
+        memset(g_ItemSelection, 0, sizeof(g_ItemSelection));
+        memset(g_MateriaSelection, 0, sizeof(g_MateriaSelection));
+    }
+    g_Cursor[0].state = 1;
+    g_Cursor[0].points = g_ItemKindPoints;
+    g_Cursor[0].pointCount = ITEM_KINDS;
+    g_PictureTurned = 0;
+    g_MonsterWait = 0;
+    g_MonsterDelay = 2;
+}
+
+void GuideUpdateItemPage(GuidePage* page) {
+    if (g_MonsterDelay != 0) {
+        g_MonsterDelay--;
+    }
+    g_MonsterCursorX = g_Cursor[0].x;
+    g_MonsterCursorY = g_Cursor[0].y;
+    g_MonsterInput = g_Input1;
+    if (GuideInputType(0) == 1 && g_MonsterDelay == 0) {
+        GuidePollCursor(g_Cursor, 1);
+    }
+    switch (g_MonsterPageState) {
+    case 0:
+        GuideUpdateItemKind();
+        break;
+    case 1:
+        switch (g_ItemKind) {
+        case ITEM_WEAPON:
+            GuideUpdateWeaponHero();
+            break;
+        case ITEM_ARMOR:
+        case ITEM_ACCESSORY:
+        case ITEM_OTHER:
+            GuideUpdateItems();
+            break;
+        case ITEM_MATERIA:
+            GuideUpdateMateriaColor();
+            break;
+        }
+        break;
+    case 2:
+        if (g_ItemKind != ITEM_WEAPON) {
+            GuideUpdateMateria();
+        } else {
+            GuideUpdateWeapons();
+        }
+        break;
+    case STATE_CONFIRM:
+        if (g_MonsterWait == 8) {
+            if (g_MonsterNextState == 1) {
+                GuideOpenItemList();
+            }
+            if (g_MonsterNextState == 2) {
+                switch (g_ItemKind) {
+                case ITEM_WEAPON:
+                    GuideOpenWeaponList();
+                    break;
+                case ITEM_ARMOR:
+                case ITEM_ACCESSORY:
+                case ITEM_OTHER:
+                    g_MonsterPageState = 1;
+                    GuideRequestPage(&g_ItemPicturePage);
+                    GuidePlayProgram11();
+                    break;
+                case ITEM_MATERIA:
+                    GuideOpenMateriaList();
+                    break;
+                }
+            }
+            if (g_MonsterNextState == 3) {
+                g_MonsterPageState = 2;
+                GuideRequestPage(&g_ItemPicturePage);
+                GuidePlayProgram11();
+            }
+            g_MonsterWait = 0;
+        } else {
+            g_MonsterWait++;
+        }
+        break;
+    case 126:
+    case STATE_BACK:
+        GuideSetCursorPos(g_Cursor, 52, 15);
+        if (g_MonsterWait == 8) {
+            if (g_MonsterNextState == 0) {
+                g_MonsterPageState = 0;
+                GuideCloseWindow(&g_Window2);
+                GuideCloseWindow(&g_Window3);
+                GuideFreeSprite(g_ListSprite[0]);
+                g_ListHighlight.active = 0;
+                g_Cursor[0].state = 1;
+                g_Cursor[0].points = g_ItemKindPoints;
+                g_Cursor[0].pointCount = ITEM_KINDS;
+            }
+            if (g_MonsterNextState == 1) {
+                g_MonsterPageState = 1;
+                GuideFreeSprite(g_ListSprite[1]);
+                GuideShowSprite(g_ListSprite[0]);
+                GuideCloseWindow(&g_Window3);
+                GuideCloseWindow(&g_Window2);
+                GuideOpenWindow(&g_Window2, g_HeroWindowScript);
+                GuideResetWindow(&g_Window2);
+                g_WindowTextPtr = g_HeroText;
+                g_SubHighlight.active = 0;
+            }
+            if (g_MonsterNextState == 2) {
+                g_MonsterPageState = 1;
+                GuideFreeSprite(g_ListSprite[1]);
+                GuideShowSprite(g_ListSprite[0]);
+                GuideCloseWindow(&g_Window3);
+                GuideCloseWindow(&g_Window2);
+                GuideOpenWindow(&g_Window2, g_HeroWindowScript);
+                GuideResetWindow(&g_Window2);
+                g_WindowTextPtr = g_MateriaText;
+                g_SubHighlight.active = 0;
+            }
+            g_MonsterWait = 0;
+            GuidePlayProgram13();
+        } else {
+            g_MonsterWait++;
+        }
+        break;
+    case STATE_TURN_PAGE:
+        if (g_MonsterWait == 8) {
+            g_MonsterPageState = 1;
+            GuideFormatItemPage(g_ItemKind, 1);
+            GuidePlayProgram11();
+            g_MonsterWait = 0;
+        } else {
+            g_MonsterWait++;
+        }
+        break;
+    }
+    if (g_Input1 & 0x40 && g_MonsterPageState == 0) {
+        GuideFreeAllSprites();
+        GuideCloseWindow(&g_Window0);
+        GuideCloseWindow(&g_Window1);
+    } else {
+        GuideSetMonsterHighlight(g_ItemKind);
+        GuideDrawHelpShade();
+    }
+}
+
+s32 GuideLeaveItemPage(GuidePage* page, s32 selection) {
+    if (g_MonsterWait != 0 || g_MonsterPageState != 0) {
+        return 0;
+    }
+    g_MonsterWait = 0;
+    GuideCloseIfOpen();
+    GuidePlayProgram13();
+    return 1;
+}
+
+void GuideDrawItemPage(GuidePage* page) {
+    s32 i;
+
+    if (g_MenuHighlight.active != 0) {
+        GuideDrawBorder(&g_MenuHighlight.border, &g_OrderingTables[g_Buffer], 5);
+    }
+    for (i = 0; i < 3; i++) {
+        if (g_Highlights[i].active != 0) {
+            GuideDrawBorder(&g_Highlights[i].border, &g_OrderingTables[g_Buffer], 4);
+        }
+    }
+    GuideDrawWindow(&g_Window0);
+    GuideDrawWindow(&g_Window1);
+    GuideDrawWindow(&g_Window2);
+    GuideDrawWindow(&g_Window3);
+    GuideDrawWindow(&g_Window4);
+    GuideDrawSprites();
+}
+
+// The arrows beside the page number
+void GuideUpdatePrevItemsIcon(GuideListEntry* entry, GuideAnim* anim) {
+    if (g_MonsterPageState == 1 && g_ItemKind != ITEM_WEAPON && g_ItemKind != ITEM_MATERIA &&
+        g_ItemSelection[g_ItemKind] / PAGE_ITEMS != 0) {
+        anim->wait = 0;
+        anim->advance(anim, ANIM_LOOP);
+    } else {
+        anim->wait = 1;
+    }
+}
+
+void GuideUpdateNextItemsIcon(GuideListEntry* entry, GuideAnim* anim) {
+    if (g_MonsterPageState == 1 && g_ItemKind != ITEM_WEAPON && g_ItemKind != ITEM_MATERIA &&
+        g_ItemSelection[g_ItemKind] / PAGE_ITEMS < (g_ItemCount[g_ItemKind] - 1) / PAGE_ITEMS) {
+        anim->wait = 0;
+        anim->advance(anim, ANIM_LOOP);
+    } else {
+        anim->wait = 1;
+    }
+}
+
+// Pictures are packed in groups of five.
+void GuideReadItemPicture(u8* dst) {
+    char name[64];
+    s32 offset, size, i, index;
+
+    switch (g_ItemKind) {
+    case ITEM_WEAPON:
+        index = 0;
+        for (i = 0; i < g_WeaponHero; i++) {
+            index += g_WeaponCount[i];
+        }
+        index += g_WeaponSelection[g_WeaponHero];
+        offset = g_WeaponPictures[index].offset;
+        size = g_WeaponPictures[index].size;
+        index /= 5;
+        offset += g_WeaponGroups[index].offset;
+        strcpy(name, "NPK_WEP.NPK");
+        break;
+    case ITEM_ARMOR:
+        index = g_ItemSelection[g_ItemKind] / 5;
+        offset = g_ArmorPictures[g_ItemSelection[g_ItemKind]].offset;
+        size = g_ArmorPictures[g_ItemSelection[g_ItemKind]].size;
+        offset += g_ArmorGroups[index].offset;
+        strcpy(name, "NPK_BOU.NPK");
+        break;
+    case ITEM_ACCESSORY:
+        index = g_ItemSelection[g_ItemKind] / 5;
+        offset = g_AccessoryPictures[g_ItemSelection[g_ItemKind]].offset;
+        size = g_AccessoryPictures[g_ItemSelection[g_ItemKind]].size;
+        offset += g_AccessoryGroups[index].offset;
+        strcpy(name, "NPK_ACC.NPK");
+        break;
+    case ITEM_MATERIA:
+        index = 0;
+        for (i = 0; i < g_MateriaColor; i++) {
+            index += g_MateriaCount[i];
+        }
+        index += g_MateriaSelection[g_MateriaColor];
+        offset = g_MateriaPictures[index].offset;
+        size = g_MateriaPictures[index].size;
+        strcpy(name, "ITEM\\MATER\\MATER.FFD");
+        break;
+    case ITEM_OTHER:
+        index = g_ItemSelection[g_ItemKind] / 5;
+        offset = g_OtherItemPictures[g_ItemSelection[g_ItemKind]].offset;
+        size = g_OtherItemPictures[g_ItemSelection[g_ItemKind]].size;
+        offset += g_OtherItemGroups[index].offset;
+        strcpy(name, "NPK_ETC.NPK");
+        break;
+    }
+    GuideOpenArchive(name);
+    GuideSeekFile(offset);
+    GuideReadArchive(dst, size);
+    g_FileOpen = 1;
+}
+
+void GuideReadTownItemPicture(void) {
+    char name[64];
+    s32 offset, size;
+    s32 group = g_MonsterIndex / 5;
+
+    switch (g_MonsterClass) {
+    case ITEM_WEAPON:
+        offset = g_WeaponPictures[g_MonsterIndex].offset;
+        size = g_WeaponPictures[g_MonsterIndex].size;
+        offset += g_WeaponGroups[group].offset;
+        strcpy(name, "NPK_WEP.NPK");
+        break;
+    case ITEM_ARMOR:
+        offset = g_ArmorPictures[g_MonsterIndex].offset;
+        size = g_ArmorPictures[g_MonsterIndex].size;
+        offset += g_ArmorGroups[group].offset;
+        strcpy(name, "NPK_BOU.NPK");
+        break;
+    case ITEM_ACCESSORY:
+        offset = g_AccessoryPictures[g_MonsterIndex].offset;
+        size = g_AccessoryPictures[g_MonsterIndex].size;
+        offset += g_AccessoryGroups[group].offset;
+        strcpy(name, "NPK_ACC.NPK");
+        break;
+    case ITEM_MATERIA:
+        offset = g_MateriaPictures[g_MonsterIndex].offset;
+        size = g_MateriaPictures[g_MonsterIndex].size;
+        strcpy(name, "ITEM\\MATER\\MATER.FFD");
+        break;
+    case ITEM_OTHER:
+        offset = g_OtherItemPictures[g_MonsterIndex].offset;
+        size = g_OtherItemPictures[g_MonsterIndex].size;
+        offset += g_OtherItemGroups[group].offset;
+        strcpy(name, "NPK_ETC.NPK");
+        break;
+    }
+    GuideOpenArchive(name);
+    GuideSeekFile(offset);
+    GuideReadArchive(g_AlternateBody, size);
+}
+
+void GuidePrepareItemPicture(GuidePage* page, s32 state) {
+    if (state == -1) {
+        g_ZoomRect.x = 32;
+        g_ZoomRect.y = 22;
+        g_ZoomRect.w = 448;
+        g_ZoomRect.h = 200;
+        switch (g_FileOpen) {
+        case 0:
+        default:
+            if (g_PictureTurned == 0) {
+                GuideReadItemPicture(g_PreviewBuf);
+            } else {
+                GuideReadItemPicture(g_BankBody);
+            }
+        case 1:
+            GuideWaitRead(0);
+            break;
+        case 2:
+            break;
+        }
+        GuideCloseFile();
+        g_FileOpen = 3;
+    }
+    if (g_PictureTurned == 0) {
+        GuideLoadTimSync((u_long*)g_PreviewBuf, 512, 0, 0, 480);
+    } else {
+        GuideLoadTimSync((u_long*)g_BankBody, 512, 0, 0, 480);
+    }
+}
+
+void GuideEnterItemPicture(GuidePage* page, s32 state) {
+    if (state != -1) {
+        g_PictureTurned = 1;
+        GuideCloseIfOpen();
+    }
+    g_PictureDelay = 10;
+    g_MonsterWait = 0;
+    g_PictureState = 0;
+    g_PageFlags = 0;
+    GuideSetTriggerMask(0);
+}
+
+void GuideUpdateItemPicture(GuidePage* page) {
+    s32 previous;
+
+    if (g_PictureDelay != 0) {
+        g_PictureDelay--;
+        return;
+    }
+    // Reads the next picture ahead.
+    if (g_FileOpen == 0 && g_PictureState == 0) {
+        switch (g_ItemKind) {
+        case ITEM_WEAPON:
+            if (g_WeaponSelection[g_WeaponHero] + 1 >= g_WeaponCount[g_WeaponHero]) {
+                previous = 1;
+            } else {
+                previous = g_WeaponSelection[g_WeaponHero];
+                g_WeaponSelection[g_WeaponHero]++;
+                GuideReadItemPicture(g_BankBody);
+                g_WeaponSelection[g_WeaponHero] = previous;
+            }
+            break;
+        case ITEM_ARMOR:
+        case ITEM_ACCESSORY:
+        case ITEM_OTHER:
+            if (g_ItemSelection[g_ItemKind] + 1 >= g_ItemCount[g_ItemKind]) {
+                previous = 1;
+            } else {
+                previous = g_ItemSelection[g_ItemKind];
+                g_ItemSelection[g_ItemKind]++;
+                GuideReadItemPicture(g_BankBody);
+                g_ItemSelection[g_ItemKind] = previous;
+            }
+            break;
+        case ITEM_MATERIA:
+            if (g_MateriaSelection[g_MateriaColor] + 1 >= g_MateriaCount[g_MateriaColor]) {
+                previous = 1;
+            } else {
+                previous = g_MateriaSelection[g_MateriaColor];
+                g_MateriaSelection[g_MateriaColor]++;
+                GuideReadItemPicture(g_BankBody);
+                g_MateriaSelection[g_MateriaColor] = previous;
+            }
+            break;
+        }
+    }
+    switch (g_PictureState) {
+    case 0:
+        switch (g_ItemKind) {
+        case ITEM_WEAPON:
+            previous = g_WeaponSelection[g_WeaponHero];
+            break;
+        case ITEM_ARMOR:
+        case ITEM_ACCESSORY:
+        case ITEM_OTHER:
+            previous = g_ItemSelection[g_ItemKind];
+            break;
+        case ITEM_MATERIA:
+            previous = g_MateriaSelection[g_MateriaColor];
+            break;
+        }
+        g_MonsterInput = g_Input1;
+        if (GuideInputType(0) == 1) {
+            g_PageFlags = 1;
+            GuidePollCursor(g_Cursor, 1);
+            if (g_Cursor[0].x > 0 && g_Cursor[0].x < 50 && g_Input1 & 0x8A0) {
+                g_MonsterInput = 4;
+            }
+            if (g_Cursor[0].x >= 464 && g_Input1 & 0x8A0) {
+                g_MonsterInput = 8;
+            }
+        } else {
+            g_PageFlags = 0;
+        }
+        switch (g_ItemKind) {
+        case ITEM_WEAPON:
+            if (g_MonsterInput & 0x8004 && g_WeaponSelection[g_WeaponHero] != 0) {
+                g_WeaponSelection[g_WeaponHero]--;
+                g_PictureDirection = 0;
+                GuideCloseIfOpen();
+            } else if (g_MonsterInput & 0x2008 && g_WeaponSelection[g_WeaponHero] < g_WeaponCount[g_WeaponHero] - 1) {
+                g_WeaponSelection[g_WeaponHero]++;
+                g_PictureDirection = 1;
+            }
+            if (previous != g_WeaponSelection[g_WeaponHero]) {
+                g_Input1 |= 0x8A0;
+                g_PictureState = STATE_CONFIRM;
+            }
+            break;
+        case ITEM_ARMOR:
+        case ITEM_ACCESSORY:
+        case ITEM_OTHER:
+            if (g_MonsterInput & 0x8004 && g_ItemSelection[g_ItemKind] != 0) {
+                g_ItemSelection[g_ItemKind]--;
+                g_PictureDirection = 0;
+                GuideCloseIfOpen();
+            } else if (g_MonsterInput & 0x2008 && g_ItemSelection[g_ItemKind] < g_ItemCount[g_ItemKind] - 1) {
+                g_ItemSelection[g_ItemKind]++;
+                g_PictureDirection = 1;
+            }
+            if (previous != g_ItemSelection[g_ItemKind]) {
+                g_Input1 |= 0x8A0;
+                g_PictureState = STATE_CONFIRM;
+            }
+            break;
+        case ITEM_MATERIA:
+            if (g_MonsterInput & 0x8004 && g_MateriaSelection[g_MateriaColor] != 0) {
+                g_MateriaSelection[g_MateriaColor]--;
+                g_PictureDirection = 0;
+                GuideCloseIfOpen();
+            } else if (g_MonsterInput & 0x2008 &&
+                       g_MateriaSelection[g_MateriaColor] < g_MateriaCount[g_MateriaColor] - 1) {
+                g_MateriaSelection[g_MateriaColor]++;
+                g_PictureDirection = 1;
+            }
+            if (previous != g_MateriaSelection[g_MateriaColor]) {
+                g_Input1 |= 0x8A0;
+                g_PictureState = STATE_CONFIRM;
+            }
+            break;
+        }
+        if (g_Input1 & 0x40) {
+            g_PictureTurned = 0;
+            GuidePlayProgram13();
+            GuideCloseIfOpen();
+            GuideSetTriggerMask(0x40);
+        }
+        break;
+    case STATE_CONFIRM:
+        g_PageFlags = 0;
+        if (g_MonsterWait == 8) {
+            if (g_PictureDirection >= 0 && g_PictureDirection < 2) {
+                g_PictureState = 0;
+                GuideRequestPage(&g_ItemPicturePage);
+                g_GrowWipe.before = GuidePlayDataProgram18;
+                GuideSetPageLink(&g_ItemPictureLinks[g_PictureDirection]);
+            }
+            g_MonsterWait = 0;
+        } else {
+            g_MonsterWait++;
+        }
+        break;
+    }
+}
+
+// The arrows beside a picture
+void GuideUpdatePrevItemIcon(GuideListEntry* entry, GuideAnim* anim) {
+    s32 selection;
+
+    anim->wait = 1;
+    if (g_PictureState != STATE_CONFIRM && g_PictureDelay == 0) {
+        if (g_ItemKind != ITEM_WEAPON && g_ItemKind != ITEM_MATERIA) {
+            selection = g_ItemSelection[g_ItemKind];
+        } else if (g_ItemKind == ITEM_MATERIA) {
+            selection = g_MateriaSelection[g_MateriaColor];
+        } else {
+            selection = g_WeaponSelection[g_WeaponHero];
+        }
+        if (selection != 0) {
+            anim->wait = 0;
+            anim->advance(anim, ANIM_LOOP);
+        }
+    }
+}
+
+void GuideUpdateNextItemIcon(GuideListEntry* entry, GuideAnim* anim) {
+    s32 selection, last;
+
+    anim->wait = 1;
+    if (g_PictureState != STATE_CONFIRM && g_PictureDelay == 0) {
+        if (g_ItemKind != ITEM_WEAPON && g_ItemKind != ITEM_MATERIA) {
+            last = g_ItemCount[g_ItemKind] - 1;
+            selection = g_ItemSelection[g_ItemKind];
+        } else if (g_ItemKind == ITEM_MATERIA) {
+            last = g_MateriaCount[g_MateriaColor] - 1;
+            selection = g_MateriaSelection[g_MateriaColor];
+        } else {
+            last = g_WeaponCount[g_WeaponHero] - 1;
+            selection = g_WeaponSelection[g_WeaponHero];
+        }
+        if (selection < last) {
+            anim->wait = 0;
+            anim->advance(anim, ANIM_LOOP);
+        }
+    }
+}
+
+void GuideMonsterFile(char* name, s32* offset, s32* size) {
+    s32 group = g_MonsterIndex / 5;
+
+    switch (g_MonsterClass) {
+    case ITEM_WEAPON:
+        *offset = g_WeaponPictures[g_MonsterIndex].offset;
+        *size = g_WeaponPictures[g_MonsterIndex].size;
+        *offset += g_WeaponGroups[group].offset;
+        strcpy(name, "NPK_WEP.NPK");
+        break;
+    case ITEM_ARMOR:
+        *offset = g_ArmorPictures[g_MonsterIndex].offset;
+        *size = g_ArmorPictures[g_MonsterIndex].size;
+        *offset += g_ArmorGroups[group].offset;
+        strcpy(name, "NPK_BOU.NPK");
+        break;
+    case ITEM_ACCESSORY:
+        *offset = g_AccessoryPictures[g_MonsterIndex].offset;
+        *size = g_AccessoryPictures[g_MonsterIndex].size;
+        *offset += g_AccessoryGroups[group].offset;
+        strcpy(name, "NPK_ACC.NPK");
+        break;
+    case ITEM_MATERIA:
+        *offset = g_MateriaPictures[g_MonsterIndex].offset;
+        *size = g_MateriaPictures[g_MonsterIndex].size;
+        strcpy(name, "ITEM\\MATER\\MATER.FFD");
+        break;
+    case ITEM_OTHER:
+        *offset = g_OtherItemPictures[g_MonsterIndex].offset;
+        *size = g_OtherItemPictures[g_MonsterIndex].size;
+        *offset += g_OtherItemGroups[group].offset;
+        strcpy(name, "NPK_ETC.NPK");
+        break;
+    }
+}
+
+void GuidePrepareTownItem(GuidePage* page, s32 state) {
+    char name[64];
+    s32 offset, size;
+
+    if (state == -1) {
+        switch (g_FileOpen) {
+        case 1:
+            GuideWaitRead(0);
+            break;
+        case 2:
+            break;
+        case 0:
+        default:
+            GuideMonsterFile(name, &offset, &size);
+            GuideOpenArchive(name);
+            GuideSeekFile(offset);
+            GuideReadArchiveSync(g_AlternateBody, size);
+            break;
+        }
+        GuideCloseFile();
+        g_FileOpen = 3;
+    }
+    GuideLoadTimSync((u_long*)g_AlternateBody, 512, 0, 0, 480);
+}
+
+void GuideEnterTownItem(GuidePage* page, s32 state) {
+    g_PageFlags = 0;
+    g_PictureDelay = 4;
+    GuideSetTriggerMask(0);
+    if (state != -1) {
+        GuideCloseIfOpen();
+    }
+}
+
+void GuideUpdateTownItem(GuidePage* page) {
+    GuideMap town;
+
+    if (g_FileOpen == 0) {
+        GuideCloseIfOpen();
+        town = g_TownTable[g_SelectedTown];
+        GuideOpenArchive("TOWN\\FF_TTOWN.NPK");
+        GuideSeekFile(town.offset + town.subOffset);
+        GuideBeginPackedRead(g_AlternateBody);
+        g_FileOpen = 1;
+    }
+    if (g_PictureDelay != 0) {
+        g_PictureDelay--;
+        return;
+    }
+    GuidePollCursor(g_Cursor, 1);
+    if (g_Input1 & 0x40) {
+        GuideRequestPage(&g_TownPage);
+        GuideSetPageLink(&g_TownLink);
+    }
+}
+
+void GuideLeaveTownItem(GuidePage* page) { GuideSetTriggerMask(0x40); }
