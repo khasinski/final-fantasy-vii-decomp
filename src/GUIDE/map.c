@@ -319,8 +319,8 @@ void GuideUpdateWorldMap(GuidePage* page) {
             CLOSE_NAME;
         }
         if (!g_MapNameOpen) {
-            strcpy(g_RideText, g_MapAreas[g_MapArea].name);
-            strcpy(text, g_MapAreas[g_MapArea].name);
+            strcpy(g_RideText, g_MapAreas[g_MapArea].data.name);
+            strcpy(text, g_MapAreas[g_MapArea].data.name);
             width = strlen(strtok(text, "\n"));
             for (length = width; length;) {
                 length = strlen(strtok(NULL, "\n"));

@@ -54,13 +54,11 @@ extern GuideList g_HeroWindowScript[], g_PageWindowScript[];
 extern GuideWindow g_Window1, g_Window2, g_Window3;
 extern GuideCursor g_Cursor[];
 extern s16 g_ListSprite[];
-extern GuideHighlightBox g_ListHighlight, g_SubHighlight;
 extern GuideAudioFiles g_ItemBank;
 extern u16 g_Input1;
 extern u8 g_FileOpen;
 extern u8 g_PreviewBuf[];
 extern s16 g_GuideAudioState;
-
 extern s16 g_Sprites[], g_GuideSequence;
 extern u16 g_PageFlags;
 extern RECT g_ZoomRect;
@@ -82,26 +80,6 @@ extern s32 g_SelectedTown, g_TownChoiceCount;
 extern GuideTownChoice g_TownChoices[];
 extern char* g_ShopHeadings[];
 extern char* g_FloorNames[];
-
-typedef struct {
-    s32 active;
-    GuideBorder border;
-} GuideHighlightBorder;
-
-extern GuideHighlightBorder g_MenuHighlight, g_Highlights[3];
-
-s32 rand(void);
-char* strncpy(char* dst, const char* src, s32 size);
-s32 GuideUpdateTownChoiceInput(void);
-void GuideDrawHelpShade(void);
-void GuideSetMonsterHighlight(s32 row);
-void GuidePlayDataProgram18(void);
-void GuideReadItemPicture(u8* dst);
-s32 GuideUpdateMateriaColorInput(void);
-s32 GuideUpdateWeaponHeroInput(void);
-s32 GuideUpdateWeaponInput(void);
-s32 GuideUpdateMateriaInput(void);
-s32 GuideUpdateItemInput(void);
 
 void GuideFormatItemPageNumber(s32 page, s32 kind) {
     s32 places[] = {10, 1};
@@ -252,7 +230,7 @@ void GuideOpenMateriaList(void) {
     GuideSpriteSpec spec;
 
     g_MonsterPageState = 2;
-    g_ListHighlight.active = 0;
+    g_Highlights[HIGHLIGHT_LIST].active = 0;
     GuideHideSprite(g_ListSprite[0]);
     CREATE_LIST_SPRITE(g_ListSprite[1]);
     GuideSetSpriteRect(g_ListSprite[1], 128, 44, 320, 154);
@@ -281,14 +259,14 @@ void GuideOpenMateriaList(void) {
 
 #define SET_HIGHLIGHT(box, left, top)                                                                                  \
     box.active = 1;                                                                                                    \
-    box.mode = 0;                                                                                                      \
-    box.r = 0;                                                                                                         \
-    box.g = 128;                                                                                                       \
-    box.b = 0;                                                                                                         \
-    box.x = left;                                                                                                      \
-    box.y = top;                                                                                                       \
-    box.w = 156;                                                                                                       \
-    box.h = ROW_HEIGHT
+    box.border.attribute = 0;                                                                                          \
+    box.border.r = 0;                                                                                                  \
+    box.border.g = 128;                                                                                                \
+    box.border.b = 0;                                                                                                  \
+    box.border.x = left;                                                                                               \
+    box.border.y = top;                                                                                                \
+    box.border.width = 156;                                                                                            \
+    box.border.height = ROW_HEIGHT
 
 void GuideUpdateMateriaColor(void) {
     s32 previous = g_MateriaColor;
@@ -303,7 +281,7 @@ void GuideUpdateMateriaColor(void) {
     if (previous != g_MateriaColor) {
         GuidePlayProgram10();
     }
-    SET_HIGHLIGHT(g_ListHighlight, -126, g_MateriaColor * ROW_HEIGHT - 76);
+    SET_HIGHLIGHT(g_Highlights[HIGHLIGHT_LIST], -126, g_MateriaColor * ROW_HEIGHT - 76);
     if (GuideInputType(0) == 4) {
         GuideSetCursorPos(g_Cursor, 266, g_MateriaColor * ROW_HEIGHT + 37);
     }
@@ -347,7 +325,7 @@ void GuideUpdateMateria(void) {
     if (g_FileOpen == 0) {
         GuideReadItemPicture(g_PreviewBuf);
     }
-    SET_HIGHLIGHT(g_SubHighlight, g_MateriaSelection[g_MateriaColor] % 2 * COLUMN_WIDTH - 126,
+    SET_HIGHLIGHT(g_Highlights[HIGHLIGHT_SUBLIST], g_MateriaSelection[g_MateriaColor] % 2 * COLUMN_WIDTH - 126,
                   g_MateriaSelection[g_MateriaColor] / 2 * ROW_HEIGHT - 76);
     if (GuideInputType(0) == 4) {
         GuideSetCursorPos(g_Cursor, g_MateriaSelection[g_MateriaColor] % 2 * COLUMN_WIDTH + 268,
@@ -369,7 +347,7 @@ void GuideOpenWeaponList(void) {
     GuideSpriteSpec spec;
 
     g_MonsterPageState = 2;
-    g_ListHighlight.active = 0;
+    g_Highlights[HIGHLIGHT_LIST].active = 0;
     GuideHideSprite(g_ListSprite[0]);
     CREATE_LIST_SPRITE(g_ListSprite[1]);
     GuideSetSpriteRect(g_ListSprite[1], 128, 44, 320, 112);
@@ -425,7 +403,7 @@ void GuideUpdateWeaponHero(void) {
     if (previous != g_WeaponHero) {
         GuidePlayProgram10();
     }
-    SET_HIGHLIGHT(g_ListHighlight, -126, g_WeaponHero * ROW_HEIGHT - 76);
+    SET_HIGHLIGHT(g_Highlights[HIGHLIGHT_LIST], -126, g_WeaponHero * ROW_HEIGHT - 76);
     if (GuideInputType(0) == 4) {
         GuideSetCursorPos(g_Cursor, 266, g_WeaponHero * ROW_HEIGHT + 37);
     }
@@ -505,7 +483,7 @@ void GuideUpdateItems(void) {
         GuideReadItemPicture(g_PreviewBuf);
     }
     selection = g_ItemSelection[g_ItemKind] % PAGE_ITEMS;
-    SET_HIGHLIGHT(g_ListHighlight, selection % 2 * COLUMN_WIDTH - 126, selection / 2 * ROW_HEIGHT - 76);
+    SET_HIGHLIGHT(g_Highlights[HIGHLIGHT_LIST], selection % 2 * COLUMN_WIDTH - 126, selection / 2 * ROW_HEIGHT - 76);
     if (GuideInputType(0) == 4) {
         GuideSetCursorPos(g_Cursor, selection % 2 * COLUMN_WIDTH + 268, selection / 2 * ROW_HEIGHT + 38);
     }
@@ -550,7 +528,7 @@ void GuideUpdateWeapons(void) {
     if (g_FileOpen == 0) {
         GuideReadItemPicture(g_PreviewBuf);
     }
-    SET_HIGHLIGHT(g_SubHighlight, g_WeaponSelection[g_WeaponHero] % 2 * COLUMN_WIDTH - 126,
+    SET_HIGHLIGHT(g_Highlights[HIGHLIGHT_SUBLIST], g_WeaponSelection[g_WeaponHero] % 2 * COLUMN_WIDTH - 126,
                   g_WeaponSelection[g_WeaponHero] / 2 * ROW_HEIGHT - 76);
     if (GuideInputType(0) == 4) {
         GuideSetCursorPos(g_Cursor, g_WeaponSelection[g_WeaponHero] % 2 * COLUMN_WIDTH + 268,
@@ -685,7 +663,7 @@ void GuidePrepareItemPage(GuidePage* page, s32 state) {
 void GuideEnterItemPage(GuidePage* page, s32 state) {
     GuideSpriteSpec spec;
     RECT bounds = {0, 0, 512, 480};
-    s32 offset;
+    s32 i;
 
     if (state == -1 && GuidePreviousPage() == &g_RideMenuPage) {
         if (g_GuideAudioState != 3) {
@@ -708,9 +686,9 @@ void GuideEnterItemPage(GuidePage* page, s32 state) {
         GuideSetSpriteColor(g_Sprites[4], 0, 0, 255, 8);
         GuideUpdateWindow(&g_Window0);
         g_MonsterPageState = 0;
-        // The original counts the offset of the highlight, not its number.
-        for (offset = 2 * sizeof(g_Highlights[0]); offset >= 0; offset -= sizeof(g_Highlights[0])) {
-            ((GuideHighlightBorder*)((u8*)g_Highlights + offset))->active = 0;
+        // Testing the signed byte offset lets cc1 use one counter for both the address and the branch.
+        for (i = HIGHLIGHT_COUNT - 1; i * (s32)sizeof(g_Highlights[0]) >= 0; i--) {
+            g_Highlights[i].active = 0;
         }
     } else if (GuidePreviousPage() != &g_RideMenuPage) {
         GuideOpenWindow(&g_Window0, &g_ItemTitleScript);
@@ -837,7 +815,7 @@ void GuideUpdateItemPage(GuidePage* page) {
                 GuideCloseWindow(&g_Window2);
                 GuideCloseWindow(&g_Window3);
                 GuideFreeSprite(g_ListSprite[0]);
-                g_ListHighlight.active = 0;
+                g_Highlights[HIGHLIGHT_LIST].active = 0;
                 g_Cursor[0].state = 1;
                 g_Cursor[0].points = g_ItemKindPoints;
                 g_Cursor[0].pointCount = ITEM_KINDS;
@@ -851,7 +829,7 @@ void GuideUpdateItemPage(GuidePage* page) {
                 GuideOpenWindow(&g_Window2, g_HeroWindowScript);
                 GuideResetWindow(&g_Window2);
                 g_WindowTextPtr = g_HeroText;
-                g_SubHighlight.active = 0;
+                g_Highlights[HIGHLIGHT_SUBLIST].active = 0;
             }
             if (g_MonsterNextState == 2) {
                 g_MonsterPageState = 1;
@@ -862,7 +840,7 @@ void GuideUpdateItemPage(GuidePage* page) {
                 GuideOpenWindow(&g_Window2, g_HeroWindowScript);
                 GuideResetWindow(&g_Window2);
                 g_WindowTextPtr = g_MateriaText;
-                g_SubHighlight.active = 0;
+                g_Highlights[HIGHLIGHT_SUBLIST].active = 0;
             }
             g_MonsterWait = 0;
             GuidePlayProgram13();
@@ -907,7 +885,7 @@ void GuideDrawItemPage(GuidePage* page) {
     if (g_MenuHighlight.active != 0) {
         GuideDrawBorder(&g_MenuHighlight.border, &g_OrderingTables[g_Buffer], 5);
     }
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < HIGHLIGHT_COUNT; i++) {
         if (g_Highlights[i].active != 0) {
             GuideDrawBorder(&g_Highlights[i].border, &g_OrderingTables[g_Buffer], 4);
         }
@@ -1625,11 +1603,11 @@ s32 GuideUpdateTownChoiceInput(void) {
     return 1;
 }
 
-s32 g_MonsterViewerFlag = 0;
+s32 g_TownMarksVisible = 0;
 
 void GuidePrepareShop(GuidePage* page, s32 state) {
     if (state == -1) {
-        g_MonsterViewerFlag = 0;
+        g_TownMarksVisible = 0;
     }
 }
 
@@ -1686,7 +1664,7 @@ void GuideUpdateShop(GuidePage* page) {
         } else {
             g_PageFlags = 0;
         }
-        g_MonsterViewerFlag = 0;
+        g_TownMarksVisible = 0;
         break;
     case STATE_CONFIRM:
         if (g_MonsterWait == 8) {
@@ -1739,7 +1717,7 @@ void GuideDrawShop(GuidePage* page) {
 void GuideLeaveShop(GuidePage* page) { GuideSetTriggerMask(0x40); }
 
 void GuideUpdateTownArrow(GuideListEntry* entry, GuideAnim* anim) {
-    if (g_MonsterViewerFlag != 0 && g_TownTable[g_SelectedTown].marks & 2) {
+    if (g_TownMarksVisible != 0 && g_TownTable[g_SelectedTown].marks & 2) {
         anim->brightness = 128;
         anim->advance(anim, ANIM_LOOP);
     } else {
@@ -1749,7 +1727,7 @@ void GuideUpdateTownArrow(GuideListEntry* entry, GuideAnim* anim) {
 }
 
 void GuideUpdateTownMark(GuideListEntry* entry, GuideAnim* anim) {
-    if (g_MonsterViewerFlag != 0) {
+    if (g_TownMarksVisible != 0) {
         anim->brightness = 128;
         anim->advance(anim, ANIM_LOOP);
     } else {
@@ -1760,7 +1738,7 @@ void GuideUpdateTownMark(GuideListEntry* entry, GuideAnim* anim) {
 
 void GuidePrepareFloors(GuidePage* page, s32 state) {
     if (state == -1) {
-        g_MonsterViewerFlag = 1;
+        g_TownMarksVisible = 1;
         g_TownIndex = g_SelectedTown;
     }
 }

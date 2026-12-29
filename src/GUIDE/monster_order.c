@@ -14,7 +14,6 @@ s32 g_SavedCursorY;
 extern GuideWindow g_Window2;
 extern GuideWindow g_Window4;
 extern u16 g_Input1;
-extern GuideHighlightBox g_SubHighlight;
 extern GuideCursor g_Cursor[];
 
 void GuideUpdateMonsterOrder(void) {
@@ -96,17 +95,17 @@ void GuideUpdateMonsterOrder(void) {
             GuidePlayProgram10();
         }
         prevReverse = g_MonsterArea % 20;
-        g_SubHighlight.x = (prevReverse % 2) * 180 - 131;
+        g_Highlights[HIGHLIGHT_SUBLIST].border.x = (prevReverse % 2) * 180 - 131;
         if (prevReverse & 1) {
-            g_SubHighlight.x = (prevReverse % 2) * 180 - 115;
+            g_Highlights[HIGHLIGHT_SUBLIST].border.x = (prevReverse % 2) * 180 - 115;
         } else {
-            g_SubHighlight.x = (prevReverse % 2) * 180 - 127;
+            g_Highlights[HIGHLIGHT_SUBLIST].border.x = (prevReverse % 2) * 180 - 127;
         }
-        g_SubHighlight.y = (prevReverse / 2) * 14 - 76;
-        g_SubHighlight.w = 180;
+        g_Highlights[HIGHLIGHT_SUBLIST].border.y = (prevReverse / 2) * 14 - 76;
+        g_Highlights[HIGHLIGHT_SUBLIST].border.width = 180;
         GuideUpdateWindow(&g_Window4);
         if (GuideInputType(0) == 4) {
-            GuideSetCursorPos(g_Cursor, g_SubHighlight.x + 416, (prevReverse / 2) * 14 + 38);
+            GuideSetCursorPos(g_Cursor, g_Highlights[HIGHLIGHT_SUBLIST].border.x + 416, (prevReverse / 2) * 14 + 38);
         }
         break;
     case 1:
@@ -127,19 +126,19 @@ void GuideUpdateMonsterOrder(void) {
         if (prevReverse != g_MonsterReverse) {
             GuidePlayProgram10();
         }
-        g_SubHighlight.y = -76;
-        g_SubHighlight.w = 48;
-        g_SubHighlight.x = g_MonsterReverse * 48 - 128;
+        g_Highlights[HIGHLIGHT_SUBLIST].border.y = -76;
+        g_Highlights[HIGHLIGHT_SUBLIST].border.width = 48;
+        g_Highlights[HIGHLIGHT_SUBLIST].border.x = g_MonsterReverse * 48 - 128;
         if (GuideInputType(0) == 4) {
             GuideSetCursorPos(g_Cursor, g_MonsterReverse * 48 + 160, 37);
         }
         break;
     }
-    g_SubHighlight.active = 1;
-    g_SubHighlight.mode = 0;
-    g_SubHighlight.r = 0;
-    g_SubHighlight.g = 128;
-    g_SubHighlight.b = 0;
-    g_SubHighlight.h = 14;
+    g_Highlights[HIGHLIGHT_SUBLIST].active = 1;
+    g_Highlights[HIGHLIGHT_SUBLIST].border.attribute = 0;
+    g_Highlights[HIGHLIGHT_SUBLIST].border.r = 0;
+    g_Highlights[HIGHLIGHT_SUBLIST].border.g = 128;
+    g_Highlights[HIGHLIGHT_SUBLIST].border.b = 0;
+    g_Highlights[HIGHLIGHT_SUBLIST].border.height = 14;
     GuideUpdateWindow(&g_Window2);
 }

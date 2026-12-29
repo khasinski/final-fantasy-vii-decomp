@@ -28,7 +28,6 @@ extern GuideList g_DataRideList, g_DataPictureList;
 extern GuideWindow g_Window0;
 extern s16 g_Sprites[];
 extern GuideCursor g_Cursor[];
-extern GuideHighlightBox g_MenuHighlight;
 extern GuidePackedImage g_GalleryImages[][21];
 extern s16 g_Ride, g_GallerySet;
 extern char g_RandomBgPath[];
@@ -37,10 +36,6 @@ extern u8 g_FileOpen, g_DeferBodyRead;
 extern s16 g_GuideAudioState, g_GuideSequence, g_GuideVab;
 extern GuideCallback g_OnMonsterBankReady;
 extern u8 g_AlternateBody[], g_DataAnims[];
-
-s32 rand(void);
-void GuideInitSprites(s32 count);
-s32 GuideSpriteRollingUp(s16 sprite);
 
 void GuidePlayDataProgram(s16 program) { SsUtKeyOn(g_GuideVab, program, 0, 60, 0, 127, 127); }
 
@@ -282,7 +277,7 @@ void GuideLeaveDataMenu(GuidePage* page) { GuideSetTriggerMask(0x40); }
 
 void GuideDrawDataMenu(GuidePage* page) {
     if (g_MenuHighlight.active) {
-        GuideDrawBorder((GuideBorder*)&g_MenuHighlight.mode, &g_OrderingTables[g_Buffer], 5);
+        GuideDrawBorder(&g_MenuHighlight.border, &g_OrderingTables[g_Buffer], 5);
     }
     if (GuideSpriteState(g_Sprites[0]) == 0) {
         GuideDrawWindow(&g_Window0);

@@ -71,6 +71,5 @@ s32 GuideStepSprite(SpriteSlot* slot);
 void GuidePlaceSprite(s16 sprite, s16 x, s16 y, s16 w, s16 h);
 s32 GuideSpriteOpening(s16 sprite);
 s32 GuideSpriteClosing(s16 sprite);
-s32 GuideSpriteRollingUp(s16 sprite);
 
 #endif

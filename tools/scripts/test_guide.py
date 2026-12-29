@@ -107,6 +107,122 @@ class Guide(LinkedGame):
         self.assertEqual(struct.unpack("<4I", m.read_bytes(dst, 16)),
                          (0x22222227, 0x72222222, 0x22222222, 0x22222222))
 
+    def setup_text_grid(self):
+        s, m = self.sym, self.mem
+        grid, ops = 0x80104000, 0x80075748
+
+        def invoke(slot, name, *args):
+            callback = m.read32(ops + slot)
+            self.assertEqual(callback, s["Guide" + name])
+            return self.call(callback, grid, *args)
+
+        invoke(0x0C, "InitTextGrid", ops)
+        invoke(0x18, "SetGridSize", 32, 24, 4, 3, 5)
+        self.assertEqual(invoke(0x60, "GridColumnWidth"), 8)
+        self.assertEqual(invoke(0x64, "GridRowHeight"), 14)
+        return grid, invoke
+
+    def test_text_grid_buffers_and_circular_scroll(self):
+        s, m = self.sym, self.mem
+        grid, invoke = self.setup_text_grid()
+        cells, uploads = 0x80105000, []
+
+        def capture(rect, arg, *_):
+            uploads.append((struct.unpack("<4h", m.read_bytes(rect, 8)), arg))
+            return 0
+
+        self.services[s["LoadImage"]] = self.services[s["ClearImage"]] = capture
+        invoke(0x1C, "SetGridBuffers", 0x34, cells)
+        self.assertEqual(struct.unpack("<4I", m.read_bytes(grid + 56, 16)), (cells, 0, cells + 12, cells + 24))
+        m.write_bytes(cells, bytes([0x55]) * 37)
+        invoke(0x14, "SetGridTexture", 320, 80, 512, 16)
+        self.assertEqual(uploads, [((512, 16, 16, 1), s["g_DefaultTextPalette"]), ((320, 80, 8, 42), 0)])
+        self.assertEqual(m.read_bytes(cells, 37), bytes(36) + b"U")
+        invoke(0x38, "MoveGridPen", 3, 2)
+        for row in range(4):
+            m.write_bytes(cells, bytes(range(36)))
+            invoke(0x2C, "ScrollTextGrid")
+            self.assertEqual(uploads[-1], ((320, 80 + row % 3 * 14, 8, 14), 0))
+            expected = bytearray(range(36))
+            for plane in range(3):
+                start = plane * 12 + row % 3 * 4
+                expected[start:start + 4] = bytes(4)
+            self.assertEqual(m.read_bytes(cells, 36), bytes(expected))
+            self.assertEqual(invoke(0x44, "GridFirstRow"), row + 1)
+            self.assertEqual(invoke(0x40, "GridRow"), 2)
+            self.assertEqual(invoke(0x3C, "GridColumn"), 0)
+        invoke(0x28, "ClearTextGrid")
+        self.assertEqual(m.read_bytes(grid + 28, 8), bytes(8))
+
+    def test_text_grid_refresh_in_display_order(self):
+        s, m = self.sym, self.mem
+        grid, invoke = self.setup_text_grid()
+        cells = 0x80105000
+        invoke(0x1C, "SetGridBuffers", 0x1C, cells)
+        # Row 1 is displayed first. The underscore and @ encodings consume two and three bytes.
+        m.write_bytes(cells, bytes([65, 0, 0, 0, 0x81, 0x40, 95, 49, 64, 0x82, 0x4F, 66]))
+        m.write_bytes(cells + 12, bytes(0x70 + i for i in range(12)))
+        m.write_bytes(cells + 24, bytes(range(12)))
+        position = struct.pack("<4h", 1, 5, 2, 1)
+        m.write_bytes(grid + 28, position)
+        calls = []
+
+        def put(cursor, text, *_):
+            self.assertEqual(cursor, grid)
+            calls.append((text - cells, *struct.unpack("<4h", m.read_bytes(cursor + 32, 8)), m.read8(cursor + 44)))
+            m.write16(cursor + 32, 99)
+            return 0xFFFFFFFF
+
+        self.services[s["GuidePutGridCharacter"]] = put
+        invoke(0x78, "RefreshTextGrid")
+        self.assertEqual(calls, [(4, 0, 0, 7, 4, 4), (6, 2, 0, 7, 6, 6), (8, 0, 1, 7, 8, 8),
+                                 (11, 3, 1, 7, 11, 11), (0, 0, 2, 7, 0, 0)])
+        self.assertEqual(m.read_bytes(grid + 28, 8), position)
+
+    def test_text_grid_scroll_timing_and_colors(self):
+        grid, invoke = self.setup_text_grid()
+        m = self.mem
+        invoke(0x48, "SetGridColors", 7, 3)
+        invoke(0x58, "SaveGridColors")
+        invoke(0x48, "SetGridColors", 0xFFFFFFFF, 2)
+        self.assertEqual(m.read_bytes(grid + 36, 4), struct.pack("<hh", 7, 2))
+        invoke(0x5C, "RestoreGridColors")
+        self.assertEqual(m.read_bytes(grid + 36, 4), struct.pack("<hh", 7, 3))
+        invoke(0x4C, "SetGridStyle", 0x91)
+        self.assertEqual(invoke(0x50, "GridStyle"), 0x91)
+        self.assertEqual(invoke(0x80, "UpdateGridScroll"), 0)
+        invoke(0x84, "SetGridScroll", 7, 1, 1)
+        # Reaching the cell height does not finish a scroll. It must exceed it.
+        for active, y in ((1, 0), (1, 7), (1, 7), (1, 14), (1, 14), (0, 0)):
+            self.assertEqual(invoke(0x80, "UpdateGridScroll"), active)
+            self.assertEqual(m.read16(grid + 74), y)
+        invoke(0x84, "SetGridScroll", 0, 0, 1)
+        self.assertEqual(invoke(0x80, "UpdateGridScroll"), 1)
+        self.assertEqual(m.read16(grid + 74), 14)
+        self.assertEqual(invoke(0x80, "UpdateGridScroll"), 0)
+
+    def test_glyph_line_word_boundaries(self):
+        s, m = self.sym, self.mem
+        line = s["g_LinePixels"]
+        for width, code, pattern in (("Half", 0x824F, bytes([0x81, 0x3C])),
+                                     ("Full", 0x8140, bytes([0x81, 0x18, 0x3C, 0xC3]))):
+            bitmap = self.call(s[f"Guide{width}Glyph"], code, 2)
+            m.write_bytes(bitmap, pattern)
+            for x in (8, 11, 15):
+                with self.subTest(width=width, x=x):
+                    m.write32(s["g_LinePixelX"], x)
+                    m.write_bytes(line, bytes(640))
+                    self.call(s[f"GuideBlit{width}Glyph"], code, 7, 2, 2)
+                    expected = bytearray(640)
+                    for row in range(2):
+                        size = len(pattern) // 2
+                        for i, byte in enumerate(pattern[row * size:(row + 1) * size]):
+                            for bit in range(8):
+                                pixel = x + i * 8 + bit
+                                color = 7 if byte & (0x80 >> bit) else 2
+                                expected[row * 320 + pixel // 2] |= color << (4 * (pixel % 2))
+                    self.assertEqual(m.read_bytes(line, 640), bytes(expected))
+
     def test_sequence_tick_guard_and_open_tracks(self):
         s, m = self.sym, self.mem
         table = 0x80104000
@@ -129,8 +245,7 @@ class Guide(LinkedGame):
         self.assertEqual(m.read32(table + 172 + 0x90), 0)
         self.assertEqual(m.read32(s["_snd_ev_flag"]), 0)
 
-    def setup_program_voices(self):
-        # Same sequence and program, different banks. Only voice 1 belongs to bank 2.
+    def setup_sound_program(self):
         s, m = self.sym, self.mem
         score, header, programs, tones = 0x80104000, 0x80105000, 0x80106000, 0x80107000
         m.write32(s["_ss_score"] + 4, score)
@@ -143,7 +258,13 @@ class Guide(LinkedGame):
         m.write8(program + 1, 127)
         m.write8(program + 4, 64)
         m.write32(program + 8, 1)  # Program 3 uses the second group of 16 tones.
-        tone = tones + (16 + 2) * 32
+        return score, program, tones + 16 * 32
+
+    def setup_program_voices(self):
+        # Same sequence and program, different banks. Only voice 1 belongs to bank 2.
+        s, m = self.sym, self.mem
+        score, _, tones = self.setup_sound_program()
+        tone = tones + 2 * 32
         m.write_bytes(tone + 2, bytes([127, 64, 60, 0]))  # Volume, pan, center note, shift.
         m.write_bytes(tone + 12, bytes([2, 2]))  # Bend range in semitones.
         m.write16(score + 0x74, 127)
@@ -155,6 +276,65 @@ class Guide(LinkedGame):
             m.write_bytes(voice + 12, struct.pack("<6h", 60, 1, 1, 3, 2, i + 1))
         m.write16(s["_svm_sreg_dirty"], 0)
         return s["_svm_sreg_buf"] + 16
+
+    def setup_data_entry(self):
+        s, m = self.sym, self.mem
+        score, program, tones = self.setup_sound_program()
+        m.write8(program, 2)
+        m.write8(score + 0x12, 5)  # Channel 5 selects program 3 in bank 2.
+        m.write8(score + 0x2C + 5, 3)
+        m.write16(score + 0x4C, 2)
+        m.write_bytes(tones, bytes(range(64)))
+        stream = 0x80108000
+        m.write32(score + 4, stream)
+        m.write_bytes(stream, bytes([0x81, 1, 3, 0, 7]))
+        return score, tones, stream
+
+    def test_data_entry_rpn(self):
+        s, m = self.sym, self.mem
+        score, tones, stream = self.setup_data_entry()
+        # Tuning reads and writes both tones but leaves center and shift unchanged.
+        for parameter in (1, 2, 0):
+            for value in (0, 64, 65, 81, 82, 127, 128, 255):
+                with self.subTest(parameter=parameter, value=value):
+                    m.write32(score + 4, stream)
+                    m.write8(score + 0x13, parameter)
+                    m.write8(score + 0x29, 2)
+                    self.call(s["_SsContDataEntry"], 1, 0, value)
+                    expected = bytearray(range(64))
+                    if parameter == 0:
+                        for offset in (12, 13, 44, 45):
+                            expected[offset] = value & 0x7F
+                    self.assertEqual(m.read_bytes(tones, 64), bytes(expected))
+                    self.assertEqual(m.read8(score + 0x29), 0)
+                    self.assertEqual(m.read32(score + 4), stream + 2)
+                    self.assertEqual(m.read32(score + 0x88), 1290)
+
+    def test_data_entry_loop_and_nrpn_priority(self):
+        s, m = self.sym, self.mem
+        score, tones, stream = self.setup_data_entry()
+        # The pending loop consumes the first value, then RPN takes precedence over NRPN.
+        m.write8(score + 0x27, 1)
+        m.write_bytes(score + 0x29, bytes([2, 2]))
+        m.write8(score + 0x14, 1)  # Unsupported RPN bank, still consumes one delta.
+        m.write8(score + 0x16, 1)
+        m.write32(s["SsFCALL"] + 17 * 4, s["_SsSetNrpnVabAttr0"])
+        self.call(s["_SsContDataEntry"], 1, 0, 5)
+        self.assertEqual(m.read8(score + 0x10), 1)
+        self.assertEqual(m.read_bytes(score + 0x27, 4), bytes([0, 5, 2, 2]))
+        self.call(s["_SsContDataEntry"], 1, 0, 7)
+        self.assertEqual(m.read_bytes(score + 0x29, 2), bytes([0, 2]))
+        self.assertEqual(m.read_bytes(tones, 64), bytes(range(64)))
+        # NRPN 0 sets priority. Tone 16 selects every tone in this program.
+        self.call(s["_SsContDataEntry"], 1, 0, 97)
+        self.assertEqual((m.read8(tones), m.read8(tones + 32)), (0, 97))
+        self.assertEqual(m.read8(score + 0x2A), 0)
+        m.write8(score + 0x2A, 2)
+        m.write8(score + 0x16, 16)
+        self.call(s["_SsContDataEntry"], 1, 0, 112)
+        self.assertEqual((m.read8(tones), m.read8(tones + 32)), (112, 112))
+        self.assertEqual(m.read32(score + 4), stream + 5)
+        self.assertEqual(m.read32(score + 0x80), 1290 + 30 + 70)
 
     def test_program_volume_and_pan(self):
         s, m = self.sym, self.mem
@@ -1343,6 +1523,10 @@ class Guide(LinkedGame):
             return env
 
         self.services[s["GetDispEnv"]] = display
+        self.call(s["GuideInitScreenCursor"], cursor, 1, 256, 120, 32, 24)
+        self.assertEqual(struct.unpack("<I12hII", m.read_bytes(cursor, 36)),
+                         (1, 256, 120, 0, 0, 32, 24, 0, 0, 512, 240, 32, 32, 0, 0))
+        self.assertEqual((m.read16(s["g_CursorDrawX"]), m.read16(s["g_CursorDrawY"])), (256, 120))
         self.call(s["GuideInitCursor"], cursor, 1, 256, 120, 32, 24, 3, 16)
         self.assertEqual(struct.unpack("<I12hII", m.read_bytes(cursor, 36)),
                          (1, 256, 120, 3, 16, 32, 24, 3, 24, 480, 200, 32, 32, 0, 0))
@@ -1660,7 +1844,7 @@ class Guide(LinkedGame):
         self.calls.clear()
         self.call(s["GuideUpdateMonsterSort"])
         self.assertEqual(m.read32(s["g_MonsterSort"]), 5)
-        self.assertEqual(struct.unpack("<4h", m.read_bytes(s["g_ListHighlight"] + 8, 8)), (5 * 64 - 128, -76, 56, 14))
+        self.assertEqual(struct.unpack("<4h", m.read_bytes(s["g_Highlights"] + 8, 8)), (5 * 64 - 128, -76, 56, 14))
         self.assertEqual(m.read_bytes(s["g_Cursor"] + 4, 4), struct.pack("<hh", 5 * 64 + 168, 37))
 
         m.write16(s["g_Input1"], 0x0040)
@@ -2755,6 +2939,59 @@ class Guide(LinkedGame):
         self.assertEqual(self.calls[2][1][:2], (s["g_BankBody"], 108945))
         self.assertEqual(m.read8(s["g_FileOpen"]), 1)
 
+    def test_world_map_copies_only_active_areas(self):
+        s, m = self.sym, self.mem
+        world, src, dst = 0x80103000, 0x80104000, 0x80105000
+        m.write32(world, src)
+        m.write_bytes(src, bytes(range(48)))
+        # Count is signed. Both zero and a negative byte leave the destination untouched.
+        for count, size in ((0, 0), (0xFF, 0), (2, 32)):
+            with self.subTest(count=count):
+                m.write8(world + 4, count)
+                m.write_bytes(dst, bytes([0xCC]) * 48)
+                self.call(s["GuideCopyMapAreas"], world, dst)
+                self.assertEqual(m.read_bytes(dst, 48), bytes(range(size)) + bytes([0xCC]) * (48 - size))
+
+    def test_world_map_confirm_waits_for_zoom_and_cancel_wins(self):
+        s, m = self.sym, self.mem
+        cursor, areas = s["g_MapCursor"], s["g_MapAreas"]
+        self.stub_calls("GuidePollCursor", "GuideUpdateWindow", "GuideSetPageLink", "GuideRequestPage",
+                        "GuideGoBack", "SsUtKeyOn")
+        # Use the first fixed town rectangle from the disc. Its bottom right corner is inside.
+        world = s["g_WorldMap"]
+        size = m.read8(world + 4) * 16
+        m.write32(areas + size, 0x12345678)
+        self.call(s["GuideCopyMapAreas"], world, areas)
+        self.assertEqual(m.read_bytes(areas, size), m.read_bytes(m.read32(world), size))
+        self.assertEqual(m.read32(areas + size), 0x12345678)
+        m.write_bytes(cursor + 4, m.read_bytes(areas + 20, 4))
+        m.write32(s["g_MapNameArea"], 1)
+        m.write32(s["g_MapNameOpen"], 1)
+        m.write16(s["g_Input1"], 0x20)
+        self.call(s["GuideUpdateWorldMap"], 0)
+        self.assertEqual(m.read16(s["g_PageFlags"]), 1)
+        self.assertEqual(m.read32(s["g_MapWait"]), 1)
+        self.assertEqual(m.read32(s["g_MapTown"]), m.read16(areas + 26))
+        m.write16(s["g_Input1"], 0)
+        self.calls.clear()
+        for _ in range(7):
+            self.call(s["GuideUpdateWorldMap"], 0)
+        self.assertEqual(self.calls, [])
+        self.call(s["GuideUpdateWorldMap"], 0)
+        self.assertEqual([(n, args[0]) for n, args in self.calls],
+                         [("GuideSetPageLink", s["g_MapZoomLink"]), ("GuideRequestPage", s["g_TownPage"])])
+        self.assertEqual(m.read32(s["g_SelectedTown"]), m.read16(areas + 26))
+        self.assertEqual(m.read_bytes(s["g_ZoomRect"], 8), struct.pack("<4h", 0, 0, 512, 240))
+        self.assertEqual((m.read16(s["g_ZoomX"]), m.read16(s["g_ZoomY"])),
+                         struct.unpack("<2H", m.read_bytes(s["g_MapPoints"] + 4, 4)))
+        # Cross and Circle together take the back path, even over an open town.
+        m.write16(s["g_Input1"], 0x60)
+        self.calls.clear()
+        for _ in range(9):
+            self.call(s["GuideUpdateWorldMap"], 0)
+        self.assertEqual([n for n, _ in self.calls], ["GuidePollCursor", "GuideGoBack"])
+        self.assertEqual(m.read32(s["g_MapBack"]), 0)
+
     def test_world_map_airship_returns_at_another_height(self):
         s, m = self.sym, self.mem
         ship, area, point = s["g_Airship"], s["g_MapAreas"], s["g_MapPoints"]
@@ -2804,6 +3041,61 @@ class Guide(LinkedGame):
         self.call(s["GuideZoomPictureEntry"], entry, anim)
         self.assertEqual(state(), (107, 59, 1024))
         self.assertEqual(m.read16(anim + 230), 4)
+
+    def test_town_archive_offsets_and_thumbnails(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("GuideOpenArchive", "GuideSeekFile", "GuideBeginPackedRead", "GuideSetTriggerMask",
+                        "GuideWaitRead", "GuideEndPackedRead", "OpenTIM", "ReadTIM", "LoadImage", "GuideReadFileSync",
+                        "GuideReadFile", "GuideCloseFile")
+        areas = 0x80104000
+        entry = struct.pack("<IbB2x7I", areas, 2, 0x23, 0x10000, 0x280, 0, 0x300, 0x40, 0x500, 0x80)
+        table = s["g_TownTable"] + 2 * len(entry)
+        m.write_bytes(table, entry)
+        m.write32(s["g_SelectedTown"], 2)
+        m.write8(s["g_FileOpen"], 0)
+        m.write_bytes(areas, struct.pack("<6hI", 10, 20, 50, 80, 0x30, 2, 0))
+        m.write_bytes(areas + 16, struct.pack("<6hI", 60, 90, 80, 100, 0x40, 1, 0))
+        self.call(s["GuidePrepareTown"], s["g_TownPage"], 0xFFFFFFFF)
+        self.assertEqual([a[0] for name, a in self.calls if name == "GuideSeekFile"], [0x10280, 0x10300, 0x10500])
+        self.assertEqual(m.read_bytes(s["g_TownMap"], len(entry)), entry)
+        self.assertEqual(m.read8(table + 5), 3)  # Only the table loses the return marker.
+        self.assertEqual(m.read_bytes(s["g_MapAreas"], 32), m.read_bytes(areas, 32))
+        self.assertEqual(m.read32(s["g_TownEntryCount"]), 14)
+        item = s["g_TownEntries"] + 13 * 48
+        self.assertEqual(m.read_bytes(item, 4), struct.pack("<2h", 2, 3))
+        self.assertEqual(m.read_bytes(item + 14, 4), struct.pack("<2h", 30, 50))
+        # The image index is written, then the image count is reset.
+        self.assertEqual(m.read16(s["g_TownImages"] + 3 * 20), 2)
+        self.assertEqual(m.read32(s["g_TownImageCount"]), 3)
+
+    def test_town_return_marker_and_wipe_sounds(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("GetDispEnv", "GuideInitSprites", "GuideCreateSprite", "GuideSetSpriteColor",
+                        "GuideSetSpriteSecondaryColor", "GuideHideSprite", "GuideCloseIfOpen")
+        self.services[s["memset"]] = lambda dst, val, n, *_: m.write_bytes(dst, bytes([val]) * n) or dst
+        m.write8(s["g_TownMap"] + 4, 3)
+        m.write8(s["g_TownMap"] + 5, 0x13)
+        m.write32(s["g_TownArea"], 0)
+        m.write32(s["g_PreviousTown"], 7)
+        m.write32(s["g_SelectedTown"], 9)
+        m.write32(s["g_TownExit"], 0x13)
+        # Skip one matching exit. The middle area leads to the same town by a different kind of exit.
+        for i, kind in enumerate((0x13, 0x15, 0x13)):
+            x = 50 + 80 * i
+            m.write_bytes(s["g_MapAreas"] + i * 16, struct.pack("<6hI", x, 40, x + 20, 50, kind, 7, 0))
+        self.call(s["GuideEnterTown"], 0, 0xFFFFFFFF)
+        self.assertEqual(m.read_bytes(s["g_TownCursor"] + 4, 4), struct.pack("<2h", 220, 45))
+        self.assertEqual(m.read32(s["g_PreviousTown"]), 9)
+        self.assertEqual(m.read32(s["g_TownExit"]), 0)
+
+        wipes = (("g_BlendWipe", "GuidePlayMapBlend"), ("g_FadeWipe", "GuidePlayMapFade"))
+        for wipe, _ in wipes:
+            m.write32(s[wipe] + 16, 0)
+        saved = {wipe: m.read_bytes(s[wipe], 24) for wipe, _ in wipes}
+        self.call(s["GuideEnterTown"], 0, 0)
+        for wipe, sound in wipes:
+            expected = saved[wipe][:16] + struct.pack("<I", s[sound]) + saved[wipe][20:]
+            self.assertEqual(m.read_bytes(s[wipe], 24), expected)
 
     def test_town_monster_areas_and_leaving(self):
         s, m = self.sym, self.mem
@@ -2883,7 +3175,7 @@ class Guide(LinkedGame):
             self.assertEqual(m.read_bytes(s["g_MonsterPageNumber"], 6), text + b"\0")
         m.write_bytes(s["g_Cursor"] + 4, struct.pack("<hh", 0, 0))
         m.write16(s["g_Input1"], 0)
-        # The 33rd weapon of a hero does not exist: down stops at the last one of an odd list.
+        # Aerith has eleven weapons. Down from the last occupied right-hand slot stays there.
         selection, count = s["g_WeaponSelection"], s["g_WeaponCount"]
         m.write32(s["g_WeaponHero"], 4)
         m.write32(selection + 16, 6)
@@ -2910,6 +3202,31 @@ class Guide(LinkedGame):
         m.write16(s["g_Input1"], 0x20)
         self.assertEqual(self.call(s["GuideUpdateItemInput"]), 0)
         self.assertEqual(m.read32(item), 9)
+
+    def test_materia_pointer_and_simultaneous_confirm_cancel(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("GuidePlayProgram10", "GuideCloseIfOpen", "GuideUpdateWindow", "GuideReadItemPicture")
+        self.services[s["GuideInputType"]] = lambda *_: 1
+        m.write32(s["g_MonsterInput"], 0)
+        m.write32(s["g_MateriaColor"], 0)
+        m.write16(s["g_Input1"], 0x60)
+        m.write_bytes(s["g_Cursor"] + 4, struct.pack("<hh", 140, 44))
+
+        def transition():
+            return m.read32(s["g_MonsterPageState"]), m.read32(s["g_MonsterNextState"])
+
+        # On the colour list, clicking Support takes priority over cancelling.
+        self.call(s["GuideUpdateMateriaColor"])
+        self.assertEqual(m.read32(s["g_MateriaColor"]), 1)
+        self.assertEqual(transition(), (99, 2))
+        # The right column of the last row is empty. The pointer selects the last
+        # entry instead, but on this screen cancel takes priority over the click.
+        self.assertEqual(m.read32(s["g_MateriaCount"] + 4), 13)
+        m.write_bytes(s["g_Cursor"] + 4, struct.pack("<hh", 300, 114))
+        self.call(s["GuideUpdateMateria"])
+        self.assertEqual(m.read32(s["g_MateriaSelection"] + 4), 12)
+        self.assertEqual(transition(), (127, 2))
+        self.assertEqual(m.read16(s["g_Input1"]), 0x8E0)
 
     def test_item_pictures_come_from_their_archives_and_turn(self):
         s, m = self.sym, self.mem
@@ -2963,6 +3280,47 @@ class Guide(LinkedGame):
             links = [a[0] for n, a in self.calls if n == "GuideSetPageLink"]
             self.assertEqual(links, [] if link is None else [s["g_ItemPictureLinks"] + 28 * link])
 
+    def test_item_page_clears_only_the_three_list_flags(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("GuideSetCursorBounds", "GuideOpenWindow", "GuideResetWindow", "GuideCreateSprite",
+                        "GuideSetSpriteRect", "GuideSetSpriteColor", "GuideUpdateWindow")
+        self.services[s["GuidePreviousPage"]] = lambda *_: s["g_RideMenuPage"]
+        self.services[s["memset"]] = lambda dst, val, n, *_: m.write_bytes(dst, bytes([val]) * n) or dst
+        m.write16(s["g_GuideAudioState"], 3)
+        m.write32(s["g_MenuHighlight"], 1)
+        base = s["g_Highlights"]
+        borders = [bytes([i + 1]) * 16 for i in range(3)]
+        for i, border in enumerate(borders):
+            m.write_bytes(base + i * 20, struct.pack("<I", 1) + border)
+        self.call(s["GuideEnterItemPage"], 0, 0xFFFFFFFF)
+        self.assertEqual(m.read_bytes(base, 60), b"".join(bytes(4) + border for border in borders))
+        self.assertEqual(m.read32(s["g_MenuHighlight"]), 1)
+
+    def test_town_item_prefetch_and_return_delay(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("GuideSetTriggerMask", "GuideCloseIfOpen", "GuideOpenArchive", "GuideSeekFile",
+                        "GuideBeginPackedRead", "GuidePollCursor", "GuideRequestPage", "GuideSetPageLink")
+        m.write32(s["g_SelectedTown"], 2)
+        m.write_bytes(s["g_TownTable"] + 2 * 36 + 8, struct.pack("<2I", 0x10000, 0x280))
+        m.write8(s["g_FileOpen"], 0)
+        m.write16(s["g_Input1"], 0x40)
+        self.call(s["GuideEnterTownItem"], 0, 0xFFFFFFFF)
+        self.calls.clear()
+        # The town starts loading on the first frame, even though cancel is ignored for four frames.
+        for delay in (3, 2, 1, 0):
+            self.call(s["GuideUpdateTownItem"], 0)
+            self.assertEqual(m.read32(s["g_PictureDelay"]), delay)
+        self.assertEqual([name for name, _ in self.calls],
+                         ["GuideCloseIfOpen", "GuideOpenArchive", "GuideSeekFile", "GuideBeginPackedRead"])
+        self.assertEqual([args[0] for _, args in self.calls[1:]], [s["g_TownArchive"], 0x10280, s["g_AlternateBody"]])
+        self.assertEqual(m.read_bytes(s["g_TownArchive"], 18), b"TOWN\\FF_TTOWN.NPK\0")
+        self.assertEqual(m.read8(s["g_FileOpen"]), 1)
+        self.calls.clear()
+        self.call(s["GuideUpdateTownItem"], 0)
+        self.assertEqual([(name, args[0]) for name, args in self.calls],
+                         [("GuidePollCursor", s["g_Cursor"]), ("GuideRequestPage", s["g_TownPage"]),
+                          ("GuideSetPageLink", s["g_TownLink"])])
+
     def test_item_page_opens_the_hero_list_and_goes_back(self):
         s, m = self.sym, self.mem
         self.stub_calls("GuidePollCursor", "GuideUpdateWindow", "GuideOpenWindow", "GuideCloseWindow", "GuideResetWindow",
@@ -2995,6 +3353,75 @@ class Guide(LinkedGame):
         self.assertEqual(press(0x40), 0)
         self.assertEqual(self.call(s["GuideLeaveItemPage"], 0, 0), 1)
 
+    def test_town_lift_copies_choices_and_loads_the_selected_floor(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("GuideCloseIfOpen", "GuidePlayMapFade", "GuideRequestPage", "GuideSetPageLink",
+                        "GuideOpenArchive", "GuideSeekFile", "GuideBeginPackedRead", "GuidePlayProgram11",
+                        "GuideUpdateWindow")
+        self.services[s["GuideInputType"]] = lambda *_: 0
+        # A marker of kind 0x51 refers to the list in the following area.
+        areas, choices = s["g_MapAreas"], 0x80106000
+        floors = struct.pack("<ihhihh", 6, 9, 0, 6, 11, 1)
+        m.write_bytes(choices, floors)
+        m.write_bytes(areas, struct.pack("<6hI", 0, 0, 0, 0, 0x40, 7, 0))
+        m.write_bytes(areas + 16, struct.pack("<6hI", 0, 0, 0, 0, 0x51, 0, 0))
+        m.write_bytes(areas + 32, struct.pack("<6hI", 0, 0, 0, 0, 0x50, 2, choices))
+        m.write8(s["g_TownMap"] + 4, 3)
+        m.write32(s["g_MapSelected"], 1)
+        m.write16(s["g_PageFlags"], 100)
+        m.write32(s["g_TownWait"], 8)
+        self.call(s["GuideUpdateTown"], s["g_TownPage"])
+        self.assertEqual((self.calls[-1][0], self.calls[-1][1][0]), ("GuideRequestPage", s["g_FloorPage"]))
+        self.assertEqual(m.read32(s["g_TownChoiceCount"]), 2)
+        self.assertEqual(m.read_bytes(s["g_TownChoices"], 16), floors)
+        page = s["g_FloorPage"]
+        self.call(m.read32(page + 28), page, 0xFFFFFFFF)
+        self.assertEqual(m.read32(s["g_TownIndex"]), 7)
+        update = m.read32(page + 36)
+        self.assertEqual(update, s["GuideUpdateFloors"])
+        m.write_bytes(s["g_TownTable"] + 11 * 36 + 8, struct.pack("<2I", 0x4000, 0x520))
+        m.write32(s["g_MonsterPageState"], 0)
+        m.write32(s["g_MonsterWait"], 0)
+        m.write32(s["g_TownChoiceCursor"], 1)
+        m.write8(s["g_FileOpen"], 0)
+        m.write16(s["g_Input1"], 0x20)
+        self.call(update, page)
+        self.assertEqual(m.read32(s["g_SelectedTown"]), 11)
+        self.assertEqual(m.read32(s["g_MonsterPageState"]), 199)
+        self.calls.clear()
+        m.write16(s["g_Input1"], 0)
+        for _ in range(8):
+            self.call(update, page)
+        self.assertEqual(self.calls, [])
+        self.call(update, page)
+        self.assertEqual([(n, a[0]) for n, a in self.calls[:-1]],
+                         [("GuideOpenArchive", s["g_TownArchive"]), ("GuideSeekFile", 0x4520),
+                          ("GuideBeginPackedRead", s["g_AlternateBody"]), ("GuideRequestPage", s["g_TownPage"]),
+                          ("GuideSetPageLink", s["g_TownLink"])])
+        self.assertEqual(self.calls[-1][0], "GuidePlayProgram11")
+
+    def test_floor_and_shop_map_icons(self):
+        s, m = self.sym, self.mem
+        anim, advance = 0x80104000, 0x80105000
+        m.write32(anim + 252, advance)
+        self.services[advance] = lambda ptr, mode, *_: self.calls.append((ptr, mode)) or 0
+        m.write32(s["g_SelectedTown"], 3)
+        marks = s["g_TownTable"] + 3 * 36 + 5
+        for page, prepare, update, visible in (("g_FloorPage", "GuidePrepareFloors", "GuideUpdateFloors", True),
+                                               ("g_ShopPage", "GuidePrepareShop", "GuideUpdateShop", False)):
+            self.assertEqual(m.read32(s[page] + 28), s[prepare])
+            self.assertEqual(m.read32(s[page] + 36), s[update])
+            self.call(s[prepare], s[page], 0xFFFFFFFF)
+            # Only the arrow also needs bit 1 in the town's marks.
+            for icon, bits, show in (("GuideUpdateTownArrow", 1, False), ("GuideUpdateTownArrow", 2, visible),
+                                     ("GuideUpdateTownMark", 0, visible)):
+                self.calls.clear()
+                m.write8(marks, bits)
+                m.write16(anim + 224, 0)
+                self.call(s[icon], 0, anim)
+                self.assertEqual((m.read16(anim + 224), m.read16(anim + 228)), (0, 128) if show else (1, 0))
+                self.assertEqual(self.calls, [(anim, 1)] if show else [])
+
     def test_shop_lists_take_names_from_the_item_pages(self):
         s, m = self.sym, self.mem
         self.stub_calls("GuideOpenWindow", "GuideResetWindow", "GuidePlayProgram10", "GuidePlayProgram13",
@@ -3005,7 +3432,7 @@ class Guide(LinkedGame):
             return data[:data.index(0)]
 
         def copy(dst, src, size, *_):
-            m.write_bytes(dst, m.read_bytes(src, size))
+            m.write_bytes(dst, m.read_bytes(src, size).split(b"\0", 1)[0].ljust(size, b"\0"))
             return dst
 
         self.services[s["memset"]] = lambda dst, val, size, *_: m.write_bytes(dst, bytes([val]) * size) or dst
@@ -3029,15 +3456,14 @@ class Guide(LinkedGame):
         self.assertEqual([line.strip("　") for line in lines[1:]],
                          ["バスターソード", "ミスリルセイバー", "ブロンズバングル", "ちりょう"])
         # The heading cannot be chosen, and the picture is found by the place among all weapons.
-        for name in ("g_FileOpen",):
-            m.write8(s[name], 0)
+        m.write8(s["g_FileOpen"], 0)
         m.write_bytes(s["g_Cursor"] + 4, struct.pack("<hh", 0, 0))
         m.write32(s["g_TownChoiceCursor"], 1)
         for button, cursor in ((0x1000, 1), (0x4000, 2), (0x4000, 3), (0x4000, 4), (0x4000, 4), (0x1000, 3)):
             m.write16(s["g_Input1"], button)
             self.call(s["GuideUpdateTownSelect"])
             self.assertEqual(m.read32(s["g_TownChoiceCursor"]), cursor)
-        # Long lists have two columns: up from the third line steps over the heading above it.
+        # In a two-column list, moving up from the fourth row skips the heading in the third.
         fill([(4, 0, 0)] * 4 + [(5, 0, 23)] * 2 + [(0, 1, 2)] * 8)
         m.write32(s["g_TownChoiceCursor"], 6)
         m.write8(s["g_FileOpen"], 0)
@@ -3097,6 +3523,9 @@ class Guide(LinkedGame):
         fill([0] * 3)
         self.assertEqual(point(300, 45), (1, 4))
         self.assertEqual(point(130, 45), (1, 1))
+        # The original hit test includes the empty right cell of an odd two-column list.
+        fill([0] * 13)
+        self.assertEqual(point(300, 115, 0x20), (0, 13))
 
         # Back leaves the page only from the list itself.
         m.write32(s["g_MonsterPageState"], 1)
@@ -3459,6 +3888,9 @@ class Guide(LinkedGame):
             self.call(s["GuideAdvanceAnim"], anim, mode)
             self.assertEqual(state(), expected)
         self.assertEqual(m.read16(anim + 230), 8)
+        # The callback takes a word, but both lookups use the stored 16-bit frame.
+        self.call(m.read32(anim + 256), anim, 0x10000)
+        self.assertEqual(state(), (0, 1, 2, 1))
 
     def test_page_palette_fade(self):
         s, m = self.sym, self.mem

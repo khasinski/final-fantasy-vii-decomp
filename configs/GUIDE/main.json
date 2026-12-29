@@ -376,10 +376,58 @@
         "g_SortMP": "0x801b8690"
       }
     },
-    "cursor": {
-      "size": 616,
+    "glyph_line": {
+      "size": 568,
       "addresses": {
-        ".text": "0x8001c02c",
+        ".text": "0x8001a288",
+        "GuideFullGlyph": "0x80019af8",
+        "GuideHalfGlyph": "0x80019c7c",
+        "_gp": "0x800bab30",
+        "g_LinePixelX": "0x800bab6c",
+        "g_LinePixels": "0x80108dd8"
+      }
+    },
+    "text_grid": {
+      "size": 1296,
+      "addresses": {
+        ".text": "0x8001aa94",
+        "g_DefaultTextPalette": "0x80075728",
+        "LoadImage": "0x8003d4f4",
+        "DrawSync": "0x8003d230",
+        "ClearImage": "0x8003d3c4"
+      }
+    },
+    "text_scroll": {
+      "size": 228,
+      "addresses": {
+        ".text": "0x8001b03c"
+      }
+    },
+    "text_style": {
+      "size": 116,
+      "addresses": {
+        ".text": "0x8001b3fc"
+      }
+    },
+    "text_position": {
+      "size": 76,
+      "addresses": {
+        ".text": "0x8001b6f8"
+      }
+    },
+    "text_refresh": {
+      "size": 588,
+      "addresses": {
+        ".text": "0x8001ba7c",
+        "GuidePutGridCharacter": "0x8001b744",
+        "DrawSync": "0x8003d230",
+        "ClearImage": "0x8003d3c4"
+      }
+    },
+    "cursor": {
+      "size": 772,
+      "addresses": {
+        ".text": "0x8001bf90",
         "GetDispEnv": "0x8003dfa4",
         "_gp": "0x800bab30",
         "g_CursorDrawX": "0x800bb940",
@@ -445,17 +493,17 @@
         "g_MonsterCursorY": "0x800bb96c",
         "g_MonsterDelay": "0x800bb994",
         "g_MonsterInput": "0x800bb970",
-        "g_MonsterMainPage": "0x8009f554",
         "g_MonsterMode": "0x800bbbe8",
         "g_MonsterNextState": "0x800bb980",
         "g_MonsterPageState": "0x800bb97c",
-        "g_MonsterViewerFlag": "0x800bb714",
         "g_MonsterWait": "0x800bb984",
         "g_PageFlags": "0x800bbb32",
         "g_SelectedTown": "0x800bac50",
+        "g_ShopPage": "0x8009f554",
         "g_TownArchive": "0x80016d28",
         "g_TownIndex": "0x800bb99c",
         "g_TownLink": "0x8009f3b0",
+        "g_TownMarksVisible": "0x800bb714",
         "g_TownPage": "0x8009d1c4",
         "g_TownTable": "0x80098fa0",
         "g_Window0": "0x801e5770"
@@ -493,23 +541,23 @@
         "GuideWaitRead": "0x80057c34",
         "GuideWindowResult": "0x8006e88c",
         "_gp": "0x800bab30",
-        "g_FileOpen": "0x800bab32",
         "g_AreaDataBuf": "0x801b4e90",
         "g_AreaNames": "0x800bbc00",
         "g_AreaPage": "0x800bb734",
+        "g_BankBody": "0x8017fe90",
         "g_Cursor": "0x801e6f80",
+        "g_FileOpen": "0x800bab32",
         "g_HeroCursor": "0x800bb720",
         "g_HeroData": "0x800bbb88",
         "g_HeroText": "0x80082d00",
         "g_HeroWindowScript": "0x800837ac",
+        "g_Highlights": "0x801ece10",
         "g_Input1": "0x800bbc44",
-        "g_ListHighlight": "0x801ece10",
         "g_ListSprite": "0x801ece94",
         "g_ListWindowScript": "0x800838f0",
         "g_MenuSelection": "0x800bbc3c",
         "g_MonsterArea": "0x800bb730",
         "g_MonsterCursor": "0x800bb718",
-        "g_BankBody": "0x8017fe90",
         "g_MonsterPad": "0x800bb9b4",
         "g_MonsterPage": "0x800bb71c",
         "g_MonsterReverse": "0x800bb72c",
@@ -547,6 +595,7 @@
         "_gp": "0x800bab30",
         "g_AreaPage": "0x800bb734",
         "g_Cursor": "0x801e6f80",
+        "g_Highlights": "0x801ece10",
         "g_Input1": "0x800bbc44",
         "g_MonsterArea": "0x800bb730",
         "g_MonsterPad": "0x800bb9b4",
@@ -556,7 +605,6 @@
         "g_MonsterSubstate": "0x800bb9a4",
         "g_SavedCursorX": "0x800bb9d0",
         "g_SavedCursorY": "0x800bb9d4",
-        "g_SubHighlight": "0x801ece24",
         "g_Window2": "0x801e6110",
         "g_Window4": "0x801e6ab0"
       }
@@ -571,7 +619,6 @@
         "GuideFormatPageNumber": "0x800284d0",
         "GuideHitTestBack": "0x80028640",
         "GuideInputType": "0x8001c25c",
-        "GuideSetCursorPos": "0x8001c1a8",
         "GuideOpenArchive": "0x800578a8",
         "GuideOpenWindow": "0x8006ee60",
         "GuidePlayProgram10": "0x800197a8",
@@ -579,21 +626,22 @@
         "GuideReadArchive": "0x80057108",
         "GuideResetWindow": "0x8006e868",
         "GuideSeekFile": "0x80057a2c",
+        "GuideSetCursorPos": "0x8001c1a8",
         "GuideUpdateHeroInput": "0x8002b25c",
         "GuideUpdateSublistInput": "0x8002b308",
         "GuideUpdateWindow": "0x8006eed4",
         "_gp": "0x800bab30",
-        "g_FileOpen": "0x800bab32",
         "g_AreaNames": "0x800bbc00",
         "g_AreaPage": "0x800bb734",
         "g_Cursor": "0x801e6f80",
+        "g_FileOpen": "0x800bab32",
         "g_FullSpace": "0x800bb744",
         "g_FullSpaceNewline": "0x800bb748",
         "g_HalfSpace": "0x800bb740",
         "g_HeroCursor": "0x800bb720",
         "g_HeroEntries": "0x8009eadc",
+        "g_Highlights": "0x801ece10",
         "g_Input1": "0x800bbc44",
-        "g_ListHighlight": "0x801ece10",
         "g_ListWindowScript": "0x800838f0",
         "g_MonsterArea": "0x800bb730",
         "g_MonsterCount": "0x800bb9bc",
@@ -635,10 +683,10 @@
         "GuideUpdatePagedMonsterInput": "0x8002b3e0",
         "GuideUpdateWindow": "0x8006eed4",
         "_gp": "0x800bab30",
-        "g_FileOpen": "0x800bab32",
         "g_Cursor": "0x801e6f80",
+        "g_FileOpen": "0x800bab32",
+        "g_Highlights": "0x801ece10",
         "g_Input1": "0x800bbc44",
-        "g_ListItemHighlight": "0x801ece38",
         "g_MonsterCount": "0x800bb9bc",
         "g_MonsterCursor": "0x800bb718",
         "g_MonsterGroupOffsets": "0x8009f6fc",
@@ -709,7 +757,7 @@
         "_gp": "0x800bab30",
         "g_AreaPage": "0x800bb734",
         "g_Buffer": "0x800bb868",
-        "g_ListHighlight": "0x801ece10",
+        "g_Highlights": "0x801ece10",
         "g_MenuHighlight": "0x80179d48",
         "g_MenuSelection": "0x800bbc3c",
         "g_MonsterDetailWait": "0x800bb9c4",
@@ -4218,7 +4266,7 @@
         "g_PageFlags": "0x800bbb32",
         "g_RideMenuPage": "0x8009d400",
         "g_ZoomRects": "0x801f0888",
-        "g_ZoomSound": "0x800baadc"
+        "g_ZoomWipe": "0x800baacc"
       }
     },
     "making": {
@@ -4662,6 +4710,12 @@
         "_ss_score": "0x801efdc8"
       }
     },
+    "map_areas": {
+      "size": 108,
+      "addresses": {
+        ".text": "0x8001c890"
+      }
+    },
     "map": {
       "size": 8368,
       "addresses": {
@@ -4990,9 +5044,9 @@
     "items": {
       "size": 21840,
       "addresses": {
-        ".text": "0x80022b30",
         ".rodata": "0x80016cd4",
         ".sdata": "0x800bb6f4",
+        ".text": "0x80022b30",
         "GuideBeginBank": "0x80018e68",
         "GuideBeginPackedRead": "0x8005746c",
         "GuideCloseFile": "0x800579e4",
@@ -5080,7 +5134,6 @@
         "g_ItemPicturePage": "0x8009f2d4",
         "g_ItemSelection": "0x8009ef88",
         "g_ItemTitleScript": "0x80083524",
-        "g_ListHighlight": "0x801ece10",
         "g_ListSprite": "0x801ece94",
         "g_MagicMateria": "0x800824d4",
         "g_MateriaColor": "0x800bb6f8",
@@ -5099,7 +5152,6 @@
         "g_MonsterPageNumber": "0x801ecd90",
         "g_MonsterPageState": "0x800bb97c",
         "g_MonsterTextBuf": "0x801ed140",
-        "g_MonsterViewerFlag": "0x800bb714",
         "g_MonsterWait": "0x800bb984",
         "g_OnMonsterBankReady": "0x800bbbd4",
         "g_OrderingTables": "0x801ef388",
@@ -5120,7 +5172,6 @@
         "g_SephirothWeapons": "0x800bab9c",
         "g_ShopHeadings": "0x80084088",
         "g_Sprites": "0x801ece90",
-        "g_SubHighlight": "0x801ece24",
         "g_SummonMateria": "0x80082a00",
         "g_SupportMateria": "0x80082694",
         "g_TifaWeapons": "0x80080830",
@@ -5129,6 +5180,7 @@
         "g_TownChoices": "0x801ed058",
         "g_TownIndex": "0x800bb99c",
         "g_TownLink": "0x8009f3b0",
+        "g_TownMarksVisible": "0x800bb714",
         "g_TownPage": "0x8009d1c4",
         "g_TownTable": "0x80098fa0",
         "g_VincentWeapons": "0x80080f2c",
@@ -5359,6 +5411,14 @@
       "identity": "call",
       "signs": {
         "bios": "A0:19"
+      }
+    },
+    "strncpy": {
+      "start": "0x8003b5d8",
+      "size": 12,
+      "identity": "call",
+      "signs": {
+        "bios": "A0:1a"
       }
     },
     "strlen": {

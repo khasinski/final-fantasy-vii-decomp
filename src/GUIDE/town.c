@@ -47,8 +47,6 @@ extern u8 g_FileOpen;
 extern GuideTransitionOps g_ZoomWipe, g_BlendWipe, g_LoadWipe, g_FadeWipe;
 extern u8 g_AlternateBody[], g_BankBody[];
 
-void GuideMonsterFile(char* name, s32* offset, s32* size);
-
 void GuideShowTownName(s32 area) {
     char text[304];
     s32 width, length, lineWidth, right, height;
@@ -219,17 +217,17 @@ s32 g_TownWait = 0;
     GuideCloseIfOpen();                                                                                                \
     GuidePlayMapFade();                                                                                                \
     FIND_THIS_TOWN                                                                                                     \
-    g_PreviousTown = g_TownChoiceCount = g_MapAreas[g_MapSelected].town;                                                    \
-    for (i = 0; i < g_TownChoiceCount; i++) {                                                                               \
-        g_TownChoices[i].kind = ((GuideTownChoice*)g_MapAreas[g_MapSelected].name)[i].kind;                                      \
-        g_TownChoices[i].list = ((GuideTownChoice*)g_MapAreas[g_MapSelected].name)[i].list;                                            \
-        g_TownChoices[i].index = ((GuideTownChoice*)g_MapAreas[g_MapSelected].name)[i].index;                                            \
+    g_PreviousTown = g_TownChoiceCount = g_MapAreas[g_MapSelected].town;                                               \
+    for (i = 0; i < g_TownChoiceCount; i++) {                                                                          \
+        g_TownChoices[i].kind = g_MapAreas[g_MapSelected].data.choices[i].kind;                                        \
+        g_TownChoices[i].list = g_MapAreas[g_MapSelected].data.choices[i].list;                                        \
+        g_TownChoices[i].index = g_MapAreas[g_MapSelected].data.choices[i].index;                                      \
     }                                                                                                                  \
     g_PageFlags = 1;                                                                                                   \
     GuideRequestPage(&g_FloorPage)
 
 #define SHOW_AREA_NAME                                                                                                 \
-    strcpy(g_RideText, g_MapAreas[g_MapSelected].name);                                                                \
+    strcpy(g_RideText, g_MapAreas[g_MapSelected].data.name);                                                           \
     GuideShowTownName(g_MapSelected)
 
 void GuideUpdateTown(GuidePage* page) {
@@ -263,7 +261,7 @@ void GuideUpdateTown(GuidePage* page) {
                 GuideHideTownName();
                 return;
             }
-            strcpy(g_RideText, g_MapAreas[g_MapSelected].name);
+            strcpy(g_RideText, g_MapAreas[g_MapSelected].data.name);
             g_RideHelpList.x = 68;
             g_RideHelpList.y = 30;
             width = g_RideHelpList.columns * 8 + 16;

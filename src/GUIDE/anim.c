@@ -217,9 +217,9 @@ void GuideAdvanceAnim(GuideAnim* anim, s32 mode) {
     anim->ticks++;
 }
 
-void GuideSetAnimFrame(GuideAnim* anim, s16 frame) {
+void GuideSetAnimFrame(GuideAnim* anim, s32 frame) {
     anim->frame = frame;
-    anim->picture = anim->frames[frame].picture;
+    anim->picture = anim->frames[anim->frame].picture;
     anim->time = anim->frames[anim->frame].time;
 }
 

@@ -26,7 +26,6 @@ extern char g_FullSpaceNewline[];
 extern u16 g_Input1;
 extern u8 g_FileOpen;
 extern u8 g_PreviewBuf[];
-extern GuideHighlightBox g_ListHighlight;
 extern GuideCursor g_Cursor[];
 extern GuideArchiveEntry g_HeroEntries[];
 extern GuideArchiveEntry g_SublistEntries[];
@@ -134,15 +133,15 @@ void GuideUpdateHeroList(void) {
         g_FileOpen = 1;
     }
     GuideUpdateWindow(&g_Window2);
-    g_ListHighlight.active = 1;
-    g_ListHighlight.mode = 0;
-    g_ListHighlight.r = 0;
-    g_ListHighlight.g = 128;
-    g_ListHighlight.b = 0;
-    g_ListHighlight.x = -126;
-    g_ListHighlight.y = g_HeroCursor * 14 - 76;
-    g_ListHighlight.w = 156;
-    g_ListHighlight.h = 14;
+    g_Highlights[HIGHLIGHT_LIST].active = 1;
+    g_Highlights[HIGHLIGHT_LIST].border.attribute = 0;
+    g_Highlights[HIGHLIGHT_LIST].border.r = 0;
+    g_Highlights[HIGHLIGHT_LIST].border.g = 128;
+    g_Highlights[HIGHLIGHT_LIST].border.b = 0;
+    g_Highlights[HIGHLIGHT_LIST].border.x = -126;
+    g_Highlights[HIGHLIGHT_LIST].border.y = g_HeroCursor * 14 - 76;
+    g_Highlights[HIGHLIGHT_LIST].border.width = 156;
+    g_Highlights[HIGHLIGHT_LIST].border.height = 14;
     if (GuideInputType(0) == 4) {
         GuideSetCursorPos(g_Cursor, 266, g_HeroCursor * 14 + 37);
     }
@@ -195,15 +194,15 @@ void GuideUpdateSublist(void) {
         g_FileOpen = 1;
     }
     GuideUpdateWindow(&g_Window2);
-    g_ListHighlight.active = 1;
-    g_ListHighlight.mode = 0;
-    g_ListHighlight.r = 0;
-    g_ListHighlight.g = 128;
-    g_ListHighlight.b = 0;
-    g_ListHighlight.x = (g_SublistCursor % 2) * 175 - 126;
-    g_ListHighlight.y = (g_SublistCursor / 2) * 14 - 76;
-    g_ListHighlight.w = 175;
-    g_ListHighlight.h = 14;
+    g_Highlights[HIGHLIGHT_LIST].active = 1;
+    g_Highlights[HIGHLIGHT_LIST].border.attribute = 0;
+    g_Highlights[HIGHLIGHT_LIST].border.r = 0;
+    g_Highlights[HIGHLIGHT_LIST].border.g = 128;
+    g_Highlights[HIGHLIGHT_LIST].border.b = 0;
+    g_Highlights[HIGHLIGHT_LIST].border.x = (g_SublistCursor % 2) * 175 - 126;
+    g_Highlights[HIGHLIGHT_LIST].border.y = (g_SublistCursor / 2) * 14 - 76;
+    g_Highlights[HIGHLIGHT_LIST].border.width = 175;
+    g_Highlights[HIGHLIGHT_LIST].border.height = 14;
     if (GuideInputType(0) == 4) {
         GuideSetCursorPos(g_Cursor, (g_SublistCursor % 2) * 175 + 285, (g_SublistCursor / 2) * 14 + 37);
     }

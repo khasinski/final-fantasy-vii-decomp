@@ -9,9 +9,9 @@ void _SsContDataEntry(short seq_access_num, short seq_num, unsigned char value) 
     u8 channel;
     int tone;
     u16 fine;
-    int coarse;
-    int cents;
-    int semitones;
+    int scaled;
+    int amount;
+    int offset;
 
     channel = score->channel_idx;
     SsUtGetProgAtr(score->vab_id, score->programs[channel], &prog_atr);
@@ -24,14 +24,14 @@ void _SsContDataEntry(short seq_access_num, short seq_num, unsigned char value) 
         if (score->rpn2 == 0) {
             for (tone = 0; tone < prog_atr.tones; tone++) {
                 SsUtGetVagAtr(score->vab_id, score->programs[channel], (short)tone, &vag_atr);
-                // Workaround: every term added to shift and center below is a multiple of 256, and both are bytes, so
-                // tuning by RPN changes nothing and the compiler drops the additions. Only the registers show that
-                // the terms were there: the exact formulas are a guess that gives the original allocation.
-                coarse = value * 100 * 64;
+                // Workaround: the disc writes shift and center back unchanged. The product
+                // value * 6400 is visible on the stack, but the original tuning formulas are
+                // unknown. These terms reproduce the register allocation with zero low bytes.
+                scaled = value * 100 * 64;
                 switch (score->rpn1) {
                 case 0: // pitch bend range
-                    cents = value & 0x7F;
-                    vag_atr.pbmin = vag_atr.pbmax = cents;
+                    amount = value & 0x7F;
+                    vag_atr.pbmin = vag_atr.pbmax = amount;
                     break;
                 case 1: // fine tuning
                     if (value > 64 && value < 128) {
@@ -39,17 +39,17 @@ void _SsContDataEntry(short seq_access_num, short seq_num, unsigned char value) 
                     } else {
                         fine = 0;
                     }
-                    semitones = value;
-                    semitones <<= 8;
-                    semitones += value * 512;
-                    cents = value * 100 * 64;
-                    cents += semitones;
-                    vag_atr.shift += cents + fine;
+                    offset = value;
+                    offset <<= 8;
+                    offset += value * 512;
+                    amount = value * 100 * 64;
+                    amount += offset;
+                    vag_atr.shift += amount + fine;
                     break;
                 case 2: // coarse tuning
-                    semitones = value * 256;
-                    semitones += coarse;
-                    vag_atr.center += semitones;
+                    offset = value * 256;
+                    offset += scaled;
+                    vag_atr.center += offset;
                     break;
                 }
                 SsUtSetVagAtr(score->vab_id, score->programs[channel], (short)tone, &vag_atr);

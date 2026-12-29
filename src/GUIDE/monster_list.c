@@ -20,7 +20,6 @@ extern s16 g_MonsterList[MONSTERS];
 extern GuideArchiveEntry g_MonsterGroupOffsets[];
 extern GuideArchiveEntry g_MonsterImages[];
 extern u8 g_PreviewBuf[];
-extern GuideHighlightBox g_ListItemHighlight;
 
 void GuideUpdatePagedMonsters(void) {
     // Both preview loaders reserve this space before the saved registers.
@@ -100,23 +99,23 @@ void GuideUpdatePagedMonsters(void) {
         GuideReadArchive(g_PreviewBuf, g_MonsterImages[g_MonsterList[g_MonsterCursor]].size);
         g_FileOpen = 1;
     }
-    g_ListItemHighlight.mode = 0;
-    g_ListItemHighlight.r = 0;
-    g_ListItemHighlight.b = 0;
-    g_ListItemHighlight.active = 1;
-    g_ListItemHighlight.g = 128;
+    g_Highlights[HIGHLIGHT_ITEM].border.attribute = 0;
+    g_Highlights[HIGHLIGHT_ITEM].border.r = 0;
+    g_Highlights[HIGHLIGHT_ITEM].border.b = 0;
+    g_Highlights[HIGHLIGHT_ITEM].active = 1;
+    g_Highlights[HIGHLIGHT_ITEM].border.g = 128;
     local = g_MonsterCursor % 20;
-    g_ListItemHighlight.x = (local % 2) * 180 - 131;
+    g_Highlights[HIGHLIGHT_ITEM].border.x = (local % 2) * 180 - 131;
     if (local & 1) {
-        g_ListItemHighlight.x = (local % 2) * 180 - 115;
+        g_Highlights[HIGHLIGHT_ITEM].border.x = (local % 2) * 180 - 115;
     } else {
-        g_ListItemHighlight.x = (local % 2) * 180 - 127;
+        g_Highlights[HIGHLIGHT_ITEM].border.x = (local % 2) * 180 - 127;
     }
-    g_ListItemHighlight.y = (local / 2) * 14 - 76;
-    g_ListItemHighlight.w = 180;
-    g_ListItemHighlight.h = 14;
+    g_Highlights[HIGHLIGHT_ITEM].border.y = (local / 2) * 14 - 76;
+    g_Highlights[HIGHLIGHT_ITEM].border.width = 180;
+    g_Highlights[HIGHLIGHT_ITEM].border.height = 14;
     if (GuideInputType(0) == 4) {
-        GuideSetCursorPos(g_Cursor, g_ListItemHighlight.x + 416, (local / 2) * 14 + 37);
+        GuideSetCursorPos(g_Cursor, g_Highlights[HIGHLIGHT_ITEM].border.x + 416, (local / 2) * 14 + 37);
     }
     GuideUpdateWindow(&g_Window2);
     GuideUpdateWindow(&g_Window4);
@@ -179,22 +178,22 @@ void GuideUpdateAreaMonsters(void) {
         g_FileOpen = 1;
     }
     local = g_MonsterScroll;
-    g_ListItemHighlight.active = 1;
-    g_ListItemHighlight.mode = 0;
-    g_ListItemHighlight.r = 0;
-    g_ListItemHighlight.g = 128;
-    g_ListItemHighlight.b = 0;
-    g_ListItemHighlight.x = (local % 2) * 180 - 131;
+    g_Highlights[HIGHLIGHT_ITEM].active = 1;
+    g_Highlights[HIGHLIGHT_ITEM].border.attribute = 0;
+    g_Highlights[HIGHLIGHT_ITEM].border.r = 0;
+    g_Highlights[HIGHLIGHT_ITEM].border.g = 128;
+    g_Highlights[HIGHLIGHT_ITEM].border.b = 0;
+    g_Highlights[HIGHLIGHT_ITEM].border.x = (local % 2) * 180 - 131;
     if (local & 1) {
-        g_ListItemHighlight.x = (local % 2) * 180 - 115;
+        g_Highlights[HIGHLIGHT_ITEM].border.x = (local % 2) * 180 - 115;
     } else {
-        g_ListItemHighlight.x = (local % 2) * 180 - 127;
+        g_Highlights[HIGHLIGHT_ITEM].border.x = (local % 2) * 180 - 127;
     }
-    g_ListItemHighlight.y = (local / 2) * 14 - 76;
-    g_ListItemHighlight.w = 180;
-    g_ListItemHighlight.h = 14;
+    g_Highlights[HIGHLIGHT_ITEM].border.y = (local / 2) * 14 - 76;
+    g_Highlights[HIGHLIGHT_ITEM].border.width = 180;
+    g_Highlights[HIGHLIGHT_ITEM].border.height = 14;
     if (GuideInputType(0) == 4) {
-        GuideSetCursorPos(g_Cursor, g_ListItemHighlight.x + 416, (local / 2) * 14 + 37);
+        GuideSetCursorPos(g_Cursor, g_Highlights[HIGHLIGHT_ITEM].border.x + 416, (local / 2) * 14 + 37);
     }
     GuideUpdateWindow(&g_Window2);
     if ((g_Input1 & 0x40) || GuideHitTestBack()) {

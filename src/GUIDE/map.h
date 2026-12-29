@@ -25,11 +25,23 @@ typedef struct {
     s32 rotate;
 } GsBG;
 
+// Town map entries can point to a shop inventory or a list of lift destinations.
+typedef struct {
+    s32 kind;
+    s16 list;  // weapon owner, materia colour or destination town
+    s16 index; // item within the list, shop heading or floor name
+} GuideTownChoice;
+
+enum { CHOICE_HEADING = 5, CHOICE_FLOOR }; // after the item kinds
+
 typedef struct {
     s16 x0, y0, x1, y1;
     s16 kind;
     s16 town;
-    char* name;
+    union {
+        char* name;
+        GuideTownChoice* choices;
+    } data;
 } GuideMapArea;
 
 // The kinds of an area. The marks of a town map have kinds of their own.
@@ -62,19 +74,9 @@ typedef struct {
     u32 pictureOffset, pictureSize;
 } GuideMap;
 
-// A line of a list opened from a town map: what a shop sells or where a lift goes
-typedef struct {
-    s32 kind;
-    s16 list; // of the hero or the colour, the town of a floor
-    s16 index;
-} GuideTownChoice;
-
-enum { CHOICE_HEADING = 5, CHOICE_FLOOR }; // after the kinds of items
-
+s32 GuideUpdateTownChoiceInput(void);
 void GsSortBg(GsBG* bg, GsOT* table, u16 depth);
 char* strtok(char* text, const char* delimiters);
-void GuideInitSprites(s32 count);
-void GuideFreeAllSprites(void);
 void GuidePrintNow(GuideWindow* window, u8* text);
 void GuidePlayMapProgram11(void);
 void GuidePlayMapCancel(void);

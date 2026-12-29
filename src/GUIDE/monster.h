@@ -9,16 +9,12 @@
 
 typedef struct {
     s32 active;
-    s32 mode;
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 pad;
+    GuideBorder border;
 } GuideHighlightBox;
+
+enum { HIGHLIGHT_LIST, HIGHLIGHT_SUBLIST, HIGHLIGHT_ITEM, HIGHLIGHT_COUNT };
+extern GuideHighlightBox g_MenuHighlight;
+extern GuideHighlightBox g_Highlights[HIGHLIGHT_COUNT];
 
 typedef struct {
     s16 x, y;
@@ -111,14 +107,29 @@ s32 GuideUpdateSortInput(void);
 s32 GuideInputType(s32 port);
 void GuideSetCursorPos(GuideCursor* cursor, s32 x, s32 y);
 void GuideUpdateCursor(GuideCursor* cursor, s32 selection);
+void GuideInitSprites(s32 count);
+void GuideFreeAllSprites(void);
 void GuideFreeSprite(s16 sprite);
 void GuideSetSpriteRect(s16 sprite, s16 x, s16 y, s16 w, s16 h);
 void GuideSetSpriteColor(s16 sprite, u8 r, u8 g, u8 b, u16 mode);
 void GuideSetSpriteSecondaryColor(s16 sprite, u8 r, u8 g, u8 b);
 void GuideSetSpriteStyle(s16 sprite, s32 style);
 s32 GuideSpriteState(s16 sprite);
+s32 GuideSpriteRollingUp(s16 sprite);
+void GuideDrawHelpShade(void);
+void GuideSetMonsterHighlight(s32 row);
+void GuidePlayDataProgram18(void);
+void GuideMonsterFile(char* name, s32* offset, s32* size);
+void GuideReadItemPicture(u8* dst);
+s32 GuideUpdateMateriaColorInput(void);
+s32 GuideUpdateWeaponHeroInput(void);
+s32 GuideUpdateWeaponInput(void);
+s32 GuideUpdateMateriaInput(void);
+s32 GuideUpdateItemInput(void);
 s32 GuideUpdateOrderInput(void);
 s32 GuideUpdateAreaInput(void);
+s32 rand(void);
+char* strncpy(char* dst, const char* src, s32 size);
 char* strcat(char* dst, const char* src);
 s32 strlen(const char* s);
 void GuideFormatMonsterDetail(s32 page);

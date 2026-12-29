@@ -16,8 +16,8 @@ void GuideOpenList(GuideWindow* window, GuideList* list) {
     }
     list->ops->init(cursor, list->ops);
     list->ops->grid(cursor, list->x, list->y, list->columns, list->rows, list->depth);
-    list->ops->bounds(cursor, list->left, list->top, list->right, list->bottom);
-    list->ops->configure(cursor, list->flags, list->options);
+    list->ops->setTexture(cursor, list->textureX, list->textureY, list->clutX, list->clutY);
+    list->ops->configure(cursor, list->flags, list->cellData);
     list->ops->setColors(cursor, list->foreground, list->background);
     list->ops->setStyle(cursor, list->style);
     window->line = 0;
