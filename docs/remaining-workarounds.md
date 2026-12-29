@@ -80,6 +80,13 @@ Grouped by size, stack neighborhood, and module (hypotheses about original sourc
   Removing the eight-byte slot in `GuideClearCaption` shrinks its stack frame from 88 bytes to 80.
   Three functions of the picture gallery (`gallery.c`) have 64 empty bytes: their frames are 168, 104 and 88 bytes.
 
+## Guide Voice Volume
+
+In `libsnd/vm_vol.c`, both arms of the voice index test assign the same low byte of the channel pan.
+PsyQ 4.0 removes the test. Replacing it with a single assignment changes register allocation in 36
+instructions of `_SsVmSetVol` without changing the function size. The condition is a compiler workaround,
+not evidence of special handling for voice zero.
+
 ## Unused Fields Checked Against the Discs
 
 The 57 fields left were compared with the data of all ten discs. Those of tables hold the same value in every record, or

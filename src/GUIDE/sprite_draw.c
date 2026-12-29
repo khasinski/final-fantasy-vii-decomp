@@ -1,10 +1,24 @@
 //! PSYQ=4.0 G=8 COMM=true O=1 CC1=2.6.3
 #include "sprite.h"
 
-// Moves, opens and closes the windows, and draws their panes.
+// Selects, moves, opens and closes the windows, and draws their panes.
 
 s32 g_SpriteCount;
 s32 g_SpriteError;
+
+s32 GuideSelectSprite(s16 sprite) {
+    s32 i;
+
+    if (g_SpriteSlots[sprite].flags & SPRITE_ACTIVE) {
+        for (i = 0; i < g_SpriteCount; i++) {
+            g_SpriteSlots[i].selected = 0;
+        }
+        g_SpriteSlots[sprite].selected = 1;
+    } else {
+        return -1;
+    }
+    return 0;
+}
 
 void GuideMoveSprite(s16 sprite, s16 x, s16 y) {
     if (g_SpriteSlots[sprite].flags & SPRITE_ACTIVE) {

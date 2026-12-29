@@ -129,6 +129,61 @@ class Guide(LinkedGame):
         self.assertEqual(m.read32(table + 172 + 0x90), 0)
         self.assertEqual(m.read32(s["_snd_ev_flag"]), 0)
 
+    def setup_program_voices(self):
+        # Same sequence and program, different banks. Only voice 1 belongs to bank 2.
+        s, m = self.sym, self.mem
+        score, header, programs, tones = 0x80104000, 0x80105000, 0x80106000, 0x80107000
+        m.write32(s["_ss_score"] + 4, score)
+        m.write16(s["kMaxPrograms"], 128)
+        m.write8(s["_svm_vab_used"] + 2, 1)
+        for key, addr in (("vh", header), ("pg", programs), ("tn", tones)):
+            m.write32(s["_svm_vab_" + key] + 8, addr)
+        m.write8(header + 24, 127)
+        program = programs + 3 * 16
+        m.write8(program + 1, 127)
+        m.write8(program + 4, 64)
+        m.write32(program + 8, 1)  # Program 3 uses the second group of 16 tones.
+        tone = tones + (16 + 2) * 32
+        m.write_bytes(tone + 2, bytes([127, 64, 60, 0]))  # Volume, pan, center note, shift.
+        m.write_bytes(tone + 12, bytes([2, 2]))  # Bend range in semitones.
+        m.write16(score + 0x74, 127)
+        m.write16(score + 0x76, 127)
+        m.write8(s["_SsVmMaxVoice"], 2)
+        for i in range(2):
+            voice = s["_svm_voice"] + 52 * i
+            m.write16(voice + 8, 127)
+            m.write_bytes(voice + 12, struct.pack("<6h", 60, 1, 1, 3, 2, i + 1))
+        m.write16(s["_svm_sreg_dirty"], 0)
+        return s["_svm_sreg_buf"] + 16
+
+    def test_program_volume_and_pan(self):
+        s, m = self.sym, self.mem
+        reg = self.setup_program_voices()
+        # The disc clamps zero pan to one, leaving a small signal on the right.
+        for volume, pan, mono, left, right in (
+            (127, 0, 0, 16383, 4), (127, 32, 0, 16383, 4226), (127, 64, 0, 16383, 16383),
+            (127, 96, 0, 3966, 16383), (127, 127, 0, 0, 16383), (127, 0x140, 0, 16383, 16383),
+            (0, 64, 0, 1, 1), (64, 64, 0, 4160, 4160), (127, 127, 1, 16383, 16383),
+        ):
+            with self.subTest(volume=volume, pan=pan, mono=mono):
+                m.write16(s["_svm_stereo_mono"], mono)
+                m.write8(s["_svm_sreg_dirty"] + 1, 4)
+                self.assertEqual(self.call(s["_SsVmSetVol"], 1, 2, 3, volume, pan), 1)
+                self.assertEqual((m.read16(reg), m.read16(reg + 2)), (left, right))
+                self.assertEqual(m.read_bytes(s["_svm_sreg_dirty"], 2), bytes([0, 7]))
+
+    def test_program_pitch_bend(self):
+        s, m = self.sym, self.mem
+        reg = self.setup_program_voices()
+        # The two sides of the wheel use different divisors. A step above center still rounds to unity.
+        for bend, pitch in ((0, 0xE33), (32, 0xF0C), (63, 0xFF1), (64, 0x1000),
+                            (65, 0x1000), (96, 0x10F3), (127, 0x11F5)):
+            with self.subTest(bend=bend):
+                m.write8(s["_svm_sreg_dirty"] + 1, 3)
+                self.assertEqual(self.call(s["_SsVmPitchBend"], 1, 2, 3, bend), 1)
+                self.assertEqual(m.read16(reg + 4), pitch)
+                self.assertEqual(m.read_bytes(s["_svm_sreg_dirty"], 2), bytes([0, 7]))
+
     def test_sound_pause_and_replay_flags(self):
         s, m = self.sym, self.mem
         table = 0x80104000
@@ -1390,6 +1445,13 @@ class Guide(LinkedGame):
 
         # Without a closing flag the slot is free at once. With one it shrinks first.
         self.assertEqual(self.call(s["GuideCreateSprite"], spec), 1)
+        self.assertEqual(self.call(s["GuideSelectSprite"], 0), 0)
+        self.assertEqual(self.call(s["GuideSelectedSprite"]), 0)
+        # A free slot cannot be selected and leaves the selection alone.
+        self.assertEqual(self.call(s["GuideSelectSprite"], 2), 0xFFFFFFFF)
+        self.assertEqual(self.call(s["GuideSelectedSprite"]), 0)
+        self.assertEqual(self.call(s["GuideSelectSprite"], 1), 0)
+        self.assertEqual(self.call(s["GuideSelectedSprite"]), 1)
         self.call(s["GuideFreeSprite"], 1)
         self.assertEqual(m.read_bytes(slot + size, size), bytes(size))
         m.write16(slot + 8, m.read16(slot + 8) | 2)
