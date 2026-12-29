@@ -247,8 +247,6 @@ checks all 39 filenames against the actual directory. Separate runs execute the 
 with a stop callback and controlled timer samples. They check ordering-table addresses,
 controller input and debug display arguments without rendering pixels.
 
-This is a partial build. Unverified functions, including the page update and draw engines, are
-outside the reported C byte count. Neither the EXE header nor data and jump tables count as C code.
 
 ## Graphics and sound bank transfers
 
@@ -262,3 +260,8 @@ It either reads immediately or saves the descriptor for the callback installed b
 the deferred read. The number of bytes read from disc and the number sent to the SPU
 come from separate fields. A return value of -2 from `SsVabTransBodyPartly` triggers
 a second read and transfer before the sequence is loaded.
+
+This is a partial build. The [update](../src/GUIDE/page_update.c),
+[transition](../src/GUIDE/page_transition.c) and [draw](../src/GUIDE/page_draw.c)
+code covers the entire interval `[0x8006B820, 0x8006CEA8)`. The code count excludes
+unverified functions, the EXE header, data and jump tables.

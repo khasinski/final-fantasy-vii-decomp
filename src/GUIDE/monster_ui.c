@@ -31,7 +31,7 @@ extern u8 g_AlternateBody[];
 extern u8 g_ArchiveLoaded;
 extern GuidePage g_MonsterMainPage;
 extern GuidePage g_TownPage;
-extern void* g_TownScript;
+extern GuidePageLink g_TownLink;
 
 void GuideUpdateMonsterPage(void) {
     GuideTownEntry entry;
@@ -83,7 +83,7 @@ void GuideUpdateMonsterPage(void) {
             GuideBeginPackedRead(g_AlternateBody);
             g_ArchiveLoaded = 1;
             GuideRequestPage(&g_TownPage);
-            GuideSetTownScript(&g_TownScript);
+            GuideSetPageLink(&g_TownLink);
             GuidePlayProgram11();
             g_MonsterWait = 0;
             return;
@@ -100,7 +100,7 @@ void GuideUpdateMonsterPage(void) {
             GuideBeginPackedRead(g_AlternateBody);
             g_ArchiveLoaded = 1;
             GuideRequestPage(&g_TownPage);
-            GuideSetTownScript(&g_TownScript);
+            GuideSetPageLink(&g_TownLink);
         } else if (g_MonsterPageState == 1) {
             g_MonsterPageState = 0;
             GuidePlayProgram13();

@@ -1,7 +1,6 @@
 //! PSYQ=4.0 G=8 COMM=true O=2 CC1=2.6.3
 #include "monster.h"
 
-
 GuideMonster* g_Monsters;
 char (*g_AreaNames)[32];
 s32 g_MonsterCursor;

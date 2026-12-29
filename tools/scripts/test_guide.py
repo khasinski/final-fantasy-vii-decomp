@@ -901,6 +901,165 @@ class Guide(LinkedGame):
         self.assertEqual(m.read32(s["g_MonsterCursor"]), 280)
         self.assertEqual(cstr(s["g_MonsterTextBuf"]).count(b"\n"), 8)
 
+    def make_page(self, index, flags, width=512, **fields):
+        """Write a page without entries. Its callbacks log the letter of the page."""
+        page = 0x80100000 + index * 0x100
+        offsets = {"links": 16, "update": 36, "accept": 40, "cancel": 44, "chord": 48, "draw": 52, "leave": 56,
+                   "forward": 60, "back": 64, "back_close": 84, "back_open": 88, "voice": 104}
+        self.mem.write_bytes(page, bytes(116))
+        self.mem.write32(page + 24, flags)
+        self.mem.write16(page + 92, width)
+        self.mem.write16(page + 94, 240)
+        for name, value in fields.items():
+            self.mem.write32(page + offsets[name], value)
+        for name in ("update", "draw", "leave"):
+            self.mem.write32(page + offsets[name], self.hook(f"{name} {'ABCD'[index]}"))
+        return page
+
+    def hook(self, name, result=0):
+        address = 0x80700000 + 16 * len(self.services)
+        self.services[address] = lambda *args: self.calls.append((name, args)) or result
+        return address
+
+    def start_pages(self, current):
+        s, m = self.sym, self.mem
+        for name in ("GsSortFastSprite", "GsGetActiveBuff", "MoveImage", "StoreImage", "LoadImage"):
+            self.services[s[name]] = lambda *args, n=name: self.calls.append((n, args)) or 0
+        m.write32(s["g_GuideConfig"], 0x80101000)
+        m.write_bytes(0x80101000, bytes(32))
+        m.write32(0x80101000 + 16, 0x80110000)
+        m.write32(s["g_CurrentPage"], current)
+        m.write32(s["g_RequestedPage"], current)
+        m.write32(s["g_Buffer"], 1)
+        m.write32(s["g_SettleFrames"], 3)
+        m.write16(s["g_ButtonChord"], 0xFFFF)
+
+    def names(self, *wanted):
+        return [name for name, _ in self.calls if name.startswith(wanted)]
+
+    def test_page_history(self):
+        s, m = self.sym, self.mem
+        a, b = self.make_page(0, 0), self.make_page(1, 0)
+        self.start_pages(a)
+        m.write16(s["g_PageFlags"], 5)
+        self.call(s["GuideRequestPage"], b)
+        self.call(s["GuideUpdate"], 0)  # an inactive update keeps the request
+        self.assertEqual(m.read32(s["g_CurrentPage"]), a)
+        self.calls.clear()
+        self.call(s["GuideUpdate"], 1)
+        self.assertEqual(self.names("update", "leave"), ["update A", "leave A", "update B", "update B"])
+        self.assertEqual([args[:2] for name, args in self.calls if name == "GuideLoadPage"],
+                         [(b, 0xFFFFFFFF), (b, 0)])
+        self.assertEqual([m.read32(s[n]) for n in ("g_CurrentPage", "g_PreviousPage", "g_PageCounter", "g_PageTimer",
+                                                   "g_PageChange")], [b, a, 1, 0, 0])
+        self.assertEqual(m.read32(s["g_PageHistory"]), a)
+        self.assertEqual(m.read16(a + 108), 5)
+        self.assertEqual(m.read16(s["g_PageFlags"]), 0)
+        self.assertEqual(m.read16(b + 112), 1)
+
+        self.call(s["GuideGoBack"])
+        self.call(s["GuideUpdate"], 1)
+        self.assertEqual([m.read32(s[n]) for n in ("g_CurrentPage", "g_PreviousPage", "g_PageCounter", "g_PageTimer",
+                                                   "g_BackRequest")], [a, b, 0, 1, 0])
+        self.assertEqual(m.read16(s["g_PageFlags"]), 5)
+        self.assertEqual(m.read16(a + 112), 0)
+
+    def test_page_back_to_target(self):
+        s, m = self.sym, self.mem
+        a, b, c, d = (self.make_page(i, flags) for i, flags in enumerate((0, 0x40, 0, 0)))
+        self.start_pages(d)
+        m.write_bytes(s["g_PageHistory"], struct.pack("<III", a, b, c))
+        m.write32(s["g_PageCounter"], 3)
+        self.call(s["GuideGoBackToTarget"])
+        self.call(s["GuideUpdate"], 1)
+        self.assertEqual(m.read32(s["g_CurrentPage"]), b)
+        self.assertEqual(m.read32(s["g_PageCounter"]), 1)
+        # A page with flag 8 has no way back.
+        m.write32(b + 24, 0x48)
+        self.call(s["GuideGoBack"])
+        self.call(s["GuideUpdate"], 1)
+        self.assertEqual(m.read32(s["g_CurrentPage"]), b)
+        self.assertEqual(m.read32(s["g_BackRequest"]), 0)
+
+    def test_page_accept(self):
+        s, m = self.sym, self.mem
+        links = 0x80102000
+        b = self.make_page(1, 0)
+        a = self.make_page(0, 0, links=links, accept=self.hook("accept", 1))
+        m.write_bytes(links, struct.pack("<II", 0, b))
+        self.start_pages(a)
+        m.write16(s["g_Input1"], 0x20)
+        self.call(s["GuideUpdate"], 1)  # entry 0 has no link
+        self.assertEqual(self.names("accept"), ["accept"])
+        self.assertIn(("GuideLoadPage", (a, 1)), [(name, args[:2]) for name, args in self.calls])
+        self.assertEqual(m.read16(s["g_Input1"]), 0)
+        self.assertEqual(m.read32(s["g_CurrentPage"]), a)
+        m.write32(a + 40, 0)
+        m.write16(s["g_PageFlags"], 1)
+        m.write16(s["g_Input1"], 0x20)
+        self.call(s["GuideUpdate"], 1)
+        self.assertEqual(m.read32(s["g_CurrentPage"]), b)
+        # The first two updates of a new page drop its input. One ran with the change.
+        for expected in (0, 0x100):
+            m.write16(s["g_Input1"], 0x100)
+            self.call(s["GuideUpdate"], 1)
+            self.assertEqual(m.read16(s["g_Input1"]), expected)
+
+    def test_overlays_draw_from_the_page_below(self):
+        s, m = self.sym, self.mem
+        a, b, c, d = (self.make_page(i, flags) for i, flags in enumerate((0, 1, 0x20, 0x20)))
+        self.start_pages(d)
+        m.write_bytes(s["g_PageHistory"], struct.pack("<III", a, b, c))
+        m.write32(s["g_PageCounter"], 3)
+        self.call(s["GuideDraw"], d, 1)
+        self.assertEqual(self.names("draw"), ["draw B", "draw C", "draw D"])
+        self.assertEqual([args[0] for name, args in self.calls if name == "GsSortFastSprite"],
+                         [s["g_BackgroundSprites"] + 36 * i for i in range(4)])
+        self.assertEqual(self.names("GuideDrawVoice"), ["GuideDrawVoice"])
+        self.calls.clear()
+        self.call(s["GuideDraw"], d, 0)
+        self.assertEqual(self.names("draw", "GuideDrawVoice"), ["draw D"])
+
+    def test_page_transition(self):
+        s, m = self.sym, self.mem
+        ops, link = 0x80103000, 0x80104000
+        m.write_bytes(ops, struct.pack("<6I", *(self.hook(f"op {n}") for n in (
+            "start", "update", "draw", "running", "before", "after"))))
+        m.write_bytes(link, struct.pack("<7I", ops, 1, 2, 3, 4, 0, 0))
+        a, b = self.make_page(0, 0, forward=link), self.make_page(1, 0)
+        self.start_pages(a)
+        self.services[s["GuideFrameLoop"]] = lambda *args: self.calls.append(("op loop", args)) or 0
+        m.write_bytes(0x80110000, bytes(512 * 240))
+        self.call(s["GuideRequestPage"], b)
+        self.call(s["GuideUpdate"], 1)
+        self.assertEqual(self.names("op"), ["op before", "op start", "op loop", "op after"])
+        self.assertEqual(next(args[:4] for name, args in self.calls if name == "op start"), (1, 2, 3, 4))
+        self.assertEqual(self.names("StoreImage", "LoadImage"), ["StoreImage", "LoadImage"] * 4)
+        self.assertEqual(m.read_bytes(0x80110000, 512 * 240), b"\0\x80" * (512 * 120))
+        self.assertEqual(m.read32(s["g_Buffer"]), 1)
+
+    def test_page_wipes(self):
+        s, m = self.sym, self.mem
+        close, opening, link = 0x80103000, 0x80103100, 0x80104000
+        for wipe, name in ((close, "close"), (opening, "open")):
+            m.write_bytes(wipe, struct.pack("<3I", *(self.hook(f"{name} {n}") for n in ("run", "begin", "end"))))
+        m.write_bytes(link, struct.pack("<7I", 0, 0, 0, 0, 0, close, opening))
+        a, b = self.make_page(0, 0, forward=link), self.make_page(1, 0, width=640)
+        self.start_pages(a)
+        self.call(s["GuideRequestPage"], b)
+        self.call(s["GuideUpdate"], 1)
+        self.assertEqual(self.names("close", "open", "GuideLoadPage"),
+                         ["close begin", "close run", "close end", "GuideLoadPage",
+                          "open begin", "open run", "open end", "GuideLoadPage"])
+        self.assertEqual(m.read32(s["g_Buffer"]), 0)
+        # Without a table the selection clears both halves. A page's own choice stays.
+        m.write32(a + 60, 0)
+        self.call(s["GuideSelectWipes"])
+        self.assertEqual((m.read32(s["g_CloseWipe"]), m.read32(s["g_OpenWipe"])), (0, 0))
+        self.call(s["GuideSetWipes"], close, opening)
+        self.call(s["GuideSelectWipes"])
+        self.assertEqual((m.read32(s["g_CloseWipe"]), m.read32(s["g_OpenWipe"])), (close, opening))
+
 
 if __name__ == "__main__":
     unittest.main()
