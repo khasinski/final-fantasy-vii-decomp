@@ -30,6 +30,11 @@ the discs shows how it could.
 **In the bytes.** One register holds 0x1F800000. Some signed halfwords at an offset from it are read with `lh`, others
 with `lhu` and two shifts.
 
+Two reads at offset zero now compile to the right `lh` directly. They read `work->x0` in
+[the net](../src/retail/submar/sea_draw.c) and `w->v[0].vx` in [the wall loop](../src/retail/submar/floor.c).
+The same field in the loop over column tops still needs the macro. A plain read there moves up
+next to its store, ahead of the other seven vertex writes.
+
 **Evidence.**
 - cc1 expands a signed load to `lhu` with two shifts, and only the combine pass joins them to `lh`. It knows the bits of
   a register that is set once to a constant. For such a base it writes base + offset as base | offset when the two have

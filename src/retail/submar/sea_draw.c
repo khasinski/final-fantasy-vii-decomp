@@ -372,7 +372,7 @@ void SubDrawSeaFloor(void) {
             gte_lh(first, work, OFFSET_OF(SeaWork, z0));
             gte_lh(last, work, OFFSET_OF(SeaWork, z1));
             if (row >= (u32)first && row <= (u32)last) {
-                gte_lh(first, work, OFFSET_OF(SeaWork, x0));
+                first = work->x0;
                 gte_lh(last, work, OFFSET_OF(SeaWork, x1));
                 if (column >= (u32)first && column <= (u32)last) {
                     DrawSquare(work, corners);

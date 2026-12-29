@@ -475,7 +475,7 @@ POLY_F4* SubDrawColumns(void) {
                     s32 g;
 
                     // The middle of the piece
-                    gte_lh(dx, w->v, OFFSET_OF(ColumnWork, v[0].vx));
+                    dx = w->v[0].vx;
                     gte_lh(square, w->v, OFFSET_OF(ColumnWork, v[1].vx));
                     gte_lh(dy, w->v, OFFSET_OF(ColumnWork, v[0].vy));
                     dx += square;
