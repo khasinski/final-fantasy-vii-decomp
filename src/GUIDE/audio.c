@@ -124,7 +124,7 @@ void GuideCloseAudio(void) {
     }
     SsUtReverbOff();
     SsUtAllKeyOff(0);
-    GuideFlushVoices();
+    SsSeqCalledTbyT();
     if (g_GuideVab != -1) {
         SsVabClose(g_GuideVab);
         g_GuideVab = -1;

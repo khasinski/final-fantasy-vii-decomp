@@ -12,7 +12,7 @@ typedef struct {
 
 s16 GuideOpenSequence(u8* data, s16 vab);
 void GuideStopSequence(s16 sequence);
-void GuideFlushVoices(void);
+void SsSeqCalledTbyT(void);
 void GuideBeginBank(GuideAudioFiles* files);
 void GuideTransferBank(GuideAudioFiles* files);
 void GuidePlaySequence(s16 seq, u8 left, u8 right);

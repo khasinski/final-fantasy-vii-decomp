@@ -84,6 +84,49 @@ class Guide(LinkedGame):
         self.assertEqual(self.calls[1][1][0], 0)
         self.assertEqual(self.calls[2][1][0], 5)
 
+    def test_guide_glyph_tables_and_bitmap(self):
+        s, m = self.sym, self.mem
+        # The tables are sorted independently. Check both ends of each populated full-width table.
+        for suffix, count in (("84BE", 231), ("875D", 2), ("9872", 1119), ("EAA4", 21)):
+            codes, pixels = s[f"g_Font{suffix}Codes"], s[f"g_Font{suffix}Pixels"]
+            self.assertEqual(m.read32(s[f"g_Font{suffix}Count"]), count)
+            for i in (0, count // 2, count - 1):
+                code = m.read16(codes + 2 * i)
+                self.assertEqual(self.call(s["GuideFullGlyph"], code, 14), pixels + 28 * i)
+        self.assertEqual(self.call(s["GuideFullGlyph"], 0xFFFF, 14), 0xFFFFFFFF)
+        self.assertEqual(self.call(s["GuideHalfGlyph"], 0x20, 14), s["g_BlankGlyph"])
+        # Shift-JIS zero maps to code 0x0F, the eighth entry in the packed table.
+        self.assertEqual(m.read16(s["g_HalfCodes"] + 7 * 2), 0x0F)
+        self.assertEqual(self.call(s["GuideHalfGlyph"], 0x824F, 14), s["g_HalfPixels"] + 7 * 16)
+        # One byte becomes eight four-bit pixels, with the most significant bit drawn first.
+        glyph, dst = s["g_Font84BEPixels"], 0x80104000
+        m.write_bytes(glyph, b"\x80\x01")
+        self.call(s["GuideExpandFullGlyph"], 0x8140, dst, 16, 7, 2, 1)
+        self.assertEqual(struct.unpack("<4I", m.read_bytes(dst, 16)),
+                         (0x22222227, 0x72222222, 0x22222222, 0x22222222))
+
+    def test_sequence_tick_guard_and_open_tracks(self):
+        s, m = self.sym, self.mem
+        table = 0x80104000
+        del self.services[s["SsSetTableSize"]]
+        self.call(s["SsSetTableSize"], table, 2, 1)
+        self.stub_calls("_SsVmFlush", "_SsSndPlay", "_SsSndCrescendo", "_SsSndTempo", "_SsSndStop")
+        m.write32(s["_snd_openflag"], 2)
+        m.write32(table + 0x90, 1)
+        m.write32(table + 172 + 0x90, 0xD5)
+        m.write32(s["_snd_ev_flag"], 1)
+        self.call(s["SsSeqCalledTbyT"])
+        self.assertEqual(self.calls, [])
+        m.write32(s["_snd_ev_flag"], 0)
+        self.call(s["SsSeqCalledTbyT"])
+        # Both tempo bits call the same routine before the stop flag clears the track.
+        self.assertEqual([n for n, _ in self.calls], ["_SsVmFlush", "_SsSndPlay", "_SsSndCrescendo",
+                                                     "_SsSndTempo", "_SsSndTempo", "_SsSndStop"])
+        self.assertTrue(all(a[:2] == (1, 0) for _, a in self.calls[1:]))
+        self.assertEqual(m.read32(table + 0x90), 1)
+        self.assertEqual(m.read32(table + 172 + 0x90), 0)
+        self.assertEqual(m.read32(s["_snd_ev_flag"]), 0)
+
     def test_sound_pause_and_replay_flags(self):
         s, m = self.sym, self.mem
         table = 0x80104000
