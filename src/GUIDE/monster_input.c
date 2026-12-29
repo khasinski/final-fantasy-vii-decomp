@@ -28,9 +28,6 @@ extern GuidePage g_MonsterPageC;
 extern char g_RandomBgPath[];
 extern u8 g_AlternateBody[];
 
-void GuideUpdatePagedMonsters(void);
-void GuideUpdateAreaMonsters(void);
-GuidePage* GuidePreviousPage(void);
 s32 rand(void);
 
 void GuideUpdateMonsterList(void) {

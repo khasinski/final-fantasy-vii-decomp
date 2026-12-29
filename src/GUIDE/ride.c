@@ -2,6 +2,7 @@
 #include "ride.h"
 #include "audio.h"
 #include "file.h"
+#include <libsnd.h>
 
 s32 g_ActorCount;
 s32 g_ActorObjectCount;
@@ -34,13 +35,6 @@ extern u16 g_Input1, g_PageFlags;
 extern s16 g_GuideAudioState, g_GuideSequence;
 extern GuideCallback g_OnMonsterBankReady;
 extern u8 g_BankBody[], g_AlternateBody[];
-
-GuidePage* GuidePreviousPage(void);
-void GuidePlaySequence(s16 seq, u8 left, u8 right);
-void GuideLoadBankAlternate(GuideAudioFiles* files, s16 reverb, s16 left, s16 right);
-void GuideRefreshWindow(GuideWindow* window);
-void SsSeqSetVol(s16 sequence, s16 left, s16 right);
-void GsSortObject4J(DisplayModel* model, GsOT* table, s32 shift, DivisionWork* scratch);
 
 void GuideDrawRideModel(DisplayModel* model) {
     MATRIX screen;

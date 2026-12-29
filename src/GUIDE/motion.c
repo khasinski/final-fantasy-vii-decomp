@@ -1,8 +1,6 @@
 //! PSYQ=4.0 G=8 COMM=true CC1=2.6.3
 #include "actor.h"
 
-s32 GuideRunMotionCommand(GuideMotion* motion, u32* command);
-
 enum { MOTION_NO_OBJECT = -1 };
 
 enum { MOTION_ATTRIBUTE, MOTION_TRANSFORM, MOTION_SHAPE, MOTION_PARENT, MOTION_LIGHT = 6, MOTION_USE = 8 };
@@ -80,6 +78,7 @@ void GuideAddMotionObject(GuideMotion* motion, s32 id) {
     }
 }
 
+// The disc searches for the first empty slot, ignoring id. A full list stays unchanged.
 void GuideRemoveMotionObject(GuideMotion* motion, s32 id) {
     GuideObject* object = motion->objects;
     s32 i;

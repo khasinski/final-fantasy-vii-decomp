@@ -2,13 +2,14 @@
 #include "monster.h"
 #include "audio.h"
 #include "file.h"
+#include "movie.h"
 
 // The making-of pages: a menu with the film and the pictures, then one page for each picture.
 
-#define MAKING_PAGES 39
+#define MAKING_LAST_PAGE 39
 
 enum { MAKING_CHOOSE, MAKING_OPEN = 99 };
-enum { MAKING_FILM, MAKING_PICTURES };
+enum { MAKING_PICTURES, MAKING_FILM };
 
 s32 g_MakingState;
 s32 g_MakingWait;
@@ -17,7 +18,7 @@ s32 g_MakingPage;
 s32 g_MakingDelay = 0;
 
 extern GuideCursorPoint g_MakingPoints[];
-extern GuidePackedImage g_MakingImages[MAKING_PAGES];
+extern GuidePackedImage g_MakingImages[MAKING_LAST_PAGE + 1];
 extern GuideAudioFiles g_MakingBank;
 extern GuidePage g_MakingFilmPage, g_MakingPicturePage, g_MakingBookmarkPage;
 
@@ -25,26 +26,11 @@ extern GuideCursor g_Cursor[];
 extern u16 g_Input1, g_PageFlags;
 extern u8 g_FileOpen, g_DeferBodyRead, g_GuideMasterVolume;
 extern s16 g_GuideAudioState, g_GuideSequence;
-extern s32 g_FilmVolume;
+extern s32 g_MovieVolume;
 extern GuideCallback g_OnMonsterBankReady;
 extern u8 g_AlternateBody[];
 
-GuidePage* GuidePreviousPage(void);
-void GuidePlaySequence(s16 seq, u8 left, u8 right);
-void GuideFinishBank(GuideAudioFiles* files, s16 reverb, s16 left, s16 right);
-void GuideGoBack(void);
-void GuideReadBank(GuideAudioFiles* files);
-typedef struct {
-    const char* name;
-    s16 channel;
-    s32 unknown08;
-} GuideFilm;
-
-extern GuideFilm g_MakingFilm;
-
-void GuidePlayFilm(GuideFilm* film, s32 x, s32 y, s32 frames, s32 width, s32 height, s32 a6, s32 a7, s32 a8, s32 a9);
-void GuideBeginFilm(void);
-void GuideEndFilm(void);
+extern GuideMovie g_MakingFilm;
 
 void GuideTransferMakingBank(void) {
     if (g_GuideAudioState != 4) {
@@ -143,10 +129,10 @@ void GuideUpdateMaking(GuidePage* page) {
         if (g_MakingWait == 8) {
             GuidePlayProgram11();
             switch (g_PageFlags) {
-            case MAKING_FILM:
+            case MAKING_PICTURES:
                 GuideRequestPage(&g_MakingPicturePage);
                 break;
-            case MAKING_PICTURES:
+            case MAKING_FILM:
                 GuideRequestPage(&g_MakingFilmPage);
                 break;
             }
@@ -163,7 +149,7 @@ void GuideUpdateMaking(GuidePage* page) {
 void GuideDrawMakingEntry(GuideListEntry* entry, GuideAnim* anim) {
     if (g_PageFlags == entry->selection) {
         anim->wait = 0;
-        anim->advance(anim, 1);
+        anim->advance(anim, ANIM_LOOP);
     } else {
         anim->wait = 1;
         anim->setFrame(anim, 0);
@@ -181,17 +167,17 @@ void GuideUpdateFilm(GuidePage* page) {
         g_MakingWait++;
         return;
     }
-    GuideBeginFilm();
+    GuideSuspendSource();
     GuideStopSequence(g_GuideSequence);
     ClearImage(&screen, 0, 0, 0);
     DrawSync(0);
-    g_FilmVolume = 80;
-    GuidePlayFilm(&g_MakingFilm, 64, 0, 8, 320, 224, 0, 0, 1, 1);
-    g_FilmVolume = 127;
+    g_MovieVolume = 80;
+    GuidePlayMovie(&g_MakingFilm, 64, 0, 8, 320, 224, 0, 0, 1, 1);
+    g_MovieVolume = 127;
     ClearImage(&screen, 0, 0, 0);
     DrawSync(0);
     GuidePlaySequence(g_GuideSequence, g_GuideMasterVolume, g_GuideMasterVolume);
-    GuideEndFilm();
+    GuideResumeSource();
     GuideGoBack();
 }
 
@@ -229,8 +215,8 @@ void GuideUpdateMakingPicture(GuidePage* page) {
     s32 arrows = 0xA00C;
     s32 next = confirm | 0x2008;
 
-    // The next picture is read while this one is on the screen.
-    if (!g_FileOpen && g_MakingPage + 1 < MAKING_PAGES) {
+    // Preload the next picture except for the last one, which is read on entry.
+    if (!g_FileOpen && g_MakingPage + 1 < MAKING_LAST_PAGE) {
         GuideOpenArchive("MAKINGCG\\MAKINGCG.NPK");
         GuideSeekFile(g_MakingImages[g_MakingPage + 1].offset);
         GuideReadArchive(g_AlternateBody, g_MakingImages[g_MakingPage + 1].size);
@@ -238,7 +224,7 @@ void GuideUpdateMakingPicture(GuidePage* page) {
     }
     GuideEnableCursor(g_Cursor, 1);
     if (g_Input1 & (confirm | arrows)) {
-        if (g_MakingPage < MAKING_PAGES && g_Input1 & next) {
+        if (g_MakingPage < MAKING_LAST_PAGE && g_Input1 & next) {
             GuidePlayProgram11();
             g_MakingPage++;
             GuideRequestPage(&g_MakingPicturePage);
@@ -250,7 +236,7 @@ void GuideUpdateMakingPicture(GuidePage* page) {
                 g_MakingPage--;
                 GuideRequestPage(&g_MakingPicturePage);
             }
-            if (g_MakingPage >= MAKING_PAGES && g_Input1 & next) {
+            if (g_MakingPage >= MAKING_LAST_PAGE && g_Input1 & next) {
                 GuideCloseIfOpen();
                 GuideGoBack();
                 GuidePlayProgram13();

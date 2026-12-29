@@ -44,11 +44,6 @@ extern s16 g_GuideAudioState, g_GuideSequence, g_GuideVab;
 extern GuideCallback g_OnMonsterBankReady;
 extern u8 g_BankBody[], g_AlternateBody[];
 
-GuidePage* GuidePreviousPage(void);
-void GuidePlaySequence(s16 seq, u8 left, u8 right);
-void GuideFinishBank(GuideAudioFiles* files, s16 reverb, s16 left, s16 right);
-void GuideGoBack(void);
-void GuideReadBank(GuideAudioFiles* files);
 void GuideBeginZoom(ZoomRects* rects);
 
 void GuideReadGalleryPicture(void);

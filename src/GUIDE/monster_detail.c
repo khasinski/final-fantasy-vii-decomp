@@ -33,9 +33,6 @@ extern u16 g_PageFlags;
 extern GuideWindow g_Window3;
 extern GuideWindow g_Window4;
 
-void GuideFormatMonsterDetail(s32 page);
-void GuideGoBack(void);
-
 void GuidePrepareMonsterDetail(GuidePage* page, s32 step) {
     s16 group;
     u32 baseOffset;

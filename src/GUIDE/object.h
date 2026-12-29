@@ -58,6 +58,7 @@ void GsLinkObject4(u32* objects, DisplayModel* model, s32 index);
 void GsMapModelingData(u32* tmd);
 void GsSetLightMatrix(MATRIX* matrix);
 void GsSetLsMatrix(MATRIX* matrix);
+void GsSortObject4J(DisplayModel* model, GsOT* table, s32 shift, DivisionWork* scratch);
 void GsSortObject4(DisplayModel* model, GsOT* table, s32 shift, DivisionWork* scratch);
 
 void GuideLongRotation(SVECTOR* angles, LongMatrix* m);

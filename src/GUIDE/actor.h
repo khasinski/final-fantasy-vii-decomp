@@ -70,6 +70,7 @@ void GuideResetActor(GuideActor* actor);
 
 void GuideInitMotion(GuideMotion* motion, GuideObject* objects, u32* file, s32* shapeIds, s32 capacity, u32* tmd);
 void GuideUpdateMotion(GuideMotion* motion);
+s32 GuideRunMotionCommand(GuideMotion* motion, u32* command);
 
 extern GuideLight g_DirectionalLights[3];
 

@@ -172,6 +172,8 @@ void GuideUpdate(s32 active);
 void GuideReadPendingBank(void);
 void GuideInit(void);
 void GuideRun(void);
+GuidePage* GuidePreviousPage(void);
+void GuideGoBack(void);
 void GuideRequestPage(GuidePage* page);
 void GuideSetPageLink(GuidePageLink* link);
 void GuideStart(GuideConfig* config);

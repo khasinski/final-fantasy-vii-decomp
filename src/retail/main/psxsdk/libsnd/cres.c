@@ -45,4 +45,3 @@ void _SsSndCrescendo(short seq_access_num, short seq_num) {
     }
     _SsVmGetSeqVol(seq_access_num | (seq_num << 8), &score->saved_voll, &score->saved_volr);
 }
-

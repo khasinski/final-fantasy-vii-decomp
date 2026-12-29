@@ -193,6 +193,7 @@ void GuidePrintLabel(GuideWindow* window, char* text);
 void GuideCloseWindow(GuideWindow* window);
 void GuideOpenWindow(GuideWindow* window, GuideList* list);
 void GuideResetWindow(GuideWindow* window);
+void GuideRefreshWindow(GuideWindow* window);
 void GuideUpdateWindow(GuideWindow* window);
 s32 GuideWindowResult(GuideWindow* window);
 
