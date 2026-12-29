@@ -86,10 +86,10 @@ extern u16 g_PreviousButtons1, g_PreviousButtons2;
 extern u16 g_Input1, g_Input2;
 extern u16 g_Pad1, g_Pad2;
 extern s32 g_MaxDepth;
-extern GuideCallback g_UpdateInput;
+extern GuideCallback g_ReadBank;
 extern char g_Signature[];
 
-u8 g_InputEnabled;
+u8 g_DeferBodyRead;
 
 void GuideInit(void) {
     // The original copies this unused 512 x 224 rectangle at y = 8 before selecting 512 x 240.
@@ -122,8 +122,8 @@ void GuideInit(void) {
     GuideInitWindow(&g_Window3);
     GuideInitWindow(&g_Window4);
     GuideInitWipeBuffers(g_WipeBuffer);
-    g_UpdateInput = GuideUpdateInput;
-    g_InputEnabled = 0;
+    g_ReadBank = GuideReadPendingBank;
+    g_DeferBodyRead = 0;
 }
 
 void GuideMain(void) {

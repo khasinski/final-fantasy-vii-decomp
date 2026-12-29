@@ -249,3 +249,16 @@ controller input and debug display arguments without rendering pixels.
 
 This is a partial build. Unverified functions, including the page update and draw engines, are
 outside the reported C byte count. Neither the EXE header nor data and jump tables count as C code.
+
+## Graphics and sound bank transfers
+
+[GuideLoadTim](../src/GUIDE/media.c) uploads the palette first and the pixels second.
+Each upload uses the TIM rectangle when its own x argument is -1. Otherwise it replaces
+both coordinates and keeps the original width and height.
+
+[GuideReadBank](../src/GUIDE/audio.c) opens the unpacked header and seeks to the body.
+It either reads immediately or saves the descriptor for the callback installed by
+[GuideMain](../src/GUIDE/main.c). The callback at `GuideReadPendingBank` initiates
+the deferred read. The number of bytes read from disc and the number sent to the SPU
+come from separate fields. A return value of -2 from `SsVabTransBodyPartly` triggers
+a second read and transfer before the sequence is loaded.

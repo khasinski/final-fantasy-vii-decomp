@@ -76,7 +76,7 @@ void GuideSetTextTable(s32 index, void* table);
 void GuideSetView(GuideView* view);
 void GuideSetWindowCallback(GuideWindow* window);
 void GuideUpdate(s32 active);
-void GuideUpdateInput(void);
+void GuideReadPendingBank(void);
 void GuideInit(void);
 void GuideRun(void);
 void GuideRequestPage(GuidePage* page);
@@ -84,6 +84,7 @@ void GuideStart(GuideConfig* config);
 GuideConfig* GuideConfigure(GuideConfig* config, GuidePage* first, GuideCallback onFrame, GuideCallback onExit,
                             void* workspace, void* buffer, s32 capacity, GuideCallback onInit, char* signature);
 void GuideInitAudio(void);
+void GuideEnableReverb(s16 left, s16 right);
 void GuideCloseFile(void);
 void GuideFinishRead(void);
 

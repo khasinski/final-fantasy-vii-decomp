@@ -34,7 +34,8 @@ class Guide(LinkedGame):
         for name, addr in self.sym.items():
             if name.startswith("Guide") and name not in self.functions:
                 self.services[addr] = lambda *args, n=name: self.calls.append((n, args)) or 0
-        for name in ("EnterCriticalSection", "ExitCriticalSection", "ChangeClearPAD", "BiosInitPad",
+        for name in ("SsSetMVol", "SsInit", "SsSetTableSize", "SsSetTickMode", "SsVabTransCompleted",
+                     "EnterCriticalSection", "ExitCriticalSection", "ChangeClearPAD", "BiosInitPad",
                      "BiosPadInit", "BiosStartPad", "BiosStopPad", "CdSearchFile", "ResetCallback", "printf", "SetGeomOffset", "SetGeomScreen",
                      "ClearImage", "ClearOTagR", "DrawOTag", "DrawSync", "FntFlush", "FntLoad", "FntOpen",
                      "FntPrint", "GsSetDrawBuffClip", "GsSetDrawBuffOffset", "GsSortClear", "PutDispEnv",
@@ -105,6 +106,54 @@ class Guide(LinkedGame):
             self.assertIn(expected, ids)
             self.assertEqual(m.read32(s["g_MonsterScroll"]), 0)
             self.assertEqual(run(0, 1), ids)
+
+    def test_deferred_bank_read(self):
+        s, m = self.sym, self.mem
+        files = 0x80100000
+        m.write_bytes(files, struct.pack("<9I", 0, 100, 2048, 1024, 1000, 4096, 512, 460, 6144))
+        m.write8(s["g_DeferBodyRead"], 1)
+        self.services[s["SsVabOpenHead"]] = lambda *_: 3
+        self.call(s["GuideReadBank"], files)
+        self.assertEqual(m.read32(s["g_PendingBank"]), files)
+        self.assertEqual(m.read16(s["g_GuideVab"]), 3)
+        self.assertNotIn("GuideReadFile", [name for name, _ in self.calls])
+        self.call(s["GuideReadPendingBank"])
+        self.assertEqual(self.calls[-1][0], "GuideReadFile")
+        self.assertEqual(self.calls[-1][1][:2], (1024, s["g_BankBody"]))
+        transfers = []
+
+        def transfer(buffer, size, bank, *_):
+            transfers.append((buffer, size, bank))
+            return -2 if len(transfers) == 1 else bank
+
+        self.services[s["SsVabTransBodyPartly"]] = transfer
+        self.calls.clear()
+        self.call(s["GuideTransferBank"], files)
+        self.assertEqual(transfers, [(s["g_BankBody"], 1000, 3), (s["g_BankBody"], 460, 3)])
+        self.assertEqual(m.read32(s["g_PendingBank"]), 0)
+        self.assertEqual([a[0] for n, a in self.calls if n == "GuideSeekFile"], [4096, 6144])
+        self.assertEqual([a[0] for n, a in self.calls if n == "GuideReadFile"], [512])
+        self.assertEqual(self.calls[-1][1][0], s["g_SequenceData"])
+
+    def test_tim_placement(self):
+        s, m = self.sym, self.mem
+        clut, pixels = 0x80104000, 0x80104100
+        m.write_bytes(clut, struct.pack("<4h", 64, 10, 16, 1))
+        m.write_bytes(pixels, struct.pack("<4h", 128, 40, 32, 32))
+        self.services[s["OpenTIM"]] = lambda *_: 0
+
+        def read_tim(addr, *_):
+            m.write_bytes(addr, struct.pack("<5I", 8, clut, clut + 8, pixels, pixels + 8))
+            return addr
+
+        uploads = []
+        self.services[s["ReadTIM"]] = read_tim
+        self.services[s["LoadImage"]] = lambda rect, data, *_: uploads.append(
+            (struct.unpack("<4h", m.read_bytes(rect, 8)), data)) or 0
+        self.call(s["GuideLoadTim"], 0, 88, 12, -1, 0)
+        self.call(s["GuideLoadTim"], 0, -1, 0, 32, 16)
+        self.assertEqual(uploads, [((64, 10, 16, 1), clut + 8), ((88, 12, 32, 32), pixels + 8),
+                                   ((32, 16, 16, 1), clut + 8), ((128, 40, 32, 32), pixels + 8)])
 
     def test_texture_packet(self):
         # The packet constructors and the list insertion come from different
@@ -181,7 +230,10 @@ class Guide(LinkedGame):
         self.assertEqual(m.read32(s["g_CurrentPage"]), 0)
         self.assertEqual(m.read32(s["g_PageChange"]), 1)
         self.assertEqual(m.read32(s["g_Resuming"]), 0)
-        self.assertIn("GuideInitAudio", [name for name, _ in self.calls])
+        self.assertEqual([name for name in events if name.startswith("Ss")],
+                         ["SsSetMVol", "SsInit", "SsSetTableSize", "SsSetTickMode"])
+        self.assertEqual(m.read32(s["g_ReadBank"]), s["GuideReadPendingBank"])
+        self.assertEqual(m.read8(s["g_DeferBodyRead"]), 0)
         self.assertEqual(self.calls[-1], ("GuideFrameLoop", (512, 240, 0, s["GuideUpdateFrame"])))
 
     def test_wipe_geometry(self):
