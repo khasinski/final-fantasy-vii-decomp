@@ -59,7 +59,7 @@ void GuideIndexFiles(char** names, CdlFILE* files, s32 count);
 void GuideInitBuffers(void);
 void GuideInitWipeBuffers(u8* buffer);
 void GuideInitRenderer(s32 depthBits, s32 packetCapacity, u8* buffer, s32 debug);
-void GuideInitGraphics(s32 width, s32 height, s32 mode, s32 interlace, s32 flags);
+void GuideInitGraphics(u16 width, u16 height, u16 mode, u16 dither, u16 rgb24);
 void GuideInitPad(void);
 void GuideInitServices(void);
 int printf(char* format, ...);
@@ -73,7 +73,7 @@ void GuideSetFont(s32 tx, s32 ty, s32 x, s32 y, s32 w, s32 h, s32 background, s3
 void GuideSetProjection(s32 distance);
 void GuideSetSource(s16 source, char* path);
 void GuideSetTextTable(s32 index, void* table);
-void GuideSetView(GuideView* view);
+s32 GuideSetView(GuideView* view);
 void GuideSetWindowCallback(GuideWindow* window);
 void GuideUpdate(s32 active);
 void GuideUpdateInput(void);

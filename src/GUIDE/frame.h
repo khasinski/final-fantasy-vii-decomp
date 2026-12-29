@@ -48,7 +48,7 @@ typedef struct {
     u8 r, g, b, pad;
 } GuideLight;
 
-void GuideSetLight(s32 index, GuideLight* light);
+s32 GuideSetLight(s32 index, GuideLight* light);
 void GuideSetLightMode(s32 mode);
 void GuideInitLights(s32 mode, s32 intensity);
 void GuideSetFarClip(s32 distance);
