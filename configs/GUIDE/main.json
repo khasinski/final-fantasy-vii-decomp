@@ -4547,6 +4547,24 @@
         "s_DispEnv": "0x8010f4f8",
         "s_DrawEnv": "0x8010f440"
       }
+    },
+    "display_sprite": {
+      "size": 1276,
+      "addresses": {
+        ".text": "0x8005e8d4",
+        "GuideLinkPacket": "0x80041e58",
+        "ReadGeomScreen": "0x8005ee00",
+        "RotMatrix": "0x8004d6d0",
+        "RotTransPers4": "0x8005ee10",
+        "ScaleMatrix": "0x8004d320",
+        "SetRotMatrix": "0x8004d450",
+        "SetTransMatrix": "0x8004d4e0",
+        "TransMatrix": "0x8005edd0",
+        "g_DrawOffsetX": "0x801ec528",
+        "g_DrawOffsetY": "0x801ec52a",
+        "g_IdentityMatrix": "0x801ecdb8",
+        "g_PacketCursor": "0x8017f1e8"
+      }
     }
   },
   "hasm": {
