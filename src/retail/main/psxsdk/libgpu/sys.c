@@ -446,6 +446,7 @@ DRAWENV* GetDrawEnv(DRAWENV* env) {
 DISPENV* PutDispEnv(DISPENV* env) {
     s32 h_start, h_end;
     s32 v_start, v_end;
+    int fits;
     s32 mode;
 
     mode = 0x08000000;
@@ -487,18 +488,19 @@ DISPENV* PutDispEnv(DISPENV* env) {
         if (info.reverse) {
             mode |= 0x80;
         }
-        if (env->disp.w <= 280) {
-        } else if (env->disp.w <= 352) {
-            mode |= 1;
-        } else if (env->disp.w <= 400) {
-            mode |= 0x40;
-        } else if (env->disp.w <= 560) {
-            mode |= 2;
-        } else {
-            mode |= 3;
+        if (env->disp.w > 280) {
+            if (env->disp.w <= 352) {
+                mode |= 1;
+            } else if (env->disp.w <= 400) {
+                mode |= 0x40;
+            } else if (env->disp.w <= 560) {
+                mode |= 2;
+            } else {
+                mode |= 3;
+            }
         }
-        if (env->disp.h <= (!env->pad0 ? 256 : 288)) {
-        } else {
+        fits = env->disp.h <= (env->pad0 ? 288 : 256);
+        if (!fits) {
             mode |= 0x24;
         }
         gpu->ctl(mode);
