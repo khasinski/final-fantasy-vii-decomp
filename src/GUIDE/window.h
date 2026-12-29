@@ -6,22 +6,46 @@
 typedef struct GuideListItem GuideListItem;
 
 typedef struct {
-    u8 unknown00[34];
-    s16 lastRow;
-    u8 unknown24[38];
-    s16 scrollY;
+    s16 originX, originY;
+    s16 penX, penY;
+    u8 unknown08[4];
+    s16 x, y;
+    s16 textureX, textureY;
+    s16 clutX, clutY;
+    s16 columns, rows;
+    s16 topRow, firstRow;
+    s16 column, lastRow;
+    s16 foreground, background;
+    s16 savedForeground, savedBackground;
+    u8 style;
+    u8 unknown2D;
+    s16 glyphX, glyphY;
+    u8 unknown32[2];
+    u16* palette;
+    u8* characters;
+    u8* colors;
+    u8* styles;
+    u8* offsets;
+    s16 scrollStep, scrollY;
+    s16 scrollDelay, scrollTimer;
+    s16 scrollCount;
+    s16 depth;
+    struct GuideListOps* ops;
 } GuideListCursor;
 
 typedef struct GuideListOps {
-    u8 unknown00[12];
+    s16 cellWidth, cellHeight;
+    s16 glyphWidth, glyphHeight;
+    u8 unknown08[4];
     void (*init)(GuideListCursor*, struct GuideListOps*);
     u8 unknown10[4];
-    void (*bounds)(GuideListCursor*, s32, s32, s32, s32);
+    void (*setTexture)(GuideListCursor*, s32, s32, s32, s32);
     void (*grid)(GuideListCursor*, s32, s32, s32, s32, s32);
-    void (*configure)(GuideListCursor*, u32, s32);
-    u8 unknown20[8];
+    void (*configure)(GuideListCursor*, u32, u8*);
+    void (*resetPen)(GuideListCursor*);
+    u8 unknown24[4];
     void (*clear)(GuideListCursor*);
-    u8 unknown2C[4];
+    void (*scroll)(GuideListCursor*);
     s32 (*put)(GuideListCursor*, u8*);
     void (*draw)(GuideListCursor*);
     void (*move)(GuideListCursor*, s32, s32);
@@ -118,7 +142,7 @@ struct GuideList {
     GuideListOps* ops;
     s16 x, y;
     s16 columns, rows;
-    s16 left, top, right, bottom;
+    s16 textureX, textureY, clutX, clutY;
     s16 depth;
     s16 unknown32;
     GuideBorder border;
@@ -131,7 +155,7 @@ struct GuideList {
     s16 inactiveFg, inactiveBg;
     u8 inactiveStyle;
     u8 unknown55[7];
-    s32 options;
+    u8* cellData;
     GuideListEntry* entries;
     GuideListItem* items;
     s16 count;

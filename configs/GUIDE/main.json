@@ -387,6 +387,34 @@
         "g_LinePixels": "0x80108dd8"
       }
     },
+    "text_grid": {
+      "size": 1296,
+      "addresses": {
+        ".text": "0x8001aa94",
+        "g_DefaultTextPalette": "0x80075728",
+        "LoadImage": "0x8003d4f4",
+        "DrawSync": "0x8003d230",
+        "ClearImage": "0x8003d3c4"
+      }
+    },
+    "text_scroll": {
+      "size": 228,
+      "addresses": {
+        ".text": "0x8001b03c"
+      }
+    },
+    "text_style": {
+      "size": 116,
+      "addresses": {
+        ".text": "0x8001b3fc"
+      }
+    },
+    "text_position": {
+      "size": 76,
+      "addresses": {
+        ".text": "0x8001b6f8"
+      }
+    },
     "cursor": {
       "size": 772,
       "addresses": {

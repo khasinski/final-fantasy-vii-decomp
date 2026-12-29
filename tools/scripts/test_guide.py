@@ -107,6 +107,75 @@ class Guide(LinkedGame):
         self.assertEqual(struct.unpack("<4I", m.read_bytes(dst, 16)),
                          (0x22222227, 0x72222222, 0x22222222, 0x22222222))
 
+    def setup_text_grid(self):
+        s, m = self.sym, self.mem
+        grid, ops = 0x80104000, 0x80075748
+
+        def invoke(slot, name, *args):
+            callback = m.read32(ops + slot)
+            self.assertEqual(callback, s["Guide" + name])
+            return self.call(callback, grid, *args)
+
+        invoke(0x0C, "InitTextGrid", ops)
+        invoke(0x18, "SetGridSize", 32, 24, 4, 3, 5)
+        self.assertEqual(invoke(0x60, "GridColumnWidth"), 8)
+        self.assertEqual(invoke(0x64, "GridRowHeight"), 14)
+        return grid, invoke
+
+    def test_text_grid_buffers_and_circular_scroll(self):
+        s, m = self.sym, self.mem
+        grid, invoke = self.setup_text_grid()
+        cells, uploads = 0x80105000, []
+
+        def capture(rect, arg, *_):
+            uploads.append((struct.unpack("<4h", m.read_bytes(rect, 8)), arg))
+            return 0
+
+        self.services[s["LoadImage"]] = self.services[s["ClearImage"]] = capture
+        invoke(0x1C, "SetGridBuffers", 0x34, cells)
+        self.assertEqual(struct.unpack("<4I", m.read_bytes(grid + 56, 16)), (cells, 0, cells + 12, cells + 24))
+        m.write_bytes(cells, bytes([0x55]) * 37)
+        invoke(0x14, "SetGridTexture", 320, 80, 512, 16)
+        self.assertEqual(uploads, [((512, 16, 16, 1), s["g_DefaultTextPalette"]), ((320, 80, 8, 42), 0)])
+        self.assertEqual(m.read_bytes(cells, 37), bytes(36) + b"U")
+        invoke(0x38, "MoveGridPen", 3, 2)
+        for row in range(4):
+            m.write_bytes(cells, bytes(range(36)))
+            invoke(0x2C, "ScrollTextGrid")
+            self.assertEqual(uploads[-1], ((320, 80 + row % 3 * 14, 8, 14), 0))
+            expected = bytearray(range(36))
+            for plane in range(3):
+                start = plane * 12 + row % 3 * 4
+                expected[start:start + 4] = bytes(4)
+            self.assertEqual(m.read_bytes(cells, 36), bytes(expected))
+            self.assertEqual(invoke(0x44, "GridFirstRow"), row + 1)
+            self.assertEqual(invoke(0x40, "GridRow"), 2)
+            self.assertEqual(invoke(0x3C, "GridColumn"), 0)
+        invoke(0x28, "ClearTextGrid")
+        self.assertEqual(m.read_bytes(grid + 28, 8), bytes(8))
+
+    def test_text_grid_scroll_timing_and_colors(self):
+        grid, invoke = self.setup_text_grid()
+        m = self.mem
+        invoke(0x48, "SetGridColors", 7, 3)
+        invoke(0x58, "SaveGridColors")
+        invoke(0x48, "SetGridColors", 0xFFFFFFFF, 2)
+        self.assertEqual(m.read_bytes(grid + 36, 4), struct.pack("<hh", 7, 2))
+        invoke(0x5C, "RestoreGridColors")
+        self.assertEqual(m.read_bytes(grid + 36, 4), struct.pack("<hh", 7, 3))
+        invoke(0x4C, "SetGridStyle", 0x91)
+        self.assertEqual(invoke(0x50, "GridStyle"), 0x91)
+        self.assertEqual(invoke(0x80, "UpdateGridScroll"), 0)
+        invoke(0x84, "SetGridScroll", 7, 1, 1)
+        # Reaching the cell height does not finish a scroll. It must exceed it.
+        for active, y in ((1, 0), (1, 7), (1, 7), (1, 14), (1, 14), (0, 0)):
+            self.assertEqual(invoke(0x80, "UpdateGridScroll"), active)
+            self.assertEqual(m.read16(grid + 74), y)
+        invoke(0x84, "SetGridScroll", 0, 0, 1)
+        self.assertEqual(invoke(0x80, "UpdateGridScroll"), 1)
+        self.assertEqual(m.read16(grid + 74), 14)
+        self.assertEqual(invoke(0x80, "UpdateGridScroll"), 0)
+
     def test_glyph_line_word_boundaries(self):
         s, m = self.sym, self.mem
         line = s["g_LinePixels"]
