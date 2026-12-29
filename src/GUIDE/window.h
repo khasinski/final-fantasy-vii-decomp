@@ -2,13 +2,14 @@
 #define GUIDE_WINDOW_H
 
 #include "anim.h"
+#include "glyph.h"
 
 typedef struct GuideListItem GuideListItem;
 
 typedef struct {
     s16 originX, originY;
     s16 penX, penY;
-    u8 unknown08[4];
+    s16 penClutX, penClutY;
     s16 x, y;
     s16 textureX, textureY;
     s16 clutX, clutY;
@@ -43,7 +44,7 @@ typedef struct GuideListOps {
     void (*grid)(GuideListCursor*, s32, s32, s32, s32, s32);
     void (*configure)(GuideListCursor*, u32, u8*);
     void (*resetPen)(GuideListCursor*);
-    u8 unknown24[4];
+    void (*print)(GuideListCursor*, u8*, s32, s32, s32);
     void (*clear)(GuideListCursor*);
     void (*scroll)(GuideListCursor*);
     s32 (*put)(GuideListCursor*, u8*);
@@ -67,9 +68,10 @@ typedef struct GuideListOps {
     void (*layout)(GuideListCursor*, s32, s32, s32);
 } GuideListOps;
 
+// Called without a prototype: (x, y, ink, paper, u16 height, u16 width, spaceX, spaceY, text)
+s32 GuideDrawText();
+void GuideScrollTextGrid(GuideListCursor* grid);
 s32 GuidePutGridCharacter(GuideListCursor* grid, u8* text);
-
-#define GUIDE_SJIS_LEAD(c) (((c) >= 0x81 && (c) <= 0x9F) || ((c) >= 0xE0 && (c) <= 0xFC))
 
 struct GuideListEntry {
     s16 index;
@@ -210,6 +212,18 @@ struct GuideWindow {
 };
 
 typedef s32 (*GuideArgument)(GuideWindow*);
+
+// A line of a menu
+typedef struct GuideChoice GuideChoice;
+struct GuideChoice {
+    char* label;
+    char* inactive;
+    s32 column, row;
+    s32 flags;
+    GuideList* child;
+    s32 (*focus)(GuideList*, GuideChoice*, s32, s32);
+    s32 (*accept)(GuideList*, GuideChoice*, s32);
+};
 
 s32 GuideFindBlockEnd(GuideWindow* window, s32 line);
 s32 GuideFindBlockStart(GuideWindow* window, s32 line, GuideOpcode* opcodes, s32 count);

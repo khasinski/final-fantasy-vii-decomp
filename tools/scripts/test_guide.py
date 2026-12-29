@@ -4294,6 +4294,223 @@ class Guide(LinkedGame):
             self.assertEqual(called, "printf")
             self.assertEqual(m.read_bytes(args[0], 16).split(b"\0")[0].decode(), name[5:] + "\n")
 
+    def capture_uploads(self):
+        """Record each image as its rectangle and its rows of 32-bit words."""
+        s, m = self.sym, self.mem
+        uploads = []
+
+        def load(rect, pixels, *_):
+            x, y, w, h = struct.unpack("<4h", m.read_bytes(rect, 8))
+            words = struct.unpack(f"<{w // 2 * h}I", m.read_bytes(pixels, w * h * 2))
+            uploads.append(((x, y, w, h), [words[i * w // 2 : (i + 1) * w // 2] for i in range(h)]))
+            return 0
+
+        self.services[s["LoadImage"]] = load
+        self.services[s["DrawSync"]] = lambda *_: 0
+        return uploads
+
+    def test_half_glyph_expansion_adds_one_empty_row(self):
+        s, m = self.sym, self.mem
+        dst = 0x80104000
+        m.write_bytes(self.call(s["GuideHalfGlyph"], 0x824F, 2), b"\x81\x3c")
+        m.write_bytes(dst, b"\x55" * 16)
+        self.call(s["GuideExpandHalfGlyph"], 0x824F, dst, 0, 7, 2, 2)
+        self.assertEqual(struct.unpack("<4I", m.read_bytes(dst, 16)),
+                         (0x72222227, 0x22777722, 0x22222222, 0x55555555))
+
+    def test_text_drawn_by_character(self):
+        s, m = self.sym, self.mem
+        text = 0x80104000
+        uploads = self.capture_uploads()
+        # Wide, wide from row 0x87, a narrow two-byte one, a narrow one, a space, a skipped CR and a new line.
+        m.write_bytes(text, b"\x82\xa0\x87\x5d@\x82\x4fA_ \r\nB\0")
+        self.call(s["GuideDrawCharacters"], 320, 16, 7, 2, 14, text)
+        self.assertEqual([r for r, _ in uploads],
+                         [(320, 16, 4, 15), (324, 16, 4, 15), (328, 16, 2, 15), (330, 16, 2, 15),
+                          # The second half of the space goes over the first: the rectangle is not moved.
+                          (332, 16, 2, 15), (332, 16, 2, 15), (320, 31, 2, 15)])
+        for _, rows in uploads:
+            self.assertEqual(set(rows[14]), {0x22222222})
+        self.assertEqual({w for row in uploads[4][1] for w in row}, {0x22222222})
+        uploads.clear()
+        m.write_bytes(text, b"\0")
+        self.call(s["GuideDrawCharacters"], 320, 16, 7, 2, 14, text)
+        self.assertEqual(uploads, [])
+
+    def test_text_drawn_by_line(self):
+        s, m = self.sym, self.mem
+        text = 0x80104000
+        uploads = self.capture_uploads()
+
+        def draw(data, space_x=1, space_y=2):
+            uploads.clear()
+            m.write_bytes(text, data + b"\0")
+            self.call(s["GuideDrawText"], 320, 16, 7, 2, 14, 14, space_x, space_y, text)
+            return [r for r, _ in uploads]
+
+        # A wide character takes 14 + 1 pixels and a narrow one 7 + 1. Lines are rounded up to eight pixels.
+        for data, pixels in ((b"A", 8), (b"@A", 8), (b"@\x82\x4f", 8), (b"\x82\xa0", 15), (b"\x87\x5d", 15),
+                             (b"_ ", 16), (b"\x82\xa0A\r", 23), (b"\x82\xa0\x82\xa0A", 38)):
+            with self.subTest(data=data):
+                self.assertEqual(draw(data), [(320, 16, (pixels + 7) // 8 * 2, 16)])
+                self.assertEqual(m.read32(s["g_LineWidth"]), pixels)
+                for row in uploads[0][1][14:]:
+                    self.assertEqual(set(row), {0})
+        # The next line starts clean, and a text that ends with a new line adds nothing after it.
+        self.assertEqual(draw(b"\x82\xa0\nA"), [(320, 16, 4, 16), (320, 32, 2, 16)])
+        second = uploads[1][1]
+        draw(b"A")
+        self.assertEqual(second, uploads[0][1])
+        self.assertEqual(draw(b"A\n"), [(320, 16, 2, 16)])
+        self.assertEqual(draw(b""), [])
+
+    def test_text_grid_wraps_and_stores_characters(self):
+        s, m = self.sym, self.mem
+        grid, invoke = self.setup_text_grid()
+        cells, text = 0x80105000, 0x80106000
+        uploads = self.capture_uploads()
+        self.services[s["ClearImage"]] = lambda *_: 0
+        invoke(0x1C, "SetGridBuffers", 0x34, cells)
+        invoke(0x14, "SetGridTexture", 320, 80, 512, 16)
+        invoke(0x48, "SetGridColors", 7, 3)
+        m.write16(grid + 46, 3)
+        m.write16(grid + 48, 2)
+        uploads.clear()
+
+        def put(data):
+            m.write_bytes(text, data + b"\0\0\0")
+            wraps = self.call(s["GuideGridNeedsWrap"], grid, text)
+            result = self.call(s["GuidePutGridCharacter"], grid, text)
+            return wraps, result, m.read16(grid + 32), m.read16(grid + 34)
+
+        invoke(0x4C, "SetGridStyle", 0x10)
+        none = 0xFFFFFFFF
+        self.assertEqual(put(b"AB"), (0, none, 1, 0))
+        self.assertEqual(put(b"\x82\xa0"), (0, none, 3, 0))
+        # Two cells do not fit in the last column. One does.
+        self.assertEqual(put(b"_ "), (0, none, 2, 1))
+        self.assertEqual(put(b"\n"), (0, none, 0, 2))
+        self.assertEqual(put(b"@AB"), (0, none, 1, 2))
+        # @ always takes the two bytes after it, so B is drawn beside A. The next character goes over it.
+        self.assertEqual([r for r, _ in uploads],
+                         [(320, 80, 2, 14), (322, 80, 4, 14), (320, 94, 4, 14), (320, 108, 4, 14)])
+        # Ink 7 on paper 3, above the empty rows between the lines
+        self.assertEqual({digit for row in uploads[0][1] for word in row for digit in f"{word:08x}"}, {"0", "3", "7"})
+        self.assertEqual(m.read_bytes(cells, 12), b"A\x82\xa0\0_ \0\0@\0\0\0")
+        self.assertEqual(m.read_bytes(cells + 12, 3), b"\x10\x10\x10")
+        self.assertEqual(m.read_bytes(cells + 24, 1), bytes([2 * 14 + 3]))
+        # The first cell with style bit 16 is returned when it is written over.
+        m.write16(grid + 32, 0)
+        m.write16(grid + 34, 0)
+        invoke(0x4C, "SetGridStyle", 0)
+        m.write_bytes(cells + 12, b"\0")
+        self.assertEqual(put(b"\x82\xa0"), (0, 1, 2, 0))
+        # On the last row the buffer scrolls and its first row is used again.
+        m.write16(grid + 32, 4)
+        m.write16(grid + 34, 2)
+        uploads.clear()
+        self.assertEqual(put(b"C"), (1, none, 1, 2))
+        self.assertEqual(m.read16(grid + 28), 1)
+        self.assertEqual([r for r, _ in uploads], [(320, 80, 2, 14)])
+
+    def capture_sprites(self):
+        m = self.mem
+        sprites = []
+
+        def sort(sprite, table, depth, *_):
+            fields = struct.unpack("<IhhHHHBBhhBBB", m.read_bytes(sprite, 23))
+            sprites.append(dict(zip(("attribute", "x", "y", "w", "h", "tpage", "u", "v", "cx", "cy", "r", "g", "b"),
+                                    fields), table=table, depth=depth))
+            return 0
+
+        self.services[self.sym["GsSortFastSprite"]] = sort
+        m.write32(self.sym["g_Width"], 640)
+        return sprites
+
+    def test_text_grid_drawn_in_two_parts(self):
+        s, m = self.sym, self.mem
+        grid, invoke = self.setup_text_grid()
+        sprites = self.capture_sprites()
+        cell = m.read16(0x80075748 + 2)
+        for offset, value in ((12, 40), (14, 60), (16, 400), (18, 256 + 8), (20, 512), (22, 16), (24, 40), (26, 4),
+                              (82, 9)):
+            m.write16(grid + offset, value)
+
+        def draw(top, scroll_y, count):
+            sprites.clear()
+            m.write16(grid + 28, top)
+            m.write16(grid + 74, scroll_y)
+            m.write16(grid + 80, count)
+            self.call(s["GuideDrawTextGrid"], grid)
+            return [(p["x"], p["y"], p["w"], p["h"], p["tpage"], p["u"], p["v"]) for p in sprites]
+
+        page, u = 400 // 64 + 16, 400 % 64 * 4
+        # 320 pixels need two sprites, and the second starts at the next texture page.
+        self.assertEqual(draw(0, 0, 0), [(-280, -60, 256, 3 * cell, page, u, 8), (-24, -60, 64, 3 * cell, page + 1, 0, 8)])
+        self.assertEqual({(p["cx"], p["cy"], p["r"], p["g"], p["b"], p["depth"]) for p in sprites},
+                         {(512, 16, 128, 128, 128, 9)})
+        # Rows 3, 0 and 1 of the buffer: the last one is hidden until a scroll begins.
+        self.assertEqual(draw(3, 0, 0)[::2], [(-280, -60, 256, cell, page, u, 8 + 3 * cell),
+                                              (-280, -60 + cell, 256, 2 * cell, page, u, 8)])
+        self.assertEqual(draw(3, 5, 1)[::2], [(-280, -60, 256, cell - 5, page, u, 8 + 3 * cell + 5),
+                                              (-280, -65 + cell, 256, 3 * cell + 5, page, u, 8)])
+        self.assertEqual(draw(0, 5, 1)[::2], [(-280, -60, 256, 4 * cell - 5, page, u, 13),
+                                              (-280, -65 + 4 * cell, 256, 5, page, u, 8 + 4 * cell & 0xFF)])
+
+    def test_text_grid_label_and_unknown_area(self):
+        s, m = self.sym, self.mem
+        grid, _ = self.setup_text_grid()
+        sprites = self.capture_sprites()
+        text, ops = 0x80106000, 0x80075748
+        width, height = m.read16(ops), m.read16(ops + 2)
+        drawn = []
+        self.assertEqual(m.read32(ops + 0x24), s["GuidePrintGridText"])
+        self.services[s["GuideDrawText"]] = lambda *a: drawn.append(a[:4]) or 0
+        m.write_bytes(text, b"A" * 40 + b"\nB\0")
+        for offset, value in ((0, 384), (2, 256), (4, 400), (6, 300), (8, 512), (10, 17), (74, 0)):
+            m.write16(grid + offset, value)
+        for chosen, light in ((1, 128), (0, 64), (2, 64)):
+            sprites.clear()
+            pen = m.read16(grid + 6)
+            self.call(s["GuidePrintGridText"], grid, text, 100, 50, chosen)
+            self.assertEqual(drawn.pop(), (400, pen, 1, 0))
+            self.assertEqual(m.read16(grid + 6), pen + 2 * height)
+            self.assertEqual([(p["x"], p["y"], p["w"], p["h"], p["tpage"], p["u"], p["v"]) for p in sprites],
+                             [(-220, -70, 256, 2 * height, 22, 64, pen % 256),
+                              (36, -70, 40 * width - 256, 2 * height, 23, 0, pen % 256)])
+            self.assertEqual({(p["cx"], p["cy"], p["r"], p["g"], p["b"], p["depth"]) for p in sprites},
+                             {(512, 17, light, light, light, 0)})
+        owner, area = 0x80107000, 0x80107100
+        m.write32(owner + 28, area)
+        self.call(s["GuideSetUnknownArea"], owner, 10, 20, 3, 4)
+        self.assertEqual(struct.unpack("<4h", m.read_bytes(area, 8)), (13, 24, 10, 20))
+
+    def test_window_script_arguments(self):
+        s, m = self.sym, self.mem
+        menus = (("ItemKinds", "ItemKind", 5), ("Pager", "PagerSelection", 3), ("MonsterMenu", "MenuSelection", 3),
+                 ("Rides", "Ride", 10), ("Galleries", "GallerySet", 9))
+        for name, variable, count in menus:
+            with self.subTest(name=name):
+                menu = self.call(s[f"Guide{name}Choices"], 0)
+                self.assertEqual(self.call(s[f"Guide{name}Count"], 0), count)
+                # Every line of the menu on the disc has a label.
+                for i in range(count):
+                    self.assertNotEqual(m.read8(m.read32(menu + 32 * i)), 0)
+                for value in (0, 2, 0xFFFF):
+                    m.write16(s[f"g_{variable}"], value)
+                    self.assertEqual(self.call(s[f"Guide{name}Selection"], 0), value | (value >> 15) * 0xFFFF0000)
+                self.assertEqual([self.call(s[f"Guide{name}{part}"], 0) for part in ("Vertical", "Confirm", "Cancel")],
+                                 [1, 0, 0x40])
+        m.write32(s["g_WindowTextPtr"], 0x80104000)
+        texts = (("MapName", s["g_RideText"]), ("WindowText", 0x80104000), ("MonsterText", s["g_MonsterTextBuf"]),
+                 ("MonsterPageNumber", s["g_MonsterPageNumber"]))
+        for name, address in texts:
+            self.assertEqual([self.call(s[f"Guide{name}{part}"], 0) for part in ("Text", "Column", "Row")],
+                             [address, 0, 0])
+        for name in [n for n, *_ in menus] + [n for n, _ in texts]:
+            self.assertEqual([self.call(s[f"Guide{name}{part}"], 0) for part in ("Loop", "Timeout", "Pressed", "Held")],
+                             [1, 1, 0, 0])
+
 
 if __name__ == "__main__":
     unittest.main()

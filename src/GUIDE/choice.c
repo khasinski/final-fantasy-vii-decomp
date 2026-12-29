@@ -2,18 +2,6 @@
 #include "window.h"
 #include <libetc.h>
 
-typedef struct GuideChoice GuideChoice;
-
-struct GuideChoice {
-    char* label;
-    char* inactive;
-    s32 column, row;
-    s32 flags;
-    GuideList* child;
-    s32 (*focus)(GuideList*, GuideChoice*, s32, s32);
-    s32 (*accept)(GuideList*, GuideChoice*, s32);
-};
-
 #define CHOICE(i) (((GuideChoice*)window->data)[i])
 
 s32 GuideChoose(GuideWindow* window, s32 initial, s32 vertical, u32 confirm, u32 cancel, s32 frame, s32 close) {
