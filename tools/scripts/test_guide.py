@@ -740,7 +740,8 @@ class Guide(LinkedGame):
 
     def start_pages(self, current):
         s, m = self.sym, self.mem
-        for name in ("GsSortFastSprite", "GsGetActiveBuff", "MoveImage", "StoreImage", "LoadImage"):
+        for name in ("GsSortFastSprite", "GsGetActiveBuff", "MoveImage", "StoreImage", "LoadImage",
+                     "GuideLoadPage", "GuideDrawVoice"):
             self.services[s[name]] = lambda *args, n=name: self.calls.append((n, args)) or 0
         m.write32(s["g_GuideConfig"], 0x80101000)
         m.write_bytes(0x80101000, bytes(32))
@@ -876,6 +877,99 @@ class Guide(LinkedGame):
         self.call(s["GuideSetWipes"], close, opening)
         self.call(s["GuideSelectWipes"])
         self.assertEqual((m.read32(s["g_CloseWipe"]), m.read32(s["g_OpenWipe"])), (close, opening))
+
+    def test_measure_text(self):
+        s, m = self.sym, self.mem
+        for text, size in (("", (0, 1)), ("AB\nABCD\nA", (4, 3)), ("ア1漢字", (7, 1)), ("A\n", (1, 2))):
+            m.write_bytes(0x80100000, text.encode("shift_jis") + b"\0")
+            self.call(s["GuideMeasureText"], 0x80100000, 0x80100100, 0x80100104)
+            self.assertEqual((m.read32(0x80100100), m.read32(0x80100104)), size)
+
+    def test_put_text(self):
+        s, m = self.sym, self.mem
+        images = []
+        self.services[s["LoadImage"]] = lambda rect, data, *_: images.append(
+            (struct.unpack("<4h", m.read_bytes(rect, 8)), m.read_bytes(data, 128))) or 0
+        m.write32(s["g_DigitIcons"], 0x80110000)
+        m.write_bytes(0x80110000 + 3 * 128, b"\xff" * 128)
+        m.write_bytes(0x80100000, b"A\n@3__A\0")
+        self.call(s["GuidePutText"], 100, 50, 14, 1, 0x80100000)
+        self.assertEqual([rect for rect, _ in images], [
+            (100, 50, 2, 16), (100, 66, 4, 16), (104, 66, 2, 16), (104, 66, 2, 16), (108, 66, 2, 16)])
+        self.assertEqual(images[1][1], b"\xee" * 128)
+        self.assertEqual(images[2][1][:64], b"\x11" * 64)
+        glyph = m.read_bytes(s["g_AsciiFont"] + 33 * 16, 15)
+        pixels = [14 if row >> bit & 1 else 1 for row in glyph for bit in range(7, -1, -1)] + [1] * 8
+        self.assertEqual(images[0][1][:64], bytes(pixels[i] | pixels[i + 1] << 4 for i in range(0, 128, 2)))
+
+    def test_load_page_image(self):
+        s, m = self.sym, self.mem
+        image, archive, tim = 0x80100000, 0x80101000, 0x80110000
+        images, unpacked = [], []
+        self.services[s["GuideUnpack"]] = lambda *args: unpacked.append(args[:3]) or 0
+        self.services[s["LoadImage"]] = lambda rect, data, *_: images.append(
+            struct.unpack("<4h", m.read_bytes(rect, 8))) or 0
+        m.write_bytes(archive, struct.pack("<4I", 16, 100, 0x40, 200))
+        m.write_bytes(tim, struct.pack("<IIIHHHH", 0x10, 9, 12 + 512, 0, 490, 256, 1) + bytes(512)
+                      + struct.pack("<IHHHH", 12 + 8, 320, 5, 2, 2) + bytes(8))
+        for pixels, clut, expected in (((-1, 0), (-1, 0), [(320, 5, 2, 2), (0, 490, 256, 1), (0, 491, 256, 1)]),
+                                       ((512, 7), (0, 480), [(512, 7, 2, 2), (0, 480, 256, 1), (0, 481, 256, 1)])):
+            images.clear()
+            m.write_bytes(image, struct.pack("<hhII4h", 1, 6, archive, tim, *pixels, *clut))
+            self.call(s["GuideLoadPageImage"], image)
+            self.assertEqual(images, expected)
+            self.assertEqual(unpacked[-1], (200, archive + 0x40, tim))
+            self.assertEqual(struct.unpack("<2h", m.read_bytes(image + 16, 4)), expected[1][:2])
+
+    def test_overlay_entries_follow_the_page_below(self):
+        s, m = self.sym, self.mem
+        a, b = self.make_page(0, 1), self.make_page(1, 0x20)
+        entries, workspace = 0x80102000, 0x80120000
+        self.start_pages(a)
+        del self.services[s["GuideLoadPage"]]
+        m.write32(0x80101000 + 12, workspace)
+        m.write32(s["g_PageHistory"], a)
+        m.write32(s["g_PageCounter"], 1)
+        m.write16(a + 4, 3)
+        m.write32(b, entries)
+        m.write16(b + 4, 1)
+        m.write32(b + 32, self.hook("enter"))
+        item = workspace + 3 * 272
+        m.write_bytes(entries, struct.pack("<12h6I", 1, 0, 9, 0, 0, 0, -1, 10, 20, -1, 0, 0, 0, 0, 0, 0, 0, 0))
+        m.write32(entries + 24, self.hook("init"))
+        m.write32(entries + 36, 0x80103000)
+        m.write_bytes(0x80103000, struct.pack("<4I", 0, 0, 0x80, 0))
+        self.services[s["GuideInitListItem"]] = lambda *args: self.calls.append(("item", args)) or 0
+        self.call(s["GuideLoadPage"], b, 1)
+        logged = {name: args for name, args in self.calls}
+        self.assertEqual(logged["item"][:2], (item, 0x80103080))
+        self.assertEqual(logged["init"][:2], (entries, item))
+        self.assertEqual(logged["enter"][:2], (b, 1))
+        self.assertEqual([m.read16(item + 216 + i) for i in (0, 2, 4)], [9, 10, 20])
+        # The page below prepares four background strips of 128 pixels.
+        m.write16(a + 4, 0)
+        self.call(s["GuideLoadPage"], a, 0)
+        self.assertEqual([m.read16(s["g_BackgroundSprites"] + 36 * i + 12) for i in range(4)], [8, 9, 10, 11])
+
+    def test_caption(self):
+        s, m = self.sym, self.mem
+        for name in ("SsSetSerialAttr", "SsSetSerialVol", "CdSync", "CdControlB"):
+            self.services[s[name]] = lambda *args, n=name: self.calls.append((n, args)) or 0
+        m.write32(s["g_CaptionSprites"], 1)
+        m.write32(s["g_VoiceFadeIn"], 16)
+        m.write32(s["g_VoiceFadeOut"], 32)
+        m.write32(s["g_VoiceEnd"], 148)
+        m.write32(s["g_VoiceState"], 1)
+        for left, scale, phase in ((148, 0, 0xFFFFFFFF), (140, 2048, 0xFFFFFFFF), (100, 4096, 0), (8, 1024, 1)):
+            m.write32(s["g_CountdownA"], left)
+            self.call(s["GuideScaleCaption"])
+            self.assertEqual([m.read16(s["g_VoiceSprites"] + i) for i in (28, 30)], [scale, scale])
+            self.assertEqual(self.call(s["GuideCaptionPhase"]), phase)
+        self.assertEqual(self.calls, [])
+        m.write32(s["g_CountdownA"], 0xFFFFFFFF)  # the countdown went below zero
+        self.call(s["GuideScaleCaption"])
+        self.assertEqual(self.names("Ss", "Cd"), ["SsSetSerialAttr", "SsSetSerialVol", "CdSync", "CdControlB", "CdSync"])
+        self.assertEqual(self.call(s["GuideVoiceState"]), 0)
 
 
 if __name__ == "__main__":
