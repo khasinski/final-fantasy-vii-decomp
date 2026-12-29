@@ -58,7 +58,6 @@ extern GuideCallback g_OnMonsterBankReady;
 extern GuideTransitionOps g_ZoomWipe, g_BlendWipe, g_FadeWipe;
 extern u8 g_AlternateBody[];
 
-void GuideInitMapBackground(void);
 void GuideDrawAnimFast(GuideAnim* anim);
 AnimPicture* GuideAnimPicture(GuideAnim* anim, s32 index);
 

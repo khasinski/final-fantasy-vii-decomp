@@ -30,6 +30,7 @@ typedef struct {
     s32 rotate;
 } GsBG;
 
+void GuideInitMapBackground(void);
 void GsSortBg(GsBG* bg, GsOT* table, u16 depth);
 
 #endif

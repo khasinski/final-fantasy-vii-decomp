@@ -67,7 +67,7 @@ class Guide(LinkedGame):
         with path.open("rb") as f:
             boot, entries = read_directory(f)
             exe = read_extent(f, *entries[boot])
-            cls.resources = {k: read_extent(f, *entries[k]) for k in ("FF_SYS.LPK", "TEXT/MLIST.LPK")}
+            cls.resources = {k: read_extent(f, *entries[k]) for k in ("FF_SYS.LPK", "TEXT/MLIST.LPK", "NPK_WM.NPK")}
         base, cls.entry_point, cls.gp = header(exe)
         # Use the linked code and data, retaining the disc image for the remaining ranges.
         image = bytearray(exe[0x800:])
@@ -3156,6 +3156,30 @@ class Guide(LinkedGame):
         m.write_bytes(ship, struct.pack("<5h", -40, 10, 40, 20, 3))
         self.call(s["GuideMoveAirship"])
         self.assertEqual(struct.unpack("<5h", m.read_bytes(ship, 10)), (512, 184, 40, 20, 6))
+
+    def test_world_map_background(self):
+        s, m = self.sym, self.mem
+        grid, bg = s["g_MapGrid"], s["g_MapBackground"]
+        cells, index = 0x8016FC00, 0x8016E400
+        archive = list(members(self.resources["NPK_WM.NPK"]))
+        for member, addr in ((3, cells), (4, index)):
+            data = bytearray()
+            expand(archive[member], data)
+            m.write_bytes(addr - 8, data)
+
+        def check(columns, rows, width, height):
+            m.write_bytes(grid, b"\xff" * 16)
+            m.write_bytes(bg, b"\xff" * 36)
+            self.call(s["GuideInitMapBackground"])
+            self.assertEqual(struct.unpack("<2B2H2x2I", m.read_bytes(grid, 16)),
+                             (width, height, columns, rows, cells, index))
+            self.assertEqual(struct.unpack("<I6h3BxI4hi", m.read_bytes(bg, 36)),
+                             (0x08000000, 0, 0, 512, 240, 0, 0, 128, 128, 128, grid, 256, 120, 4096, 4096, 0))
+
+        check(8, 4, 64, 64)
+        # Different dimensions distinguish the two axes and check unsigned widening.
+        m.write_bytes(index - 4, bytes((0x81, 0xFE, 32, 16)))
+        check(0x81, 0xFE, 32, 16)
 
     def test_map_picture_zooms_and_shrinks(self):
         s, m = self.sym, self.mem
