@@ -1,8 +1,6 @@
 //! PSYQ=4.0 G=8 COMM=true O=1 CC1=2.6.3
 #include "wipe.h"
 
-extern void* g_Wipe3D;
-
 void GuideFreeWipes(void) {
     if (g_WipeState == 0) {
         if (g_Wipe2D) {

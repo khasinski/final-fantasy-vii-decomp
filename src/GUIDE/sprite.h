@@ -60,9 +60,6 @@ extern s32 g_SpriteCount;
 extern s32 g_SpriteError;
 
 s32 strcmp(const char* a, const char* b);
-void GuideDrawBorder(GuideBorder* border, GsOT* table, u16 depth);
-void GuideSortPrimitive(void* primitive, GsOT* table, u16 depth);
-u8* GuideLinkPacket(void* packet, GsOT* table, u16 depth, s32 length);
 
 void GuideDrawPane(SpriteSlot* slot, s32 selected);
 void GuideDrawSpriteFrame(SpriteSlot* slot);
@@ -75,6 +72,5 @@ void GuidePlaceSprite(s16 sprite, s16 x, s16 y, s16 w, s16 h);
 s32 GuideSpriteOpening(s16 sprite);
 s32 GuideSpriteClosing(s16 sprite);
 s32 GuideSpriteRollingUp(s16 sprite);
-void GuideSortLine(GuideStroke* line, GsOT* table, u16 depth);
 
 #endif

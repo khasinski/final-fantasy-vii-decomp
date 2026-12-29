@@ -1210,7 +1210,8 @@ class Guide(LinkedGame):
         self.assertEqual(self.call(s["GuideSelectedSprite"]), 0)
         self.assertEqual(self.call(s["GuideSpriteOpening"], 0), 1)
         # It starts in the middle and grows by an eighth of the size in every frame.
-        self.assertEqual(rect()[2:], (0, 0))
+        # Both initial coordinates use half the width. The final step snaps to the target.
+        self.assertEqual(rect(), (100 - 256 + 80, 50 - 120 + 80, 0, 0))
         self.call(s["GuideDrawSprites"])
         self.assertEqual(rect()[2:], (20, 8))
         self.assertEqual([name for name, _ in self.calls].count("GuideSortLine"), 8)
@@ -1230,6 +1231,34 @@ class Guide(LinkedGame):
             self.call(s["GuideDrawSprites"])
         self.assertEqual(m.read_bytes(slot, size), bytes(size))
 
+    def test_gallery_zoom_uses_shared_wipe_buffer(self):
+        s, m = self.sym, self.mem
+        rects, buffer = 0x80104000, 0x80110000
+        self.stub_calls("malloc", "free")
+        self.call(s["GuideInitWipeBuffers"], buffer)
+        m.write_bytes(rects, struct.pack("<8h", 0, 0, 512, 240, 128, 80, 256, 120))
+        self.call(s["GuideBeginZoom"], rects)
+        self.call(s["GuideStartGrow"], 4, 1)
+        # Both halves of the incoming image pivot around the same point on the screen.
+        for half in range(2):
+            sprite = buffer + 36 * (2 + half)
+            self.assertEqual(struct.unpack("<4hH", m.read_bytes(sprite + 4, 10)),
+                             (-128, -40, 256, 240, 24 + 4 * half))
+            self.assertEqual(struct.unpack("<2h", m.read_bytes(sprite + 24, 4)), (128 - 256 * half, 80))
+        for scale in (2560, 3072, 3584):
+            self.call(s["GuideUpdateGrow"])
+            for half in range(2):
+                size = buffer + 36 * (2 + half) + 28
+                self.assertEqual(struct.unpack("<hh", m.read_bytes(size, 4)),
+                                 (scale * 511 // 512, scale * 239 // 240))
+        self.call(s["GuideUpdateGrow"])
+        self.assertEqual(self.call(s["GuideGrowRunning"]), 1)
+        self.call(s["GuideUpdateGrow"])
+        self.assertEqual(self.call(s["GuideGrowRunning"]), 0)
+        self.assertEqual(m.read32(s["g_Wipe2D"]), buffer)
+        self.assertEqual(m.read32(s["g_Wipe3D"]), buffer)
+        self.assertFalse(any(name in ("malloc", "free") for name, _ in self.calls))
+
     def test_fade_wipe_covers_and_uncovers(self):
         s, m = self.sym, self.mem
         sprites = 0x80110000
@@ -1244,20 +1273,20 @@ class Guide(LinkedGame):
             self.assertEqual(level(0), bytes([128 - time * 32]) * 3)
             self.assertEqual(level(1), level(0))
         self.assertEqual(m.read_bytes(s["g_FadeBox"] + 12, 3), bytes([255, 128, 0]))
-        frames = 0
-        while self.call(s["GuideFadeRunning"]):
+        for _ in range(6):
+            self.assertEqual(self.call(s["GuideFadeRunning"]), 1)
             self.call(s["GuideUpdateFade"])
-            frames += 1
-        self.assertEqual(frames, 6)
+        self.assertEqual(self.call(s["GuideFadeRunning"]), 0)
         self.assertEqual(level(2), bytes([128] * 3))
-        self.assertIn(("free", ), [call[:1] for call in self.calls])
+        self.assertEqual([args[0] for name, args in self.calls if name == "free"], [sprites])
+        self.assertEqual(m.read32(s["g_Wipe2D"]), 0)
         self.assertEqual(m.read16(s["g_WipeState"]), 0xFFFF)
 
     def test_monster_loader_and_sort_navigation(self):
         s, m = self.sym, self.mem
         # Stub window and C string helpers so GuideLoadMonsterData runs without full window graphics.
         for name in ("GuideCloseWindow", "GuideOpenWindow", "GuideResetWindow", "GuideUpdateWindow",
-                     "GuideCreateSprite",                      "GuideReadArchiveSync", "GuideOpenArchive", "GuideSeekFile", "GuideCloseFile"):
+                     "GuideCreateSprite", "GuideReadArchiveSync", "GuideOpenArchive", "GuideSeekFile", "GuideCloseFile"):
             self.services[s[name]] = lambda *args, n=name: self.calls.append((n, args)) or 0
         self.services[s["memset"]] = lambda dst, val, size, *_: m.write_bytes(dst, bytes([val & 0xFF]) * size) or dst
         self.services[s["strcpy"]] = lambda dst, src, *_: m.write_bytes(dst, m.read_bytes(src, 64).split(b"\0")[0] + b"\0") or dst
@@ -1557,6 +1586,37 @@ class Guide(LinkedGame):
     def read_matrix(self, address):
         values = struct.unpack("<9h2x3i", self.mem.read_bytes(address, 32))
         return values[:9], values[9:]
+
+    def test_polygon_packet_layouts(self):
+        s, m = self.sym, self.mem
+        self.use_display()
+        source, table, tags, packet = 0x80100000, 0x80100100, 0x80100200, 0x80101000
+        m.write_bytes(table, struct.pack("<iIIII", 4, tags, 2, 0, 0))
+        m.write16(s["g_DrawOffsetX"], 256)
+        m.write16(s["g_DrawOffsetY"], 120)
+        # Flat and Gouraud triangles and quads, with and without texture words.
+        for code in range(0x20, 0x40, 4):
+            before, after = bytearray(), bytearray()
+            for i in range(4 if code & 8 else 3):
+                if not i or code & 16:
+                    rgb = bytes([11 + i, 22, 33, code if not i else 0])
+                    before.extend(rgb)
+                    after.extend(rgb)
+                x, y = 12 * i - 200, 19 * i - 80
+                before.extend(struct.pack("<hh", x, y))
+                after.extend(struct.pack("<hh", x + 256, y + 120))
+                if code & 4:
+                    uv = struct.pack("<BBH", i, i + 1, 0x1234 + i)
+                    before.extend(uv)
+                    after.extend(uv)
+            m.write_bytes(source + 4, before)
+            m.write32(tags, 0x07123456)
+            m.write32(s["g_PacketCursor"], packet)
+            self.call(s["GuideSortPrimitive"], source, table, 2)
+            self.assertEqual(m.read_bytes(packet + 4, len(after)), bytes(after), hex(code))
+            self.assertEqual(m.read32(packet), (len(after) // 4 << 24) | 0x123456)
+            self.assertEqual(m.read32(tags), packet & 0xFFFFFF)
+            self.assertEqual(m.read32(s["g_PacketCursor"]), packet + 4 + len(after))
 
     def test_border_packet(self):
         s, m = self.sym, self.mem

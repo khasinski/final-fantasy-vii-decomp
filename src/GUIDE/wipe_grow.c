@@ -5,8 +5,6 @@
 
 s16 g_ZoomStrips;
 
-extern s16 g_WipeKind;
-
 void GuideStartGrow(s32 frames, s32 page) {
     GuideSprite* sprite;
     s16 i, x;

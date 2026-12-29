@@ -1,18 +1,13 @@
 //! PSYQ=3.5 O=1 G=8 COMM=true
-#include "guide.h"
-#include <libgte.h>
+#include "wipe.h"
 #include <libetc.h>
 
-extern u8* g_Wipe2D;
-extern u8* g_Wipe3D;
-extern s16 g_WipeState;
 s16 g_WipeAngleX, g_WipeAngleY, g_WipeAngleZ;
-extern VECTOR g_WipeTranslation;
 
 void GuideInitWipeBuffers(u8* buffer) {
     printf("wipe_sp address %08X => ", g_Wipe2D);
-    g_Wipe2D = buffer;
-    g_Wipe3D = buffer;
+    g_Wipe2D = (GuideSprite*)buffer;
+    g_Wipe3D = (WipeTile*)buffer;
     g_WipeState = 1;
     printf("2D = %08X  ", g_Wipe2D);
     printf("3D = %08X\n", g_Wipe3D);

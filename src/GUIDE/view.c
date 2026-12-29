@@ -3,7 +3,6 @@
 #include <libgs.h>
 
 extern s32 g_Width, g_Height;
-void GuideDrawBorder(GuideBorder* border, GsOT* table, u16 depth);
 
 enum { LIST_DOUBLE_BORDER = 1, LIST_SIZE_BORDER = 2, LIST_RESERVE_ROW = 0x40 };
 enum { SHOW_PARENT = 1 };

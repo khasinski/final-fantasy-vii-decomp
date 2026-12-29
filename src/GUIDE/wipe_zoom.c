@@ -7,20 +7,18 @@
 
 enum { ZOOM_LEFT = 4, ZOOM_RIGHT = 6 };
 
-extern s16 g_WipeKind;
-
 s32 rcos(s32 angle);
 s32 rsin(s32 angle);
 
-void GuideBeginZoom(s16* rects) {
-    g_ZoomRect.x = rects[0];
-    g_ZoomRect.y = rects[1];
-    g_ZoomRect.w = rects[2];
-    g_ZoomRect.h = rects[3];
-    g_ZoomX = rects[4];
-    g_ZoomY = rects[5];
-    g_ZoomWidth = rects[6];
-    g_ZoomHeight = rects[7];
+void GuideBeginZoom(ZoomRects* rects) {
+    g_ZoomRect.x = rects->screen.x;
+    g_ZoomRect.y = rects->screen.y;
+    g_ZoomRect.w = rects->screen.w;
+    g_ZoomRect.h = rects->screen.h;
+    g_ZoomX = rects->thumbnail.x;
+    g_ZoomY = rects->thumbnail.y;
+    g_ZoomWidth = rects->thumbnail.w;
+    g_ZoomHeight = rects->thumbnail.h;
 }
 
 void GuideStartFold(s32 frames, s32 kind) {

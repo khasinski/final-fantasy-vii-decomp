@@ -2,6 +2,7 @@
 #include "monster.h"
 #include "audio.h"
 #include "file.h"
+#include "wipe.h"
 
 // The gallery of pictures: a page with five by four thumbnails, and the page of one picture.
 
@@ -29,12 +30,6 @@ extern GuidePage g_GalleryPicturePage, g_RideMenuPage;
 extern GuidePageLink g_GalleryOpenLink, g_GalleryCloseLink;
 extern GuideCallback g_ZoomSound;
 
-// The zoom wipe goes from one rectangle to the other.
-typedef struct {
-    RECT screen;
-    RECT thumbnail;
-} ZoomRects;
-
 extern ZoomRects g_ZoomRects;
 
 extern GuideCursor g_Cursor[];
@@ -43,8 +38,6 @@ extern u8 g_FileOpen, g_DeferBodyRead;
 extern s16 g_GuideAudioState, g_GuideSequence, g_GuideVab;
 extern GuideCallback g_OnMonsterBankReady;
 extern u8 g_BankBody[], g_AlternateBody[];
-
-void GuideBeginZoom(ZoomRects* rects);
 
 void GuideReadGalleryPicture(void);
 s32 GuideGallerySelection(void);

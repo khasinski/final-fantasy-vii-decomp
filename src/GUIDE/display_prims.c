@@ -10,8 +10,6 @@ typedef struct {
     u16 w, h;
 } BoxPacket;
 
-void* GuideLinkPacket(void* packet, GsOT* table, u16 depth, u8 words);
-
 void GuideDrawBorder(GuideBorder* border, GsOT* table, u16 depth) {
     s32 attribute = border->attribute;
     BoxPacket* packet;
@@ -33,7 +31,8 @@ void GuideDrawBorder(GuideBorder* border, GsOT* table, u16 depth) {
 }
 
 // Puts the packet in the table and returns the address behind it.
-void* GuideLinkPacket(void* packet, GsOT* table, u16 depth, u8 words) {
+void* GuideLinkPacket(void* packet, GsOT* table, u16 depth, s32 length) {
+    u8 words = length;
     s32 index = depth - table->offset;
     GsOT_TAG* tag;
 
