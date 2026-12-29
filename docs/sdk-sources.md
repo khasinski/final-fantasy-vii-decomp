@@ -36,7 +36,7 @@ objects) remain assembly and are not rewritten as C.
 | `src/retail/main/psxsdk/libgpu/sys.c` | `libgpu` / `SYS.OBJ` (100%) | Adapted from `psyz` (`decomp/src/libgpu/sys.c`); 10 non-`psyz` functions written here clean-room from the disassembly |
 | `src/retail/main/psxsdk/libgpu/tmd.c` | `libgpu` / `TMD.OBJ` (100%) | `psyz` (`decomp/src/libgpu/tmd.c`) + `ReadTMD` & `unpack_packet` decompiled for FF7 |
 
-## Files (`libspu`, `libcd`, `libetc`, `libapi`, `libcard`)
+## Files (`libspu`, `libcd`, `libetc`, `libapi`, `libcard`, `libsnd`)
 
 `psyz/decomp`, where most of these files come from, has a licence of its own: `decomp/LICENSE` is the MIT licence
 (Copyright (c) 2024 github.com/psyqz members, (c) 2025 github.com/xeeynamo/sotn-decomp contributors); its text is in

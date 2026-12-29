@@ -37,7 +37,9 @@
 #define SS_SERIAL_A 0
 #define SS_SERIAL_B 1
 
-// Closes the SEQ data holding the seq_acces_num that is no longer necessary.
+short SsSeqOpen(u_long* addr, short vab_id);
+void SsSeqPlay(short seq_access_num, char play_mode, short l_count);
+void SsSeqSetVol(short seq_access_num, short voll, short volr);
 extern void SsSeqClose(short seq_access_num);
 
 /**
@@ -145,6 +147,10 @@ void SsSetMono(void);
 // Sets the output to stereo mode. The sound system default output is stereo.
 void SsSetStereo(void);
 
+short SsVabOpenHead(u_char* addr, short vabid);
+void SsVabClose(short vab_id);
+void SsUtAllKeyOff(short mode);
+
 // Open a VAB header and specify transfer address in sound buffer.
 short SsVabOpenHeadSticky(
     u_char* addr, // Start address of VAB header (.VH) in main memory
@@ -172,6 +178,7 @@ short SsUtSetReverbType(short type);
 // Turns on global Reverb at the type and depth set by SsUtSetReverbType() and
 // SsUtSetReverbDepth().
 void SsUtReverbOn(void);
+void SsUtReverbOff(void);
 
 // Set a reverb depth
 void SsUtSetReverbDepth(
