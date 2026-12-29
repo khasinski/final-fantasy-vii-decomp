@@ -71,6 +71,101 @@
         "g_Files": "0x800bba5c"
       }
     },
+    "page_caption": {
+      "size": 516,
+      "addresses": {
+        ".text": "0x80069e74",
+        "CdControlB": "0x80050418",
+        "CdSync": "0x80050144",
+        "SsSetSerialAttr": "0x80035de4",
+        "SsSetSerialVol": "0x80036750",
+        "_gp": "0x800bab30",
+        "g_CaptionSprites": "0x800bbad4",
+        "g_CountdownA": "0x800bb860",
+        "g_Voice": "0x800bbad8",
+        "g_VoiceAutomatic": "0x800bbadc",
+        "g_VoiceEnd": "0x800bb8ac",
+        "g_VoiceFadeIn": "0x800bb894",
+        "g_VoiceFadeOut": "0x800bb898",
+        "g_VoiceKept": "0x800bb8b4",
+        "g_VoiceSelection": "0x800bb8a8",
+        "g_VoiceSprites": "0x80111930",
+        "g_VoiceState": "0x800bb8b0"
+      }
+    },
+    "page_voice": {
+      "size": 716,
+      "addresses": {
+        ".text": "0x8006a464",
+        "GsSortSprite": "0x8005e8d4",
+        "GuidePlayVoice": "0x8006a078",
+        "GuideRequestedPage": "0x8006d29c",
+        "GuideScaleCaption": "0x80069ee4",
+        "GuideSeekVoice": "0x8006997c",
+        "GuideStopVoice": "0x80069e74",
+        "_gp": "0x800bab30",
+        "g_Buffer": "0x800bb868",
+        "g_CaptionSprites": "0x800bbad4",
+        "g_CountdownA": "0x800bb860",
+        "g_Input1": "0x800bbc44",
+        "g_OrderingTables": "0x801ef388",
+        "g_PageFlags": "0x800bbb32",
+        "g_Voice": "0x800bbad8",
+        "g_VoiceAutomatic": "0x800bbadc",
+        "g_VoiceEnd": "0x800bb8ac",
+        "g_VoiceFadeIn": "0x800bb894",
+        "g_VoiceFadeOut": "0x800bb898",
+        "g_VoiceKept": "0x800bb8b4",
+        "g_VoiceSelection": "0x800bb8a8",
+        "g_VoiceSprites": "0x80111930",
+        "g_VoiceState": "0x800bb8b0"
+      }
+    },
+    "page_text": {
+      "size": 1548,
+      "addresses": {
+        ".sdata": "0x800bb8b8",
+        ".text": "0x8006a76c",
+        "DrawSync": "0x8003d230",
+        "GuideKanjiGlyph": "0x8006ad78",
+        "LoadImage": "0x8003d4f4",
+        "OpenTIM": "0x8003fe24",
+        "ReadTIM": "0x8003fe34",
+        "_gp": "0x800bab30",
+        "g_AsciiFont": "0x800ba460",
+        "g_DigitIcons": "0x800bbae0",
+        "g_LetterIcons": "0x800bbae4"
+      }
+    },
+    "page_load": {
+      "size": 2144,
+      "addresses": {
+        ".text": "0x8006ad88",
+        "DrawSync": "0x8003d230",
+        "GuideInitListItem": "0x8005e790",
+        "GuideUnpack": "0x8006d2ec",
+        "LoadImage": "0x8003d4f4",
+        "MoveImage": "0x8003d5bc",
+        "OpenTIM": "0x8003fe24",
+        "ReadTIM": "0x8003fe34",
+        "_gp": "0x800bab30",
+        "g_BackgroundSprites": "0x80111978",
+        "g_CloseWipe": "0x800bbb04",
+        "g_CurrentPage": "0x800bbaf4",
+        "g_FadeLevel": "0x800bbb4c",
+        "g_FrameCounter": "0x800bbb0c",
+        "g_GuideConfig": "0x800bbbe0",
+        "g_OpenWipe": "0x800bbb00",
+        "g_PageChange": "0x800bbafc",
+        "g_PageCounter": "0x800bbbac",
+        "g_PageFlags": "0x800bbb32",
+        "g_PageHistory": "0x801ef898",
+        "g_PageLink": "0x800bbb08",
+        "g_PageTimer": "0x800bbc40",
+        "g_PreviousPage": "0x800bbaf8",
+        "g_RequestedPage": "0x800bbaf0"
+      }
+    },
     "page_draw": {
       "size": 868,
       "addresses": {

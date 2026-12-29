@@ -19,7 +19,46 @@ extern GuideView g_View;
 
 typedef struct GuidePage GuidePage;
 typedef struct GuideListEntry GuideListEntry;
-typedef struct GuideVoice GuideVoice;
+
+typedef struct {
+    u32 attribute;
+    s16 x, y;
+    u16 width, height;
+    u16 tpage;
+    u8 u, v;
+    s16 clutX, clutY;
+    u8 r, g, b;
+    s16 centerX, centerY;
+    s16 scaleX, scaleY;
+    s32 rotate;
+} GuideSprite;
+
+// Narration with a caption. A page without a recording shows the caption alone.
+typedef struct {
+    s32 file;
+    s16 channel;
+    s16 duration;
+    u8* caption;
+} GuideVoice;
+
+typedef struct {
+    s32 offset;
+    s32 size;
+} GuidePackedImage;
+
+typedef struct {
+    s16 index;
+    s16 flags;
+    GuidePackedImage* archive;
+    u8* buffer;
+    union {
+        struct {
+            s16 x, y;
+        } at;
+        s32 word;
+    } pixels; // x = -1 keeps the place stored in the TIM
+    s16 clutX, clutY;
+} GuidePageImage;
 
 // A change of page that takes over the frame loop, with four arguments for its start.
 typedef struct {
@@ -52,11 +91,13 @@ typedef struct {
 struct GuidePage {
     GuideListEntry* entries;
     s16 count;
-    u8 unknown06[10];
+    GuidePageImage* images;
+    s16 imageCount;
     GuidePage** links; // the page behind each selection
     u8 unknown14[4];
     s32 flags;
-    u8 unknown1C[8];
+    GuideCallback prepare;
+    void (*enter)(GuidePage*, s32);
     void (*update)(GuidePage*);
     s32 (*accept)(GuidePage*, s32);
     s32 (*cancel)(GuidePage*, s32);
@@ -67,7 +108,8 @@ struct GuidePage {
     GuidePageLink back;
     s16 width;
     s16 height;
-    u8 unknown60[8];
+    GuideVoice* voices; // the help button plays one of these, by selection
+    u8 unknown64[4];
     GuideVoice* voice;
     u16 selection;
     s16 sync;

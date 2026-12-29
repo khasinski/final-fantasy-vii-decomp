@@ -3,19 +3,6 @@
 
 s32 g_MaxDepth;
 
-typedef struct {
-    u32 attribute;
-    s16 x, y;
-    u16 width, height;
-    u16 tpage;
-    u8 u, v;
-    s16 clutX, clutY;
-    u8 r, g, b;
-    s16 centerX, centerY;
-    s16 scaleX, scaleY;
-    s32 rotate;
-} GuideSprite;
-
 extern GuideSprite g_BackgroundSprites[];
 
 u8* GuidePacketCursor(void);

@@ -55,7 +55,8 @@ struct GuideListEntry {
     void (*draw)(GuideListEntry*, GuideListItem*);
     s32* data;
     GuideListItem* item;
-    u8 unknown2C[4];
+    s16 ready;
+    u8 unknown2E[2];
 };
 
 struct GuideListItem {

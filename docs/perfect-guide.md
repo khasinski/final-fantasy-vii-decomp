@@ -247,7 +247,6 @@ checks all 39 filenames against the actual directory. Separate runs execute the 
 with a stop callback and controlled timer samples. They check ordering-table addresses,
 controller input and debug display arguments without rendering pixels.
 
-
 ## Graphics and sound bank transfers
 
 [GuideLoadTim](../src/GUIDE/media.c) uploads the palette first and the pixels second.
@@ -265,3 +264,6 @@ This is a partial build. The [update](../src/GUIDE/page_update.c),
 [transition](../src/GUIDE/page_transition.c) and [draw](../src/GUIDE/page_draw.c)
 code covers the entire interval `[0x8006B820, 0x8006CEA8)`. The code count excludes
 unverified functions, the EXE header, data and jump tables.
+[Page loading](../src/GUIDE/page_load.c) and [caption rendering](../src/GUIDE/page_caption.c)
+match. Starting voice playback at `0x8006A078` and fading palettes at `0x8006B5E8`
+still fall outside the verified ranges.
