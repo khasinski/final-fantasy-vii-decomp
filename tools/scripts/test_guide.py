@@ -1637,6 +1637,123 @@ class Guide(LinkedGame):
         self.assertIn("GuideStartRead", [n for n, _ in self.calls])
         self.assertEqual(m.read32(s["g_OnMonsterBankReady"]), s["GuideTransferMonsterBank"])
 
+    def test_monster_page_icons_and_cancel(self):
+        s, m = self.sym, self.mem
+        self.services[s["GuideCloseIfOpen"]] = lambda *a: self.calls.append(("GuideCloseIfOpen", a)) or 0
+        self.services[s["GuidePlayProgram13"]] = lambda *a: self.calls.append(("GuidePlayProgram13", a)) or 0
+
+        m.write32(s["g_MonsterDetailWait"], 1)
+        m.write32(s["g_MonsterState"], 0)
+        self.assertEqual(self.call(s["GuideCanCancelMonster"]), 0)
+        m.write32(s["g_MonsterDetailWait"], 0)
+        self.assertEqual(self.call(s["GuideCanCancelMonster"]), 1)
+        self.assertEqual([n for n, _ in self.calls], ["GuideCloseIfOpen", "GuidePlayProgram13"])
+
+        item = 0x801F8000
+        updated = []
+        m.write32(item + 252, 0x80110200)
+        self.services[0x80110200] = lambda ptr, arg, *_: updated.append((ptr, arg)) or 0
+        m.write32(s["g_MonsterState"], 3)
+        m.write16(s["g_MenuSelection"], 2)
+        m.write32(s["g_MonsterSort"], 1)
+
+        m.write32(s["g_MonsterPage"], 0)
+        self.call(s["GuideUpdatePrevPageIcon"], 0, item)
+        self.assertEqual(m.read16(item + 224), 1)
+        self.call(s["GuideUpdateNextPageIcon"], 0, item)
+        self.assertEqual(m.read16(item + 224), 0)
+        self.assertEqual(updated, [(item, 1)])
+
+        updated.clear()
+        m.write32(s["g_MonsterPage"], 14)
+        self.call(s["GuideUpdatePrevPageIcon"], 0, item)
+        self.assertEqual(m.read16(item + 224), 0)
+        self.call(s["GuideUpdateNextPageIcon"], 0, item)
+        self.assertEqual(m.read16(item + 224), 1)
+        self.assertEqual(updated, [(item, 1)])
+
+    def test_monster_detail_update_and_hero_toggle(self):
+        s, m = self.sym, self.mem
+        for name in ("GuideUpdateWindow", "GuideCloseWindow", "GuideFreeSprite", "GuideShowSprite",
+                     "GuidePlayProgram11", "GuidePlayProgram13", "GuideGoBack", "GuideSetTriggerMask",
+                     "GuideFormatMonsterDetail"):
+            self.services[s[name]] = lambda *a, n=name: self.calls.append((n, a)) or 0
+        self.services[s["GuideInputType"]] = lambda *_: 4
+
+        # Confirm cycles g_DetailPage 4 -> 0 and schedules action 3, then executes immediately on pad type 4.
+        m.write32(s["g_DetailState"], 0)
+        m.write32(s["g_DetailHidden"], 0)
+        m.write32(s["g_DetailPage"], 4)
+        m.write16(s["g_Cursor"] + 4, 100)
+        m.write16(s["g_Cursor"] + 6, 100)
+        m.write16(s["g_Input1"], 0x0020)
+        self.call(s["GuideUpdateMonsterDetail"])
+        self.assertEqual((m.read32(s["g_DetailState"]), m.read32(s["g_DetailAction"]), m.read32(s["g_DetailPage"])),
+                         (99, 3, 0))
+        self.calls.clear()
+        self.call(s["GuideUpdateMonsterDetail"])
+        self.assertEqual(m.read32(s["g_DetailState"]), 0)
+        self.assertIn(("GuideFormatMonsterDetail", (0,)), [(n, a[:1]) for n, a in self.calls])
+
+        # Cancel restores cursor coordinates and returns via GuideGoBack with trigger mask 0x40.
+        m.write32(s["g_PrevCursorX"], 210)
+        m.write32(s["g_PrevCursorY"], 88)
+        m.write16(s["g_Input1"], 0x0040)
+        self.calls.clear()
+        self.call(s["GuideUpdateMonsterDetail"])
+        self.assertEqual((m.read16(s["g_Cursor"] + 4), m.read16(s["g_Cursor"] + 6)), (210, 88))
+        self.assertIn("GuideGoBack", [n for n, _ in self.calls])
+        self.assertIn(("GuideSetTriggerMask", (0x40,)), [(n, a[:1]) for n, a in self.calls])
+
+        for x, y, expected in ((431, 105, 1), (471, 127, 1), (430, 105, 0), (472, 105, 0), (450, 128, 0)):
+            m.write16(s["g_Cursor"] + 4, x)
+            m.write16(s["g_Cursor"] + 6, y)
+            self.assertEqual(self.call(s["GuideHitTestHeroToggle"]), expected)
+
+    def test_hero_and_summon_detail_formatting(self):
+        s, m = self.sym, self.mem
+        for name in ("GuideOpenWindow", "GuideCloseWindow", "GuideResetWindow", "GuideFormatPageNumber"):
+            self.services[s[name]] = lambda *a, n=name: self.calls.append((n, a)) or 0
+
+        def cstr(addr):
+            out = bytearray()
+            while (b := m.read8(addr)) != 0:
+                out.append(b)
+                addr += 1
+            return bytes(out)
+
+        self.services[s["memset"]] = lambda dst, val, size, *_: m.write_bytes(dst, bytes([val & 0xFF]) * size) or dst
+        self.services[s["strcat"]] = lambda dst, src, *_: m.write_bytes(dst + len(cstr(dst)), cstr(src) + b"\0") or dst
+
+        hero_base = 0x801F8000
+        m.write32(s["g_HeroData"], hero_base)
+        m.write32(s["g_HeroCursor"], 0)
+        m.write_bytes(hero_base, bytes(418))
+        for off, text in ((0, "クラウド"), (32, "21"), (38, "173"), (46, "AB"), (52, "8/11"), (64, "ニブルヘイム"),
+                          (82, "剣"), (98, "元ソルジャー"), (354, "詳細２")):
+            m.write_bytes(hero_base + off, text.encode("cp932") + b"\0")
+        self.call(s["GuideFormatHeroDetail"], 0)
+        hero0 = cstr(s["g_MonsterTextBuf"]).decode("cp932")
+        self.assertIn("クラウド", hero0)
+        self.assertIn("ニブルヘイム", hero0)
+        self.call(s["GuideFormatHeroDetail"], 2)
+        self.assertEqual(cstr(s["g_MonsterTextBuf"]).decode("cp932"), "詳細２")
+
+        summon_base = 0x801F8400
+        m.write32(s["g_SublistData"], summon_base)
+        m.write32(s["g_SublistCursor"], 1)
+        entry = summon_base + 284
+        m.write_bytes(entry, bytes(284))
+        for off, text in ((0, "シヴァ"), (22, "ダイアモンドダスト"), (44, "冷気"), (64, "32"), (72, "30"), (84, "氷の精霊")):
+            m.write_bytes(entry + off, text.encode("cp932") + b"\0")
+        self.call(s["GuideFormatSummonDetail"], 0)
+        summon0 = cstr(s["g_MonsterTextBuf"]).decode("cp932")
+        self.assertIn("シヴァ", summon0)
+        self.assertIn("ダイアモンドダスト", summon0)
+        self.assertIn("基本攻撃力", summon0)
+        self.call(s["GuideFormatSummonDetail"], 1)
+        self.assertEqual(cstr(s["g_MonsterTextBuf"]).decode("cp932"), "氷の精霊")
+
 
 if __name__ == "__main__":
     unittest.main()
