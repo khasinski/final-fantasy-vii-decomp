@@ -37,6 +37,43 @@ u_short LoadClut(u_long* clut, int x, int y) {
     return GetClut(x, y);
 }
 
+#ifdef RETAIL_GUIDE
+u_short LoadClut2(u_long* clut, int x, int y) {
+    RECT rect;
+    rect.x = x;
+    rect.y = y;
+    rect.w = 16;
+    rect.h = 1;
+    LoadImage(&rect, clut);
+    return GetClut(x, y);
+}
+
+DRAWENV* SetDefDrawEnv(DRAWENV* env, int x, int y, int w, int h) {
+    int video_mode = GetVideoMode();
+    env->clip.x = x;
+    env->clip.y = y;
+    env->clip.w = w;
+    env->clip.h = h;
+    env->tw.x = 0;
+    env->tw.y = 0;
+    env->tw.w = 0;
+    env->tw.h = 0;
+    env->r0 = 0;
+    env->g0 = 0;
+    env->b0 = 0;
+    env->dtd = 1;
+    if (video_mode) {
+        env->dfe = h <= 288;
+    } else {
+        env->dfe = h <= 256;
+    }
+    env->ofs[0] = x;
+    env->ofs[1] = y;
+    env->tpage = getTPage(0, 0, 640, 0);
+    env->isbg = 0;
+    return env;
+}
+#else
 DRAWENV* SetDefDrawEnv(DRAWENV* env, int x, int y, int w, int h) {
     GetVideoMode();
     env->clip.x = x;
@@ -58,6 +95,7 @@ DRAWENV* SetDefDrawEnv(DRAWENV* env, int x, int y, int w, int h) {
     env->isbg = 0;
     return env;
 }
+#endif
 
 DISPENV* SetDefDispEnv(DISPENV* env, int x, int y, int w, int h) {
     env->disp.x = x;

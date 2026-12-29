@@ -1,4 +1,5 @@
 //! PSYQ=3.5
+//! GUIDE: PSYQ=4.0
 #include "libcd_private.h"
 #include "cd_registers.h"
 
@@ -13,7 +14,7 @@ u_long StFreeRing(u_long* base) {
         return 1;
     }
     for (i = 0; i < nSectors; i++) {
-        *(volatile u_short*)&StRingAddr[i + start] = RING_FREE; // id
+        *(RingId*)RING_HEADER(i + start) = RING_FREE;
     }
     StRingIdx3 = i + start;
     return 0;

@@ -42,6 +42,13 @@ int CD_datasync(int mode);
 #define RING_LOCKED 4 // given out by StGetNext
 
 extern StHEADER* StRingAddr;
+#ifdef RETAIL_GUIDE
+#define RING_HEADER(n) ((u_char*)StRingAddr + ((n) << 5)) // a header has 32 bytes
+typedef u_short RingId;
+#else
+#define RING_HEADER(n) (&StRingAddr[n])
+typedef volatile u_short RingId;
+#endif
 extern volatile s32 StRingSize;
 extern s32 StRingIdx1; // sector to write
 extern s32 StRingIdx2; // start of the frame that is being read

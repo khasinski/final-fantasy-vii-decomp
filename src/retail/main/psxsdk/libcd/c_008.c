@@ -1,4 +1,5 @@
 //! PSYQ=3.5
+//! GUIDE: PSYQ=4.0
 #include "libcd_private.h"
 #include "cd_registers.h"
 
@@ -7,6 +8,6 @@ int init_ring_status(s32 start, u32 count) {
     s32 i;
 
     for (i = 0; i < count; i++) {
-        *(u_long*)&StRingAddr[i + start] = RING_FREE;
+        *(u_long*)RING_HEADER(i + start) = RING_FREE;
     }
 }

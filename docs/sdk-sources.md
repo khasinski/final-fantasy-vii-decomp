@@ -71,6 +71,10 @@ recursive polygon subdivision code (`RCpoly`).
 The `model_*.c` files and `display_object.c` in `src/GUIDE` hold the `libgs` routines that sort and draw models.
 They are written here from the disassembly, only the names come from `psyz`.
 
+The Guide links PsyQ 4.0 versions of `SYS.OBJ`, `EXT.OBJ` and `PRIM.OBJ` in `libgpu` and of `INTR.OBJ` in `libetc`.
+Where they differ from the library of the game, the functions stand under `RETAIL_GUIDE` in the same file. Those of
+`libgpu` are adapted from `psyz`, except for `SetDrawTPage`, which is written here.
+
 The Guide has its own version of `libsnd`. Its sequence state occupies 172 bytes.
 The PsyQ 4.0 version in `psyz` uses 176 bytes and a different field order. The Guide shares a handler for the
 expression and damper controllers. The last three getters in `vm_seq.c` use names from `psyz` and new implementations.

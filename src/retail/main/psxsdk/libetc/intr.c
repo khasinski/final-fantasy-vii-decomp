@@ -60,6 +60,8 @@ static IntrEnv intrEnv = {0};
 static IntrTable jtb = {
 #ifdef VERSION_SAMPLER
     "$Id: intr.c,v 1.71 1995/08/29 11:01:44 suzu Exp $",
+#elif defined(RETAIL_GUIDE)
+    "$Id: intr.c,v 1.74 1996/12/04 07:30:16 makoto Exp $",
 #else
     "$Id: intr.c,v 1.73 1995/11/10 05:29:40 suzu Exp $",
 #endif
@@ -76,7 +78,13 @@ void* InterruptCallback(int source, void (*func)()) { return jtbp->set(source, f
 
 void* DMACallback(int dma, void (*func)()) { return jtbp->dma(dma, func); }
 
-int VSyncCallback(void (*func)()) { return jtbp->vsync(0, func); }
+#ifdef RETAIL_GUIDE // the newer library keeps the first four channels for VSyncCallbacks
+#define VSYNC_CHANNEL 4
+#else
+#define VSYNC_CHANNEL 0
+#endif
+
+int VSyncCallback(void (*func)()) { return jtbp->vsync(VSYNC_CHANNEL, func); }
 
 int VSyncCallbacks(int ch, void (*func)()) { return jtbp->vsync(ch, func); }
 

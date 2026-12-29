@@ -63,8 +63,13 @@ typedef struct {
     u_long tag;
 } GpuLastCb;
 
+#ifdef RETAIL_GUIDE
+static DR_ENV g_GpuClearPacket;
+static u_long g_GpuUnused; // four bytes that no function of the object uses
+#else
 static u_long g_GpuClearEnv[8];
 static u_long g_GpuRestoreEnv[8];
+#endif
 static u_char ctlbuf[0x100];
 /* COMMON symbol in SYS.OBJ (0x8009ad40 in USA); -fno-common would place a definition in .bss. */
 extern volatile GpuQueEntry _que[64];
@@ -78,6 +83,7 @@ int get_alarm(void);
 void set_alarm(void);
 
 void SetDrawEnv(DR_ENV* dr_env, DRAWENV* env);
+void SetDrawEnv2(DR_ENV* dr_env, DRAWENV* env);
 static void gpu_memset(u_char* ptr, int value, int num);
 
 int _addque(int (*exec)(u_long p1, u_long p2), u_long p1, u_long p2);
@@ -105,7 +111,11 @@ u_long get_tw(RECT* rect);
 u_long get_dx(DISPENV* env);
 
 static GpuVtable _gpucb = {
+#ifdef RETAIL_GUIDE
+    "$Id: sys.c,v 1.129 1996/12/25 03:36:20 noda Exp $",
+#else
     "$Id: sys.c,v 1.115 1995/11/29 08:50:18 suzu Exp $",
+#endif
     _addque,
     _addque2,
     _clr,
@@ -168,6 +178,30 @@ static int g_GpuAlarmCount = 0;
 #define STATUS_READY_TO_SEND_VRAM_TO_CPU (1 << 27)
 
 
+#ifdef RETAIL_GUIDE
+int ResetGraph(int mode) {
+    switch (mode & 7) {
+    case 3:
+    case 0:
+        printf("ResetGraph:jtb=%08x,env=%08x\n", &_gpucb, &info);
+    case 5:
+        gpu_memset((u_char*)&info, 0, sizeof(info));
+        ResetCallback();
+        GPU_cw(GPU_PSX_PTR(gpu));
+        info.version = _reset(mode);
+        info.que_enable = 1;
+        info.w = g_GpuMaxW[info.version];
+        info.h = g_GpuMaxH[info.version];
+        gpu_memset((u_char*)&info.draw, -1, sizeof(DRAWENV));
+        gpu_memset((u_char*)&info.disp, -1, sizeof(DISPENV));
+        return info.version;
+    }
+    if (info.level >= 2) {
+        GPU_printf("ResetGraph(%d)...\n", mode);
+    }
+    return gpu->reset(1);
+}
+#else
 int ResetGraph(int mode) {
     if ((mode & 7) == 0) {
         printf("ResetGraph:jtb=%08x,env=%08x\n", &_gpucb, &info);
@@ -188,6 +222,7 @@ int ResetGraph(int mode) {
         return gpu->reset(1);
     }
 }
+#endif
 
 int SetGraphReverse(int mode) {
     u_char prev = info.reverse;
@@ -202,6 +237,17 @@ int SetGraphReverse(int mode) {
     return prev;
 }
 
+#ifdef RETAIL_GUIDE
+int SetGraphDebug(int level) {
+    u_char prev = info.level;
+    info.level = level;
+    if (info.level) {
+        GPU_printf("SetGraphDebug:level:%d,type:%d reverse:%d\n", info.level,
+                   info.version, info.reverse);
+    }
+    return prev;
+}
+#else
 int SetGraphDebug(int level) {
     u_char* ptr = &info.level;
     u_char prev = *ptr;
@@ -211,6 +257,7 @@ int SetGraphDebug(int level) {
     }
     return prev;
 }
+#endif
 
 int SetGraphQueue(int mode) {
     u_char prev = info.que_enable;
@@ -281,6 +328,15 @@ int ClearImage(RECT* rect, u8 r, u8 g, u8 b) {
     return gpu->addque2((int (*)(u_long, u_long))gpu->clr, (u_long)rect, sizeof(RECT), (b << 0x10) | (g << 8) | r);
 }
 
+#ifdef RETAIL_GUIDE
+int ClearImage2(RECT* rect, u8 r, u8 g, u8 b) {
+    checkRECT("ClearImage", rect);
+    return gpu->addque2(
+        (int (*)(u_long, u_long))gpu->clr, (u_long)rect, sizeof(RECT),
+        0x80000000 | (b << 0x10) | (g << 8) | r);
+}
+#endif
+
 int LoadImage(RECT* rect, u_long* p) {
     checkRECT("LoadImage", rect);
     return gpu->addque2((int (*)(u_long, u_long))gpu->dws, (u_long)rect, sizeof(RECT), (u_long)p);
@@ -339,6 +395,31 @@ void DrawOTag(u_long* p) {
     gpu->addque2((int (*)(u_long, u_long))gpu->cwc, (u_long)p, 0, 0);
 }
 
+#ifdef RETAIL_GUIDE
+DRAWENV* PutDrawEnv(DRAWENV* env) {
+    if (info.level >= 2) {
+        GPU_printf("PutDrawEnv(%08x)...\n", env);
+    }
+
+    SetDrawEnv2(&env->dr_env, env);
+    termPrim(&env->dr_env);
+    gpu->addque2((int (*)(u_long, u_long))gpu->cwc,
+                        (u_long)&env->dr_env, sizeof(DR_ENV), 0);
+    info.draw = *env;
+    return env;
+}
+
+void DrawOTagEnv(u_long* p, DRAWENV* env) {
+    if (info.level >= 2) {
+        GPU_printf("DrawOTagEnv(%08x,&08x)...\n", p, env);
+    }
+    SetDrawEnv2(&env->dr_env, env);
+    setaddr(&env->dr_env, p);
+    gpu->addque2((int (*)(u_long, u_long))gpu->cwc,
+                        (u_long)&env->dr_env, sizeof(DR_ENV), 0);
+    info.draw = *env;
+}
+#else
 DRAWENV* PutDrawEnv(DRAWENV* env) {
     if (info.level >= 2) {
         GPU_printf("PutDrawEnv(%08x)...\n", env);
@@ -350,12 +431,82 @@ DRAWENV* PutDrawEnv(DRAWENV* env) {
     memcpy(&info.draw, env, sizeof(DRAWENV));
     return env;
 }
+#endif
 
 DRAWENV* GetDrawEnv(DRAWENV* env) {
     memcpy(env, &info.draw, sizeof(DRAWENV));
     return env;
 }
 
+#ifdef RETAIL_GUIDE
+#define RECT_EQ(r1, r2)                                                        \
+    (((volatile RECT*)r1)->x == r2.x && ((volatile RECT*)r1)->y == r2.y &&     \
+     ((volatile RECT*)r1)->w == r2.w && ((volatile RECT*)r1)->h == r2.h)
+
+DISPENV* PutDispEnv(DISPENV* env) {
+    s32 h_start, h_end;
+    s32 v_start, v_end;
+    s32 mode;
+
+    mode = 0x08000000;
+    if (info.level >= 2) {
+        GPU_printf("PutDispEnv(%08x)...\n", env);
+    }
+    gpu->ctl(
+        info.version == 1 || info.version == 2
+            ? ((env->disp.y & 0xFFF) << 12) | (get_dx(env) & 0xFFF) | 0x05000000
+            : ((env->disp.y & 0x3FF) << 10) | (env->disp.x & 0x3FF) |
+                  0x05000000);
+    if (!RECT_EQ(&info.disp.screen, env->screen)) {
+        env->pad0 = GetVideoMode();
+        h_start = env->screen.x * 10 + 0x260;
+        v_start = env->screen.y + (env->pad0 ? 0x13 : 0x10);
+        h_end = h_start + (env->screen.w ? env->screen.w * 10 : 2560);
+        v_end = v_start + (env->screen.h ? env->screen.h : 240);
+        h_start = CLAMP(h_start, 500, 3290);
+        h_end = CLAMP(h_end, h_start + 0x50, 3290);
+        v_start = CLAMP(v_start, 0x10, (env->pad0 ? 310 : 256));
+        v_end = CLAMP(v_end, v_start + 2, (env->pad0 ? 312 : 258));
+        gpu->ctl( // set horizontal display range
+            ((h_end & 0xFFF) << 12) | 0x06000000 | (h_start & 0xFFF));
+        gpu->ctl( // set vertical display range
+            ((v_end & 0x3FF) << 10) | 0x07000000 | (v_start & 0x3FF));
+    }
+    if (*(int*)&info.disp.isinter != *(int*)&env->isinter ||
+        !RECT_EQ(&info.disp.disp, env->disp)) {
+        env->pad0 = GetVideoMode();
+        if (env->pad0 == MODE_PAL) {
+            mode |= 0x8;
+        }
+        if (env->isrgb24) {
+            mode |= 0x10;
+        }
+        if (env->isinter) {
+            mode |= 0x20;
+        }
+        if (info.reverse) {
+            mode |= 0x80;
+        }
+        if (env->disp.w <= 280) {
+        } else if (env->disp.w <= 352) {
+            mode |= 1;
+        } else if (env->disp.w <= 400) {
+            mode |= 0x40;
+        } else if (env->disp.w <= 560) {
+            mode |= 2;
+        } else {
+            mode |= 3;
+        }
+        if (env->disp.h <= (!env->pad0 ? 256 : 288)) {
+        } else {
+            mode |= 0x24;
+        }
+        gpu->ctl(mode);
+    }
+    memcpy((u8*)&info.disp, (u8*)env, sizeof(DISPENV));
+    return env;
+}
+#else
 DISPENV* PutDispEnv(DISPENV* env) {
     u_long mode = 0x08000000;
     int x0, y0, x1, y1;
@@ -424,7 +575,7 @@ DISPENV* PutDispEnv(DISPENV* env) {
     memcpy(&info.disp, env, sizeof(DISPENV));
     return env;
 }
-
+#endif
 
 DISPENV* GetDispEnv(DISPENV* env) {
     memcpy(env, &info.disp, sizeof(DISPENV));
@@ -470,6 +621,155 @@ void SetDrawMode(DR_MODE* p, int dfe, int dtd, int tpage, RECT* tw) {
     p->code[1] = get_tw(tw);
 }
 
+#ifdef RETAIL_GUIDE
+void SetDrawEnv(DR_ENV* dr_env, DRAWENV* env) {
+#define PUSH_CODE ((u_long*)(&dr->code[-1]))[len++]
+    DR_ENV* dr;
+    int len;
+    RECT rect;
+    u16 w, h;
+    len = 1;
+    dr = dr_env;
+    PUSH_CODE = get_cs(env->clip.x, env->clip.y);
+    PUSH_CODE =
+        get_ce(env->clip.w + env->clip.x - 1, env->clip.y + env->clip.h - 1);
+    PUSH_CODE = get_ofs(env->ofs[0], env->ofs[1]);
+    PUSH_CODE = get_mode(env->dfe, env->dtd, env->tpage);
+    PUSH_CODE = get_tw(&env->tw);
+    PUSH_CODE = 0xE6000000;
+    if (env->isbg) {
+        rect.x = env->clip.x;
+        rect.y = env->clip.y;
+        rect.w = env->clip.w;
+        rect.h = env->clip.h;
+        if (rect.w >= 0) {
+            if (info.w - 1 < rect.w) {
+                w = info.w - 1;
+            } else {
+                w = rect.w;
+            }
+        } else {
+            w = 0;
+        }
+        rect.w = w;
+        if (rect.h >= 0) {
+            if (info.h - 1 < rect.h) {
+                h = info.h - 1;
+            } else {
+                h = rect.h;
+            }
+        } else {
+            h = 0;
+        }
+        rect.h = h;
+        rect.x -= env->ofs[0];
+        rect.y -= env->ofs[1];
+        PUSH_CODE = 0x60000000 | (env->b0 << 16) | (env->g0 << 8) | env->r0;
+        PUSH_CODE = *(u32*)&rect.x;
+        PUSH_CODE = *(u32*)&rect.w;
+        rect.x += env->ofs[0];
+        rect.y += env->ofs[1];
+    }
+    setlen(dr, len - 1);
+#undef PUSH_CODE
+}
+
+void SetDrawEnv2(DR_ENV* dr_env, DRAWENV* env) {
+#define PUSH_CODE ((u_long*)(&dr->code[-1]))[len++]
+    DR_ENV* dr;
+    int len;
+    RECT rect;
+    u16 w, h;
+    len = 1;
+    dr = dr_env;
+    PUSH_CODE = get_cs(env->clip.x, env->clip.y);
+    PUSH_CODE =
+        get_ce(env->clip.w + env->clip.x - 1, env->clip.y + env->clip.h - 1);
+    PUSH_CODE = get_ofs(env->ofs[0], env->ofs[1]);
+    PUSH_CODE = get_mode(env->dfe, env->dtd, env->tpage);
+    PUSH_CODE = get_tw(&env->tw);
+    PUSH_CODE = 0xE6000000;
+    if (env->isbg) {
+        rect.x = env->clip.x;
+        rect.y = env->clip.y;
+        rect.w = env->clip.w;
+        rect.h = env->clip.h;
+        if (rect.w >= 0) {
+            if (info.w - 1 < rect.w) {
+                w = info.w - 1;
+            } else {
+                w = rect.w;
+            }
+        } else {
+            w = 0;
+        }
+        rect.w = w;
+        if (rect.h >= 0) {
+            if (info.h - 1 < rect.h) {
+                h = info.h - 1;
+            } else {
+                h = rect.h;
+            }
+        } else {
+            h = 0;
+        }
+        rect.h = h;
+        if (rect.x & 0x3F || rect.w & 0x3F) {
+            rect.x -= env->ofs[0];
+            rect.y -= env->ofs[1];
+            PUSH_CODE = 0x60000000 | (env->b0 << 16) | (env->g0 << 8) | env->r0;
+            PUSH_CODE = *(u32*)&rect.x;
+            PUSH_CODE = *(u32*)&rect.w;
+            rect.x += env->ofs[0];
+            rect.y += env->ofs[1];
+        } else {
+            PUSH_CODE = 0x02000000 | (env->b0 << 16) | (env->g0 << 8) | env->r0;
+            PUSH_CODE = *(u32*)&rect.x;
+            PUSH_CODE = *(u32*)&rect.w;
+        }
+    }
+    setlen(dr, len - 1);
+#undef PUSH_CODE
+}
+
+u_long get_mode(int dfe, int dtd, u_short tpage) {
+    if (info.version == 1 || info.version == 2) {
+        return (dtd ? 0xE1000800 : 0xE1000000) | (dfe ? 0x1000 : 0) |
+               (tpage & 0x27FF);
+    } else {
+        return (dtd ? 0xE1000200 : 0xE1000000) | (dfe ? 0x400 : 0) |
+               (tpage & 0x9FF);
+    }
+}
+
+u_long get_cs(short x, short y) {
+    x = CLAMP(x, 0, info.w - 1);
+    y = CLAMP(y, 0, info.h - 1);
+    if (info.version == 1 || info.version == 2) {
+        return 0xE3000000 | ((y & 0xFFF) << 12) | (x & 0xFFF);
+    } else {
+        return 0xE3000000 | ((y & 0x3FF) << 10) | (x & 0x3FF);
+    }
+}
+
+u_long get_ce(short x, short y) {
+    x = CLAMP(x, 0, info.w - 1);
+    y = CLAMP(y, 0, info.h - 1);
+    if (info.version == 1 || info.version == 2) {
+        return 0xE4000000 | ((y & 0xFFF) << 12) | (x & 0xFFF);
+    } else {
+        return 0xE4000000 | ((y & 0x3FF) << 10) | (x & 0x3FF);
+    }
+}
+
+u_long get_ofs(short x, short y) {
+    if (info.version == 1 || info.version == 2) {
+        return 0xE5000000 | ((y & 0xFFF) << 12) | (x & 0xFFF);
+    } else {
+        return 0xE5000000 | ((y & 0x7FF) << 11) | (x & 0x7FF);
+    }
+}
+#else
 static __inline__ long Min(long value, long limit) {
     return value > limit ? limit : value;
 }
@@ -550,6 +850,7 @@ u_long get_ofs(short x, short y) {
         return 0xE5000000 | ((y & 0x7FF) << 11) | (x & 0x7FF);
     }
 }
+#endif
 
 u_long get_tw(RECT* rect) {
     u_long code[4];
@@ -563,6 +864,19 @@ u_long get_tw(RECT* rect) {
     return 0;
 }
 
+#ifdef RETAIL_GUIDE
+u_long get_dx(DISPENV* env) {
+    switch (info.version) {
+    case 1:
+        return info.reverse ? 0x400 - env->disp.x - env->disp.w : env->disp.x;
+    case 2:
+        return info.reverse ? 0x400 - env->disp.x - (env->disp.w / 2)
+                            : env->disp.x / 2;
+    default:
+        return env->disp.x;
+    }
+}
+#else
 u_long get_dx(DISPENV* env) {
     switch (*(volatile u_char*)&info.version) {
     case 1:
@@ -573,6 +887,7 @@ u_long get_dx(DISPENV* env) {
         return env->disp.x;
     }
 }
+#endif
 
 u_long _status(void) {
     return *GPU_STATUS;
@@ -594,6 +909,134 @@ int _otc(u_long* ot, int n) {
 }
 
 
+#ifdef RETAIL_GUIDE
+int _clr(RECT* rect, u32 color) {
+    u_long ptr;
+
+    rect->w = CLAMP(rect->w, 0, info.w - 1);
+    rect->h = CLAMP(rect->h, 0, info.h - 1);
+    if (rect->x & 0x3F || rect->w & 0x3F) {
+        // unaligned clear
+        ptr = (u_long)&g_GpuClearPacket.code[8];              // split in two packets
+        g_GpuClearPacket.tag = (ptr & 0xFFFFFF) | 0x08000000; // set up otag
+        g_GpuClearPacket.code[0] = 0xE3000000; // set drawing area top left
+        g_GpuClearPacket.code[1] = 0xE4FFFFFF; // set drawing area bottom right
+        g_GpuClearPacket.code[2] = 0xE5000000; // set drawing offset
+        g_GpuClearPacket.code[3] = 0xE6000000;
+        g_GpuClearPacket.code[4] =
+            0xE1000000 | *GPU_STATUS & 0x7FF | (color >> 0x1F) << 10;
+        g_GpuClearPacket.code[5] = CMD_MONOCHROME_RECTANGLE(color);
+        g_GpuClearPacket.code[6] = *(s32*)&rect->x;
+        g_GpuClearPacket.code[7] = *(s32*)&rect->w;
+        g_GpuClearPacket.code[8] = 0xFFFFFF | 0x03000000;
+        g_GpuClearPacket.code[9] =
+            _param(3) | 0xE3000000; // set drawing area top left
+        g_GpuClearPacket.code[10] =
+            _param(4) | 0xE4000000; // set drawing area bottom right
+        g_GpuClearPacket.code[11] = _param(5) | 0xE5000000; // set drawing offset
+    } else {
+        // aligned clear
+        g_GpuClearPacket.tag = 0xFFFFFF | 0x05000000;
+        g_GpuClearPacket.code[0] = 0xE6000000; // mask bit setting
+        g_GpuClearPacket.code[1] =
+            0xE1000000 | *GPU_STATUS & 0x7FF | (color >> 0x1F) << 10;
+        g_GpuClearPacket.code[2] = CMD_FILL_RECTANGLE_IN_VRAM(color);
+        g_GpuClearPacket.code[3] = *(s32*)&rect->x;
+        g_GpuClearPacket.code[4] = *(s32*)&rect->w;
+    }
+    _cwc((u_long*)&g_GpuClearPacket);
+    return 0;
+}
+
+// data write (aka LoadImage)
+int _dws(RECT* rect, u_long* data) {
+    int to_write;
+    int size;
+    int var_s0;
+    int var_s4;
+
+    var_s4 = 0;
+    set_alarm();
+    rect->w = CLAMP(rect->w, 0, info.w);
+    rect->h = CLAMP(rect->h, 0, info.h);
+    to_write = (rect->w * rect->h + 1) / 2;
+    if (to_write <= 0) {
+        return -1;
+    }
+    var_s0 = to_write % 16;
+    size = to_write / 16;
+    while (!(*GPU_STATUS & STATUS_READY_TO_RECEIVE_CMD)) {
+        if (get_alarm()) {
+            return -1;
+        }
+    }
+
+    *GPU_STATUS = STATUS_READY_TO_RECEIVE_CMD;
+    *GPU_DATA = CMD_CLEAR_CACHE;
+    *GPU_DATA = var_s4 ? 0xB0000000 : CMD_COPY_CPU_TO_VRAM;
+    *GPU_DATA = *(s32*)&rect->x;
+    *GPU_DATA = *(s32*)&rect->w;
+
+    while (var_s0--) {
+        *GPU_DATA = *data++;
+    }
+    if (size) {
+        *GPU_STATUS = 0x04000002;
+        *DMA2_MADR = data;
+        *DMA2_BCR = size << 16 | 0x10;
+        *DMA2_CHCR = 0x01000201;
+    }
+    return 0;
+}
+
+// data read (aka StoreImage)
+// Transfers image data from the frame buffer to main memory.
+int _drs(RECT* rect, u_long* data) {
+    int to_read;
+    int size;
+    int var_s0;
+
+    set_alarm();
+    rect->w = CLAMP(rect->w, 0, info.w);
+    rect->h = CLAMP(rect->h, 0, info.h);
+    to_read = (rect->w * rect->h + 1) / 2;
+    if (to_read <= 0) {
+        return -1;
+    }
+    var_s0 = to_read % 16;
+    size = to_read / 16;
+    while (!(*GPU_STATUS & STATUS_READY_TO_RECEIVE_CMD)) {
+        if (get_alarm()) {
+            return -1;
+        }
+    }
+
+    *GPU_STATUS = STATUS_READY_TO_RECEIVE_CMD;
+    *GPU_DATA = CMD_CLEAR_CACHE;
+    *GPU_DATA = CMD_COPY_VRAM_TO_CPU;
+    *GPU_DATA = *(s32*)&rect->x;
+    *GPU_DATA = *(s32*)&rect->w;
+
+    while (!(*GPU_STATUS & STATUS_READY_TO_SEND_VRAM_TO_CPU)) {
+        if (get_alarm()) {
+            return -1;
+        }
+    }
+
+    while (var_s0--) {
+        *data++ = *GPU_DATA;
+    }
+
+    if (size != 0) {
+        *GPU_STATUS = 0x04000003;
+        *DMA2_MADR = data;
+        *DMA2_BCR = (size << 0x10) | 0x10;
+        *DMA2_CHCR = 0x01000200;
+    }
+
+    return 0;
+}
+#else
 int _clr(RECT* rect, u32 color) {
     limitRangeV(rect->w, 0, *(volatile short*)&info.w - 1);
     limitRangeV(rect->h, 0, *(volatile short*)&info.h - 1);
@@ -708,6 +1151,7 @@ int _drs(RECT* rect, u_long* data) {
 
     return 0;
 }
+#endif
 
 void _ctl(unsigned int status) {
     *GPU_STATUS = status;
@@ -814,6 +1258,36 @@ int _exeque(void) {
     return (_qin - _qout) & 0x3f;
 }
 
+#ifdef RETAIL_GUIDE
+int _reset(int mode) {
+    u_long** queue = &_qout;
+    g_GpuSavedIntr = SetIntrMask(0);
+    *queue = NULL;
+    _qin = _qout;
+    switch (mode & 7) {
+    case 0:
+    case 5:
+        // complete reset, re-initialize draw and disp environments
+        *DMA2_CHCR = 0x401;
+        *DPCR |= 0x800;
+        *GPU_STATUS = 0;
+        gpu_memset((u_char*)ctlbuf, 0, sizeof(ctlbuf));
+        gpu_memset((u_char*)_que, 0, sizeof(_que));
+        break;
+    case 1:
+    case 3:
+        // cancels the current drawing and flushes the command buffer
+        // preserves the current draw and disp environments
+        *DMA2_CHCR = 0x401;
+        *DPCR |= 0x800;
+        *GPU_STATUS = 0x02000000;
+        *GPU_STATUS = 0x01000000;
+        break;
+    }
+    SetIntrMask(g_GpuSavedIntr);
+    return !(mode & 7) ? _version(mode) : 0;
+}
+#else
 int _reset(int mode) {
     g_GpuSavedIntr = SetIntrMask(0);
     _qin = _qout = 0;
@@ -840,6 +1314,7 @@ int _reset(int mode) {
     }
     return 0;
 }
+#endif
 
 
 

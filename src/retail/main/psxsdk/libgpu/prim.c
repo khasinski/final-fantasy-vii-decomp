@@ -123,6 +123,49 @@ void SetLineG4(LINE_G4* p) {
     p->pad = 0x55555555;
 }
 
+#ifdef RETAIL_GUIDE
+void SetDrawTPage(DR_TPAGE* p, int dfe, int dtd, int tpage) {
+    setlen(p, 1);
+    p->code[0] = (GetGraphType() == 1 || GetGraphType() == 2)
+                     ? ((dtd ? 0xE1000800 : 0xE1000000) | (dfe ? 0x1000 : 0) | (tpage & 0x27FF))
+                     : ((dtd ? 0xE1000200 : 0xE1000000) | (dfe ? 0x400 : 0) | (tpage & 0x9FF));
+}
+
+void SetDrawMove(DR_MOVE* p, RECT* rect, int x, int y) {
+    int len = 5;
+    if (!rect->w || !rect->h) {
+        len = 0;
+    }
+    setlen(p, len);
+    p->code[0] = 0x01000000;
+    p->code[1] = 0x80000000;
+    p->code[2] = *(int*)&rect->x;
+    p->code[3] = (y << 0x10) | (x & 0xFFFF);
+    p->code[4] = *(int*)&rect->w;
+}
+
+void SetDrawLoad(DR_LOAD* p, RECT* rect) {
+    int pixel_count = (rect->w * rect->h + 1) / 2;
+    int len = pixel_count + 4;
+    if (pixel_count < 0 || pixel_count > 12) {
+        len = 0;
+    }
+    setlen(p, len);
+    p->code[0] = 0xA0000000;
+    p->code[1] = *(int*)&rect->x;
+    p->code[2] = *(int*)&rect->w;
+    p->code[len - 1] = 0x01000000;
+}
+
+int MargePrim(void* p0, void* p1) {
+    int newLen = getlen(p0) + getlen(p1) + 1;
+    if (newLen > 16)
+        return -1;
+    setlen(p0, newLen);
+    *(u_long*)p1 = 0;
+    return 0;
+}
+#else
 void SetBlockFill(BLK_FILL* p) {
     setlen(p, 3);
     setcode(p, 2);
@@ -141,6 +184,7 @@ int MargePrim(void* p0, void* p1) {
     setlen(p0, newLen);
     return 0;
 }
+#endif
 
 void DumpDrawEnv(DRAWENV* env) {
     GPU_printf("clip (%3d,%3d)-(%d,%d)\n", env->clip.x, env->clip.y, env->clip.w, env->clip.h);
