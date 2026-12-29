@@ -69,7 +69,7 @@ extern u8 g_BankBody[], g_AlternateBody[];
 extern char g_RandomBgPath[];
 extern u8 g_DeferBodyRead;
 extern GuideCallback g_OnMonsterBankReady;
-extern GuidePage g_RideMenuPage, g_ItemPicturePage, g_TownPage;
+extern GuidePage g_DataMenuPage, g_ItemPicturePage, g_TownPage;
 extern GuidePageLink g_ItemPictureLinks[2], g_TownLink;
 extern GuideTransitionOps g_GrowWipe;
 extern GuideList g_ItemTitleScript, g_ItemKindScript;
@@ -643,7 +643,7 @@ void GuideTransferItemBank(void) {
 
 void GuidePrepareItemPage(GuidePage* page, s32 state) {
     if (state == -1) {
-        if (GuidePreviousPage() == &g_RideMenuPage) {
+        if (GuidePreviousPage() == &g_DataMenuPage) {
             if (g_FileOpen == 1) {
                 GuideFinishWholeFile(0);
             } else {
@@ -665,7 +665,7 @@ void GuideEnterItemPage(GuidePage* page, s32 state) {
     RECT bounds = {0, 0, 512, 480};
     s32 i;
 
-    if (state == -1 && GuidePreviousPage() == &g_RideMenuPage) {
+    if (state == -1 && GuidePreviousPage() == &g_DataMenuPage) {
         if (g_GuideAudioState != 3) {
             GuideReadBank(&g_ItemBank);
         }
@@ -690,7 +690,7 @@ void GuideEnterItemPage(GuidePage* page, s32 state) {
         for (i = HIGHLIGHT_COUNT - 1; i * (s32)sizeof(g_Highlights[0]) >= 0; i--) {
             g_Highlights[i].active = 0;
         }
-    } else if (GuidePreviousPage() != &g_RideMenuPage) {
+    } else if (GuidePreviousPage() != &g_DataMenuPage) {
         GuideOpenWindow(&g_Window0, &g_ItemTitleScript);
         GuideResetWindow(&g_Window0);
         GuideOpenWindow(&g_Window1, &g_ItemKindScript);
@@ -722,7 +722,7 @@ void GuideEnterItemPage(GuidePage* page, s32 state) {
         GuideCloseIfOpen();
         g_OnMonsterBankReady = NULL;
     }
-    if (GuidePreviousPage() == &g_RideMenuPage) {
+    if (GuidePreviousPage() == &g_DataMenuPage) {
         g_ItemKind = ITEM_WEAPON;
         g_WeaponHero = CLOUD;
         g_MateriaColor = MATERIA_MAGIC;

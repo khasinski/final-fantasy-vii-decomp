@@ -2764,11 +2764,11 @@ class Guide(LinkedGame):
         m.write16(s["g_Pad1"], 0x20)
         m.write32(s["g_RequestedPage"], 0)
         m.write32(s["g_TitleTicks"], 0)
-        frames = 0
-        while m.read32(s["g_RequestedPage"]) == 0:
+        for frames in range(1, 66):
             self.call(s["GuideUpdateOpening"], 0)
-            frames += 1
-        # In 32 frames, then at once out in 31, and the film.
+            if m.read32(s["g_RequestedPage"]):
+                break
+        # Holding a button skips the still image between the two fades.
         self.assertEqual(levels, list(range(32)) + list(range(30, -1, -1)))
         self.assertEqual(frames, 32 + 32 + 1)
         self.assertEqual(m.read32(s["g_RequestedPage"]), s["g_TitlePage"])
@@ -2836,6 +2836,41 @@ class Guide(LinkedGame):
             self.assertEqual(m.read32(s["g_RequestedPage"]), s["g_TownPage"])
         self.assertEqual(films, [(1, 135), (3150, 4215)])
 
+    def test_main_menu_reuses_the_title_read_and_restores_the_selection(self):
+        s, m = self.sym, self.mem
+        page = s["g_MainMenuPage"]
+        prepare = m.read32(page + 28)
+        self.assertEqual(prepare, s["GuidePrepareMainMenu"])
+        self.assertEqual(m.read32(page + 32), s["GuideEnterMainMenu"])
+        self.assertEqual(m.read32(page + 36), s["GuideUpdateMainMenu"])
+        self.stub_calls("GuideWaitRead", "GuideOpenArchive", "GuideSeekFile", "GuideReadFileSync",
+                        "GuideCloseFile", "GuideReadWholeFile", "GuideBeginBank", "GuideTransferBank")
+        # The title already started loading the map menu. Wait for it instead of reading it twice.
+        self.services[s["GuidePreviousPage"]] = lambda *_: s["g_TitlePage"]
+        m.write8(s["g_FileOpen"], 1)
+        m.write16(s["g_GuideAudioState"], 0)
+        m.write16(s["g_PageFlags"], 1)
+        self.call(prepare, page, 0xFFFFFFFF)
+        self.assertEqual([name for name, _ in self.calls], ["GuideWaitRead", "GuideCloseFile", "GuideReadWholeFile"])
+        self.assertEqual(m.read16(s["g_PageFlags"]), 0)
+        self.assertEqual(m.read8(s["g_FileOpen"]), 3)
+
+        # Returning from the data menu keeps its selection and defers the bank transfer.
+        self.calls.clear()
+        self.services[s["GuidePreviousPage"]] = lambda *_: s["g_DataMenuPage"]
+        m.write8(s["g_FileOpen"], 0)
+        m.write16(s["g_GuideAudioState"], 3)
+        m.write16(s["g_PageFlags"], 1)
+        self.call(prepare, page, 0xFFFFFFFF)
+        self.assertEqual(m.read16(s["g_PageFlags"]), 1)
+        self.assertEqual(m.read8(s["g_DeferBodyRead"]), 1)
+        self.assertEqual(self.calls[2][1][:2], (0x1C040, s["g_AlternateBody"]))
+        self.assertEqual([name for name, _ in self.calls], [
+            "GuideOpenArchive", "GuideSeekFile", "GuideReadFileSync", "GuideCloseFile",
+            "GuideReadWholeFile", "GuideOpenArchive", "GuideBeginBank"])
+        self.call(m.read32(s["g_OnMonsterBankReady"]))
+        self.assertEqual((self.calls[-1][0], self.calls[-1][1][0]), ("GuideTransferBank", s["g_MainMenuBank"]))
+
     def test_main_menu_fades_the_music_and_opens_a_page(self):
         s, m = self.sym, self.mem
         self.stub_calls("GuidePollCursor", "FntPrint", "GuidePlayProgram10", "GuidePlayProgram11", "GuidePlayProgram13",
@@ -2850,8 +2885,9 @@ class Guide(LinkedGame):
             m.write16(s["g_Input1"], button)
             self.call(s["GuideUpdateMainMenu"], 0)
             self.assertEqual(m.read16(s["g_PageFlags"]), selection)
-        for selection, page, size in ((0, "g_WorldMapPage", 0xA6BF), (1, "g_RideMenuPage", 0x19BB8),
-                                      (2, "g_MakingMenuPage", 0x21A1A)):
+        for selection, page, callback, size in ((0, "g_WorldMapPage", "GuideUpdateWorldMap", 0xA6BF),
+                                                (1, "g_DataMenuPage", "GuideUpdateDataMenu", 0x19BB8),
+                                                (2, "g_MakingMenuPage", "GuideUpdateMaking", 0x21A1A)):
             sizes.clear()
             volumes.clear()
             m.write8(s["g_FileOpen"], 0)
@@ -2863,6 +2899,7 @@ class Guide(LinkedGame):
             self.assertEqual(m.read32(s["g_RequestedPage"]), 0)
             self.call(s["GuideUpdateMainMenu"], 0)
             self.assertEqual(m.read32(s["g_RequestedPage"]), s[page])
+            self.assertEqual(m.read32(s[page] + 36), s[callback])
             self.assertEqual(sizes, [size])
             self.assertEqual(volumes, [(64 - 6 * i, 64 - 6 * i) for i in range(2, 10)])
         m.write16(s["g_Input1"], 0x40)
@@ -3284,7 +3321,7 @@ class Guide(LinkedGame):
         s, m = self.sym, self.mem
         self.stub_calls("GuideSetCursorBounds", "GuideOpenWindow", "GuideResetWindow", "GuideCreateSprite",
                         "GuideSetSpriteRect", "GuideSetSpriteColor", "GuideUpdateWindow")
-        self.services[s["GuidePreviousPage"]] = lambda *_: s["g_RideMenuPage"]
+        self.services[s["GuidePreviousPage"]] = lambda *_: s["g_DataMenuPage"]
         self.services[s["memset"]] = lambda dst, val, n, *_: m.write_bytes(dst, bytes([val]) * n) or dst
         m.write16(s["g_GuideAudioState"], 3)
         m.write32(s["g_MenuHighlight"], 1)

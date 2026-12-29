@@ -28,9 +28,6 @@ extern s16 g_GuideAudioState, g_GuideSequence, g_GuideVab;
 extern s32 g_CursorTicks;
 extern u8 g_AlternateBody[], g_SystemFile[], g_DataAnims[];
 
-void GuideFadePage(s32 level);
-void GuideLoadBank(GuideAudioFiles* files, s16 reverb, s16 left, s16 right);
-
 void GuidePlayProgram12(void) { SsUtKeyOn(g_GuideVab, 12, 0, 60, 0, 127, 127); }
 
 // Puts a picture of 512 x 240 pixels in 256 colours to the right of the screen buffers.

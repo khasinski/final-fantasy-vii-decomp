@@ -12,7 +12,7 @@ s32 g_MainMenuWait = 0; // counts while the music fades out
 
 extern GuideCursor g_MainMenuCursor;
 extern GuideCursorPoint g_MainMenuPoints[];
-extern GuidePage g_TitlePage, g_WorldMapPage, g_RideMenuPage, g_MakingMenuPage;
+extern GuidePage g_TitlePage, g_WorldMapPage, g_DataMenuPage, g_MakingMenuPage;
 extern GuideAudioFiles g_MainMenuBank;
 extern GuideTransitionOps g_ZoomWipe, g_BlendWipe, g_LoadWipe, g_FadeWipe;
 extern GuideCallback g_OnMonsterBankReady;
@@ -153,7 +153,7 @@ void GuideUpdateMainMenu(GuidePage* page) {
                 break;
             case MENU_DATA:
                 SsSeqStop(g_GuideSequence);
-                GuideRequestPage(&g_RideMenuPage);
+                GuideRequestPage(&g_DataMenuPage);
                 break;
             case MENU_MAKING:
                 SsSeqStop(g_GuideSequence);

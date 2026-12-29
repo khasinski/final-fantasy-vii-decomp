@@ -17,6 +17,7 @@ void GuideBeginBank(GuideAudioFiles* files);
 void GuideTransferBank(GuideAudioFiles* files);
 void GuideReadBank(GuideAudioFiles* files);
 void GuideFinishBank(GuideAudioFiles* files, s16 reverb, s16 left, s16 right);
+void GuideLoadBank(GuideAudioFiles* files, s16 reverb, s16 left, s16 right);
 void GuideLoadBankAlternate(GuideAudioFiles* files, s16 reverb, s16 left, s16 right);
 void GuidePlaySequence(s16 seq, u8 left, u8 right);
 
