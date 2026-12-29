@@ -139,11 +139,18 @@ No in-game switch to zero has been established.
   At the sample 21 input updates later in mode zero it reached 37,888. Later track logic also affects speed.
 
 [Fort Condor](../../src/retail/condor/screen.c) selects draw calls using
-`g_CondorDebugMode`. Value 2 draws navigation triangles on a dark background.
-Value 3 draws them over the map. We captured both views during unit placement.
-[The frame code](../../src/retail/condor/frame.c) updates the selected triangle, and
-[the renderer](../../src/retail/condor/draw.c) can highlight its three neighbors.
-The flag starts at zero. No controller binding for changing it has been found.
+`g_CondorDebugMode`. The flag starts at zero. No controller binding for changing it has been found.
+
+- **0** draws the map and leaves the tracked triangle alone.
+- **1** looks like normal gameplay, but starts tracking the selected unit's triangle.
+- **2** draws the navigation mesh against a dark blue background (RGB 0, 0, 48).
+- **3** draws the mesh over the map.
+
+We captured modes 2 and 3 during unit placement. In all three nonzero modes
+[the frame swap](../../src/retail/condor/frame.c) updates the triangle **after**
+submitting the current frame. The next frame can highlight that triangle and
+[up to three neighbors](../../src/retail/condor/draw.c). With no active interface
+or no selected unit, tracking resets to −1.
 
 ## FIELD and the second controller
 

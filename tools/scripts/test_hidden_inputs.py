@@ -232,6 +232,42 @@ class Race(Pads):
         self.assertEqual(preview(R2, RIGHT | DOWN | L2 | R2 | SQUARE | CROSS), (300, 260, 920, 0, 64, 128))
 
 
+class FortCondor(Pads):
+    @classmethod
+    def setUpClass(cls):
+        cls.load_game("condor")
+        cls.nav_tri, = game_layout(cls.version, ["__builtin_offsetof(CondorUnit, navTri)"],
+                                   header="src/retail/condor/condor.h")
+
+    def test_navigation_layers_and_triangle_tracking(self):
+        m, s = self.mem, self.sym
+        self.stub("""CondorDrawHud CondorUpdatePopups CondorDrawDeployLine CondorDrawUnits
+                     CondorDrawRing CondorDrawExplosion VSync DrawSync PutDrawEnv PutDispEnv
+                     DrawOTag ClearOTagR CondorUpdateColorQueue""")
+        layers = []
+        self.services[s["CondorDrawMap"]] = lambda *_: layers.append("map") or 0
+        self.services[s["CondorDrawNavDebug"]] = lambda *_: layers.append("mesh") or 0
+        self.services[s["ClearImage"]] = lambda _, r, g, b: layers.append((r, g, b)) or 0
+        m.write32(s["g_CondorSubMode"], 0)
+        m.write16(s["g_CondorUploadTextId"], -1)
+        m.write16(s["g_CondorUploadPopups"], 0)
+        m.write16(s["g_CondorCurUnit"], 0)
+        m.write16(s["g_CondorUnits"] + self.nav_tri, 37)
+        m.write32(s["g_CondorDrawBuf"], s["g_CondorBuffers"])
+        m.write32(s["g_CondorBufIdx"], 0)
+        for mode, expected in ((0, ["map"]), (1, ["map"]), (2, ["mesh", (0, 0, 48)]), (3, ["map", "mesh"])):
+            with self.subTest(mode=mode):
+                m.write32(s["g_CondorDebugMode"], mode)
+                m.write32(s["g_CondorDebugTriIdx"], -1)
+                m.write32(s["g_CondorUiState"], 0)
+                layers.clear()
+                self.call(s["CondorDrawScene"])
+                m.write32(s["g_CondorUiState"], 1)
+                self.call(s["CondorSwapFrame"])
+                self.assertEqual(layers, expected)
+                self.assertEqual(m.read32(s["g_CondorDebugTriIdx"]), 37 if mode else 0xFFFFFFFF)
+
+
 class SpeedSquare(Pads):
     @classmethod
     def setUpClass(cls):
@@ -252,7 +288,7 @@ class SpeedSquare(Pads):
 
 def load_tests(loader, tests, pattern):
     suite = unittest.TestSuite()
-    for case in (Field, BattleError, ScenePicker, Race, SpeedSquare):
+    for case in (Field, BattleError, ScenePicker, Race, FortCondor, SpeedSquare):
         suite.addTests(profile_suite(loader, retail=case))
     return suite
 
