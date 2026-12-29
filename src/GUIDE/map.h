@@ -62,10 +62,14 @@ typedef struct {
     u32 pictureOffset, pictureSize;
 } GuideMap;
 
+// A line of a list opened from a town map: what a shop sells or where a lift goes
 typedef struct {
-    char* name;
-    s16 x, y;
-} GuideFloor;
+    s32 kind;
+    s16 list; // of the hero or the colour, the town of a floor
+    s16 index;
+} GuideTownChoice;
+
+enum { CHOICE_HEADING = 5, CHOICE_FLOOR }; // after the kinds of items
 
 void GsSortBg(GsBG* bg, GsOT* table, u16 depth);
 char* strtok(char* text, const char* delimiters);

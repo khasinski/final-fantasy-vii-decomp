@@ -2880,6 +2880,114 @@ class Guide(LinkedGame):
         self.assertEqual(press(0x40), 0)
         self.assertEqual(self.call(s["GuideLeaveItemPage"], 0, 0), 1)
 
+    def test_shop_lists_take_names_from_the_item_pages(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("GuideOpenWindow", "GuideResetWindow", "GuidePlayProgram10", "GuidePlayProgram13",
+                        "GuideCloseIfOpen", "GuideReadTownItemPicture", "GuideFreeSprite", "GuideCloseWindow")
+
+        def text(address):
+            data = m.read_bytes(address, 1024)
+            return data[:data.index(0)]
+
+        def copy(dst, src, size, *_):
+            m.write_bytes(dst, m.read_bytes(src, size))
+            return dst
+
+        self.services[s["memset"]] = lambda dst, val, size, *_: m.write_bytes(dst, bytes([val]) * size) or dst
+        self.services[s["strncpy"]] = copy
+        self.services[s["strcpy"]] = lambda dst, src, *_: m.write_bytes(dst, text(src) + b"\0") or dst
+        self.services[s["strcat"]] = lambda dst, src, *_: m.write_bytes(dst + len(text(dst)), text(src) + b"\0") or dst
+        self.services[s["strlen"]] = lambda src, *_: len(text(src))
+        self.services[s["GuideInputType"]] = lambda *_: 0
+
+        def fill(choices):
+            m.write32(s["g_TownChoiceCount"], len(choices))
+            for i, choice in enumerate(choices):
+                m.write_bytes(s["g_TownChoices"] + 8 * i, struct.pack("<ihh", *choice))
+
+        # A heading, two weapons of one line, armor and materia
+        fill([(5, 0, 0), (0, 0, 0), (0, 0, 1), (1, 0, 0), (3, 0, 1)])
+        self.call(s["GuideFormatTownChoices"])
+        lines = text(s["g_MonsterTextBuf"]).decode("cp932").split("\n")
+        self.assertEqual(len(lines), 5)
+        self.assertIn("武器屋", lines[0])
+        self.assertEqual([line.strip("　") for line in lines[1:]],
+                         ["バスターソード", "ミスリルセイバー", "ブロンズバングル", "ちりょう"])
+        # The heading cannot be chosen, and the picture is found by the place among all weapons.
+        for name in ("g_FileOpen",):
+            m.write8(s[name], 0)
+        m.write_bytes(s["g_Cursor"] + 4, struct.pack("<hh", 0, 0))
+        m.write32(s["g_TownChoiceCursor"], 1)
+        for button, cursor in ((0x1000, 1), (0x4000, 2), (0x4000, 3), (0x4000, 4), (0x4000, 4), (0x1000, 3)):
+            m.write16(s["g_Input1"], button)
+            self.call(s["GuideUpdateTownSelect"])
+            self.assertEqual(m.read32(s["g_TownChoiceCursor"]), cursor)
+        # Long lists have two columns: up from the third line steps over the heading above it.
+        fill([(4, 0, 0)] * 4 + [(5, 0, 23)] * 2 + [(0, 1, 2)] * 8)
+        m.write32(s["g_TownChoiceCursor"], 6)
+        m.write8(s["g_FileOpen"], 0)
+        m.write16(s["g_Input1"], 0)
+        self.call(s["GuideUpdateTownSelect"])
+        self.assertEqual((m.read32(s["g_MonsterClass"]), m.read32(s["g_MonsterIndex"])), (0, 18))
+        for button, cursor in ((0x1000, 2), (0x2000, 3), (0x2000, 3), (0x8000, 2), (0x4000, 2)):
+            m.write16(s["g_Input1"], button)
+            self.call(s["GuideUpdateTownSelect"])
+            self.assertEqual(m.read32(s["g_TownChoiceCursor"]), cursor)
+        self.call(s["GuideFormatTownChoices"])
+        self.assertEqual(text(s["g_MonsterTextBuf"]).count(b"\n"), 7)
+        # A floor changes the town and is confirmed with another state.
+        fill([(6, 9, 0), (6, 11, 1)])
+        m.write32(s["g_TownChoiceCursor"], 1)
+        m.write8(s["g_FileOpen"], 0)
+        m.write16(s["g_Input1"], 0x20)
+        self.call(s["GuideUpdateTownSelect"])
+        self.assertEqual((m.read32(s["g_SelectedTown"]), m.read32(s["g_MonsterPageState"])), (11, 199))
+
+    def test_shop_and_floor_pages_open_on_the_first_choice(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("GuideFormatTownChoices", "GuideInitCursor", "GuideCreateSprite", "GuideSetSpriteRect",
+                        "GuideSetSpriteColor", "memset")
+        masks = []
+        self.services[s["GuideSetTriggerMask"]] = lambda mask, *_: masks.append(mask) or 0
+
+        def fill(kinds):
+            m.write32(s["g_TownChoiceCount"], len(kinds))
+            for i, kind in enumerate(kinds):
+                m.write_bytes(s["g_TownChoices"] + 8 * i, struct.pack("<ihh", kind, 0, 0))
+
+        for name, state, kinds, first in (("GuideEnterShop", 1, [5, 0], 1), ("GuideEnterShop", 1, [5, 5] + [0] * 12, 2),
+                                          ("GuideEnterFloors", 0, [6, 6], 0)):
+            fill(kinds)
+            self.call(s[name], 0, 0xFFFFFFFF)
+            self.assertEqual((m.read32(s["g_TownChoiceCursor"]), m.read32(s["g_MonsterPageState"]),
+                              m.read16(s["g_PageFlags"])), (first, state, state))
+        self.call(s["GuideLeaveShop"], 0)
+        self.assertEqual(masks, [0, 0, 0, 0x40])
+
+        # Only a moved cursor chooses, a heading never, and the button counts within the list.
+        def point(x, y, button=0):
+            m.write16(s["g_Input1"], button)
+            m.write_bytes(s["g_Cursor"] + 4, struct.pack("<hh", x, y))
+            idle = self.call(s["GuideUpdateTownChoiceInput"])
+            return idle, m.read32(s["g_TownChoiceCursor"])
+
+        m.write32(s["g_MonsterCursorX"], 0)
+        m.write32(s["g_MonsterCursorY"], 0)
+        fill([5, 5] + [0] * 12)
+        m.write32(s["g_TownChoiceCursor"], 2)
+        self.assertEqual(point(130, 32), (1, 2))
+        self.assertEqual(point(300, 60), (1, 5))
+        self.assertEqual(point(130, 60, 0x20), (0, 4))
+        self.assertEqual(point(130, 128, 0x20), (1, 4))
+        fill([0] * 3)
+        self.assertEqual(point(300, 45), (1, 4))
+        self.assertEqual(point(130, 45), (1, 1))
+
+        # Back leaves the page only from the list itself.
+        m.write32(s["g_MonsterPageState"], 1)
+        self.assertEqual(self.call(s["GuideCancelShop"], 0, 0), 0)
+        self.assertEqual(self.call(s["GuideCancelShop"], 0, 0), 1)
+
     def test_picture_cursor_accelerates_and_stops(self):
         s, m = self.sym, self.mem
         self.stub_calls("GuidePollCursor", "GuideSetCursorPos")

@@ -34,6 +34,8 @@ s32 g_PictureDirection;
 s32 g_PictureTurned; // the next picture was read ahead to its own buffer
 s32 g_MonsterIndex;
 s32 g_MonsterClass;
+s32 g_TownIndex;
+s32 g_TownChoiceCursor;
 
 extern s16 g_ItemKind;
 extern s32 g_WeaponSelection[HEROES], g_WeaponCount[HEROES];
@@ -76,7 +78,10 @@ extern GuideList g_ItemTitleScript, g_ItemKindScript;
 extern GuideWindow g_Window0, g_Window4;
 extern GuideCursorPoint g_ItemKindPoints[];
 extern GuideMap g_TownTable[];
-extern s32 g_SelectedTown;
+extern s32 g_SelectedTown, g_TownChoiceCount;
+extern GuideTownChoice g_TownChoices[];
+extern char* g_ShopHeadings[];
+extern char* g_FloorNames[];
 
 typedef struct {
     s32 active;
@@ -86,6 +91,8 @@ typedef struct {
 extern GuideHighlightBorder g_MenuHighlight, g_Highlights[3];
 
 s32 rand(void);
+char* strncpy(char* dst, const char* src, s32 size);
+s32 GuideUpdateTownChoiceInput(void);
 void GuideDrawHelpShade(void);
 void GuideSetMonsterHighlight(s32 row);
 void GuidePlayDataProgram18(void);
@@ -1351,3 +1358,438 @@ void GuideUpdateTownItem(GuidePage* page) {
 }
 
 void GuideLeaveTownItem(GuidePage* page) { GuideSetTriggerMask(0x40); }
+
+// Lists of a town: what a shop sells or where a lift goes. From twelve lines on they have two columns.
+#define TWO_COLUMNS 12
+#define CHOICE_WIDTH 160 // one pixel less than the columns of the item pages
+
+void GuideUpdateTownSelect(void) {
+    s32 previous = g_TownChoiceCursor;
+    s32 idle, i, index;
+
+    g_MonsterInput = g_Input1;
+    idle = GuideUpdateTownChoiceInput();
+    if (g_TownChoiceCount >= TWO_COLUMNS) {
+        if (g_Input1 == 0x1000 && g_TownChoiceCursor >= 2) {
+            if (g_TownChoices[g_TownChoiceCursor - 2].kind == CHOICE_HEADING) {
+                if (g_TownChoiceCursor - 2 >= 4) {
+                    g_TownChoiceCursor -= 4;
+                }
+            } else {
+                g_TownChoiceCursor -= 2;
+            }
+        }
+        if (g_Input1 == 0x4000 && g_TownChoiceCursor < g_TownChoiceCount - 2 &&
+            g_TownChoices[g_TownChoiceCursor + 2].kind != CHOICE_HEADING) {
+            g_TownChoiceCursor += 2;
+        }
+        if (g_Input1 == 0x8000 && g_TownChoiceCursor & 1 &&
+            g_TownChoices[g_TownChoiceCursor - 1].kind != CHOICE_HEADING) {
+            g_TownChoiceCursor--;
+        }
+        if (g_Input1 == 0x2000 && !(g_TownChoiceCursor & 1) && g_TownChoiceCursor < g_TownChoiceCount - 1 &&
+            g_TownChoices[g_TownChoiceCursor + 1].kind != CHOICE_HEADING) {
+            g_TownChoiceCursor++;
+        }
+    } else {
+        if (g_Input1 == 0x1000 && g_TownChoiceCursor != 0 &&
+            g_TownChoices[g_TownChoiceCursor - 1].kind != CHOICE_HEADING) {
+            g_TownChoiceCursor--;
+        }
+        if (g_Input1 == 0x4000 && g_TownChoiceCursor < g_TownChoiceCount - 1) {
+            g_TownChoiceCursor++;
+        }
+    }
+    if (previous != g_TownChoiceCursor) {
+        GuidePlayProgram10();
+        GuideCloseIfOpen();
+    }
+    if (g_FileOpen == 0) {
+        if (g_TownChoices[g_TownChoiceCursor].kind == CHOICE_FLOOR) {
+            g_SelectedTown = g_TownChoices[g_TownChoiceCursor].list;
+        } else {
+            switch (g_TownChoices[g_TownChoiceCursor].kind) {
+            case ITEM_WEAPON:
+                index = 0;
+                for (i = 0; i < g_TownChoices[g_TownChoiceCursor].list; i++) {
+                    index += g_WeaponCount[i];
+                }
+                g_MonsterIndex = index + g_TownChoices[g_TownChoiceCursor].index;
+                break;
+            case ITEM_ARMOR:
+            case ITEM_ACCESSORY:
+            case ITEM_OTHER:
+                g_MonsterIndex = g_TownChoices[g_TownChoiceCursor].index;
+                break;
+            case ITEM_MATERIA:
+                index = 0;
+                for (i = 0; i < g_TownChoices[g_TownChoiceCursor].list; i++) {
+                    index += g_MateriaCount[i];
+                }
+                g_MonsterIndex = index + g_TownChoices[g_TownChoiceCursor].index;
+                break;
+            }
+            g_MonsterClass = g_TownChoices[g_TownChoiceCursor].kind;
+            GuideReadTownItemPicture();
+            g_FileOpen = 1;
+        }
+    }
+    g_MenuHighlight.active = 1;
+    g_MenuHighlight.border.attribute = 0;
+    g_MenuHighlight.border.r = 0;
+    g_MenuHighlight.border.g = 128;
+    g_MenuHighlight.border.b = 0;
+    if (g_TownChoiceCount >= TWO_COLUMNS) {
+        g_MenuHighlight.border.x = g_TownChoiceCursor % 2 * CHOICE_WIDTH - 126;
+        g_MenuHighlight.border.y = g_TownChoiceCursor / 2 * ROW_HEIGHT - 76;
+    } else {
+        g_MenuHighlight.border.x = -126;
+        g_MenuHighlight.border.y = g_TownChoiceCursor * ROW_HEIGHT - 76;
+    }
+    g_MenuHighlight.border.width = 156;
+    g_MenuHighlight.border.height = ROW_HEIGHT;
+    if (GuideInputType(0) == 4) {
+        if (g_TownChoiceCount >= TWO_COLUMNS) {
+            GuideSetCursorPos(g_Cursor, g_TownChoiceCursor % 2 * CHOICE_WIDTH + 268,
+                              g_TownChoiceCursor / 2 * ROW_HEIGHT + 38);
+        } else {
+            GuideSetCursorPos(g_Cursor, 268, g_TownChoiceCursor * ROW_HEIGHT + 38);
+        }
+    }
+    if (g_Input1 & 0x40) {
+        GuideFreeSprite(g_Sprites[0]);
+        GuideCloseWindow(&g_Window0);
+        GuidePlayProgram13();
+        GuideCloseIfOpen();
+    } else if (g_MonsterInput & 0x8A0 || !idle) {
+        if (g_TownChoices[g_TownChoiceCursor].kind == CHOICE_FLOOR) {
+            g_MonsterPageState = 199;
+            g_MonsterNextState = 101;
+        } else {
+            g_MonsterPageState = STATE_CONFIRM;
+            g_MonsterNextState = 1;
+        }
+    }
+}
+
+// Takes the names out of the texts of the item pages, whose lines hold two names each.
+void GuideFormatTownChoices(void) {
+    char name[64];
+    s32 i, offset, length;
+
+    memset(g_MonsterTextBuf, 0, sizeof(g_MonsterTextBuf));
+    g_WindowTextPtr = g_MonsterTextBuf;
+    for (i = 0; i < g_TownChoiceCount; i++) {
+        memset(name, 0, sizeof(name));
+        switch (g_TownChoices[i].kind) {
+        case ITEM_WEAPON:
+            offset = g_TownChoices[i].index * 18 + g_TownChoices[i].index / 2;
+            if (g_TownChoices[i].index % 2) {
+                offset += 2;
+            }
+            switch (g_TownChoices[i].list) {
+            case CLOUD:
+                strncpy(name, g_CloudWeapons + offset, 16);
+                strcat(g_MonsterTextBuf, name);
+                break;
+            case TIFA:
+                strncpy(name, g_TifaWeapons + offset, 16);
+                strcat(g_MonsterTextBuf, name);
+                break;
+            case BARRET:
+                strncpy(name, g_BarretWeapons + offset, 16);
+                strcat(g_MonsterTextBuf, name);
+                break;
+            case RED_XIII:
+                strncpy(name, g_RedWeapons + offset, 16);
+                strcat(g_MonsterTextBuf, name);
+                break;
+            case AERITH:
+                strncpy(name, g_AerithWeapons + offset, 16);
+                strcat(g_MonsterTextBuf, name);
+                break;
+            case CID:
+                strncpy(name, g_CidWeapons + offset, 16);
+                strcat(g_MonsterTextBuf, name);
+                break;
+            case YUFFIE:
+                strncpy(name, g_YuffieWeapons + offset, 16);
+                strcat(g_MonsterTextBuf, name);
+                break;
+            case CAIT_SITH:
+                if (g_TownChoices[i].index & 1) {
+                    strncpy(name, g_CaitWeapons + offset, 16);
+                } else {
+                    strncpy(name, g_CaitWeapons + offset, 18);
+                }
+                strcat(g_MonsterTextBuf, name);
+                break;
+            case VINCENT:
+                strncpy(name, g_VincentWeapons + offset, 16);
+                strcat(g_MonsterTextBuf, name);
+                break;
+            }
+            break;
+        case ITEM_ARMOR:
+            strcpy(name, g_ArmorNames[g_TownChoices[i].index]);
+            strcat(g_MonsterTextBuf, g_ArmorNames[g_TownChoices[i].index]);
+            break;
+        case ITEM_ACCESSORY:
+            strcpy(name, g_AccessoryNames[g_TownChoices[i].index]);
+            strcat(g_MonsterTextBuf, g_AccessoryNames[g_TownChoices[i].index]);
+            break;
+        case ITEM_MATERIA:
+            offset = g_TownChoices[i].index * 20 + g_TownChoices[i].index / 2;
+            switch (g_TownChoices[i].list) {
+            case MATERIA_MAGIC:
+                strncpy(name, g_MagicMateria + offset, 20);
+                strcat(g_MonsterTextBuf, name);
+                break;
+            case MATERIA_SUPPORT:
+                strncpy(name, g_SupportMateria + offset, 20);
+                strcat(g_MonsterTextBuf, name);
+                break;
+            case MATERIA_COMMAND:
+                strncpy(name, g_CommandMateria + offset, 20);
+                strcat(g_MonsterTextBuf, name);
+                break;
+            case MATERIA_INDEPENDENT:
+                strncpy(name, g_IndependentMateria + offset, 20);
+                strcat(g_MonsterTextBuf, name);
+                break;
+            case MATERIA_SUMMON:
+                strncpy(name, g_SummonMateria + offset, 20);
+                strcat(g_MonsterTextBuf, name);
+                break;
+            }
+            break;
+        case ITEM_OTHER:
+            strcpy(name, g_OtherItemNames[g_TownChoices[i].index]);
+            strcat(g_MonsterTextBuf, g_OtherItemNames[g_TownChoices[i].index]);
+            break;
+        case CHOICE_HEADING:
+            strcpy(name, g_ShopHeadings[g_TownChoices[i].index]);
+            strcat(g_MonsterTextBuf, name);
+            break;
+        case CHOICE_FLOOR:
+            strcpy(name, g_FloorNames[g_TownChoices[i].index]);
+            strcat(g_MonsterTextBuf, name);
+            break;
+        }
+        if (g_TownChoiceCount >= TWO_COLUMNS) {
+            length = strlen(name);
+            if (i % 2 == 0) {
+                while (length < 20) {
+                    strcat(g_MonsterTextBuf, "　");
+                    length += 2;
+                }
+            } else {
+                strcat(g_MonsterTextBuf, "　\n");
+            }
+        } else if (i < g_TownChoiceCount - 1) {
+            strcat(g_MonsterTextBuf, "　\n");
+        }
+    }
+    GuideOpenWindow(&g_Window0, g_HeroWindowScript);
+    GuideResetWindow(&g_Window0);
+}
+
+s32 GuideUpdateTownChoiceInput(void) {
+    s32 rows = g_TownChoiceCount;
+    s32 wider = 0;
+    s32 previous = g_TownChoiceCursor;
+    s32 column, row;
+
+    if (g_TownChoiceCount >= TWO_COLUMNS) {
+        rows = g_TownChoiceCount - g_TownChoiceCount / 2;
+        wider = 157;
+    }
+    if (g_Cursor[0].x >= 126 && g_Cursor[0].y >= 31 && g_Cursor[0].x < wider + 293 &&
+        g_Cursor[0].y < rows * ROW_HEIGHT + 30) {
+        if (g_Cursor[0].x != g_MonsterCursorX || g_Cursor[0].y != g_MonsterCursorY) {
+            if (g_TownChoiceCount >= TWO_COLUMNS) {
+                column = (g_Cursor[0].x - 126) / 162;
+                row = (g_Cursor[0].y - 30) / ROW_HEIGHT;
+                g_TownChoiceCursor = row * 2 + column;
+            } else {
+                g_TownChoiceCursor = (g_Cursor[0].y - 30) / ROW_HEIGHT;
+            }
+            if (g_TownChoices[g_TownChoiceCursor].kind == CHOICE_HEADING) {
+                g_TownChoiceCursor = previous;
+            }
+        }
+        if (g_Input1 & 0x8A0) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+s32 g_MonsterViewerFlag = 0;
+
+void GuidePrepareShop(GuidePage* page, s32 state) {
+    if (state == -1) {
+        g_MonsterViewerFlag = 0;
+    }
+}
+
+void GuideEnterShop(GuidePage* page, s32 state) {
+    GuideSpriteSpec spec;
+    s32 rows = g_TownChoiceCount - g_TownChoiceCount / 2;
+
+    if (state == -1) {
+        GuideFormatTownChoices();
+        GuideInitCursor(g_Cursor, 0, 256, 120, 32, 32, 3, 3);
+        CREATE_LIST_SPRITE(g_Sprites[0]);
+        if (g_TownChoiceCount >= TWO_COLUMNS) {
+            GuideSetSpriteRect(g_Sprites[0], 128, 44, 320, rows * ROW_HEIGHT);
+        } else {
+            GuideSetSpriteRect(g_Sprites[0], 128, 44, 160, g_TownChoiceCount * ROW_HEIGHT);
+        }
+        GuideSetSpriteColor(g_Sprites[0], 0, 0, 255, 8);
+        g_MonsterPageState = 1;
+        g_TownChoiceCursor = 0;
+        if (g_TownChoices[0].kind == CHOICE_HEADING) {
+            g_TownChoiceCursor = 1;
+        }
+        if (g_TownChoices[1].kind == CHOICE_HEADING) {
+            g_TownChoiceCursor++;
+        }
+        g_PageFlags = 1;
+        GuideSetTriggerMask(0);
+    }
+    g_MonsterWait = 0;
+    g_MonsterDelay = 2;
+}
+
+void GuideUpdateShop(GuidePage* page) {
+    GuideMap town;
+
+    if (g_MonsterDelay != 0) {
+        g_MonsterDelay--;
+    }
+    g_MonsterCursorX = g_Cursor[0].x;
+    g_MonsterCursorY = g_Cursor[0].y;
+    g_MonsterInput = g_Input1;
+    if (GuideInputType(0) == 1 && g_MonsterDelay == 0) {
+        GuidePollCursor(g_Cursor, 1);
+    }
+    g_PageFlags = 1;
+    switch (g_MonsterPageState) {
+    case 0:
+        GuideUpdateTownSelect();
+        GuideUpdateWindow(&g_Window0);
+        break;
+    case 1:
+        if (GuideInputType(0) == 1) {
+            g_PageFlags = 1;
+        } else {
+            g_PageFlags = 0;
+        }
+        g_MonsterViewerFlag = 0;
+        break;
+    case STATE_CONFIRM:
+        if (g_MonsterWait == 8) {
+            g_MenuHighlight.active = 0;
+            g_MonsterPageState = g_MonsterNextState;
+            GuideWaitRead(0);
+            GuideCloseIfOpen();
+            GuideLoadTimSync((u_long*)g_AlternateBody, 512, 0, 0, 480);
+            GuidePlayProgram11();
+            g_MonsterWait = 0;
+        } else {
+            g_MonsterWait++;
+        }
+        break;
+    }
+    if (g_Input1 & 0x40) {
+        if (g_MonsterPageState == 0) {
+            town = g_TownTable[g_SelectedTown];
+            GuideOpenArchive("TOWN\\FF_TTOWN.NPK");
+            GuideSeekFile(town.offset + town.subOffset);
+            GuideBeginPackedRead(g_AlternateBody);
+            g_FileOpen = 1;
+            GuideRequestPage(&g_TownPage);
+            GuideSetPageLink(&g_TownLink);
+        } else if (g_MonsterPageState != STATE_CONFIRM) {
+            g_MonsterPageState--;
+            GuidePlayProgram13();
+        }
+    }
+}
+
+s32 GuideCancelShop(GuidePage* page, s32 selection) {
+    if (g_MonsterPageState == 0) {
+        return 1;
+    }
+    g_MonsterPageState--;
+    return 0;
+}
+
+void GuideDrawShop(GuidePage* page) {
+    if (g_MenuHighlight.active != 0) {
+        GuideDrawBorder(&g_MenuHighlight.border, &g_OrderingTables[g_Buffer], 4);
+    }
+    if (g_MonsterPageState != 1) {
+        GuideDrawWindow(&g_Window0);
+        GuideDrawSprites();
+    }
+}
+
+void GuideLeaveShop(GuidePage* page) { GuideSetTriggerMask(0x40); }
+
+void GuideUpdateTownArrow(GuideListEntry* entry, GuideAnim* anim) {
+    if (g_MonsterViewerFlag != 0 && g_TownTable[g_SelectedTown].marks & 2) {
+        anim->brightness = 128;
+        anim->advance(anim, ANIM_LOOP);
+    } else {
+        anim->wait = 1;
+        anim->brightness = 0;
+    }
+}
+
+void GuideUpdateTownMark(GuideListEntry* entry, GuideAnim* anim) {
+    if (g_MonsterViewerFlag != 0) {
+        anim->brightness = 128;
+        anim->advance(anim, ANIM_LOOP);
+    } else {
+        anim->wait = 1;
+        anim->brightness = 0;
+    }
+}
+
+void GuidePrepareFloors(GuidePage* page, s32 state) {
+    if (state == -1) {
+        g_MonsterViewerFlag = 1;
+        g_TownIndex = g_SelectedTown;
+    }
+}
+
+void GuideEnterFloors(GuidePage* page, s32 state) {
+    GuideSpriteSpec spec;
+    s32 rows = g_TownChoiceCount - g_TownChoiceCount / 2;
+
+    if (state == -1) {
+        GuideFormatTownChoices();
+        GuideInitCursor(g_Cursor, 0, 256, 120, 32, 32, 3, 3);
+        CREATE_LIST_SPRITE(g_Sprites[0]);
+        if (g_TownChoiceCount >= TWO_COLUMNS) {
+            GuideSetSpriteRect(g_Sprites[0], 128, 44, 320, rows * ROW_HEIGHT);
+        } else {
+            GuideSetSpriteRect(g_Sprites[0], 128, 44, 160, g_TownChoiceCount * ROW_HEIGHT);
+        }
+        GuideSetSpriteColor(g_Sprites[0], 0, 0, 255, 8);
+        g_MonsterPageState = 0;
+        g_TownChoiceCursor = 0;
+        if (g_TownChoices[0].kind == CHOICE_HEADING) {
+            g_TownChoiceCursor = 1;
+        }
+        if (g_TownChoices[1].kind == CHOICE_HEADING) {
+            g_TownChoiceCursor++;
+        }
+        g_PageFlags = 0;
+        GuideSetTriggerMask(0);
+    }
+    g_MonsterWait = 0;
+    g_MonsterDelay = 2;
+}
