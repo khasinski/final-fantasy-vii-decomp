@@ -376,6 +376,17 @@
         "g_SortMP": "0x801b8690"
       }
     },
+    "cursor": {
+      "size": 616,
+      "addresses": {
+        ".text": "0x8001c02c",
+        "GetDispEnv": "0x8003dfa4",
+        "_gp": "0x800bab30",
+        "g_CursorDrawX": "0x800bb940",
+        "g_CursorDrawY": "0x800bb944",
+        "g_PadPackets": "0x801bfe90"
+      }
+    },
     "monster_ui": {
       "size": 1104,
       "addresses": {

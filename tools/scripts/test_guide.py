@@ -1258,6 +1258,42 @@ class Guide(LinkedGame):
         self.assertEqual(arguments("FntPrint"), [])
         self.assertEqual(self.call(s["GuidePacketCursor"]), base + 0x8000)
 
+    def test_cursor_display_bounds_and_hotspot(self):
+        s, m = self.sym, self.mem
+        cursor = s["g_Cursor"]
+
+        def display(env, *_):
+            m.write_bytes(env, struct.pack("<4h", 0, 240, 512, 240))
+            return env
+
+        self.services[s["GetDispEnv"]] = display
+        self.call(s["GuideInitCursor"], cursor, 1, 256, 120, 32, 24, 3, 16)
+        self.assertEqual(struct.unpack("<I12hII", m.read_bytes(cursor, 36)),
+                         (1, 256, 120, 3, 16, 32, 24, 3, 24, 480, 200, 32, 32, 0, 0))
+        self.assertEqual((m.read16(s["g_CursorDrawX"]), m.read16(s["g_CursorDrawY"])), (253, 104))
+        self.call(s["GuideSetCursorStep"], cursor, 16, 24)
+        self.assertEqual(m.read_bytes(cursor + 24, 4), struct.pack("<hh", 16, 24))
+        self.call(s["GuideSetCursorBounds"], cursor, 0x000B0007, 0x006400C8)
+        self.assertEqual(m.read_bytes(cursor + 16, 8), struct.pack("<4h", 7, 11, 200, 100))
+        # Reversed corners give positive extents but do not move the origin.
+        self.call(s["GuideSetCursorCorners"], cursor, 40, 30, 12, 9)
+        self.assertEqual(m.read_bytes(cursor + 16, 8), struct.pack("<4h", 40, 30, 28, 21))
+
+    def test_cursor_selection_and_input_type(self):
+        s, m = self.sym, self.mem
+        cursor, points = s["g_Cursor"], 0x80104000
+        self.call(s["GuideSetCursorHotspot"], cursor, 3, 4)
+        m.write_bytes(points - 4, struct.pack("<6h", 20, 30, 40, 50, 60, 70))
+        self.call(s["GuideSetCursorPoints"], cursor, points, 2)
+        # Index 2 is ignored. Index -1 reads the preceding point on the disc.
+        for index, x, y in ((1, 60, 70), (2, 60, 70), (0xFFFFFFFF, 20, 30)):
+            self.call(s["GuideUpdateCursor"], cursor, index)
+            self.assertEqual(m.read_bytes(cursor + 4, 4), struct.pack("<hh", x, y))
+            self.assertEqual((m.read16(s["g_CursorDrawX"]), m.read16(s["g_CursorDrawY"])), (x - 3, y - 4))
+        for port, status, device, expected in ((0, 0, 0x41, 4), (1, 0, 0x12, 1), (1, 0xFF, 0x12, 0)):
+            m.write_bytes(s["g_PadPackets"] + port * 32, bytes([status, device]))
+            self.assertEqual(self.call(s["GuideInputType"], port), expected)
+
     def test_pad_repeat_and_mouse(self):
         s, m = self.sym, self.mem
         packet = s["g_PadPackets"]
@@ -1549,8 +1585,7 @@ class Guide(LinkedGame):
         self.call(s["GuideUpdateMonsterSort"])
         self.assertEqual(m.read32(s["g_MonsterSort"]), 5)
         self.assertEqual(struct.unpack("<4h", m.read_bytes(s["g_ListHighlight"] + 8, 8)), (5 * 64 - 128, -76, 56, 14))
-        self.assertIn(("GuideSetCursorPos", (s["g_Cursor"], 5 * 64 + 168, 37)),
-                      [(n, a[:3]) for n, a in self.calls if n == "GuideSetCursorPos"])
+        self.assertEqual(m.read_bytes(s["g_Cursor"] + 4, 4), struct.pack("<hh", 5 * 64 + 168, 37))
 
         m.write16(s["g_Input1"], 0x0040)
         self.call(s["GuideUpdateMonsterSort"])
@@ -2324,8 +2359,7 @@ class Guide(LinkedGame):
         self.call(s["GuideUpdatePagedMonsters"])
         self.assertEqual(m.read32(s["g_MonsterState"]), 255)
         self.assertEqual(m.read32(s["g_MonsterSubstate"]), 2)
-        self.assertIn(("GuideSetCursorPos", (s["g_Cursor"], 282, 15)),
-                      [(n, a[:3]) for n, a in self.calls if n == "GuideSetCursorPos"])
+        self.assertEqual(m.read_bytes(s["g_Cursor"] + 4, 4), struct.pack("<hh", 282, 15))
 
     def test_stationary_area_cursor_returns_previous_y(self):
         s, m = self.sym, self.mem
