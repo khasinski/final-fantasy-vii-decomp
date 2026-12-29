@@ -12,6 +12,8 @@ boundaries, resolves the relocations, compares jump tables and rejects overlappi
 ranges. Only verified bytes replace the original code in the R3000 tests.
 `make verify-extra PROFILES=GUIDE` reports these library functions separately from
 the Guide application. Both must match the executable after linking at their Disc 4 addresses.
+A third line counts [the handwritten procedures of Sony](hasm.md#the-perfect-guide), which are identified on the disc but
+not part of the C.
 
 ## How to follow a page
 

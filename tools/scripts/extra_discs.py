@@ -10,6 +10,7 @@ from pathlib import Path
 from elftools.elf.elffile import ELFFile
 
 from disc_compare import images
+from guide_hasm import checked_ranges, verify_hasm
 from retail import ROOT, header, read_directory, read_extent
 from retail_match import check_group, function_addresses, link, object_code
 
@@ -143,6 +144,7 @@ def verify(version, path, *, linked=None):
         image = data[0x800:]
     else:
         base, image = 0x801B0000, data
+    linked = {} if linked is None else linked
     symbols, functions, sdk_functions, sdk_bytes = verify_units(folder, source, version, plan["units"], image, base, linked)
     if not guide:
         check_snova_code(base, symbols, functions)
@@ -152,6 +154,12 @@ def verify(version, path, *, linked=None):
           f"{sum(functions.values()) - sdk_bytes} linked C bytes match")
     if sdk_bytes:
         print(f"{config} PsyQ: {sdk_functions} functions, {sdk_bytes} linked C bytes match")
+    if guide:
+        sizes = verify_hasm(plan["hasm"], image, base, symbols, checked_ranges(linked), functions)
+        print(f"{config} hasm: {len(sizes)} verified Sony procedures, {sum(sizes.values())} bytes outside C")
+        pending = len(plan["hasm"]) - len(sizes)
+        if pending:
+            print(f"{config} hasm: {pending} excluded pending comparison with extracted demos")
     return symbols, functions, entries
 
 

@@ -4,8 +4,10 @@ import unittest
 from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from coverage import assembly_kind, page, target_share
+from guide_hasm import verify_hasm, without_addresses
 from hasm import HEAD, count_signs, evidence_error
 
 
@@ -52,6 +54,58 @@ endlabel Plain
         counts.update(asm=4, hasm=-4)
         self.assertIn("| 80 | 4 | 95.24% | 16 | 80.00% | 4 | 76.00% |", page({"SAMPLER": counts}))
         self.assertEqual(target_share(999996, 1000000), ">99.99%")
+
+
+class GuideProcedures(unittest.TestCase):
+    BASE = 0x80010000
+    STUB = (0x240A00A0, 0x01400008, 0x2409003F)
+
+    def verify(self, symbols=None, ranges=(), caller=0x0C004000, **changes):
+        entry = {"start": "0x80010000", "size": 12, "identity": "call", "signs": {"bios": "A0:3f"}} | changes
+        image = b"".join(word.to_bytes(4, "little") for word in (*self.STUB, 0, caller, 0))
+        names = {"printf": self.BASE} if symbols is None else symbols
+        return verify_hasm({"printf": entry}, image, self.BASE, dict(names, main=self.BASE + 16), ranges, {"main": 8})
+
+    def test_an_entry_needs_identity_and_instructions(self):
+        self.assertEqual(self.verify(), {"printf": 12})
+        for message, changes in (
+            ("the disc shows", {"signs": {"bios": "A0:40"}}),
+            ("the disc shows", {"signs": {"bios": "A0:3f", "trap": 1}}),
+            ("no matched C", {"symbols": {}}),
+            ("no matched C", {"caller": 0}),
+            ("no matched C", {"caller": 0x0C004001}),
+            ("unknown identity", {"identity": ""}),
+            ("does not end", {"size": 8}),
+            ("outside", {"size": 28}),
+            ("outside", {"size": 4}),
+            ("overlaps", {"ranges": [(0x80010008, 0x80010010)]}),
+            ("is called puts", {"symbols": {"puts": self.BASE}}),
+        ):
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, message):
+                self.verify(**changes)
+
+    def test_demo_must_be_present_to_count(self):
+        with patch("guide_hasm.demo_procedure", return_value=None):
+            self.assertEqual(self.verify(identity="demo SAMPLER"), {})
+        with patch("guide_hasm.demo_procedure", return_value=self.STUB):
+            self.assertEqual(self.verify(identity="demo SAMPLER"), {"printf": 12})
+
+    def test_polygon_slot_checks_both_name_and_address(self):
+        base = 0x800BA180
+        entry = {"start": hex(base), "size": 12, "identity": "slot 0x800ba190", "signs": {"gte": 1}}
+        image = b"".join(word.to_bytes(4, "little") for word in (0x4A000001, 0x03E00008, 0, 0, base, base + 4))
+        name = "GsTMDfastF3L"
+        self.assertEqual(verify_hasm({name: entry}, image, base, {}, [], {}), {name: 12})
+        for wrong in ({"GsTMDfastF3LFG": entry}, {name: entry | {"identity": "slot 0x800ba194"}}):
+            with self.assertRaisesRegex(ValueError, "does not point"):
+                verify_hasm(wrong, image, base, {}, [], {})
+
+    def test_only_addresses_are_ignored(self):
+        lui, load, add = 0x3C028001, 0x8C430010, 0x24840010
+        self.assertEqual(without_addresses([lui, load, add]), [0x3C020000, 0x8C430000, add])
+        constants = [0x3C021234, 0x34425678]
+        self.assertEqual(without_addresses(constants), constants)
+        self.assertEqual(without_addresses([lui, 0x8C420010, load])[-1], load)
 
 
 if __name__ == "__main__":

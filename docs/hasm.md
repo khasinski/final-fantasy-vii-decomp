@@ -41,6 +41,31 @@ SDK macros from the criteria because some C functions also emit them.
 A few small functions have no sign of their own. They stand between the others in the same file, and
 `HighwayProject3Points` and `JetProject3Points` also lie in a data section, where a compiler puts no code.
 
+## The Perfect Guide
+
+The [Perfect Guide map](../configs/GUIDE/main.json) records the ranges and evidence for Sony procedures
+classified as handwritten assembly. It contains no Sony instructions. `make verify-extra PROFILES=GUIDE`
+[checks the ranges](../tools/scripts/guide_hasm.py) on Disc 4 and reports their size separately from matching C.
+Ranges must be disjoint from one another and from verified C and data. A range must end with a return
+or reach the next procedure. The verifier checks the instruction patterns and one source of identification
+for each range.
+
+| `identity` | What is compared |
+|---|---|
+| `demo PREVIEWS`, `demo SAMPLER:Name` | instructions of a named demo procedure, ignoring jump targets and relocated RAM addresses |
+| `slot 0x800BA1xx` | the entry in the table of polygon routines. It has eight entries for each kind of polygon, in the order lit, lit with fog, unlit, the same three with division, colored, colored with division |
+| `call` | a symbol at the stated address and a direct `jal` to that address from verified C |
+| `into Name` | an alternate entry immediately before the named RCpoly routine called by verified C |
+
+`signs` counts the instructions of the table above, by their names in [hasm.py](../tools/scripts/hasm.py). Three more
+are only valid together with an identity, because C can have them from inline assembly: `gte` (GTE instructions),
+`syscall`, and `bios` with the vector and number of the BIOS function.
+
+If a required demo is absent from `assets/`, the verifier reports the pending comparisons and excludes
+those entries from the verified assembly total. The C count is independent of demo availability.
+Procedures without both kinds of evidence stay unclassified. `RotMatrix`, `RotMatrixYXZ`, `ScaleMatrix`,
+`TransposeMatrix` and `TransMatrix` agree with the demos but show none of the signs.
+
 ## Special cases
 
 - [The field model renderer](../src/common/field/field_model_draw.s) began as compiler output and was then changed by

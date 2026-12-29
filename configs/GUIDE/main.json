@@ -3974,5 +3974,1204 @@
         "RotAverageNclip4": "0x800634f0"
       }
     }
+  },
+  "hasm": {
+    "InitHeap": {
+      "start": "0x8003b3c0",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "A0:39"
+      }
+    },
+    "DeliverEvent": {
+      "start": "0x8003b3d0",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "B0:07"
+      }
+    },
+    "OpenEvent": {
+      "start": "0x8003b3e0",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "B0:08"
+      }
+    },
+    "WaitEvent": {
+      "start": "0x8003b3f0",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "B0:0a"
+      }
+    },
+    "TestEvent": {
+      "start": "0x8003b400",
+      "size": 12,
+      "identity": "demo SAMPLER",
+      "signs": {
+        "bios": "B0:0b"
+      }
+    },
+    "EnableEvent": {
+      "start": "0x8003b410",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "B0:0c"
+      }
+    },
+    "EnterCriticalSection": {
+      "start": "0x8003b420",
+      "size": 16,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "syscall": 1
+      }
+    },
+    "ExitCriticalSection": {
+      "start": "0x8003b430",
+      "size": 16,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "syscall": 1
+      }
+    },
+    "strcat": {
+      "start": "0x8003b5b8",
+      "size": 12,
+      "identity": "call",
+      "signs": {
+        "bios": "A0:15"
+      }
+    },
+    "strcpy": {
+      "start": "0x8003b5c8",
+      "size": 12,
+      "identity": "call",
+      "signs": {
+        "bios": "A0:19"
+      }
+    },
+    "strlen": {
+      "start": "0x8003b5e8",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "A0:1b"
+      }
+    },
+    "memset": {
+      "start": "0x8003b5f8",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "A0:2b"
+      }
+    },
+    "rand": {
+      "start": "0x8003b608",
+      "size": 12,
+      "identity": "demo SAMPLER",
+      "signs": {
+        "bios": "A0:2f"
+      }
+    },
+    "printf": {
+      "start": "0x8003b618",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "A0:3f"
+      }
+    },
+    "GPU_cw": {
+      "start": "0x8003fe04",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "A0:49"
+      }
+    },
+    "memcpy": {
+      "start": "0x8003fe14",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "A0:2a"
+      }
+    },
+    "InitGeom": {
+      "start": "0x8004cc38",
+      "size": 128,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "ra": 2,
+        "gte": 7
+      }
+    },
+    "SquareRoot0": {
+      "start": "0x8004ccc0",
+      "size": 132,
+      "identity": "demo SAMPLER",
+      "signs": {
+        "trap": 4,
+        "gte": 2
+      }
+    },
+    "MulMatrix0": {
+      "start": "0x8004cd50",
+      "size": 268,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 23
+      }
+    },
+    "ApplyMatrixLV": {
+      "start": "0x8004ce60",
+      "size": 352,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 19
+      }
+    },
+    "PushMatrix": {
+      "start": "0x8004cfc0",
+      "size": 160,
+      "identity": "demo SAMPLER",
+      "signs": {
+        "trap": 1,
+        "ra": 2,
+        "no_v": 1,
+        "gte": 8
+      }
+    },
+    "PopMatrix": {
+      "start": "0x8004d060",
+      "size": 160,
+      "identity": "demo SAMPLER",
+      "signs": {
+        "trap": 1,
+        "ra": 2,
+        "no_v": 1,
+        "gte": 8
+      }
+    },
+    "MulMatrix": {
+      "start": "0x8004d100",
+      "size": 268,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 23
+      }
+    },
+    "MulMatrix2": {
+      "start": "0x8004d210",
+      "size": 268,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 23
+      }
+    },
+    "SetRotMatrix": {
+      "start": "0x8004d450",
+      "size": 48,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "no_v": 1,
+        "gte": 5
+      }
+    },
+    "SetLightMatrix": {
+      "start": "0x8004d480",
+      "size": 48,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "no_v": 1,
+        "gte": 5
+      }
+    },
+    "SetColorMatrix": {
+      "start": "0x8004d4b0",
+      "size": 48,
+      "identity": "demo SAMPLER",
+      "signs": {
+        "no_v": 1,
+        "gte": 5
+      }
+    },
+    "SetTransMatrix": {
+      "start": "0x8004d4e0",
+      "size": 32,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "no_v": 1,
+        "gte": 3
+      }
+    },
+    "SetVertex0": {
+      "start": "0x8004d500",
+      "size": 16,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 2
+      }
+    },
+    "SetVertex1": {
+      "start": "0x8004d510",
+      "size": 16,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 2
+      }
+    },
+    "SetVertex2": {
+      "start": "0x8004d520",
+      "size": 16,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 2
+      }
+    },
+    "SetVertexTri": {
+      "start": "0x8004d530",
+      "size": 32,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 6
+      }
+    },
+    "SetRGBfifo": {
+      "start": "0x8004d550",
+      "size": 20,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 3
+      }
+    },
+    "SetIR123": {
+      "start": "0x8004d564",
+      "size": 20,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 3
+      }
+    },
+    "SetSZfifo3": {
+      "start": "0x8004d584",
+      "size": 20,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 3
+      }
+    },
+    "SetSZfifo4": {
+      "start": "0x8004d598",
+      "size": 24,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 4
+      }
+    },
+    "SetSXSYfifo": {
+      "start": "0x8004d5b0",
+      "size": 20,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 3
+      }
+    },
+    "SetRii": {
+      "start": "0x8004d5c4",
+      "size": 20,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 3
+      }
+    },
+    "SetMAC123": {
+      "start": "0x8004d5d8",
+      "size": 20,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 3
+      }
+    },
+    "SetDQA": {
+      "start": "0x8004d5f8",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 1
+      }
+    },
+    "SetDQB": {
+      "start": "0x8004d604",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 1
+      }
+    },
+    "SetBackColor": {
+      "start": "0x8004d610",
+      "size": 32,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 3
+      }
+    },
+    "SetFarColor": {
+      "start": "0x8004d630",
+      "size": 32,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 3
+      }
+    },
+    "SetGeomOffset": {
+      "start": "0x8004d650",
+      "size": 24,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 2
+      }
+    },
+    "SetGeomScreen": {
+      "start": "0x8004d670",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 1
+      }
+    },
+    "_patch_gte": {
+      "start": "0x8004d960",
+      "size": 160,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "trap": 1,
+        "ra": 3
+      }
+    },
+    "FlushCache": {
+      "start": "0x8004da00",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "A0:44"
+      }
+    },
+    "GsTMDfastNF3": {
+      "start": "0x8004da10",
+      "size": 316,
+      "identity": "slot 0x800ba1a8",
+      "signs": {
+        "slot": 1,
+        "gte": 17
+      }
+    },
+    "GsTMDfastF3NL": {
+      "start": "0x8004db4c",
+      "size": 320,
+      "identity": "slot 0x800ba198",
+      "signs": {
+        "slot": 1,
+        "gte": 17
+      }
+    },
+    "GsTMDfastF3L": {
+      "start": "0x8004dc8c",
+      "size": 328,
+      "identity": "slot 0x800ba190",
+      "signs": {
+        "slot": 1,
+        "gte": 20
+      }
+    },
+    "GsTMDfastF3LFG": {
+      "start": "0x8004ddd4",
+      "size": 328,
+      "identity": "slot 0x800ba194",
+      "signs": {
+        "slot": 1,
+        "gte": 20
+      }
+    },
+    "GsTMDfastNF4": {
+      "start": "0x8004df20",
+      "size": 360,
+      "identity": "slot 0x800ba228",
+      "signs": {
+        "slot": 1,
+        "gte": 22
+      }
+    },
+    "GsTMDfastF4NL": {
+      "start": "0x8004e088",
+      "size": 364,
+      "identity": "slot 0x800ba218",
+      "signs": {
+        "slot": 1,
+        "gte": 22
+      }
+    },
+    "GsTMDfastF4L": {
+      "start": "0x8004e1f4",
+      "size": 376,
+      "identity": "slot 0x800ba210",
+      "signs": {
+        "slot": 1,
+        "gte": 25
+      }
+    },
+    "GsTMDfastF4LFG": {
+      "start": "0x8004e36c",
+      "size": 376,
+      "identity": "slot 0x800ba214",
+      "signs": {
+        "slot": 1,
+        "gte": 25
+      }
+    },
+    "GsTMDfastTNF3": {
+      "start": "0x8004e4f0",
+      "size": 364,
+      "identity": "slot 0x800ba1e8",
+      "signs": {
+        "slot": 1,
+        "gte": 17
+      }
+    },
+    "GsTMDfastTF3NL": {
+      "start": "0x8004e65c",
+      "size": 356,
+      "identity": "slot 0x800ba1d8",
+      "signs": {
+        "slot": 1,
+        "gte": 15
+      }
+    },
+    "GsTMDfastTF3L": {
+      "start": "0x8004e7c0",
+      "size": 368,
+      "identity": "slot 0x800ba1d0",
+      "signs": {
+        "slot": 1,
+        "gte": 20
+      }
+    },
+    "GsTMDfastTF3LFG": {
+      "start": "0x8004e930",
+      "size": 368,
+      "identity": "slot 0x800ba1d4",
+      "signs": {
+        "slot": 1,
+        "gte": 20
+      }
+    },
+    "GsTMDfastTNF4": {
+      "start": "0x8004eaa0",
+      "size": 416,
+      "identity": "slot 0x800ba268",
+      "signs": {
+        "slot": 1,
+        "gte": 20
+      }
+    },
+    "GsTMDfastTF4NL": {
+      "start": "0x8004ec40",
+      "size": 412,
+      "identity": "slot 0x800ba258",
+      "signs": {
+        "slot": 1,
+        "gte": 20
+      }
+    },
+    "GsTMDfastTF4L": {
+      "start": "0x8004eddc",
+      "size": 428,
+      "identity": "slot 0x800ba250",
+      "signs": {
+        "slot": 1,
+        "gte": 25
+      }
+    },
+    "GsTMDfastTF4LFG": {
+      "start": "0x8004ef88",
+      "size": 428,
+      "identity": "slot 0x800ba254",
+      "signs": {
+        "slot": 1,
+        "gte": 25
+      }
+    },
+    "GsTMDfastTNG3": {
+      "start": "0x8004f140",
+      "size": 376,
+      "identity": "slot 0x800ba208",
+      "signs": {
+        "slot": 1,
+        "gte": 21
+      }
+    },
+    "GsTMDfastTG3NL": {
+      "start": "0x8004f2b8",
+      "size": 348,
+      "identity": "slot 0x800ba1f8",
+      "signs": {
+        "slot": 1,
+        "gte": 21
+      }
+    },
+    "GsTMDfastTG3L": {
+      "start": "0x8004f414",
+      "size": 436,
+      "identity": "slot 0x800ba1f0",
+      "signs": {
+        "slot": 1,
+        "gte": 26
+      }
+    },
+    "GsTMDfastTG3LFG": {
+      "start": "0x8004f5c8",
+      "size": 436,
+      "identity": "slot 0x800ba1f4",
+      "signs": {
+        "slot": 1,
+        "gte": 26
+      }
+    },
+    "GsTMDfastTNG4": {
+      "start": "0x8004f780",
+      "size": 444,
+      "identity": "slot 0x800ba288",
+      "signs": {
+        "slot": 1,
+        "gte": 28
+      }
+    },
+    "GsTMDfastTG4NL": {
+      "start": "0x8004f93c",
+      "size": 408,
+      "identity": "slot 0x800ba278",
+      "signs": {
+        "slot": 1,
+        "gte": 20
+      }
+    },
+    "GsTMDfastTG4L": {
+      "start": "0x8004fad4",
+      "size": 524,
+      "identity": "slot 0x800ba270",
+      "signs": {
+        "slot": 1,
+        "gte": 35
+      }
+    },
+    "GsTMDfastTG4LFG": {
+      "start": "0x8004fce0",
+      "size": 524,
+      "identity": "slot 0x800ba274",
+      "signs": {
+        "slot": 1,
+        "gte": 35
+      }
+    },
+    "puts": {
+      "start": "0x80051e54",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "B0:3f"
+      }
+    },
+    "ChangeClearPAD": {
+      "start": "0x80052644",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "B0:5b"
+      }
+    },
+    "ChangeClearRCnt": {
+      "start": "0x80052654",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "C0:0a"
+      }
+    },
+    "_96_remove": {
+      "start": "0x80052d7c",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "A0:72"
+      }
+    },
+    "ReturnFromException": {
+      "start": "0x80052d94",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "B0:17"
+      }
+    },
+    "ResetEntryInt": {
+      "start": "0x80052da4",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "B0:18"
+      }
+    },
+    "HookEntryInt": {
+      "start": "0x80052db4",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "B0:19"
+      }
+    },
+    "setjmp": {
+      "start": "0x80052dc4",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "A0:13"
+      }
+    },
+    "BiosInitPad": {
+      "start": "0x800536a0",
+      "size": 12,
+      "identity": "demo PREVIEWS:InitPAD",
+      "signs": {
+        "bios": "B0:12"
+      }
+    },
+    "BiosStartPad": {
+      "start": "0x800536b0",
+      "size": 12,
+      "identity": "demo PREVIEWS:StartPAD",
+      "signs": {
+        "bios": "B0:13"
+      }
+    },
+    "BiosStopPad": {
+      "start": "0x800536c0",
+      "size": 12,
+      "identity": "demo SAMPLER:StopPAD",
+      "signs": {
+        "bios": "B0:14"
+      }
+    },
+    "BiosPadInit": {
+      "start": "0x800536d0",
+      "size": 12,
+      "identity": "demo PREVIEWS:PAD_init",
+      "signs": {
+        "bios": "B0:15"
+      }
+    },
+    "SysEnqIntRP": {
+      "start": "0x800536e0",
+      "size": 12,
+      "identity": "demo SAMPLER",
+      "signs": {
+        "bios": "C0:02"
+      }
+    },
+    "DecDCTvlc": {
+      "start": "0x800550c4",
+      "size": 832,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "trap": 55,
+        "slot": 1,
+        "b_zero": 7
+      }
+    },
+    "strstr": {
+      "start": "0x80056578",
+      "size": 12,
+      "identity": "call",
+      "signs": {
+        "bios": "A0:24"
+      }
+    },
+    "strcmp": {
+      "start": "0x80056f48",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "A0:17"
+      }
+    },
+    "strncmp": {
+      "start": "0x80056f58",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "A0:18"
+      }
+    },
+    "RotTransPers4": {
+      "start": "0x8005ee10",
+      "size": 120,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 18
+      }
+    },
+    "InvSquareRoot": {
+      "start": "0x80060288",
+      "size": 140,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "trap": 4,
+        "gte": 2
+      }
+    },
+    "VectorNormalS": {
+      "start": "0x80060314",
+      "size": 112,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "no_v": 1
+      }
+    },
+    "VectorNormal_entry": {
+      "start": "0x80060384",
+      "size": 188,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "trap": 6,
+        "gte": 17
+      }
+    },
+    "MatrixNormal": {
+      "start": "0x80060440",
+      "size": 228,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 29
+      }
+    },
+    "ReadSZfifo3": {
+      "start": "0x800609f0",
+      "size": 20,
+      "identity": "call",
+      "signs": {
+        "gte": 3
+      }
+    },
+    "RotAverageNclipColorCol3": {
+      "start": "0x80060a10",
+      "size": 200,
+      "identity": "call",
+      "signs": {
+        "slot": 1,
+        "gte": 26
+      }
+    },
+    "RotAverageNclipColorDpq3": {
+      "start": "0x80060d18",
+      "size": 200,
+      "identity": "call",
+      "signs": {
+        "slot": 1,
+        "gte": 26
+      }
+    },
+    "RotAverageNclip3": {
+      "start": "0x80060fd0",
+      "size": 136,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 16
+      }
+    },
+    "LocalLight": {
+      "start": "0x80061540",
+      "size": 36,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 6
+      }
+    },
+    "DpqColor": {
+      "start": "0x80061564",
+      "size": 28,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 4
+      }
+    },
+    "NormalColor": {
+      "start": "0x80061580",
+      "size": 28,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 4
+      }
+    },
+    "NormalColor3": {
+      "start": "0x8006159c",
+      "size": 60,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 10
+      }
+    },
+    "NormalColorDpq": {
+      "start": "0x800615d8",
+      "size": 36,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 6
+      }
+    },
+    "NormalColorDpq3": {
+      "start": "0x800615fc",
+      "size": 72,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "no_v": 1,
+        "gte": 12
+      }
+    },
+    "NormalColorCol": {
+      "start": "0x80061644",
+      "size": 32,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 5
+      }
+    },
+    "NormalColorCol3": {
+      "start": "0x80061664",
+      "size": 68,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "no_v": 1,
+        "gte": 11
+      }
+    },
+    "ColorDpq": {
+      "start": "0x800616a8",
+      "size": 40,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 7
+      }
+    },
+    "ColorCol": {
+      "start": "0x800616d0",
+      "size": 36,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 6
+      }
+    },
+    "AverageSZ3": {
+      "start": "0x800616f4",
+      "size": 16,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 2
+      }
+    },
+    "AverageSZ4": {
+      "start": "0x80061704",
+      "size": 16,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 2
+      }
+    },
+    "RotAverage3": {
+      "start": "0x80061720",
+      "size": 88,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 14
+      }
+    },
+    "RotAverageNclipColorDpq3_1": {
+      "start": "0x80062418",
+      "size": 256,
+      "identity": "call",
+      "signs": {
+        "gte": 36
+      }
+    },
+    "ReadSZfifo4": {
+      "start": "0x800634d0",
+      "size": 24,
+      "identity": "call",
+      "signs": {
+        "gte": 4
+      }
+    },
+    "RotAverageNclip4": {
+      "start": "0x800634f0",
+      "size": 176,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 21
+      }
+    },
+    "RotTransPers": {
+      "start": "0x80064c28",
+      "size": 44,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 7
+      }
+    },
+    "RCpolyF3": {
+      "start": "0x80065c24",
+      "size": 8,
+      "identity": "into RCpolyF3A",
+      "signs": {
+        "trap": 1
+      }
+    },
+    "RCpolyF3A": {
+      "start": "0x80065c2c",
+      "size": 868,
+      "identity": "call",
+      "signs": {
+        "trap": 9,
+        "ra": 2,
+        "gte": 19
+      }
+    },
+    "RCpolyFT3": {
+      "start": "0x80065f94",
+      "size": 8,
+      "identity": "into RCpolyFT3A",
+      "signs": {
+        "trap": 1
+      }
+    },
+    "RCpolyFT3A": {
+      "start": "0x80065f9c",
+      "size": 1008,
+      "identity": "call",
+      "signs": {
+        "trap": 9,
+        "ra": 2,
+        "gte": 19
+      }
+    },
+    "RCpolyG3": {
+      "start": "0x80066394",
+      "size": 8,
+      "identity": "into RCpolyG3A",
+      "signs": {
+        "trap": 1
+      }
+    },
+    "RCpolyG3A": {
+      "start": "0x8006639c",
+      "size": 1032,
+      "identity": "call",
+      "signs": {
+        "trap": 9,
+        "ra": 2,
+        "gte": 19
+      }
+    },
+    "RCpolyGT3": {
+      "start": "0x800667a4",
+      "size": 8,
+      "identity": "into RCpolyGT3A",
+      "signs": {
+        "trap": 1
+      }
+    },
+    "RCpolyGT3A": {
+      "start": "0x800667ac",
+      "size": 1176,
+      "identity": "call",
+      "signs": {
+        "trap": 9,
+        "ra": 2,
+        "gte": 19
+      }
+    },
+    "RCpolyF4": {
+      "start": "0x80066c44",
+      "size": 8,
+      "identity": "into RCpolyF4A",
+      "signs": {
+        "trap": 1
+      }
+    },
+    "RCpolyF4A": {
+      "start": "0x80066c4c",
+      "size": 1140,
+      "identity": "call",
+      "signs": {
+        "trap": 15,
+        "ra": 2,
+        "gte": 28
+      }
+    },
+    "RCpolyFT4": {
+      "start": "0x800670c4",
+      "size": 8,
+      "identity": "into RCpolyFT4A",
+      "signs": {
+        "trap": 1
+      }
+    },
+    "RCpolyFT4A": {
+      "start": "0x800670cc",
+      "size": 1300,
+      "identity": "call",
+      "signs": {
+        "trap": 25,
+        "ra": 2,
+        "gte": 27
+      }
+    },
+    "RCpolyG4": {
+      "start": "0x800675e4",
+      "size": 8,
+      "identity": "into RCpolyG4A",
+      "signs": {
+        "trap": 1
+      }
+    },
+    "RCpolyG4A": {
+      "start": "0x800675ec",
+      "size": 1352,
+      "identity": "call",
+      "signs": {
+        "trap": 30,
+        "ra": 2,
+        "gte": 27
+      }
+    },
+    "RCpolyGT4": {
+      "start": "0x80067b34",
+      "size": 8,
+      "identity": "into RCpolyGT4A",
+      "signs": {
+        "trap": 1
+      }
+    },
+    "RCpolyGT4A": {
+      "start": "0x80067b3c",
+      "size": 1552,
+      "identity": "call",
+      "signs": {
+        "trap": 40,
+        "ra": 2,
+        "gte": 25
+      }
+    },
+    "GsTMDfastNG3": {
+      "start": "0x80068154",
+      "size": 328,
+      "identity": "slot 0x800ba1c8",
+      "signs": {
+        "slot": 1,
+        "gte": 21
+      }
+    },
+    "GsTMDfastG3NL": {
+      "start": "0x8006829c",
+      "size": 320,
+      "identity": "slot 0x800ba1b8",
+      "signs": {
+        "slot": 1,
+        "gte": 19
+      }
+    },
+    "GsTMDfastG3L": {
+      "start": "0x800683dc",
+      "size": 400,
+      "identity": "slot 0x800ba1b0",
+      "signs": {
+        "slot": 1,
+        "gte": 26
+      }
+    },
+    "GsTMDfastG3LFG": {
+      "start": "0x8006856c",
+      "size": 400,
+      "identity": "slot 0x800ba1b4",
+      "signs": {
+        "slot": 1,
+        "gte": 26
+      }
+    },
+    "GsTMDfastNG4": {
+      "start": "0x80068704",
+      "size": 384,
+      "identity": "slot 0x800ba248",
+      "signs": {
+        "slot": 1,
+        "gte": 20
+      }
+    },
+    "GsTMDfastG4NL": {
+      "start": "0x80068884",
+      "size": 372,
+      "identity": "slot 0x800ba238",
+      "signs": {
+        "slot": 1,
+        "gte": 25
+      }
+    },
+    "GsTMDfastG4L": {
+      "start": "0x800689f8",
+      "size": 480,
+      "identity": "slot 0x800ba230",
+      "signs": {
+        "slot": 1,
+        "gte": 35
+      }
+    },
+    "GsTMDfastG4LFG": {
+      "start": "0x80068bd8",
+      "size": 480,
+      "identity": "slot 0x800ba234",
+      "signs": {
+        "slot": 1,
+        "gte": 35
+      }
+    },
+    "GuideKanjiGlyph": {
+      "start": "0x8006ad78",
+      "size": 12,
+      "identity": "call",
+      "signs": {
+        "bios": "B0:51"
+      }
+    },
+    "memchr": {
+      "start": "0x8006e420",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "bios": "A0:2e"
+      }
+    },
+    "RotAverage4": {
+      "start": "0x80070800",
+      "size": 124,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 19
+      }
+    }
   }
 }
