@@ -12,13 +12,13 @@ void GsSortFastSprite(GuideSprite* sprite, GsOT* table, u16 depth);
 
 AnimPicture* GuideAnimPicture(GuideAnim* anim, s32 index) {
     s32 i;
-    u8* data;
+    AnimPicture* picture;
 
-    data = (u8*)anim->file + (anim->frameCount * sizeof(AnimFrame) + 8);
+    picture = (AnimPicture*)&anim->file->frames[anim->frameCount];
     for (i = 0; i < index; i++) {
-        data += *(s32*)data * sizeof(AnimSprite) + 4;
+        picture = (AnimPicture*)&picture->sprites[picture->count];
     }
-    return (AnimPicture*)data;
+    return picture;
 }
 
 void GuideDrawAnim(GuideAnim* anim) {
@@ -233,15 +233,15 @@ void GuideMoveAnim(GuideAnim* anim, s16 x, s16 y) {
 
 void GuideInitAnim(GuideAnim* anim, AnimFile* file) {
     s32 i;
-    u8* data;
+    AnimPicture* picture;
 
     anim->file = file;
     anim->pictureCount = file->pictureCount;
     anim->frameCount = file->frameCount;
-    data = (u8*)file + (anim->frameCount * sizeof(AnimFrame) + 8);
+    picture = (AnimPicture*)&file->frames[anim->frameCount];
     for (i = 0; i < anim->pictureCount; i++) {
-        anim->pictures[i] = (AnimPicture*)data;
-        data += *(s32*)data * sizeof(AnimSprite) + 4;
+        anim->pictures[i] = picture;
+        picture = (AnimPicture*)&picture->sprites[picture->count];
     }
     anim->frames = file->frames;
     anim->frame = 0;
