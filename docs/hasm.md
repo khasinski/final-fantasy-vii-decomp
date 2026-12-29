@@ -41,6 +41,28 @@ SDK macros from the criteria because some C functions also emit them.
 A few small functions have no sign of their own. They stand between the others in the same file, and
 `HighwayProject3Points` and `JetProject3Points` also lie in a data section, where a compiler puts no code.
 
+## The Perfect Guide
+
+[The Guide](perfect-guide.md) has no assembly in this repository. The `hasm` part of [its map](../configs/GUIDE/main.json)
+lists the handwritten procedures of Sony by exact range, without their code. `make verify-extra PROFILES=GUIDE`
+[checks each of them](../tools/scripts/guide_hasm.py) on the disc and reports their size apart from the matching C. A
+range must end with a return or run into the next procedure, and must not touch another one or any matched C.
+Every procedure needs both kinds of evidence:
+
+| `identity` | What is compared |
+|---|---|
+| `demo PREVIEWS`, `demo SAMPLER:Name` | the instructions of the named procedure in a demo, without the addresses in them. Needs the demo in `assets/` |
+| `slot 0x800BA1xx` | the entry in the table of polygon routines. It has eight entries for each kind of polygon, in the order lit, lit with fog, unlit, the same three with division, colored, colored with division |
+| `call` | matched C calls the procedure by this name |
+| `into Name` | a second entry that runs into the named procedure |
+
+`signs` counts the instructions of the table above, by their names in [hasm.py](../tools/scripts/hasm.py). Three more
+are only valid together with an identity, because C can have them from inline assembly: `gte` (GTE instructions),
+`syscall`, and `bios` with the vector and number of the BIOS function.
+
+Procedures that lack one of the two stay out of the list and count as missing. `RotMatrix`, `RotMatrixYXZ`, `ScaleMatrix`,
+`TransposeMatrix` and `TransMatrix` agree with the demos but show none of the signs.
+
 ## Special cases
 
 - [The field model renderer](../src/common/field/field_model_draw.s) began as compiler output and was then changed by

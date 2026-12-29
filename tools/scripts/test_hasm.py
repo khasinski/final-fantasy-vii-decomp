@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from coverage import assembly_kind, page, target_share
+from guide_hasm import verify_hasm, without_addresses
 from hasm import HEAD, count_signs, evidence_error
 
 
@@ -52,6 +53,39 @@ endlabel Plain
         counts.update(asm=4, hasm=-4)
         self.assertIn("| 80 | 4 | 95.24% | 16 | 80.00% | 4 | 76.00% |", page({"SAMPLER": counts}))
         self.assertEqual(target_share(999996, 1000000), ">99.99%")
+
+
+class GuideProcedures(unittest.TestCase):
+    """The checks of the hasm map of the Perfect Guide, on a small image with a BIOS stub and a table entry."""
+
+    BASE = 0x80010000
+    WORDS = (0x240A00A0, 0x01400008, 0x2409003F, 0, 0x80010000)
+
+    def verify(self, symbols=None, ranges=(), **changes):
+        entry = {"start": "0x80010000", "size": 12, "identity": "slot 0x80010010", "signs": {"bios": "A0:3f"}} | changes
+        image = b"".join(word.to_bytes(4, "little") for word in self.WORDS)
+        return verify_hasm({"printf": entry}, image, self.BASE, symbols or {}, ranges)
+
+    def test_an_entry_needs_identity_and_instructions(self):
+        self.assertEqual(self.verify(), ({"printf": 12}, 1))
+        self.assertEqual(self.verify({"printf": 0x80010000}, identity="call"), ({"printf": 12}, 1))
+        for message, changes in (
+            ("the disc shows", {"signs": {"bios": "A0:40"}}),
+            ("the disc shows", {"signs": {"bios": "A0:3f", "trap": 1}}),
+            ("does not point", {"identity": "slot 0x8001000c"}),
+            ("no matched C", {"identity": "call"}),
+            ("unknown identity", {"identity": ""}),
+            ("does not end", {"size": 8}),
+            ("outside", {"size": 24}),
+            ("overlaps", {"ranges": [(0x80010008, 0x80010010)]}),
+            ("is called puts", {"symbols": {"puts": 0x80010000}}),
+        ):
+            with self.subTest(changes=changes), self.assertRaisesRegex(ValueError, message):
+                self.verify(**changes)
+
+    def test_only_addresses_are_ignored(self):
+        lui, load, add = 0x3C028001, 0x8C430010, 0x24840010
+        self.assertEqual(without_addresses([lui, load, add]), [0x3C020000, 0x8C430000, add])
 
 
 if __name__ == "__main__":
