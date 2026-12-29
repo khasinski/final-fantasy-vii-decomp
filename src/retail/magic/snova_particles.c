@@ -1,18 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3
 #include "snova.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 duration;
-    s16 variant;
-    s16 pad18;
-    s16 age;
-    s16 pad1C[2];
-} SuperNovaParticle;
-
 extern SuperNovaParticle g_BattleEffectSlots[];
 extern SpriteRenderDesc g_SuperNovaParticle;
 extern SpriteAnim* g_SuperNovaParticleFrames;

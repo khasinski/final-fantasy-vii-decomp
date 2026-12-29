@@ -17,6 +17,18 @@ typedef struct {
     s16 pad1C[2];
 } SuperNovaObject;
 
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR velocity;
+    s16 duration;
+    s16 variant;
+    s16 scale;
+    s16 age;
+    s16 pad1C[2];
+} SuperNovaParticle;
+
 extern SVECTOR g_SuperNovaSky[SKY_STARS];
 extern s16 g_SuperNovaStarStyle[SKY_STARS];
 extern s16 g_SuperNovaFrame;
@@ -32,6 +44,7 @@ void MagicSetSuperNovaFaceVelocities(s32* model, s16 divisor);
 void MagicDampSuperNovaFaces(void);
 void* MagicAddSuperNovaFragments(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim, SVECTOR* offsets, s16* age,
                                  MATRIX* view);
+void MagicDrawSuperNovaParticle(void);
 void MagicWaitForSuperNova(void);
 void MagicRunSuperNova(void);
 void MagicStartSuperNovaSort(s32* model, SVECTOR* origin);

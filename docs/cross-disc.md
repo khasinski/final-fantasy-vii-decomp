@@ -69,10 +69,9 @@ The [partial build](../tools/scripts/extra_discs.py) checks the dispatch, camera
 easing, parameter reads, spawning and [primitive buffer swap](../src/retail/magic/snova_flip.c).
 The swap uses two pointers prepared by the effect. Each frame toggles the selector, and the task
 ends once fewer than two tasks remain. Run `make verify-extra PROFILES="USA JP_INT PAL"`.
-Each build matches 59 functions covering 25,428 bytes. Between the dispatch at file offset
-`0x40` and the end of `MagicStart` at `0xA9B0` (exclusive), five ranges remain outside the
-matched functions. They span `[0x57C, 0x1254)`, `[0x43CC, 0x4704)`, `[0x4F20, 0x5978)`,
-`[0x60C4, 0x65C4)` and `[0x7FF4, 0xA6A8)`, 17,948 bytes in total.
+Each build matches 66 functions covering 30,180 bytes. Between the dispatch at file offset
+`0x40` and the end of `MagicStart` at `0xA9B0` (exclusive), two ranges remain outside the
+matched functions. They span `[0x57C, 0x1254)` and `[0x7FF4, 0xA6A8)`, 13,196 bytes in total.
 This measures gaps in that range. The full 313,116-byte file also contains data.
 
 ### When does the camera start?
@@ -149,6 +148,20 @@ frame for 220 frames. At frame 140 it changes the spawn volume and sets the velo
 to 15/16. Each piece lives for twenty frames and becomes translucent for its final eight.
 The [six-frame impact](../src/retail/magic/snova_impact.c) substitutes a white screen flash
 for the second mesh. The fifth uses the full depth cue value of 4,096.
+
+### Why the last shape never appears
+
+The [keyframe task](../src/retail/magic/snova_keyframes.c) interpolates 624 vertices over
+three frames per interval. It marks itself done at frame 20. The direct copy of the last
+keyframe at frame 21 is still in the executable, but normal playback ends before it runs.
+
+A separate [morph](../src/retail/magic/snova_morph.c) updates 1,080 vertices. From frame 70
+onward it halves the remaining distance to a weight of 256. At 255 the integer step becomes
+zero, so the mesh retains a small contribution from the original shape.
+
+The [fragment task](../src/retail/magic/snova_fragments.c) gets its position and lifetime from
+the current slot. For rotation it reads from the address in register `a0` plus 12, even though
+the scheduler calls the task without passing an argument.
 
 ### Drawing while paused
 

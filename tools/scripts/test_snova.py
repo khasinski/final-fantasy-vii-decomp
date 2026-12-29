@@ -241,6 +241,68 @@ class SuperNova(LinkedGame):
         self.assertEqual(struct.unpack("<8h", m.read_bytes(velocity, 16)), (-19, 18, 9, 0, 3, -4, 0, 0))
         self.assertEqual(m.read32(age), 2)
 
+    def stub_model_draw(self):
+        for name in ("ScaleMatrix", "CompMatrix", "SetRotMatrix", "SetTransMatrix", "RotMatrixZYX",
+                     "BattleModelAddPrims", "SetFarColor", "rsin"):
+            self.services[self.sym[name]] = lambda *_: 0
+
+    def test_fragment_rotation_uses_incoming_argument(self):
+        self.stub_model_draw()
+        s, m = self.sym, self.mem
+        slot, incoming = s["g_BattleEffectSlots"], 0x80022000
+        self.callbacks = [None]
+        angles = []
+        self.services[s["RotMatrixYXZ"]] = lambda rot, *_: angles.append(rot) or 0
+        m.write16(slot + 26, 1)
+        m.write_bytes(slot + 4, struct.pack("<3h", 13, -27, 38))
+        m.write32(s["g_SuperNovaFragmentMeshes"], 0x80022100)
+        self.call(s["MagicDrawSuperNovaFragment"], incoming)
+        self.assertEqual(angles, [incoming + 12])
+        self.assertEqual(self.callbacks[1:], [s["MagicDrawSuperNovaFragmentFlash"]])
+        self.assertEqual(struct.unpack("<3h", m.read_bytes(slot + 36, 6)), (13, -27, 38))
+        self.assertEqual(m.read16(slot), 0xFFFF)
+
+    def test_vertex_morph_stops_one_step_short(self):
+        self.stub_model_draw()
+        s, m = self.sym, self.mem
+        slot = s["g_BattleEffectSlots"]
+        mesh, source, target = 0x80022000, 0x80025000, 0x80028000
+        m.write32(s["g_SuperNovaMorphMesh"], mesh)
+        m.write32(s["g_SuperNovaMorphSource"], source)
+        m.write32(s["g_SuperNovaMorphTarget"], target)
+        m.write_bytes(target, struct.pack("<4h", 256, -256, 512, 0) * 1080)
+        m.write16(slot + 2, 69)
+        for amount in (0, 128, 192, 224, 240, 248, 252, 254, 255, 255):
+            self.call(s["MagicDrawSuperNovaMorph"])
+            self.assertEqual(m.read16(s["g_SuperNovaMorphAmount"]), amount)
+            for vertex in (0, 1079):
+                point = struct.unpack("<3h", m.read_bytes(mesh + 4 + 8 * vertex, 6))
+                self.assertEqual(point, (amount, -amount, amount * 2))
+        self.assertEqual(m.read32(mesh + 4 + 8 * 1080), 0)
+
+    def test_keyframe_ends_before_last_copy(self):
+        self.stub_model_draw()
+        s, m = self.sym, self.mem
+        slot = s["g_BattleEffectSlots"]
+        mesh = 0x80022000
+        m.write32(s["g_SuperNovaShapeMesh"], mesh)
+        for key in range(8):
+            ptr = 0x80024000 + 4 * key
+            points = 0x80025000 + 0x1800 * key
+            m.write32(s["g_SuperNovaKeyframes"] + 4 * key, ptr)
+            m.write32(ptr, points)
+            m.write_bytes(points, struct.pack("<4h", 9 * key, -6 * key, 3 * key, 0) * 624)
+        for frame in (0, 1, 2, 18, 19, 20):
+            m.write16(slot, 0)
+            m.write16(slot + 2, frame)
+            self.call(s["MagicDrawSuperNovaShape"])
+            # Frame 19 ends the slot without writing frame 20. Inject 20 to reach the final copy.
+            value = 19 if frame == 19 else frame + 1
+            for index in (0, 623):
+                self.assertEqual(struct.unpack("<3h", m.read_bytes(mesh + 4 + 8 * index, 6)),
+                                 (3 * value, -2 * value, value))
+            self.assertEqual(m.read16(slot), 0xFFFF if frame == 19 else 0)
+
     def test_fragment_waves(self):
         s, m = self.sym, self.mem
         slot = s["g_BattleEffectSlots"]
