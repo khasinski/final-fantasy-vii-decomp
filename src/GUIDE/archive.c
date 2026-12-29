@@ -11,7 +11,6 @@ s32 (*g_StreamBlocks)(void* file);
 s32 (*g_ReceiveBlocks)(void);
 
 void GuideReadBlock(void* file, GuideChunk* block, s32 size);
-void GuideStartRead(s32 size, void* dst);
 
 s32 GuideStreamArchive(void* file) {
     do {

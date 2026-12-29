@@ -141,6 +141,8 @@ void GuideSeekFile(s32 offset);
 void GuideReadArchive(void* dst, s32 size);
 void GuideReadArchiveSync(void* dst, s32 size);
 void GuideWaitRead(s32 mode);
+void GuideReadFile(s32 size, u8* dest);
+void GuideStartRead(s32 size, void* dst);
 void GuideBeginPackedRead(u8* dest);
 void GuideEndPackedRead(u8* dest);
 

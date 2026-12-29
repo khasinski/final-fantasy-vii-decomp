@@ -76,6 +76,26 @@ class Guide(LinkedGame):
         self.assertEqual(self.call(s["GuideStreamSize"]), len(expected))
         self.assertEqual(m.read_bytes(0x8017FE90, len(expected)), expected)
 
+    def test_file_read_dispatch(self):
+        s, m = self.sym, self.mem
+        dst = 0x80100000
+        self.services[s["CdRead"]] = lambda *args: self.calls.append(("CdRead", args)) or 1
+        for source, size, sectors in ((0, 0, 0), (1, 2048, 1), (2, 2049, 2)):
+            m.write16(s["g_FileSource"], source)
+            self.calls.clear()
+            self.call(s["GuideStartRead"], size, dst)
+            self.assertEqual(m.read32(s["g_ReadDestination"]), dst)
+            self.assertEqual(m.read32(s["g_ReadSectors"]), sectors)
+            self.assertEqual(m.read32(s["g_FileReading"]), 1)
+            if source == 0:
+                self.assertEqual(self.calls, [])
+            elif source == 1:
+                self.assertEqual(self.calls[0][0], "CdRead")
+                self.assertEqual(self.calls[0][1][:3], (1, dst, 0x80))
+            else:
+                self.assertEqual(self.calls[0][0], "GuideReadSectors")
+                self.assertEqual(self.calls[0][1][:2], (2, dst))
+
     def test_archive_sector_countdown(self):
         s, m = self.sym, self.mem
         data = self.resources["TEXT/MLIST.LPK"]
@@ -159,6 +179,8 @@ class Guide(LinkedGame):
 
     def test_deferred_bank_read(self):
         s, m = self.sym, self.mem
+        for name in ("GuideReadFile", "GuideStartRead"):
+            self.services[s[name]] = lambda *args, n=name: self.calls.append((n, args)) or 0
         files = 0x80100000
         m.write_bytes(files, struct.pack("<9I", 0, 100, 2048, 1024, 1000, 4096, 512, 460, 6144))
         m.write8(s["g_DeferBodyRead"], 1)

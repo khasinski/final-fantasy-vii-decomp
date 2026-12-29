@@ -2066,6 +2066,21 @@
         "g_StreamBlocks": "0x800bbc08",
         "printf": "0x8003b618"
       }
+    },
+    "file_read": {
+      "size": 240,
+      "addresses": {
+        ".text": "0x80057b44",
+        "CdRead": "0x8005229c",
+        "GuideReadSectors": "0x800588f0",
+        "GuideSetFileReader": "0x800575d8",
+        "GuideWaitRead": "0x80057c34",
+        "_gp": "0x800bab30",
+        "g_FileReading": "0x800bbb44",
+        "g_FileSource": "0x800bbb30",
+        "g_ReadDestination": "0x800bbc1c",
+        "g_ReadSectors": "0x800bbc20"
+      }
     }
   }
 }

@@ -23,7 +23,6 @@ void SsSeqSetVol(s16 seq, s16 left, s16 right);
 void SsSeqPlay(s16 seq, s16 mode, s16 loops);
 void GuideStopVoices(s32 mode);
 void GuideFlushVoices(void);
-void GuideReadFile(s32 size, u8* dest);
 s16 GuideOpenSequence(u8* data, s16 vab);
 
 void GuideBeginBank(GuideAudioFiles* files) {
