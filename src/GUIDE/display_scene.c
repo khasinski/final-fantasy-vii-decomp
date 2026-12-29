@@ -128,5 +128,5 @@ void GuideInitGeometry(void) {
     InitGeom();
     SetFarColor(0, 0, 0);
     SetGeomOffset(0, 0);
-    g_DrawOffset.x = g_DrawOffset.y = 0;
+    g_DrawOffsetX = g_DrawOffsetY = 0;
 }

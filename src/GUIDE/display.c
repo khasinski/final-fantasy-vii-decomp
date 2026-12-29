@@ -112,15 +112,15 @@ void GsSetDrawBuffOffset(void) {
 
     if (g_ProjectionOffset) {
         g_DrawEnvironment.ofs[0] = g_ScreenCenter.x + g_DisplayX[g_ActiveBuffer];
-        g_DrawOffset.x = g_DrawOffset.y = 0;
+        g_DrawOffsetX = g_DrawOffsetY = 0;
         g_DrawEnvironment.ofs[1] = g_ScreenCenter.y + g_DisplayY[g_ActiveBuffer];
         PutDrawEnv(&g_DrawEnvironment);
     } else {
         x = g_ScreenCenter.x + g_DisplayX[g_ActiveBuffer ? 0 : 1];
         y = g_ScreenCenter.y + g_DisplayY[g_ActiveBuffer ? 0 : 1];
         SetGeomOffset(x, y);
-        g_DrawOffset.x = x;
-        g_DrawOffset.y = y;
+        g_DrawOffsetX = x;
+        g_DrawOffsetY = y;
     }
 }
 

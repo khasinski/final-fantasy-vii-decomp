@@ -89,7 +89,7 @@ typedef struct {
     char description[200];
 } GuideSummon;
 
-s16 GuideCreateSprite(GuideSpriteSpec* spec);
+s32 GuideCreateSprite(GuideSpriteSpec* spec);
 void GuideHideSprite(s16 sprite);
 void GuideShowSprite(s16 sprite);
 void GuideInitCursor(void* cursor, s32 visible, s32 x, s32 y, s32 width, s32 height, s32 hotX, s32 hotY);

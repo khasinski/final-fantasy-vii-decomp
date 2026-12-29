@@ -1439,7 +1439,7 @@ class Guide(LinkedGame):
         self.use_display()
         border, table, tags, packet = 0x80100000, 0x80100100, 0x80100200, 0x80101000
         m.write_bytes(table, struct.pack("<iIIII", 4, tags, 2, 0, 0))
-        m.write_bytes(s["g_DrawOffset"], struct.pack("<2h", 256, 120))
+        m.write_bytes(s["g_DrawOffsetX"], struct.pack("<2h", 256, 120))
 
         def draw(attribute, depth):
             m.write_bytes(tags, struct.pack("<4I", *(0x05000000 | 0x123450 + i for i in range(4))))
@@ -1530,11 +1530,11 @@ class Guide(LinkedGame):
             x, y = (0, 32)[buffer], (0, 240)[buffer]
             m.write16(s["g_ActiveBuffer"], buffer)
             m.write16(s["g_ProjectionOffset"], 4)
-            m.write32(s["g_DrawOffset"], 0x12345678)
+            m.write32(s["g_DrawOffsetX"], 0x12345678)
             self.calls.clear()
             self.call(s["GsSetDrawBuffOffset"])
             self.assertEqual(struct.unpack("<2h", m.read_bytes(env + 8, 4)), (256 + x, 120 + y))
-            self.assertEqual(m.read32(s["g_DrawOffset"]), 0)
+            self.assertEqual(m.read32(s["g_DrawOffsetX"]), 0)
             self.assertEqual([(name, args[0]) for name, args in self.calls], [("PutDrawEnv", env)])
             # With the offset in the geometry engine, the other buffer's position applies.
             m.write16(s["g_ProjectionOffset"], 0)
@@ -1542,7 +1542,7 @@ class Guide(LinkedGame):
             self.call(s["GsSetDrawBuffOffset"])
             other = (256 + 32 - x, 120 + 240 - y)
             self.assertEqual([(name, args[:2]) for name, args in self.calls], [("SetGeomOffset", other)])
-            self.assertEqual(struct.unpack("<2h", m.read_bytes(s["g_DrawOffset"], 4)), other)
+            self.assertEqual(struct.unpack("<2h", m.read_bytes(s["g_DrawOffsetX"], 4)), other)
             self.call(s["GsSetDrawBuffClip"])
             self.assertEqual(struct.unpack("<4h", m.read_bytes(env, 8)), (4 + x, 6 + y, 100, 80))
 

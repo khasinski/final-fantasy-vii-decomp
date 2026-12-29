@@ -25,8 +25,8 @@ void GuideDrawBorder(GuideBorder* border, GsOT* table, u16 depth) {
     packet->g = border->g;
     packet->b = border->b;
     packet->code = ((attribute >> 29) & 2) | 0x60;
-    packet->x = border->x + g_DrawOffset.x;
-    packet->y = border->y + g_DrawOffset.y;
+    packet->x = border->x + g_DrawOffsetX;
+    packet->y = border->y + g_DrawOffsetY;
     packet->w = border->width;
     packet->h = border->height;
     g_PacketCursor = GuideLinkPacket(packet, table, depth, 4);

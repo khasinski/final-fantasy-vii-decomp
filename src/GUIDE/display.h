@@ -41,7 +41,7 @@ extern DISPENV g_ActiveDisplay;
 extern RECT g_ClipArea;
 extern BLK_FILL g_ClearPackets[2];
 extern DisplayPoint g_ScreenCenter;
-extern DisplayPoint g_DrawOffset;
+extern s16 g_DrawOffsetX, g_DrawOffsetY;
 extern s32 g_NearClip, g_FarClip;
 extern s32 g_LightMode;
 

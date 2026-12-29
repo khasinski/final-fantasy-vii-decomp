@@ -97,6 +97,12 @@ typedef struct {
     u8 r, g, b;
 } GuideBorder;
 
+typedef struct {
+    s32 attribute; // as in GuideBorder
+    s16 x0, y0, x1, y1;
+    u8 r, g, b;
+} GuideStroke;
+
 typedef struct GuideList GuideList;
 struct GuideList {
     GuideListCallbacks* callbacks;
