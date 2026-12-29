@@ -4093,6 +4093,26 @@
       "addresses": {
         ".text": "0x8004bd38"
       }
+    },
+    "model_smooth": {
+      "size": 10112,
+      "addresses": {
+        ".text": "0x80047758",
+        "g_LightMode": "0x801ef640",
+        "g_ObjectLight": "0x80179808",
+        "g_ObjectLightSet": "0x80179d28",
+        "g_ObjectMaterial": "0x8017fcf4"
+      }
+    },
+    "model_flat": {
+      "size": 7776,
+      "addresses": {
+        ".text": "0x80049ed8",
+        "g_LightMode": "0x801ef640",
+        "g_ObjectLight": "0x80179808",
+        "g_ObjectLightSet": "0x80179d28",
+        "g_ObjectMaterial": "0x8017fcf4"
+      }
     }
   },
   "hasm": {

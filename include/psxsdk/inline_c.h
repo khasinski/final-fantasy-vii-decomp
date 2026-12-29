@@ -30,6 +30,16 @@
 #define gte_rtv0tr()
 #define gte_nclip()
 #define gte_avsz3()
+#define gte_ll()
+#define gte_sqr12()
+#define gte_cc()
+#define gte_cdp()
+#define gte_ncct()
+#define gte_ncdt()
+#define gte_stsxy3_ft3(r0)
+#define gte_stsxy3_gt3(r0)
+#define gte_strgb3_g3(r0)
+#define gte_strgb3_gt3(r0)
 #define gte_ncds()
 #define gte_nccs()
 #define gte_gpl0()
@@ -388,6 +398,68 @@
 	"nop;"							\
 	"nop;"							\
 	".word 0x4AE80413" )
+
+#define gte_ll() __asm__ volatile (				\
+	"nop;"							\
+	"nop;"							\
+	".word 0x4A4A6412" )
+
+#define gte_sqr12() __asm__ volatile (				\
+	"nop;"							\
+	"nop;"							\
+	".word 0x4AA80428" )
+
+#define gte_cc() __asm__ volatile (				\
+	"nop;"							\
+	"nop;"							\
+	".word 0x4B38041C" )
+
+#define gte_cdp() __asm__ volatile (				\
+	"nop;"							\
+	"nop;"							\
+	".word 0x4B280414" )
+
+#define gte_ncct() __asm__ volatile (				\
+	"nop;"							\
+	"nop;"							\
+	".word 0x4B18043F" )
+
+#define gte_ncdt() __asm__ volatile (				\
+	"nop;"							\
+	"nop;"							\
+	".word 0x4AF80416" )
+
+#define gte_stsxy3_ft3( r0 ) __asm__ volatile (		\
+	"swc2	$12, 8( %0 );"					\
+	"swc2	$13, 16( %0 );"					\
+	"swc2	$14, 24( %0 )"					\
+	:							\
+	: "r"( r0 )						\
+	: "memory" )
+
+#define gte_stsxy3_gt3( r0 ) __asm__ volatile (		\
+	"swc2	$12, 8( %0 );"					\
+	"swc2	$13, 20( %0 );"					\
+	"swc2	$14, 32( %0 )"					\
+	:							\
+	: "r"( r0 )						\
+	: "memory" )
+
+#define gte_strgb3_g3( r0 ) __asm__ volatile (		\
+	"swc2	$20, 4( %0 );"					\
+	"swc2	$21, 12( %0 );"					\
+	"swc2	$22, 20( %0 )"					\
+	:							\
+	: "r"( r0 )						\
+	: "memory" )
+
+#define gte_strgb3_gt3( r0 ) __asm__ volatile (		\
+	"swc2	$20, 4( %0 );"					\
+	"swc2	$21, 16( %0 );"					\
+	"swc2	$22, 28( %0 )"					\
+	:							\
+	: "r"( r0 )						\
+	: "memory" )
 
 #define gte_intpl() __asm__ volatile (				\
 	"nop;"							\

@@ -17,7 +17,7 @@
             gte_ldv3(&vertices[primitive->v0], &vertices[primitive->v1], &vertices[primitive->v2]); \
             gte_rtpt();                                                                             \
             gte_stflg(&work->flag3);                                                                \
-            if (work->flag3 < 0) {                                                                  \
+            if (work->flag3 & GTE_ERROR) {                                                          \
                 continue;                                                                           \
             }                                                                                       \
             gte_nclip();                                                                            \
@@ -64,7 +64,7 @@ u8* GsTMDfastG3GNL(GradientG3* primitive, SVECTOR* vertices, SVECTOR* normals, u
         gte_rtpt();
         WORD(packet->r0) = WORD(primitive->c0);
         gte_stflg(&work->flag3);
-        if (work->flag3 < 0) {
+        if (work->flag3 & GTE_ERROR) {
             continue;
         }
         gte_nclip();
@@ -101,7 +101,7 @@ u8* GsTMDfastG3GNL(GradientG3* primitive, SVECTOR* vertices, SVECTOR* normals, u
             WORD(work->color) = WORD(primitive->c0);                                                \
             work->color.cd = primitive->mode | 0x10;                                                \
             gte_stflg(&work->flag3);                                                                \
-            if (work->flag3 < 0) {                                                                  \
+            if (work->flag3 & GTE_ERROR) {                                                          \
                 continue;                                                                           \
             }                                                                                       \
             gte_nclip();                                                                            \
@@ -149,7 +149,7 @@ u8* GsTMDfastF3GNL(GradientF3* primitive, SVECTOR* vertices, SVECTOR* normals, u
         WORD(packet->r0) = WORD(primitive->c0) & 0xFFFFFF;
         packet->code = primitive->mode | 0x10;
         gte_stflg(&work->flag3);
-        if (work->flag3 < 0) {
+        if (work->flag3 & GTE_ERROR) {
             continue;
         }
         gte_nclip();
