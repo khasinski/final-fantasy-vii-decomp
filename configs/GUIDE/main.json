@@ -4009,14 +4009,16 @@
       }
     },
     "page_entry": {
-      "size": 1484,
+      "size": 2664,
       "addresses": {
         ".text": "0x8006940c",
         "CdControl": "0x800501b4",
         "CdControlB": "0x80050418",
         "CdSync": "0x80050144",
+        "DrawSync": "0x8003d230",
         "GuideFindIndexedFile": "0x8005641c",
         "GuideVoiceState": "0x8006a6ec",
+        "MoveImage": "0x8003d5bc",
         "SsSetSerialAttr": "0x80035de4",
         "SsSetSerialVol": "0x80036750",
         "_gp": "0x800bab30",
@@ -4027,6 +4029,7 @@
         "g_FontY": "0x800bb888",
         "g_FrameX": "0x800bb88c",
         "g_FrameY": "0x800bb890",
+        "g_Height": "0x800bb874",
         "g_Input1": "0x800bbc44",
         "g_PageFlags": "0x800bbb32",
         "g_VoiceFadeIn": "0x800bb894",

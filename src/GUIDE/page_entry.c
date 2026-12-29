@@ -1,5 +1,4 @@
 //! PSYQ=4.0 G=8 COMM=true O=1 CC1=2.6.3
-#include "anim.h"
 #include "file.h"
 #include "voice.h"
 #include "window.h"
@@ -17,7 +16,7 @@ void GuideLiftSelected(GuideListEntry* entry, GuideAnim* anim) {
     if (g_PageFlags == entry->selection) {
         anim->brightness = 128;
         anim->priority = entry->depth;
-        anim->advance(anim, 1);
+        anim->advance(anim, ANIM_LOOP);
     } else {
         anim->brightness = 64;
         anim->priority = entry->depth + 1;
@@ -28,7 +27,7 @@ void GuideLiftSelected(GuideListEntry* entry, GuideAnim* anim) {
 void GuideShowSelected(GuideListEntry* entry, GuideAnim* anim) {
     if (g_PageFlags == entry->selection) {
         anim->brightness = 128;
-        anim->advance(anim, 1);
+        anim->advance(anim, ANIM_LOOP);
     } else {
         anim->wait = 1;
         anim->brightness = 0;
@@ -49,7 +48,7 @@ void GuideBrightenSelected(GuideListEntry* entry, GuideAnim* anim) {
     if (g_PageFlags == entry->selection) {
         anim->brightness = 128;
         anim->priority = 0;
-        anim->advance(anim, 0);
+        anim->advance(anim, ANIM_ONCE);
     } else {
         anim->brightness = 64;
         anim->priority = 1;
@@ -61,7 +60,7 @@ void GuidePlaySelected(GuideListEntry* entry, GuideAnim* anim) {
     if (g_PageFlags == entry->selection) {
         anim->brightness = 128;
         anim->priority = 1;
-        anim->advance(anim, 2);
+        anim->advance(anim, ANIM_ONCE_AND_STOP);
     } else {
         anim->brightness = 64;
         anim->priority = 2;
@@ -72,7 +71,7 @@ void GuidePlaySelected(GuideListEntry* entry, GuideAnim* anim) {
 
 void GuideAnimateSelected(GuideListEntry* entry, GuideAnim* anim) {
     if (g_PageFlags == entry->selection) {
-        anim->advance(anim, 1);
+        anim->advance(anim, ANIM_LOOP);
     } else {
         anim->setFrame(anim, 0);
     }
@@ -98,7 +97,7 @@ void GuideSelectUpDown(GuidePage* page) {
 
 void GuideShowWhileSilent(GuideListEntry* entry, GuideAnim* anim) {
     if (!GuideVoiceState()) {
-        anim->advance(anim, 1);
+        anim->advance(anim, ANIM_LOOP);
         anim->wait = 0;
     } else {
         anim->wait = 1;
@@ -107,7 +106,7 @@ void GuideShowWhileSilent(GuideListEntry* entry, GuideAnim* anim) {
 
 void GuideShowWhileSpeaking(GuideListEntry* entry, GuideAnim* anim) {
     if (GuideVoiceState()) {
-        anim->advance(anim, 1);
+        anim->advance(anim, ANIM_LOOP);
         anim->wait = 0;
     } else {
         anim->wait = 1;
@@ -167,4 +166,66 @@ void GuideSeekVoice(char* name) {
         position.sector = file.pos.sector;
         CdControl(CdlSeekL, (u8*)&position, NULL);
     }
+}
+
+// Build the left edge, repeat the first interior column in VRAM, then add the right edge and pointer.
+void GuideClearCaption(s32 columns, s32 rows) {
+    RECT rect;
+    u8 unused[8]; // The original reserves 88 bytes on the stack, 80 without this slot.
+    s32 i;
+    s32 height;
+
+    DrawSync(0);
+    setRECT(&rect, g_FrameX, g_FrameY, 6, 8);
+    MoveImage(&rect, g_FontX, g_FontY);
+    DrawSync(0);
+    setRECT(&rect, g_FrameX, g_FrameY + 8, 6, 8);
+    for (i = 0; i < rows * 2; i++) {
+        MoveImage(&rect, g_FontX, g_FontY + 8 + i * 8);
+        DrawSync(0);
+    }
+    setRECT(&rect, g_FrameX, g_FrameY + 24, 6, 8);
+    MoveImage(&rect, g_FontX, g_FontY + 8 + i * 8);
+    DrawSync(0);
+
+    setRECT(&rect, g_FrameX + 6, g_FrameY, 4, 8);
+    MoveImage(&rect, g_FontX + 6, g_FontY);
+    DrawSync(0);
+    setRECT(&rect, g_FrameX + 6, g_FrameY + 8, 4, 8);
+    for (i = 0; i < rows * 2; i++) {
+        MoveImage(&rect, g_FontX + 6, g_FontY + 8 + i * 8);
+        DrawSync(0);
+    }
+    setRECT(&rect, g_FrameX + 6, g_FrameY + 24, 4, 8);
+    MoveImage(&rect, g_FontX + 6, g_FontY + 8 + i * 8);
+    DrawSync(0);
+
+    setRECT(&rect, g_FontX + 6, g_FontY, 4, rows * 16 + 16);
+    for (i = 0; i < columns - 1; i++) {
+        MoveImage(&rect, g_FontX + 10 + i * 4, g_FontY);
+        DrawSync(0);
+    }
+
+    setRECT(&rect, g_FrameX + 10, g_FrameY, 4, 8);
+    MoveImage(&rect, columns * 4 + g_FontX + 6, g_FontY);
+    DrawSync(0);
+    setRECT(&rect, g_FrameX + 10, g_FrameY + 8, 4, 8);
+    for (i = 0; i < rows * 2; i++) {
+        MoveImage(&rect, columns * 4 + g_FontX + 6, g_FontY + 8 + i * 8);
+        DrawSync(0);
+    }
+    setRECT(&rect, g_FrameX + 10, g_FrameY + 24, 4, 8);
+    MoveImage(&rect, columns * 4 + g_FontX + 6, g_FontY + 8 + i * 8);
+    DrawSync(0);
+
+    setRECT(&rect, g_FrameX, g_FrameY + 16, 6, 8);
+    // Put the pointer halfway down unless it would extend past the bottom of the screen.
+    height = rows * 16 + 16;
+    if ((height >> 1) + g_CaptionY > g_Height - 8) {
+        MoveImage(&rect, g_FontX, height + g_FontY - (g_Height - g_CaptionY));
+    } else {
+        height = rows;
+        MoveImage(&rect, g_FontX, height * 8 + g_FontY + 8);
+    }
+    DrawSync(0);
 }

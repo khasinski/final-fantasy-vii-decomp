@@ -23,6 +23,7 @@ void GuideSeekVoice(char* name);
 s32 GuidePlayFile(char* name, s16 channel, s32 seek);
 void GuideClearCaption(s32 columns, s32 rows);
 
+s32 GuideVoiceState(void);
 void GuideStopVoice(void);
 void GuideScaleCaption(void);
 void GuidePlayVoice(GuideVoice* voice, s32 automatic);

@@ -14,11 +14,11 @@ void GuideRotation(SVECTOR* angles, MATRIX* m) {
     m->m[0][0] = cy * cz >> 12;
     m->m[0][1] = -cy * sz >> 12;
     m->m[0][2] = sy;
-    m->m[1][0] = ((cz * sx >> 12) * sy >> 12) + cx * sz >> 12;
-    m->m[1][1] = ((-sx * sy >> 12) * sz >> 12) + cx * cz >> 12;
+    m->m[1][0] = (((cz * sx >> 12) * sy >> 12) + cx * sz) >> 12;
+    m->m[1][1] = (((-sx * sy >> 12) * sz >> 12) + cx * cz) >> 12;
     m->m[1][2] = -cy * sx >> 12;
-    m->m[2][0] = ((-cx * cz >> 12) * sy >> 12) + sx * sz >> 12;
-    m->m[2][1] = ((cx * sy >> 12) * sz >> 12) + cz * sx >> 12;
+    m->m[2][0] = (((-cx * cz >> 12) * sy >> 12) + sx * sz) >> 12;
+    m->m[2][1] = (((cx * sy >> 12) * sz >> 12) + cz * sx) >> 12;
     m->m[2][2] = cx * cy >> 12;
 }
 
@@ -47,7 +47,7 @@ void GuideToLongMatrix(LongMatrix* dst, MATRIX* src) {
     s32 i;
 
     for (i = 0; i < 9; i++) {
-        dst->m[0][i] = src->m[0][i] << 18;
+        ((s32*)dst->m)[i] = (u32)((s16*)src->m)[i] << 18;
     }
 }
 
@@ -55,7 +55,7 @@ void GuideFromLongMatrix(MATRIX* dst, LongMatrix* src) {
     s32 i;
 
     for (i = 0; i < 9; i++) {
-        dst->m[0][i] = src->m[0][i] >> 18;
+        ((s16*)dst->m)[i] = ((s32*)src->m)[i] >> 18;
     }
 }
 

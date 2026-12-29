@@ -8,7 +8,7 @@ import unittest
 from extra_discs import images, verify
 from ff7_lzss import expand
 from guide_assets import chunks, members, monster_tables
-from ps1_test import LinkedGame
+from ps1_test import GTE, LinkedGame
 from retail import ROOT, header, read_directory, read_extent
 from retail_match import object_code
 
@@ -2138,6 +2138,170 @@ class Guide(LinkedGame):
         self.call(s["GuideFadePage"], 15)
         self.assertEqual([name for name, _ in self.calls], ["DrawSync"])
 
+    def test_page_selection_stops_at_both_ends(self):
+        s, m = self.sym, self.mem
+        page = 0x80104000
+        for routine, previous, following in (("GuideSelectSideways", 0x8000, 0x2000),
+                                             ("GuideSelectUpDown", 0x1000, 0x4000)):
+            for count, initial, buttons, expected in ((0, 0, following, 0), (3, 0, previous, 0),
+                                                      (3, 2, following, 2), (3, 2, previous, 1),
+                                                      (3, 0, following, 1), (3, 0, previous | following, 1)):
+                with self.subTest(routine=routine, count=count, initial=initial, buttons=buttons):
+                    m.write16(page + 20, count)
+                    m.write16(s["g_PageFlags"], initial)
+                    m.write16(s["g_Input1"], buttons)
+                    self.call(s[routine], page)
+                    self.assertEqual(m.read16(s["g_PageFlags"]), expected)
+
+    def test_voice_cd_commands_and_filter(self):
+        s, m = self.sym, self.mem
+        names, records, name = 0x80104000, 0x80105000, 0x80106000
+        position = b"\x12\x34\x56"
+        m.write_bytes(name, b"VOICE.XA;1\0")
+        m.write32(names, name)
+        self.call(s["GuideIndexFiles"], names, records, 1)
+        m.write_bytes(records, position)
+        self.services[s["strstr"]] = lambda text, pattern, *_: text if pattern == name else 0
+        self.stub_calls("SsSetSerialAttr", "SsSetSerialVol", "CdSync")
+        commands = []
+
+        def control(command, param, *_):
+            size = {0x15: 3, 6: 3, 14: 1, 13: 2}[command]
+            commands.append((command, m.read_bytes(param, size) if param else None))
+            return 1
+
+        self.services[s["CdControlB"]] = control
+        self.services[s["CdControl"]] = control
+        self.call(s["GuideSeekVoice"], name)
+        self.assertEqual(commands, [(0x15, position)])
+        for seek, start in ((0, [(6, position)]), (1, [(0x15, position), (6, None)])):
+            self.calls.clear()
+            commands.clear()
+            self.assertEqual(self.call(s["GuidePlayFile"], name, 0x103, seek), 0)
+            self.assertEqual([n for n, _ in self.calls], ["SsSetSerialAttr", "SsSetSerialVol", "CdSync"])
+            self.assertEqual(commands, start + [(14, b"\xc9"), (13, b"\x01\x03")])
+
+    def test_caption_frame_and_pointer(self):
+        s, m = self.sym, self.mem
+        moves = []
+
+        def copy(rect, x, y, _):
+            moves.append((struct.unpack("<4h", m.read_bytes(rect, 8)), x, y))
+            self.calls.append(("MoveImage", ()))
+            return 0
+
+        self.services[s["MoveImage"]] = copy
+        m.write32(s["g_Height"], 240)
+        # At exactly 232 the pointer stays centered. One pixel later it follows the bottom edge.
+        for caption_y, offset in ((120, 24), (208, 24), (209, 17), (230, 38)):
+            moves.clear()
+            self.calls.clear()
+            self.call(s["GuideSetCaption"], 320, 100, 8, 24, 16, 32, caption_y, 0, 0)
+            self.call(s["GuideClearCaption"], 3, 2)
+            self.assertEqual([n for n, _ in self.calls], ["DrawSync"] + ["MoveImage", "DrawSync"] * 21)
+            expected = []
+            for x, width, dest in ((8, 6, 320), (14, 4, 326), (18, 4, 338)):
+                if x == 18:
+                    expected.extend([((326, 100, 4, 48), at, 100) for at in (330, 334)])
+                for row, y in enumerate((24, 32, 32, 32, 32, 48)):
+                    expected.append(((x, y, width, 8), dest, 100 + 8 * row))
+            self.assertEqual(moves, expected + [((8, 40, 6, 8), 320, 100 + offset)])
+
+    def test_long_matrix_product_and_position(self):
+        s, m = self.sym, self.mem
+        obj, model, node = 0x80104000, 0x80104100, 0x80104200
+        left, right, temp = 0x80104300, 0x80104400, 0x80104500
+        m.write32(obj, model)
+        m.write32(model + 4, node)
+        m.write32(node, 17)
+        self.call(s["GuideSetObjectPosition"], obj, 30, 20, 10)
+        self.assertEqual(m.read32(node), 0)
+        m.write32(node, 18)
+        self.call(s["GuideMoveObject"], obj, 5, -30, 3)
+        self.assertEqual(m.read32(node), 0)
+        self.write_matrix(temp, (0, -4096, 0, 4096, 0, 0, 0, 0, 4096))
+        self.call(s["GuideToLongMatrix"], left, temp)
+        self.assertEqual(m.read32(left + 12), 1 << 30)
+        self.write_matrix(temp, (4096, 0, 0, 0, 0, -4096, 0, 4096, 0))
+        self.call(s["GuideToLongMatrix"], right, temp)
+        self.call(s["GuideMulLongMatrix"], left, right)
+        self.call(s["GuideFromLongMatrix"], node + 4, left)
+        self.assertEqual(self.read_matrix(node + 4), ((0, 0, 4096, 4096, 0, 0, 0, 4096, 0), (35, -10, 13)))
+        # Each operand loses its low bits before multiplication, including negative values.
+        self.assertEqual(self.call(s["GuideMulLong"], -1, 0xFFFF), 0xFFFFFFFF)
+
+    def test_tmd_run_lengths_include_flags_and_transparency(self):
+        s, m = self.sym, self.mem
+        model, objects, prim = 0x80104000, 0x80104100, 0x80104200
+        # The second object contains two flat triangles, one transparent triangle and two gradients.
+        m.write_bytes(objects + 28, struct.pack("<7I", 0, 0, 0, 0, prim, 5, 0))
+        for offset, mode, flags in ((0, 0x20, 0), (16, 0x20, 0), (32, 0x22, 0), (48, 0x22, 4), (72, 0x22, 4)):
+            m.write_bytes(prim + offset, struct.pack("<HBB", 0x1234, flags, mode))
+        self.call(s["GsLinkObject4"], objects, model, 1)
+        self.assertEqual(m.read32(model + 8), objects + 28)
+        self.assertEqual([m.read16(prim + i) for i in (0, 16, 32, 48, 72)], [2, 0x1234, 1, 2, 0x1234])
+
+    def test_gradient_triangle_to_ordering_table(self):
+        s, m = self.sym, self.mem
+        model, tmd, prim, vertices = 0x80104000, 0x80104100, 0x80104200, 0x80104300
+        packet, table, tags, scratch = 0x80105000, 0x80106000, 0x80107000, 0x1F800000
+        m.write32(model, 1 << 6)  # no lighting
+        m.write_bytes(tmd, struct.pack("<7I", vertices, 3, 0, 0, prim, 1, 0))
+        colors = (0x300000FF, 0x0000FF00, 0x00FF0000)
+        m.write_bytes(prim, struct.pack("<HBB3I6H", 0, 4, 0x30, *colors, 0, 0, 0, 1, 0, 2))
+        for i, (x, y) in enumerate(((0, 0), (32, 0), (0, 32))):
+            m.write_bytes(vertices + 8 * i, struct.pack("<4h", x, y, 256, 0))
+        self.call(s["GsLinkObject4"], tmd, model, 0)
+        m.write32(table + 4, tags)
+        # GsSortObject4J uses the program's table. Install the linked unlit gradient routine.
+        m.write32(s["GsFCALL4"] + 4 * (64 + 3 + 2), s["GsTMDfastG3GNL"])
+        gte = GTE()
+        for reg in (0, 2, 4):
+            gte.write_cr(reg, 4096)
+        gte.write_cr(26, 256)
+        gte.write_cr(29, 0x555)
+        tag = tags + 4 * (255 >> 2)
+        for last, visible in ((2, True), (1, False)):
+            # Swap the final corners to cull the back face.
+            m.write16(prim + 22, 3 - last)
+            m.write16(prim + 26, last)
+            m.write32(tag, 0x123456)
+            m.write32(s["g_PacketCursor"], packet)
+            self.call(s["GsSortObject4J"], model, table, 2, scratch, gte=gte)
+            self.assertEqual(m.read32(s["g_PacketCursor"]), packet + 28 * visible)
+            self.assertEqual(m.read32(tag), (packet & 0xFFFFFF) if visible else 0x123456)
+            if visible:
+                self.assertEqual(struct.unpack("<7I", m.read_bytes(packet, 28)),
+                                 (0x06123456, colors[0], 0, colors[1], 32, colors[2], 32 << 16))
+
+    def test_sort_object_divided_gouraud_quad(self):
+        s, m = self.sym, self.mem
+        model, tmd, prim, scratch = 0x80104000, 0x80104100, 0x80104200, 0x80104300
+        vertices, normals, packet, table = 0x80105000, 0x80106000, 0x80107000, 0x80108000
+        m.write32(model + 8, tmd)
+        m.write_bytes(tmd, struct.pack("<6I", vertices, 4, normals, 4, prim, 1))
+        m.write_bytes(prim, struct.pack("<HBB", 1, 0, 0x3A))
+        m.write32(s["g_ScreenWidth"], 512)
+        m.write32(s["g_ScreenHeight"], 240)
+        m.write32(s["g_PacketCursor"], packet)
+
+        def divide(*args):
+            self.calls.append(("divide", args))
+            return packet + 40
+
+        # Use the disc's dispatch table. The transparency bit in the opcode does not change the kind.
+        self.services[s["GsTMDdivG4LFG"]] = divide
+        m.write32(model, 0x80000000)
+        self.call(s["GsSortObject4"], model, table, 1, scratch)
+        self.assertEqual(self.calls, [])
+        self.assertEqual(m.read32(s["g_PacketCursor"]), packet)
+        m.write32(model, (1 << 30) | (2 << 9) | (1 << 5) | (1 << 3))
+        self.call(s["GsSortObject4"], model, table, 1, scratch)
+        self.assertEqual(self.calls, [("divide", (prim, vertices, normals, packet))])
+        self.assertEqual(m.read32(s["GsTON"]), 1)
+        self.assertEqual(m.read32(s["g_PacketCursor"]), packet + 40)
+        self.assertEqual(struct.unpack("<3I", m.read_bytes(scratch, 12)), (2, 512, 240))
+
     def test_voice_caption_width_and_duration(self):
         s, m = self.sym, self.mem
         voice, text = 0x80104000, 0x80105000
@@ -2146,7 +2310,9 @@ class Guide(LinkedGame):
         m.write32(s["g_VoiceFadeOut"], 32)
         m.write32(s["g_Width"], 512)
         m.write32(s["g_Height"], 240)
-        for length, file, widths in ((27, 0, [0]), (28, 12, [256, 8])):
+        name = 0x80106000
+        m.write_bytes(name, b"VOICE.XA;1\0")
+        for length, file, widths in ((27, 0, [0]), (28, name, [256, 8])):
             # The last strip uses width % 256 even when its width is exactly 256.
             self.calls.clear()
             m.write32(s["g_VoiceState"], 0)
@@ -2158,7 +2324,7 @@ class Guide(LinkedGame):
             self.assertEqual(m.read32(s["g_CountdownA"]), 148)
             self.assertEqual(m.read32(s["g_VoiceEnd"]), 148)
             self.assertEqual([a[:3] for name, a in self.calls if name == "GuidePlayFile"],
-                             [(12, 3, 1)] if file else [])
+                             [(name, 3, 1)] if file else [])
 
     def test_divide_gouraud_quad(self):
         s, m = self.sym, self.mem

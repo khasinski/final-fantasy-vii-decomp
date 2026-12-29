@@ -24,7 +24,7 @@ typedef struct {
 
 extern ModelRoutines ROUTINES;
 extern s32 g_ObjectMaterial, g_ObjectLight, g_ObjectLightSet, g_ObjectUnlit, g_ObjectDivision;
-extern s32 GsTON; // nonzero for translucent polygons
+extern u_long GsTON; // nonzero for translucent polygons
 
 enum { GRADIENT_F3, GRADIENT_G3, GRADIENT_F4, GRADIENT_G4 };
 enum { KIND_F3, KIND_G3, KIND_TF3, KIND_TG3, KIND_F4, KIND_G4, KIND_TF4, KIND_TG4 };

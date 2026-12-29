@@ -3,7 +3,6 @@
 
 #include "display.h"
 
-// A rotation with 30 fractional bits. MATRIX has 12, too few to turn an object a little in every frame.
 // An object in a TMD file
 typedef struct {
     u8* vertices;
@@ -15,6 +14,7 @@ typedef struct {
     s32 scale;
 } TmdModel;
 
+// A rotation with 30 fractional bits. MATRIX has 12, too few to turn an object a little in every frame.
 typedef struct {
     s32 m[3][3];
 } LongMatrix;
@@ -52,7 +52,12 @@ typedef struct GuideObject {
     s32 pad74[3];
 } GuideObject;
 
+void GsGetLs(DisplayNode* node, MATRIX* result);
+void GsInitCoordinate2(DisplayNode* parent, DisplayNode* node);
 void GsLinkObject4(u32* objects, DisplayModel* model, s32 index);
+void GsMapModelingData(u32* tmd);
+void GsSetLightMatrix(MATRIX* matrix);
+void GsSetLsMatrix(MATRIX* matrix);
 void GsSortObject4(DisplayModel* model, GsOT* table, s32 shift, DivisionWork* scratch);
 
 void GuideLongRotation(SVECTOR* angles, LongMatrix* m);

@@ -116,8 +116,8 @@ class LinkedGame(unittest.TestCase):
         # Return without entering the sound driver. Only the test's RAM image is changed.
         self.mem.write_bytes(address, struct.pack("<II", 0x03E00008, 0))  # jr ra, nop
 
-    def call(self, address, *args):
-        cpu = R3000(self.mem, GTE())
+    def call(self, address, *args, gte=None):
+        cpu = R3000(self.mem, GTE() if gte is None else gte)
         cpu.r[28:30] = [self.gp, 0x801F0000]
         cpu.r[31] = HALT_PC
         # o32 puts the first four arguments in registers and reserves their stack slots.

@@ -5,12 +5,6 @@ extern s32 g_Buffer;
 extern s32 g_DepthBits;
 extern GsOT g_OrderingTables[2];
 
-void GsGetLs(DisplayNode* node, MATRIX* result);
-void GsInitCoordinate2(DisplayNode* parent, DisplayNode* node);
-void GsMapModelingData(u32* tmd);
-void GsSetLightMatrix(MATRIX* matrix);
-void GsSetLsMatrix(MATRIX* matrix);
-
 void GuideSetObjectPosition(GuideObject* object, s32 x, s32 y, s32 z) {
     object->model->node->local.t[0] = x;
     object->model->node->local.t[1] = y;
@@ -143,7 +137,7 @@ s32 GuideInitObjects(GuideObject* object, DisplayModel* model, DisplayNode* node
     for (i = 0; i < count; i++) {
         GsLinkObject4(objects, model, i);
         for (j = 0; j < 9; j++) {
-            object->rotation.m[0][j] = 0;
+            ((s32*)object->rotation.m)[j] = 0;
         }
         object->model = model;
         object->count = count;
