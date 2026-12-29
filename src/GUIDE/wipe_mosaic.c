@@ -1,25 +1,22 @@
 //! PSYQ=3.5 O=1 G=8 COMM=true
 #include "wipe.h"
+#include "display.h"
 
 // The picture of the page as a mosaic of tiles that turn in space.
 
-typedef struct {
+struct WipeTile {
     POLY_FT4 poly;
     s16 x[4], y[4];
     s16 startX[4], startY[4];
     s16 unknown48, unknown4A;
     u8 unknown4C[12];
-} WipeTile;
+};
 
 s16 g_WipeColumns, g_WipeRows;
 WipeTile* g_Wipe3D;
+// Both units use COMMON for GP-relative access to the shared angles.
 s16 g_WipeAngleX, g_WipeAngleY, g_WipeAngleZ;
-extern VECTOR g_WipeTranslation;
 extern s32 g_DepthBits;
-
-void GuideSortPrimitive(void* primitive, GsOT* table, u16 depth);
-void GuideResetWipeView(void);
-void GuideSetWipeQuad(SVECTOR* v, s32 left, s32 top, s32 right, s32 bottom);
 
 void GuideInitMosaic(s32 width, s32 height) {
     WipeTile* tile;

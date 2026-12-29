@@ -52,6 +52,8 @@ extern MATRIX g_ViewMatrixCopy;
 extern MATRIX g_LightMatrix;      // one row per light, pointing at it
 extern MATRIX g_LightColorMatrix; // one column per light
 
+void GuideSortPrimitive(void* primitive, GsOT* table, u16 depth);
+void* GuideLinkPacket(void* packet, GsOT* table, u16 depth, s32 length);
 void GuideInitDisplay(u16 width, u16 height, u16 mode, u16 dither, u16 rgb24);
 void GuideInitGeometry(void);
 void GuideResetDisplayState(u16 width, u16 height);

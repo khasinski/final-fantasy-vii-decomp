@@ -9,8 +9,6 @@ typedef struct {
     s16 x0, y0, x1, y1;
 } LinePacket;
 
-void* GuideLinkPacket(void* packet, GsOT* table, u16 depth, u8 words);
-
 void GuideSortLine(GuideStroke* line, GsOT* table, u16 depth) {
     s32 attribute = line->attribute;
     LinePacket* packet;

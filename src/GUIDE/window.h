@@ -103,6 +103,9 @@ typedef struct {
     u8 r, g, b;
 } GuideStroke;
 
+void GuideDrawBorder(GuideBorder* border, GsOT* table, u16 depth);
+void GuideSortLine(GuideStroke* line, GsOT* table, u16 depth);
+
 typedef struct GuideList GuideList;
 struct GuideList {
     GuideListCallbacks* callbacks;

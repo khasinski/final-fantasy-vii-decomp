@@ -21,8 +21,6 @@ extern GuideWindow g_Window2;
 extern GuideWindow g_Window4;
 extern s16 g_MenuSelection;
 
-void GuideDrawBorder(GuideBorder* border, GsOT* table, u16 depth);
-
 s32 GuideCanCancelMonster(void) {
     if (g_MonsterDetailWait != 0 || g_MonsterState != 0) {
         return 0;

@@ -55,6 +55,7 @@ s32 GuideCreateSprite(GuideSpriteSpec* spec) {
     g_SpriteSlots[i].stepX = g_SpriteSlots[i].pane.width / 16;
     g_SpriteSlots[i].stepY = g_SpriteSlots[i].pane.height / 16;
     if (g_SpriteSlots[i].flags & SPRITE_OPENING) {
+        // The original uses half the width for both axes, even for a non-square pane.
         g_SpriteSlots[i].pane.x = g_SpriteSlots[i].pane.x - 256 + g_SpriteSlots[i].pane.width / 2;
         g_SpriteSlots[i].pane.y = g_SpriteSlots[i].pane.y - 120 + g_SpriteSlots[i].pane.width / 2;
         g_SpriteSlots[i].pane.width = 0;

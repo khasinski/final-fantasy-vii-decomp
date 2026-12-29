@@ -14,8 +14,6 @@ typedef union {
     } corner;
 } PolyWord;
 
-void* GuideLinkPacket();
-
 // The corners stay at the same place of the word pointers, which move on by every texture word and color between them.
 #define COPY_CORNER(index)                                                   \
     packet[index].corner.x = source[index].corner.x + g_DrawOffsetX;        \
@@ -28,7 +26,8 @@ void* GuideLinkPacket();
     length++
 
 // Copies any polygon packet of libgpu to the packets of the frame, moved by the drawing offset.
-void GuideSortPrimitive(PolyWord* source, GsOT* table, u16 depth) {
+void GuideSortPrimitive(void* primitive, GsOT* table, u16 depth) {
+    PolyWord* source = primitive;
     PolyWord* packet = (PolyWord*)g_PacketCursor;
     s32 code = source[1].color.code;
     s32 shaded = code & POLY_SHADED;
