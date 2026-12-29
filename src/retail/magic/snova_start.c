@@ -29,7 +29,7 @@ void MagicStart(s32 targets, s32 caster) {
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         g_SuperNovaFlags[i] = g_BattleModels[i].specialFlags;
     }
-    g_SuperNovaFrame = 0;
+    g_SuperNovaSkyActive = 0;
     g_SuperNovaEndState = 0;
     g_BattleMenuLocked = 1;
 }

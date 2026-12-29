@@ -18,7 +18,7 @@ void MagicDrawSuperNovaBackdrop(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_BattlePrim = BattleModelAddPrims(&g_SuperNovaBackdrop, g_CurrentDb->otStage, 1, g_BattlePrim);
-    if (!g_BattlePaused && !g_SuperNovaFrame) {
+    if (!g_BattlePaused && !g_SuperNovaSkyActive) {
         effect->startFrame = EFFECT_DONE;
     }
 }

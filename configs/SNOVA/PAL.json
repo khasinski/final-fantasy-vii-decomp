@@ -102,7 +102,7 @@
         "g_SuperNovaBanks": "0x801bc700",
         "g_SuperNovaBuffer": "0x801bc708",
         "g_SuperNovaFlags": "0x801bbed4",
-        "g_SuperNovaFrame": "0x801bbd74",
+        "g_SuperNovaSkyActive": "0x801bbd74",
         "g_SuperNovaPages": "0x801bc6f4",
         "g_SuperNovaEndState": "0x801bbd78",
         "g_SuperNovaWork": "0x801bbd48"
@@ -197,7 +197,7 @@
         "g_BattleWorldView": "0x800fa650",
         "g_CurrentDb": "0x801517d4",
         "g_SuperNovaBackdrop": "0x801bbca8",
-        "g_SuperNovaFrame": "0x801bbd74",
+        "g_SuperNovaSkyActive": "0x801bbd74",
         "g_SuperNovaSkyRotation": "0x801bbcb8",
         "g_SuperNovaSkyScale": "0x801bbc98"
       }
@@ -233,7 +233,7 @@
         "g_BattlePrim": "0x80163c88",
         "g_BattleWorldView": "0x800fa650",
         "g_CurrentDb": "0x801517d4",
-        "g_SuperNovaFrame": "0x801bbd74",
+        "g_SuperNovaSkyActive": "0x801bbd74",
         "g_SuperNovaSky": "0x801bbee8",
         "g_SuperNovaStarStyle": "0x801bc528"
       }
@@ -633,7 +633,7 @@
         "g_SuperNovaDistantRotation": "0x801bbc88",
         "g_SuperNovaDistantSize": "0x801bbc94",
         "g_SuperNovaDistantV": "0x801bbc90",
-        "g_SuperNovaFrame": "0x801bbd74"
+        "g_SuperNovaSkyActive": "0x801bbd74"
       }
     },
     "snova_core": {

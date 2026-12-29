@@ -62,7 +62,7 @@ void MagicDrawSuperNovaSky(void) {
     }
     if (!g_BattlePaused) {
         effect->frame++;
-        if (!g_SuperNovaFrame) {
+        if (!g_SuperNovaSkyActive) {
             effect->startFrame = EFFECT_DONE;
         }
     }

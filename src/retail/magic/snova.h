@@ -31,7 +31,7 @@ typedef struct {
 
 extern SVECTOR g_SuperNovaSky[SKY_STARS];
 extern s16 g_SuperNovaStarStyle[SKY_STARS];
-extern s16 g_SuperNovaFrame;
+extern s16 g_SuperNovaSkyActive;
 extern BattleModelSub g_BattleStageBones[10];
 extern s16 g_SuperNovaFaceCount;
 extern s16* g_SuperNovaFaceOrder;

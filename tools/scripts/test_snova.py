@@ -3,6 +3,7 @@
 import json
 import struct
 import unittest
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
@@ -524,10 +525,80 @@ class SuperNova(LinkedGame):
             self.call(s["MagicBreakSuperNovaRings"])
         self.assertEqual(m.read16(slot), 0xFFFF)
 
+    def check_timeline_models(self, frame, models, stage_hide):
+        s, m = self.sym, self.mem
+        if frame in (0, 1, 99, 100, 1377, 1378, 1717):
+            for i, model in enumerate(models):
+                self.assertEqual(m.read8(model + 0x25), 16 * i | (2 if 100 <= frame < 1378 else 0))
+                fade = (2 if i == 4 and frame >= 1 else 0) | (4 if frame >= 1378 else 0)
+                self.assertEqual(m.read8(model + 0x3E), 0x80 | fade)
+        self.assertEqual(m.read8(stage_hide), 0x87 if 20 <= frame < 1717 else 0x80)
+        self.assertEqual(m.read16(s["g_SuperNovaSkyActive"]), int(21 <= frame < 1378))
+        for i, model in enumerate(models[:3]):
+            delta = 0
+            if 1538 <= frame < 1637:
+                delta = 5 * (frame - 1538) + (10 if (frame + i) % 2 else -10)
+            self.assertEqual(m.read16(model + 0x16C), 1000 + i + delta)
+
+    def check_timeline_callbacks(self, registrations):
+        self.assertEqual(registrations, {
+            "MagicSortSuperNovaFaces": [2, 481, 1078, 1168],
+            "MagicBreakSuperNovaRings": [21],
+            "MagicDrawSuperNovaSky": [21],
+            "MagicDrawSuperNovaBackdrop": [21],
+            "MagicDrawSuperNovaDistant": [21, 21],
+            "MagicDrawSuperNovaRising": [111],
+            "MagicSpawnSuperNovaStreaks": [161],
+            "MagicSpawnSuperNovaGlows": [211],
+            "MagicDrawSuperNovaPulse": [236, 266],
+            "MagicDrawSuperNovaSpiral": [236, 326, 481, 616, 711, 871],
+            "MagicDrawSuperNovaGrowth": [326],
+            "MagicPulseWhite": [441, 1358, 1618],
+            "MagicBreakSuperNovaShell": [481],
+            "MagicDrawSuperNovaFront": [501, 566, 716, 1078, 1168],
+            "MagicDrawSuperNovaSlowFlare": [531],
+            "MagicDrawSuperNovaComposite": [566],
+            "MagicDrawSuperNovaDetail": [616],
+            "MagicDrawSuperNovaBase": [616],
+            "MagicDrawSuperNovaFragment": [616] * 32,
+            "MagicDrawSuperNovaMorph": [711],
+            "MagicDrawSuperNovaRay": list(range(811, 841)),
+            "MagicDrawSuperNovaFastFlare": [831],
+            "MagicFadeFromWhite": [850, 961],
+            "MagicDrawSuperNovaBillboard": [871, 871],
+            "MagicDrawSuperNovaObject": [871, 871],
+            "MagicDrawSuperNovaScenery": [871],
+            "MagicDrawSuperNovaTrail": [961],
+            "MagicDrawSuperNovaShape": [991],
+            "MagicDrawSuperNovaOrb": [1013],
+            "MagicDrawSuperNovaWave": [1021],
+            "MagicDrawSuperNovaBurst": [1023],
+            "MagicDrawSuperNovaImpact": [1031],
+            "MagicBreakSuperNovaInner": [1078],
+            "MagicBreakSuperNovaOuter": [1168],
+            "MagicDrawSuperNovaBody": [1258],
+            "MagicDrawSuperNovaCore": [1398],
+            "MagicSpawnSuperNovaDebris": [1398],
+            "MagicDrawSuperNovaLayer": [1648],
+            "MagicDrawSuperNovaPair": [1648],
+            "MagicDrawSuperNovaSpin": [1648],
+            "MagicDrawSuperNovaStars": [1648],
+        })
+
     def test_disc_timeline(self):
         # This one routine still comes from the disc. Use the original as a behavioral
         # reference for its replacement. Do not count it as a matched function.
         s, m = self.sym, self.mem
+        models = [s["g_BattleModels"] + i * 0xB9C for i in range(10)]
+        for i, model in enumerate(models):
+            m.write8(model + 0x25, 16 * i)  # specialFlags
+            m.write8(model + 0x3E, 0x80)  # animControlFlags
+            m.write16(model + 0x16C, 1000 + i)  # rootTrans.vz
+        # This global is only referenced by the unmatched timeline and moves between builds.
+        retail = json.loads((ROOT / "configs/retail" / f"{self.version}.json").read_text())
+        scene = retail["units"]["src/common/battle/battle_scene.c"]["addresses"]
+        stage_hide = int(scene["g_BattleStageHideFlags"], 16)
+        m.write8(stage_hide, 0x80)
         self.call(s["MagicStart"], 0b101, 4)
         timeline = s["MagicRunSuperNova"]
         m.write_bytes(timeline, self.timeline)
@@ -538,6 +609,10 @@ class SuperNova(LinkedGame):
         banks = [m.read32(s["g_SuperNovaBanks"] + i * 4) for i in range(2)]
         queued, completed, uploads, hits, fades, flashes = [], [], [], [], [], []
         pending = None
+        callback_names = {addr: name for name, addr in s.items() if name.startswith("Magic")}
+        registrations = defaultdict(list)
+        sounds, draws = [], []
+        roll = 11999  # exercise nonzero variants and negative ray angles
 
         def request(kind, *_):
             self.assertEqual(kind, 7)
@@ -557,7 +632,11 @@ class SuperNova(LinkedGame):
 
         def upload(tim, *_):
             self.assertEqual(m.read32(tim), 0x10)
-            uploads.append(frame)
+            bank = int(tim >= banks[1])
+            file = next(index for _, index, dest in reversed(completed) if dest == bank)
+            offset = tim - banks[bank]
+            self.assertEqual(self.scenes[file][offset:offset + 4], struct.pack("<I", 0x10))
+            uploads.append((frame, file))
             return 0
 
         # The same battle service entry points are used by all three Disc 3 builds.
@@ -566,7 +645,9 @@ class SuperNova(LinkedGame):
             0x800D5774: lambda target, *_: hits.append((frame, target)) or 0,
             0x800D52A0: lambda level, time, *_: fades.append((frame, level, time)) or 0,
         })
-        for addr in (0x800D55F4, s["RotMatrix"], s["ApplyMatrixSV"], s["rand"]):
+        self.services[0x800D55F4] = lambda *_: sounds.append(frame) or 0
+        self.services[s["rand"]] = lambda *_: draws.append(frame) or roll
+        for addr in (s["RotMatrix"], s["ApplyMatrixSV"]):
             self.services[addr] = lambda *_: 0
 
         # Keep the emulated stack clear of the second 128 KiB scene bank.
@@ -578,7 +659,8 @@ class SuperNova(LinkedGame):
         for frame in range(1718):
             # Child callbacks are recorded but not executed. Reuse their slots each pass.
             self.callbacks = [None] * 4
-            if frame in (1, 11, 1678, 1717):
+            m.write_bytes(slots + 4 * 32, bytes(96 * 32))
+            if frame in (1, 11, 616, 831, 1378, 1538, 1637, 1678, 1717):
                 m.write8(s["g_BattlePaused"], 1)
                 step()
                 self.assertEqual(m.read16(current + 2), frame)
@@ -588,7 +670,30 @@ class SuperNova(LinkedGame):
             if m.read32(event + 12):
                 pending = m.read16(event + 16) - 29, m.read32(event + 12)
                 m.write32(event + 12, 0)
+            if frame == 1646:
+                m.write_bytes(m.read32(s["g_SuperNovaWork"]), bytes([0xFF]) * (256 * 12))
+            if frame == 1647:
+                stars = m.read_bytes(m.read32(s["g_SuperNovaWork"]), 256 * 12)
+                self.assertEqual(stars, (bytes(2) + bytes([0xFF]) * 10) * 256)
+            self.check_timeline_models(frame, models, stage_hide)
             for i, callback in enumerate(self.callbacks):
+                if not callback:
+                    continue
+                registrations[callback_names[callback]].append(frame)
+                if callback == s["MagicDrawSuperNovaFragment"]:
+                    index = i - 6  # detail and base precede the fragment batch
+                    slot = slots + i * 32
+                    # ApplyMatrixSV is stubbed so we see the position before rotation.
+                    pos = (130 * index - 580, 2 * (roll % 500) - 500, 1000 + 2 * (roll % 2500))
+                    self.assertEqual(struct.unpack("<3h", m.read_bytes(slot + 4, 6)), pos)
+                    self.assertEqual(struct.unpack("<3h", m.read_bytes(slot + 12, 6)), (roll % 1024,) * 3)
+                    self.assertEqual(m.read16(slot + 22), roll % 3)
+                    self.assertEqual(m.read16(slot + 26), 45 + 3 * index // 2)
+                if callback == s["MagicDrawSuperNovaRay"]:
+                    slot = slots + i * 32
+                    angles = (512 - roll % 1024, 0, roll % 4096)
+                    self.assertEqual(struct.unpack("<3h", m.read_bytes(slot + 12, 6)), angles)
+                    self.assertEqual(m.read16(slot + 24), 24576 + roll % 7936)
                 if callback in (s["MagicPulseWhite"], s["MagicFadeFromWhite"]):
                     flashes.append((frame, callback == s["MagicPulseWhite"], m.read16(slots + i * 32 + 22)))
             self.assertEqual(m.read16(current + 2), frame + 1)
@@ -599,7 +704,14 @@ class SuperNova(LinkedGame):
                          [11, 20, 470, 480, 565, 615, 861, 870, 990, 1007, 1012, 1031, 1388, 1397, 1647, 1717])
         self.assertEqual([k for _, k, _ in completed], list(range(16)))
         self.assertEqual([b for _, _, b in completed], [0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1])
-        self.assertEqual(len(uploads), 33)
+        self.assertEqual(Counter(uploads), {
+            (11, 0): 4, (20, 1): 4, (480, 3): 2, (565, 4): 2, (615, 5): 2, (710, 5): 1,
+            (870, 7): 6, (990, 8): 1, (1012, 9): 5, (1397, 13): 2, (1647, 14): 3, (1717, 15): 1,
+        })
+        self.assertEqual(Counter(draws), {21: 200 * 5, 616: 32 * 6, **{i: 3 for i in range(811, 841)}})
+        self.assertEqual(sounds, [2, 21, 21, 111, 161, 236, 326, 341, 441, 481, 511, 531, 566, 656, 686,
+                                  691, 696, 711, 711, 781, 811, 871, 961, 991, 1021, 1398, 1648, 1648])
+        self.check_timeline_callbacks(registrations)
         self.assertEqual(flashes, [(441, True, 60), (850, False, 40), (961, False, 20),
                                    (1358, True, 60), (1618, True, 50)])
         self.assertEqual(hits, [(1678, 0), (1678, 2)])

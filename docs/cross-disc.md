@@ -91,18 +91,79 @@ The timeline itself has yet to be matched.
 
 ### The attack clock
 
-Run `make test-snova` to trace the original timeline from the three overlays. The test loads all
-16 actual scene archives into the two 128 KiB banks when the code calls the CD wait routine.
-It records the child callbacks without running them and intercepts the external services. It
-checks texture headers at the upload addresses. It cannot measure disc seek time or wall time.
+Run `make test-snova` to trace the original `MagicRunSuperNova` on all three discs. The code at
+`0x801B7FF4` uses the current task's frame as its clock. A paused call returns before any events
+or increments. Counting from zero, the attack takes 1,718 unpaused updates. The timeline
+registers 120 child tasks across 41 callbacks and issues 28 audio commands. A registration
+starts a task, so one step can set up many frames of motion.
 
-- Step 1 requests `SNOVA0.LZS`. Step 11 waits for that file and requests `SNOVA1.LZS`.
-- Step 21 seeds [200 stars](../src/retail/magic/snova_sky.c). The [sky renderer](../src/retail/magic/snova_sky_draw.c)
-  reuses their positions at four quarter turns. Each style selects one of five textures and three palettes.
-- Step 1648 starts the final star field and requests a one-step stage fade. On step 1678 the attack queues
-  the target impacts. In the test, a mask of 5 queues actors 0 and 2.
-- Step 1708 requests `SNOVA15.LZS`. Step 1717 waits for it, queues the 33rd texture upload, unlocks
-  the menu and ends the task. This makes 1,718 unpaused updates counting from zero.
+The test executes the timeline on an emulated R3000. It records the child callbacks without
+running them, supplies a fixed random value, and intercepts the external services. It checks
+all the registration times, the upload sources and the following changes to battle state.
+It cannot measure disc seek time or wall time.
+
+| Steps | Events in the original timeline |
+| --- | --- |
+| 0–20 | Step 1 starts the caster's fade out. Step 2 starts sorting the stage faces. Step 20 hides the stage by setting the low three bits of the stage mask. |
+| 21–160 | Step 21 starts the ring breakup, seeds [200 stars](../src/retail/magic/snova_sky.c) and starts the sky, backdrop and two distant sprites. Step 100 marks all ten models inactive. The rising sprite starts at 111. |
+| 161–460 | Streaks start at 161 and glows at 211. Two pulses start at 236 and 266. Spirals start at 236 and 326, the latter with the growing mesh. Step 441 starts a 60-step white pulse. |
+| 461–615 | At 481 the shell starts splitting, a new sort begins and a spiral starts. A foreground sprite appears at 501, a slow flare at 531 and the composite and another foreground sprite at 566. |
+| 616–850 | Step 616 registers the detail, base, 32 fragments and a spiral. Step 711 starts a morph and a spiral. The next foreground sprite starts at 716. One ray starts per step from 811 through 840, with a fast flare at 831. A 40-step fade from white starts at 850. |
+| 851–1012 | Step 871 starts two billboards, two objects, scenery and a spiral. Step 961 adds a trail and a 20-step fade from white. Step 991 starts the keyframed shape. |
+| 1013–1377 | The orb, wave, burst and impact start at 1013, 1021, 1023 and 1031. Steps 1078 and 1168 each start a foreground sprite, a breakup and a sort, first for the inner mesh and then the outer. The body starts at 1258 and a 60-step white pulse at 1358. |
+| 1378–1537 | Step 1378 restores the ten saved special flags, requests a fade in for each model and clears the sky switch. The core and debris emitter start at 1398. |
+| 1538–1637 | The first three models shake in depth, including slots outside the target mask. A 50-step white pulse starts at 1618. Step 1637 restores the saved depths. |
+| 1638–1717 | Step 1647 clears the active fields of all 256 stars. Step 1648 starts the layer, pair, spin and stars and requests a one-step stage fade. Step 1678 queues an impact for each set bit of the ten-bit target mask. The last update requests a 30-step fade back, clears the low three stage mask bits, unlocks the menu and ends the task. |
+
+The sky switch at `0x801BBD74` stays at one from step 21 through 1377. The
+[sky](../src/retail/magic/snova_sky_draw.c), [backdrop](../src/retail/magic/snova_backdrop.c)
+and [distant sprites](../src/retail/magic/snova_distant.c) finish when they see it clear.
+The sky renderer reuses the 200 positions at four quarter turns. Each style selects one
+of five textures and three palettes.
+
+For the shake, the timeline first saves `rootTrans.vz` for model slots 0, 1 and 2. At step
+`1538 + t` it sets slot `i` to its starting depth plus `5 * t`, then adds 10 if `t + i` is
+odd or subtracts 10 if even. The last step writes the original values back before returning.
+The test uses target mask 5, so all three slots move but only actors 0 and 2 receive impacts.
+
+### Streaming the scenes
+
+The timeline posts a file event with ID `29 + n` for `SNOVA<n>.LZS`. It waits before using
+the file and uses offsets at the start of the decompressed data to find the resources.
+The test fills the two 128 KiB banks from the actual archives at those waits and checks the
+TIM header of each of the 33 texture uploads against its source file. Files 2, 6, 10, 11 and
+12 have no direct upload in this task. File 5 supplies an extra texture 95 steps after its wait.
+
+| Archive | Bank | Request | Wait | Texture uploads |
+| --- | ---: | ---: | ---: | --- |
+| 0 | 0 | 1 | 11 | 4 |
+| 1 | 1 | 11 | 20 | 4 |
+| 2 | 0 | 461 | 470 | 0 |
+| 3 | 1 | 471 | 480 | 2 |
+| 4 | 1 | 546 | 565 | 2 |
+| 5 | 1 | 596 | 615 | 2 at 615, 1 at 710 |
+| 6 | 0 | 851 | 861 | 0 |
+| 7 | 1 | 861 | 870 | 6 |
+| 8 | 1 | 873 | 990 | 1 |
+| 9 | 0 | 993 | 1007 | 5 at 1012 |
+| 10 | 1 | 1007 | 1012 | 0 |
+| 11 | 0 | 1021 | 1031 | 0 |
+| 12 | 0 | 1378 | 1388 | 0 |
+| 13 | 1 | 1388 | 1397 | 2 |
+| 14 | 1 | 1638 | 1647 | 3 |
+| 15 | 1 | 1708 | 1717 | 1 |
+
+### How the timeline seeds fragments and rays
+
+The burst at 616 uses six random draws per fragment. Before a rotation of 256 angle units
+about Z, fragment `i` has X coordinate `130 * i - 580`. Its Y and Z coordinates are
+`2 * (rand() % 500) - 500` and `2 * (rand() % 2500) + 1000`. The next three draws set
+rotation components modulo 1,024 and the sixth selects one of three models. Its lifetime is
+`45 + floor(3 * i / 2)` steps, from 45 for the first through 91 for the last.
+
+Each of the 30 rays uses three draws. X rotation is `512 - rand() % 1024`, Y is zero and
+Z is `rand() % 4096`. The scale ranges from 24,576 through 32,511. The fast flare starts
+at 32,512, one unit above the maximum ray scale.
 
 ### How the rings break up
 
