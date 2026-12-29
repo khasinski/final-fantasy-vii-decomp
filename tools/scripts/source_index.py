@@ -42,7 +42,8 @@ GUIDES = {
         "GuideUnpackChunk", "GuideListMonsters",
     ],
     "Super Nova": [
-        "MagicWaitForSuperNova", "MagicFlipPage", "MagicStartSuperNovaSort", "MagicSortSuperNovaFaces",
+        "MagicWaitForSuperNova", "MagicRunSuperNova", "MagicFlipPage",
+        "MagicStartSuperNovaSort", "MagicSortSuperNovaFaces",
         "MagicSeedSuperNovaSky", "MagicDrawSuperNovaSky", "MagicDrawSuperNovaBackdrop",
         "MagicBreakSuperNovaRings", "MagicMoveSuperNovaFaces", "MagicPulseWhite",
         "MagicFadeFromWhite", "MagicSpawnSuperNovaStar", "MagicDrawSuperNovaStars",

@@ -29,6 +29,24 @@ typedef struct {
     s16 pad1C[2];
 } SuperNovaParticle;
 
+typedef struct {
+    s16 active;
+    s16 frame;
+    SVECTOR pos;
+} SuperNovaStar;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR rotation;
+    s16 pad14;
+    s16 variant;
+    s16 scale;
+    s16 duration;
+    s16 pad1C[2];
+} SuperNovaFragment;
+
 extern SVECTOR g_SuperNovaSky[SKY_STARS];
 extern s16 g_SuperNovaStarStyle[SKY_STARS];
 extern s16 g_SuperNovaSkyActive;

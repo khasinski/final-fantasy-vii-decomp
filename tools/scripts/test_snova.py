@@ -1,4 +1,4 @@
-"""Run linked Super Nova helpers and characterize the original timeline in isolated PS1 memory."""
+"""Run the linked Super Nova helpers and timeline in isolated PS1 memory."""
 
 import json
 import struct
@@ -23,8 +23,6 @@ class SuperNova(LinkedGame):
         path = images(ROOT / "disc")[cls.version, 3]
         cls.sym, functions, files = verify(cls.version, path)
         with path.open("rb") as f:
-            overlay = read_extent(f, *files["SNOVA/LASBOSS3.BIN"])
-            cls.timeline = overlay[0x7FF4:0xA6A8]
             cls.scenes = [lzs_bytes(read_extent(f, *files[f"SNOVA/SNOVA{i}.LZS"])) for i in range(16)]
         cls.gp = 0
         cls.images = {}
@@ -586,22 +584,16 @@ class SuperNova(LinkedGame):
         })
 
     def test_disc_timeline(self):
-        # This one routine still comes from the disc. Use the original as a behavioral
-        # reference for its replacement. Do not count it as a matched function.
         s, m = self.sym, self.mem
         models = [s["g_BattleModels"] + i * 0xB9C for i in range(10)]
         for i, model in enumerate(models):
             m.write8(model + 0x25, 16 * i)  # specialFlags
             m.write8(model + 0x3E, 0x80)  # animControlFlags
             m.write16(model + 0x16C, 1000 + i)  # rootTrans.vz
-        # This global is only referenced by the unmatched timeline and moves between builds.
-        retail = json.loads((ROOT / "configs/retail" / f"{self.version}.json").read_text())
-        scene = retail["units"]["src/common/battle/battle_scene.c"]["addresses"]
-        stage_hide = int(scene["g_BattleStageHideFlags"], 16)
+        stage_hide = s["g_BattleStageHideFlags"]
         m.write8(stage_hide, 0x80)
         self.call(s["MagicStart"], 0b101, 4)
         timeline = s["MagicRunSuperNova"]
-        m.write_bytes(timeline, self.timeline)
         slots = s["g_BattleEffectSlots"]
         m.write16(s["g_BattleEffectCursor"], 3)
         current = slots + 3 * 32

@@ -1,16 +1,10 @@
 //! PSYQ=3.6 CC1=2.6.3
-#include "effect.h"
+#include "snova.h"
 #include <libc.h>
 
 #define STAR_COUNT 256
 #define STAR_LIFE 20
 #define STAR_FRAMES 70
-
-typedef struct {
-    s16 active;
-    s16 frame;
-    SVECTOR pos;
-} SuperNovaStar;
 
 extern EffectSlot g_BattleEffectSlots[];
 extern SuperNovaStar* g_SuperNovaWork;

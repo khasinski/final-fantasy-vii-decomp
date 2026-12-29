@@ -69,9 +69,9 @@ The [partial build](../tools/scripts/extra_discs.py) checks the dispatch, camera
 easing, parameter reads, spawning and [primitive buffer swap](../src/retail/magic/snova_flip.c).
 The swap uses two pointers prepared by the effect. Each frame toggles the selector, and the task
 ends once fewer than two tasks remain. Run `make verify-extra PROFILES="USA JP_INT PAL"`.
-Each build matches 68 functions covering 33,468 bytes. Between the dispatch at file offset
-`0x40` and the end of `MagicStart` at `0xA9B0` (exclusive), the only remaining gap is
-`MagicRunSuperNova` at `[0x7FF4, 0xA6A8)`, 9,908 bytes.
+Each build matches 69 functions covering 43,376 bytes. This is all the code from the dispatch at
+file offset `0x40` to the end of `MagicStart` at `0xA9B0` (exclusive), including the 9,908 bytes of
+[MagicRunSuperNova](../src/retail/magic/snova_timeline.c) at `[0x7FF4, 0xA6A8)`.
 The full 313,116-byte file also contains data.
 
 ### When does the camera start?
@@ -87,11 +87,11 @@ As soon as any pair exceeds that threshold it starts the camera, registers the t
 at `0x801B7FF4` and releases its own slot. Pausing suspends the check. The
 [R3000 tests](../tools/scripts/test_snova.py) exercise the boundary across zero on all three builds.
 The triple 4095, 0, 255 waits. Changing 255 to 256 triggers the handoff after unpausing.
-The timeline itself has yet to be matched.
 
 ### The attack clock
 
-Run `make test-snova` to trace the original `MagicRunSuperNova` on all three discs. The code at
+Run `make test-snova` to trace the matched
+[MagicRunSuperNova](../src/retail/magic/snova_timeline.c) in all three builds. The code at
 `0x801B7FF4` uses the current task's frame as its clock. A paused call returns before any events
 or increments. Counting from zero, the attack takes 1,718 unpaused updates. The timeline
 registers 120 child tasks across 41 callbacks and issues 28 audio commands. A registration
