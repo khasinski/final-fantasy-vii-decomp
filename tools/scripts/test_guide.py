@@ -1,13 +1,9 @@
 """Run the linked Guide startup, file index and page transitions in R3000 memory."""
 
-import json
 import struct
 import unittest
-from pathlib import Path
 
-from elftools.elf.elffile import ELFFile
-
-from extra_discs import DATA_SECTIONS, images, verify
+from extra_discs import images, verify
 from ff7_lzss import expand
 from guide_assets import chunks, members, monster_tables
 from ps1_test import LinkedGame
@@ -18,7 +14,8 @@ class Guide(LinkedGame):
     @classmethod
     def setUpClass(cls):
         path = images(ROOT / "disc")["GUIDE", 4]
-        cls.sym, cls.functions, cls.entries = verify("GUIDE", path)
+        linked = {}
+        cls.sym, cls.functions, cls.entries = verify("GUIDE", path, linked=linked)
         with path.open("rb") as f:
             boot, entries = read_directory(f)
             exe = read_extent(f, *entries[boot])
@@ -26,14 +23,9 @@ class Guide(LinkedGame):
         base, _, cls.gp = header(exe)
         # Use the linked code and data, retaining the disc image for the remaining ranges.
         image = bytearray(exe[0x800:])
-        for unit in json.loads(Path("configs/GUIDE/main.json").read_text())["units"]:
-            with Path(f"build/GUIDE/main/{unit}.elf").open("rb") as f:
-                elf = ELFFile(f)
-                for name in (".text", *DATA_SECTIONS):
-                    section = elf.get_section_by_name(name)
-                    if section is not None:
-                        offset = section["sh_addr"] - base
-                        image[offset:offset + section.data_size] = section.data()
+        for address, data in linked.items():
+            offset = address - base
+            image[offset:offset + len(data)] = data
         cls.images = {base: image}
 
     def setUp(self):
@@ -113,6 +105,23 @@ class Guide(LinkedGame):
             self.assertIn(expected, ids)
             self.assertEqual(m.read32(s["g_MonsterScroll"]), 0)
             self.assertEqual(run(0, 1), ids)
+
+    def test_texture_packet(self):
+        # The packet constructors and the list insertion come from different
+        # parts of libgpu. Inserting a primitive preserves its length byte.
+        s, m = self.sym, self.mem
+        ot, quad = 0x80100000, 0x80100100
+        m.write32(ot, 0x00FFFFFF)
+        m.write_bytes(quad, bytes(40))
+        self.call(s["SetPolyFT4"], quad)
+        self.assertEqual(m.read8(quad + 7), 0x2C)
+        self.call(s["SetSemiTrans"], quad, 1)
+        self.call(s["SetShadeTex"], quad, 1)
+        self.assertEqual(m.read8(quad + 7), 0x2F)
+        self.call(s["AddPrim"], ot, quad)
+        self.assertEqual(m.read32(ot), quad & 0xFFFFFF)
+        self.assertEqual(m.read32(quad), 0x09FFFFFF)
+        self.assertEqual(self.call(s["GetClut"], 576, 128), (128 << 6) | 36)
 
     def test_cd_reset_retries(self):
         attempts = []

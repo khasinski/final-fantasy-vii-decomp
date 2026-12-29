@@ -5,7 +5,11 @@ This is a separate PS1 program. The game never needs to swap to it. The data tra
 The cue sheet identifies Track 2 as CD audio. Only the data track is needed to verify code.
 
 The [verification map](../configs/GUIDE/main.json) reuses the game's PsyQ sources
-when the entire translation unit matches, including any mapped jump tables and strings.
+for the CD drive, interrupts, sound, video and graphics. Whole units include the
+mapped data sections. When a library has a different layout, the verifier checks
+individual functions at their Disc 4 addresses. It checks the compiler's function
+boundaries, resolves the relocations, compares jump tables and rejects overlapping
+ranges. Only verified bytes replace the original code in the R3000 tests.
 `make verify-extra PROFILES=GUIDE` reports these library functions separately from
 the Guide application. Both must match the executable after linking at their Disc 4 addresses.
 

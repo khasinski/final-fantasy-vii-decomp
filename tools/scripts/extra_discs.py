@@ -11,12 +11,12 @@ from elftools.elf.elffile import ELFFile
 
 from disc_compare import images
 from retail import ROOT, header, read_directory, read_extent
-from retail_match import link, object_code
+from retail_match import check_group, function_addresses, link, object_code
 
 DATA_SECTIONS = (".rodata", ".data", ".sdata")
 
 
-def verify_units(folder, source, version, units, image, base):
+def verify_units(folder, source, version, units, image, base, linked):
     symbols = {}
     ranges = []
     functions = {}
@@ -40,13 +40,38 @@ def verify_units(folder, source, version, units, image, base):
             i = next(i for i, pair in enumerate(zip(data, expected)) if pair[0] != pair[1])
             raise ValueError(f"{name} differs at {start + i:#x}")
 
+        if linked is not None:
+            linked[start] = data
+
     for unit, entry in units.items():
         sdk = entry.get("sdk")
         src = Path("src/retail/main/psxsdk") / sdk if sdk else source / f"{unit}.c"
         obj = folder / f"{unit}.o"
         flags = "" if version == "GUIDE" and not sdk else f"-DRETAIL_{version}"
-        env = dict(os.environ, FF7D_VERSION="PREVIEWS", FF7D_CPP_FLAGS=flags, FF7D_FUNCTION_SYMBOLS="0")
+        partial = "groups" in entry
+        env = dict(os.environ, FF7D_VERSION="PREVIEWS", FF7D_CPP_FLAGS=flags,
+                   FF7D_FUNCTION_SYMBOLS="1" if partial else "0")
         subprocess.run(["tools/scripts/cc.sh", src, obj], env=env, check=True)
+        if partial:
+            # Sony modules can differ between releases. Use the same function boundaries,
+            # relocations and jump-table checks as retail. Only matched bodies enter the image.
+            if not sdk or not entry["groups"]:
+                raise ValueError(f"{unit}: expected nonempty SDK groups")
+            code = object_code(obj, named_calls=True)
+            info = {"origin": base, "size": len(image)}
+            for group in entry["groups"]:
+                for name, value in group["addresses"].items():
+                    if not name.startswith("."):
+                        record(name, int(value, 16))
+                for name, address in function_addresses(group, code[2], info, version).items():
+                    record(name, address)
+                rows = check_group(obj, code, group, version, image, info, [], on_match=check)
+                for name, offset, size in rows:
+                    functions[name] = size
+                    total += size
+                    sdk_bytes += size
+                    sdk_functions += 1
+            continue
         addresses = {k: int(v, 16) for k, v in entry["addresses"].items()}
         for name, value in addresses.items():
             if not name.startswith("."):
@@ -88,7 +113,7 @@ def verify_units(folder, source, version, units, image, base):
     return symbols, functions, sdk_functions, sdk_bytes
 
 
-def verify(version, path):
+def verify(version, path, *, linked=None):
     guide = version == "GUIDE"
     config = "GUIDE/main" if guide else f"SNOVA/{version}"
     source = Path("src/GUIDE" if guide else "src/retail/magic")
@@ -106,7 +131,7 @@ def verify(version, path):
         image = data[0x800:]
     else:
         base, image = 0x801B0000, data
-    symbols, functions, sdk_functions, sdk_bytes = verify_units(folder, source, version, plan["units"], image, base)
+    symbols, functions, sdk_functions, sdk_bytes = verify_units(folder, source, version, plan["units"], image, base, linked)
     if guide and gp != symbols["_gp"]:
         raise ValueError("startup and map disagree about gp")
     print(f"{config} {name}: {len(functions) - sdk_functions} functions, "

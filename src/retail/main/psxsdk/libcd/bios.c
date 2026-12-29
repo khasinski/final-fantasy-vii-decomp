@@ -1,4 +1,5 @@
 //! PSYQ=3.3
+//! GUIDE: PSYQ=4.0
 #include "libcd_private.h"
 #include <libetc.h>
 

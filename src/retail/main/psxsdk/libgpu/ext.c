@@ -1,4 +1,5 @@
 //! PSYQ=3.3
+//! GUIDE: PSYQ=4.0
 // Provenance: psyz (decomp/src/libgpu/ext.c), see docs/sdk-sources.md.
 
 #include <common.h>

@@ -691,7 +691,7 @@ def function_addresses(group, functions, info, module):
     return addresses
 
 
-def check_group(obj, code, group, module, target, info, occupied):
+def check_group(obj, code, group, module, target, info, occupied, *, on_match=None):
     text, relocs, functions = code
     spans = []
     rows = []
@@ -724,6 +724,8 @@ def check_group(obj, code, group, module, target, info, occupied):
     for (name, start, size), (a, b) in zip(rows, spans):
         if actual[a:b] != target[start : start + size]:
             raise ValueError(f"{name}: linked function differs at {module}+{start:#x}")
+        if on_match is not None:
+            on_match(name, info["origin"] + start, actual[a:b])
     return rows
 
 

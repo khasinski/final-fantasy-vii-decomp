@@ -1,4 +1,5 @@
 //! PSYQ=3.5
+//! GUIDE: PSYQ=4.0
 //! SAMPLER: PSYQ=3.3
 #include "libspu_private.h"
 
