@@ -20,5 +20,7 @@ void GuideEndDisc(void);
 void GuideSetDiscPosition(CdlLOC* position);
 s32 GuidePollDisc(s32 mode);
 void GuideRestartDisc(void);
+void GuideSuspendSource(void);
+void GuideResumeSource(void);
 
 #endif

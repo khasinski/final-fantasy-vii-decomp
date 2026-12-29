@@ -1939,6 +1939,112 @@ class Guide(LinkedGame):
         self.assertEqual(m.read16(first + 264 + 4), 1)
         self.assertEqual(m.read16(first + 264 + 8), 0x80)
 
+    def test_movie_path_frame_and_audio(self):
+        s, m = self.sym, self.mem
+        movie = s["g_HeroMovie"]
+        self.stub_calls("GuideSuspendSource", "GuideResumeSource", "SsSetMVol", "SsSetSerialVol", "CdSync")
+
+        def copy(dst, src, *_):
+            size = 0
+            while m.read8(src + size):
+                size += 1
+            m.write_bytes(dst, m.read_bytes(src, size + 1))
+            return dst
+
+        def append(dst, src, *_):
+            end = dst
+            while m.read8(end):
+                end += 1
+            copy(end, src)
+            return dst
+
+        def stream(path, start, end, channel):
+            # The disc stores a versioned path and the player appends a second version.
+            expected = b"\\STR\\PP07FFD.STR;1;1\0"
+            self.assertEqual(m.read_bytes(path, len(expected)), expected)
+            self.assertEqual((start, end, channel), (1, 375, 64))
+            self.assertEqual(m.read16(s["g_StreamLeft"]), 97)
+            self.assertEqual(m.read16(s["g_StreamRight"]), 97)
+            m.write32(s["g_StreamFrame"], 376)
+            return 0
+
+        self.services[s["strcpy"]] = copy
+        self.services[s["strcat"]] = append
+        self.services[s["GuideStreamMovie"]] = stream
+        m.write16(s["g_MovieVolume"], 97)
+        m.write8(s["g_GuideMasterVolume"], 81)
+        m.write32(movie + 4, 1)
+        m.write32(movie + 8, 375)
+        self.call(s["GuidePlayMovie"], movie, 64, 0, 8, 320, 224, 0, 0, 1, 1)
+        self.assertEqual(m.read32(s["g_MovieResult"]), 376)
+        self.assertEqual([a[:2] for n, a in self.calls if n == "SsSetMVol"], [(97, 97), (81, 81)])
+        self.assertEqual([n for n, _ in self.calls],
+                         ["SsSetMVol", "GuideSuspendSource", "DrawSync", "SsSetSerialVol"] + ["VSync"] * 10 +
+                         ["CdSync", "ResetGraph", "SsSetMVol"] + ["VSync"] * 10 + ["CdSync", "GuideResumeSource"])
+
+    def test_detail_movie_selection_and_restore(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("GuideSuspendSource", "GuideStopSequence", "GuidePlayMovie", "GuidePlaySequence",
+                        "GuideResumeSource", "GuideReadWholeFile", "GuideOpenArchive", "GuideSeekFile",
+                        "GuideReadArchiveSync", "GuideCloseFile", "GuideDrawTownFade", "GuideFormatHeroDetail",
+                        "GuideFormatSummonDetail", "GuideUpdateWindow")
+        self.services[s["GuideInputType"]] = lambda *_: 0
+        m.write16(s["g_GuideSequence"], 7)
+        m.write32(s["g_DetailPage"], 1)
+        for group, index, clip in (("Hero", 0, (1, 375)), ("Hero", 8, (2710, 3430)),
+                                   ("Summon", 8, (2160, 2445)), ("Summon", 9, (2460, 2850)),
+                                   ("Summon", 17, (6270, 7440))):
+            hero = group == "Hero"
+            update = s[f"GuideUpdate{group}Detail"]
+            movie = s[f"g_{group}Movie"]
+            m.write32(s["g_HeroCursor" if hero else "g_SublistCursor"], index)
+            m.write16(s["g_Input1"], 0x800)
+            self.call(update)
+            self.assertEqual(m.read32(s["g_DetailState"]), 64)
+            m.write16(s["g_Input1"], 0)
+            self.calls.clear()
+            for _ in range(8):
+                self.call(update)
+            self.assertEqual(m.read32(s["g_MonsterDetailWait"]), 8)
+            self.assertEqual([n for n, _ in self.calls], ["GuideUpdateWindow"] * 16)
+            self.calls.clear()
+            self.call(update)
+            self.assertEqual([n for n, _ in self.calls], [
+                "GuideSuspendSource", "GuideStopSequence", "ClearImage", "DrawSync", "GuidePlayMovie",
+                "ClearImage", "DrawSync", "GuidePlaySequence", "GuideResumeSource", "GuideReadWholeFile",
+                "GuideOpenArchive", "GuideSeekFile", "GuideReadArchiveSync", "GuideCloseFile", "GuideDrawTownFade",
+                f"GuideFormat{group}Detail", "GuideUpdateWindow", "GuideUpdateWindow"])
+            args = dict(self.calls)
+            self.assertEqual(args["GuidePlayMovie"], (movie, 64, 0, 8))
+            self.assertEqual(struct.unpack("<2I", m.read_bytes(movie + 4, 8)), clip)
+            path = b"\\STR\\PP07FFD.STR;1" if hero else b"\\STR\\PP07FFB.STR;1"
+            self.assertEqual(m.read_bytes(m.read32(movie), len(path)), path)
+            self.assertEqual(args["GuidePlaySequence"][:3], (7, 98, 98))
+            archive = s["g_HeroArchiveName"] if hero else s["g_SublistArchives"] + 32 * (index // 9)
+            self.assertEqual(args["GuideOpenArchive"][0], archive)
+            self.assertEqual(args[f"GuideFormat{group}Detail"][0], 1)
+            self.assertEqual(m.read32(s["g_DetailState"]), 0)
+            self.assertEqual(m.read32(s["g_MonsterDetailWait"]), 0)
+
+    def test_last_hero_has_no_movie(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("GuideUpdateWindow", "GuideEnableCursor")
+        self.services[s["GuideInputType"]] = lambda *_: 1
+        m.write32(s["g_HeroCursor"], 9)
+        m.write16(s["g_Input1"], 0x800)
+        self.call(s["GuideUpdateHeroDetail"])
+        self.assertEqual(m.read32(s["g_DetailState"]), 99)
+        self.assertEqual(m.read32(s["g_DetailAction"]), 3)
+        self.assertEqual(m.read32(s["g_DetailPage"]), 1)
+        # A click in the movie button also requests playback on entries with clips.
+        m.write32(s["g_DetailState"], 0)
+        m.write32(s["g_HeroCursor"], 8)
+        m.write16(s["g_Input1"], 0x20)
+        m.write16(s["g_Cursor"] + 4, 431)
+        m.write16(s["g_Cursor"] + 6, 105)
+        self.call(s["GuideUpdateHeroDetail"])
+        self.assertEqual(m.read32(s["g_DetailState"]), 64)
+
     def test_monster_detail_update_and_hero_toggle(self):
         s, m = self.sym, self.mem
         for name in ("GuideUpdateWindow", "GuideCloseWindow", "GuideFreeSprite", "GuideShowSprite",
