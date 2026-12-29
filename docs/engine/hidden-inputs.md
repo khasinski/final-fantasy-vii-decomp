@@ -17,17 +17,36 @@ There are three independent checks.
 
 ### Choose the rider during loading
 
-During [race initialization](../../src/retail/chocobo/init.c), hold **all four face buttons**
-on controller 2 and add **R1 for Cid** or **R2 for Tifa**. The first call runs before
-[model setup](../../src/retail/chocobo/models.c). Hold through loading so the first call
-sees the input. A second call before the race can change the stored value after model
-selection. Both shoulders together select Tifa because the R2 write comes last.
+1. Enter a race **as a rider**. A spectator always sees a jockey, even if the shortcut registers.
+2. Use a digital controller in port 2. If the emulator sends an analog report such as
+   `0x73`, the game's raw reader returns zero for that port. To check the connection,
+   try the [preview controls](#move-the-preview-at-the-betting-screen) in a separate run.
+3. **Before confirming the last dialogue on controller 1**, hold **△ + ○ + × + □**
+   on controller 2 and add **R1 for Cid** or **R2 for Tifa**. Keep the buttons down
+   through loading. Both shoulders together select Tifa because the R2 write comes last.
+   If using a keyboard, check that it registers all five presses together.
 
-The shortcut writes byte 6 of field bank 3. It does not make the player enter a race.
-When the player races, the model index is 6 plus this byte. Values 0, 1 and 2 give Cloud,
-Cid and Tifa. The [wiki comparison](../wiki-comparison.md#who-rides-the-chocobo) explains the
-different labels for this byte. A spectator sees a jockey instead. In the US emulator test the three
-runs used the same player and bird settings. Only the buttons on port 2 changed.
+The first [race initialization](../../src/retail/chocobo/init.c) reads the buttons
+**before music and track loading**. [Model setup](../../src/retail/chocobo/models.c)
+then picks the rider. The [second read](../../src/retail/chocobo/main.c) can change
+the stored byte but leaves the model alone. Both reads precede the betting screen.
+Retry from a save made before entering the minigame.
+
+When the player races, the model index is 6 plus byte 6 of field bank 3. Values
+0, 1 and 2 give Cloud, Cid and Tifa. The [wiki comparison](../wiki-comparison.md#who-rides-the-chocobo)
+explains the different labels for this byte. In the US emulator captures only the
+buttons on port 2 changed. The [linked tests](../../tools/scripts/test_hidden_inputs.py)
+check the report format, both reads and the selected model in eight retail builds.
+
+#### US PS1 debugger checks
+
+At the **first** hit of `0x800A16C0`, just after the raw read, inspect the upper half
+of `v0`. With only these five buttons held it is `00F8` for Cid or `00F2` for Tifa.
+The four bytes at `0x800696CE` are normally `00 41 FF 07` or `00 41 FF 0D`, respectively.
+At entry to `ChocoboInitModels` (`0x800A1F40`), check the rider byte at `0x8009D48E`
+and participation byte at `0x8009D491`. Zero participation means spectating.
+After model setup, the halfword at `0x800B765C` is 6 (Cloud), 7 (Cid), 8 (Tifa)
+or 10 (jockey). A changed rider byte alone does not establish a visible switch.
 
 ### Move the preview at the betting screen
 

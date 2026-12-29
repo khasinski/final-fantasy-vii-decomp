@@ -144,8 +144,9 @@ class Race(Pads):
     @classmethod
     def setUpClass(cls):
         cls.load_game("chocobo")
-        cls.rider, cls.models = game_layout(cls.version, [
+        cls.rider, cls.rider_model, cls.models = game_layout(cls.version, [
             "__builtin_offsetof(SaveWork, memory_bank_3) + CHOCOBO_VAR_RIDER",
+            "__builtin_offsetof(Chocobo, riderModel)",
             "__builtin_offsetof(FieldModelData, models)"], header="src/retail/chocobo/chocobo_retail.h")
 
     def test_rider_check(self):
@@ -158,6 +159,41 @@ class Race(Pads):
             self.pads(pad1, pad2)
             self.call(s["ChocoboRaceInit"])
             self.assertEqual(m.read8(rider), expected)
+
+    def test_rider_report_format(self):
+        m, s = self.mem, self.sym
+        rider = s["Savemap"] + self.rider
+        self.pads()
+        # The same five buttons may arrive as a digital or an analog report.
+        for report, expected in (("0041ff07", 1), ("0041ff0d", 2), ("0073ff07", 0),
+                                 ("0053ff0d", 0), ("ff41ff07", 0)):
+            with self.subTest(report=report):
+                m.write8(rider, 0)
+                m.write_bytes(s["s_PadBuffers"] + 34, bytes.fromhex(report))
+                self.call(s["ChocoboRaceInit"])
+                self.assertEqual(m.read8(rider), expected)
+
+    def test_rider_model_is_chosen_before_second_read(self):
+        m, s = self.mem, self.sym
+        self.stub("KawaiInitModel KawaiAddColorToModel")
+        data = 0x801C0000
+        m.write32(data + self.models, 0x801C1000)
+        cid = TRIANGLE | CIRCLE | CROSS | SQUARE | R1
+        tifa = TRIANGLE | CIRCLE | CROSS | SQUARE | R2
+        for racing, early, late, stored, model in (
+                (1, cid, 0, 1, 7), (1, tifa, tifa, 2, 8), (1, 0, cid, 1, 6),
+                (1, cid, tifa, 2, 7), (0, cid, cid, 1, 10), (0, tifa, tifa, 2, 10)):
+            with self.subTest(racing=racing, early=early, late=late):
+                m.write8(s["Savemap"] + self.rider, 0)
+                m.write8(s["Savemap"] + 0xDAC, 0)
+                m.write8(s["Savemap"] + 0xDAD, racing)
+                self.pads(0, early)
+                self.call(s["ChocoboRaceInit"])
+                self.call(s["ChocoboInitModels"], data, 0)
+                self.pads(0, late)
+                self.call(s["ChocoboRaceInit"])
+                self.assertEqual(m.read8(s["Savemap"] + self.rider), stored)
+                self.assertEqual(m.read16(s["g_ChocoboRacers"] + self.rider_model), model)
 
     def test_race_participation_flag(self):
         # Absolute offsets in the save record let us compare with the published Savemap.
