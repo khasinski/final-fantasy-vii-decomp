@@ -99,7 +99,7 @@ void GuideUpdateSummonDetail(void) {
             GuideSeekFile(g_SublistEntries[g_SublistCursor].offset);
             GuideReadArchiveSync(g_PreviewBuf, g_SublistEntries[g_SublistCursor].size);
             GuideCloseFile();
-            GuideDrawTownFade(g_PreviewBuf, 512, 0, 0, 480);
+            GuideLoadTimSync((u_long*)g_PreviewBuf, 512, 0, 0, 480);
             GuideFormatSummonDetail(g_DetailPage);
             g_DetailState = g_DetailAction;
             g_MonsterDetailWait = 0;

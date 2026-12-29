@@ -65,7 +65,7 @@ void GuideUpdateMonsterPage(void) {
             g_MonsterPageState = g_MonsterNextState;
             GuideWaitRead(0);
             GuideCloseIfOpen();
-            GuideDrawTownFade(g_AlternateBody, 512, 0, 0, 480);
+            GuideLoadTimSync((u_long*)g_AlternateBody, 512, 0, 0, 480);
             GuidePlayProgram11();
             g_MonsterWait = 0;
             g_PageFlags = 0;

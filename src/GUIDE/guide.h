@@ -179,6 +179,9 @@ void GuideSetPageLink(GuidePageLink* link);
 void GuideStart(GuideConfig* config);
 GuideConfig* GuideConfigure(GuideConfig* config, GuidePage* first, GuideCallback onFrame, GuideCallback onExit,
                             void* workspace, void* buffer, s32 capacity, GuideCallback onInit, char* signature);
+// Pass -1 for x or clutX to keep the corresponding position stored in the TIM.
+void GuideLoadTim(u_long* data, s32 x, s32 y, s32 clutX, s32 clutY);
+void GuideLoadTimSync(u_long* tim, s32 x, s32 y, s32 clutX, s32 clutY);
 void GuideInitAudio(void);
 void GuideEnableReverb(s16 left, s16 right);
 void GuideCloseFile(void);

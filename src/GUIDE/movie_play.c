@@ -8,8 +8,8 @@ s32 g_MovieVolume;
 extern u8 g_GuideMasterVolume;
 extern u8 g_AlternateBody[];
 
-void GuidePlayMovie(GuideMovie* movie, s32 channel, s32 x, s32 y, s32 width, s32 height, s32 offsetX, s32 offsetY,
-                    s32 mode, s32 flags) {
+void GuidePlayMovie(GuideMovie* movie, s32 skipButtons, s32 x, s32 y, s32 width, s32 height, s32 offsetX, s32 offsetY,
+                    s32 mode, s32 blank) {
     char path[64];
     s32 i;
 
@@ -21,8 +21,8 @@ void GuidePlayMovie(GuideMovie* movie, s32 channel, s32 x, s32 y, s32 width, s32
     GuideSetMovieVolume(g_MovieVolume);
     SsSetMVol(g_MovieVolume, g_MovieVolume);
     GuideSuspendSource();
-    GuideStreamMovie(path, movie->start, movie->end, channel, 1, g_AlternateBody, x, y, width, height, offsetX, offsetY,
-                     flags, movie->screenWidth);
+    GuideStreamMovie(path, movie->start, movie->end, skipButtons, 1, g_AlternateBody, x, y, width, height, offsetX,
+                     offsetY, blank, movie->screenWidth);
     g_MovieResult = GuideMovieFrame();
     DrawSync(0);
     SsSetSerialVol(0, 0, 0);

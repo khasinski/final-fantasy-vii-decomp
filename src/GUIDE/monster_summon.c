@@ -71,7 +71,7 @@ void GuidePrepareSummonDetail(GuidePage* page, s32 step) {
         GuideCloseFile();
         g_FileOpen = 3;
     }
-    GuideDrawTownFade(g_PreviewBuf, 512, 0, 0, 480);
+    GuideLoadTimSync((u_long*)g_PreviewBuf, 512, 0, 0, 480);
 }
 
 void GuideEnterSummonDetail(GuidePage* page, s32 step) {
@@ -94,7 +94,7 @@ void GuideEnterSummonDetail(GuidePage* page, s32 step) {
         GuideSetSpriteRect(g_Sprites[3], 16, 150, 480, 56);
         GuideSetSpriteColor(g_Sprites[3], 0, 0, 255, 8);
     }
-    GuideDrawTownFade(g_PreviewBuf, 512, 0, 0, 480);
+    GuideLoadTimSync((u_long*)g_PreviewBuf, 512, 0, 0, 480);
     g_DetailState = 0;
     g_MonsterDetailWait = 0;
     g_DetailHidden = 0;

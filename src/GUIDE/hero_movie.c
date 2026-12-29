@@ -85,7 +85,7 @@ void GuideUpdateHeroDetail(void) {
             GuideSeekFile(g_HeroEntries[g_HeroCursor].offset);
             GuideReadArchiveSync(g_PreviewBuf, g_HeroEntries[g_HeroCursor].size);
             GuideCloseFile();
-            GuideDrawTownFade(g_PreviewBuf, 512, 0, 0, 480);
+            GuideLoadTimSync((u_long*)g_PreviewBuf, 512, 0, 0, 480);
             GuideFormatHeroDetail(g_DetailPage);
             g_DetailState = g_DetailAction;
             g_MonsterDetailWait = 0;

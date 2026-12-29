@@ -570,8 +570,18 @@ class Guide(LinkedGame):
             (struct.unpack("<4h", m.read_bytes(rect, 8)), data)) or 0
         self.call(s["GuideLoadTim"], data, 88, 12, -1, 0)
         self.call(s["GuideLoadTim"], data, -1, 0, 32, 16)
+        self.assertEqual(self.calls, [])
         self.assertEqual(uploads, [((64, 10, 16, 1), clut + 8), ((88, 12, 32, 32), pixels + 8),
                                    ((32, 16, 16, 1), clut + 8), ((128, 40, 32, 32), pixels + 8)])
+
+        # The synchronous version used on detail pages waits once after both transfers.
+        uploads.clear()
+        self.services[s["DrawSync"]] = lambda mode, *_: uploads.append(("sync", mode)) or 0
+        self.call(s["GuideLoadTimSync"], data, 512, 0, 0, 480)
+        self.assertEqual(uploads, [((0, 480, 16, 1), clut + 8), ((512, 0, 32, 32), pixels + 8), ("sync", 0)])
+        uploads.clear()
+        self.call(s["GuideLoadTimSync"], data, 0xFFFFFFFF, 0, 0xFFFFFFFF, 0)
+        self.assertEqual(uploads, [((64, 10, 16, 1), clut + 8), ((128, 40, 32, 32), pixels + 8), ("sync", 0)])
 
     def test_texture_packet(self):
         # The packet constructors and the list insertion come from different
@@ -615,6 +625,78 @@ class Guide(LinkedGame):
         self.assertEqual(m.read32(s["g_PadActive"]), 1)
         self.call(s["GuideSetPadActive"], 0)
         self.assertEqual(self.call(s["GuideGetPadActive"]), 0)
+
+    def test_movie_skip_mask_and_mouse(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("DecDCTin", "DecDCTout", "GuideDecodeFrame", "GuideStopStream")
+        # A nonzero pad mask also enables either mouse button, independently of the mask bits.
+        cases = ((0x40, "00 41 ff bf", True), (0x40, "00 41 ff df", False),
+                 (0x40, "00 12 ff fb", True), (0x40, "00 12 ff f7", True),
+                 (0, "00 12 ff fb", False), (0, "00 41 ff bf", False))
+        for mask, report, skipped in cases:
+            self.calls.clear()
+            m.write_bytes(s["g_PadPackets"], bytes.fromhex(report))
+            m.write32(s["g_StreamSkipButtons"], mask)
+            m.write16(s["g_StreamDone"], 0)
+            m.write16(s["g_StreamSkipped"], 0xFFFF)
+            self.call(s["GuideStepStream"])
+            self.assertEqual(m.read16(s["g_StreamDone"]), int(skipped))
+            self.assertEqual(m.read16(s["g_StreamSkipped"]), 1 if skipped else 0xFFFF)
+            expected = ["DecDCTin", "DecDCTout", "GuideDecodeFrame"]
+            self.assertEqual([name for name, _ in self.calls], expected + (["GuideStopStream"] if skipped else []))
+
+    def test_movie_frame_validation_and_slice_height(self):
+        s, m = self.sym, self.mem
+        decoder, header, data = s["g_Decoder"], 0x80104000, 0x80104100
+        m.write16(s["g_StreamRgb24"], 1)
+        m.write32(s["g_StreamBuffer"], 0x80110000)
+        m.write32(s["g_StreamEnd"], 75)
+        m.write16(s["g_StreamDone"], 0)
+        self.call(s["GuideInitDecoder"], decoder, 0, 0, 0, 0)
+        self.assertEqual(m.read32(s["g_StreamRing"]), 0x8015E000)
+
+        def fetch(dst, meta, *_):
+            m.write32(dst, data)
+            m.write32(meta, header)
+            return 0
+
+        self.services[s["StGetNext"]] = fetch
+        self.stub_calls("StFreeRing")
+        m.write_bytes(header + 8, struct.pack("<IIHHII", 74, 2048, 320, 225, 0x1122, 0x3344))
+        m.write_bytes(data, struct.pack("<II", 0x1122, 0x3345))
+        self.assertEqual(self.call(s["GuideNextFrame"], decoder), 0)
+        self.assertEqual([(n, args[0]) for n, args in self.calls], [("StFreeRing", data)])
+        self.assertEqual(m.read16(s["g_StreamDone"]), 0)
+        m.write32(data + 4, 0x3344)
+        m.write32(header + 8, 75)
+        self.assertEqual(self.call(s["GuideNextFrame"], decoder), data)
+        self.assertEqual(self.call(s["GuideMovieFrame"]), 75)
+        self.assertEqual(m.read16(s["g_StreamDone"]), 1)
+        self.assertEqual(self.call(s["GuideMovieSkipped"]), 0)
+        # Both VRAM pages keep the actual height. Only the MDEC slice rounds up to 16 lines.
+        for offset in (20, 28):
+            self.assertEqual(struct.unpack("<hh", m.read_bytes(decoder + offset, 4)), (480, 225))
+        self.assertEqual(struct.unpack("<hh", m.read_bytes(decoder + 40, 4)), (24, 240))
+
+    def test_movie_last_frame_copied_to_other_page(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("GuideOpenStream", "GuideStreamBusy")
+        copies = []
+        self.services[s["MoveImage"]] = lambda rect, x, y, *_: copies.append(
+            (struct.unpack("<4h", m.read_bytes(rect, 8)), x, y)) or 0
+        for rgb24, frames, left, width in ((0, 1, 16, 320), (1, 2, 24, 480)):
+            tops = []
+
+            def step(*_):
+                tops.append(m.read16(s["g_StreamTop"]))
+                m.write16(s["g_StreamDone"], int(len(tops) >= frames))
+                return 0
+
+            self.services[s["GuideStepStream"]] = step
+            m.write16(s["g_StreamDone"], 0)
+            self.call(s["GuideStreamMovie"], 0, 1, 75, 64, rgb24, 0x80110000, 16, 8, 320, 224, 0, 0, 1, 512)
+            self.assertEqual(tops, [240, 0][:frames])
+            self.assertEqual(copies.pop(), ((left, 8 + 240 * (frames - 1), width, 224), left, 8 + 240 * (2 - frames)))
 
     def test_stream_position(self):
         s, m = self.sym, self.mem
@@ -2346,11 +2428,11 @@ class Guide(LinkedGame):
             copy(end, src)
             return dst
 
-        def stream(path, start, end, channel):
+        def stream(path, start, end, skip_buttons):
             # The disc stores a versioned path and the player appends a second version.
             expected = b"\\STR\\PP07FFD.STR;1;1\0"
             self.assertEqual(m.read_bytes(path, len(expected)), expected)
-            self.assertEqual((start, end, channel), (1, 375, 64))
+            self.assertEqual((start, end, skip_buttons), (1, 375, 64))
             self.assertEqual(m.read16(s["g_StreamLeft"]), 97)
             self.assertEqual(m.read16(s["g_StreamRight"]), 97)
             m.write32(s["g_StreamFrame"], 376)
@@ -2374,7 +2456,7 @@ class Guide(LinkedGame):
         s, m = self.sym, self.mem
         self.stub_calls("GuideSuspendSource", "GuideStopSequence", "GuidePlayMovie", "GuidePlaySequence",
                         "GuideResumeSource", "GuideReadWholeFile", "GuideOpenArchive", "GuideSeekFile",
-                        "GuideReadArchiveSync", "GuideCloseFile", "GuideDrawTownFade", "GuideFormatHeroDetail",
+                        "GuideReadArchiveSync", "GuideCloseFile", "GuideLoadTimSync", "GuideFormatHeroDetail",
                         "GuideFormatSummonDetail", "GuideUpdateWindow")
         self.services[s["GuideInputType"]] = lambda *_: 0
         m.write16(s["g_GuideSequence"], 7)
@@ -2400,7 +2482,7 @@ class Guide(LinkedGame):
             self.assertEqual([n for n, _ in self.calls], [
                 "GuideSuspendSource", "GuideStopSequence", "ClearImage", "DrawSync", "GuidePlayMovie",
                 "ClearImage", "DrawSync", "GuidePlaySequence", "GuideResumeSource", "GuideReadWholeFile",
-                "GuideOpenArchive", "GuideSeekFile", "GuideReadArchiveSync", "GuideCloseFile", "GuideDrawTownFade",
+                "GuideOpenArchive", "GuideSeekFile", "GuideReadArchiveSync", "GuideCloseFile", "GuideLoadTimSync",
                 f"GuideFormat{group}Detail", "GuideUpdateWindow", "GuideUpdateWindow"])
             args = dict(self.calls)
             self.assertEqual(args["GuidePlayMovie"], (movie, 64, 0, 8))

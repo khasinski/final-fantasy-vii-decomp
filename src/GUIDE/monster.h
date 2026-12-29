@@ -129,7 +129,6 @@ s32 GuideUpdateHeroInput(void);
 s32 GuideUpdateSublistInput(void);
 void GuideEnableCursor(void* cursor, s32 enable);
 void GuideUpdateTownSelect(void);
-void GuideDrawTownFade(void* buf, s32 w, s32 x, s32 y, s32 h);
 void GuidePlayProgram13(void);
 
 s32 GuideUpdatePagedMonsterInput(void);

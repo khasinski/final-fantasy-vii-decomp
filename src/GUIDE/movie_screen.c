@@ -4,8 +4,6 @@
 #include <libetc.h>
 #include <libgpu.h>
 
-extern s16 g_StreamDone;
-
 static DRAWENV s_DrawEnv[2];
 static DISPENV s_DispEnv[2];
 

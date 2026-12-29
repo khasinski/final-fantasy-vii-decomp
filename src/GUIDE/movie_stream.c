@@ -18,16 +18,6 @@
 enum { PAD_MOUSE = 1, PAD_STANDARD = 4 };
 enum { MOUSE_BUTTONS = 0xC };
 
-typedef struct {
-    u_long* runs[2];
-    s32 runsIndex;
-    u8* pixels;
-    RECT frame[2];
-    s32 frameIndex;
-    RECT slice;
-    s32 frameDone;
-} GuideDecoder;
-
 // The film counts 34 bytes for each port, but the driver writes the packet of the second port after 32.
 typedef struct {
     u8 status;
@@ -62,15 +52,6 @@ s16 g_StreamSkipped;
 s16 g_StreamLeft, g_StreamRight;
 s32 g_StreamWidth;
 s32 g_StreamHeight;
-
-void GuideStopStream(void);
-void GuideInitDecoder(GuideDecoder* decoder, s32 x0, s32 y0, s32 x1, s32 y1);
-void GuideStartStream(CdlLOC* position, s32 start, s32 end, void (*onSlice)(void), void (*onEnd)(void));
-void GuideShowSlice(void);
-s32 GuideDecodeFrame(GuideDecoder* decoder);
-u_long* GuideNextFrame(GuideDecoder* decoder);
-void GuideWaitForFrame(GuideDecoder* decoder, s32 mode);
-void GuideReadStream(CdlLOC* position);
 
 // The width in 16-bit pixels of video memory.
 s16 GuideStreamPixels(s16 width) {
