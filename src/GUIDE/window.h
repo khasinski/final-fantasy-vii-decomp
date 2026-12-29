@@ -30,7 +30,9 @@ typedef struct GuideListOps {
     void (*setColors)(GuideListCursor*, s32, s32);
     void (*setStyle)(GuideListCursor*, u8);
     u8 (*style)(GuideListCursor*);
-    u8 unknown54[12];
+    u8 unknown54[4];
+    void (*beginChoices)(GuideListCursor*);
+    void (*endChoices)(GuideListCursor*);
     s32 (*columnWidth)(GuideListCursor*);
     s32 (*rowHeight)(GuideListCursor*);
     u8 unknown68[16];
@@ -72,6 +74,14 @@ struct GuideListItem {
     GuideListEntry* entry;
     s32 row;
     s32 column;
+};
+
+enum {
+    SCRIPT_CLOSE = -3,
+    SCRIPT_HALT,
+    SCRIPT_JUMP,
+    SCRIPT_NEXT,
+    SCRIPT_WAIT
 };
 
 typedef s32 (*GuideOpcode)(GuideWindow*, void*, s32);
@@ -119,7 +129,13 @@ struct GuideList {
     GuideBorder border;
     s16 foreground, background;
     u8 style;
-    u8 unknown49[19];
+    u8 unknown49;
+    s16 selectedFg, selectedBg;
+    u8 selectedStyle;
+    u8 unknown4F;
+    s16 inactiveFg, inactiveBg;
+    u8 inactiveStyle;
+    u8 unknown55[7];
     s32 options;
     GuideListEntry* entries;
     GuideListItem* items;
@@ -183,8 +199,11 @@ typedef s32 (*GuideArgument)(GuideWindow*);
 s32 GuideFindBlockEnd(GuideWindow* window, s32 line);
 s32 GuideFindBlockStart(GuideWindow* window, s32 line, GuideOpcode* opcodes, s32 count);
 s32 GuideClearWindow(GuideWindow* window, void* args, s32 frame);
+void GuideOpenList(GuideWindow* window, GuideList* list);
+void GuidePushWindow(GuideWindow* window, s32 flags);
+void GuidePopWindow(GuideWindow* window);
 void GuideScriptNoOp(GuideWindow* window, s32 sound);
 void GuideFormat(char* dst, const char* format, ...);
-void GuideShowError(GuideWindow* window, char* text);
+void GuidePrintLabel(GuideWindow* window, char* text);
 
 #endif

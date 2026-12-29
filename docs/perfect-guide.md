@@ -46,6 +46,15 @@ and walks back through saved lists, skipping the active one and any record
 without flag 1. List flag 2 fits a border to the grid with four pixels of
 padding on each side. Flag 0x40 excludes one row and flag 1 draws the border twice.
 
+[Choice menus](../src/GUIDE/choice.c) read 32-byte records. The opening scan
+ignores pending input and wraps when a focus callback rejects the initial item.
+Subsequent moves skip rejected entries but stop at the edge. A focus callback
+receives −1 when its item loses focus. Confirm wins if both buttons arrive in
+one frame. An accept callback can veto the action or replace the active list.
+The original redraw flag in register s6 has no initial assignment. Before the
+first selected or previously selected row, the caller's register value can
+therefore affect which labels print on later frames.
+
 The [script interpreter](../src/GUIDE/script.c) reads a 12-byte record per line.
 It calls a function pointer with the window, the line's arguments and the elapsed
 frame count for that line. A return value of zero advances immediately, so one

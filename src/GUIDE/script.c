@@ -151,14 +151,6 @@ void GuideLoadScript(GuideWindow* window, GuideScript* config) {
 
 extern u16 g_Input1, g_Pad1;
 
-enum {
-    SCRIPT_CLOSE = -3,
-    SCRIPT_HALT,
-    SCRIPT_JUMP,
-    SCRIPT_NEXT,
-    SCRIPT_WAIT
-};
-
 void GuideRunScript(GuideWindow* window) {
     GuideLine* line;
     s32 result;

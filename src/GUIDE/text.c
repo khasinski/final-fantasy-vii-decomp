@@ -115,6 +115,6 @@ s32 GuideTextCommand(GuideWindow* window, GuideTextSource* args, s32 frame) {
     return GuidePrintText(window, args[0](window), frame);
 }
 
-void GuideShowError(GuideWindow* window, char* text) { GuidePrintText(window, (u8*)text, -1); }
+void GuidePrintLabel(GuideWindow* window, char* text) { GuidePrintText(window, (u8*)text, -1); }
 
 void GuidePrintNow(GuideWindow* window, u8* text) { GuidePrintText(window, text, -1); }

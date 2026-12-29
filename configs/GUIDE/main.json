@@ -343,7 +343,7 @@
         "GuideFindBlockStart": "0x8006e49c",
         "GuideFormat": "0x8006dbc4",
         "GuideListCommand": "0x8006d62c",
-        "GuideShowError": "0x8006ff68",
+        "GuidePrintLabel": "0x8006ff68",
         "_gp": "0x800bab30",
         "g_LoopOpcodes": "0x800baa94"
       }
@@ -405,6 +405,17 @@
         "g_Height": "0x800bb874",
         "g_OrderingTables": "0x801ef388",
         "g_Width": "0x800bb870"
+      }
+    },
+    "choice": {
+      "size": 1688,
+      "addresses": {
+        ".text": "0x8006f194",
+        "GuideOpenList": "0x8006ebe0",
+        "GuidePopWindow": "0x8006f954",
+        "GuidePushWindow": "0x8006f82c",
+        "GuidePrintLabel": "0x8006ff68",
+        "_gp": "0x800bab30"
       }
     }
   }

@@ -209,6 +209,59 @@ class Guide(LinkedGame):
         self.assertEqual(m.read16(window + 26), 5)
         self.assertEqual(m.read32(window + 16), 0)
 
+    def test_choice_navigation(self):
+        s, m = self.sym, self.mem
+        w, view, ops, choices = range(0x80100000, 0x80104000, 0x1000)
+        self.call(s["GuideInitWindow"], w)
+        m.write32(w + 8, view)
+        m.write32(w + 52, choices)
+        m.write16(w + 40, 4)
+        m.write32(view + 28, ops)
+        sounds, labels, focus = [], [], []
+        for offset in (56, 72, 76, 88, 92):
+            m.write32(ops + offset, 0x80110000)
+        self.services[0x80110000] = lambda *_: 0
+        m.write32(view + 24, 0x80110004)
+        self.services[0x80110004] = lambda _, n, *a: sounds.append(n) or 0
+        self.services[s["GuidePrintLabel"]] = lambda _, p, *a: labels.append(p) or 0
+
+        def check(view_ptr, choice, index, state):
+            self.assertEqual((view_ptr, choice), (view, choices + index * 32))
+            focus.append((index, state))
+            return int(index in (0, 2))
+
+        self.services[0x80110008] = check
+        for i in range(4):
+            m.write_bytes(choices + 32 * i, struct.pack("<8I", 10 + i, 20 + i, 0, i, 0, 0, 0x80110008, 0))
+
+        def step(buttons, frame=1, vertical=1, close=0):
+            m.write32(w + 16, buttons)
+            result = self.call(s["GuideChoose"], w, 3, vertical, 0x20, 0x40, frame, close)
+            self.assertEqual(m.read32(w + 16), 0)
+            return result, m.read16(w + 42)
+
+        # The opening scan wraps from disabled item 3 to 0 and ignores pending input.
+        self.assertEqual(step(0x20, frame=0), (1, 0))
+        self.assertEqual(labels, [10, 21, 22, 23])
+        self.assertEqual(focus[:2], [(3, 0), (0, 1)])
+        self.assertEqual(sounds, [])
+        self.assertEqual(step(0x4000), (1, 2))
+        self.assertEqual(focus[-1], (0, 0xFFFFFFFF))
+        self.assertEqual(step(0x4000), (1, 2))
+        self.assertEqual(step(0x8000, vertical=0), (1, 0))
+        self.assertEqual(sounds, [0, 0])
+        # A veto keeps the menu open. Confirm takes priority over simultaneous cancel.
+        m.write32(choices + 28, 0x80110000)
+        self.assertEqual(step(0x20), (1, 0))
+        m.write32(choices + 28, 0)
+        self.assertEqual(step(0x60), (0, 0))
+        self.assertEqual(step(0x40), (0, 0xFFFF))
+        self.assertEqual(sounds[-2:], [1, 2])
+        self.assertEqual(m.read32(w + 8), view)
+        m.write16(w + 46, 0)
+        self.assertEqual(step(0x40, close=1), (0, 0xFFFF))
+        self.assertEqual(m.read32(w + 8), 0)
+
     def test_window_lifecycle(self):
         s, m = self.sym, self.mem
         w, view, ops, config, callbacks, parent = range(0x80100000, 0x80106000, 0x1000)
