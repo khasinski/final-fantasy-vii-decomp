@@ -4,9 +4,18 @@
     "start": "0x80018c58",
     "end": "0x80075394",
     "ps_records": {
-      "sdk_libgte_geo_01": [9, "0x0037aeda"],
-      "sdk_libcd_bios": [1, "0x003796da"],
-      "sdk_libetc_intr": [0, "0x003794da"]
+      "sdk_libgte_geo_01": [
+        9,
+        "0x0037aeda"
+      ],
+      "sdk_libcd_bios": [
+        1,
+        "0x003796da"
+      ],
+      "sdk_libetc_intr": [
+        0,
+        "0x003794da"
+      ]
     },
     "reviewed_zero_fill": {
       "0x8004d31c": 4,
@@ -5629,6 +5638,7 @@
       "identity": "demo SAMPLER",
       "signs": {
         "trap": 4,
+        "no_v1": 1,
         "gte": 2
       }
     },
@@ -5637,6 +5647,7 @@
       "size": 268,
       "identity": "demo PREVIEWS",
       "signs": {
+        "no_v1": 1,
         "gte": 23
       }
     },
@@ -5645,6 +5656,7 @@
       "size": 352,
       "identity": "demo PREVIEWS",
       "signs": {
+        "no_v1": 1,
         "gte": 19
       }
     },
@@ -5675,6 +5687,7 @@
       "size": 268,
       "identity": "demo PREVIEWS",
       "signs": {
+        "no_v1": 1,
         "gte": 23
       }
     },
@@ -5683,7 +5696,16 @@
       "size": 268,
       "identity": "demo PREVIEWS",
       "signs": {
+        "no_v1": 1,
         "gte": 23
+      }
+    },
+    "ScaleMatrix": {
+      "start": "0x8004d320",
+      "size": 292,
+      "identity": "demo SAMPLER",
+      "signs": {
+        "no_v1": 1
       }
     },
     "SetRotMatrix": {
@@ -5874,12 +5896,21 @@
         "gte": 1
       }
     },
+    "TransposeMatrix": {
+      "start": "0x8004d680",
+      "size": 80,
+      "identity": "demo SAMPLER",
+      "signs": {
+        "no_v1": 1
+      }
+    },
     "RotMatrix": {
       "start": "0x8004d6d0",
       "size": 652,
       "identity": "demo SAMPLER",
       "signs": {
-        "angle_fallthrough": 3
+        "angle_fallthrough": 3,
+        "no_v1": 1
       }
     },
     "_patch_gte": {
@@ -6336,6 +6367,14 @@
         "host": "0x101"
       }
     },
+    "TransMatrix": {
+      "start": "0x8005edd0",
+      "size": 36,
+      "identity": "demo SAMPLER",
+      "signs": {
+        "no_v1": 1
+      }
+    },
     "ReadGeomScreen": {
       "start": "0x8005ee00",
       "size": 12,
@@ -6358,6 +6397,7 @@
       "identity": "demo PREVIEWS",
       "signs": {
         "trap": 4,
+        "no_v1": 1,
         "gte": 2
       }
     },
@@ -6391,7 +6431,8 @@
       "size": 652,
       "identity": "demo SAMPLER",
       "signs": {
-        "angle_fallthrough": 3
+        "angle_fallthrough": 3,
+        "no_v1": 1
       }
     },
     "ReadSZfifo3": {
@@ -6408,6 +6449,7 @@
       "identity": "call",
       "signs": {
         "slot": 1,
+        "no_v1": 1,
         "gte": 26
       }
     },
@@ -6417,6 +6459,7 @@
       "identity": "call",
       "signs": {
         "slot": 1,
+        "no_v1": 1,
         "gte": 26
       }
     },
@@ -6425,6 +6468,7 @@
       "size": 136,
       "identity": "demo PREVIEWS",
       "signs": {
+        "no_v1": 1,
         "gte": 16
       }
     },
@@ -6531,6 +6575,7 @@
       "size": 88,
       "identity": "demo PREVIEWS",
       "signs": {
+        "no_v1": 1,
         "gte": 14
       }
     },

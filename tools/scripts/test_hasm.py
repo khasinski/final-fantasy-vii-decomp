@@ -64,6 +64,18 @@ endlabel Plain
         self.assertEqual(count([negate, branch, mask - 1, 0]), 0)
         self.assertEqual(count([0x00084823, branch, mask, 0]), 0)  # negu t1,t0
 
+    def test_three_temporaries_with_v1_free(self):
+        def found(*words):
+            signs = count_signs(words, {}, 0)
+            return signs["no_v"], signs["no_v1"]
+
+        t0, t1, t2, v1 = 0x8CA80000, 0x8CA90004, 0x8CAA0008, 0x8CA30000  # lw from $a1
+        result = 0x00801021  # move v0,a0
+        self.assertEqual(found(t0, t1, t2, result), (0, 1))
+        self.assertEqual(found(t0, t1, t2), (1, 0))  # both free
+        self.assertEqual(found(t0, t1, result), (0, 0))  # two are not enough
+        self.assertEqual(found(t0, t1, t2, v1, result), (0, 0))
+
     def test_target_and_overall_shares(self):
         counts = Counter(c=80, exceptions=4, hasm=20)
         report = page({"SAMPLER": counts})

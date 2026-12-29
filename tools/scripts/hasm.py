@@ -40,6 +40,7 @@ SIGNS = {
     "zero_ori": "zero loaded with ori",
     "dead_nop": "nop behind a jump that nothing reaches",
     "no_v": "only $t registers, with $v0 and $v1 free",
+    "no_v1": "three or more $t registers while $v1 is free",
     "nops": "nop in a row",
     "data": "variable between the functions",
 }
@@ -109,7 +110,8 @@ def count_signs(words, relocations, start):
             count["angle_fallthrough"] += before == negate and words[i + 1] == mask
         count["zero_ori"] += op == 13 and rs == 0 and immediate == 0
         count["dead_nop"] += word == before == 0 and i > 1 and words[i - 2] >> 26 == 2 and start + i * 4 not in targets
-    count["no_v"] = not used & {2, 3} and len(used & set(range(8, 16))) > 2
+    if len(used & set(range(8, 16))) > 2 and 3 not in used:
+        count["no_v1" if 2 in used else "no_v"] = 1
     run = longest_run(words, 0)
     count["nops"] = run if run >= 16 else 0
     return +count

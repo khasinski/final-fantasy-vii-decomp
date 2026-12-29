@@ -29,6 +29,7 @@ as outstanding work and fail lint.
 | redundant `bgez` after negating an angle | the target is the fallthrough address, so the branch cannot change the path |
 | nop behind a jump that nothing reaches | GCC fills or pads only the delay slot |
 | only `$t` registers, with `$v0` and `$v1` free | GCC hands out the lowest free register first |
+| three or more `$t` registers while `$v1` is free | the same order. `$v0` is taken, often only by the result |
 | 16 or more `nop` in a row | nothing in C asks for them |
 | variable between the functions | GCC puts variables into data sections |
 
@@ -65,9 +66,7 @@ are only valid together with an identity, because C can have them from inline as
 
 If a required demo is absent from `assets/`, the verifier reports the pending comparisons and excludes
 those entries from the verified assembly total. The C count is independent of demo availability.
-Procedures without both kinds of evidence stay unclassified. `ScaleMatrix`, `TransposeMatrix` and
-`TransMatrix` agree with the demos. Their use of temporary registers alone is inconclusive because
-they also use `$v0` for the return value.
+Procedures without both kinds of evidence stay unclassified.
 
 ### Pad driver jumps
 
@@ -101,6 +100,17 @@ each function's start. All six table references per function resolve to the same
 at `0x800A3A74` in GUIDE, `0x80039968` in SAMPLER and `0x8004BB04` in PREVIEWS.
 The [PREVIEWS battle symbols](../configs/PREVIEWS/overlays/names.battle.txt) identify
 `RotMatrixYXZ` at `0x8003BFCC`. The automated comparison uses the SAMPLER main symbols for both routines.
+
+### ScaleMatrix, TransposeMatrix and TransMatrix
+
+The three procedures at `0x8004D320` (292 bytes), `0x8004D680` (80) and `0x8005EDD0` (36) agree with the named ones
+of SAMPLER. They keep their values in three to six `$t` registers and never touch `$v1`, `$a2` or `$a3`, which are free.
+`$v0` only returns the matrix.
+
+GCC takes `$v1` before any `$t` register. Of 11,676 different functions compiled from C, in the demos, the releases,
+the Guide and Sony's library, 2,222 use `$t` registers. None uses three of them without `$v1`. Two use fewer, for
+inline GTE macros that name their registers, so the sign needs three. C versions of the three procedures differ from the
+disc in this choice: `TransMatrix` has the same size and only other registers.
 
 ### SN debugger calls
 

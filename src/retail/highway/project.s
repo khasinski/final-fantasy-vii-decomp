@@ -7,14 +7,17 @@
 #   HighwayDrawModelTris     trapping add/addi/sub (5), load or GTE instruction in a delay slot (2),
 #                            constant built in $at (2)
 #   HighwayDrawBackdropTris  trapping add/addi/sub (3), constant built in $at (2)
-#   HighwayDrawBackdropGT3   trapping add/addi/sub, constant built in $at (2)
-#   HighwayDrawBackdropFT3   trapping add/addi/sub, load or GTE instruction in a delay slot, constant built in $at (2)
+#   HighwayDrawBackdropGT3   trapping add/addi/sub, constant built in $at (2),
+#                            three or more $t registers while $v1 is free
+#   HighwayDrawBackdropFT3   trapping add/addi/sub, load or GTE instruction in a delay slot, constant built in $at (2),
+#                            three or more $t registers while $v1 is free
 #   HighwayDrawDepthGT3      trapping add/addi/sub (2), load or GTE instruction in a delay slot (2),
-#                            constant built in $at (2)
+#                            constant built in $at (2), three or more $t registers while $v1 is free
 #   HighwayDrawDepthFT3      trapping add/addi/sub (2), load or GTE instruction in a delay slot (2),
-#                            constant built in $at (2)
+#                            constant built in $at (2), three or more $t registers while $v1 is free
 #   HighwayProject3Points    no sign of its own, but stands among the others
-#   HighwayCopyQuadUVs       trapping add/addi/sub (4), load or GTE instruction in a delay slot
+#   HighwayCopyQuadUVs       trapping add/addi/sub (4), load or GTE instruction in a delay slot,
+#                            three or more $t registers while $v1 is free
 .include "macro.inc"
 .include "src/retail/project.inc"
 

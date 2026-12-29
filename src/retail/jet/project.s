@@ -10,8 +10,9 @@
 #   JetDrawModelTrisUI  trapping add/addi/sub (5), load or GTE instruction in a delay slot (2),
 #                       constant built in $at (2)
 #   JetDrawTriangle     trapping add/addi/sub (3), load or GTE instruction in a delay slot (2),
-#                       constant built in $at (2)
-#   JetDrawTrackQuad    trapping add/addi/sub (3), load or GTE instruction in a delay slot, constant built in $at (2)
+#                       constant built in $at (2), three or more $t registers while $v1 is free
+#   JetDrawTrackQuad    trapping add/addi/sub (3), load or GTE instruction in a delay slot, constant built in $at (2),
+#                       three or more $t registers while $v1 is free
 .include "macro.inc"
 .include "src/retail/project.inc"
 
