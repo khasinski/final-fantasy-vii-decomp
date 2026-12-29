@@ -1,14 +1,7 @@
 //! PSYQ=4.0 G=8 COMM=true CC1=2.6.3
-#include "guide.h"
+#include "audio.h"
 #include <libetc.h>
 #include <libsnd.h>
-
-typedef struct {
-    s32 headerOffset, headerSize;
-    s32 bodyOffset, bodySize, transferSize;
-    s32 tailOffset, tailSize, tailTransferSize;
-    s32 sequenceOffset;
-} GuideAudioFiles;
 
 s16 g_GuideSequence, g_GuideVab, g_BodyTransfer;
 u8 g_GuideMasterVolume, g_DeferBodyRead;

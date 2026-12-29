@@ -1524,6 +1524,87 @@ class Guide(LinkedGame):
         self.assertEqual(self.names("Ss", "Cd"), ["SsSetSerialAttr", "SsSetSerialVol", "CdSync", "CdControlB", "CdSync"])
         self.assertEqual(self.call(s["GuideVoiceState"]), 0)
 
+    def test_monster_image_lookup_and_paging(self):
+        s, m = self.sym, self.mem
+        self.services[s["GuideUpdateWindow"]] = lambda *args: self.calls.append(("GuideUpdateWindow", args)) or 0
+        self.services[s["GuideInputType"]] = lambda *_: 4
+        # Point cursor outside the list grid and clear inputs so GuideUpdatePagedMonsters loads the preview.
+        m.write16(s["g_Cursor"] + 4, 0)
+        m.write16(s["g_Cursor"] + 6, 0)
+        m.write16(s["g_Input1"], 0)
+        m.write32(s["g_MonsterPad"], 0)
+        m.write32(s["g_MonsterPage"], 2)
+        for monster_id, expected_offset in ((48, 0x156800), (49, 0x15F000)):
+            self.calls.clear()
+            m.write16(s["g_MonsterList"] + 48 * 2, monster_id)
+            m.write32(s["g_MonsterCursor"], 48)
+            m.write8(s["g_FileOpen"], 0)
+            self.call(s["GuideUpdatePagedMonsters"])
+            seeks = [args[0] for name, args in self.calls if name == "GuideSeekFile"]
+            self.assertEqual(seeks, [expected_offset])
+            self.assertEqual(m.read8(s["g_FileOpen"]), 1)
+
+        # R1 advances to the next page request (state 255, substate 2) and snaps cursor to 282, 15.
+        m.write16(s["g_Input1"], 8)
+        m.write32(s["g_MonsterPage"], 2)
+        self.calls.clear()
+        self.call(s["GuideUpdatePagedMonsters"])
+        self.assertEqual(m.read32(s["g_MonsterState"]), 255)
+        self.assertEqual(m.read32(s["g_MonsterSubstate"]), 2)
+        self.assertIn(("GuideSetCursorPos", (s["g_Cursor"], 282, 15)),
+                      [(n, a[:3]) for n, a in self.calls if n == "GuideSetCursorPos"])
+
+    def test_stationary_area_cursor_returns_previous_y(self):
+        s, m = self.sym, self.mem
+        m.write32(s["g_MonsterCount"], 8)
+        m.write32(s["g_MonsterScroll"], 7)
+        m.write32(s["g_PrevCursorX"], 132)
+        m.write32(s["g_PrevCursorY"], 35)
+        m.write16(s["g_Cursor"] + 4, 132)
+        m.write16(s["g_Cursor"] + 6, 35)
+        m.write16(s["g_Input1"], 0)
+        self.assertEqual(self.call(s["GuideUpdateAreaMonsterInput"]), 35)
+        self.assertEqual(m.read32(s["g_MonsterScroll"]), 7)
+
+    def test_monster_mouse_hit_tests_and_leave(self):
+        s, m = self.sym, self.mem
+        m.write32(s["g_PrevCursorX"], 0)
+        m.write32(s["g_PrevCursorY"], 0)
+        m.write16(s["g_Input1"], 0)
+
+        # Sort tab hit-test: x = 130 + 3 * 64 + 10 -> sort 3.
+        m.write16(s["g_Cursor"] + 4, 130 + 3 * 64 + 10)
+        m.write16(s["g_Cursor"] + 6, 35)
+        self.assertEqual(self.call(s["GuideUpdateSortInput"]), 1)
+        self.assertEqual(m.read32(s["g_MonsterSort"]), 3)
+
+        # Paged monster hit-test clamps at 294 (left col) and 295 (right col) on page 14.
+        m.write32(s["g_MonsterPage"], 14)
+        m.write16(s["g_Cursor"] + 4, 135)
+        m.write16(s["g_Cursor"] + 6, 30 + 9 * 14)
+        self.assertEqual(self.call(s["GuideUpdatePagedMonsterInput"]), 1)
+        self.assertEqual(m.read32(s["g_MonsterCursor"]), 294)
+        m.write16(s["g_Cursor"] + 4, 130 + 185)
+        self.assertEqual(self.call(s["GuideUpdatePagedMonsterInput"]), 1)
+        self.assertEqual(m.read32(s["g_MonsterCursor"]), 295)
+
+        # Leaving the list loads a background and starts reading the sound bank.
+        self.services[s["GuideStartRead"]] = lambda *a: self.calls.append(("GuideStartRead", a)) or 0
+        self.services[s["SsUtReverbOff"]] = lambda *_: 0
+        m.write16(s["g_GuideSequence"], 0xFFFF)
+        m.write16(s["g_GuideVab"], 0xFFFF)
+        self.services[s["rand"]] = lambda *_: 13  # 13 % 9 + '1' = '5'
+        m.write32(s["g_PreviousPage"], 0x8009C3AC)
+        m.write8(s["g_FileOpen"], 0)
+        m.write16(s["g_GuideAudioState"], 0)
+        self.calls.clear()
+        self.call(s["GuideLeaveMonsterPage"], 0, 0xFFFFFFFF)
+        self.assertEqual(m.read_bytes(s["g_RandomBgPath"], 15), b"\\BG\\DATF005.LPK")
+        self.assertIn("GuideLoadBgImage", [n for n, _ in self.calls])
+        self.assertEqual(m.read8(s["g_DeferBodyRead"]), 1)
+        self.assertIn("GuideStartRead", [n for n, _ in self.calls])
+        self.assertEqual(m.read32(s["g_OnMonsterBankReady"]), s["GuideTransferMonsterBank"])
+
 
 if __name__ == "__main__":
     unittest.main()

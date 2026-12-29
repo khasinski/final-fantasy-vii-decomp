@@ -108,6 +108,7 @@ void GuideFormatAreaPage(s32 direction) {
 }
 
 void GuideUpdateHeroList(void) {
+    // Keeps the 48-byte frame shared by the two list selectors.
     char unused[16];
     s32 prev = g_HeroCursor;
     s32 hit = GuideUpdateHeroInput();
@@ -157,6 +158,7 @@ void GuideUpdateHeroList(void) {
 }
 
 void GuideUpdateSublist(void) {
+    // Keeps the 48-byte frame shared by the two list selectors.
     char unused[16];
     s32 prev = g_SublistCursor;
     s32 hit = GuideUpdateSublistInput();

@@ -74,4 +74,7 @@ void GuideUpdateTownSelect(void);
 void GuideDrawTownFade(void* buf, s32 w, s32 x, s32 y, s32 h);
 void GuidePlayProgram13(void);
 
+s32 GuideUpdatePagedMonsterInput(void);
+s32 GuideUpdateAreaMonsterInput(void);
+
 #endif

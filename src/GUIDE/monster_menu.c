@@ -236,6 +236,7 @@ void GuideOpenMonsterSort(void) {
 }
 
 void GuideUpdateMonsterSort(void) {
+    // Keeps the 48-byte frame used for sort input.
     char unused[16];
     s32 prev = g_MonsterSort;
     s32 hit = GuideUpdateSortInput();

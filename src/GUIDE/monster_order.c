@@ -18,6 +18,7 @@ extern GuideHighlightBox g_SubHighlight;
 extern GuideCursor g_Cursor[];
 
 void GuideUpdateMonsterOrder(void) {
+    // The order menu reserves a 176-byte frame. The original local type is unknown.
     char unused[132];
     s32 prevReverse = g_MonsterReverse;
     s32 prevArea = g_MonsterArea;
