@@ -7,7 +7,6 @@ extern GsOT g_OrderingTables[2];
 
 void GsGetLs(DisplayNode* node, MATRIX* result);
 void GsInitCoordinate2(DisplayNode* parent, DisplayNode* node);
-void GsLinkObject4(u32* objects, DisplayModel* model, s32 index);
 void GsMapModelingData(u32* tmd);
 void GsSetLightMatrix(MATRIX* matrix);
 void GsSetLsMatrix(MATRIX* matrix);
