@@ -1,28 +1,10 @@
 //! PSYQ=4.0 G=8 COMM=true O=2 CC1=2.6.3
-#include "guide.h"
-
-#define MONSTERS 296
+#include "monster.h"
 
 typedef struct {
     u16 id;
     u16 pad;
 } GuideSortEntry;
-
-typedef struct {
-    char name[32];
-    char level[4];
-    char hp[10];
-    char mp[6];
-    char experience[8];
-    char ap[6];
-    char gil[6];
-    char items[3][64];
-    char details[396];
-    s32 areaCount;
-    struct {
-        s32 id;
-    } areas[15];
-} GuideMonster;
 
 GuideMonster* g_Monsters;
 s32 g_MonsterSort;

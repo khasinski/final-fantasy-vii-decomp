@@ -770,6 +770,137 @@ class Guide(LinkedGame):
         self.assertEqual(self.call(s["GuideCurrentPage"]), 0x8009C2C8)
         self.assertEqual(m.read32(s["g_PageChange"]), 1)
 
+    def test_monster_highlight_and_back_hit(self):
+        s, m = self.sym, self.mem
+        for mode, row, expected in ((0, 3, (-240, 3 * 14 - 76, 104, 14)),
+                                    (2, 4, (-232, 4 * 14 - 88, 160, 14)),
+                                    (3, 2, (-232, 2 * 14 - 88, 144, 14))):
+            m.write32(s["g_MonsterMode"], mode)
+            self.call(s["GuideSetMonsterHighlight"], row)
+            box = struct.unpack("<2i4h3B", m.read_bytes(s["g_MenuHighlight"], 19))
+            self.assertEqual(box, (1, 0, *expected, 0, 128, 0))
+
+        for x, y, buttons, expected in ((30, 11, 0x0020, 1),
+                                        (66, 21, 0x0800, 1),
+                                        (29, 11, 0x08A0, 0),
+                                        (67, 11, 0x08A0, 0),
+                                        (40, 22, 0x08A0, 0),
+                                        (40, 15, 0x0040, 0)):
+            m.write16(s["g_Cursor"] + 4, x)
+            m.write16(s["g_Cursor"] + 6, y)
+            m.write16(s["g_Input1"], buttons)
+            self.assertEqual(self.call(s["GuideHitTestBack"]), expected)
+
+    def test_monster_loader_and_sort_navigation(self):
+        s, m = self.sym, self.mem
+        # Stub window and C string helpers so GuideLoadMonsterData runs without full window graphics.
+        for name in ("GuideCloseWindow", "GuideOpenWindow", "GuideResetWindow", "GuideUpdateWindow"):
+            self.services[s[name]] = lambda *args, n=name: self.calls.append((n, args)) or 0
+        self.services[s["memset"]] = lambda dst, val, size, *_: m.write_bytes(dst, bytes([val & 0xFF]) * size) or dst
+        self.services[s["strcpy"]] = lambda dst, src, *_: m.write_bytes(dst, m.read_bytes(src, 64).split(b"\0")[0] + b"\0") or dst
+
+        m.write8(s["g_ArchiveLoaded"], 0)
+        m.write16(s["g_MenuSelection"], 2)
+        m.write32(s["g_MonsterSort"], 4)
+        m.write32(s["g_MonsterArea"], 12)
+        self.call(s["GuideLoadMonsterData"])
+
+        seeks = [args[0] for name, args in self.calls if name == "GuideSeekFile"]
+        reads = [args[:2] for name, args in self.calls if name == "GuideReadArchiveSync"]
+        self.assertEqual(seeks, [0, 0xB000, 0xB800, 0xC000, 0xC800, 0xD000, 0xD800, 0xE000])
+        self.assertEqual(reads[0], (s["g_BankBody"], 0xA716))
+        self.assertEqual(reads[1], (s["g_AreaDataBuf"], 805))
+        self.assertEqual([dst for dst, _ in reads[2:]], [s["g_AreaDataBuf"] + 0x1000 + i * 0x800 for i in range(6)])
+        self.assertEqual(m.read32(s["g_Monsters"]), s["g_BankBody"])
+        self.assertEqual(m.read32(s["g_AreaNames"]), s["g_AreaDataBuf"])
+        self.assertEqual(m.read32(s["g_MonsterState"]), 1)
+        self.assertEqual(m.read32(s["g_MonsterSort"]), 0)
+        self.assertEqual(m.read32(s["g_MonsterArea"]), 0)
+
+        # Navigate sort tabs right, clamp at 5, then confirm and back out.
+        self.services[s["GuideUpdateSortInput"]] = lambda *_: 1
+        self.services[s["GuideInputType"]] = lambda *_: 4
+        m.write32(s["g_MonsterPad"], 0)
+        m.write32(s["g_MonsterSort"], 4)
+        m.write16(s["g_Input1"], 0x2000)
+        self.calls.clear()
+        self.call(s["GuideUpdateMonsterSort"])
+        self.assertEqual(m.read32(s["g_MonsterSort"]), 5)
+        self.assertEqual(struct.unpack("<4h", m.read_bytes(s["g_ListHighlight"] + 8, 8)), (5 * 64 - 128, -76, 56, 14))
+        self.assertIn(("GuideSetCursorPos", (s["g_Cursor"], 5 * 64 + 168, 37)),
+                      [(n, a[:3]) for n, a in self.calls if n == "GuideSetCursorPos"])
+
+        m.write16(s["g_Input1"], 0x0040)
+        self.call(s["GuideUpdateMonsterSort"])
+        self.assertEqual(m.read32(s["g_MonsterState"]), 127)
+        self.assertEqual(m.read32(s["g_MonsterSubstate"]), 0)
+
+    def test_monster_page_and_area_formatting(self):
+        s, m = self.sym, self.mem
+        records, areas, _ = monster_tables(self.resources["TEXT/MLIST.LPK"])
+        m.write32(s["g_Monsters"], 0x8017FE90)
+        m.write_bytes(0x8017FE90, records)
+        m.write32(s["g_AreaNames"], 0x801B4E90)
+        m.write_bytes(0x801B4E90, areas)
+
+        def cstr(addr):
+            out = bytearray()
+            while (b := m.read8(addr)) != 0:
+                out.append(b)
+                addr += 1
+            return bytes(out)
+
+        def do_strcpy(dst, src, *_):
+            data = cstr(src)
+            m.write_bytes(dst, data + b"\0")
+            return dst
+
+        def do_strcat(dst, src, *_):
+            end = dst + len(cstr(dst))
+            m.write_bytes(end, cstr(src) + b"\0")
+            return dst
+
+        for name in ("GuideCloseWindow", "GuideOpenWindow", "GuideResetWindow", "GuideFormatPageNumber"):
+            self.services[s[name]] = lambda *args, n=name: self.calls.append((n, args)) or 0
+        self.services[s["memset"]] = lambda dst, val, size, *_: m.write_bytes(dst, bytes([val & 0xFF]) * size) or dst
+        self.services[s["strcpy"]] = do_strcpy
+        self.services[s["strcat"]] = do_strcat
+        self.services[s["strlen"]] = lambda ptr, *_: len(cstr(ptr))
+
+        # Area page 0 includes the special override for area 9; page 3 includes area 69 and clamps cursor at 74.
+        m.write32(s["g_AreaPage"], 0)
+        m.write32(s["g_MonsterArea"], 0)
+        self.call(s["GuideFormatAreaPage"], 0)
+        page0 = cstr(s["g_MonsterTextBuf"]).decode("cp932")
+        self.assertIn("@グﾗｽﾗﾝ@ドｴﾘｱ(湿地帯)", page0)
+
+        m.write32(s["g_AreaPage"], 2)
+        m.write32(s["g_MonsterArea"], 59)
+        self.call(s["GuideFormatAreaPage"], 2)
+        self.assertEqual(m.read32(s["g_AreaPage"]), 3)
+        self.assertEqual(m.read32(s["g_MonsterArea"]), 74)
+        page3 = cstr(s["g_MonsterTextBuf"]).decode("cp932")
+        self.assertIn("魔晄ｷｬﾉﾝ(ｼｽﾀｰﾚｲ)", page3)
+
+        # Monster list formatting for area 54 (神羅屋敷) includes record 49 (ギロフェルゴ).
+        m.write32(s["g_MonsterSort"], 0)
+        m.write32(s["g_MonsterArea"], 54)
+        self.call(s["GuideListMonsters"])
+        self.call(s["GuideFormatAreaMonsters"])
+        area54 = cstr(s["g_MonsterTextBuf"]).decode("cp932")
+        self.assertIn("ギロフェルゴ", area54)
+
+        # Monster page advance from page 13 to page 14 clamps cursor and renders final 16 monsters.
+        m.write32(s["g_MonsterSort"], 1)
+        m.write32(s["g_MonsterReverse"], 0)
+        self.call(s["GuideListMonsters"])
+        m.write32(s["g_MonsterPage"], 13)
+        m.write32(s["g_MonsterCursor"], 279)
+        self.call(s["GuideFormatMonsterPage"], 2)
+        self.assertEqual(m.read32(s["g_MonsterPage"]), 14)
+        self.assertEqual(m.read32(s["g_MonsterCursor"]), 280)
+        self.assertEqual(cstr(s["g_MonsterTextBuf"]).count(b"\n"), 8)
+
 
 if __name__ == "__main__":
     unittest.main()

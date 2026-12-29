@@ -206,4 +206,10 @@ void GuideScriptNoOp(GuideWindow* window, s32 sound);
 int sprintf(char* dst, const char* format, ...);
 void GuidePrintLabel(GuideWindow* window, char* text);
 
+void GuideCloseWindow(GuideWindow* window);
+void GuideOpenWindow(GuideWindow* window, GuideList* list);
+void GuideResetWindow(GuideWindow* window);
+void GuideUpdateWindow(GuideWindow* window);
+s32 GuideWindowResult(GuideWindow* window);
+
 #endif

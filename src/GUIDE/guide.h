@@ -88,4 +88,11 @@ void GuideEnableReverb(s16 left, s16 right);
 void GuideCloseFile(void);
 void GuideFinishRead(void);
 
+void GuideOpenArchive(const char* path);
+void GuideSeekFile(s32 offset);
+void GuideReadArchive(void* dst, u32 size);
+void GuideReadArchiveSync(void* dst, u32 size);
+void GuideWaitRead(s32 mode);
+void GuideBeginPackedRead(u8* dest);
+
 #endif
