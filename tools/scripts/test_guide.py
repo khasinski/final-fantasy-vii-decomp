@@ -42,7 +42,7 @@ class Guide(LinkedGame):
         for name, addr in self.sym.items():
             if name.startswith("Guide") and name not in self.functions:
                 self.services[addr] = lambda *args, n=name: self.calls.append((n, args)) or 0
-        for name in ("SetGeomOffset", "SetGeomScreen",
+        for name in ("CdSearchFile", "ResetCallback", "printf", "SetGeomOffset", "SetGeomScreen",
                      "ClearImage", "ClearOTagR", "DrawOTag", "DrawSync", "FntFlush", "FntLoad", "FntOpen",
                      "FntPrint", "GsSetDrawBuffClip", "GsSetDrawBuffOffset", "GsSortClear", "PutDispEnv",
                      "PutDrawEnv", "ResetGraph", "ResetRCnt", "SetDefDispEnv", "SetDefDrawEnv", "SetDispMask",
@@ -113,16 +113,27 @@ class Guide(LinkedGame):
             self.assertEqual(m.read32(s["g_MonsterScroll"]), 0)
             self.assertEqual(run(0, 1), ids)
 
+    def test_cd_reset_retries(self):
+        attempts = []
+        self.services[self.sym["CdReset"]] = lambda mode, *_: attempts.append(mode) or 0
+        self.assertEqual(self.call(self.sym["CdInit"]), 0)
+        self.assertEqual(attempts, [1] * 5)
+        self.assertEqual([name for name, _ in self.calls], ["printf"])
+
     def test_startup(self):
         s, m = self.sym, self.mem
         # GuideRun passes a null stop callback. Check the loop separately with a bounded run.
         self.services[s["GuideFrameLoop"]] = lambda *args: self.calls.append(("GuideFrameLoop", args)) or 0
+        self.services[s["CdReset"]] = lambda *a: self.calls.append(("CdReset", a)) or 1
         self.call(s["GuideMain"])
+        events = [name for name, _ in self.calls]
+        self.assertLess(events.index("CdReset"), events.index("GuideInitPad"))
+        self.assertLess(events.index("GuideInitPad"), events.index("CdSearchFile"))
         self.assertEqual(m.read32(s["g_FrameDebug"]), 0)
         self.assertEqual(m.read32(s["g_Packets"]), s["g_RenderBuffer"] + 0x8000)
         self.assertEqual(m.read32(s["g_PacketCapacity"]), 0x21000)
         self.assertNotIn("FntOpen", [name for name, _ in self.calls])
-        files = [args for name, args in self.calls if name == "GuideFindFile"]
+        files = [args for name, args in self.calls if name == "CdSearchFile"]
         self.assertEqual(len(files), 39)
         source, root, *_ = next(args for name, args in self.calls if name == "GuideSetSource")
         self.assertEqual(source, 2)

@@ -2,6 +2,7 @@
 #define GUIDE_H
 
 #include <common.h>
+#include <libcd.h>
 
 typedef struct GuideWindow GuideWindow;
 
@@ -48,28 +49,20 @@ typedef struct {
     char* signature;
 } GuideConfig;
 
-typedef struct {
-    u8 position[4];
-    u32 size;
-    char name[16];
-} GuideFile;
-
 char* strcpy(char* dst, const char* src);
 char* strstr(char* text, char* pattern);
 s16 SsUtKeyOn(s16 vab, s16 program, s16 tone, s16 note, s16 fine, s16 left, s16 right);
 void GuideDraw(GuidePage* page, s32 active);
-void GuideFindFile(GuideFile* file, char* name);
 void GuideFrameLoop(s32 width, s32 height, s32 firstBuffer, GuideCallback update, GuideCallback draw,
                     s32 (*running)(void));
-void GuideIndexFiles(char** names, GuideFile* files, s32 count);
+void GuideIndexFiles(char** names, CdlFILE* files, s32 count);
 void GuideInitBuffers(void);
-void GuideInitCd(void);
 void GuideInitWipeBuffers(u8* buffer);
 void GuideInitRenderer(s32 depthBits, s32 packetCapacity, u8* buffer, s32 debug);
 void GuideInitGraphics(s32 width, s32 height, s32 mode, s32 interlace, s32 flags);
 void GuideInitPad(void);
 void GuideInitServices(void);
-void GuideInitSystem(void);
+int printf(char* format, ...);
 void GuideInitWindow(GuideWindow* window);
 void GuideNoOp(void);
 void GuideRestorePage(void);

@@ -14,12 +14,12 @@
         "GuideIndexFiles": "0x80056500",
         "GuideInitAudio": "0x80018dc0",
         "GuideInitBuffers": "0x80042c14",
-        "GuideInitCd": "0x80053330",
+        "GuideInitPad": "0x80053330",
         "GuideInitWipeBuffers": "0x8006ffa8",
         "GuideInitGraphics": "0x80042068",
-        "GuideInitPad": "0x8004fef0",
+        "CdInit": "0x8004fef0",
         "GuideInitRenderer": "0x80059a88",
-        "GuideInitSystem": "0x80052664",
+        "ResetCallback": "0x80052664",
         "GuideInitWindow": "0x8006daa8",
         "GuideRun": "0x8006d254",
         "GuideRuntimeInit": "0x80018b94",
@@ -64,7 +64,7 @@
       "size": 120,
       "addresses": {
         ".text": "0x80056500",
-        "GuideFindFile": "0x80056588",
+        "CdSearchFile": "0x80056588",
         "_gp": "0x800bab30",
         "g_FileCount": "0x800bb818",
         "g_FileNames": "0x800bba58",
@@ -341,7 +341,7 @@
         "GuideClearWindow": "0x8006e608",
         "GuideFindBlockEnd": "0x8006e568",
         "GuideFindBlockStart": "0x8006e49c",
-        "GuideFormat": "0x8006dbc4",
+        "sprintf": "0x8006dbc4",
         "GuideListCommand": "0x8006d62c",
         "GuidePrintLabel": "0x8006ff68",
         "_gp": "0x800bab30",
@@ -373,7 +373,7 @@
       "addresses": {
         ".text": "0x8006ffa8",
         ".rodata": "0x80018a48",
-        "GuideLog": "0x8003b618",
+        "printf": "0x8003b618",
         "SetGeomOffset": "0x8004d650",
         "SetGeomScreen": "0x8004d670",
         "VSync": "0x80052460",
@@ -416,6 +416,413 @@
         "GuidePushWindow": "0x8006f82c",
         "GuidePrintLabel": "0x8006ff68",
         "_gp": "0x800bab30"
+      }
+    },
+    "sdk_libapi_counter": {
+      "sdk": "libapi/counter.c",
+      "size": 376,
+      "addresses": {
+        ".data": "0x800a1ef0",
+        ".text": "0x8003b440"
+      }
+    },
+    "sdk_libc2_memmove": {
+      "sdk": "libc2/memmove.c",
+      "size": 108,
+      "addresses": {
+        ".text": "0x8006e430"
+      }
+    },
+    "sdk_libc2_sprintf": {
+      "sdk": "libc2/sprintf.c",
+      "size": 2140,
+      "addresses": {
+        ".rodata": "0x80018904",
+        ".text": "0x8006dbc4",
+        "LIBC2_SPRINTF_default_fmt": "0x800baa98",
+        "memchr": "0x8006e420",
+        "memmove": "0x8006e430",
+        "strlen": "0x8003b5e8"
+      }
+    },
+    "sdk_libcd_c_002": {
+      "sdk": "libcd/c_002.c",
+      "size": 96,
+      "addresses": {
+        ".text": "0x8005550c",
+        "StCdIntrFlag": "0x8017fe48",
+        "StFinalSector": "0x801ecdd8",
+        "StRingIdx1": "0x801ef3b0",
+        "StRingIdx2": "0x801ef3b4",
+        "StRingIdx3": "0x801ef3b8",
+        "StRingSize": "0x801f08e0",
+        "Stframe_no": "0x80170fc0",
+        "Stsector_offset": "0x80179d44",
+        "init_ring_status": "0x8005579c"
+      }
+    },
+    "sdk_libcd_c_004": {
+      "sdk": "libcd/c_004.c",
+      "size": 240,
+      "addresses": {
+        ".bss": "0x8010f520",
+        ".text": "0x8005556c",
+        "CdIntToPos": "0x800505e0",
+        "CdPosToInt": "0x800506e4",
+        "StFinalSector": "0x801ecdd8",
+        "StFunc1": "0x8017fcf0",
+        "StMode": "0x80179d60",
+        "StRingAddr": "0x801f07e8",
+        "StRingIdx1": "0x801ef3b0",
+        "StRingIdx2": "0x801ef3b4"
+      }
+    },
+    "sdk_libcd_c_005": {
+      "sdk": "libcd/c_005.c",
+      "size": 136,
+      "addresses": {
+        ".text": "0x8005565c",
+        "CChannel": "0x801ec560",
+        "StCHANNEL": "0x801e610c",
+        "StEmu_Addr": "0x801f07cc",
+        "StFunc1": "0x8017fcf0",
+        "StFunc2": "0x8017fcf8",
+        "StRgb24": "0x80179d5c",
+        "StSetMask": "0x8005589c",
+        "Stframe_no": "0x80170fc0",
+        "Stsector_offset": "0x80179d44"
+      }
+    },
+    "sdk_libcd_c_009": {
+      "sdk": "libcd/c_009.c",
+      "size": 196,
+      "addresses": {
+        ".text": "0x800557d8",
+        "StEndFrame": "0x801f07d8",
+        "StRingAddr": "0x801f07e8",
+        "StRingIdx3": "0x801ef3b8",
+        "StRingSize": "0x801f08e0"
+      }
+    },
+    "sdk_libcd_c_011": {
+      "sdk": "libcd/c_011.c",
+      "size": 2912,
+      "addresses": {
+        ".bss": "0x8010f528",
+        ".data": "0x800ba118",
+        ".rodata": "0x800184e8",
+        ".text": "0x800558bc",
+        "CChannel": "0x801ec560",
+        "CdReady": "0x80050164",
+        "StCHANNEL": "0x801e610c",
+        "StCdIntrFlag": "0x8017fe48",
+        "StEmu_Addr": "0x801f07cc",
+        "StEmu_Idx": "0x801ed6c4",
+        "StEndFrame": "0x801f07d8",
+        "StFinalSector": "0x801ecdd8",
+        "StFunc2": "0x8017fcf8",
+        "StMode": "0x80179d60",
+        "StRgb24": "0x80179d5c",
+        "StRingAddr": "0x801f07e8",
+        "StRingBase": "0x801f07e4",
+        "StRingIdx1": "0x801ef3b0",
+        "StRingIdx2": "0x801ef3b4",
+        "StRingSize": "0x801f08e0",
+        "StSTART_FLAG": "0x801f07e0",
+        "StStartFrame": "0x801e6f7c",
+        "Stframe_no": "0x80170fc0",
+        "Stsector_offset": "0x80179d44",
+        "data_ready_callback": "0x8005556c",
+        "init_ring_status": "0x8005579c",
+        "printf": "0x8003b618"
+      }
+    },
+    "sdk_libcd_cdread": {
+      "sdk": "libcd/cdread.c",
+      "size": 1524,
+      "addresses": {
+        ".data": "0x800a7e08",
+        ".rodata": "0x80018310",
+        ".text": "0x80051e6c",
+        "CdControl": "0x800501b4",
+        "CdControlB": "0x80050418",
+        "CdControlF": "0x800502ec",
+        "CdFlush": "0x800500a4",
+        "CdGetSector": "0x8005057c",
+        "CdLastPos": "0x80050028",
+        "CdMode": "0x80050008",
+        "CdPosToInt": "0x800506e4",
+        "CdReady": "0x80050164",
+        "CdReadyCallback": "0x8005019c",
+        "CdStatus": "0x8004fff8",
+        "CdSyncCallback": "0x80050184",
+        "VSync": "0x80052460",
+        "puts": "0x80051e54"
+      }
+    },
+    "sdk_libcd_cdread2": {
+      "sdk": "libcd/cdread2.c",
+      "size": 180,
+      "addresses": {
+        ".text": "0x80055458",
+        "CdControl": "0x800501b4",
+        "CdDataCallback": "0x8005059c",
+        "CdReadyCallback": "0x8005019c",
+        "StCdInterrupt": "0x800558bc",
+        "StMode": "0x80179d60",
+        "data_ready_callback": "0x8005556c"
+      }
+    },
+    "sdk_libcd_cdrom": {
+      "sdk": "libcd/cdrom.c",
+      "size": 48,
+      "addresses": {
+        ".text": "0x80055428",
+        "StClearRing": "0x8005550c",
+        "StRingAddr": "0x801f07e8",
+        "StRingSize": "0x801f08e0"
+      }
+    },
+    "sdk_libcd_event": {
+      "sdk": "libcd/event.c",
+      "size": 264,
+      "addresses": {
+        ".rodata": "0x800180a0",
+        ".text": "0x8004fef0",
+        "CdReadCallback": "0x80052448",
+        "CdReadyCallback": "0x8005019c",
+        "CdReset": "0x80050038",
+        "CdSyncCallback": "0x80050184",
+        "DeliverEvent": "0x8003b3d0",
+        "printf": "0x8003b618"
+      }
+    },
+    "sdk_libcd_iso9660": {
+      "sdk": "libcd/iso9660.c",
+      "size": 2496,
+      "addresses": {
+        ".bss": "0x8010f530",
+        ".data": "0x800ba168",
+        ".rodata": "0x80018500",
+        ".text": "0x80056588",
+        "CD_debug": "0x800a7b08",
+        "CD_nopen": "0x800a7b14",
+        "CdControl": "0x800501b4",
+        "CdIntToPos": "0x800505e0",
+        "CdRead": "0x8005229c",
+        "CdReadSync": "0x8005237c",
+        "printf": "0x8003b618",
+        "strcmp": "0x80056f48",
+        "strncmp": "0x80056f58"
+      }
+    },
+    "sdk_libcd_sys": {
+      "sdk": "libcd/sys.c",
+      "size": 1900,
+      "addresses": {
+        ".data": "0x800a7a74",
+        ".rodata": "0x800180b8",
+        ".text": "0x8004fff8",
+        "CD_cbready": "0x800a7b00",
+        "CD_cbsync": "0x800a7afc",
+        "CD_com": "0x800a7b1d",
+        "CD_comstr": "0x800a7b20",
+        "CD_cw": "0x80051238",
+        "CD_datasync": "0x80051aec",
+        "CD_debug": "0x800a7b08",
+        "CD_flush": "0x800516dc",
+        "CD_getsector": "0x80051c58",
+        "CD_init": "0x80051900",
+        "CD_initintr": "0x800518b0",
+        "CD_initvol": "0x800517bc",
+        "CD_intstr": "0x800a7ba0",
+        "CD_mode": "0x800a7b1c",
+        "CD_pos": "0x800a7b18",
+        "CD_ready": "0x80050f6c",
+        "CD_status": "0x800a7b0c",
+        "CD_sync": "0x80050cec",
+        "CD_vol": "0x80051654",
+        "DMACallback": "0x800526c4"
+      }
+    },
+    "sdk_libetc_intr_dma": {
+      "sdk": "libetc/intr_dma.c",
+      "size": 680,
+      "addresses": {
+        ".data": "0x800a8f14",
+        ".rodata": "0x800183d0",
+        ".text": "0x80052efc",
+        "InterruptCallback": "0x80052694",
+        "printf": "0x8003b618"
+      }
+    },
+    "sdk_libetc_intr_vb": {
+      "sdk": "libetc/intr_vb.c",
+      "size": 296,
+      "addresses": {
+        ".data": "0x800a8eec",
+        ".text": "0x80052dd4",
+        "InterruptCallback": "0x80052694"
+      }
+    },
+    "sdk_libetc_vmode": {
+      "sdk": "libetc/vmode.c",
+      "size": 40,
+      "addresses": {
+        ".data": "0x800a8f3c",
+        ".text": "0x800531a4"
+      }
+    },
+    "sdk_libgte_geo_00": {
+      "sdk": "libgte/geo_00.c",
+      "size": 204,
+      "addresses": {
+        ".data": "0x800a2dd0",
+        ".text": "0x8004cac4"
+      }
+    },
+    "sdk_libgte_geo_01": {
+      "sdk": "libgte/geo_01.c",
+      "size": 160,
+      "addresses": {
+        ".text": "0x8004cb90",
+        "rsin_tbl": "0x800a2dd0"
+      }
+    },
+    "sdk_libspu_s_crwa": {
+      "sdk": "libspu/s_crwa.c",
+      "size": 412,
+      "addresses": {
+        ".text": "0x80037fa4",
+        "WaitEvent": "0x8003b3f0",
+        "_SpuIsInAllocateArea_": "0x80037a48",
+        "_spu_EVdma": "0x800a157c",
+        "_spu_mem_mode_plus": "0x800a1a10",
+        "_spu_rev_startaddr": "0x800a1a50",
+        "_spu_t": "0x8003546c",
+        "_spu_transMode": "0x800a1a04",
+        "_spu_transferCallback": "0x800a1a20",
+        "_spu_zerobuf": "0x800a15e0"
+      }
+    },
+    "sdk_libspu_s_dcb": {
+      "sdk": "libspu/s_dcb.c",
+      "size": 36,
+      "addresses": {
+        ".text": "0x80035a2c",
+        "DMACallback": "0x800526c4"
+      }
+    },
+    "sdk_libspu_s_ini": {
+      "sdk": "libspu/s_ini.c",
+      "size": 372,
+      "addresses": {
+        ".data": "0x800a157c",
+        ".text": "0x80034d0c",
+        "EnableEvent": "0x8003b410",
+        "EnterCriticalSection": "0x8003b420",
+        "ExitCriticalSection": "0x8003b430",
+        "OpenEvent": "0x8003b3e0",
+        "ResetCallback": "0x80052664",
+        "_SpuDataCallback": "0x80035a2c",
+        "_spu_AllocBlockNum": "0x800a1a44",
+        "_spu_AllocLastNum": "0x800a1a48",
+        "_spu_FiDMA": "0x800352e0",
+        "_spu_FsetRXX": "0x800357ec",
+        "_spu_init": "0x80034e80",
+        "_spu_memList": "0x800a1a4c",
+        "_spu_rev_startaddr": "0x800a1a50",
+        "_spu_transMode": "0x800a1a04"
+      }
+    },
+    "sdk_libspu_s_m_init": {
+      "sdk": "libspu/s_m_init.c",
+      "size": 84,
+      "addresses": {
+        ".text": "0x80039074",
+        "_spu_AllocBlockNum": "0x800a1a44",
+        "_spu_AllocLastNum": "0x800a1a48",
+        "_spu_memList": "0x800a1a4c",
+        "_spu_mem_mode_plus": "0x800a1a10"
+      }
+    },
+    "sdk_libspu_s_m_int": {
+      "sdk": "libspu/s_m_int.c",
+      "size": 776,
+      "addresses": {
+        ".text": "0x8003a63c",
+        "_spu_AllocLastNum": "0x800a1a48",
+        "_spu_memList": "0x800a1a4c"
+      }
+    },
+    "sdk_libspu_s_m_util": {
+      "sdk": "libspu/s_m_util.c",
+      "size": 268,
+      "addresses": {
+        ".text": "0x800379c8",
+        "_spu_memList": "0x800a1a4c",
+        "_spu_mem_mode_plus": "0x800a1a10"
+      }
+    },
+    "sdk_libspu_s_sav": {
+      "sdk": "libspu/s_sav.c",
+      "size": 520,
+      "addresses": {
+        ".text": "0x80038594",
+        "_spu_RQ": "0x801e5758",
+        "_spu_RQmask": "0x800a15ac",
+        "_spu_RXX": "0x800a19e8",
+        "_spu_env": "0x800a19e0"
+      }
+    },
+    "sdk_libspu_s_sca": {
+      "sdk": "libspu/s_sca.c",
+      "size": 916,
+      "addresses": {
+        ".rodata": "0x80017354",
+        ".text": "0x80035e78",
+        "_spu_RXX": "0x800a19e8"
+      }
+    },
+    "sdk_libspu_s_snv": {
+      "sdk": "libspu/s_snv.c",
+      "size": 36,
+      "addresses": {
+        ".text": "0x80038570",
+        "_SpuSetAnyVoice": "0x80038594"
+      }
+    },
+    "sdk_libspu_s_sr": {
+      "sdk": "libspu/s_sr.c",
+      "size": 208,
+      "addresses": {
+        ".text": "0x800381f4",
+        "_SpuIsInAllocateArea_": "0x80037a48",
+        "_spu_RXX": "0x800a19e8",
+        "_spu_rev_flag": "0x800a1588",
+        "_spu_rev_offsetaddr": "0x800a1590",
+        "_spu_rev_reserve_wa": "0x800a158c"
+      }
+    },
+    "sdk_libspu_s_stm": {
+      "sdk": "libspu/s_stm.c",
+      "size": 52,
+      "addresses": {
+        ".text": "0x8003b230",
+        "_spu_transMode": "0x800a1a04",
+        "_spu_trans_mode": "0x800a1584"
+      }
+    },
+    "sdk_libspu_spu": {
+      "sdk": "libspu/spu.c",
+      "size": 2988,
+      "addresses": {
+        ".data": "0x800a19e8",
+        ".rodata": "0x8001730c",
+        ".text": "0x80034e80",
+        "DeliverEvent": "0x8003b3d0",
+        "_spu_RQ": "0x801e5758",
+        "printf": "0x8003b618"
       }
     }
   }

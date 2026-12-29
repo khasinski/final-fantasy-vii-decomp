@@ -40,7 +40,7 @@ s32 GuideRepeatLoop(GuideWindow* window) {
 
     if (start < 0) {
         GuideClearWindow(window, NULL, 0);
-        GuideFormat(message, "Line%d:runtime error!", window->line);
+        sprintf(message, "Line%d:runtime error!", window->line);
         GuidePrintLabel(window, message);
         return -2;
     }

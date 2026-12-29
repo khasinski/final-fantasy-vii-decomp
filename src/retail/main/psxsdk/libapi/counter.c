@@ -1,4 +1,5 @@
 //! PSYQ=3.5
+//! GUIDE: PSYQ=4.0
 //! SAMPLER: PSYQ=4.0 CC1=2.6.3 CPU=4000 SCHEDULE=first
 #include "counter_private.h"
 

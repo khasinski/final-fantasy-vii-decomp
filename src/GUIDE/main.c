@@ -1,5 +1,6 @@
 //! PSYQ=4.0 G=8 COMM=true
 #include "window.h"
+#include <libetc.h>
 
 // The disc build still passes the development directory to GuideSetSource.
 s16 g_Source = 2;
@@ -68,7 +69,7 @@ void GuideInitServices(void) { GuideInitAudio(); }
 
 extern GuideConfig g_Config;
 extern GuidePage g_OpeningPage;
-extern GuideFile g_FileIndex[LEN(g_Paths)];
+extern CdlFILE g_FileIndex[LEN(g_Paths)];
 extern u8 g_RenderBuffer[];
 extern u8 g_PageWork[];
 extern u8 g_ImageBuffer[];
@@ -94,11 +95,11 @@ void GuideInit(void) {
     // The original copies this unused 512 x 224 rectangle at y = 8 before selecting 512 x 240.
     u8 viewport[8] = {0, 0, 8, 0, 0, 2, 224, 0};
 
-    GuideInitSystem();
+    ResetCallback();
     GuideInitGraphics(512, 240, 4, 0, 0);
     GuideInitBuffers();
+    CdInit();
     GuideInitPad();
-    GuideInitCd();
     GuideIndexFiles(g_Paths, g_FileIndex, LEN(g_Paths));
     GuideSetSource(g_Source, g_RootPath);
     g_PreviousButtons1 = g_PreviousButtons2 = 0;

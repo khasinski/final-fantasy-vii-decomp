@@ -1,4 +1,5 @@
 //! PSYQ=3.5
+//! GUIDE: PSYQ=4.0
 #include "common.h"
 
 // libc2 sprintf. The gotos (literal/again/decimal/hex/done) share specifier tails

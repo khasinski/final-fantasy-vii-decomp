@@ -1,4 +1,5 @@
 //! PSYQ=3.5
+//! GUIDE: PSYQ=4.0 CC1=2.6.3 O=1 G=8 COMM=true
 //! SAMPLER: PSYQ=3.3
 // Provenance: psyz (decomp/src/libgte/geo_01.c), see docs/sdk-sources.md.
 

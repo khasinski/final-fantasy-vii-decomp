@@ -1,4 +1,5 @@
 //! PSYQ=3.5
+//! GUIDE: PSYQ=4.0 CC1=2.6.3
 #include "libspu_private.h"
 
 long SpuSetReverb(long on_off) {

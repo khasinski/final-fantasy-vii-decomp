@@ -1,4 +1,5 @@
 //! PSYQ=3.5
+//! GUIDE: PSYQ=4.0 CC1=2.6.3
 #include "libcd_private.h"
 #include "cd_registers.h"
 

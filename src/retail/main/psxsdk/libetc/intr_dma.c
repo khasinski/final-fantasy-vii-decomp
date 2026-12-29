@@ -1,4 +1,5 @@
 //! PSYQ=3.3
+//! GUIDE: PSYQ=4.0
 #include "common.h"
 #include "psxsdk/types.h"
 #include <libc.h>

@@ -1,4 +1,5 @@
 //! PSYQ=3.5
+//! GUIDE: PSYQ=4.0
 #include "libspu_private.h"
 
 void _spu_gcSPU(void) {

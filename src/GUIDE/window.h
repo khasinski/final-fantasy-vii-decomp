@@ -203,7 +203,7 @@ void GuideOpenList(GuideWindow* window, GuideList* list);
 void GuidePushWindow(GuideWindow* window, s32 flags);
 void GuidePopWindow(GuideWindow* window);
 void GuideScriptNoOp(GuideWindow* window, s32 sound);
-void GuideFormat(char* dst, const char* format, ...);
+int sprintf(char* dst, const char* format, ...);
 void GuidePrintLabel(GuideWindow* window, char* text);
 
 #endif

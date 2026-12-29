@@ -21,6 +21,8 @@ def verify_units(folder, source, version, units, image, base):
     ranges = []
     functions = {}
     total = 0
+    sdk_bytes = 0
+    sdk_functions = 0
 
     def record(name, address):
         if symbols.setdefault(name, address) != address:
@@ -39,9 +41,10 @@ def verify_units(folder, source, version, units, image, base):
             raise ValueError(f"{name} differs at {start + i:#x}")
 
     for unit, entry in units.items():
-        src = source / f"{unit}.c"
+        sdk = entry.get("sdk")
+        src = Path("src/retail/main/psxsdk") / sdk if sdk else source / f"{unit}.c"
         obj = folder / f"{unit}.o"
-        flags = "" if version == "GUIDE" else f"-DRETAIL_{version}"
+        flags = "" if version == "GUIDE" and not sdk else f"-DRETAIL_{version}"
         env = dict(os.environ, FF7D_VERSION="PREVIEWS", FF7D_CPP_FLAGS=flags, FF7D_FUNCTION_SYMBOLS="0")
         subprocess.run(["tools/scripts/cc.sh", src, obj], env=env, check=True)
         addresses = {k: int(v, 16) for k, v in entry["addresses"].items()}
@@ -54,12 +57,20 @@ def verify_units(folder, source, version, units, image, base):
         start = addresses[".text"]
         check(unit, start, text)
         total += len(text)
-        for name, (offset, size) in object_code(obj)[2].items():
-            record(name, start + offset)
-            functions[name] = size
+        names = object_code(obj)[2]
+        if sdk:
+            sdk_bytes += len(text)
+            sdk_functions += len(names)
         # Both jump tables and filenames have pointers that only resolve at link time.
         with obj.with_suffix(".elf").open("rb") as f:
             elf = ELFFile(f)
+            # The interrupt and DMA units each have their own static memclr.
+            local = {sym.name for sym in elf.get_section_by_name(".symtab").iter_symbols()
+                     if sym["st_info"]["bind"] == "STB_LOCAL" and sym["st_info"]["type"] == "STT_FUNC"}
+            for name, (offset, size) in names.items():
+                key = f"{unit}.{name}" if sdk and name in local else name
+                record(key, start + offset)
+                functions[key] = size
             for section in DATA_SECTIONS:
                 if section not in addresses:
                     continue
@@ -74,7 +85,7 @@ def verify_units(folder, source, version, units, image, base):
                         record(sym.name, sym["st_value"])
     if not functions or sum(functions.values()) != total:
         raise ValueError("function sizes do not account for the verified code")
-    return symbols, functions
+    return symbols, functions, sdk_functions, sdk_bytes
 
 
 def verify(version, path):
@@ -95,10 +106,13 @@ def verify(version, path):
         image = data[0x800:]
     else:
         base, image = 0x801B0000, data
-    symbols, functions = verify_units(folder, source, version, plan["units"], image, base)
+    symbols, functions, sdk_functions, sdk_bytes = verify_units(folder, source, version, plan["units"], image, base)
     if guide and gp != symbols["_gp"]:
         raise ValueError("startup and map disagree about gp")
-    print(f"{config} {name}: {len(functions)} functions, {sum(functions.values())} linked C bytes match")
+    print(f"{config} {name}: {len(functions) - sdk_functions} functions, "
+          f"{sum(functions.values()) - sdk_bytes} linked C bytes match")
+    if sdk_bytes:
+        print(f"{config} PsyQ: {sdk_functions} functions, {sdk_bytes} linked C bytes match")
     return symbols, functions, entries
 
 

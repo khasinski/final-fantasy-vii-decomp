@@ -4,12 +4,20 @@ This is a separate PS1 program. The game never needs to swap to it. The data tra
 `SLPS_010.60` (704,512 bytes, SHA-1 `d7db541c09ee8361b513e3bde468bafc31f89c27`).
 The cue sheet identifies Track 2 as CD audio. Only the data track is needed to verify code.
 
+The [verification map](../configs/GUIDE/main.json) reuses the game's PsyQ sources
+when the entire translation unit matches, including any mapped jump tables and strings.
+`make verify-extra PROFILES=GUIDE` reports these library functions separately from
+the Guide application. Both must match the executable after linking at their Disc 4 addresses.
+
 ## How to follow a page
 
 1. The PS-X EXE loads at `0x80010200`. Enter at `0x80018B9C`, clear the range
    `[0x800BB930, 0x801F68F0)`, set `gp` to `0x800BAB30` and initialize the heap.
    The startup calls [GuideMain](../src/GUIDE/main.c) at `0x80019778`.
-2. `GuideInit` sets up 512 × 240 graphics and initializes the controller and CD services.
+2. `GuideInit` resets the callbacks and sets up 512 × 240 graphics. It calls
+   [CdInit](../src/retail/main/psxsdk/libcd/event.c) before starting the controller
+   service. The CD driver tries up to five resets before returning failure. The
+   caller ignores this result.
    It copies a second rectangle onto the stack. This 512 × 224 rectangle at y = 8 is never
    read again in this routine. The compiler emits the copy even though it has no effect on the display.
 3. [GuideIndexFiles](../src/GUIDE/files.c) walks 39 pointers at `0x80075394`. Each name includes
