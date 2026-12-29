@@ -1,5 +1,7 @@
 """Regression cases for classification and the denominators in docs/coverage.md."""
 
+import json
+import re
 import unittest
 from collections import Counter
 from pathlib import Path
@@ -9,6 +11,7 @@ from unittest.mock import patch
 from coverage import assembly_kind, page, target_share
 from guide_hasm import verify_hasm, without_addresses
 from hasm import HEAD, count_signs, evidence_error
+from retail import ROOT
 
 
 class HandwrittenAssembly(unittest.TestCase):
@@ -177,6 +180,43 @@ class GuideProcedures(unittest.TestCase):
             verify(opened, symbols={})
         with self.assertRaisesRegex(ValueError, "is called Other"):
             verify(opened, symbols={"Other": self.BASE})
+
+    def test_gte_setters_stand_where_the_library_has_them(self):
+        # Distances from SetIR123 in psyz/decomp/symbols.400.txt. The next symbol starts at +0xac.
+        offsets = {"SetIR123": 0, "SetIR0": 0x14, "SetSZfifo3": 0x20, "SetSZfifo4": 0x34, "SetSXSYfifo": 0x4C,
+                   "SetRii": 0x60, "SetMAC123": 0x74, "SetData32": 0x88, "SetDQA": 0x94, "SetDQB": 0xA0}
+        listed = (ROOT / "configs/PREVIEWS/sym.main.txt").read_text()
+        demo = {name: int(address, 16) for name, address in re.findall(r"^(\w+) = (0x\w+);", listed, re.M)}
+        entries = json.loads((ROOT / "configs/GUIDE/main.json").read_text())["hasm"]
+        guide = {name: int(entry["start"], 16) for name, entry in entries.items()}
+        for found in (demo, guide):
+            self.assertEqual({name: found[name] - found["SetIR123"] for name in offsets}, offsets)
+        ends = list(offsets.values())[1:] + [0xAC]
+        for (name, start), end in zip(offsets.items(), ends, strict=True):
+            with self.subTest(name=name):
+                self.assertEqual(entries[name]["size"], end - start)
+        for name in ("SetIR0", "SetData32"):
+            self.assertEqual(entries[name]["identity"], "demo PREVIEWS")
+            self.assertEqual(entries[name]["signs"], {"gte": 1})
+
+    def test_a_gte_setter_needs_a_name_in_the_demo(self):
+        setter = [0x48844000, 0x03E00008, 0]  # mtc2 a0,$8
+        image = b"".join(word.to_bytes(4, "little") for word in setter)
+        exe = bytearray(0x800) + image
+        exe[0x18:0x1C] = self.BASE.to_bytes(4, "little")
+
+        def verify(listed, code=exe):
+            entry = {"start": hex(self.BASE), "size": 12, "identity": "demo PREVIEWS", "signs": {"gte": 1}}
+            with patch("guide_hasm.demo_files", return_value=(listed, bytes(code))):
+                return verify_hasm({"SetIR0": entry}, image, self.BASE, {}, [], {})
+
+        self.assertEqual(verify("SetIR0 = 0x80010000; // type:func"), {"SetIR0": 12})
+        # The same instructions without the name, and the name with another register
+        with self.assertRaisesRegex(ValueError, "PREVIEWS has no procedure SetIR0"):
+            verify("func_80010000 = 0x80010000; // type:func")
+        other = exe[:0x800] + (0x4884F000).to_bytes(4, "little") + exe[0x804:]
+        with self.assertRaisesRegex(ValueError, "SetIR0 differs from PREVIEWS"):
+            verify("SetIR0 = 0x80010000; // type:func", other)
 
     def test_polygon_slot_checks_both_name_and_address(self):
         base = 0x800BA180

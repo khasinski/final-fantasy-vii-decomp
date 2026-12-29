@@ -5770,6 +5770,14 @@
         "gte": 3
       }
     },
+    "SetIR0": {
+      "start": "0x8004d578",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 1
+      }
+    },
     "SetSZfifo3": {
       "start": "0x8004d584",
       "size": 20,
@@ -5808,6 +5816,14 @@
       "identity": "demo PREVIEWS",
       "signs": {
         "gte": 3
+      }
+    },
+    "SetData32": {
+      "start": "0x8004d5ec",
+      "size": 12,
+      "identity": "demo PREVIEWS",
+      "signs": {
+        "gte": 1
       }
     },
     "SetDQA": {

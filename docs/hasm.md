@@ -111,6 +111,19 @@ The verifier requires a direct call from matched C, the argument moves in order 
 number for that specific wrapper. Open, read and seek return `v1` on success and −1 on error.
 Init and close return directly. The verifier checks both paths through the final delay slot.
 
+### SetIR0 and SetData32
+
+The PsyQ 4.0 symbol map (`psyz/decomp/symbols.400.txt`, MIT) lists ten consecutive procedures
+from `SetIR123` through `SetDQB`. The next symbol at `0x800871A0` marks the end of the 172-byte block.
+All ten addresses line up in the Guide (subtract `0x39B90`) and PREVIEWS (subtract `0x4BDA4`).
+The entire block is byte-identical across the two executables. Each of the two 12-byte routines
+below transfers its argument to a GTE data register. The SDK calls the register 30 setter `SetData32`.
+
+| Procedure | PsyQ 4.0 | Guide | PREVIEWS | GTE data register |
+|---|---|---|---|---:|
+| `SetIR0` | `0x80087108` | `0x8004D578` | `0x8003B364` | 8 |
+| `SetData32` | `0x8008717C` | `0x8004D5EC` | `0x8003B3D8` | 30 |
+
 ### DecDCTvlcSize
 
 The PsyQ 4.0 symbol map in `psyz` places `DecDCTvlcSize` 48 bytes before `DecDCTvlc`. Xeeynamo's USA map
