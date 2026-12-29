@@ -58,11 +58,23 @@ void GsLinkObject4(u32* objects, DisplayModel* model, s32 index);
 void GsMapModelingData(u32* tmd);
 void GsSetLightMatrix(MATRIX* matrix);
 void GsSetLsMatrix(MATRIX* matrix);
+void GsSortObject4J(DisplayModel* model, GsOT* table, s32 shift, DivisionWork* scratch);
 void GsSortObject4(DisplayModel* model, GsOT* table, s32 shift, DivisionWork* scratch);
 
 void GuideLongRotation(SVECTOR* angles, LongMatrix* m);
 void GuideToLongMatrix(LongMatrix* dst, MATRIX* src);
 void GuideFromLongMatrix(MATRIX* dst, LongMatrix* src);
 void GuideMulLongMatrix(LongMatrix* left, LongMatrix* right);
+
+void GuideSetObjectPosition(GuideObject* object, s32 x, s32 y, s32 z);
+void GuideMoveObject(GuideObject* object, s32 x, s32 y, s32 z);
+void GuideSetObjectAngles(GuideObject* object, s16 x, s16 y, s16 z);
+void GuideAddObjectAngles(GuideObject* object, s16 x, s16 y, s16 z);
+void GuideAddObjectAnglesYXZ(GuideObject* object, s16 x, s16 y, s16 z);
+void GuideTurnObject(GuideObject* object, s16 x, s16 y, s16 z);
+void GuideTurnObjectLocal(GuideObject* object, s16 x, s16 y, s16 z);
+void GuideDrawObject(GuideObject* object);
+u32* GuideObjectTmd(GuideObject* object);
+void GuideSetObjectMatrix(GuideObject* object, MATRIX* matrix);
 
 #endif

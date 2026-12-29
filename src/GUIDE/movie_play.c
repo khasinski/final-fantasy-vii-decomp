@@ -4,7 +4,7 @@
 #include <libsnd.h>
 
 s32 g_MovieResult;
-s16 g_MovieVolume;
+s32 g_MovieVolume;
 extern u8 g_GuideMasterVolume;
 extern u8 g_AlternateBody[];
 

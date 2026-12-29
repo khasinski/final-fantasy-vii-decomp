@@ -1,33 +1,14 @@
 // Draws the polygons of a model with the ROUTINES for their kinds. The including file names the function SORT_OBJECT.
-#include "object.h"
+#include "model_routines.h"
 
 // A primitive of a TMD starts with the number of primitives of the same kind. The next halfword has flags and the kind.
 #define PRIMITIVE_COUNT(primitive) ((primitive)[0])
 #define PRIMITIVE_MODE(primitive) (((u8*)(primitive))[3])
 #define PRIMITIVE_GRADIENT 4 // a flag: every corner has its own color
 
-typedef u8* (*LitRoutine)(u16* primitives, u8* vertices, u8* normals, u8* packets, s32 count, s32 shift, GsOT* table,
-                          DivisionWork* scratch);
-typedef u8* (*UnlitRoutine)(u16* primitives, u8* vertices, u8* packets, s32 count, s32 shift, GsOT* table,
-                            DivisionWork* scratch);
-
-// The routines for one kind of polygon: by division, then by kind of light.
-typedef struct {
-    LitRoutine lit[2][3];
-    UnlitRoutine unlit[2];
-} PolygonRoutines;
-
-typedef struct {
-    PolygonRoutines polygons[8]; // by KIND
-    LitRoutine gradients[4][3];  // by GRADIENT, then by kind of light
-} ModelRoutines;
-
 extern ModelRoutines ROUTINES;
 extern s32 g_ObjectMaterial, g_ObjectLight, g_ObjectLightSet, g_ObjectUnlit, g_ObjectDivision;
 extern u_long GsTON; // nonzero for translucent polygons
-
-enum { GRADIENT_F3, GRADIENT_G3, GRADIENT_F4, GRADIENT_G4 };
-enum { KIND_F3, KIND_G3, KIND_TF3, KIND_TG3, KIND_F4, KIND_G4, KIND_TF4, KIND_TG4 };
 
 #define DRAW_LIT(routine, size)                                                                          \
     g_PacketCursor = (routine)(primitive, vertices, normals, g_PacketCursor, PRIMITIVE_COUNT(primitive), \

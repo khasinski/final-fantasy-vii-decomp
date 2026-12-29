@@ -1,17 +1,7 @@
 //! PSYQ=4.0
 #include "display.h"
 #include "guide.h"
-
-typedef struct {
-    s32 x, y, z;
-    u8 r, g, b, pad;
-} GuideLight;
-
-typedef struct {
-    s16 dqa;
-    s32 dqb;
-    u8 r, g, b;
-} DisplayFog;
+#include "light.h"
 
 typedef struct {
     u32 vertices, vertexCount;

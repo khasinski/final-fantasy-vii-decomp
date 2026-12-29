@@ -21,9 +21,19 @@ typedef struct {
 } GuideHighlightBox;
 
 typedef struct {
+    s16 x, y;
+} GuideCursorPoint;
+
+typedef struct {
     s32 state;
     s16 x;
     s16 y;
+    s16 hotX, hotY;
+    s16 width, height;
+    RECT bounds;
+    s16 stepX, stepY;
+    GuideCursorPoint* points; // where GuideUpdateCursor puts the cursor, by selection
+    s32 pointCount;
 } GuideCursor;
 
 typedef struct {
@@ -52,9 +62,9 @@ typedef struct {
     s16 kind;
     s16 pad04;
     s16 pad06;
-    s16 x;
-    s16 y;
-    u32 flags;
+    s16 flags;
+    s16 style;
+    u32 attribute;
     u8 pad10[116];
 } GuideSpriteSpec;
 
@@ -82,6 +92,8 @@ typedef struct {
 s16 GuideCreateSprite(GuideSpriteSpec* spec);
 void GuideHideSprite(s16 sprite);
 void GuideShowSprite(s16 sprite);
+void GuideInitCursor(void* cursor, s32 visible, s32 x, s32 y, s32 width, s32 height, s32 hotX, s32 hotY);
+void GuideSetCursorStep(void* cursor, s32 x, s32 y);
 void GuideSetCursorBounds(void* cursor, RECT bounds);
 void GuideSetTriggerMask(u16 mask);
 void GuideDrawWindow(GuideWindow* window);
@@ -102,10 +114,16 @@ void GuideUpdateCursor(void* cursor, s32 selection);
 void GuideFreeSprite(s16 sprite);
 void GuideSetSpriteRect(s16 sprite, s16 x, s16 y, s16 w, s16 h);
 void GuideSetSpriteColor(s16 sprite, u8 r, u8 g, u8 b, u16 mode);
+void GuideSetSpriteSecondaryColor(s16 sprite, u8 r, u8 g, u8 b);
+void GuideSetSpriteStyle(s16 sprite, s32 style);
+s32 GuideSpriteState(s16 sprite);
 s32 GuideUpdateOrderInput(void);
 s32 GuideUpdateAreaInput(void);
 char* strcat(char* dst, const char* src);
 s32 strlen(const char* s);
+void GuideFormatMonsterDetail(s32 page);
+void GuideUpdatePagedMonsters(void);
+void GuideUpdateAreaMonsters(void);
 void GuideFormatPageNumber(s32 page, s32 kind);
 s32 GuideUpdateHeroInput(void);
 s32 GuideUpdateSublistInput(void);

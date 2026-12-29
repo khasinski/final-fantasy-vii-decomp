@@ -6,7 +6,9 @@
 typedef struct GuideListItem GuideListItem;
 
 typedef struct {
-    u8 unknown00[74];
+    u8 unknown00[34];
+    s16 lastRow;
+    u8 unknown24[38];
     s16 scrollY;
 } GuideListCursor;
 
@@ -185,6 +187,7 @@ void GuidePrintLabel(GuideWindow* window, char* text);
 void GuideCloseWindow(GuideWindow* window);
 void GuideOpenWindow(GuideWindow* window, GuideList* list);
 void GuideResetWindow(GuideWindow* window);
+void GuideRefreshWindow(GuideWindow* window);
 void GuideUpdateWindow(GuideWindow* window);
 s32 GuideWindowResult(GuideWindow* window);
 

@@ -20,7 +20,6 @@ s32 g_PrevCursorX, g_PrevCursorY;
 s32 g_DetailPage, g_MonsterPad, g_DetailHidden;
 s32 g_MonsterDetailWait, g_DetailState, g_DetailAction;
 
-void GuideGoBack(void);
 s32 GuideHitTestHeroToggle(void);
 void GuideFormatHeroDetail(s32 page);
 void GuideFormatSummonDetail(s32 page);
