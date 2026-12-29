@@ -5466,6 +5466,17 @@
         "g_RideText": "0x8017f2f0",
         "g_WindowTextPtr": "0x800bbb84"
       }
+    },
+    "display_background": {
+      "size": 1984,
+      "addresses": {
+        ".text": "0x800415c0",
+        ".rodata": "0x80017884",
+        "g_DrawOffsetX": "0x801ec528",
+        "g_DrawOffsetY": "0x801ec52a",
+        "g_PacketCursor": "0x8017f1e8",
+        "printf": "0x8003b618"
+      }
     }
   },
   "hasm": {

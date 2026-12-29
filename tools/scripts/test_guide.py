@@ -13,7 +13,7 @@ from retail import ROOT, header, read_directory, read_extent
 from retail_match import object_code
 
 
-DISPLAY_UNITS = ("display", "display_fast", "display_matrix", "display_missing", "display_nodes", "display_prims", "display_scene",
+DISPLAY_UNITS = ("display", "display_background", "display_fast", "display_matrix", "display_missing", "display_nodes", "display_prims", "display_scene",
                  "display_sprite", "display_view")
 IDENTITY = (4096, 0, 0, 0, 4096, 0, 0, 0, 4096)
 
@@ -4510,6 +4510,62 @@ class Guide(LinkedGame):
         for name in [n for n, *_ in menus] + [n for n, _ in texts]:
             self.assertEqual([self.call(s[f"Guide{name}{part}"], 0) for part in ("Loop", "Timeout", "Pressed", "Held")],
                              [1, 1, 0, 0])
+
+    def test_background_cells(self):
+        s, m = self.sym, self.mem
+        self.use_display()
+        bg, map_, cells, index, table, tags, packet = (0x80100000 + 0x100 * i for i in range(7))
+        m.write_bytes(table, struct.pack("<iIIII", 4, tags, 2, 0, 0))
+        m.write16(s["g_DrawOffsetX"], 100)
+        m.write16(s["g_DrawOffsetY"], 50)
+        # Three columns and two rows of 16x8 texels. The cell in the middle of the first row is missing.
+        m.write_bytes(map_, struct.pack("<2B2H2x2I", 16, 8, 3, 2, cells, index))
+        m.write_bytes(index, struct.pack("<6H", 0, 0xFFFF, 1, 2, 3, 4))
+        for i in range(5):
+            m.write_bytes(cells + 8 * i, struct.pack("<2B3H", 16 * i, 32, 0x7800 + i, 0, 0xFFE0 + i))
+
+        def draw(width, height, scroll_x, scroll_y, attribute=0):
+            m.write_bytes(bg, struct.pack("<I6h3BxI4hi", attribute, 10, 20, width, height, scroll_x, scroll_y, 1, 2, 3,
+                                          map_, 4, 5, 4096, 4096, 0))
+            m.write32(tags + 28, 0x00ABCDEF)  # depth 5 and the offset 2
+            m.write_bytes(packet, bytes(0x100))
+            m.write32(s["g_PacketCursor"], packet)
+            self.call(s["GsSortBg"], bg, table, 5)
+            found, address, end = [], packet, m.read32(s["g_PacketCursor"])
+            while address != end:
+                size = m.read8(address + 3)
+                found.append((size, m.read_bytes(address + 4, size * 4)))
+                following = address + 4 + size * 4
+                # The packets are linked in the order of the screen, and the last one with the old entry.
+                self.assertEqual(m.read32(address) & 0xFFFFFF, (following if following != end else 0xABCDEF) & 0xFFFFFF)
+                address = following
+            self.assertEqual(m.read32(tags + 28), packet & 0xFFFFFF if found else 0x00ABCDEF)
+            return found
+
+        def box(x, y, cell, u, v, w, h, mode=0xE1000200, code=0x64):
+            return 5, struct.pack("<2I2h2B3H", mode | cell, code << 24 | 0x030201, x, y, 16 * cell + u, 32 + v,
+                                  0x7800 + cell, w, h)
+
+        self.assertEqual(draw(48, 16, 0, 0, attribute=0x80000000), [])
+        # Both rows, and a third one that repeats the first
+        self.assertEqual(draw(48, 20, 0, 0),
+                         [box(106, 65, 0, 0, 0, 16, 8), box(138, 65, 1, 0, 0, 16, 8), box(106, 73, 2, 0, 0, 16, 8),
+                          box(122, 73, 3, 0, 0, 16, 8), box(138, 73, 4, 0, 0, 16, 8), box(106, 81, 0, 0, 0, 16, 4),
+                          box(138, 81, 1, 0, 0, 16, 4)])
+        # The scroll wraps to the left and to the top. Bits 24, 28 and 30 choose the blending, bit 6 raw texels.
+        expected = [box(106, 65, 4, 12, 5, 4, 3, 0xE10002A0, 0x67), box(110, 65, 2, 0, 5, 16, 3, 0xE10002A0, 0x67)]
+        self.assertEqual(draw(20, 3, -4, -3, attribute=0x51000040), expected)
+        # An odd scroll draws one column of texels as a polygon.
+        polygon, rest, last = draw(20, 8, 3, 8)
+        self.assertEqual(polygon[0], 9)
+        self.assertEqual(struct.unpack("<I2h2BH2h2BH2h2BH2h2BH", polygon[1]),
+                         (0x2C030201, 106, 65, 35, 32, 0x7802, 107, 65, 35, 32, 2, 106, 73, 35, 40, 0, 107, 73, 35, 40, 0))
+        self.assertEqual([rest, last], [box(107, 65, 2, 4, 0, 12, 8), box(119, 65, 3, 0, 0, 7, 8)])
+        # The offset is added to the depth here, while GuideLinkPacket subtracts it. A negative sum is only reported.
+        self.assertEqual(self.names("printf"), [])
+        m.write32(table + 8, 0xFFFFFFF0)
+        self.call(s["GsSortBg"], bg, table, 5)
+        self.assertEqual(self.names("printf"), ["printf"])
 
 
 if __name__ == "__main__":

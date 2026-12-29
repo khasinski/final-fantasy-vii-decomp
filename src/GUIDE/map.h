@@ -2,28 +2,9 @@
 #define GUIDE_MAP_H
 
 #include "monster.h"
+#include "background.h"
 
 // The maps of the world and of the towns: a picture with areas the cursor can choose.
-
-// libgs: a background made of cells
-typedef struct {
-    u8 cellw, cellh;
-    u16 ncellw, ncellh;
-    void* base;
-    u16* index;
-} GsMAP;
-
-typedef struct {
-    u32 attribute;
-    s16 x, y;
-    s16 w, h;
-    s16 scrollx, scrolly;
-    u8 r, g, b;
-    GsMAP* map;
-    s16 mx, my;
-    s16 scalex, scaley;
-    s32 rotate;
-} GsBG;
 
 // Town map entries can point to a shop inventory or a list of lift destinations.
 typedef struct {
@@ -75,7 +56,6 @@ typedef struct {
 } GuideMap;
 
 s32 GuideUpdateTownChoiceInput(void);
-void GsSortBg(GsBG* bg, GsOT* table, u16 depth);
 char* strtok(char* text, const char* delimiters);
 void GuidePrintNow(GuideWindow* window, u8* text);
 void GuidePlayMapProgram11(void);
