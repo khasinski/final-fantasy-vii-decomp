@@ -87,6 +87,14 @@ PsyQ 4.0 removes the test. Replacing it with a single assignment changes registe
 instructions of `_SsVmSetVol` without changing the function size. The condition is a compiler workaround,
 not evidence of special handling for voice zero.
 
+## Guide Tuning by RPN
+
+In `libsnd/cc_6.c`, RPN 1 and 2 write back the original `shift` and `center` bytes. The executable
+computes `value * 6400` and spills it to the stack. The source expressions that contributed to this
+code are unknown. The reconstruction uses multiples of 256 to reproduce the register allocation
+without changing either byte. Several different multipliers produce exactly the same code.
+RPN 0 does change both pitch bend limits to the low seven bits of the value.
+
 ## Unused Fields Checked Against the Discs
 
 The 57 fields left were compared with the data of all ten discs. Those of tables hold the same value in every record, or

@@ -129,8 +129,7 @@ class Guide(LinkedGame):
         self.assertEqual(m.read32(table + 172 + 0x90), 0)
         self.assertEqual(m.read32(s["_snd_ev_flag"]), 0)
 
-    def setup_program_voices(self):
-        # Same sequence and program, different banks. Only voice 1 belongs to bank 2.
+    def setup_sound_program(self):
         s, m = self.sym, self.mem
         score, header, programs, tones = 0x80104000, 0x80105000, 0x80106000, 0x80107000
         m.write32(s["_ss_score"] + 4, score)
@@ -143,7 +142,13 @@ class Guide(LinkedGame):
         m.write8(program + 1, 127)
         m.write8(program + 4, 64)
         m.write32(program + 8, 1)  # Program 3 uses the second group of 16 tones.
-        tone = tones + (16 + 2) * 32
+        return score, program, tones + 16 * 32
+
+    def setup_program_voices(self):
+        # Same sequence and program, different banks. Only voice 1 belongs to bank 2.
+        s, m = self.sym, self.mem
+        score, _, tones = self.setup_sound_program()
+        tone = tones + 2 * 32
         m.write_bytes(tone + 2, bytes([127, 64, 60, 0]))  # Volume, pan, center note, shift.
         m.write_bytes(tone + 12, bytes([2, 2]))  # Bend range in semitones.
         m.write16(score + 0x74, 127)
@@ -155,6 +160,65 @@ class Guide(LinkedGame):
             m.write_bytes(voice + 12, struct.pack("<6h", 60, 1, 1, 3, 2, i + 1))
         m.write16(s["_svm_sreg_dirty"], 0)
         return s["_svm_sreg_buf"] + 16
+
+    def setup_data_entry(self):
+        s, m = self.sym, self.mem
+        score, program, tones = self.setup_sound_program()
+        m.write8(program, 2)
+        m.write8(score + 0x12, 5)  # Channel 5 selects program 3 in bank 2.
+        m.write8(score + 0x2C + 5, 3)
+        m.write16(score + 0x4C, 2)
+        m.write_bytes(tones, bytes(range(64)))
+        stream = 0x80108000
+        m.write32(score + 4, stream)
+        m.write_bytes(stream, bytes([0x81, 1, 3, 0, 7]))
+        return score, tones, stream
+
+    def test_data_entry_rpn(self):
+        s, m = self.sym, self.mem
+        score, tones, stream = self.setup_data_entry()
+        # Tuning reads and writes both tones but leaves center and shift unchanged.
+        for parameter in (1, 2, 0):
+            for value in (0, 64, 65, 81, 82, 127, 128, 255):
+                with self.subTest(parameter=parameter, value=value):
+                    m.write32(score + 4, stream)
+                    m.write8(score + 0x13, parameter)
+                    m.write8(score + 0x29, 2)
+                    self.call(s["_SsContDataEntry"], 1, 0, value)
+                    expected = bytearray(range(64))
+                    if parameter == 0:
+                        for offset in (12, 13, 44, 45):
+                            expected[offset] = value & 0x7F
+                    self.assertEqual(m.read_bytes(tones, 64), bytes(expected))
+                    self.assertEqual(m.read8(score + 0x29), 0)
+                    self.assertEqual(m.read32(score + 4), stream + 2)
+                    self.assertEqual(m.read32(score + 0x88), 1290)
+
+    def test_data_entry_loop_and_nrpn_priority(self):
+        s, m = self.sym, self.mem
+        score, tones, stream = self.setup_data_entry()
+        # The pending loop consumes the first value, then RPN takes precedence over NRPN.
+        m.write8(score + 0x27, 1)
+        m.write_bytes(score + 0x29, bytes([2, 2]))
+        m.write8(score + 0x14, 1)  # Unsupported RPN bank, still consumes one delta.
+        m.write8(score + 0x16, 1)
+        m.write32(s["SsFCALL"] + 17 * 4, s["_SsSetNrpnVabAttr0"])
+        self.call(s["_SsContDataEntry"], 1, 0, 5)
+        self.assertEqual(m.read8(score + 0x10), 1)
+        self.assertEqual(m.read_bytes(score + 0x27, 4), bytes([0, 5, 2, 2]))
+        self.call(s["_SsContDataEntry"], 1, 0, 7)
+        self.assertEqual(m.read_bytes(score + 0x29, 2), bytes([0, 2]))
+        self.assertEqual(m.read_bytes(tones, 64), bytes(range(64)))
+        # NRPN 0 sets priority. Tone 16 selects every tone in this program.
+        self.call(s["_SsContDataEntry"], 1, 0, 97)
+        self.assertEqual((m.read8(tones), m.read8(tones + 32)), (0, 97))
+        self.assertEqual(m.read8(score + 0x2A), 0)
+        m.write8(score + 0x2A, 2)
+        m.write8(score + 0x16, 16)
+        self.call(s["_SsContDataEntry"], 1, 0, 112)
+        self.assertEqual((m.read8(tones), m.read8(tones + 32)), (112, 112))
+        self.assertEqual(m.read32(score + 4), stream + 5)
+        self.assertEqual(m.read32(score + 0x80), 1290 + 30 + 70)
 
     def test_program_volume_and_pan(self):
         s, m = self.sym, self.mem
