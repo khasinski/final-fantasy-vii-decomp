@@ -179,7 +179,7 @@ struct SeqStruct {
     /* 0x94 */ int v_time_l;
     /* 0x98 */ int v_time_r;
     /* 0x9C */ u32 tempo_total;
-    /* 0xA0 */ s32 tempo_time;
+    /* 0xA0 */ u32 tempo_time;
     /* 0xA4 */ s32 tempo_target;
     /* 0xA8 */ s16 channel_mute;
 };
@@ -225,6 +225,9 @@ struct SpuVoice {
     s16 start_pan; /* 0x30 */
     s16 end_pan;   /* 0x32 */
 };
+
+// The sequence number of the voices that play sound effects
+#define SE_SEQ 33
 
 struct struct_svm {
     char prog_tones;
@@ -328,10 +331,10 @@ short _SsVmGetSeqVol(short seq_sep_no, short* voll, short* volr);
 void _spu_setInTransfer(s32);
 void _SsVmDamperOff(void);
 void _SsVmDamperOn(void);
-short _SsVmKeyOn(short seq_sep_no, short vab_id, short prog, u16 note, u16 voll, u16 volr);
-short _SsVmKeyOff(short seq_sep_no, short vab_id, short prog, u16 note);
-int _SsVmPitchBend(short seq_sep_no, short vab_id, short prog, u8 bend);
-short _SsVmSetVol(short seq_sep_no, short vab_id, short prog, u16 vol, u16 pan);
+int _SsVmKeyOn(short seq_sep_no, short vab_id, short prog, u16 note, u16 voll, u16 volr);
+int _SsVmKeyOff(short seq_sep_no, short vab_id, short prog, u16 note);
+int _SsVmPitchBend(short seq_sep_no, short vab_id, short prog, u16 bend);
+int _SsVmSetVol(short seq_sep_no, short vab_id, short prog, u16 vol, u16 pan);
 short _SsInitSoundSeq(short seq_no, short vab_id, u8* addr);
 int _SsReadDeltaValue(short seq_access_num, short seq_num);
 char _SsVmAlloc(short voice);

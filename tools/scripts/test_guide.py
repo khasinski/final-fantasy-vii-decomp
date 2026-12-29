@@ -62,6 +62,55 @@ class Guide(LinkedGame):
         for name in names:
             self.services[self.sym[name]] = lambda *a, n=name: self.calls.append((n, a)) or 0
 
+    def test_sequence_open_and_stop_order(self):
+        s, m = self.sym, self.mem
+        data = 0x80104000
+        self.stub_calls("SsUtSetReverbDepth", "SsSetMVol", "SsSeqSetVol", "VSync", "SsSeqStop")
+        m.write16(s["g_SequenceVolume"], 49)
+        # Even a failed open is followed by both volume calls.
+        for handle in (5, 0xFFFFFFFF):
+            with self.subTest(handle=handle):
+                self.calls.clear()
+                self.services[s["SsSeqOpen"]] = lambda *a: self.calls.append(("open", a)) or handle
+                self.assertEqual(self.call(s["GuideOpenSequence"], data, 7), handle)
+                self.assertEqual([name for name, _ in self.calls],
+                                 ["SsUtSetReverbDepth", "open", "SsSetMVol", "SsSeqSetVol"])
+                self.assertEqual([a[:2] for _, a in self.calls[:3]], [(0, 0), (data, 7), (127, 127)])
+                self.assertEqual(self.calls[3][1][:3], (handle, 49, 49))
+        self.calls.clear()
+        self.call(s["GuideStopSequence"], 5)
+        self.assertEqual([name for name, _ in self.calls], ["SsSeqSetVol", "VSync", "SsSeqStop"])
+        self.assertEqual(self.calls[0][1][:3], (5, 0, 0))
+        self.assertEqual(self.calls[1][1][0], 0)
+        self.assertEqual(self.calls[2][1][0], 5)
+
+    def test_sound_pause_and_replay_flags(self):
+        s, m = self.sym, self.mem
+        table = 0x80104000
+        del self.services[s["SsSetTableSize"]]
+        self.call(s["SsSetTableSize"], table, 2, 3)
+        track = table + 5 * 172
+        m.write_bytes(track + 0x74, struct.pack("<HH", 51, 117))
+        m.write32(track + 0x90, 0x49)
+        self.call(s["SsSepPause"], 1, 2)
+        self.assertEqual(m.read_bytes(track + 0x78, 4), struct.pack("<HH", 51, 117))
+        self.assertEqual(m.read32(track + 0x90), 0x42)
+        self.call(s["SsSepReplay"], 1, 2)
+        self.assertEqual(m.read32(track + 0x90), 0x49)
+        for flag in (4, 0x100, 0x200):
+            m.write32(track + 0x90, flag | 2)
+            self.call(s["SsSepReplay"], 1, 2)
+            self.assertEqual(m.read32(track + 0x90), flag | 2)
+
+    def test_spu_transfer_address(self):
+        s, m = self.sym, self.mem
+        for address, result in ((0x1010, 0x1010), (0x1011, 0x1018), (0x7FFF8, 0x7FFF8),
+                                (0x100F, 0), (0x7FFF9, 0)):
+            with self.subTest(address=address):
+                m.write16(s["_spu_tsa"], 0x1234)
+                self.assertEqual(self.call(s["SpuSetTransferStartAddr"], address), result)
+                self.assertEqual(m.read16(s["_spu_tsa"]), result >> 3 if result else 0x1234)
+
     def test_sound_track_table_and_replay(self):
         s, m = self.sym, self.mem
         table, stride = 0x80104000, 172

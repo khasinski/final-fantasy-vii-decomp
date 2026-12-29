@@ -240,6 +240,8 @@ unsigned _spu_read(unsigned char* addr, unsigned size);
 void _spu_FsetRXX(unsigned offset, unsigned value, unsigned mode);
 unsigned _spu_FsetRXXa(unsigned offset, unsigned unit);
 void _spu_gcSPU(void);
+void _spu_setInTransfer(s32 arg0);
+int _spu_getInTransfer(void);
 #ifndef VERSION_SAMPLER
 void _spu_FsetDelayW(void);
 void _spu_FsetDelayR(void);

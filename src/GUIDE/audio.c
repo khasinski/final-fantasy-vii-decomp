@@ -9,15 +9,6 @@ GuideAudioFiles* g_PendingBank;
 extern GuideCallback g_ReadBank;
 extern u8 g_BankHeader[], g_BankBody[], g_SequenceData[], g_AlternateBody[];
 
-void SsUtReverbOff(void);
-void SsVabClose(s16 vab);
-s16 SsVabOpenHead(u8* header, s32 id);
-void SsSeqSetVol(s16 seq, s16 left, s16 right);
-void SsSeqPlay(s16 seq, s16 mode, s16 loops);
-void GuideStopVoices(s32 mode);
-void GuideFlushVoices(void);
-s16 GuideOpenSequence(u8* data, s16 vab);
-
 void GuideBeginBank(GuideAudioFiles* files) {
     SsUtReverbOff();
     if (g_GuideSequence != -1) {
@@ -132,7 +123,7 @@ void GuideCloseAudio(void) {
         g_GuideSequence = -1;
     }
     SsUtReverbOff();
-    GuideStopVoices(0);
+    SsUtAllKeyOff(0);
     GuideFlushVoices();
     if (g_GuideVab != -1) {
         SsVabClose(g_GuideVab);

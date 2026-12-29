@@ -36,7 +36,7 @@ objects) remain assembly and are not rewritten as C.
 | `src/retail/main/psxsdk/libgpu/sys.c` | `libgpu` / `SYS.OBJ` (100%) | Adapted from `psyz` (`decomp/src/libgpu/sys.c`); 10 non-`psyz` functions written here clean-room from the disassembly |
 | `src/retail/main/psxsdk/libgpu/tmd.c` | `libgpu` / `TMD.OBJ` (100%) | `psyz` (`decomp/src/libgpu/tmd.c`) + `ReadTMD` & `unpack_packet` decompiled for FF7 |
 
-## Files (`libspu`, `libcd`, `libetc`, `libapi`, `libcard`)
+## Files (`libspu`, `libcd`, `libetc`, `libapi`, `libcard`, `libsnd`)
 
 `psyz/decomp`, where most of these files come from, has a licence of its own: `decomp/LICENSE` is the MIT licence
 (Copyright (c) 2024 github.com/psyqz members, (c) 2025 github.com/xeeynamo/sotn-decomp contributors); its text is in
@@ -60,6 +60,7 @@ project was read to understand the code; nothing was copied from a project witho
 | `libapi/counter.c` | `COUNTER.OBJ` | Adapted from `psyz` |
 | `libcard/card.c`, `libcard/init.c` | `CARD.OBJ`, `INIT.OBJ` | Adapted from `psyz` |
 | `libsnd/midibank.c`, `midibend.c`, `midicc.c`, `midicntl.c`, `mididata.c`, `midimeta.c`, `midinote.c`, `midiprog.c` | the MIDI event handlers | Written here |
+| `libsnd/next.c`, `sspause.c`, `ssreplay.c`, `tempo.c`, `ut_rfb.c`, `ut_sva.c`, `vm_don.c`, `vm_init.c`, `vm_key.c`, `vm_noise.c`, `vm_tone.c` | the functions `psyz` has only as assembly | Written here |
 | `libsnd/*.c` (all others), `libsnd_private.h` | object of the same name | Adapted from `psyz` |
 
 `libsnd` is linked only by the [Perfect Guide](perfect-guide.md). Its sequence state occupies 172 bytes.

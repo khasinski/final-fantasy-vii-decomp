@@ -82,9 +82,11 @@ long SpuSetReverbModeParam(SpuReverbAttr* attr) {
             entry.mLAPF1 = ((_spu_rev_attr.delay << 12) / 0x7F) + entry.mLAPF2;
             entry.mRAPF1 = ((_spu_rev_attr.delay << 12) / 0x7F) + entry.mRAPF2;
             break;
+#ifndef RETAIL_GUIDE // the library of the Guide leaves the value
         default:
             _spu_rev_attr.delay = 0;
             break;
+#endif
         }
     }
     if (setAll || mask & SPU_REV_FEEDBACK) {
@@ -105,9 +107,11 @@ long SpuSetReverbModeParam(SpuReverbAttr* attr) {
             _spu_rev_attr.feedback = attr->feedback;
             entry.vWALL = (_spu_rev_attr.feedback * 0x8100) / 0x7F;
             break;
+#ifndef RETAIL_GUIDE // the library of the Guide leaves the value
         default:
             _spu_rev_attr.feedback = 0;
             break;
+#endif
         }
     }
     if (setMode) {
