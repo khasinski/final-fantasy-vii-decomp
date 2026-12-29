@@ -2720,6 +2720,13 @@
         "GuideHostRead": "0x800575c0",
         "_gp": "0x800bab30"
       }
+    },
+    "file_position": {
+      "size": 396,
+      "addresses": {
+        ".text": "0x800575f0",
+        "_gp": "0x800bab30"
+      }
     }
   }
 }

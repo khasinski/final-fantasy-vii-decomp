@@ -62,6 +62,27 @@ class Guide(LinkedGame):
         for name in names:
             self.services[self.sym[name]] = lambda *a, n=name: self.calls.append((n, a)) or 0
 
+    def test_cd_position_carries(self):
+        s, m = self.sym, self.mem
+        pos = s["g_FilePosition"]
+        for sectors, expected in ((0, "095973"), (1, "095974"), (2, "100000"),
+                                  (77, "100100"), (4502, "110000")):
+            with self.subTest(sectors=sectors):
+                m.write_bytes(pos, bytes.fromhex("09597342"))
+                self.call(s["GuideAdvancePosition"], pos, sectors)
+                self.assertEqual(m.read_bytes(pos, 4), bytes.fromhex(expected + "42"))
+
+    def test_cd_seek_rounds_up(self):
+        s, m = self.sym, self.mem
+        m.write16(s["g_FileSource"], 1)
+        m.write_bytes(s["g_OpenFile"], bytes.fromhex("00597403"))
+        self.stub_calls("CdSync", "CdControl")
+        self.call(s["GuideSeekFile"], 2049)
+        self.assertEqual(m.read_bytes(s["g_FilePosition"], 4), bytes.fromhex("01000103"))
+        self.assertEqual(m.read32(s["g_SeekPosition"]), 2049)
+        self.assertEqual([name for name, args in self.calls], ["CdSync", "CdControl"])
+        self.assertEqual(self.calls[-1][1][:3], (2, s["g_FilePosition"], 0))
+
     def test_host_block_reads(self):
         dst = 0x80108000
         for last, result in ((17, 32785), (0, 32768), (9, 32777), (-1, 0xFFFFFFFF)):
