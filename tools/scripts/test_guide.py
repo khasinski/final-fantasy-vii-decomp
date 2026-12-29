@@ -4737,6 +4737,141 @@ class Guide(LinkedGame):
         self.assertEqual(self.call(s["CD_ready"], 1, result), 0)
         self.assertEqual([c[0] for c in self.calls], ["puts", "printf"])
 
+    def test_strtok(self):
+        s, m = self.sym, self.mem
+        text, delimiters = 0x80100000, 0x80100100
+
+        def words(string, separators):
+            m.write_bytes(text, string + b"\0")
+            m.write_bytes(delimiters, separators + b"\0")
+            found, word = [], self.call(s["strtok"], text, delimiters)
+            while word:
+                self.assertTrue(text <= word < text + len(string))
+                if found:
+                    self.assertGreater(word - text, found[-1][0])
+                data = m.read_bytes(word, text + len(string) + 1 - word)
+                found.append((word - text, data[:data.index(0)]))
+                word = self.call(s["strtok"], 0, delimiters)
+            return found
+
+        self.assertEqual(words(b",,ab, c\xe9,", b", "), [(2, b"ab"), (6, b"c\xe9")])
+        self.assertEqual(words(b"a\xe9b", b"\xe9"), [(0, b"a"), (2, b"b")])
+        self.assertEqual(words(b"ab c", b""), [(0, b"ab c")])
+        self.assertEqual(words(b" , ", b", "), [])
+        self.assertEqual(words(b"", b","), [])
+        self.assertEqual(self.call(s["strtok"], 0, delimiters), 0)
+
+    def use_font(self):
+        s, m = self.sym, self.mem
+        for name in ("FntLoad", "FntOpen", "FntFlush", "FntPrint", "SetDumpFnt"):
+            self.services.pop(s[name], None)
+
+        def fill(start, value, count, *_):
+            m.write_bytes(start, bytes([value]) * count)
+            return start
+
+        def length(string, *_):
+            count = 0
+            while m.read8(string + count):
+                count += 1
+            return count
+
+        self.services[s["memset"]] = fill
+        self.services[s["strlen"]] = length
+        self.stub_calls("LoadImage", "DrawOTag")
+        self.call(s["FntLoad"], 960, 256)
+
+    def test_debug_font_text(self):
+        s, m = self.sym, self.mem
+        self.use_font()
+        text = 0x80100000
+        self.assertEqual(self.names("LoadImage"), ["LoadImage"] * 2)
+        self.assertEqual(self.call(s["FntOpen"], 16, 24, 64, 24, 0, 30), 0)
+        self.assertEqual(self.call(s["FntOpen"], 0, 0, 0, 0, 2, 2000), 1)
+        streams = s["g_FontStreams"]
+        # The second stream gets the characters that are left.
+        self.assertEqual([m.read32(streams + 48 * i + 28) for i in range(2)], [30, 994])
+
+        def show(stream, string, *args):
+            m.write_bytes(text, string + b"\0")
+            m.write32(streams + 48 * stream + 40, 0)
+            count = self.call(s["FntPrint"], stream, text, *args)
+            data = m.read32(streams + 48 * stream + 36)
+            return m.read_bytes(data, count) if count < 0x80000000 else None
+
+        self.assertEqual(show(1, b"%d|%5d|%d%%", 0, 0xFFFFFFF4, 1234567), b"0|  -12|1234567%")
+        self.assertEqual(show(1, b"%x|%04X|%4X|%c", 0, 0x1AB, 0xF0, 65), b"0|01AB|  F0|A")
+        m.write_bytes(text + 64, b"word\0")
+        self.assertEqual(show(1, b"%6s|%2s", text + 64, text + 64), b"  word|word")
+        self.assertEqual(show(0, b"A" * 30), b"A" * 30)
+        self.assertIsNone(show(0, b"A" * 31))
+        # Without the number of a stream the text goes to the chosen one, behind what it holds.
+        self.call(s["SetDumpFnt"], 1)
+        self.assertEqual(m.read32(s["GPU_printf"]), s["FntPrint"])
+        m.write32(streams + 48 + 40, 0)
+        m.write_bytes(text, b"n=%d\0")
+        self.assertEqual(self.call(s["FntPrint"], text, 7), 3)
+        self.assertEqual(self.call(s["FntPrint"], text, 8), 6)
+        self.assertEqual(m.read_bytes(m.read32(streams + 48 + 36), 7), b"n=7n=8\0")
+        self.call(s["SetDumpFnt"], 3)
+        self.assertEqual(m.read32(s["g_FontDumpStream"]), 1)
+        for stream in range(2, 8):
+            self.assertEqual(self.call(s["FntOpen"], 0, 0, 0, 0, 0, 1), stream)
+        self.assertEqual(self.call(s["FntOpen"], 0, 0, 0, 0, 0, 1), 0xFFFFFFFF)
+
+    def test_debug_font_stream_boundaries(self):
+        s, m = self.sym, self.mem
+        self.use_font()
+        text = 0x80100000
+        self.call(s["FntOpen"], 0, 0, 32, 16, 0, 3)
+        # SetDumpFnt accepts the next slot even before it has a text buffer.
+        self.call(s["SetDumpFnt"], 1)
+        self.assertEqual(m.read32(s["g_FontDumpStream"]), 1)
+        m.write_bytes(text, b"next\0")
+        self.assertEqual(self.call(s["FntPrint"], text), 0xFFFFFFFF)
+        self.assertEqual(self.call(s["FntOpen"], 0, 0, 32, 16, 0, 8), 1)
+        self.assertEqual(self.call(s["FntPrint"], text), 4)
+        # The terminator at capacity, then the first excess byte, reach the adjacent stream.
+        m.write_bytes(text, b"ABC\0")
+        self.assertEqual(self.call(s["FntPrint"], 0, text), 3)
+        self.assertEqual(m.read_bytes(s["g_FontText"], 8), b"ABC\0ext\0")
+        m.write_bytes(text, b"DE\0")
+        self.assertEqual(self.call(s["FntPrint"], 0, text), 0xFFFFFFFF)
+        self.assertEqual(m.read_bytes(s["g_FontText"], 8), b"ABCDext\0")
+
+    def test_debug_font_packets(self):
+        s, m = self.sym, self.mem
+        self.use_font()
+        text, streams = 0x80100000, s["g_FontStreams"]
+        self.call(s["FntOpen"], 16, 24, 32, 16, 0, 40)
+        self.call(s["FntOpen"], 16, 24, 0, 40, 1, 40)
+
+        def flush(stream, string):
+            m.write_bytes(text, string + b"\0")
+            self.call(s["FntPrint"], stream, text)
+            sprites = m.read32(streams + 48 * stream + 32)
+            for i in range(40):
+                m.write16(sprites + 16 * i + 8, 0xFFFF)
+            packets = self.call(s["FntFlush"], stream)
+            self.assertEqual(packets, streams + 48 * stream + 16)
+            self.assertEqual(self.calls.pop()[1][0], packets)
+            self.assertEqual(m.read8(m.read32(streams + 48 * stream + 36)), 0)
+            found = []
+            for i in range(40):
+                r, g, b, _, x, y, u, v = struct.unpack("<4B2h2B", m.read_bytes(sprites + 16 * i + 4, 10))
+                if x != -1:
+                    found.append((x, y, u, v, r, g, b))
+            return found
+
+        gray = (128, 128, 128)
+        # Lower case uses the capitals. The fifth column is outside, and so is the third line.
+        self.assertEqual(flush(0, b"a B0Z\nC\nD"),
+                         [(16, 24, 8, 16, *gray), (32, 24, 16, 16, *gray), (40, 24, 0, 8, *gray), (16, 32, 80, 24, *gray)])
+        self.assertEqual(flush(0, b"~c190A"), [(16, 24, 8, 16, 16, 144, 0)])
+        # A window without a width does not wrap, and the background gets the size of the text.
+        self.assertEqual([p[0] for p in flush(1, b"ABCDEF\tG\nH\n")], [16, 24, 32, 40, 48, 56, 96, 16])
+        self.assertEqual(struct.unpack("<4h", m.read_bytes(streams + 48 + 8, 8)), (16, 24, 88, 24))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5420,6 +5420,44 @@
         "g_PacketCursor": "0x8017f1e8",
         "printf": "0x8003b618"
       }
+    },
+    "sdk_libc2_strtok": {
+      "sdk": "libc2/strtok.c",
+      "size": 256,
+      "addresses": {
+        ".data": "0x800a1f08",
+        ".text": "0x8003b628"
+      }
+    },
+    "sdk_libgpu_font": {
+      "sdk": "libgpu/font.c",
+      "size": 2708,
+      "addresses": {
+        ".rodata": "0x800173c4",
+        ".text": "0x8003b728",
+        "AddPrim": "0x8003c6b4",
+        "DrawOTag": "0x8003d830",
+        "GPU_printf": "0x800a2ae8",
+        "LoadClut2": "0x8003c310",
+        "LoadTPage": "0x8003c1bc",
+        "SetDrawMode": "0x8003e13c",
+        "SetSemiTrans": "0x8003c768",
+        "SetSprt8": "0x8003c858",
+        "SetTile": "0x8003c8d0",
+        "TermPrim": "0x8003c750",
+        "g_FontCharacterCount": "0x800a2a94",
+        "g_FontDigits": "0x800a2a98",
+        "g_FontDumpStream": "0x800a2090",
+        "g_FontPalette": "0x8010f284",
+        "g_FontPicture": "0x800a2094",
+        "g_FontSprites": "0x8010b280",
+        "g_FontStreamCount": "0x800a208c",
+        "g_FontStreams": "0x800a1f0c",
+        "g_FontText": "0x8010ae80",
+        "g_FontTexturePage": "0x8010f280",
+        "memset": "0x8003b5f8",
+        "strlen": "0x8003b5e8"
+      }
     }
   },
   "hasm": {
