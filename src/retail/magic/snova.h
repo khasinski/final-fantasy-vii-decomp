@@ -42,7 +42,7 @@ extern SVECTOR* g_SuperNovaFaceVelocity;
 void MagicSetViewScale(SVECTOR* pos, SVECTOR* angles, VECTOR* scale, s32 depthBias);
 void MagicSetSuperNovaFaceVelocities(s32* model, s16 divisor);
 void MagicDampSuperNovaFaces(void);
-void* MagicAddSuperNovaFragments(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim, SVECTOR* offsets, s16* age,
+void* MagicAddSuperNovaFragments(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim, SVECTOR* offsets, s16* age,
                                  MATRIX* view);
 void MagicDrawSuperNovaParticle(void);
 void MagicWaitForSuperNova(void);

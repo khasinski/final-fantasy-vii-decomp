@@ -69,10 +69,10 @@ The [partial build](../tools/scripts/extra_discs.py) checks the dispatch, camera
 easing, parameter reads, spawning and [primitive buffer swap](../src/retail/magic/snova_flip.c).
 The swap uses two pointers prepared by the effect. Each frame toggles the selector, and the task
 ends once fewer than two tasks remain. Run `make verify-extra PROFILES="USA JP_INT PAL"`.
-Each build matches 66 functions covering 30,180 bytes. Between the dispatch at file offset
-`0x40` and the end of `MagicStart` at `0xA9B0` (exclusive), two ranges remain outside the
-matched functions. They span `[0x57C, 0x1254)` and `[0x7FF4, 0xA6A8)`, 13,196 bytes in total.
-This measures gaps in that range. The full 313,116-byte file also contains data.
+Each build matches 68 functions covering 33,468 bytes. Between the dispatch at file offset
+`0x40` and the end of `MagicStart` at `0xA9B0` (exclusive), the only remaining gap is
+`MagicRunSuperNova` at `[0x7FF4, 0xA6A8)`, 9,908 bytes.
+The full 313,116-byte file also contains data.
 
 ### When does the camera start?
 
@@ -118,6 +118,12 @@ even on pause. For 40 unpaused steps, two more faces begin moving each step, sta
 −30 depth units per step for the first pair and ending at −1,200 for the last. They continue
 moving for 20 more steps. The test checks the bone rotations and face motion with the
 low-level polygon renderer stubbed out.
+
+A separate test runs both [face renderers](../src/retail/magic/snova_render.c) and checks the
+packets in the ordering table. Both start drawing back faces once a triangle has positive age.
+Ring faces shrink by 200 units per step from a scale of 4,096 to 296 at age 19 and disappear at
+20. Other fragments keep drawing at full size. The depth cue flag selects the grey value
+stored with each face instead of the model's color.
 
 ### How the fragments slow down
 

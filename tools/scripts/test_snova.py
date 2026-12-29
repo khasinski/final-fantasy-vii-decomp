@@ -458,6 +458,43 @@ class SuperNova(LinkedGame):
         self.assertEqual(brightness, [99, 64, 64])
         self.assertEqual(m.read16(s["g_SuperNovaSpinningModel"] + 10), 64)
 
+    def test_face_packets(self):
+        s, m = self.sym, self.mem
+        _, age, offsets, _ = self.face_buffers()
+        model, desc, prim, ot, view = 0x80022000, 0x80023000, 0x80024000, 0x80025000, 0x80026000
+        # A degenerate face fails the winding test until its age becomes positive.
+        m.write_bytes(model, struct.pack("<I8xHH", 8, 3, 0x1FF))
+        for i in range(3):
+            m.write_bytes(model + 16 + i * 16, struct.pack("<6xBxIHH", 50 + i, 0x43215678, 123, 456))
+        m.write_bytes(age, struct.pack("<3h", 0, 19, 20))
+        m.write_bytes(desc, struct.pack("<II2xHH", model, 0x80, 71, 0x20))
+        m.write32(view + 28, 1024)
+        angles, scales = [], []
+
+        def rotate(rot, *_):
+            angles.append(struct.unpack("<3h", m.read_bytes(rot, 6)))
+            return 0
+
+        def scale(matrix, size, *_):
+            scales.append(struct.unpack("<3i", m.read_bytes(size, 12)))
+            return 0
+
+        self.services[s["RotMatrix"]] = rotate
+        self.services[s["ScaleMatrix"]] = scale
+        for render, count in (("MagicAddRingFaces", 1), ("MagicAddSuperNovaFragments", 2)):
+            m.write32(ot, 0xFFFFFF)
+            end = self.call(s[render], desc, ot, 12, prim, offsets, age, view)
+            self.assertEqual(end, prim + 32 * count)
+            self.assertEqual(m.read32(ot), (end - 32) & 0xFFFFFF)
+            self.assertEqual(m.read32(prim), 0x07FFFFFF)
+            self.assertEqual(m.read32(prim + 4), 0x24333333 if count == 1 else 0x24474747)
+            self.assertEqual(m.read32(prim + 12), 0x43215678)
+            self.assertEqual(m.read32(prim + 20), 0x01BF007B)
+            self.assertEqual(m.read16(prim + 28), 456)
+            m.write32(desc + 4, 0)  # use the descriptor color for the second pass
+        self.assertEqual(scales, [(4096,) * 3, (296,) * 3])
+        self.assertEqual(angles, [(a * 256, a * 128, 0) for a in (0, 19, 0, 19, 20)])
+
     def test_break_rings(self):
         s, m = self.sym, self.mem
         order, age, offset, velocity = self.face_buffers()

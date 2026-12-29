@@ -786,6 +786,14 @@
         "g_SuperNovaFragmentMeshes": "0x801bbb64",
         "g_SuperNovaFragmentScale": "0x801bbb44"
       }
+    },
+    "snova_render": {
+      "size": 3288,
+      "addresses": {
+        ".text": "0x801b057c",
+        "RotMatrix": "0x8003be58",
+        "ScaleMatrix": "0x8003b228"
+      }
     }
   }
 }
