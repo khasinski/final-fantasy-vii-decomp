@@ -13,7 +13,8 @@ from retail import ROOT, header, read_directory, read_extent
 from retail_match import object_code
 
 
-DISPLAY_UNITS = ("display", "display_matrix", "display_missing", "display_nodes", "display_prims", "display_scene", "display_view")
+DISPLAY_UNITS = ("display", "display_matrix", "display_missing", "display_nodes", "display_prims", "display_scene",
+                 "display_sprite", "display_view")
 IDENTITY = (4096, 0, 0, 0, 4096, 0, 0, 0, 4096)
 
 
@@ -1753,6 +1754,66 @@ class Guide(LinkedGame):
     def read_matrix(self, address):
         values = struct.unpack("<9h2x3i", self.mem.read_bytes(address, 32))
         return values[:9], values[9:]
+
+    def test_plain_sprite_packet(self):
+        s, m = self.sym, self.mem
+        self.use_display()
+        sprite, table, tags, packet = 0x80100000, 0x80100100, 0x80100200, 0x80101000
+        m.write_bytes(table, struct.pack("<iIIII", 4, tags, 2, 0, 0))
+        m.write16(s["g_DrawOffsetX"], 256)
+        m.write16(s["g_DrawOffsetY"], 120)
+
+        def draw(attribute, width=32, scale=4096):
+            m.write_bytes(sprite, struct.pack("<I2h3H2B2h3Bx4hi", attribute, 10, -20, width, 16, 0x1B, 5, 6, 320, 481,
+                                              1, 2, 3, 16, 8, scale, 4096, 0))
+            m.write32(s["g_PacketCursor"], packet)
+            self.call(s["GsSortSprite"], sprite, table, 5)
+            return m.read32(s["g_PacketCursor"]) - packet
+
+        self.assertEqual(draw(0x80000000), 0)
+        self.assertEqual(draw(0, width=0), 0)
+        # Bit 27 bypasses scaling. Bits 6, 24, 28 and 30 select the texture and blending modes.
+        for attribute, scale, mode, code in ((0, 4096, 0xE100021B, 0x64), (0x59000040, 2048, 0xE10002BB, 0x67)):
+            self.assertEqual(draw(attribute, scale=scale), 24)
+            self.assertEqual(m.read32(packet + 4), mode)
+            self.assertEqual(m.read32(packet + 8), code << 24 | 0x030201)
+            self.assertEqual(struct.unpack("<2h", m.read_bytes(packet + 12, 4)), (250, 92))
+            self.assertEqual(m.read32(packet + 16), 481 << 22 | 320 >> 4 << 16 | 6 << 8 | 5)
+            self.assertEqual(struct.unpack("<2H", m.read_bytes(packet + 20, 4)), (32, 16))
+            self.assertEqual(m.read8(packet + 3), 5)
+
+    def test_transformed_sprite_packet(self):
+        s, m = self.sym, self.mem
+        self.use_display()
+        sprite, table, tags, packet = 0x80100000, 0x80100100, 0x80100200, 0x80101000
+        m.write_bytes(table, struct.pack("<iIIII", 4, tags, 2, 0, 0))
+        self.write_matrix(s["g_IdentityMatrix"], IDENTITY)
+        gte = GTE()
+        gte.write_cr(24, 256 << 16)
+        gte.write_cr(25, 120 << 16)
+        gte.write_cr(26, 512)
+
+        def draw(attribute=0, sx=4096, sy=4096, degrees=0):
+            m.write_bytes(sprite, struct.pack("<I2h3H2B2h3Bx4hi", attribute, 10, -20, 32, 16, 0x1B, 5, 6, 320, 481,
+                                              1, 2, 3, 16, 8, sx, sy, degrees * 4096))
+            m.write32(tags + 12, 0x00FFFFFF)
+            m.write32(s["g_PacketCursor"], packet)
+            self.call(s["GsSortSprite"], sprite, table, 5, gte=gte)
+            self.assertEqual(m.read32(s["g_PacketCursor"]), packet + 40)
+            self.assertEqual(m.read32(tags + 12), packet & 0xFFFFFF)
+            self.assertEqual(m.read32(packet), 0x09FFFFFF)
+            return [struct.unpack("<hh", m.read_bytes(packet + 8 + 8 * i, 4)) for i in range(4)]
+
+        # Flips reverse the inclusive texture coordinates while preserving the four screen positions.
+        self.assertEqual(draw(0xC00000), [(250, 92), (282, 92), (250, 108), (282, 108)])
+        self.assertEqual(m.read32(packet + 4), 0x2C030201)
+        self.assertEqual([m.read32(packet + 12 + 8 * i) for i in range(4)],
+                         [0x78541524, 0x001B1505, 0x0624, 0x0605])
+        # Projection keeps the pivot at (266, 100) through scaling and either direction of rotation.
+        self.assertEqual(draw(sx=2048, sy=8192), [(258, 84), (274, 84), (258, 116), (274, 116)])
+        self.assertEqual(draw(degrees=90), [(274, 84), (274, 116), (258, 84), (258, 116)])
+        self.assertEqual(draw(0x40000040, degrees=-90), [(258, 116), (258, 84), (274, 116), (274, 84)])
+        self.assertEqual(m.read32(packet + 4), 0x2F030201)
 
     def test_polygon_packet_layouts(self):
         s, m = self.sym, self.mem
