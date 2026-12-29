@@ -23,7 +23,7 @@ s32 g_MonsterMode;
 extern CursorPoints g_DataPoints[];
 extern GuideCursorPoint g_DataMenuPoints[];
 extern GuideAudioFiles g_DataBank;
-extern GuidePage g_MakingBookmarkPage, g_ItemPage, g_MonsterListPage, g_RidePage, g_GalleryPage;
+extern GuidePage g_MainMenuPage, g_ItemPage, g_MonsterListPage, g_RidePage, g_GalleryPage;
 extern GuideList g_DataRideList, g_DataPictureList;
 extern GuideWindow g_Window0;
 extern s16 g_Sprites[];
@@ -170,7 +170,7 @@ void GuideEnterDataMenu(GuidePage* page, s32 state) {
         if (g_GuideAudioState != 2) {
             GuideReadBank(&g_DataBank);
         }
-        if (GuidePreviousPage() == &g_MakingBookmarkPage) {
+        if (GuidePreviousPage() == &g_MainMenuPage) {
             GuideInitCursor(g_Cursor, 1, 0, 0, 32, 32, 3, 3);
             g_Cursor[0].points = g_DataMenuPoints;
             g_Cursor[0].pointCount = 4;

@@ -20,7 +20,7 @@ s32 g_MakingDelay = 0;
 extern GuideCursorPoint g_MakingPoints[];
 extern GuidePackedImage g_MakingImages[MAKING_LAST_PAGE + 1];
 extern GuideAudioFiles g_MakingBank;
-extern GuidePage g_MakingFilmPage, g_MakingPicturePage, g_MakingBookmarkPage;
+extern GuidePage g_MakingFilmPage, g_MakingPicturePage, g_MainMenuPage;
 
 extern GuideCursor g_Cursor[];
 extern u16 g_Input1, g_PageFlags;
@@ -95,7 +95,7 @@ void GuideEnterMaking(GuidePage* page, s32 state) {
     g_MakingState = MAKING_CHOOSE;
     g_MakingWait = 0;
     g_MakingPage = 0;
-    if (GuidePreviousPage() == &g_MakingBookmarkPage) {
+    if (GuidePreviousPage() == &g_MainMenuPage) {
         g_PageFlags = 0;
     }
     g_MakingDelay = 4;
