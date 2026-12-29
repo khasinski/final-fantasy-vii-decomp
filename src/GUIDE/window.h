@@ -6,7 +6,9 @@
 typedef struct GuideListItem GuideListItem;
 
 typedef struct {
-    u8 unknown00[74];
+    u8 unknown00[34];
+    s16 lastRow;
+    u8 unknown24[38];
     s16 scrollY;
 } GuideListCursor;
 

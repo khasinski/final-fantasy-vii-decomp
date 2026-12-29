@@ -83,8 +83,8 @@ void GuideLoadMonsterData(void) {
         GuideResetWindow(&g_Window2);
         g_WindowTextPtr = g_HeroText;
         memset(&spec, 0, sizeof(spec));
-        spec.x = 16;
-        spec.y = 1;
+        spec.flags = 16;
+        spec.style = 1;
         spec.kind = 5;
         g_ListSprite[0] = GuideCreateSprite(&spec);
         GuideSetSpriteRect(g_ListSprite[0], 128, 44, 160, 140);
@@ -102,8 +102,8 @@ void GuideLoadMonsterData(void) {
         GuideResetWindow(&g_Window2);
         g_WindowTextPtr = g_SublistText;
         memset(&spec, 0, sizeof(spec));
-        spec.x = 16;
-        spec.y = 1;
+        spec.flags = 16;
+        spec.style = 1;
         spec.kind = 5;
         g_ListSprite[0] = GuideCreateSprite(&spec);
         GuideSetSpriteRect(g_ListSprite[0], 128, 44, 352, 126);
@@ -136,8 +136,8 @@ void GuideLoadMonsterData(void) {
         GuideOpenWindow(&g_Window2, g_ListWindowScript);
         GuideResetWindow(&g_Window2);
         memset(&spec, 0, sizeof(spec));
-        spec.x = 16;
-        spec.y = 1;
+        spec.flags = 16;
+        spec.style = 1;
         spec.kind = 5;
         g_ListSprite[0] = GuideCreateSprite(&spec);
         GuideSetSpriteRect(g_ListSprite[0], 128, 44, 376, 14);
@@ -210,8 +210,8 @@ void GuideOpenMonsterSort(void) {
         GuideFormatAreaPage(0);
     }
     memset(&spec, 0, sizeof(spec));
-    spec.x = 16;
-    spec.y = 1;
+    spec.flags = 16;
+    spec.style = 1;
     spec.kind = 5;
     g_ListSprite[0] = GuideCreateSprite(&spec);
     if (g_MonsterSort != 0) {
@@ -281,8 +281,8 @@ void GuideOpenMonsterList(void) {
         GuideFormatAreaMonsters();
     }
     memset(&spec, 0, sizeof(spec));
-    spec.x = 16;
-    spec.y = 1;
+    spec.flags = 16;
+    spec.style = 1;
     spec.kind = 5;
     g_ListSprite[0] = GuideCreateSprite(&spec);
     GuideSetSpriteRect(g_ListSprite[0], 128, 44, 376, 140);

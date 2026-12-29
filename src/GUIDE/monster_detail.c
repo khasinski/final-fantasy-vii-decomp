@@ -74,9 +74,9 @@ void GuideEnterMonsterDetail(GuidePage* page, s32 step) {
         GuideHideSprite(g_Sprites[2]);
         GuideHideSprite(g_Sprites[4]);
         memset(&spec, 0, sizeof(spec));
-        spec.x = 16;
-        spec.y = 1;
-        spec.flags = 0x40000000;
+        spec.flags = 16;
+        spec.style = 1;
+        spec.attribute = 0x40000000;
         spec.kind = 5;
         g_Sprites[3] = GuideCreateSprite(&spec);
         GuideSetSpriteRect(g_Sprites[3], 16, 150, 480, 56);
@@ -281,9 +281,9 @@ void GuideEnterHeroDetail(GuidePage* page, s32 step) {
         GuideHideSprite(g_Sprites[4]);
         GuideFormatHeroDetail(0);
         memset(&spec, 0, sizeof(spec));
-        spec.x = 16;
-        spec.y = 1;
-        spec.flags = 0x40000000;
+        spec.flags = 16;
+        spec.style = 1;
+        spec.attribute = 0x40000000;
         spec.kind = 5;
         g_Sprites[3] = GuideCreateSprite(&spec);
         GuideSetSpriteRect(g_Sprites[3], 16, 150, 480, 56);
