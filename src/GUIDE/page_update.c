@@ -117,7 +117,7 @@ void GuideUpdate(s32 active) {
             if (g_CurrentPage->entries[i].update) {
                 g_CurrentPage->entries[i].update(&g_CurrentPage->entries[i], g_CurrentPage->entries[i].item);
             } else {
-                g_CurrentPage->entries[i].item->update(g_CurrentPage->entries[i].item, 1);
+                g_CurrentPage->entries[i].item->advance(g_CurrentPage->entries[i].item, ANIM_LOOP);
             }
         }
         g_PageFlags &= ~SELECTION_OVERLAY;

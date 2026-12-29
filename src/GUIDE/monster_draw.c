@@ -15,8 +15,6 @@ s32 g_MonsterDetailWait;
 
 extern GuideHighlightBorder g_MenuHighlight;
 extern GuideHighlightBorder g_ListHighlight[];
-extern GsOT g_OrderingTables[2];
-extern s32 g_Buffer;
 extern GuideWindow g_Window0;
 extern GuideWindow g_Window1;
 extern GuideWindow g_Window2;
@@ -53,34 +51,34 @@ void GuideDrawMonsterWindows(void) {
     GuideDrawSprites();
 }
 
-void GuideUpdatePrevPageIcon(GuideListEntry* entry, GuidePageIcon* item) {
+void GuideUpdatePrevPageIcon(GuideListEntry* entry, GuideAnim* item) {
     if (g_MonsterState == 3 && g_MenuSelection == 2 && g_MonsterSort != 0) {
         if (g_MonsterPage != 0) {
-            item->hidden = 0;
-            item->update(item, 1);
+            item->wait = 0;
+            item->advance(item, ANIM_LOOP);
         } else {
-            item->hidden = 1;
+            item->wait = 1;
         }
     } else if (g_MonsterState == 2 && g_MonsterSort == 0 && g_AreaPage != 0) {
-        item->hidden = 0;
-        item->update(item, 1);
+        item->wait = 0;
+        item->advance(item, ANIM_LOOP);
     } else {
-        item->hidden = 1;
+        item->wait = 1;
     }
 }
 
-void GuideUpdateNextPageIcon(GuideListEntry* entry, GuidePageIcon* item) {
+void GuideUpdateNextPageIcon(GuideListEntry* entry, GuideAnim* item) {
     if (g_MonsterState == 3 && g_MenuSelection == 2 && g_MonsterSort != 0) {
         if (g_MonsterPage < 14) {
-            item->hidden = 0;
-            item->update(item, 1);
+            item->wait = 0;
+            item->advance(item, ANIM_LOOP);
         } else {
-            item->hidden = 1;
+            item->wait = 1;
         }
     } else if (g_MonsterState == 2 && g_MonsterSort == 0 && g_AreaPage < 3) {
-        item->hidden = 0;
-        item->update(item, 1);
+        item->wait = 0;
+        item->advance(item, ANIM_LOOP);
     } else {
-        item->hidden = 1;
+        item->wait = 1;
     }
 }

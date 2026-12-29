@@ -59,14 +59,6 @@ typedef struct {
 } GuideSpriteSpec;
 
 typedef struct {
-    u8 unknown00[224];
-    s16 hidden;
-    u8 unknownE2[26];
-    void (*update)(void*, s32);
-    void (*reset)(void*, s32);
-} GuidePageIcon;
-
-typedef struct {
     char name[32];
     char age[6];
     char height[8];

@@ -24,6 +24,7 @@ objects) remain assembly and are not rewritten as C.
 |---|---|---|
 | `src/retail/main/psxsdk/libc2/sprintf.c` | `libc2` / `SPRINTF.OBJ` | The file of the PREVIEWS demo in this repository, now shared |
 | `src/retail/main/psxsdk/libc2/memmove.c` | `libc2` / `MEMMOVE.OBJ` | Written here clean-room from the disassembly |
+| `src/retail/main/psxsdk/libgte/dvf3_00.c` through `dvgt4_03.c`, `tmd_divide.h` | `libgte` / 32 `GsTMDdiv` routines | Written here using object, function and structure names and sizes from `psyz` |
 | `src/retail/main/psxsdk/libgte/geo_00.c` | `libgte` / `GEO_00.OBJ` | `psyz` (`decomp/src/libgte/geo_00.c`) |
 | `src/retail/main/psxsdk/libgte/geo_01.c` | `libgte` / `GEO_01.OBJ` | `psyz` (`decomp/src/libgte/geo_01.c`) |
 | `src/retail/main/psxsdk/libgte/ratan.c` | `libgte` / `RATAN.OBJ` | `psyz` (`decomp/src/libgte/ratan.c`) |
@@ -63,7 +64,11 @@ project was read to understand the code; nothing was copied from a project witho
 | `libsnd/next.c`, `sspause.c`, `ssreplay.c`, `tempo.c`, `ut_rfb.c`, `ut_sva.c`, `vm_don.c`, `vm_init.c`, `vm_key.c`, `vm_noise.c`, `vm_tone.c` | the functions `psyz` has only as assembly | Written here |
 | `libsnd/*.c` (all others), `libsnd_private.h` | object of the same name | Adapted from `psyz` |
 
-`libsnd` is linked only by the [Perfect Guide](perfect-guide.md). Its sequence state occupies 172 bytes.
+`libsnd` and the `GsTMDdiv` functions are linked only by the [Perfect Guide](perfect-guide.md). `libgs` calls the latter for
+large polygons. The `dmyGs` fallback handlers are separate functions. Only the `GsTMDdiv` routines call the
+recursive polygon subdivision code (`RCpoly`).
+
+The Guide has its own version of `libsnd`. Its sequence state occupies 172 bytes.
 The PsyQ 4.0 version in `psyz` uses 176 bytes and a different field order. The Guide shares a handler for the
 expression and damper controllers. The last three getters in `vm_seq.c` use names from `psyz` and new implementations.
 

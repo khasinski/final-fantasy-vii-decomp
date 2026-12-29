@@ -36,8 +36,6 @@ GuidePageLink* g_PageLink;
 
 // GuideSavePage copies these pages as g_PageState.
 extern GuidePage* g_PageHistory[5];
-extern GsOT g_OrderingTables[2];
-extern s32 g_Buffer;
 
 void GuideBeginFrame(void);
 void GuideSwapBuffers(void);

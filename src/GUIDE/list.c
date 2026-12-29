@@ -13,13 +13,13 @@ void GuideUpdateListItem(GuideList* list, s32 index) {
         item->row = -1;
         return;
     }
-    item->x = item->entry->x + list->ops->columnWidth(&list->cursor) * item->column + list->x;
-    item->y =
+    item->anim.x = item->entry->x + list->ops->columnWidth(&list->cursor) * item->column + list->x;
+    item->anim.y =
         item->entry->y + (item->row - first) * list->ops->rowHeight(&list->cursor) + list->y - list->cursor.scrollY;
     if (item->entry->update) {
-        item->entry->update(item->entry, item);
+        item->entry->update(item->entry, &item->anim);
     } else {
-        item->update(item, 1);
+        item->anim.advance(&item->anim, ANIM_LOOP);
     }
 }
 
@@ -28,9 +28,9 @@ void GuideDrawListItem(GuideList* list, s32 index) {
 
     if (item->row != -1) {
         if (item->entry->draw) {
-            item->entry->draw(item->entry, item);
+            item->entry->draw(item->entry, &item->anim);
         } else {
-            item->draw(item);
+            item->anim.draw(&item->anim);
         }
     }
 }
@@ -69,17 +69,17 @@ void GuideListCommand(GuideList* list, s32 command, s32 index) {
         item->column = column;
         entry = &list->entries[index];
         item->entry = entry;
-        GuideInitListItem(item, entry->data + entry->data[entry->index * 2] / 4);
-        entry->item = item;
-        if (entry->width != -1) {
-            item->setSize(item, entry->width, entry->height);
+        GuideInitAnim(&item->anim, (AnimFile*)(entry->data + entry->data[entry->index * 2] / 4));
+        entry->item = &item->anim;
+        if (entry->clutX != -1) {
+            item->anim.setPalette(&item->anim, entry->clutX, entry->clutY);
         }
-        if (entry->frame != -1) {
-            item->setFrame(item, entry->frame);
+        if (entry->texture != -1) {
+            item->anim.setTexture(&item->anim, entry->texture);
         }
-        item->x = entry->x + column * list->ops->columnWidth(&list->cursor) + list->x;
-        item->y = entry->y + row * list->ops->rowHeight(&list->cursor) + list->y;
-        item->depth = entry->depth;
+        item->anim.x = entry->x + column * list->ops->columnWidth(&list->cursor) + list->x;
+        item->anim.y = entry->y + row * list->ops->rowHeight(&list->cursor) + list->y;
+        item->anim.priority = entry->depth;
         if (entry->init) {
             entry->init(entry, entry->item);
         }

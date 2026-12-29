@@ -1,7 +1,7 @@
 #ifndef GUIDE_WINDOW_H
 #define GUIDE_WINDOW_H
 
-#include "guide.h"
+#include "anim.h"
 
 typedef struct GuideListItem GuideListItem;
 
@@ -46,31 +46,21 @@ struct GuideListEntry {
     s16 unknown02;
     s16 depth;
     u8 unknown06[6];
-    s16 frame;
+    s16 texture;
     s16 x, y;
-    s16 width, height;
+    s16 clutX, clutY;
     s16 unknown16;
-    void (*init)(GuideListEntry*, GuideListItem*);
-    void (*update)(GuideListEntry*, GuideListItem*);
-    void (*draw)(GuideListEntry*, GuideListItem*);
+    void (*init)(GuideListEntry*, GuideAnim*);
+    void (*update)(GuideListEntry*, GuideAnim*);
+    void (*draw)(GuideListEntry*, GuideAnim*);
     s32* data;
-    GuideListItem* item;
+    GuideAnim* item;
     s16 ready;
     u8 unknown2E[2];
 };
 
 struct GuideListItem {
-    u8 unknown00[216];
-    s16 depth;
-    s16 x, y;
-    u8 unknownDE[18];
-    void (*draw)(GuideListItem*);
-    u8 unknownF4[8];
-    void (*update)(GuideListItem*, s32);
-    u8 unknown100[4];
-    void (*setSize)(GuideListItem*, s32, s32);
-    void (*setFrame)(GuideListItem*, s32);
-    u8 unknown10C[4];
+    GuideAnim anim;
     GuideListEntry* entry;
     s32 row;
     s32 column;
@@ -137,8 +127,6 @@ struct GuideList {
     u8 unknown6A[2];
     GuideListCursor cursor;
 };
-
-void GuideInitListItem(GuideListItem* item, s32* data);
 
 enum { LIST_CLEAR = -1, LIST_INSERT, LIST_UPDATE, LIST_DRAW, LIST_REMOVE };
 

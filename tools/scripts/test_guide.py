@@ -878,12 +878,17 @@ class Guide(LinkedGame):
         m.write32(items + 276, 7)
         m.write16(entry, 1)
         m.write16(entry + 4, 22)
-        m.write_bytes(entry + 12, struct.pack("<hhhh", -1, 3, 4, -1))
+        m.write_bytes(entry + 12, struct.pack("<hhhhh", 7, 3, 4, 256, 511))
         m.write32(entry + 36, data)
         m.write32(data + 8, 64)
+        # A one-frame animation with a single sprite. Entry overrides set its texture and CLUT.
+        m.write_bytes(data + 64, struct.pack("<IHHHBBhhI", 0, 1, 1, 0, 2, 0, 0, 0, 1))
         command(0, 1)
-        self.assertEqual(self.calls[-1][0], "GuideInitListItem")
-        self.assertEqual(self.calls[-1][1][:2], (second, data + 64))
+        self.assertEqual(m.read32(second), data + 64)
+        self.assertEqual(m.read32(second + 252), s["GuideAdvanceAnim"])
+        sprite = data + 64 + 20 + 8
+        self.assertEqual(m.read16(sprite + 12), 7)
+        self.assertEqual(struct.unpack("<hh", m.read_bytes(sprite + 16, 4)), (256, 511))
         self.assertEqual(m.read32(entry + 40), second)
         self.assertEqual(struct.unpack("<III", m.read_bytes(second + 272, 12)), (entry, 8, 2))
         self.assertEqual(struct.unpack("<hhh", m.read_bytes(second + 216, 6)), (22, 93, 48))
@@ -1717,10 +1722,11 @@ class Guide(LinkedGame):
         m.write32(entries + 24, self.hook("init"))
         m.write32(entries + 36, 0x80103000)
         m.write_bytes(0x80103000, struct.pack("<4I", 0, 0, 0x80, 0))
-        self.services[s["GuideInitListItem"]] = lambda *args: self.calls.append(("item", args)) or 0
+        m.write_bytes(0x80103080, struct.pack("<IHHHBBhhI", 0, 1, 1, 0, 1, 0, 0, 0, 1))
         self.call(s["GuideLoadPage"], b, 1)
         logged = {name: args for name, args in self.calls}
-        self.assertEqual(logged["item"][:2], (item, 0x80103080))
+        self.assertEqual(m.read32(item), 0x80103080)
+        self.assertEqual(m.read32(item + 4), 0x80103090)
         self.assertEqual(logged["init"][:2], (entries, item))
         self.assertEqual(logged["enter"][:2], (b, 1))
         self.assertEqual([m.read16(item + 216 + i) for i in (0, 2, 4)], [9, 10, 20])
@@ -2073,21 +2079,129 @@ class Guide(LinkedGame):
         self.assertEqual(self.read_matrix(result), (turn, (200, 23, 500)))
         self.assertEqual(self.read_matrix(leaf + 36)[1], (200, 23, 0))
 
+    def test_anim_picture_offsets_and_frame_modes(self):
+        s, m = self.sym, self.mem
+        anim, data = 0x80104000, 0x80105000
+        # The two pictures have different numbers of 44-byte sprites.
+        m.write_bytes(data, struct.pack("<IHH", 0, 2, 2) + struct.pack("<HBBhh", 1, 2, 0, 0, 0)
+                      + struct.pack("<HBBhh", 0, 1, 0, 0, 0))
+        first = data + 24
+        second = first + 4 + 2 * 44
+        m.write32(first, 2)
+        m.write32(second, 1)
+        self.call(s["GuideInitAnim"], anim, data)
+        self.assertEqual((m.read32(anim + 4), m.read32(anim + 8)), (first, second))
+        self.assertEqual(self.call(s["GuideAnimPicture"], anim, 1), second)
+        self.assertEqual(m.read32(anim + 252), s["GuideAdvanceAnim"])
+        self.assertEqual(m.read16(anim + 228), 0xFFFF)
+        self.call(s["GuideSetAnimTexture"], anim, 7)
+        self.call(s["GuideReplaceAnimTexture"], anim, 7, 11)
+        for sprite in (first + 4, first + 48, second + 4):
+            self.assertEqual(m.read16(sprite + 20), 11)
+
+        def state():
+            return (m.read16(anim + 214), m.read16(anim + 212), m.read8(anim + 222), m.read16(anim + 224))
+
+        self.assertEqual(state(), (0, 1, 2, 0))
+        for mode, expected in ((0, (0, 1, 1, 0)), (0, (1, 0, 1, 0)), (0, (1, 0, 1, 0)),
+                               (1, (0, 1, 2, 0)), (3, (0, 1, 1, 0)), (3, (1, 0, 1, 0)),
+                               (2, (1, 0, 1, 1)), (2, (1, 0, 1, 1))):
+            self.call(s["GuideAdvanceAnim"], anim, mode)
+            self.assertEqual(state(), expected)
+        self.assertEqual(m.read16(anim + 230), 8)
+
+    def test_page_palette_fade(self):
+        s, m = self.sym, self.mem
+        page, images, config, buffer = 0x80104000, 0x80105000, 0x80106000, 0x80107000
+        m.write32(s["g_CurrentPage"], page)
+        m.write32(s["g_GuideConfig"], config)
+        m.write_bytes(config + 16, struct.pack("<II", buffer, 1024))
+        m.write_bytes(page + 8, struct.pack("<Ih", images, 3))
+        for i, flags in enumerate((2, 4, 12)):
+            m.write_bytes(images + i * 20, struct.pack("<hhII4h", 0, flags, 0, 0, 0, 0, i * 256, 480))
+
+        def store(rect, colors, *_):
+            self.assertEqual(struct.unpack("<4h", m.read_bytes(rect, 8)), (256, 481, 256, 1))
+            self.assertEqual(colors, buffer + 512)
+            m.write_bytes(colors, struct.pack("<4H", 0, 0x8000, 0x421, 0xFFFF) + bytes(504))
+            return 0
+
+        self.services[s["StoreImage"]] = store
+        self.stub_calls("LoadImage", "DrawSync")
+        m.write32(s["g_FadeLevel"], 31)
+        self.call(s["GuideFadePage"], 15)
+        self.assertEqual([name for name, _ in self.calls], ["DrawSync", "DrawSync", "LoadImage", "DrawSync"])
+        rect, colors = self.calls[2][1][:2]
+        self.assertEqual(struct.unpack("<4h", m.read_bytes(rect, 8)), (256, 480, 256, 1))
+        self.assertEqual(struct.unpack("<4H", m.read_bytes(colors, 8)), (0, 0x8001, 1, 0xBDEF))
+        self.calls.clear()
+        self.call(s["GuideFadePage"], 15)
+        self.assertEqual([name for name, _ in self.calls], ["DrawSync"])
+
+    def test_voice_caption_width_and_duration(self):
+        s, m = self.sym, self.mem
+        voice, text = 0x80104000, 0x80105000
+        self.stub_calls("GuideReadClock", "GuidePlayFile", "GuideClearCaption", "GuidePutText")
+        m.write32(s["g_VoiceFadeIn"], 16)
+        m.write32(s["g_VoiceFadeOut"], 32)
+        m.write32(s["g_Width"], 512)
+        m.write32(s["g_Height"], 240)
+        for length, file, widths in ((27, 0, [0]), (28, 12, [256, 8])):
+            # The last strip uses width % 256 even when its width is exactly 256.
+            self.calls.clear()
+            m.write32(s["g_VoiceState"], 0)
+            m.write_bytes(voice, struct.pack("<IhhI", file, 3, 100, text))
+            m.write_bytes(text, b"A" * length + b"\0")
+            self.call(s["GuidePlayVoice"], voice, 1)
+            self.assertEqual(m.read32(s["g_CaptionSprites"]), len(widths))
+            self.assertEqual([m.read16(s["g_VoiceSprites"] + 36 * i + 8) for i in range(len(widths))], widths)
+            self.assertEqual(m.read32(s["g_CountdownA"]), 148)
+            self.assertEqual(m.read32(s["g_VoiceEnd"]), 148)
+            self.assertEqual([a[:3] for name, a in self.calls if name == "GuidePlayFile"],
+                             [(12, 3, 1)] if file else [])
+
+    def test_divide_gouraud_quad(self):
+        s, m = self.sym, self.mem
+        prim, vertices, normals, packet = 0x80101000, 0x80102000, 0x80103000, 0x80104000
+        ot, div = 0x80105000, 0x80106000
+        self.assertNotEqual(s["GsTMDdivG4LFG"], s["dmyGsTMDdivG4LFG"])
+        m.write_bytes(prim, struct.pack("<4BI8H", 0, 0, 0, 0x38, 0x808080, 0, 3, 1, 2, 2, 1, 3, 0))
+        m.write_bytes(vertices, bytes(range(32)))
+        m.write32(s["GsTON"], 1)
+        self.stub_calls("RotTransPers", "ReadSZfifo4", "NormalColorDpq")
+        self.services[s["RCpolyG4A"]] = lambda *a: self.calls.append(("divide", a)) or packet + 40
+        for visible in (0, 1):
+            self.calls.clear()
+            self.services[s["RotAverageNclipColorDpq3_1"]] = lambda *_: visible
+            end = self.call(s["GsTMDdivG4LFG"], prim, vertices, normals, packet, 1, 0, ot, div)
+            self.assertEqual(end, packet + 40 * visible)
+            for i in range(4):
+                corner = div + 24 + i * 24
+                self.assertEqual(m.read32(div + 240 + i * 4), corner)
+                self.assertEqual(m.read_bytes(corner, 8), m.read_bytes(vertices + 8 * (3 - i), 8))
+            if visible:
+                self.assertEqual([n for n, _ in self.calls], ["RotTransPers", "ReadSZfifo4", "NormalColorDpq", "divide"])
+                self.assertEqual(self.calls[2][1][:2], (normals + 24, prim + 4))
+                self.assertEqual(self.calls[3][1], (packet, div, 0, div + 120))
+                self.assertEqual(m.read8(div + 19), 0x3A)
+            else:
+                self.assertEqual(self.calls, [])
+
     def test_missing_polygon_routines(self):
         s, m = self.sym, self.mem
         self.use_display()
-        names = [name for name in self.functions if re.match("Gs(Prst|TMDdiv|TMDfast)", name)]
+        names = [name for name in self.functions if re.match("dmyGs(Prst|TMDdiv|TMDfast)", name)]
         self.assertEqual(len(names), 108)
         for name in names:
             self.calls.clear()
             for packets in (0x80101000, 0x80102000):
                 # Without light the packets take the place of the normals. The preset routines and TNF3 differ.
-                unlit = re.match("GsTMD(div|fast)T?N[FG]", name) and name != "GsTMDdivTNF3"
+                unlit = re.match("dmyGsTMD(div|fast)T?N[FG]", name) and name != "dmyGsTMDdivTNF3"
                 args = (packets, 0) if unlit else (0, packets)
                 self.assertEqual(self.call(s[name], 0x80100000, 0, *args), packets, name)
             (called, args), = self.calls
             self.assertEqual(called, "printf")
-            self.assertEqual(m.read_bytes(args[0], 16).split(b"\0")[0].decode(), name[2:] + "\n")
+            self.assertEqual(m.read_bytes(args[0], 16).split(b"\0")[0].decode(), name[5:] + "\n")
 
 
 if __name__ == "__main__":

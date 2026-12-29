@@ -181,26 +181,26 @@ void GuideDrawMonsterDetail(void) {
     }
 }
 
-void GuideUpdateDetailIcon(GuideListEntry* entry, GuidePageIcon* item) {
+void GuideUpdateDetailIcon(GuideListEntry* entry, GuideAnim* item) {
     if (g_DetailHidden == 0) {
-        item->hidden = 0;
-        item->update(item, 1);
+        item->wait = 0;
+        item->advance(item, ANIM_LOOP);
     } else {
-        item->hidden = 1;
+        item->wait = 1;
     }
 }
 
-void GuideUpdateHeroIcon(GuideListEntry* entry, GuidePageIcon* item) {
+void GuideUpdateHeroIcon(GuideListEntry* entry, GuideAnim* item) {
     if (g_DetailHidden == 0 && g_HeroCursor != 9) {
-        item->hidden = 0;
+        item->wait = 0;
         if (g_DetailState != 64) {
-            item->reset(item, 0);
+            item->setFrame(item, 0);
         } else {
-            item->update(item, 0);
+            item->advance(item, ANIM_ONCE);
         }
     } else {
-        item->hidden = 1;
-        item->reset(item, 0);
+        item->wait = 1;
+        item->setFrame(item, 0);
     }
 }
 

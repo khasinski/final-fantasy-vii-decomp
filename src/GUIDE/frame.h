@@ -53,7 +53,6 @@ void GuideStartPads(void);
 void GuideBeginFrame(void);
 void GuidePollInput(void);
 void GuideSwapBuffers(void);
-s32 GuideReadClock(void);
 void GuideResetClock(void);
 void GuideSetOffsets(u16 x0, u16 y0, u16 x1, u16 y1);
 u8* GuidePacketCursor(void);

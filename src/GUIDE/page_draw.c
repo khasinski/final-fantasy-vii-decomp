@@ -7,7 +7,6 @@ extern GuideSprite g_BackgroundSprites[];
 
 u8* GuidePacketCursor(void);
 void GsSetWorkBase(PACKET* packet);
-void GsSortFastSprite(GuideSprite* sprite, GsOT* table, u16 depth);
 void GuideDrawVoice(GuidePage* page);
 
 void GuideDraw(GuidePage* page, s32 active) {

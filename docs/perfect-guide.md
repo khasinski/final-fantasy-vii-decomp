@@ -103,7 +103,12 @@ and places the quad at Z = 512 with a projection distance of 512.
 ## How scrolling lists reuse their slots
 
 [GuideListCommand](../src/GUIDE/list.c) keeps the 48-byte entry descriptions separate from
-the 284-byte items on screen. Clearing a list marks each slot with row −1. Inserting an
+the 284-byte items on screen. Each item starts with the same 272-byte
+[animation](../src/GUIDE/anim.h) used by page entries. The last 12 bytes hold the entry
+pointer, row and column. The callbacks at offsets 260 and 264 select a palette and texture
+page for every sprite in every picture. A value of −1 leaves the file's setting in place.
+
+Clearing a list marks each slot with row −1. Inserting an
 entry reuses the first free slot or one outside the visible rows. With every slot visible,
 the request is dropped. An update applies the scroll offset to the vertical position
 and releases items that have moved out of view. Entries can override the default update
