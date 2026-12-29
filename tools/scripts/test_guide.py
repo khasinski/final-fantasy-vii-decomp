@@ -1258,6 +1258,37 @@ class Guide(LinkedGame):
         self.assertEqual(arguments("FntPrint"), [])
         self.assertEqual(self.call(s["GuidePacketCursor"]), base + 0x8000)
 
+    def test_cursor_entry_animations(self):
+        s, m = self.sym, self.mem
+        anim, data = 0x80104000, 0x80105000
+        # The two GuideListEntry records use different update callbacks on the same cursor.
+        loop, click = 0x800A0844, 0x8009F244
+        self.assertEqual(m.read32(loop + 28), s["GuideLoopCursorEntry"])
+        self.assertEqual(m.read32(click + 28), s["GuideClickCursorEntry"])
+        m.write_bytes(data, struct.pack("<IHH", 0, 1, 3) + struct.pack("<HBBhh", 0, 12, 0, 0, 0) * 3)
+        m.write32(data + 32, 0)
+        self.call(s["GuideInitAnim"], anim, data)
+        self.call(s["GuideSetCursorHotspot"], s["g_Cursor"], 3, 4)
+        self.call(s["GuideSetCursorPos"], s["g_Cursor"], 75, 96)
+        m.write16(s["g_PageFlags"], 1)
+        self.call(m.read32(loop + 28), loop, anim)
+        self.assertEqual(m.read_bytes(anim + 218, 4), struct.pack("<hh", 72, 92))
+        self.assertEqual((m.read16(anim + 228), m.read16(anim + 230)), (128, 1))
+        m.write16(s["g_PageFlags"], 2)
+        self.call(m.read32(loop + 28), loop, anim)
+        self.assertEqual((m.read16(anim + 224), m.read16(anim + 228)), (1, 0))
+        self.call(m.read32(click + 28), click, anim)
+        self.assertEqual(m.read32(s["g_CursorTicks"]), 0)
+
+        # A second press cannot restart the click. Tick nine returns to the idle frame.
+        m.write16(s["g_PageFlags"], 1)
+        for tick in range(1, 10):
+            m.write16(s["g_Input1"], 0x20 if tick in (1, 4) else 0)
+            self.call(m.read32(click + 28), click, anim)
+            self.assertEqual(m.read16(anim + 214), 2 if tick < 9 else 0)
+            self.assertEqual(m.read32(s["g_CursorTicks"]), tick % 9)
+        self.assertEqual((m.read16(anim + 224), m.read16(anim + 228)), (0, 128))
+
     def test_cursor_display_bounds_and_hotspot(self):
         s, m = self.sym, self.mem
         cursor = s["g_Cursor"]

@@ -387,6 +387,18 @@
         "g_PadPackets": "0x801bfe90"
       }
     },
+    "cursor_entry": {
+      "size": 428,
+      "addresses": {
+        ".text": "0x8001c6e4",
+        "_gp": "0x800bab30",
+        "g_CursorDrawX": "0x800bb940",
+        "g_CursorDrawY": "0x800bb944",
+        "g_Input1": "0x800bbc44",
+        "g_PageFlags": "0x800bbb32",
+        "g_CursorTicks": "0x800bbbf0"
+      }
+    },
     "monster_ui": {
       "size": 1104,
       "addresses": {
