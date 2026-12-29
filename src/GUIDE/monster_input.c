@@ -89,10 +89,9 @@ s32 GuideUpdateAreaInput(void) {
 }
 
 s32 GuideUpdateAreaMonsterInput(void) {
-    // The original hit test reserves an 8-byte frame even though there are no spills.
-    char unused[4];
     s32 count = g_MonsterCount;
-    s32 height = (((count / 2 + count % 2) * 2) >> 1) * 14;
+    s32 rows = (count / 2 + count % 2) * 2;
+    s32 height = (rows / 2) * 14;
     s32 col;
     s32 row;
 

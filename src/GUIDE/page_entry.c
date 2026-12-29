@@ -171,7 +171,6 @@ void GuideSeekVoice(char* name) {
 // Build the left edge, repeat the first interior column in VRAM, then add the right edge and pointer.
 void GuideClearCaption(s32 columns, s32 rows) {
     RECT rect;
-    u8 unused[8]; // The original reserves 88 bytes on the stack, 80 without this slot.
     s32 i;
     s32 height;
 
@@ -221,7 +220,7 @@ void GuideClearCaption(s32 columns, s32 rows) {
     setRECT(&rect, g_FrameX, g_FrameY + 16, 6, 8);
     // Put the pointer halfway down unless it would extend past the bottom of the screen.
     height = rows * 16 + 16;
-    if ((height >> 1) + g_CaptionY > g_Height - 8) {
+    if (height / 2 + g_CaptionY > g_Height - 8) {
         MoveImage(&rect, g_FontX, height + g_FontY - (g_Height - g_CaptionY));
     } else {
         height = rows;

@@ -16,7 +16,7 @@ watch [FIELD](src/common/field/field_battle.c) choose a formation, then see how
 - [Source tree and symbol search](docs/source-tree.md) · [Data layouts](docs/layouts.md)
 - [Battle rules and original bugs](docs/battle-rules.md) · [Regional differences](docs/regions.html)
 - [FF7 wiki comparison](docs/wiki-comparison.md) · [Hidden controls](docs/engine/hidden-inputs.md)
-- [Build and test](docs/build.md) · [Matching reference](docs/matching.md) · [Coding style](docs/STYLE.md)
+- [Build and test](docs/build.md) · [Matching reference](docs/matching.md) · [Remaining workarounds](docs/remaining-workarounds.md) · [Coding style](docs/STYLE.md)
 
 All 69 functions of [Super Nova on Disc 3](docs/cross-disc.md) match in USA, Japan International
 and English PAL. The separate [Perfect Guide on Disc 4](docs/perfect-guide.md) has full code coverage
