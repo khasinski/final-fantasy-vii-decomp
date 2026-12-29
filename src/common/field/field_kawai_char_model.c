@@ -2469,6 +2469,16 @@ typedef struct {
                      : "=r"(w0), "=r"(w1), "=r"(w2)                                                                    \
                      : "0"(w0), "1"(w1), "2"(w2), "r"(w3))
 
+// The third of three vertices becomes the last row, as gte_ldsvrtrow0 of the SDK does it for the first. The macro reads
+// the start of the second vertex into $14 once more, which nothing uses.
+#define gte_ldsvrtrow2(vertices)                                                                                       \
+    __asm__ volatile("lw $12, 16(%0);"                                                                                 \
+                     "lw $13, 20(%0);"                                                                                 \
+                     "ctc2 $12, $3;"                                                                                   \
+                     "ctc2 $13, $4;"                                                                                   \
+                     "lw $14, 8(%0)"                                                                                   \
+                     : : "r"(vertices) : "$12", "$13", "$14")
+
 // One asm statement: as three gte_mtc2 it gives other registers in the loop over the G3 polygons.
 #define gte_ldIR3x(r, g, b) __asm__ volatile("mtc2 %0, $9;mtc2 %1, $10;mtc2 %2, $11" : : "r"(r), "r"(g), "r"(b))
 #define gte_stIR3x(r, g, b)                                                                                            \
@@ -2525,13 +2535,7 @@ static void KawaiGradientColor(FieldModelPart* part) {
         u32* words;
 
         gte_LoadTwoVertices();
-        words = (u32*)&positions[vertex];
-        w0 = words[4];
-        w1 = words[5];
-        gte_ctc2(w0, 3);
-        gte_ctc2(w1, 4);
-        // The result is not used; in asm, as the compiler would drop the load.
-        __asm__ volatile("lw %0, 8(%1)" : "=r"(w2) : "r"(words));
+        gte_ldsvrtrow2(&positions[vertex]);
         gte_rt();
         words = (u32*)&positions[vertex + 3];
         w0 = words[0];

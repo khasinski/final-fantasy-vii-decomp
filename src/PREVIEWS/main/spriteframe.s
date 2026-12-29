@@ -1,4 +1,7 @@
 # Finds a frame of a sprite
+# hasm: signs of handwritten or hand-edited assembly (docs/hasm.md):
+#   SysGetSpriteFrame  no sign of its own, but stands among the others
+#   variable between the functions (2)
 .include "macro.inc"
 
 .set noat

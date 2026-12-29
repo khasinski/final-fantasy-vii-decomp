@@ -1,4 +1,9 @@
 # Drawing of the terrain and the height of its triangles
+# hasm: signs of handwritten or hand-edited assembly (docs/hasm.md):
+#   WorldTransformVertices  zero loaded with ori (2), only $t registers, with $v0 and $v1 free
+#   WorldProjectVertices    only $t registers, with $v0 and $v1 free
+#   WorldDrawTriangles      jump written as bgez $zero, zero loaded with ori, only $t registers, with $v0 and $v1 free
+#   WorldTriangleContains   jump written as bgez $zero
 .include "macro.inc"
 
 # The palettes of the textures. The code takes their address with lui and ori, which no relocation can express

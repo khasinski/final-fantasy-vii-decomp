@@ -9,14 +9,18 @@ import json
 import re
 import sys
 from collections import Counter, defaultdict
+from functools import cache
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from elftools.elf.elffile import ELFFile
 
+from hasm import evidence_error
 from retail import BOOT, address_map
 
 PAGE = Path("docs/coverage.md")
 DEMOS = ("SAMPLER", "PREVIEWS")
+CODE = ("c", "asm", "hasm", "sdk", "sdk_asm")
 # C functions that name registers or have assembly of their own, see docs/submar-exceptions.md and
 # docs/remaining-workarounds.md.
 EXCEPTIONS = {
@@ -37,6 +41,13 @@ def is_sdk(source):
     return "psxsdk" in source
 
 
+@cache
+def assembly_kind(source):
+    """hasm if the file has the evidence that it is handwritten. Any other assembly is C that is still missing."""
+    with TemporaryDirectory() as folder:
+        return "asm" if evidence_error(source, folder) else "hasm"
+
+
 def demo_code(version):
     """Bytes of code by kind, from the linker maps of the demo."""
     folder = Path("build") / version
@@ -50,7 +61,7 @@ def demo_code(version):
                 assert is_sdk(name) or not int(size, 16), name
                 kind = "sdk_asm"
             elif name.endswith(".s.o"):
-                kind = "asm"
+                kind = assembly_kind(name.removeprefix(f"build/{version}/").removesuffix(".o"))
             else:
                 kind = "sdk" if is_sdk(name) else "c"
             count[kind] += int(size, 16)
@@ -94,8 +105,10 @@ def retail_bytes(version):
     for key in ("matches", "assembly", "data", "assets", "buffers", "alignment"):
         for row in report[key]:
             sdk = is_sdk(row.get("source", ""))
-            kind = {"matches": "sdk" if sdk else "c", "assembly": "asm", "data": "sdk_data" if sdk else "data"}
-            count[kind.get(key, key)] += row["bytes"]
+            kind = {"matches": "sdk" if sdk else "c", "data": "sdk_data" if sdk else "data"}.get(key, key)
+            if key == "assembly":
+                kind = assembly_kind(row["source"])
+            count[kind] += row["bytes"]
             start = int(row["offset"], 16)
             covered[row["module"]].append((start, start + row["bytes"], key in ("matches", "assembly")))
             if key == "matches":
@@ -121,22 +134,38 @@ def table(names, rows):
     return "\n".join(lines)
 
 
+def target_share(compiled, target):
+    """Keep even a single missing instruction distinct from complete coverage."""
+    if not target:
+        return "n/a"
+    share = f"{compiled / target:.2%}"
+    return ">99.99%" if compiled < target and share == "100.00%" else share
+
+
 def page(counts):
     total = sum(counts.values(), Counter())
-    game = total["c"] + total["asm"]
-    plain_bytes = total["c"] - total["exceptions"]
+    to_compile = total["c"] + total["asm"]
+    game = to_compile + total["hasm"]
+    plain = total["c"] - total["exceptions"]
     code = []
     for version, n in counts.items():
-        share = n["c"] / (n["c"] + n["asm"])
-        plain = (n["c"] - n["exceptions"]) / (n["c"] + n["asm"])
-        code.append((f"`{version}`", n["c"], n["exceptions"], n["asm"], f"{share:.2%}", f"{plain:.2%}", n["sdk"], n["sdk_asm"]))
+        target = n["c"] + n["asm"]
+        all_code = target + n["hasm"]
+        code.append((
+            f"`{version}`", n["c"], n["asm"], target_share(n["c"], target), n["hasm"],
+            f"{n['c'] / all_code:.2%}", n["exceptions"], f"{(n['c'] - n['exceptions']) / all_code:.2%}",
+            n["sdk"], n["sdk_asm"],
+        ))
     kinds = ("size", "data", "sdk_data", "assets", "buffers", "zeros", "alignment", "other")
     files = [
-        (f"`{version}`", n["size"], n["c"] + n["asm"] + n["sdk"] + n["sdk_asm"], *(n[kind] for kind in kinds[1:]))
+        (f"`{version}`", n["size"], sum(n[kind] for kind in CODE), *(n[kind] for kind in kinds[1:]))
         for version, n in counts.items()
         if version not in DEMOS
     ]
-    code_names = ("Version", "Game, C", "with exceptions", "Game, assembly", "C", "C without exceptions", "Sony, C", "Sony, from the disc")
+    code_names = (
+        "Version", "Game, C", "C remaining", "C target", "Game, hasm", "C overall",
+        "With exceptions", "Plain C overall", "Sony, C", "Sony, from the disc",
+    )
     file_names = ("Version", "All files", "Code", "Game data", "Sony data", "Disc contents", "Buffers", "Zeros", "Alignment", "Other")
     return f"""# Coverage
 
@@ -151,10 +180,14 @@ Two later programs are tracked separately and excluded from these totals.
 
 ## Code
 
-Across these builds, C accounts for **{total["c"]:,} of {game:,} game code bytes ({total["c"] / game:.2%})**.
-Assembly accounts for {total["asm"]:,} bytes. Excluding the entire C functions with exceptions
-leaves {plain_bytes / game:.2%} in plain C, a gap of {game - plain_bytes:,} bytes. The SDK separately uses
-{total["sdk_asm"]:,} bytes of code from the discs.
+**C target coverage is {target_share(total["c"], to_compile)}** ({total["c"]:,} of {to_compile:,} bytes).
+The target excludes {total["hasm"]:,} bytes classified as handwritten or hand-edited assembly
+([`hasm`](hasm.md)). The classification applies to whole files, including the field model renderer.
+
+Across all {game:,} bytes of game code, **{total["c"] / game:.2%}** comes from C.
+Excluding the {total["exceptions"]:,} bytes in functions with special assembly or register constraints
+leaves **{plain / game:.2%}** in plain C ({plain:,} bytes).
+The SDK separately uses {total["sdk_asm"]:,} bytes of code from the discs.
 
 These totals count linked copies. The same [model renderer](../src/common/field/field_model_draw.s)
 appears in FIELD, WORLD, CHOCOBO and HIGHWAY in each retail build. A single source change can
@@ -162,20 +195,16 @@ therefore affect several rows and several modules per row.
 
 {table(code_names, code)}
 
-- **Game, C**: functions of Square's code that are compiled from C.
-- **with exceptions**: how much of it is in functions that name registers or have assembly of their own. There are
-  {len(EXCEPTIONS)}, two in the field module and seven in the submarine battle, see
-  [submar-exceptions.md](submar-exceptions.md) and [remaining-workarounds.md](remaining-workarounds.md). The whole
-  function counts, also when it is about one instruction.
-- **Game, assembly**: the `.s` files of `src/`. Most were certainly written in assembly, the field model functions are
-  compiler output that was changed by hand.
-- **C** and **C without exceptions**: the share in the code of the game, C and assembly together. Sony's library is in
-  neither part of these fractions.
+- **Game, C** counts linked functions compiled from C, including the ones with exceptions.
+- **C remaining** counts assembly without verified evidence for `hasm`. **C target** divides Game, C
+  by the sum of Game, C and C remaining.
+- **Game, hasm** counts files whose instructions agree with their evidence comments.
+- **C overall** and **Plain C overall** use all game code, including `hasm`, as the denominator.
+- **With exceptions** is the subset of Game, C excluded from plain C. It counts whole functions.
+  See [submar-exceptions.md](submar-exceptions.md) and [remaining-workarounds.md](remaining-workarounds.md).
 - **Sony, C**: functions of the PsyQ library that are compiled from C, see [sdk-sources.md](sdk-sources.md).
 - **Sony, from the disc**: the rest of the library. It is not in the repository, the build takes it from the disc. In
   the releases and in `PREVIEWS` that is Sony's assembly; in `SAMPLER` also C of older versions.
-
-So the code of the game is complete, in the sense that all of it has a source here, but not all of it is C.
 
 ## Files of the releases
 

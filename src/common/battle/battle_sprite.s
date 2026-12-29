@@ -1,4 +1,6 @@
 # One sprite in space
+# hasm: signs of handwritten or hand-edited assembly (docs/hasm.md):
+#   BattleEffectSpriteAdd  trapping add/addi/sub (11)
 .include "macro.inc"
 
 .set noat

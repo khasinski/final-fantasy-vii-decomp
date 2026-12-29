@@ -1,4 +1,13 @@
 # Drawing of the battle models
+# hasm: signs of handwritten or hand-edited assembly (docs/hasm.md):
+#   BattleSceneModelAddPrims      trapping add/addi/sub (13), register saved below $sp (8), constant built in $at (8),
+#                                 address of a symbol from lui/ori (8)
+#   BattleSceneIsTriangleVisible  return through $at (4)
+#   BattleSceneIsQuadVisible      return through $at (4)
+#   BattleModelFlipR11R21R31      no sign of its own, but stands among the others
+#   BattleModelFlipR12R22R32      trapping add/addi/sub (3)
+#   BattleModelFlipR13R23R33      trapping add/addi/sub (3)
+#   BattleModelAddTexturePage     no sign of its own, but stands among the others
 .include "macro.inc"
 
 .set noat

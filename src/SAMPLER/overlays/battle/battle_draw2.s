@@ -1,4 +1,12 @@
 # Drawing of the effect models
+# hasm: signs of handwritten or hand-edited assembly (docs/hasm.md):
+#   BattleModelAddPrims           trapping add/addi/sub (15), load or GTE instruction in a delay slot (2),
+#                                 register saved below $sp (7), constant built in $at (2)
+#   BattleIsTriangleVisible       return through $at (4)
+#   BattleIsQuadVisible           return through $at (4)
+#   BattleModelAddPrimsMoved      trapping add/addi/sub (26), register saved below $sp (8), constant built in $at (2)
+#   BattleMovedIsTriangleVisible  return through $at (4)
+#   BattleMovedIsQuadVisible      return through $at (4)
 .include "macro.inc"
 
 .set noat

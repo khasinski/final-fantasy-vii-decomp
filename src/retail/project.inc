@@ -1,12 +1,7 @@
 # Names and macros shared by the projection routines of HIGHWAY and JET (highway/project.s, jet/project.s).
 #
-# The routines were written in assembly. The tables at the head of both files count the signs of it per routine:
-#   trap   "add", "addi" and "sub", which trap on overflow. gcc uses "addu", "addiu" and "subu" for C.
-#   $at    masks built with "lui/ori $at". gcc leaves $at to the assembler.
-#   GTE    commands of the GTE without the two "nop" that the SDK macros put in front of them / all commands
-#   slot   delay slots of branches and jumps with a load or an instruction of the GTE. gcc puts neither there.
-# The code of the overlays that is compiled from C has 309,540 instructions in the American version. None of them is a
-# trapping one or a mask in $at, and no delay slot has a load or a GTE instruction.
+# The routines were written in assembly. The heads of both files list the signs of it, docs/hasm.md explains them. Most
+# commands of the GTE also lack the two "nop" that the SDK macros put in front of them.
 #
 # HighwayProject3Points and JetProject3Points have none of these signs: C with inline GTE macros gives the same 56
 # bytes. Only their place shows that they belong to the assembly: both files lie in the data section, where a compiler

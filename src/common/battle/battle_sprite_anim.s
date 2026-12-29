@@ -1,4 +1,6 @@
 # One frame of an animation made of sprites
+# hasm: signs of handwritten or hand-edited assembly (docs/hasm.md):
+#   BattleSpriteAnimAdd  trapping add/addi/sub (12), jump written as bgez $zero
 .include "macro.inc"
 
 .set noat

@@ -11,42 +11,42 @@ Two later programs are tracked separately and excluded from these totals.
 
 ## Code
 
-Across these builds, C accounts for **27,851,508 of 28,172,196 game code bytes (98.86%)**.
-Assembly accounts for 320,688 bytes. Excluding the entire C functions with exceptions
-leaves 98.29% in plain C, a gap of 482,212 bytes. The SDK separately uses
-148,692 bytes of code from the discs.
+**C target coverage is 100.00%** (27,851,508 of 27,851,508 bytes).
+The target excludes 320,688 bytes classified as handwritten or hand-edited assembly
+([`hasm`](hasm.md)). The classification applies to whole files, including the field model renderer.
+
+Across all 28,172,196 bytes of game code, **98.86%** comes from C.
+Excluding the 161,524 bytes in functions with special assembly or register constraints
+leaves **98.29%** in plain C (27,689,984 bytes).
+The SDK separately uses 148,692 bytes of code from the discs.
 
 These totals count linked copies. The same [model renderer](../src/common/field/field_model_draw.s)
 appears in FIELD, WORLD, CHOCOBO and HIGHWAY in each retail build. A single source change can
 therefore affect several rows and several modules per row.
 
-| Version | Game, C | with exceptions | Game, assembly | C | C without exceptions | Sony, C | Sony, from the disc |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| `SAMPLER` | 355,976 | 0 | 15,644 | 95.79% | 95.79% | 58,632 | 21,448 |
-| `PREVIEWS` | 837,776 | 9,960 | 15,796 | 98.15% | 96.98% | 62,392 | 14,300 |
-| `USA` | 3,347,036 | 18,752 | 36,156 | 98.93% | 98.38% | 62,268 | 14,120 |
-| `JP` | 3,249,484 | 20,300 | 36,156 | 98.90% | 98.28% | 62,268 | 14,104 |
-| `JP_INT` | 3,309,216 | 18,752 | 36,156 | 98.92% | 98.36% | 62,268 | 14,120 |
-| `PAL` | 3,348,024 | 18,752 | 36,156 | 98.93% | 98.38% | 62,268 | 14,120 |
-| `PAL_FR` | 3,350,916 | 18,752 | 36,156 | 98.93% | 98.38% | 62,268 | 14,120 |
-| `PAL_DE` | 3,351,064 | 18,752 | 36,156 | 98.93% | 98.38% | 62,268 | 14,120 |
-| `PAL_ES` | 3,351,008 | 18,752 | 36,156 | 98.93% | 98.38% | 62,268 | 14,120 |
-| `PAL_ES_REV1` | 3,351,008 | 18,752 | 36,156 | 98.93% | 98.38% | 62,268 | 14,120 |
+| Version | Game, C | C remaining | C target | Game, hasm | C overall | With exceptions | Plain C overall | Sony, C | Sony, from the disc |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `SAMPLER` | 355,976 | 0 | 100.00% | 15,644 | 95.79% | 0 | 95.79% | 58,632 | 21,448 |
+| `PREVIEWS` | 837,776 | 0 | 100.00% | 15,796 | 98.15% | 9,960 | 96.98% | 62,392 | 14,300 |
+| `USA` | 3,347,036 | 0 | 100.00% | 36,156 | 98.93% | 18,752 | 98.38% | 62,268 | 14,120 |
+| `JP` | 3,249,484 | 0 | 100.00% | 36,156 | 98.90% | 20,300 | 98.28% | 62,268 | 14,104 |
+| `JP_INT` | 3,309,216 | 0 | 100.00% | 36,156 | 98.92% | 18,752 | 98.36% | 62,268 | 14,120 |
+| `PAL` | 3,348,024 | 0 | 100.00% | 36,156 | 98.93% | 18,752 | 98.38% | 62,268 | 14,120 |
+| `PAL_FR` | 3,350,916 | 0 | 100.00% | 36,156 | 98.93% | 18,752 | 98.38% | 62,268 | 14,120 |
+| `PAL_DE` | 3,351,064 | 0 | 100.00% | 36,156 | 98.93% | 18,752 | 98.38% | 62,268 | 14,120 |
+| `PAL_ES` | 3,351,008 | 0 | 100.00% | 36,156 | 98.93% | 18,752 | 98.38% | 62,268 | 14,120 |
+| `PAL_ES_REV1` | 3,351,008 | 0 | 100.00% | 36,156 | 98.93% | 18,752 | 98.38% | 62,268 | 14,120 |
 
-- **Game, C**: functions of Square's code that are compiled from C.
-- **with exceptions**: how much of it is in functions that name registers or have assembly of their own. There are
-  9, two in the field module and seven in the submarine battle, see
-  [submar-exceptions.md](submar-exceptions.md) and [remaining-workarounds.md](remaining-workarounds.md). The whole
-  function counts, also when it is about one instruction.
-- **Game, assembly**: the `.s` files of `src/`. Most were certainly written in assembly, the field model functions are
-  compiler output that was changed by hand.
-- **C** and **C without exceptions**: the share in the code of the game, C and assembly together. Sony's library is in
-  neither part of these fractions.
+- **Game, C** counts linked functions compiled from C, including the ones with exceptions.
+- **C remaining** counts assembly without verified evidence for `hasm`. **C target** divides Game, C
+  by the sum of Game, C and C remaining.
+- **Game, hasm** counts files whose instructions agree with their evidence comments.
+- **C overall** and **Plain C overall** use all game code, including `hasm`, as the denominator.
+- **With exceptions** is the subset of Game, C excluded from plain C. It counts whole functions.
+  See [submar-exceptions.md](submar-exceptions.md) and [remaining-workarounds.md](remaining-workarounds.md).
 - **Sony, C**: functions of the PsyQ library that are compiled from C, see [sdk-sources.md](sdk-sources.md).
 - **Sony, from the disc**: the rest of the library. It is not in the repository, the build takes it from the disc. In
   the releases and in `PREVIEWS` that is Sony's assembly; in `SAMPLER` also C of older versions.
-
-So the code of the game is complete, in the sense that all of it has a source here, but not all of it is C.
 
 ## Files of the releases
 

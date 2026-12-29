@@ -4,8 +4,8 @@ Thank you to [Xeeynamo](https://github.com/Xeeynamo) for the groundwork on FFVII
 **Start with [Xeeynamo/ff7-decomp](https://github.com/Xeeynamo/ff7-decomp) for the clean, canonical PS1 decompilation.**
 
 This project rebuilds the game code of two US demos and eight retail releases. **All 2,589 executables and
-unpacked code overlays in these ten reference builds match the originals byte for byte.** [C coverage](docs/coverage.md) ranges
-from 95.79% to 98.93% of game code. Some routines remain in assembly.
+unpacked code overlays in these ten reference builds match the originals byte for byte.** [C covers 98.86% of all game code](docs/coverage.md)
+and 100% of the C target. The remaining 320,688 bytes are [handwritten or hand-edited assembly](docs/hasm.md).
 
 ## Walk through the engine
 

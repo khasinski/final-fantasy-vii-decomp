@@ -2,15 +2,16 @@
 # no .text, so that the assembler left them in the data section. Code from the C compiler never lands there.
 # Conventions, names and shared macros: src/retail/project.inc.
 #
-# Signs of handwritten code, explained in project.inc:
-#
-#   routine             bytes  trap  $at  GTE  slot
-#   JetProjectBox         180     4    0  0/3     0
-#   JetProject3Points      56     0    0  0/1     0  no sign of its own, see project.inc
-#   JetDrawModelTris      296     5    2  8/8     2
-#   JetDrawModelTrisUI    304     5    2  8/8     2
-#   JetDrawTriangle       248     3    2  8/8     2
-#   JetDrawTrackQuad      236     3    2  4/4     1
+# hasm: signs of handwritten or hand-edited assembly (docs/hasm.md):
+#   JetProjectBox       trapping add/addi/sub (4)
+#   JetProject3Points   no sign of its own, but stands among the others
+#   JetDrawModelTris    trapping add/addi/sub (5), load or GTE instruction in a delay slot (2),
+#                       constant built in $at (2)
+#   JetDrawModelTrisUI  trapping add/addi/sub (5), load or GTE instruction in a delay slot (2),
+#                       constant built in $at (2)
+#   JetDrawTriangle     trapping add/addi/sub (3), load or GTE instruction in a delay slot (2),
+#                       constant built in $at (2)
+#   JetDrawTrackQuad    trapping add/addi/sub (3), load or GTE instruction in a delay slot, constant built in $at (2)
 .include "macro.inc"
 .include "src/retail/project.inc"
 

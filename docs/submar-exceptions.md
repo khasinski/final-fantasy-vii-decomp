@@ -94,6 +94,9 @@ functions. The other two (`gte_dpcl_b`, `gte_strgb_m`) match, but only this loop
   goes to `$5` without its name in 22 forms.
 - Every subset of the names was tried in `SubSeaSplit` and `SubRotPlayer`. Leaving out a single one gives at least 42
   and 20 lines.
+- They are variables of C and no macros of assembly. `SubLengthXZ` and `SubSeaSplit` divide them by 2 with a temporary
+  in `$2` or `$3`, as the compiler does it. In `SubRotPlayer` the address of the table stands in the delay of the first
+  load into `$12`; the scheduler moves nothing across a volatile asm statement.
 - In all of the discs only these four functions of C have it. The other places are Sony's library, assembly written by
   hand, and registers named in the text of the GTE macros.
 

@@ -3,17 +3,18 @@
 # Conventions, names and shared macros: src/retail/project.inc.
 #
 # The code lies between the initialized data of highway_vsync.c and that of highway.c, not with the rest of the code.
-# Signs of handwritten code, explained in project.inc:
-#
-#   routine                  bytes  trap  $at  GTE  slot
-#   HighwayDrawModelTris       300     5    2  6/8     2
-#   HighwayDrawBackdropTris    220     3    2  4/4     0
-#   HighwayDrawBackdropGT3     188     1    2  3/3     0
-#   HighwayDrawBackdropFT3     180     1    2  3/3     1
-#   HighwayDrawDepthGT3        216     2    2  3/3     2
-#   HighwayDrawDepthFT3        200     2    2  3/3     2
-#   HighwayProject3Points       56     0    0  0/1     0  no sign of its own, see project.inc
-#   HighwayCopyQuadUVs         124     4    0    -     1
+# hasm: signs of handwritten or hand-edited assembly (docs/hasm.md):
+#   HighwayDrawModelTris     trapping add/addi/sub (5), load or GTE instruction in a delay slot (2),
+#                            constant built in $at (2)
+#   HighwayDrawBackdropTris  trapping add/addi/sub (3), constant built in $at (2)
+#   HighwayDrawBackdropGT3   trapping add/addi/sub, constant built in $at (2)
+#   HighwayDrawBackdropFT3   trapping add/addi/sub, load or GTE instruction in a delay slot, constant built in $at (2)
+#   HighwayDrawDepthGT3      trapping add/addi/sub (2), load or GTE instruction in a delay slot (2),
+#                            constant built in $at (2)
+#   HighwayDrawDepthFT3      trapping add/addi/sub (2), load or GTE instruction in a delay slot (2),
+#                            constant built in $at (2)
+#   HighwayProject3Points    no sign of its own, but stands among the others
+#   HighwayCopyQuadUVs       trapping add/addi/sub (4), load or GTE instruction in a delay slot
 .include "macro.inc"
 .include "src/retail/project.inc"
 

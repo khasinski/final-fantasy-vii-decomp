@@ -1,4 +1,6 @@
 # Copies memory
+# hasm: signs of handwritten or hand-edited assembly (docs/hasm.md):
+#   SysMemCopy  load or GTE instruction in a delay slot
 .include "macro.inc"
 
 .set noat
