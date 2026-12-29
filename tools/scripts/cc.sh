@@ -4,7 +4,7 @@
 # Usage: cc.sh <input.c> <output.o>
 #
 # Compiler settings are the ff7-decomp `//!` line in the first 10 lines:
-#   //! PSYQ=3.3|3.5|3.6|4.0 CC1=2.6.3|2.7.2 G=<n> COMM=true O=<n>
+#   //! PSYQ=3.3|3.5|3.6|4.0 CC1=2.6.3|2.7.2 G=<n> COMM=true O=<n> ASPSX=2.05
 #       FORCE_MEM=true FORCE_ADDR=true g=false gcoff=false UNROLL=true
 # A line `//! JP,JP_INT: PSYQ=...` replaces it for these retail releases (see -DRETAIL_<VERSION>) or demos.
 # Defaults: cc1 2.7.2, -O2 -G0 -g -gcoff, maspsx --expand-div --aspsx-version=2.34.
@@ -53,6 +53,7 @@ for p in $params; do
                 4.0) cc1=272; as_flags="--expand-div --aspsx-version=2.56" ;;
                 *) echo "cc.sh: unknown PSYQ $value" >&2; exit 1 ;;
             esac ;;
+        ASPSX) case "$value" in 2.05) as_flags="--expand-div --aspsx-version=$value" ;; *) exit 1 ;; esac ;;
         CC1) case "$value" in 2.6.3) cc1=26 ;; 2.7.2) cc1=272 ;; *) exit 1 ;; esac ;;
         G) cc_gp="-G$value"; as_flags="$as_flags -G$value" ;;
         COMM) [ "$value" = true ] && as_flags="$as_flags --use-comm-section --max-comm-alignment 4" ;;

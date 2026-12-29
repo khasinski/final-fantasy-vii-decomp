@@ -41,12 +41,26 @@ _orig_process = maspsx.MaspsxProcessor.process_lines
 def process_lines(self):
     out = []
     in_bss = False
+    jump_table = False
     # In a partial retail link two functions from a shared source file can
     # move independently. Ask GAS to keep named relocations for function
     # references. Local branch labels retain their ordinary section offsets.
     named_calls = os.getenv("FF7D_FUNCTION_SYMBOLS") == "1"
     for line in _orig_process(self):
         s = line.strip()
+        # maspsx discards source .set directives around expanded jump tables.
+        if self.addiu_at and s.startswith("lui\t$at,%hi($L"):
+            jump_table = True
+            out.append(".set noat")
+        if jump_table and re.match(r"lw\s+\$\w+,0\(\$at\)$", s):
+            jump_table = False
+            out.extend((line, ".set at"))
+            continue
+        # Early ASPSX uses a MIPS II trap for INT_MIN / -1. Only this
+        # instruction needs the wider ISA. Keep the object target at R3000.
+        if self.div_uses_tge and s.startswith("tge\t"):
+            out.extend((".set push", ".set mips2", line, ".set pop"))
+            continue
         if named_calls and (entry := re.match(r"\.ent\s+([A-Za-z_.$][A-Za-z0-9_.$]*)", s)):
             out.append(f"\t.weak {entry[1]}")
         if s.startswith(".section") or s in (".text", ".data", ".rdata", ".sdata"):
