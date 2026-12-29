@@ -1,10 +1,10 @@
 //! PSYQ=3.5 G=8 COMM=true O=1
+#include "disc.h"
 #include "chunks.h"
 #include <libetc.h>
 
 s16 g_FileSource;
 extern GuideChunk g_ArchiveSector[2];
-void GuideFlushDisc(void);
 
 void GuideFinishRead(void) {
     switch (g_FileSource) {

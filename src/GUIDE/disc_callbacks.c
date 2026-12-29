@@ -1,24 +1,21 @@
 //! PSYQ=4.0 G=8 COMM=true O=1 CC1=2.6.3
-#include "guide.h"
+#include "disc.h"
 #include <kernel.h>
 
 CdlCB g_PrevReady, g_PrevSync;
 s32 g_DiscState, g_DiscRetries, g_DiscCount;
-volatile s32 g_DiscRemaining;
+s32 g_DiscRemaining;
 void* g_DiscStart;
-void* g_DiscCursor;
+u8* g_DiscCursor;
 
-void GuideDiscReady(u8 status, u8* result);
-void GuideDiscSync(u8 status, u8* result);
-
-void GuideSendDiscCommand(u8 command, u8* arg) { CdControlF(command, arg); }
+void GuideSendDiscCommand(s32 command, u8* arg) { CdControlF((u8)command, arg); }
 
 void GuideInstallCdCallbacks(s32 lock) {
     CdlCB prev;
     if (lock) {
         EnterCriticalSection();
     }
-    g_DiscState = -1;
+    g_DiscState = DISC_IDLE;
     prev = CdReadyCallback(GuideDiscReady);
     if (prev != GuideDiscReady) {
         g_PrevReady = prev;
@@ -33,7 +30,7 @@ void GuideInstallCdCallbacks(s32 lock) {
 }
 
 void GuideRestoreCdCallbacks(s32 lock) {
-    g_DiscState = -1;
+    g_DiscState = DISC_IDLE;
     if (lock) {
         EnterCriticalSection();
     }
@@ -50,13 +47,13 @@ void GuideRestoreCdCallbacks(s32 lock) {
     }
 }
 
-void GuideStopDisc(void) { g_DiscState = -1; }
+void GuideStopDisc(void) { g_DiscState = DISC_IDLE; }
 
 void GuideRetryDisc(u8* mode) {
     CdFlush();
     g_DiscRemaining = g_DiscCount;
     g_DiscCursor = g_DiscStart;
     g_DiscRetries++;
-    g_DiscState = 1;
+    g_DiscState = DISC_MODE;
     GuideSendDiscCommand(CdlSetmode, mode);
 }

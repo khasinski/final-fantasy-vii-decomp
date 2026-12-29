@@ -1,21 +1,17 @@
 //! PSYQ=4.0 CC1=2.6.3 G=8 COMM=true O=1
-#include "guide.h"
+#include "disc.h"
 #include <libetc.h>
 
 s32 g_DiscCount;
-volatile s32 g_DiscRemaining;
+s32 g_DiscRemaining;
 void* g_DiscStart;
-void* g_DiscCursor;
-s32 g_DiscState, g_DiscReady, g_DiscRetries, g_DiscError;
+u8* g_DiscCursor;
+s32 g_DiscState, g_CommandRetries, g_DiscRetries, g_DiscError;
 s32 g_DiscReadFrames, g_DiscWaitFrames;
 extern CdlLOC g_DiscPosition;
 extern char g_DiscLog[];
 
 void puts(char* text);
-void GuideInstallCdCallbacks(s32 mode);
-void GuideRestoreCdCallbacks(s32 mode);
-void GuideStopDisc(void);
-void GuideRestartDisc(void);
 
 void GuideBeginDisc(void) { GuideInstallCdCallbacks(1); }
 void GuideEndDisc(void) { GuideRestoreCdCallbacks(1); }
@@ -57,9 +53,9 @@ void GuideReadSectors(s32 count, void* dst) {
     g_DiscRemaining = count;
     g_DiscStart = dst;
     g_DiscCursor = dst;
-    g_DiscReady = 0;
+    g_CommandRetries = 0;
     g_DiscRetries = 0;
-    g_DiscState = 1;
+    g_DiscState = DISC_MODE;
     g_DiscError = 0;
     CdControlF(CdlSetmode, &mode);
     puts(g_DiscLog);

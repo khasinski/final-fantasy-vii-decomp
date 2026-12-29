@@ -105,6 +105,38 @@ class Guide(LinkedGame):
         self.assertEqual(installed, original)
         self.assertEqual([n for n, _ in self.calls], ["EnterCriticalSection", "ExitCriticalSection"] * 3)
 
+    def test_disc_command_sequence(self):
+        s, m = self.sym, self.mem
+        result, dst = 0x80104000, 0x80108000
+        commands, sectors = [], []
+        self.services[s["CdControlF"]] = lambda cmd, *_: commands.append(cmd) or 1
+        self.services[s["CdGetSector"]] = lambda ptr, n, *_: sectors.append((ptr, n)) or 1
+        for name in ("puts", "CdReadyCallback", "CdSyncCallback"):
+            self.services[s[name]] = lambda *_: 0
+
+        m.write8(result, 0)
+        m.write32(s["g_ReceiveBlocks"], 0)
+        self.call(s["GuideReadSectors"], 2, dst)
+        for state in (2, 3):
+            self.call(s["GuideDiscSync"], 2, result)
+            self.assertEqual(m.read32(s["g_DiscState"]), state)
+        for left in (1, 0):
+            self.call(s["GuideDiscReady"], 1, result)
+            self.assertEqual(m.read32(s["g_DiscRemaining"]), left)
+        self.assertEqual(sectors, [(dst, 512), (dst + 2048, 512)])
+        self.assertEqual(commands, [14, 21, 6, 9])
+        self.assertEqual(m.read32(s["g_DiscState"]), 4)
+        self.call(s["GuideDiscSync"], 2, result)
+        self.assertEqual(m.read32(s["g_DiscState"]), 0xFFFFFFFF)
+
+        # The seek error path falls through to the read retry, issuing both commands.
+        commands.clear()
+        m.write32(s["g_DiscState"], 2)
+        m.write8(result, 1)
+        self.call(s["GuideDiscSync"], 2, result)
+        self.assertEqual(commands, [21, 6])
+        self.assertEqual(m.read32(s["g_CommandRetries"]), 2)
+
     def test_disc_read_timeout(self):
         s, m = self.sym, self.mem
         m.write16(s["g_FileSource"], 2)

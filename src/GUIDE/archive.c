@@ -8,7 +8,7 @@ GuideChunk* g_NextBlock;
 s32 g_SectorsLeft, g_SectorCount;
 extern GuideChunk g_ArchiveSector[2];
 s32 (*g_StreamBlocks)(void* file);
-s32 (*g_ReceiveBlocks)(void);
+s32 (*g_ReceiveBlocks)(void* start, u8* cursor);
 
 void GuideReadBlock(void* file, GuideChunk* block, s32 size);
 
@@ -20,7 +20,7 @@ s32 GuideStreamArchive(void* file) {
 }
 
 // A sector holds two chunks. Restart the countdown if the drive delivered an unexpected sector.
-s32 GuideReceiveArchive(void) {
+s32 GuideReceiveArchive(void* start, u8* cursor) {
     s32 more;
     if (!CdGetSector(g_ArchiveSector, SECTOR_SIZE / 4)) {
         printf("can't get sect");
@@ -93,7 +93,7 @@ void GuideEndPackedRead(u8* dest) {
     } while (more);
 }
 
-s32 GuideReceivePacked(void) {
+s32 GuideReceivePacked(void* start, u8* cursor) {
     s16 stride;
     s32 more;
     CdGetSector(g_NextBlock, BLOCK_SIZE / 4);

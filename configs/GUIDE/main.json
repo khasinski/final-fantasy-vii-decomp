@@ -2381,7 +2381,7 @@
         "g_DiscLog": "0x800bb84c",
         "g_DiscPosition": "0x800bba70",
         "g_DiscReadFrames": "0x800bba84",
-        "g_DiscReady": "0x800bb844",
+        "g_CommandRetries": "0x800bb844",
         "g_DiscRemaining": "0x800bba7c",
         "g_DiscStart": "0x800bba78",
         "g_DiscState": "0x800bb840",
@@ -2425,6 +2425,30 @@
         "_gp": "0x800bab30",
         "g_ArchiveSector": "0x801ec568",
         "g_FileSource": "0x800bbb30"
+      }
+    },
+    "disc_events": {
+      "size": 764,
+      "addresses": {
+        ".text": "0x800584fc",
+        ".rodata": "0x80018730",
+        "CdGetSector": "0x8005057c",
+        "GuideRetryDisc": "0x80058498",
+        "GuideSendDiscCommand": "0x80058340",
+        "GuideStopDisc": "0x80058488",
+        "_gp": "0x800bab30",
+        "g_CommandRetries": "0x800bb844",
+        "g_DiscCursor": "0x800bba74",
+        "g_DiscPosition": "0x800bba70",
+        "g_DiscReadFrames": "0x800bba84",
+        "g_DiscRemaining": "0x800bba7c",
+        "g_DiscStart": "0x800bba78",
+        "g_DiscState": "0x800bb840",
+        "g_DiscWaitFrames": "0x800bba88",
+        "g_ReceiveBlocks": "0x800bbba0",
+        "g_SeekErrors": "0x800bb834",
+        "g_SeekPosition": "0x800bbbd0",
+        "printf": "0x8003b618"
       }
     }
   }
