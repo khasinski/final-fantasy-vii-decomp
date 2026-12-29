@@ -26,7 +26,7 @@ extern s16 g_GallerySet;
 extern GuidePackedImage g_GalleryImages[];
 extern char g_GalleryArchive[];
 extern GuideAudioFiles g_GalleryBank;
-extern GuidePage g_GalleryPicturePage, g_RideMenuPage;
+extern GuidePage g_GalleryPicturePage, g_DataMenuPage;
 extern GuidePageLink g_GalleryOpenLink, g_GalleryCloseLink;
 extern GuideTransitionOps g_ZoomWipe;
 
@@ -179,7 +179,7 @@ void GuideEnterGallery(GuidePage* page, s32 state) {
         if (g_GuideAudioState != 3) {
             GuideReadBank(&g_GalleryBank);
         }
-        if (GuidePreviousPage() == &g_RideMenuPage) {
+        if (GuidePreviousPage() == &g_DataMenuPage) {
             GuideInitCursor(g_Cursor, 0, 64, 32, 32, 24, 16, 8);
         }
     } else {
@@ -196,7 +196,7 @@ void GuideEnterGallery(GuidePage* page, s32 state) {
     g_GalleryStep = 0;
     g_PageFlags = 0;
     g_GalleryState = GALLERY_CHOOSE;
-    if (GuidePreviousPage() == &g_RideMenuPage) {
+    if (GuidePreviousPage() == &g_DataMenuPage) {
         g_GallerySelection = -1;
     }
 }

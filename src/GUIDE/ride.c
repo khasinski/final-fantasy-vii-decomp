@@ -21,7 +21,7 @@ extern char* g_RideNames[];
 extern char* g_RideHelp;
 extern GuideList g_RideHelpList, g_RideNameList;
 extern GuideWindow g_PrimaryWindow;
-extern GuidePage g_TownPage, g_RideMenuPage;
+extern GuidePage g_TownPage, g_DataMenuPage;
 extern GuidePageLink g_RidePageLink;
 extern GuideAudioFiles g_RideBank;
 extern DisplayFog g_RideFog;
@@ -185,16 +185,16 @@ void GuideEnterRide(GuidePage* page, s32 state) {
         GuideCreateRide();
         GuideInitCursor(g_RideCursor, 1, 256, 120, 32, 24, 3, 16);
         GuideSetCursorStep(g_RideCursor, 32, 24);
-        if (GuidePreviousPage() == &g_RideMenuPage) {
+        if (GuidePreviousPage() == &g_DataMenuPage) {
             GuideHideSprite(g_Sprites[0]);
         }
         g_Sprites[1] = 0;
         g_RideText[0] = '\0';
-        if (g_GuideAudioState != 3 && GuidePreviousPage() == &g_RideMenuPage) {
+        if (g_GuideAudioState != 3 && GuidePreviousPage() == &g_DataMenuPage) {
             SsSeqSetVol(g_GuideSequence, 0, 0);
         }
     } else {
-        if (g_GuideAudioState != 3 && GuidePreviousPage() == &g_RideMenuPage) {
+        if (g_GuideAudioState != 3 && GuidePreviousPage() == &g_DataMenuPage) {
             GuideCloseIfOpen();
             GuideOpenArchive(g_RideSoundArchive);
             GuideLoadBankAlternate(&g_RideBank, 4, 32, 32);
@@ -227,7 +227,7 @@ void GuideUpdateRide(void) {
 
         GuidePlayProgram13();
         page = GuidePreviousPage();
-        if (page == &g_RideMenuPage) {
+        if (page == &g_DataMenuPage) {
             GuideShowSprite(g_Sprites[0]);
             GuideRequestPage(page);
             GuideSetTriggerMask(0x40);

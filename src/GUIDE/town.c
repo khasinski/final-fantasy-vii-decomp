@@ -36,7 +36,7 @@ extern s32 g_MapTown, g_SelectedTown, g_PreviousTown, g_TownExit;
 extern u8 g_MapDelay;
 extern s32 g_MonsterClass, g_MonsterIndex;
 extern s16 g_Ride;
-extern GuidePage g_MakingBookmarkPage, g_TownPage, g_FloorPage, g_TownGalleryPage, g_TownMonsterPage, g_PeoplePage,
+extern GuidePage g_MainMenuPage, g_TownPage, g_FloorPage, g_TownGalleryPage, g_TownMonsterPage, g_PeoplePage,
     g_RidePage;
 extern GuidePageLink g_TownBackLink, g_TownOpenLink, g_TownZoomLink, g_TownDetailLink;
 extern RECT g_ZoomRect;
@@ -247,7 +247,7 @@ void GuideUpdateTown(GuidePage* page) {
             g_LoadWipe.before = GuidePlayMapCancel;
             g_MapTown = g_MapAreas[g_MapSelected].town;
             GuidePlayMapCancel();
-            GuideRequestPage(&g_MakingBookmarkPage);
+            GuideRequestPage(&g_MainMenuPage);
             GuideSetPageLink(&g_TownBackLink);
             return;
         case AREA_WORLD:

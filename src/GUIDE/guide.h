@@ -174,6 +174,8 @@ void GuideInit(void);
 void GuideRun(void);
 GuidePage* GuidePreviousPage(void);
 void GuideGoBack(void);
+void GuideLoadPage(GuidePage* page, s32 mode);
+void GuideFadePage(s32 level);
 void GuideRequestPage(GuidePage* page);
 void GuideSetPageLink(GuidePageLink* link);
 void GuideStart(GuideConfig* config);

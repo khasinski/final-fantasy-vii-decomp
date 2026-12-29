@@ -40,7 +40,6 @@ extern GuidePage* g_PageHistory[5];
 void GuideBeginFrame(void);
 void GuideSwapBuffers(void);
 void GuideSetOffsets(u16 x0, u16 y0, u16 x1, u16 y1);
-void GuideLoadPage(GuidePage* page, s32 mode);
 
 void GuideRunTransition(void);
 void GuideSelectWipes(void);

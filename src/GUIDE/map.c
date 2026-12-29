@@ -46,7 +46,7 @@ extern GuideWindow g_PrimaryWindow;
 extern GuideMap g_TownTable[];
 extern s32 g_MapTown;
 extern s32 g_SelectedTown, g_PreviousTown, g_TownExit;
-extern GuidePage g_TownPage, g_MakingBookmarkPage;
+extern GuidePage g_TownPage, g_MainMenuPage;
 extern GuidePageLink g_MapZoomLink;
 extern RECT g_ZoomRect;
 extern s16 g_ZoomX, g_ZoomY, g_ZoomWidth, g_ZoomHeight;
@@ -181,7 +181,7 @@ void GuideEnterWorldMap(GuidePage* page, s32 state) {
         g_RideText[0] = 0;
         GuideInitCursor(&g_MapCursor, 0, 256, 120, 32, 24, 3, 16);
         GuideCopyMapAreas(&g_WorldMap, g_MapAreas);
-        if (GuidePreviousPage() == &g_MakingBookmarkPage) {
+        if (GuidePreviousPage() == &g_MainMenuPage) {
             g_MapTown = -1;
         }
         if (g_MapTown >= 0) {
