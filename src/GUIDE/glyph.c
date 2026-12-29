@@ -1,5 +1,6 @@
 //! PSYQ=4.0 G=8 COMM=true O=2 CC1=2.6.3
 #include "glyph.h"
+#include <libgpu.h>
 
 typedef struct {
     u16 code;
@@ -148,5 +149,101 @@ void GuideExpandFullGlyph(u16 code, u32* dst, s32 width, u32 ink, u32 paper, u16
             *dst |= paper << (bit * 4);
         }
         dst++;
+    }
+}
+
+// Like the other one, but it was left without a type: an int that is never returned.
+s32 GuideExpandHalfGlyph(u16 code, u32* dst, s32 width, u32 ink, u32 paper, u16 height) {
+    u8* bitmap = (u8*)GuideHalfGlyph(code, height);
+    s32 i;
+    s32 bit;
+    u32 pixels;
+    s32 shift;
+
+    for (i = 0; i < height; i++) {
+        pixels = 0;
+        for (bit = 7; bit >= 0; bit--) {
+            shift = (7 - bit) * 4;
+            if ((*bitmap >> bit) & 1) {
+                pixels += ink << shift;
+            } else {
+                pixels += paper << shift;
+            }
+        }
+        bitmap++;
+        *dst++ = pixels;
+    }
+    *dst = 0;
+    for (i = 0; i < 8; i++) {
+        *dst |= paper << (i * 4);
+    }
+}
+
+// Loads each character on its own. @ makes the next one narrow, _ is a space.
+void GuideDrawCharacters(s32 x, s32 y, u32 ink, u32 paper, u16 height, u8* text) {
+    s32 column = x, row = y;
+    u32 pixels[(height + 1) * 4];
+    RECT rect = {0, 0, 4, height + 1};
+
+    while (*text != 0) {
+        if (*text == '\n') {
+            column = x;
+            row += height + 1;
+            text++;
+        } else if (*text == '@') {
+            text++;
+            if (GUIDE_SJIS_LEAD(*text)) {
+                GuideExpandHalfGlyph(text[0] << 8 | text[1], pixels, 0, ink, paper, height);
+                text += 2;
+                rect.w = 2;
+                rect.x = column;
+                rect.y = row;
+                LoadImage(&rect, pixels);
+                DrawSync(0);
+                column += 2;
+            } else {
+                GuideExpandHalfGlyph(*text, pixels, 0, ink, paper, height);
+                text++;
+                rect.w = 2;
+                rect.x = column;
+                rect.y = row;
+                LoadImage(&rect, pixels);
+                DrawSync(0);
+                column += 2;
+            }
+        } else if (*text == 0x87 || GUIDE_SJIS_LEAD(*text)) {
+            GuideExpandFullGlyph(text[0] << 8 | text[1], pixels, 0, ink, paper, height);
+            text += 2;
+            rect.w = 4;
+            rect.x = column;
+            rect.y = row;
+            LoadImage(&rect, pixels);
+            DrawSync(0);
+            column += 4;
+        } else if (*text == '_') {
+            GuideExpandHalfGlyph(' ', pixels, 0, ink, paper, height);
+            rect.w = 2;
+            rect.x = column;
+            rect.y = row;
+            LoadImage(&rect, pixels);
+            DrawSync(0);
+            column += 2;
+            text++;
+            LoadImage(&rect, pixels);
+            DrawSync(0);
+            column += 2;
+            text++;
+        } else if (*text == '\r') {
+            text++;
+        } else {
+            GuideExpandHalfGlyph(*text, pixels, 0, ink, paper, height);
+            text++;
+            rect.w = 2;
+            rect.x = column;
+            rect.y = row;
+            LoadImage(&rect, pixels);
+            DrawSync(0);
+            column += 2;
+        }
     }
 }

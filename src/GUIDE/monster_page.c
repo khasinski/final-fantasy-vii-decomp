@@ -38,8 +38,7 @@ extern GuideCursorPoint g_MonsterMenuPoints[];
 extern GuideAudioFiles g_MonsterAudio;
 extern GuideCallback g_OnMonsterBankReady;
 extern s16 g_Sprites[], g_ListSprite[];
-extern s16 g_MenuSelection;
-extern s16 g_MonsterUnused; // only cleared, never read
+extern s16 g_MenuSelection, g_PagerSelection;
 extern s16 g_GuideAudioState, g_GuideSequence;
 extern u16 g_Input1;
 extern u8 g_DeferBodyRead;
@@ -128,7 +127,7 @@ void GuideEnterMonsterPage(GuidePage* page, s32 state) {
         }
     }
     if (GuidePreviousPage() == &g_DataMenuPage) {
-        g_MonsterUnused = 0;
+        g_PagerSelection = 0;
         g_MenuSelection = 0;
         g_MonsterCursor = 0;
         g_MonsterPage = 0;
