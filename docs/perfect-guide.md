@@ -15,6 +15,14 @@ the Guide application. Both must match the executable after linking at their Dis
 A third line counts [the handwritten procedures of Sony](hasm.md#the-perfect-guide), which are identified on the disc but
 not part of the C.
 
+The last line accounts for the interval from the first routine after startup (`0x80018C58`)
+up to the file table (`0x80075394`, exclusive). It checks three eight-byte `Ps` records after
+the GTE, CD and interrupt objects, plus the initial [VLC limit](hasm.md#decdctvlcsize).
+Zero fill includes short, entirely zero gaps of one to three words. The map gives explicit
+boundaries for the longer run after `DecDCTvlc` and the zero words next to unmatched code.
+A zero instruction in a return delay slot stays with its function. Neither the records nor
+the fill contribute to matching C. Unverified bytes include pending demo comparisons.
+
 ## How to follow a page
 
 1. The PS-X EXE loads at `0x80010200`. Enter at `0x80018B9C`, clear the range

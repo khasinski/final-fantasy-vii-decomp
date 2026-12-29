@@ -4,13 +4,14 @@ import argparse
 import hashlib
 import json
 import os
+import struct
 import subprocess
 from pathlib import Path
 
 from elftools.elf.elffile import ELFFile
 
 from disc_compare import images
-from guide_hasm import checked_ranges, verify_hasm
+from guide_hasm import JR_T2, RETURN, checked_ranges, verify_hasm
 from retail import ROOT, header, read_directory, read_extent
 from retail_match import check_group, function_addresses, link, object_code
 
@@ -126,6 +127,54 @@ def check_snova_code(base, symbols, functions):
         raise ValueError(f"Super Nova code ends at {cursor:#x}, expected 0xa9b0")
 
 
+def guide_layout(plan, image, base, linked, assembly):
+    """Account for bytes between Guide routines without adding to either code total."""
+    layout = plan["text_layout"]
+    start, end = int(layout["start"], 16), int(layout["end"], 16)
+    if not base <= start < end <= base + len(image):
+        raise ValueError("Guide text outside the image")
+    ranges = [(a, b) for a, b in checked_ranges(linked) if a < end and b > start]
+    for name, size in assembly.items():
+        address = int(plan["hasm"][name]["start"], 16)
+        ranges.append((address, address + size))
+
+    def check(address, expected):
+        if image[address - base:address - base + len(expected)] != expected:
+            raise ValueError(f"Guide text data differs at {address:#x}")
+        ranges.append((address, address + len(expected)))
+
+    for unit, (library, stamp) in layout["ps_records"].items():
+        entry = plan["units"][unit]
+        address = int(entry["addresses"][".text"], 16) + entry["size"]
+        check(address, struct.pack("<2sBBI", b"Ps", library, 12, int(stamp, 16)))
+    limit = int(plan["hasm"]["DecDCTvlcSize"]["start"], 16) - 4
+    check(limit, struct.pack("<I", 0x00FFFFFF))
+    data = 8 * len(layout["ps_records"]) + 4
+
+    # Never strip leading or trailing nops from a routine. Mixed gaps and
+    # the nine words after DecDCTvlc have explicit boundaries in the map.
+    padding = 0
+    for key, size in layout["reviewed_zero_fill"].items():
+        address = int(key, 16)
+        if not (start + 8 <= address < address + size <= end) or size % 4 or address % 4:
+            raise ValueError(f"invalid zero fill at {key}")
+        if struct.unpack_from("<I", image, address - base - 8)[0] not in (RETURN, JR_T2):
+            raise ValueError(f"zero fill at {key} must follow a return and its delay slot")
+        check(address, bytes(size))
+        padding += size
+    cursor, remaining = start, 0
+    for a, b in sorted(ranges) + [(end, end)]:
+        if a < cursor or b > end:
+            raise ValueError(f"overlap or range outside Guide text at {a:#x}")
+        gap = a - cursor
+        if gap in (4, 8, 12) and not any(image[cursor - base:a - base]):
+            padding += gap
+        else:
+            remaining += gap
+        cursor = b
+    return data, padding, remaining
+
+
 def verify(version, path, *, linked=None):
     guide = version == "GUIDE"
     config = "GUIDE/main" if guide else f"SNOVA/{version}"
@@ -160,6 +209,10 @@ def verify(version, path, *, linked=None):
         pending = len(plan["hasm"]) - len(sizes)
         if pending:
             print(f"{config} hasm: {pending} excluded pending comparison with extracted demos")
+        data_size, padding, remaining = guide_layout(plan, image, base, linked, sizes)
+        layout = plan["text_layout"]
+        print(f"{config} [{layout['start']}, {layout['end']}): {data_size} bytes of embedded data, "
+              f"{padding} bytes of zero fill, {remaining} bytes unverified")
     return symbols, functions, entries
 
 

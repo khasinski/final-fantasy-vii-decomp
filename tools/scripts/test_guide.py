@@ -5,7 +5,7 @@ import re
 import struct
 import unittest
 
-from extra_discs import images, verify
+from extra_discs import guide_layout, images, verify
 from ff7_lzss import expand
 from guide_assets import chunks, members, monster_tables
 from ps1_test import GTE, LinkedGame
@@ -16,6 +16,43 @@ from retail_match import object_code
 DISPLAY_UNITS = ("display", "display_background", "display_fast", "display_matrix", "display_missing",
                  "display_nodes", "display_prims", "display_scene", "display_sprite", "display_view")
 IDENTITY = (4096, 0, 0, 0, 4096, 0, 0, 0, 4096)
+
+
+class GuideLayout(unittest.TestCase):
+    def setUp(self):
+        self.plan = {
+            "text_layout": {"start": "0x1000", "end": "0x1034", "ps_records": {"sdk": [9, "0x37aeda"]},
+                            "reviewed_zero_fill": {"0x1028": 4}},
+            "units": {"sdk": {"addresses": {".text": "0x1000"}, "size": 8}},
+            "hasm": {"DecDCTvlcSize": {"start": "0x1014"}},
+        }
+        self.image = bytearray(52)
+        struct.pack_into("<2sBBII", self.image, 8, b"Ps", 9, 12, 0x37AEDA, 0xFFFFFF)
+        # An unmatched return, its delay slot and a word of reviewed zero fill.
+        struct.pack_into("<I", self.image, 32, 0x03E00008)
+        self.linked = {0x1000: bytes(8), 0x102C: bytes(4)}
+
+    def layout(self):
+        return guide_layout(self.plan, self.image, 0x1000, self.linked, {"DecDCTvlcSize": 8})
+
+    def test_fill_excludes_delay_slots(self):
+        self.assertEqual(self.layout(), (12, 8, 12))
+        self.image[48] = 1
+        self.assertEqual(self.layout(), (12, 4, 16))
+        self.plan["text_layout"]["reviewed_zero_fill"] = {"0x1024": 8}
+        with self.assertRaisesRegex(ValueError, "delay slot"):
+            self.layout()
+
+    def test_records_and_explicit_fill_are_checked(self):
+        for offset in (8, 10, 11, 12, 16, 40):
+            with self.subTest(offset=offset):
+                self.image[offset] ^= 1
+                with self.assertRaisesRegex(ValueError, "text data differs"):
+                    self.layout()
+                self.image[offset] ^= 1
+        self.linked[0x1028] = bytes(4)
+        with self.assertRaisesRegex(ValueError, "overlap"):
+            self.layout()
 
 
 class Guide(LinkedGame):
