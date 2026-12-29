@@ -69,8 +69,6 @@ typedef struct {
 
 void GsSortBg(GsBG* bg, GsOT* table, u16 depth);
 char* strtok(char* text, const char* delimiters);
-void GuideInitSprites(s32 count);
-void GuideFreeAllSprites(void);
 void GuidePrintNow(GuideWindow* window, u8* text);
 void GuidePlayMapProgram11(void);
 void GuidePlayMapCancel(void);

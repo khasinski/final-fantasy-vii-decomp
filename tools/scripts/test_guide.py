@@ -3018,6 +3018,101 @@ class Guide(LinkedGame):
         self.assertEqual([m.read32(s[n]) for n in ("g_SelectedTown", "g_PreviousTown", "g_TownExit", "g_TownArea")],
                          [7, 4, 0x62, 1])
 
+    def test_data_menu_opens_ride_list_and_page(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("GuidePollCursor", "GuideSpriteState", "GuideSpriteRollingUp", "GuidePlayProgram10",
+                        "GuidePlayProgram11", "GuideCreateSprite", "GuideSetSpriteRect", "GuideSetSpriteColor",
+                        "GuideOpenWindow", "GuideUpdateWindow", "GuideUpdateCursor", "GuideSetMonsterHighlight",
+                        "GuideRequestPage", "memset")
+        self.services[s["GuideWindowResult"]] = lambda *_: 6
+        entry, anim = 0x80103000, 0x80104000
+        self.services[0x80103800] = lambda _, frame, *__: self.calls.append(("frame", frame)) or 0
+        m.write32(anim + 256, 0x80103800)
+        m.write32(s["g_DataState"], 0)
+        m.write32(s["g_DataDelay"], 0)
+        m.write32(s["g_DataWait"], 0)
+        # The selection moves between the four kinds and stops at both ends.
+        m.write32(s["g_MonsterMode"], 0)
+        for buttons, mode in ((0x1000, 0), (0x4000, 1), (0x4000, 2), (0x4000, 3), (0x4000, 3), (0x1000, 2)):
+            m.write16(s["g_Input1"], buttons)
+            self.call(s["GuideUpdateDataCursorEntry"], entry, anim)
+            self.assertEqual(m.read32(s["g_MonsterMode"]), mode)
+            self.assertEqual(self.calls[-1], ("frame", mode))
+        # Vehicles open a second list, whose choice leads to their page.
+        for _ in range(2):
+            m.write16(s["g_Input1"], 0x20)
+            self.call(s["GuideUpdateDataMenu"], 0)
+            self.assertEqual(m.read32(s["g_DataState"]), 99)
+            m.write16(s["g_Input1"], 0)
+            for _ in range(9):
+                self.call(s["GuideUpdateDataMenu"], 0)
+            self.assertEqual(m.read32(s["g_DataState"]), 1)
+        self.assertEqual(m.read16(s["g_Ride"]), 6)
+        self.assertEqual([a[0] for n, a in self.calls if n == "GuideRequestPage"], [s["g_RidePage"]])
+
+    def test_item_lists_move_turn_pages_and_print_numbers(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("GuidePlayProgram10", "GuideCloseIfOpen", "GuideUpdateWindow", "GuideSetCursorPos",
+                        "GuideReadItemPicture")
+        self.services[s["GuideInputType"]] = lambda *_: 1
+        for page, kind, text in ((0, 1, b"01/02"), (6, 2, b"07/07"), (11, 3, b"12/04")):
+            self.call(s["GuideFormatItemPageNumber"], page, kind)
+            self.assertEqual(m.read_bytes(s["g_MonsterPageNumber"], 6), text + b"\0")
+        m.write_bytes(s["g_Cursor"] + 4, struct.pack("<hh", 0, 0))
+        m.write16(s["g_Input1"], 0)
+        # Aerith has eleven weapons. Down from the last occupied right-hand slot stays there.
+        selection, count = s["g_WeaponSelection"], s["g_WeaponCount"]
+        m.write32(s["g_WeaponHero"], 4)
+        m.write32(selection + 16, 6)
+        self.assertEqual(m.read32(count + 16), 11)
+        for button, expected in ((0x2000, 7), (0x2000, 7), (0x4000, 9), (0x4000, 9), (0x8000, 8), (0x4000, 10),
+                                 (0x2000, 10), (0x1000, 8)):
+            m.write32(s["g_MonsterInput"], button)
+            self.call(s["GuideUpdateWeapons"])
+            self.assertEqual(m.read32(selection + 16), expected)
+        # The shoulder buttons turn the pages of twenty items and stop at both ends.
+        kind = 1
+        m.write16(s["g_ItemKind"], kind)
+        item, state = s["g_ItemSelection"] + 4 * kind, s["g_MonsterPageState"]
+        m.write32(item, 5)
+        self.assertEqual(m.read32(s["g_ItemCount"] + 4 * kind), 32)
+        for button, expected, turned in ((8, 25, 255), (8, 25, 1), (4, 5, 255), (4, 5, 1)):
+            m.write32(state, 1)
+            m.write32(s["g_MonsterInput"], button)
+            m.write16(s["g_Input1"], 0)
+            self.call(s["GuideUpdateItems"])
+            self.assertEqual((m.read32(item), m.read32(state)), (expected, turned))
+        # The pointer chooses a name from the second column.
+        m.write_bytes(s["g_Cursor"] + 4, struct.pack("<hh", 300, 90))
+        m.write16(s["g_Input1"], 0x20)
+        self.assertEqual(self.call(s["GuideUpdateItemInput"]), 0)
+        self.assertEqual(m.read32(item), 9)
+
+    def test_materia_pointer_and_simultaneous_confirm_cancel(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("GuidePlayProgram10", "GuideCloseIfOpen", "GuideUpdateWindow", "GuideReadItemPicture")
+        self.services[s["GuideInputType"]] = lambda *_: 1
+        m.write32(s["g_MonsterInput"], 0)
+        m.write32(s["g_MateriaColor"], 0)
+        m.write16(s["g_Input1"], 0x60)
+        m.write_bytes(s["g_Cursor"] + 4, struct.pack("<hh", 140, 44))
+
+        def transition():
+            return m.read32(s["g_MonsterPageState"]), m.read32(s["g_MonsterNextState"])
+
+        # On the colour list, clicking Support takes priority over cancelling.
+        self.call(s["GuideUpdateMateriaColor"])
+        self.assertEqual(m.read32(s["g_MateriaColor"]), 1)
+        self.assertEqual(transition(), (99, 2))
+        # The right column of the last row is empty. The pointer selects the last
+        # entry instead, but on this screen cancel takes priority over the click.
+        self.assertEqual(m.read32(s["g_MateriaCount"] + 4), 13)
+        m.write_bytes(s["g_Cursor"] + 4, struct.pack("<hh", 300, 114))
+        self.call(s["GuideUpdateMateria"])
+        self.assertEqual(m.read32(s["g_MateriaSelection"] + 4), 12)
+        self.assertEqual(transition(), (127, 2))
+        self.assertEqual(m.read16(s["g_Input1"]), 0x8E0)
+
     def test_picture_cursor_accelerates_and_stops(self):
         s, m = self.sym, self.mem
         self.stub_calls("GuidePollCursor", "GuideSetCursorPos")
@@ -3374,6 +3469,9 @@ class Guide(LinkedGame):
             self.call(s["GuideAdvanceAnim"], anim, mode)
             self.assertEqual(state(), expected)
         self.assertEqual(m.read16(anim + 230), 8)
+        # The callback takes a word, but both lookups use the stored 16-bit frame.
+        self.call(m.read32(anim + 256), anim, 0x10000)
+        self.assertEqual(state(), (0, 1, 2, 1))
 
     def test_page_palette_fade(self):
         s, m = self.sym, self.mem
