@@ -107,7 +107,7 @@ void GuideUpdateMaking(GuidePage* page) {
     if (g_MakingDelay) {
         g_MakingDelay--;
     } else {
-        GuideEnableCursor(g_Cursor, 1);
+        GuidePollCursor(g_Cursor, 1);
     }
     switch (g_MakingState) {
     case MAKING_CHOOSE:
@@ -222,7 +222,7 @@ void GuideUpdateMakingPicture(GuidePage* page) {
         GuideReadArchive(g_AlternateBody, g_MakingImages[g_MakingPage + 1].size);
         g_FileOpen = 1;
     }
-    GuideEnableCursor(g_Cursor, 1);
+    GuidePollCursor(g_Cursor, 1);
     if (g_Input1 & (confirm | arrows)) {
         if (g_MakingPage < MAKING_LAST_PAGE && g_Input1 & next) {
             GuidePlayProgram11();

@@ -31,7 +31,7 @@ typedef struct {
     s16 hotX, hotY;
     s16 width, height;
     RECT bounds;
-    s16 stepX, stepY;
+    u16 stepX, stepY;
     GuideCursorPoint* points; // where GuideUpdateCursor puts the cursor, by selection
     s32 pointCount;
 } GuideCursor;
@@ -127,7 +127,7 @@ void GuideUpdateAreaMonsters(void);
 void GuideFormatPageNumber(s32 page, s32 kind);
 s32 GuideUpdateHeroInput(void);
 s32 GuideUpdateSublistInput(void);
-void GuideEnableCursor(void* cursor, s32 enable);
+void GuidePollCursor(GuideCursor* cursor, s32 port);
 void GuideUpdateTownSelect(void);
 void GuidePlayProgram13(void);
 

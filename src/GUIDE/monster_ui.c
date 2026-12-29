@@ -43,7 +43,7 @@ void GuideUpdateMonsterPage(void) {
     g_MonsterCursorY = g_Cursor[0].y;
     g_MonsterInput = g_Input1;
     if (GuideInputType(0) == 1 && g_MonsterDelay == 0) {
-        GuideEnableCursor(g_Cursor, 1);
+        GuidePollCursor(g_Cursor, 1);
     }
     g_PageFlags = 1;
     switch (g_MonsterPageState) {

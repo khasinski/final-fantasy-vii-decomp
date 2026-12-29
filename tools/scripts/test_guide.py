@@ -1258,6 +1258,51 @@ class Guide(LinkedGame):
         self.assertEqual(arguments("FntPrint"), [])
         self.assertEqual(self.call(s["GuidePacketCursor"]), base + 0x8000)
 
+    def test_cursor_mouse_threshold_and_shared_latch(self):
+        s, m = self.sym, self.mem
+        cursor = s["g_Cursor"]
+        self.call(s["GuideSetCursorBounds"], cursor, 0, (200 << 16) | 300)
+        self.call(s["GuideSetCursorStep"], cursor, 32, 16)
+        self.call(s["GuideSetCursorPos"], cursor, 50, 50)
+        m.write32(cursor, 1)
+        m.write32(s["g_PreviousCursorInput"], 0)
+
+        def poll(port, dx, dy, buttons, edges):
+            packet = ((dy & 255) << 24) | ((dx & 255) << 16) | buttons
+            m.write32(s[f"g_Mouse{port}"], packet)
+            m.write32(s[f"g_MouseInput{port}"], edges)
+            self.call(s["GuidePollCursor"], cursor, port)
+            return m.read16(s[f"g_Pad{port}"]), m.read16(s[f"g_Input{port}"])
+
+        # At exactly eight pixels there is no D-pad event. Negative deltas round toward zero.
+        self.assertEqual(poll(1, 8, -17, 8, 8), (0x20, 0x20))
+        self.assertEqual(m.read_bytes(cursor + 4, 4), struct.pack("<hh", 58, 42))
+        # Once either axis passes eight, both signs contribute to the synthetic pad state.
+        self.assertEqual(poll(1, -9, 2, 12, 4), (0xC060, 0xC040))
+        self.assertEqual(m.read_bytes(cursor + 4, 4), struct.pack("<hh", 49, 43))
+        m.write16(s["g_Input2"], 0x1234)
+        self.assertEqual(poll(2, -9, 2, 12, 4), (0xC060, 0x1234))
+        self.assertEqual(poll(2, 0, 0, 12, 12), (0x60, 0x60))
+
+    def test_cursor_pad_fallback_and_clipping(self):
+        s, m = self.sym, self.mem
+        cursor = s["g_Cursor"]
+        self.call(s["GuideSetCursorBounds"], cursor, (10 << 16) | 5, (40 << 16) | 50)
+        self.call(s["GuideSetCursorPos"], cursor, 16, 44)
+        self.call(s["GuideSetCursorHotspot"], cursor, 3, 4)
+        m.write32(cursor, 0)
+        m.write32(s["g_Mouse2"], 0)
+        m.write32(s["g_MouseInput2"], 0)
+        # Even on port two, the first pad moves the cursor. A shoulder button quadruples the step.
+        m.write16(s["g_Pad1"], 0xC001)
+        m.write16(s["g_Pad2"], 0x3000)
+        self.call(s["GuidePollCursor"], cursor, 2)
+        self.assertEqual(m.read_bytes(cursor + 4, 4), struct.pack("<hh", 5, 50))
+        self.assertEqual((m.read16(s["g_CursorDrawX"]), m.read16(s["g_CursorDrawY"])), (2, 46))
+        m.write16(s["g_Pad1"], 0x3000)
+        self.call(s["GuidePollCursor"], cursor, 2)
+        self.assertEqual(m.read_bytes(cursor + 4, 4), struct.pack("<hh", 9, 48))
+
     def test_cursor_entry_animations(self):
         s, m = self.sym, self.mem
         anim, data = 0x80104000, 0x80105000
@@ -2527,7 +2572,7 @@ class Guide(LinkedGame):
 
     def test_making_menu_routes_to_disc_callbacks(self):
         s, m = self.sym, self.mem
-        self.stub_calls("GuideEnableCursor", "GuideUpdateCursor", "GuidePlayProgram11")
+        self.stub_calls("GuidePollCursor", "GuideUpdateCursor", "GuidePlayProgram11")
         for choice, page, callback in ((0, "g_MakingPicturePage", "GuideUpdateMakingPicture"),
                                        (1, "g_MakingFilmPage", "GuideUpdateFilm")):
             m.write32(s["g_RequestedPage"], 0)
@@ -2544,7 +2589,7 @@ class Guide(LinkedGame):
 
     def test_making_last_picture_loads_on_entry(self):
         s, m = self.sym, self.mem
-        self.stub_calls("GuideEnableCursor", "GuideOpenArchive", "GuideSeekFile", "GuideReadArchive",
+        self.stub_calls("GuidePollCursor", "GuideOpenArchive", "GuideSeekFile", "GuideReadArchive",
                         "GuideReadArchiveSync", "GuideCloseFile", "GuideCloseIfOpen", "GuidePlayProgram11",
                         "GuidePlayProgram13")
         m.write8(s["g_FileOpen"], 0)
@@ -2553,7 +2598,7 @@ class Guide(LinkedGame):
         self.call(s["GuideUpdateMakingPicture"], 0)
         self.assertEqual(m.read32(s["g_MakingPage"]), 39)
         self.assertEqual(m.read32(s["g_RequestedPage"]), s["g_MakingPicturePage"])
-        self.assertEqual([n for n, _ in self.calls], ["GuideEnableCursor", "GuidePlayProgram11"])
+        self.assertEqual([n for n, _ in self.calls], ["GuidePollCursor", "GuidePlayProgram11"])
         self.calls.clear()
         self.call(s["GuidePrepareMakingPicture"], 0, 0xFFFFFFFF)
         self.assertEqual([n for n, _ in self.calls],
@@ -2597,7 +2642,7 @@ class Guide(LinkedGame):
 
     def test_picture_cursor_accelerates_and_stops(self):
         s, m = self.sym, self.mem
-        self.stub_calls("GuideEnableCursor", "GuideSetCursorPos")
+        self.stub_calls("GuidePollCursor", "GuideSetCursorPos")
         cursor = s["g_Cursor"] + 4
         m.write_bytes(cursor, struct.pack("<hh", 440, 190))
         m.write16(s["g_Pad1"], 0x6000)
@@ -2611,7 +2656,7 @@ class Guide(LinkedGame):
 
     def test_ride_help_sprite_uses_last_text_row(self):
         s, m = self.sym, self.mem
-        self.stub_calls("GuideEnableCursor", "GuideOpenWindow", "GuideRefreshWindow", "GuideUpdateWindow",
+        self.stub_calls("GuidePollCursor", "GuideOpenWindow", "GuideRefreshWindow", "GuideUpdateWindow",
                         "GuideSetSpriteColor", "GuideSetSpriteSecondaryColor")
         self.services[s["strcpy"]] = lambda dst, *_: dst
         self.services[s["memset"]] = lambda dst, val, size, *_: m.write_bytes(dst, bytes([val]) * size) or dst
@@ -2744,7 +2789,7 @@ class Guide(LinkedGame):
 
     def test_last_hero_has_no_movie(self):
         s, m = self.sym, self.mem
-        self.stub_calls("GuideUpdateWindow", "GuideEnableCursor")
+        self.stub_calls("GuideUpdateWindow", "GuidePollCursor")
         self.services[s["GuideInputType"]] = lambda *_: 1
         m.write32(s["g_HeroCursor"], 9)
         m.write16(s["g_Input1"], 0x800)

@@ -212,7 +212,7 @@ void GuideUpdateRide(void) {
     s16 w;
     s32 h;
 
-    GuideEnableCursor(g_RideCursor, 1);
+    GuidePollCursor(g_RideCursor, 1);
     if (g_RideWindowOpen) {
         if (g_Input1 & 0x150) {
             GuideFreeSprite(g_Sprites[1]);

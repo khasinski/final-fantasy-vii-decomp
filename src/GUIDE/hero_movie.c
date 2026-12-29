@@ -16,7 +16,7 @@ void GuideUpdateHeroDetail(void) {
     g_MonsterPad = g_Input1;
     if (GuideInputType(0) == 1) {
         g_PageFlags = 1;
-        GuideEnableCursor(g_Cursor, 1);
+        GuidePollCursor(g_Cursor, 1);
     } else {
         g_PageFlags = 0;
     }

@@ -207,7 +207,7 @@ void GuideUpdateGallery(GuidePage* page) {
         return;
     }
     g_PageFlags = 1;
-    GuideEnableCursor(g_Cursor, 1);
+    GuidePollCursor(g_Cursor, 1);
     switch (g_GalleryState) {
     case GALLERY_CHOOSE:
         GuideUpdateGalleryCursor();
@@ -270,7 +270,7 @@ void GuideUpdatePicture(GuidePage* page) {
         return;
     }
     g_PageFlags = 2;
-    GuideEnableCursor(g_Cursor, 1);
+    GuidePollCursor(g_Cursor, 1);
     switch (g_GalleryState) {
     case GALLERY_CHOOSE:
         if (g_Input1 & 0x40) {
