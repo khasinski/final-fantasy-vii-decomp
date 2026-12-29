@@ -28,7 +28,6 @@ extern GuideList g_DataRideList, g_DataPictureList;
 extern GuideWindow g_Window0;
 extern s16 g_Sprites[];
 extern GuideCursor g_Cursor[];
-extern GuideHighlightBox g_MenuHighlight;
 extern GuidePackedImage g_GalleryImages[][21];
 extern s16 g_Ride, g_GallerySet;
 extern char g_RandomBgPath[];
@@ -280,7 +279,7 @@ void GuideLeaveDataMenu(GuidePage* page) { GuideSetTriggerMask(0x40); }
 
 void GuideDrawDataMenu(GuidePage* page) {
     if (g_MenuHighlight.active) {
-        GuideDrawBorder((GuideBorder*)&g_MenuHighlight.mode, &g_OrderingTables[g_Buffer], 5);
+        GuideDrawBorder(&g_MenuHighlight.border, &g_OrderingTables[g_Buffer], 5);
     }
     if (GuideSpriteState(g_Sprites[0]) == 0) {
         GuideDrawWindow(&g_Window0);

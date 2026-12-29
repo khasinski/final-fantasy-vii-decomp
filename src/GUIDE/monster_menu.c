@@ -36,7 +36,6 @@ extern u8 g_FileOpen;
 extern u8 g_BankBody[];
 extern u8 g_AreaDataBuf[];
 extern s16 g_ListSprite[];
-extern GuideHighlightBox g_ListHighlight;
 extern GuideCursor g_Cursor[];
 
 s32 GuideHitTestBack(void) {
@@ -249,15 +248,15 @@ void GuideUpdateMonsterSort(void) {
         if (prev != g_MonsterSort) {
             GuidePlayProgram10();
         }
-        g_ListHighlight.active = 1;
-        g_ListHighlight.mode = 0;
-        g_ListHighlight.r = 0;
-        g_ListHighlight.g = 128;
-        g_ListHighlight.b = 0;
-        g_ListHighlight.y = -76;
-        g_ListHighlight.w = 56;
-        g_ListHighlight.h = 14;
-        g_ListHighlight.x = g_MonsterSort * 64 - 128;
+        g_Highlights[HIGHLIGHT_LIST].active = 1;
+        g_Highlights[HIGHLIGHT_LIST].border.attribute = 0;
+        g_Highlights[HIGHLIGHT_LIST].border.r = 0;
+        g_Highlights[HIGHLIGHT_LIST].border.g = 128;
+        g_Highlights[HIGHLIGHT_LIST].border.b = 0;
+        g_Highlights[HIGHLIGHT_LIST].border.y = -76;
+        g_Highlights[HIGHLIGHT_LIST].border.width = 56;
+        g_Highlights[HIGHLIGHT_LIST].border.height = 14;
+        g_Highlights[HIGHLIGHT_LIST].border.x = g_MonsterSort * 64 - 128;
         if (GuideInputType(0) == 4) {
             GuideSetCursorPos(g_Cursor, g_MonsterSort * 64 + 168, 37);
         }

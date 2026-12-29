@@ -15,12 +15,12 @@ extern GuideWindow g_Window0;
 extern GuideCursor g_Cursor[];
 extern u16 g_Input1;
 extern u16 g_PageFlags;
-extern GuideHighlightBox g_MenuHighlight;
 extern s32 g_MonsterMode;
 extern s32 g_SelectedTown;
 extern GuideMap g_TownTable[];
 extern u8 g_AlternateBody[];
 extern u8 g_FileOpen;
+extern char g_TownArchive[];
 extern GuidePage g_MonsterMainPage;
 extern GuidePage g_TownPage;
 extern GuidePageLink g_TownLink;
@@ -70,7 +70,7 @@ void GuideUpdateMonsterPage(void) {
         if (g_MonsterWait == 8) {
             g_MonsterPageState = 0;
             entry = g_TownTable[g_SelectedTown];
-            GuideOpenArchive("TOWN\\FF_TTOWN.NPK");
+            GuideOpenArchive(g_TownArchive);
             GuideSeekFile(entry.offset + entry.subOffset);
             GuideBeginPackedRead(g_AlternateBody);
             g_FileOpen = 1;
@@ -87,7 +87,7 @@ void GuideUpdateMonsterPage(void) {
         if (g_MonsterPageState == 0) {
             g_SelectedTown = g_TownIndex;
             entry = g_TownTable[g_TownIndex];
-            GuideOpenArchive("TOWN\\FF_TTOWN.NPK");
+            GuideOpenArchive(g_TownArchive);
             GuideSeekFile(entry.offset + entry.subOffset);
             GuideBeginPackedRead(g_AlternateBody);
             g_FileOpen = 1;
@@ -104,22 +104,22 @@ void GuideSetMonsterHighlight(s32 row) {
     s32 mode = g_MonsterMode;
 
     g_MenuHighlight.active = 1;
-    g_MenuHighlight.mode = 0;
-    g_MenuHighlight.r = 0;
-    g_MenuHighlight.g = 128;
-    g_MenuHighlight.b = 0;
+    g_MenuHighlight.border.attribute = 0;
+    g_MenuHighlight.border.r = 0;
+    g_MenuHighlight.border.g = 128;
+    g_MenuHighlight.border.b = 0;
     if (mode < 2) {
-        g_MenuHighlight.x = -240;
-        g_MenuHighlight.y = row * 14 - 76;
-        g_MenuHighlight.w = 104;
+        g_MenuHighlight.border.x = -240;
+        g_MenuHighlight.border.y = row * 14 - 76;
+        g_MenuHighlight.border.width = 104;
     } else {
-        g_MenuHighlight.x = -232;
-        g_MenuHighlight.y = row * 14 - 88;
+        g_MenuHighlight.border.x = -232;
+        g_MenuHighlight.border.y = row * 14 - 88;
         if (mode == 2) {
-            g_MenuHighlight.w = 160;
+            g_MenuHighlight.border.width = 160;
         } else {
-            g_MenuHighlight.w = 144;
+            g_MenuHighlight.border.width = 144;
         }
     }
-    g_MenuHighlight.h = 14;
+    g_MenuHighlight.border.height = 14;
 }

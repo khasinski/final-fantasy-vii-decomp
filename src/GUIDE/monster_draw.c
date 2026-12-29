@@ -2,19 +2,12 @@
 #include <libgs.h>
 #include "monster.h"
 
-typedef struct {
-    s32 active;
-    GuideBorder border;
-} GuideHighlightBorder;
-
 s32 g_MonsterPage;
 s32 g_MonsterSort;
 s32 g_AreaPage;
 s32 g_MonsterState;
 s32 g_MonsterDetailWait;
 
-extern GuideHighlightBorder g_MenuHighlight;
-extern GuideHighlightBorder g_ListHighlight[];
 extern GuideWindow g_Window0;
 extern GuideWindow g_Window1;
 extern GuideWindow g_Window2;
@@ -37,9 +30,9 @@ void GuideDrawMonsterWindows(void) {
     if (g_MenuHighlight.active != 0) {
         GuideDrawBorder(&g_MenuHighlight.border, &g_OrderingTables[g_Buffer], 5);
     }
-    for (i = 0; i < 3; i++) {
-        if (g_ListHighlight[i].active != 0) {
-            GuideDrawBorder(&g_ListHighlight[i].border, &g_OrderingTables[g_Buffer], 4);
+    for (i = 0; i < HIGHLIGHT_COUNT; i++) {
+        if (g_Highlights[i].active != 0) {
+            GuideDrawBorder(&g_Highlights[i].border, &g_OrderingTables[g_Buffer], 4);
         }
     }
     GuideDrawWindow(&g_Window0);

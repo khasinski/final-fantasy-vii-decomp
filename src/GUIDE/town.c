@@ -47,8 +47,6 @@ extern u8 g_FileOpen;
 extern GuideTransitionOps g_ZoomWipe, g_BlendWipe, g_LoadWipe, g_FadeWipe;
 extern u8 g_AlternateBody[], g_BankBody[];
 
-void GuideMonsterFile(char* name, s32* offset, s32* size);
-
 void GuideShowTownName(s32 area) {
     char text[304];
     s32 width, length, lineWidth, right, height;
