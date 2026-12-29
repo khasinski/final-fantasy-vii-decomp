@@ -119,6 +119,16 @@ In the USA executable the block begins at `0x8004B988` and the routines at `0x80
   [debug console](../src/SAMPLER/main/debug.c) installs this driver and opens `sio:` for writing.
   Initialization passes a separate pair of interrupt callbacks to `SysEnqIntRP` with priority 3.
   The names in the symbol map describe the disassembly. The word at `0x80050BF8` has no known use.
+- Three small data blocks of the Sampler are in C while the code that reads them stays assembly:
+  [sprintf_data.c](../src/SAMPLER/main/psxsdk/libc2/sprintf_data.c) (the empty format specification and both digit
+  strings), [sndef.c](../src/SAMPLER/main/psxsdk/libsn/sndef.c) (stack and memory size for the SN startup) and
+  [msc00_data.c](../src/SAMPLER/main/psxsdk/libgte/msc00_data.c) (the return address of `InitGeom`). `PREVIEWS` has the
+  last block with the same 16 bytes, but between other objects. The zero bytes at `0x8003D968`, `0x8003DAFC`,
+  `0x80050A10` and `0x80050A4C` have no known reader. The name of the memory size follows Sony's documented
+  `_ramsize`; the executable does not read it.
+- `StopRCnt` of the Sampler stays assembly. The C of `counter.c` gives its 13 instructions in the same order with
+  plain cc1 2.6.3, but the executable computes the address of the interrupt mask in `$v0` and moves its `lui` before
+  the previous load. None of the available compilers and assembler settings does that.
 - In `SAMPLER` the entire `SPU.OBJ` text at `0x80024208..0x80025577` and its data and strings build from
   `spu.c`. The delay loops are inline. Cold initialization passes a 32-byte record to a separate voice setup
   routine. It has a different layout and mask from the public `SpuVoiceAttr`. The names `_spu_stopTransfer`
