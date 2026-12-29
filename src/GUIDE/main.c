@@ -109,7 +109,8 @@ void GuideInit(void) {
     GuideSetFont(960, 0, 20, 20, 200, 196, 2, 512);
     g_Light[2] = g_Light[1] = g_Light[0] = 2048;
     GuideSetAmbient(2048, 2048, 2048);
-    GuideSetTextTable(0, g_TextTable);
+    // No extra fields are saved. The original passes the font table as an unused pointer.
+    GuideSetResumeFields(0, (s32**)g_TextTable);
     GuideStart(GuideConfigure(&g_Config, &g_OpeningPage, GuideNoOp, NULL, g_PageWork, g_ImageBuffer, 0x25800,
                               GuideInitServices, g_Signature));
     g_MaxDepth = 4095;

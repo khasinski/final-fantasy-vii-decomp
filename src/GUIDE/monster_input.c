@@ -31,9 +31,7 @@ extern u8 g_AlternateBody[];
 void GuideUpdatePagedMonsters(void);
 void GuideUpdateAreaMonsters(void);
 GuidePage* GuidePreviousPage(void);
-void GuideCancelRead(s32 mode);
 s32 rand(void);
-void GuideLoadBgImage(char* path, void* dst);
 
 void GuideUpdateMonsterList(void) {
     if (g_MonsterSort != 0) {
@@ -200,10 +198,10 @@ void GuideLeaveMonsterPage(s32 page, s32 flag) {
         if (GuidePreviousPage() != &g_MonsterPageA && GuidePreviousPage() != &g_MonsterPageB &&
             GuidePreviousPage() != &g_MonsterPageC) {
             if (g_FileOpen == 1) {
-                GuideCancelRead(0);
+                GuideFinishWholeFile(0);
             } else {
                 g_RandomBgPath[10] = (rand() % 9) + '1';
-                GuideLoadBgImage(g_RandomBgPath, g_AlternateBody);
+                GuideReadWholeFile(g_RandomBgPath, g_AlternateBody);
             }
             if (g_GuideAudioState != 3) {
                 GuideOpenArchive("NPK_DF2.NPK");

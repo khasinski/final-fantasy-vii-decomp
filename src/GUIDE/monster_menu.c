@@ -1,19 +1,9 @@
 //! PSYQ=4.0 G=8 COMM=true O=2 CC1=2.6.3
 #include "monster.h"
 
-typedef struct {
-    s16 pad00;
-    s16 kind;
-    s16 pad04;
-    s16 pad06;
-    s16 x;
-    s16 y;
-    u8 pad0C[120];
-} GuideSpriteSpec;
-
-void* g_HeroData;
+GuideHero* g_HeroData;
 GuideMonster* g_Monsters;
-void* g_SublistData;
+GuideSummon* g_SublistData;
 char (*g_AreaNames)[32];
 s32 g_MonsterCursor;
 s32 g_MonsterPage;
@@ -48,8 +38,6 @@ extern u8 g_AreaDataBuf[];
 extern s16 g_ListSprite[];
 extern GuideHighlightBox g_ListHighlight;
 extern GuideCursor g_Cursor[];
-
-s16 GuideCreateSprite(GuideSpriteSpec* spec);
 
 s32 GuideHitTestBack(void) {
     if (g_Cursor[0].x >= 30 && g_Cursor[0].x <= 66 && g_Cursor[0].y >= 11 && g_Cursor[0].y <= 21) {
@@ -90,7 +78,7 @@ void GuideLoadMonsterData(void) {
             GuideReadArchiveSync(g_BankBody, 1853);
             GuideCloseFile();
         }
-        g_HeroData = g_BankBody;
+        g_HeroData = (GuideHero*)g_BankBody;
         GuideOpenWindow(&g_Window2, g_HeroWindowScript);
         GuideResetWindow(&g_Window2);
         g_WindowTextPtr = g_HeroText;
@@ -109,7 +97,7 @@ void GuideLoadMonsterData(void) {
             GuideReadArchiveSync(g_BankBody, 1980);
             GuideCloseFile();
         }
-        g_SublistData = g_BankBody;
+        g_SublistData = (GuideSummon*)g_BankBody;
         GuideOpenWindow(&g_Window2, g_HeroWindowScript);
         GuideResetWindow(&g_Window2);
         g_WindowTextPtr = g_SublistText;
