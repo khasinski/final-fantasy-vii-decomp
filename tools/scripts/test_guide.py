@@ -1,6 +1,7 @@
 """Run the linked Guide startup, file index and page transitions in R3000 memory."""
 
 import math
+import re
 import struct
 import unittest
 
@@ -12,7 +13,7 @@ from retail import ROOT, header, read_directory, read_extent
 from retail_match import object_code
 
 
-DISPLAY_UNITS = ("display", "display_matrix", "display_prims", "display_scene", "display_view")
+DISPLAY_UNITS = ("display", "display_matrix", "display_missing", "display_nodes", "display_prims", "display_scene", "display_view")
 IDENTITY = (4096, 0, 0, 0, 4096, 0, 0, 0, 4096)
 
 
@@ -1828,6 +1829,100 @@ class Guide(LinkedGame):
         self.assertIn("基本攻撃力", summon0)
         self.call(s["GuideFormatSummonDetail"], 1)
         self.assertEqual(cstr(s["g_MonsterTextBuf"]).decode("cp932"), "氷の精霊")
+
+    def test_view_scaling(self):
+        s, m = self.sym, self.mem
+        self.use_display()
+        view, scaled = 0x80100000, 0x80100100
+        # The largest coordinate, of either sign, keeps 15 bits.
+        for largest, shift in ((0, 0), (32767, 0), (32768, 1), (-32768, 1), (-65536, 2), (0x12345678, 14)):
+            for i in range(6):
+                values = [-9, 5, -3, 7, 100, -100]
+                values[i] = largest
+                m.write_bytes(view, struct.pack("<6i", *values))
+                self.assertEqual(self.call(s["GuideViewExtent"], view), max(map(abs, values)))
+                self.call(s["GuideScaleView"], view, scaled)
+                self.assertEqual(struct.unpack("<6i", m.read_bytes(scaled, 24)), tuple(v >> shift for v in values))
+        for value, bits in ((0, 0), (1, 1), (255, 8), (256, 9), (0x7FFFFFFF, 31), (0xFFFFFFFF, 0)):
+            self.assertEqual(self.call(s["GuideBitLength"], value), bits)
+
+    def test_rotations(self):
+        s, m = self.sym, self.mem
+        self.use_display()
+        matrix = 0x80100000
+        self.write_matrix(s["g_IdentityMatrix"], IDENTITY)
+        for degrees, cosine, sine in ((0, 4096, 0), (90, 0, 4096), (180, -4096, 0), (-90, 0, -4096)):
+            self.write_matrix(matrix, IDENTITY, (1, 2, 3))
+            self.call(s["GuideRotateRoll"], matrix, degrees * 4096)
+            self.assertEqual(self.read_matrix(matrix),
+                             ((cosine, -sine, 0, sine, cosine, 0, 0, 0, 4096), (1, 2, 3)))
+        for axis, expected in (("x", (4096, 0, 0, 0, 3, -2, 0, 2, 3)), ("y", (3, 0, 2, 0, 4096, 0, -2, 0, 3)),
+                               ("z", (3, -2, 0, 2, 3, 0, 0, 0, 4096)), ("w", IDENTITY), ("{", IDENTITY)):
+            for name in {axis, axis.upper()}:
+                m.write_bytes(matrix, b"\x7f" * 32)
+                self.call(s["GuideAxisMatrix"], matrix, 2, 3, ord(name))
+                self.assertEqual(self.read_matrix(matrix), (expected, (0, 0, 0)))
+
+    def test_node_tree(self):
+        s, m = self.sym, self.mem
+        self.use_display()
+        root, child, leaf, result = 0x80100000, 0x80100100, 0x80100200, 0x80100300
+        turn = (0, -4096, 0, 4096, 0, 0, 0, 0, 4096)
+
+        def move(node, x, updated):
+            m.write32(node, updated)
+            self.write_matrix(node + 4, turn if node == root else IDENTITY, (x, 0, 0))
+
+        def world(node, frame):
+            m.write32(s["g_FrameNumber"], frame)
+            self.call(s["GuideNodeToWorld"], node, result)
+            self.assertEqual(self.read_matrix(result), self.read_matrix(node + 36))
+            self.assertEqual(self.read_matrix(result)[0], turn)
+            return self.read_matrix(result)[1]
+
+        for node, parent, x in ((root, 0, 100), (child, root, 10), (leaf, child, 1)):
+            move(node, x, 0)
+            m.write32(node + 72, parent)
+        # The root turns the offsets of its descendants from x to y.
+        self.assertEqual(world(leaf, 5), (100, 11, 0))
+        self.assertEqual([m.read32(node) for node in (root, child, leaf)], [5, 5, 5])
+        self.assertEqual(self.read_matrix(child + 36)[1], (100, 10, 0))
+        # Without a request a moved node keeps its old result, in the same frame and in the next one.
+        move(child, 20, 5)
+        self.assertEqual(world(leaf, 5), (100, 11, 0))
+        self.assertEqual(world(leaf, 6), (100, 11, 0))
+        self.assertEqual(m.read32(leaf), 5)
+        # A request on the middle node reaches the leaf, but does not evaluate the root again.
+        move(root, 200, 5)
+        move(child, 20, 0)
+        self.assertEqual(world(leaf, 7), (100, 21, 0))
+        self.assertEqual([m.read32(node) for node in (root, child, leaf)], [5, 7, 7])
+        move(root, 200, 0)
+        self.assertEqual(world(leaf, 8), (200, 21, 0))
+        # A result of this frame is the start for the nodes below it.
+        move(leaf, 3, 0)
+        self.assertEqual(world(leaf, 8), (200, 23, 0))
+
+        self.write_matrix(s["g_ViewMatrix"], IDENTITY, (0, 0, 500))
+        self.call(s["GsGetLs"], leaf, result)
+        self.assertEqual(self.read_matrix(result), (turn, (200, 23, 500)))
+        self.assertEqual(self.read_matrix(leaf + 36)[1], (200, 23, 0))
+
+    def test_missing_polygon_routines(self):
+        s, m = self.sym, self.mem
+        self.use_display()
+        names = [name for name in self.functions if re.match("Gs(Prst|TMDdiv|TMDfast)", name)]
+        self.assertEqual(len(names), 108)
+        for name in names:
+            self.calls.clear()
+            for packets in (0x80101000, 0x80102000):
+                # Without light the packets take the place of the normals. The preset routines and TNF3 differ.
+                unlit = re.match("GsTMD(div|fast)T?N[FG]", name) and name != "GsTMDdivTNF3"
+                args = (packets, 0) if unlit else (0, packets)
+                self.assertEqual(self.call(s[name], 0x80100000, 0, *args), packets, name)
+            (called, args), = self.calls
+            self.assertEqual(called, "printf")
+            self.assertEqual(m.read_bytes(args[0], 16).split(b"\0")[0].decode(), name[2:] + "\n")
 
 
 if __name__ == "__main__":
