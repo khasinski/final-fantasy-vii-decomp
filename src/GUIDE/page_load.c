@@ -1,7 +1,7 @@
 //! PSYQ=4.0 G=8 COMM=true O=1 CC1=2.6.3
 #include "page.h"
 
-enum { IMAGE_LOAD_PIXELS = 2, IMAGE_LOAD_CLUT = 4 };
+enum { IMAGE_LOAD_PIXELS = 2, IMAGE_LOAD_CLUT = 4, IMAGE_KEEP_CLUT = 8 };
 
 // The slots of the page workspace are smaller than the items of a scrolling list.
 typedef struct {
@@ -49,7 +49,7 @@ void GuideLoadPageImage(GuidePageImage* image) {
                 image->clutX = tim.crect->x;
                 image->clutY = tim.crect->y;
             }
-            // The second copy keeps the colors for the palette fade at 0x8006B5E8.
+            // The second copy keeps the colors for GuideFadePage.
             LoadImage(&rect, tim.caddr);
             DrawSync(0);
             rect.y++;
@@ -159,5 +159,78 @@ void GuideLoadPage(GuidePage* page, s32 mode) {
     DrawSync(0);
     if (page->enter) {
         page->enter(page, mode);
+    }
+}
+
+// Shifts the palettes of the current page towards black. Level 31 restores them.
+void GuideFadePage(s32 level) {
+    u32 count = g_CurrentPage->imageCount;
+    GuidePageImage* image = g_CurrentPage->images;
+    RECT rect = {0, 0, 256, 1};
+    u16* colors = (u16*)&((u8*)g_GuideConfig->buffer)[g_GuideConfig->capacity - 512];
+    u32 i;
+    u32 j;
+    s32 red, green, blue;
+    u16 pixel;
+    s32 color;
+
+    DrawSync(0);
+    if (level != g_FadeLevel) {
+        g_FadeLevel = level;
+        for (i = 0; i < count; i++, image++) {
+            if (image->flags & IMAGE_LOAD_CLUT && !(image->flags & IMAGE_KEEP_CLUT)) {
+                rect.x = image->clutX;
+                rect.y = image->clutY + 1;
+                StoreImage(&rect, (u_long*)colors);
+                DrawSync(0);
+                for (j = 0; j < 256; j++) {
+                    pixel = colors[j];
+                    if (pixel) {
+                        s32 darker;
+
+                        red = colors[j];
+                        blue = (u32)(red & 0x7C00) >> 10;
+                        green = (u32)(red & 0x3E0) >> 5;
+                        red &= 0x1F;
+                        darker = blue - 31;
+                        blue = darker + level;
+                        if (blue < 0) {
+                            blue = 0;
+                        }
+                        if (blue > 31) {
+                            blue = 31;
+                        }
+                        green -= 31;
+                        green += level;
+                        if (green < 0) {
+                            green = 0;
+                        }
+                        if (green > 31) {
+                            green = 31;
+                        }
+                        red -= 31;
+                        red += level;
+                        if (red < 0) {
+                            red = 0;
+                        }
+                        if (red > 31) {
+                            red = 31;
+                        }
+                        color = (blue << 10) + (green << 5) + red;
+                        if (!color) {
+                            color = 1;
+                        }
+                        if (colors[j] & 0x7FFF && !color) {
+                            colors[j] = 0x8000;
+                        } else {
+                            colors[j] = (colors[j] & 0x8000) + color;
+                        }
+                    }
+                }
+                rect.y--;
+                LoadImage(&rect, (u_long*)colors);
+                DrawSync(0);
+            }
+        }
     }
 }

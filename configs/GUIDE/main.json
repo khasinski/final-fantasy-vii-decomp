@@ -95,19 +95,29 @@
       }
     },
     "page_voice": {
-      "size": 716,
+      "size": 1720,
       "addresses": {
-        ".text": "0x8006a464",
+        ".text": "0x8006a078",
         "GsSortSprite": "0x8005e8d4",
-        "GuidePlayVoice": "0x8006a078",
+        "GuideClearCaption": "0x800699d8",
+        "GuideMeasureText": "0x8006a76c",
+        "GuidePlayFile": "0x8006986c",
+        "GuidePutText": "0x8006a9d8",
+        "GuideReadClock": "0x80059c54",
         "GuideRequestedPage": "0x8006d29c",
         "GuideScaleCaption": "0x80069ee4",
         "GuideSeekVoice": "0x8006997c",
         "GuideStopVoice": "0x80069e74",
         "_gp": "0x800bab30",
         "g_Buffer": "0x800bb868",
+        "g_CaptionCenter": "0x800bb8a0",
         "g_CaptionSprites": "0x800bbad4",
+        "g_CaptionX": "0x800bb8a4",
+        "g_CaptionY": "0x800bb89c",
         "g_CountdownA": "0x800bb860",
+        "g_FontX": "0x800bb884",
+        "g_FontY": "0x800bb888",
+        "g_Height": "0x800bb874",
         "g_Input1": "0x800bbc44",
         "g_OrderingTables": "0x801ef388",
         "g_PageFlags": "0x800bbb32",
@@ -119,7 +129,8 @@
         "g_VoiceKept": "0x800bb8b4",
         "g_VoiceSelection": "0x800bb8a8",
         "g_VoiceSprites": "0x80111930",
-        "g_VoiceState": "0x800bb8b0"
+        "g_VoiceState": "0x800bb8b0",
+        "g_Width": "0x800bb870"
       }
     },
     "page_text": {
@@ -139,8 +150,9 @@
       }
     },
     "page_load": {
-      "size": 2144,
+      "size": 2712,
       "addresses": {
+        ".sdata": "0x800bb8d4",
         ".text": "0x8006ad88",
         "DrawSync": "0x8003d230",
         "GuideInitListItem": "0x8005e790",
@@ -149,6 +161,7 @@
         "MoveImage": "0x8003d5bc",
         "OpenTIM": "0x8003fe24",
         "ReadTIM": "0x8003fe34",
+        "StoreImage": "0x8003d558",
         "_gp": "0x800bab30",
         "g_BackgroundSprites": "0x80111978",
         "g_CloseWipe": "0x800bbb04",
@@ -3577,6 +3590,18 @@
         "SsSeqSetVol": "0x80036bd0",
         "SsSeqStop": "0x800366fc",
         "VSync": "0x80052460"
+      }
+    },
+    "anim": {
+      "size": 3880,
+      "addresses": {
+        ".text": "0x8005d9ac",
+        "GsSortFastSprite": "0x80041eec",
+        "GsSortSprite": "0x8005e8d4",
+        "g_Buffer": "0x800bb868",
+        "g_Height": "0x800bb874",
+        "g_OrderingTables": "0x801ef388",
+        "g_Width": "0x800bb870"
       }
     }
   }
