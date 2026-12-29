@@ -189,6 +189,7 @@ void GuideFinishRead(void);
 
 void GuideOpenArchive(const char* path);
 void GuideReadWholeFile(char* path, void* dst);
+void GuideBeginWholeFile(char* path, u8* dst);
 void GuideFinishWholeFile(s32 mode);
 void GuideSeekFile(s32 offset);
 void GuideReadArchive(void* dst, s32 size);

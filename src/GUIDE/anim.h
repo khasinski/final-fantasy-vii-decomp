@@ -55,7 +55,7 @@ typedef struct GuideAnim {
     void (*drawScaled)(struct GuideAnim*, AnimSprite*, s32, s32, s32, s32, s32, s32);
     void (*move)(struct GuideAnim*, s32, s32);
     void (*advance)(struct GuideAnim*, s32);
-    void (*setFrame)(struct GuideAnim*, s16);
+    void (*setFrame)(struct GuideAnim*, s32);
     void (*setPalette)(struct GuideAnim*, s32, s32);
     void (*setTexture)(struct GuideAnim*, s32);
     void (*replaceTexture)(struct GuideAnim*, s32, s32);
