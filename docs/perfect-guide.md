@@ -35,6 +35,9 @@ The cue sheet identifies Track 2 as CD audio. Only the data track is needed to v
 [Startup](../src/GUIDE/main.c) initializes six [windows](../src/GUIDE/window.h). Only
 the primary window receives the list callback here. Each window has room for sixteen
 saved list records, its own text buffer and the current line and frame counters.
+A [nested call](../src/GUIDE/stack.c) saves the next line as the return address.
+Returning restores the caller's frame, text position, data pointer and both results.
+Neither operation checks the stack bounds.
 
 The [script interpreter](../src/GUIDE/script.c) reads a 12-byte record per line.
 It calls a function pointer with the window, the line's arguments and the elapsed

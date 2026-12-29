@@ -386,6 +386,13 @@
         "g_WipeState": "0x800bb91c",
         "g_WipeTranslation": "0x800baaa4"
       }
+    },
+    "stack": {
+      "size": 564,
+      "addresses": {
+        ".text": "0x8006f82c",
+        "_gp": "0x800bab30"
+      }
     }
   }
 }

@@ -105,7 +105,14 @@ typedef struct {
 
 typedef struct {
     GuideList* list;
-    u8 unknown04[28];
+    GuideLine* script;
+    s32 nextLine;
+    s32 lineCount;
+    s32 flags;
+    s16 result, previousResult;
+    void* data;
+    s16 frame;
+    s16 textOffset;
 } GuideSavedList;
 
 struct GuideWindow {
@@ -120,7 +127,7 @@ struct GuideWindow {
     s32 interval;
     u32 skipMask, fastMask;
     s16 length, result;
-    s16 unknown2C, stackDepth;
+    s16 previousResult, stackDepth;
     u8 unknown30[4];
     void* data;
     void* buffer;

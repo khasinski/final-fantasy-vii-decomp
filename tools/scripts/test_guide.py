@@ -209,6 +209,38 @@ class Guide(LinkedGame):
         self.assertEqual(m.read16(window + 26), 5)
         self.assertEqual(m.read32(window + 16), 0)
 
+    def test_window_returns(self):
+        s, m = self.sym, self.mem
+        w = 0x80100000
+        self.call(s["GuideInitWindow"], w)
+        m.write16(w + 46, 0)
+        for i in (0, 1):
+            m.write32(w, 0x80101000 + i * 12)
+            m.write16(w + 4, 17 + i)
+            m.write32(w + 8, 0x80102000 + i * 512)
+            m.write16(w + 12, 3 + i)
+            m.write16(w + 14, 5 + i)
+            m.write16(w + 26, 7 + i)
+            m.write32(w + 42, 0xFFFE0009 + i)
+            m.write32(w + 52, 0x80103000 + i * 4)
+            self.call(s["GuidePushWindow"], w, i)
+            self.assertEqual(m.read32(w + 332 + 32 * i + 16), i)
+        for i in (1, 0):
+            m.write_bytes(w, bytes(16))
+            m.write16(w + 26, 0)
+            m.write32(w + 42, 0)
+            m.write32(w + 52, 0)
+            self.call(s["GuidePopWindow"], w)
+            self.assertEqual(m.read16(w + 46), i)
+            self.assertEqual(m.read32(w), 0x80101000 + i * 12)
+            self.assertEqual(m.read16(w + 4), 17 + i)
+            self.assertEqual(m.read32(w + 8), 0x80102000 + i * 512)
+            self.assertEqual(m.read16(w + 12), 4 + i)
+            self.assertEqual(m.read16(w + 14), 5 + i)
+            self.assertEqual(m.read16(w + 26), 7 + i)
+            self.assertEqual(m.read32(w + 42), 0xFFFE0009 + i)
+            self.assertEqual(m.read32(w + 52), 0x80103000 + i * 4)
+
     def test_window_script(self):
         s, m = self.sym, self.mem
         window, view, ops, script, config, args = range(0x80100000, 0x80106000, 0x1000)
