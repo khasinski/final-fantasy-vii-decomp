@@ -1,5 +1,6 @@
 """Run the linked Guide startup, file index and page transitions in R3000 memory."""
 
+import math
 import struct
 import unittest
 
@@ -8,6 +9,11 @@ from ff7_lzss import expand
 from guide_assets import chunks, members, monster_tables
 from ps1_test import LinkedGame
 from retail import ROOT, header, read_directory, read_extent
+from retail_match import object_code
+
+
+DISPLAY_UNITS = ("display", "display_matrix", "display_prims", "display_scene", "display_view")
+IDENTITY = (4096, 0, 0, 0, 4096, 0, 0, 0, 4096)
 
 
 class Guide(LinkedGame):
@@ -27,12 +33,14 @@ class Guide(LinkedGame):
             offset = address - base
             image[offset:offset + len(data)] = data
         cls.images = {base: image}
+        cls.display = {name for unit in DISPLAY_UNITS for name in object_code(ROOT / f"build/GUIDE/main/{unit}.o")[2]}
 
     def setUp(self):
         super().setUp()
         self.calls = []
         for name, addr in self.sym.items():
-            if name.startswith("Guide") and name not in self.functions:
+            # The display functions run only in the tests that call use_display.
+            if name.startswith("Guide") and (name not in self.functions or name in self.display):
                 self.services[addr] = lambda *args, n=name: self.calls.append((n, args)) or 0
         for name in ("SsSetMVol", "SsInit", "SsSetTableSize", "SsSetTickMode", "SsVabTransCompleted",
                      "EnterCriticalSection", "ExitCriticalSection", "ChangeClearPAD", "BiosInitPad",
@@ -1134,6 +1142,247 @@ class Guide(LinkedGame):
         self.call(s["GuideSetWipes"], close, opening)
         self.call(s["GuideSelectWipes"])
         self.assertEqual((m.read32(s["g_CloseWipe"]), m.read32(s["g_OpenWipe"])), (close, opening))
+
+    def use_display(self):
+        for name in self.display:
+            self.services.pop(self.sym[name], None)
+        # InitGeom patches the BIOS, and the table behind SquareRoot0 is only accurate to about 1%.
+        self.services[self.sym["InitGeom"]] = lambda *_: 0
+        self.services[self.sym["SquareRoot0"]] = lambda value, *_: math.isqrt(value)
+
+    def write_matrix(self, address, rotation, translation=(0, 0, 0)):
+        self.mem.write_bytes(address, struct.pack("<9h2x3i", *rotation, *translation))
+
+    def read_matrix(self, address):
+        values = struct.unpack("<9h2x3i", self.mem.read_bytes(address, 32))
+        return values[:9], values[9:]
+
+    def test_border_packet(self):
+        s, m = self.sym, self.mem
+        self.use_display()
+        border, table, tags, packet = 0x80100000, 0x80100100, 0x80100200, 0x80101000
+        m.write_bytes(table, struct.pack("<iIIII", 4, tags, 2, 0, 0))
+        m.write_bytes(s["g_DrawOffset"], struct.pack("<2h", 256, 120))
+
+        def draw(attribute, depth):
+            m.write_bytes(tags, struct.pack("<4I", *(0x05000000 | 0x123450 + i for i in range(4))))
+            m.write_bytes(border, struct.pack("<I2h2H4B", attribute, -200, 10, 64, 32, 1, 2, 3, 0))
+            m.write32(s["g_PacketCursor"], packet)
+            m.write_bytes(packet, bytes(20))
+            self.call(s["GuideDrawBorder"], border, table, depth)
+            return m.read32(s["g_PacketCursor"])
+
+        # Subtractive blending (2) and 8-bit texture depth (1) share the draw mode word.
+        self.assertEqual(draw(0x61000000, 5), packet + 20)
+        self.assertEqual(struct.unpack("<2I4B2h2H", m.read_bytes(packet, 20)),
+                         (0x04123453, 0xE1000200 | 2 << 5 | 1 << 7, 1, 2, 3, 0x62, 56, 130, 64, 32))
+        self.assertEqual(m.read32(tags + 12), packet & 0xFFFFFF)
+        self.assertEqual(m.read32(tags), 0x05123450)
+        self.assertEqual(self.calls, [])
+        draw(0, 2)
+        self.assertEqual(m.read8(packet + 11), 0x60)
+        self.assertEqual(m.read32(tags), packet & 0xFFFFFF)
+        # Bit 31 hides the box and leaves the table and the packet buffer alone.
+        self.assertEqual(draw(0x80000000, 2), packet)
+        self.assertEqual(m.read32(tags), 0x05123450)
+        # A depth in front of the table is reported but still linked.
+        draw(0, 1)
+        self.assertEqual([name for name, _ in self.calls], ["printf"])
+        self.assertEqual(m.read32(tags - 4), packet & 0xFFFFFF)
+
+    def test_display_setup(self):
+        s, m = self.sym, self.mem
+        self.use_display()
+        env, disp = s["g_DrawEnvironment"], s["g_ActiveDisplay"]
+        for video in (0, 1):
+            self.services[s["GetVideoMode"]] = lambda *_, v=video: v
+            m.write_bytes(disp, bytes(20))
+            m.write16(s["g_ActiveBuffer"], 1)
+            self.calls.clear()
+            self.call(s["GuideInitGraphics"], 512, 240, 0x35, 1, 0)
+            self.assertEqual(self.calls[0][0], "ResetGraph")
+            self.assertEqual(self.calls[0][1][0], 3)
+            self.assertEqual(struct.unpack("<8h", m.read_bytes(disp, 16)), (0, 0, 512, 240, 0, 24 * video, 0, 0))
+            self.assertEqual((m.read8(disp + 16), m.read8(disp + 17), m.read8(disp + 18)), (1, 0, video))
+            self.assertEqual(m.read16(s["g_ActiveBuffer"]), 0)
+            self.assertEqual(m.read16(s["g_ProjectionOffset"]), 4)
+            self.assertEqual(struct.unpack("<4h", m.read_bytes(env, 8)), (0, 0, 512, 240))
+        self.assertEqual(self.read_matrix(s["g_IdentityMatrix"]), (IDENTITY, (0, 0, 0)))
+        # 512 x 240 pixels on a 4:3 screen.
+        self.assertEqual(self.read_matrix(s["g_ScreenMatrix"])[0], (4096, 0, 0, 0, 2560, 0, 0, 0, 4096))
+        self.assertEqual(self.read_matrix(s["g_LightMatrix"]), ((0,) * 9, (0, 0, 0)))
+        self.assertEqual(m.read32(s["g_FrameNumber"]), 1)
+        for packet in (s["g_ClearPackets"], s["g_ClearPackets"] + 16):
+            self.assertEqual((m.read8(packet + 3), m.read8(packet + 7)), (3, 2))
+        self.calls.clear()
+        self.call(s["GsInitGraph2"], 320, 224, 0, 0, 1)
+        self.assertEqual(struct.unpack("<4h", m.read_bytes(disp, 8)), (0, 0, 320, 224))
+        self.assertEqual(self.read_matrix(s["g_ScreenMatrix"])[0][4], 224 * 16384 // 320 // 3)
+        self.assertEqual(self.calls, [])
+
+    def test_clear_packet(self):
+        s, m = self.sym, self.mem
+        self.use_display()
+        table, tag, packets = 0x80100000, 0x80100100, s["g_ClearPackets"]
+        m.write32(table + 16, tag)
+        m.write32(s["g_ScreenWidth"], 320)
+        m.write32(s["g_ScreenHeight"], 240)
+        m.write_bytes(s["g_DisplayX"], struct.pack("<2h", 8, 16))
+        m.write_bytes(s["g_DisplayY"], struct.pack("<2h", 0, 256))
+        for buffer, rgb24, width in ((0, 0, 320), (1, 1, 480)):
+            packet = packets + buffer * 16
+            m.write_bytes(packet, struct.pack("<I4B8x", 0x03000000, 0, 0, 0, 2))
+            m.write32(tag, 0xFFFFFF)
+            m.write16(s["g_ActiveBuffer"], buffer)
+            m.write8(s["g_ActiveDisplay"] + 17, rgb24)
+            self.call(s["GsSortClear"], 10, 20, 30, table)
+            self.assertEqual(struct.unpack("<I4B4h", m.read_bytes(packet, 16)),
+                             (0x03FFFFFF, 10, 20, 30, 2, (8, 16)[buffer], (0, 256)[buffer], width, 240))
+            self.assertEqual(m.read32(tag), packet & 0xFFFFFF)
+            self.assertEqual(self.call(s["GsGetActiveBuff"]), buffer)
+
+    def test_draw_offset_and_clip(self):
+        s, m = self.sym, self.mem
+        self.use_display()
+        env = s["g_DrawEnvironment"]
+        m.write_bytes(s["g_ScreenCenter"], struct.pack("<2h", 256, 120))
+        m.write_bytes(s["g_DisplayX"], struct.pack("<2h", 0, 32))
+        m.write_bytes(s["g_DisplayY"], struct.pack("<2h", 0, 240))
+        m.write_bytes(s["g_ClipArea"], struct.pack("<4h", 4, 6, 100, 80))
+        for buffer in (0, 1):
+            x, y = (0, 32)[buffer], (0, 240)[buffer]
+            m.write16(s["g_ActiveBuffer"], buffer)
+            m.write16(s["g_ProjectionOffset"], 4)
+            m.write32(s["g_DrawOffset"], 0x12345678)
+            self.calls.clear()
+            self.call(s["GsSetDrawBuffOffset"])
+            self.assertEqual(struct.unpack("<2h", m.read_bytes(env + 8, 4)), (256 + x, 120 + y))
+            self.assertEqual(m.read32(s["g_DrawOffset"]), 0)
+            self.assertEqual([(name, args[0]) for name, args in self.calls], [("PutDrawEnv", env)])
+            # With the offset in the geometry engine, the other buffer's position applies.
+            m.write16(s["g_ProjectionOffset"], 0)
+            self.calls.clear()
+            self.call(s["GsSetDrawBuffOffset"])
+            other = (256 + 32 - x, 120 + 240 - y)
+            self.assertEqual([(name, args[:2]) for name, args in self.calls], [("SetGeomOffset", other)])
+            self.assertEqual(struct.unpack("<2h", m.read_bytes(s["g_DrawOffset"], 4)), other)
+            self.call(s["GsSetDrawBuffClip"])
+            self.assertEqual(struct.unpack("<4h", m.read_bytes(env, 8)), (4 + x, 6 + y, 100, 80))
+
+    def test_matrix_products(self):
+        s, m = self.sym, self.mem
+        self.use_display()
+        left, right, result = 0x80100000, 0x80100100, 0x80100200
+        turn = (0, -4096, 0, 4096, 0, 0, 0, 0, 4096)  # a quarter turn around z
+        scale = (2048, 0, 0, 0, 4096, 0, 0, 0, 4096)
+        product = ((0, -4096, 0, 2048, 0, 0, 0, 0, 4096), (100 - 20, 200 + 10, 300 + 30))
+        for name, target, args in (("GsMulCoord0", result, (left, right, result)),
+                                   ("GsMulCoord2", right, (left, right)), ("GsMulCoord3", left, (left, right))):
+            self.write_matrix(left, turn, (100, 200, 300))
+            self.write_matrix(right, scale, (10, 20, 30))
+            self.call(s[name], *args)
+            self.assertEqual(self.read_matrix(target), product, name)
+
+    def test_coordinate_nodes(self):
+        s, m = self.sym, self.mem
+        self.use_display()
+        parent, node, param = 0x80100000, 0x80100100, 0x80100200
+        self.write_matrix(s["g_IdentityMatrix"], IDENTITY)
+        for link, child in ((parent, node), (0, 0), (1, 0)):
+            m.write_bytes(parent, bytes(80))
+            m.write_bytes(node, b"\x7f" * 80)
+            self.call(s["GsInitCoordinate2"], link, node)
+            self.assertEqual(self.read_matrix(node + 4), (IDENTITY, (0, 0, 0)))
+            self.assertEqual((m.read32(node), m.read32(node + 72)), (0, link))
+            self.assertEqual(m.read32(parent + 76), child)
+        m.write_bytes(param, b"\x7f" * 40)
+        self.call(s["GsInitCoord2param"], param)
+        self.assertEqual(struct.unpack("<3i4x3h2x3i", m.read_bytes(param, 36)), (4096,) * 3 + (0,) * 6)
+
+    def test_lights(self):
+        s, m = self.sym, self.mem
+        self.use_display()
+        light = 0x80100000
+        uploads = []
+        self.services[s["SetColorMatrix"]] = lambda ptr, *_: uploads.append(self.read_matrix(ptr)[0]) or 0
+        directions, colors = [0] * 9, [0] * 9
+        for i, vector in enumerate(((0, 0, 100), (3, 0, -4), (0, -7, 0))):
+            m.write_bytes(light, struct.pack("<3i4B", *vector, 255, 0, 51 * i, 0))
+            self.assertEqual(self.call(s["GuideSetLight"], i, light), 0)
+            length = int(sum(v * v for v in vector) ** 0.5)
+            directions[i * 3:i * 3 + 3] = [int(-v * 4096 / length) for v in vector]
+            colors[i::3] = [4096, 0, 51 * i * 4096 // 255]
+            self.assertEqual(self.read_matrix(s["g_LightMatrix"])[0], tuple(directions))
+            self.assertEqual(self.read_matrix(s["g_LightColorMatrix"])[0], tuple(colors))
+            self.assertEqual(uploads[-1], tuple(colors))
+        # A light without a direction changes nothing.
+        m.write_bytes(light, bytes(16))
+        self.assertEqual(self.call(s["GuideSetLight"], 0, light), 0xFFFFFFFF)
+        self.assertEqual(len(uploads), 3)
+        self.assertEqual(self.read_matrix(s["g_LightMatrix"])[0], tuple(directions))
+        for mode, expected in ((3, 3), (4, 3), (0, 0), (0xFFFFFFFF, 0), (1, 1)):
+            self.call(s["GuideSetLightMode"], mode)
+            self.assertEqual(m.read32(s["g_LightMode"]), expected)
+        self.assertEqual([args[1] for name, args in self.calls if name == "printf"], [4, 0xFFFFFFFF])
+
+    def test_model_offsets_map_once(self):
+        s, m = self.sym, self.mem
+        self.use_display()
+        model = 0x80100000
+        objects = [(56 + i, 3, 80 + i, 4, 104 + i, 5, 0) for i in range(2)]
+        m.write_bytes(model, struct.pack("<2I", 0, 2) + b"".join(struct.pack("<6Ii", *o) for o in objects))
+        base = model + 8
+        mapped = [(a + base, b, c + base, d, e + base, f, g) for a, b, c, d, e, f, g in objects]
+        for _ in range(2):
+            self.call(s["GsMapModelingData"], model)
+            self.assertEqual(m.read32(model), 1)
+            self.assertEqual(list(struct.iter_unpack("<6Ii", m.read_bytes(base, 56))), mapped)
+
+    def test_view(self):
+        s, m = self.sym, self.mem
+        self.use_display()
+        view, parent = 0x80100000, 0x80100100
+        turns = []
+
+        def scale(src, dst, *_):
+            m.write_bytes(dst, m.read_bytes(src, 32))
+            return 0
+
+        def axis(matrix, sine, cosine, name, *_):
+            sine, cosine = (v - (1 << 32) if v >> 31 else v for v in (sine, cosine))
+            turns.append((chr(name), sine, cosine))
+            self.write_matrix(matrix, {"x": (4096, 0, 0, 0, cosine, -sine, 0, sine, cosine),
+                                       "y": (cosine, 0, sine, 0, 4096, 0, -sine, 0, cosine)}[chr(name)])
+            return 0
+
+        self.services[s["GuideScaleView"]] = scale
+        self.services[s["GuideAxisMatrix"]] = axis
+        self.services[s["GuideNodeToWorld"]] = lambda node, matrix, *_: (
+            self.assertEqual(node, parent), self.write_matrix(matrix, IDENTITY, (10, 20, 30))) and 0
+        self.write_matrix(s["g_ScreenMatrix"], IDENTITY)
+
+        def look(eye, target, node=0):
+            turns.clear()
+            m.write_bytes(view, struct.pack("<7iI", *eye, *target, 0, node))
+            return self.call(s["GuideSetView"], view)
+
+        self.assertEqual(look((0, 0, -500), (0, 0, 0)), 0)
+        self.assertEqual(turns, [("x", 0, 4096), ("y", 0, 4096)])
+        self.assertEqual(self.read_matrix(s["g_ViewMatrix"]), (IDENTITY, (0, 0, 500)))
+        self.assertEqual(self.read_matrix(s["g_ViewMatrixCopy"]), (IDENTITY, (0, 0, 500)))
+        # The parent's position moves the eye.
+        self.assertEqual(look((0, 0, -500), (0, 0, 0), parent), 0)
+        self.assertEqual(self.read_matrix(s["g_ViewMatrix"]), (IDENTITY, (-10, -20, 470)))
+        # Looking along x turns the target onto the z axis.
+        self.assertEqual(look((-300, 0, 0), (0, 0, 0)), 0)
+        self.assertEqual(turns, [("x", 0, 4096), ("y", -4096, 0)])
+        self.assertEqual(self.read_matrix(s["g_ViewMatrix"])[1], (0, 0, 300))
+        # Straight down there is no heading, so only one turn applies.
+        self.assertEqual(look((0, -200, 0), (0, 0, 0)), 0)
+        self.assertEqual(turns, [("x", 4096, 0)])
+        self.assertEqual(self.read_matrix(s["g_ViewMatrix"])[1], (0, 0, 200))
+        self.assertEqual(look((5, 6, 7), (5, 6, 7)), 1)
+        self.assertEqual(turns, [])
 
 
 if __name__ == "__main__":

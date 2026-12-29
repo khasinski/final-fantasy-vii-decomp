@@ -2081,6 +2081,112 @@
         "g_ReadDestination": "0x800bbc1c",
         "g_ReadSectors": "0x800bbc20"
       }
+    },
+    "display_prims": {
+      "size": 364,
+      "addresses": {
+        ".rodata": "0x800178b0",
+        ".text": "0x80041d80",
+        "g_DrawOffset": "0x801ec528",
+        "g_PacketCursor": "0x8017f1e8",
+        "printf": "0x8003b618"
+      }
+    },
+    "display": {
+      "size": 1972,
+      "addresses": {
+        ".text": "0x80042068",
+        "AddPrim": "0x8003c6b4",
+        "GetVideoMode": "0x800531bc",
+        "GuideInitGeometry": "0x800433bc",
+        "PutDispEnv": "0x8003dafc",
+        "PutDrawEnv": "0x8003d8a4",
+        "ResetGraph": "0x8003cd70",
+        "SetGeomOffset": "0x8004d650",
+        "g_ActiveBuffer": "0x801f07d4",
+        "g_ActiveDisplay": "0x801eb808",
+        "g_ClearPackets": "0x8010f3e8",
+        "g_ClipArea": "0x801ed048",
+        "g_DisplayX": "0x80178fe0",
+        "g_DisplayY": "0x80179768",
+        "g_DrawEnvironment": "0x801eb7a8",
+        "g_DrawOffset": "0x801ec528",
+        "g_DrawX": "0x80179ec0",
+        "g_DrawY": "0x80179ec4",
+        "g_FrameNumber": "0x801f07d0",
+        "g_IdentityMatrix": "0x801ecdb8",
+        "g_LightColorMatrix": "0x801ec530",
+        "g_LightMatrix": "0x801e5738",
+        "g_ProjectionOffset": "0x801f07dc",
+        "g_ScreenCenter": "0x8017eec8",
+        "g_ScreenHeight": "0x801ecdb0",
+        "g_ScreenMatrix": "0x801ecea0",
+        "g_ScreenWidth": "0x801ecd8c"
+      }
+    },
+    "display_matrix": {
+      "size": 1000,
+      "addresses": {
+        ".rodata": "0x800178dc",
+        ".text": "0x8004281c",
+        "ApplyMatrixLV": "0x8004ce60",
+        "MulMatrix": "0x8004d100",
+        "MulMatrix0": "0x8004cd50",
+        "MulMatrix2": "0x8004d210",
+        "PopMatrix": "0x8004d060",
+        "PushMatrix": "0x8004cfc0",
+        "SetLightMatrix": "0x8004d480",
+        "SetRotMatrix": "0x8004d450",
+        "SetTransMatrix": "0x8004d4e0",
+        "g_IdentityMatrix": "0x801ecdb8",
+        "g_LightMatrix": "0x801e5738",
+        "printf": "0x8003b618"
+      }
+    },
+    "display_scene": {
+      "size": 2052,
+      "addresses": {
+        ".rodata": "0x8001790c",
+        ".text": "0x80042c04",
+        "GsSetDrawBuffOffset": "0x80042678",
+        "InitGeom": "0x8004cc38",
+        "SetBackColor": "0x8004d610",
+        "SetColorMatrix": "0x8004d4b0",
+        "SetDQA": "0x8004d5f8",
+        "SetDQB": "0x8004d604",
+        "SetFarColor": "0x8004d630",
+        "SetGeomOffset": "0x8004d650",
+        "SetGeomScreen": "0x8004d670",
+        "SquareRoot0": "0x8004ccc0",
+        "g_DrawOffset": "0x801ec528",
+        "g_FarClip": "0x801ece9c",
+        "g_LightColorMatrix": "0x801ec530",
+        "g_LightMatrix": "0x801e5738",
+        "g_LightMode": "0x801ef640",
+        "g_NearClip": "0x801ef8c0",
+        "g_ScreenCenter": "0x8017eec8",
+        "g_ScreenHeight": "0x801ecdb0",
+        "g_ScreenWidth": "0x801ecd8c",
+        "printf": "0x8003b618"
+      }
+    },
+    "display_view": {
+      "size": 980,
+      "addresses": {
+        ".text": "0x80043408",
+        "ApplyMatrixLV": "0x8004ce60",
+        "GsMulCoord2": "0x80042a58",
+        "GuideAxisMatrix": "0x80043a68",
+        "GuideNodeToWorld": "0x80043b2c",
+        "GuideRotateRoll": "0x800439b0",
+        "GuideScaleView": "0x800437dc",
+        "MulMatrix": "0x8004d100",
+        "SquareRoot0": "0x8004ccc0",
+        "TransposeMatrix": "0x8004d680",
+        "g_ScreenMatrix": "0x801ecea0",
+        "g_ViewMatrix": "0x801ece70",
+        "g_ViewMatrixCopy": "0x8017fd00"
+      }
     }
   }
 }

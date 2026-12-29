@@ -104,10 +104,10 @@ typedef struct {
 } GuideListCallbacks;
 
 typedef struct {
-    u32 unknown00;
+    s32 attribute; // negative to hide, bit 30: translucent, bits 28-29: blend mode
     s16 x, y;
     u16 width, height;
-    u32 unknown0C;
+    u8 r, g, b;
 } GuideBorder;
 
 typedef struct GuideList GuideList;
