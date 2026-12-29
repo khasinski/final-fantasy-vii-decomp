@@ -45,13 +45,19 @@ typedef struct {
     char experience[8];
     char ap[6];
     char gil[6];
-    char items[3][64];
-    char details[396];
+    char treasure[64];
+    char steal[64];
+    char morph[32];
+    char elements[128];  // lists with slashes
+    char status[180];    // status immunities
+    char attacks[3][40]; // commands available with Manipulate
     s32 areaCount;
     struct {
         s32 id;
     } areas[15];
 } GuideMonster;
+
+extern GuidePage g_MonsterDetailPage, g_HeroDetailPage, g_SummonDetailPage;
 
 typedef struct {
     s16 pad00;
@@ -99,6 +105,15 @@ void GuideCloseIfOpen(void);
 void GuidePlayProgram10(void);
 void GuidePlayProgram11(void);
 s32 GuideHitTestBack(void);
+void GuideLoadMonsterData(void);
+void GuideUpdateMonsterMenu(void);
+void GuideUpdateHeroList(void);
+void GuideUpdateSublist(void);
+void GuideUpdateMonsterSort(void);
+void GuideUpdateMonsterOrder(void);
+void GuideUpdateMonsterList(void);
+void GuideOpenMonsterSort(void);
+void GuideOpenMonsterList(void);
 void GuideListMonsters(void);
 void GuideFormatAreaPage(s32 direction);
 void GuideFormatMonsterPage(s32 direction);

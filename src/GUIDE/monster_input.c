@@ -22,9 +22,6 @@ extern u8 g_FileOpen;
 extern u8 g_DeferBodyRead;
 extern void (*g_OnMonsterBankReady)(void);
 extern GuideAudioFiles g_MonsterAudio;
-extern GuidePage g_MonsterPageA;
-extern GuidePage g_MonsterPageB;
-extern GuidePage g_MonsterPageC;
 extern char g_RandomBgPath[];
 extern u8 g_AlternateBody[];
 
@@ -188,10 +185,10 @@ void GuideTransferMonsterBank(void) {
     }
 }
 
-void GuideLeaveMonsterPage(s32 page, s32 flag) {
-    if (flag == -1) {
-        if (GuidePreviousPage() != &g_MonsterPageA && GuidePreviousPage() != &g_MonsterPageB &&
-            GuidePreviousPage() != &g_MonsterPageC) {
+void GuidePrepareMonsterPage(GuidePage* page, s32 state) {
+    if (state == -1) {
+        if (GuidePreviousPage() != &g_MonsterDetailPage && GuidePreviousPage() != &g_HeroDetailPage &&
+            GuidePreviousPage() != &g_SummonDetailPage) {
             if (g_FileOpen == 1) {
                 GuideFinishWholeFile(0);
             } else {
