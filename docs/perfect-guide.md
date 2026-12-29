@@ -247,5 +247,5 @@ checks all 39 filenames against the actual directory. Separate runs execute the 
 with a stop callback and controlled timer samples. They check ordering-table addresses,
 controller input and debug display arguments without rendering pixels.
 
-This is a partial build. Unverified functions, including the page update and draw engines, are
-outside the reported C byte count. Neither the EXE header nor data and jump tables count as C code.
+This is a partial build. Unverified functions, including the page loader at `0x8006B104` and
+the voice playback before it, are outside the reported C byte count. Neither the EXE header nor data and jump tables count as C code.

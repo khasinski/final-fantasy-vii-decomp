@@ -4,7 +4,6 @@
 #include "guide.h"
 
 typedef struct GuideListItem GuideListItem;
-typedef struct GuideListEntry GuideListEntry;
 
 typedef struct {
     u8 unknown00[74];

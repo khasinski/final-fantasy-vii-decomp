@@ -17,15 +17,62 @@ typedef struct {
 
 extern GuideView g_View;
 
+typedef struct GuidePage GuidePage;
+typedef struct GuideListEntry GuideListEntry;
+typedef struct GuideVoice GuideVoice;
+
+// A change of page that takes over the frame loop, with four arguments for its start.
 typedef struct {
-    u8 unknown00[92];
+    void (*start)(s32, s32, s32, s32);
+    GuideCallback update;
+    GuideCallback draw;
+    s32 (*running)(void);
+    GuideCallback before;
+    GuideCallback after;
+} GuideTransitionOps;
+
+typedef struct {
+    GuideTransitionOps* ops;
+    s32 args[4];
+} GuideTransition;
+
+// One half of a wipe: it either covers the old page or uncovers the new one.
+typedef struct {
+    GuideCallback run;
+    GuideCallback begin;
+    GuideCallback end;
+} GuideWipe;
+
+typedef struct {
+    GuideTransition transition;
+    GuideWipe* close;
+    GuideWipe* open;
+} GuidePageLink;
+
+struct GuidePage {
+    GuideListEntry* entries;
+    s16 count;
+    u8 unknown06[10];
+    GuidePage** links; // the page behind each selection
+    u8 unknown14[4];
+    s32 flags;
+    u8 unknown1C[8];
+    void (*update)(GuidePage*);
+    s32 (*accept)(GuidePage*, s32);
+    s32 (*cancel)(GuidePage*, s32);
+    void (*chord)(GuidePage*);
+    void (*draw)(GuidePage*);
+    void (*leave)(GuidePage*);
+    GuidePageLink* forward; // by the selection of the page that is left
+    GuidePageLink back;
     s16 width;
     s16 height;
-    u8 pad60[4];
-    void* objects;
-    void* unknown68;
-    u16 flags;
-} GuidePage;
+    u8 unknown60[8];
+    GuideVoice* voice;
+    u16 selection;
+    s16 sync;
+    s16 entered; // reached from the page below it, not by returning
+};
 
 typedef struct {
     u8 bytes[20];
