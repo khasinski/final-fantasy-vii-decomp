@@ -1,0 +1,59 @@
+#ifndef GUIDE_MAP_H
+#define GUIDE_MAP_H
+
+#include "monster.h"
+
+// The maps of the world and of the towns: a picture with areas the cursor can choose.
+
+// libgs: a background made of cells
+typedef struct {
+    u8 cellw, cellh;
+    u16 ncellw, ncellh;
+    void* base;
+    u16* index;
+} GsMAP;
+
+typedef struct {
+    u32 attribute;
+    s16 x, y;
+    s16 w, h;
+    s16 scrollx, scrolly;
+    u8 r, g, b;
+    GsMAP* map;
+    s16 mx, my;
+    s16 scalex, scaley;
+    s32 rotate;
+} GsBG;
+
+typedef struct {
+    s16 x0, y0, x1, y1;
+    s16 kind;
+    s16 town;
+    char* name;
+} GuideMapArea;
+
+// The kinds of an area. The marks of a town map have kinds of their own.
+enum { AREA_BACK = 0x10, AREA_TOWN = 0x13, AREA_CLOSED_TOWN = 0x14, AREA_LABEL = 0x20 };
+
+typedef struct {
+    GuideMapArea* areas;
+    s8 count;
+    u8 marks;
+} GuideMap;
+
+typedef struct {
+    u32 pad00;
+    u32 pad04;
+    u32 offset;
+    u32 subOffset;
+    u32 pad10[5];
+} GuideTownEntry;
+
+void GsSortBg(GsBG* bg, GsOT* table, u16 depth);
+char* strtok(char* text, const char* delimiters);
+void GuideInitSprites(s32 count);
+void GuideFreeAllSprites(void);
+void GuidePrintNow(GuideWindow* window, u8* text);
+void GuideCopyMapAreas(GuideMap* map, GuideMapArea* areas);
+
+#endif
