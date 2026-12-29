@@ -982,10 +982,19 @@ class Guide(LinkedGame):
             self.call(s["GuideStartWithBlock"], s["g_Config"], block)
             self.assertEqual(m.read32(s["g_ResumeValues"]), block + 16)
             self.assertEqual(m.read32(s["g_ResumePage"]), block + 128)
-            self.assertEqual(m.read32(s["g_Resuming"]), int(offset == 0))
+            self.assertEqual(self.call(s["GuideIsResuming"]), int(offset == 0))
             self.assertEqual(m.read8(block), 0x77 if offset == 0 else ord("!"))
             self.assertEqual(self.call(s["GuideRequestedPage"]), 0 if offset else s["g_OpeningPage"])
             self.assertEqual(self.calls, [])
+
+    def test_resume_field_limit(self):
+        s, m = self.sym, self.mem
+        for count, stored in ((0, 0), (16, 16), (17, 16), (-1, 0xFFFFFFFF)):
+            with self.subTest(count=count):
+                fields = 0x801F9000 + count * 4
+                self.call(s["GuideSetResumeFields"], count & 0xFFFFFFFF, fields)
+                self.assertEqual(m.read32(s["g_ResumeCount"]), stored)
+                self.assertEqual(m.read32(s["g_ResumeFields"]), fields)
 
     def test_resume_round_trip(self):
         s, m = self.sym, self.mem
@@ -1002,8 +1011,7 @@ class Guide(LinkedGame):
         self.services[s["strcpy"]] = copy_signature
         m.write32(s["g_Config"] + 28, s["g_Signature"])
         self.call(s["GuideStartWithBlock"], s["g_Config"], block)
-        m.write32(s["g_ResumeCount"], 2)
-        m.write32(s["g_ResumeFields"], fields)
+        self.call(s["GuideSetResumeFields"], 2, fields)
         m.write_bytes(fields, struct.pack("<II", first, second))
         m.write32(first, 77)
         m.write32(second, 99)

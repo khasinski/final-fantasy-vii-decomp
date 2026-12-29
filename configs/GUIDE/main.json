@@ -27,7 +27,7 @@
         "GuideSetFont": "0x80059948",
         "GuideSetProjection": "0x80042d04",
         "GuideSetSource": "0x8005777c",
-        "GuideSetTextTable": "0x8006a740",
+        "GuideSetResumeFields": "0x8006a740",
         "GuideSetWindowCallback": "0x8006da84",
         "GuideStart": "0x8006d0f4",
         "GuideReadPendingBank": "0x80018f9c",
@@ -2726,6 +2726,16 @@
       "addresses": {
         ".text": "0x800575f0",
         "_gp": "0x800bab30"
+      }
+    },
+    "page_resume": {
+      "size": 60,
+      "addresses": {
+        ".text": "0x8006a730",
+        "_gp": "0x800bab30",
+        "g_ResumeCount": "0x800bb8cc",
+        "g_ResumeFields": "0x800bb8d0",
+        "g_Resuming": "0x800bb8c8"
       }
     }
   }

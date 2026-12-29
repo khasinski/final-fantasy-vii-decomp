@@ -118,8 +118,10 @@ that an expired item receives no draw call.
 
 [GuideSavePage](../src/GUIDE/pages.c) follows a table of pointers. Each pointer selects one
 32-bit value to copy into consecutive slots starting at byte 16 of the resume block. There
-is room for 28 words before the page record, but the loop trusts the configured count.
-It clears byte zero and writes the signature only when the block is marked external.
+is room for 28 words before the page record. [GuideSetResumeFields](../src/GUIDE/page_resume.c)
+caps the count at 16 and leaves negative counts untouched. Startup passes zero, so the
+font table pointer supplied with it is never dereferenced by the save loop.
+The save routine clears byte zero and writes the signature only when the block is marked external.
 
 At byte 128 the Guide copies 20 bytes of page state, then a counter, a timer and the active
 page pointer. On startup, `GuideRestorePage` writes the words back through the pointer table,
