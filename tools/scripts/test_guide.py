@@ -1,5 +1,6 @@
 """Run the linked Guide startup, file index and page transitions in R3000 memory."""
 
+import json
 import math
 import re
 import struct
@@ -8,6 +9,7 @@ import unittest
 from extra_discs import guide_layout, images, verify
 from ff7_lzss import expand
 from guide_assets import chunks, members, monster_tables
+from guide_hasm import check_pad_patch, signs, words_at
 from ps1_test import GTE, LinkedGame
 from retail import ROOT, header, read_directory, read_extent
 from retail_match import object_code
@@ -906,6 +908,40 @@ class Guide(LinkedGame):
         self.assertEqual(m.read32(s["g_PadActive"]), 1)
         self.call(s["GuideSetPadActive"], 0)
         self.assertEqual(self.call(s["GuideGetPadActive"]), 0)
+
+    def test_pad_patch_jump_targets(self):
+        s, m = self.sym, self.mem
+        # B0:57 returns a table of BIOS entry points. Give its pad routine two distinct targets.
+        table, driver = 0x80100000, 0x80101000
+        m.write32(table + 0x16C, driver)
+        self.services[0xB0] = lambda *_: table
+        self.services[0x8004DA00] = lambda *_: 0  # FlushCache
+        self.services[driver + 0x884] = lambda *_: 1
+        self.services[driver + 0x894] = lambda *_: 2
+        for name in ("GuideEnablePadIrq", "GuideDisablePadIrq", "GuidePatchPadDriver"):
+            self.services.pop(s[name], None)
+        self.call(s["GuidePatchPadDriver"])
+        self.assertEqual(self.call(s["GuideEnablePadIrq"]), 1)
+        self.assertEqual(self.call(s["GuideDisablePadIrq"]), 2)
+
+    def test_pad_patch_requires_both_stores(self):
+        entries = json.loads((ROOT / "configs/GUIDE/main.json").read_text())["hasm"]
+        sizes = {name: entry["size"] for name, entry in entries.items()}
+        base, image = next(iter(self.images.items()))
+        patch = self.sym["GuidePatchPadDriver"]
+        first = self.sym["GuideEnablePadIrq"]
+        words = words_at(image, base, first, first + 20)
+        self.assertEqual(signs(words, first), {"pad_slot": "0x800bba28"})
+        words[3] = 0x03E00008  # jr ra instead of the indirect jump
+        self.assertNotIn("pad_slot", signs(words, first))
+        for offset in (0x28, 0x38):
+            changed = bytearray(image)
+            changed[patch - base + offset] ^= 4
+            with self.assertRaisesRegex(ValueError, "different slot"):
+                check_pad_patch(entries, sizes, changed, base)
+        del sizes["GuidePatchPadDriver"]
+        with self.assertRaisesRegex(ValueError, "all three"):
+            check_pad_patch(entries, sizes, image, base)
 
     def test_pad_vblank_and_port_reset(self):
         s, m = self.sym, self.mem

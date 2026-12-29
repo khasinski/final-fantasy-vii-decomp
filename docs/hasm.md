@@ -58,18 +58,31 @@ for each range.
 | `call` | a symbol at the stated address and a direct `jal` to that address from verified C |
 | `into Name` | an alternate entry immediately before the named RCpoly routine called by verified C |
 
-`signs` counts the instructions of the table above, by their names in [hasm.py](../tools/scripts/hasm.py). Four more
+`signs` counts the instructions of the table above, by their names in [hasm.py](../tools/scripts/hasm.py). Five more
 are only valid together with an identity, because C can have them from inline assembly: `gte` (GTE instructions),
-`syscall`, `bios` with the vector and number of the BIOS function, and `host` with the number of an
-[SN debugger call](#sn-debugger-calls).
+`syscall`, `bios` with the vector and number of the BIOS function, `host` with the number of an
+[SN debugger call](#sn-debugger-calls) and `pad_slot` with a [pad jump address](#pad-driver-jumps).
 
 If a required demo is absent from `assets/`, the verifier reports the pending comparisons and excludes
 those entries from the verified assembly total. The C count is independent of demo availability.
 Procedures without both kinds of evidence stay unclassified. `ScaleMatrix`, `TransposeMatrix` and
 `TransMatrix` agree with the demos. Their use of temporary registers alone is inconclusive because
 they also use `$v0` for the return value.
-The pad jumps at `0x80053700` and `0x80053714` have verified callers but no distinguishing instructions.
-Their 40 bytes remain unclassified.
+
+### Pad driver jumps
+
+The PsyQ 4.0 map in `psyz/decomp/symbols.400.txt` places the SDK symbols *EnablePAD*, *DisablePAD*
+and *_patch_pad* at `0x800010B0`, `0x800010C4` and `0x800010D8`. The corresponding
+`psyz/decomp/splat400.yaml` groups them in `libapi/patch` through offset `0x1140` exclusive.
+The Guide has the same layout. `GuideEnablePadIrq` and `GuideDisablePadIrq` each occupy 20 bytes
+at `0x80053700` and `0x80053714` respectively. `GuidePatchPadDriver` occupies 104 bytes at `0x80053728`.
+
+The two jumps depend on the assembly evidence for the entire object. The last routine saves
+`$ra` outside the stack and uses trapping adds to compute the two BIOS targets at offsets
+`0x884` and `0x894`. It stores them at `0x800BBA28` and `0x800BBA2C`. The verifier checks the
+stores against the slots loaded by the jumps, the relative positions and sizes of all three
+routines, and direct calls from [the pad driver](../src/GUIDE/pad_driver.c). The R3000 test
+runs the patch with a simulated BIOS table and follows both jumps to distinct targets.
 
 ### Rotation matrices
 

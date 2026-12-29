@@ -92,11 +92,44 @@ def host_call(words):
     return number if len(tail) == 2 and tail[0] == RETURN and tail[1] == 0 else None
 
 
+def slot_address(upper, access):
+    """Address formed by lui and a load or store with a signed displacement."""
+    return ((upper & 0xFFFF) << 16) + (access & 0x7FFF) - (access & 0x8000)
+
+
+def check_pad_patch(entries, sizes, image, base):
+    """Bind the two indirect jumps to the stores in the same PsyQ libapi/patch object."""
+    # Jump name, distance before _patch_pad, indices of lui and sw, target offset in the BIOS routine.
+    jumps = {
+        "GuideEnablePadIrq": (40, 8, 10, 0x884),
+        "GuideDisablePadIrq": (20, 11, 14, 0x894),
+    }
+    marked = {name for name, entry in entries.items() if "pad_slot" in entry["signs"]}
+    if not marked:
+        return
+    patch = "GuidePatchPadDriver"
+    expected = {**dict.fromkeys(jumps, 20), patch: 104}
+    if marked != set(jumps) or any(sizes.get(k) != n or entries[k]["identity"] != "call" for k, n in expected.items()):
+        raise ValueError("pad jumps require all three verified libapi/patch procedures and their callers")
+    start = int(entries[patch]["start"], 16)
+    words = words_at(image, base, start, start + sizes[patch])
+    if entries[patch]["signs"] != {"trap": 2, "ra": 2}:
+        raise ValueError("the pad patch must have its own assembly evidence")
+    # The patch computes both targets from the same BIOS routine and saves them through $at.
+    for name, (distance, high, store, offset) in jumps.items():
+        if int(entries[name]["start"], 16) != start - distance:
+            raise ValueError(f"{name} outside its position in libapi/patch")
+        if words[high] >> 16 != 0x3C01 or words[high + 1] != (0x20430000 | offset) or words[store] >> 16 != 0xAC23:
+            raise ValueError(f"{name} target missing from the pad patch")
+        if slot_address(words[high], words[store]) != int(entries[name]["signs"]["pad_slot"], 16):
+            raise ValueError(f"{name} jumps through a different slot from the pad patch")
+
+
 def signs(words, start):
     """Sign of hasm.py -> how often, and what else the compiler has only with inline assembly.
 
     gte: number of GTE instructions, syscall: number of system calls, bios: the function that a stub calls,
-    host: the number of the SN debugger call of a wrapper
+    host: the number of the SN debugger call of a wrapper, pad_slot: the address of an indirect pad jump
     """
     found = Counter({key: int(n) for key, n in count_signs(words, {}, start & 0xFFFFFFF).items()})
     found["gte"] = sum(map(is_gte, words))
@@ -106,6 +139,10 @@ def signs(words, start):
         result["bios"] = call
     if number := host_call(words):
         result["host"] = f"{number:#x}"
+    # Load a function pointer through t1 and jump to it. Only accepted by check_pad_patch.
+    if (len(words) == 5 and words[0] >> 16 == 0x3C09 and words[1] >> 16 == 0x8D29
+            and tuple(words[2:]) == (0, 0x01200008, 0)):
+        result["pad_slot"] = hex(slot_address(words[0], words[1]))
     return result
 
 
@@ -219,6 +256,7 @@ def verify_hasm(entries, image, base, symbols, ranges, functions):
             raise ValueError(f"{name}: the disc shows {found}, the map {entry['signs']}")
         if check_identity(name, entry, words, start, end, image, base, symbols, starts, calls):
             sizes[name] = end - start
+    check_pad_patch(entries, sizes, image, base)
     return sizes
 
 

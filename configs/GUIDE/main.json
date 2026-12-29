@@ -6227,6 +6227,22 @@
         "bios": "C0:03"
       }
     },
+    "GuideEnablePadIrq": {
+      "start": "0x80053700",
+      "size": 20,
+      "identity": "call",
+      "signs": {
+        "pad_slot": "0x800bba28"
+      }
+    },
+    "GuideDisablePadIrq": {
+      "start": "0x80053714",
+      "size": 20,
+      "identity": "call",
+      "signs": {
+        "pad_slot": "0x800bba2c"
+      }
+    },
     "GuidePatchPadDriver": {
       "start": "0x80053728",
       "size": 104,
