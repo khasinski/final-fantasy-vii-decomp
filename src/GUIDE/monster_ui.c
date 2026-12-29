@@ -1,13 +1,5 @@
 //! PSYQ=4.0 G=8 COMM=true O=2 CC1=2.6.3
-#include "monster.h"
-
-typedef struct {
-    u32 pad00;
-    u32 pad04;
-    u32 offset;
-    u32 subOffset;
-    u32 pad10[5];
-} GuideTownEntry;
+#include "map.h"
 
 s32 g_MonsterViewerFlag;
 s32 g_MonsterCursorX;

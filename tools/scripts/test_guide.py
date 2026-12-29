@@ -2824,6 +2824,91 @@ class Guide(LinkedGame):
         self.assertEqual(self.calls[2][1][:2], (s["g_BankBody"], 108945))
         self.assertEqual(m.read8(s["g_FileOpen"]), 1)
 
+    def test_world_map_confirm_waits_for_zoom_and_cancel_wins(self):
+        s, m = self.sym, self.mem
+        cursor, areas = s["g_MapCursor"], s["g_MapAreas"]
+        self.stub_calls("GuidePollCursor", "GuideUpdateWindow", "GuideSetPageLink", "GuideRequestPage",
+                        "GuideGoBack", "SsUtKeyOn")
+        # Use the first fixed town rectangle from the disc. Its bottom right corner is inside.
+        m.write_bytes(areas, m.read_bytes(m.read32(s["g_WorldMap"]), 32))
+        m.write_bytes(cursor + 4, m.read_bytes(areas + 20, 4))
+        m.write32(s["g_MapNameArea"], 1)
+        m.write32(s["g_MapNameOpen"], 1)
+        m.write16(s["g_Input1"], 0x20)
+        self.call(s["GuideUpdateWorldMap"], 0)
+        self.assertEqual(m.read16(s["g_PageFlags"]), 1)
+        self.assertEqual(m.read32(s["g_MapWait"]), 1)
+        self.assertEqual(m.read32(s["g_MapTown"]), m.read16(areas + 26))
+        m.write16(s["g_Input1"], 0)
+        self.calls.clear()
+        for _ in range(7):
+            self.call(s["GuideUpdateWorldMap"], 0)
+        self.assertEqual(self.calls, [])
+        self.call(s["GuideUpdateWorldMap"], 0)
+        self.assertEqual([(n, args[0]) for n, args in self.calls],
+                         [("GuideSetPageLink", s["g_MapZoomLink"]), ("GuideRequestPage", s["g_TownPage"])])
+        self.assertEqual(m.read32(s["g_SelectedTown"]), m.read16(areas + 26))
+        self.assertEqual(m.read_bytes(s["g_ZoomRect"], 8), struct.pack("<4h", 0, 0, 512, 240))
+        self.assertEqual((m.read16(s["g_ZoomX"]), m.read16(s["g_ZoomY"])),
+                         struct.unpack("<2H", m.read_bytes(s["g_MapPoints"] + 4, 4)))
+        # Cross and Circle together take the back path, even over an open town.
+        m.write16(s["g_Input1"], 0x60)
+        self.calls.clear()
+        for _ in range(9):
+            self.call(s["GuideUpdateWorldMap"], 0)
+        self.assertEqual([n for n, _ in self.calls], ["GuidePollCursor", "GuideGoBack"])
+        self.assertEqual(m.read32(s["g_MapBack"]), 0)
+
+    def test_world_map_airship_returns_at_another_height(self):
+        s, m = self.sym, self.mem
+        ship, area, point = s["g_Airship"], s["g_MapAreas"], s["g_MapPoints"]
+        m.write_bytes(ship, struct.pack("<5h", -30, 200, 40, 20, 8))
+        self.call(s["GuideMoveAirship"])
+        self.assertEqual(struct.unpack("<5h", m.read_bytes(ship, 10)), (-38, 200, 40, 20, 8))
+        self.assertEqual(struct.unpack("<4h", m.read_bytes(area, 8)), (-38, 200, 2, 220))
+        self.assertEqual(struct.unpack("<2h", m.read_bytes(point, 4)), (-18, 210))
+        # It leaves on the left, slows down and climbs from the lower half.
+        self.call(s["GuideMoveAirship"])
+        self.assertEqual(struct.unpack("<5h", m.read_bytes(ship, 10)), (512, 98, 40, 20, 6))
+        # A slow airship speeds up and descends from the upper half.
+        m.write_bytes(ship, struct.pack("<5h", -40, 10, 40, 20, 3))
+        self.call(s["GuideMoveAirship"])
+        self.assertEqual(struct.unpack("<5h", m.read_bytes(ship, 10)), (512, 184, 40, 20, 6))
+
+    def test_map_picture_zooms_and_shrinks(self):
+        s, m = self.sym, self.mem
+        entry, anim, data = 0x80103000, 0x80104000, 0x80105000
+        m.write_bytes(data, struct.pack("<IHHHBBhh", 0, 1, 1, 0, 1, 0, 0, 0))
+        m.write32(data + 16, 1)
+        self.call(s["GuideInitAnim"], anim, data)
+        sprite = data + 20
+        m.write32(sprite + 8, 0x08000000)
+        m.write_bytes(sprite + 16, struct.pack("<2h", 64, 32))
+        m.write_bytes(entry, bytes(32))
+        m.write_bytes(entry + 14, struct.pack("<2h", 100, 60))
+        selection = m.read16(entry + 2)
+        m.write16(s["g_PageFlags"], selection)
+
+        def state():
+            return struct.unpack("<2h", m.read_bytes(anim + 218, 4)) + (m.read16(sprite + 36),)
+
+        self.call(s["GuideZoomPictureEntry"], entry, anim)
+        self.assertEqual(state(), (68, 44, 1))
+        self.assertEqual(struct.unpack("<2h", m.read_bytes(sprite + 32, 4)), (32, 16))
+        self.assertEqual(m.read32(sprite + 8), 0)
+        m.write16(anim + 230, 8)
+        self.call(s["GuideZoomPictureEntry"], entry, anim)
+        self.assertEqual(state(), (146, 74, 2048))
+        m.write16(anim + 230, 17)
+        self.call(s["GuideZoomPictureEntry"], entry, anim)
+        self.assertEqual(state()[:2], (224, 104))
+        # Page flag 100 plays the zoom backwards.
+        m.write16(s["g_PageFlags"], 100)
+        m.write16(anim + 230, 5)
+        self.call(s["GuideZoomPictureEntry"], entry, anim)
+        self.assertEqual(state(), (107, 59, 1024))
+        self.assertEqual(m.read16(anim + 230), 4)
+
     def test_picture_cursor_accelerates_and_stops(self):
         s, m = self.sym, self.mem
         self.stub_calls("GuidePollCursor", "GuideSetCursorPos")

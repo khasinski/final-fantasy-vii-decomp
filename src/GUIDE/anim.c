@@ -223,7 +223,7 @@ void GuideSetAnimFrame(GuideAnim* anim, s16 frame) {
     anim->time = anim->frames[anim->frame].time;
 }
 
-void GuideMoveAnim(GuideAnim* anim, s16 x, s16 y) {
+void GuideMoveAnim(GuideAnim* anim, s32 x, s32 y) {
     anim->x = x;
     anim->y = y;
 }
