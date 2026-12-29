@@ -19,7 +19,7 @@
             WORD(work->color) = WORD(primitive->c0);                                                \
             work->color.cd = primitive->mode | 0x10;                                                \
             gte_stflg(&work->flag4);                                                                \
-            if (work->flag4 & 0x80000000) {                                                         \
+            if (work->flag4 & GTE_ERROR) {                                                          \
                 continue;                                                                           \
             }                                                                                       \
             gte_nclip();                                                                            \
@@ -31,7 +31,7 @@
             gte_ldv0(&vertices[primitive->v3]);                                                     \
             gte_rtps();                                                                             \
             gte_stflg(&work->flag4);                                                                \
-            if (work->flag4 & 0x80000000) {                                                         \
+            if (work->flag4 & GTE_ERROR) {                                                          \
                 continue;                                                                           \
             }                                                                                       \
             gte_stsxy(&packet->x3);                                                                 \
@@ -78,7 +78,7 @@ u8* GsTMDfastF4GNL(GradientF4* primitive, SVECTOR* vertices, SVECTOR* normals, u
         WORD(packet->r0) = WORD(primitive->c0) & 0xFFFFFF;
         packet->code = primitive->mode | 0x10;
         gte_stflg(&work->flag4);
-        if (work->flag4 & 0x80000000) {
+        if (work->flag4 & GTE_ERROR) {
             continue;
         }
         gte_nclip();
@@ -92,7 +92,7 @@ u8* GsTMDfastF4GNL(GradientF4* primitive, SVECTOR* vertices, SVECTOR* normals, u
         gte_rtps();
         WORD(packet->r2) = WORD(primitive->c2);
         gte_stflg(&work->flag4);
-        if (work->flag4 & 0x80000000) {
+        if (work->flag4 & GTE_ERROR) {
             continue;
         }
         gte_stsxy(&packet->x3);
@@ -121,7 +121,7 @@ u8* GsTMDfastF4GNL(GradientF4* primitive, SVECTOR* vertices, SVECTOR* normals, u
             gte_ldv3(&vertices[primitive->v0], &vertices[primitive->v1], &vertices[primitive->v2]); \
             gte_rtpt();                                                                             \
             gte_stflg(&work->flag4);                                                                \
-            if (work->flag4 & 0x80000000) {                                                         \
+            if (work->flag4 & GTE_ERROR) {                                                          \
                 continue;                                                                           \
             }                                                                                       \
             gte_nclip();                                                                            \
@@ -133,7 +133,7 @@ u8* GsTMDfastF4GNL(GradientF4* primitive, SVECTOR* vertices, SVECTOR* normals, u
             gte_ldv0(&vertices[primitive->v3]);                                                     \
             gte_rtps();                                                                             \
             gte_stflg(&work->flag4);                                                                \
-            if (work->flag4 & 0x80000000) {                                                         \
+            if (work->flag4 & GTE_ERROR) {                                                          \
                 continue;                                                                           \
             }                                                                                       \
             gte_stsxy(&packet->x3);                                                                 \
@@ -179,7 +179,7 @@ u8* GsTMDfastG4GNL(GradientG4* primitive, SVECTOR* vertices, SVECTOR* normals, u
         gte_rtpt();
         WORD(packet->r0) = WORD(primitive->c0);
         gte_stflg(&work->flag4);
-        if (work->flag4 & 0x80000000) {
+        if (work->flag4 & GTE_ERROR) {
             continue;
         }
         gte_nclip();
@@ -193,7 +193,7 @@ u8* GsTMDfastG4GNL(GradientG4* primitive, SVECTOR* vertices, SVECTOR* normals, u
         gte_rtps();
         WORD(packet->r2) = WORD(primitive->c2);
         gte_stflg(&work->flag4);
-        if (work->flag4 & 0x80000000) {
+        if (work->flag4 & GTE_ERROR) {
             continue;
         }
         gte_stsxy(&packet->x3);
