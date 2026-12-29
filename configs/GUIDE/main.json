@@ -3265,6 +3265,16 @@
         "_SsReadDeltaValue": "0x800347e8",
         "_ss_score": "0x801efdc8"
       }
+    },
+    "sprite": {
+      "size": 1504,
+      "addresses": {
+        ".text": "0x80072b44",
+        "_gp": "0x800bab30",
+        "g_SpriteCount": "0x800bbb18",
+        "g_SpriteSlots": "0x8017eed0",
+        "memset": "0x8003b5f8"
+      }
     }
   }
 }

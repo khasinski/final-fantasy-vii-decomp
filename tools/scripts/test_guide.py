@@ -1818,6 +1818,52 @@ class Guide(LinkedGame):
         self.assertEqual(m.read16(item + 224), 1)
         self.assertEqual(updated, [(item, 1)])
 
+    def test_sprite_opening_rect_and_color(self):
+        s, m = self.sym, self.mem
+        slot = s["g_SpriteSlots"] + 132
+        target = (-240, 30, 481, 57)
+        for flags, rect in ((0, target), (1, (0, 58, 0, 0)), (0x100, (-240, 30, 481, 0)),
+                            (0x101, (0, 58, 0, 0))):
+            with self.subTest(flags=flags):
+                m.write16(slot + 8, flags)
+                self.call(s["GuideSetSpriteRect"], 1, 16, 150, 481, 57)
+                self.assertEqual(struct.unpack("<4h", m.read_bytes(slot + 16, 8)), rect)
+                self.assertEqual(struct.unpack("<4h", m.read_bytes(slot + 84, 8)), target)
+                self.assertEqual(struct.unpack("<4h", m.read_bytes(slot + 92, 8)), (-240, 30, 30, 3))
+
+        self.call(s["GuideSetSpriteColor"], 1, 123, 32, 255, 8)
+        self.call(s["GuideSetSpriteSecondaryColor"], 1, 9, 8, 7)
+        self.call(s["GuideSetSpriteHighlight"], 1, 3, 5, 7)
+        self.call(s["GuideSetSpriteSecondaryHighlight"], 1, 4, 6, 8)
+        self.assertEqual(m.read_bytes(slot + 44, 16), bytes([9, 123, 32, 255, 1, 9, 8, 7, 1, 3, 5, 7, 1, 4, 6, 8]))
+        self.call(s["GuideClearSpriteHighlight"], 1)
+        self.call(s["GuideClearSpriteSecondaryHighlight"], 1)
+        self.assertEqual(m.read_bytes(slot + 52, 8), bytes([0, 3, 5, 7, 0, 4, 6, 8]))
+
+    def test_sprite_release_and_selection(self):
+        s, m = self.sym, self.mem
+        self.services[s["memset"]] = lambda dst, val, size, *_: m.write_bytes(dst, bytes([val]) * size) or dst
+        first = s["g_SpriteSlots"]
+        m.write32(s["g_SpriteCount"], 3)
+        m.write_bytes(first, bytes(3 * 132))
+        for i in range(3):
+            m.write16(first + i * 132 + 8, 0x8000)
+        m.write16(first + 4, 1)
+        m.write16(first + 6, 0x20)
+        self.call(s["GuideShowSprite"], 0)
+        self.assertEqual(m.read16(first + 6), 0x22)
+        self.call(s["GuideHideSprite"], 0)
+        self.assertEqual(m.read16(first + 6), 0x20)
+        self.call(s["GuideFreeSprite"], 0)
+        self.assertEqual(m.read_bytes(first, 132), bytes(132))
+        self.assertEqual(m.read16(first + 132 + 4), 0)
+        self.assertEqual(m.read16(first + 264 + 4), 1)
+        m.write16(first + 264 + 8, 0x8080)
+        self.call(s["GuideFreeAllSprites"])
+        self.assertEqual(m.read_bytes(first, 264), bytes(264))
+        self.assertEqual(m.read16(first + 264 + 4), 1)
+        self.assertEqual(m.read16(first + 264 + 8), 0x80)
+
     def test_monster_detail_update_and_hero_toggle(self):
         s, m = self.sym, self.mem
         for name in ("GuideUpdateWindow", "GuideCloseWindow", "GuideFreeSprite", "GuideShowSprite",
