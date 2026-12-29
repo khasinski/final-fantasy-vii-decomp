@@ -42,7 +42,7 @@ extern char g_SortPromptText[];
 extern GuideArchiveEntry g_SortStreams[];
 extern u16 g_Input1;
 extern s16 g_MenuSelection;
-extern u8 g_ArchiveLoaded;
+extern u8 g_FileOpen;
 extern u8 g_BankBody[];
 extern u8 g_AreaDataBuf[];
 extern s16 g_ListSprite[];
@@ -65,7 +65,7 @@ void GuideLoadMonsterData(void) {
     s32 reload = 0;
     s32 i;
 
-    switch (g_ArchiveLoaded) {
+    switch (g_FileOpen) {
     case 1:
         GuideWaitRead(0);
         if (g_MenuSelection == 2) {
@@ -178,11 +178,11 @@ void GuideUpdateMonsterMenu(void) {
             GuideCloseIfOpen();
         }
         g_MenuSelection = result;
-        if (g_ArchiveLoaded == 0) {
+        if (g_FileOpen == 0) {
             g_HeroCursor = 0;
             g_SublistCursor = 0;
             GuideOpenArchive("TEXT\\MLIST.LPK");
-            g_ArchiveLoaded = 1;
+            g_FileOpen = 1;
             switch (g_MenuSelection) {
             case 0:
                 GuideSeekFile(0xA800);

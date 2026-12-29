@@ -287,7 +287,7 @@
         "GuideUpdateWindow": "0x8006eed4",
         "GuideWaitRead": "0x80057c34",
         "_gp": "0x800bab30",
-        "g_ArchiveLoaded": "0x800bab32",
+        "g_FileOpen": "0x800bab32",
         "g_Cursor": "0x801e6f80",
         "g_Input1": "0x800bbc44",
         "g_MenuHighlight": "0x80179d48",
@@ -343,7 +343,7 @@
         "GuideWaitRead": "0x80057c34",
         "GuideWindowResult": "0x8006e88c",
         "_gp": "0x800bab30",
-        "g_ArchiveLoaded": "0x800bab32",
+        "g_FileOpen": "0x800bab32",
         "g_AreaDataBuf": "0x801b4e90",
         "g_AreaNames": "0x800bbc00",
         "g_AreaPage": "0x800bb734",
@@ -433,7 +433,7 @@
         "GuideUpdateSublistInput": "0x8002b308",
         "GuideUpdateWindow": "0x8006eed4",
         "_gp": "0x800bab30",
-        "g_ArchiveLoaded": "0x800bab32",
+        "g_FileOpen": "0x800bab32",
         "g_AreaNames": "0x800bbc00",
         "g_AreaPage": "0x800bb734",
         "g_Cursor": "0x801e6f80",
@@ -2043,6 +2043,28 @@
         "g_PendingBank": "0x800bb938",
         "g_ReadBank": "0x800bbbfc",
         "g_SequenceData": "0x80179ec8"
+      }
+    },
+    "archive": {
+      "size": 1432,
+      "addresses": {
+        ".text": "0x80056f68",
+        ".rodata": "0x800186ec",
+        "CdGetSector": "0x8005057c",
+        "GuideBeginStream": "0x80058a14",
+        "GuideReadBlock": "0x80057500",
+        "GuideStartRead": "0x80057b84",
+        "GuideUnpackChunk": "0x80058a40",
+        "GuideWaitRead": "0x80057c34",
+        "_gp": "0x800bab30",
+        "g_ArchiveSector": "0x801ec568",
+        "g_Block": "0x800bb81c",
+        "g_NextBlock": "0x800bba68",
+        "g_ReceiveBlocks": "0x800bbba0",
+        "g_SectorCount": "0x800bba64",
+        "g_SectorsLeft": "0x800bba60",
+        "g_StreamBlocks": "0x800bbc08",
+        "printf": "0x8003b618"
       }
     }
   }

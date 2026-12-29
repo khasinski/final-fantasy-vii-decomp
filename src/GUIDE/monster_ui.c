@@ -28,7 +28,7 @@ extern s32 g_MonsterMode;
 extern s32 g_SelectedTown;
 extern GuideTownEntry g_TownTable[];
 extern u8 g_AlternateBody[];
-extern u8 g_ArchiveLoaded;
+extern u8 g_FileOpen;
 extern GuidePage g_MonsterMainPage;
 extern GuidePage g_TownPage;
 extern GuidePageLink g_TownLink;
@@ -81,7 +81,7 @@ void GuideUpdateMonsterPage(void) {
             GuideOpenArchive("TOWN\\FF_TTOWN.NPK");
             GuideSeekFile(entry.offset + entry.subOffset);
             GuideBeginPackedRead(g_AlternateBody);
-            g_ArchiveLoaded = 1;
+            g_FileOpen = 1;
             GuideRequestPage(&g_TownPage);
             GuideSetPageLink(&g_TownLink);
             GuidePlayProgram11();
@@ -98,7 +98,7 @@ void GuideUpdateMonsterPage(void) {
             GuideOpenArchive("TOWN\\FF_TTOWN.NPK");
             GuideSeekFile(entry.offset + entry.subOffset);
             GuideBeginPackedRead(g_AlternateBody);
-            g_ArchiveLoaded = 1;
+            g_FileOpen = 1;
             GuideRequestPage(&g_TownPage);
             GuideSetPageLink(&g_TownLink);
         } else if (g_MonsterPageState == 1) {

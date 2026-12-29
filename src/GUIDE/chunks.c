@@ -1,14 +1,5 @@
 //! PSYQ=4.0 G=8 COMM=true O=1
-#include "guide.h"
-
-typedef union {
-    struct {
-        s32 remaining;
-        s16 end;
-        u16 unpackedSize;
-    } header;
-    u8 bytes[1024];
-} GuideChunk;
+#include "chunks.h"
 
 u8* g_StreamOutput;
 s32 g_StreamSize;

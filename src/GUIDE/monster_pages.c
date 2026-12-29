@@ -24,7 +24,7 @@ extern char g_HalfSpace[];
 extern char g_FullSpace[];
 extern char g_FullSpaceNewline[];
 extern u16 g_Input1;
-extern u8 g_ArchiveLoaded;
+extern u8 g_FileOpen;
 extern u8 g_PreviewBuf[];
 extern GuideHighlightBox g_ListHighlight;
 extern GuideCursor g_Cursor[];
@@ -126,11 +126,11 @@ void GuideUpdateHeroList(void) {
         GuidePlayProgram10();
         GuideCloseIfOpen();
     }
-    if (g_ArchiveLoaded == 0) {
+    if (g_FileOpen == 0) {
         GuideOpenArchive("\\HERO\\HERO.FFD");
         GuideSeekFile(g_HeroEntries[g_HeroCursor].offset);
         GuideReadArchive(g_PreviewBuf, g_HeroEntries[g_HeroCursor].size);
-        g_ArchiveLoaded = 1;
+        g_FileOpen = 1;
     }
     GuideUpdateWindow(&g_Window2);
     g_ListHighlight.active = 1;
@@ -185,12 +185,12 @@ void GuideUpdateSublist(void) {
         GuidePlayProgram10();
         GuideCloseIfOpen();
     }
-    if (g_ArchiveLoaded == 0) {
+    if (g_FileOpen == 0) {
         prev = g_SublistCursor / 9;
         GuideOpenArchive(g_SublistArchives[prev]);
         GuideSeekFile(g_SublistEntries[g_SublistCursor].offset);
         GuideReadArchive(g_PreviewBuf, g_SublistEntries[g_SublistCursor].size);
-        g_ArchiveLoaded = 1;
+        g_FileOpen = 1;
     }
     GuideUpdateWindow(&g_Window2);
     g_ListHighlight.active = 1;

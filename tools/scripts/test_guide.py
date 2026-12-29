@@ -76,6 +76,56 @@ class Guide(LinkedGame):
         self.assertEqual(self.call(s["GuideStreamSize"]), len(expected))
         self.assertEqual(m.read_bytes(0x8017FE90, len(expected)), expected)
 
+    def test_archive_sector_countdown(self):
+        s, m = self.sym, self.mem
+        data = self.resources["TEXT/MLIST.LPK"]
+        expected, _ = chunks(data)
+        self.call(s["GuideSetBlockBuffer"], 0x80104000)
+        self.call(s["GuideReadArchive"], s["g_BankBody"], 0xA716)
+        self.assertEqual(m.read32(s["g_SectorsLeft"]), 21)
+        receive = m.read32(s["g_ReceiveBlocks"])
+        self.assertEqual(receive, s["GuideReceiveArchive"])
+
+        def sector(dst, words, *_):
+            self.assertEqual(words, 512)
+            m.write_bytes(dst, data[offset:offset + 2048])
+            return 1
+
+        self.services[s["CdGetSector"]] = sector
+        offset = 2048
+        self.assertEqual(self.call(receive) & 0xFFFFFFFF, 0xFFFFFFFF)
+        self.assertEqual(m.read32(s["g_SectorsLeft"]), 21)
+        self.assertEqual(self.call(s["GuideStreamSize"]), 0)
+        offset = 0
+        self.assertEqual(self.call(receive), 40)
+        size = self.call(s["GuideStreamSize"])
+        self.assertGreater(size, 0)
+        self.assertEqual(m.read_bytes(s["g_BankBody"], size), expected[:size])
+        self.assertEqual(m.read32(s["g_SectorsLeft"]), 20)
+
+    def test_packed_chunk_spacing(self):
+        s, m = self.sym, self.mem
+        dst = 0x80100000
+        self.call(s["GuideSetBlockBuffer"], 0x80104000)
+        self.call(s["GuideBeginPackedRead"], dst)
+        reads = []
+
+        def chunk(ptr, words, *_):
+            reads.append((ptr, words))
+            left = 4 - len(reads)
+            m.write_bytes(ptr, struct.pack("<IhhBB", left, 10, 1025 if left > 1 else 1, 1, 68 - left))
+            return 1
+
+        self.services[s["CdGetSector"]] = chunk
+        receive = m.read32(s["g_ReceiveBlocks"])
+        self.assertEqual(receive, s["GuideReceivePacked"])
+        self.assertEqual(self.call(receive), 1)
+        self.assertEqual(self.call(receive), 0)
+        self.assertEqual(reads, [(dst, 256), (dst + 1028, 256), (dst + 2056, 256)])
+        self.assertEqual(m.read32(s["g_NextBlock"]), dst + 3080)
+        self.call(s["GuideEndPackedRead"], dst)
+        self.assertEqual(m.read_bytes(dst, 3), b"ABC")
+
     def test_monster_orders(self):
         s, m = self.sym, self.mem
         records, areas, tables = monster_tables(self.resources["TEXT/MLIST.LPK"])
@@ -113,6 +163,8 @@ class Guide(LinkedGame):
         m.write_bytes(files, struct.pack("<9I", 0, 100, 2048, 1024, 1000, 4096, 512, 460, 6144))
         m.write8(s["g_DeferBodyRead"], 1)
         self.services[s["SsVabOpenHead"]] = lambda *_: 3
+        self.call(s["GuideSetBlockBuffer"], 0x80104000)
+        m.write_bytes(s["g_BankHeader"], struct.pack("<Ihh", 1, 8, 0))
         self.call(s["GuideReadBank"], files)
         self.assertEqual(m.read32(s["g_PendingBank"]), files)
         self.assertEqual(m.read16(s["g_GuideVab"]), 3)
@@ -133,7 +185,7 @@ class Guide(LinkedGame):
         self.assertEqual(m.read32(s["g_PendingBank"]), 0)
         self.assertEqual([a[0] for n, a in self.calls if n == "GuideSeekFile"], [4096, 6144])
         self.assertEqual([a[0] for n, a in self.calls if n == "GuideReadFile"], [512])
-        self.assertEqual(self.calls[-1][1][0], s["g_SequenceData"])
+        self.assertEqual(self.calls[-1][1][:2], (2048, s["g_SequenceData"]))
 
     def test_tim_placement(self):
         s, m = self.sym, self.mem
@@ -794,12 +846,13 @@ class Guide(LinkedGame):
     def test_monster_loader_and_sort_navigation(self):
         s, m = self.sym, self.mem
         # Stub window and C string helpers so GuideLoadMonsterData runs without full window graphics.
-        for name in ("GuideCloseWindow", "GuideOpenWindow", "GuideResetWindow", "GuideUpdateWindow"):
+        for name in ("GuideCloseWindow", "GuideOpenWindow", "GuideResetWindow", "GuideUpdateWindow",
+                     "GuideReadArchiveSync"):
             self.services[s[name]] = lambda *args, n=name: self.calls.append((n, args)) or 0
         self.services[s["memset"]] = lambda dst, val, size, *_: m.write_bytes(dst, bytes([val & 0xFF]) * size) or dst
         self.services[s["strcpy"]] = lambda dst, src, *_: m.write_bytes(dst, m.read_bytes(src, 64).split(b"\0")[0] + b"\0") or dst
 
-        m.write8(s["g_ArchiveLoaded"], 0)
+        m.write8(s["g_FileOpen"], 0)
         m.write16(s["g_MenuSelection"], 2)
         m.write32(s["g_MonsterSort"], 4)
         m.write32(s["g_MonsterArea"], 12)
