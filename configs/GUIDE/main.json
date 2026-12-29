@@ -4648,6 +4648,19 @@
         "_svm_voice": "0x80179820",
         "note2pitch2": "0x800391d0"
       }
+    },
+    "sdk_libsnd_cc_6": {
+      "sdk": "libsnd/cc_6.c",
+      "size": 1072,
+      "addresses": {
+        ".text": "0x8005a284",
+        "SsFCALL": "0x80179770",
+        "SsUtGetProgAtr": "0x8005c2c8",
+        "SsUtGetVagAtr": "0x8005c3d0",
+        "SsUtSetVagAtr": "0x8005c68c",
+        "_SsReadDeltaValue": "0x800347e8",
+        "_ss_score": "0x801efdc8"
+      }
     }
   },
   "hasm": {

@@ -87,6 +87,13 @@ PsyQ 4.0 removes the test. Replacing it with a single assignment changes registe
 instructions of `_SsVmSetVol` without changing the function size. The condition is a compiler workaround,
 not evidence of special handling for voice zero.
 
+## Guide Tuning by RPN
+
+In `libsnd/cc_6.c`, `_SsContDataEntry` adds only multiples of 256 to the bytes `shift` and `center`. PsyQ 4.0 drops
+the additions, so the original function stores both bytes unchanged. Its stack frame, spilled product and registers
+show that such terms were there. The exact formulas were found by search and are a guess, as are the names `cents` and
+`semitones`. They must not be read as the tuning Sony intended.
+
 ## Unused Fields Checked Against the Discs
 
 The 57 fields left were compared with the data of all ten discs. Those of tables hold the same value in every record, or
