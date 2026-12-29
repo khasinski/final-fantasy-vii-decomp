@@ -197,8 +197,7 @@ void GuideTransferMonsterBank(void) {
 
 void GuideLeaveMonsterPage(s32 page, s32 flag) {
     if (flag == -1) {
-        if (GuidePreviousPage() != &g_MonsterPageA &&
-            GuidePreviousPage() != &g_MonsterPageB &&
+        if (GuidePreviousPage() != &g_MonsterPageA && GuidePreviousPage() != &g_MonsterPageB &&
             GuidePreviousPage() != &g_MonsterPageC) {
             if (g_FileOpen == 1) {
                 GuideCancelRead(0);

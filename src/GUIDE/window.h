@@ -76,13 +76,7 @@ struct GuideListItem {
     s32 column;
 };
 
-enum {
-    SCRIPT_CLOSE = -3,
-    SCRIPT_HALT,
-    SCRIPT_JUMP,
-    SCRIPT_NEXT,
-    SCRIPT_WAIT
-};
+enum { SCRIPT_CLOSE = -3, SCRIPT_HALT, SCRIPT_JUMP, SCRIPT_NEXT, SCRIPT_WAIT };
 
 typedef s32 (*GuideOpcode)(GuideWindow*, void*, s32);
 
@@ -146,13 +140,7 @@ struct GuideList {
 
 void GuideInitListItem(GuideListItem* item, s32* data);
 
-enum {
-    LIST_CLEAR = -1,
-    LIST_INSERT,
-    LIST_UPDATE,
-    LIST_DRAW,
-    LIST_REMOVE
-};
+enum { LIST_CLEAR = -1, LIST_INSERT, LIST_UPDATE, LIST_DRAW, LIST_REMOVE };
 
 void GuideListCommand(GuideList* list, s32 command, s32 index);
 

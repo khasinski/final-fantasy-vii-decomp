@@ -140,8 +140,7 @@ void GuideUpdateAreaMonsters(void) {
     s16 group;
     u32 baseOffset;
 
-    if ((g_Cursor[0].x >= 122 && g_Cursor[0].y >= 44 && g_Cursor[0].x < 484 && g_Cursor[0].y < 185 &&
-         hit == 0) ||
+    if ((g_Cursor[0].x >= 122 && g_Cursor[0].y >= 44 && g_Cursor[0].x < 484 && g_Cursor[0].y < 185 && hit == 0) ||
         (g_MonsterPad & 0x8A0)) {
         hit = 0;
     } else {

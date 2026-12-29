@@ -16,8 +16,7 @@ struct GuideChoice {
 
 #define CHOICE(i) (((GuideChoice*)window->data)[i])
 
-s32 GuideChoose(GuideWindow* window, s32 initial, s32 vertical, u32 confirm, u32 cancel, s32 frame,
-                s32 close) {
+s32 GuideChoose(GuideWindow* window, s32 initial, s32 vertical, u32 confirm, u32 cancel, s32 frame, s32 close) {
     GuideList* list = window->list;
     s32 i;
     s32 direction;
@@ -59,9 +58,9 @@ s32 GuideChoose(GuideWindow* window, s32 initial, s32 vertical, u32 confirm, u32
                 direction = window->previousResult <= window->result ? 1 : -1;
             }
             for (i = 0; i < window->length; i++) {
-                if (!CHOICE(window->result).focus ||
-                    CHOICE(window->result).focus(list, &CHOICE(window->result), window->result,
-                                                 window->result == window->previousResult)) {
+                if (!CHOICE(window->result).focus || CHOICE(window->result)
+                                                         .focus(list, &CHOICE(window->result), window->result,
+                                                                window->result == window->previousResult)) {
                     break;
                 }
                 if (!frame) {
@@ -81,8 +80,7 @@ s32 GuideChoose(GuideWindow* window, s32 initial, s32 vertical, u32 confirm, u32
     }
     if (window->result != window->previousResult) {
         if (CHOICE(window->previousResult).focus) {
-            CHOICE(window->previousResult).focus(list, &CHOICE(window->previousResult),
-                                                 window->previousResult, -1);
+            CHOICE(window->previousResult).focus(list, &CHOICE(window->previousResult), window->previousResult, -1);
         }
     }
     if (window->result != window->previousResult || !frame) {

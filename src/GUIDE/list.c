@@ -14,8 +14,8 @@ void GuideUpdateListItem(GuideList* list, s32 index) {
         return;
     }
     item->x = item->entry->x + list->ops->columnWidth(&list->cursor) * item->column + list->x;
-    item->y = item->entry->y + (item->row - first) * list->ops->rowHeight(&list->cursor) + list->y -
-              list->cursor.scrollY;
+    item->y =
+        item->entry->y + (item->row - first) * list->ops->rowHeight(&list->cursor) + list->y - list->cursor.scrollY;
     if (item->entry->update) {
         item->entry->update(item->entry, item);
     } else {
