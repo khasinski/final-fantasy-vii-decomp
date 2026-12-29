@@ -65,6 +65,16 @@ If a required demo is absent from `assets/`, the verifier reports the pending co
 those entries from the verified assembly total. The C count is independent of demo availability.
 Procedures without both kinds of evidence stay unclassified. `RotMatrix`, `RotMatrixYXZ`, `ScaleMatrix`,
 `TransposeMatrix` and `TransMatrix` agree with the demos but show none of the signs.
+The pad jumps at `0x80053700` and `0x80053714` have verified callers but no distinguishing instructions.
+Their 40 bytes remain unclassified.
+
+### DecDCTvlcSize
+
+The PsyQ 4.0 symbol map in `psyz` places `DecDCTvlcSize` 48 bytes before `DecDCTvlc`. Xeeynamo's USA map
+identifies the same pair at `0x800425FC` and `0x8004262C`. The 12 instructions match after relocation in USA,
+SAMPLER (`0x8002E4DC`), PREVIEWS (`0x800423AC`) and GUIDE (`0x80055094`). In each case the setter and decoder
+reference the same limit immediately before the setter. The initial value `0x00FFFFFF` is data and is excluded
+from the procedure.
 
 ## Special cases
 

@@ -487,6 +487,7 @@ MDEC_out = 0x8002E1E4; // type:func
 MDEC_in_sync = 0x8002E274; // type:func
 MDEC_out_sync = 0x8002E30C; // type:func
 timeout = 0x8002E3A4; // type:func
+DecDCTvlcSize = 0x8002E4DC; // type:func
 DecDCTvlc = 0x8002E50C; // type:func
 save_regs = 0x8002E84C; // type:func
 CloseEvent = 0x8002E870; // type:func

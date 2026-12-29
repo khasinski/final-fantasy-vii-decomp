@@ -45,7 +45,8 @@ class Guide(LinkedGame):
                 self.services[addr] = lambda *args, n=name: self.calls.append((n, args)) or 0
         for name in ("SsSetMVol", "SsInit", "SsSetTableSize", "SsSetTickMode", "SsVabTransCompleted",
                      "EnterCriticalSection", "ExitCriticalSection", "ChangeClearPAD", "BiosInitPad",
-                     "BiosPadInit", "BiosStartPad", "BiosStopPad", "CdSearchFile", "ResetCallback", "printf", "SetGeomOffset", "SetGeomScreen",
+                     "BiosPadInit", "BiosStartPad", "BiosStopPad", "SysEnqIntRP", "SysDeqIntRP",
+                     "CdSearchFile", "ResetCallback", "printf", "SetGeomOffset", "SetGeomScreen",
                      "ClearImage", "ClearOTagR", "DrawOTag", "DrawSync", "FntFlush", "FntLoad", "FntOpen",
                      "FntPrint", "GsSetDrawBuffClip", "GsSetDrawBuffOffset", "GsSortClear", "PutDispEnv",
                      "PutDrawEnv", "ResetGraph", "ResetRCnt", "SetDefDispEnv", "SetDefDrawEnv", "SetDispMask",
@@ -609,22 +610,52 @@ class Guide(LinkedGame):
 
     def test_pad_driver(self):
         s, m = self.sym, self.mem
+        interrupt = s["s_NextInterrupt"]
+        self.assertEqual(s["s_PadHandlers"], interrupt + 4)
+        m.write_bytes(interrupt, bytes([0xA5]) * 16)
         self.call(s["GuideInitPad"])
         self.assertEqual(self.call(s["GuideWaitForPadInit"]), 0)
         self.assertEqual(self.call(s["GuideGetPadActive"]), 1)
         self.assertEqual([name for name, _ in self.calls], [
             "printf", "EnterCriticalSection", "GuidePatchPadDriver", "ExitCriticalSection",
-            "ChangeClearPAD", "GuideInstallPadHandler", "BiosInitPad", "BiosStartPad",
-            "ChangeClearPAD", "GuideEnablePadIrq"])
+            "ChangeClearPAD", "EnterCriticalSection", "SysDeqIntRP", "SysEnqIntRP", "ExitCriticalSection",
+            "BiosInitPad", "BiosStartPad", "ChangeClearPAD", "GuideEnablePadIrq"])
         packets = s["g_PadPackets"]
-        self.assertEqual(self.calls[6][1], (packets, 32, packets + 32, 32))
+        self.assertEqual(self.calls[9][1], (packets, 32, packets + 32, 32))
+        self.assertEqual([args[:2] for _, args in self.calls[6:8]], [(1, interrupt)] * 2)
+        self.assertEqual([m.read32(interrupt + i) for i in (0, 4, 8, 12)], [0, s["ResetPadPort"], s["IsVBlank"], 0])
         self.call(s["GuideStopPads"])
-        self.assertEqual([name for name, _ in self.calls[-3:]],
-                         ["GuideDisablePadIrq", "BiosStopPad", "GuideRemovePadHandler"])
+        self.assertEqual([name for name, _ in self.calls[-5:]],
+                         ["GuideDisablePadIrq", "BiosStopPad", "EnterCriticalSection", "SysDeqIntRP",
+                          "ExitCriticalSection"])
+        self.assertEqual(self.calls[-2][1][:2], (1, interrupt))
         # The stop routine does not clear the flag.
         self.assertEqual(m.read32(s["g_PadActive"]), 1)
         self.call(s["GuideSetPadActive"], 0)
         self.assertEqual(self.call(s["GuideGetPadActive"]), 0)
+
+    def test_pad_vblank_and_port_reset(self):
+        s, m = self.sym, self.mem
+        # The emulator uses backing memory for these registers. Check both the mask and pending bit.
+        for mask, status, active in ((0, 1, 0), (1, 0, 0), (2, 2, 0), (3, 5, 1)):
+            m.write32(0x1F801074, mask)
+            m.write32(0x1F801070, status)
+            self.assertEqual(self.call(s["IsVBlank"]), active)
+        m.write_bytes(0x1F801048, bytes([0xA5]) * 8)
+        self.assertEqual(self.call(s["ResetPadPort"]), 0)
+        self.assertEqual(struct.unpack("<4H", m.read_bytes(0x1F801048, 8)), (0xA5A5, 0, 0xA5A5, 0xA5A5))
+
+    def test_disc_vlc_size_and_limit_word(self):
+        # Run the disc routine. The limit word is data, immediately before the 48-byte setter.
+        m = self.mem
+        setter = self.sym["DecDCTvlc"] - 48
+        limit = setter - 4
+        previous = 0xFFFFFF
+        self.assertEqual(m.read32(limit), previous)
+        for size, expected in ((2, 4), (19, 38), (1, 0xFFFFFF), (7, 14), (0, 0xFFFFFF)):
+            self.assertEqual(self.call(setter, size), previous)
+            self.assertEqual(m.read32(limit), expected)
+            previous = expected
 
     def test_movie_skip_mask_and_mouse(self):
         s, m = self.sym, self.mem
