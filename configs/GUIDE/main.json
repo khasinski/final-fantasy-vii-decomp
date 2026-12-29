@@ -2450,6 +2450,31 @@
         "g_SeekPosition": "0x800bbbd0",
         "printf": "0x8003b618"
       }
+    },
+    "display_nodes": {
+      "size": 2280,
+      "addresses": {
+        ".rodata": "0x8001792c",
+        ".text": "0x800437dc",
+        "GsMulCoord2": "0x80042a58",
+        "GsMulCoord3": "0x80042adc",
+        "MulMatrix": "0x8004d100",
+        "g_FrameNumber": "0x801f07d0",
+        "g_IdentityMatrix": "0x801ecdb8",
+        "g_NodePath": "0x801ef5c0",
+        "g_ViewMatrix": "0x801ece70",
+        "rcos": "0x8004cb90",
+        "rsin": "0x8004cac4"
+      }
+    },
+    "display_missing": {
+      "size": 8000,
+      "addresses": {
+        ".data": "0x800a2c18",
+        ".rodata": "0x800179b8",
+        ".text": "0x800440c4",
+        "printf": "0x8003b618"
+      }
     }
   }
 }
