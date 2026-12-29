@@ -323,6 +323,15 @@
         "g_Light": "0x80179810",
         "g_UnpackState": "0x800bbb5c"
       }
+    },
+    "list": {
+      "size": 1636,
+      "addresses": {
+        ".text": "0x8006d420",
+        ".rodata": "0x800188d8",
+        "GuideInitListItem": "0x8005e790",
+        "_gp": "0x800bab30"
+      }
     }
   }
 }

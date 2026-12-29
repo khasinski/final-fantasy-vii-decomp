@@ -188,6 +188,11 @@ its options:
 were built with PsyQ 3.3; Sampler with gcc 2.6.3, Previews with 2.6.3 for some
 files and 2.7.2 for others.
 
+The Disc 4 [list code](../src/GUIDE/list.c) uses `CC1=2.6.3 ASPSX=2.05`.
+This assembler profile reproduces both its jump table and the signed division overflow
+trap (`tge` instead of `break 6`). It does not identify the exact SDK release.
+The trap lies on the exceptional path for dividing the smallest signed integer by −1.
+
 On arm64 Macs both old compilers crash while they print a warning or an error, so a broken file can show up as a
 crash of `cc1`. Look above the crash for the line number.
 

@@ -143,6 +143,60 @@ class Guide(LinkedGame):
         self.assertIn("GuideInitAudio", [name for name, _ in self.calls])
         self.assertEqual(self.calls[-1], ("GuideFrameLoop", (512, 240, 0, s["GuideUpdateFrame"])))
 
+    def test_scrolling_list(self):
+        s, m = self.sym, self.mem
+        view, ops, entries, items, data = range(0x80100000, 0x80105000, 0x1000)
+        second = items + 284
+        entry = entries + 48
+        m.write32(view + 28, ops)
+        m.write_bytes(view + 32, struct.pack("<hhhh", 10, 20, 3, 4))
+        m.write32(view + 96, entries)
+        m.write32(view + 100, items)
+        m.write16(view + 104, 2)
+        m.write16(view + 182, 5)
+        for offset, result in ((60, 2), (64, 1), (68, 7), (96, 40), (100, 24)):
+            m.write32(ops + offset, 0x80110000 + offset)
+            self.services[0x80110000 + offset] = lambda *_, value=result: value
+
+        def command(op, index=0):
+            self.call(s["GuideListCommand"], view, op, index)
+
+        command(-1)
+        for slot in (items, second):
+            self.assertEqual(m.read32(slot + 276), 0xFFFFFFFF)
+        # Keep a visible row in the first slot. Insert into the second slot.
+        m.write32(items + 276, 7)
+        m.write16(entry, 1)
+        m.write16(entry + 4, 22)
+        m.write_bytes(entry + 12, struct.pack("<hhhh", -1, 3, 4, -1))
+        m.write32(entry + 36, data)
+        m.write32(data + 8, 64)
+        command(0, 1)
+        self.assertEqual(self.calls[-1][0], "GuideInitListItem")
+        self.assertEqual(self.calls[-1][1][:2], (second, data + 64))
+        self.assertEqual(m.read32(entry + 40), second)
+        self.assertEqual(struct.unpack("<III", m.read_bytes(second + 272, 12)), (entry, 8, 2))
+        self.assertEqual(struct.unpack("<hhh", m.read_bytes(second + 216, 6)), (22, 93, 48))
+
+        # Expire the first slot, update the second through its entry and draw through the item.
+        m.write32(items + 276, 6)
+        m.write32(entry + 28, 0x80111000)
+        m.write32(second + 240, 0x80112000)
+        events = []
+        self.services[0x80111000] = lambda a, b, *_: events.append(("update", a, b)) or 0
+        self.services[0x80112000] = lambda a, *_: events.append(("draw", a)) or 0
+        command(1)
+        self.assertEqual(m.read32(items + 276), 0xFFFFFFFF)
+        self.assertEqual(m.read16(second + 220), 43)
+        command(2)
+        self.assertEqual(events, [("update", entry, second), ("draw", second)])
+        command(3, 4)
+        self.assertEqual(m.read32(second + 276), 8)
+        command(3, 5)
+        self.assertEqual(m.read32(second + 276), 0xFFFFFFFF)
+        command(2)
+        self.assertEqual(len(events), 2)
+
     def test_lighting(self):
         s, m = self.sym, self.mem
         lights = s["g_DirectionalLights"]

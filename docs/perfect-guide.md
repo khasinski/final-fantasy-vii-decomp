@@ -30,6 +30,20 @@ The cue sheet identifies Track 2 as CD audio. Only the data track is needed to v
    the current frame. The transition at `0x8006CD34` saves the current pointer as the previous
    page and promotes the request. `GuideRun` passes separate update and draw callbacks to the loop.
 
+## How scrolling lists reuse their slots
+
+[GuideListCommand](../src/GUIDE/list.c) keeps the 48-byte entry descriptions separate from
+the 284-byte items on screen. Clearing a list marks each slot with row −1. Inserting an
+entry reuses the first free slot or one outside the visible rows. With every slot visible,
+the request is dropped. An update applies the scroll offset to the vertical position
+and releases items that have moved out of view. Entries can override the default update
+and draw callbacks independently.
+
+Removal uses a cell index relative to the first visible row. For example, in a three-column
+list starting at row 7, index 5 removes the item at absolute row 8, column 2. The
+[linked test](../tools/scripts/test_guide.py) checks this with two slots and verifies
+that an expired item receives no draw call.
+
 ## How the Guide remembers a page
 
 [GuideSavePage](../src/GUIDE/pages.c) follows a table of pointers. Each pointer selects one
