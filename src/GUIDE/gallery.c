@@ -28,7 +28,7 @@ extern char g_GalleryArchive[];
 extern GuideAudioFiles g_GalleryBank;
 extern GuidePage g_GalleryPicturePage, g_RideMenuPage;
 extern GuidePageLink g_GalleryOpenLink, g_GalleryCloseLink;
-extern GuideCallback g_ZoomSound;
+extern GuideTransitionOps g_ZoomWipe;
 
 extern ZoomRects g_ZoomRects;
 
@@ -224,7 +224,7 @@ void GuideUpdateGallery(GuidePage* page) {
         g_ZoomRects.thumbnail.h = 120;
         GuideRequestPage(&g_GalleryPicturePage);
         GuideBeginZoom(&g_ZoomRects);
-        g_ZoomSound = GuidePlayZoomSound;
+        g_ZoomWipe.before = GuidePlayZoomSound;
         GuideSetPageLink(&g_GalleryOpenLink);
         break;
     }
@@ -322,7 +322,7 @@ void GuideUpdatePicture(GuidePage* page) {
         g_ZoomRects.thumbnail.w = 256;
         g_ZoomRects.thumbnail.h = 120;
         GuideBeginZoom(&g_ZoomRects);
-        g_ZoomSound = NULL;
+        g_ZoomWipe.before = NULL;
         GuideSetPageLink(&g_GalleryCloseLink);
         GuideGoBack();
         GuideSetTriggerMask(0x40);

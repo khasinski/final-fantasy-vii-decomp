@@ -18,7 +18,7 @@ extern u16 g_PageFlags;
 extern GuideHighlightBox g_MenuHighlight;
 extern s32 g_MonsterMode;
 extern s32 g_SelectedTown;
-extern GuideTownEntry g_TownTable[];
+extern GuideMap g_TownTable[];
 extern u8 g_AlternateBody[];
 extern u8 g_FileOpen;
 extern GuidePage g_MonsterMainPage;
@@ -26,7 +26,7 @@ extern GuidePage g_TownPage;
 extern GuidePageLink g_TownLink;
 
 void GuideUpdateMonsterPage(void) {
-    GuideTownEntry entry;
+    GuideMap entry;
 
     if (g_MonsterDelay != 0) {
         g_MonsterDelay--;

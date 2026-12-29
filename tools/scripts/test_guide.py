@@ -2927,6 +2927,97 @@ class Guide(LinkedGame):
         self.assertEqual(state(), (107, 59, 1024))
         self.assertEqual(m.read16(anim + 230), 4)
 
+    def test_town_archive_offsets_and_thumbnails(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("GuideOpenArchive", "GuideSeekFile", "GuideBeginPackedRead", "GuideSetTriggerMask",
+                        "GuideWaitRead", "GuideEndPackedRead", "OpenTIM", "ReadTIM", "LoadImage", "GuideReadFileSync",
+                        "GuideReadFile", "GuideCloseFile")
+        areas = 0x80104000
+        entry = struct.pack("<IbB2x7I", areas, 2, 0x23, 0x10000, 0x280, 0, 0x300, 0x40, 0x500, 0x80)
+        table = s["g_TownTable"] + 2 * len(entry)
+        m.write_bytes(table, entry)
+        m.write32(s["g_SelectedTown"], 2)
+        m.write8(s["g_FileOpen"], 0)
+        m.write_bytes(areas, struct.pack("<6hI", 10, 20, 50, 80, 0x30, 2, 0))
+        m.write_bytes(areas + 16, struct.pack("<6hI", 60, 90, 80, 100, 0x40, 1, 0))
+        self.call(s["GuidePrepareTown"], s["g_TownPage"], 0xFFFFFFFF)
+        self.assertEqual([a[0] for name, a in self.calls if name == "GuideSeekFile"], [0x10280, 0x10300, 0x10500])
+        self.assertEqual(m.read_bytes(s["g_TownMap"], len(entry)), entry)
+        self.assertEqual(m.read8(table + 5), 3)  # Only the table loses the return marker.
+        self.assertEqual(m.read_bytes(s["g_MapAreas"], 32), m.read_bytes(areas, 32))
+        self.assertEqual(m.read32(s["g_TownEntryCount"]), 14)
+        item = s["g_TownEntries"] + 13 * 48
+        self.assertEqual(m.read_bytes(item, 4), struct.pack("<2h", 2, 3))
+        self.assertEqual(m.read_bytes(item + 14, 4), struct.pack("<2h", 30, 50))
+        # The image index is written, then the image count is reset.
+        self.assertEqual(m.read16(s["g_TownImages"] + 3 * 20), 2)
+        self.assertEqual(m.read32(s["g_TownImageCount"]), 3)
+
+    def test_town_return_marker_and_wipe_sounds(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("GetDispEnv", "GuideInitSprites", "GuideCreateSprite", "GuideSetSpriteColor",
+                        "GuideSetSpriteSecondaryColor", "GuideHideSprite", "GuideCloseIfOpen")
+        self.services[s["memset"]] = lambda dst, val, n, *_: m.write_bytes(dst, bytes([val]) * n) or dst
+        m.write8(s["g_TownMap"] + 4, 3)
+        m.write8(s["g_TownMap"] + 5, 0x13)
+        m.write32(s["g_TownArea"], 0)
+        m.write32(s["g_PreviousTown"], 7)
+        m.write32(s["g_SelectedTown"], 9)
+        m.write32(s["g_TownExit"], 0x13)
+        # Skip one matching exit. The middle area leads to the same town by a different kind of exit.
+        for i, kind in enumerate((0x13, 0x15, 0x13)):
+            x = 50 + 80 * i
+            m.write_bytes(s["g_MapAreas"] + i * 16, struct.pack("<6hI", x, 40, x + 20, 50, kind, 7, 0))
+        self.call(s["GuideEnterTown"], 0, 0xFFFFFFFF)
+        self.assertEqual(m.read_bytes(s["g_TownCursor"] + 4, 4), struct.pack("<2h", 220, 45))
+        self.assertEqual(m.read32(s["g_PreviousTown"]), 9)
+        self.assertEqual(m.read32(s["g_TownExit"]), 0)
+
+        wipes = (("g_BlendWipe", "GuidePlayMapBlend"), ("g_FadeWipe", "GuidePlayMapFade"))
+        for wipe, _ in wipes:
+            m.write32(s[wipe] + 16, 0)
+        saved = {wipe: m.read_bytes(s[wipe], 24) for wipe, _ in wipes}
+        self.call(s["GuideEnterTown"], 0, 0)
+        for wipe, sound in wipes:
+            expected = saved[wipe][:16] + struct.pack("<I", s[sound]) + saved[wipe][20:]
+            self.assertEqual(m.read_bytes(s[wipe], 24), expected)
+
+    def test_town_monster_areas_and_leaving(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("strcpy", "GuidePollCursor", "GuideShowTownName", "GuideCloseIfOpen", "GuideMonsterFile",
+                        "GuideOpenArchive", "GuideSeekFile", "GuideReadArchive", "GuideUpdateWindow",
+                        "GuidePlayMapAccept", "GuideHideTownName", "GuideRequestPage", "GuideSetPageLink")
+        name = 0x80106000
+        m.write_bytes(name, b"NAME\0")
+        m.write8(s["g_TownMap"] + 4, 2)
+        areas = s["g_MapAreas"]
+        m.write_bytes(areas, struct.pack("<6hI", 10, 10, 50, 50, 0x40, 7, name))
+        m.write_bytes(s["g_TownCursor"] + 4, struct.pack("<2h", 120, 120))
+        # Kinds of enemies follow each other in the archive, summons and heroes have archives of their own.
+        for kind, number, group, index in ((0x70, 5, 3, 5), (0x71, 5, 3, 27), (0x72, 5, 3, 40), (0x73, 5, 3, 54),
+                                           (0x174, 5, 3, 70), (0x62, 4, 2, 4)):
+            m.write_bytes(areas + 16, struct.pack("<6hI", 100, 100, 150, 150, kind, number, name))
+            m.write16(s["g_PageFlags"], 100)
+            m.write16(s["g_Input1"], 0)
+            m.write8(s["g_MapDelay"], 0)
+            m.write8(s["g_FileOpen"], 0)
+            m.write32(s["g_TownNameOpen"], 0)
+            m.write32(s["g_TownWait"], 0)
+            self.call(s["GuideUpdateTown"], 0)
+            self.assertEqual(m.read32(s["g_MapSelected"]), 1)
+            self.assertEqual((m.read32(s["g_MonsterClass"]), m.read32(s["g_MonsterIndex"])), (group, index))
+            self.assertEqual(m.read8(s["g_FileOpen"]), 1)
+        # A press waits eight frames, then remembers the area and the town for the way back.
+        m.write32(s["g_TownNameOpen"], 1)
+        m.write32(s["g_TownNameArea"], 1)
+        m.write16(s["g_Input1"], 0x20)
+        for _ in range(9):
+            self.call(s["GuideUpdateTown"], 0)
+            m.write16(s["g_Input1"], 0)
+        self.assertEqual(m.read32(s["g_TownWait"]), 0)
+        self.assertEqual([m.read32(s[n]) for n in ("g_SelectedTown", "g_PreviousTown", "g_TownExit", "g_TownArea")],
+                         [7, 4, 0x62, 1])
+
     def test_picture_cursor_accelerates_and_stops(self):
         s, m = self.sym, self.mem
         self.stub_calls("GuidePollCursor", "GuideSetCursorPos")

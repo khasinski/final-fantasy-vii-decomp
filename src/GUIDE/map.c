@@ -29,7 +29,6 @@ s32 g_PictureX0, g_PictureY0;
 s32 g_PictureX1, g_PictureY1;
 
 extern GuideMap g_WorldMap, g_TownMap;
-extern GuidePackedImage g_WorldMapFile;
 extern GuidePageImage g_WorldMapImages[];
 extern GuideMapArea g_MapAreas[];
 extern GuideCursorPoint g_MapPoints[];
@@ -44,7 +43,7 @@ extern GuideCursor g_MapCursor;
 extern GuideList g_MapNameList;
 extern char g_RideText[];
 extern GuideWindow g_PrimaryWindow;
-extern GuideTownEntry g_TownTable[];
+extern GuideMap g_TownTable[];
 extern s32 g_MapTown;
 extern s32 g_SelectedTown, g_PreviousTown, g_TownExit;
 extern GuidePage g_TownPage, g_MakingBookmarkPage;
@@ -55,7 +54,8 @@ extern u16 g_Input1, g_PageFlags, g_MaxDepth;
 extern s32 g_CursorTicks;
 extern u8 g_FileOpen, g_DeferBodyRead;
 extern s16 g_GuideAudioState, g_GuideSequence, g_GuideVab;
-extern GuideCallback g_OnMonsterBankReady, g_ZoomSound, g_BlendSound, g_FadeSound;
+extern GuideCallback g_OnMonsterBankReady;
+extern GuideTransitionOps g_ZoomWipe, g_BlendWipe, g_FadeWipe;
 extern u8 g_AlternateBody[];
 
 void GuideInitMapBackground(void);
@@ -152,7 +152,7 @@ void GuidePrepareWorldMap(GuidePage* page, s32 state) {
             break;
         }
         g_FileOpen = 3;
-        g_WorldMapImages[0].index = g_WorldMapFile.offset;
+        g_WorldMapImages[0].index = g_WorldMap.subOffset;
         if (g_GuideAudioState != 1) {
             g_DeferBodyRead = 1;
             GuideBeginBank(&g_MapBank);
@@ -223,9 +223,9 @@ void GuideEnterWorldMap(GuidePage* page, s32 state) {
         }
         GuidePlaySequence(g_GuideSequence, 98, 98);
         GuideCloseIfOpen();
-        g_ZoomSound = GuidePlayMapZoom;
-        g_BlendSound = GuidePlayMapBlend;
-        g_FadeSound = GuidePlayMapFade;
+        g_ZoomWipe.before = GuidePlayMapZoom;
+        g_BlendWipe.before = GuidePlayMapBlend;
+        g_FadeWipe.before = GuidePlayMapFade;
         g_OnMonsterBankReady = NULL;
     }
     LoadImage(&glow, (u_long*)g_MapGlow);
@@ -244,7 +244,7 @@ void GuideEnterWorldMap(GuidePage* page, s32 state) {
 
 void GuideUpdateWorldMap(GuidePage* page) {
     char text[304];
-    GuideTownEntry entry;
+    GuideMap entry;
     s32 width, length, right;
     s32 x, y;
 
@@ -253,14 +253,14 @@ void GuideUpdateWorldMap(GuidePage* page) {
         if (g_MapWait > 8) {
             g_MapWait = 0;
             if (g_MapBack) {
-                g_FadeSound = GuidePlayMapCancel;
+                g_FadeWipe.before = GuidePlayMapCancel;
                 g_MapBack = 0;
                 GuideGoBack();
                 return;
             }
             switch (g_MapAreas[g_MapArea].kind) {
             case AREA_BACK:
-                g_FadeSound = GuidePlayMapCancel;
+                g_FadeWipe.before = GuidePlayMapCancel;
                 GuideGoBack();
                 break;
             case AREA_TOWN:
