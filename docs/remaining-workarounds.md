@@ -22,9 +22,9 @@ across targets), never merely to shrink a counter.
 | Register pins, `pin` (`register ... __asm__("$n")`) | 17 | 17 | 17 | 6 in `field_kawai_char_model.c` (4 hold the registers that `gte_LoadTwoVertices` names, and they are variables: macros that load the first two vertices themselves were tried in 60 forms, and only loads of the compiler fall into the right place before the loop; for the 2 of `output` about 400 spellings of the two loops were tried, the nearest differs in 136 lines) and 11 in `submar/{aim.h,player.c,sea_split.c}` (each variable passes over registers that its function never uses, so none can go, see `docs/submar-exceptions.md`); required for `cc1` register allocation. |
 | `(volatile T*)&` casts, `volatile_cast` | 24 | 22 | 5 | 19 in Sony `libgpu/sys.c` (`info` struct loads; clean-room rewrite dropped 2), 1 in `libspu/s_m_m.c` (`SpuMalloc`, linked by the Guide, reads the address again), 1 in `libcd/c_007.c` (`StFreeRing`; `c_011.c` eliminated by typing `reg` as `volatile u_long*`), and 1 in `kernel.c` (interrupt-updated pad wait loop). |
 | Unused struct fields (`unused_field`) | 66 | 57 | — | Fixed binary-layout struct/union fields (`50` in `.h` headers, `7` in `.c` files: `battle_turn.c`, `field_kawai_char_model.c`, `beata_sparks.c`, `firaga2.c`, `world_tables.c`, 2 in `libspu/spu.c`); not stack-frame locals. The 2 of `garyu_tornado.c` are now padding (`pad08`) of the types that it shares with `tupon_tube.c` (`whirlwind.h`). The hole of a local structure in `materia.c` was the space between two arrays, and `g_BattleMenuTables` of both demos is an array of 32 lists. |
-| Unused local variables (`unused_local`) | 219 | 214 | 219 | Tested all `.c`/`.inc` locals across `USA`/`JP`/`PAL`/`PREVIEWS`/`SAMPLER`: removed 5 unneeded locals in `SAMPLER` (`debug.c` ×2, `field_bg.c`, `field_debug.c`, `field_model.c`). The others are verified-needed stack-frame reservations (see grouped breakdown below). |
+| Unused local variables (`unused_local`) | 219 | 215 | 219 | Tested all `.c`/`.inc` locals across `USA`/`JP`/`PAL`/`PREVIEWS`/`SAMPLER`: removed 5 unneeded locals in `SAMPLER` (`debug.c` ×2, `field_bg.c`, `field_debug.c`, `field_model.c`). The others are verified-needed stack-frame reservations (see grouped breakdown below). |
 
-## Remaining Unused Local Variables (214)
+## Remaining Unused Local Variables (215)
 
 Taking out any one of them changes the code in at least one version, or no longer compiles (`unusedArg` in `jet_object.c`).
 What the empty space was is known in seven functions. 75 effects keep a rotation, a matrix and a scale on the stack, in
@@ -72,11 +72,12 @@ Grouped by size, stack neighborhood, and module (hypotheses about original sourc
 - **D. Cross-version / cross-module pairs (6):** `BattleSetViewMatrix` of `SAMPLER` (`battle_view.c`, `s32[4]`) and `EndingSetViewMatrix` (`ending/objects.inc`, `VECTOR`) share the same 16 B reservation, absent in `BattleSetViewMatrix` of `PREVIEWS`; `BattleStoreUnitClut` (`battle_model.c`, `s32[2]` next to `TIM_IMAGE`) has one in `SAMPLER`, not in `PREVIEWS`; `FieldLoadMimToVram` reserves `u8[40]` after `RECT rect` in both `PREVIEWS` (`field_loop.c`) and `SAMPLER` (`field_camera.c`, with another `u8[8]`).
 - **E. Minigames (22; `highway`, `condor`, `jet`, `chocobo`, `snobo`/`snobo2`):** `highway` 6 × `VECTOR` + `s32[10]`/`s32[32]` + written `unusedRot` (`highway_track.c`); `CondorSetNavBounds` in `condor/stage_load.c` (same setup shape as `CondorDrawRing`); `jet_object.c` (`unusedArg = 0` passed to drawing helpers); `chocobo/load.c` (`s32 unused` visible under `-O0`).
 - **F. Other `battle`/`field`/`main`/`ending` (11):** isolated stack reservations (`kernel.c`, `battle_flash.c`, `battle_commands.inc`, `battle_formulas.inc`, `field_debug.c`, `field_kawai_char_model.c` (2), `ending.c`, `SAMPLER` helpers) whose neighboring structs/SDK types already have complete standard layouts.
-- **G. Perfect Guide (10):** removing the two 152-byte reservations in the preview loaders
+- **G. Perfect Guide (11):** removing the two 152-byte reservations in the preview loaders
   moves the saved registers. The order menu frame drops from 176 to 40 bytes, the sort, hero and
   sublist menus from 48 to 32 bytes. The area hit test loses its 8-byte frame. The types of the
   original locals are unknown. Removing the unused matrix in `GuideSetView` reduces its frame from 192 to 160 bytes.
   The hero and summon detail formatters reserve another 184 bytes each.
+  Removing the eight-byte slot in `GuideClearCaption` shrinks its stack frame from 88 bytes to 80.
 
 ## Unused Fields Checked Against the Discs
 

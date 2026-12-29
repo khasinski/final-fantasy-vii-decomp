@@ -19,10 +19,11 @@ extern u32 g_CountdownA;
 extern u16 g_PageFlags;
 extern u16 g_Input1;
 
-void GuideSeekVoice(s32 file);
-void GuidePlayFile(s32 file, s32 channel, s32 mode);
+void GuideSeekVoice(char* name);
+s32 GuidePlayFile(char* name, s16 channel, s32 seek);
 void GuideClearCaption(s32 columns, s32 rows);
 
+s32 GuideVoiceState(void);
 void GuideStopVoice(void);
 void GuideScaleCaption(void);
 void GuidePlayVoice(GuideVoice* voice, s32 automatic);

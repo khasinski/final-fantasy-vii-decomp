@@ -43,7 +43,7 @@ typedef struct GuideListOps {
 
 struct GuideListEntry {
     s16 index;
-    s16 unknown02;
+    s16 selection;
     s16 depth;
     u8 unknown06[6];
     s16 texture;
