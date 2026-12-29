@@ -125,6 +125,47 @@ class GuideProcedures(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "differs from"):
                 verify(3, "demo SAMPLER")
 
+    def test_debugger_calls_need_their_number_procedure_and_caller(self):
+        move_a2_a1, move_a1_a0, move_a3_a2 = 0x00A03021, 0x00802821, 0x00C03821
+        back = [0x03E00008, 0]
+
+        def code(number):
+            return number << 6 | 13
+
+        def verify(words, name="GuideHostOpen", number="0x103", identity="call", symbols=None, caller=0x0C004000):
+            image = b"".join(word.to_bytes(4, "little") for word in (*words, caller, 0))
+            end = len(words) * 4
+            entry = {"start": hex(self.BASE), "size": end, "identity": identity, "signs": {"host": number}}
+            names = {name: self.BASE} if symbols is None else symbols
+            return verify_hasm({name: entry}, image, self.BASE, dict(names, main=self.BASE + end), [], {"main": 8})
+
+        opened = [move_a2_a1, move_a1_a0, code(0x103), *back]
+        self.assertEqual(verify(opened), {"GuideHostOpen": 20})
+        self.assertEqual(verify([code(0x101), *back], "GuideInitHost", "0x101"), {"GuideInitHost": 12})
+        seek = [move_a3_a2, move_a2_a1, move_a1_a0, code(0x107), *back]
+        self.assertEqual(verify(seek, "GuideHostSeek", "0x107"), {"GuideHostSeek": 24})
+        for words in (
+            [move_a2_a1, move_a1_a0, code(0x104), *back],  # the number of another call
+            [move_a2_a1, move_a1_a0, code(0x108), *back],  # not a file request
+            [move_a2_a1, move_a1_a0, 0x103 << 16 | 13, *back],  # the number in the other field
+            [move_a2_a1, move_a1_a0, 0x0007000D, *back],  # division by zero in compiled code
+            [move_a1_a0, move_a2_a1, code(0x103), *back],  # overwrites an argument before moving it
+            [move_a1_a0, code(0x103), *back],
+            [move_a2_a1, move_a1_a0, code(0x103), code(0x103), *back],
+        ):
+            with self.assertRaisesRegex(ValueError, "the disc shows"):
+                verify(words)
+        with self.assertRaisesRegex(ValueError, "its own procedure"):
+            verify(opened, "GuideHostSeek")
+        with self.assertRaisesRegex(ValueError, "a call from matched C"):
+            verify(opened, identity="demo PREVIEWS")
+        with self.assertRaisesRegex(ValueError, "no matched C"):
+            verify(opened, caller=0)
+        with self.assertRaisesRegex(ValueError, "no matched C"):
+            verify(opened, symbols={})
+        with self.assertRaisesRegex(ValueError, "is called Other"):
+            verify(opened, symbols={"Other": self.BASE})
+
     def test_polygon_slot_checks_both_name_and_address(self):
         base = 0x800BA180
         entry = {"start": hex(base), "size": 12, "identity": "slot 0x800ba190", "signs": {"gte": 1}}
