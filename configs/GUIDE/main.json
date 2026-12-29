@@ -1491,9 +1491,10 @@
       }
     },
     "pad_driver": {
-      "size": 408,
+      "size": 760,
       "addresses": {
         ".text": "0x800533a8",
+        ".data": "0x800a8f48",
         "BiosInitPad": "0x800536a0",
         "BiosPadInit": "0x800536d0",
         "BiosStartPad": "0x800536b0",
@@ -1503,12 +1504,12 @@
         "ExitCriticalSection": "0x8003b430",
         "GuideDisablePadIrq": "0x80053714",
         "GuideEnablePadIrq": "0x80053700",
-        "GuideInstallPadHandler": "0x80053540",
         "GuidePatchPadDriver": "0x80053728",
-        "GuideRemovePadHandler": "0x800535c0",
-        "_gp": "0x800bab30",
+        "SysDeqIntRP": "0x800536f0",
+        "SysEnqIntRP": "0x800536e0",
         "g_PadActive": "0x800a8f48",
-        ".data": "0x800a8f48"
+        "s_NextInterrupt": "0x8010f430",
+        "s_PadHandlers": "0x8010f434"
       }
     },
     "sdk_libcd_bios": {
@@ -5256,6 +5257,23 @@
       "identity": "demo SAMPLER",
       "signs": {
         "bios": "C0:02"
+      }
+    },
+    "SysDeqIntRP": {
+      "start": "0x800536f0",
+      "size": 12,
+      "identity": "call",
+      "signs": {
+        "bios": "C0:03"
+      }
+    },
+    "GuidePatchPadDriver": {
+      "start": "0x80053728",
+      "size": 104,
+      "identity": "call",
+      "signs": {
+        "trap": 2,
+        "ra": 2
       }
     },
     "DecDCTvlc": {

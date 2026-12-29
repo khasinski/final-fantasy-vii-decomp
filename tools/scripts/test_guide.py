@@ -45,7 +45,8 @@ class Guide(LinkedGame):
                 self.services[addr] = lambda *args, n=name: self.calls.append((n, args)) or 0
         for name in ("SsSetMVol", "SsInit", "SsSetTableSize", "SsSetTickMode", "SsVabTransCompleted",
                      "EnterCriticalSection", "ExitCriticalSection", "ChangeClearPAD", "BiosInitPad",
-                     "BiosPadInit", "BiosStartPad", "BiosStopPad", "CdSearchFile", "ResetCallback", "printf", "SetGeomOffset", "SetGeomScreen",
+                     "BiosPadInit", "BiosStartPad", "BiosStopPad", "SysEnqIntRP", "SysDeqIntRP",
+                     "CdSearchFile", "ResetCallback", "printf", "SetGeomOffset", "SetGeomScreen",
                      "ClearImage", "ClearOTagR", "DrawOTag", "DrawSync", "FntFlush", "FntLoad", "FntOpen",
                      "FntPrint", "GsSetDrawBuffClip", "GsSetDrawBuffOffset", "GsSortClear", "PutDispEnv",
                      "PutDrawEnv", "ResetGraph", "ResetRCnt", "SetDefDispEnv", "SetDefDrawEnv", "SetDispMask",
@@ -604,13 +605,17 @@ class Guide(LinkedGame):
         self.assertEqual(self.call(s["GuideGetPadActive"]), 1)
         self.assertEqual([name for name, _ in self.calls], [
             "printf", "EnterCriticalSection", "GuidePatchPadDriver", "ExitCriticalSection",
-            "ChangeClearPAD", "GuideInstallPadHandler", "BiosInitPad", "BiosStartPad",
-            "ChangeClearPAD", "GuideEnablePadIrq"])
+            "ChangeClearPAD", "EnterCriticalSection", "SysDeqIntRP", "SysEnqIntRP", "ExitCriticalSection",
+            "BiosInitPad", "BiosStartPad", "ChangeClearPAD", "GuideEnablePadIrq"])
         packets = s["g_PadPackets"]
-        self.assertEqual(self.calls[6][1], (packets, 32, packets + 32, 32))
+        self.assertEqual(self.calls[9][1], (packets, 32, packets + 32, 32))
+        interrupt = s["s_NextInterrupt"]
+        self.assertEqual([args[:2] for _, args in self.calls[6:8]], [(1, interrupt)] * 2)
+        self.assertEqual([m.read32(interrupt + i) for i in (0, 4, 8, 12)], [0, s["ResetPadPort"], s["IsVBlank"], 0])
         self.call(s["GuideStopPads"])
-        self.assertEqual([name for name, _ in self.calls[-3:]],
-                         ["GuideDisablePadIrq", "BiosStopPad", "GuideRemovePadHandler"])
+        self.assertEqual([name for name, _ in self.calls[-5:]],
+                         ["GuideDisablePadIrq", "BiosStopPad", "EnterCriticalSection", "SysDeqIntRP",
+                          "ExitCriticalSection"])
         # The stop routine does not clear the flag.
         self.assertEqual(m.read32(s["g_PadActive"]), 1)
         self.call(s["GuideSetPadActive"], 0)
