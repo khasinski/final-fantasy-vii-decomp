@@ -37,8 +37,6 @@ extern s16 g_GuideAudioState, g_GuideSequence, g_GuideVab;
 extern GuideCallback g_OnMonsterBankReady;
 extern u8 g_AlternateBody[], g_DataAnims[];
 
-s32 rand(void);
-
 void GuidePlayDataProgram(s16 program) { SsUtKeyOn(g_GuideVab, program, 0, 60, 0, 127, 127); }
 
 void GuideOpenDataList(void) {

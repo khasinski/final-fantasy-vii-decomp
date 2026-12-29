@@ -1,7 +1,7 @@
 //! PSYQ=4.0 G=8 COMM=true O=2 CC1=2.6.3
 #include "map.h"
 
-s32 g_MonsterViewerFlag;
+s32 g_TownMarksVisible;
 s32 g_MonsterCursorX;
 s32 g_MonsterCursorY;
 s32 g_MonsterInput;
@@ -21,11 +21,11 @@ extern GuideMap g_TownTable[];
 extern u8 g_AlternateBody[];
 extern u8 g_FileOpen;
 extern char g_TownArchive[];
-extern GuidePage g_MonsterMainPage;
+extern GuidePage g_ShopPage;
 extern GuidePage g_TownPage;
 extern GuidePageLink g_TownLink;
 
-void GuideUpdateMonsterPage(void) {
+void GuideUpdateFloors(GuidePage* page) {
     GuideMap entry;
 
     if (g_MonsterDelay != 0) {
@@ -49,7 +49,7 @@ void GuideUpdateMonsterPage(void) {
         } else {
             g_PageFlags = 0;
         }
-        g_MonsterViewerFlag = 0;
+        g_TownMarksVisible = 0;
         break;
     case 99:
         if (g_MonsterWait == 8) {
@@ -61,7 +61,7 @@ void GuideUpdateMonsterPage(void) {
             GuidePlayProgram11();
             g_MonsterWait = 0;
             g_PageFlags = 0;
-            GuideRequestPage(&g_MonsterMainPage);
+            GuideRequestPage(&g_ShopPage);
             return;
         }
         g_MonsterWait++;

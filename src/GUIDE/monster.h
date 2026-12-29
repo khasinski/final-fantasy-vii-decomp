@@ -128,6 +128,8 @@ s32 GuideUpdateMateriaInput(void);
 s32 GuideUpdateItemInput(void);
 s32 GuideUpdateOrderInput(void);
 s32 GuideUpdateAreaInput(void);
+s32 rand(void);
+char* strncpy(char* dst, const char* src, s32 size);
 char* strcat(char* dst, const char* src);
 s32 strlen(const char* s);
 void GuideFormatMonsterDetail(s32 page);

@@ -493,17 +493,17 @@
         "g_MonsterCursorY": "0x800bb96c",
         "g_MonsterDelay": "0x800bb994",
         "g_MonsterInput": "0x800bb970",
-        "g_MonsterMainPage": "0x8009f554",
         "g_MonsterMode": "0x800bbbe8",
         "g_MonsterNextState": "0x800bb980",
         "g_MonsterPageState": "0x800bb97c",
-        "g_MonsterViewerFlag": "0x800bb714",
         "g_MonsterWait": "0x800bb984",
         "g_PageFlags": "0x800bbb32",
         "g_SelectedTown": "0x800bac50",
+        "g_ShopPage": "0x8009f554",
         "g_TownArchive": "0x80016d28",
         "g_TownIndex": "0x800bb99c",
         "g_TownLink": "0x8009f3b0",
+        "g_TownMarksVisible": "0x800bb714",
         "g_TownPage": "0x8009d1c4",
         "g_TownTable": "0x80098fa0",
         "g_Window0": "0x801e5770"
@@ -4895,9 +4895,7 @@
         "g_CursorTicks": "0x800bbbf0",
         "g_FadeWipe": "0x800bab14",
         "g_FileOpen": "0x800bab32",
-        "g_FloorCount": "0x800bb6c4",
         "g_FloorPage": "0x8009f608",
-        "g_Floors": "0x801ed058",
         "g_Input1": "0x800bbc44",
         "g_LoadWipe": "0x800baafc",
         "g_MakingBookmarkPage": "0x8009c7d0",
@@ -4919,6 +4917,8 @@
         "g_TownArea": "0x800bb6d4",
         "g_TownBackLink": "0x8009d18c",
         "g_TownBounds": "0x800bb6d8",
+        "g_TownChoiceCount": "0x800bb6c4",
+        "g_TownChoices": "0x801ed058",
         "g_TownCursor": "0x8010aca4",
         "g_TownDetailLink": "0x8009d170",
         "g_TownEntries": "0x8009cb18",
@@ -5042,7 +5042,7 @@
       }
     },
     "items": {
-      "size": 16624,
+      "size": 21840,
       "addresses": {
         ".rodata": "0x80016cd4",
         ".sdata": "0x800bb6f4",
@@ -5063,6 +5063,7 @@
         "GuideFreeSprite": "0x80072b44",
         "GuideHideSprite": "0x80072cc4",
         "GuideHitTestBack": "0x80028640",
+        "GuideInitCursor": "0x8001c02c",
         "GuideInputType": "0x8001c25c",
         "GuideLoadTimSync": "0x800531cc",
         "GuideOpenArchive": "0x800578a8",
@@ -5113,6 +5114,7 @@
         "g_Cursor": "0x801e6f80",
         "g_DeferBodyRead": "0x800bbbc2",
         "g_FileOpen": "0x800bab32",
+        "g_FloorNames": "0x80084168",
         "g_GrowWipe": "0x800baab4",
         "g_GuideAudioState": "0x800bab3a",
         "g_GuideSequence": "0x800bab3e",
@@ -5168,11 +5170,17 @@
         "g_RideMenuPage": "0x8009d400",
         "g_SelectedTown": "0x800bac50",
         "g_SephirothWeapons": "0x800bab9c",
+        "g_ShopHeadings": "0x80084088",
         "g_Sprites": "0x801ece90",
         "g_SummonMateria": "0x80082a00",
         "g_SupportMateria": "0x80082694",
         "g_TifaWeapons": "0x80080830",
+        "g_TownChoiceCount": "0x800bb6c4",
+        "g_TownChoiceCursor": "0x800bb998",
+        "g_TownChoices": "0x801ed058",
+        "g_TownIndex": "0x800bb99c",
         "g_TownLink": "0x8009f3b0",
+        "g_TownMarksVisible": "0x800bb714",
         "g_TownPage": "0x8009d1c4",
         "g_TownTable": "0x80098fa0",
         "g_VincentWeapons": "0x80080f2c",
@@ -5191,7 +5199,10 @@
         "g_ZoomRect": "0x800bb914",
         "memset": "0x8003b5f8",
         "rand": "0x8003b608",
-        "strcat": "0x8003b5b8"
+        "strcat": "0x8003b5b8",
+        "strcpy": "0x8003b5c8",
+        "strlen": "0x8003b5e8",
+        "strncpy": "0x8003b5d8"
       }
     }
   },
@@ -5274,6 +5285,14 @@
       "identity": "call",
       "signs": {
         "bios": "A0:19"
+      }
+    },
+    "strncpy": {
+      "start": "0x8003b5d8",
+      "size": 12,
+      "identity": "call",
+      "signs": {
+        "bios": "A0:1a"
       }
     },
     "strlen": {

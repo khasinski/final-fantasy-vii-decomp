@@ -12,7 +12,7 @@
 #define AREA_X(area) ((g_MapAreas[area].x0 + g_MapAreas[area].x1) / 2)
 #define AREA_Y(area) ((g_MapAreas[area].y0 + g_MapAreas[area].y1) / 2)
 
-s32 g_FloorCount = 23;
+s32 g_TownChoiceCount = 23;
 s32 g_TownNameOpen = 0;
 s32 g_TownNameArea = -1;
 
@@ -23,7 +23,7 @@ s32 g_TownEntryCount;
 extern GuideMap g_TownMap;
 extern GuideMap g_TownTable[];
 extern GuideMapArea g_MapAreas[];
-extern GuideFloor g_Floors[];
+extern GuideTownChoice g_TownChoices[];
 extern GuideListEntry g_TownEntries[];
 extern GuidePageImage g_TownImages[];
 extern u8 g_TownThumbnails[];
@@ -217,17 +217,17 @@ s32 g_TownWait = 0;
     GuideCloseIfOpen();                                                                                                \
     GuidePlayMapFade();                                                                                                \
     FIND_THIS_TOWN                                                                                                     \
-    g_PreviousTown = g_FloorCount = g_MapAreas[g_MapSelected].town;                                                    \
-    for (i = 0; i < g_FloorCount; i++) {                                                                               \
-        g_Floors[i].name = ((GuideFloor*)g_MapAreas[g_MapSelected].name)[i].name;                                      \
-        g_Floors[i].x = ((GuideFloor*)g_MapAreas[g_MapSelected].name)[i].x;                                            \
-        g_Floors[i].y = ((GuideFloor*)g_MapAreas[g_MapSelected].name)[i].y;                                            \
+    g_PreviousTown = g_TownChoiceCount = g_MapAreas[g_MapSelected].town;                                               \
+    for (i = 0; i < g_TownChoiceCount; i++) {                                                                          \
+        g_TownChoices[i].kind = g_MapAreas[g_MapSelected].data.choices[i].kind;                                        \
+        g_TownChoices[i].list = g_MapAreas[g_MapSelected].data.choices[i].list;                                        \
+        g_TownChoices[i].index = g_MapAreas[g_MapSelected].data.choices[i].index;                                      \
     }                                                                                                                  \
     g_PageFlags = 1;                                                                                                   \
     GuideRequestPage(&g_FloorPage)
 
 #define SHOW_AREA_NAME                                                                                                 \
-    strcpy(g_RideText, g_MapAreas[g_MapSelected].name);                                                                \
+    strcpy(g_RideText, g_MapAreas[g_MapSelected].data.name);                                                           \
     GuideShowTownName(g_MapSelected)
 
 void GuideUpdateTown(GuidePage* page) {
@@ -261,7 +261,7 @@ void GuideUpdateTown(GuidePage* page) {
                 GuideHideTownName();
                 return;
             }
-            strcpy(g_RideText, g_MapAreas[g_MapSelected].name);
+            strcpy(g_RideText, g_MapAreas[g_MapSelected].data.name);
             g_RideHelpList.x = 68;
             g_RideHelpList.y = 30;
             width = g_RideHelpList.columns * 8 + 16;
