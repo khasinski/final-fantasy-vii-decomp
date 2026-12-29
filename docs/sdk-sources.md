@@ -61,9 +61,13 @@ project was read to understand the code; nothing was copied from a project witho
 | `libcard/card.c`, `libcard/init.c` | `CARD.OBJ`, `INIT.OBJ` | Adapted from `psyz` |
 | `libsnd/midibank.c`, `midibend.c`, `midicc.c`, `midicntl.c`, `mididata.c`, `midimeta.c`, `midinote.c`, `midiprog.c` | the MIDI event handlers | Written here |
 | `libsnd/next.c`, `sspause.c`, `ssreplay.c`, `tempo.c`, `ut_rfb.c`, `ut_sva.c`, `vm_don.c`, `vm_init.c`, `vm_key.c`, `vm_noise.c`, `vm_tone.c` | the functions `psyz` has only as assembly | Written here |
+| `libgte/dvf3_00.c` to `dvgt4_03.c`, `tmd_divide.h` | object of the same name (`GsTMDdivF3L` and the others) | Written here; object, function and structure names and sizes from `psyz` |
 | `libsnd/*.c` (all others), `libsnd_private.h` | object of the same name | Adapted from `psyz` |
 
-`libsnd` is linked only by the [Perfect Guide](perfect-guide.md). Its sequence state occupies 172 bytes.
+`libsnd` and the `GsTMDdiv` functions are linked only by the [Perfect Guide](perfect-guide.md). `libgs` calls the latter for
+large polygons; the recursion itself (`RCpoly`) is assembly of Sony.
+
+The Guide has its own version of `libsnd`. Its sequence state occupies 172 bytes.
 The PsyQ 4.0 version in `psyz` uses 176 bytes and a different field order. The Guide shares a handler for the
 expression and damper controllers. The last three getters in `vm_seq.c` use names from `psyz` and new implementations.
 

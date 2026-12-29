@@ -4,7 +4,7 @@
 // The library links these in place of the polygon routines that the program does not use. Each one
 // prints its name on the first call and returns the packet buffer without adding anything.
 #define MISSING(name)                                                                      \
-    u8* Gs##name(void* polygons, SVECTOR* vertices, SVECTOR* normals, u8* packets) {       \
+    u8* dmyGs##name(void* polygons, SVECTOR* vertices, SVECTOR* normals, u8* packets) {    \
         static s32 reported = 0;                                                           \
                                                                                            \
         if (!reported) {                                                                   \
@@ -16,7 +16,7 @@
 
 // Most of the routines without light take no normals.
 #define MISSING_UNLIT(name)                                                                \
-    u8* Gs##name(void* polygons, SVECTOR* vertices, u8* packets) {                         \
+    u8* dmyGs##name(void* polygons, SVECTOR* vertices, u8* packets) {                      \
         static s32 reported = 0;                                                           \
                                                                                            \
         if (!reported) {                                                                   \

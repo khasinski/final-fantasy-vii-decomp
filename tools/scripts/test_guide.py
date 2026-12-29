@@ -2076,18 +2076,18 @@ class Guide(LinkedGame):
     def test_missing_polygon_routines(self):
         s, m = self.sym, self.mem
         self.use_display()
-        names = [name for name in self.functions if re.match("Gs(Prst|TMDdiv|TMDfast)", name)]
+        names = [name for name in self.functions if re.match("dmyGs(Prst|TMDdiv|TMDfast)", name)]
         self.assertEqual(len(names), 108)
         for name in names:
             self.calls.clear()
             for packets in (0x80101000, 0x80102000):
                 # Without light the packets take the place of the normals. The preset routines and TNF3 differ.
-                unlit = re.match("GsTMD(div|fast)T?N[FG]", name) and name != "GsTMDdivTNF3"
+                unlit = re.match("dmyGsTMD(div|fast)T?N[FG]", name) and name != "dmyGsTMDdivTNF3"
                 args = (packets, 0) if unlit else (0, packets)
                 self.assertEqual(self.call(s[name], 0x80100000, 0, *args), packets, name)
             (called, args), = self.calls
             self.assertEqual(called, "printf")
-            self.assertEqual(m.read_bytes(args[0], 16).split(b"\0")[0].decode(), name[2:] + "\n")
+            self.assertEqual(m.read_bytes(args[0], 16).split(b"\0")[0].decode(), name[5:] + "\n")
 
 
 if __name__ == "__main__":
