@@ -4592,6 +4592,21 @@
         "_svm_vh": "0x801ec558",
         "_svm_voice": "0x80179820"
       }
+    },
+    "sdk_libsnd_vm_pb": {
+      "sdk": "libsnd/vm_pb.c",
+      "size": 752,
+      "addresses": {
+        ".text": "0x8005d03c",
+        "_SsVmMaxVoice": "0x801ecd88",
+        "_SsVmVSetUp": "0x8003a478",
+        "_svm_cur": "0x801ed110",
+        "_svm_sreg_buf": "0x801ed540",
+        "_svm_sreg_dirty": "0x80179ea8",
+        "_svm_tn": "0x801ec55c",
+        "_svm_voice": "0x80179820",
+        "note2pitch2": "0x800391d0"
+      }
     }
   },
   "hasm": {
