@@ -4110,6 +4110,22 @@
         "g_ObjectLightSet": "0x80179d28",
         "g_ObjectMaterial": "0x8017fcf4"
       }
+    },
+    "sdk_libsnd_ut_roff": {
+      "sdk": "libsnd/ut_roff.c",
+      "size": 32,
+      "addresses": {
+        ".text": "0x800382c4",
+        "SpuSetReverb": "0x800381f4"
+      }
+    },
+    "sdk_libsnd_ut_ron": {
+      "sdk": "libsnd/ut_ron.c",
+      "size": 32,
+      "addresses": {
+        ".text": "0x800382e4",
+        "SpuSetReverb": "0x800381f4"
+      }
     }
   },
   "hasm": {

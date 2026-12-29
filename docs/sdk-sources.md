@@ -68,6 +68,9 @@ project was read to understand the code; nothing was copied from a project witho
 large polygons. The `dmyGs` fallback handlers are separate functions. Only the `GsTMDdiv` routines call the
 recursive polygon subdivision code (`RCpoly`).
 
+The `model_*.c` files and `display_object.c` in `src/GUIDE` hold the `libgs` routines that sort and draw models.
+They are written here from the disassembly, only the names come from `psyz`.
+
 The Guide has its own version of `libsnd`. Its sequence state occupies 172 bytes.
 The PsyQ 4.0 version in `psyz` uses 176 bytes and a different field order. The Guide shares a handler for the
 expression and damper controllers. The last three getters in `vm_seq.c` use names from `psyz` and new implementations.
