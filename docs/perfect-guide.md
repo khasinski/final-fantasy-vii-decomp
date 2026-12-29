@@ -15,8 +15,9 @@ the Guide application. Both must match the executable after linking at their Dis
 A third line counts [handwritten SDK procedures](hasm.md#the-perfect-guide) from Sony and SN Systems
 separately from C.
 
-The last line accounts for the interval from the first routine after startup (`0x80018C58`)
-up to the file table (`0x80075394`, exclusive). It checks three eight-byte `Ps` records after
+The last line accounts for the interval from the [SN runtime stub](hasm.md#sn-startup) (`0x80018B94`)
+up to the file table (`0x80075394`, exclusive). It checks the four startup memory sizes,
+three eight-byte `Ps` records after
 the GTE, CD and interrupt objects, plus the initial [VLC limit](hasm.md#decdctvlcsize).
 Zero fill includes short, entirely zero gaps of one to three words. The map gives explicit
 boundaries for the longer run after `DecDCTvlc` and the zero words next to unmatched code.
@@ -27,7 +28,8 @@ the fill contribute to matching C. Unverified bytes include pending demo compari
 
 1. The PS-X EXE loads at `0x80010200`. Enter at `0x80018B9C`, clear the range
    `[0x800BB930, 0x801F68F0)`, set `gp` to `0x800BAB30` and initialize the heap.
-   The startup calls [GuideMain](../src/GUIDE/main.c) at `0x80019778`.
+   The stack starts at `0x80200000`. The startup passes `0x801F68F4` and `0x1710` to
+   `InitHeap`, then calls [GuideMain](../src/GUIDE/main.c) at `0x80019778`.
 2. `GuideInit` resets the callbacks and sets up 512 × 240 graphics. It calls
    [CdInit](../src/retail/main/psxsdk/libcd/event.c) before starting the controller
    service. The CD driver tries up to five resets before returning failure. The

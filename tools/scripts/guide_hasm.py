@@ -16,6 +16,7 @@ LUI, ADDIU, ORI = 15, 9, 13
 RETURN = 0x03E00008
 JR_T2 = 0x01400008
 POLYGON_TABLE = 0x800BA190
+SN_ENTRY = "__SN_ENTRY_POINT"
 BREAK = 13
 # Number of the SN debugger call -> the procedure of the Guide and how many arguments it moves up by one register
 HOST_CALLS = {
@@ -235,7 +236,30 @@ def check_identity(name, entry, words, start, end, image, base, symbols, starts,
     return True
 
 
-def verify_hasm(entries, image, base, symbols, ranges, functions):
+def check_startup(entries, image, base, entry, symbols):
+    """Verify the relocated references in SN's 2mbyte startup against the Guide executable."""
+    if not {SN_ENTRY, "GuideRuntimeInit", "InitHeap"} <= entries.keys() or entry is None:
+        raise ValueError("SN startup needs the entry point, runtime stub and heap initializer")
+    if not base + 8 <= entry <= base + len(image) - 188:
+        raise ValueError("SN startup outside the image")
+    startup = entries[SN_ENTRY]
+    stub = entries["GuideRuntimeInit"]
+    if (int(startup["start"], 16) != entry or startup["size"] != 172 or startup["identity"] != "demo SAMPLER"
+            or int(stub["start"], 16) != entry - 8 or stub["size"] != 8 or stub["identity"] != "demo SAMPLER:__main"):
+        raise ValueError("SN startup layout disagrees with the entry point")
+    words = words_at(image, base, entry, entry + startup["size"])
+    for i, target in ((35, int(entries["InitHeap"]["start"], 16)), (40, symbols["GuideMain"])):
+        if words[i] != (0x0C000000 | (target >> 2 & 0x3FFFFFF)):
+            raise ValueError("SN startup must call InitHeap and GuideMain")
+    # BSS bounds, stack table, heap base, stack reservation, saved ra, gp and restored ra.
+    addresses = {0: 0x800BB930, 2: 0x801F68F0, 14: entry + 172, 20: 0x801F68F0, 24: 0x800A8F40,
+                 30: 0x800BB930, 32: symbols["_gp"], 37: 0x800BB930}
+    for i, address in addresses.items():
+        if slot_address(words[i], words[i + 1]) != address:
+            raise ValueError(f"SN startup reference at {entry + i * 4:#x} differs from {address:#x}")
+
+
+def verify_hasm(entries, image, base, symbols, ranges, functions, *, entry_point=None):
     """Check every entry against the disc. ranges: the C and data that already match. Returns name -> size."""
     names = {}
     for name, address in symbols.items():
@@ -244,6 +268,8 @@ def verify_hasm(entries, image, base, symbols, ranges, functions):
     taken = sorted(ranges)
     sizes = {}
     calls = direct_calls(image, base, symbols, functions)
+    if SN_ENTRY in entries or "GuideRuntimeInit" in entries:
+        check_startup(entries, image, base, entry_point, symbols)
     for name, entry in entries.items():
         start = starts[name]
         end = start + entry["size"]
@@ -255,9 +281,14 @@ def verify_hasm(entries, image, base, symbols, ranges, functions):
         if start in names and name not in names[start]:
             raise ValueError(f"{name} is called {', '.join(sorted(names[start]))} in the matched C")
         words = words_at(image, base, start, end)
-        if words[-2] not in (RETURN, JR_T2) and end not in starts.values():
+        if name == SN_ENTRY:
+            if words[-1] != 0x4D:  # break 1 if main returns
+                raise ValueError("SN startup must end with break 1")
+        elif words[-2] not in (RETURN, JR_T2) and end not in starts.values():
             raise ValueError(f"{name} does not end with a return")
         found = signs(words, start)
+        if name == "GuideRuntimeInit" and words == [RETURN, 0] and symbols.get(name) == start and start in calls:
+            found["sn_stub"] = 1
         if not found or found != entry["signs"]:
             raise ValueError(f"{name}: the disc shows {found}, the map {entry['signs']}")
         if check_identity(name, entry, words, start, end, image, base, symbols, starts, calls):

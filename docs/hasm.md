@@ -48,8 +48,8 @@ A few small functions have no sign of their own. They stand between the others i
 The [Perfect Guide map](../configs/GUIDE/main.json) records the ranges and evidence for SDK procedures
 classified as handwritten assembly. It contains no Sony instructions. `make verify-extra PROFILES=GUIDE`
 [checks the ranges](../tools/scripts/guide_hasm.py) on Disc 4 and reports their size separately from matching C.
-Ranges must be disjoint from one another and from verified C and data. A range must end with a return
-or reach the next procedure. The verifier checks the instruction patterns and one source of identification
+Ranges must be disjoint from one another and from verified C and data. A range must end with a return,
+reach the next procedure or stop at the SN entry point's final break. The verifier checks the instruction patterns and one source of identification
 for each range.
 
 | `identity` | What is compared |
@@ -67,6 +67,24 @@ are only valid together with an identity, because C can have them from inline as
 If a required demo is absent from `assets/`, the verifier reports the pending comparisons and excludes
 those entries from the verified assembly total. The C count is independent of demo availability.
 Procedures without both kinds of evidence stay unclassified.
+
+### SN startup
+
+The [SAMPLER](../configs/SAMPLER/main.yaml) and [PREVIEWS](../configs/PREVIEWS/main.yaml)
+maps group the runtime stub, entry point and memory size table in the same 196-byte SN object.
+All three parts match the Guide after relocation. The verifier uses SAMPLER's named symbols.
+
+* The eight-byte `GuideRuntimeInit` at `0x80018B94` corresponds to the demo's *\_\_main*.
+  The `sn_stub` sign requires a direct call from matched C and a return with an empty delay
+  slot immediately before the entry point.
+* The 172 bytes starting at the executable's entry point `0x80018B9C` correspond to
+  *\_\_SN\_ENTRY\_POINT*. The code saves `$ra` outside the stack, uses a trapping add and
+  ends with `break 1`. The verifier checks the relocated addresses and both call targets.
+* Four words at `0x80018C48` each hold `0x00200000`. They count as embedded data.
+
+The R3000 test starts at the address in the disc header and stops at `GuideMain`.
+It checks the cleared memory and both boundaries, saved return address, stack and global
+pointers, and the heap arguments.
 
 ### Pad driver jumps
 

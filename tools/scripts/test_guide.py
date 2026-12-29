@@ -9,10 +9,11 @@ import unittest
 from extra_discs import guide_layout, images, verify
 from ff7_lzss import expand
 from guide_assets import chunks, members, monster_tables
-from guide_hasm import check_pad_patch, signs, words_at
+from guide_hasm import check_pad_patch, check_startup, signs, words_at
 from ps1_test import GTE, LinkedGame
 from retail import ROOT, header, read_directory, read_extent
 from retail_match import object_code
+from verify_nonmatching_equiv import R3000
 
 
 DISPLAY_UNITS = ("display", "display_background", "display_fast", "display_matrix", "display_missing",
@@ -67,7 +68,7 @@ class Guide(LinkedGame):
             boot, entries = read_directory(f)
             exe = read_extent(f, *entries[boot])
             cls.resources = {k: read_extent(f, *entries[k]) for k in ("FF_SYS.LPK", "TEXT/MLIST.LPK")}
-        base, _, cls.gp = header(exe)
+        base, cls.entry_point, cls.gp = header(exe)
         # Use the linked code and data, retaining the disc image for the remaining ranges.
         image = bytearray(exe[0x800:])
         for address, data in linked.items():
@@ -1060,6 +1061,42 @@ class Guide(LinkedGame):
         # The driver writes the second packet after 32 bytes, but the film looks for it after 34.
         m.write_bytes(packets + 32, bytes.fromhex("00 00 00 12 ff fb 01 02"))
         self.assertEqual(self.call(s["GuideReadStreamMouse"], 1), 0x02010004)
+
+    def test_sn_entry_initializes_memory_before_main(self):
+        class AtMain(Exception):
+            pass
+
+        def main(*args):
+            raise AtMain
+
+        m = self.mem
+        start, end = 0x800BB930, 0x801F68F0
+        for address in (start - 4, start, start + 4, end - 4, end):
+            m.write32(address, 0x12345678)
+        # Only the BIOS heap call and entry to the C program are intercepted.
+        cpu = R3000(m, GTE())
+        cpu.r[31] = 0x80010000
+        heap = []
+        services = {0x8003B3C0: lambda *args: heap.append(args[:2]) or 0, self.sym["GuideMain"]: main}
+        with self.assertRaises(AtMain):
+            cpu.run(self.entry_point, services=services)
+        self.assertEqual(heap, [(end + 4, 0x1710)])
+        self.assertEqual(cpu.r[28:31], [self.gp, 0x80200000, 0x80200000])
+        self.assertEqual(m.read32(start - 4), 0x12345678)
+        self.assertEqual(m.read32(start), 0x80010000)  # saved ra
+        self.assertEqual(m.read_bytes(start + 4, end - start - 4), bytes(end - start - 4))
+        self.assertEqual(m.read32(end), 0x12345678)
+
+    def test_sn_entry_rejects_wrong_relocations(self):
+        entries = json.loads((ROOT / "configs/GUIDE/main.json").read_text())["hasm"]
+        base, image = next(iter(self.images.items()))
+        with self.assertRaisesRegex(ValueError, "layout"):
+            check_startup(entries, image, base, self.entry_point + 4, self.sym)
+        for offset in (0x3C, 0x84, 0x8C, 0xA0):
+            changed = bytearray(image)
+            changed[self.entry_point - base + offset] ^= 4
+            with self.assertRaisesRegex(ValueError, "SN startup"):
+                check_startup(entries, changed, base, self.entry_point, self.sym)
 
     def test_startup(self):
         s, m = self.sym, self.mem

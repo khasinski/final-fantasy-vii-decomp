@@ -150,6 +150,10 @@ def guide_layout(plan, image, base, linked, assembly):
     limit = int(plan["hasm"]["DecDCTvlcSize"]["start"], 16) - 4
     check(limit, struct.pack("<I", 0x00FFFFFF))
     data = 8 * len(layout["ps_records"]) + 4
+    if startup := plan["hasm"].get("__SN_ENTRY_POINT"):
+        table = int(startup["start"], 16) + startup["size"]
+        check(table, struct.pack("<I", 0x200000) * 4)
+        data += 16
 
     # Never strip leading or trailing nops from a routine. Mixed gaps and
     # the nine words after DecDCTvlc have explicit boundaries in the map.
@@ -204,7 +208,7 @@ def verify(version, path, *, linked=None):
     if sdk_bytes:
         print(f"{config} PsyQ: {sdk_functions} functions, {sdk_bytes} linked C bytes match")
     if guide:
-        sizes = verify_hasm(plan["hasm"], image, base, symbols, checked_ranges(linked), functions)
+        sizes = verify_hasm(plan["hasm"], image, base, symbols, checked_ranges(linked), functions, entry_point=entry)
         print(f"{config} hasm: {len(sizes)} verified SDK procedures, {sum(sizes.values())} bytes outside C")
         pending = len(plan["hasm"]) - len(sizes)
         if pending:
