@@ -114,6 +114,11 @@ In the USA executable the block begins at `0x8004B988` and the routines at `0x80
   `-mcpu=4000` for scheduling, keeping only the first pass for Set/Get and the second for Start.
   The assembler still targets R3000. These settings reproduce the bytes without identifying the
   original tool versions.
+- The Sampler [serial driver](../src/SAMPLER/main/psxsdk/libsio/driver.c) recovers 192 bytes of data
+  and the empty callback shared by twelve unused device operations. The
+  [debug console](../src/SAMPLER/main/debug.c) installs this driver and opens `sio:` for writing.
+  Initialization passes a separate pair of interrupt callbacks to `SysEnqIntRP` with priority 3.
+  The names in the symbol map describe the disassembly. The word at `0x80050BF8` has no known use.
 - In `SAMPLER` the entire `SPU.OBJ` text at `0x80024208..0x80025577` and its data and strings build from
   `spu.c`. The delay loops are inline. Cold initialization passes a 32-byte record to a separate voice setup
   routine. It has a different layout and mask from the public `SpuVoiceAttr`. The names `_spu_stopTransfer`
