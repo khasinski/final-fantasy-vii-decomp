@@ -108,6 +108,18 @@ field. No other number occurs in 3,204 distinct compiled objects of both demos, 
 each for its own procedure, once per procedure, and in the field where SN's assembler puts them. In front of it there may
 only be the moves of the arguments to the registers of the interface. A direct call from matched C is also required.
 
+### SetIR0 and SetData32
+
+These two 12-byte procedures write one GTE register each. Many could have the same instructions, so their names come
+from their place. The PsyQ 4.0 symbol map in `psyz` (MIT) lists ten procedures from `SetIR123` to `SetDQB` without a gap.
+The other eight are at the same distances in the Guide (map address minus `0x39B90`) and in PREVIEWS (minus `0x4BDA4`).
+Both free places fit `SetIR0` and `SetData32` in address and size:
+
+| Procedure | PsyQ 4.0 | Guide | PREVIEWS | GTE data register |
+|---|---|---|---|---:|
+| `SetIR0` | `0x80087108` | `0x8004D578` | `0x8003B364` | 8 |
+| `SetData32` | `0x8008717C` | `0x8004D5EC` | `0x8003B3D8` | 30 |
+
 ### DecDCTvlcSize
 
 The PsyQ 4.0 symbol map in `psyz` places `DecDCTvlcSize` 48 bytes before `DecDCTvlc`. Xeeynamo's USA map
