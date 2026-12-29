@@ -6264,6 +6264,46 @@
         "bios": "A0:18"
       }
     },
+    "GuideHostRead": {
+      "start": "0x800575c0",
+      "size": 24,
+      "identity": "call",
+      "signs": {
+        "host": "0x105"
+      }
+    },
+    "GuideHostOpen": {
+      "start": "0x80057f80",
+      "size": 32,
+      "identity": "call",
+      "signs": {
+        "host": "0x103"
+      }
+    },
+    "GuideHostClose": {
+      "start": "0x80057fa0",
+      "size": 16,
+      "identity": "call",
+      "signs": {
+        "host": "0x104"
+      }
+    },
+    "GuideHostSeek": {
+      "start": "0x80057fb0",
+      "size": 36,
+      "identity": "call",
+      "signs": {
+        "host": "0x107"
+      }
+    },
+    "GuideInitHost": {
+      "start": "0x80057fd4",
+      "size": 12,
+      "identity": "call",
+      "signs": {
+        "host": "0x101"
+      }
+    },
     "ReadGeomScreen": {
       "start": "0x8005ee00",
       "size": 12,

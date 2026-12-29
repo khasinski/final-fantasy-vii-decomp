@@ -205,7 +205,7 @@ def verify(version, path, *, linked=None):
         print(f"{config} PsyQ: {sdk_functions} functions, {sdk_bytes} linked C bytes match")
     if guide:
         sizes = verify_hasm(plan["hasm"], image, base, symbols, checked_ranges(linked), functions)
-        print(f"{config} hasm: {len(sizes)} verified Sony procedures, {sum(sizes.values())} bytes outside C")
+        print(f"{config} hasm: {len(sizes)} verified SDK procedures, {sum(sizes.values())} bytes outside C")
         pending = len(plan["hasm"]) - len(sizes)
         if pending:
             print(f"{config} hasm: {pending} excluded pending comparison with extracted demos")

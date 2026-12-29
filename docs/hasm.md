@@ -44,7 +44,7 @@ A few small functions have no sign of their own. They stand between the others i
 
 ## The Perfect Guide
 
-The [Perfect Guide map](../configs/GUIDE/main.json) records the ranges and evidence for Sony procedures
+The [Perfect Guide map](../configs/GUIDE/main.json) records the ranges and evidence for SDK procedures
 classified as handwritten assembly. It contains no Sony instructions. `make verify-extra PROFILES=GUIDE`
 [checks the ranges](../tools/scripts/guide_hasm.py) on Disc 4 and reports their size separately from matching C.
 Ranges must be disjoint from one another and from verified C and data. A range must end with a return
@@ -58,9 +58,10 @@ for each range.
 | `call` | a symbol at the stated address and a direct `jal` to that address from verified C |
 | `into Name` | an alternate entry immediately before the named RCpoly routine called by verified C |
 
-`signs` counts the instructions of the table above, by their names in [hasm.py](../tools/scripts/hasm.py). Three more
+`signs` counts the instructions of the table above, by their names in [hasm.py](../tools/scripts/hasm.py). Four more
 are only valid together with an identity, because C can have them from inline assembly: `gte` (GTE instructions),
-`syscall`, and `bios` with the vector and number of the BIOS function.
+`syscall`, `bios` with the vector and number of the BIOS function, and `host` with the number of an
+[SN debugger call](#sn-debugger-calls).
 
 If a required demo is absent from `assets/`, the verifier reports the pending comparisons and excludes
 those entries from the verified assembly total. The C count is independent of demo availability.
@@ -87,6 +88,28 @@ each function's start. All six table references per function resolve to the same
 at `0x800A3A74` in GUIDE, `0x80039968` in SAMPLER and `0x8004BB04` in PREVIEWS.
 The [PREVIEWS battle symbols](../configs/PREVIEWS/overlays/names.battle.txt) identify
 `RotMatrixYXZ` at `0x8003BFCC`. The automated comparison uses the SAMPLER main symbols for both routines.
+
+### SN debugger calls
+
+Five procedures send file requests to the development PC. Each uses one `break` instruction.
+[Section 8 of the nugget monitor protocol](https://github.com/pcsx-redux/nugget/blob/main/monitor/PROTOCOL.md#8-pcdrv-and-exit)
+lists the PCDRV request numbers, arguments and results. The Guide's C function `GuideReadBlock` splits
+reads into chunks of up to 32 KiB. Only the single-request wrapper counts as handwritten assembly.
+
+| Procedure | Address | Bytes | `break` | SN function | Called by matched C |
+|---|---|---:|---|---|---|
+| `GuideHostRead` | `0x800575C0` | 24 | `0x105` | the request inside `PCread` | [file_block.c](../src/GUIDE/file_block.c) |
+| `GuideHostOpen` | `0x80057F80` | 32 | `0x103` | `PCopen` | [file_source.c](../src/GUIDE/file_source.c), `file_wait.c`, `file_whole.c` |
+| `GuideHostClose` | `0x80057FA0` | 16 | `0x104` | `PCclose` | the same three |
+| `GuideHostSeek` | `0x80057FB0` | 36 | `0x107` | `PClseek` | the same three |
+| `GuideInitHost` | `0x80057FD4` | 12 | `0x101` | `PCinit` | `file_source.c` |
+
+The compiler also emits `break` instructions for division checks. A scan of the text sections of
+3,232 distinct C objects across the demos, retail releases, Guide and Super Nova found only the
+division codes `0x1C00` and `0x1800`.
+The verifier requires a direct call from matched C, the argument moves in order and the request
+number for that specific wrapper. Open, read and seek return `v1` on success and −1 on error.
+Init and close return directly. The verifier checks both paths through the final delay slot.
 
 ### DecDCTvlcSize
 

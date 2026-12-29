@@ -1,4 +1,4 @@
-"""The handwritten Sony procedures of the Perfect Guide: exact ranges with evidence, apart from the matching C.
+"""Handwritten SDK procedures of the Perfect Guide, verified separately from matching C.
 
 Each entry in configs/GUIDE/main.json records an identity and instruction patterns, as explained in docs/hasm.md.
 Only procedures with both checks completed contribute to the reported assembly total.
@@ -16,6 +16,15 @@ LUI, ADDIU, ORI = 15, 9, 13
 RETURN = 0x03E00008
 JR_T2 = 0x01400008
 POLYGON_TABLE = 0x800BA190
+BREAK = 13
+# Number of the SN debugger call -> the procedure of the Guide and how many arguments it moves up by one register
+HOST_CALLS = {
+    0x101: ("GuideInitHost", 0),  # PCinit
+    0x103: ("GuideHostOpen", 2),  # PCopen
+    0x104: ("GuideHostClose", 1),  # PCclose
+    0x105: ("GuideHostRead", 0),  # the request inside PCread, whose C passes the arguments in place
+    0x107: ("GuideHostSeek", 3),  # PClseek
+}
 
 
 def polygon_name(slot):
@@ -57,10 +66,37 @@ def bios_call(words):
     return None
 
 
+def is_move(word, target, source):
+    return word in (source << 21 | target << 11 | 0x21, source << 21 | target << 11 | 0x25)  # addu or or with $zero
+
+
+def host_call(words):
+    """Recognize the argument setup, debugger request and result handling of an SN wrapper."""
+    breaks = [(i, word >> 6) for i, word in enumerate(words) if word & 0xFC00003F == BREAK]
+    if len(breaks) != 1:
+        return None
+    index, number = breaks[0]
+    if number not in HOST_CALLS:
+        return None
+    count = HOST_CALLS[number][1]
+    moves = words[:index]
+    # From the last argument to the first: $a0 to $a1 comes last.
+    if len(moves) != count or not all(is_move(word, 4 + count - i, 3 + count - i) for i, word in enumerate(moves)):
+        return None
+    tail = words[index + 1:]
+    if number in (0x103, 0x105, 0x107):
+        # On success the branch skips the error assignment. Its delay slot copies v1 to v0.
+        if len(tail) != 5 or tail[0] != 0x10400002 or not is_move(tail[1], 2, 3) or tail[2] != 0x2402FFFF:
+            return None
+        tail = tail[3:]
+    return number if len(tail) == 2 and tail[0] == RETURN and tail[1] == 0 else None
+
+
 def signs(words, start):
     """Sign of hasm.py -> how often, and what else the compiler has only with inline assembly.
 
-    gte: number of GTE instructions, syscall: number of system calls, bios: the function that a stub calls
+    gte: number of GTE instructions, syscall: number of system calls, bios: the function that a stub calls,
+    host: the number of the SN debugger call of a wrapper
     """
     found = Counter({key: int(n) for key, n in count_signs(words, {}, start & 0xFFFFFFF).items()})
     found["gte"] = sum(map(is_gte, words))
@@ -68,6 +104,8 @@ def signs(words, start):
     result = {key: n for key, n in found.items() if n}
     if call := bios_call(words):
         result["bios"] = call
+    if number := host_call(words):
+        result["host"] = f"{number:#x}"
     return result
 
 
@@ -129,6 +167,9 @@ def check_identity(name, entry, words, start, end, image, base, symbols, starts,
     kind, _, value = entry["identity"].partition(" ")
     if "angle_fallthrough" in entry["signs"] and (kind != "demo" or entry["signs"]["angle_fallthrough"] < 2):
         raise ValueError(f"{name}: redundant angle branches need repetition and a demo comparison")
+    if number := entry["signs"].get("host"):
+        if kind != "call" or HOST_CALLS[int(number, 16)][0] != name:
+            raise ValueError(f"{name}: break {number} needs its own procedure and a call from matched C")
     if kind == "demo":
         version, _, other = value.partition(":")
         expected = demo_procedure(version, other or name, end - start)
