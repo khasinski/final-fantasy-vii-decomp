@@ -2690,6 +2690,42 @@ class Guide(LinkedGame):
         self.assertEqual(state(), (107, 59, 1024))
         self.assertEqual(m.read16(anim + 230), 4)
 
+    def test_town_monster_areas_and_leaving(self):
+        s, m = self.sym, self.mem
+        self.stub_calls("strcpy", "GuidePollCursor", "GuideShowTownName", "GuideCloseIfOpen", "GuideMonsterFile",
+                        "GuideOpenArchive", "GuideSeekFile", "GuideReadArchive", "GuideUpdateWindow",
+                        "GuidePlayMapAccept", "GuideHideTownName", "GuideRequestPage", "GuideSetPageLink")
+        name = 0x80106000
+        m.write_bytes(name, b"NAME\0")
+        m.write8(s["g_TownMap"] + 4, 2)
+        areas = s["g_MapAreas"]
+        m.write_bytes(areas, struct.pack("<6hI", 10, 10, 50, 50, 0x40, 7, name))
+        m.write_bytes(s["g_TownCursor"] + 4, struct.pack("<2h", 120, 120))
+        # Kinds of enemies follow each other in the archive, summons and heroes have archives of their own.
+        for kind, number, group, index in ((0x70, 5, 3, 5), (0x71, 5, 3, 27), (0x72, 5, 3, 40), (0x73, 5, 3, 54),
+                                           (0x174, 5, 3, 70), (0x62, 4, 2, 4)):
+            m.write_bytes(areas + 16, struct.pack("<6hI", 100, 100, 150, 150, kind, number, name))
+            m.write16(s["g_PageFlags"], 100)
+            m.write16(s["g_Input1"], 0)
+            m.write8(s["g_MapDelay"], 0)
+            m.write8(s["g_FileOpen"], 0)
+            m.write32(s["g_TownNameOpen"], 0)
+            m.write32(s["g_TownWait"], 0)
+            self.call(s["GuideUpdateTown"], 0)
+            self.assertEqual(m.read32(s["g_MapSelected"]), 1)
+            self.assertEqual((m.read32(s["g_MonsterClass"]), m.read32(s["g_MonsterIndex"])), (group, index))
+            self.assertEqual(m.read8(s["g_FileOpen"]), 1)
+        # A press waits eight frames, then remembers the area and the town for the way back.
+        m.write32(s["g_TownNameOpen"], 1)
+        m.write32(s["g_TownNameArea"], 1)
+        m.write16(s["g_Input1"], 0x20)
+        for _ in range(9):
+            self.call(s["GuideUpdateTown"], 0)
+            m.write16(s["g_Input1"], 0)
+        self.assertEqual(m.read32(s["g_TownWait"]), 0)
+        self.assertEqual([m.read32(s[n]) for n in ("g_SelectedTown", "g_PreviousTown", "g_TownExit", "g_TownArea")],
+                         [7, 4, 0x62, 1])
+
     def test_picture_cursor_accelerates_and_stops(self):
         s, m = self.sym, self.mem
         self.stub_calls("GuidePollCursor", "GuideSetCursorPos")

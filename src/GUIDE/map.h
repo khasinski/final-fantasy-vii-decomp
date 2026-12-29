@@ -34,26 +34,50 @@ typedef struct {
 
 // The kinds of an area. The marks of a town map have kinds of their own.
 enum { AREA_BACK = 0x10, AREA_TOWN = 0x13, AREA_CLOSED_TOWN = 0x14, AREA_LABEL = 0x20 };
+enum {
+    AREA_WORLD = 0x11,
+    AREA_LEAVE = 0x12,
+    AREA_PART = 0x15,
+    AREA_GALLERY = 0x17,
+    AREA_THUMBNAIL = 0x30,
+    AREA_HERE = 0x40,
+    AREA_NOTE = 0x41,
+    AREA_FLOORS = 0x50,
+    AREA_FLOORS_BEHIND = 0x51,
+    AREA_LIFT_OUTSIDE = 0x55,
+    AREA_LIFT = 0x56,
+    AREA_SAVE_POINT = 0x80,
+    AREA_PEOPLE = 0x90,
+    AREA_RIDE = 0xA0
+};
 
 typedef struct {
     GuideMapArea* areas;
     s8 count;
-    u8 marks;
+    u8 marks; // two arrows of the map, and in the high half which one of several equal areas was the exit
+    u32 offset;
+    u32 subOffset;
+    u32 unknown10;
+    u32 thumbnailOffset, thumbnailSize;
+    u32 pictureOffset, pictureSize;
 } GuideMap;
 
 typedef struct {
-    u32 pad00;
-    u32 pad04;
-    u32 offset;
-    u32 subOffset;
-    u32 pad10[5];
-} GuideTownEntry;
+    char* name;
+    s16 x, y;
+} GuideFloor;
 
 void GsSortBg(GsBG* bg, GsOT* table, u16 depth);
 char* strtok(char* text, const char* delimiters);
 void GuideInitSprites(s32 count);
 void GuideFreeAllSprites(void);
 void GuidePrintNow(GuideWindow* window, u8* text);
+void GuidePlayMapProgram11(void);
+void GuidePlayMapCancel(void);
+void GuidePlayMapAccept(void);
+void GuidePlayMapZoom(void);
+void GuidePlayMapBlend(void);
+void GuidePlayMapFade(void);
 void GuideCopyMapAreas(GuideMap* map, GuideMapArea* areas);
 
 #endif
