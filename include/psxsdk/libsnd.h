@@ -16,6 +16,9 @@
 #define SS_IMMEDIATE 0
 #define SS_WAIT_COMPLETED 1
 
+#define SSPLAY_PLAY 1
+#define SSPLAY_PAUSE 0
+
 #define SS_REV_TYPE_OFF 0
 #define SS_REV_TYPE_ROOM 1
 #define SS_REV_TYPE_STUDIO_A 2
@@ -50,7 +53,7 @@ extern void SsSetSerialAttr(char s_num, char attr, char mode);
  * Sets the CD volume value in voll and volr.
  * The volume value can be set from 0 to 127.
  */
-extern void SsSetSerialVol(short s_num, short voll, short volr);
+extern void SsSetSerialVol(char s_num, short voll, short volr);
 
 /**
  * Clears the area occupied by the reverb work
@@ -95,6 +98,7 @@ void SsSetTickMode(long tick_mode // Tick mode
  * function causes SsSeqCalledTbyT() to be called each tick.
  */
 void SsStart(void);
+void SsStart2(void);
 
 /**
  * Keys on the voice specified by the voice number (0-23), the VAB number, the
@@ -142,28 +146,28 @@ void SsSetMono(void);
 void SsSetStereo(void);
 
 // Open a VAB header and specify transfer address in sound buffer.
-s32 /*short*/ SsVabOpenHeadSticky(
+short SsVabOpenHeadSticky(
     u_char* addr, // Start address of VAB header (.VH) in main memory
-    u_long vabid, // Desired VAB ID or -1
+    short vabid,  // Desired VAB ID or -1
     u_long sbaddr // Start address in sound buffer where VabBody is to be
                   // transferred
 );
 
 // Starts transferring a VAB body in main memory, whose VAB header was opened
 // with SsVabOpenHead(), to the sound buffer.
-s32 /*short*/ SsVabTransBodyPartly(
+short SsVabTransBodyPartly(
     u_char* addr, // Pointer to starting address of the segment transfer buffer
     u_long bufsize, // Buffer size
-    u_long vabid    // VAB ID
+    short vabid     // VAB ID
 );
 
 // Determines whether data transfer to SPU local memory has terminated
-s32 /*short*/ SsVabTransCompleted(
+short SsVabTransCompleted(
     short immediateFlag // Transfer status recognition flag
 );
 
 // Set reverb type
-void SsUtSetReverbType(short type);
+short SsUtSetReverbType(short type);
 
 // Turns on global Reverb at the type and depth set by SsUtSetReverbType() and
 // SsUtSetReverbDepth().

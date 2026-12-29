@@ -59,6 +59,12 @@ project was read to understand the code; nothing was copied from a project witho
 | `libetc/intr_vb.c`, `libetc/intr_dma.c`, `libetc/vmode.c` | `INTR_VB.OBJ`, `INTR_DMA.OBJ`, `VMODE.OBJ` | Written here (read: `parasite-eve-decomp`) |
 | `libapi/counter.c` | `COUNTER.OBJ` | Adapted from `psyz` |
 | `libcard/card.c`, `libcard/init.c` | `CARD.OBJ`, `INIT.OBJ` | Adapted from `psyz` |
+| `libsnd/midibank.c`, `midibend.c`, `midicc.c`, `midicntl.c`, `mididata.c`, `midimeta.c`, `midinote.c`, `midiprog.c` | the MIDI event handlers | Written here |
+| `libsnd/*.c` (all others), `libsnd_private.h` | object of the same name | Adapted from `psyz` |
+
+`libsnd` is linked only by the [Perfect Guide](perfect-guide.md). Its sequence state occupies 172 bytes.
+The PsyQ 4.0 version in `psyz` uses 176 bytes and a different field order. The Guide shares a handler for the
+expression and damper controllers. The last three getters in `vm_seq.c` use names from `psyz` and new implementations.
 
 Paths are below `src/retail/main/psxsdk/`. Assembly of Sony, not in C: the calls of the BIOS (`A07`-`A91`, `C57`-`C173`,
 `L10`), 16 bytes each, and the corrections of the kernel in `libcard` (`PATCH.OBJ`, `END.OBJ`).

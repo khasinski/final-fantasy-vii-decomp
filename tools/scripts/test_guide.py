@@ -62,6 +62,29 @@ class Guide(LinkedGame):
         for name in names:
             self.services[self.sym[name]] = lambda *a, n=name: self.calls.append((n, a)) or 0
 
+    def test_sound_track_table_and_replay(self):
+        s, m = self.sym, self.mem
+        table, stride = 0x80104000, 172
+        del self.services[s["SsSetTableSize"]]
+        m.write_bytes(table, b"\x55" * (6 * stride + 4))
+        self.call(s["SsSetTableSize"], table, 2, 3)
+        self.assertEqual(m.read32(s["_ss_score"]), table)
+        self.assertEqual(m.read32(s["_ss_score"] + 4), table + 3 * stride)
+        for i in range(6):
+            track = table + i * stride
+            self.assertEqual(m.read8(track + 0x3C), 0xFF)
+            self.assertEqual(m.read_bytes(track + 0x74, 8), struct.pack("<4H", 127, 127, 127, 127))
+            self.assertEqual(m.read32(track + 0x90), 0)
+        self.assertEqual(m.read32(table + 6 * stride), 0x55555555)
+
+        # The second track of the second sequence must not alias the first.
+        track = table + 4 * stride
+        m.write32(track + 0x90, 0x10A)
+        self.call(s["_SsSndReplay"], 1, 1)
+        self.assertEqual(m.read8(track + 0x2B), 1)
+        self.assertEqual(m.read32(track + 0x90), 0x102)
+        self.assertEqual(m.read8(track - stride + 0x2B), 0x55)
+
     def test_cd_position_carries(self):
         s, m = self.sym, self.mem
         pos = s["g_FilePosition"]
