@@ -11,12 +11,18 @@ typedef struct {
     s16 scrollY;
 } GuideListCursor;
 
-typedef struct {
-    u8 unknown00[40];
+typedef struct GuideListOps {
+    u8 unknown00[12];
+    void (*init)(GuideListCursor*, struct GuideListOps*);
+    u8 unknown10[4];
+    void (*bounds)(GuideListCursor*, s32, s32, s32, s32);
+    void (*grid)(GuideListCursor*, s32, s32, s32, s32, s32);
+    void (*configure)(GuideListCursor*, u32, s32);
+    u8 unknown20[8];
     void (*clear)(GuideListCursor*);
     u8 unknown2C[4];
     s32 (*put)(GuideListCursor*, u8*);
-    u8 unknown34[4];
+    void (*draw)(GuideListCursor*);
     void (*move)(GuideListCursor*, s32, s32);
     s32 (*column)(GuideListCursor*);
     s32 (*row)(GuideListCursor*);
@@ -68,20 +74,59 @@ struct GuideListItem {
     s32 column;
 };
 
+typedef s32 (*GuideOpcode)(GuideWindow*, void*, s32);
+
 typedef struct {
-    u8 unknown00[8];
+    GuideOpcode opcode;
+    s32 nesting;
+    void* args;
+} GuideLine;
+
+typedef struct {
+    GuideLine* script;
+    s32 interval;
+    u32 skipMask, fastMask;
+    s32 spacing;
+} GuideScript;
+
+typedef struct {
+    void (*init)(GuideWindow*, GuideScript*);
+    void (*update)(GuideWindow*, GuideScript*);
+} GuideListCallbacks;
+
+typedef struct {
+    u32 unknown00;
+    s16 x, y;
+    u16 width, height;
+    u32 unknown0C;
+} GuideBorder;
+
+typedef struct GuideList GuideList;
+struct GuideList {
+    GuideListCallbacks* callbacks;
+    GuideScript* config;
     u32 flags;
-    u8 unknown0C[16];
+    void (*open)(GuideWindow*, GuideList*);
+    void (*update)(GuideWindow*, GuideList*);
+    void (*draw)(GuideWindow*, GuideList*);
+    void (*sound)(GuideWindow*, s32);
     GuideListOps* ops;
     s16 x, y;
     s16 columns, rows;
-    u8 unknown28[56];
+    s16 left, top, right, bottom;
+    s16 depth;
+    s16 unknown32;
+    GuideBorder border;
+    s16 foreground, background;
+    u8 style;
+    u8 unknown49[19];
+    s32 options;
     GuideListEntry* entries;
     GuideListItem* items;
     s16 count;
     u8 unknown6A[2];
     GuideListCursor cursor;
-} GuideList;
+};
 
 void GuideInitListItem(GuideListItem* item, s32* data);
 
@@ -94,14 +139,6 @@ enum {
 };
 
 void GuideListCommand(GuideList* list, s32 command, s32 index);
-
-typedef s32 (*GuideOpcode)(GuideWindow*, void*, s32);
-
-typedef struct {
-    GuideOpcode opcode;
-    s32 nesting;
-    void* args;
-} GuideLine;
 
 typedef struct {
     GuideList* list;
@@ -146,6 +183,7 @@ typedef s32 (*GuideArgument)(GuideWindow*);
 s32 GuideFindBlockEnd(GuideWindow* window, s32 line);
 s32 GuideFindBlockStart(GuideWindow* window, s32 line, GuideOpcode* opcodes, s32 count);
 s32 GuideClearWindow(GuideWindow* window, void* args, s32 frame);
+void GuideScriptNoOp(GuideWindow* window, s32 sound);
 void GuideFormat(char* dst, const char* format, ...);
 void GuideShowError(GuideWindow* window, char* text);
 

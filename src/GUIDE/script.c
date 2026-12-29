@@ -127,13 +127,6 @@ void GuideRefreshWindow(GuideWindow* window) {
     }
 }
 
-typedef struct {
-    GuideLine* script;
-    s32 interval;
-    u32 skipMask, fastMask;
-    s32 spacing;
-} GuideScript;
-
 void GuideLoadScript(GuideWindow* window, GuideScript* config) {
     GuideList* list = window->list;
     s32 count;
@@ -208,4 +201,4 @@ void GuideRunScript(GuideWindow* window) {
     }
 }
 
-void GuideScriptNoOp(void) {}
+void GuideScriptNoOp(GuideWindow* window, s32 sound) {}

@@ -209,6 +209,66 @@ class Guide(LinkedGame):
         self.assertEqual(m.read16(window + 26), 5)
         self.assertEqual(m.read32(window + 16), 0)
 
+    def test_window_lifecycle(self):
+        s, m = self.sym, self.mem
+        w, view, ops, config, callbacks, parent = range(0x80100000, 0x80106000, 0x1000)
+        self.call(s["GuideInitWindow"], w)
+        events = []
+
+        def observe(addr, name, result=0):
+            def record(*args):
+                events.append((name, args[0]))
+                if name == "init":
+                    self.assertEqual(m.read32(config), 0x80106000)
+                return result
+            target = 0x80110000 + len(self.services) * 4
+            self.services[target] = record
+            m.write32(addr, target)
+
+        for offset in (12, 24, 20, 28, 72, 76, 52):
+            observe(ops + offset, offset)
+        observe(ops + 96, "width", 8)
+        observe(ops + 100, "height", 12)
+        observe(callbacks, "init")
+        observe(callbacks + 4, "update")
+        observe(view + 12, "open")
+        observe(view + 16, "tick")
+        observe(view + 20, "draw")
+        m.write_bytes(view, struct.pack("<3I", callbacks, config, 0x43))
+        m.write32(config, 0x80107000)
+        m.write_bytes(view + 28, struct.pack("<I4h", ops, 50, 40, 10, 4))
+        m.write32(s["g_Width"], 512)
+        m.write32(s["g_Height"], 224)
+        m.write32(s["g_Buffer"], 1)
+        m.write16(w + 46, 7)
+        self.call(s["GuideOpenWindowScript"], w, view, 0x80106000)
+        self.assertEqual(m.read32(config), 0x80107000)
+        self.assertEqual(m.read16(w + 46), 0)
+        self.assertEqual(m.read32(view + 24), s["GuideScriptNoOp"])
+        self.assertEqual(struct.unpack("<4h", m.read_bytes(view + 56, 8)), (-210, -76, 88, 44))
+        self.assertEqual([e[0] for e in events],
+                         [12, 24, 20, 28, 72, 76, "width", "height", "height", "init", "open"])
+        # Of three saved windows only the visible, distinct parent should draw.
+        for saved, flags in ((parent, 1), (parent, 0), (view, 1)):
+            m.write32(w + 8, saved)
+            self.call(s["GuidePushWindow"], w, flags)
+        m.write32(parent + 28, ops)
+        m.write16(parent + 60, 0)
+        events.clear()
+        self.call(s["GuideDrawWindow"], w)
+        self.assertEqual(events, [(52, view + 108), ("draw", w), (52, parent + 108)])
+        self.assertEqual([args[:2] for name, args in self.calls if name == "GuideDrawBorder"],
+                         [(view + 52, s["g_OrderingTables"] + 20)] * 2)
+        events.clear()
+        self.call(s["GuideUpdateWindow"], w)
+        self.assertEqual(events, [("tick", w), ("update", w)])
+        m.write32(view + 16, s["GuideCloseWindow"])
+        events.clear()
+        self.call(s["GuideUpdateWindow"], w)
+        self.call(s["GuideDrawWindow"], w)
+        self.assertEqual(m.read32(w + 8), 0)
+        self.assertFalse(events)
+
     def test_window_returns(self):
         s, m = self.sym, self.mem
         w = 0x80100000

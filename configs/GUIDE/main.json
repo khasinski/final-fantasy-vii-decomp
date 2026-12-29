@@ -393,6 +393,19 @@
         ".text": "0x8006f82c",
         "_gp": "0x800bab30"
       }
+    },
+    "view": {
+      "size": 1460,
+      "addresses": {
+        ".text": "0x8006ebe0",
+        "GuideDrawBorder": "0x80041d80",
+        "GuideScriptNoOp": "0x8006ebd8",
+        "_gp": "0x800bab30",
+        "g_Buffer": "0x800bb868",
+        "g_Height": "0x800bb874",
+        "g_OrderingTables": "0x801ef388",
+        "g_Width": "0x800bb870"
+      }
     }
   }
 }

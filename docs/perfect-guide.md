@@ -39,6 +39,13 @@ A [nested call](../src/GUIDE/stack.c) saves the next line as the return address.
 Returning restores the caller's frame, text position, data pointer and both results.
 Neither operation checks the stack bounds.
 
+[Opening a window](../src/GUIDE/view.c) resets the stack. A temporary script
+replaces the list's default only during initialization. An update callback can
+close the window before the script runs. Drawing starts with the active list
+and walks back through saved lists, skipping the active one and any record
+without flag 1. List flag 2 fits a border to the grid with four pixels of
+padding on each side. Flag 0x40 excludes one row and flag 1 draws the border twice.
+
 The [script interpreter](../src/GUIDE/script.c) reads a 12-byte record per line.
 It calls a function pointer with the window, the line's arguments and the elapsed
 frame count for that line. A return value of zero advances immediately, so one
