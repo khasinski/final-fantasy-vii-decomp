@@ -111,8 +111,9 @@ make test-snova                      # run camera and buffer tests on all three 
 ```
 
 With all four extra builds available, `make verify-extra` checks them together. The Disc 3 builds
-require continuous coverage of the entire Super Nova code range. The Guide build checks
-the application and SDK ranges listed in its map. See [the cross-disc measurements](cross-disc.md)
+require continuous coverage of the entire Super Nova code range. The Guide build rejects
+gaps between startup and the file table. Extract both demos to verify all SDK assembly
+identities. Without them, the report lists the bytes pending comparison. See [the cross-disc measurements](cross-disc.md)
 and [Perfect Guide](perfect-guide.md) for what each check covers.
 
 ## Gameplay tests

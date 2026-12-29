@@ -283,7 +283,7 @@ test-mechanics:
 	@PYTHONPATH=tools/scripts $(PY) -m unittest -v test_mechanics test_battle_rules test_equipment test_turns \
 		test_systems test_minigames test_hidden_inputs test_sampler_damage
 
-# Partial builds from the two later discs. The ten full builds remain independent.
+# Additional programs from the two later discs. The ten full builds remain independent.
 .PHONY: verify-extra test-guide test-snova guide-report stage-report compare-discs
 verify-extra: tools/str
 	@$(PY) tools/scripts/extra_discs.py $(PROFILES)

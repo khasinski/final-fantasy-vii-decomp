@@ -134,9 +134,14 @@ def guide_layout(plan, image, base, linked, assembly):
     if not base <= start < end <= base + len(image):
         raise ValueError("Guide text outside the image")
     ranges = [(a, b) for a, b in checked_ranges(linked) if a < end and b > start]
-    for name, size in assembly.items():
-        address = int(plan["hasm"][name]["start"], 16)
-        ranges.append((address, address + size))
+    # A missing demo can postpone an identity check. Keep its exact range
+    # separate so an adjacent hole in the application still fails the build.
+    pending = 0
+    for name, entry in plan["hasm"].items():
+        address = int(entry["start"], 16)
+        ranges.append((address, address + entry["size"]))
+        if name not in assembly:
+            pending += entry["size"]
 
     def check(address, expected):
         if image[address - base:address - base + len(expected)] != expected:
@@ -166,17 +171,17 @@ def guide_layout(plan, image, base, linked, assembly):
             raise ValueError(f"zero fill at {key} must follow a return and its delay slot")
         check(address, bytes(size))
         padding += size
-    cursor, remaining = start, 0
+    cursor = start
     for a, b in sorted(ranges) + [(end, end)]:
         if a < cursor or b > end:
             raise ValueError(f"overlap or range outside Guide text at {a:#x}")
         gap = a - cursor
         if gap in (4, 8, 12) and not any(image[cursor - base:a - base]):
             padding += gap
-        else:
-            remaining += gap
+        elif gap:
+            raise ValueError(f"unmapped Guide text at {cursor:#x} ({gap} bytes)")
         cursor = b
-    return data, padding, remaining
+    return data, padding, pending
 
 
 def verify(version, path, *, linked=None):

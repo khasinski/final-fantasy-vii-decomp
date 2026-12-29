@@ -54,7 +54,7 @@ Both Spanish revisions use the same serials, so check the CRC32 for each disc.
 
 ## Separate programs
 
-- [Perfect Guide](perfect-guide.md) · Japan International Disc 4, SLPS-01060. Partial C build.
+- [Perfect Guide](perfect-guide.md) · Japan International Disc 4, SLPS-01060. All code accounted for, including SDK assembly.
 
 ## Not covered
 

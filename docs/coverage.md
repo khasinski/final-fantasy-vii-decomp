@@ -7,7 +7,8 @@ builds. We count each retail release once, using [Disc 1 as the reference](disc-
 The comparison excludes movies, sound, field maps, text and other disc assets.
 Two later programs are tracked separately and excluded from these totals.
 [Super Nova on Disc 3](cross-disc.md) matches all 43,376 code bytes on each of three releases.
-[Perfect Guide on Disc 4](perfect-guide.md) is a partial build.
+[Perfect Guide on Disc 4](perfect-guide.md) covers the entire 378,880-byte program range.
+It contains 347,836 matching C bytes, 30,552 verified assembly bytes, 44 bytes of data and 448 bytes of padding.
 
 ## Code
 

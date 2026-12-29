@@ -19,7 +19,8 @@ watch [FIELD](src/common/field/field_battle.c) choose a formation, then see how
 - [Build and test](docs/build.md) · [Matching reference](docs/matching.md) · [Coding style](docs/STYLE.md)
 
 All 69 functions of [Super Nova on Disc 3](docs/cross-disc.md) match in USA, Japan International
-and English PAL. The [Perfect Guide on Disc 4](docs/perfect-guide.md) is a separate, partial build.
+and English PAL. The separate [Perfect Guide on Disc 4](docs/perfect-guide.md) has full code coverage
+with 1,319 matching C functions and 164 verified assembly routines.
 
 ## Quick start
 

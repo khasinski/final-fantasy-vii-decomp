@@ -15,14 +15,21 @@ the Guide application. Both must match the executable after linking at their Dis
 A third line counts [handwritten SDK procedures](hasm.md#the-perfect-guide) from Sony and SN Systems
 separately from C.
 
+The application contributes 885 matching C functions (232,872 bytes) and PsyQ contributes
+434 (114,964 bytes). With both demos extracted, the verifier identifies 164 assembly
+procedures (30,552 bytes). The remaining 492 bytes are embedded data and padding.
+Together they cover all 378,880 bytes of the program range. The EXE header, file table
+and other resources outside this range are excluded from that total.
+
 The last line accounts for the interval from the [SN runtime stub](hasm.md#sn-startup) (`0x80018B94`)
 up to the file table (`0x80075394`, exclusive). It checks the four startup memory sizes,
 three eight-byte `Ps` records after
 the GTE, CD and interrupt objects, plus the initial [VLC limit](hasm.md#decdctvlcsize).
 Zero fill includes short, entirely zero gaps of one to three words. The map gives explicit
-boundaries for the longer run after `DecDCTvlc` and the zero words next to unmatched code.
+boundaries for the longer run after `DecDCTvlc` and other reviewed gaps.
 A zero instruction in a return delay slot stays with its function. Neither the records nor
-the fill contribute to matching C. Unverified bytes include pending demo comparisons.
+the fill contribute to matching C. The verifier rejects unmapped code and reports any
+assembly that still needs a demo comparison as unverified.
 
 ## How to follow a page
 
@@ -279,10 +286,12 @@ the deferred read. The number of bytes read from disc and the number sent to the
 come from separate fields. A return value of -2 from `SsVabTransBodyPartly` triggers
 a second read and transfer before the sequence is loaded.
 
-This is a partial build. The [update](../src/GUIDE/page_update.c),
-[transition](../src/GUIDE/page_transition.c) and [draw](../src/GUIDE/page_draw.c)
-code covers the entire interval `[0x8006B820, 0x8006CEA8)`. The code count excludes
-unverified functions, the EXE header, data and jump tables.
-[Page loading](../src/GUIDE/page_load.c) and [caption rendering](../src/GUIDE/page_caption.c)
-match. Starting voice playback at `0x8006A078` and fading palettes at `0x8006B5E8`
-still fall outside the verified ranges.
+[Page loading and palette fades](../src/GUIDE/page_load.c), [voice playback](../src/GUIDE/page_voice.c)
+and [caption rendering](../src/GUIDE/page_caption.c) lead into the [update](../src/GUIDE/page_update.c),
+[transition](../src/GUIDE/page_transition.c) and [draw](../src/GUIDE/page_draw.c) routines.
+
+The [world map](../src/GUIDE/map.c) opens `NPK_WM.NPK`. Its [background setup](../src/GUIDE/map_background.c)
+reads four dimensions from member 4 and points the grid at the tile indices that follow them.
+Member 3 supplies the cells. The disc gives eight columns and four rows of 64 × 64 cells,
+which the Guide displays through a 512 × 240 viewport. The pointer check in the reconstruction
+preserves the compiler's two address additions. It compiles away, so the original condition is unknown.

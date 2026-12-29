@@ -27,11 +27,12 @@ class GuideLayout(unittest.TestCase):
             "text_layout": {"start": "0x1000", "end": "0x1034", "ps_records": {"sdk": [9, "0x37aeda"]},
                             "reviewed_zero_fill": {"0x1028": 4}},
             "units": {"sdk": {"addresses": {".text": "0x1000"}, "size": 8}},
-            "hasm": {"DecDCTvlcSize": {"start": "0x1014"}},
+            "hasm": {"DecDCTvlcSize": {"start": "0x1014", "size": 8},
+                     "Pending": {"start": "0x101c", "size": 12}},
         }
         self.image = bytearray(52)
         struct.pack_into("<2sBBII", self.image, 8, b"Ps", 9, 12, 0x37AEDA, 0xFFFFFF)
-        # An unmatched return, its delay slot and a word of reviewed zero fill.
+        # A pending return, its delay slot and a word of reviewed zero fill.
         struct.pack_into("<I", self.image, 32, 0x03E00008)
         self.linked = {0x1000: bytes(8), 0x102C: bytes(4)}
 
@@ -41,9 +42,16 @@ class GuideLayout(unittest.TestCase):
     def test_fill_excludes_delay_slots(self):
         self.assertEqual(self.layout(), (12, 8, 12))
         self.image[48] = 1
-        self.assertEqual(self.layout(), (12, 4, 16))
+        with self.assertRaisesRegex(ValueError, "unmapped Guide text at 0x1030"):
+            self.layout()
         self.plan["text_layout"]["reviewed_zero_fill"] = {"0x1024": 8}
         with self.assertRaisesRegex(ValueError, "delay slot"):
+            self.layout()
+
+    def test_missing_code_next_to_pending_assembly(self):
+        self.plan["hasm"]["Pending"] = {"start": "0x1020", "size": 8}
+        self.image[28] = 1
+        with self.assertRaisesRegex(ValueError, "unmapped Guide text at 0x101c"):
             self.layout()
 
     def test_records_and_explicit_fill_are_checked(self):
