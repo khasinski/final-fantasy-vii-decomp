@@ -2360,7 +2360,7 @@
         "GuideEndPackedRead": "0x80057274",
         "GuideOpenSequence": "0x80059e78",
         "GuideReadFile": "0x80057b44",
-        "GuideFlushVoices": "0x8003396c",
+        "SsSeqCalledTbyT": "0x8003396c",
         "GuideSeekFile": "0x80057a2c",
         "SsUtAllKeyOff": "0x80036e4c",
         "GuideWaitRead": "0x80057c34",
@@ -4128,6 +4128,75 @@
       "addresses": {
         ".text": "0x800382e4",
         "SpuSetReverb": "0x800381f4"
+      }
+    },
+    "sdk_libsnd_sscall": {
+      "sdk": "libsnd/sscall.c",
+      "size": 628,
+      "addresses": {
+        ".text": "0x8003396c",
+        "_SsSndCrescendo": "0x80033be0",
+        "_SsSndDecrescendo": "0x80033ec0",
+        "_SsSndPause": "0x80034160",
+        "_SsSndPlay": "0x80034204",
+        "_SsSndReplay": "0x800349a8",
+        "_SsSndStop": "0x80036594",
+        "_SsSndTempo": "0x80036c6c",
+        "_SsVmFlush": "0x800389b0",
+        "_snd_ev_flag": "0x801eb81c",
+        "_snd_openflag": "0x801ecec0",
+        "_snd_seq_s_max": "0x801f07c8",
+        "_snd_seq_t_max": "0x801f07d6",
+        "_ss_score": "0x801efdc8"
+      }
+    },
+    "sdk_libsnd_cres": {
+      "sdk": "libsnd/cres.c",
+      "size": 736,
+      "addresses": {
+        ".text": "0x80033be0",
+        "_SsVmGetSeqVol": "0x8003a2d0",
+        "_SsVmSetSeqVol": "0x80039d90",
+        "_ss_score": "0x801efdc8"
+      }
+    },
+    "sdk_libsnd_decres": {
+      "sdk": "libsnd/decres.c",
+      "size": 672,
+      "addresses": {
+        ".text": "0x80033ec0",
+        "_SsVmGetSeqVol": "0x8003a2d0",
+        "_SsVmSetSeqVol": "0x80039d90",
+        "_ss_score": "0x801efdc8"
+      }
+    },
+    "sdk_libsnd_pause": {
+      "sdk": "libsnd/pause.c",
+      "size": 164,
+      "addresses": {
+        ".text": "0x80034160",
+        "_SsVmSeqKeyOff": "0x8003a3dc",
+        "_ss_score": "0x801efdc8"
+      }
+    },
+    "sdk_libsnd_play": {
+      "sdk": "libsnd/play.c",
+      "size": 44,
+      "addresses": {
+        ".text": "0x80034204",
+        "_SsSeqPlay": "0x80034230"
+      }
+    },
+    "sdk_libsnd_midiread": {
+      "sdk": "libsnd/midiread.c",
+      "size": 1464,
+      "addresses": {
+        ".text": "0x80034230",
+        "SsFCALL": "0x80179770",
+        "_SsReadDeltaValue": "0x800347e8",
+        "_SsSndNextSep": "0x800348a0",
+        "_SsVmSeqKeyOff": "0x8003a3dc",
+        "_ss_score": "0x801efdc8"
       }
     }
   },
