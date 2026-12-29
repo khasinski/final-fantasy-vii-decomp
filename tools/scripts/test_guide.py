@@ -2824,13 +2824,31 @@ class Guide(LinkedGame):
         self.assertEqual(self.calls[2][1][:2], (s["g_BankBody"], 108945))
         self.assertEqual(m.read8(s["g_FileOpen"]), 1)
 
+    def test_world_map_copies_only_active_areas(self):
+        s, m = self.sym, self.mem
+        world, src, dst = 0x80103000, 0x80104000, 0x80105000
+        m.write32(world, src)
+        m.write_bytes(src, bytes(range(48)))
+        # Count is signed. Both zero and a negative byte leave the destination untouched.
+        for count, size in ((0, 0), (0xFF, 0), (2, 32)):
+            with self.subTest(count=count):
+                m.write8(world + 4, count)
+                m.write_bytes(dst, bytes([0xCC]) * 48)
+                self.call(s["GuideCopyMapAreas"], world, dst)
+                self.assertEqual(m.read_bytes(dst, 48), bytes(range(size)) + bytes([0xCC]) * (48 - size))
+
     def test_world_map_confirm_waits_for_zoom_and_cancel_wins(self):
         s, m = self.sym, self.mem
         cursor, areas = s["g_MapCursor"], s["g_MapAreas"]
         self.stub_calls("GuidePollCursor", "GuideUpdateWindow", "GuideSetPageLink", "GuideRequestPage",
                         "GuideGoBack", "SsUtKeyOn")
         # Use the first fixed town rectangle from the disc. Its bottom right corner is inside.
-        m.write_bytes(areas, m.read_bytes(m.read32(s["g_WorldMap"]), 32))
+        world = s["g_WorldMap"]
+        size = m.read8(world + 4) * 16
+        m.write32(areas + size, 0x12345678)
+        self.call(s["GuideCopyMapAreas"], world, areas)
+        self.assertEqual(m.read_bytes(areas, size), m.read_bytes(m.read32(world), size))
+        self.assertEqual(m.read32(areas + size), 0x12345678)
         m.write_bytes(cursor + 4, m.read_bytes(areas + 20, 4))
         m.write32(s["g_MapNameArea"], 1)
         m.write32(s["g_MapNameOpen"], 1)

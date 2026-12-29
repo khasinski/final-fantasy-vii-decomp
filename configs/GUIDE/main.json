@@ -4710,6 +4710,12 @@
         "_ss_score": "0x801efdc8"
       }
     },
+    "map_areas": {
+      "size": 108,
+      "addresses": {
+        ".text": "0x8001c890"
+      }
+    },
     "map": {
       "size": 8368,
       "addresses": {
