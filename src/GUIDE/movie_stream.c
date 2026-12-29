@@ -80,9 +80,7 @@ s16 GuideStreamPixels(s16 width) {
     return width;
 }
 
-void GuideSetStreamTop(s32 top) {
-    g_StreamTop = top;
-}
+void GuideSetStreamTop(s32 top) { g_StreamTop = top; }
 
 s32 GuideReadStreamPad(void) {
     s32 buttons = 0;
@@ -305,12 +303,11 @@ void GuideShowSlice(void) {
         if (g_StreamParts[g_StreamPart].visible && GuideStreamPixels(g_StreamParts[g_StreamPart].x) <= slice.x &&
             slice.x < GuideStreamPixels(g_StreamParts[g_StreamPart].x + g_StreamParts[g_StreamPart].width) &&
             !g_StreamDone) {
-            target.x =
-                slice.x + GuideStreamPixels(g_StreamParts[g_StreamPart].screenX - g_StreamParts[g_StreamPart].x);
+            target.x = slice.x + GuideStreamPixels(g_StreamParts[g_StreamPart].screenX - g_StreamParts[g_StreamPart].x);
             target.y = g_StreamParts[g_StreamPart].screenY + g_StreamTop;
             target.h = g_StreamParts[g_StreamPart].height;
-            LoadImage(&target, (u_long*)(g_StreamParts[g_StreamPart].y * GuideStreamPixels(2 * SLICE_WIDTH) +
-                                         g_Decoder.pixels));
+            LoadImage(&target,
+                      (u_long*)(g_StreamParts[g_StreamPart].y * GuideStreamPixels(2 * SLICE_WIDTH) + g_Decoder.pixels));
             DrawSync(0);
         }
     }
