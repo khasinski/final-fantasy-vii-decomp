@@ -61,6 +61,7 @@ project was read to understand the code; nothing was copied from a project witho
 | `libcard/card.c`, `libcard/init.c` | `CARD.OBJ`, `INIT.OBJ` | Adapted from `psyz` |
 
 | `libsnd/midibank.c`, `midibend.c`, `midicc.c`, `midicntl.c`, `mididata.c`, `midimeta.c`, `midinote.c`, `midiprog.c` | the MIDI event handlers | Written here |
+| `libsnd/next.c`, `sspause.c`, `ssreplay.c`, `tempo.c`, `ut_rfb.c`, `ut_sva.c`, `vm_don.c`, `vm_init.c`, `vm_key.c`, `vm_noise.c`, `vm_tone.c` | the functions `psyz` has only as assembly | Written here |
 | `libsnd/*.c` (all others), `libsnd_private.h` | object of the same name | Adapted from `psyz` |
 
 `libsnd` is linked only by the [Perfect Guide](perfect-guide.md). Its version is older than the 4.0 of `psyz`: the state
