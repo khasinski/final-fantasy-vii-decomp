@@ -177,6 +177,28 @@ class Guide(LinkedGame):
         self.assertEqual(m.read32(track + 0x90), 0x102)
         self.assertEqual(m.read8(track - stride + 0x2B), 0x55)
 
+    def test_stream_ring_free_preserves_header_type(self):
+        s, m = self.sym, self.mem
+        ring, count = 0x80104000, 5
+        m.write32(s["StRingAddr"], ring)
+        m.write32(s["StRingSize"], count)
+        m.write32(s["StRingIdx3"], 1)
+        for i in range(count):
+            m.write_bytes(ring + i * 32, struct.pack("<4H", 4, 0x8001, i, 2))
+        # Frame data starts after all headers. Each sector contributes 504 words.
+        base = ring + count * 32 + 2 * 504 * 4
+        headers = lambda: [m.read32(ring + 32 * i) for i in range(count)]
+        self.assertEqual(self.call(s["StFreeRing"], base), 0)
+        self.assertEqual(headers(), [0x80010004, 0x80010004, 0x80010000, 0x80010000, 0x80010004])
+        self.assertEqual(m.read32(s["StRingIdx3"]), 4)
+        # Releasing an unlocked frame fails. Initialization clears the type as well as the id.
+        m.write32(s["StRingIdx3"], 0)
+        self.assertEqual(self.call(s["StFreeRing"], base), 1)
+        self.assertEqual(m.read32(s["StRingIdx3"]), 0)
+        self.call(s["init_ring_status"], 1, 3)
+        self.assertEqual(headers(), [0x80010004, 0, 0, 0, 0x80010004])
+        self.assertEqual(m.read32(ring + 2 * 32 + 4), 0x00020002)
+
     def test_cd_position_carries(self):
         s, m = self.sym, self.mem
         pos = s["g_FilePosition"]
@@ -522,23 +544,32 @@ class Guide(LinkedGame):
         self.assertEqual([a[0] for n, a in self.calls if n == "GuideReadFile"], [512])
         self.assertEqual(self.calls[-1][1][:2], (2048, s["g_SequenceData"]))
 
+    def test_guide_tmd_packet_clears_unused_fields(self):
+        s, m = self.sym, self.mem
+        packet, out = 0x80104000, 0x80104100
+        self.services[s["memset"]] = lambda dst, val, size, *_: m.write_bytes(dst, bytes([val]) * size) or dst
+        # A translucent flat triangle uses one normal and has no UVs or fourth vertex.
+        m.write_bytes(packet, struct.pack("<I4B4H", 0x22000304, 5, 6, 7, 0, 9, 10, 11, 12))
+        m.write_bytes(out, bytes([0xA5]) * 124)
+        self.assertEqual(self.call(s["unpack_packet"], packet, out), 16)
+        expected = bytearray(120)
+        struct.pack_into("<I", expected, 0, 0x22000304)
+        expected[4:16] = bytes([5, 6, 7, 0]) * 3
+        struct.pack_into("<8H", expected, 104, 10, 11, 12, 0, 9, 9, 9, 0)
+        self.assertEqual(m.read_bytes(out, 120), bytes(expected))
+        self.assertEqual(m.read32(out + 120), 0xA5A5A5A5)
+
     def test_tim_placement(self):
         s, m = self.sym, self.mem
-        clut, pixels = 0x80104000, 0x80104100
-        m.write_bytes(clut, struct.pack("<4h", 64, 10, 16, 1))
-        m.write_bytes(pixels, struct.pack("<4h", 128, 40, 32, 32))
-        self.services[s["OpenTIM"]] = lambda *_: 0
-
-        def read_tim(addr, *_):
-            m.write_bytes(addr, struct.pack("<5I", 8, clut, clut + 8, pixels, pixels + 8))
-            return addr
-
+        data = 0x80104000
+        clut, pixels = data + 12, data + 56
+        m.write_bytes(data, struct.pack("<III4h", 0x10, 8, 44, 64, 10, 16, 1))
+        m.write_bytes(pixels - 4, struct.pack("<I4h", 12 + 32 * 32 * 2, 128, 40, 32, 32))
         uploads = []
-        self.services[s["ReadTIM"]] = read_tim
         self.services[s["LoadImage"]] = lambda rect, data, *_: uploads.append(
             (struct.unpack("<4h", m.read_bytes(rect, 8)), data)) or 0
-        self.call(s["GuideLoadTim"], 0, 88, 12, -1, 0)
-        self.call(s["GuideLoadTim"], 0, -1, 0, 32, 16)
+        self.call(s["GuideLoadTim"], data, 88, 12, -1, 0)
+        self.call(s["GuideLoadTim"], data, -1, 0, 32, 16)
         self.assertEqual(uploads, [((64, 10, 16, 1), clut + 8), ((88, 12, 32, 32), pixels + 8),
                                    ((32, 16, 16, 1), clut + 8), ((128, 40, 32, 32), pixels + 8)])
 
@@ -1673,6 +1704,46 @@ class Guide(LinkedGame):
         draw(0, 1)
         self.assertEqual([name for name, _ in self.calls], ["printf"])
         self.assertEqual(m.read32(tags - 4), packet & 0xFFFFFF)
+
+    def test_guide_draw_environment_height_limits(self):
+        s, m = self.sym, self.mem
+        env = 0x80104000
+        self.services.pop(s["SetDefDrawEnv"])
+        for video, limit in ((0, 256), (1, 288)):
+            self.services[s["GetVideoMode"]] = lambda *_, mode=video: mode
+            for height in (limit, limit + 1):
+                m.write_bytes(env, bytes([0xFF]) * 88)
+                self.assertEqual(self.call(s["SetDefDrawEnv"], env, 12, 24, 320, height), env)
+                self.assertEqual(struct.unpack("<6h", m.read_bytes(env, 12)), (12, 24, 320, height, 12, 24))
+                self.assertEqual(m.read_bytes(env + 12, 8), bytes(8))
+                self.assertEqual(m.read_bytes(env + 22, 6), bytes([1, int(height <= limit), 0, 0, 0, 0]))
+
+    def test_guide_draw_tpage_by_gpu_type(self):
+        s, m = self.sym, self.mem
+        packet = 0x80104000
+        for gpu, mask, dither, draw in ((0, 0x9FF, 0x200, 0x400), (1, 0x27FF, 0x800, 0x1000),
+                                        (2, 0x27FF, 0x800, 0x1000), (3, 0x9FF, 0x200, 0x400)):
+            self.services[s["GetGraphType"]] = lambda *_, kind=gpu: kind
+            for dfe, dtd in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                m.write32(packet, 0xFF123456)
+                self.call(s["SetDrawTPage"], packet, dfe, dtd, 0xFFFF)
+                self.assertEqual(m.read32(packet), 0x01123456)
+                self.assertEqual(m.read32(packet + 4), 0xE1000000 | mask | (dfe * draw) | (dtd * dither))
+
+    def test_guide_draw_load_overflow_writes_the_tag(self):
+        s, m = self.sym, self.mem
+        packet, rect = 0x80104000, 0x80104100
+        # The command holds at most 12 words of pixels. An oversized upload sets length to zero,
+        # so the original trailing cache-clear command lands on the tag itself.
+        for width, length in ((1, 5), (23, 16), (24, 16), (25, 0)):
+            m.write_bytes(rect, struct.pack("<4h", 64, 32, width, 1))
+            m.write32(packet, 0xFF123456)
+            self.call(s["SetDrawLoad"], packet, rect)
+            self.assertEqual(m.read32(packet + 4), 0xA0000000)
+            self.assertEqual(m.read_bytes(packet + 8, 8), m.read_bytes(rect, 8))
+            if length:
+                self.assertEqual(m.read32(packet), (length << 24) | 0x123456)
+            self.assertEqual(m.read32(packet + length * 4), 0x01000000)
 
     def test_display_setup(self):
         s, m = self.sym, self.mem
