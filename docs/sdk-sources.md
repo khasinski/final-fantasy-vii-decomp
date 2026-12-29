@@ -1,8 +1,7 @@
 # Sony PSX SDK (PsyQ) Source Provenance
 
 This document records the origin and license status of C source files under
-`src/retail/main/psxsdk/` (and `src/SAMPLER/main/psxsdk/libgte/matrix.c` for
-SAMPLER).
+`src/retail/main/psxsdk/` and the demo-specific SDK directories.
 
 ## Reference Projects
 
@@ -106,8 +105,15 @@ In the USA executable the block begins at `0x8004B988` and the routines at `0x80
 - `SAMPLER` has an older one. The version string in its `intr.c` is `1.71 1995/08/29`; the other demo and the releases
   have `1.73 1995/11/10`. Real differences are under `VERSION_SAMPLER` in `intr.c`, `pad.c`, `cdread.c`, `s_sav.c`,
   `s_sca.c`, `s_srmp.c`, `s_ini.c`, `s_m_util.c`, `s_sk.c`, `s_stsa.c`, `spu.c`, `libspu_private.h` and
-  `libapi/counter.c`. The shared counter file supplies `GetRCnt`, the pointers to the interrupt controller
-  and root counters, and the four interrupt masks. The other four counter routines still come from the executable.
+  `libapi/counter.c`. The shared counter file supplies `SetRCnt`, `GetRCnt`, the pointers to the interrupt
+  controller and root counters, and the four interrupt masks.
+- The Sampler [start](../src/SAMPLER/main/psxsdk/libapi/start.c) and
+  [reset](../src/SAMPLER/main/psxsdk/libapi/reset.c) routines adapt the same `COUNTER.OBJ` source.
+  Counter 3 enables the VBlank interrupt even though `StartRCnt` returns zero. Only `StopRCnt` still
+  comes from the executable. To reproduce the instruction order with cc1 2.6.3, the build uses
+  `-mcpu=4000` for scheduling, keeping only the first pass for Set/Get and the second for Start.
+  The assembler still targets R3000. These settings reproduce the bytes without identifying the
+  original tool versions.
 - In `SAMPLER` the entire `SPU.OBJ` text at `0x80024208..0x80025577` and its data and strings build from
   `spu.c`. The delay loops are inline. Cold initialization passes a 32-byte record to a separate voice setup
   routine. It has a different layout and mask from the public `SpuVoiceAttr`. The names `_spu_stopTransfer`

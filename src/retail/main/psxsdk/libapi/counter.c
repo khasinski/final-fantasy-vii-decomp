@@ -1,10 +1,6 @@
 //! PSYQ=3.5
-//! SAMPLER: PSYQ=3.3
-#include "common.h"
-#include "psxsdk/types.h"
-#include <libapi.h>
-
-#define COUNTERS 3
+//! SAMPLER: PSYQ=4.0 CC1=2.6.3 CPU=4000 SCHEDULE=first
+#include "counter_private.h"
 
 // Bits of the mode register
 #define COUNTER_GATE 0x001
@@ -14,26 +10,18 @@
 #define COUNTER_EXTERNAL 0x100 // dots or horizontal blanks
 #define COUNTER_DIVIDE8 0x200  // counter 2: system clock / 8
 
-typedef struct {
-    u_short count;
-    u_short : 16;
-    u_short mode;
-    u_short : 16;
-    u_short target;
-    u_short : 16;
-    u_long : 32;
-} RootCounter;
-
 #ifdef VERSION_SAMPLER
-// The split SetRCnt, StartRCnt, StopRCnt and ResetRCnt objects also use these.
-volatile u_long* LIBAPI_COUNTER_intc = (u_long*)0x1F801070;
-volatile RootCounter* LIBAPI_COUNTER_timer = (RootCounter*)0x1F801100;
+// In the Sampler, keeping only the first scheduling pass puts both timer stores
+// before the counter index test. The separate interrupt routines share this data.
+u_long* LIBAPI_COUNTER_intc = (u_long*)0x1F801070;
+RootCounter* LIBAPI_COUNTER_timer = (RootCounter*)0x1F801100;
 u_long LIBAPI_COUNTER_rcntmask[] = {0x10, 0x20, 0x40, 0x01};
-#define timer LIBAPI_COUNTER_timer
+#define timer ((volatile RootCounter*)LIBAPI_COUNTER_timer)
 #else
 static volatile u_long* intc = (u_long*)0x1F801070; // status and mask of the interrupts
 static volatile RootCounter* timer = (RootCounter*)0x1F801100;
 static u_long rcntmask[] = {0x10, 0x20, 0x40, 0x01};
+#endif
 
 long SetRCnt(unsigned long spec, unsigned short target, long flags) {
     int i = spec & 0xFFFF;
@@ -62,7 +50,6 @@ long SetRCnt(unsigned long spec, unsigned short target, long flags) {
     timer[i].mode = mode;
     return 1;
 }
-#endif
 
 long GetRCnt(unsigned long spec) {
     int i = spec & 0xFFFF;

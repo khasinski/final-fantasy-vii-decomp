@@ -5,7 +5,7 @@
 #
 # Compiler settings are the ff7-decomp `//!` line in the first 10 lines:
 #   //! PSYQ=3.3|3.5|3.6|4.0 CC1=2.6.3|2.7.2 G=<n> COMM=true O=<n> ASPSX=2.05
-#       FORCE_MEM=true FORCE_ADDR=true g=false gcoff=false UNROLL=true
+#       FORCE_MEM=true FORCE_ADDR=true g=false gcoff=false UNROLL=true CPU=4000 SCHEDULE=first|second
 # A line `//! JP,JP_INT: PSYQ=...` replaces it for these retail releases (see -DRETAIL_<VERSION>) or demos.
 # Defaults: cc1 2.7.2, -O2 -G0 -g -gcoff, maspsx --expand-div --aspsx-version=2.34.
 # PSYQ=3.3 and 3.5 select cc1 2.6.3 (tools/old-gcc-2.6.3, setup_cc1_263.sh).
@@ -32,6 +32,7 @@ fi
 AS="$(command -v "${FF7D_CROSS:-mipsel-linux-gnu-}as")"
 
 cc1=272 cc_opt=-O2 cc_gp=-G0 g_opt=-g gcoff_opt=-gcoff unroll=""
+cpu=3000 schedule=""
 as_flags="--expand-div --aspsx-version=2.34"
 release=$(sed -n 's/.*-DRETAIL_\([A-Z0-9_]*\).*/\1/p' <<<"${FF7D_CPP_FLAGS:-}")
 release=${release:-$VERSION}
@@ -55,6 +56,13 @@ for p in $params; do
             esac ;;
         ASPSX) case "$value" in 2.05) as_flags="--expand-div --aspsx-version=$value" ;; *) exit 1 ;; esac ;;
         CC1) case "$value" in 2.6.3) cc1=26 ;; 2.7.2) cc1=272 ;; *) exit 1 ;; esac ;;
+        CPU) case "$value" in 3000|4000) cpu=$value ;; *) exit 1 ;; esac ;;
+        SCHEDULE)
+            case "$value" in
+                first) schedule=-fno-schedule-insns2 ;;
+                second) schedule=-fno-schedule-insns ;;
+                *) echo "cc.sh: unknown scheduler pass $value" >&2; exit 1 ;;
+            esac ;;
         G) cc_gp="-G$value"; as_flags="$as_flags -G$value" ;;
         COMM) [ "$value" = true ] && as_flags="$as_flags --use-comm-section --max-comm-alignment 4" ;;
         O) cc_opt="-O$value" ;;
@@ -83,7 +91,7 @@ mkdir -p "$(dirname "$OUT")"
     | "$ROOT/tools/str" --cp932 >"$OUT.i"
 
 compile() {
-    "$CC1" -w -quiet -mcpu=3000 -mgas $cc_opt $cc_gp $g_opt $gcoff_opt $unroll <"$OUT.i" \
+    "$CC1" -w -quiet -mcpu="$cpu" -mgas $cc_opt $cc_gp $g_opt $gcoff_opt $unroll $schedule <"$OUT.i" \
         | "$ROOT/.venv/bin/python" "$ROOT/tools/scripts/maspsx_gp.py" $as_flags \
         | "$AS" -I"$ROOT" -I"$ROOT/include" -march=r3000 -mtune=r3000 -no-pad-sections -O1 -G0 -o "$1"
 }
@@ -92,7 +100,7 @@ if [ -n "${FF7D_OBJ_CACHE:-}" ]; then
     # The key is everything that decides the object: the preprocessed text, the flags and the tools.
     # Line markers name the headers by full path. Without it all worktrees share their objects.
     LC_ALL=C sed "/^# [0-9]/s|\"$ROOT/|\"|" "$OUT.i" >"$OUT.i2" && mv "$OUT.i2" "$OUT.i"
-    key=$({ echo "${FF7D_TOOLS_KEY:?} ${FF7D_FUNCTION_SYMBOLS:-} $cc1 $cc_opt $cc_gp $g_opt $gcoff_opt $unroll $as_flags"
+    key=$({ echo "${FF7D_TOOLS_KEY:?} ${FF7D_FUNCTION_SYMBOLS:-} $cc1 $cpu $cc_opt $cc_gp $g_opt $gcoff_opt $unroll $schedule $as_flags"
             cat "$OUT.i"; } | shasum -a 256 | cut -c1-64)
     cached="$FF7D_OBJ_CACHE/${key:0:2}/$key.o"
     if [ ! -f "$cached" ] || [ -n "${FF7D_OBJ_CACHE_REFRESH:-}" ]; then
