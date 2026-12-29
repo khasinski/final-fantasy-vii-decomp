@@ -63,6 +63,15 @@ With R2 held on controller 1, `ChocoboDrawBetPreview` applies these controller 2
 | Triangle / Cross | Y −20 / +20, clamped to −1024…1024 |
 | Select | Restore X = 320, Y = 240, Z = 900. Keep all three angles. |
 
+**Check the rider buttons without reloading.** Keep R2 down on controller 1.
+On controller 2, tap Select to center the preview. Hold Square, then add Circle.
+The model should move left and stop. Keep both held, add Triangle, then Cross.
+It should move up and stop. While holding all four, briefly add R1 to zoom in
+or R2 to zoom out. Keep each step short to avoid hitting the limits. Continued
+drift with both opposite buttons down suggests a missing input. Zoom alone
+cannot prove the four face buttons registered since each pair cancels out.
+This tests the controls only. The rider for this race has already been chosen.
+
 The translation matrix is built before input, so position changes appear on the next
 update. Rotation changes apply immediately. With the no-betting flag set, the race
 [skips this screen](../../src/retail/chocobo/main.c).

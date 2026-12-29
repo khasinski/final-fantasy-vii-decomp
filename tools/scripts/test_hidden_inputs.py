@@ -231,6 +231,16 @@ class Race(Pads):
         self.assertEqual(preview(R2, SELECT), (320, 240, 900, 1, 65, 129))
         self.assertEqual(preview(R2, RIGHT | DOWN | L2 | R2 | SQUARE | CROSS), (300, 260, 920, 0, 64, 128))
 
+        # A player can check the rider chord one button at a time in the preview.
+        preview(R2, SELECT)
+        keys = 0
+        for button, position in ((SQUARE, (300, 240)), (CIRCLE, (300, 240)),
+                                 (TRIANGLE, (300, 220)), (CROSS, (300, 220))):
+            keys |= button
+            self.assertEqual(preview(R2, keys)[:2], position)
+        self.assertEqual(preview(R2, keys | R1)[:3], (300, 220, 880))
+        self.assertEqual(preview(R2, keys | R2)[:3], (300, 220, 900))
+
 
 class FortCondor(Pads):
     @classmethod
