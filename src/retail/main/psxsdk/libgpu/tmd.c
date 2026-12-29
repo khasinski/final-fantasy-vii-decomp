@@ -135,7 +135,11 @@ int get_tmd_addr(TMD* tmd, int objid, u_long** t_prim_out, u_long** v_ofs_out, u
 
 int unpack_packet(u_long* prim, TMD_PRIM* p) {
     u_char* s = (u_char*)prim;
+#ifdef RETAIL_GUIDE
+    memset(p, 0, sizeof(*p));
+#else
     memset(p, 0, 4);
+#endif
     p->id = *prim;
     switch (p->id & 0xFDFFFFFF) {
     case 0x20000304:

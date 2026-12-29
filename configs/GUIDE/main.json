@@ -1683,46 +1683,19 @@
     },
     "sdk_libgpu_tmd": {
       "sdk": "libgpu/tmd.c",
-      "groups": [
-        {
-          "addresses": {
-            ".text": "0x8003fe24",
-            "get_tim_addr": "0x80040188",
-            "tim": "0x8010f3d0",
-            "get_tmd_addr": "0x800402a8",
-            "n_ofs": "0x8010f3d8",
-            "n_prim": "0x8010f3e0",
-            "t_prim": "0x8010f3dc",
-            "v_ofs": "0x8010f3d4",
-            "unpack_packet": "0x80040440",
-            ".rodata": "0x8001774c",
-            "GetGraphDebug": "0x8003d128",
-            "printf": "0x8003b618"
-          },
-          "functions": {
-            "ReadTIM": [
-              16,
-              104
-            ],
-            "OpenTMD": [
-              120,
-              64
-            ],
-            "ReadTMD": [
-              184,
-              684
-            ],
-            "get_tim_addr": [
-              868,
-              288
-            ],
-            "get_tmd_addr": [
-              1156,
-              408
-            ]
-          }
-        }
-      ]
+      "size": 6044,
+      "addresses": {
+        ".rodata": "0x8001774c",
+        ".text": "0x8003fe24",
+        "GetGraphDebug": "0x8003d128",
+        "memset": "0x8003b5f8",
+        "n_ofs": "0x8010f3d8",
+        "n_prim": "0x8010f3e0",
+        "printf": "0x8003b618",
+        "t_prim": "0x8010f3dc",
+        "tim": "0x8010f3d0",
+        "v_ofs": "0x8010f3d4"
+      }
     },
     "sdk_libpress_libpress": {
       "sdk": "libpress/libpress.c",
