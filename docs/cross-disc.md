@@ -69,10 +69,10 @@ The [partial build](../tools/scripts/extra_discs.py) checks the dispatch, camera
 easing, parameter reads, spawning and [primitive buffer swap](../src/retail/magic/snova_flip.c).
 The swap uses two pointers prepared by the effect. Each frame toggles the selector, and the task
 ends once fewer than two tasks remain. Run `make verify-extra PROFILES="USA JP_INT PAL"`.
-Each build matches 36 functions covering 15,756 bytes. Between the dispatch at file offset
-`0x40` and the end of `MagicStart` at `0xA9B0` (exclusive), three ranges remain outside the
-matched functions. They span `[0x57C, 0x1254)`, `[0x3DB8, 0x7610)` and `[0x7FF4, 0xA6A8)`,
-27,620 bytes in total.
+Each build matches 59 functions covering 25,428 bytes. Between the dispatch at file offset
+`0x40` and the end of `MagicStart` at `0xA9B0` (exclusive), five ranges remain outside the
+matched functions. They span `[0x57C, 0x1254)`, `[0x43CC, 0x4704)`, `[0x4F20, 0x5978)`,
+`[0x60C4, 0x65C4)` and `[0x7FF4, 0xA6A8)`, 17,948 bytes in total.
 This measures gaps in that range. The full 313,116-byte file also contains data.
 
 ### When does the camera start?
@@ -135,6 +135,20 @@ appear ten frames apart. Each moves for eight updates, but they start their anim
 The [counter-rotating pair](../src/retail/magic/snova_spin.c) draws twice with the same descriptor.
 The first sprite uses the previous brightness. The second gets the new value. The linked test starts
 at brightness 99, supplies a cosine sample of 2048 and observes 99 followed by 64 at the draw calls.
+
+### Two ways to split a mesh
+
+The [inner and outer layers](../src/retail/magic/snova_shatter.c) break into 320 fragments.
+Frames 30 through 45 release twenty faces each, in the order chosen by the sorter. The
+[shell](../src/retail/magic/snova_shell.c) releases all 320 faces on frame 50. Both paths draw
+the intact mesh one last time, assign velocities and advance the new fragments in that order.
+The first visible split comes one frame later. A paused frame still draws the current mesh.
+
+The [debris emitter](../src/retail/magic/snova_debris.c) creates one piece every other
+frame for 220 frames. At frame 140 it changes the spawn volume and sets the velocity multiplier
+to 15/16. Each piece lives for twenty frames and becomes translucent for its final eight.
+The [six-frame impact](../src/retail/magic/snova_impact.c) substitutes a white screen flash
+for the second mesh. The fifth uses the full depth cue value of 4,096.
 
 ### Drawing while paused
 

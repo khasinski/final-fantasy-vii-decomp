@@ -5,6 +5,18 @@
 
 #define SKY_STARS 200
 
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR rotation;
+    s16 duration;
+    s16 variant;
+    s16 scale;
+    s16 pad1A;
+    s16 pad1C[2];
+} SuperNovaObject;
+
 extern SVECTOR g_SuperNovaSky[SKY_STARS];
 extern s16 g_SuperNovaStarStyle[SKY_STARS];
 extern s16 g_SuperNovaFrame;
@@ -15,6 +27,11 @@ extern s16* g_SuperNovaFaceAge;
 extern SVECTOR* g_SuperNovaFaceOffset;
 extern SVECTOR* g_SuperNovaFaceVelocity;
 
+void MagicSetViewScale(SVECTOR* pos, SVECTOR* angles, VECTOR* scale, s32 depthBias);
+void MagicSetSuperNovaFaceVelocities(s32* model, s16 divisor);
+void MagicDampSuperNovaFaces(void);
+void* MagicAddSuperNovaFragments(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim, SVECTOR* offsets, s16* age,
+                                 MATRIX* view);
 void MagicWaitForSuperNova(void);
 void MagicRunSuperNova(void);
 void MagicStartSuperNovaSort(s32* model, SVECTOR* origin);

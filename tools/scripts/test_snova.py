@@ -241,6 +241,69 @@ class SuperNova(LinkedGame):
         self.assertEqual(struct.unpack("<8h", m.read_bytes(velocity, 16)), (-19, 18, 9, 0, 3, -4, 0, 0))
         self.assertEqual(m.read32(age), 2)
 
+    def test_fragment_waves(self):
+        s, m = self.sym, self.mem
+        slot = s["g_BattleEffectSlots"]
+        order, age, _, _ = self.face_buffers()
+        m.write_bytes(order, struct.pack("<320h", *reversed(range(320))))
+        m.write16(s["g_SuperNovaFaceCount"], 320)
+        draws = []
+        for name in ("ScaleMatrix", "CompMatrix", "SetRotMatrix", "SetTransMatrix"):
+            self.services[s[name]] = lambda *_: 0
+        self.services[s["BattleModelAddPrims"]] = lambda *_: draws.append("whole") or 0
+        self.services[s["MagicAddSuperNovaFragments"]] = lambda *_: draws.append("split") or 0
+        model = 0x80022000
+        # The dummy mesh has no vertices. The real motion code still advances the 320 ages.
+        for layer, first, batch in (("Outer", 30, 20), ("Inner", 30, 20), ("Shell", 50, 320)):
+            with self.subTest(layer=layer):
+                draw = s["MagicBreakSuperNova" + layer]
+                m.write32(s["g_SuperNova" + layer + "Mesh"], model)
+                m.write_bytes(age, bytes(640))
+                m.write16(slot + 2, first)
+                m.write8(s["g_BattlePaused"], 1)
+                self.call(draw)
+                self.assertEqual((draws[-1], m.read16(slot + 2)), ("whole", first))
+                self.assertEqual(m.read_bytes(age, 640), bytes(640))
+                m.write8(s["g_BattlePaused"], 0)
+                self.call(draw)
+                self.assertEqual(draws[-1], "whole")
+                self.assertEqual(m.read32(s["g_SuperNovaModel"]), model)
+                self.assertEqual(struct.unpack("<320h", m.read_bytes(age, 640)), (0,) * (320 - batch) + (2,) * batch)
+                self.call(draw)
+                self.assertEqual(draws[-1], "split")
+                self.assertEqual(m.read16(age + 638), 3)
+                self.assertEqual(m.read16(age), 3 if batch == 320 else 0)
+
+    def test_debris_emitter(self):
+        s, m = self.sym, self.mem
+        slot = s["g_BattleEffectSlots"]
+        self.callbacks = [None]
+        rolls = iter((4111, 6222, 1533, 14400, 5, 10700, 511, 2030, 237, 422, 11265, 3))
+        self.services[s["rand"]] = lambda *_: next(rolls)
+        m.write16(slot + 2, 138)
+        for _ in range(3):
+            self.call(s["MagicSpawnSuperNovaDebris"])
+        self.assertEqual(self.callbacks[1:], [s["MagicDrawSuperNovaDebris"]] * 2)
+        self.assertEqual(m.read16(s["g_SuperNovaDrag"]), 0xF00)
+        for i, expected in enumerate(((-2778, 0, -889, 0, -533, 0, 20, 2, 2112, 0),
+                                      (-4300, -489, -1970, 0, -87, 758, 20, 0, 1025, 0)), 1):
+            self.assertEqual(struct.unpack("<3h2x3h2x4h", m.read_bytes(slot + 32 * i + 4, 24)), expected)
+
+    def test_impact_replaces_one_mesh_with_flash(self):
+        s, m = self.sym, self.mem
+        slot = s["g_BattleEffectSlots"]
+        draws = []
+        self.services[s["BattleAddScreenFlash"]] = lambda r, g, b, _: draws.append((r, g, b)) or 0
+        self.services[s["BattleSetBillboardMatrix"]] = lambda *_: 0
+        self.services[s["BattleModelAddPrims"]] = lambda d, *_: draws.append((m.read32(d), m.read16(d + 10))) or 0
+        for frame in range(6):
+            ptr = 0x80022000 + frame * 4
+            m.write32(s["g_SuperNovaImpactMeshes"] + frame * 4, ptr)
+            m.write32(ptr, 100 + frame)
+            self.call(s["MagicDrawSuperNovaImpact"])
+        self.assertEqual(draws, [(100, 0), (255, 255, 255), (102, 0), (103, 0), (104, 4096), (105, 0)])
+        self.assertEqual(m.read16(slot), 0xFFFF)
+
     def test_spawn_intervals(self):
         s, m = self.sym, self.mem
         slot = s["g_BattleEffectSlots"]
