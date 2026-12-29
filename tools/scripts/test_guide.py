@@ -13,7 +13,7 @@ from retail import ROOT, header, read_directory, read_extent
 from retail_match import object_code
 
 
-DISPLAY_UNITS = ("display", "display_matrix", "display_missing", "display_nodes", "display_prims", "display_scene",
+DISPLAY_UNITS = ("display", "display_fast", "display_matrix", "display_missing", "display_nodes", "display_prims", "display_scene",
                  "display_sprite", "display_view")
 IDENTITY = (4096, 0, 0, 0, 4096, 0, 0, 0, 4096)
 
@@ -1781,6 +1781,33 @@ class Guide(LinkedGame):
             self.assertEqual(m.read32(packet + 16), 481 << 22 | 320 >> 4 << 16 | 6 << 8 | 5)
             self.assertEqual(struct.unpack("<2H", m.read_bytes(packet + 20, 4)), (32, 16))
             self.assertEqual(m.read8(packet + 3), 5)
+
+    def test_fast_sprite_uses_top_left_and_links_directly(self):
+        s, m = self.sym, self.mem
+        sprite, table, tags, packet = 0x80100000, 0x80100100, 0x80100200, 0x80101000
+        m.write_bytes(table, struct.pack("<iIIII", 4, tags, 2, 0, 0))
+        m.write16(s["g_DrawOffsetX"], 256)
+        m.write16(s["g_DrawOffsetY"], 120)
+        m.write32(s["g_PacketCursor"], packet)
+        m.write32(tags + 4, 0x00FFFFFF)
+        # Flip, center, scale and rotation are ignored. Both corners are above and left of the screen.
+        m.write_bytes(sprite, struct.pack("<I2h3H2B2h3Bx4hi", 0x40C00040, -300, -150, 32, 16, 0x1B, 5, 6,
+                                          320, 481, 1, 2, 3, 16, 8, 2048, 4096, 90 * 4096))
+        self.call(s["GsSortFastSprite"], sprite, table, 3)
+        self.assertEqual(struct.unpack("<3I2hI2H", m.read_bytes(packet, 24)),
+                         (0x05FFFFFF, 0xE100021B, 0x67030201, -44, -30, 0x78540605, 32, 16))
+        self.assertEqual(m.read32(tags + 4), packet & 0xFFFFFF)
+        self.call(s["GsSortFastSprite"], sprite, table, 3)
+        self.assertEqual(m.read32(packet + 24), 0x05000000 | (packet & 0xFFFFFF))
+        self.assertEqual(m.read32(tags + 4), (packet + 24) & 0xFFFFFF)
+        for attribute, width, height in ((0x80000000, 32, 16), (0, 0, 16), (0, 32, 0)):
+            m.write32(sprite, attribute)
+            m.write16(sprite + 8, width)
+            m.write16(sprite + 10, height)
+            self.call(s["GsSortFastSprite"], sprite, table, 3)
+        self.assertEqual(m.read32(s["g_PacketCursor"]), packet + 48)
+        self.assertEqual(m.read32(tags + 4), (packet + 24) & 0xFFFFFF)
+        self.assertEqual(self.calls, [])
 
     def test_transformed_sprite_packet(self):
         s, m = self.sym, self.mem

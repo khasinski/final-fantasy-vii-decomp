@@ -1,17 +1,13 @@
 //! PSYQ=4.0
-#include "display.h"
-#include "anim.h"
+#include "display_sprite.h"
 
 enum { SPRITE_FLIP_X = 0x800000, SPRITE_FLIP_Y = 0x400000 };
 
 #define ONE 4096
-#define TEXPAGE_MASK 0x1F
 
 // Both kinds of packet as words. The first word links it into the ordering table.
 typedef union {
-    struct {
-        u32 tag, mode, color, xy, uv, size;
-    } box;
+    SpriteBox box;
     struct {
         u32 tag, color;
         u32 xy0, uv0;
@@ -20,8 +16,6 @@ typedef union {
         u32 xy3, uv3;
     } quad;
 } SpritePacket;
-
-#define UV(sprite, u, v) ((u) | (v) << 8 | (sprite)->clutY << 22 | ((sprite)->clutX << 12 & 0x3F0000))
 
 // Draws a sprite as it is, or as a polygon if it is flipped, scaled or rotated around its center.
 void GsSortSprite(GuideSprite* sprite, GsOT* table, u16 depth) {
@@ -54,13 +48,12 @@ void GsSortSprite(GuideSprite* sprite, GsOT* table, u16 depth) {
         s32 y = sprite->y + g_DrawOffsetY;
         u32 blend, kind;
 
-        packet->box.mode =
-            0xE1000200 | (sprite->tpage & TEXPAGE_MASK) | (attribute >> 17 & 0x180) | (attribute >> 23 & 0x60);
+        packet->box.mode = SPRITE_MODE(sprite, attribute);
         blend = attribute >> 5 & 0x2000000;
         kind = (attribute << 18 & 0x1000000) | 0x64000000;
         packet->box.color = blend | kind | sprite->b << 16 | sprite->g << 8 | sprite->r;
         packet->box.xy = ((x - sprite->centerX) & 0xFFFF) | (u32)(y - sprite->centerY) << 16;
-        packet->box.uv = UV(sprite, sprite->u, sprite->v);
+        packet->box.uv = SPRITE_UV(sprite, sprite->u, sprite->v);
         packet->box.size = sprite->width | (u32)sprite->height << 16;
         packet = GuideLinkPacket(packet, table, depth, 5);
     } else {
@@ -119,7 +112,7 @@ void GsSortSprite(GuideSprite* sprite, GsOT* table, u16 depth) {
         kind = (attribute << 18 & 0x1000000) | 0x2C000000;
         packet->quad.color = blend | kind | sprite->b << 16 | sprite->g << 8 | sprite->r;
         packet->quad.xy0 = xy0;
-        packet->quad.uv0 = UV(sprite, u0, v0);
+        packet->quad.uv0 = SPRITE_UV(sprite, u0, v0);
         packet->quad.xy1 = xy1;
         packet->quad.uv1 = u1 | v0 << 8 | (sprite->tpage & TEXPAGE_MASK) << 16 | (attribute >> 1 & 0x1800000) |
                            (attribute >> 7 & 0x600000);

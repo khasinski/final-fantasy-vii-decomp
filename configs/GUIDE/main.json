@@ -1861,6 +1861,15 @@
         "printf": "0x8003b618"
       }
     },
+    "display_fast": {
+      "size": 380,
+      "addresses": {
+        ".text": "0x80041eec",
+        "g_DrawOffsetX": "0x801ec528",
+        "g_DrawOffsetY": "0x801ec52a",
+        "g_PacketCursor": "0x8017f1e8"
+      }
+    },
     "display": {
       "size": 1972,
       "addresses": {
