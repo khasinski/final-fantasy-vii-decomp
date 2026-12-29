@@ -4,6 +4,28 @@
 
 s16 g_CursorDrawX, g_CursorDrawY;
 
+void GuideInitScreenCursor(GuideCursor* cursor, s32 state, s32 x, s32 y, s16 width, s16 height) {
+    DISPENV env;
+
+    cursor->state = state;
+    cursor->x = x;
+    cursor->y = y;
+    cursor->hotX = 0;
+    cursor->hotY = 0;
+    cursor->width = width;
+    cursor->height = height;
+    g_CursorDrawX = cursor->x;
+    g_CursorDrawY = cursor->y;
+    GetDispEnv(&env);
+    cursor->bounds = env.disp;
+    cursor->bounds.x = 0;
+    cursor->bounds.y = 0;
+    cursor->stepX = 32;
+    cursor->stepY = 32;
+    cursor->points = NULL;
+    cursor->pointCount = 0;
+}
+
 void GuideInitCursor(GuideCursor* cursor, s32 visible, s32 x, s32 y, s16 width, s16 height, s16 hotX, s16 hotY) {
     DISPENV env;
 

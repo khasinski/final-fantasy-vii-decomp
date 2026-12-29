@@ -107,6 +107,28 @@ class Guide(LinkedGame):
         self.assertEqual(struct.unpack("<4I", m.read_bytes(dst, 16)),
                          (0x22222227, 0x72222222, 0x22222222, 0x22222222))
 
+    def test_glyph_line_word_boundaries(self):
+        s, m = self.sym, self.mem
+        line = s["g_LinePixels"]
+        for width, code, pattern in (("Half", 0x824F, bytes([0x81, 0x3C])),
+                                     ("Full", 0x8140, bytes([0x81, 0x18, 0x3C, 0xC3]))):
+            bitmap = self.call(s[f"Guide{width}Glyph"], code, 2)
+            m.write_bytes(bitmap, pattern)
+            for x in (8, 11, 15):
+                with self.subTest(width=width, x=x):
+                    m.write32(s["g_LinePixelX"], x)
+                    m.write_bytes(line, bytes(640))
+                    self.call(s[f"GuideBlit{width}Glyph"], code, 7, 2, 2)
+                    expected = bytearray(640)
+                    for row in range(2):
+                        size = len(pattern) // 2
+                        for i, byte in enumerate(pattern[row * size:(row + 1) * size]):
+                            for bit in range(8):
+                                pixel = x + i * 8 + bit
+                                color = 7 if byte & (0x80 >> bit) else 2
+                                expected[row * 320 + pixel // 2] |= color << (4 * (pixel % 2))
+                    self.assertEqual(m.read_bytes(line, 640), bytes(expected))
+
     def test_sequence_tick_guard_and_open_tracks(self):
         s, m = self.sym, self.mem
         table = 0x80104000
@@ -1407,6 +1429,10 @@ class Guide(LinkedGame):
             return env
 
         self.services[s["GetDispEnv"]] = display
+        self.call(s["GuideInitScreenCursor"], cursor, 1, 256, 120, 32, 24)
+        self.assertEqual(struct.unpack("<I12hII", m.read_bytes(cursor, 36)),
+                         (1, 256, 120, 0, 0, 32, 24, 0, 0, 512, 240, 32, 32, 0, 0))
+        self.assertEqual((m.read16(s["g_CursorDrawX"]), m.read16(s["g_CursorDrawY"])), (256, 120))
         self.call(s["GuideInitCursor"], cursor, 1, 256, 120, 32, 24, 3, 16)
         self.assertEqual(struct.unpack("<I12hII", m.read_bytes(cursor, 36)),
                          (1, 256, 120, 3, 16, 32, 24, 3, 24, 480, 200, 32, 32, 0, 0))

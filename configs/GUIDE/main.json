@@ -376,10 +376,21 @@
         "g_SortMP": "0x801b8690"
       }
     },
-    "cursor": {
-      "size": 616,
+    "glyph_line": {
+      "size": 568,
       "addresses": {
-        ".text": "0x8001c02c",
+        ".text": "0x8001a288",
+        "GuideFullGlyph": "0x80019af8",
+        "GuideHalfGlyph": "0x80019c7c",
+        "_gp": "0x800bab30",
+        "g_LinePixelX": "0x800bab6c",
+        "g_LinePixels": "0x80108dd8"
+      }
+    },
+    "cursor": {
+      "size": 772,
+      "addresses": {
+        ".text": "0x8001bf90",
         "GetDispEnv": "0x8003dfa4",
         "_gp": "0x800bab30",
         "g_CursorDrawX": "0x800bb940",
