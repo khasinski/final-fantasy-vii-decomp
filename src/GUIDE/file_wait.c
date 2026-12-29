@@ -6,7 +6,7 @@ s16 g_FileSource;
 s32 g_FileReading, g_HostHandle, g_HostOffset;
 s32 g_ReadSectors;
 void* g_ReadDestination;
-s32 (*g_StreamBlocks)(s32 file, void* dst, u32 size);
+s32 (*g_StreamBlocks)(s32 file, u8* dst, u32 size);
 extern CdlLOC g_FilePosition;
 extern char g_HostPath[];
 

@@ -5,7 +5,7 @@ extern s16 g_FileSource;
 extern s32 g_HostHandle;
 extern char g_HostPath[];
 extern CdlFILE g_OpenFile;
-s32 (*g_StreamBlocks)(s32 file, void* dst, u32 size);
+s32 (*g_StreamBlocks)(s32 file, u8* dst, u32 size);
 s16 g_WholeFilePending = 0;
 u8* g_WholeFileBuffer;
 

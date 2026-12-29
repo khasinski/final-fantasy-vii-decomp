@@ -2712,6 +2712,14 @@
         ".text": "0x800440c4",
         "printf": "0x8003b618"
       }
+    },
+    "file_block": {
+      "size": 192,
+      "addresses": {
+        ".text": "0x80057500",
+        "GuideHostRead": "0x800575c0",
+        "_gp": "0x800bab30"
+      }
     }
   }
 }

@@ -62,6 +62,24 @@ class Guide(LinkedGame):
         for name in names:
             self.services[self.sym[name]] = lambda *a, n=name: self.calls.append((n, a)) or 0
 
+    def test_host_block_reads(self):
+        dst = 0x80108000
+        for last, result in ((17, 32785), (0, 32768), (9, 32777), (-1, 0xFFFFFFFF)):
+            with self.subTest(last=last):
+                requests = []
+                replies = iter((32768, last))
+
+                def read(*args):
+                    requests.append(args[:4])
+                    return next(replies)
+
+                self.services[self.sym["GuideHostRead"]] = read
+                block = self.sym["GuideReadBlock"]
+                self.assertEqual(self.call(block, 7, dst, 0), 0)
+                self.assertEqual(requests, [])
+                self.assertEqual(self.call(block, 7, dst, 32785), result)
+                self.assertEqual(requests, [(0, 7, 32768, dst), (0, 7, 17, dst + 32768)])
+
     def test_host_reopen(self):
         s, m = self.sym, self.mem
         root, name, dst = 0x80104000, 0x80104200, 0x80108000
@@ -88,11 +106,11 @@ class Guide(LinkedGame):
         self.assertEqual(m.read32(s["g_HostOffset"]), 4096)
         self.assertEqual(m.read32(s["g_SeekPosition"]), 2049)
         reads = []
-        self.services[s["GuideReadBlock"]] = lambda *a: reads.append(a[:3]) or 53
+        self.services[s["GuideHostRead"]] = lambda *a: reads.append(a[:4]) or 53
         self.call(s["GuideReadFile"], 3000, dst)
         self.assertEqual(reads, [])
         self.assertEqual(self.call(s["GuideWaitRead"], 0), 0)
-        self.assertEqual(reads, [(7, dst, 4096)])
+        self.assertEqual(reads, [(0, 7, 4096, dst)])
         self.assertEqual([a[:3] for n, a in self.calls if n == "GuideHostSeek"], [(7, 4096, 0)])
         self.assertEqual(m.read32(s["g_HostOffset"]), 4149)
         self.assertEqual(m.read32(s["g_FileReading"]), 0)

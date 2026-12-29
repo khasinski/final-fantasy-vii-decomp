@@ -6,7 +6,7 @@
 enum { FILE_HOST, FILE_CD, FILE_STREAM, FILE_REOPEN };
 
 s32 GuideWaitForPadInit(void);
-s32 GuideReadBlock(s32 file, void* dst, u32 size);
+s32 GuideReadBlock(s32 file, u8* dst, u32 size);
 s32 GuideHostOpen(char* path, s32 flags, s32 mode);
 void GuideHostClose(s32 file);
 s32 GuideHostSeek(s32 file, s32 offset, s32 origin);
