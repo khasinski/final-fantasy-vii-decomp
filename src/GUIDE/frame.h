@@ -34,6 +34,22 @@ s16 g_Sync;
 s16 g_DebugX;
 s16 g_DebugY;
 
+typedef struct {
+    u8 status;
+    u8 id;
+    u8 buttonsHi;
+    u8 buttonsLo;
+    u8 dx;
+    u8 dy;
+    // Each port reserves 32 bytes, even for a four-byte digital pad report.
+    u8 payload[26];
+} GuidePadPacket;
+
+extern GuidePadPacket g_PadPackets[2];
+
+void GuideBindPads(GuidePadPacket* first, s32 size1, GuidePadPacket* second, s32 size2);
+void GuideStartPads(void);
+
 void GuideBeginFrame(void);
 void GuidePollInput(void);
 void GuideSwapBuffers(void);

@@ -42,7 +42,8 @@ class Guide(LinkedGame):
         for name, addr in self.sym.items():
             if name.startswith("Guide") and name not in self.functions:
                 self.services[addr] = lambda *args, n=name: self.calls.append((n, args)) or 0
-        for name in ("CdSearchFile", "ResetCallback", "printf", "SetGeomOffset", "SetGeomScreen",
+        for name in ("EnterCriticalSection", "ExitCriticalSection", "ChangeClearPAD", "BiosInitPad",
+                     "BiosPadInit", "BiosStartPad", "BiosStopPad", "CdSearchFile", "ResetCallback", "printf", "SetGeomOffset", "SetGeomScreen",
                      "ClearImage", "ClearOTagR", "DrawOTag", "DrawSync", "FntFlush", "FntLoad", "FntOpen",
                      "FntPrint", "GsSetDrawBuffClip", "GsSetDrawBuffOffset", "GsSortClear", "PutDispEnv",
                      "PutDrawEnv", "ResetGraph", "ResetRCnt", "SetDefDispEnv", "SetDefDrawEnv", "SetDispMask",
@@ -120,6 +121,25 @@ class Guide(LinkedGame):
         self.assertEqual(attempts, [1] * 5)
         self.assertEqual([name for name, _ in self.calls], ["printf"])
 
+    def test_pad_driver(self):
+        s, m = self.sym, self.mem
+        self.call(s["GuideInitPad"])
+        self.assertEqual(self.call(s["GuideWaitForPadInit"]), 0)
+        self.assertEqual(self.call(s["GuideGetPadActive"]), 1)
+        self.assertEqual([name for name, _ in self.calls], [
+            "printf", "EnterCriticalSection", "GuidePatchPadDriver", "ExitCriticalSection",
+            "ChangeClearPAD", "GuideInstallPadHandler", "BiosInitPad", "BiosStartPad",
+            "ChangeClearPAD", "GuideEnablePadIrq"])
+        packets = s["g_PadPackets"]
+        self.assertEqual(self.calls[6][1], (packets, 32, packets + 32, 32))
+        self.call(s["GuideStopPads"])
+        self.assertEqual([name for name, _ in self.calls[-3:]],
+                         ["GuideDisablePadIrq", "BiosStopPad", "GuideRemovePadHandler"])
+        # The stop routine does not clear the flag.
+        self.assertEqual(m.read32(s["g_PadActive"]), 1)
+        self.call(s["GuideSetPadActive"], 0)
+        self.assertEqual(self.call(s["GuideGetPadActive"]), 0)
+
     def test_startup(self):
         s, m = self.sym, self.mem
         # GuideRun passes a null stop callback. Check the loop separately with a bounded run.
@@ -127,8 +147,8 @@ class Guide(LinkedGame):
         self.services[s["CdReset"]] = lambda *a: self.calls.append(("CdReset", a)) or 1
         self.call(s["GuideMain"])
         events = [name for name, _ in self.calls]
-        self.assertLess(events.index("CdReset"), events.index("GuideInitPad"))
-        self.assertLess(events.index("GuideInitPad"), events.index("CdSearchFile"))
+        self.assertLess(events.index("CdReset"), events.index("BiosInitPad"))
+        self.assertLess(events.index("BiosStartPad"), events.index("CdSearchFile"))
         self.assertEqual(m.read32(s["g_FrameDebug"]), 0)
         self.assertEqual(m.read32(s["g_Packets"]), s["g_RenderBuffer"] + 0x8000)
         self.assertEqual(m.read32(s["g_PacketCapacity"]), 0x21000)

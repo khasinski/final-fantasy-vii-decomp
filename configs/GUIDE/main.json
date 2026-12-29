@@ -824,6 +824,40 @@
         "_spu_RQ": "0x801e5758",
         "printf": "0x8003b618"
       }
+    },
+    "pad": {
+      "size": 120,
+      "addresses": {
+        ".text": "0x80053330",
+        ".rodata": "0x800183fc",
+        "GuideBindPads": "0x80053454",
+        "GuideStartPads": "0x800534e0",
+        "_gp": "0x800bab30",
+        "g_PadPackets": "0x801bfe90",
+        "g_PadSignature": "0x800bb804",
+        "printf": "0x8003b618"
+      }
+    },
+    "pad_driver": {
+      "size": 408,
+      "addresses": {
+        ".text": "0x800533a8",
+        "BiosInitPad": "0x800536a0",
+        "BiosPadInit": "0x800536d0",
+        "BiosStartPad": "0x800536b0",
+        "BiosStopPad": "0x800536c0",
+        "ChangeClearPAD": "0x80052644",
+        "EnterCriticalSection": "0x8003b420",
+        "ExitCriticalSection": "0x8003b430",
+        "GuideDisablePadIrq": "0x80053714",
+        "GuideEnablePadIrq": "0x80053700",
+        "GuideInstallPadHandler": "0x80053540",
+        "GuidePatchPadDriver": "0x80053728",
+        "GuideRemovePadHandler": "0x800535c0",
+        "_gp": "0x800bab30",
+        "g_PadActive": "0x800a8f48",
+        ".data": "0x800a8f48"
+      }
     }
   }
 }
