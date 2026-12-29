@@ -24,6 +24,7 @@ objects) remain assembly and are not rewritten as C.
 |---|---|---|
 | `src/retail/main/psxsdk/libc2/sprintf.c` | `libc2` / `SPRINTF.OBJ` | The file of the PREVIEWS demo in this repository, now shared |
 | `src/retail/main/psxsdk/libc2/memmove.c` | `libc2` / `MEMMOVE.OBJ` | Written here clean-room from the disassembly |
+| `src/retail/main/psxsdk/libc2/strtok.c` | `libc2` / `STRTOK.OBJ`, only in the Perfect Guide | Written here from the disassembly |
 | `src/retail/main/psxsdk/libgte/dvf3_00.c` through `dvgt4_03.c`, `tmd_divide.h` | `libgte` / 32 `GsTMDdiv` routines | Written here using object, function and structure names and sizes from `psyz` |
 | `src/retail/main/psxsdk/libgte/geo_00.c` | `libgte` / `GEO_00.OBJ` | `psyz` (`decomp/src/libgte/geo_00.c`) |
 | `src/retail/main/psxsdk/libgte/geo_01.c` | `libgte` / `GEO_01.OBJ` | `psyz` (`decomp/src/libgte/geo_01.c`) |
@@ -33,6 +34,7 @@ objects) remain assembly and are not rewritten as C.
 | `src/retail/main/psxsdk/libpress/libpress.c` | `libpress` / `LIBPRESS.OBJ` (100%) | Adapted from `psyz` (`decomp/src/libpress/libpress.c`) |
 | `src/retail/main/psxsdk/libgpu/break.c` | `libgpu` / `BREAK.OBJ` (100%) | Written for this repository from the disassembly |
 | `src/retail/main/psxsdk/libgpu/ext.c` | `libgpu` / `EXT.OBJ` | Adapted from `psyz` (`decomp/src/libgpu/ext.c`) |
+| `src/retail/main/psxsdk/libgpu/font.c` | `libgpu` / `FONT.OBJ`, only in the Perfect Guide | Written here from the disassembly and the declarations of `libgpu.h`. The picture of the font is not included |
 | `src/retail/main/psxsdk/libgpu/prim.c` | `libgpu` / `PRIM.OBJ` | Adapted from `psyz` (`decomp/src/libgpu/prim.c`) |
 | `src/retail/main/psxsdk/libgpu/sys.c` | `libgpu` / `SYS.OBJ` (100%) | Adapted from `psyz` (`decomp/src/libgpu/sys.c`); 10 non-`psyz` functions written here clean-room from the disassembly |
 | `src/retail/main/psxsdk/libgpu/tmd.c` | `libgpu` / `TMD.OBJ` (100%) | `psyz` (`decomp/src/libgpu/tmd.c`) + `ReadTMD` & `unpack_packet` decompiled for FF7 |
