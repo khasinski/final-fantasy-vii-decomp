@@ -1,18 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3
 #include "snova.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rotation;
-    s16 pad14;
-    s16 variant;
-    s16 scale;
-    s16 duration;
-    s16 pad1C[2];
-} SuperNovaFragment;
-
 extern SuperNovaFragment g_BattleEffectSlots[];
 extern SuperNovaFragment* g_SuperNovaFlight;
 extern ModelRenderDesc g_SuperNovaFragmentFlash;
