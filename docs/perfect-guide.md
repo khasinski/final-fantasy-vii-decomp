@@ -48,6 +48,27 @@ The wait command accepts a timeout, a press mask and a held mask. Zero disables
 the timeout. Held buttons take priority and leave the pending press intact.
 A matching press or an expired timeout consumes the press before advancing.
 
+### Text timing and embedded objects
+
+[GuidePrintText](../src/GUIDE/text.c) advances one character on multiples of the
+configured interval. Holding a button in the fast mask advances on intermediate frames
+as well. A press in the skip mask prints until the string ends or the window must wrap.
+The caller can also request immediate output with a negative frame number.
+
+An inline `~o` takes a one-based object number. A window with a list callback inserts
+that object, prints a space with style bit 16 set and restores the old style. Other
+windows print a question mark. A double-byte character clears two list cells.
+The text offset advances by two for a Shift-JIS lead byte or underscore and by three
+for an at sign.
+
+### Transition buffers
+
+The diagnostic strings at `0x80018A48` identify the last buffer initialization in
+[GuideInit](../src/GUIDE/main.c). [GuideInitWipeBuffers](../src/GUIDE/wipe.c) assigns
+the same storage to the 2D and 3D wipe effects. The quad helper writes four corners
+at Z = 0 and leaves the padding untouched. Resetting the view clears all three angles
+and places the quad at Z = 512 with a projection distance of 512.
+
 ## How scrolling lists reuse their slots
 
 [GuideListCommand](../src/GUIDE/list.c) keeps the 48-byte entry descriptions separate from

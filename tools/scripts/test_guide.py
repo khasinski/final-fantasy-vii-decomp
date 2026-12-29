@@ -42,7 +42,8 @@ class Guide(LinkedGame):
         for name, addr in self.sym.items():
             if name.startswith("Guide") and name not in self.functions:
                 self.services[addr] = lambda *args, n=name: self.calls.append((n, args)) or 0
-        for name in ("ClearImage", "ClearOTagR", "DrawOTag", "DrawSync", "FntFlush", "FntLoad", "FntOpen",
+        for name in ("SetGeomOffset", "SetGeomScreen",
+                     "ClearImage", "ClearOTagR", "DrawOTag", "DrawSync", "FntFlush", "FntLoad", "FntOpen",
                      "FntPrint", "GsSetDrawBuffClip", "GsSetDrawBuffOffset", "GsSortClear", "PutDispEnv",
                      "PutDrawEnv", "ResetGraph", "ResetRCnt", "SetDefDispEnv", "SetDefDrawEnv", "SetDispMask",
                      "SetDumpFnt", "SetRCnt", "StartRCnt", "VSync"):
@@ -142,6 +143,71 @@ class Guide(LinkedGame):
         self.assertEqual(m.read32(s["g_Resuming"]), 0)
         self.assertIn("GuideInitAudio", [name for name, _ in self.calls])
         self.assertEqual(self.calls[-1], ("GuideFrameLoop", (512, 240, 0, s["GuideUpdateFrame"])))
+
+    def test_wipe_geometry(self):
+        s, m = self.sym, self.mem
+        buffer = 0x80104000
+        self.call(s["GuideInitWipeBuffers"], buffer)
+        self.assertEqual(m.read32(s["g_Wipe2D"]), buffer)
+        self.assertEqual(m.read32(s["g_Wipe3D"]), buffer)
+        self.assertEqual(m.read16(s["g_WipeState"]), 1)
+        m.write_bytes(buffer, b"\x7f" * 32)
+        self.call(s["GuideSetWipeQuad"], buffer, -256, -120, 256, 120)
+        self.assertEqual(list(struct.iter_unpack("<4h", m.read_bytes(buffer, 32))),
+                         [(x, y, 0, 0x7F7F) for y in (-120, 120) for x in (-256, 256)])
+        self.call(s["GuideResetWipeView"])
+        self.assertEqual(struct.unpack("<3i", m.read_bytes(s["g_WipeTranslation"], 12)), (0, 0, 512))
+        self.assertEqual([name for name, _ in self.calls[-3:]], ["SetGeomOffset", "SetGeomScreen", "VSync"])
+
+    def test_window_text(self):
+        s, m = self.sym, self.mem
+        window, view, ops, text = range(0x80100000, 0x80104000, 0x1000)
+        self.call(s["GuideInitWindow"], window)
+        m.write32(window + 8, view)
+        m.write32(view + 28, ops)
+        events = []
+
+        def bind(offset, fn):
+            m.write32(ops + offset, 0x80110000 + offset)
+            self.services[0x80110000 + offset] = fn
+
+        bind(48, lambda _, ptr, *_args: events.append(("put", m.read8(ptr))) or 5)
+        bind(72, lambda _, fg, bg, *_args: events.append(("colors", fg, bg)) or 0)
+        bind(76, lambda _, style, *_args: events.append(("style", style)) or 0)
+        bind(80, lambda *_: 3)
+        bind(124, lambda *_: 0)
+        m.write_bytes(text, b"~o\x03A\0")
+        self.call(s["GuidePrintNow"], window, text)
+        self.assertEqual(events, [("put", ord("?")), ("put", ord("A"))])
+        events.clear()
+        m.write32(window + 72, 0x80110100)
+        self.services[0x80110100] = lambda _, cmd, i, *_args: events.append(("item", cmd, i)) or 0
+        self.call(s["GuidePrintNow"], window, text)
+        self.assertEqual(events, [("item", 0, 2), ("style", 0x13), ("put", 32), ("style", 3),
+                                  ("put", ord("A")), ("item", 3, 5)])
+        events.clear()
+        m.write_bytes(text, b"~f\x02\x82\xa0_1@23\0")
+        self.call(s["GuidePrintNow"], window, text)
+        self.assertEqual(m.read16(window + 26), 10)
+        self.assertEqual(events, [("colors", 2, 0xFFFFFFFF), ("put", 0x82), ("item", 3, 5),
+                                  ("item", 3, 6), ("put", ord("_")), ("item", 3, 5),
+                                  ("put", ord("@")), ("item", 3, 5)])
+
+        m.write32(window + 72, 0)
+        m.write32(window + 28, 3)
+        m.write32(window + 32, 0x20)
+        m.write32(window + 36, 0x80)
+        m.write_bytes(text, b"ABCDE\0")
+        for frame, expected in enumerate((1, 1, 1, 2)):
+            self.assertEqual(self.call(s["GuidePrintText"], window, text, frame), 1)
+            self.assertEqual(m.read16(window + 26), expected)
+        m.write32(window + 20, 0x80)
+        self.call(s["GuidePrintText"], window, text, 4)
+        self.assertEqual(m.read16(window + 26), 3)
+        m.write32(window + 16, 0x20)
+        self.assertEqual(self.call(s["GuidePrintText"], window, text, 5), 0)
+        self.assertEqual(m.read16(window + 26), 5)
+        self.assertEqual(m.read32(window + 16), 0)
 
     def test_window_script(self):
         s, m = self.sym, self.mem

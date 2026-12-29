@@ -64,7 +64,7 @@ void GuideFrameLoop(s32 width, s32 height, s32 firstBuffer, GuideCallback update
 void GuideIndexFiles(char** names, GuideFile* files, s32 count);
 void GuideInitBuffers(void);
 void GuideInitCd(void);
-void GuideInitDialogs(void* data);
+void GuideInitWipeBuffers(u8* buffer);
 void GuideInitRenderer(s32 depthBits, s32 packetCapacity, u8* buffer, s32 debug);
 void GuideInitGraphics(s32 width, s32 height, s32 mode, s32 interlace, s32 flags);
 void GuideInitPad(void);

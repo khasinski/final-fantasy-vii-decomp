@@ -15,7 +15,7 @@
         "GuideInitAudio": "0x80018dc0",
         "GuideInitBuffers": "0x80042c14",
         "GuideInitCd": "0x80053330",
-        "GuideInitDialogs": "0x8006ffa8",
+        "GuideInitWipeBuffers": "0x8006ffa8",
         "GuideInitGraphics": "0x80042068",
         "GuideInitPad": "0x8004fef0",
         "GuideInitRenderer": "0x80059a88",
@@ -34,7 +34,7 @@
         "SsUtKeyOn": "0x80036f84",
         "_gp": "0x800bab30",
         "g_Config": "0x800bbc50",
-        "g_DialogData": "0x80108cd8",
+        "g_WipeBuffer": "0x80108cd8",
         "g_FileIndex": "0x800bde70",
         "g_ImageBuffer": "0x801bff18",
         "g_Input1": "0x800bbc44",
@@ -356,6 +356,35 @@
         "_gp": "0x800bab30",
         "g_Input1": "0x800bbc44",
         "g_Pad1": "0x800bbbba"
+      }
+    },
+    "text": {
+      "size": 1352,
+      "addresses": {
+        ".text": "0x8006fa60",
+        ".rodata": "0x800189f4",
+        "_gp": "0x800bab30",
+        "g_QuestionMark": "0x800bb910",
+        "g_Space": "0x800bb90c"
+      }
+    },
+    "wipe": {
+      "size": 272,
+      "addresses": {
+        ".text": "0x8006ffa8",
+        ".rodata": "0x80018a48",
+        "GuideLog": "0x8003b618",
+        "SetGeomOffset": "0x8004d650",
+        "SetGeomScreen": "0x8004d670",
+        "VSync": "0x80052460",
+        "_gp": "0x800bab30",
+        "g_Wipe2D": "0x800bb920",
+        "g_Wipe3D": "0x800bbbe4",
+        "g_WipeAngleX": "0x800bb924",
+        "g_WipeAngleY": "0x800bb926",
+        "g_WipeAngleZ": "0x800bb928",
+        "g_WipeState": "0x800bb91c",
+        "g_WipeTranslation": "0x800baaa4"
       }
     }
   }

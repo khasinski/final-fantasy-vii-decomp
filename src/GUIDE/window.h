@@ -21,7 +21,10 @@ typedef struct {
     s32 (*column)(GuideListCursor*);
     s32 (*row)(GuideListCursor*);
     s32 (*firstRow)(GuideListCursor*);
-    u8 unknown48[24];
+    void (*setColors)(GuideListCursor*, s32, s32);
+    void (*setStyle)(GuideListCursor*, u8);
+    u8 (*style)(GuideListCursor*);
+    u8 unknown54[12];
     s32 (*columnWidth)(GuideListCursor*);
     s32 (*rowHeight)(GuideListCursor*);
     u8 unknown68[16];

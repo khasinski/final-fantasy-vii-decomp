@@ -79,7 +79,7 @@ extern GuideWindow g_Window1;
 extern GuideWindow g_Window2;
 extern GuideWindow g_Window3;
 extern GuideWindow g_Window4;
-extern u8 g_DialogData[];
+extern u8 g_WipeBuffer[];
 extern s32 g_Light[3];
 extern u16 g_PreviousButtons1, g_PreviousButtons2;
 extern u16 g_Input1, g_Input2;
@@ -120,7 +120,7 @@ void GuideInit(void) {
     GuideInitWindow(&g_Window2);
     GuideInitWindow(&g_Window3);
     GuideInitWindow(&g_Window4);
-    GuideInitDialogs(g_DialogData);
+    GuideInitWipeBuffers(g_WipeBuffer);
     g_UpdateInput = GuideUpdateInput;
     g_InputEnabled = 0;
 }
