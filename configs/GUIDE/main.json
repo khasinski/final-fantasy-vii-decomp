@@ -61,14 +61,15 @@
       }
     },
     "files": {
-      "size": 120,
+      "size": 348,
       "addresses": {
-        ".text": "0x80056500",
+        ".text": "0x8005641c",
         "CdSearchFile": "0x80056588",
         "_gp": "0x800bab30",
         "g_FileCount": "0x800bb818",
         "g_FileNames": "0x800bba58",
-        "g_Files": "0x800bba5c"
+        "g_Files": "0x800bba5c",
+        "strstr": "0x80056578"
       }
     },
     "page_caption": {
@@ -606,8 +607,8 @@
       "addresses": {
         ".rodata": "0x80016f20",
         ".text": "0x8002ae80",
-        "GuideCancelRead": "0x800581cc",
-        "GuideLoadBgImage": "0x80057fe0",
+        "GuideFinishWholeFile": "0x800581cc",
+        "GuideReadWholeFile": "0x80057fe0",
         "GuideOpenArchive": "0x800578a8",
         "GuidePreviousPage": "0x8006d2b4",
         "GuideBeginBank": "0x80018e68",
@@ -2449,6 +2450,102 @@
         "g_SeekErrors": "0x800bb834",
         "g_SeekPosition": "0x800bbbd0",
         "printf": "0x8003b618"
+      }
+    },
+    "file_source": {
+      "size": 968,
+      "addresses": {
+        ".rodata": "0x800186fc",
+        ".sdata": "0x800bb820",
+        ".text": "0x8005777c",
+        "CdControl": "0x800501b4",
+        "CdSync": "0x80050144",
+        "GuideAdvancePosition": "0x800575f0",
+        "GuideBeginDisc": "0x800587f8",
+        "GuideEndDisc": "0x80058818",
+        "GuideFindIndexedFile": "0x8005641c",
+        "GuideHostClose": "0x80057fa0",
+        "GuideHostOpen": "0x80057f80",
+        "GuideHostSeek": "0x80057fb0",
+        "GuideInitHost": "0x80057fd4",
+        "GuideSetDiscPosition": "0x8005897c",
+        "GuideSetFileReader": "0x800575d8",
+        "GuideWaitForPadInit": "0x80053380",
+        "_gp": "0x800bab30",
+        "g_FilePosition": "0x800bbc10",
+        "g_FileReading": "0x800bbb44",
+        "g_FileRoot": "0x800bbb48",
+        "g_FileSource": "0x800bbb30",
+        "g_HostHandle": "0x800bbb74",
+        "g_HostOffset": "0x800bbb78",
+        "g_HostPath": "0x801ec428",
+        "g_OpenFile": "0x80178fc8",
+        "g_SeekPosition": "0x800bbbd0",
+        "printf": "0x8003b618",
+        "strcat": "0x8003b5b8",
+        "strcpy": "0x8003b5c8"
+      }
+    },
+    "file_reader": {
+      "size": 24,
+      "addresses": {
+        ".text": "0x800575d8",
+        "GuideReadBlock": "0x80057500",
+        "_gp": "0x800bab30",
+        "g_ReceiveBlocks": "0x800bbba0",
+        "g_StreamBlocks": "0x800bbc08"
+      }
+    },
+    "file_wait": {
+      "size": 724,
+      "addresses": {
+        ".text": "0x80057c34",
+        ".rodata": "0x80018720",
+        ".sdata": "0x800bb828",
+        "CdControl": "0x800501b4",
+        "CdRead": "0x8005229c",
+        "CdReadSync": "0x8005237c",
+        "CdSync": "0x80050144",
+        "GuideHostClose": "0x80057fa0",
+        "GuideHostOpen": "0x80057f80",
+        "GuideHostSeek": "0x80057fb0",
+        "GuidePollDisc": "0x80058838",
+        "GuideRestartDisc": "0x800588c0",
+        "VSync": "0x80052460",
+        "_gp": "0x800bab30",
+        "g_FilePosition": "0x800bbc10",
+        "g_FileReading": "0x800bbb44",
+        "g_FileSource": "0x800bbb30",
+        "g_HostHandle": "0x800bbb74",
+        "g_HostOffset": "0x800bbb78",
+        "g_HostPath": "0x801ec428",
+        "g_ReadDestination": "0x800bbc1c",
+        "g_ReadSectors": "0x800bbc20",
+        "g_StreamBlocks": "0x800bbc08",
+        "printf": "0x8003b618"
+      }
+    },
+    "file_whole": {
+      "size": 864,
+      "addresses": {
+        ".text": "0x80057fe0",
+        ".sdata": "0x800bb830",
+        "GuideCloseFile": "0x800579e4",
+        "GuideHostClose": "0x80057fa0",
+        "GuideHostOpen": "0x80057f80",
+        "GuideHostSeek": "0x80057fb0",
+        "GuideOpenArchive": "0x800578a8",
+        "GuideReadFile": "0x80057b44",
+        "GuideReadFileSync": "0x80057c0c",
+        "GuideSetFileReader": "0x800575d8",
+        "GuideWaitRead": "0x80057c34",
+        "_gp": "0x800bab30",
+        "g_FileSource": "0x800bbb30",
+        "g_HostHandle": "0x800bbb74",
+        "g_HostPath": "0x801ec428",
+        "g_OpenFile": "0x80178fc8",
+        "g_StreamBlocks": "0x800bbc08",
+        "g_WholeFileBuffer": "0x800bba6c"
       }
     }
   }

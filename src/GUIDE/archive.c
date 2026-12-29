@@ -1,5 +1,6 @@
 //! PSYQ=3.5 G=8 COMM=true O=1 CC1=2.6.3
 #include "chunks.h"
+#include "file.h"
 
 enum { BLOCK_SIZE = 1024, SECTOR_SIZE = 2048 };
 
@@ -7,12 +8,10 @@ GuideChunk* g_Block;
 GuideChunk* g_NextBlock;
 s32 g_SectorsLeft, g_SectorCount;
 extern GuideChunk g_ArchiveSector[2];
-s32 (*g_StreamBlocks)(void* file);
+s32 (*g_StreamBlocks)(s32 file, void* dst, u32 size);
 s32 (*g_ReceiveBlocks)(void* start, u8* cursor);
 
-void GuideReadBlock(void* file, GuideChunk* block, s32 size);
-
-s32 GuideStreamArchive(void* file) {
+s32 GuideStreamArchive(s32 file, void* dst, u32 size) {
     do {
         GuideReadBlock(file, g_ArchiveSector, BLOCK_SIZE);
     } while (GuideUnpackChunk(g_ArchiveSector));
@@ -62,7 +61,7 @@ void GuideReadArchiveSync(void* dst, s32 size) {
 }
 
 // Leave enough space for each chunk to expand in place, rounded up to a word.
-s32 GuideStreamPacked(void* file) {
+s32 GuideStreamPacked(s32 file, void* dst, u32 size) {
     s16 stride;
     s32 more;
     do {

@@ -57,6 +57,78 @@ class Guide(LinkedGame):
         pos = self.mem.read_bytes(text, 16).find(b"FFPDIS")
         return 0 if pos < 0 else text + pos
 
+    def stub_calls(self, *names):
+        for name in names:
+            self.services[self.sym[name]] = lambda *a, n=name: self.calls.append((n, a)) or 0
+
+    def test_host_reopen(self):
+        s, m = self.sym, self.mem
+        root, name, dst = 0x80104000, 0x80104200, 0x80108000
+        m.write_bytes(root, b"dev/\0")
+        m.write_bytes(name, b"test.lpk\0")
+        m.write32(s["g_PadSignature"], 0x6227)
+        self.call(s["GuideSetSource"], 3, root)
+        self.assertEqual(m.read32(s["g_StreamBlocks"]), s["GuideReadBlock"])
+        self.assertEqual(m.read32(s["g_ReceiveBlocks"]), 0)
+
+        def copy(dst, src, *_):
+            data = m.read_bytes(src, 32).split(b"\0")[0]
+            m.write_bytes(dst, data + b"\0")
+            return dst
+
+        self.services[s["strcpy"]] = copy
+        self.services[s["strcat"]] = lambda d, p, *_: copy(d + len(m.read_bytes(d, 64).split(b"\0")[0]), p)
+        self.services[s["GuideHostOpen"]] = lambda *_: 7
+        self.stub_calls("GuideHostSeek", "GuideHostClose")
+        self.call(s["GuideOpenArchive"], name)
+        self.assertEqual(m.read_bytes(s["g_HostPath"], 13), b"dev/test.lpk\0")
+        self.assertEqual(self.calls[-1][0], "GuideHostClose")
+        self.call(s["GuideSeekFile"], 2049)
+        self.assertEqual(m.read32(s["g_HostOffset"]), 4096)
+        self.assertEqual(m.read32(s["g_SeekPosition"]), 2049)
+        reads = []
+        self.services[s["GuideReadBlock"]] = lambda *a: reads.append(a[:3]) or 53
+        self.call(s["GuideReadFile"], 3000, dst)
+        self.assertEqual(reads, [])
+        self.assertEqual(self.call(s["GuideWaitRead"], 0), 0)
+        self.assertEqual(reads, [(7, dst, 4096)])
+        self.assertEqual([a[:3] for n, a in self.calls if n == "GuideHostSeek"], [(7, 4096, 0)])
+        self.assertEqual(m.read32(s["g_HostOffset"]), 4149)
+        self.assertEqual(m.read32(s["g_FileReading"]), 0)
+        self.call(s["GuideWaitRead"], 0)
+        self.assertEqual(len(reads), 1)
+
+    def test_file_index_prefix_and_fallback(self):
+        s, m = self.sym, self.mem
+        names, records, name, out = 0x80104000, 0x80105000, 0x80106000, 0x80107000
+        m.write_bytes(name, b"FILE;1\0")
+        m.write32(names, name + 1)
+        m.write32(names + 4, name)
+        self.call(s["GuideIndexFiles"], names, records, 2)
+        m.write_bytes(records, bytes(range(48)))
+        self.services[s["strstr"]] = lambda text, pattern, *_: pattern
+        self.calls.clear()
+        self.assertEqual(self.call(s["GuideFindIndexedFile"], out, name), 1)
+        self.assertEqual(m.read_bytes(out, 24), bytes(range(24, 48)))
+        self.assertEqual(self.calls, [])
+        m.write32(s["g_FileCount"], 1)
+        self.assertEqual(self.call(s["GuideFindIndexedFile"], out, name), 1)
+        self.assertEqual(self.calls[0][0], "CdSearchFile")
+        self.assertEqual(self.calls[0][1][:2], (out, name))
+
+    def test_disc_read_retry(self):
+        s, m = self.sym, self.mem
+        m.write16(s["g_FileSource"], 1)
+        m.write32(s["g_ReadSectors"], 3)
+        m.write32(s["g_ReadDestination"], 0x80104000)
+        results = iter((-1, 0, 0))
+        self.services[s["CdReadSync"]] = lambda *_: next(results)
+        self.stub_calls("CdSync", "CdControl", "CdRead")
+        self.assertEqual(self.call(s["GuideWaitRead"], 0), 0)
+        self.assertEqual([n for n, _ in self.calls], ["printf", "CdSync", "CdControl", "CdRead", "VSync"])
+        self.assertEqual(self.calls[2][1][:3], (2, s["g_FilePosition"], 0))
+        self.assertEqual(self.calls[3][1][:3], (3, 0x80104000, 128))
+
     def test_packed_icons(self):
         for packed in members(self.resources["FF_SYS.LPK"]):
             expected = bytearray()
@@ -265,7 +337,7 @@ class Guide(LinkedGame):
 
     def test_deferred_bank_read(self):
         s, m = self.sym, self.mem
-        for name in ("GuideReadFile", "GuideStartRead"):
+        for name in ("GuideReadFile", "GuideStartRead", "GuideSeekFile", "GuideWaitRead"):
             self.services[s[name]] = lambda *args, n=name: self.calls.append((n, args)) or 0
         files = 0x80100000
         m.write_bytes(files, struct.pack("<9I", 0, 100, 2048, 1024, 1000, 4096, 512, 460, 6144))
@@ -363,6 +435,7 @@ class Guide(LinkedGame):
         # GuideRun passes a null stop callback. Check the loop separately with a bounded run.
         self.services[s["GuideFrameLoop"]] = lambda *args: self.calls.append(("GuideFrameLoop", args)) or 0
         self.services[s["CdReset"]] = lambda *a: self.calls.append(("CdReset", a)) or 1
+        self.stub_calls("CdReadyCallback", "CdSyncCallback")
         self.call(s["GuideMain"])
         events = [name for name, _ in self.calls]
         self.assertLess(events.index("CdReset"), events.index("BiosInitPad"))
@@ -373,7 +446,7 @@ class Guide(LinkedGame):
         self.assertNotIn("FntOpen", [name for name, _ in self.calls])
         files = [args for name, args in self.calls if name == "CdSearchFile"]
         self.assertEqual(len(files), 39)
-        source, root, *_ = next(args for name, args in self.calls if name == "GuideSetSource")
+        source, root = m.read16(s["g_FileSource"]), m.read32(s["g_FileRoot"])
         self.assertEqual(source, 2)
         self.assertEqual(root, m.read32(s["g_RootPath"]))
         self.assertEqual(m.read_bytes(root, 19), b"E:\\WORK\\FF\\FFDATA\\\0")
@@ -955,7 +1028,7 @@ class Guide(LinkedGame):
         s, m = self.sym, self.mem
         # Stub window and C string helpers so GuideLoadMonsterData runs without full window graphics.
         for name in ("GuideCloseWindow", "GuideOpenWindow", "GuideResetWindow", "GuideUpdateWindow",
-                     "GuideReadArchiveSync"):
+                     "GuideReadArchiveSync", "GuideOpenArchive", "GuideSeekFile", "GuideCloseFile"):
             self.services[s[name]] = lambda *args, n=name: self.calls.append((n, args)) or 0
         self.services[s["memset"]] = lambda dst, val, size, *_: m.write_bytes(dst, bytes([val & 0xFF]) * size) or dst
         self.services[s["strcpy"]] = lambda dst, src, *_: m.write_bytes(dst, m.read_bytes(src, 64).split(b"\0")[0] + b"\0") or dst
@@ -1560,6 +1633,7 @@ class Guide(LinkedGame):
         s, m = self.sym, self.mem
         self.services[s["GuideUpdateWindow"]] = lambda *args: self.calls.append(("GuideUpdateWindow", args)) or 0
         self.services[s["GuideInputType"]] = lambda *_: 4
+        self.stub_calls("GuideOpenArchive", "GuideSeekFile", "GuideCloseFile")
         # Point cursor outside the list grid and clear inputs so GuideUpdatePagedMonsters loads the preview.
         m.write16(s["g_Cursor"] + 4, 0)
         m.write16(s["g_Cursor"] + 6, 0)
@@ -1620,6 +1694,7 @@ class Guide(LinkedGame):
         self.assertEqual(self.call(s["GuideUpdatePagedMonsterInput"]), 1)
         self.assertEqual(m.read32(s["g_MonsterCursor"]), 295)
 
+        self.stub_calls("GuideReadWholeFile", "GuideOpenArchive", "GuideSeekFile")
         # Leaving the list loads a background and starts reading the sound bank.
         self.services[s["GuideStartRead"]] = lambda *a: self.calls.append(("GuideStartRead", a)) or 0
         self.services[s["SsUtReverbOff"]] = lambda *_: 0
@@ -1632,7 +1707,7 @@ class Guide(LinkedGame):
         self.calls.clear()
         self.call(s["GuideLeaveMonsterPage"], 0, 0xFFFFFFFF)
         self.assertEqual(m.read_bytes(s["g_RandomBgPath"], 15), b"\\BG\\DATF005.LPK")
-        self.assertIn("GuideLoadBgImage", [n for n, _ in self.calls])
+        self.assertIn("GuideReadWholeFile", [n for n, _ in self.calls])
         self.assertEqual(m.read8(s["g_DeferBodyRead"]), 1)
         self.assertIn("GuideStartRead", [n for n, _ in self.calls])
         self.assertEqual(m.read32(s["g_OnMonsterBankReady"]), s["GuideTransferMonsterBank"])

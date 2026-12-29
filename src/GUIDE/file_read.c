@@ -1,12 +1,10 @@
 //! PSYQ=3.5 G=8 COMM=true O=1
-#include "guide.h"
+#include "file.h"
 
 s16 g_FileSource;
 s32 g_FileReading;
 s32 g_ReadSectors;
 void* g_ReadDestination;
-
-void GuideSetFileReader(void);
 
 void GuideReadFile(s32 size, u8* dest) {
     GuideSetFileReader();
